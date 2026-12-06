@@ -5,6 +5,7 @@
 
 /* Shared by the core, devices and renderer. Addresses are GBA byte addresses,
  * not offsets into a separate host array. wasm32 pointers retain the GBA ABI. */
+#define PORT_BIOS_SIZE UINT32_C(0x00004000)
 #define PORT_EWRAM_BASE UINT32_C(0x02000000)
 #define PORT_EWRAM_SIZE UINT32_C(0x00040000)
 #define PORT_IWRAM_BASE UINT32_C(0x03000000)
@@ -33,6 +34,13 @@ void port_memory_reset(void);
 void *port_memory_pointer(uint32_t address, size_t length);
 int port_load_rom(const void *bytes, size_t length);
 size_t port_rom_size(void);
+/* BIOS open bus: loads from 00000000-00003FFF read this word (core/memory.c). */
+#define PORT_BIOS_DURING_IRQ UINT32_C(0xE25EF004)
+#define PORT_BIOS_AFTER_IRQ UINT32_C(0xE55EC002)
+#define PORT_BIOS_AFTER_SWI UINT32_C(0xE3A02004)
+void port_bios_open_bus(uint32_t word);
+uint32_t port_bios_latch(void);
+unsigned long port_bios_latch_changes(void);
 
 /* Hooks remain owned by the caller. Core never retains a temporary hooks object.
  * advance runs devices for elapsed GBA cycles; scanline runs the PPU before

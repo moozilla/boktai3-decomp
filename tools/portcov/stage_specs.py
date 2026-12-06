@@ -477,7 +477,7 @@ def actor_messages(actors, handler, *args):
     return [actor_message(category, name, handler, *args) for category, name in actors]
 
 
-def registry_steps(actors, extra=(), restore=True, movement=True):
+def registry_steps(actors, extra=(), restore=True, movement=True, hide_after_movement=False):
     """Registry messages and commands on live room monsters [(category, body id)], each checked
     1 and 30 polls later through staged-room-actors-v1: hide (1), resume reset control (3,
     the actor's onHidden recovery), target reset modes 1 and 0 (5), show (2), restore inactive
@@ -502,8 +502,8 @@ def registry_steps(actors, extra=(), restore=True, movement=True):
         {'after': 60, 'block': [cmd(SCENE_ACTOR_RESET)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [cmd(SCENE_ACTOR_IDLE)], 'observe': [1, 30, 60]},
         {'after': 90, 'block': [store(0, cmdp(0xE019, a)), store(1, cmdp(0x6790, b)),   # TestScriptActorLiving/Present
-                                *([cmd(0x60FB, n=a, d=1), cmd(0x4E22, d=1)] if movement else []),
-                                cmd(0xC1F2, n=b)],
+                                *([cmd(0x60FB, n=a, d=int(movement)), cmd(0x4E22, d=int(movement))] if movement is not False else []),
+                                cmd(0xC1F2, n=b), *(msg(1, 0) if hide_after_movement else [])],
          'observe': [1, 30, 60]},
         {'after': 90, 'block': msg(1, 0), 'observe': [1]},
         {'after': 10, 'block': [cmd(0xC12A, k=category), store(2, cmdp(0xE019, a))], 'observe': [1, 30, 60, 120]},
@@ -585,6 +585,8 @@ SPECS['registry-ghosts-restore'] = {
     'steps': registry_steps([(0x17, 40675), (0x17, 40674)], extra=[(6, 0), (7, 0), (7, 1)]),
 }
 SPECS['registry-bat-movement'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)])
+SPECS['registry-bat-movement0'] = registry_spec('0019', [(18, 64990)], extra=[(6, 0), (7, 0)], movement=0)
+SPECS['registry-bat-movement-hide'] = {**SPECS['registry-bat'], 'steps': registry_steps([(18, 64990)], [(6, 0), (7, 0)], hide_after_movement=True)}
 SPECS['registry-crows-reset'] = registry_spec('0042', _CROWS, 'pirate-island-guarded-skeleton-outcome', 3875,
                                               extra=[(6, 0)])
 

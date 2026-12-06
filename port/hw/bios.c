@@ -89,14 +89,14 @@ uint16_t hw_bios_arctan2(int16_t x, int16_t y)
     return (uint16_t)a;
 }
 
-int32_t Div(int32_t n, int32_t d) { return hw_bios_div(n, d, NULL); }
-int32_t Mod(int32_t n, int32_t d) { int32_t r; hw_bios_div(n, d, &r); return r; }
+int32_t Div(int32_t n, int32_t d) { int32_t q = hw_bios_div(n, d, NULL); hw_bios_return(); return q; }
+int32_t Mod(int32_t n, int32_t d) { int32_t r; hw_bios_div(n, d, &r); hw_bios_return(); return r; }
 int32_t DivArmMod(int32_t d, int32_t n) { return Mod(n, d); }
-uint16_t Sqrt(uint32_t n) { return hw_bios_sqrt(n); }
-int16_t ArcTan(int16_t x) { return hw_bios_arctan(x); }
-uint16_t ArcTan2(int16_t x, int16_t y) { return hw_bios_arctan2(x, y); }
+uint16_t Sqrt(uint32_t n) { uint16_t r = hw_bios_sqrt(n); hw_bios_return(); return r; }
+int16_t ArcTan(int16_t x) { int16_t r = hw_bios_arctan(x); hw_bios_return(); return r; }
+uint16_t ArcTan2(int16_t x, int16_t y) { uint16_t r = hw_bios_arctan2(x, y); hw_bios_return(); return r; }
 
-void CpuSet(const void *source, void *destination, uint32_t control)
+static void cpu_set(const void *source, void *destination, uint32_t control)
 {
     const uint8_t *src = source;
     uint8_t *dst = destination;
@@ -114,7 +114,13 @@ void CpuSet(const void *source, void *destination, uint32_t control)
     }
 }
 
-void CpuFastSet(const void *source, void *destination, uint32_t control)
+void CpuSet(const void *source, void *destination, uint32_t control)
+{
+    cpu_set(source, destination, control);
+    hw_bios_return();
+}
+
+static void cpu_fast_set(const void *source, void *destination, uint32_t control)
 {
     const uint8_t *src = (const uint8_t *)((uintptr_t)source & ~(uintptr_t)3);
     uint8_t *dst = (uint8_t *)((uintptr_t)destination & ~(uintptr_t)3);
@@ -135,6 +141,12 @@ void CpuFastSet(const void *source, void *destination, uint32_t control)
         dst += sizeof(block);
         count -= 8;
     }
+}
+
+void CpuFastSet(const void *source, void *destination, uint32_t control)
+{
+    cpu_fast_set(source, destination, control);
+    hw_bios_return();
 }
 
 int hw_bios_decompress(unsigned swi, const void *source, size_t src_size,
@@ -261,6 +273,7 @@ static void uncompress(unsigned swi, const uint32_t *src, void *dst)
     int result = hw_bios_decompress(swi, src, SIZE_MAX, dst, SIZE_MAX, NULL);
     Hw *hw = hw_bound();
     if (result && hw && hw->host.bios_error) hw->host.bios_error(hw->host.user, swi, result);
+    hw_bios_return();
 }
 
 void LZ77UnCompWram(const uint32_t *s, void *d) { uncompress(0x11, s, d); }
@@ -294,7 +307,7 @@ static void affine(int16_t sx, int16_t sy, uint16_t alpha, int16_t out[4])
     out[3] = (int16_t)asr(sy * cs, 14);
 }
 
-void BgAffineSet(struct BgAffineSrcData *src, struct BgAffineDstData *dst, int32_t count)
+static void bg_affine_set(struct BgAffineSrcData *src, struct BgAffineDstData *dst, int32_t count)
 {
     while (count-- > 0) {
         int16_t m[4];
@@ -306,7 +319,13 @@ void BgAffineSet(struct BgAffineSrcData *src, struct BgAffineDstData *dst, int32
     }
 }
 
-void ObjAffineSet(struct ObjAffineSrcData *src, void *destination, int32_t count, int32_t stride)
+void BgAffineSet(struct BgAffineSrcData *src, struct BgAffineDstData *dst, int32_t count)
+{
+    bg_affine_set(src, dst, count);
+    hw_bios_return();
+}
+
+static void obj_affine_set(struct ObjAffineSrcData *src, void *destination, int32_t count, int32_t stride)
 {
     uint8_t *dst = destination;
     while (count-- > 0) {
@@ -321,4 +340,10 @@ void ObjAffineSet(struct ObjAffineSrcData *src, void *destination, int32_t count
          * reconstructed SDK declaration omits it, so use the wire stride. */
         src = (struct ObjAffineSrcData *)((uint8_t *)src + 8);
     }
+}
+
+void ObjAffineSet(struct ObjAffineSrcData *src, void *destination, int32_t count, int32_t stride)
+{
+    obj_affine_set(src, destination, count, stride);
+    hw_bios_return();
 }

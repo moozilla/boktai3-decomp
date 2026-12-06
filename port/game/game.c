@@ -22,10 +22,16 @@ static uint8_t save_stage[HW_SAVE_MAX];
 static int invoke(void *context, uint32_t address)
 {
     (void)context;
+    /* The BIOS dispatcher leaves the CPU's BIOS latch at E25EF004 while the
+     * handler runs and E55EC002 once it has returned (core/memory.c). The port
+     * models only the second: with HBlank interrupts on, switching the 16 KiB
+     * window twice per interrupt cost ~500 rewrites per frame, and no handler
+     * is known to read through NULL. */
     if (port_code_invoke(address) < 0) {
         port_host_fatal("interrupt handler at unknown address", address);
         __builtin_trap();
     }
+    port_bios_open_bus(PORT_BIOS_AFTER_IRQ);
     return 0;
 }
 
@@ -131,6 +137,7 @@ int port_game_run(uint32_t save_size)
     port_devices_init(NULL, NULL);
     port_devices_set_game(invoke, frame, NULL);
     port_devices_hardware()->host.reset = soft_reset;
+    hw_open_bus = port_bios_open_bus;
     hw_set_solar(port_devices_hardware(), solar_level);
     /* AgbMain's Eeprom_SetCapacity(64) keeps a save already configured. */
     hw_save_configure(port_devices_hardware(), HW_SAVE_EEPROM_8K);

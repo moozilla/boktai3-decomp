@@ -1,13 +1,33 @@
 #include "internal.h"
 #include "gba/types.h"
 
+void (*hw_open_bus)(uint32_t word);
+/* The BIOS's SWI exit leaves E3A02004 in the CPU's BIOS latch; the next
+ * interrupt's return replaces it with E55EC002. The port runs game code in no
+ * time between its interrupt points, so it cannot place that interrupt. With
+ * HBlank interrupts enabled one returns every 1,232 cycles (a scanline), so on
+ * the GBA a read through NULL more than a few hundred instructions after a
+ * system call sees E55EC002: measured on the ROM in Lifeless Town 3148 (IE 3047)
+ * by Path_GetPointData (notes/port-differences-3_2026-12-06.md). The port takes
+ * that word whenever HBlank interrupts are on, E3A02004 otherwise. */
+void hw_bios_return(void)
+{
+    Hw *hw = hw_bound();
+    uint32_t word = 0xE3A02004u;
+    if (!hw_open_bus) return;
+    if (hw && (hw_read16(hw, HW_IO_BASE + 0x208) & 1) && (hw_read16(hw, HW_IO_BASE + 0x200) & 2) &&
+        (hw_read16(hw, HW_IO_BASE + 0x004) & 0x10))
+        word = 0xE55EC002u;
+    hw_open_bus(word);
+}
+
 static void report(unsigned swi, int result)
 {
     Hw *hw = hw_bound();
     if (result && hw && hw->host.bios_error) hw->host.bios_error(hw->host.user, swi, result);
 }
 
-void RegisterRamReset(uint32_t flags)
+static void register_ram_reset(uint32_t flags)
 {
     static const uint32_t addresses[] = {0x02000000, 0x03000000, 0x05000000, 0x06000000, 0x07000000};
     static const uint32_t sizes[] = {0x40000, 0x7e00, 0x400, 0x18000, 0x400};
@@ -41,6 +61,12 @@ void RegisterRamReset(uint32_t flags)
     }
 }
 
+void RegisterRamReset(uint32_t flags)
+{
+    register_ram_reset(flags);
+    hw_bios_return();
+}
+
 void SoftReset(uint32_t flags)
 {
     Hw *hw = hw_bound();
@@ -56,18 +82,21 @@ void VBlankIntrWait(void)
     Hw *hw = hw_bound();
     if (hw && hw->host.wait) hw->host.wait(hw->host.user, 1, 1);
     else report(5, HW_UNSUPPORTED);
+    hw_bios_return();
 }
 
 void SoundBiasReset(void)
 {
     Hw *hw = hw_bound();
     if (hw) hw_write16(hw, HW_IO_BASE + 0x88, hw_read16(hw, HW_IO_BASE + 0x88) & 0xc000);
+    hw_bios_return();
 }
 
 void SoundBiasSet(void)
 {
     Hw *hw = hw_bound();
     if (hw) hw_write16(hw, HW_IO_BASE + 0x88, (hw_read16(hw, HW_IO_BASE + 0x88) & 0xc000) | 0x200);
+    hw_bios_return();
 }
 
 static int bit_unpack(const uint8_t *src, uint8_t *dst, const uint8_t *info)
@@ -139,4 +168,5 @@ void hw_system_call(unsigned swi)
 {
     uintptr_t r[4] = {0, 0, 0, 0};
     report(swi, hw_bios_call(swi, r));
+    hw_bios_return();
 }

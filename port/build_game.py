@@ -61,6 +61,7 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_reset_pending', 'port_game_resume',
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',
            'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled',
+           'port_bios_latch', 'port_bios_latch_changes',
            # agent harness (port/agent/): hooks, calls into the game, C snippets
            'port_hook_state', 'port_hook_flags', 'port_hook_ring', 'port_icall', 'port_code_known',
            'port_bus_load_i8', 'port_bus_load_i16', 'port_bus_load_i32', 'port_bus_load_ptr',
@@ -175,6 +176,17 @@ def main():
     # the hooks go in before inlining, so inlined copies keep them; stage 3 optimizes.
     flags = ['--target=wasm32', '-ffreestanding', '-std=gnu89', '-O2', '-Xclang', '-disable-llvm-passes',
              '-funsigned-char', '-fno-strict-aliasing',
+             # Address 0 is memory on the GBA (the BIOS, read as open bus: core/memory.c).
+             # The original loads through NULL in rare paths (Path_GetPointData of a route
+             # id past the room's table); without this, clang treats such a load as
+             # unreachable and hoists the other branch's load (the definition past the
+             # table) instead of reading address 0.
+             '-fno-delete-null-pointer-checks',
+             # GBA addresses wrap at 32 bits: a member of a pointer near FFFFFFFF is at a
+             # low address (the BIOS, where stores are dropped). wasm adds a load's constant
+             # offset without wrapping and traps past 4 GiB, so the offset must be added to
+             # the pointer first (ProximityVolume_TranslateBounds on a Crow's route FFFFFFFF).
+             '-fwrapv-pointer',
              '-fwrapv', '-fno-builtin', '-Wno-everything', '-DUBFIX', '-Iport/include', '-Iport/core',
              '-Iport/game', '-Iport/hw', '-I' + str(headers), '-iquote', '.',
              '-include', 'port/core/compat.h']
