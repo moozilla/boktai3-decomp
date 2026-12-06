@@ -446,6 +446,49 @@
       "verifySeconds": 52,
       "coverage": 2459,
       "at": "2026-12-06T20:41:50.278Z"
+    },
+    {
+      "id": "bronze-armor",
+      "title": "Sealed Prison: the Bronze Armor",
+      "startFrame": 57375,
+      "endFrame": 61052,
+      "startPoll": 57359,
+      "endPoll": 61036,
+      "from": {
+        "scene": 2799,
+        "story": 23,
+        "life": 46
+      },
+      "to": {
+        "scene": 2803,
+        "story": 24,
+        "life": 43,
+        "maxLife": 110
+      },
+      "score": {
+        "frames": 3583,
+        "strikes": 32,
+        "connected": 32,
+        "damage": 3,
+        "attackAreaFrames": 90,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2799,
+            0,
+            499
+          ],
+          [
+            2803,
+            3,
+            3084
+          ]
+        ]
+      },
+      "playSeconds": 260,
+      "verifySeconds": 56,
+      "coverage": 2685,
+      "at": "2026-12-06T20:47:27.774Z"
     }
   ]
 }

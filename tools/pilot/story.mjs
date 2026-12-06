@@ -170,6 +170,8 @@ export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 24
     if (++idle > 14) { log({ stop: 'no story progress in 14 rooms' }); return false; }
     visited.add(scene);
     log({ room: scene, story: p.story, beat, life: p.life });
+    // Level-up points: spend them as they come (pause menu, status page).
+    if (p.lib.statPoints()) log({ stats: yield* p.lib.spendStatPoints() });
     if (clear && foes(p).length) {
       const ok = yield* clearRoom(p, { frames: fightFrames });
       log({ cleared: ok, left: foes(p).length, life: p.life });
