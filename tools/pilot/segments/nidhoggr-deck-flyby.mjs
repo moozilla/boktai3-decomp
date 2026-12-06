@@ -13,6 +13,7 @@ export default {
   title: 'Nidhoggr - outlast the fly-by',
   save: secondPhase.save,
   rawBattery: true,
+  clipRanges: [[4296, 5500], [6100, 6760], [8426, 9278]],
   witnesses: defeat.witnesses.concat([
     { name: 'deck Nidhoggr mode, state and background', address: bossAddress + 0x7249, size: 3 },
   ]),
@@ -20,7 +21,7 @@ export default {
     if (!(yield* secondPhase.play(p, { continuous: false }))) return false;
     const start = p.frame;
     const boss = () => p.read(bossAddress, 'struct Nidhoggr');
-    const log = (...a) => console.log(p.frame, p.life, JSON.stringify(p.position), 'mode', boss().mode, 'state', boss().state,
+    const log = (...a) => process.env.PILOT_LOG && console.log(p.frame, p.life, JSON.stringify(p.position), 'mode', boss().mode, 'state', boss().state,
       'hp', boss().groupHp.join('/'), boss().life, 'bg', boss().bgMode, ...a);
     log('start');
     const type = 135885900;
