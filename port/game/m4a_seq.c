@@ -21,7 +21,21 @@ static const u8 sClockTable[49] = {
 
 u32 MidiKeyToFreq(struct WaveData *wav, u8 key, u8 fineAdjust);
 void ClearChain(void *x);
-void ClearModM(struct MusicPlayerTrack *track);
+
+/* The sequencer's own copy of the modulation reset (ROM 0822FD64, the m4a_1.s
+ * routine ply_lfos, ply_mod and ply_note call). Same effect as the C ClearModM
+ * (m4a.c), which only m4aMPlayModDepthSet and m4aMPlayLFOSpeedSet call: the
+ * sequencer must not enter that body, or the port records entries the ROM
+ * never makes. */
+static void clear_modM(struct MusicPlayerTrack *track)
+{
+    track->modM = 0;
+    track->lfoSpeedC = 0;
+    if (track->modT == 0)
+        track->flags |= MPT_FLG_PITCHG;
+    else
+        track->flags |= MPT_FLG_VOLCHG;
+}
 
 void MPlayJumpTableCopy(MPlayFunc *table)
 {
@@ -165,7 +179,7 @@ void ply_lfos(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     (void)player;
     track->lfoSpeed = next_byte(track);
-    if (!track->lfoSpeed) ClearModM(track);
+    if (!track->lfoSpeed) clear_modM(track);
 }
 
 void ply_lfodl(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
@@ -178,16 +192,18 @@ void ply_mod(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     (void)player;
     track->mod = next_byte(track);
-    if (!track->mod) ClearModM(track);
+    if (!track->mod) clear_modM(track);
 }
 
 void ply_modt(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     u8 type = next_byte(track);
     (void)player;
+    /* ROM 0822F7DC: a new type marks volume and pitch for recalculation and
+     * leaves the running modulation (modM, lfoSpeedC) as it is. */
     if (track->modT != type) {
         track->modT = type;
-        ClearModM(track);
+        track->flags |= MPT_FLG_VOLCHG | MPT_FLG_PITCHG;
     }
 }
 
@@ -329,7 +345,7 @@ void m4a_TriggerTrackNote(u32 n, struct MusicPlayerInfo *player, struct MusicPla
     track->chan = chan;
     chan->track = track;
     track->lfoDelayC = track->lfoDelay;
-    if (track->lfoDelay) ClearModM(track);
+    if (track->lfoDelay) clear_modM(track);
     TrkVolPitSet(player, track);
     chan->gateTime = track->gateTime;
     chan->midiKey = track->key;
