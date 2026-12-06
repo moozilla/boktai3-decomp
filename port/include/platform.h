@@ -40,6 +40,7 @@ size_t port_rom_size(void);
 #define PORT_BIOS_AFTER_SWI UINT32_C(0xE3A02004)
 void port_bios_open_bus(uint32_t word);
 uint32_t port_bios_latch(void);
+uint32_t port_open_bus_load(const void *pointer, uint32_t pc, uint32_t width);
 unsigned long port_bios_latch_changes(void);
 
 /* Hooks remain owned by the caller. Core never retains a temporary hooks object.
