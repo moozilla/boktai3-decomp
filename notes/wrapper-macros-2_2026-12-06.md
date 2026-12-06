@@ -126,12 +126,37 @@ function-scope `struct NavMeshNode *node;` used by both loops (one pseudo, refs 
 MATCH with no macro. `NavMesh_NextNodeSlot` (a steering helper, not a scored kind) is still
 there: replacing it with `i++` in this form is 50/52; not pursued further.
 
+### SET_CHILD_SCRIPT (TutorialOtenko_ConfigureInteractionChildFromScript): open
+
+Rewrite from the ROM with one `child = &children[i]` and plain field accesses
+(`build/scope/drafts/to_new.c`, 200/199, same size): the ROM's loop has seven strength-reduced
+induction pointers (byte offset, regions, world, orientation, slot, control, handler; Thumb
+cannot reach those fields from one base), the draft gets one multiply per iteration instead,
+and jump2 cross-jumps two switch-case tails into the third. The ending `remaining` countdown
+is an empty loop in the ROM: `for (j = 0; j < child->handler.regionCount; j++) DEBUG_PRINT();`
+compiles to it. Not converged; the old unit's per-field pointer walk is what matches today.
+
+### PALETTE_EXTRACT_CHANNEL (StatusScreen_FadeAndExit): open, 3/1
+
+Rewrite (`pf_b.c`, 18/14): with all masks literal, loop.c neither strength-reduces nor
+reverses the inner loop (as in the ROM), but the ROM keeps 0x7C00 in sl from before the loops,
+so `blueMask` is a variable. Best: `bank = 0; buffer = p->buffer; blueMask = 0x7C00;` then
+`b = blueMask; b &= color; b = (b * factor) & 0x1F0000;` (`pf_io.c`, 3 ROM / 1 draft): the
+ROM ands into the reload copy of sl (`mov r0, sl; ands r0, r1; adds r1, r0, #0; muls`), the
+draft into color's register (`ands r1, r0`), one copy short. `AGBCC_NOTIE=87` does not change
+it (local-alloc/reload choice). Any form with the and written directly
+(`(color & blueMask) * factor`, `blueMask & color`, a `blue` temp set directly) makes loop.c
+strength-reduce and reverse the inner loop (20/20). Tried: mask u32/u16, b u32, color
+u16/u32, `b = color; b &= blueMask`, `factor * b`, `b *= factor; b &= ...` (7/5), a separate
+`blue` variable (3/1).
+
 ## Hand-off
 
 * Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
 * `tools/concessions.py`: 30 errors at start, 23 now.
 * SCALE_AXIS: open, see above.
 * SERIAL_QUEUE_TAIL, NAV_MESH_GET_NODE: MATCH.
-* Next: the rewrites (SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
+* SET_CHILD_SCRIPT, PALETTE_EXTRACT_CHANNEL: open, see above (PALETTE is 3/1).
+* Next: DUST_SAMPLE_ADDRESS (rewrite), then back
   to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
   extra step in a later branch (check with `scope.py FILE.c life N`).
