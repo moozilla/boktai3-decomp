@@ -123,7 +123,7 @@ async function play(target, flags) {
   const kept = evidence.match === true;
   const end = run.end;
   const entry = {
-    id: segment.id, title: segment.title, startFrame, endFrame: run.frames,
+    id: segment.id, title: segment.title, ...(segment.params && { params: segment.params }), startFrame, endFrame: run.frames,
     startPoll: head.readFrames.length, endPoll: run.readFrames.length,
     from: { scene: begin?.scene, story: begin?.story, life: begin?.player?.life },
     to: { scene: end.scene, story: end.story, life: end.player?.life, maxLife: end.player?.maxLife },

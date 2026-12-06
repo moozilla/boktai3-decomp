@@ -627,7 +627,10 @@ class Pilot {
   // destination and avoids all other known scene exits.
   *navigate(target, options = {}) {
     const avoid = this.observe().doors.map(d => d.name);
-    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...options, noPush: true, noBreak: true });
+    // `allowPush`/`allowBreak`: let the navigator push blocks or break
+    // crates in the way (lib.navigate plans the pushes from the terrain).
+    const { allowPush = false, allowBreak = false, ...rest } = options;
+    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak });
   }
 
   *face(target) {

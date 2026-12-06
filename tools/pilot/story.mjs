@@ -82,9 +82,10 @@ export function* untilControl(p, { ready = () => true, quiet = 90, limit = 30000
 }
 
 // Doors of the current scene whose conditions hold now and whose box is live.
+// (observe() lists each door box with its stage links.)
 export function liveDoors(p) {
   const boxes = new Set(p.lib.boxes().map(b => b.name));
-  return p.observe().doors.filter(d => d.allowed && boxes.has(d.box));
+  return p.observe().doors.flatMap(b => b.links ?? []).filter(d => d.allowed && boxes.has(d.box));
 }
 
 // Doors ranked by hops to `goal` scene (route-entrances.mjs over stages.json).
@@ -117,4 +118,71 @@ export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done =
     seek: { after: 60, frames: [8, 16] }, ...options });
   p.endFight(r.done);
   return r.done;
+}
+
+// Items the stage places now (conditions hold) that are not in the bags yet.
+export function openItems(p) {
+  return stageOf(p.scene).items.filter(it => it.x !== undefined && it.item >= 0 && !it.random &&
+    (!it.cond?.length || p.lib.conditionsAllow(it.cond)));
+}
+
+// Play room by room until goal(p): advance dialogue, clear enemies with the
+// lookahead, take the items the story's next setter room offers, and walk
+// the door whose route (stages.json, conditions as they hold now) reaches
+// the scene that raises the story to its next value.
+export const close = (p, range) => {
+  const at = p.position;
+  return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 128) : [];
+};
+
+export function* advance(p, { goal, rooms = 40, log = () => {}, fightFrames = 2400, clear = false, near = 320 } = {}) {
+  const failed = new Set(), visited = new Set(), tried = new Set();
+  for (let room = 0; room < rooms; room++) {
+    if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
+    if (goal(p)) return true;
+    const scene = p.scene, beat = nextBeat(p.story);
+    visited.add(scene);
+    log({ room: scene, story: p.story, beat, life: p.life });
+    if (clear && foes(p).length) {
+      const ok = yield* clearRoom(p, { frames: fightFrames });
+      log({ cleared: ok, left: foes(p).length, life: p.life });
+      if (goal(p)) return true;
+      if (p.scene !== scene) continue;
+    }
+    if (beat?.scene === scene) {
+      const item = openItems(p).find(it => !tried.has(`${scene}:${it.x},${it.z}`));
+      if (item) {
+        tried.add(`${scene}:${item.x},${item.z}`);
+        const r = yield* p.lib.collect(item.x, item.z, {});
+        log({ collect: item.item, x: item.x, z: item.z, done: r.done, reason: r.reason });
+        room--;
+        continue;
+      }
+    }
+    let doors = beat?.scene != null ? doorsToward(p, beat.scene, { failed, milestone: beat.value }) : [];
+    if (!doors.length || beat.scene === scene)
+      doors = liveDoors(p).filter(d => !failed.has(`${scene}:${d.box}`)).sort((a, b) => visited.has(a.scene) - visited.has(b.scene));
+    const door = doors[0];
+    if (!door) { log({ stop: 'no door', scene }); return false; }
+    log({ door: door.box, to: door.scene, hops: door.hops });
+    // Walk; an enemy that comes within `near` units stops the walk and is
+    // fought with the lookahead until none is that close, then walk on.
+    let r;
+    for (let leg = 0; leg < 8; leg++) {
+      r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
+      if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
+      const ok = yield* clearRoom(p, { frames: fightFrames, name: `scene ${scene} contact ${leg}`, done: q => !close(q, near + 120).length });
+      log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
+      if (!ok) break;
+    }
+    if (!r.reached && p.scene === scene && r.reason === 'no path' && !failed.has(`${scene}:${door.box}:push`)) {
+      // A first failure: try again letting the navigator push blocks.
+      failed.add(`${scene}:${door.box}:push`);
+      log({ retry: door.box, push: true });
+      room--;
+      continue;
+    }
+    if (!r.reached && p.scene === scene) { failed.add(`${scene}:${door.box}`); log({ failedDoor: door.box, reason: r.reason }); }
+  }
+  return goal(p);
 }

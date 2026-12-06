@@ -70,6 +70,160 @@
       "verifySeconds": 17,
       "coverage": 1696,
       "at": "2026-12-06T20:15:27.283Z"
+    },
+    {
+      "id": "story-5-scene-2705",
+      "title": "Story 5 in scene 2705",
+      "params": {
+        "goal": 5,
+        "scene": 2705,
+        "clear": true
+      },
+      "startFrame": 17962,
+      "endFrame": 20656,
+      "startPoll": 17946,
+      "endPoll": 20640,
+      "from": {
+        "scene": 2698,
+        "story": 2,
+        "life": 50
+      },
+      "to": {
+        "scene": 2705,
+        "story": 5,
+        "life": 50,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 2600,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2698,
+            0,
+            1625
+          ],
+          [
+            2705,
+            0,
+            975
+          ]
+        ]
+      },
+      "playSeconds": 6,
+      "verifySeconds": 20,
+      "coverage": 1825,
+      "at": "2026-12-06T20:20:07.312Z"
+    },
+    {
+      "id": "story-7",
+      "title": "Story 7",
+      "params": {
+        "goal": 7,
+        "scene": null,
+        "clear": false
+      },
+      "startFrame": 20656,
+      "endFrame": 24142,
+      "startPoll": 20640,
+      "endPoll": 24126,
+      "from": {
+        "scene": 2705,
+        "story": 5,
+        "life": 50
+      },
+      "to": {
+        "scene": 2712,
+        "story": 7,
+        "life": 50,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 3392,
+        "strikes": 3,
+        "connected": 3,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2705,
+            0,
+            473
+          ],
+          [
+            2712,
+            0,
+            2919
+          ]
+        ]
+      },
+      "playSeconds": 10,
+      "verifySeconds": 23,
+      "coverage": 1992,
+      "at": "2026-12-06T20:22:00.779Z"
+    },
+    {
+      "id": "story-8",
+      "title": "Story 8",
+      "params": {
+        "goal": 8,
+        "scene": null,
+        "clear": false
+      },
+      "startFrame": 24142,
+      "endFrame": 27845,
+      "startPoll": 24126,
+      "endPoll": 27829,
+      "from": {
+        "scene": 2712,
+        "story": 7,
+        "life": 50
+      },
+      "to": {
+        "scene": 2731,
+        "story": 9,
+        "life": 50,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 3601,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            2712,
+            0,
+            351
+          ],
+          [
+            2719,
+            0,
+            417
+          ],
+          [
+            2724,
+            0,
+            2166
+          ],
+          [
+            2731,
+            0,
+            667
+          ]
+        ]
+      },
+      "playSeconds": 12,
+      "verifySeconds": 26,
+      "coverage": 2094,
+      "at": "2026-12-06T20:23:09.786Z"
     }
   ]
 }

@@ -1,0 +1,26 @@
+import { advance, untilControl } from '../story.mjs';
+
+// The generic story segment: play room by room (tools/pilot/story.mjs
+// `advance`) until the story counter reaches GOAL (and, with SCENE, Django
+// has control in that scene). The parameters are part of the segment id, so
+// chain.json records exactly what was asked:
+//   GOAL=5 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs
+//   GOAL=8 SCENE=2724 CLEAR=0 ...   (CLEAR=1: clear every enemy in each room first)
+const goal = Number(process.env.GOAL);
+const scene = process.env.SCENE ? Number(process.env.SCENE) : null;
+const clear = process.env.CLEAR === '1';
+if (!Number.isInteger(goal)) throw new Error('Set GOAL to a story value');
+
+export default {
+  id: `story-${goal}${scene ? '-scene-' + scene : ''}`,
+  title: `Story ${goal}${scene ? ' in scene ' + scene : ''}`,
+  params: { goal, scene, clear },
+  *play(p) {
+    const log = e => process.stderr.write(JSON.stringify({ f: p.frame, ...e }) + '\n');
+    if (!(yield* untilControl(p, { log }))) return false;
+    p.beginSegment();
+    const done = q => q.story >= goal && (scene === null || q.scene === scene);
+    const ok = yield* advance(p, { goal: done, log, clear });
+    return ok && (yield* untilControl(p, { log })) && done(p);
+  },
+};
