@@ -66,6 +66,18 @@ void AgbRFU_SoftReset(void)
 
     REG_RCNT = 0x8000;
     REG_RCNT = 0x80A0; // all these bits are undocumented
+#ifdef UBFIX
+    // System_ShutdownAndSoftReset stops the adapter even when rfu_initializeAPI never ran:
+    // gSTWIStatus is NULL. Hardware reads timerSelect from BIOS open bus (0x5E traced on the
+    // ROM), so the "timer" is unused I/O at 0x04000278 whose reads return CPU open bus (the
+    // next opcode, 0x2811): the wait ends at once and the stores through NULL are dropped.
+    if (gSTWIStatus == NULL)
+    {
+        REG_RCNT = 0x80A0;
+        REG_SIOCNT = SIO_INTR_ENABLE | SIO_32BIT_MODE | SIO_115200_BPS;
+        return;
+    }
+#endif
     timerL = &REG_TMCNT_L(gSTWIStatus->timerSelect);
     timerH = &REG_TMCNT_H(gSTWIStatus->timerSelect);
     *timerH = 0;

@@ -24,6 +24,26 @@ s32 AgbRFU_checkID(u8 maxTries)
     if (REG_IME == 0)
         return -1;
     ieBak = REG_IE;
+#ifdef UBFIX
+    // gSTWIStatus is NULL when no wireless session was set up (see AgbRFU_SoftReset): hardware
+    // drops the stores, and the timer index read from BIOS open bus selects unused I/O whose
+    // open-bus reads (0x281F) end every wait at once.
+    if (gSTWIStatus == NULL)
+    {
+        Sio32IDInit();
+        maxTries *= 8;
+        while (--maxTries != 0xFF)
+        {
+            id = Sio32IDMain();
+            if (id != 0)
+                break;
+        }
+        REG_IME = 0;
+        REG_IE = ieBak;
+        REG_IME = 1;
+        return id;
+    }
+#endif
     gSTWIStatus->state = 10;
     STWI_set_Callback_ID(Sio32IDIntr);
     Sio32IDInit();
@@ -53,7 +73,12 @@ s32 AgbRFU_checkID(u8 maxTries)
 void Sio32IDInit(void)
 {
     REG_IME = 0;
+#ifdef UBFIX
+    // A NULL gSTWIStatus gives timer index 0x5E on hardware; ARM's shift by 94 is 0.
+    REG_IE &= ~((gSTWIStatus != NULL ? 8 << gSTWIStatus->timerSelect : 0) | INTR_FLAG_SERIAL);
+#else
     REG_IE &= ~((8 << gSTWIStatus->timerSelect) | INTR_FLAG_SERIAL);
+#endif
     REG_IME = 1;
     REG_RCNT = 0;
     REG_SIOCNT = SIO_32BIT_MODE;
