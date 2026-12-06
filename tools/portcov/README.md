@@ -92,9 +92,13 @@ any static save route. Start from the replay to reproduce the creator entry.
 
 Save new movies as JSON under `tools/portcov/recipes/`. Existing archive
 files keep this format. Every `keyRuns` entry is `[keyMask, videoFrameCount]`.
-Key masks use the low ten GBA key bits, with A at bit 0. Set `save` to
-`null` for power-on without a battery or use a bank battery reference
-`{"checkpoint":"0002","sha256":"…"}`. The optional `solarBaseline` in a
+Key masks use the low ten GBA key bits, with A at bit 0. Use a bank
+battery reference `{"checkpoint":"0002","sha256":"…"}`, or the erased
+EEPROM below for a new game. A `null` save leaves the initial storage
+implicit: mGBA backs it with 512 bytes of `FF` followed by zeros while the
+port erases all 8 KiB ([t77 first difference](../../notes/t77-first-difference_2026-12-02.md)),
+so a null-save replay earns no agreement credit. Only the historical
+`t77-implicit-intro-control` keeps it. The optional `solarBaseline` in a
 battery reference is the header adjustment made by Autopilot.
 Use `{"erased":true,"sha256":"…"}` to supply both engines with the same
 explicit EEPROM contents. This generates 8 KiB of `FF` bytes and checks
