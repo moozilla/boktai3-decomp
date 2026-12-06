@@ -49,7 +49,7 @@ bisection cheap (30 samples of EWRAM over 4,600 polls in one run).
 ## 2. The class: non-void functions that fall off the end
 
 `tools/port_fallthrough.py` compiles every game source with the port's flags and `-DUBFIX`
-and lists clang's `-Wreturn-type` findings. At the start of this run: 232 (the Hresvelgr
+and lists clang's `-Wreturn-type` findings. At the start of this run: 232 (measured; 213 after these fixes) (the Hresvelgr
 initializer among them). An explicit `return 0;` matched for none of them, so every fix is a
 `#ifdef UBFIX` block naming the inherited value.
 
@@ -89,7 +89,7 @@ on the port. No replay has shown it. Each needs its hardware r0 read from the RO
 result on one path), `SceneActorReaction_ResetFlaggedState` (1 on the last path),
 `MessageWindow_OpenFromScript`, `TextState_SetChoiceProcedures`, `sub_081F2B70`,
 `sub_08180850`, `sub_08109264`. Run `python3 tools/port_fallthrough.py` for the full list
-(212 findings left, most harmless as classified above).
+(213 findings left, most harmless as classified above).
 
 ## 4. The 198 port-only recipes
 
