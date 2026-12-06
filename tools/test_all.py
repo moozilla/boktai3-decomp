@@ -10,10 +10,14 @@ def main():
     suites = sorted({path.parent.relative_to(root).as_posix()
                      for tree in ('tests', 'tools', 'port')
                      for path in (root / tree).rglob('test_*.py')})
+    # The suites import capstone, pycparser and PIL, which only the project venv has
+    # (docs/SOURCE_LAYOUT.md); under a bare `python3` they fail at import or re-exec badly.
+    venv = root / 'build' / 'venv' / 'bin' / 'python'
+    python = str(venv) if venv.exists() else sys.executable
     failed = []
     for suite in suites:
         print(f'Running unittest discovery in {suite}', flush=True)
-        result = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', suite, *sys.argv[1:]],
+        result = subprocess.run([python, '-m', 'unittest', 'discover', '-s', suite, *sys.argv[1:]],
                                 cwd=root)
         if result.returncode:
             failed.append(suite)

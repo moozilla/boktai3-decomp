@@ -195,7 +195,11 @@ class Tree(unittest.TestCase):
                         text = path.read_text(errors="replace")
                         if "concession-ok" in text:
                             rel = path.relative_to(ROOT)
-                            problems += c.lint(text, rel, single_use=once, tree=c.literal_param_sites(rel, text))
+                            # the same literal-param finder as the command line (literal_param_sites
+                            # is the legacy inventory and misses calls through included helpers)
+                            params = c.literal_argument_sites(rel, text, ROOT)
+                            problems += c.lint(text, rel, single_use=once,
+                                               tree=c._annotation_sites(rel, text, params))
         self.assertEqual(problems, [])
 
 
