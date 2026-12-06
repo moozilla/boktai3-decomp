@@ -45,6 +45,7 @@
 //   unprobe             remove all probes; probes also work with trace off
 //   (env BOKTAI3_SAV=file.sav loads a battery save first)
 //   (env BOKTAI3_EXEC_ONLY=1 records executed addresses without ROM data reads)
+//   (env BOKTAI3_EXEC_BRANCHES=1 records only branch targets, at full speed; see h_setActiveRegion)
 //   mark NAME           start a new coverage segment: subsequent coverage is
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
 //   portcov-v3 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
@@ -369,6 +370,18 @@ static void note_exec(uint32_t pc) {
 	} else if (pc >= 0x02000000 && pc < 0x02040000) {
 		ewram_exec[(pc - 0x02000000) >> 1] |= bit;
 	}
+}
+
+/* BOKTAI3_EXEC_BRANCHES=1: record only the targets of PC writes (branches,
+ * calls, returns, exception entries and returns) and run traced frames at full
+ * speed instead of one instruction at a time. Every function entered by a
+ * branch is recorded with its Thumb/ARM bit, as in the full map; code reached
+ * only by running on from the previous instruction is not. Recording stops
+ * once the portcov comparison has finished, where a stepped trace stops. */
+static int exec_branches;
+static void h_setActiveRegion(struct ARMCore* c, uint32_t address) {
+	orig.setActiveRegion(c, address);
+	if (tracing && cov.status == COV_RUNNING) note_exec(address);
 }
 
 // "freeze" entries: rewritten before every frame
@@ -733,7 +746,7 @@ static int set_fast_tick(uint32_t entry) {
 static void run_frames(int n) {
 	for (int f = 0; f < n; ++f) {
 		for (int i = 0; i < nfreeze; ++i) poke(freezes[i].addr, freezes[i].size, freezes[i].val);
-		if (!tracing && !nprobes && !until_pc && !draw_trace_active() && cov.applied == cov.count &&
+		if ((!tracing || exec_branches) && !nprobes && !until_pc && !draw_trace_active() && cov.applied == cov.count &&
 		    (!tick_pc || fast_tick_pc ||
 		     (!tickdump_f && key_tick_pc && key_tick_pc == tick_pc + 6))) {
 			fast_tick_running = fast_tick_pc != 0;
@@ -906,6 +919,10 @@ int main(int argc, char** argv) {
 	cpu->memory.load16 = h_load16;
 	cpu->memory.load8 = h_load8;
 	cpu->memory.loadMultiple = h_loadMultiple;
+	if (getenv("BOKTAI3_EXEC_BRANCHES")) {
+		exec_branches = 1;
+		cpu->memory.setActiveRegion = h_setActiveRegion;
+	}
 #ifdef STUDIO_EXPERIMENTS
 	cpu->memory.store32 = h_store32;
 	cpu->memory.store16 = h_store16;

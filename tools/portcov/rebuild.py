@@ -366,6 +366,81 @@ def measure(recipe, cache, options, fresh, cached_only=False):
     return data, False
 
 
+class Reuse:
+    """Replays kept across port rebuilds that leave the code they ran unchanged.
+
+    A replay depends on the port only through the code it executes and the
+    module-wide rest: every unit's globals and declarations, all code outside
+    src/ (host, hardware model, adapters, hooks), the code table, link flags and
+    build tools (`units` and `module` in the trace manifest, port/build_game.py).
+    Units compile separately, so a src/ unit's code matters only if the replay
+    entered one of its functions; its static helpers run only from those. The
+    record stores the entered units' code digests; when the module digest and
+    all of them are unchanged, the earlier port and ROM results stand. Block
+    hits are stored per function and placed at the new build's block numbers.
+    `--fresh` replays everything.
+    """
+
+    def __init__(self, manifest, block_map):
+        units = manifest.get('units')
+        self.enabled = bool(units and manifest.get('module'))
+        if not self.enabled:
+            return
+        self.code = {name: digests[0] for name, digests in units.items()}
+        self.module = content_hash([], manifest['module'], sorted(
+            (name, digests[1], None if name.startswith('src/') else digests[0])
+            for name, digests in units.items()))
+        self.source = {entry['trace']: entry['source'] for entry in manifest['entries']}
+        self.ranges = {address: (start, count) for address, start, count in (block_map or {}).get('ranges', ())}
+
+    def path(self, key):
+        return WORK / 'reuse' / f'{key}.json.gz'
+
+    def store(self, key, data):
+        if not self.enabled or 'firstTicks' not in data or data.get('rom', {}).get('status') == 'error':
+            return
+        units = {self.source.get(trace) for trace, _ in data['firstTicks']}
+        if not units <= self.code.keys():
+            return
+        record = {k: v for k, v in data.items() if k not in {'battery', 'blockHits'}}
+        if hits := data.get('blockHits'):
+            bits = int.from_bytes(base64.b64decode(hits), 'little')
+            record['blocks'] = {str(address): hex((bits >> start) & ((1 << count) - 1))
+                                for address, (start, count) in self.ranges.items()
+                                if (bits >> start) & ((1 << count) - 1)}
+            # A block hit outside the entered units would mean a missed entry.
+            if not self.ranges or any(self.source.get(int(a)) not in units for a in record['blocks']):
+                return
+        record = {'module': self.module, 'data': record,
+                  'units': {u: self.code[u] for u in sorted(units) if u.startswith('src/')}}
+        atomic_write(self.path(key), gzip.compress(json.dumps(record, separators=(',', ':')).encode(), mtime=0))
+
+    def find(self, key, cache):
+        """The earlier measurement when no code it ran has changed, else None."""
+        if not self.enabled or not self.path(key).exists():
+            return None
+        try:
+            record = json.loads(gzip.decompress(self.path(key).read_bytes()))
+        except (OSError, ValueError):
+            return None
+        if record['module'] != self.module or any(self.code.get(u) != d for u, d in record['units'].items()):
+            return None
+        data = dict(record['data'])
+        if 'blocks' in data:
+            bits = 0
+            for address, value in data.pop('blocks').items():
+                if int(address) not in self.ranges:
+                    return None
+                start, count = self.ranges[int(address)]
+                bits |= int(value, 16) << start
+            data['blockHits'] = base64.b64encode(bits.to_bytes((bits.bit_length() + 7) // 8, 'little')).decode()
+        conformance = data.pop('conformance', None)
+        atomic_write(cache, gzip.compress(json.dumps(data, separators=(',', ':')).encode(), mtime=0))
+        if conformance:
+            data['conformance'] = conformance
+        return data, True
+
+
 def conform(recipe, data, cache, options, fresh, cached_only=False):
     """Run a recipe's targeted `*V1` observer on both engines after a matching replay.
 
@@ -637,6 +712,8 @@ def main():
     parser.add_argument('--through-tick', type=int, metavar='TICK',
                         help='with --only, stop archived movies after this zero-based recorded poll')
     parser.add_argument('--out', type=Path, default=Path('coverage'))
+    parser.add_argument('--digest', type=Path, metavar='JSON',
+                        help='also write every recipe result (no timings) here, to compare rebuilds')
     parser.add_argument('--compare', default='HEAD', metavar='REV',
                         help='committed ledger for the signed change in the evidence table')
     args = parser.parse_args()
@@ -686,32 +763,61 @@ def main():
     os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *mgba_libraries()])
     os.environ['PORTCOV_ROM_CACHE_READ'] = '0' if args.fresh else '1'
     os.environ['PORTCOV_ROM_TIMES'] = str((WORK / 'romtimes.log').resolve())
+    # Traced ROM runs record branch targets at full speed instead of stepping
+    # every instruction (harness h_setActiveRegion). Function entries are what
+    # the ledger reads from the execution map; romcache.mjs keys on the mode.
+    # BOKTAI3_EXEC_BRANCHES=0 steps every traced instruction as before.
+    branches = os.environ.get('BOKTAI3_EXEC_BRANCHES', '1') != '0'
+    os.environ.pop('BOKTAI3_EXEC_BRANCHES', None)
+    if branches:
+        os.environ['BOKTAI3_EXEC_BRANCHES'] = '1'
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
                     Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
                     TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs',
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
-    runtime = content_hash(dependencies, os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'))
+    environment = (os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'),
+                   *(['exec-branches'] if branches else []))
+    runtime = content_hash(dependencies, *environment)
+    port_files = {wasm, addresses, trace, block_map}
+    reuse = Reuse(manifest, read_json(block_map) if block_map else None)
+    portless = content_hash([p for p in dependencies if p not in port_files], *environment, bool(block_map))
     measurements = {}
     cached = 0
+    reused = 0
     replay_start = time.monotonic()
 
     def replay(cache, group):
+        nonlocal reused
         if STOP.exists():
             return group, None, False
-        data, cache_hit = measure(group[0], cache, options, args.fresh, args.cached_only)
-        data['battery'] = group[0].get('battery')
-        if group[0]['kind'] == 'movie' and 'recipe' in group[0]:
-            if targeted := conform(group[0], data, cache, options, args.fresh, args.cached_only):
+        recipe = group[0]
+        key = reuse_keys[cache]
+        record = None if args.fresh or args.cached_only else reuse.find(key, cache)
+        if record:
+            data, cache_hit = record
+            reused += len(group)
+        else:
+            data, cache_hit = measure(recipe, cache, options, args.fresh, args.cached_only)
+        data['battery'] = recipe.get('battery')
+        if recipe['kind'] == 'movie' and 'recipe' in recipe:
+            if record and 'conformance' in data:
+                pass
+            elif targeted := conform(recipe, data, cache, options, args.fresh, args.cached_only):
                 data['conformance'] = targeted
-        return group, data, cache_hit
+        if not record:
+            reuse.store(key, data)
+        return group, data, cache_hit or bool(record)
 
     # Start independent movies with the longest first to overlap ROM and port work.
     all_recipes.sort(key=lambda item: -sum(n for _, n in item[0].get('movie', {}).get('keyRuns', [])))
     groups = {}
+    reuse_keys = {}
     for recipe, paths in all_recipes:
-        groups.setdefault(cache_path(recipe, paths, runtime), []).append(recipe)
+        cache = cache_path(recipe, paths, runtime)
+        groups.setdefault(cache, []).append(recipe)
+        reuse_keys[cache] = cache_path(recipe, paths, portless).name.split('.')[0]
     try:
         with ThreadPoolExecutor(args.jobs) as workers:
             for future in as_completed([workers.submit(replay, key, group) for key, group in groups.items()]):
@@ -732,6 +838,13 @@ def main():
     if len(measurements) != len(all_recipes) or STOP.exists():
         print(f'Stopped after {len(measurements)} / {len(all_recipes)} recipes. Completed cache entries remain.')
         return 0
+    if args.digest:
+        # Per-recipe results, to compare two rebuilds (ignore `elapsed`).
+        atomic_write(args.digest, json.dumps({name: {
+            'elapsed': data.get('elapsed'), 'status': data['status'], 'kind': data.get('kind'), 'polls': data.get('polls'),
+            'firstTicks': data.get('firstTicks'), 'blockHits': data.get('blockHits'),
+            'rom': data.get('rom'), 'conformance': data.get('conformance')}
+            for name, data in sorted(measurements.items())}, sort_keys=True).encode())
     entered, agreed, blocks, replacements, evidence = calculate(
         funcs, measurements, read_json(block_map) if block_map else None, trace_entries)
     out = WORK / 'partial' if args.only else args.out
@@ -749,7 +862,7 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         for report in staging.iterdir():
             report.replace(out / report.name)
-    print(f'{len(measurements)} recipes, {cached} cached. {counts[0]:,} symbol functions entered, '
+    print(f'{len(measurements)} recipes, {cached} cached ({reused} reused across a port change). {counts[0]:,} symbol functions entered, '
           f'{counts[1]:,} with ROM agreement. Replay {time.monotonic() - replay_start:.1f}s, '
           f'total {time.monotonic() - start:.1f}s.')
     return int(any(data.get('rom', {}).get('status') == 'error' for data in measurements.values()))

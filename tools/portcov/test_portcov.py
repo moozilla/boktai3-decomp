@@ -22,6 +22,33 @@ from tools.assets import saves
 
 
 class LedgerTests(unittest.TestCase):
+    def test_reuse_needs_the_same_module_and_entered_code(self):
+        from port.build_game import ir_digests
+        self.assertEqual(ir_digests('@g = global i32 1\ndefine void @f() {\n  ret void\n}\n')[1],
+                         ir_digests('@g = global i32 1\ndefine void @f() {\n  unreachable\n}\n')[1])
+
+        def manifest(a='a1', b='b1', host='h1', data='d1'):
+            return {'module': 'm', 'entries': [{'trace': 10, 'source': 'src/a.c'}, {'trace': 20, 'source': 'src/b.c'}],
+                    'units': {'src/a.c': [a, data], 'src/b.c': [b, 'd2'], 'port/host.c': [host, 'd3']}}
+        blocks = {'ranges': [[10, 0, 3], [20, 3, 2]]}
+        moved = {'ranges': [[20, 0, 2], [10, 2, 3]]}
+        hits = base64.b64encode((0b101).to_bytes(1, 'little')).decode()
+        data = {'status': 'pass', 'firstTicks': [[10, 4]], 'blockHits': hits, 'rom': {'status': 'match'}}
+        stray = base64.b64encode((0b101 | 0b10 << 3).to_bytes(1, 'little')).decode()
+        with tempfile.TemporaryDirectory() as folder, patch.object(rebuild, 'WORK', Path(folder)):
+            rebuild.Reuse(manifest(), blocks).store('stray', {**data, 'blockHits': stray})
+            self.assertFalse(rebuild.Reuse(manifest(), blocks).path('stray').exists())
+            rebuild.Reuse(manifest(), blocks).store('k', data)
+            cache = Path(folder) / 'cache.json.gz'
+            self.assertIsNone(rebuild.Reuse(manifest(a='a2'), blocks).find('k', cache))
+            self.assertIsNone(rebuild.Reuse(manifest(host='h2'), blocks).find('k', cache))
+            self.assertIsNone(rebuild.Reuse(manifest(data='d9'), blocks).find('k', cache))
+            found, hit = rebuild.Reuse(manifest(b='b2'), moved).find('k', cache)
+            self.assertTrue(hit and cache.exists())
+            self.assertEqual(found['firstTicks'], [[10, 4]])
+            # Only the entered function's blocks were kept, at their new numbers.
+            self.assertEqual(int.from_bytes(base64.b64decode(found['blockHits']), 'little'), 0b101 << 2)
+
     def test_dark_loans_derivation_regenerates_both_copies(self):
         template = saves.read_sav(saves.TEMPLATE)
         original = {name: bytearray(saves.current(template)[name]) for name in saves.REGIONS}

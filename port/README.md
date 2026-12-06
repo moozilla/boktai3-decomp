@@ -155,6 +155,9 @@ VRAM, OAM and ROM, and loads runtime-supplied ROM bytes at `08000000`. wasm memo
 must span at least `0A000000` bytes (160 MiB); ordinary module data and its stack
 must live below `02000000`, outside the emulated hardware ranges. Reset clears
 RAM/devices and preserves ROM. Hardware address mirrors are not implemented.
+The game module (`port/build_game.py`) declares the full 4 GiB, so a wild address
+the original builds from an open-bus or null pointer reads zero instead of
+trapping; pages it never touches cost no resident memory.
 
 The native mapper requests each region without `MAP_FIXED` and rejects any
 mapping at the wrong address, so it never overwrites an existing host mapping.

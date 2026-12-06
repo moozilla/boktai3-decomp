@@ -24,6 +24,8 @@ function key(script, out, options) {
   field(process.env.PORTCOV_ROM_FINGERPRINT);
   const { save, coverage = false, render = true, keyTickPc } = options;
   field(JSON.stringify({ coverage, render, keyTickPc: keyTickPc ?? null }));
+  // The harness records branch targets instead of every instruction with this set.
+  if (process.env.BOKTAI3_EXEC_BRANCHES) field('exec-branches');
   field(fs.readFileSync(script));
   const expected = path.join(out, 'portcov-expected.bin');
   field(fs.existsSync(expected) ? fs.readFileSync(expected) : Buffer.alloc(0));
