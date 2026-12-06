@@ -49,9 +49,9 @@ creating them.
 
 ## Recipes (measured)
 
-One combined run of all twelve (`--only '^auto/staged-registry-'`): every recipe port pass,
+One combined run of all thirteen (`--only '^auto/staged-registry-'`): every recipe port pass,
 strict ROM match through the close, controls pass, credited `staged-on-both`;
-**49 functions newly credited** (all in C progress), 46 of them unentered before (the other
+**50 functions newly credited** (all in C progress), 47 of them unentered before (the other
 three: `SceneActorControl_ResetDirectionalAnimation`, `SceneActorAttachment_SelectCategory10Offsets`,
 `Mimic_UpdateDefeatBlink`). Per recipe, as attributed in the combined run:
 
@@ -69,6 +69,7 @@ three: `SceneActorControl_ResetDirectionalAnimation`, `SceneActorAttachment_Sele
 | `staged-registry-luns` | 0039 saved room | 17: 40676, 40666, 40656 | 2 |
 | `staged-registry-vorn` | 0032, reachability-vorn-hidden-recovery@4105 | 25: 57418; 1: 33086, 33085 | 2 |
 | `staged-registry-slimes` | 0047 saved room | 22: 29334, 29333, 29332 | 1 |
+| `staged-registry-crows` | 0042, pirate-island-guarded-skeleton-outcome@3875 (handler 6, hide, defeat only) | 19: 15497, 15495, 15494 | 1 |
 
 The shared registry and placement functions (16) land on whichever recipe the ledger attributes
 first (octopuses here); the class-specific ones include Mummy_UpdateHiddenRecovery/Revival/Dying
@@ -89,14 +90,18 @@ All monsters end at HP 0 except the 0013 Skeletons (199/190 to 1/1).
 * **Crows (Pirate Island 4683) stop the port at the first target reset** (handler 5 mode 1, poll
   4067): SceneActorTarget_ApplyResetCommand -> SceneActorRegistry_ResetRoute ->
   ProximityVolume_TranslateBounds, wasm memory access out of bounds (a NULL route as for the
-  Ghosts). No recipe; ROM side not checked. Crow_BeginScriptedAction stays open.
+  Ghosts). ROM side not checked. `staged-registry-crows` sends only handler 6
+  (Crow_BeginScriptedAction), hide and C12A.
 * **Bat with the movement setters (60FB, 4E22) stops the port** at poll 2450:
   SceneActorState_InvokePrimaryPhaseCallback -> SceneActorBehavior_DispatchPrimaryOrEnterState2
   -> Callback_InvokeActor on a NULL callback (`unreachable`). NULL-call class; the recipe drops
   the setters (`movement=False`). ROM side not checked.
 * **Mummy death not reached**: 7659 puts Mummies in their dying route phase with status 0x1000;
-  `Mummy_UpdateDying` waits for 0x1000 to clear and never reaches `Mummy_UpdateDeath` within 300
-  polls; C12A sets health 0 without a death sequence.
+  `Mummy_UpdateDying` moves to `Mummy_UpdateDeath` only when `group.field5C6` (counted down by
+  SceneActorRoute_UpdateTimedPhase) is <= 0 and status 0x1000 is clear. No function under
+  `src/scene/actor/registry` clears 0x1000 (RestoreActorDefaults copies the saved status but
+  also installs OnIdle, leaving the dying control); the clearer was not found. C12A sets health
+  0 without a death sequence.
 * **Roaming Object damage**: `RoamingObject_OnDamage` is reached only through
   `Player_UpdateGrabMotion` -> `PlayerGrab_Hit` (Dark Trance "Dark Fang", actionMode 1,
   tetherMode 12). A 0063 attempt (Select+L, L, then direction+B taps; observer
@@ -105,8 +110,7 @@ All monsters end at HP 0 except the 0013 Skeletons (199/190 to 1/1).
 ## Open (next group)
 
 1. Mummy death: find who clears status 0x1000 (likely the hit/stagger path) or kill a Mummy with
-   the sword in 0015 after the prefix; Crow_BeginScriptedAction needs a crow whose reset does not
-   touch a NULL route (send only handler 6).
+   the sword in 0015 after the prefix (ordinary play reaches it, the registry path does not).
 2. Roaming Object Dark Fang: needs Black Django with dark energy (the trance requirements); find
    a bank save with Django's dark form available.
 3. Destroy callbacks with arguments (TextSequence 4DDF, Dark Generator panel B3D1) and the menus
