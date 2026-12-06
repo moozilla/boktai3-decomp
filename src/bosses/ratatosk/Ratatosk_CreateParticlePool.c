@@ -18,4 +18,8 @@ struct ParticlePool *Ratatosk_CreateParticlePool(void)
         }
         return pool;
     }
+#ifdef UBFIX
+    // falls off the end only when Task_Create failed; r0 still holds its NULL on hardware
+    return 0;
+#endif
 }
