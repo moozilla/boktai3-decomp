@@ -1,0 +1,441 @@
+# Bugs in the original game
+
+Tags: #bugs #glitch #hardware
+
+A running catalog of bugs in the shipped Boktai 3 ROM (U33J, SHA-1 `2651c5e6…`), kept for
+speedrunners, glitch hunters and port authors. It lists what the original code does wrong,
+what the GBA actually does when it happens, and whether ordinary play can get there.
+
+**What counts.** Behavior of the original code that its authors plainly did not intend:
+undefined return values, reads and writes through NULL or wild pointers, calls through bad
+pointers, buffer overflows, shifts and divisions out of range, uninitialized data, logic
+errors, and dead or unreachable code worth knowing about. **Not here:** differences between
+the source port and the ROM that are the port's fault (those go in the lane's note), and
+matching concessions. A bug that the GBA happens to resolve harmlessly still belongs here when
+another engine (the port, an emulator, a native build) would behave differently: it is the
+kind of thing that desyncs replays and TAS movies between emulators.
+
+**How to add an entry.** Give it the next free ID of its class, add a row to the summary table
+and a section with the fields below. Name the function exactly as in `symbols/functions.csv`,
+in backticks, with its address after it; `python3 tools/buglist.py` checks every such pair (it
+runs in `tools/test_all.py`), so renames do not rot this file. Keep **verified** (measured on
+the ROM: a harness probe, a `watch`, a replay, a RAM dump) apart from **inferred** (read from
+the code). Say "unknown" rather than guess.
+
+Fields per entry: function and address; what the code does; what happens on the GBA (the
+value read or written, when known); how to trigger it; whether ordinary play reaches it, with
+the evidence (recipe, note, emulator run); exploit potential.
+
+**Reachability.** *yes*: ordinary play from a normal save reaches it (recipe or replay named).
+*staged only*: seen only with a staged script block (a synthesized command or argument no
+shipped script sends). *no*: shown unreachable from shipped code and data. *unknown*: not
+established either way.
+
+**Hardware values.** A read through NULL on the GBA returns the BIOS's last prefetched opcode
+(GBATEK: E55EC002 after an interrupt returns, E3A02004 after a system call), the byte or
+halfword at `address & 3`. Stores below 00004000 are dropped (BIOS ROM). A read of an unmapped
+address returns the CPU's own prefetch (for Thumb code in ROM, the halfword at the load + 4).
+The values below come from mGBA 0.10.5, which models these the GBATEK way; none was measured on
+a real console.
+
+## Summary
+
+| ID | Function | Address | Class | Reachable in shipped play | Exploit potential |
+|---|---|---|---|---|---|
+| U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
+| U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
+| U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
+| U4 | `MessageWindow_SetBounds` and 8 more script commands | 08030F20 | undefined return | yes, result never read | none |
+| U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
+| N1 | `Inventory_GetItemUseCondition` | 0816CEA0 | out-of-range read | yes (verified) | none: the result is ignored |
+| N2 | `TerrainOverlay_Update` | 08003C20 | stale pointer (use after free) | yes | unknown |
+| N3 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | NULL read | yes | unknown: deterministic spider route choice |
+| N4 | `Anim_SetSequence` (with `Vanargand_UpdatePartAnimation`) | 08220C8C | NULL then unmapped read | yes | unknown |
+| N5 | `AgbRFU_SoftReset` and the wireless stop path | 08244010 | NULL read | yes (verified) | none |
+| N6 | `SceneHud_CanOpenSecondarySelection` | 08168E38 | NULL read | yes | none |
+| N7 | `Hud_DrawEnergyMeter` and 18 more | 08164480 | NULL reads and writes | yes | none known |
+| N8 | `SceneActorRoute_UpdateWaitPhase`, `Route_GetCurrentPointNodeId` | 08130E60 | NULL read | staged only | unknown |
+| N9 | `Path_GetPointData` | 0821E76C | NULL read | staged only | unknown |
+| N10 | `ProximityVolume_TranslateBounds` | 0821FD3C | wild writes | staged only | none: stores land in BIOS or unmapped space |
+| N11 | `Otenko_EnterProjectedIdle` | 081D07D8 | NULL read | staged only | none |
+| N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
+| N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
+| C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
+| O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
+| A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
+| A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
+| I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
+| D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
+| D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
+| D3 | 750 functions never called | | dead code | no | none |
+| L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
+| L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
+
+## Undefined return values
+
+A non-void function that ends without `return` hands its caller whatever is left in r0. The
+decomp keeps the original form and writes the value the GBA leaves under `#ifdef UBFIX`
+(`grep -rn UBFIX src`; `tools/port_fallthrough.py` lists the class).
+
+### U1. `TetherRing_IsTetherNearby` (08051B70): the ring is a square
+
+* **Code.** Tests whether the tether (the coffin being dragged) is near a tether ring: returns 0
+  when `|dx| > 127` or `|dz| > 127`, 1 when `dx*dx + dz*dz <= 16383`, and otherwise falls off
+  the end.
+* **GBA.** r0 still holds the result of `TetherActor_GetPosition`, a non-NULL EWRAM pointer, so
+  the caller sees "nearby". The test is therefore a 255 x 255 square: in its four corners (both
+  `|dx|` and `|dz|` about 91-127) the circle test fails and the function still says yes.
+  Diagonal reach is about 180 units instead of 128.
+* **Callers.** `TetherRing_TickActive` (entering the ring runs the ring's enter script, the
+  palette blend and sound 0x198; leaving runs the leave script) and
+  `TetherRing_InitializeFromScript`. `WarpCircle_IsTetherNearby` and `FloorTrap_IsTetherNearby`
+  do not share the bug (both return on every path).
+* **Reachable.** Yes. Returning 0 here desynced the port from the ROM in scene 3148 at t77
+  tick 263,558 (ordinary new-game replay), so the corner path runs in normal play.
+* **Potential.** Low to moderate, unverified: a ring counts the coffin as inside from a corner,
+  which may save positioning. No on-screen demonstration has been captured; to show one, put
+  the tether at about (100, 100) from a ring emitter and probe r0 at 08051BCE (expect a 0200xxxx
+  pointer, not 1). Source: `notes/unintended-behavior-catalog.md`.
+
+### U2. `Ivy_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
+
+* **Code.** A color-phase callback that sets up the color ramp and installs the next phase; it
+  never writes a return value.
+* **GBA.** r0 is still its argument `p` (0200F224 in the measured run).
+  `Ivy_WaitForPrimaryActionCompletion` (080F26B0) tests the low byte (0x24), nonzero, so the
+  first step already reports the pulse complete.
+* **Effect.** The Sword monster's warning pulse is half as long as the code intends: on the
+  ROM its dash starts 40 polls earlier than with a clean 0 (`notes/ledger-rebuild-3_2026-12-06.md`
+  section 2, harness `watch 200ff74:4`, frame 1940, `strb` at 080F26D4).
+* **Reachable.** Yes, every time (deterministic). Measured on `staged/DB8D` (Sword created by a
+  staged block); the Sword is created in shipped play by scene 4649. The Ivy child objects
+  (`src/monsters/ivy/child_group.c`) install the same callback; their effect was not traced.
+* **Potential.** None known: this is the timing every player has seen.
+
+### U3. `FeatherEffectPool_ClipScatterPath` (08128D24): feather scatter test
+
+* **Code.** Walks terrain cells from a source cell to a target; returns 1 when a wall or rise
+  is hit, and falls off the end when nothing is in the way.
+* **GBA (inferred from the disassembly).** At the normal loop exit r0 holds the last
+  `TerrainModifiers_FindCellOverride` result: NULL (the intended 0) unless the cell has a
+  terrain override, in which case the caller `FeatherEffectPool_SpawnGroundScatter` drops that
+  feather spot. When source and target are the same cell, r0 is whatever the BIOS `CpuSet`
+  call left (not measured).
+* **Reachable.** Yes wherever feathers scatter (inferred). **Potential.** None: cosmetic.
+
+### U4. Script commands with no return value (result never read)
+
+Each is a GCL command whose C does not return a value; the script VM stores r0 as the
+command's result. Shipped scripts never read these results: the 27 commands that shipped
+scripts use as operands (`{ command KEY }`, the only form that reads the result) all return a
+value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shipped play.
+
+| Function | Address | Value left on the GBA |
+|---|---|---|
+| `MessageWindow_SetBounds` (via 930F) | 08030F20 | 08030F91 (measured, staged) |
+| `TextState_SetString` (via FEA2) | 08032CD4 | 020034AC (measured, staged) |
+| `TriggerManager_DestroyAllOfType` (via 90B4) | 08008950 | 0200F594 (measured, staged) |
+| `Trigger_MoveDropsByItem` (via FD86) | 0800899C | 0200F594 (measured, staged) |
+| `Inventory_RemoveAllItemsOfKindFromScript` | 0822CFD0 | last `Inventory_RemoveItem` result |
+| `ScriptUtility_SetPauseLatch` | 08056D24 | the caller's r0 |
+| `GameState_HasEquipmentFromScript` | 0822E530 | 0 (the failed `Script_SeekToKeyword` result: correct by luck) |
+| `Script_ConsumeOptionalKeywordValue` (A7CE, void) | 081D53A0 | 082255A7 (left by `Script_InvokeRegistryCommand`) |
+| `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
+
+Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
+
+### U5. Creators and initializers that fall off (harmless on the GBA)
+
+About 20 object initializers (plus a few commented one by one) end without `return`; their creators kill the object when the
+result is `< 0`. On the GBA r0 is left over from the last call (a ROM or RAM address or a small
+positive value), never negative, so every object survives. Another 17 factories fall off only
+when `Task_Create` returned NULL, where r0 is already 0. `grep -rn "creator only tests" src`
+and `grep -rn "only when Task_Create failed" src` list them. Worth knowing because a compiler
+that does not keep r0 breaks them: the port killed `Hresvelgr_InitializeProjectilePool`'s pool
+at creation, so the Hresvelgr boss never dropped impact projectiles and its random travel
+targets shifted (`notes/port-differences_2026-12-06.md` section 1). Notable members:
+`Hresvelgr_InitializeProjectilePool` (081A4DF0, r0 from `Anim_SetKeyframes`),
+`MuspellHead_InitializeFromScript` (0820212C), `ModifierMenu_CreateTextWindows` (080413E0,
+r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller reads it),
+`Wireless_EnqueuePacket` (08224E0C, `CpuSet`'s leftover), `ColliderSprite_Destroy` (082323DC).
+
+## NULL, wild and out-of-range reads and writes
+
+### N1. `Inventory_GetItemUseCondition` (0816CEA0): empty item slot, index -1
+
+* **Code.** `(gUnk_08E61280[index * 8] & 0xF0) >> 4`, the item's use condition.
+* **GBA (verified).** Confirming an empty bag slot passes item -1; the load at 0816CEA6 reads
+  halfword 282F from 08E61270, 16 bytes before the table: condition 2 (life below maximum).
+* **Trigger.** Item bag from San Miguel (checkpoint `0007.sav`), Use, move down three rows in
+  the first column (down from the bottom row wraps to the top), up to the empty bottom slot,
+  A. Replay: `tests/glitch/empty-item-use.txt`.
+* **Reachable.** Yes. **Potential.** None: the confirm handler also rejects the empty ID
+  before opening the prompt; inventory, life and screen were identical before and after.
+
+### N2. `TerrainOverlay_Update` (08003C20): a destroyed body stays in the overlay
+
+* **Code.** Walks the terrain overlay's actor table; an entry is not removed when its body is
+  unregistered.
+* **GBA (verified once).** After `Armor_Destroy` (0818ADB4) unregistered the Bronze Armor's body
+  in scene 2803, the reward reused its storage; at 08003D00 the ROM kept the stale body in r4
+  and read 800010E0 as its sprite pointer (an unmapped mirror of the BIOS area).
+* **Reachable.** Yes: an ordinary autopilot run through the Bronze Armor reward
+  (`notes/autopilot-continuous_2026-11-26.md`). The port, which traps there, skips stale
+  entries under `UBFIX` and then matched the ROM to the seal chamber.
+* **Potential.** Unknown. What the overlay draws for the stale entry on the GBA was not traced.
+
+### N3. `Spider_SelectRouteEntryAwayFromTarget` (080A4798): spider with no target
+
+* **Code.** Aims away from `tracking.target`, which is NULL when it runs from
+  `Spider_ApproachRouteProbe` (080A2F2C) or `Spider_UpdateLandingMotion` (080A2AEC).
+* **GBA (verified).** `target->position.x` and `.z` read 0000000C and 00000010: 0xC002 both
+  (low half of E55EC002), every time, in a harness probe of room 3498's spiders. The spider
+  therefore aims away from the fixed point (-16382, -16382), not from the player.
+* **Reachable.** Yes (room 3498). **Potential.** Unknown; the choice is deterministic, which
+  could make spider routes predictable. Source: commit `57c1467e01`.
+
+### N4. `Anim_SetSequence` (08220C8C): animation with NULL data
+
+* **Code.** With `data` NULL it reads `entry->offset` from address 6 (E55E), then reads the
+  frame command at 0000E55E (the inlined DisplaySequence_ReadCommand).
+* **GBA (verified).** 0000E55E is unmapped: the CPU's prefetch, 4008 (probe 08220D02), so the
+  frame weight is 8. Same in `Vanargand_UpdatePartAnimation` (081A72E8): reads at
+  0000E55E-E6DC give 8228, 4010, 4010, 4008 (`notes/ledger-rebuild-3_2026-12-06.md` section 4).
+* **Reachable.** Yes: `b29` poll 1951 (ordinary); `bank0085-dream-strike` poll 15945 (ordinary).
+* **Potential.** Unknown. The values are fixed opcodes, so the effect is deterministic on hardware.
+
+### N5. `AgbRFU_SoftReset` (08244010): soft reset with no wireless session
+
+* **Code.** `System_ShutdownAndSoftReset` (08224FA4) stops the wireless adapter even if
+  `rfu_initializeAPI` never ran, so `gSTWIStatus` is NULL.
+* **GBA (verified).** `timerSelect` reads 0x5E (latch byte), so the "timer" is unused I/O at
+  04000278 whose reads return the next opcode (2811) and the wait ends at once;
+  `AgbRFU_checkID` (08248284) reads 0xA0 after the SWI and gives up after 64 tries;
+  `STWI_poll_CommandEnd` (08244174) reads `sending` = 0x02 and does not wait;
+  `Sio32IDInit` (08248338) clears no timer interrupt. Stores through NULL are dropped.
+* **Trigger.** Any soft reset (for example No after a game over) without a wireless session.
+* **Reachable.** Yes (`pilot-vanargand-head-chase-quit`, bank 0071;
+  `notes/port-differences-2_2026-12-06.md` section 1). **Potential.** None.
+
+### N6. `SceneHud_CanOpenSecondarySelection` (08168E38): field read before the NULL test
+
+* **Code.** Reads `owner->actionMode` and only later tests `owner` for NULL.
+* **GBA (verified).** Reads 00000418: 02 (probe 08168E4C), not 6, so the code falls through to
+  the NULL test and returns 0, the intended answer.
+* **Reachable.** Yes (83,417 reads in five ordinary recipes, first `b29` poll 7305).
+  **Potential.** None.
+
+### N7. Other NULL accesses in ordinary play with no known effect
+
+From the wild-access scan (`notes/port-differences-3_2026-12-06.md` section 4: seven long
+ordinary recipes and the 31 staged ones). Reads see the BIOS latch, stores are dropped; with
+that model the port agrees with the ROM everywhere these run.
+
+| Function | Address | Access | First seen |
+|---|---|---|---|
+| `Hud_DrawEnergyMeter` | 08164480 | ld 00000418, 00000020 | t77 poll 136715 |
+| `Hud_DrawWarningMeter` | 08164864 | ld 00000457 | t77 poll 136715 |
+| `ActionRecord_CopyFromEntry` | 0822D764 | ld 00000000-0C | all 38 recipes, poll 1398 |
+| `Player_EvaluateItemStatA` | 08159030 | ld 00000000 | all 38, poll 1398 |
+| `Player_InitVisualState` | 0813D34C | st 00000006, 0000000C | all 38, poll 1398 |
+| `m4aSoundInit` | 0822FE60 | st 0000000B, 00000018 | boot |
+| `m4aMPlayStop` (and `MPlayStart`, `m4aSongNumStop`) | 082307A8 | ld 00000000, 00000034 | all 38 |
+| reverse-resistance code in `src/player/player_visuals.c` | | ld and st 00000452-55 | 21 recipes |
+| `Task_Kill` | 0821A0C0 | ld and st 00000012 | t77 poll 514 |
+| `SceneDistance_ClearLinkedEntry` | 081F33F0 | st 00000DF0 | ratatosk-pile-driver poll 13654 |
+| `FrameDisplay_GetCompactFrameIndex` | 08160380 | ld 00000000 | ratatosk-pile-driver poll 2068 |
+| `Shadow_UpdateTerrain` (with ShadowTerrain_CellIndex) | 08013458 | ld 00000000-04 | t77 poll 634468 |
+| `ActorSprite_InitPartDrawings` | 0811C9F8 | ld 00000044 | b29 poll 12751 |
+| `Dog_LeapTowardTarget` | 080E1A28 | ld 00000000 | b29 poll 37502 |
+| `SceneActorTarget_ResetContactResponse` | 0807F4B8 | ld 00000008 | b29 poll 46261 |
+| `Terrain_FindBoxesById` | 0821E104 | ld 00000000, 0E, 1A | b29 poll 9045 |
+| `ScrollingBackground_Initialize` | 0800266C | ld 00000000 | 1 hit |
+| `SceneEffectQueue_UpdateEffects` | 08199094 | ld 00000002 | 300 hits |
+| `SceneActorAnimation_SelectDirectionalEntry` | 08076034 | ld 00000008-0D | staged-registry-bat (staged) |
+| `Nav_IsPositionInMesh` | 0821F204 | ld 00000004 | 1 hit |
+
+**Potential.** None known. Each is a candidate for a closer look: a read whose result steers
+game logic would make the outcome depend on the BIOS latch, which an interrupt landing at the
+wrong moment can change (E3A02004 after a SWI instead of E55EC002).
+
+### N8. `SceneActorRoute_UpdateWaitPhase` (08130E60) and `Route_GetCurrentPointNodeId` (0821E7E4): actor without a home route
+
+* **GBA (verified, staged).** With `homeRoute.point` NULL they read `point->attributes`
+  (address 6) and `point->nodeAndFacing & 255` (address 4); the ROM loads 02 (probe 0821E7E8)
+  and waits two frames before advancing the route.
+* **Trigger.** A Mummy created by a staged block with no home route (staged 6913).
+* **Reachable.** Staged only. **Potential.** Unknown. Source:
+  `notes/staged-actor-scenarios_2026-12-06.md`.
+
+### N9. `Path_GetPointData` (0821E76C): route id past the room's routes
+
+* **GBA (verified, staged).** A Ghost's restore handler (handler 0, via
+  `Path_GetPointPositionById`) asks for route 248 (and 104) in a room with 5 routes;
+  `Path_GetDefinition` returns NULL and `definition->pointOffset` reads E55E, so the point data
+  is taken from 0203EC66 (`notes/port-differences-3_2026-12-06.md` section 1).
+* **Reachable.** Staged only (`staged-registry-ghosts` with handler 0). **Potential.** Unknown.
+
+### N10. `ProximityVolume_TranslateBounds` (0821FD3C): writes through a route that is not there
+
+* **GBA (verified, staged).** `SceneActorRegistry_ResetRoute` (0807171C) passes a Crow's
+  `group.route`, which a Crow does not have; the three Crows give FFFFFFFF, 003DAB64 and
+  00113024. The halfword stores (`route->status = 0`, `route->mesh = 0xff`, ...) land in the
+  BIOS or unmapped space and are dropped.
+* **Trigger.** Target reset (handler 5) on a Crow, Pirate Island 4683.
+* **Reachable.** Staged only (`staged-registry-crows`). **Potential.** None (the stores vanish).
+
+### N11. `Otenko_EnterProjectedIdle` (081D07D8): NULL camera
+
+* **GBA (verified, staged).** Adds `gSceneCamera->x` (read at 081D07F8); the camera panel exists
+  only in the best ending's Coffin Bike scene. Elsewhere it reads the latch word and places
+  Otenko far off (x 25922).
+* **Reachable.** Staged only: procedure 6316 always runs in that scene. **Potential.** None.
+
+### N12. `BgGfx_LoadTilemap` (08216584) and `FloorTrapPool_FindByName` (081081F0): BIOS word as a pointer
+
+* **GBA (verified, staged).** A NULL read returns E55EC002, which these functions then use as a
+  pointer; the reads at E55EC002-E55EC112 return CPU prefetch (BgGfx: 4020, 1960, 18E0, 1960,
+  3701; `FloorTrapPool_IsReadyFromScript` (081082A8): 0049).
+* **Reachable.** Staged only (`staged-effect-object-destroys`, `staged-scene-queries`).
+  **Potential.** None.
+
+### N13. `TutorialOtenko_BeginFadeAnimation` (081E51A4): a missing script operand
+
+* **GBA (verified, staged).** Commands 7F67 and 7F44 (`TutorialOtenko_BeginReverseFadeAnimation`,
+  081E5264) read a positional operand; without one `Script_GetPc` (0821AB18) returns 0 and
+  `Script_DecodeOperand` (0821A6F0) decodes the BIOS at 00000000 (resource 32).
+* **Reachable.** Staged only: shipped scripts pass the resource, and replays of seven long
+  ordinary recipes decode no missing operand (`notes/port-differences-2_2026-12-06.md`
+  section 3). **Potential.** None.
+
+## Calls through bad pointers
+
+### C1. `SceneActorRegistry_SetMovementMode` (08070070): movement setters on a Bat
+
+* **Code.** Commands 60FB (`SceneActorRegistry_SetScriptActorMovementMode`, 08070A40) and 4E22
+  (`SceneActorRegistry_SetMovementModesFromScript`, 08070A90) set a movement mode; mode 1 puts a
+  Bat into chase state 12, and its callback table has no entry 12.
+  `SceneActorBehavior_DispatchPrimaryOrEnterState2` (08131B40) then calls
+  `Callback_InvokeActor` (0824923C) with the value past the table.
+* **GBA (verified in mGBA).** `bx` to 0000000C (mode 1) or 00000004 (mode 0): the CPU runs the
+  BIOS vectors in ARM state, the HLE BIOS returns into garbage, reaches the reset vector and
+  jumps to 08000000. `AgbMain` is entered 15,378 times in 600 frames and the game never polls
+  input again (a reboot loop). A real BIOS runs its own abort handler; not measured, but the
+  game state is lost either way.
+* **Trigger.** Staged block at poll 2449 of bank 0019's saved room
+  (`tools/portcov/tests/bat_movement_crash.json`).
+* **Reachable.** Staged only. Whether any shipped script sends 60FB or 4E22 to a Bat was not
+  checked (`tools/assets/gcx.py dis` over the procedures that name a Bat would answer it).
+* **Potential.** A crash. If a shipped path exists, it is a reset or freeze, not code execution.
+
+## Buffer overflows
+
+### O1. `ScriptPrompt_ResetDisplay` (081E0818): unbounded copy into a 32-byte stack buffer
+
+* **Code.** Copies the prompt's `-t` title text into `u8 text[32]` on the stack with
+  `while (*src)`, after a 2-byte prefix and before a 2-byte suffix: a title longer than 27 bytes
+  overwrites the stack frame (28 or more leave no terminator; more than 28 write past `text`).
+* **GBA (verified, staged).** With the long text 9969 as title and the description shown (`-p 1`)
+  the ROM returns to 7802BE02 (`Jumped to invalid address`) and never reaches the scheduler.
+* **Reachable.** No: no shipped script creates the prompt (A67B, `ScriptPrompt_Create`, and its
+  settings CC8D have no caller in the script image). Source:
+  `notes/staged-frontier-4_2026-12-06.md` "Findings".
+* **Potential.** None in shipped play. In principle a controlled title overwrites the saved
+  return address (code execution), but no way to choose the title from play is known.
+
+## Arithmetic
+
+### A1. `ActorController_UpdateDecayingVelocity` (0818351C): shift by 32 or more
+
+* **Code.** `20 >> (actionCounter >> 1)`; from `actionCounter` 64 the shift count is 32 or more,
+  undefined in C.
+* **GBA (verified).** Register shifts use the count's low byte; 32-255 give 0 for `asr` of a
+  positive value. Probe at 0818353A: count 0x20, result 0, so the velocity ends at 0 as intended.
+* **Reachable.** Yes: Cloud Armor's second loop (kind 5) and the Black Knight (kind 11), through
+  `Armor_UpdateFacingActionSequence`. Measured on `staged-armor-t5-cloud` and `-t11-knight`.
+* **Potential.** None on the GBA. Any engine that masks the count to 5 bits (x86, wasm) moves the
+  Armor 20 units per frame instead: a desync source for ports and some emulators' recompilers.
+  Source: `notes/port-differences-4_2026-12-06.md` section 1 (branch `claude/wk-diff4`).
+
+### A2. `Kuro_UpdateJumpToTarget` (081D1E78): BIOS `Div` by zero
+
+* **Code.** `duration = round(Sqrt(-200 * (target.y - start.y)) / 10)`, then
+  `Div(ticks * dx, duration)` each update. A target at Kuro's own height gives duration 0.
+* **GBA.** mGBA's HLE `Div` returns the numerator's sign (1 for 0/0) and Kuro ends at x/z
+  1377/1025 from 1376/1024 (verified in mGBA). The real BIOS loops forever when the numerator's
+  absolute value exceeds 1 (GBATEK), so on a console the game would freeze once `ticks * dx` exceeds 1
+  in absolute value, the second update when Kuro moves sideways (inferred, not measured). A target above Kuro makes the `Sqrt`
+  argument wrap to a huge value: a very long jump (inferred).
+* **Trigger.** Command 42 (state 22) with target y equal to Kuro's y
+  (`tools/portcov/tests/kuro_level_jump.json`, branch `claude/wk-diff4`).
+* **Reachable.** Staged only: no shipped script sends command 42. **Potential.** None in shipped play.
+
+## Uninitialized data
+
+### I1. Struct padding copied from the stack
+
+* **Code.** `Sword_InitAttackComponents` (080F6F90), `Otenko_CreateFromScript` (081D0C04) and
+  `Mummy_InitCollision` (080D7EA0) fill a 3-halfword position or offset in a 4-halfword local
+  struct and copy the whole struct into the object; the fourth halfword is never written.
+* **GBA (verified).** Stack leftovers land in the object: Sword task + 0x1E2 / 0x1EA (0200,
+  6108), Otenko + 0x6E, + 0x11E, + 0x242 (FFFF), Mummy `colliderB.offset.pad` (0200).
+* **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
+  found, and patching them on the port changed nothing downstream.
+
+## Dead code and unreachable states
+
+### D1. `BatFlock_CreateTask` (080111A8): the bat flock is never created
+
+Command E534 creates a flock of bats with its own movement states. No shipped script contains
+E534, and even a created flock could not be commanded: `BatFlockBats_DispatchCommands`
+(0801037C) handles kind-10 scene messages of types 0, 1, 2 and 11, while the 122 kind-10
+messages in the shipped event scripts use types 6-13 except 11, and no C code sends kind 10.
+So `BatFlockBats_StartStraightAdvance`, `BatFlockBats_StartLaunch`, `BatFlockBats_StartConvergence`
+and `BatFlockBats_StartActorChase` cannot run. Cut content, likely. Sources:
+`notes/staged-frontier_2026-12-06.md`, `notes/staged-frontier-2_2026-12-06.md`.
+
+### D2. `TextSequence_OnDestroy` (081D7290): unreachable phase
+
+It is entry 4 of the text sequence's phase table, but `TextSequence_SetState` (081D70C4) is only
+ever called with 0-3, and the task's destroy callback is `TextSequence_ReturnZero`.
+
+### D3. 750 functions that nothing calls
+
+No `bl`, no pointer word and no C caller anywhere in the ROM: 28 library units (libgcc 17,
+m4a 11), 16 link/serial library pieces, and about 700 pieces of game code (getters such as
+`Solar_IsEnabled` and `SunClock_GetSunriseHour`, four ScriptActor commands missing from every
+command table, unused singleton resets). Probably debug-only callers compiled out.
+`notes/staged-frontier-4_2026-12-06.md` "The never-called class".
+
+## Logic bugs
+
+### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
+
+* **Code.** At midnight it increments the day and carries into the next month when
+  `day >= Clock_DaysInMonth(year, month)`; the test should be `>`. So the night before a month's
+  last day rolls straight to day 1 of the next month (and recomputes the weekday).
+* **GBA (verified).** January 30 23:59:59 becomes 2025-02-01 (Saturday) for one input tick;
+  the next RTC resync (`Clock_SyncFromRtc`, 08229380, requested every in-game minute) restores
+  January 31 (Friday). A January 29 control advances normally.
+* **Trigger.** Cartridge clock 2025-01-30 23:59:46 before boot, enter Django's home from
+  checkpoint `0007.sav`. Replays: `tests/glitch/calendar-skips-last-day.txt`,
+  `tests/glitch/calendar-midnight-control.txt`.
+* **Reachable.** Yes, at that midnight of every month. **Potential.** None seen: the wrong date
+  lasts one frame and nothing visible changed. Whether a date-keyed event could sample it in
+  that frame is unknown. Source: `notes/unintended-behavior-catalog.md`.
+
+### L2. `Hresvelgr_PlayNearestPointTravel` (081A0B20): call with a missing argument
+
+Calls `Path_SnapToNearestPoint` (0821EA04) with three arguments where it takes four; r3 is left
+over from `Hresvelgr_GetTravelTarget`. The callee never reads it (inferred from its C), so
+nothing happens.
+
+## Checked, not bugs
+
+* `ply_xwave` (m4a): `wav` is uninitialized in C, but all four bytes are overwritten before use.
+* `rfu_STC_setSendData_org` (librfu): `llFrameSize_p` is set on every path the mode checks allow.
+* `WarpCircle_IsTetherNearby`: its box test does not take absolute values, but the circle test
+  that follows covers both sides; `FloorTrap_IsTetherNearby` is a square by design.
+* Bank saves 0041, 0053, 0057 and 0068 that stay black after Continue: the ROM does the same with
+  those batteries; a property of the savestate bank, not of the game (pilot note, branch
+  `claude/wk-pilot-d`).
