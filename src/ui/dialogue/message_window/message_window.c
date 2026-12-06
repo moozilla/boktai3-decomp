@@ -249,6 +249,9 @@ int MessageWindow_SetBounds(int x, int y, int width, int height)
     window->width = width;
     window->height = height;
     TextState_SetBounds(&window->state, window->x, window->y, window->width, window->height);
+#ifdef UBFIX
+    return 0; // the ROM falls off the end with whatever TextState_SetBounds left in r0
+#endif
 }
 
 int MessageWindow_SetBoundsFromScript(void)

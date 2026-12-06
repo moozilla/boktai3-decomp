@@ -100,30 +100,30 @@
    "afterTick": 1839,
    "op": "runblock",
    "address": 33799300,
-   "bytes": "6745b70306677f0000"
+   "bytes": "6c45b70806677f0934bb00000000"
   },
   {
    "afterTick": 1879,
    "op": "runblock",
-   "address": 33799312,
-   "bytes": "6745b70306447f0000"
+   "address": 33799316,
+   "bytes": "6c45b70806447f0934bb00000000"
   },
   {
    "afterTick": 1919,
    "op": "runblock",
-   "address": 33799324,
+   "address": 33799332,
    "bytes": "6745b7030676520000"
   },
   {
    "afterTick": 1959,
    "op": "runblock",
-   "address": 33799336,
+   "address": 33799344,
    "bytes": "6745b7030669d10000"
   },
   {
    "afterTick": 1999,
    "op": "runblock",
-   "address": 33799348,
+   "address": 33799356,
    "bytes": "6745b70306b3a30000"
   }
  ],
@@ -296,7 +296,7 @@
     "modePhase": 178,
     "oldMode": 3,
     "facing": 4,
-    "resource": 32615,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -306,7 +306,7 @@
     "modePhase": 178,
     "oldMode": 3,
     "facing": 4,
-    "resource": 32615,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -316,7 +316,7 @@
     "modePhase": 194,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -326,7 +326,7 @@
     "modePhase": 194,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -336,7 +336,7 @@
     "modePhase": 226,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -346,7 +346,7 @@
     "modePhase": 226,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -356,7 +356,7 @@
     "modePhase": 242,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -366,7 +366,7 @@
     "modePhase": 242,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -376,7 +376,7 @@
     "modePhase": 114,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -386,7 +386,7 @@
     "modePhase": 33,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    },
@@ -396,7 +396,7 @@
     "modePhase": 33,
     "oldMode": 2,
     "facing": 4,
-    "resource": 32580,
+    "resource": 47924,
     "targetX": 25,
     "result0": 256
    }

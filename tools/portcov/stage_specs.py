@@ -182,8 +182,8 @@ _OTENKO = [  # key, function, positional operands, keywords
     (0x48B3, 'TutorialOtenko_SetSpritePriorityFromScript', (), {'p': 1}),
     (0x3D17, 'TutorialOtenko_BeginCurveToPosition', (0xBB34,), {'t': [100, 0, 100]}),
     (0xD0CE, 'TutorialOtenko_BeginCurveToRest', (0xBB34,), {}),
-    (0x7F67, 'TutorialOtenko_BeginFadeAnimation', (), {}),
-    (0x7F44, 'TutorialOtenko_BeginReverseFadeAnimation', (), {}),
+    (0x7F67, 'TutorialOtenko_BeginFadeAnimation', (0xBB34,), {}),
+    (0x7F44, 'TutorialOtenko_BeginReverseFadeAnimation', (0xBB34,), {}),
     (0x5276, 'TutorialOtenko_BeginPositionedEffect', (), {}),
     (0xD169, 'TutorialOtenko_BeginRadialBurst', (), {}),
     (0xA3B3, 'TutorialOtenko_BeginHide', (), {}),
@@ -214,16 +214,18 @@ SPECS['hud-commands'] = {
     'tail': 60,
 }
 
-# Message window setters with no window open in the field: each returns its
-# no-window answer, which both engines must give.
+# Message window setters on the field's message window, each checked one poll later
+# through staged-message-window-v1 (bounds, page delay, palette) and the returned values.
+# MessageWindow_SetBounds falls off its end (UBFIX in the port), so its result is not stored.
 SPECS['message-window-setters'] = {
     'checkpoint': QUIET,
+    'observer': 'staged-message-window-v1',
     'steps': [
-        {'block': [store(0, cmdp(0x930F, 1, 2, 20, 4)),          # MessageWindow_SetBoundsFromScript
-                   store(1, cmdp(0x8F41, 3)),                     # MessageWindow_SetPaletteFromScript
-                   store(2, cmdp(0x7974, 8)),                     # MessageWindow_SetPageAdvanceDelayFromScript
-                   store(3, cmdp(0xFEA2, 5)),                     # MessageWindow_SetArgumentFromScript
-                   store(4, cmd(0x75AF, p=[1, 2])),               # MessageWindow_SetChoicesFromScript
-                   store(5, cmdp(0x9B3E, 0))]},                   # MessageWindow_SetStringFromPc
+        {'block': [cmdp(0x930F, 1, 2, 20, 4)], 'observe': [1]},              # MessageWindow_SetBoundsFromScript
+        {'after': 10, 'block': [store(0, cmdp(0x7974, 8))], 'observe': [1]},  # ..._SetPageAdvanceDelayFromScript
+        {'after': 10, 'block': [store(1, cmdp(0x8F41, 3))], 'observe': [1]},  # MessageWindow_SetPaletteFromScript
+        {'after': 10, 'block': [store(2, cmdp(0xFEA2, 5)),                   # MessageWindow_SetArgumentFromScript
+                                store(3, cmd(0x75AF, p=[1, 2])),             # MessageWindow_SetChoicesFromScript
+                                cmdp(0x9B3E, 0)], 'observe': [1]},           # MessageWindow_SetStringFromPc
     ],
 }

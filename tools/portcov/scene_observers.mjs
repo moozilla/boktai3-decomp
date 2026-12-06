@@ -249,6 +249,18 @@ export const sceneObservers = {
     { name: 'panelIndex', base: HUD_STATE, offset: 0x4864, bytes: 1, read: 'readUInt8' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
+  // The field message window (gMessageWindow) that MessageWindow_* script setters change.
+  'staged-message-window-v1': [
+    scene,
+    { name: 'x', base: MESSAGE_WINDOW, offset: 0x17c, bytes: 1, read: 'readUInt8' },
+    { name: 'y', base: MESSAGE_WINDOW, offset: 0x17d, bytes: 1, read: 'readUInt8' },
+    { name: 'width', base: MESSAGE_WINDOW, offset: 0x17e, bytes: 1, read: 'readUInt8' },
+    { name: 'height', base: MESSAGE_WINDOW, offset: 0x17f, bytes: 1, read: 'readUInt8' },
+    { name: 'pageAdvanceDelay', base: MESSAGE_WINDOW, offset: 0x18c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'palette', base: MESSAGE_WINDOW, offset: 0x194, bytes: 2, read: 'readUInt16LE' },
+    ...Array.from({ length: 4 }, (_, n) => (
+      { name: `result${n}`, base: SCRIPT_LOCALS, offset: 0x3e0 + 4 * n, bytes: 4, read: 'readInt32LE' })),
+  ],
   'staged-player-cue-v1': [
     scene,
     { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },
