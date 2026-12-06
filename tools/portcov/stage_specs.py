@@ -615,3 +615,15 @@ for _name in _MENUS:
 # The script prompt has its own recipe (menu-script-prompt).
 SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
 
+# The scene effect schedule (778B, as procs 39725/41924 create it), one entry added with the
+# options procedure 1240 passes to FD6B (id hash ECFA), then removed by id (9700, no shipped
+# caller): the occupied mask goes 0 -> 1 -> 0; a scene restart then destroys schedule and pool.
+SPECS['effect-schedule-remove'] = {
+    'checkpoint': QUIET, 'observer': 'staged-panels-v1', 'tail': 120, 'steps': [
+        {'block': [chara(0x778B, 0x7050),
+                   cmd(0xFD6B, p=[_PX, _PY, _PZ + 200], n=g.Hash(0xECFA), d=1, a=[40, 128, 60],
+                       f=[2, 70, 70], t=120)], 'observe': [1, 30]},
+        {'after': 60, 'block': [cmd(0x9700, n=g.Hash(0xECFA))], 'observe': [1]},
+        {'after': 60, 'block': [g.Cmd(RESTART)], 'observe': [1]},   # destroys schedule and pool
+    ]}
+
