@@ -8,60 +8,85 @@
 // polls with p.review('expected', {...}) (projection fields for
 // `expectedOutcome`) and p.review('actor', {...}) (a boss or room actor for
 // the `portcov-v3` outcome). Each list must end at the closing input poll.
+// A movie that starts from an erased cartridge (8 KiB of FF: New Game, see
+// tools/pilot/continuous.mjs) gets the ledger's `{"erased":true}` battery.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 
-const [, , target, ...options] = process.argv;
-if (!target) throw new Error('Usage: node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name TEXT]');
-const at = options.indexOf('--name');
-const name = at >= 0 ? options[at + 1] : null;
-const unscored = options.includes('--unscored');
-const movie = JSON.parse(fs.readFileSync(target, 'utf8'));
-if (!movie.objective || (movie.quality?.pass !== true && !(unscored && !movie.metrics)))
-  throw new Error('Only a kept take becomes a recipe');
+export const isErased = bytes => bytes.length === 8192 && bytes.every(b => b === 0xff);
 
-const battery = fs.readFileSync(path.resolve(root, movie.save));
-const bank = path.join(root, 'build/saves');
-let save = null;
-for (const file of fs.readdirSync(bank).filter(f => f.endsWith('.sav')).sort()) {
-  const raw = fs.readFileSync(path.join(bank, file));
-  if (raw.equals(battery)) { save = { checkpoint: path.basename(file, '.sav') }; break; }
-  if (raw.length === battery.length && raw.subarray(4).equals(battery.subarray(4)) && battery.readInt32BE(0) === 230) {
-    save = { checkpoint: path.basename(file, '.sav'), solarBaseline: 230 };
-    break;
+export function batterySpec(file) {
+  const battery = fs.readFileSync(path.resolve(root, file));
+  const sha256 = crypto.createHash('sha256').update(battery).digest('hex');
+  if (isErased(battery)) return { erased: true, sha256 };
+  const bank = path.join(root, 'build/saves');
+  for (const name of fs.readdirSync(bank).filter(f => f.endsWith('.sav')).sort()) {
+    const raw = fs.readFileSync(path.join(bank, name));
+    if (raw.equals(battery)) return { checkpoint: path.basename(name, '.sav'), sha256 };
+    if (raw.length === battery.length && raw.subarray(4).equals(battery.subarray(4)) && battery.readInt32BE(0) === 230)
+      return { checkpoint: path.basename(name, '.sav'), solarBaseline: 230, sha256 };
   }
+  throw new Error('Battery is not reproducible from the save bank');
 }
-if (!save) throw new Error('Battery is not reproducible from the save bank');
-save.sha256 = crypto.createHash('sha256').update(battery).digest('hex');
 
-const keys = movie.movie, polls = movie.readFrames;
-const keyRuns = [];
-for (const key of keys) {
-  const last = keyRuns.at(-1);
-  if (last && last[0] === key) last[1]++;
-  else keyRuns.push([key, 1]);
+// The recipe object for a movie ({ save, movie, readFrames, solar, reviews }).
+export function makeRecipe(movie, { name = null } = {}) {
+  const save = batterySpec(movie.save);
+  const keys = movie.movie, polls = movie.readFrames;
+  const keyRuns = [];
+  for (const key of keys) {
+    const last = keyRuns.at(-1);
+    if (last && last[0] === key) last[1]++;
+    else keyRuns.push([key, 1]);
+  }
+  const pollSet = new Set(polls);
+  const skipPollFrames = keys.map((_, f) => f).filter(f => !pollSet.has(f));
+  const closing = polls.length - 1;
+
+  const reviews = movie.reviews ?? [];
+  const strip = ({ kind, frame, ...fields }) => fields;
+  const expected = reviews.filter(r => r.kind === 'expected').map(strip);
+  const actor = reviews.filter(r => r.kind === 'actor').map(strip);
+  for (const list of [expected, actor])
+    if (list.length && list.at(-1).tick !== closing)
+      throw new Error(`A reviewed list ends at poll ${list.at(-1).tick}, not the closing poll ${closing}`);
+  if (!expected.length && !actor.length) throw new Error('The segment marked no reviewed outcome');
+
+  const recipe = { save, keyRuns, skipPollFrames, time: clock, initialSolar: lux, solar: movie.solar };
+  if (actor.length) recipe.outcome = { observer: 'portcov-v3', ...(name && { name }), samples: actor };
+  if (expected.length) recipe.expectedOutcome = expected;
+  return recipe;
 }
-const pollSet = new Set(polls);
-const skipPollFrames = keys.map((_, f) => f).filter(f => !pollSet.has(f));
-const closing = polls.length - 1;
 
-const reviews = movie.reviews ?? [];
-const strip = ({ kind, frame, ...fields }) => fields;
-const expected = reviews.filter(r => r.kind === 'expected').map(strip);
-const actor = reviews.filter(r => r.kind === 'actor').map(strip);
-for (const list of [expected, actor])
-  if (list.length && list.at(-1).tick !== closing)
-    throw new Error(`A reviewed list ends at poll ${list.at(-1).tick}, not the closing poll ${closing}`);
-if (!expected.length && !actor.length) throw new Error('The segment marked no reviewed outcome');
+export function writeRecipe(recipe, id) {
+  const out = path.join(root, 'tools/portcov/recipes', `pilot-${id}.json`);
+  const lines = ['{', ...Object.entries(recipe).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)];
+  lines[lines.length - 1] = lines.at(-1).slice(0, -1);
+  fs.writeFileSync(out, [...lines, '}', ''].join('\n'));
+  return out;
+}
 
-const recipe = { save, keyRuns, skipPollFrames, time: clock, initialSolar: lux, solar: movie.solar };
-if (actor.length) recipe.outcome = { observer: 'portcov-v3', ...(name && { name }), samples: actor };
-if (expected.length) recipe.expectedOutcome = expected;
+// The movie a recipe encodes (keys per frame and the polled frames).
+export function readRecipe(file) {
+  const recipe = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const movie = recipe.keyRuns.flatMap(([key, n]) => Array(n).fill(key));
+  const skip = new Set(recipe.skipPollFrames);
+  const readFrames = movie.map((_, f) => f).filter(f => !skip.has(f));
+  return { recipe, movie, readFrames, solar: recipe.solar ?? [] };
+}
 
-const out = path.join(root, 'tools/portcov/recipes', `pilot-${movie.goal}.json`);
-const lines = ['{', ...Object.entries(recipe).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)];
-lines[lines.length - 1] = lines.at(-1).slice(0, -1);
-fs.writeFileSync(out, [...lines, '}', ''].join('\n'));
-console.log(path.relative(root, out), `${polls.length} polls, ${keys.length} frames`);
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [, , target, ...options] = process.argv;
+  if (!target) throw new Error('Usage: node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name TEXT]');
+  const at = options.indexOf('--name');
+  const name = at >= 0 ? options[at + 1] : null;
+  const unscored = options.includes('--unscored');
+  const movie = JSON.parse(fs.readFileSync(target, 'utf8'));
+  if (!movie.objective || (movie.quality?.pass !== true && !(unscored && !movie.metrics)))
+    throw new Error('Only a kept take becomes a recipe');
+  const out = writeRecipe(makeRecipe(movie, { name }), movie.goal);
+  console.log(path.relative(root, out), `${movie.readFrames.length} polls, ${movie.movie.length} frames`);
+}

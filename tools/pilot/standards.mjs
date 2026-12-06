@@ -36,7 +36,12 @@ export function newMetrics(frame, scene, player) {
     strikes: [], attackAreaFrames: 0, combatFrames: 0, healingItems: 0, died: false };
 }
 
-export function sampleFrame(metrics, frame, scene, player, inDanger = false) {
+// `scripted`: the frame runs under script control (gEngineFlags 0x200,
+// ScriptUtility_IsControlFlagSet) or with a message window open. Life lost
+// then is the story's doing (Lita's "shock therapy" in San Miguel sets it
+// to 1), not a fight's: it is kept in `scriptedDamage` and reported, outside
+// the room and fight budgets.
+export function sampleFrame(metrics, frame, scene, player, inDanger = false, scripted = false) {
   if (!metrics || !player?.maxLife || frame <= metrics.start) return;
   const { life, maxLife } = player;
   let room = metrics.rooms.at(-1);
@@ -44,8 +49,13 @@ export function sampleFrame(metrics, frame, scene, player, inDanger = false) {
     room = { scene, maxLife, damage: 0, frames: 0, attackAreaFrames: 0 };
     metrics.rooms.push(room);
   }
-  const damage = scene === metrics.scene ? Math.max(0, metrics.previousLife - life) : 0;
+  let damage = scene === metrics.scene ? Math.max(0, metrics.previousLife - life) : 0;
   const fight = metrics.fights[metrics.activeFight];
+  if (scripted && damage) {
+    room.scriptedDamage = (room.scriptedDamage ?? 0) + damage;
+    metrics.scriptedDamage = (metrics.scriptedDamage ?? 0) + damage;
+    damage = 0;
+  }
   room.damage += damage;
   room.frames++;
   if (inDanger) room.attackAreaFrames++;
@@ -67,5 +77,6 @@ export function sampleFrame(metrics, frame, scene, player, inDanger = false) {
 export function summarize(metrics) {
   const { start, frames, rooms, fights, strikes, combatFrames, attackAreaFrames, healingItems, died } = metrics;
   return { start, frames, rooms, fights, combatFrames, attackAreaFrames, healingItems, died,
+    scriptedDamage: metrics.scriptedDamage ?? 0,
     strikes: strikes.length, connected: strikes.filter(s => s.hit).length, attacks: strikes };
 }
