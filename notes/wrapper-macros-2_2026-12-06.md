@@ -116,12 +116,22 @@ for both sites). MATCH, both sites, with the array removed. Tried before: s32/u3
 s16/u8 `writeSlot`, an inline `QueueTail()` returning the slot (30/30), an entry pointer,
 QueuePacket at the first site (26/28).
 
+### NAV_MESH_GET_NODE (NavMesh_FindRoute): MATCH
+
+Plain `node = &nodes[region->nodes[i]];` with a `node` local per loop: origin site 26/22,
+destination 94/104. At the origin site the ROM's copied gather-loop entry test survives
+jump2 only because its reload of the count lands in r7 (bottom copy r0), which needs the node
+pointer in r5, not r7: the loop notes had doubled the node's refs. Natural form: one
+function-scope `struct NavMeshNode *node;` used by both loops (one pseudo, refs of both sites):
+MATCH with no macro. `NavMesh_NextNodeSlot` (a steering helper, not a scored kind) is still
+there: replacing it with `i++` in this form is 50/52; not pursued further.
+
 ## Hand-off
 
 * Done and pushed: scope cpp/compile fix (+ test), VORN_CENTER_COORDINATE, ARMOR_CAPTURE_COMPONENT_DELTA.
-* `tools/concessions.py`: 30 errors at start, 25 now.
+* `tools/concessions.py`: 30 errors at start, 23 now.
 * SCALE_AXIS: open, see above.
-* SERIAL_QUEUE_TAIL: MATCH.
-* Next: the rewrites (NAV_MESH_GET_NODE, SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
+* SERIAL_QUEUE_TAIL, NAV_MESH_GET_NODE: MATCH.
+* Next: the rewrites (SET_CHILD_SCRIPT, DUST_SAMPLE_ADDRESS, PALETTE_EXTRACT_CHANNEL), then back
   to Flicker and Lun. Idea from Tether: extend the losing value's rival's live range with an
   extra step in a later branch (check with `scope.py FILE.c life N`).

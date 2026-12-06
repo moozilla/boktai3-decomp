@@ -90,11 +90,6 @@ struct NavMeshRoute {
     struct ContactPosition waypoint;
 };
 
-#define NAV_MESH_GET_NODE(out, nodes, region, slot)                                                \
-    do {                                                                                           \
-        (out) = &(nodes)[(region)->nodes[(slot)]];                                                 \
-    } while (0)
-
 #define NAV_MESH_GATHER_LINK_MEMBERS(node, regionTable, position, found, count, j, t)              \
     for (j = 0; j <= 5 && node->regions[j] != 0xFF && count <= 5; j++) {                           \
         if (node->regions[j] != found[0] &&                                                        \
@@ -130,6 +125,7 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
     struct NavMeshRegion *regions;
     struct NavMeshRegion *destinationRegion;
     struct NavMeshNode *nodes;
+    struct NavMeshNode *node;
     u16 *dist;
     struct NavMeshRegion *originRegion;
     u16 destinationRegions[6];
@@ -196,8 +192,7 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
         s32 currentSlot;
         for (i = 0; i <= 11 && destinationRegion->nodes[i] != 0xFF && destinationCount <= 5;
              i = NavMesh_NextNodeSlot(&currentSlot, i)) {
-            struct NavMeshNode *node;
-            NAV_MESH_GET_NODE(node, nodes, destinationRegion, i);
+            node = &nodes[destinationRegion->nodes[i]];
             NAV_MESH_GATHER_LINK_MEMBERS(node, regions, to, destinationRegions, destinationCount, j,
                                          t);
         }
@@ -209,8 +204,7 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
     originRegions[0] = route->region;
     originCount = 1;
     for (i = 0; i <= 11 && originRegion->nodes[i] != 0xFF && originCount <= 5; i++) {
-        struct NavMeshNode *node;
-        NAV_MESH_GET_NODE(node, nodes, originRegion, i);
+        node = &nodes[originRegion->nodes[i]];
         NAV_MESH_GATHER_LINK_MEMBERS(node, regions, from, originRegions, originCount, j, t);
     }
     for (i = 0; i < originCount; i++) {
