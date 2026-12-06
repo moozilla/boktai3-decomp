@@ -116,6 +116,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 11 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 17 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
+| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 9 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
 | [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
