@@ -34,6 +34,7 @@ export function createGame(env) {
   const print = (...a) => out(a.map((x) => (typeof x === 'string' ? x : format(x))).join(' '));
   const hookState = ex.port_hook_state();
   const flagBase = ex.port_hook_flags();
+  const resetPending = () => !!ex.port_game_reset_pending?.();
   let dv = new DataView(memory.buffer), bytes = new Uint8Array(memory.buffer);
   const mem = () => {
     if (dv.buffer !== memory.buffer) { dv = new DataView(memory.buffer); bytes = new Uint8Array(memory.buffer); }
@@ -437,7 +438,12 @@ export function createGame(env) {
       const info = { kind: kind === 1 ? 'enter' : 'exit', fn: name(a), addr: a, depth: hs('depth'), frame: frameNo };
       for (const e of list.slice()) {
         let r;
-        try { r = e.cb(args, info); } catch (err) { print(`[hook ${e.where}] ${err && err.stack || err}`); r = undefined; }
+        try { r = e.cb(args, info); } catch (err) {
+          // A callback's call into the game reached SWI 0 (SoftReset): the trap must unwind
+          // the game's whole native stack to port/web/run-game.mjs, as the reset does on hardware.
+          if (resetPending()) throw err;
+          print(`[hook ${e.where}] ${err && err.stack || err}`); r = undefined;
+        }
         if (e.once) off(e.id);
         if (r === 'stop') stop = true;
       }

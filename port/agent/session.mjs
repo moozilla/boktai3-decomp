@@ -59,6 +59,13 @@ export async function openSession(opts = {}) {
   let resumeAtBoundary = false;
   const movie = (opts.movie || []).slice();  // movie[n] = keys returned for frame n; opts.movie replays first
   const session = {};
+  // SWI 0 traps to unwind the game's native stack (port/web/run-game.mjs). When the trap
+  // came from a call the host made into the game (a hook callback or a script staging a
+  // command) and a JS layer caught it, the game would continue in the middle of the
+  // reset; rethrow so the whole stack unwinds as the hardware reset does.
+  const unwindReset = () => {
+    if (ex && ex.port_game_reset_pending?.()) throw new WebAssembly.RuntimeError('soft reset (SWI 0) from a host call');
+  };
 
   const imports = { env: {
     frame(ptr, n) {
@@ -98,12 +105,16 @@ export async function openSession(opts = {}) {
       // and these keys are what that frame runs with
       movie.length = frameNo + 1;
       movie[frameNo] = keys;
+      unwindReset();
       return keys;
     },
     audio(ptr, frames, rate) {
       if (opts.onAudio) sound = { samples: new Int16Array(memory.buffer, ptr, frames * 2).slice(), rate };
     },
-    hook(kind, address) { if (g) g.dispatch(kind, address); },
+    hook(kind, address) {
+      if (g) g.dispatch(kind, address);
+      unwindReset();
+    },
     log(msg, value) { out(`[game] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
     fatal(msg, value) { out(`[fatal] ${cstr(msg)} 0x${(value >>> 0).toString(16)}`); },
   } };

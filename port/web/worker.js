@@ -81,7 +81,11 @@ const imports = { env: {
     }
     Atomics.store(audioHead, 0, write);
   },
-  hook(kind, address) { if (g) g.dispatch(kind, address); },
+  hook(kind, address) {
+    if (g) g.dispatch(kind, address);
+    // a soft reset reached from a host call must unwind the whole stack (run-game.mjs)
+    if (ex?.port_game_reset_pending?.()) throw new WebAssembly.RuntimeError('soft reset (SWI 0) from a host call');
+  },
   log(msg, value) { postMessage({ type: 'log', text: `${cstr(msg)} 0x${(value >>> 0).toString(16)}` }); },
   fatal(msg, value) { postMessage({ type: 'fatal', text: `${cstr(msg)} 0x${(value >>> 0).toString(16)}` }); },
 } };
