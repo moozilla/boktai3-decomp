@@ -15,7 +15,7 @@ export default {
     yield* bankContinue(p);
     if (p.scene !== 6322 || p.story !== 189) return false;
     p.review('expected', { scene: 6322, story: 189 });
-    p.review('actor', { scene: 6322, playerLife: 0, boss: { type: head, absent: true } });
+    p.review('actor', { scene: 6322, playerLife: null, boss: { type: head, absent: true } });
     if (!(yield* chaseStart(p))) return false;
     const first = bikeTask(p);
     if (!(yield* p.until(q => q.u16(first + 0x74) === 0, 3000))) return false;
@@ -30,7 +30,7 @@ export default {
     // engines with the screen dark; the take ends on the last poll.
     yield* p.wait(300);
     p.review('expected', { scene: p.scene, story: p.story });
-    p.review('actor', { scene: 6322, playerLife: 0, boss: { type: head, hp: 1000 } });
+    p.review('actor', { scene: 6322, playerLife: null, boss: { type: head, hp: 1000 } });
     console.log('quit', p.frame, p.tick, hud());
     return true;
   },
