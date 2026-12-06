@@ -459,3 +459,9 @@ nothing happens.
 * Bank saves 0041, 0053, 0057 and 0068 that stay black after Continue: the ROM does the same with
   those batteries; a property of the savestate bank, not of the game (pilot note, branch
   `claude/wk-pilot-d`).
+* Vanargand head motion modes (`VanargandHead_SetMotionMode`, table `gUnk_08613DA8`): no shipped
+  GCL issues script command 0xD826 (the head is always created with `-i 1`; scripts send it
+  commands 58, 61, 62 and 63), but `CoffinBike_StopWithMessage` (08119F9C) sends command 65 to
+  receiver 0x7c56, and `VanargandHead_DispatchPendingCommands` case 65 calls
+  `VanargandHead_SetMotionMode(actor, 0)`. The mode table is reached in shipped play, so its
+  unentered phases are not dead code; they need longer play (note `staged-frontier-7`).
