@@ -6,7 +6,8 @@ import subprocess
 
 def run_probe(out, label, make_args, expected):
     argv = ['make', '-nB', '-f', 'tools/emu/Makefile', 'build/emu/harness', *make_args]
-    flags = shlex.split(subprocess.check_output(argv, text=True).splitlines()[-1])
+    flags = shlex.split(next(line for line in subprocess.check_output(argv, text=True).splitlines()
+                              if 'tools/emu/harness.c' in line))
     index = flags.index('tools/emu/harness.c')
     executable = out / label
     sources = sorted(Path('port/hw').glob('*.c'))

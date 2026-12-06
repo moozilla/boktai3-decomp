@@ -25,6 +25,7 @@ from assets import saves
 from romlib import ROOT
 from source_layout import address_of, manifest, scan, symbol_names
 from split import inventory_starts
+from emu.harness_path import harness as emu_harness
 
 ROOT = Path(ROOT)
 ROM_BASE = 0x08000000
@@ -139,7 +140,7 @@ def scan_bank(bank, output, entries):
                                 "shot checkpoint\nsave checkpoint\ndump game 0203C400:778\n")
             with (destination / "harness.log").open("wb") as log:
                 env = os.environ | {"BOKTAI3_SAV": str(battery), "BOKTAI3_RTC": "1128150000"}
-                subprocess.run([ROOT / "tools/emu/harness", ROOT / "baserom.gba", commands, run],
+                subprocess.run([emu_harness(), ROOT / "baserom.gba", commands, run],
                                cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
             scene = struct.unpack_from("<I", (run / "game.bin").read_bytes(), 0x5A4)[0]
             Image.open(run / "checkpoint.ppm").save(destination / "checkpoint.png")

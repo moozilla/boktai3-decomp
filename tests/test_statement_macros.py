@@ -130,6 +130,26 @@ class StatementMacros(unittest.TestCase):
                                exclude=self.root / "src/fn/once.c")
         self.assertEqual(got, [])
 
+    def test_a_one_statement_wrapper_counts_by_function(self):
+        # three calls in the one function that needs the loop do not make it shared
+        text = ("#define PICK(o, c, m) do { (o) = (c) & (m); } while (0)\n"
+                "void f(int c) { int r, g, b;\n    PICK(r, c, 1); PICK(g, c, 2);\n"
+                "    if (c) { PICK(b, c, '{'); } }\n")
+        defs, uses = sm.scan(text)
+        self.assertEqual((uses["PICK"], uses[sm.FUNCTIONS + "PICK"], uses[sm.SIMPLE + "PICK"]), (3, 1, 1))
+        self.assertEqual(sm.scan(text + "void g(int c) { int r; PICK(r, c, 1); }\n")[1][sm.FUNCTIONS + "PICK"], 2)
+        # a use inside another macro's definition counts on its own
+        nested = "#define OUTER(o, c) do { PICK(o, c, 1); } while (0)\n"
+        self.assertEqual(sm.scan(text + nested)[1][sm.FUNCTIONS + "PICK"], 2)
+        (self.root / "src/fn/pick.c").write_text(text)
+        self.assertIn("PICK", sm.single_use_names(self.root))
+        self.assertEqual(sm.single_use_in(text, exclude=self.root / "src/fn/pick.c", root=self.root), ["PICK"])
+        # several statements or control flow: counted by site as before
+        multi = text.replace("(o) = (c) & (m);", "(o) = (c); (o) &= (m);")
+        (self.root / "src/fn/pick.c").write_text(multi)
+        self.assertNotIn("PICK", sm.single_use_names(self.root))
+        self.assertNotIn(sm.SIMPLE + "PICK", sm.scan(text.replace("(o) = (c) & (m);", "if (c) (o) = (m);"))[1])
+
     def test_progress_marks_its_users(self):
         import progress
         with patch.object(progress, "ROOT", self.root):

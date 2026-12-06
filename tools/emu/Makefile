@@ -17,10 +17,13 @@ endif
 harness: harness.c portcov_projection.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DM_CORE_GBA -DENABLE_VFS -o $@ $< $(LDFLAGS) -lmgba
 
-# Worktree-local output. Run from the repository root.
+# Worktree-local output (tools/emu/harness_path.py prefers it). Run from the repository
+# root. Written to a temporary file and renamed, so a running harness is never clobbered
+# (tools/base.sh builds the shared base's copy, which worktrees link, the same way).
 build/emu/harness: tools/emu/harness.c tools/emu/portcov_projection.h tools/emu/Makefile
 	@mkdir -p build/emu
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DM_CORE_GBA -DENABLE_VFS -o $@ $< $(LDFLAGS) -lmgba
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DM_CORE_GBA -DENABLE_VFS -o $@.tmp $< $(LDFLAGS) -lmgba
+	@mv -f $@.tmp $@
 
 # Run from the repository root. Separate output: never replace the shared harness.
 build/studio/play-host: tools/emu/play.c

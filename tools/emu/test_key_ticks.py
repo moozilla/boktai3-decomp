@@ -1,6 +1,7 @@
 """Check that harness tracing and keypad counting preserve the ROM replay."""
 
 import os
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
@@ -8,9 +9,10 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-HARNESS = ROOT / "build/emu/harness"
-if not HARNESS.is_file():
-    HARNESS = ROOT / "tools/emu/harness"
+sys.path.insert(0, str(ROOT / "tools/emu"))
+from harness_path import harness  # noqa: E402
+
+HARNESS = harness()
 ROM = ROOT / "baserom.gba"
 SCRIPT = """trace off
 rtc 1763035200

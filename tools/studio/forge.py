@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 from source_layout import report_path
+from emu.harness_path import harness as emu_harness
 import re
 import struct
 import subprocess
@@ -389,7 +390,7 @@ def preview(d, req, update):
     (d / 'preview.txt').write_text('trace off\nrtc 1760000000\n' + req['script'])
     output = d / 'preview'
     output.mkdir(exist_ok=True)
-    code, log = run([ROOT / 'tools/emu/harness', d / 'mod.gba', d / 'preview.txt', output], env=env, timeout=90)
+    code, log = run([emu_harness(), d / 'mod.gba', d / 'preview.txt', output], env=env, timeout=90)
     if code:
         raise ValueError('Emulator preview failed: ' + log)
     shots = []

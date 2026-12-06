@@ -5,9 +5,9 @@
 set -e
 cd "$(dirname "$0")/.."
 SCRIPT=$1; SHIFT=${2:-0x100}
-# the worktree-local harness (make -f tools/emu/Makefile build/emu/harness) when built
-DEFAULT_HARNESS=tools/emu/harness; [ -x build/emu/harness ] && DEFAULT_HARNESS=build/emu/harness
-HARNESS=${BOKTAI3_HARNESS:-$DEFAULT_HARNESS}
+# $BOKTAI3_HARNESS, else a fresh worktree-local build/emu/harness (built here when
+# harness.c is newer), else tools/emu/harness: tools/emu/harness_path.py decides
+HARNESS=$(python3 tools/emu/harness_path.py)
 # the comparison needs PIL, which the project venv has
 PYTHON=python3; [ -x build/venv/bin/python ] && PYTHON=build/venv/bin/python
 # (build.py trims trailing zero padding back to 16 MiB so EEPROM stays at 0x0D000000)

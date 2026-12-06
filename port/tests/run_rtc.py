@@ -6,6 +6,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/emu'))
+from harness_path import harness  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -26,7 +29,7 @@ def main():
     reference = out / 'reference'
     reference.mkdir(exist_ok=True)
     with (out / 'harness.log').open('w') as log:
-        subprocess.run(['tools/emu/harness', args.rom, 'port/tests/rtc_reference.txt', str(reference)],
+        subprocess.run([harness(), args.rom, 'port/tests/rtc_reference.txt', str(reference)],
                        env=dict(os.environ, TZ='UTC'), stdout=log, stderr=subprocess.STDOUT, check=True)
     expected = (reference / 'clock_frame3.bin').read_bytes() + (reference / 'rtc_frame3.bin').read_bytes()
     assert len(expected) == 44

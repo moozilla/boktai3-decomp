@@ -36,7 +36,7 @@ def main():
             subprocess.run(['patch', '-s', '-o', source, 'tools/emu/harness.c'], stdin=patch, check=True)
         build = subprocess.check_output(
             ['make', '-nB', '-f', 'tools/emu/Makefile', 'build/emu/harness'], text=True)
-        compile_args = shlex.split(build.splitlines()[-1])
+        compile_args = shlex.split(next(line for line in build.splitlines() if 'tools/emu/harness.c' in line))
         index = compile_args.index('tools/emu/harness.c')
         compile_args[index:index + 1] = ['-Itools/emu', str(source)]
         compile_args[compile_args.index('-o') + 1] = str(executable)
