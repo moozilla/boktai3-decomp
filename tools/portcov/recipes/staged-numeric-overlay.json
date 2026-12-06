@@ -1,0 +1,141 @@
+{
+ "save": {
+  "checkpoint": "0063",
+  "sha256": "7e29ab5b6c9625efa6377fc0375ac941465b0f297d98e0edb18369c57da66bdc"
+ },
+ "time": "2025-11-13T12:00:00Z",
+ "initialSolar": 232,
+ "keyRuns": [
+  [
+   0,
+   949
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   8,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   144
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   0,
+   132
+  ],
+  [
+   0,
+   120
+  ]
+ ],
+ "commands": [
+  {
+   "afterTick": 1519,
+   "op": "runblock",
+   "address": 33799168,
+   "bytes": "6d1206990606f8950680705266c15470011b080000"
+  }
+ ],
+ "outcome": {
+  "observer": "staged-numeric-overlay-v1",
+  "samples": [
+   {
+    "tick": 1519,
+    "scene": 5846,
+    "overlay": 0,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53248,
+    "hourTile": 53248,
+    "minuteTile": 53248
+   },
+   {
+    "tick": 1520,
+    "scene": 5846,
+    "overlay": 1,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53248,
+    "hourTile": 53248,
+    "minuteTile": 53248
+   },
+   {
+    "tick": 1521,
+    "scene": 5846,
+    "overlay": 1,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53354,
+    "hourTile": 53344,
+    "minuteTile": 53347
+   },
+   {
+    "tick": 1522,
+    "scene": 5846,
+    "overlay": 1,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53354,
+    "hourTile": 53344,
+    "minuteTile": 53347
+   },
+   {
+    "tick": 1549,
+    "scene": 5846,
+    "overlay": 1,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53354,
+    "hourTile": 53344,
+    "minuteTile": 53347
+   },
+   {
+    "tick": 1640,
+    "scene": 5846,
+    "overlay": 1,
+    "bgWidth": 16,
+    "bgMap": 33779712,
+    "labelTile": 53354,
+    "hourTile": 53344,
+    "minuteTile": 53347
+   }
+  ]
+ },
+ "skipPollFrames": [
+  0,
+  1,
+  2,
+  3,
+  10,
+  11,
+  12,
+  1316,
+  1317,
+  1318,
+  1319,
+  1320,
+  1321,
+  1322,
+  1323,
+  1324
+ ]
+}

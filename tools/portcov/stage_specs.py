@@ -405,6 +405,12 @@ for _key, _name in [(0x01A2, 'plasma-cannon'), (0x3D38, 'dragon-puppy'), (0x4CD8
                     (0xF426, 'statue')]:
     SPECS[f'defeat-{_name}'] = defeat_spec(_key)
 
+# The same for the Screamer (84CF: its scream phases, collider contact and defeat), the Ooze
+# (DA0E) and the loot deposit pool (F1F9: a struck member is removed, its script runs),
+# observed by staged-field-combat-v1.
+for _key, _name in [(0x84CF, 'screamer'), (0xDA0E, 'ooze'), (0xF1F9, 'loot-deposit')]:
+    SPECS[f'fight-{_name}'] = {**defeat_spec(_key, strikes=6), 'observer': 'staged-field-combat-v1'}
+
 
 SPECS['effect-object-destroys'] =restart_spec('staged-tasks-b-v1', [
     chara(0x95F8, 0x7020, f=0, p=0),
@@ -945,3 +951,10 @@ SPECS['vanargand-head-modes'] = {
               {'after': 300, 'block': [store(1, chara(0xD826, 0xD826, i=1))], 'observe': [1, 60, 120, 180, 240]},
               {'after': 300, 'block': [store(0, chara(0xD826, 0xD826, i=0), offset=0x200)],
                'observe': [1, 60, 120, 180, 240]}]}
+
+# The numeric overlay (95F8, with the title palette 2075, the catalog default; with -p 0 its creator finds no palette and kills it) in the
+# quiet room: its task update redraws the sun clock into BG0 row 15 every frame
+# (staged-numeric-overlay-v1).
+SPECS['numeric-overlay'] = {
+    'checkpoint': QUIET, 'observer': 'staged-numeric-overlay-v1', 'tail': 120,
+    'steps': [{'block': [chara(0x95F8, 0x7080, f=0, p=2075)], 'observe': [1, 2, 3, 30]}]}

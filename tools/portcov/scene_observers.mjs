@@ -521,6 +521,36 @@ export const sceneObservers = {
       ...(health === null ? [] : [{ name: `${name}Health`, task: [8, destroy], offset: health, bytes: 2, read: 'readInt16LE' }]),
     ]),
   ],
+  // More combat objects fought with the sword (stage_specs.py 'fight-*'): the defeat counters
+  // (gGameState +0x87C, +0x538), the Screamer (84CF, list 8, Screamer_Destroy; update callback
+  // +0x1b0, scream phase +0x1d6), the Ooze (DA0E, list 8, Ooze_Destroy; x/z +0x3c/+0x40) and
+  // the loot deposit pool (F1F9, list 10, LootDepositCallbackPool_DestroyEntries; active member
+  // mask +0x62c).
+  'staged-field-combat-v1': [
+    scene,
+    ...[['kills', 0x87c], ['kills538', 0x538]].map(([name, offset]) => ({ name, offset, bytes: 2, read: 'readUInt16LE' })),
+    { name: 'screamer', taskCount: [8, 0x0820ccf4], bytes: 1, read: 'readUInt8' },
+    { name: 'screamerUpdate', task: [8, 0x0820ccf4], offset: 0x1b0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'screamerPhase', task: [8, 0x0820ccf4], offset: 0x1d6, bytes: 2, read: 'readInt16LE' },
+    { name: 'ooze', taskCount: [8, 0x0820608c], bytes: 1, read: 'readUInt8' },
+    { name: 'oozeX', task: [8, 0x0820608c], offset: 0x3c, bytes: 2, read: 'readInt16LE' },
+    { name: 'oozeZ', task: [8, 0x0820608c], offset: 0x40, bytes: 2, read: 'readInt16LE' },
+    { name: 'lootPool', taskCount: [10, 0x08104de8], bytes: 1, read: 'readUInt8' },
+    { name: 'lootMask', task: [10, 0x08104de8], offset: 0x62c, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The numeric overlay (95F8, list 9, NumericOverlay_Destroy): its update draws the sun
+  // clock's hours and minutes into BG0's map (gBgRecords[0] 03004C30: width +0x18, map +0x2c)
+  // at row 15, which its creator leaves alone (it clears rows 0-14): the label tile at column 4
+  // and the hour and minute tens digits at columns 16 and 22 (map + x + 2 * width * y).
+  'staged-numeric-overlay-v1': [
+    scene,
+    { name: 'overlay', taskCount: [9, 0x0800f6ec], bytes: 1, read: 'readUInt8' },
+    { name: 'bgWidth', at: 0x03004c48, bytes: 2, read: 'readInt16LE' },
+    { name: 'bgMap', at: 0x03004c5c, bytes: 4, read: 'readUInt32LE' },
+    // Width 16 in the quiet room (bank 0063): row 15 starts 480 entries in.
+    ...[['labelTile', 4], ['hourTile', 16], ['minuteTile', 22]].map(([name, x]) => (
+      { name, chain: [0x03004c5c, 2 * (x + 480)], bytes: 2, read: 'readUInt16LE' })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
