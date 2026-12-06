@@ -84,6 +84,12 @@ async function play(target, flags) {
   const pilot = await openPilot({ save, out: attempt, rawBattery: true, from });
   const startFrame = head.movie.length;
   let begin = null;
+  if (flags.includes('--dry')) {
+    // Exploration: run the generator, print what it returns, keep nothing.
+    const out = pilot.run(function* (p) { return yield* segment.play(p); });
+    console.log(JSON.stringify(out, null, 1));
+    return;
+  }
   const result = pilot.run(function* (p) {
     if (p.frame !== startFrame) throw new Error(`Resumed at frame ${p.frame}, expected ${startFrame}`);
     begin = p.status();
@@ -150,5 +156,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [, , command, target, ...flags] = process.argv;
   if (command === 'status') status();
   else if (command === 'play' && target) await play(target, flags);
-  else throw new Error('Usage: node tools/pilot/continuous.mjs status | play SEGMENT.mjs [--video]');
+  else throw new Error('Usage: node tools/pilot/continuous.mjs status | play SEGMENT.mjs [--video] [--dry]');
 }

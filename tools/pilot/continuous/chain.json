@@ -1,0 +1,75 @@
+{
+  "segments": [
+    {
+      "id": "new-game",
+      "title": "New Game to first control",
+      "startFrame": 0,
+      "endFrame": 7558,
+      "startPoll": 0,
+      "endPoll": 7542,
+      "from": {
+        "scene": 0,
+        "story": null
+      },
+      "to": {
+        "scene": 6554,
+        "story": 1,
+        "life": 170,
+        "maxLife": 170
+      },
+      "unscored": true,
+      "playSeconds": 3,
+      "verifySeconds": 7,
+      "coverage": 1354,
+      "at": "2026-12-06T20:13:43.467Z"
+    },
+    {
+      "id": "dream-vanargand",
+      "title": "Dream: evade Vanargand until the scene ends",
+      "startFrame": 7558,
+      "endFrame": 17962,
+      "startPoll": 7542,
+      "endPoll": 17946,
+      "from": {
+        "scene": 6554,
+        "story": 1,
+        "life": 170
+      },
+      "to": {
+        "scene": 2698,
+        "story": 2,
+        "life": 50,
+        "maxLife": 100
+      },
+      "score": {
+        "frames": 9981,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "rooms": [
+          [
+            6554,
+            0,
+            7912
+          ],
+          [
+            6559,
+            0,
+            1
+          ],
+          [
+            2698,
+            0,
+            2068
+          ]
+        ]
+      },
+      "playSeconds": 31,
+      "verifySeconds": 17,
+      "coverage": 1696,
+      "at": "2026-12-06T20:15:27.283Z"
+    }
+  ]
+}
