@@ -886,6 +886,9 @@ s32 TriggerManager_DestroyAllOfType(u32 type)
         if (n->type == type)
             Trigger_Destroy(n);
     }
+#ifdef UBFIX
+    return 0; // the ROM falls off the end with a leftover EWRAM address in r0 (0x0200F594 when staged)
+#endif
 }
 u32 TriggerManager_DestroyAllOfTypeFromScript(void)
 {

@@ -237,7 +237,7 @@ SPECS['absent-object-commands'] = {
     'steps': [
         {'block': [store(0, cmd(0xF0CC, n=1)),                    # TerrainModifiers_ActivateFromScript
                    store(1, cmd(0x8153, n=1)),                    # TerrainModifiers_DeactivateFromScript
-                   store(2, cmd(0x90B4, t=99)),                   # TriggerManager_DestroyAllOfTypeFromScript
+                   cmd(0x90B4, t=99),                             # TriggerManager_DestroyAllOfTypeFromScript (leftover result, UBFIX)
                    store(3, cmd(0xFD86, k=1, i=1, p=[0, 0, 0])),  # Trigger_MoveDropsByItemFromScript
                    store(4, cmd(0x435E, n=1)),                    # ShadowRegistry_RemoveFromScript
                    store(5, cmd(0x86F3, n=1, m=1)),               # ShadowRegistry_SetModeFromScript
