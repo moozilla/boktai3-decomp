@@ -256,3 +256,21 @@ SPECS['absent-object-commands-b'] = {
                    store(4, cmd(0x4235))]},                       # Weather_Start
     ],
 }
+
+# An Otenko interaction child (A3AA) placed in front of the player (probed at
+# 1664, 256, 3206 in scene 5846): the controller enters mode 1 phase 1 (modePhase 0x11) and
+# runs the child each frame. A presses in front of it did not pass TutorialOtenko_TryInteraction.
+_PLAYER = (1664, 256, 3206)
+SPECS['otenko-interaction'] = {
+    'checkpoint': QUIET,
+    'observer': 'staged-otenko-v1',
+    'steps': [
+        {"block": [cmd(0xA3AA, t=0, r=0, p=[_PLAYER[0], _PLAYER[1] + 64, _PLAYER[2] - 128])],  # void: no store
+         'observe': [1, 30]},
+    ],
+    'input': [],
+    'tail': 60,
+}
+
+# Not staged: Engine_SoftResetFromScript (138E). On the port the block traps
+# ('unreachable') inside System_ShutdownAndSoftReset; see notes/staged-frontier_2026-12-06.md.

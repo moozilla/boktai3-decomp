@@ -44,7 +44,7 @@ const timeline = [];
 for (let tick = 0, start = 0; tick < obs.frames.length; tick++) {
   const size = sampleSize(obs.samples, start);
   const sample = describeSample(obs.samples.subarray(start, start + size));
-  timeline.push([obs.frames[tick], sample.scene, sample.story, sample.presence, sample.playerLife,
+  timeline.push([obs.frames[tick], sample.scene, sample.story, sample.presence, sample.playerLife, sample.position,
     sample.actors.map(a => `${a.family}:${a.type.toString(16)}:${a.id}`).join(' ')]);
   start += size;
 }

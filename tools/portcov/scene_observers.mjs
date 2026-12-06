@@ -249,6 +249,8 @@ export const sceneObservers = {
     { name: 'panelIndex', base: HUD_STATE, offset: 0x4864, bytes: 1, read: 'readUInt8' },
     { name: 'result0', base: SCRIPT_LOCALS, offset: 0x3e0, bytes: 4, read: 'readInt32LE' },
   ],
+  // Scene and story only, for a staged command that leaves the room (a soft reset).
+  'staged-scene-v1': [scene, story, entrance],
   // The field message window (gMessageWindow) that MessageWindow_* script setters change.
   'staged-message-window-v1': [
     scene,

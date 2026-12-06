@@ -96,7 +96,7 @@ def build(name, spec):
     report = {'name': name, 'load': load, 'stage': stage, 'close': close, 'fault': result.get('fault'),
               'error': result.get('error'), 'applied': result['applied'], 'staged': result.get('staged'),
               'before': before, 'middle': middle, 'after': after, 'closeScene': result['timeline'][close][1:5],
-              'actors': result['timeline'][close][5]}
+              'position': result['timeline'][close][5], 'actors': result['timeline'][close][6]}
     return recipe, report, result
 
 

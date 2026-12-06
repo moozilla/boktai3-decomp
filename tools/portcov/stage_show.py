@@ -13,6 +13,6 @@ for line in sys.stdin:
         continue
     if not isinstance(r, dict) or 'before' not in r:
         continue
-    print({k: r.get(k) for k in ('name', 'load', 'stage', 'close', 'fault', 'error', 'applied', 'closeScene')})
+    print({k: r.get(k) for k in ('name', 'load', 'stage', 'close', 'fault', 'error', 'applied', 'closeScene', 'position')})
     for s in [r['before'], *r.get('middle', []), r['after']]:
         print(' ', s)
