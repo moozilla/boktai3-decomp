@@ -7,7 +7,9 @@
 // by global (types.json) and, for heap words, left as an address.
 //
 //   node tools/autopilot/tickdiff.mjs build/autopilot/run1 FROM TO [--base K] [--keep]
-//   (--base K: the noise floor is every byte that differs in the first K ticks;
+//   (--ticks A,B,...: sample only these ticks, in increasing order, for a cheap bisection;
+//    FROM and TO then default to the first and last + 1;
+//    --base K: the noise floor is every byte that differs in the first K ticks;
 //    --more N: report N more divergences after the first, each new bytes only)
 //
 // Output: build/autopilot/tickdiff/{port,rom}.bin (deleted unless --keep) and a report.
@@ -22,7 +24,14 @@ setFlagsFromString('--wasm-enforce-bounds-checks');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const [dirArg, fromArg, toArg] = process.argv.slice(2);
-const dir = path.resolve(dirArg), FROM = +fromArg, TO = +toArg;
+const ticksArg = (() => { const i = process.argv.indexOf('--ticks'); return i < 0 ? null : process.argv[i + 1]; })();
+const SEL = ticksArg && ticksArg.split(',').map(Number);
+if (SEL && SEL.some((t, i) => !Number.isSafeInteger(t) || t < 0 || (i && t <= SEL[i - 1])))
+  throw new Error('--ticks needs increasing tick numbers');
+const dir = path.resolve(dirArg), FROM = SEL ? SEL[0] : +fromArg, TO = SEL ? SEL[SEL.length - 1] + 1 : +toArg;
+const SELECTED = SEL && new Set(SEL);
+const tickAt = (t) => (SEL ? SEL[t] : FROM + t);
+const COUNT = SEL ? SEL.length : TO - FROM;
 if (!Number.isSafeInteger(FROM) || !Number.isSafeInteger(TO) || FROM < 0 || TO <= FROM)
   throw new Error('Expected a nonempty tick range FROM TO');
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
@@ -41,7 +50,7 @@ if (TO > run.readFrames.length)
 const lines = fs.readFileSync(path.join(dir, 'harness.txt'), 'utf8').split('\n')
   .filter((l) => !/^(save |dump |shot |trace |tickdump )/.test(l))
   .flatMap((l) => (/^(fast)?tick /.test(l) ?
-    ['trace off', l, `tickdump rom ${FROM}:${TO} ${spec},keyinput`] : [l]));
+    ['trace off', l, `tickdump rom ${SEL ? SEL.join(',') : `${FROM}:${TO}`} ${spec},keyinput`] : [l]));
 // Once the window has been captured, no later inputs can affect the comparison.
 const script = [];
 let left = TO;
@@ -67,7 +76,7 @@ s = await openSession({
   movie: run.movie.slice(0, run.readFrames[TO - 1] + 1), save: run.save || undefined,
   wasm: opt('--wasm'), solarLog: run.solar, solar: lux, time: clock, print: () => {},
   onBoot: (g) => g.on('Input_UpdatePadStates', () => {
-    if (ticks >= FROM && ticks < TO) {
+    if (SELECTED ? SELECTED.has(ticks) : ticks >= FROM && ticks < TO) {
       const memory = s.memory.buffer;
       portKeys.push(readPressedKeys(new DataView(memory)));
       portFrames.push(s.frame);
@@ -91,7 +100,7 @@ const P = fs.readFileSync(path.join(out, 'port.bin')), R = fs.readFileSync(path.
 const portCount = P.length / REC, romCount = R.length / ROM_REC;
 const n = Math.min(portCount, romCount);
 console.log(`ticks compared: ${n} (port ${portCount}, rom ${romCount})`);
-if (portCount !== TO - FROM || romCount !== TO - FROM) console.warn('Incomplete tick dump: comparing the ticks both runs reached');
+if (portCount !== COUNT || romCount !== COUNT) console.warn('Incomplete tick dump: comparing the ticks both runs reached');
 const romMemory = new DataView(R.buffer, R.byteOffset, R.byteLength);
 const addrOf = (o) => { for (const [a, len] of REG) { if (o < len) return a + o; o -= len; } return -1; };
 const globals = Object.entries(s.types.globals).map(([name, v]) => ({ name, addr: v.addr, size: v.size || 4 })).filter((x) => x.addr).sort((a, b) => a.addr - b.addr);
@@ -104,7 +113,7 @@ const noise = new Set();
 for (let t = 0; t < BASE; t++) {
   for (let o = 0; o < REC; o++) if (P[t * REC + o] !== R[t * ROM_REC + o]) noise.add(o);
 }
-if (BASE) console.log(`noise floor over ticks ${FROM}..${FROM + BASE - 1}: ${noise.size} bytes`);
+if (BASE) console.log(`noise floor over ticks ${tickAt(0)}..${tickAt(BASE - 1)}: ${noise.size} bytes`);
 const dense = (offs) => { const runs = []; for (const o of offs) { const l = runs[runs.length - 1]; if (l && o - l[1] <= 4) l[1] = o; else runs.push([o, o]); } return runs; };
 for (const [lo, hi] of dense([...noise].sort((a, b) => a - b)).slice(0, 40)) console.log(`  noise ${nameOf(addrOf(lo))} .. +${hi - lo + 1}`);
 // --more N: after a divergence, fold its bytes into the noise and report the next N
@@ -118,7 +127,7 @@ for (let t = 0; t < n; t++) {
   const romKeys = readPressedKeys(romMemory, romOffset + REC);
   const keyDiffers = portKeys[t] !== romKeys;
   if (!diff.length && !keyDiffers) continue;
-  console.log(`${more === +opt('--more', 0) ? 'first divergence' : 'next divergence'} at tick ${FROM + t} (frame ${portFrames[t]}): ${diff.length} bytes`);
+  console.log(`${more === +opt('--more', 0) ? 'first divergence' : 'next divergence'} at tick ${tickAt(t)} (frame ${portFrames[t]}): ${diff.length} bytes`);
   if (keyDiffers)
     console.log(`  KEYINPUT pressed mask port 0x${portKeys[t].toString(16)} rom 0x${romKeys.toString(16)}`);
   for (const [lo, hi] of dense(diff).slice(0, 60)) {
