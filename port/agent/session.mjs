@@ -52,12 +52,13 @@ export function rtcFaultLine(fault) {
   return kind === 2 ? 'rtcfault absent' : `rtcfault status ${value.toString(16)}`;
 }
 
-// A movie's "solarIrqs" field: handler-count deltas per sync and [count, value] sensor changes.
-export function solarSchedule({ syncs, lux = [] }) {
+// A movie's "solarIrqs" field: handler-count deltas per sync, [count, value] sensor changes and
+// [call, accesses, address] nested handler calls (port/game/game.c).
+export function solarSchedule({ syncs, lux = [], nested = [] }) {
   const counts = [];
   let n = 0;
   for (const d of syncs) counts.push(n += d);
-  return { counts, changes: lux };
+  return { counts, changes: lux, nested };
 }
 
 export async function openSession(opts = {}) {
@@ -189,10 +190,11 @@ export async function openSession(opts = {}) {
       // Recorded solar timer interrupts (movie "solarIrqs", tools/portcov/solar_irqs.mjs): the
       // ROM's sensor handler count at each solar function entry and the count each sensor
       // change came after, replayed as hardware time (port/game/game.c).
-      const { counts, changes } = solarSchedule(opts.solarIrqs);
-      const at = ex.port_solar_schedule(counts.length, changes.length);
-      if (!at) throw new Error(`Solar interrupt schedule too long: ${counts.length} syncs, ${changes.length} changes`);
-      new Uint32Array(memory.buffer, at, counts.length + 2 * changes.length).set([...counts, ...changes.flat()]);
+      const { counts, changes, nested } = solarSchedule(opts.solarIrqs);
+      const at = ex.port_solar_schedule(counts.length, changes.length, nested.length);
+      if (!at) throw new Error(`Solar interrupt schedule too long: ${counts.length} syncs, ${changes.length} changes, ${nested.length} nested`);
+      new Uint32Array(memory.buffer, at, counts.length + 2 * changes.length + 3 * nested.length)
+        .set([...counts, ...changes.flat(), ...nested.flat()]);
     }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
@@ -282,12 +284,13 @@ export async function openSession(opts = {}) {
     },
     // Solar interrupt replay: syncs, handler entries, calls driven, syncs where the port was
     // ahead, stalls, own timer interrupts not taken, syncs past the schedule, the first sync
-    // the port missed (-1: none). Null when not armed.
+    // the port missed (-1: none), nested calls delivered and nested calls the port could not
+    // deliver where the ROM took them. Null when not armed.
     solarStats() {
       if (!opts.solarIrqs) return null;
-      const [syncs, handlers, driven, ahead, stalled, skipped, overrun, first] =
-        new Uint32Array(memory.buffer, ex.port_solar_stats(), 8);
-      return { syncs, handlers, driven, ahead, stalled, skipped, overrun, firstMiss: first - 1 };
+      const [syncs, handlers, driven, ahead, stalled, skipped, overrun, first, nested, nestMissed] =
+        new Uint32Array(memory.buffer, ex.port_solar_stats(), 10);
+      return { syncs, handlers, driven, ahead, stalled, skipped, overrun, firstMiss: first - 1, nested, nestMissed };
     },
     pixels() { return new Uint16Array(memory.buffer, lastPixels, 240 * 160).slice(); },
     keyMask,

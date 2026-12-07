@@ -37,8 +37,9 @@
 //                       port's openSession({ runClock }) does
 //   solarirqs HANDLER SYNC...  record solar timer interrupts to OUTDIR/solarirqs.tsv: the HANDLER's
 //                       entry count at each SYNC function entry ("s K N F"), after which each lux
-//                       command came ("l N V"), handler entries nested in the handler ("n N PC"),
-//                       "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
+//                       command came ("l N V"), handler entries nested in the handler ("n N PC K A":
+//                       after the outer call's K-th data access, at address A, by the instruction
+//                       at PC), "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
 //   vblanks WAIT HANDLER  record lag VBlanks to OUTDIR/vblanks.tsv: count entries to the
 //                       VBlank wait WAIT and to the VBlank handler HANDLER (hex Thumb entries,
 //                       each observed at its first PC-relative literal load). Sparse lines:
@@ -347,10 +348,23 @@ static uint32_t sol_lit_lo = UINT32_MAX, sol_lit_hi;
 static int sol_nsync, sol_depth;
 static long sol_handlers, sol_syncs, sol_nested;
 static uint32_t sol_last[8];  // the last memory access of each active handler level
-static inline void sol_note(void) {
+// The data accesses each active handler level has made (loads and stores by the handler's own
+// instructions, not its literal pool, push or pop) and the address of the last one: a nested
+// call comes after the K-th, which is where the port delivers it (port/game/game.c).
+static uint32_t sol_count[8], sol_addr[8];
+#define SOL_LO 0x08243D28u
+#define SOL_HI 0x08243E10u
+static inline void sol_note(uint32_t a) {
 	if (!sol_f || !sol_depth || sol_depth > 8) return;
+	// A DMA transfer (sound FIFO refills, mostly) can run in the middle of an instruction:
+	// its accesses are not the handler's.
+	if (cpu->memory.accessSource == mACCESS_DMA) return;
 	uint32_t pc = cur_pc();
-	if (pc >= 0x08243D28u && pc < 0x08243E10u) sol_last[sol_depth - 1] = pc;
+	if (pc < SOL_LO || pc >= SOL_HI) return;
+	sol_last[sol_depth - 1] = pc;
+	if (a >= SOL_LO && a < SOL_HI) return;
+	sol_count[sol_depth - 1]++;
+	sol_addr[sol_depth - 1] = a;
 }
 #define SOL_HANDLER_EXIT 0x08243DFAu  // pop {r4, r5, r6} of Solar_OnTimerInterrupt
 static void sol_on_load(uint32_t a) {
@@ -358,11 +372,13 @@ static void sol_on_load(uint32_t a) {
 	if (a == sol_handler_lit && cur_pc() == sol_handler_pc) {
 		// A timer 3 interrupt taken inside the handler (IntrMain lets the serial timer nest).
 		if (sol_depth) {
-			fprintf(sol_f, "n %ld %08X\n", sol_handlers, sol_depth <= 8 ? sol_last[sol_depth - 1] : 0);
+			int o = sol_depth <= 8 ? sol_depth - 1 : 0;
+			fprintf(sol_f, "n %ld %08X %u %08X\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
+			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0);
 			sol_nested++;
 		}
 		sol_depth++;
-		if (sol_depth <= 8) sol_last[sol_depth - 1] = cur_pc();
+		if (sol_depth <= 8) { sol_last[sol_depth - 1] = cur_pc(); sol_count[sol_depth - 1] = 0; sol_addr[sol_depth - 1] = 0; }
 		sol_handlers++;
 		return;
 	}
@@ -375,7 +391,7 @@ static void sol_on_load(uint32_t a) {
 
 static uint32_t h_load32(struct ARMCore* c, uint32_t a, int* cc) {
 	if (vbl_f) vbl_on_load(a);
-	if (sol_f) { sol_on_load(a); sol_note(); }
+	if (sol_f) { sol_on_load(a); sol_note(a); }
 	if (fast_tick_running && a == fast_tick_address && cur_pc() == fast_tick_pc)
 		count_tick();
 	note_read(a & ~3u, 4);
@@ -383,7 +399,7 @@ static uint32_t h_load32(struct ARMCore* c, uint32_t a, int* cc) {
 	return orig.load32(c, a, cc);
 }
 static uint32_t h_load16(struct ARMCore* c, uint32_t a, int* cc) {
-	sol_note();
+	sol_note(a);
 	if (a == 0x04000130 && count_key_ticks && cur_pc() == key_tick_pc) {
 		tick_hits++;
 		tick_total++;
@@ -391,7 +407,7 @@ static uint32_t h_load16(struct ARMCore* c, uint32_t a, int* cc) {
 	note_read(a & ~1u, 2);
 	return orig.load16(c, a, cc);
 }
-static uint32_t h_load8(struct ARMCore* c, uint32_t a, int* cc) { note_read(a, 1); return orig.load8(c, a, cc); }
+static uint32_t h_load8(struct ARMCore* c, uint32_t a, int* cc) { sol_note(a); note_read(a, 1); return orig.load8(c, a, cc); }
 static uint32_t h_loadMultiple(struct ARMCore* c, uint32_t base, int mask, enum LSMDirection dir, int* cc) {
 	int n = __builtin_popcount(mask & 0xFFFF);
 	uint32_t start = base;
@@ -410,7 +426,7 @@ static void note_store(uint32_t a, uint32_t v, int w) {
 		fprintf(stderr, "[watch] frame %u pc %08X store%d [%08X] = %08X\n", core->frameCounter(core), cur_pc(), w * 8, a, v);
 }
 static void h_store32(struct ARMCore* c, uint32_t a, int32_t v, int* cc) {
-	sol_note();
+	sol_note(a);
 	bool observe = observe_before_store(a & ~3u, 4);
 	note_store(a & ~3u, v, 4);
 	if (a >= 0x040000D4 && a <= 0x040000DC && draw_trace_active())
@@ -419,13 +435,14 @@ static void h_store32(struct ARMCore* c, uint32_t a, int32_t v, int* cc) {
 	if (observe) observe_after_store(cur_pc());
 }
 static void h_store16(struct ARMCore* c, uint32_t a, int16_t v, int* cc) {
-	sol_note();
+	sol_note(a);
 	bool observe = observe_before_store(a & ~1u, 2);
 	note_store(a & ~1u, (uint16_t)v, 2);
 	orig.store16(c, a, v, cc);
 	if (observe) observe_after_store(cur_pc());
 }
 static void h_store8(struct ARMCore* c, uint32_t a, int8_t v, int* cc) {
+	sol_note(a);
 	bool observe = observe_before_store(a, 1);
 	note_store(a, (uint8_t)v, 1);
 	orig.store8(c, a, v, cc);
@@ -1441,6 +1458,10 @@ int main(int argc, char** argv) {
 				fprintf(stderr, "solarirqs HANDLER SYNC...: needs a literal load near each entry\n");
 				return 1;
 			}
+			// The handler's stores count as data accesses too (sol_note).
+			cpu->memory.store32 = h_store32;
+			cpu->memory.store16 = h_store16;
+			cpu->memory.store8 = h_store8;
 		}
 		else if (!strcmp(cmd, "rtc")) core->rtc.value = (int64_t) strtoll(a1, NULL, 10) * 1000;
 		else if (!strcmp(cmd, "rtcrun")) {

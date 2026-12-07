@@ -112,10 +112,28 @@ static uint32_t lag_target(uint32_t wait)
  * interrupt of its own from the solar handler's slot: at each such entry it
  * runs the game's handler until its count reaches the ROM's, and applies each
  * sensor change after the handler call the ROM applied it after. Like the
- * pad, this is input; the game's own handler computes every reading. */
+ * pad, this is input; the game's own handler computes every reading.
+ *
+ * Nesting. IntrMain lets timer 3 interrupt its own handler: about one call in
+ * a thousand comes while the previous one is still running (another
+ * interrupt delayed the outer call until the timer overflowed again). The
+ * outer call then finishes with the values it loaded before the inner call,
+ * so a GPIO clock edge or a counter increment can be lost. The CPU takes an
+ * interrupt between two instructions; what the outer call has done by then
+ * is the data accesses (loads and stores, not literal-pool loads) it has
+ * made. The schedule's "nested" list gives each nested call as [N, K, A]:
+ * handler call N (zero-based) came after K data accesses of the call it
+ * interrupted, the K-th at address A. The port's build puts a preemption
+ * point after every data access of the replayed handler (port/build_game.py
+ * PREEMPTIBLE), in source order with no load reused across it, and delivers
+ * the nested call at the K-th; A checks that the port's K-th access is the
+ * ROM's (the same C, compiled by agbcc and by clang, makes the same accesses
+ * in the same order, or the replay reports a mismatch). */
 #define SOLAR_HANDLER 0x08243D28u   /* Solar_OnTimerInterrupt */
 #define SOLAR_SYNCS (1u << 19)
 #define SOLAR_LUX 4096u
+#define SOLAR_NEST 4096u
+#define SOLAR_LEVELS 8u
 static const uint32_t solar_sync_functions[] = {
     0x08243C10u, /* Solar_InitTimer */
     0x08243CDCu, /* Solar_ShutdownTimer */
@@ -130,26 +148,40 @@ static const uint32_t solar_sync_functions[] = {
     0x08219B24u, /* Input_UpdatePadStates: every poll sees the ROM's state */
 };
 void port_game_set_solar(uint32_t level);
-static uint32_t solar_counts[SOLAR_SYNCS + 2 * SOLAR_LUX], solar_sync_count, solar_lux_count, solar_lux_next;
+static uint32_t solar_counts[SOLAR_SYNCS + 2 * SOLAR_LUX + 3 * SOLAR_NEST], solar_sync_count, solar_lux_count,
+    solar_lux_next, solar_nest_count, solar_nest_next;
 /* syncs, handler entries, handler calls driven, syncs where the port was ahead,
- * stalls, timer interrupts not taken, syncs past the end of the schedule, and
- * the first sync that stalled or was ahead plus one */
-static uint32_t solar_stats[8];
+ * stalls, timer interrupts not taken, syncs past the end of the schedule, the
+ * first sync that stalled or was ahead plus one, nested calls delivered, and
+ * nested calls the port could not deliver where the ROM took them (its
+ * access there was at another address, or the outer call ended first) */
+#define SOLAR_STATS 10u
+static uint32_t solar_stats[SOLAR_STATS];
+/* Per active handler level: the data accesses it has made. */
+static uint32_t solar_level_accesses[SOLAR_LEVELS], solar_levels;
 
-uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes)
+uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes, uint32_t nested)
 {
     unsigned i;
-    if (syncs > SOLAR_SYNCS || changes > SOLAR_LUX) return 0;
+    if (syncs > SOLAR_SYNCS || changes > SOLAR_LUX || nested > SOLAR_NEST) return 0;
     solar_sync_count = syncs;
     solar_lux_count = changes;
     solar_lux_next = 0;
-    for (i = 0; i < 8; i++) solar_stats[i] = 0;
+    solar_nest_count = nested;
+    solar_nest_next = 0;
+    solar_levels = 0;
+    for (i = 0; i < SOLAR_STATS; i++) solar_stats[i] = 0;
     solar_armed = 1;
     port_lag_armed = 1;
     return solar_counts;
 }
 
 uint32_t *port_solar_stats(void) { return solar_stats; }
+
+static const uint32_t *solar_nest(uint32_t n)
+{
+    return solar_counts + solar_sync_count + 2 * solar_lux_count + 3 * n;
+}
 
 /* With a schedule the handler runs only from it: the port's own overflow is not taken. */
 static int solar_skip(uint32_t address)
@@ -159,22 +191,61 @@ static int solar_skip(uint32_t address)
     return 1;
 }
 
-static int solar_drive(void)
+/* One handler call from the schedule, at the top level or nested. */
+static int solar_call(void)
 {
     /* IntrMain's table slot for timer 3 (port/core/timing.c order). */
     uint32_t target = *(volatile uint32_t *)(uintptr_t)0x03003A18u, before = solar_stats[1];
     const uint32_t *changes = solar_counts + solar_sync_count;
+    int driving = solar_driving;
     while (solar_lux_next < solar_lux_count && changes[2 * solar_lux_next] <= solar_stats[1]) {
         port_game_set_solar(changes[2 * solar_lux_next + 1]);
         solar_lux_next++;
     }
-    if ((target & ~1u) != SOLAR_HANDLER) return 0;
+    if ((target & ~1u) != SOLAR_HANDLER || solar_levels >= SOLAR_LEVELS) return 0;
+    solar_level_accesses[solar_levels] = 0;
+    solar_levels++;
     solar_driving = 1;
     (void)invoke(0, target);
-    solar_driving = 0;
-    if (solar_stats[1] == before) return 0;
+    solar_driving = driving;
+    solar_levels--;
+    /* Back at the top level: a nested call the ROM took inside a call that has
+     * ended, which the port never reached. */
+    while (!solar_levels && solar_nest_next < solar_nest_count && solar_nest(solar_nest_next)[0] <= solar_stats[1]) {
+        solar_stats[9]++;
+        solar_nest_next++;
+    }
+    return solar_stats[1] != before;
+}
+
+static int solar_drive(void)
+{
+    if (!solar_call()) return 0;
     solar_stats[2]++;
     return 1;
+}
+
+/* A preemption point in the replayed handler (port/build_game.py): address 0
+ * at its entry, else after a data access at that address. */
+void port_preempt_point(uint32_t address)
+{
+    uint32_t level, *accesses;
+    const uint32_t *nest;
+    if (!solar_armed || !solar_levels) return;
+    level = solar_levels - 1;
+    accesses = &solar_level_accesses[level];
+    if (address) ++*accesses;
+    while (solar_nest_next < solar_nest_count) {
+        nest = solar_nest(solar_nest_next);
+        /* The next nested call interrupts this call at this access: no handler
+         * call began since the ROM's previous one. */
+        if (nest[0] != solar_stats[1] || nest[1] != *accesses)
+            return;
+        solar_nest_next++;
+        if (address != nest[2]) { solar_stats[9]++; continue; }
+        if (solar_call()) solar_stats[8]++;
+        else solar_stats[9]++;
+    }
 }
 
 static void solar_enter(uint32_t address)

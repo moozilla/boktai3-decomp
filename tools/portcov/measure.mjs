@@ -759,7 +759,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       const differs = compareSolar(replay.solarIrqs, log);
       if (differs) return reject('different', differs);
       const stats = replay.solarStats;
-      if (!stats || stats.ahead || stats.stalled || stats.overrun)
+      if (!stats || stats.ahead || stats.stalled || stats.overrun || stats.nestMissed)
         return reject('different', `The port could not follow the solar interrupt schedule (${JSON.stringify(stats)})`);
       result = { ...result, solarIrqs: { syncs: replay.solarIrqs.syncs.length, driven: stats.driven } };
     }
