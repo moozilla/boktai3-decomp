@@ -351,6 +351,26 @@ export const sceneObservers = {
     { name: 'slot0Callback', base: BIKE_SPREAD_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
     { name: 'slot0Lifetime', base: BIKE_SPREAD_POOL, offset: 0xe4, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Spread pair pool (FollowingSpriteManager: entries at +0x18, stride 0xdc, frame +0x1d0),
+  // read through the pool pointer so both engines report zeros before the pool exists. Entry 0:
+  // update +0, collider callback +0x40, sprite flags +0x60, position x +0xa4, duration +0xcc,
+  // active/entered +0xce/+0xcf, key +0xd0; through its anchor (+0xa0, the rider's
+  // ActorStats.position) the anchor x and ActorStats.value (position + 0x48).
+  'coffin-bike-spread-v2': [
+    scene,
+    { name: 'entry0Update', chain: [BIKE_SPREAD_POOL, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0Flags', chain: [BIKE_SPREAD_POOL, 0x78], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0Active', chain: [BIKE_SPREAD_POOL, 0xe6], bytes: 1, read: 'readUInt8' },
+    { name: 'entry0Entered', chain: [BIKE_SPREAD_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
+    { name: 'entry0Duration', chain: [BIKE_SPREAD_POOL, 0xe4], bytes: 2, read: 'readUInt16LE' },
+    { name: 'entry0Id', chain: [BIKE_SPREAD_POOL, 0xe8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'entry0ColliderCallback', chain: [BIKE_SPREAD_POOL, 0x58], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0PositionX', chain: [BIKE_SPREAD_POOL, 0xbc], bytes: 4, read: 'readInt32LE' },
+    { name: 'entry0AnchorX', chain: [BIKE_SPREAD_POOL, 0xb8, 0], bytes: 4, read: 'readInt32LE' },
+    { name: 'riderValue', chain: [BIKE_SPREAD_POOL, 0xb8, 0x48], bytes: 2, read: 'readInt16LE' },
+    { name: 'entry1Flags', chain: [BIKE_SPREAD_POOL, 0x154], bytes: 4, read: 'readUInt32LE' },
+    { name: 'frame', chain: [BIKE_SPREAD_POOL, 0x1d0], bytes: 4, read: 'readUInt32LE' },
+  ],
   // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
   // ScreenPhase_DampenMotion when a bike shot reaches the head.
   'vanargand-head-hit-v1': [
