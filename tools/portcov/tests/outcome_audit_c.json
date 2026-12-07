@@ -1,61 +1,5 @@
 {
  "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce.",
- "bank0008-continue": [
-  "fail",
-  "Save loaded into the world map; no player, no effect of input."
- ],
- "bank0010-continue": [
-  "fail",
-  "Save loaded; one 16-unit step from the 2-frame Right press. Nothing about the room's credited functions."
- ],
- "bank0012-continue": [
-  "fail",
-  "Save loaded; the input then moves the player 300 units (B1 differs). Nothing about the room functions the recipe newly credits."
- ],
- "bank0031-continue": [
-  "fail",
-  "Save loaded, player did not move."
- ],
- "bank0035-continue": [
-  "fail",
-  "Save loaded; one 16-unit step."
- ],
- "bank0040-continue": [
-  "fail",
-  "Save loaded, player did not move."
- ],
- "bank0050-continue": [
-  "fail",
-  "Save loaded into the world map."
- ],
- "bank0061-continue": [
-  "fail",
-  "Save loaded; one step."
- ],
- "bank0067-continue": [
-  "fail",
-  "Save loaded into the world map."
- ],
- "bank0068-continue": [
-  "fail",
-  "Save loaded, player did not move. Its two newly credited functions (StoryCharacter_StartAnimStep, MessageActor_WaitForState5D) are idle room actors the outcome does not mention."
- ],
- "bank0078-continue": [
-  "fail",
-  "Save loaded; one step."
- ],
- "bank0082-continue": [
-  "fail",
-  "Save loaded; one step."
- ],
- "bank0084-continue": [
-  "fail",
-  "Save loaded into an ending scene without a player."
- ],
- "bank0085-continue": [
-  "fail",
-  "Save loaded, player did not move."
- ],
  "axe-room-intro-transition": [
   "pass",
   "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions."
@@ -225,20 +169,6 @@
   "New game from erased EEPROM to story 2 and a new room."
  ],
  "_blobs": {
-  "bank0008-continue": "764fdc4f0efa1291eeacebffd83c14013add9255",
-  "bank0010-continue": "b750be748e6b3747f547d53a6c3b001f354c30a5",
-  "bank0012-continue": "43eebcf32045bc31c189de6ddc8529e539eb4d2f",
-  "bank0031-continue": "009b832a2ff88c24339e254f5468ad470aa445dd",
-  "bank0035-continue": "7772eefac404e04f621758f847fad15c4b75c0e0",
-  "bank0040-continue": "49b8dc5e2c914b7d2099c97aef873854ad51d31e",
-  "bank0050-continue": "5473aa04b36a1ea0501506890e24b56b523671aa",
-  "bank0061-continue": "ba9555ffda4375980f30c989f317e74da4b858ab",
-  "bank0067-continue": "4977bfbedcf65b1aba64a9c58fe3cb0409e6212b",
-  "bank0068-continue": "c0a2a0c32c26d0fed257948c613f6c95203bff76",
-  "bank0078-continue": "c3487824521df0682816a3605c5f71e2fe1c8c9d",
-  "bank0082-continue": "524d30b1aabfbe89928767a0622071f20c25162b",
-  "bank0084-continue": "d35a8767fd2996daa7d332172257feaa9da3730d",
-  "bank0085-continue": "4997fedb5a74a731ba0b2b74d9f221c24e72b7e9",
   "lane9-clock-doll-monday": "f436c444b8700c633516baa3776b0d79bf22ac24",
   "lane9-clock-doll-sunday": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
   "lane9-link-unlock-fresh-save": "0be238d8e0c17f688d8216a8161238806af35451",

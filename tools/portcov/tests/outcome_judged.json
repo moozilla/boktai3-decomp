@@ -1,0 +1,357 @@
+{
+ "_about": "The committed register of reviewer judgments (tools/portcov/tests/outcome_judged.json).",
+ "judged": {
+  "axe-room-intro-transition": {
+   "blob": null,
+   "content": null,
+   "reason": "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions.",
+   "verdict": "pass"
+  },
+  "b35": {
+   "blob": null,
+   "content": null,
+   "reason": "136k polls of play: story 95 to 97 and the world map; a story step caused by play.",
+   "verdict": "pass"
+  },
+  "encoded-record-message-menu": {
+   "blob": null,
+   "content": null,
+   "reason": "Staged menu procedure: scene 6551 with story 1 against 6595/192 without it. No newly credited functions.",
+   "verdict": "pass"
+  },
+  "lane9-bike-local": {
+   "blob": null,
+   "content": null,
+   "reason": "Menu input reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build.",
+   "verdict": "pass"
+  },
+  "lane9-clock-doll-full-moon": {
+   "blob": null,
+   "content": null,
+   "reason": "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked.",
+   "verdict": "weak"
+  },
+  "lane9-clock-doll-monday": {
+   "blob": "f436c444b8700c633516baa3776b0d79bf22ac24",
+   "content": "2bd2c105fadd425a9e92d1ca6446053e518b270ea67ec7e18e7358a957a510b5",
+   "reason": "Re-review 2026-12-07 (wk-rereview): clock-doll-weekday-v1: the script local Clock_GetWeekdayFromScript writes goes 0 -> 1 when the doll is inspected on 2025-11-17 (a Monday), and the doll then shows a different message script (0x08E01F14) than the Sunday run (0x08E01F02). The only source of the 1 is gSunClock.field8, the RTC weekday; a no-op or misdirected write leaves 0 and the Sunday message, so the samples fail.",
+   "verdict": "pass"
+  },
+  "lane9-clock-doll-other-moon": {
+   "blob": null,
+   "content": null,
+   "reason": "As full-moon.",
+   "verdict": "weak"
+  },
+  "lane9-clock-doll-sunday": {
+   "blob": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
+   "content": "509e0d152d9a55d88d8621c3464c9d738fa5d68b56841a02199bfcacfbdb4aeb",
+   "reason": "Re-review 2026-12-07 (wk-rereview): The weekday it shows (0) equals the script local before the inspect; a Clock_GetWeekdayFromScript that wrote nothing gives identical samples. The message-script change only shows the doll was inspected.",
+   "verdict": "fail"
+  },
+  "lane9-eeprom-save": {
+   "blob": null,
+   "content": null,
+   "reason": "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases.",
+   "verdict": "weak"
+  },
+  "lane9-first-boot-empty-slots": {
+   "blob": null,
+   "content": null,
+   "reason": "Erased EEPROM: file screen with story -1 after input. No newly credited functions.",
+   "verdict": "weak"
+  },
+  "lane9-flame-shutter": {
+   "blob": null,
+   "content": null,
+   "reason": "Story 32 to 38 and a room change by play.",
+   "verdict": "pass"
+  },
+  "lane9-gun-equipment-sort": {
+   "blob": null,
+   "content": null,
+   "reason": "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked.",
+   "verdict": "weak"
+  },
+  "lane9-link-local": {
+   "blob": null,
+   "content": null,
+   "reason": "Menu input reaches link scene 1486, built by the credited ModeMenu functions.",
+   "verdict": "pass"
+  },
+  "lane9-link-unlock-fresh-save": {
+   "blob": "0be238d8e0c17f688d8216a8161238806af35451",
+   "content": "58e4db811d862923c76ccc7b2da66e274f4a40eb73a152265d44377f7352fae2",
+   "reason": "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock.",
+   "verdict": "fail"
+  },
+  "lane9-link-unlock-input": {
+   "blob": "4d225fcf8db6144b16b985101bcd706ec2848d0b",
+   "content": "ceb21174084814a63c208abbed8d0d7ef2d0416247686853a691ee7c85f599cc",
+   "reason": "Re-review 2026-12-07 (wk-rereview): link-unlock-v1: the mode menu unlock latch (ModeMenu +0x20c) is 0 after 15 presses and 1 after the sixteenth, with the history index 9 -> 15 -> 0; a wrong key, a wrong history walk or no latch fails it. Caveat: in this save the choice count is already 3, so the choiceCount/magic writes of the unlock are idempotent here and not shown (lane9-link-unlock-fresh-save is the recipe for those).",
+   "verdict": "pass"
+  },
+  "lane9-stop-return": {
+   "blob": "f5d22e75f184343ad83db86d0ce18d65742f392b",
+   "content": "e5911ee34b1eec494877e4bd6a5d51c4878ed97488980882d956de6d079f443a",
+   "reason": "Re-review 2026-12-07 (wk-rereview): pause-sleep-v1 shows SelectionPanel_ProcessChoice (callback -> WaitThenSleep) and SelectionPanel_WaitThenSleep (delay to 119, callback back, cooldown 30) but nothing of Power_EnterSleep: the cooldown is set before the call, and its effects (forced blank and KEYCNT, both restored, the BIOS Stop, gSleepResumePending -> SunClock_Refresh) are not sampled. Power_EnterSleep as an empty function gives identical samples.",
+   "verdict": "fail"
+  },
+  "monster-book-bestiary": {
+   "blob": null,
+   "content": null,
+   "reason": "Staged procedure opens scene 2293 (6595 without it). No newly credited functions.",
+   "verdict": "pass"
+  },
+  "pilot-hresvelgr-central-root": {
+   "blob": null,
+   "content": null,
+   "reason": "Hresvelgr HP 1019 to 1016 by play.",
+   "verdict": "pass"
+  },
+  "pilot-nidhoggr-deck-second-phase": {
+   "blob": null,
+   "content": null,
+   "reason": "Nidhoggr HP 6609 to 2535 with part HP changes.",
+   "verdict": "pass"
+  },
+  "pilot-ratatosk-first-volley": {
+   "blob": null,
+   "content": null,
+   "reason": "Ratatosk HP 4040 to 3296.",
+   "verdict": "pass"
+  },
+  "pilot-ratatosk-orbit-counter": {
+   "blob": null,
+   "content": null,
+   "reason": "Ratatosk HP 4040 to 2681.",
+   "verdict": "pass"
+  },
+  "pilot-sabata-return-to-sun": {
+   "blob": null,
+   "content": null,
+   "reason": "Sabata HP 1612 to 1312; credits Sabata AI functions.",
+   "verdict": "pass"
+  },
+  "pilot-white-forest-bomber": {
+   "blob": null,
+   "content": null,
+   "reason": "Room changes and life 220 to 200 by play.",
+   "verdict": "pass"
+  },
+  "reachability-accessory-shop-transactions": {
+   "blob": null,
+   "content": null,
+   "reason": "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions.",
+   "verdict": "pass"
+  },
+  "reachability-coffin-bike-fairy-tail": {
+   "blob": "f766a632bbef0c2e338c0c14e1629563a7262cc6",
+   "content": "6df912647b0ccb93ea040457676d9d42cc363d6bf426784a014f2ee9cfd499da",
+   "reason": "Re-review 2026-12-07 (wk-rereview): vanargand-head-hit-v1 shows only that something hit the head (ScreenPhase_DampenMotion: contact 30, slowdown 10). It does not identify the projectile, and the other 15 functions it alone credits (ProjectileMote_*, EffectPool_*, SpriteEffect_RemoveWithBurst, ProjectileEffect_UpdateAcceleratingTrail, EffectActor_BeginHorizontalMotion, ...) leave no checked effect: no motes, pool or burst would still pass.",
+   "verdict": "fail"
+  },
+  "reachability-coffin-bike-mine": {
+   "blob": "0bf698bde97cdf1720b64f8c4e7890833ce89ecb",
+   "content": "3eb9ac8bb2cdba780157ca2e91dced8f8150a2bd26da4ca68d4c1a38596274b9",
+   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-mine-v1 samples one slot (UpdateFalling, lifetime 300 -> TickActive, 259) with no sample before the mine press. The scatter burst, particle and marker functions it alone credits (SpriteEffect_HideWithScatterBurst, SceneProcParticles_*, ActorMarker_HideSlot, CallbackPool_MarkNextOfKind, ChargeMarker_TickHold) leave no checked effect; removing them gives identical samples.",
+   "verdict": "fail"
+  },
+  "reachability-coffin-bike-sidewinder": {
+   "blob": "0c8ac135903bbddb5e21ee48f5923b563db7ca0d",
+   "content": "0abb31789131230f216630fd21d3fe8dc607c6b7d21c6e15e9b96eb2a425ab09",
+   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-shot-v1 samples the slot callbacks and a lifetime only, with no sample before firing. The curve ProjectileEffect_UpdateRotatingFlight flies and the angle/direction ProjectileEffect_InitDirectionalSprite sets are not sampled: a straight flight with the same lifetime countdown, or a wrong initial angle, gives identical samples.",
+   "verdict": "fail"
+  },
+  "reachability-coffin-bike-spread": {
+   "blob": "e5864d08633957044803e1ce8c4438b224cc2816",
+   "content": "e18ea6e9e8fea9ebaf2e756486a450a537bd1bb8283e45e27f27c0e698538f3e",
+   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-spread-v1 shows one slot in FollowingSpriteEffect_UpdateFollowing with its lifetime falling (297 -> 239), no sample before the press, and the callback never changes: the stop and animation-complete paths it alone credits (FollowingSpriteEffect_OnStop, _OnAnimationComplete, _SetStateCallback, SpritePairEntry_CreateEffect) leave no checked effect.",
+   "verdict": "fail"
+  },
+  "reachability-dark-castle-purification-orb": {
+   "blob": null,
+   "content": null,
+   "reason": "Story 170 to 172 and life changes in the Ratatosk fight.",
+   "verdict": "pass"
+  },
+  "reachability-flame-armor-contact": {
+   "blob": null,
+   "content": null,
+   "reason": "Armor HP 1482 to 1335, player life 280 to 256.",
+   "verdict": "pass"
+  },
+  "reachability-hresvelgr-collider-contact": {
+   "blob": null,
+   "content": null,
+   "reason": "Hresvelgr HP and player life change.",
+   "verdict": "pass"
+  },
+  "reachability-item-shop-transactions": {
+   "blob": null,
+   "content": null,
+   "reason": "Shop balance 5974, 5999, 5899.",
+   "verdict": "pass"
+  },
+  "reachability-nidhoggr-cannon-contact": {
+   "blob": null,
+   "content": null,
+   "reason": "Nidhoggr HP 6609 to 6318 with part HP.",
+   "verdict": "pass"
+  },
+  "reachability-pause-accessory-transactions": {
+   "blob": null,
+   "content": null,
+   "reason": "Accessory page and selection, then a walk; the move, sort and discard results are not checked.",
+   "verdict": "weak"
+  },
+  "reachability-ratatosk-first-threshold": {
+   "blob": null,
+   "content": null,
+   "reason": "Ratatosk HP 4040 to 2731, player life 410 to 61.",
+   "verdict": "pass"
+  },
+  "reachability-ratatosk-sun-orb": {
+   "blob": null,
+   "content": null,
+   "reason": "Ratatosk HP to 177.",
+   "verdict": "pass"
+  },
+  "reachability-screamer-defeat": {
+   "blob": "e0b6896a0a53fdc36b04219637f82809167b4f6b",
+   "content": "f905c6d8608a63f357b4ebf78297557fc64e8e0a366530105aad37b29ffc2e07",
+   "reason": "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples.",
+   "verdict": "fail"
+  },
+  "reachability-trinity-piledriver": {
+   "blob": null,
+   "content": null,
+   "reason": "Story 86 to 87 and a scene change.",
+   "verdict": "pass"
+  },
+  "reachability-vorn-hidden-recovery": {
+   "blob": null,
+   "content": null,
+   "reason": "Vorn HP 248 to 1 and back to 248; credits Vorn_UpdateHiddenRecovery.",
+   "verdict": "pass"
+  },
+  "reachability-weapon-shop-transactions": {
+   "blob": null,
+   "content": null,
+   "reason": "Shop balance 5974 to 5854 through transactions.",
+   "verdict": "pass"
+  },
+  "result-minigame-opening": {
+   "blob": null,
+   "content": null,
+   "reason": "Staged Result Menu [1, 11, 42] against none without it. No newly credited functions.",
+   "verdict": "pass"
+  },
+  "t77-erased-opening": {
+   "blob": null,
+   "content": null,
+   "reason": "New game from erased EEPROM to story 2 and a new room.",
+   "verdict": "pass"
+  }
+ },
+ "retired": {
+  "bank0008-continue": {
+   "blob": "764fdc4f0efa1291eeacebffd83c14013add9255",
+   "content": "68faf06feff66ef1a951b543bfe4db5bf0b0f7fbd740cfed1262fbccfd6444a3",
+   "reason": "Save loaded into the world map; no player, no effect of input.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0010-continue": {
+   "blob": "b750be748e6b3747f547d53a6c3b001f354c30a5",
+   "content": "75d2c9a06003618fe4344b154fc1f9f036e38eddca236009ab98f498caa3922a",
+   "reason": "Save loaded; one 16-unit step from the 2-frame Right press. Nothing about the room's credited functions.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0012-continue": {
+   "blob": "43eebcf32045bc31c189de6ddc8529e539eb4d2f",
+   "content": "f1a683579232e7cb76a61846c46cf7709d7f530ff7c753c9b568c2b1147cb869",
+   "reason": "Save loaded; the input then moves the player 300 units (B1 differs). Nothing about the room functions the recipe newly credits.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0031-continue": {
+   "blob": "009b832a2ff88c24339e254f5468ad470aa445dd",
+   "content": "cf9019bea6874e5a60f1bfe7b10681b1ee6a439fc28eb8045327475b666ceb1a",
+   "reason": "Save loaded, player did not move.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0035-continue": {
+   "blob": "7772eefac404e04f621758f847fad15c4b75c0e0",
+   "content": "a0ecae9ee88cc851ed42d074b8ae53d3d0985c344f1ac16c6454156ec62a4be7",
+   "reason": "Save loaded; one 16-unit step.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0040-continue": {
+   "blob": "49b8dc5e2c914b7d2099c97aef873854ad51d31e",
+   "content": "4baff83b42055525be18405d2053c0bf59da30781943113648daead0ca004247",
+   "reason": "Save loaded, player did not move.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0050-continue": {
+   "blob": "5473aa04b36a1ea0501506890e24b56b523671aa",
+   "content": "05323e67514b358731b8397cdf2e8fcf45ee1353a536a5479fa535cebc923b85",
+   "reason": "Save loaded into the world map.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0061-continue": {
+   "blob": "ba9555ffda4375980f30c989f317e74da4b858ab",
+   "content": "9dc5b4e19e03ab07feaf444bda99a52a167806a751271e96d54a85d4b527e6a4",
+   "reason": "Save loaded; one step.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0067-continue": {
+   "blob": "4977bfbedcf65b1aba64a9c58fe3cb0409e6212b",
+   "content": "9cb1ac553e7a9bad641590cf1f37520a1504d6988d9510925f314ec109f51f0a",
+   "reason": "Save loaded into the world map.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0068-continue": {
+   "blob": "c0a2a0c32c26d0fed257948c613f6c95203bff76",
+   "content": "494be87803932e0b09e4d6bec63493c6f833edb3f669be6820ee074955ac70b3",
+   "reason": "Save loaded, player did not move. Its two newly credited functions (StoryCharacter_StartAnimStep, MessageActor_WaitForState5D) are idle room actors the outcome does not mention.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0078-continue": {
+   "blob": "c3487824521df0682816a3605c5f71e2fe1c8c9d",
+   "content": "ad6d083c8dbff487e652c90d917658b96ca3cb77955aaf8c52d62efcaa92a2eb",
+   "reason": "Save loaded; one step.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0082-continue": {
+   "blob": "524d30b1aabfbe89928767a0622071f20c25162b",
+   "content": "c950a1664d91a174d7652c472e5eb597833c51c964d59f6a3468ce09d897a784",
+   "reason": "Save loaded; one step.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0084-continue": {
+   "blob": "d35a8767fd2996daa7d332172257feaa9da3730d",
+   "content": "1bddc55a43cee867964ed6cb593756e132b3ca0c562fe53e2a32cf7dd3421b61",
+   "reason": "Save loaded into an ending scene without a player.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  },
+  "bank0085-continue": {
+   "blob": "4997fedb5a74a731ba0b2b74d9f221c24e72b7e9",
+   "content": "9f56c7fa76f67f47788b29e0d3d6f256e5dd288f22f231a19d3736750e2f55bb",
+   "reason": "Save loaded, player did not move.",
+   "retiredBecause": "recipe deleted 2026-12-06 with the other bank*-continue recipes; its content still fails if restored under any name",
+   "verdict": "fail"
+  }
+ }
+}

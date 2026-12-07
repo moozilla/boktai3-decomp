@@ -21,6 +21,7 @@ import sys
 import tempfile
 import time
 from recipe import stage_commands
+import judged
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = Path('tools/portcov')
@@ -773,21 +774,30 @@ def judgment_state(verdict, audited, blob, judged_text, current_text):
     return 'needs re-review', f'judged `fail` on blob {audited[:10]}, recipe now {blob[:10]}: {verdict[1]}'
 
 
-def judgment(recipe, verdicts=None):
-    """judgment_state for a recipe dict with a `recipe` path."""
+def judgment(recipe, verdicts=None, register=None):
+    """judgment_state for a recipe dict with a `recipe` path.
+
+    A recipe whose blob, or whose content with the timing fields stripped, equals a
+    judged (or retired) `fail` under another name fails with it (judged.content_failure).
+    """
     verdicts = read_json(READING) if verdicts is None else verdicts
+    register = read_json(judged.REGISTER) if register is None else register
     stem = Path(recipe.get('recipe', '')).stem
+    path = Path(recipe['recipe'])
+    data = path.read_bytes()
     verdict = verdicts.get(stem)
     if not verdict or verdict[0] != 'fail':
+        copied = judged.content_failure(stem, data, register)
+        if copied:
+            return 'fail', f'same content as judged-fail `{copied[0]}`: {copied[1]}'
         return None
-    path = Path(recipe['recipe'])
-    blob = run('git', 'hash-object', str(path), capture_output=True, text=True).stdout.strip()
+    blob = judged.blob_id(data)
     audited = verdicts.get('_blobs', {}).get(stem)
-    judged = None
+    judged_text = None
     if audited not in (None, blob):
         shown = subprocess.run(['git', 'cat-file', '-p', audited], capture_output=True, text=True)
-        judged = shown.stdout if shown.returncode == 0 else None
-    return judgment_state(verdict, audited, blob, judged, path.read_text())
+        judged_text = shown.stdout if shown.returncode == 0 else None
+    return judgment_state(verdict, audited, blob, judged_text, path.read_text())
 
 
 def orphaned_judgments(stems, verdicts=None):
@@ -1270,6 +1280,11 @@ def main():
     funcs = inventory()
     bank = load_bank()
     all_recipes = list(recipes(bank))
+    # A judgment that disappears, changes or names a missing recipe without being
+    # recorded in the register stops the rebuild (tools/portcov/judged.py).
+    if errors := judged.register_errors(read_json(READING), read_json(judged.REGISTER),
+                                        {Path(r['recipe']).stem for r, _ in all_recipes if 'recipe' in r}):
+        parser.error('judgment register mismatch:\n  ' + '\n  '.join(errors))
     if args.only:
         all_recipes = [(r, d) for r, d in all_recipes if re.search(args.only, r['id'])]
         if not all_recipes:
