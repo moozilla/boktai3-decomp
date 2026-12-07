@@ -426,5 +426,38 @@ class ScriptRowTests(unittest.TestCase):
             dead_code.unused_script_rows(self.rom())
 
 
+class LinkSplitTests(unittest.TestCase):
+    """wk-dead4: the link class is split at reviewed partner gates; EEPROM and RTC are not link."""
+
+    def split(self, edges):
+        from types import SimpleNamespace
+        names = {n: 0x100 + i for i, n in enumerate(reach.LINK_HARDWARE_SEEDS + reach.LINK_PARTNER_GATES
+                                                   + ('A', 'B', 'C', 'rfu_CB_x'))}
+        graph = SimpleNamespace(edges={names[a]: {names[b]: kind for b, kind in out.items()}
+                                       for a, out in edges.items()},
+                                names={a: n for n, a in names.items()})
+        result = {names[n]: (reach.LINK, '') for n in ('A', 'B', 'C', 'rfu_CB_x')}
+        split = reach.link_split(graph, result, names)
+        return {n: split[names[n]] for n in ('A', 'B', 'C', 'rfu_CB_x')}
+
+    def test_a_gate_stops_the_search(self):
+        seed, gate = reach.LINK_HARDWARE_SEEDS[0], reach.LINK_PARTNER_GATES[0]
+        out = self.split({seed: {'A': 'call', gate: 'call', 'rfu_CB_x': 'load'}, gate: {'B': 'call'},
+                          'A': {'C': 'load'}})
+        self.assertEqual(out, {'A': reach.LINK_HARDWARE, 'rfu_CB_x': reach.LINK_HARDWARE,
+                               'B': reach.LINK_PARTNER, 'C': reach.LINK_PARTNER})
+
+    def test_an_unknown_seed_fails(self):
+        from types import SimpleNamespace
+        names = {n: i for i, n in enumerate(reach.LINK_PARTNER_GATES)}
+        with self.assertRaises(SystemExit):
+            reach.link_split(SimpleNamespace(edges={}, names={}), {}, names)
+
+    def test_eeprom_and_rtc_are_not_link(self):
+        self.assertFalse(reach.is_link(rebuild.Function('Eeprom_ReadBlock', 'Save', 'EEPROM SDK V124', True, True)))
+        self.assertFalse(reach.is_link(rebuild.Function('SIIRTC_Probe', 'Clock', 'RTC', True, True)))
+        self.assertTrue(reach.is_link(rebuild.Function('rfu_REQ_reset', 'Libraries', 'RFU SDK 1024', True, True)))
+
+
 if __name__ == '__main__':
     unittest.main()

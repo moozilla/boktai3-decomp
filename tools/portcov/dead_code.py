@@ -116,8 +116,10 @@ CANDIDATES = {
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
-    # entries (byte grids), which the closure counts as roots. Missing: a tool check that the
-    # decompressed AE6C output is read only as grid bytes, and a rule for those windows.
+    # entries (byte grids), which the closure counts as roots. wk-dead4: terrain_data_failures()
+    # shows the nav-mesh section those 6 windows lie in has no reader that uses a word as code;
+    # still missing (docs/BUGS.md D12): a bound that no grid, box or path reader runs into the nav
+    # section, and a rule for the 19 raw windows in PCM bodies the checked rule keeps as data.
     'cell gate forced and conditional updates': (
         ('PassageBarrier_UpdateForcedDirection', 'PassageBarrier_UpdateConditionalBarrier',
          'PassageBarrier_TestForcedPassage', 'PassageBarrier_ClampPlayerEdge', 'PassageBarrier_TestTraversalMode'),
@@ -134,6 +136,13 @@ CANDIDATES = {
     # gScriptLocalVariables + 0x2B0 (indexed r700 writes with a variable index, reference
     # outputs of commands, C writers), and (2) that the value live at each start is one of those
     # (it is a shared local: from the global set, cutscene 239 walks off its step list).
+    # wk-dead4: cue_variable_writes() now lists every operand that may write those two bytes: 20
+    # constant assignments (3-28), the 10 starts, and 31 indexed operands in 7 procedures (964,
+    # 1802, 1804, 2195-2197, 2477, 6362) whose index is a variable the decoder cannot bound; C
+    # touches the region only through script descriptors (LOCALS_USERS, checked). Walked from the
+    # whole assigned set (no liveness), no start sends cue 41 or 42, but cutscene 239 from 14, 15,
+    # 17, 18 or 28 runs off its step list. Missing: bounds for those 31 indices (a value-set
+    # analysis of the index variables), and liveness that keeps 14-28 away from 239's start.
     'player cues 41 and 42': (
         ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
         (),
@@ -333,6 +342,116 @@ def _script_assignments(rom, variable):
             elif not re.search(rf'cmd_B745 0x{CUTSCENE_START:x} d: \d+ c: {re.escape(variable)} ', text):
                 failures.append(f'{label}: {text.strip()}')
     return values, failures
+
+
+# --- Writes to the cutscene start variable r700[0x2b0] (wk-dead4) ---------------------------------
+#
+# Script variables live in three regions; `r700[OFF]:tT` is byte OFF of the local region
+# (gScriptLocalVariables, the pointer at 0x02000700). Types (Script_WriteTypedVariable): 1 and 6
+# are s16, 2 and 3 bytes, 4 one bit (bit number in the descriptor), 8 three bytes, 9 a word; an
+# indexed operand `r700[OFF]:tT(COUNT,INDEX)` writes element INDEX (the VM does not check COUNT).
+
+CUE_VARIABLE = (0x2B0, 0x2B2)       # r700[0x2b0]:t1, an s16
+LOCALS_POINTER = 0x02000700
+_TYPE_SIZE = {'1': 2, '6': 2, '2': 1, '3': 1, '8': 3, '9': 4}
+# Functions that load gScriptLocalVariables: each writes only through a script descriptor, or
+# clears the region (read by hand from src/script/script_virtual_machine.c).
+LOCALS_USERS = {
+    'GameState_SelectRamBase': 'sets the pointer',
+    'Script_ClearLocalVariables': 'Memory_Clear of the region: zero',
+    'Script_DecodeVariableValue': 'reads a script operand',
+    'Script_AssignVariableOperand': 'writes a script operand (its descriptor and index)',
+    'Script_WriteReferenceValue': 'writes a script reference operand',
+    'Script_ReadReferenceValue': 'reads a script reference operand',
+}
+
+
+def _operands(text):
+    """(start, operand text) of every r700 operand in a script line, indexed ones with their
+    (count, index) part (nested parentheses allowed)."""
+    out = []
+    for m in re.finditer(r'r700\[(0x[0-9a-f]+)(?:\.(\d+))?\]:t(\d+)', text):
+        end = m.end()
+        if end < len(text) and text[end] == '(':
+            depth = 0
+            for k in range(end, len(text)):
+                depth += {'(': 1, ')': -1}.get(text[k], 0)
+                if depth == 0:
+                    end = k + 1
+                    break
+        out.append((m.start(), text[m.start():end], int(m[1], 16), m[2], m[3], text[m.end():end]))
+    return out
+
+
+def _covers(offset, bit, kind, index, lo=CUE_VARIABLE[0], hi=CUE_VARIABLE[1]):
+    """True if a write to this operand may change a byte in [lo, hi)."""
+    if kind == '4':
+        first = offset + int(bit or 0) // 8
+        size, stride = 1, 0
+    else:
+        first, size = offset, _TYPE_SIZE.get(kind, 4)
+        stride = size
+    if not index:
+        return first < hi and first + size > lo
+    parts = index[1:-1].split(',', 1)
+    value = parts[1].strip() if len(parts) == 2 else ''
+    if re.fullmatch(r'-?\d+', value):
+        if kind == '4':
+            first = offset + (int(bit or 0) + int(value)) // 8
+        else:
+            first = offset + int(value) * stride
+        return first < hi and first + size > lo
+    return True     # an index the decoder cannot bound: any element
+
+
+def cue_variable_writes(rom, path=Path('gen/code.s')):
+    """({'assign': [(block, value)], 'start': n, 'other': [(block, text)]}, failures): every script
+    line that may write a byte of r700[0x2b0..0x2b1], and the C users of the local region.
+    An operand counts as written wherever it appears outside a parenthesized expression (a
+    command may take it as a reference output), or as the target of `=` anywhere."""
+    found = {'assign': [], 'start': 0, 'other': []}
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for start, operand, offset, bit, kind, index in _operands(text):
+                if not _covers(offset, bit, kind, index):
+                    continue
+                before, after = text[:start], text[start + len(operand):]
+                statement = re.split(r'[{;]', before)[-1]       # this statement, up to the operand
+                depth = statement.count('(') - statement.count(')')
+                assigned = re.match(r'\s*=(?!=)', after) is not None
+                if operand == 'r700[0x2b0]:t1' and assigned and depth == 0 and \
+                        (m := re.fullmatch(r'\s*= (-?\d+|0x[0-9a-f]+)\s*', after)):
+                    found['assign'].append((label, int(m[1], 0)))
+                elif operand == 'r700[0x2b0]:t1' and re.search(rf'cmd_B745 0x{CUTSCENE_START:x} d: \d+ c: $', before):
+                    found['start'] += 1
+                elif assigned or (depth == 0 and not re.search(r'(?<![=!<>])=(?!=)', statement)):
+                    found['other'].append((label, text.strip()))
+    failures = []
+    if not path.exists():
+        return found, failures
+    code = _code_functions(path)
+    users = {f for f, lines in code.items() if any(f'@ =0x{LOCALS_POINTER:08X}' in line for line in lines)}
+    failures += [f'{f} loads gScriptLocalVariables (not reviewed)' for f in sorted(users - set(LOCALS_USERS))]
+    failures += [f'{f} no longer loads gScriptLocalVariables' for f in sorted(set(LOCALS_USERS) - users) if f in code]
+    return found, failures
+
+
+def cue_global_walk(rom, values):
+    """[(scene, first step, problems, cue messages)] for every cutscene started from the variable,
+    walked from every value in `values` (the global write set): no liveness assumed."""
+    out = []
+    scenes = set()
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for m in re.finditer(rf'cmd_(?:9906|B745) 0x{CUTSCENE_START:x} d: (\d+) c: r700\[0x2b0\]:t1', text):
+                scenes.add(int(m[1]))
+    for scene in sorted(scenes):
+        for first in sorted(values):
+            messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
+            cues = [(a, c) for a, kind, c in messages if kind == 2 and c in CUE_COMMANDS]
+            if problems or cues:
+                out.append((scene, first, problems, cues))
+    return sorted(scenes), out
 
 
 def _player_cue_motion17(rom, path=Path('gen/code.s')):
@@ -971,6 +1090,439 @@ def _terrain_reader_failures(rom, path=Path('gen/code.s')):
     return failures
 
 
+# --- Decompressed terrain is read only as data (wk-dead4, D12) -------------------------------------
+#
+# Terrain_UnpackHPResource decompresses an AE6C entry to EWRAM 0x02030400; Terrain_LoadHP adds the
+# header's offsets to the copy and hands the grid, boxes, paths and nav meshes to Terrain_SetGrid,
+# Terrain_SetBoxes, Terrain_SetPaths and Terrain_SetNavMeshes, which store them in the terrain map
+# (*gTerrainMap, 0x030052F4) at +4, +0xC, +0x10 and +0x14. `terrain_data_failures()` follows every
+# value derived from that copy through gen/code.s and fails if one could become a code pointer:
+#
+# * tags: G the address of gTerrainMap, M the map, D a pointer into terrain data (the unpacked
+#   result, the Set* arguments, a word loaded from M + 4/0xC/0x10/0x14, D plus anything), W a word
+#   loaded from D (or a register derived from one), S a byte or halfword loaded from D (S shifted
+#   left by 8 or more becomes W: a word assembled from pieces);
+# * a register's tags are the union over every way into a label, iterated to a fixpoint (loops
+#   included); stack slots are tracked by sp offset; tags passed in r0-r3 to a `bl` seed the
+#   callee's arguments and a function returning a tag gives it to r0 after each call to it, both
+#   to a whole-program fixpoint;
+# * failures: W, D or M as the target of `bx`/`blx`/`mov pc` or of a call veneer (a function that
+#   is only `bx rN`); W, D or M stored to memory other than the stack, except D stored to M at the
+#   four field offsets (the setters); G or M stored anywhere; a `b` (tail call) out of a function
+#   while a tag is live in r0-r3; an instruction that writes a tagged register in a way the tracker
+#   does not model (reported, so a new form cannot hide a flow).
+#
+# By hand (stated in docs/BUGS.md D12): the map is reached only through gTerrainMap (no code loads
+# the EngineMap's own address), and nothing reads 0x02030400 except through this result (the
+# buffer's address is computed only in Terrain_UnpackHPResource; checked: no literal 0x0203040x).
+
+TERRAIN_MAP = 0x030052F4
+TERRAIN_FIELDS = (4, 0xC, 0x10, 0x14)
+TERRAIN_SETTERS = ('Terrain_SetGrid', 'Terrain_SetBoxes', 'Terrain_SetPaths', 'Terrain_SetNavMeshes')
+_REG = r'(?:r\d+|sl|sb|fp|ip|lr|sp|pc)'
+_HIGH = {'sb': 'r9', 'sl': 'r10', 'fp': 'r11', 'ip': 'r12'}
+
+
+TERRAIN_SECTIONS = {4: 'grid', 0xC: 'boxes', 0x10: 'paths', 0x14: 'nav'}
+# Failures read by hand from the matched C types (each must still occur, or the review is stale).
+# The tracker gives a load through the map plus a register index every section, since the index
+# is not bounded; these sites index an array past the four pointer fields.
+TERRAIN_REVIEWED = {
+    'Trap_UpdateProbeContacts: str r1, [r0]':
+        'by hand (C types): stores trap->serial, where trap = &gTerrainMap->traps[i] (EngineMap + 0x224 + '
+        '0x2C * i, src/scene/terrain/path/Trap_UpdateProbeContacts.c); the word is the counter '
+        'Trap_Register writes, not a terrain field',
+}
+
+
+def _reg(name):
+    return _HIGH.get(name, name)
+
+
+def _sections(t, kinds='DWS'):
+    """The terrain sections the tags `t` carry ('all' for the whole copy; G or M: 'all')."""
+    out = {x[2:] for x in t if isinstance(x, str) and x[0] in kinds and x[1:2] == ':'}
+    return out | ({'all'} if any(isinstance(x, str) and x[0] in 'GM' for x in t) else set())
+
+
+def _data(t, kinds):
+    """The sections of the D, W or S tags in `t` (G and M not counted)."""
+    return {x[2:] for x in t if isinstance(x, str) and x[0] in kinds and x[1:2] == ':'}
+
+
+def _map_offsets(t):
+    """Offsets from the terrain map that tags `t` hold ('M' is offset 0, 'M+k' offset k)."""
+    return {int(x[2:]) if x != 'M' else 0 for x in t if isinstance(x, str) and x[0] == 'M' and x != 'M?'}
+
+
+def _tag(kind, sections):
+    return {f'{kind}:{s}' for s in sections}
+
+
+def _terrain_function(function, lines, entry, call, veneers, failures):
+    """Run one function from `entry` ({reg: tags}); `call(callee, {reg: tags})` gives the tags r0
+    holds after a call. Return the tags r0 holds at an exit."""
+    position = {line[:-1]: i for i, line in enumerate(lines) if line.endswith(':')}
+    at_label = {}
+    exits = set()
+    incoming_stack = set(entry.get('stack', ()))
+    entry = {r: t for r, t in entry.items() if r != 'stack'}
+    for passes in range(200):
+        changed = False
+        state = ({r: set(t) for r, t in entry.items()}, {})
+        live, compared = True, None
+        for i, line in enumerate(lines):
+            if line.endswith(':'):
+                old = at_label.get(line[:-1], ({}, {}))
+                regs = {r: set(t) for r, t in old[0].items()}
+                slots = {k: set(t) for k, t in old[1].items()}
+                if live:
+                    for r, t in state[0].items():
+                        regs.setdefault(r, set()).update(t)
+                    for k, t in state[1].items():
+                        slots.setdefault(k, set()).update(t)
+                if (regs, slots) != old:
+                    at_label[line[:-1]] = ({r: set(t) for r, t in regs.items()}, {k: set(t) for k, t in slots.items()})
+                    changed = True
+                state, live, compared = (regs, slots), True, None
+                continue
+            if not live:
+                continue
+            regs, slots = state
+
+            def tags(r):
+                return set(regs.get(_reg(r), ()))
+
+            def named(r):
+                return {t for t in tags(r) if isinstance(t, str)}
+
+            def flow(label, current):
+                old = at_label.setdefault(label, ({}, {}))
+                grew = False
+                for r, t in current[0].items():
+                    if not t <= old[0].get(r, set()):
+                        old[0].setdefault(r, set()).update(t)
+                        grew = True
+                for k, t in current[1].items():
+                    if not t <= old[1].get(k, set()):
+                        old[1].setdefault(k, set()).update(t)
+                        grew = True
+                return grew
+
+            parts = line.replace(',', ' ').replace('{', ' ').replace('}', ' ').split()
+            op, args = parts[0], [_reg(a) if not a.startswith('#') else a for a in parts[1:]]
+            def fail(message, t):
+                failures.append((frozenset(_sections(t)), f'{function}: {line}: {message}'))
+
+            zero, compared = compared, None
+            if op == 'cmp' and args[1:] == ['#0']:
+                # `cmp rX, #0; beq`: rX is 0 on the equal side, no tag (and so is the stack slot
+                # it was just loaded from)
+                before = re.fullmatch(rf'ldr {args[0]}, \[sp(?:, #(0x[0-9a-f]+|\d+))?\]', lines[i - 1]) if i else None
+                compared = (args[0], int(before[1] or '0', 0) if before else None)
+                continue
+            if re.fullmatch(r'b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?', op) and args:
+                if args[0] in position:
+                    taken = state
+                    if zero and op in ('beq', 'bne'):
+                        cleared = ({**regs, zero[0]: set()},
+                                   {**slots, **({zero[1]: set()} if zero[1] is not None else {})})
+                        taken, state = (cleared, state) if op == 'beq' else (state, cleared)
+                        regs = state[0]
+                    changed |= flow(args[0], taken)
+                elif any(named(r) for r in ('r0', 'r1', 'r2', 'r3')):
+                    fail('leaves the function with a terrain value in r0-r3',
+                         set().union(*(named(r) for r in ('r0', 'r1', 'r2', 'r3'))))
+                live = op != 'b'
+                continue
+            if op in ('bx', 'blx') or line.startswith('mov pc'):
+                target = args[-1]
+                if target != 'lr' and not (op == 'bx' and i > 0 and lines[i - 1].startswith('pop')
+                                           and target in lines[i - 1]):
+                    if _sections(named(target)):
+                        fail('branches to a terrain value', named(target))
+                if op == 'bx' and (target == 'lr' or lines[i - 1].startswith('pop')):
+                    exits.update(named("r0"))
+                live = op == 'blx'
+                continue
+            if op == 'pop':
+                if 'pc' in args:
+                    exits.update(named("r0"))
+                    live = False
+                for a in args:
+                    regs.pop(a, None)
+                continue
+            if op == 'bl' and args[0] in position:     # a long branch inside the function
+                changed |= flow(args[0], state)
+                live = False
+                continue
+            if op == 'bl':
+                callee = args[0]
+                if callee in veneers and _sections(named(veneers[callee])):
+                    fail(f'calls a terrain value through {veneers[callee]}', named(veneers[callee]))
+                if callee in veneers:
+                    passed = set().union(*(named(r) for r in ('r0', 'r1', 'r2', 'r3') if r != veneers[callee]),
+                                         *(t for t in slots.values()))
+                    if passed - {'G'}:
+                        fail('passes a terrain value to an indirect call', passed)
+                passed = {r: named(r) for r in ('r0', 'r1', 'r2', 'r3') if named(r)}
+                if stacked := set().union(*slots.values()) - {'G'} if slots else set():
+                    passed['stack'] = stacked       # arguments past the fourth go on the stack
+                for r in ('r0', 'r1', 'r2', 'r3', 'lr'):
+                    regs.pop(r, None)
+                if callee not in veneers:
+                    result = call(callee, passed)
+                    if result is None:
+                        fail(f'calls {callee} (not in gen/code.s) with a terrain value',
+                             set().union(*passed.values()))
+                    elif result:
+                        regs['r0'] = set(result)
+                continue
+            if op == 'push' or op in ('cmp', 'cmn', 'tst', 'nop'):
+                continue
+            if match := re.fullmatch(r'ldr (r\d+), _[0-9A-F]{8} @ =(0x[0-9A-Fa-f]+|\w+)', line):
+                regs[match[1]] = {'G'} if match[2] == f'0x{TERRAIN_MAP:08X}' else set()
+                continue
+            if op in ('ldm', 'ldmia', 'stm', 'stmia'):
+                base = args[0].rstrip('!')
+                if op.startswith('ldm'):
+                    loaded = _tag('W', _sections(named(base), 'D'))
+                    for a in args[1:]:
+                        regs[a] = set(loaded)
+                else:
+                    stored = set().union(*(named(a) for a in args[1:]))
+                    offset = _sp_offset(regs, base)
+                    if offset is not None:
+                        for n, a in enumerate(args[1:]):
+                            slots[offset + 4 * n] = named(a)
+                        regs[base] = {('SP', offset + 4 * (len(args) - 1))}
+                    elif _sections(stored, 'DW'):
+                        fail(f'stores a terrain value {sorted(stored)}', stored - {t for t in stored if t[0] == 'S'})
+                continue
+            if match := _ACCESS.match(re.sub(r'\bsb\b', 'r9', re.sub(r'\bsl\b', 'r10', line))):
+                kind, value, base, index = match[1], match[2], match[3], match[4]
+                width = _WIDTH[kind]
+                if base == 'pc':
+                    regs[value] = set()
+                    continue
+                at = 0 if base == 'sp' else _sp_offset(regs, base)
+                if at is not None:
+                    k = None if index and not index.startswith('#') else \
+                        at + (int(index[1:], 0) if index else 0)
+                    if kind.startswith('ldr'):
+                        # (a caller's stack slots may hold this function's fifth or later argument)
+                        regs[value] = (set(slots.get(k, ())) if k is not None else
+                                       set().union(*slots.values()) if slots else set()) | incoming_stack
+                    elif k is not None:
+                        slots[k] = named(value)
+                    else:
+                        for s in slots:
+                            slots[s] |= named(value)
+                    continue
+                t = named(base) | (named(index) if index and not index.startswith('#') else set())
+                offset = int(index[1:], 0) if index and index.startswith('#') else 0 if not index else None
+                if kind.startswith('ldr'):
+                    new = set()
+                    if 'G' in t and width == 4 and offset == 0:
+                        new.add('M')
+                    if 'M?' in t and width == 4:
+                        new |= _tag('D', TERRAIN_SECTIONS.values())
+                    for base_offset in _map_offsets(t):
+                        if width == 4 and offset is None:
+                            new |= _tag('D', TERRAIN_SECTIONS.values())
+                        elif width == 4 and base_offset + offset in TERRAIN_SECTIONS:
+                            new |= _tag('D', [TERRAIN_SECTIONS[base_offset + offset]])
+                    new |= _tag('W' if width == 4 else 'S', _data(t, 'D'))
+                    regs[value] = new
+                else:
+                    stored = named(value)
+                    if 'M' in t and offset in TERRAIN_SECTIONS and width == 4 and function in TERRAIN_SETTERS \
+                            and stored <= _tag('D', ['all', TERRAIN_SECTIONS[offset]]):
+                        continue
+                    if _sections(stored, 'GMD') or (width == 4 and _sections(stored, 'W')):
+                        fail(f'stores a terrain value {sorted(stored)}', stored - {x for x in stored if x[0] == 'S'})
+                continue
+            if not args or not re.fullmatch(r'r\d+|lr', args[0]):
+                involved = set().union(*(named(a) for a in args if re.fullmatch(r'r\d+|lr', a))) - {'G'}
+                if involved:
+                    fail('form not modeled with a terrain value', involved)
+                continue
+            dest = args[0]
+            sources = [a for a in args[1:] if re.fullmatch(r'r\d+|lr', a)]
+            if 'sp' in args[1:]:
+                imm = [int(a[1:], 0) for a in args[1:] if a.startswith('#')]
+                regs[dest] = {('SP', imm[0] if imm else 0)} if op in ('mov', 'add', 'adds') else set()
+                continue
+            if '[' in line or 'pc' in args[1:]:
+                regs[dest] = set()      # adr / add rX, pc: a code address, no terrain tag
+                continue
+            two = op in ('adds', 'subs', 'add', 'sub', 'ands', 'orrs', 'eors', 'bics', 'muls', 'adcs',
+                         'sbcs', 'lsls', 'lsrs', 'asrs', 'rors') and len(args) == 2 and not args[1].startswith('#')
+            t = set().union(*(named(s) for s in sources)) | (named(dest) if two else set())
+            arithmetic = op in ('adds', 'add', 'subs', 'sub', 'mov', 'movs')
+            new = set()
+            if arithmetic:
+                new |= _tag('D', _data(t, 'D'))
+            else:
+                new |= _tag('W', _data(t, 'D'))
+            if 'G' in t and (op in ('mov', 'movs') or args[-1] == '#0'):
+                new.add('G')
+            if _map_offsets(t) and arithmetic:
+                # the map moved, or offset by a constant: a field address
+                imm = [int(a[1:], 0) for a in args[1:] if a.startswith('#')]
+                if op.startswith('mov') or imm and len(sources) <= 1:
+                    k = (imm[0] if imm else 0) * (-1 if op.startswith('sub') else 1)
+                    new |= {f'M+{o + k}' if o + k else 'M' for o in _map_offsets(t)}
+                else:
+                    new.add('M?')       # map + a register: any field
+            operands = [named(s) for s in sources] + ([named(dest)] if two else [])
+            if not (arithmetic and len(operands) == 2 and any(_data(o, 'D') and not _data(o, 'W') for o in operands)):
+                new |= _tag('W', _data(t, 'W'))     # (a pointer plus a loaded offset is a pointer)
+            if small := _data(t, 'S'):
+                shift = [int(a[1:], 0) for a in args[1:] if a.startswith('#')]
+                # a byte or halfword grows to a word only by a shift or a multiply
+                assembled = op == 'lsls' and (not shift or shift[0] >= 8) or op == 'muls'
+                new |= _tag('W' if assembled else 'S', small)
+            regs[dest] = new
+        if not changed:
+            break
+    else:
+        failures.append((frozenset({'all'}), f'{function}: the tracker did not converge'))
+    return exits
+
+
+def _sp_offset(regs, register):
+    """The offset from sp a register holds (`mov rX, sp`, `add rX, sp, #k`), if it is one known
+    value on every path."""
+    values = regs.get(register, set())
+    offsets = {t[1] for t in values if isinstance(t, tuple)}
+    return offsets.pop() if len(offsets) == 1 and len(values) == 1 else None
+
+
+def _merge_continuations(code):
+    """gen/code.s splits a few long functions at a label reached only by `bl` long branches from
+    the function before it (sub_08124240 is the tail of SpreadShot_ResolveTerrain). Such a
+    `sub_` piece, referenced by nothing else, is appended to the function before it as a label."""
+    names = list(code)
+    refs = {}
+    for f, lines in code.items():
+        for line in lines:
+            if line.endswith('_func_start ' + line.split()[-1]):
+                continue
+            for token in re.findall(r'\bsub_[0-9A-F]{8}\b', line):
+                refs.setdefault(token, set()).add(f if line.startswith('bl ') else None)
+    out = {}
+    previous = None
+    for name in names:
+        if name.startswith('sub_') and previous is not None and refs.get(name) == {previous}:
+            out[previous] = out[previous] + [f'{name}:'] + code[name]
+            continue
+        out[name] = list(code[name])
+        previous = name
+    return out
+
+
+def terrain_data_failures(code, entry=('Terrain_LoadHP',), unpack='Terrain_UnpackHPResource',
+                          reviewed_only=TERRAIN_REVIEWED):
+    """Failures of the claim that the unpacked AE6C copy is read only as data (see above)."""
+    code = _merge_continuations(code)
+    veneers ={f: _reg(lines[0].split()[1]) for f, lines in code.items()
+               if lines and re.fullmatch(r'bx (r\d+|sl|sb|fp|ip)', lines[0]) and lines[0] != 'bx lr'}
+    failures = []
+    failures += [(frozenset({'all'}), f'{f}: a literal 0x0203040x names the terrain buffer directly')
+                 for f, lines in code.items() if f != unpack
+                 and any(re.search(r'@ =0x0203040[0-9A-F]\b', line) for line in lines)]
+    # Context-sensitive: each (function, tags of r0-r3 at entry) is analyzed on its own, so a
+    # shared helper called once with terrain data does not taint every other caller's result.
+    sources = {f for f, lines in code.items() if any(f'@ =0x{TERRAIN_MAP:08X}' in l for l in lines)}
+    callers = {}
+    for f, lines in code.items():
+        for line in lines:
+            if line.startswith('bl '):
+                callers.setdefault(line[3:], set()).add(f)
+    producers, frontier = set(sources) | {unpack}, list(sources) + [unpack]
+    while frontier:         # functions from which a source is reachable: may return a tag unprompted
+        for caller in callers.get(frontier.pop(), ()):
+            if caller not in producers:
+                producers.add(caller)
+                frontier.append(caller)
+    summary, users, found_in = {(unpack, frozenset()): {'D:all'}}, {}, {}
+    work = [(f, frozenset()) for f in sorted((sources | set(entry)) & set(code))]
+    queued = set(work)
+
+    def run(context):
+        function, key = context
+        entry_tags = {r: set(t) for r, t in key}
+
+        def call(callee, passed):
+            if callee.startswith('__'):     # libgcc arithmetic (division): a value of its inputs
+                t = set().union(*passed.values()) if passed else set()
+                return _tag('W', _data(t, 'DW')) | _tag('S', _data(t, 'S'))
+            if callee not in code:
+                return None if any(t - {'G'} for t in passed.values()) else set()
+            if not passed and callee not in producers:
+                return set()
+            if callee == unpack:
+                return {'D:all'}
+            key = (callee, frozenset((r, frozenset(t)) for r, t in passed.items()))
+            users.setdefault(key, set()).add(context)
+            if key not in summary and key not in queued:
+                queued.add(key)
+                work.append(key)
+            return summary.get(key, set())
+
+        found = []
+        exits = _terrain_function(function, code[function], entry_tags, call, veneers, found)
+        found_in[context] = found
+        if not exits <= summary.get(context, set()):
+            summary.setdefault(context, set()).update(exits)
+            for user in users.get(context, ()):
+                if user not in queued:
+                    queued.add(user)
+                    work.append(user)
+        summary.setdefault(context, set())
+
+    for _ in range(200000):
+        if not work:
+            break
+        context = work.pop()
+        queued.discard(context)
+        run(context)
+    else:
+        failures.append((frozenset({'all'}), 'terrain data analysis did not converge'))
+    for found in found_in.values():
+        failures += found
+    if unpack not in code:
+        failures.append((frozenset({'all'}), f'{unpack} missing'))
+    reviewed = {f for f in failures if f[1].rsplit(': ', 1)[0] in reviewed_only}
+    if reviewed_only:
+        failures += [(frozenset({'all'}), f'reviewed terrain failure no longer occurs: {site}')
+                     for site in reviewed_only if site not in {f[1].rsplit(': ', 1)[0] for f in reviewed}]
+    failures = [f for f in failures if f not in reviewed]
+    return sorted(set(failures), key=lambda f: f[1]), sorted({f for f, _ in found_in})
+
+
+def terrain_windows(rom, values, entries=None):
+    """[(entry address, offset in the unpacked copy, section)] of every four-byte window in an
+    unpacked AE6C entry equal to one of `values`; the section comes from the HP header's offsets."""
+    out = []
+    for kind, _, address, size, data, used in entries if entries is not None else lz77_entries(rom):
+        if kind != TERRAIN_TYPE or data is None:
+            continue
+        hp = data.find(b'HP\0\0')
+        offsets = struct.unpack_from('<4I', data, hp + 4) if hp >= 0 else ()
+        starts = sorted((hp + o, name) for o, name in zip(offsets, TERRAIN_SECTIONS.values()) if o)
+        for value in values:
+            for w in _words(data, value):
+                at = w - ROM
+                section = 'header' if at < (starts[0][0] if starts else len(data)) else \
+                    [name for start, name in starts if start <= at][-1]
+                if any(at < start < at + 4 for start, _ in starts):
+                    section = 'straddles a section boundary'
+                out.append((address, at, section))
+    return out
+
+
 def _code_refs(text):
     """(function, line) for every branch or literal line of gen/code.s text, labels excluded."""
     current = None
@@ -1327,6 +1879,27 @@ def main():
               f'{len(other)} other references')
         for failure in data + other:
             print('  !', failure)
+    # The decompressed terrain words (wk-dead4): which section each window lies in, and whether
+    # the tracker finds a reader of that section that could use a word as code.
+    terrain, analyzed = terrain_data_failures(_code_functions(Path('gen/code.s')))
+    dirty = set().union(*(s for s, _ in terrain)) if terrain else set()
+    print(f'terrain data readers: {len(analyzed)} functions followed; sections with a use the tracker '
+          f'cannot clear: {sorted(dirty) or "none"} ({len(terrain)} sites); reviewed by hand: {len(TERRAIN_REVIEWED)}')
+    members = [a for group in CANDIDATES.values() for a in (names.get(n) for n in group[0]) if a]
+    for entry, at, section in terrain_windows(rom, [v for a in members for v in (a, a | 1)]):
+        state = 'clean' if section not in dirty and 'all' not in dirty and section in TERRAIN_SECTIONS.values() \
+            else 'not cleared'
+        print(f'  window in terrain entry {entry:08X} at +{at:X}: {section} section, {state}')
+    # The player-cue candidate's start variable (wk-dead4).
+    writes, problems = cue_variable_writes(rom)
+    values = {v for _, v in writes['assign']} | {0}
+    scenes, walks = cue_global_walk(rom, values)
+    print(f'cue variable r700[0x2b0]: {len(writes["assign"])} constant assignments {sorted(values - {0})}, '
+          f'{writes["start"]} cutscene starts read it, {len(writes["other"])} other operands may write it '
+          f'(indices not bounded); C: {"reviewed users only" if not problems else problems}')
+    print(f'  walked from every assigned value and 0 (no liveness): scenes {scenes}; '
+          f'{sum(len(c) for *_, c in walks)} cue 41/42 messages; walks that fail: '
+          f'{[(s, f) for s, f, p, _ in walks if p]}')
     rows = unused_script_rows(rom)
     closure = unreachable(functions, rom, dead, resources=resources)
     print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '

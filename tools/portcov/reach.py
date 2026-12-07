@@ -37,7 +37,10 @@ Each no-evidence function (C progress inventory, `rom_agreement_kind` none) gets
 * `link: needs link hardware or a partner`: every path from the roots to it passes through link
   or wireless code (category "Link and wireless" or the hardware name rule of frontier.py), so
   it runs only with a link cable or Wireless Adapter attached, some of it only with a connected
-  second console (the audit estimated about two thirds; not separated); not dead;
+  second console; not dead. `link_split()` separates it (printed, wk-dead4): "needs link hardware
+  only" for what direct calls reach from reviewed adapter-reset and search entry points without
+  entering a reviewed partner gate (connect, recovery, data transfer, received-packet analysis),
+  "needs a partner (upper bound)" for the rest. The save EEPROM and the RTC are not link code;
 * `reachable`: a static path exists. With `--list`, the first hop of the shortest path and its
   kind (direct call, address load, data word) say where a selecting value would have to come from.
 """
@@ -285,7 +288,63 @@ def single_entry(functions):
 
 
 def is_link(fn):
+    # The save EEPROM and the cartridge clock are not link hardware (wk-dead4): the name rule's
+    # EEPROM/RTC prefixes are for frontier.py's hardware list, not for this class.
+    if CARTRIDGE.match(fn.name) or fn.unit.startswith('EEPROM SDK'):
+        return False
     return fn.category == 'Link and wireless' or bool(HARDWARE.match(fn.name)) or fn.unit.startswith('RFU SDK')
+
+
+CARTRIDGE = re.compile(r'^(?:EEPROM|Eeprom|RtcGpio|SIIRTC)')
+
+# The link class split (wk-dead4). Entry points that run on one console with link hardware and no
+# connected peer (read from the names and the RFU SDK's documented flow, by hand): adapter
+# detection and reset, and the wireless parent/child search screens before anyone is chosen.
+LINK_HARDWARE_SEEDS = (
+    'AgbRFU_checkID', 'rfu_REQBN_softReset_and_checkID', 'rfu_REQ_reset', 'rfu_CB_reset', 'rfu_initializeAPI',
+    'Wireless_InitRfuApi', 'RfuManager_Init', 'Wireless_StartParentSearch', 'Wireless_StartChildSearch',
+    'Wireless_SelectParentFromInput', 'Wireless_UpdateParentSearchDelay', 'Wireless_UpdateSearchRestartDelay',
+    'RfuManager_StartConnect',      # starts the parent or child search (Wireless_Start*Search)
+    'RfuManager_Update',            # the per-frame request driver: search start, poll and end
+)
+# Functions that run only once a peer has answered (a connection request to a found parent,
+# connection recovery, and the analysis of a received packet); the search does not enter them.
+LINK_PARTNER_GATES = (
+    'rfu_REQ_startConnectParent', 'rfu_REQ_pollConnectParent', 'rfu_CB_pollConnectParent', 'rfu_REQ_endConnectParent',
+    'rfu_REQ_CHILD_startConnectRecovery', 'rfu_REQ_CHILD_pollConnectRecovery', 'rfu_CB_CHILD_pollConnectRecovery',
+    'rfu_REQ_CHILD_endConnectRecovery','rfu_STC_PARENT_analyzeRecvPacket', 'rfu_STC_CHILD_analyzeRecvPacket',
+    'rfu_STC_NI_receive_Sender', 'rfu_STC_NI_receive_Receiver', 'rfu_STC_UNI_receive',
+    'RfuManager_StartChildConnect',     # only with availablePeerCount (Wireless_SelectParentFromInput)
+    'RfuManager_UpdateLinkRecovery', 'rfu_REQ_sendData', 'rfu_REQ_recvData', 'rfu_REQ_changeMasterSlave',
+)
+LINK_HARDWARE = 'link: needs link hardware only'
+LINK_PARTNER = 'link: needs a partner (upper bound)'
+
+
+def link_split(graph, result, names, removed=frozenset()):
+    """{address: LINK_HARDWARE or LINK_PARTNER} for every function `result` classes LINK: hardware
+    only if direct calls from LINK_HARDWARE_SEEDS reach it without entering LINK_PARTNER_GATES (or
+    removed functions); an address load counts only for an RFU request's own `rfu_CB_` callback
+    (the API's callback tables and the HUD's link branches are not followed). Partner is an upper
+    bound: a seed the list misses would move functions to hardware only. Raises if a seed or gate
+    name is unknown."""
+    unknown = [n for n in LINK_HARDWARE_SEEDS + LINK_PARTNER_GATES if n not in names]
+    if unknown:
+        raise SystemExit(f'link split: unknown names {unknown}')
+    blocked = set(removed) | {names[n] for n in LINK_PARTNER_GATES}
+    reached = {names[n] for n in LINK_HARDWARE_SEEDS}
+    queue = deque(reached)
+    while queue:
+        caller = queue.popleft()
+        for callee, kind in graph.edges.get(caller, {}).items():
+            name = graph.names.get(callee, '')
+            if callee in reached or callee in blocked or \
+                    not (kind in ('call', 'branch', 'fallthrough', 'add pc') or name.startswith('rfu_CB_')):
+                continue
+            reached.add(callee)
+            queue.append(callee)
+    return {a: LINK_HARDWARE if a in reached else LINK_PARTNER
+            for a, (kind, _) in result.items() if kind == LINK}
 
 
 def ledger(path=Path('coverage/ledger.tsv')):
@@ -468,6 +527,9 @@ def main(argv=None):
     print(f'{len(result)} functions in the C progress inventory without ROM agreement')
     for kind, n in counts.most_common():
         print(f'  {n:5d}  {kind}')
+    split = Counter(link_split(graph, result, {f.name: a for a, f in functions.items()},
+                               {a for members in proven.values() for a in members}).values())
+    print(f'  link split: {split[LINK_HARDWARE]} {LINK_HARDWARE}; {split[LINK_PARTNER]} {LINK_PARTNER}')
     if args.list:
         for address, (kind, detail) in sorted(result.items()):
             print(f'{address:08X}\t{functions[address].name}\t{kind}\t{detail}')

@@ -639,6 +639,25 @@ body some other word points into stays data), and 6 windows in decompressed terr
 (byte grids) count as roots. Missing: a tool check that decompressed AE6C output is read only as
 grid bytes. The text below is the original argument.
 
+*wk-dead4 (stays a candidate).* The 6 decompressed windows all lie in the nav-mesh section of their
+entries (1134, 1136 at +715; 1189 +47C; 6E25 +2C4; 8B33 +25C; D25F +244). The new
+`dead_code.terrain_data_failures()` follows every value derived from the unpacked copy through
+`gen/code.s` (the result of `Terrain_UnpackHPResource`, and every load of the terrain map's four
+fields +4/+0xC/+0x10/+0x14 through `gTerrainMap`, each tagged with its section; context-sensitive
+across calls, loops to a fixpoint, stack slots and stack-passed arguments tracked) and reports a
+word from the copy that is called, branched to, passed to an indirect call, handed to code outside
+`gen/code.s` or stored to memory, and a pointer into the copy that is stored. It follows 581
+functions; no use touches the nav section (81 sites touch grid, paths and boxes: route structures
+keep path pointers, callbacks get grid values). One site is cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
+`gTerrainMap->traps[i].serial`, which the tracker sees as a map load with an unbounded index).
+`dead_code.py` prints each window, its section and whether that section is clean. Still missing,
+so not counted: (1) the section attribution assumes no reader of the grid, boxes or paths runs
+past its own section into the nav meshes (indices come from the data's own counts and from actor
+positions; not bounded by a tool), and that the map is reached only through `gTerrainMap`, both by
+hand; (2) the 19 raw windows in PCM sample bodies that the checked resource rule now keeps as data
+because some other word in data points into those bodies (for example words at 08CB1DC4 into the
+sample 0829C448-082A0416); they need a rule for which data words are read as pointers.
+
 The gate's update is `UpdatePassageBarrier` when bit 0 of its `-t` value is set (default 9),
 `UpdateForcedDirection` when bit 1 is, and `UpdateConditionalBarrier` otherwise. The only
 `chara 71BA` in the script image is in procedure 1071, which passes its second argument as
