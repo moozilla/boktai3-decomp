@@ -69,9 +69,10 @@ when the closure fails any of three rechecks:
   ARM-mode bodies (overlay targets outside their overlay ignored). It fails if a `bl`/ARM branch
   lands anywhere in a dead function, or a `b`/`bcc`/`add pc` on a dead function's first byte.
   Halfwords of an aligned word that points into its own body (a jump-table entry) are skipped for
-  the short forms: the one hit on the current tree was `Script_DecodeOperand`'s jump-table word
-  0821A7B6 at 0821A740, whose low half reads as `add r7, pc, #0x2D8` and lands on
-  `Script_ReadVector32`. References a reviewed group allows from its guarded callers are allowed.
+  the short forms: *corrected by the second audit:* there are two hits on dead functions, not
+  one: `Script_DecodeOperand`'s jump-table word 0821A7B6 at 0821A740, whose low half reads as
+  `add r7, pc, #0x2D8` and lands on `Script_ReadVector32`, and one landing on
+  `Script_ReadVector16`. References a reviewed group allows from its guarded callers are allowed.
 * `mode_audit`: a functions.csv mode that disagrees with the `// COMPILER:` line of the C file
   defining the function, or a dead thumb-labelled function starting with ARM code (`E1A0C00D`,
   `stmfd sp!`, `bx rN`).

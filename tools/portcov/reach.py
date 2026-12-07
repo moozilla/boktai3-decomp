@@ -34,9 +34,10 @@ Each no-evidence function (C progress inventory, `rom_agreement_kind` none) gets
 * `unreachable: static`: no root reaches it;
 * `unreachable: only from data`: reachable only through data words whose holder the tool cannot
   see used; listed with the data address so a reviewer can name the table in a dead_code group;
-* `link partner`: every path from the roots to it passes through link or wireless code
-  (category "Link and wireless" or the hardware name rule of frontier.py), so only a second
-  console or adapter can make it run; not dead;
+* `link: needs link hardware or a partner`: every path from the roots to it passes through link
+  or wireless code (category "Link and wireless" or the hardware name rule of frontier.py), so
+  it runs only with a link cable or Wireless Adapter attached, some of it only with a connected
+  second console (the audit estimated about two thirds; not separated); not dead;
 * `reachable`: a static path exists. With `--list`, the first hop of the shortest path and its
   kind (direct call, address load, data word) say where a selecting value would have to come from.
 """
@@ -248,12 +249,12 @@ class Graph:
         """The cartridge entry and the code copied to RAM at boot."""
         return {self.owner(ROM)} | {a for a in self.starts if any(s <= a < e for s, e in OVERLAYS)}
 
-    def roots(self, dead_data=()):
+    def roots(self, dead_data=(), blobs=True):
         """Code roots and every function a data word outside the code points at, except words
         inside the (start, end) ranges of dead_data, data that a rule proves the game never reads,
         and words wholly inside the resource rule's excluded bytes; plus every function a word of
         decompressed resource data points at (apply_resources)."""
-        return self.code_roots() | set(self.blob_refs) | {
+        return self.code_roots() | (set(self.blob_refs) if blobs else set()) | {
             t for t, where in self.data_refs.items()
             if any(not any(s <= w < e for s, e in dead_data) and not self.is_excluded(w) for w in where)}
 
@@ -309,6 +310,12 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
     by_code = graph.search(graph.code_roots() | (agreed & set(graph.starts)), removed)
     link = {a for a, fn in functions.items() if is_link(fn)}
     solo = graph.search(graph.roots(rows) - link - removed, removed | link)
+    # A word in decompressed resource data keeps a function alive (it is a root for the dead
+    # proofs) but is no selecting path when classing live functions: a function whose only
+    # non-link path starts at such a word is classed by its other paths
+    # (notes/audit-reach-2_2026-12-07.md, SaveMenu_UpdateSaveFailure).
+    solo_rom = graph.search(graph.roots(rows, blobs=False) - link - removed, removed | link)
+    reach_rom = graph.search(graph.roots(rows, blobs=False) - removed, removed)
     result = {}
     for address, fn in functions.items():
         row = ledger_rows.get(address)
@@ -321,9 +328,12 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
         elif address not in reach:
             result[address] = (UNUSED_ROW, _row_detail(graph, plain, address, dead_rows))
         elif address in link:
-            result[address] = ('link', 'link or wireless code')
+            result[address] = (LINK, 'link or wireless code')
         elif address not in solo:
-            result[address] = ('link', 'only through link code: ' + _hop(graph, reach, address))
+            result[address] = (LINK, 'only through link code: ' + _hop(graph, reach, address))
+        elif address not in solo_rom and address in reach_rom:
+            result[address] = (LINK, 'only through link code (and decompressed-data words): '
+                               + _hop(graph, reach_rom, address))
         elif address not in by_code:
             result[address] = ('data-selected', _data_detail(graph, reach, address, tables or Tables()))
         else:
@@ -332,6 +342,9 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
 
 
 UNREACHABLE = 'unreachable: static'
+# Link code, or reachable only through it. Some of it runs on one console with a Wireless Adapter
+# attached (adapter reset, the parent-search screen); the partner-bound share is not separated.
+LINK = 'link: needs link hardware or a partner'
 UNUSED_ROW = 'unreachable: unused script command'
 
 
@@ -427,7 +440,8 @@ def load():
         raise SystemExit(f'resource rule no longer holds: {resources[2][:3]}')
     graph.apply_resources(*resources[:2])
     proven = {}
-    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom, excluded=resources[0]):
+    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom, excluded=resources[0],
+                                                      blobs=resources[1]):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven: {failures[:3]}')
         proven[group] = addresses
@@ -446,7 +460,8 @@ def main(argv=None):
     # The ledger build's recheck: groups, closure, play agreement, call decoder, modes.
     dead_code.proven(functions, names, code, graph.rom,
                      ran={a for a, r in rows.items() if r['rom_agreement_kind'] == 'play'}, graph=graph,
-                     resources=resources)
+                     resources=resources,
+                     staged={a for a, r in rows.items() if r['rom_agreement_kind'] not in ('play', 'none')})
     tables = Tables(rom=graph.rom)
     result = classify(functions, graph, rows, proven, dead_rows, tables)
     counts = Counter(kind for kind, _ in result.values())
