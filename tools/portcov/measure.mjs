@@ -765,10 +765,11 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       // Running short: a port that makes fewer solar calls than the ROM reaches each next sync
       // early and never runs ahead; the syncs it leaves unused are the evidence.
       const schedule = decodeSolarSchedule(replay.solarIrqs);
-      if (!prefix && (stats.syncs !== schedule.syncs.length ||
-                      stats.nested + stats.nestMissed !== (schedule.nested ?? []).length))
+      const total = schedule.syncs.reduce((sum, d) => sum + d, 0);
+      const nests = (schedule.nested ?? []).filter(([n]) => n < total).length;
+      if (!prefix && (stats.syncs !== schedule.syncs.length || stats.nested + stats.nestMissed !== nests))
         return reject('different', `The port ended with unused solar syncs or nested calls (${stats.syncs} of ` +
-          `${schedule.syncs.length} syncs, ${stats.nested + stats.nestMissed} of ${(schedule.nested ?? []).length} nested calls)`);
+          `${schedule.syncs.length} syncs, ${stats.nested + stats.nestMissed} of ${nests} nested calls)`);
       result = { ...result, solarIrqs: { syncs: decodeSolarSchedule(replay.solarIrqs).syncs.length, driven: stats.driven } };
     }
     if (result.status !== 'match') return result;
