@@ -74,8 +74,11 @@ reviews = []
 if 'expectedOutcome' in old:
     e = old['expectedOutcome']
     assert len(e) == 2, 'expected two reviews'
-    reviews.append({'kind': 'expected', **state(mid, e[0].keys())})
-    reviews.append({'kind': 'expected', **state(closing, e[1].keys())})
+    copied = ('actors',)  # projection actor lists: kept from the old recipe; rebuild.py checks them
+    reviews.append({'kind': 'expected', **state(mid, [k for k in e[0] if k not in copied]),
+                    **{k: e[0][k] for k in copied if k in e[0]}})
+    reviews.append({'kind': 'expected', **state(closing, [k for k in e[1] if k not in copied]),
+                    **{k: e[1][k] for k in copied if k in e[1]}})
 o = old.get('outcome')
 if o and o.get('observer') == 'portcov-v3':
     a, b = o['samples']
@@ -85,15 +88,17 @@ if o and o.get('observer') == 'portcov-v3':
             amid += 1
     else:
         amid = pick(int(opts['--actor-frame'])) if '--actor-frame' in opts else mid
-    first = {**state(amid, [k for k in a if k != 'boss']), 'boss': {'type': a['boss']['type'], 'hp': boss_hp(amid)}}
-    last = state(closing, [k for k in b if k != 'boss'])
+    key = 'roomActor' if 'roomActor' in a else 'boss'  # a boss task or a room enemy
+    same = {f: a[key][f] for f in ('type', 'id') if f in a[key]}
+    first = {**state(amid, [k for k in a if k != key]), key: {**same, 'hp': boss_hp(amid)}}
+    last = state(closing, [k for k in b if k != key])
     mode = opts.get('--closing-boss', 'keep')
     if mode == 'keep':
-        last['boss'] = b['boss']
+        last[key] = b[key]
     elif mode == 'absent':
-        last['boss'] = {'type': b['boss']['type'], 'absent': True}
+        last[key] = {**same, 'absent': True}
     else:
-        last['boss'] = {'type': b['boss']['type'], 'hp': boss_hp(closing)}
+        last[key] = {**same, 'hp': boss_hp(closing)}
     reviews += [{'kind': 'actor', **first}, {'kind': 'actor', **last}]
 json.dump({**take, 'reviews': reviews}, open(tmp, 'w'))
 args = ['node', 'tools/pilot/recipe.mjs', tmp]
