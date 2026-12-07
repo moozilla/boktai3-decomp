@@ -2,7 +2,7 @@
 // Lag VBlank scan: does any committed recipe's agreement change when the port replays the ROM's
 // recorded lag VBlanks? For each movie recipe, `vblanks.mjs record` (without --write) runs the
 // port without a schedule against the ROM (round 1: the ledger's condition), then with the
-// schedule the ROM recorded, until it stops changing. One TSV line per recipe:
+// schedule the ROM recorded (--confirm). One TSV line per recipe:
 //   recipe, polls, lag pairs, extra frames, status without the schedule, status with it.
 //
 //   node tools/portcov/vblank_scan.mjs OUT.tsv [-j N] [--only REGEX]
@@ -24,12 +24,14 @@ const todo = recipes.filter((f) => !done.has(f));
 
 function scan(file) {
   return new Promise((resolve) => {
-    const child = spawn('nice', ['-n', '10', 'node', 'tools/portcov/vblanks.mjs', 'record', path.join(dir, file)],
+    const child = spawn('nice', ['-n', '10', 'node', 'tools/portcov/vblanks.mjs', 'record', path.join(dir, file), '--confirm'],
       { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     let text = '';
     child.stdout.on('data', (d) => { text += d; });
     child.stderr.on('data', (d) => { text += d; });
     child.on('close', () => {
+      // vblanks.mjs keeps its last round under build/portcov/vblanks; the scan needs only the summary.
+      fs.rmSync(path.join(ROOT, 'build/portcov/vblanks', path.basename(file, '.json')), { recursive: true, force: true });
       const rounds = [...text.matchAll(/^round (\d+): port (\d+) polls \(extra frames (\d+), ahead (\d+), stalled (\d+)\); ROM (.*?), (\d+) waits, (\d+) lag pairs/gm)];
       if (!rounds.length) return resolve([file, '', '', '', 'error', text.trim().split('\n').slice(-1)[0] ?? '']);
       const first = rounds[0], last = rounds[rounds.length - 1];

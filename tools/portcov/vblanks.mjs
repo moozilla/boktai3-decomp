@@ -19,13 +19,14 @@
 //
 //   node tools/portcov/vblanks.mjs record RECIPE.json [--write] [--wasm W]
 //     replays the recipe on both engines (port with the schedule so far, ROM recording it),
-//     until the ROM completes the movie or stops changing; --write stores the schedule.
+//     until the ROM completes the movie or stops changing; --write stores the schedule;
+//     --confirm runs a second round with the schedule when the first completed without it.
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { HARNESS_LINE, parseLog, pollCounts } from './vblank_log.mjs';
 
-async function record(recipePath, { write, wasm }) {
+async function record(recipePath, { write, wasm, confirm }) {
   const { openSession, rtcFaultLine } = await import('../../port/agent/session.mjs');
   const { HARNESS_LINE: SOLAR_LINE } = await import('./solar_log.mjs');
   const { clock, holdTicks, lux, runRom } = await import('../autopilot/lib/rom.mjs');
@@ -89,6 +90,9 @@ async function record(recipePath, { write, wasm }) {
     const known = waits.filter(([k]) => k < log.end.waits);
     const same = JSON.stringify(known) === JSON.stringify(log.waits);
     waits = [...log.waits, ...waits.filter(([k]) => k >= log.end.waits)];
+    // --confirm: a movie that completes without the schedule the ROM just recorded runs once
+    // more with it, so the two conditions can be compared (tools/portcov/vblank_scan.mjs).
+    if (confirm && status?.[1] === 'complete' && !same && round === 1) continue;
     if (status?.[1] === 'complete' || same) {
       if (status?.[1] !== 'complete') console.log(`the ROM differs at poll ${Number(status?.[2]) - 1} with the schedule unchanged`);
       break;
@@ -110,5 +114,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   if (argv[0] !== 'record' || !argv[1]) throw new Error('Usage: vblanks.mjs record RECIPE.json [--write] [--wasm W]');
   const { setFlagsFromString } = await import('node:v8');
   setFlagsFromString('--wasm-enforce-bounds-checks');
-  await record(argv[1], { write: argv.includes('--write'), wasm: opt('--wasm') });
+  await record(argv[1], { write: argv.includes('--write'), confirm: argv.includes('--confirm'), wasm: opt('--wasm') });
 }
