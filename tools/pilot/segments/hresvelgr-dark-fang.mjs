@@ -13,6 +13,7 @@ export default {
   id: 'hresvelgr-dark-fang',
   title: 'Hresvelgr - Black Django bites',
   save: 'build/saves/0023.sav',
+  rawBattery: true,
   witnesses: [{ name: 'Hresvelgr life', address: 0x020005ac, offset: 0x94, size: 2 }],
   *play(p) {
     yield* p.continueSave();
