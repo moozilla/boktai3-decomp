@@ -85,8 +85,9 @@ every input poll.
      list: the bats are not counted by `close`), 3386 took 9 in 5,613 frames of ghoul fights. Max
      life went 170 -> 180 on the way (a level-up's points).
   3. `CLEAR=1 GOAL=70` (prediction: clearing each room first kills 3400's bats before the walk):
-     see the latest result below the hand-off if recorded; 3386's clear alone ran over 4,000
-     frames in a danger loop.
+     failed. 3386's clear went into a loop of `danger` stops with nothing near (life 129 ->
+     123). After 20 minutes of wall time and no new frame logged for 10, at about 357,000, it was
+     stopped.
   The fix to aim at: let the walk guard see bats (swoop contact) in 3400, or fight them first
   in that room only.
 
