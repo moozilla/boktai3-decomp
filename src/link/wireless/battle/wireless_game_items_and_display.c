@@ -814,6 +814,17 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
     return 0;
 }
 
+static inline void WirelessGameItem_SetCount(struct WirelessGameItem *item, int amount,
+                                             int pendingFlag)
+{
+    if (amount > 10)
+        amount = 10;
+    else if (amount < 0)
+        amount = 0;
+    item->count = amount;
+    item->pendingFlag = pendingFlag;
+}
+
 int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
 {
     struct WirelessGameItems *owner = gWirelessGameItems;
@@ -857,48 +868,24 @@ int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
             }
         }
     }
-    {
-        int value = amount;
-        if (value > 10)
-            value = 10;
-        else if (value < 0)
-            value = 0;
-        target->count = value;
-        target->pendingFlag = pendingFlag;
-        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_INCOMING);
-        return 0;
-    }
+    WirelessGameItem_SetCount(target, amount, pendingFlag);
+    WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_INCOMING);
+    return 0;
 }
 
 void WirelessGameItems_StartOutgoingItems(void)
 {
     struct WirelessGameItems *p = gWirelessGameItems;
     if (p) {
-        int i = 0;
-        int state = 4;
-        int zero = 0;
-        do {
+        int i;
+        for (i = 0; i <= 3; i++) {
             if (p->pending[i]) {
-                int value;
                 struct WirelessGameItem *q = &p->items[i];
-                q->state = state;
-                do {
-                    q->entered = 1;
-                    q->timer = zero;
-                } while (0);
-                value = p->pending[i];
-                {
-                    int clear = 0;
-                    if (value > 10) {
-                        value = 10;
-                    }
-                    q->count = value;
-                    q->pendingFlag = clear;
-                }
-                p->pending[i] = zero;
+                WirelessGameItem_EnterState(q, 4);
+                WirelessGameItem_SetCount(q, p->pending[i], 0);
+                p->pending[i] = 0;
             }
-            i++;
-        } while (i <= 3);
+        }
     }
 }
 
