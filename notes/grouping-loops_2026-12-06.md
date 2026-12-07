@@ -1,4 +1,4 @@
-# Grouping loops (2026-12-06, branch `claude/wk-grouping`)
+# Grouping loops (2026-12-06, branches `claude/wk-grouping`, `claude/wk-grouping2`, `claude/wk-grouping3`)
 
 The linter's `grouping-loop` kind is a single-pass `do { ... } while (0)` used only for grouping. It
 steers agbcc in three ways:
@@ -188,6 +188,73 @@ with that rewrite.
   siblings, so it is not the original.
 * Cse-scan sites: ClockEvents_Update best is 1/3 (`s16 result = 0` returned). PileDriverRig_TickRise
   and Player_StartStatusTimer: no natural block boundary found.
+
+## Third pass (branch `claude/wk-grouping3`)
+
+### Counts (third pass)
+
+* Linter errors: 54 before, 51 after. All 3 are grouping loops: 31 sites before, 28 after.
+* Warnings: 5,057 before, 5,053 after: the unit of StartOutgoingItems loses two const-local and
+  two literal-local warnings (its `zero`, `state` and `clear` locals).
+* Sites, by technique:
+  * **A shared inline that clamps its parameter in place** (the inline a person writes for a
+    repeated clamp-and-store): 1 site, WirelessGameItems_StartOutgoingItems.
+    `WirelessGameItem_SetCount(item, amount, pendingFlag)` is shared with QueueIncomingItem. The
+    second pass's version copied `amount` into `value`, which put the pendingFlag 0 before the
+    pending load (6/6); clamping `amount` itself puts it after, as the ROM has it.
+  * **A shared inline for a repeated loop, reading the array the plain way**: 2 sites,
+    WirelessGameMenu_UpdateSelectionExchange and UpdateActiveRound.
+    `WirelessGameExchange_PackCounts(p)` (wireless_trade_menu.h) reads `peer->counts[i]` where the
+    drafts walked a copy (`q`): those reads give peer 8 refs, which puts it above i (the second
+    pass needed `AGBCC_FORCE=peer:7`). The loop is a do-while from `i = 0`, as in the ROM's draft.
+* Tool: `scope.py land` formats only the lines it changed (`clang-format --lines`), so a unit's
+  hand-formatted neighbors keep their layout; a new file is still formatted whole
+  (`tests/test_land_format.py`). `tests/test_land_pins.py`
+  `test_an_empty_do_while_counts_as_a_barrier` fails on this branch before and after the change
+  (a non-empty do/while(0) is counted as a barrier); not touched.
+* Every changed unit checks MATCH with `tools/check.py`; every includer of
+  `wireless_trade_menu.h` checks MATCH. No ROM build was run.
+
+### New closest drafts (scratch under `build/gl3/` in the worktree, not committed)
+
+* SpriteTrail_CreateFixedEffect: 2/2 with the ROM's loop.c setup (indexed `p->history[i]`,
+  `for (i = 0; i < 4; i++, sprite++, head++)`, reversed and reduced by loop.c). Only the C
+  `sprite = head` / `sprite = tail` placement relative to gcse's copy is left (table row).
+* Player_GetForceDirection: sibling form on the shared terrain inlines, allocation only (34/34,
+  shape 0, +28 priority for octant against the GetCell inline's `override`).
+* StageIconDisplay_TickReveal: the plain form with an `indicator` local, 13/13 shape 2, one
+  allocation decision (`AGBCC_PRI=display:+346`).
+* TetherActor_BeginAuxiliaryState: `position->y = SceneActorTerrain_GetHeight(
+  SceneActorTerrain_GetCellIndex(position), position)` gets the allocation right (the cell value
+  outranks actor when actor has 11 refs) but stores through position (`strh r1, [r6, #2]`); the
+  ROM stores through actor (+0x3BA), and that store's extra actor ref flips the allocation (20/20).
+  Writing the sprite copy through `*position` changes the copy (24/22, 27/25).
+* Sprite_RenderScaledList: `for (p = head; p; p = p->next)` is 25/25 shape 0: p needs 32 refs.
+* Random_InitValueTable, BatFlockBat_Wander: every plain spelling is allocation only (table row).
+
+### Not attempted this pass (whole-function rewrites, see the table)
+
+ContactActor_UpdateRetreat, SceneActorRegistry_UpdateActors (a goto loop over ~20 single-use
+inlines), MotionActor_DispatchRequestedState, TutorialOtenko, DarkLoan, Palette_ApplyObjectFade
+(the unit also carries a dead `Video_SetRenderCallbacks` arm), and the single-use wrapper macros.
+PuzzleBlock_SpawnDirectionalDust's 8 DUST_SAMPLE_ADDRESS sites are a whole-function rewrite: the
+ROM stores s16 coordinates with word read-modify-writes (`point.words.xy & 0xFFFF0000 | low`), so
+the original's point type has to be recovered first.
+
+## Hand-off (third pass)
+
+**Landed** on `claude/wk-grouping3` (pushed, no PR), one commit each: the `land` formatting fix
+with its test, WirelessGameItems_StartOutgoingItems, the two wireless menus (one commit: they
+share the new header inline), and these notes.
+
+**Next step**, closest first:
+
+1. SpriteTrail (both units): find the C that puts `sprite = head` after gcse's copy, on the
+   `r2both` draft (`build/gl3/v5.py` generates it). Both the copy and loop.c's inits are right.
+2. TetherActor_BeginAuxiliaryState: an actor mention fewer elsewhere, so the actor-based y store
+   keeps the allocation.
+3. Player_GetForceDirection, StageIconDisplay_TickReveal, Sprite_Render*: one allocation decision
+   each, with the knob in the table.
 
 ## Hand-off (second pass)
 
