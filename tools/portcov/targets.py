@@ -231,6 +231,8 @@ class Context:
             gates = [self.key_gate(c, 'same unit') for c in sorted(callbacks)]
             gates.sort(key=lambda g: (g['story'] is None, g['story'] or 0))
             return gates[0]
+        if klass == 'code-reachable' and first_kind is None:
+            return {'kind': 'unknown', 'value': 'code root (cartridge entry or boot overlay) with no agreed caller'}
         if klass == 'code-reachable' and fn and fn.category == 'Libraries':
             return {'kind': 'library input', 'value': f'{first_kind} from {names[0] if names else "?"}'}
         if klass == 'code-reachable' and (fn and fn.category == 'Hardware, time and save' or CLOCK.match(names[0])):
@@ -302,14 +304,18 @@ def analyze(result, graph, agreed, ctx, current=CURRENT_STORY, dead_rows=(), vis
                 caller, depth = loading[0], len(path)
                 gate['value'] += f'; loaded by agreed {graph.names.get(loading[0], "")}'
             elif ctx.loaders.get(start):
-                gate['value'] += f'; loaded by {graph.names.get(min(ctx.loaders[start]), "")} (no agreement)'
+                loader = min(ctx.loaders[start])
+                gate['value'] += f'; loaded by {graph.names.get(loader, "")} (no agreement)'
+                above, chain, _ = nearest_agreed(redges, agreed, loader)
+                if above is not None:
+                    caller, depth = above, len(path) + len(chain) - 1
         gate['bucket'] = bucket(gate, current, visited)
         if gate['bucket'] == UNKNOWN and caller is not None:
             gate['bucket'] = REACHED_SYSTEM
         rows.append((address, {'function': ctx.functions[address].name, 'class': klass, 'gate': gate['kind'],
                                'value': gate['value'], 'caller': graph.names.get(caller, '') if caller else '',
                                'depth': '' if depth is None else depth, 'bucket': gate['bucket'],
-                               'category': ctx.functions[address].category}))
+                               'category': ctx.functions[address].category, 'story': gate.get('story')}))
     return rows
 
 
@@ -346,6 +352,23 @@ def summarize(rows, current):
     lines.append('|---|---:|')
     for b, n in Counter(r['bucket'] for _, r in rows).most_common():
         lines.append(f'| {b} | {n} |')
+    lines.append('\nbucket by gate kind')
+    kinds = [k for k, _ in by_gate.most_common()]
+    lines.append('| bucket | ' + ' | '.join(kinds) + ' |')
+    lines.append('|---|' + '---:|' * len(kinds))
+    cross = Counter((r['bucket'], r['gate']) for _, r in rows)
+    for b, _ in Counter(r['bucket'] for _, r in rows).most_common():
+        lines.append(f'| {b} | ' + ' | '.join(str(cross[(b, k)] or '') for k in kinds) + ' |')
+    beyond = sorted({r['story'] for _, r in rows if r['bucket'] == BEYOND.format(current)})
+    if beyond:
+        lines.append(f'\nbeyond story {current}, in the order the playthrough meets them (earliest story of a gate scene)')
+        lines.append('| story | functions | gates |')
+        lines.append('|---:|---:|---|')
+        for value in beyond:
+            here = [r for _, r in rows if r['bucket'] == BEYOND.format(current) and r['story'] == value]
+            names = Counter(r['value'].split(';')[0] for r in here)
+            lines.append(f'| {value} | {len(here)} | ' + ', '.join(f'{v} ({n})' for v, n in names.most_common(4))
+                         + (', ...' if len(names) > 4 else '') + ' |')
     lines.append('\nlargest gates (functions behind one gate value, key or table)')
     lines.append('| functions | gate kind | gate | bucket |')
     lines.append('|---:|---|---|---|')
