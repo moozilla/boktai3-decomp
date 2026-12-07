@@ -19,10 +19,16 @@ export function toward(from, to) {
   return directions[(octant + 8) % 8][0];
 }
 
-// `rawBattery` loads the bank battery unchanged: the game's own boot screens
-// set the sensor baseline, so the ledger recipe needs no `solarBaseline` edit
-// and counts as ordinary play.
-export async function openPilot({ save, out, wasm, stages, render = false, from = null, rawBattery = false }) {
+// `rawBattery` loads the bank battery unchanged, so the ledger recipe needs no
+// `solarBaseline` edit and counts as ordinary play. The bank batteries hold the
+// never-calibrated baseline -2 in their header, which the boot keeps (it shows no
+// calibration screen for a valid header), and with it Solar_GetIntensity is 0
+// whatever the sensor reads. `calibrateSensor` makes continueSave calibrate first
+// the way a player does, from the title's Options (see calibrateSensor below);
+// the baseline is then 230 (the fixed sensor reading 232 minus 2), the value the
+// old edit wrote (notes/raw-battery_2026-12-06.md).
+export async function openPilot({ save, out, wasm, stages, render = false, from = null, rawBattery = false,
+  calibrateSensor = false }) {
   if (!out) throw new Error('Pilot requires a private output directory');
   fs.mkdirSync(out, { recursive: true });
   const battery = rawBattery ? path.relative(root, path.resolve(save)) : prepareBattery(save, out);
@@ -43,6 +49,7 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
       s.snapshot = snapshot;
       s.restore = restore;
       take = new Pilot(g, s, stageIndex, out);
+      take.calibrateOnContinue = calibrateSensor;
     },
     onFrame(frame) { take?.sample(frame); },
   });
@@ -96,6 +103,7 @@ class Pilot {
   captions = [];
   reviews = [];
   metrics = null;
+  calibrateOnContinue = false;
 
   constructor(g, session, stages, out) {
     this.#g = g;
@@ -615,7 +623,47 @@ class Pilot {
       damage: damageBefore === undefined ? null : grossDamage() - damageBefore };
   }
 
+  // Calibrate the solar sensor from the title screen, as a player does: title
+  // entry 1 (Options, src/ui/title/options.c), its first entry (Solar Sensor
+  // Settings), confirm the prompt (Solar_CaptureBaseline stores the reading
+  // minus 2 and writes the save header), then B back to the title. Returns the
+  // new baseline.
+  *calibrateSensor(frames = 3600) {
+    const g = this.#g, end = this.frame + frames;
+    const live = name => g.lib.tasks().find(t => !t.dead && t.update === name);
+    const waitFor = function* (what, test) {
+      while (!test() && this.frame < end) yield* this.wait(1);
+      if (!test()) throw new Error('Sensor calibration did not reach ' + what);
+    }.bind(this);
+    while (!live('Options_UpdateScreen') && this.frame < end) {
+      const step = yield* g.lib.menuStep({ title: 1 }, Math.min(250, end - this.frame));
+      if (!step) yield* this.wait(1);
+    }
+    yield* waitFor('Options', () => live('Options_UpdateScreen'));
+    const options = g.at(Number(live('Options_UpdateScreen').task), 'struct OptionsScreen');
+    yield* waitFor('the Options prompt', () => options.state === 0);
+    if (options.selection !== 0) throw new Error('Options did not open on Solar Sensor Settings');
+    yield* this.wait(3);
+    yield* this.hold('a', 1);
+    yield* waitFor('the calibration menu', () => live('SolarCalibration_Update'));
+    const step = yield* g.lib.menuStep({}, Math.max(1, end - this.frame));
+    if (!step?.done) throw new Error('Sensor calibration menu did not finish');
+    const baseline = g.$.gSessionState.solarBaseline;
+    yield* waitFor('Options again', () => live('Options_UpdateScreen'));
+    const back = g.at(Number(live('Options_UpdateScreen').task), 'struct OptionsScreen');
+    yield* waitFor('the Options prompt again', () => back.state === 0);
+    yield* this.wait(3);
+    yield* this.hold('b', 1);
+    yield* waitFor('the title', () => !live('Options_UpdateScreen'));
+    return baseline;
+  }
+
   *continueSave(frames = 3600) {
+    if (this.calibrateOnContinue) {
+      this.calibrateOnContinue = false;
+      const baseline = yield* this.calibrateSensor();
+      if (baseline !== 230) throw new Error(`Sensor calibration stored ${baseline}, not 230`);
+    }
     const end = this.frame + frames;
     while (!this.position && this.frame < end) {
       // Dispatch the actual title, calibration and Continue menus. A bank
