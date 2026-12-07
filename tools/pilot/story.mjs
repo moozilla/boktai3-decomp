@@ -179,6 +179,29 @@ export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done =
   return r.done;
 }
 
+// A lift door: 3391's CD42 (door_949 -> proc 950) fires only with Django at
+// the ledge's height (gs[0x32] within 255 of arg7 << 8), and a moving
+// platform (gNamedActorManager) waits in the door box at the floor. The
+// planner counts the platform's cell as occupied, so walk to an open cell
+// beside it, step on with the d-pad and ride it up (about 170 frames there).
+export function* rideLift(p, boxName, { log = () => {}, frames = 600 } = {}) {
+  const box = p.lib.boxes().find(b => b.name === boxName);
+  const lift = box && Array.from(p.$.gNamedActorManager?.slots ?? []).map(o => o?.body?.position)
+    .find(q => q && q.x >= box.x0 && q.x < box.x1 && q.z >= box.z0 && q.z < box.z1);
+  if (!lift) return false;
+  const scene = p.scene, at = { x: lift.x, z: lift.z };
+  for (const [dx, dz] of [[0, 280], [0, -280], [280, 0], [-280, 0]]) {
+    const r = yield* p.navigate([at.x + dx, at.z + dz], { frames: 900, tolerance: 30 });
+    if (p.scene !== scene) return true;
+    if (!r.reached) continue;
+    yield* p.walkTo(at.x, at.z, { frames: 120, tolerance: 16 });
+    yield* p.until(() => p.scene !== scene, frames);
+    log({ lift: boxName, from: [dx, dz], scene: p.scene });
+    if (p.scene !== scene) return true;
+  }
+  return false;
+}
+
 // Walk with a look ahead while the room has enemies: before each `chunk`
 // frames of walking, trial the next `horizon` frames of the same walk and
 // rewind; a trial that costs life stops the walk with reason 'danger' (a
@@ -677,6 +700,10 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         r = yield* guardedNavigate(p, door.box, walkOptions());
         if (r.reason !== 'danger') break;
       }
+    }
+    if (!r.reached && p.scene === scene) {
+      const rode = yield* rideLift(p, door.box, { log });
+      if (rode) r = { reached: true, reason: 'lift', scene: p.scene };
     }
     if (!r.reached && p.scene === scene && r.reason === 'no path' && !failed.has(`${scene}:${door.box}:push`)) {
       // A first failure: try again letting the navigator push blocks.
