@@ -2102,6 +2102,85 @@
       },
       "coverage": 4422,
       "at": "2026-12-07T13:57:24.757Z"
+    },
+    {
+      "id": "escort-leg-2",
+      "title": "The coffin escort, leg 2 to 3011's ring",
+      "params": {
+        "leg": 2
+      },
+      "startFrame": 291426,
+      "endFrame": 300022,
+      "startPoll": 291398,
+      "endPoll": 299994,
+      "from": {
+        "scene": 3107,
+        "story": 58,
+        "life": 138
+      },
+      "to": {
+        "scene": 3011,
+        "story": 58,
+        "life": 138,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 8482,
+        "strikes": 33,
+        "connected": 33,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3107,
+            0,
+            177
+          ],
+          [
+            3095,
+            0,
+            673
+          ],
+          [
+            3091,
+            0,
+            695
+          ],
+          [
+            3035,
+            0,
+            747
+          ],
+          [
+            3028,
+            0,
+            3401
+          ],
+          [
+            3016,
+            0,
+            2360
+          ],
+          [
+            3011,
+            0,
+            429
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 482,
+      "verifySeconds": 9,
+      "verifiedFrom": {
+        "poll": 291398,
+        "port": true
+      },
+      "coverage": 4423,
+      "at": "2026-12-07T14:05:48.682Z"
     }
   ],
   "fullChecks": [
