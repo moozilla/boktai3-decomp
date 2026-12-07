@@ -32,7 +32,57 @@ harness) and matched the port at every input poll.
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
   plays from the head with `advance` to a scene, then reports; run with `--dry`.
 
-### 3141, the weight switch (open blocker)
+### 3141, the weight switch: solved by reading the game (lane `claude/wk-pilot-g`)
+
+Lane rule: no probe without a stated prediction from the source. What the source says:
+
+* **Shutter states** (`include/objects/scene_object_slot.h`, `SlidingDoors_InitLiftPlacement`,
+  `SlidingDoors_UpdateRaising`, `SlidingDoors_BeginLowering`): a lift shutter's variant is 1
+  while lowered (closed, cell flags 3, height + 1), 2 while rising, 0 once fully raised (open,
+  cell flags 0xA), 3 while lowering. `SlidingDoors_ScriptDeactivate` lowers variants 0 and 2,
+  so a fully raised shutter *does* drop on release: the previous lead ("raised stays up") was
+  wrong as stated. `SlidingDoors_ScriptActivate` raises variants 1 and 3.
+* **The switch** (proc 3144/3145/3146, `FloorSwitch_UpdateOccupancy`, `FloorSwitch_Create`):
+  option d = 0, so any frame without a body in the square releases it. The first press does not
+  activate: it schedules (Script_ScheduleOnce, delay 2) `begin_event`, a 60-frame pan, and only
+  then `SlidingDoors_ScriptActivate`, about 92 frames after the press. `begin_event` freezes
+  Django two frames after the press.
+* **So:** a release that lands before the activate step meets a variant-1 shutter and does
+  nothing; the event then raises the shutter and nothing lowers it. The shutter latches open if
+  Django is on the switch for one frame only. Holding it through the event (the earlier `shut`
+  probe) raises it and the later release lowers it again. This is a bug of the original game
+  (docs/BUGS.md L4). Later presses (r700[0xf0] = 5) activate at once and do not latch.
+* **Evidence before the probe:** the Autopilot's blank-save movie t77
+  (`~/git/boktai3-decomp/.claude/worktrees/autopilot-story-cd95a8/build/autopilot/t77/movie.json`)
+  crossed 3141 at story 48. Replayed on today's port with a per-frame trace
+  (`build/pilot/probe/t77.mjs`, not committed): Django is on the switch for exactly frame
+  206,239 (z 1784, then pushed back to 1796), the event starts at 206,241, cell (6,1) opens at
+  206,358 and stays open while Django fights the mummy (35 damage) and walks out at 207,570.
+* **Prediction, then one probe** (`build/pilot/probe/latch.mjs`, 2.5 minutes): from (6,7),
+  step north until the switch reports pressed, reverse at once; the cell opens after the event
+  and CD23 leads to 3148. Confirmed on the first trial (1 frame on the switch, life unchanged).
+* **What the route needs:** the scene graph has no other way to 3148 (a BFS over every door of
+  `stages.json`, conditions ignored, from 3112 without 3141's CD23 reaches neither 3148, 3154,
+  3192 nor 3219). The story-49 setter is 3148's arrival cutscene 185.
+* **What a normal player has here** (head against bank 0011, story 45, and 0012, story 49, by
+  `build/pilot/probe/diff.py` and `bags.py` over the save regions): the same abilities (slots88
+  [0, -1, 2, -1]: no Pile Trap either way), so no item or ability is the intended weight. The
+  head lacks what the banks' player picked up in side rooms: the Luna lens (1), swords 1 and 2,
+  gun frame 2 and accessories 11, 12, 28, 28; level 6 against 8, life 150 against 160. None is
+  needed for 3141. The intended weight is still unknown (the mummy, blind and following
+  footsteps, is the likely one; the latch makes it moot).
+* **The mummy** (Bok kind 11, Ghoul family; `Ghoul_UpdateAimedDiscThrow`): the disc spawns at
+  throw-animation frame 5 (control 0x23) and flies 30 frames; it aims at Django only when he is
+  within 45 degrees of the mummy's facing (snapped to four directions) at that frame, otherwise
+  it lands one cell ahead of the mummy. General ranged-enemy tactic: stay off its four facing
+  axes while it is in 0x23, or strike before frame 5; the lookahead (90-frame attack horizon)
+  does this by trial and killed it with no damage.
+* **Tactic:** `tools/pilot/tactics/switch-latch.mjs` (`latchShutter`), tried first by
+  `advance` for a release switch in front of a blocked door; after a latch the walk goes straight
+  through (leaving the room loses the latch). `tools/pilot/room.py` flags such switches as
+  `LATCH BY TAP` from the scripts alone.
+
+### 3141 before (previous lane's probes, kept for the record)
 
 The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23
 (1536-1792, 256-512; 3154 and 3219 are reached only through 3148). Probes are in
