@@ -7,6 +7,7 @@
 // closing predicate (the conjunction of the closing observations of its reviewed
 // sources) at poll 0 and at the closing poll of the recipe, and at the same closing
 // poll of three controls:
+// It also evaluates the predicate at the load poll (see loadPoll; `port.load`).
 //   B0  no controller input at all, no stage commands
 //   B1  the recipe's input up to the load poll (see loadPoll), then none; no commands
 //   B2  the recipe's input, no commands (recipes with commands only)
@@ -179,18 +180,32 @@ async function runPort(job, variant, terms, close) {
   const special = witness?.special ?? {};
   const objects = OBJECT_FIELDS.filter(key => key in special);
   const captured = new Map();
+  // With an unknown close (the recipe itself), keep every poll whose values differ from
+  // the previous poll's, so any poll (the load poll, the close) can be looked up.
+  const changes = [];
   const capture = {
     capture(memory, tick) {
-      // With an unknown close (the recipe itself), keep poll 0 and the latest poll.
       if (tick !== 0 && tick !== close && close !== Infinity) return;
-      if (close === Infinity && tick > 1) captured.delete(tick - 1);
       const values = {};
       for (const def of defs) values[def.name] = interpret(def, readDef(memory, def));
       if ('fadeLevels' in special)
         values.fadeLevels = [memory.getInt32(BG_FADE_LEVEL, true), memory.getInt32(OBJ_FADE_LEVEL, true)];
       for (const key of objects) values[key] = witnessValue(memory, key, witness.before);
+      if (close === Infinity) {
+        if (changes.length && same(captured.get(changes.at(-1)), values)) return;
+        changes.push(tick);
+      }
       captured.set(tick, values);
     },
+  };
+  const valuesAt = tick => {
+    if (close !== Infinity) return captured.get(tick);
+    let lo = 0, hi = changes.length - 1, found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (changes[mid] <= tick) { found = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return found < 0 ? undefined : captured.get(changes[found]);
   };
   // The witness monitor records the Result Menu on every poll of its range.
   const review = 'resultMenu' in special
@@ -214,7 +229,7 @@ async function runPort(job, variant, terms, close) {
   const at = tick => {
     if (tick >= index.length) return {};
     const [start, size] = index[tick];
-    const values = captured.get(tick) ?? {};
+    const values = valuesAt(tick) ?? {};
     const memory = Object.fromEntries(Object.entries(values).filter(([k]) => k.includes('/')));
     const specialValues = {};
     for (const key of ['fadeLevels', ...objects]) if (key in values) specialValues[key] = values[key];
@@ -355,6 +370,20 @@ async function main() {
   result.portFault = full.fault ?? full.error ?? null;
   result.port = { first: evaluate(terms, full.at(0)), close: evaluate(terms, full.at(close)) };
   const load = loadPoll(full.timeline);
+  // The predicate at the load poll: the first poll with the battery's state loaded and
+  // the field (or the menu that follows the load) live. Poll 0 is the title screen, where
+  // an observer field reads zeros or garbage, so "false at poll 0" alone cannot fail.
+  if (load >= 0 && load < close) {
+    result.port.load = { poll: load, ...evaluate(terms, full.at(load)) };
+    // For review, not a control: the observer fields other than where the player is
+    // (scene, story, entrance) at the load poll. True means the observed state held
+    // before the play and the predicate tells only that the player moved.
+    const place = new Set(['scene', 'story', 'entrance']);
+    const own = terms.filter(t => t.kind === 'memory').map(t => ({ ...t,
+      fields: Object.fromEntries(Object.entries(t.fields).filter(([k]) => !place.has(k))) }))
+      .filter(t => Object.keys(t.fields).length);
+    if (own.length) result.port.loadObserverFields = evaluate(own, full.at(load));
+  }
   result.transitions = transitions(full.timeline);
   result.loadPoll = load;
   result.loadScene = load >= 0 ? full.timeline[load][0] : null;
