@@ -73,6 +73,10 @@ a real console.
 | D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
 | D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
+| D9 | `SpreadShot_Create` and 962 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
+| D10 | `Engine_SoftResetFromScript` and 192 more script commands | 08227D64 | script commands no script uses (58 more functions; 299 staged-only credits) | no | none |
+| D11 | `CollectionBook_RefreshPage` | 08213508 | dead call (page-changed flag always 0) | no | none |
+| D12 | `PassageBarrier_InitializeFromScript` | 080506CC | unused cell gate kinds (5 functions) | no (inferred) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -552,6 +556,74 @@ references by `tools/portcov/dead_code.py` group "item action kinds 10-14" (the 
 calls and the one Health burst call are the only references from outside the group, and only the
 table words for entries 10 and 12-14 name its functions); the item-id bound is **inferred** from
 the script image and the data above. Source: `notes/staged-frontier-10_2026-12-07.md`.
+
+### D9. `SpreadShot_Create` (08125928) and 962 more: functions no reference chain reaches
+
+D3 counted functions with no caller; this extends it to everything only dead code reaches.
+`tools/portcov/reach.py` builds a reference graph from the ROM: every `b`/`bl` and code address
+load in `gen/code.s`, every four-byte word at any byte offset equal to a function start (with or
+without the Thumb bit), every aligned word that points into a body, and a fallthrough edge from
+any body whose last instruction can continue. Its roots are the cartridge entry, the code copied
+to IWRAM at boot, and every function that a data word outside the code points at. A function no
+root reaches never runs. Two refinements, each a fact about agbcc output: an unaligned window
+inside a C function's body is instruction bytes (a literal load reads aligned words only), and a
+data word pointing into the middle of a C function is no entry (agbcc emits one entry per
+function and keeps its jump tables in the body); both are counted for library and INCLUDE_ASM
+code. The 960 C functions without ROM agreement that this finds include the 711 the frontier
+already called never called and 249 more that only dead functions reach: whole effect pools
+(`SpreadShot_Create`, the fragment and slash pools, the red-pulse palette effect), 68 link
+session functions (the largest group), the soft-float library, debug nudges
+(`Vanargand_UpdatePartDebugControls`), and the wireless uni-packet path. 3 more are outside the
+C inventory. **Verified** as a rule: `tools/portcov/dead_code.py` recomputes the set on every
+ledger build, and `reach.py` fails if any function the game ran in ordinary play is in it (none
+is). Words at any offset are counted even inside PCM samples and compressed archives, so a
+coincidental byte match keeps a function alive: excluding PCM sample bodies, the archives and the script image would add 22 (see D12).
+Source: `notes/unreachable_2026-12-07.md`.
+
+### D10. `Engine_SoftResetFromScript` (08227D64): 193 script commands no script uses
+
+The script VM finds native code only through two command tables (built-in 0861418C, 6 rows;
+engine 08E8791C, 8 rows; the only `Script_RegisterCommandTable` calls) and the 722-row registry
+at 08603300 that `chara` and `command` search by key (`Script_GetActorFactory` (08225884) is its
+only reader). Decoding every instruction of every procedure of the script image, nested blocks
+and expressions included, finds every `chara`/`command` key to be a constant, 532 keys used and
+190 never used, and 3 native commands never used (`eval` 64C0, 0BB3, `map` C091). A row nothing
+selects is not a root, which leaves 58 more C functions without agreement unreachable
+(`Engine_SoftResetFromScript`, `Password_DecodeWordList`, the orbit background camera hold and
+release, `Actor_CreateControllerFromScript`, `ScriptActor_StartAimSequenceFromScript` and the
+directional sprite effect under it, ...). It also covers 299 functions that the ledger credits
+as "staged on both engines": those staged recipes call script commands that no shipped script
+contains, so their agreement is real but the game itself never runs them. **Verified** as a
+rule: `dead_code.unused_script_rows()` rescans the image on every ledger build and fails on a
+key that is not a constant; `reach.py` fails if a function run in ordinary play needs a row it
+calls unused (none does). It assumes the gcx image is the only bytecode the VM runs, as D1, D6
+and D8 do. Source: `notes/unreachable_2026-12-07.md`.
+
+### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
+
+`CollectionBook_UpdateMenu` (08213888) calls it only when its page-changed flag is nonzero. The
+flag lives in r8, which the prologue sets to 0 (`movs r1, #0; mov r8, r1`) and nothing writes
+again before the epilogue restores it (the C has `pageChanged = 0` and never sets it). No other
+reference exists. So the book never redraws a whole page; the L/R page turn the flag was meant
+for is missing. **Verified** by `tools/portcov/dead_code.py` group "collection book page
+refresh" (data check `collection_book_page_flag`: the two writes of r8, the one guarded call).
+Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
+
+### D12. `PassageBarrier_InitializeFromScript` (080506CC): cell gates only ever use the passage update
+
+The gate's update is `UpdatePassageBarrier` when bit 0 of its `-t` value is set (default 9),
+`UpdateForcedDirection` when bit 1 is, and `UpdateConditionalBarrier` otherwise. The only
+`chara 71BA` in the script image is in procedure 1071, which passes its second argument as
+`-t`; procedure 1071's 29 calls pass 17 or 9, and its id appears nowhere else in the image. So
+`PassageBarrier_UpdateForcedDirection` (08050404), `PassageBarrier_UpdateConditionalBarrier`
+(080505BC), `PassageBarrier_TestForcedPassage` (08050310), `PassageBarrier_ClampPlayerEdge`
+(080503A0) and `PassageBarrier_TestTraversalMode` (08050574) never run. **Inferred**, not counted:
+the script data check passes (`dead_code.py` candidate "cell gate forced and conditional
+updates"), but the address of `UpdateForcedDirection` also occurs as 25 four-byte windows in
+data, 21 inside PCM sample bodies of the MP2K voicegroups (`tools/m4a.py`) and 4 inside LZ77
+terrain entries (archive `AE6C`), which the strict any-offset rule cannot tell from pointers.
+It becomes a group when a checked rule excludes sample and compressed bytes.
+Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
 
 ## Logic bugs
 
