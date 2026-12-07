@@ -129,6 +129,25 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | LinkPlayer_EmitConvergingParticle | 082392E8 | 45 | **rw** | ConvergingEffects_EmitNearParticle's form: `radiusSample = ReadDirectSample(...); radius = radiusSample % 64 + 128;`, with `angle & 255` | MATCH |
 | ActorEffect_SelectFlashingValue | 0823A028 | 18 | **rw** | `result` is set in each arm of an if/else, with no goto | MATCH |
 
+## Second pass (branch `claude/wk-grouping2`)
+
+### New warning kind `register-local`
+
+`tools/concessions.py` now reports the plain `register` keyword (no asm register name; a named one
+is still the scored `pin`) as the warning `register-local`. agbcc honors the keyword in local-alloc
+and global-alloc, so a match that needs it is steered, but period C did use it, so it is a warning,
+not an error. Macro bodies, comments and src/lib are not counted. Test:
+`tests/test_concessions.py` `test_plain_register_keyword_is_a_warning_and_a_pin_is_not`.
+
+The tree-wide warning count rises by exactly these 10 sites (5,048 to 5,058 at the time; errors
+unchanged at 62):
+
+* `src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c:18` `position`, `:21` `saved`
+* `src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c:17` `renderOrigin`
+* `src/bosses/vanargand/VanargandCombat_UpdatePlayerCapture.c:13` `seq`, `:52` `currentState`,
+  `:58` `entered`, `:59` `address`, `:90` `next`
+* `src/bosses/vanargand/vanargand_parts.c:256` `entering`, `:274` `flip`
+
 ## Hand-off
 
 **Landed** on `claude/wk-grouping` (pushed, no PR):
