@@ -616,15 +616,15 @@ void PanelText_DrawDigits(s32 value, s32 divisor, u32 x, u32 y, s32 style)
 {
     u16 *cell;
     s32 base = 0x21;
+    s32 remaining;
     if (!style)
         base = 0x11;
     cell = (u16 *)Video_GetWrappedBackgroundMapEntry(3, x, y);
+    remaining = value;
     while (divisor > 0) {
-        s32 digit = Div(value, divisor);
+        s32 digit = Div(remaining, divisor);
         *cell++ = digit + base;
-        do {
-            value -= digit * divisor;
-        } while (0);
+        remaining -= divisor * digit;
         divisor = Div(divisor, 10);
     }
 }
