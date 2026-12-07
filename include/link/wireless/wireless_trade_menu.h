@@ -112,4 +112,38 @@ static inline void WirelessGameMenu_EnterState(struct WirelessGameExchange *menu
     menu->timer = 0;
 }
 
+void WirelessGame_AddWeightedScore(int index, int amount);
+
+/* The local item counts as four 4-bit fields (each capped at 15) for a packet; the counts are
+   cleared, and outside item mode the queued counts are added in first and scored. */
+static inline u32 WirelessGameExchange_PackCounts(struct WirelessGameExchange *p)
+{
+    struct WirelessGamePeerStats *peer = &p->local;
+    u32 packed = 0;
+    int total = 0;
+    int i = 0;
+    int shift = 0;
+    do {
+        int value;
+        if (peer->itemMode) {
+            value = peer->counts[i];
+        } else {
+            int old = peer->counts[i];
+            int n = p->queuedCounts[i];
+            value = old + n;
+            total += n;
+            p->queuedCounts[i] = 0;
+        }
+        peer->counts[i] = 0;
+        if (value > 15)
+            value = 15;
+        packed |= value << shift;
+        i++;
+        shift += 4;
+    } while (i <= 3);
+    if (total > 0)
+        WirelessGame_AddWeightedScore(3, 1);
+    return packed;
+}
+
 #endif
