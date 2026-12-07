@@ -409,11 +409,12 @@ facility twice (55,000 scored frames of walking and talking).
   **0 new** for stories 43 to 46 (the Iron Armor and Lifeless Town are covered by the bank
   recipes). Lane `wk-pilot-f` so far: 0 new per worker-hour.
 
-* **Lane `wk-pilot-g`** (21:31 to 22:54 PST, one worker, including the 3141 and 3199 source
-  reading, the room tool and every probe): 25,501 kept frames (story 47 to 53), about
-  **18,000 kept frames per worker-hour**, a third of the early-game rate: each new room
-  mechanism costs a source read and a tactic. Machine time for the kept segments: 557 s play,
-  220 s verification. Ledger at the story-52 head (`rebuild.py -j1 --entry-only --only
+* **Lane `wk-pilot-g`** (21:31 to 00:21 PST, one worker, including the 3141, 3199, Count and
+  coffin source reading, the room tool and every probe): 51,822 kept frames (story 47 to 56,
+  7 segments), about **18,000 kept frames per worker-hour**, a third of the early-game rate:
+  each new room mechanism costs a source read and a tactic. Machine time for the kept
+  segments: 626 s play, 246 s verification, plus a 225 s full power-on replay (match at
+  234,631). Ledger at the story-52 head (`rebuild.py -j1 --entry-only --only
   pilot-continuous`, 362 s): pass, ROM match, 3,913 functions entered, all agreed;
   `newly_agreed.py`: **0 new** (Ancient Tree is covered by the bank recipes), so 0 per
   worker-hour.
