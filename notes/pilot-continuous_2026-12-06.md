@@ -10,16 +10,21 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 195,692 frames from New Game with an
-  erased cartridge, story 46 in 3107 (Lifeless Town, after the Iron Armor), life 130/150.
-  `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
-* **Open blocker:** route fights with the Lifeless Town skeletons. A dry run to story 49
-  reached story 47 (3112) but took 9 to 11 per skeleton hit, 130 to 76 over 3112 and 3124,
-  over the 12% room budget. The lookahead in `clearRoom` (horizon 50 or 70) still takes hits
-  while the walk stops with skeletons already close. Next step: give the skeleton fight its
-  own tactic, as the Bronze and Iron Armors have (look at why the trial misses the reply,
-  as notes/pilot_2026-12-06.md did for the Armor), or route around them.
-* **Next:** after that, `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 202,530 frames from New Game with an
+  erased cartridge, story 47 in 3112 (Lifeless Town), no damage taken since story 46.
+  `node tools/pilot/continuous.mjs status` prints it, with the head checkpoint
+  (`build/pilot/continuous/checkpoints/poll-0202502`, not committed; a fresh worktree
+  verifies the first segment from power-on and writes one).
+* **Skeletons: solved** (story 46 to 47 with 0 damage): the attack trial now looks 90 frames
+  ahead (a struck skeleton replies about 55 frames after the swing, past the old 50-frame
+  trial), walks are trialed 60 frames ahead and turn into a fight on damage
+  (`guardedNavigate`), and a downed skeleton (life 1, control 0x39) is not a foe.
+* **Open blocker:** 3141 (story 48), the door CD23 to 3148 is a shutter opened by a release
+  floor switch (0x5fc0 at 1664,1664) and shut again when it is released. Otenko: a weight
+  switch "with a cross mark..." (text 8955 to 8957). No block, crate or coffin in the room;
+  one Bok ghoul patrols. Found: the switch's option `d` (FloorSwitch_Create, +0x8E) keeps it
+  down that many ticks after the press, so a timed dash may be the answer (see below).
+* **Next:** `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
   toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
   Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
   `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
@@ -81,6 +86,12 @@ harness) and matched the port at every input poll.
 | Light a scripted Breakable (candlestick) with an owned lens carrying its state's flag | `breakerMeans` (tools/autopilot/breakers.py data) + `lightBreakable` (Quick Change, Solar Gun, `hitAt` from 2/1/3 cells) | 2984's B88C (Flame; story 36 to 38) |
 | Explore when the beat room wants a means the bags lack: open chests, least-visited doors, until the bags change | `explore` in `advance`, `closedChests` | Flame lens chest in 2999 |
 | Charge the gun: hold the sensor in light while a shot waits for energy, charge where the player's sun flag (0x10) shows | `needEnergy`, `p.setSun`, `lib.chargeEnergy` | 2973 street, for 2984's shot |
+| A delayed counterattack: the attack trial looks `attackHorizon` (90) frames ahead | `lookaheadFight` | 3112/3124 skeletons |
+| Step out of a corner: two-leg escape search when every single move costs life | `lookaheadFight({ escape })` | 3124 |
+| Walk with a lookahead: trial 60 frames of the route, fight on damage | `guardedNavigate` in `advance` | 3112 skeleton lunges |
+| A downed undead is not a foe (life 1, control 0x39 until it revives) | `downed`, `foes` | 3124 (14,000 frames of re-fights before) |
+| Enemy avoidance blocks the only path: retry without it | `Pilot.navigate` | 3091 to 3095 |
+| Release floor switches: hold with a block, or lure an enemy onto it (work in progress) | `holdSwitchWithBlock`, `tactics/switch-lure.mjs` | 3141 |
 
 ## Incremental verification (lane `claude/wk-pilot-f`)
 
@@ -162,9 +173,11 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
 | iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
 | story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
+| story-47 (HEAL=4, NEAR=320) | to 202,530 | 46 to 47 | 3112 | 0 | 0 | 0 | 147 | 91 (from poll 195,664) |
 
-Totals: 195,692 frames (54 minutes of game time), story 0 to 46, 879 s of play and 1,234 s of
-verification. The story-32 segment is long because the first San Miguel tour visits every
+Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
+of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
+half was refused because game.wasm had been relinked, so the port replayed from power-on). The story-32 segment is long because the first San Miguel tour visits every
 facility twice (55,000 scored frames of walking and talking).
 
 ## Rates (measured at the story-43 head)
@@ -189,6 +202,10 @@ facility twice (55,000 scored frames of walking and talking).
   Presentation_UpdateAllocationSelection, MenuSelection_ProcessConfirmation). About **3 per
   worker-hour**. This stretch is already well covered by the Autopilot and bank recipes, so the
   ledger gain is small. The value of the run is that every frame is ordinary play from power-on.
+* **Story-46 head** (`rebuild.py -j1 --entry-only --only pilot-continuous`, 318 s): pass, ROM
+  match, 3,718 functions entered, all agreed. `newly_agreed.py`: the same 8 as at story 43, so
+  **0 new** for stories 43 to 46 (the Iron Armor and Lifeless Town are covered by the bank
+  recipes). Lane `wk-pilot-f` so far: 0 new per worker-hour.
 
 ### Whole-game estimate
 
@@ -220,6 +237,8 @@ story 82; this run needed 177,000 for 43 (the first 43 values are shorter than l
   new threshold at once, so the new level arrives earlier on the port. **Way around:**
   `Pilot.setSunWhenIdle` holds a sensor change until gSolarEnabled is 0 (about 30 frames of each
   room transition), so both engines start their next measurement with the same light.
+  Main now records a sun-sensor schedule for ledger recipes (PR 1133); live pilot play has
+  none yet, so the pilot still changes the sensor only during room transitions.
 
 No bug in the original game was found in this stretch (docs/BUGS.md unchanged).
 
