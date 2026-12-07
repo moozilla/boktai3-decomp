@@ -9,8 +9,14 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 291,426 frames from New Game, story 58, scene 3107, the Count's coffin in
+* **Head:** 300,022 frames from New Game, story 58, scene 3011, the Count's coffin in
   Otenko's ring there (clock stopped), life 138 of 160. `node tools/pilot/continuous.mjs status`.
+* **Leg 2 kept** (`escort-leg-2`): 291,426 -> 300,022, 3107's ring -> 3095 -> 3091 -> 3035 ->
+  3028 -> 3016 -> 3011's ring, 0 damage in every room, no life gain, no item, ROM match from
+  the 291,398 poll. Clock used 7,475 of 18,000 (10,525 left on entering 3011). Rooms (frames):
+  3107 177, 3095 673, 3091 695, 3035 747, 3028 3,401 (plain pull: 138 damage counted,
+  life down 18; rush pull 33; kept: clear first with a 300-frame fight, 0), 3016 2,360 (plain pull
+  3 damage; kept: rush pull, 0), 3011 429. Play 482 s, verify 9 s.
 * **Story 58 replaced.** The `story-58` segment (to 297,593, coffin in 3112 with 2,307 frames
   of clock, unable to reach the ring) was dropped and replaced by `escort-leg-1`
   (`LEG=1 ... play tools/pilot/continuous/escort.mjs`): 261,595 -> 291,426, 0 damage in every
@@ -28,8 +34,8 @@ every input poll.
 * **Lookahead search:** every escort room is played by trial (`escortRoom`): plain pull,
   clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
   all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
-* **Next:** `LEG=2` (3107's ring -> 3095 -> 3091 -> 3035 -> 3028 -> 3016 -> 3011's ring), then
-  `LEG=3` (-> 2984 -> 2973 -> 2969 -> 2961 -> 6201, story 59).
+  In leg 2: 3028 (clear first) and 3016 (rush).
+* **Next:** `LEG=3` (3011's ring -> 2984 -> 2973 -> 2969 -> 2961 -> 6201, story 59).
 
 ## Hand-off of lane `claude/wk-pilot-h` (superseded)
 
