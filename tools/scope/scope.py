@@ -28,6 +28,10 @@
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
   scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list: the passes);
                                 dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
+  scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   a fixed catalog of meaning-preserving rewrites of one
+                                statement (swap, split/join, compound, temp, inline, separate, inner/outer
+                                declaration, for/while/do, up/down, type), each scored; TARGET (notie:A:B,
+                                pri:A>B, reg:A:rN) ranks the ones that flip that compiler decision first
   scope.py FILE.c hoist         loop-invariant motion pass by pass: what loop.c moved out, what stayed, why
   scope.py FILE.c giv           loop strength reduction: each induction value, loop.c's benefit and decision
   scope.py FILE.c pre           gcse's PRE replacements: expression, where it is computed and inserted, the
@@ -7180,6 +7184,104 @@ def cmd_dump(src, func, env, args, grep=None):
     return 0
 
 
+def shape_decision(wd, func, target):
+    """(holds, text) for a TARGET decision in WD's last compile: notie:A:B (regmove did not tie output A to
+    input B), pri:A>B (A's global-alloc priority above B's), reg:A:rN (A ended in rN). A and B are C names
+    or pseudo numbers."""
+    import regmovescan
+    names = {**early_names(wd, func), **pseudo_names(wd, func)}
+
+    def nm(x):
+        return names.get(x, str(x))
+
+    def same(x, want):
+        return str(x) == want or names.get(x) == want
+
+    kind, _, rest = target.partition(":")
+    if kind == "notie":
+        a, _, b = rest.partition(":")
+        before = {u: r for u, _, r in insn_list(wd, "combine")}
+        after = {u: r for u, _, r in insn_list(wd, "regmove")}
+        for k, u, op in regmove_fixes(wd):
+            if k != "tie":
+                continue
+            o1, o2 = regmovescan.operands(before.get(u, "")), regmovescan.operands(after.get(u, ""))
+            if o1 and o2 and same(o1[0], a) and same(o2[0], b):
+                return False, f"regmove tied {nm(o1[0])} to {nm(o2[0])} at insn {u}"
+        return True, f"no tie of {a} to {b}"
+    if kind == "pri":
+        a, _, b = rest.partition(">")
+        recs = alloc_records(wd, func, global_order=True)
+        pa = [r for x, r in recs.items() if same(x, a)]
+        pb = [r for x, r in recs.items() if same(x, b)]
+        if not pa or not pb:
+            return False, f"{a if not pa else b} has no global-alloc record"
+        return pa[0][2] > pb[0][2], f"priority {a} {pa[0][2]} vs {b} {pb[0][2]}"
+    if kind == "reg":
+        a, _, r = rest.partition(":")
+        want = {"sb": 9, "sl": 10, "fp": 11, "ip": 12}.get(r, int(r.lstrip("r")) if r.lstrip("r").isdigit() else -1)
+        recs = alloc_records(wd, func)
+        got = [rec[-1] for x, rec in recs.items() if same(x, a)]
+        return bool(got) and got[0] == want, f"{a} in {('r' + str(got[0])) if got else 'no register'}"
+    sys.exit(f"shapes: unknown target {target!r} (notie:A:B, pri:A>B, reg:A:rN)")
+
+
+def cmd_shapes(src, func, env, where, target=None):
+    """FILE.c FUNC shapes LINE|TEXT [TARGET]: the catalog of tools/scope/shapes.py around one statement,
+    each variant scored, flips of TARGET first."""
+    import shapes
+    text = open(os.path.join(ROOT, src)).read()
+    if where.isdigit():
+        line = int(where)
+    else:
+        body = shapes.function_body(text, func)
+        if body is None:
+            sys.exit(f"shapes: {func} is not defined in {src}")
+        at = text.find(where, body[0], body[1])
+        if at < 0:
+            sys.exit(f"shapes: {where!r} is not in {func}")
+        line = text.count("\n", 0, at) + 1
+    variants = shapes.rewrites(text, func, line)
+    if not variants:
+        sys.exit(f"shapes: line {line} is not a simple statement of {func} the catalog can rewrite"
+                 " (an assignment, ++/--, or a call; not a brace, declaration or control header)")
+    full = bool(target)
+    base, info = score(src, func, env, full=full)
+    head = f"{func} line {line}: {text.split(chr(10))[line - 1].strip()}"
+    print(head)
+    base_dec = shape_decision(info["wd"], func, target) if target else None
+    print(f"  as written: {info.get('counts', 'MATCH') if base else 'MATCH'}"
+          + (f"; {target}: {'holds' if base_dec[0] else 'does not hold'} ({base_dec[1]})" if target else ""))
+    outdir = os.path.join(WORK, "work")
+    os.makedirs(outdir, exist_ok=True)
+    rows = []
+    for k, (name, new, caveat) in enumerate(variants):
+        var = os.path.join(os.path.relpath(outdir, ROOT),
+                           os.path.basename(src)[:-2] + f".shape{k}-{re.sub(r'\W+', '_', name)}.c")
+        with open(os.path.join(ROOT, var), "w") as f:
+            f.write(new)
+        try:
+            n, inf = score(var, func, env, full=full)
+        except SystemExit as error:
+            rows.append((name, None, None, None, f"does not compile: {str(error).splitlines()[0][:100]}", var,
+                         caveat))
+            continue
+        dec = shape_decision(inf["wd"], func, target) if target else None
+        rows.append((name, n, inf.get("shape", 0), dec, inf.get("counts", "MATCH") if n else "MATCH", var, caveat))
+    ok = [r for r in rows if r[1] is not None]
+    ok.sort(key=lambda r: (not (r[3] and r[3][0]) if target else 0, r[1], r[2]))
+    for name, n, shp, dec, counts, var, caveat in ok + [r for r in rows if r[1] is None]:
+        flag = ""
+        if target and dec:
+            flag = ("FLIPS " if dec[0] != base_dec[0] else "same  ") + f"({dec[1]}) "
+        rel = "" if n is None else ("better" if n < base else "same" if n == base else "worse")
+        print(f"  {name:10} {flag}{counts}" + (f" shape {shp}" if n else "") + (f" [{rel}]" if rel else "")
+              + (f"  [{caveat}]" if caveat else "") + f"  {var}")
+    print("  each variant changes only the statement (or its loop or declaration); stack two that help by"
+          " editing the file and running shapes again")
+    return 0
+
+
 def cmd_hoist(src, func, env):
     """Loop-invariant motion, pass by pass: every invariant set loop.c saw in each loop, whether it
     moved it out (threshold x savings x lifetime >= insns in the loop; the threshold starts at 13 in
@@ -8770,8 +8872,8 @@ def validate_cli(args):
         if len(rest) < 2 or rest[0] == "uses" and not any(a.isdigit() or hard_reg_arg(a) is not None
                                                            for a in rest[1:]):
             cli_error("FILE.c " + rest[0] + " NAME|REG... [FUNC]")
-    elif "dump" in rest:
-        pass  # cmd_dump checks its own arguments
+    elif "dump" in rest or "shapes" in rest:
+        pass  # cmd_dump and cmd_shapes check their own arguments
     elif rest and rest[0] == "vs":
         if len(rest) not in (2, 3):
             cli_error("FILE.c vs OTHER.c [FUNC]")
@@ -8960,6 +9062,18 @@ def main():
         rest.remove("giv")
         func = source_function(src, rest[0] if rest else None)
         return cmd_giv(src, func, env)
+    if "shapes" in rest:  # FILE.c [FUNC] shapes LINE|TEXT [TARGET]: semantics-preserving rewrites, scored
+        i = args.index("shapes")
+        before = [a for a in args[1:i] if "=" not in a]
+        after = args[i + 1:]  # LINE|TEXT may hold '=' (a statement): not a knob
+        if not after:
+            cli_error("FILE.c [FUNC] shapes LINE|TEXT [notie:A:B|pri:A>B|reg:A:rN]")
+        for a in after[:2]:
+            if "=" in a:
+                env.pop(a.split("=", 1)[0], None)
+        target = after[1] if len(after) > 1 and re.match(r"(notie|pri|reg):", after[1]) else None
+        func = source_function(src, before[0] if before else None)
+        return cmd_shapes(src, func, env, after[0], target)
     if "dump" in rest:  # FILE.c [FUNC] dump PASS|--list|--diff [A.c] B.c: one function's RTL after one pass
         i = rest.index("dump")
         before, after = rest[:i], rest[i + 1:]

@@ -151,6 +151,9 @@ python3 tools/scope/scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC'
                                                   the passes); --short: one line per insn/label/loop note with its C line
 python3 tools/scope/scope.py FILE.c FUNC dump --diff [A.c] B.c   the first pass where two drafts' RTL differs (pseudos,
                                                   labels and uids renumbered), its differing insns, and the count per pass
+python3 tools/scope/scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   meaning-preserving rewrites of one statement
+                                                  (and its loop or declaration), each scored; TARGET notie:A:B, pri:A>B or
+                                                  reg:A:rN ranks the rewrites that flip that compiler decision first
 python3 tools/scope/scope.py FILE.c hoist [FUNC]  loop-invariant motion pass by pass: what loop.c moved out, what stayed, and why;
                                                   then for each hoisted variable it scores the dead re-set before the loop's closing brace
 python3 tools/scope/scope.py todo [N] [addr|prior|size]   functions with no C yet, in ROM order (default) or by prior art/size
@@ -541,6 +544,26 @@ On StatusScreen_FadeAndExit's `pa2_blue.c`: "regmove's tie of 43 (output) to 39 
 input) at insn 87 (line 27) was made; its forward scan reached the output's death at insn 89
 (line 28) with nothing between". With the wrapper macro, the scan stops at the loop-end note.
 Code: `tools/scope/regmovescan.py`; test: `tests/test_scope_regmove_scan.py`.
+
+### What-if search over natural shapes (`shapes`, 2026-12-06)
+
+Once a knob has proved which decision blocks a match (`AGBCC_NOTIE=87`, `AGBCC_PRI=x:+N`), the
+question is which ordinary C makes that decision. `shapes LINE [TARGET]` writes every rewrite of
+the statement at LINE from a fixed catalog, compiles each and reports whether TARGET flipped and
+how close the function gets (differing insns, then shape). The catalog only holds rewrites that
+keep the C's meaning and read like C a person writes: swap a commutative operand pair, split
+`x = a OP b` into `x = a; x OP= b` or join the reverse, compound vs plain assignment, the left
+operand in its own block-local `t`, inline a temp read once, separate a reused variable into its
+own (`x2`, until x's next plain assignment), declaration in the innermost block holding every use
+or at the top, the enclosing loop as while/for/guarded do, the statement up or down past an
+independent neighbor (dependences on locals, and memory: globals, `->`, `[]`, `*`, calls), and the
+assigned local's type among u8/s8/u16/s16/u32/s32 (marked "check the range": the tool cannot prove
+the values fit). No pins, barriers, empty or one-pass loops, volatile. Targets: `notie:A:B` (no
+regmove tie of output A to input B), `pri:A>B` (A's global-alloc priority above B's), `reg:A:rN`.
+A and B are C names or pseudo numbers; quote a `>` for the shell. Variants are kept in
+`build/scope/work/FILE.shapeK-NAME.c` to stack by hand. Code: `tools/scope/shapes.py`; test:
+`tests/test_scope_shapes.py`. On `pa2_blue.c` line 27 with `notie:blue:color`, `u16`/`s16 blue`
+flip the tie (still 3/1: another decision then differs) and nothing else does.
 
 ### Gaps (next work on the tool)
 
