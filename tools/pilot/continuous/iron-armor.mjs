@@ -12,7 +12,9 @@ export default {
   id: 'iron-armor',
   title: 'Lifeless Town: the Iron Armor, sword then Dark Trance',
   params: { heal },
-  ...(heal && { policy: { healingItems: heal } }),
+  // One Dark Fang bite drains life back (the Dark Trance mechanic,
+  // Player_UpdateGrabMotion): +43 measured, 87 -> 130 (notes/audit-fixes_2026-12-07.md).
+  policy: { healingItems: heal, lifeGains: { drain: 43 } },
   *play(p) {
     const log = e => process.stderr.write(JSON.stringify({ f: p.frame, ...e }) + '\n');
     if (!(yield* untilControl(p, { log }))) return false;

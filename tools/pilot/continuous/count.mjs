@@ -20,7 +20,9 @@ export default {
   id: 'count',
   title: 'Lifeless Town: the Count without a bite',
   params: { heal, fight: fightFrames },
-  ...(heal && { policy: { healingItems: heal } }),
+  // One Dark Trance bite drains life back (the Dark Trance mechanic):
+  // +20 measured, 130 -> 150 (notes/audit-fixes_2026-12-07.md).
+  policy: { healingItems: heal, lifeGains: { drain: 20 } },
   *play(p) {
     const log = e => process.stderr.write(JSON.stringify({ f: p.frame, ...e }) + '\n');
     if (!(yield* untilControl(p, { log }))) return false;
