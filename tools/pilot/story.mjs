@@ -323,7 +323,12 @@ export const closedChests = p => p.observe().chests;
 // the scene that raises the story to its next value.
 export const close = (p, range) => {
   const at = p.position;
-  return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 128) : [];
+  // Within less than one terrain level (256) up or down: an enemy on another
+  // ledge is out of reach, but a flier is not (3400's bats, category 18,
+  // hover 220 above Django's floor; a 128 limit hid them from the walk guard).
+  // 3400's 27-point hits on the way to CD25 were not the bats but a popbud's
+  // volley (see proximityEmitterCells in tools/autopilot/lib/floor-traps.js).
+  return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 240) : [];
 };
 
 export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50 } = {}) {
@@ -686,12 +691,25 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     }
     const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
       ...(traps.size ? { avoidCells: traps } : {}) });
+    // Dangers with no enemy near: the trial was hurt by something the enemy
+    // list does not hold (a popbud's or pollen flower's shots: no enemy
+    // category, so close() is empty). Standing to fight helps nothing there, and in 3386 the walk
+    // looped on 90-frame waits; after three in a row, walk on unguarded.
+    let blindDangers = 0;
     for (let leg = 0; leg < 16; leg++) {
       const lifeWas = p.life;
+      if (blindDangers >= 3) {
+        blindDangers = 0;
+        r = yield* p.navigate(door.box, walkOptions());
+        if (p.life < lifeWas) log({ walkHit: lifeWas - p.life, blind: true });
+        if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
+        continue;
+      }
       r = yield* guardedNavigate(p, door.box, { ...walkOptions(), stopIf: () => close(p, near).length > 0 });
       if (p.life < lifeWas) log({ walkHit: lifeWas - p.life, foes: close(p, near + 200).map(e => [e.kind, Math.round(e.x), Math.round(e.z), e.tell]) });
       if (r.reached || p.scene !== scene || (r.reason !== 'stopped' && r.reason !== 'danger')) break;
       const danger = r.reason === 'danger';
+      blindDangers = danger && !close(p, near + 120).length ? blindDangers + 1 : 0;
       const ok = yield* clearRoom(p, { frames: danger ? 90 : fightFrames, horizon, name: false,
         done: danger ? () => false : q => !close(q, near + 120).length });
       log({ fought: ok, danger, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
