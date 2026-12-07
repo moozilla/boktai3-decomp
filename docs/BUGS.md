@@ -64,7 +64,7 @@ a real console.
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
-| I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
+| I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -396,6 +396,15 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   same scene measured FFFF): the value depends on what ran before in that frame. The port's
   wasm stack slot holds 0000. Harness `watch 3007b34:4` from poll 1
   (`staged_diff.mjs --rom-at`, notes/port-differences-5_2026-12-06.md).
+* **Also `AnimSprite_InitLinked` (0821983C).** With no position it zeroes `x`, `y` and `z` of its
+  local `struct ContactPosition` but not `pad`, and `AnimSprite_InitAtPosition` (082197A4) copies all
+  eight bytes into the sprite (082197EC-082197F2: two `ldr`, two `str`). In `solar-sensor-midroom`
+  the word at 02009380 (the sprite's `z` and `pad`) is written 00000000 by 082197F2 on the ROM
+  (harness `watch 2009380:4`, frame 2596) and holds 088B0000 on the port from poll 2207: the port's
+  stack slot held 088B. Found by `tools/portcov/ram_close.mjs` (notes/port-differences-8_2026-12-07.md
+  section 4), which shows the same high halfwords (08DD, 08DE, 08DF, 088B) and pointer high bytes
+  (02) differing at regular strides through the allocator's heap at the closing poll of every
+  recipe sampled: copies of uninitialized stack bytes.
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
 

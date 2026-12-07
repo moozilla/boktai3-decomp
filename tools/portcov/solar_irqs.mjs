@@ -33,7 +33,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { HARNESS_LINE, parseLog, scheduleFrom } from './solar_log.mjs';
+import { HARNESS_LINE, parseLog, scheduleFrom, SYNCS } from './solar_log.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
@@ -75,7 +75,7 @@ export async function record(recipePath, { write, wasm, log: print = console.log
   let settled = false;
   for (let round = 1; round <= maxRounds; round++) {
     let obs, session;
-    const port = [];
+    const port = [], functions = [];
     session = await openSession({
       wasm, save, time, runClock: recipe.clock === 'running', vblanks: vblanks?.waits, solarIrqs: schedule ?? undefined,
       rtcFault: recipe.rtcFault,
@@ -83,6 +83,8 @@ export async function record(recipePath, { write, wasm, log: print = console.log
       onBoot: (g, s) => {
         obs = monitor(session, [], movie.length, null, commands);
         g.on(g.addr('Input_UpdatePadStates') & ~1, () => { if (s.frame < movie.length) port.push(sensorSample(s)); });
+        // Which solar function each sync was, to name where the port's sequence leaves the ROM's.
+        SYNCS.forEach((address, i) => g.on(address, () => functions.push(i)));
       },
     });
     try { session.run(function* () {}); } catch { /* a fault ends the port's polls */ }
@@ -109,12 +111,14 @@ export async function record(recipePath, { write, wasm, log: print = console.log
     const followed = !!stats && !stats.ahead && !stats.stalled && !stats.overrun && !stats.nestMissed;
     const done = status?.[1] === 'complete';
     const { levelPolls: _l, ...summary } = sensor;
+    summary.syncDiffers = firstSyncDifference(functions, log.functions);
     rounds.push({ round, polls: N, status: status ? [status[1], Number(status[2])] : null, schedule: !!schedule,
       vblanks: vblanks?.waits.length ?? 0, stats, ...summary, handlers: log.end?.handlers, syncs: log.end?.syncs, nested: log.end?.nested });
     print(`round ${round}: port ${N} polls (${schedule ? JSON.stringify(stats) : 'no schedule'}); ` +
       `ROM ${status ? `${status[1]} at ${status[2]} polls` : 'no status'}, ` +
       `${log.end?.syncs} syncs, ${log.end?.handlers} handler calls, ${log.lux.length} sensor changes; ` +
-      `sensor state differs at ${sensor.differing} of ${sensor.polls} polls (reading at ${sensor.readings}, first ${sensor.first})`);
+      `sensor state differs at ${sensor.differing} of ${sensor.polls} polls (reading at ${sensor.readings}, first ${sensor.first})` +
+      (summary.syncDiffers ? `; the port's syncs leave the ROM's at ${JSON.stringify(summary.syncDiffers)}` : ''));
     const next = scheduleFrom(log);
     const same = !!schedule && JSON.stringify(next.syncs) === JSON.stringify(schedule.syncs.slice(0, next.syncs.length)) &&
       JSON.stringify(next.lux) === JSON.stringify(schedule.lux.slice(0, next.lux.length)) &&
@@ -286,6 +290,19 @@ export function report(dir = path.join(ROOT, 'build/portcov/solar-irqs')) {
 // GPIO shadow, the measuring flag and the measurement.
 const REGIONS = [['2000710+874', 4], ['30035b0', 16], ['3006a38', 4], ['3006a48', 4]];
 const SAMPLE = REGIONS.reduce((n, [, size]) => n + size, 0);
+
+// The first sync at which the port entered another solar function than the ROM (SYNCS index; 10
+// is the input poll), with the poll it came in and the ROM's and port's next few.
+function firstSyncDifference(port, rom) {
+  const n = Math.min(port.length, rom.length);
+  let poll = 0;
+  for (let i = 0; i < n; i++) {
+    if (port[i] !== rom[i])
+      return { sync: i, poll, port: port.slice(i, i + 6), rom: rom.slice(i, i + 6) };
+    if (rom[i] === SYNCS.length - 1) poll++;
+  }
+  return port.length === rom.length ? null : { sync: n, poll, port: port.slice(n, n + 6), rom: rom.slice(n, n + 6) };
+}
 
 function sensorSample(s) {
   const ram = new DataView(s.memory.buffer);
