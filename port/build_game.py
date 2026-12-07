@@ -60,8 +60,11 @@ PORT_CODE = {
 # ROM shows taking their own interrupt while they run (IntrMain lets them nest). The CPU takes an
 # interrupt between two instructions; for the handler's own result what matters is how many of
 # its data accesses came before. Each gets a preemption point at entry and after every data
-# access (port/game/game.c port_preempt_point, movie "solarIrqs" "nested").
-PREEMPTIBLE = {'Solar_OnTimerInterrupt'}
+# access (port/game/game.c port_preempt_point, movie "solarIrqs" "nested"). The other solar
+# functions the schedule syncs at take the interrupt too, outside any handler call (depth 0).
+PREEMPTIBLE = {'Solar_OnTimerInterrupt', 'Solar_InitTimer', 'Solar_ShutdownTimer', 'Solar_Enable',
+               'Solar_Disable', 'Solar_StartMeasurement', 'Solar_StopMeasurement', 'Solar_GetMeasurement',
+               'Solar_IsEnabled', 'Solar_GetMeasurementPhase', 'Solar_GetInterruptCounter'}
 # Units the recorder build leaves alone: its own runtime, the agent hooks (their ring
 # is not game memory), the picture processor (reads game memory, writes only its own).
 RECORD_SKIP = {'tools/recorder/rec_rt.c', 'port/hw/psg.c', 'port/game/hooks.c', 'port/ppu/ppu.c', 'port/game/code_table'}

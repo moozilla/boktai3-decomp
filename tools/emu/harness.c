@@ -39,7 +39,9 @@
 //                       entry count at each SYNC function entry ("s K N F"), after which each lux
 //                       command came ("l N V"), handler entries nested in the handler ("n N PC K A D":
 //                       after the K-th data access of the call at depth D, at address A, by the
-//                       instruction at PC), "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
+//                       instruction at PC; D = 0: inside another solar function, after K data
+//                       accesses since the last sync, PC 0), "end SYNCS N POLLS NESTED"
+//                       (tools/portcov/solar_log.mjs)
 //   solartrace          with solarirqs: also each handler call's data accesses as "c K H" when it
 //                       returns (K accesses, H their addresses' FNV-1a hash; inner calls first), to
 //                       check the port's compiled handler makes the same ones (solar_irqs.mjs order)
@@ -360,12 +362,33 @@ static int sol_trace;
 static uint32_t sol_hash[8];
 #define SOL_LO 0x08243D28u
 #define SOL_HI 0x08243E10u
+// The other solar functions (Solar_InitTimer .. Solar_GetInterruptCounter). A timer 3 interrupt
+// can come while one of them runs, outside any handler call: "level 0". Its data accesses since
+// the last sync (the port's sync is at the same function entries) say where; it counts only
+// while the code the interrupt left was solar code: an access by any other code, except the
+// BIOS's interrupt vector and IntrMain's IWRAM copy, ends it.
+#define SOL0_LO 0x08243C10u
+#define SOL0_HI 0x08243EFCu
+#define SOL_INTRMAIN_LO 0x03003A60u
+#define SOL_INTRMAIN_HI 0x03003BC0u
+static uint32_t sol0_count, sol0_addr;
+static int sol0_live;
 static inline void sol_note(uint32_t a) {
-	if (!sol_f || !sol_depth || sol_depth > 8) return;
+	if (!sol_f || sol_depth > 8) return;
 	// A DMA transfer (sound FIFO refills, mostly) can run in the middle of an instruction:
 	// its accesses are not the handler's.
 	if (cpu->memory.accessSource == mACCESS_DMA) return;
 	uint32_t pc = cur_pc();
+	if (!sol_depth) {
+		if (pc >= SOL0_LO && pc < SOL0_HI && (pc < SOL_LO || pc >= SOL_HI)) {
+			sol0_live = 1;
+			if (a >= SOL0_LO && a < SOL0_HI) return;  // its literal pool
+			sol0_count++;
+			sol0_addr = a;
+		} else if (pc >= 0x4000 && (pc < SOL_INTRMAIN_LO || pc >= SOL_INTRMAIN_HI))
+			sol0_live = 0;
+		return;
+	}
 	if (pc < SOL_LO || pc >= SOL_HI) return;
 	sol_last[sol_depth - 1] = pc;
 	if (a >= SOL_LO && a < SOL_HI) return;
@@ -389,6 +412,11 @@ static void sol_on_load(uint32_t a) {
 			fprintf(sol_f, "n %ld %08X %u %08X %d\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
 			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0, sol_depth);
 			sol_nested++;
+		} else if (sol0_live) {
+			// Level 0: the interrupt came inside a solar function, after K of its data accesses
+			// since the last sync (D = 0).
+			fprintf(sol_f, "n %ld %08X %u %08X 0\n", sol_handlers, 0u, sol0_count, sol0_addr);
+			sol_nested++;
 		}
 		sol_depth++;
 		if (sol_depth <= 8) { sol_last[sol_depth - 1] = cur_pc(); sol_count[sol_depth - 1] = 0; sol_addr[sol_depth - 1] = 0; sol_hash[sol_depth - 1] = 2166136261u; }
@@ -398,6 +426,10 @@ static void sol_on_load(uint32_t a) {
 	for (int i = 0; i < sol_nsync; i++)
 		if (a == sol_sync_lit[i] && cur_pc() == sol_sync_pc[i]) {
 			fprintf(sol_f, "s %ld %ld %d\n", sol_syncs++, sol_handlers, i);
+			// Level 0 counts from here, inside a solar function (not at the input poll).
+			sol0_count = 0;
+			sol0_addr = 0;
+			sol0_live = sol_sync_pc[i] >= SOL0_LO && sol_sync_pc[i] < SOL0_HI;
 			return;
 		}
 }

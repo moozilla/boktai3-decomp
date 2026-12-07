@@ -32,6 +32,7 @@
 //     poll where the reading or the handler's state differs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import { HARNESS_LINE, parseLog, scheduleFrom, SYNCS } from './solar_log.mjs';
 
@@ -149,10 +150,7 @@ export async function record(recipePath, { write, wasm, log: print = console.log
     vblanks: vblanks?.waits.length ?? 0, newVblanks: !!vblanks && !recipe.vblanks, syncs: schedule.syncs.length,
     nested: schedule.nested?.length ?? 0, rounds }) + '\n');
   if (write && settled) {
-    const data = JSON.parse(fs.readFileSync(recipePath, 'utf8'));
-    data.solarIrqs = encodeSolarSchedule(field);
-    if (vblanks) data.vblanks = vblanks;
-    writeRecipe(recipePath, data);
+    updateRecipe(recipePath, { solarIrqs: encodeSolarSchedule(field), ...(vblanks ? { vblanks } : {}) });
     print(`wrote ${schedule.syncs.length} syncs, ${schedule.lux.length} sensor changes and ${schedule.nested?.length ?? 0} ` +
       `nested calls${vblanks && !recipe.vblanks ? ` and ${vblanks.waits.length} lag VBlank pairs` : ''} to ${recipePath}`);
   } else if (write) print('not written: the schedule did not settle');
@@ -160,9 +158,22 @@ export async function record(recipePath, { write, wasm, log: print = console.log
   return { schedule: field, vblanks, rounds, settled };
 }
 
-// One line per top-level field.
-function writeRecipe(recipePath, data) {
-  fs.writeFileSync(recipePath, '{\n' + Object.entries(data).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+// Set top-level fields of a recipe, keeping the rest of its text as written: the fields go at the
+// end, one line each. When the layout cannot be kept (a replaced field spans lines), one line per
+// top-level field.
+function updateRecipe(recipePath, fields) {
+  const text = fs.readFileSync(recipePath, 'utf8');
+  const data = { ...JSON.parse(text), ...fields };
+  const lines = text.trimEnd().split('\n').filter((l) => !Object.keys(fields).some((k) => l.startsWith(`  ${JSON.stringify(k)}:`)));
+  let kept = null;
+  if (lines.at(-1) === '}') {
+    const body = lines.slice(0, -1);
+    body[body.length - 1] = body.at(-1).replace(/,$/, '');
+    for (const [k, v] of Object.entries(fields)) { body[body.length - 1] += ','; body.push(`  ${JSON.stringify(k)}: ${JSON.stringify(v)}`); }
+    kept = body.join('\n') + '\n}\n';
+    try { if (!isDeepStrictEqual(JSON.parse(kept), data)) kept = null; } catch { kept = null; }
+  }
+  fs.writeFileSync(recipePath, kept ?? '{\n' + Object.entries(data).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 }
 
 // The handler's data accesses, call by call, on both engines (notes/port-differences-8_2026-12-07.md
@@ -323,15 +334,18 @@ const sensorDump = (polls) => `tickdump solar 0:${polls} ${REGIONS.map(([spec, s
 // The port's samples against the ROM's solar.bin: the polls compared and where they differ.
 function compareSensor(port, rom, frames, from = 0) {
   const polls = Math.min(port.length, rom.length / SAMPLE);
-  let first = -1, firstReading = -1, differing = 0, readings = 0, levels = 0;
+  let first = -1, firstReading = -1, differing = 0, readings = 0, levels = 0, firstSample = null;
   const levelPolls = [];
   for (let t = from; t < polls; t++) {
     const a = port[t], b = rom.subarray(t * SAMPLE, (t + 1) * SAMPLE);
-    if (!a.equals(b)) { differing++; if (first < 0) first = t; }
+    if (!a.equals(b)) {
+      differing++;
+      if (first < 0) { first = t; firstSample = { port: a.toString('hex'), rom: Buffer.from(b).toString('hex') }; }
+    }
     if (!a.subarray(0, 4).equals(b.subarray(0, 4))) { readings++; if (firstReading < 0) firstReading = t; }
     if (a.readUInt16LE(2) !== b.readUInt16LE(2)) { levels++; levelPolls.push(t); }
   }
-  return { polls, differing, readings, levels, levelPolls, first, firstReading,
+  return { polls, differing, readings, levels, levelPolls, first, firstReading, firstSample,
     firstFrame: first < 0 ? null : frames[first], incomplete: polls < port.length };
 }
 

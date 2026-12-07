@@ -12,7 +12,8 @@ export const HARNESS_LINE = `solarirqs ${[HANDLER, ...SYNCS].map(a => a.toString
 // OUTDIR/solarirqs.tsv: "s K N F" (sync K, handler entries N, function index F),
 // "l N V" (sensor set to V after N handler entries), "n N PC K A D" (handler entry N+1 nested in
 // the handler after the K-th data access of the interrupted call, at depth D (1: outermost), at
-// address A, whose last memory access was by the instruction at PC), "end SYNCS N POLLS NESTED".
+// address A, whose last memory access was by the instruction at PC; D 0: it interrupted another
+// solar function after K data accesses since the last sync), "end SYNCS N POLLS NESTED".
 export function parseLog(text) {
   const syncs = [], functions = [], lux = [], nested = [];
   let end = null;
@@ -21,7 +22,7 @@ export function parseLog(text) {
     const values = rest.map(Number);
     if (kind === 's') { syncs.push(values[1]); functions.push(values[2]); }
     else if (kind === 'l') lux.push(values);
-    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16), values[4] || 1]);
+    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16), rest[4] === undefined ? 1 : values[4]]);
     else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2], nested: values[3] };
   }
   return { syncs, functions, lux, nested, end };
