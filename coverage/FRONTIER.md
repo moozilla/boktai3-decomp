@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,883 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,873 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,9 +12,9 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,186 |
+| needs real play | 1,179 |
 | never called | 794 |
-| near a save | 471 |
+| near a save | 468 |
 | needs a peer or hardware | 369 |
 | stageable | 63 |
 
@@ -64,7 +64,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_ResetPeerExchange` (08034178), `WirelessController_SetLocalInput` (080341B0), `WirelessController_ConsumePeerRefreshRequest` (08034240), `WirelessController_RebuildAvailablePeerList` (08034270).
 TSV group `needs a peer or hardware / Wireless connection controller / bank/0086 at 08033E18`.
 
-### 5. Player · 41 candidates
+### 5. Player · 39 candidates
 
 Player / Player. Near a save.
 `auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
