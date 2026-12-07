@@ -9,8 +9,18 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 325,304 frames from New Game, story 59, scene 6201 (after Otenko's "All right.
-  This is it." cutscene 228), life 129 of 160. `node tools/pilot/continuous.mjs status`.
+* **Head:** 332,510 frames from New Game, story 64, the world map (scene 2569) after the
+  Count's purification and cutscene 29, life 129 of 160. `node tools/pilot/continuous.mjs status`.
+* **Purification kept** (`purify-count`, `tools/pilot/continuous/purify.mjs`): 325,304 ->
+  332,510, story 59 -> 63 -> 64. Damage budget 19 a room; 0 damage, no life gain, no item.
+  Verified by a replay of the whole movie from power-on (`VERIFY=power-on`, 319 s; the
+  segment's polls compared, all match). See "The Count's purification" below.
+* **dragTo wasted about 18,000 frames per scripted dialogue** (fixed in `pilot.mjs` dragTo,
+  outside the accounting): A stayed held through navigate's dialogue handling, so
+  advanceText's taps had no edge and each page waited 20 x 900 frames. In the kept legs this
+  is 3124's 20,815 frames (leg 1) and 6201's 18,950 (leg 3): about 36,000 frames that a replay
+  of legs 1-3 with the fix would save. Not redone yet (it means replaying legs 1 to 3 and the
+  purification again, about 40 minutes).
 * **Leg 3 kept** (`escort-leg-3`): 300,022 -> 325,304, 3011's ring -> 2984 -> 2973 -> 2969 ->
   2961 -> 6201's trap, story 59. Damage budget 19 a room; damage 9, all in 2973 (plain pull
   88, rush pull 9 kept; fight-first 9; guards 700 and 1,200 failed). 2969: plain pull 12, rush
@@ -18,8 +28,7 @@ every input poll.
   back to 2961; the first run shuttled 6201 <-> 2961 and was rejected): it is the trap area
   4CA7 entered with the coffin pulled (`scene_6201_trap`, gs[0x85c] == 6); the escort reached
   it 189 frames after entry. Rooms (frames): 3011 299, 2984 413, 2973 2,610, 2969 2,329, 2961
-  567, 6201 18,950 (almost all the story-59 cutscene and its dialogue; not yet looked at for
-  waste). Play 658 s, verify 24 s.
+  567, 6201 18,950 (the dragTo dialogue wait above). Play 658 s, verify 24 s.
 * **Leg 2 kept** (`escort-leg-2`): 291,426 -> 300,022, 3107's ring -> 3095 -> 3091 -> 3035 ->
   3028 -> 3016 -> 3011's ring, 0 damage in every room, no life gain, no item, ROM match from
   the 291,398 poll. Clock used 7,475 of 18,000 (10,525 left on entering 3011). Rooms (frames):
@@ -35,7 +44,9 @@ every input poll.
   timeline.
 * **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
   life-gain accounting), 261,595 frames (the story-57 head, before leg 1), and **325,304
-  frames, the current head** (match at every poll, chained ROM state the same, 309 s).
+  frames, the story-59 head** (match at every poll, chained ROM state the same, 309 s). The
+  purification's check replayed all 332,510 frames from power-on and compared its own polls,
+  so every poll to the current head has been compared on a replay from power-on.
 * **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
   +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
   bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
@@ -44,10 +55,42 @@ every input poll.
   clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
   all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
   In leg 2: 3028 (clear first) and 3016 (rush). In leg 3: 2973 and 2969 (rush).
-* **Next: story 63, the Count's purification.** Set in shared_6184 (`gclview.py 6184`) on
-  stages 515-525 with story 59-62, through the Pile Driver script status. The only Pile Driver
-  play so far is Pirate Island's (`tools/pilot/tactics/pile-driver.mjs`: dock the coffin, four
-  generator shots, purification under `p.setSun`), with fixed coordinates for that rig.
+* **Next: story 65** (set in shared_6269; from the world map, 6278 while progress < 65), then
+  66-67 in 3363 (cutscenes 31, 32). `GOAL=65 node tools/pilot/continuous.mjs play
+  tools/pilot/continuous/beat.mjs` first.
+
+## The Count's purification (story 59 to 64), read from the game and probed
+
+* **Where.** 6201 holds the Pile Driver at story 59 (`gPileDriver`, center (1900,1900),
+  approach (2244,2244), four generators at 1406/2434 x 1996/1844 and 1844/1996 x 1406/2434);
+  its continue proc goes to 6195, the purification field. Story 63 is proc 6192 (shared_6184)
+  when the darkness (gGameState+0x618, 2000) reaches 0; cutscene 29 then sets 64 and leaves
+  for the world map.
+* **Docking.** Probe pd3 (prediction: a drag toward the center starts the rig's script within
+  400 frames): the script took the coffin (mode 12, phase 3, generators state 2) but the drag
+  ran 18,292 frames: the dragTo bug above. With the fix: 588 frames.
+* **Sunlight.** The gun is empty indoors (energy 0, sun 0). The sensor may change only during a
+  transition (`setSunWhenIdle`), so Django goes out to 2961 and back (about 300 frames). Three
+  kept-gate failures, all at the first poll with the new sun level (port 0, ROM 0x0A00, ticks
+  325,635 / 325,563 / 325,755), with the change on the way out, the way out plus a wait, and
+  the way back. A replay of the third attempt's movie from power-on matched at every poll
+  (probe fullrep), so the difference comes from resuming both engines at the head checkpoint
+  (their saved solar measurement phases disagree), not from the play. Fix:
+  `VERIFY=power-on` for a segment with a sensor change; the checkpoint itself is unchanged.
+* **Generators.** One gun shot each from 240 units inside its home toward the center
+  (PileDriverSubject_ApplyContact: any contact in state 2; limit 1); the sun refills the gun
+  between shots. Probe pd5: all four state 4 in 361 frames; `armGenerators`.
+* **Purification.** Darkness falls about 4 a frame while the generators burn; the shadow
+  (rig) breaks one now and then (state 6, then 2), and darkness still reached 0 with two
+  broken (probe pd7, no re-arming). The only damage: PileDriver_TickHazardSpawner drops an
+  AnimatedHazard on Django's position every 600 frames (scheduledInterval) that strikes 47
+  frames later where it was dropped (power 15; pd7 took 30 standing still, pd10 took 30
+  pacing between two cells, since the pacing came back over the drop). `holdPurification`
+  stands on the open cell farthest from the generators and the center and walks to a second
+  cell 380-640 units away on each drop (scheduledFrame resets): 0 damage (pd11 and the kept
+  run). 6195 lasted 2,386 frames.
+* **Spent where:** 6201 before the trip 101, 2961 188, 6201 1,968 (dock 539, generators 389,
+  walk to the approach and the entry script 1,436), 6195 2,386, cutscene 29 in 6201 2,302.
 
 ## Hand-off of lane `claude/wk-pilot-h` (superseded)
 
@@ -326,7 +369,11 @@ search; `inHandSword`: gGameState.inventory[itemSlot] -> equipment record kind,
 | Segment | Frames | Story | End scene | Room damage | Heals | Play s | Verify s |
 |---|---|---|---|---:|---:|---:|---:|
 | story-57 (HEAL=4, NEAR=320, HORIZON=80; beat.mjs, advance escorting) | 254,352 to 261,595 | 56 to 57 | 3192 | 12 (3232 skeleton during a fight before a rest; 25/25 strikes) | 0 | 163 | 8 (from the 254,324 checkpoint) |
-| story-58 (same settings) | 261,595 to 297,593 | 57 to 58 | 3112 | 12 (3177 skeleton; 105/105 strikes) | 0 | 926 | 45 (from the 261,567 checkpoint) |
+| story-58 (same settings; dropped, lane i) | 261,595 to 297,593 | 57 to 58 | 3112 | 12 (3177 skeleton; 105/105 strikes) | 0 | 926 | 45 (from the 261,567 checkpoint) |
+| escort-leg-1 (lane i) | 261,595 to 291,426 | 57 to 58 | 3107 (ring) | 0 | 0 | 427 | 30 (checkpoint) |
+| escort-leg-2 (lane i) | 291,426 to 300,022 | 58 | 3011 (ring) | 0 | 0 | 482 | 9 (checkpoint) |
+| escort-leg-3 (lane i) | 300,022 to 325,304 | 58 to 59 | 6201 | 9 (2973; budget 19) | 0 | 658 | 24 (checkpoint) |
+| purify-count (lane i) | 325,304 to 332,510 | 59 to 64 | 2569 (map) | 0 | 0 | 3 | 319 (power-on) |
 
 Attempts that did not keep: a coffin-out dry run with the 551-frame trial bug (let go and grabbed
 nine times in place); a dry run that pulled it through but took 90 in 3199 from three rocks
