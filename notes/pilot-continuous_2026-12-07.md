@@ -9,20 +9,18 @@ every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 261,595 frames from New Game,
-  story 57 in 3192 (Otenko's Solar Barrier cutscene after the Count's coffin was pulled
-  3238 -> 3232 -> 3199 -> 3192), life 138 of 160, no healing item used since story 32.
-  `node tools/pilot/continuous.mjs status` prints it.
-* **Full power-on replay:** at the story-56 head, 254,352 frames, match, 249 s (port and mGBA,
-  every poll). Story 57 (to 261,595) was checked from that checkpoint (ROM and port halves).
-* **Next: story 58** (3124, cutscene 19) needs the coffin again: 3124's CD22 trap runs the
-  setter only with gs[0x85c] == 6 (room.py prints `carry:`). Route 3192 -> 3187 -> 3177 -> 3154
-  -> 3148 -> 3141 -> 3124, all pulling. Run
-  `GOAL=58 HEAL=4 NEAR=320 HORIZON=80 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
-  (`advance` escorts by itself). Sword 2 lies in 3187 on that route; `advance` takes it while the
-  coffin is down and equips it (`equipSword`, untested on hardware yet). 3141's shutter is placed
-  open at story >= 49. Then 59: a shared cutscene (228) reached from 6201, 6211, 6239, 6248
-  (story.py `via`).
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 297,593 frames from New Game,
+  story 58 in 3112 (Trinity's cutscene 19 in 3124 after the Count's coffin was pulled
+  3192 -> 3187 -> 3177 -> 3154 -> 3148 -> 3141 -> 3124), life 126 of 170, no healing item used
+  since story 32. `node tools/pilot/continuous.mjs status` prints it.
+* **Full power-on replay:** last run at the story-56 head, 254,352 frames, match, 249 s (port and
+  mGBA, every poll). Stories 57 and 58 (to 297,593) were each checked from their start
+  checkpoint (ROM and port halves).
+* **Next: story 59**, a shared cutscene (228) reached from 6201, 6211, 6239 or 6248 (story.py
+  `via`; `nextBeat` takes the nearest). Run
+  `GOAL=59 HEAL=4 NEAR=320 HORIZON=80 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`.
+* **Sword:** still sword 0. 3187's sword 2 was not on the floor (Django stood on its cell, no
+  item task, bags unchanged); its flag (0x1010102 / 32) may need more. Unresolved.
 * **ROM harness:** `make -f tools/emu/Makefile build/emu/harness` if a keep fails with "unknown
   command fasttick". A fresh worktree also needs `python3 port/build_game.py`,
   `python3 port/agent/gametypes.py` (else "unknown symbol Input_UpdatePadStates") and
@@ -89,6 +87,23 @@ guarded walk from now on (kept segments are movies and are not affected).
   the one fewest door hops away. The pilot regenerates `build/autopilot/story.json` and
   `build/assets/stages.json` when their generator script is newer.
 
+## Story 58: the escort through the Ancient Tree
+
+* `advance` tried 3219 first (fewest hops). Its Axe Armor cost 45 while the coffin was pulled, so
+  the carry gave up at the room budget (12% of max life) and `advance` rewound to 3192's door
+  checkpoint (`escort-a`/`escort-b`) and took 3187. A door given up this way stays failed when
+  the room is entered by another door (`wrongEntrance`).
+* **3177** (cells: two halves joined only by the west column (5,8)): the way from the CD23
+  entrance to CD22 bends through a stationary skeleton at (6,6) and a patrol on (6..7, 9..11),
+  about 16 cells, more than one grip. The guarded drag's trials were hit there with nothing near
+  Django, and `carryTo` dodged in place eight times while the coffin's counter ran out. Now a
+  'danger' with nothing near fights until a foe is down. `clearRoom`'s approach stepped straight
+  at the nearest enemy and stuck in the east pocket's wall at (9,7); it now steps along the path.
+  `grabCoffin` stops when a foe comes near (one unguarded walk among revived skeletons cost 112
+  in a probe). Result: 12 damage in 9,489 frames.
+* `grabCoffin` never walks into a door box: in 3199 the coffin lies just inside CD22, and a side
+  of it in the box walked Django back to 3192 forty times.
+
 ## Swords on the way
 
 Stage items of category 6 are swords (item = the sword's kind, as gGameState's equipment
@@ -104,9 +119,11 @@ search; `inHandSword`: gGameState.inventory[itemSlot] -> equipment record kind,
 | Segment | Frames | Story | End scene | Room damage | Heals | Play s | Verify s |
 |---|---|---|---|---:|---:|---:|---:|
 | story-57 (HEAL=4, NEAR=320, HORIZON=80; beat.mjs, advance escorting) | 254,352 to 261,595 | 56 to 57 | 3192 | 12 (3232 skeleton during a fight before a rest; 25/25 strikes) | 0 | 163 | 8 (from the 254,324 checkpoint) |
+| story-58 (same settings) | 261,595 to 297,593 | 57 to 58 | 3112 | 12 (3177 skeleton; 105/105 strikes) | 0 | 926 | 45 (from the 261,567 checkpoint) |
 
 Attempts that did not keep: a coffin-out dry run with the 551-frame trial bug (let go and grabbed
 nine times in place); a dry run that pulled it through but took 90 in 3199 from three rocks
 (drag and stand-clear walked onto trap switches: now kept off); two advance attempts that rested
 the coffin beside 3232's skeletons (131 and 55 damage: now a rest waits until nothing is within
-reach and the fight comes first).
+reach and the fight comes first). For story 58: four dry runs that ping-ponged 3192/3187/3199
+(no backtracking memory, door-box grabs, dodging in place in 3177) and four 3177 probes.
