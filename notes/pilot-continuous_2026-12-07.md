@@ -42,8 +42,12 @@ every input poll.
   No life gain, no item use. Checkpoint match.
 * **Next: story 74** (proc 3283 in 3457, cutscene 33). The Autopilot's route from 3413 was
   3431, 3436, 3629, 3441, 3457; 3413's CD24 to 3431 had "no path" for advance before the
-  switches were done (the third switch's completion raises a cell), so try `GOAL=74 beat.mjs`
-  first.
+  switches were done (the third switch's completion raises a cell). `GOAL=74 beat.mjs`
+  reached story 74 in 3457 at about 374,000 with 0 damage, but was rejected on the standard:
+  **3441 attack area 123/518 frames** (limit 8%). Retry with `NEAR=400` (prediction: stopping
+  to fight earlier keeps Django out of the attack areas) also failed: 144/1,073 (13%), one
+  fight, no damage. Next: read what 3441's attack areas are (log `observe().hazards` owners
+  and callbacks on each in-danger frame, as probe b3400b did for 3400) before a third try.
 * **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
   343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
   cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
