@@ -45,10 +45,10 @@
    "verdict": "pass"
   },
   "lane9-clock-doll-other-moon": {
-   "blob": "2ca9a7ddc500f14c8e64cb195b2d94439bd5f2c3",
-   "content": "9d6e9ba4425798e3ef962e840cc567260c153db4fb4cb0f7f73568f462ec5162",
-   "reason": "As full-moon.",
-   "verdict": "weak"
+   "blob": "db2c71e70f864df0f4e361e46ca7ea1198da0ab8",
+   "content": "6d91e53f45f146786e01663634fecba5af8316133d08131e7b3b6b81379a141a",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: same save and input as -full-moon on 2025-11-06; the doll goes 7 to 2 and the message window script goes 0 to 0x08E020CE at 2780, against 0x08E020A0 for 2025-11-05. The only input difference is the date, so the different script comes from the moon phase computed from the RTC (SunClock_SetMoonAge, read by GetMoonPhaseIndex); a getter or phase update that did nothing gives the same message on both days, so one of the pair fails. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "lane9-clock-doll-sunday": {
    "blob": "1b961df3d421ea3f9cacf91313430d3b8d0b65b0",
