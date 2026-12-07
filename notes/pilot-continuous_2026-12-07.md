@@ -104,8 +104,23 @@ every input poll.
      failed. 3386's clear went into a loop of `danger` stops with nothing near (life 129 ->
      123). After 20 minutes of wall time and no new frame logged for 10, at about 357,000, it was
      stopped.
-  The fix to aim at: let the walk guard see bats (swoop contact) in 3400, or fight them first
-  in that room only.
+  4. Why the guard missed the bats: they are category 18 fliers at y 732 against Django's 512,
+     and `close` kept only foes within 128 in y. Now 240 (less than one terrain level). Probe
+     b3400 confirmed the bats; but with 240 the run was identical (walkHit 27, foes []), so
+     prediction 1 (the bats) failed.
+  5. Probe b3400b/c logged the hit: three colliders of power 27 at y 640,
+     `TimedSpriteEffect_OnColliderContact`, owned by slots of a `ProjectilePool_Update` task
+     (probe b3400e). Prediction 2 (Ivy-named callback) and 3 (pollen flowers) failed; back to
+     the code: the pool's emitter is a **popbud** (`ProjectileEmitter_WaitForPlayerApproach`,
+     a 180-frame volley when Django comes within nearRadiusSquared, default 768). Popbuds have
+     no enemy category, so neither `foes` nor the hazard scan sees them before they fire.
+  6. General fix: `proximityEmitterCells` (tools/autopilot/lib/floor-traps.js) lists the
+     trigger cells of live popbuds and pollen flowers; the navigator gives them cost 40.
+     Probe b3400f (prediction 5: the route goes round and takes no volley): 2 popbuds, the
+     walk reached CD25 and 3413 with no hit. Confirmed.
+  7. 3386's stuck CLEAR run: `advance`'s walk loop got `danger` from the trial with no foe
+     near and answered each with a 90-frame `clearRoom` that has nothing to fight, 16 legs
+     over. Now after three such blind dangers in a row it walks on unguarded.
 
 ## The Count's purification (story 59 to 64), read from the game and probed
 
