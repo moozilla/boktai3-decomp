@@ -153,7 +153,7 @@ python3 tools/scope/scope.py FILE.c FUNC dump --diff [A.c] B.c   the first pass 
                                                   labels and uids renumbered), its differing insns, and the count per pass
 python3 tools/scope/scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   meaning-preserving rewrites of one statement
                                                   (and its loop or declaration), each scored; TARGET notie:A:B, pri:A>B or
-                                                  reg:A:rN ranks the rewrites that flip that compiler decision first
+                                                  reg:A:rN or pre:N ranks the rewrites that flip that compiler decision first
 python3 tools/scope/scope.py FILE.c hoist [FUNC]  loop-invariant motion pass by pass: what loop.c moved out, what stayed, and why;
                                                   then for each hoisted variable it scores the dead re-set before the loop's closing brace
 python3 tools/scope/scope.py todo [N] [addr|prior|size]   functions with no C yet, in ROM order (default) or by prior art/size
@@ -559,9 +559,16 @@ or at the top, the enclosing loop as while/for/guarded do, the statement up or d
 independent neighbor (dependences on locals, and memory: globals, `->`, `[]`, `*`, calls), and the
 assigned local's type among u8/s8/u16/s16/u32/s32 (marked "check the range": the tool cannot prove
 the values fit). No pins, barriers, empty or one-pass loops, volatile. Targets: `notie:A:B` (no
-regmove tie of output A to input B), `pri:A>B` (A's global-alloc priority above B's), `reg:A:rN`.
+regmove tie of output A to input B), `pri:A>B` (A's global-alloc priority above B's), `reg:A:rN`,
+`pre:N` (PRE replacement N gone).
 A and B are C names or pseudo numbers; quote a `>` for the shell. Variants are kept in
-`build/scope/work/FILE.shapeK-NAME.c` to stack by hand. Code: `tools/scope/shapes.py`; test:
+`build/scope/work/FILE.shapeK-NAME.c` to stack by hand. Added by the grouping-loop pass (2026-12-06): `branches`
+(the statement after an if/else copied into each arm that reaches it, and `branches=`, which assigns
+the arm's value straight to the tail's left side; it matched NidhoggrDuelBurst_OnContact without its
+grouping loop, flipping `pri:effectInput>otherInput`), `postinc` (`a[i]; ... i++;` folded to `a[i++]`
+and back), and the target `pre:N` (holds when the variant makes fewer PRE replacements of the
+expression of the as-written compile's replacement N, as `pre` numbers them; on NavMesh_FindRoute's
+plain `i++` form, `pre:9` is flipped by `postinc`, 50/52 to 1/1). Code: `tools/scope/shapes.py`; test:
 `tests/test_scope_shapes.py`. On `pa2_blue.c` line 27 with `notie:blue:color`, `u16`/`s16 blue`
 flip the tie (still 3/1: another decision then differs) and nothing else does.
 

@@ -30,8 +30,9 @@
                                 dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
   scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   a fixed catalog of meaning-preserving rewrites of one
                                 statement (swap, split/join, compound, temp, inline, separate, inner/outer
-                                declaration, for/while/do, up/down, type), each scored; TARGET (notie:A:B,
-                                pri:A>B, reg:A:rN) ranks the ones that flip that compiler decision first
+                                declaration, for/while/do, up/down, type, branches, postinc), each scored;
+                                TARGET (notie:A:B, pri:A>B, reg:A:rN, pre:N) ranks the ones that flip that
+                                compiler decision first
   scope.py FILE.c hoist         loop-invariant motion pass by pass: what loop.c moved out, what stayed, why
   scope.py FILE.c giv           loop strength reduction: each induction value, loop.c's benefit and decision
   scope.py FILE.c pre           gcse's PRE replacements: expression, where it is computed and inserted, the
@@ -6876,6 +6877,10 @@ def pre_records(wd, func):
     if not os.path.exists(path):
         return []
     text = open(path).read()
+    # only FUNC's section: the unit's other functions have their own (restarting) PRE counts
+    own = [s for s in re.split(r"(?m)^(?=;; Function \w+)", text) if re.match(r";; Function " + re.escape(func) + r"\b", s)]
+    if own:
+        text = own[0]
     out, table, k = [], {}, 0
     ins, cop = {}, {}
     for blk in re.split(r"(?m)^(?=Expression hash table|PRE GCSE of)", text):
@@ -7186,8 +7191,9 @@ def cmd_dump(src, func, env, args, grep=None):
 
 def shape_decision(wd, func, target):
     """(holds, text) for a TARGET decision in WD's last compile: notie:A:B (regmove did not tie output A to
-    input B), pri:A>B (A's global-alloc priority above B's), reg:A:rN (A ended in rN). A and B are C names
-    or pseudo numbers."""
+    input B), pri:A>B (A's global-alloc priority above B's), reg:A:rN (A ended in rN), pre:N (fewer PRE
+    replacements of the expression of the as-written compile's replacement N). A and B are C names or
+    pseudo numbers."""
     import regmovescan
     names = {**early_names(wd, func), **pseudo_names(wd, func)}
 
@@ -7225,7 +7231,33 @@ def shape_decision(wd, func, target):
         recs = alloc_records(wd, func)
         got = [rec[-1] for x, rec in recs.items() if same(x, a)]
         return bool(got) and got[0] == want, f"{a} in {('r' + str(got[0])) if got else 'no register'}"
-    sys.exit(f"shapes: unknown target {target!r} (notie:A:B, pri:A>B, reg:A:rN)")
+    if kind == "pre":
+        # pre:N: gcse's PRE replacement N of the as-written compile (the first call, as `pre` numbers them) is
+        # gone. A variant renumbers pseudos and PRE records, so N is followed by its expression in C terms:
+        # the target holds when the variant makes fewer replacements of that expression than the base did.
+        recs = pre_records(wd, func)
+        sigs = [pre_signature(wd, func, r) for r in recs]
+        if target not in _PRE_TARGETS:
+            k = int(rest) if rest.isdigit() else -1
+            mine = [s for r, s in zip(recs, sigs) if r["k"] == k]
+            if not mine:
+                sys.exit(f"shapes: {target}: the as-written compile has no PRE replacement {rest}"
+                         f" ({len(recs)} replacements; `scope.py FILE.c FUNC pre` lists them)")
+            _PRE_TARGETS[target] = (mine[0], sigs.count(mine[0]))
+        sig, count = _PRE_TARGETS[target]
+        now = sigs.count(sig)
+        return now < count, f"{now} of {count} PRE replacement(s) of {sig}"
+    sys.exit(f"shapes: unknown target {target!r} (notie:A:B, pri:A>B, reg:A:rN, pre:N)")
+
+
+_PRE_TARGETS = {}  # pre:N target -> (expression signature, replacements of it as written)
+
+
+def pre_signature(wd, func, r):
+    """A PRE record's expression in C terms with pseudo numbers dropped: comparable across variants."""
+    expr, _ = pre_parts(wd, func, r)
+    expr = re.sub(r"\(reg \d+ (`[^`]*`)\)", r"(reg \1)", expr)
+    return re.sub(r"\(reg \d+\)", "(reg ?)", expr)
 
 
 def cmd_shapes(src, func, env, where, target=None):
@@ -9072,11 +9104,11 @@ def main():
         before = [a for a in args[1:i] if "=" not in a]
         after = args[i + 1:]  # LINE|TEXT may hold '=' (a statement): not a knob
         if not after:
-            cli_error("FILE.c [FUNC] shapes LINE|TEXT [notie:A:B|pri:A>B|reg:A:rN]")
+            cli_error("FILE.c [FUNC] shapes LINE|TEXT [notie:A:B|pri:A>B|reg:A:rN|pre:N]")
         for a in after[:2]:
             if "=" in a:
                 env.pop(a.split("=", 1)[0], None)
-        target = after[1] if len(after) > 1 and re.match(r"(notie|pri|reg):", after[1]) else None
+        target = after[1] if len(after) > 1 and re.match(r"(notie|pri|reg|pre):", after[1]) else None
         func = source_function(src, before[0] if before else None)
         return cmd_shapes(src, func, env, after[0], target)
     if "dump" in rest:  # FILE.c [FUNC] dump PASS|--list|--diff [A.c] B.c: one function's RTL after one pass

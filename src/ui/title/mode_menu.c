@@ -152,24 +152,18 @@ void ModeMenu_Update(struct ModeMenu *p)
             cursor = &p->cursor;
             cursorFlags = &p->cursor.flags;
             if (elapsed < timeout && p->unlocked == 0) {
-                i = 0;
-                if (p->keyHistory[historyIndex] == p->unlockKeys[i]) {
+                for (i = 0; i <= 15 && p->keyHistory[historyIndex] == p->unlockKeys[i]; i++) {
                     s32 magic = SESSION_SAVE_MAGIC;
-                    do {
-                    loop:
-                        if (i == 15) {
-                            Sound_PlaySong(0x296);
-                            p->unlocked = 1;
-                            p->choiceCount = 3;
-                            gSessionState->magic = magic;
-                            Menu_DrawStringRef(5, 10, gScreenTextParameters.menuText, 2);
-                        }
-                    } while (0);
+                    if (i == 15) {
+                        Sound_PlaySong(0x296);
+                        p->unlocked = 1;
+                        p->choiceCount = 3;
+                        gSessionState->magic = magic;
+                        Menu_DrawStringRef(5, 10, gScreenTextParameters.menuText, 2);
+                    }
                     historyIndex++;
                     if (historyIndex > 15)
                         historyIndex = 0;
-                    if (++i <= 15 && p->keyHistory[historyIndex] == p->unlockKeys[i])
-                        goto loop;
                 }
             }
             pos.x = 0;

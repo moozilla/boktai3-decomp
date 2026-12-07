@@ -1,48 +1,20 @@
-#include "global.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 
-#define ActorSoundPhase_StopSong Vanargand_StopActionSequence
-struct ActorSoundPhase {
-    u8 f0[0xAA];
-    u8 st;
-    u8 g[4];
-    u8 af;
-    u8 b0;
-    u8 f2[0xC4 - 0xB1];
-    u32 c4;
-    u8 pad[0x5c2 - 0xc8];
-    s16 variant;
-};
-void Vanargand_StopActionSequence(void *);
 void VanargandPair_UpdatePairConditions(void *);
 void VanargandPair_ApplyPairTransition(void *);
-static inline u8 chk(struct ActorSoundPhase *p)
+
+/* ActorSoundPhase_UpdateStop, with the action animation chosen by the body's mode. */
+void ActorSoundPhase_UpdateConditionalStop(struct VanargandPairAttack *p)
 {
-    u8 *q = &p->b0;
-    if (*q != 0) {
-        *q = 0;
-        *(q - 1) = 0;
-        return TRUE;
+    struct VanargandPairAttack *q = p;
+    if (Vanargand_ConsumeActionEntry(p)) {
+        if (q->mode == 0)
+            Vanargand_EnterAction(p, 16);
+        else
+            Vanargand_EnterAction(p, 13);
     }
-    return FALSE;
-}
-static inline u8 SelectPhase(s16 variant)
-{
-    if (variant == 0)
-        return 16;
-    return 13;
-}
-void ActorSoundPhase_UpdateConditionalStop(struct ActorSoundPhase *p)
-{
-    struct ActorSoundPhase *q = p;
-    if (chk(p)) {
-        u32 v = SelectPhase(p->variant);
-        do {
-            Vanargand_StopActionSequence((u8 *)q + 0x21C);
-            q->st = v;
-        } while (0);
-    }
-    if (q->af) {
-        VanargandPair_UpdatePairConditions(p);
-        VanargandPair_ApplyPairTransition(p);
+    if (p->finished) {
+        VanargandPair_UpdatePairConditions(q);
+        VanargandPair_ApplyPairTransition(q);
     }
 }

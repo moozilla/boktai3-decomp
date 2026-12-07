@@ -7,17 +7,14 @@ struct FlashingActorEffect {
 s32 ActorEffect_SelectFlashingValue(struct FlashingActorEffect *p, s32 value)
 {
     s32 result;
-    if (p->flashTicks) {
-        u16 ticks = --p->flashTicks;
-        if ((ticks >> 2) & 1)
-            goto flash;
-    }
-    do {
+    if (p->flashTicks == 0) {
         result = value;
-        goto done;
-    } while (0);
-flash:
-    result = p->flashValue;
-done:
+    } else {
+        u16 ticks = --p->flashTicks;
+        if (!((ticks >> 2) & 1))
+            result = value;
+        else
+            result = p->flashValue;
+    }
     return result;
 }

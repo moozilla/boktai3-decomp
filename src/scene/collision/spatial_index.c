@@ -4,7 +4,7 @@
 void Collider_ScheduleUpdates(void *unused, struct SpatialBucket *bucket, s32 bucketIndex)
 {
     struct SpatialLink *link;
-    s32 enabled, quota, count, divisor, delay;
+    s32 enabled, quota, count, delay;
     if (Engine_PauseBits(0x800))
         return;
     count = bucket->passiveCount;
@@ -12,23 +12,16 @@ void Collider_ScheduleUpdates(void *unused, struct SpatialBucket *bucket, s32 bu
         return;
     link = bucket->passive;
     enabled = 0;
-    if (count <= 4)
+    if (count <= 4) {
         quota = 1;
-    else {
-        if (count <= 9) {
-            quota = 3;
-            count += 2;
-            divisor = 3;
-        } else {
-            quota = 4;
-            count += 3;
-            divisor = 4;
-        }
-        count = Div(count, divisor);
-    }
-    do {
         delay = count - 1;
-    } while (0);
+    } else if (count <= 9) {
+        quota = 3;
+        delay = Div(count + 2, 3) - 1;
+    } else {
+        quota = 4;
+        delay = Div(count + 3, 4) - 1;
+    }
     for (; link; link = link->next) {
         struct SpatialEntry *collider = link->entry;
         if (SpatialEntry_TestFlags(collider, 1)) {

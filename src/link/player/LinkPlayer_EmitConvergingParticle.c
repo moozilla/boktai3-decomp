@@ -35,16 +35,15 @@ void LinkPlayer_EmitConvergingParticle(struct Player *p, struct SceneVec *positi
         struct ConvergingParticle *draw = e;
         s32 angle;
         s32 radius;
+        u16 radiusSample;
         draw->flags &= ~1;
         e->kind = 2;
         SpriteDrawable_SelectTileFrame(draw, p->convergingEffects.graphics, 2);
-        angle = ParticleRandom_ReadSample((const u16 *)gRandomTable) & 255;
-        // The single-pass loop is needed for the ROM register allocation.
-        do {
-            radius = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 128;
-        } while (0);
+        angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
+        radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
+        radius = radiusSample % 64 + 128;
         e->offsetX = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        e->offsetZ = scale(radius * gUnk_086149C4[angle]);
+        e->offsetZ = scale(radius * gUnk_086149C4[angle & 255]);
         draw->position = *position;
         draw->position.x += e->offsetX;
         draw->position.z += e->offsetZ;

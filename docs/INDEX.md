@@ -420,6 +420,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/grid_attack_animation_and_targets.md](../notes/grid_attack_animation_and_targets.md) | Grid attack animation and targets | #matching #bosses | 1 |
 | [notes/grid_attack_colliders_and_palette.md](../notes/grid_attack_colliders_and_palette.md) | Grid attack colliders and palette | #matching #bosses | 0 |
 | [notes/grid_attack_initialize.md](../notes/grid_attack_initialize.md) | Grid attack initialization | #matching #bosses | 1 |
+| [notes/grouping-loops_2026-12-06.md](../notes/grouping-loops_2026-12-06.md) | Grouping loops (2026-12-06, branch `claude/wk-grouping`) |  | 13 |
 | [notes/hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md) | Hard sites, 2026-11-23 | #matching #compiler #phase3 #linter | 56 |
 | [notes/housekeeping-2_2026-12-06.md](../notes/housekeeping-2_2026-12-06.md) | Housekeeping, second pass (2026-12-06) | #process #tooling | 8 |
 | [notes/housekeeping_2026-12-06.md](../notes/housekeeping_2026-12-06.md) | Housekeeping after the weekend run (2026-12-06) | #process #tooling | 5 |

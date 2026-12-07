@@ -70,6 +70,103 @@ class Catalog(unittest.TestCase):
         self.assertIn("gZ = color + 1;", v["inline"])
         self.assertIn("x2 = color + 1;\n        gZ = x2;", v["separate"])
 
+    def test_branches_moves_the_tail_into_each_arm(self):
+        src = """void F(struct S *self, struct E *e)
+{
+    u32 d;
+    if (self->flags & 256)
+        d = self->direction;
+    else {
+        d = Atan(self->x);
+    }
+    e->direction = d;
+}
+"""
+        v = {n: t for n, t, _ in shapes.rewrites(src, "F", 9)}
+        self.assertIn("    if (self->flags & 256) {\n        d = self->direction;\n        e->direction = d;\n    }",
+                      v["branches"])
+        self.assertIn("        d = Atan(self->x);\n        e->direction = d;\n    }\n}", v["branches"])
+        self.assertIn("e->direction = self->direction;", v["branches="])
+        self.assertIn("e->direction = Atan(self->x);", v["branches="])
+        self.assertNotIn("d = self->direction;", v["branches="])
+        # an arm that returns does not reach the tail; an if without else has no arms to move it into
+        ret = src.replace("        d = Atan(self->x);\n", "        return;\n")
+        v = {n: t for n, t, _ in shapes.rewrites(ret, "F", 9)}
+        self.assertIn("        return;\n    }\n}", v["branches"])
+        self.assertIn("        e->direction = self->direction;\n    else {\n        return;", v["branches="])
+        no_else = "void F(int *p, int a)\n{\n    if (a)\n        a = 2;\n    *p = a;\n}\n"
+        self.assertNotIn("branches", {n for n, _, _ in shapes.rewrites(no_else, "F", 5)})
+
+    def test_separate_does_not_take_a_store_through_x_for_its_next_assignment(self):
+        src = """void F(int n)
+{
+    u16 *cell;
+    cell = G(3);
+    while (n > 0) {
+        *cell = n;
+        cell++;
+        n--;
+    }
+}
+"""
+        self.assertNotIn("separate", {n for n, _, _ in shapes.rewrites(src, "F", 4)})
+        # a value that flows past its block to a conditional reassignment is not separable
+        cond = """int F(int m)
+{
+    int day;
+    {
+        day = 0;
+    }
+    if (m < 3)
+        day = 1;
+    return day;
+}
+"""
+        self.assertNotIn("separate", {n for n, _, _ in shapes.rewrites(cond, "F", 5)})
+
+    def test_else_writes_the_tail_in_both_arms_of_an_if_without_else(self):
+        src = """int F(int d, int o, int m)
+{
+    int i;
+    for (i = 0; i <= 3; i++) {
+        if (d != o) {
+            if (G(d) >= 0)
+                return d;
+        }
+        d = (d + 1) & m;
+    }
+    return -1;
+}
+"""
+        v = {n: t for n, t, _ in shapes.rewrites(src, "F", 9)}
+        self.assertIn("        if (d != o) {\n            if (G(d) >= 0)\n                return d;\n"
+                      "            d = (d + 1) & m;\n        } else {\n            d = (d + 1) & m;\n        }\n    }",
+                      v["else"])
+        self.assertIn("        if (d == o) {\n            d = (d + 1) & m;\n        } else {\n            if (G(d)",
+                      v["else!"])
+        self.assertEqual(shapes.negate("a < b"), "a >= b")
+        self.assertEqual(shapes.negate("p->n"), "!(p->n)")
+        self.assertEqual(shapes.negate("x"), "!x")
+
+    def test_postinc_folds_and_splits_the_index_increment(self):
+        src = """void F(u8 *a, u8 *b, int n)
+{
+    int i = 0;
+    while (i < n) {
+        b[n] = a[i];
+        Call(n);
+        i++;
+    }
+}
+"""
+        v = {n: t for n, t, _ in shapes.rewrites(src, "F", 5)}
+        self.assertIn("        b[n] = a[i++];\n        Call(n);\n    }", v["postinc"])
+        v = {n: t for n, t, _ in shapes.rewrites(v["postinc"], "F", 5)}
+        self.assertIn("        b[n] = a[i];\n        i++;\n        Call(n);", v["postinc"])
+        # a statement between that reads i blocks the fold
+        blocked = src.replace("Call(n);", "Call(i);")
+        self.assertNotIn("postinc", {n for n, _, _ in shapes.rewrites(blocked, "F", 5)})
+
     def test_not_a_statement(self):
         self.assertEqual(shapes.rewrites(SRC, "F", 7), [])  # the for header
         self.assertEqual(shapes.rewrites(SRC, "F", 4), [])  # a declaration
