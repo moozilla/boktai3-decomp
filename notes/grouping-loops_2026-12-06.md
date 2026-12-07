@@ -1,4 +1,4 @@
-# Grouping loops (2026-12-06, branch `claude/wk-grouping`)
+# Grouping loops (2026-12-06, branches `claude/wk-grouping`, `claude/wk-grouping2`, `claude/wk-grouping3`)
 
 The linter's `grouping-loop` kind is a single-pass `do { ... } while (0)` used only for grouping. It
 steers agbcc in three ways:
@@ -88,16 +88,16 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 
 | function | address | line(s) | result | decision | closest |
 |---|---|---|---|---|---|
-| BatFlockBat_Wander (4 sites) | 08010514 | 447-450 | open | `AGBCC_NOEQUIV=table` alone matches the plain deletion: table loses only because its constant REG_EQUIV doubles its life (22 to 44). Second pass: reading the first sample with `roll = ParticleRandom_ReadSample(table) & 255` (as ContactActor_UpdateRoaming does) raises table enough, but that macro's loop notes end cse's block, so gcse then PRE-reuses the gRandomIndex address for the third draw (`AGBCC_NOPRE=1 AGBCC_PRI=table:+2000` matches). Arms/third-draw spellings (24 combinations of randomWith, ReadSample, ReadDirectSample, BatFlock_Random) all stop at 10/9 | deletion 13/13; `roll` form 10/9 |
-| ClockEvents_Update | 080192FC | 26 | open | the ROM keeps 0 in r5 for the frame reset (HImode) and armed[0] (QImode). Second pass: `s16 result = 0;` declared after frame and returned gets the frame reset and the return right (1/3); cse still folds armed[0]'s `(subreg:QI result)` to the constant, since it follows the frame test's taken branch from insn 1 knowing result = 0 | `s16 result = 0`: 1/3 |
+| BatFlockBat_Wander (4 sites) | 08010514 | 447-450 | open | `AGBCC_NOEQUIV=table` alone matches the plain deletion: table loses only because its constant REG_EQUIV doubles its life (22 to 44). Second pass: reading the first sample with `roll = ParticleRandom_ReadSample(table) & 255` (as ContactActor_UpdateRoaming does) raises table enough, but that macro's loop notes end cse's block, so gcse then PRE-reuses the gRandomIndex address for the third draw (`AGBCC_NOPRE=1 AGBCC_PRI=table:+2000` matches). Arms/third-draw spellings (24 combinations of randomWith, ReadSample, ReadDirectSample, BatFlock_Random) all stop at 10/9 Third pass: without `table` (gRandomTable at each draw), `table = gRandomTable` plain, and randomValue() in the arms are all 13/13 shape 0 (allocation only). | deletion 13/13; `roll` form 10/9 |
+| ClockEvents_Update | 080192FC | 26 | open | the ROM keeps 0 in r5 for the frame reset (HImode) and armed[0] (QImode). Second pass: `s16 result = 0;` declared after frame and returned gets the frame reset and the return right (1/3); cse still folds armed[0]'s `(subreg:QI result)` to the constant, since it follows the frame test's taken branch from insn 1 knowing result = 0 Third pass: the `int`/`u16`/`u32`/`u8` `result` forms are 2/4, `s16`/`s8` 1/3 (armed[0] folds); plain `= 0` stores are 5/7. scope names fact 65 (the store in every branch, cse following jumps), but no natural branch split of armed[0] was found. | `s16 result = 0`: 1/3 |
 | SceneMessages_RunScript | 08020A60 | 86 | **rw** | an indexed loop, `s16 *values = &message->value; for (i = 1; i < count; i++) args[i - 1] = values[i];`: loop.c reverses and strength-reduces it into the ROM's pointer walk | MATCH |
-| WirelessGameMenu_UpdateSelectionExchange | 08038838 | 32 | open | the counts-packing loop is identical in UpdateActiveRound, so the original likely had a shared inline. Second pass: `static inline u32 WirelessGameExchange_PackCounts(p)` (the loop plus the AddWeightedScore call, `data \|= PackCounts(p)`) gives shape 0 with `AGBCC_FORCE=peer:7`; without it, peer and i swap (peer must outrank i); the rest is reload rotation (spill: the ROM's rotation is one step on between lines 38 and 42). A natural for loop without the inline is 16/18 | inline: 23/25 |
-| WirelessGameMenu_UpdateActiveRound | 08038AD4 | 72 | open | the same counts-packing loop as UpdateSelectionExchange: solve both with one shared inline | deletion: 58/54 |
-| WirelessGameItems_StartOutgoingItems | 0803A6F8 | 888 | open | second pass: the clamp-and-store tail of WirelessGameItems_QueueIncomingItem as a shared `static inline void WirelessGameItem_SetCount(item, amount, pendingFlag)` (QueueIncomingItem still matches with it) and a plain `for` loop with `WirelessGameItem_EnterState(q, 4); WirelessGameItem_SetCount(q, p->pending[i], 0); p->pending[i] = 0;` gives 6/6, shape 2: the inline's pendingFlag 0 is the separate SImode 0 the ROM has, but it is set before the pending load (the ROM sets it after) and i and that 0 swap r3/r4. A flat loop with plain `= 0` stores is 2/2 but has no separate 0 | SetCount inline: 6/6 shape 2 |
+| WirelessGameMenu_UpdateSelectionExchange | 08038838 | 32 | **rw** | third pass: the shared inline `WirelessGameExchange_PackCounts(p)` in wireless_trade_menu.h, with every count read as `peer->counts[i]` (no walking copy): the reads give peer the 8 refs that put it above i. The loop is a plain do-while from `i = 0` (as a `for` it is 5/5) | MATCH |
+| WirelessGameMenu_UpdateActiveRound | 08038AD4 | 72 | **rw** | third pass: the same inline, `data |= WirelessGameExchange_PackCounts(p) << 16` | MATCH |
+| WirelessGameItems_StartOutgoingItems | 0803A6F8 | 888 | **rw** | third pass: `static inline void WirelessGameItem_SetCount(item, amount, pendingFlag)` shared with QueueIncomingItem, clamping its `amount` parameter in place (no `value` copy): the pendingFlag 0 then comes after the pending load, as in the ROM. StartOutgoingItems is a plain `for` loop with `WirelessGameItem_EnterState(q, 4)`, `SetCount(q, p->pending[i], 0)` and `p->pending[i] = 0` | MATCH |
 | ContactActor_UpdateRetreat (3 sites) | 0804373C | 14, 58, 63 | open | heavily steered (a union of mask and cursor). It needs a whole-function rewrite | deletion: 60/60 |
 | NidhoggrDuelBurst_OnContact | 08047F68 | 17 | **rw** | `branches=`: assign contactDirection in each arm | MATCH |
 | TetherActor_BeginAuxiliaryState | 08049364 | 864 | open | second pass: written out (`if (out of range) cell = 0; else cell = rows[z] + x;`) `AGBCC_NOEQUIV=cell` alone matches: the first set, `cell = 0`, gets a REG_EQUIV that doubles cell's life, and the later non-constant set drops the note but not the doubling. Putting the non-constant set first changes the layout (10/10). QuestBarrier_InitializeFromScript's nested-call form gives 20/20 | 20/20 |
-| StageIconDisplay_TickReveal | 08055C04 | 7 | open | second pass: `struct ProjectedDisplayEntry *indicator = &display->indicators[*revealed]` gives the ROM's address shape (the old `(*revealed + display->indicators)` is not needed); what is left is display (9 refs) against the revealedCount address (5 refs: needs 4, or display 10) | 13/13, shape 2 |
+| StageIconDisplay_TickReveal | 08055C04 | 7 | open | second pass: `struct ProjectedDisplayEntry *indicator = &display->indicators[*revealed]` gives the ROM's address shape (the old `(*revealed + display->indicators)` is not needed); what is left is display (9 refs) against the revealedCount address (5 refs: needs 4, or display 10) Third pass: written plainly with an `indicator` local for `&display->indicators[display->revealedCount]` the shape is right (13/13, shape 2); cse's revealedCount address (priority 5000) beats display (`AGBCC_PRI=display:+346` leaves 1/1). | 13/13, shape 2 |
 | PileDriverRig_TickRise | 08059AC4 | 26 | open | the loop's end note stops cse from following into the else arm (fact 193). cse follows a jump only when the target label has one use and a BARRIER before it (cse_end_of_basic_block); no natural spelling with a second use was found | shapes `split`: 11/7 |
 | SceneActorRegistry_UpdateActors | 08070FA8 | 31 | open | local-alloc of the =gGameState address: it needs 5 refs and has 3. The whole function is a goto loop, and `while (actor)` is worse (81/85) | 7/7 |
 | SceneActorTerrain_FindOpenNeighborDirection | 080B713C | 996 | **rw** | first pass: `else!` (the step in both arms, with `for (i = 0, mask = 3; ...)` and a `u8 mask`). Second pass: `if (direction == opposite) { direction = (direction + 1) & 3; continue; }`, no mask local | MATCH |
@@ -108,21 +108,21 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | PanelText_DrawDigits | 0811D270 | 627 | **rw** | as in DrawDecimal | MATCH |
 | SceneActorTarget_UpdateWaitThenReturn | 08136F58 | 53 | open | bit (3 refs, live 48) needs 4. Using `bit` for the motionFlags mask is worse. MoveTo uses `bit` as both the mask and the group offset of `destination` (both are 0x200), which is a steer. A rewrite on SceneActorRoute_UpdateContactRecovery's TryRoute is 27/29 | 13/13 |
 | Player_StartStatusTimer | 0813D834 | 586 | open | the loop's labels bound how far cse follows (fact 193) | deletion: 17/15 |
-| Player_GetForceDirection (2 sites) | 08140F40 | 97, 98 | open | second pass: written like its sibling TetherActor_AdjustSlopeMovement (early `return -1` for each blocked test, `d = (d + 1) << 5; return d;` at the end of each arm) d has 20 refs, priority 2973 against 3000: `AGBCC_PRI=d:+40` matches. `d++; d <<= 5; return d;` in each arm gives enough refs (2/2) but regmove then ties the add in place (`adds r4, #1` against the ROM's `adds r0, r4, #1`). A `switch` for the diagonal offsets fixes allocation but lays out a compare tree | sibling form + `d++; d <<= 5`: 2/2 |
+| Player_GetForceDirection (2 sites) | 08140F40 | 97, 98 | open | second pass: written like its sibling TetherActor_AdjustSlopeMovement (early `return -1` for each blocked test, `d = (d + 1) << 5; return d;` at the end of each arm) d has 20 refs, priority 2973 against 3000: `AGBCC_PRI=d:+40` matches. `d++; d <<= 5; return d;` in each arm gives enough refs (2/2) but regmove then ties the add in place (`adds r4, #1` against the ROM's `adds r0, r4, #1`). A `switch` for the diagonal offsets fixes allocation but lays out a compare tree Third pass: with the shared `SceneActorTerrain_Width`/`SceneActorTerrain_GetCell` inlines from scene_actor_terrain.h (the sibling's), `(u16)p->position.x & 255` and `octant = (octant + 1) << 5; return octant;` in each arm the diff is allocation only (34/34, shape 0): octant (20 refs, live 269, 2973) must beat the GetCell inline's `override` pseudos (3 refs, live 10, 3000); `AGBCC_PRI=octant:+28` matches. `neighbor = 0` before octant gives live 268 and needs +16. `octant++; octant <<= 5` has the refs but ties the add in place (2/2); `return octant = ...`, a goto to one `return -1`, a `cell` local and `shapes` types do not help (build/gl3/gfd/ on claude/wk-grouping3 is scratch). | sibling form: 34/34 shape 0 (+28 priority) |
 | ActorSoundPhase_UpdateConditionalStop | 081A8820 | 42 | **rw** | rewritten on `vanargand_pair_attack.h` like ActorSoundPhase_UpdateStop: `if (q->mode == 0) Vanargand_EnterAction(p, 16); else ... 13`. A sweep of the p/q alias at each use found the match | MATCH |
 | DarkLoan_CreateHiddenDisplay | 081BD854 | 726 | open | second pass: the rate field address (3 refs, live 9) must outrank panel (12 refs). Flat `panel->rate = rate; if (rate < 2 \|\| rate > 9) ...`, a rateField local, `rate - 2 > 7`, a SetRate inline and a switch all stay at 13/13 or worse; `why` offers only the store written again in both arms of `if (panel)`, which nobody would write | 13/13 |
 | Otenko_StartProjectedMove | 081D010C | 43 | **rw** | `branches=`: targetAngle in both arms of `m->dir <= 7` | MATCH |
 | Otenko_EnterProjectedIdle | 081D07D8 | 32 | open | the whole body is one block, so it is local-alloc: the 0 constant (7 refs) must come before projection to take r4. A shared state-entry macro was tested and rejected: wrapping the same five statements in do/while (0) breaks Otenko_SetBehaviorTwoFromScript, Otenko_CreateFromScript and Otenko_StartProjectedMove | 12/12 |
 | TutorialOtenko_ConfigureInteractionChildFromScript | 081E9E44 | 2326 | open | orientation's priority. It is tied to the SET_CHILD_SCRIPT macro, which is itself a single-use-macro error | 9/9 |
 | ModeMenu_Update | 081EB8E0 | 167 | **rw** | the goto loop becomes `for (i = 0; i <= 15 && key == unlock[i]; i++)`. magic had 2 refs and needed 3, and loop depth supplies the weight | MATCH |
-| SpriteTrail_CreateFixedEffect | 081F28C4 | 38 | open | second pass: the `register` keywords change nothing (dropping them alone still matches). A block-local `struct TrailVector *position = &p->position;` at the top of each loop, with no `saved`, gives the ROM's allocation: gcse makes the loop 2 copy itself, and its pseudo gets 3 refs because the first copy sits in loop 1 (draft `build/gl2/st_k2.c`, 2/2). Left: the ROM places that copy right after `tail = p->tail`, before `sprite = head; history = p->history; i = 3`, so in the original those three are not in the preheader block; the ROM's order fits loop.c making them (a reversed counter, a reduced `&p->history[i]` and a reduced sprite giv), but a 0x2c stride multiplies with `muls` and is never reduced. Indexed loops, a single walking pointer, a sprite copy in the loop, a do-while and a shared inline are all worse | 2/2 |
+| SpriteTrail_CreateFixedEffect | 081F28C4 | 38 | open | second pass: the `register` keywords change nothing (dropping them alone still matches). A block-local `struct TrailVector *position = &p->position;` at the top of each loop, with no `saved`, gives the ROM's allocation: gcse makes the loop 2 copy itself, and its pseudo gets 3 refs because the first copy sits in loop 1 (draft `build/gl2/st_k2.c`, 2/2). Left: the ROM places that copy right after `tail = p->tail`, before `sprite = head; history = p->history; i = 3`, so in the original those three are not in the preheader block; the ROM's order fits loop.c making them (a reversed counter, a reduced `&p->history[i]` and a reduced sprite giv), but a 0x2c stride multiplies with `muls` and is never reduced. Indexed loops, a single walking pointer, a sprite copy in the loop, a do-while and a shared inline are all worse Third pass: the ROM's loop setup is loop.c's: written `for (i = 0; i < 4; i++, sprite++, head++)` with `Vector3_CopyComponents(&p->history[i], position)`, loop.c reverses the counter and reduces history (r8 = p + 0x14, then i = 3) after gcse's copy, as in the ROM; with a block-local `position` in loop 1 and `position = &p->position` before loop 2 (draft r2both: 2/2), the only difference left is C's `sprite = head` (and `sprite = tail`), which sits before the copy and the ROM has after it. A 0x2c-stride `&head[i]` is never a giv (the multiplier is a register), so sprite must stay a C walk; `struct DisplaySequenceSprite *sprite = head` in the loop is coalesced. The plain `saved = position` copy is 4/4 (saved needs 3 refs to beat pool). | r2both 2/2 (order of `sprite = head` only) |
 | SpriteTrail_CreateMotionEffect | 081F2A08 | 37 | open | the same tail as CreateFixedEffect, instruction for instruction from 0x7A: whatever fixes one fixes the other | 4/4 |
-| Sprite_RenderScaledList | 08214B44 | 495 | open | allocation order of p and the gSpriteListHeads constants | 25/25 |
+| Sprite_RenderScaledList | 08214B44 | 495 | open | allocation order of p and the gSpriteListHeads constants Third pass: `for (p = gSpriteListHeads[gRenderListIndex]; p; p = p->next)`, the early-return form and a do-while are all 25/25 shape 0: p (30 refs, live 155) needs 32 refs (or resource 20) to beat resource (22 refs, live 105); `AGBCC_PRI=p:+640` matches. `shapes` on the resource and arm lines finds no flip. | 25/25 |
 | Sprite_RenderCameraRelativeList (2 sites) | 08214D20 | 575, 576 | open | as in RenderScaledList | 22/22 |
 | Palette_ApplyObjectFade | 08217430 | 107 | open | src (13/32) needs 15 refs to beat dst (11/25). Palette_ApplyBackgroundFade's operand order does not change it | `*src++` / `*dst++` forms: 6/6 |
 | ResourceRegistry_AllocateEntry (inner) | 0821A184 | 10 | **del** | | MATCH |
 | ResourceRegistry_AllocateEntry (outer) | 0821A184 | 16 | open | entry (priority 5000) must outrank i (6315: 9 refs, live 54). `AGBCC_PRI=entry:+1316` matches. Second pass: declaration order, `++count > 31`, `>= 32`, `return NULL`, a while loop, `entry = 0` and returning from inside an endless `for` stay at 8/8 or worse; indexed `&gResourceRegistryEntries[i]` is 13/19 | 8/8 |
-| Random_InitValueTable | 082210B8 | 12 | open | second pass: plain body, `<= 1023`, a `shift` local, `value >>=`, u32/int/u16 i, and a pointer walk all stay at 7/7 or worse; the strength-reduced table pointer must outrank =1023 (5000) | 7/7 |
+| Random_InitValueTable | 082210B8 | 12 | open | second pass: plain body, `<= 1023`, a `shift` local, `value >>=`, u32/int/u16 i, and a pointer walk all stay at 7/7 or worse; the strength-reduced table pointer must outrank =1023 (5000) Third pass: all of the plain body, a `table` local, `*table++`, a `shift` temporary and `value >>=` are 7/7 shape 0: the reduced table pointer (pseudo 51) needs `AGBCC_PRI=51:+335` over the 1023 constant, whose REG_EQUIV doubles its priority to 5000. The grouping loop gave the store loop depth 3. | 7/7 |
 | ScalarApproach_ApplyClampedProfileArray | 08221D40 | 13 | **rw** | walk copies `current` and `target`, as ScalarApproach_ApplyProfileArray does | MATCH |
 | RfuManager_StartChildConnect | 082237A0 | 49 | **rw** | it is librfu's rfu_LMAN_CHILD_connectParent: written as the SDK source (`for (i = 0; i < gRfuLinkStatus->findParentCount; i++) if (gRfuLinkStatus->partner[i].id == id) break;`, the real `struct RfuLinkStatus` from rfu_compat.h, LMAN constants) it matches | MATCH |
 | SunClock_GetPhase (4 sites) | 08228DB8 | 54, 64, 101, 111 | **rw** | the shared cause was the missing inline: the window test as `static inline int SunClock_IsLit(void)` with a `return` at each leaf, and `if (!SunClock_IsLit())`. The returns give the inline's value the refs the four loops gave day; the WRAP/PLAIN macros and the operand temporaries are gone too | MATCH |
@@ -188,6 +188,73 @@ with that rewrite.
   siblings, so it is not the original.
 * Cse-scan sites: ClockEvents_Update best is 1/3 (`s16 result = 0` returned). PileDriverRig_TickRise
   and Player_StartStatusTimer: no natural block boundary found.
+
+## Third pass (branch `claude/wk-grouping3`)
+
+### Counts (third pass)
+
+* Linter errors: 54 before, 51 after. All 3 are grouping loops: 31 sites before, 28 after.
+* Warnings: 5,057 before, 5,053 after: the unit of StartOutgoingItems loses two const-local and
+  two literal-local warnings (its `zero`, `state` and `clear` locals).
+* Sites, by technique:
+  * **A shared inline that clamps its parameter in place** (the inline a person writes for a
+    repeated clamp-and-store): 1 site, WirelessGameItems_StartOutgoingItems.
+    `WirelessGameItem_SetCount(item, amount, pendingFlag)` is shared with QueueIncomingItem. The
+    second pass's version copied `amount` into `value`, which put the pendingFlag 0 before the
+    pending load (6/6); clamping `amount` itself puts it after, as the ROM has it.
+  * **A shared inline for a repeated loop, reading the array the plain way**: 2 sites,
+    WirelessGameMenu_UpdateSelectionExchange and UpdateActiveRound.
+    `WirelessGameExchange_PackCounts(p)` (wireless_trade_menu.h) reads `peer->counts[i]` where the
+    drafts walked a copy (`q`): those reads give peer 8 refs, which puts it above i (the second
+    pass needed `AGBCC_FORCE=peer:7`). The loop is a do-while from `i = 0`, as in the ROM's draft.
+* Tool: `scope.py land` formats only the lines it changed (`clang-format --lines`), so a unit's
+  hand-formatted neighbors keep their layout; a new file is still formatted whole
+  (`tests/test_land_format.py`). `tests/test_land_pins.py`
+  `test_an_empty_do_while_counts_as_a_barrier` fails on this branch before and after the change
+  (a non-empty do/while(0) is counted as a barrier); not touched.
+* Every changed unit checks MATCH with `tools/check.py`; every includer of
+  `wireless_trade_menu.h` checks MATCH. No ROM build was run.
+
+### New closest drafts (scratch under `build/gl3/` in the worktree, not committed)
+
+* SpriteTrail_CreateFixedEffect: 2/2 with the ROM's loop.c setup (indexed `p->history[i]`,
+  `for (i = 0; i < 4; i++, sprite++, head++)`, reversed and reduced by loop.c). Only the C
+  `sprite = head` / `sprite = tail` placement relative to gcse's copy is left (table row).
+* Player_GetForceDirection: sibling form on the shared terrain inlines, allocation only (34/34,
+  shape 0, +28 priority for octant against the GetCell inline's `override`).
+* StageIconDisplay_TickReveal: the plain form with an `indicator` local, 13/13 shape 2, one
+  allocation decision (`AGBCC_PRI=display:+346`).
+* TetherActor_BeginAuxiliaryState: `position->y = SceneActorTerrain_GetHeight(
+  SceneActorTerrain_GetCellIndex(position), position)` gets the allocation right (the cell value
+  outranks actor when actor has 11 refs) but stores through position (`strh r1, [r6, #2]`); the
+  ROM stores through actor (+0x3BA), and that store's extra actor ref flips the allocation (20/20).
+  Writing the sprite copy through `*position` changes the copy (24/22, 27/25).
+* Sprite_RenderScaledList: `for (p = head; p; p = p->next)` is 25/25 shape 0: p needs 32 refs.
+* Random_InitValueTable, BatFlockBat_Wander: every plain spelling is allocation only (table row).
+
+### Not attempted this pass (whole-function rewrites, see the table)
+
+ContactActor_UpdateRetreat, SceneActorRegistry_UpdateActors (a goto loop over ~20 single-use
+inlines), MotionActor_DispatchRequestedState, TutorialOtenko, DarkLoan, Palette_ApplyObjectFade
+(the unit also carries a dead `Video_SetRenderCallbacks` arm), and the single-use wrapper macros.
+PuzzleBlock_SpawnDirectionalDust's 8 DUST_SAMPLE_ADDRESS sites are a whole-function rewrite: the
+ROM stores s16 coordinates with word read-modify-writes (`point.words.xy & 0xFFFF0000 | low`), so
+the original's point type has to be recovered first.
+
+## Hand-off (third pass)
+
+**Landed** on `claude/wk-grouping3` (pushed, no PR), one commit each: the `land` formatting fix
+with its test, WirelessGameItems_StartOutgoingItems, the two wireless menus (one commit: they
+share the new header inline), and these notes.
+
+**Next step**, closest first:
+
+1. SpriteTrail (both units): find the C that puts `sprite = head` after gcse's copy, on the
+   `r2both` draft (`build/gl3/v5.py` generates it). Both the copy and loop.c's inits are right.
+2. TetherActor_BeginAuxiliaryState: an actor mention fewer elsewhere, so the actor-based y store
+   keeps the allocation.
+3. Player_GetForceDirection, StageIconDisplay_TickReveal, Sprite_Render*: one allocation decision
+   each, with the knob in the table.
 
 ## Hand-off (second pass)
 
