@@ -8,6 +8,8 @@
 // 2. solar-sensor-midroom: one of its 145 nested calls interrupts a call that is itself nested
 //    (depth 2). With the recorded depths the port delivers all 145 and the sensor state agrees at
 //    every poll; with every depth taken as 1 the port misses that one.
+// 2b. staged-numeric-overlay: calls taken inside the other solar functions (depth 0) keep the
+//    interrupt counter the ROM's; without them it differs from poll 1428.
 // 3. solar-sensor-midroom: every handler call makes the same data accesses (count and address
 //    hash) on both engines.
 // --long: lane9-solar-exposure-timestamp through frame 129,000, where two nested calls interrupt
@@ -28,12 +30,13 @@ const wasm = opt('--wasm');
 const OUT = path.join(ROOT, 'build/portcov/tests/port-differences-8');
 const MIDROOM = path.join(ROOT, 'tools/portcov/recipes/solar-sensor-midroom.json');
 const EXPOSURE = path.join(ROOT, 'tools/portcov/recipes/lane9-solar-exposure-timestamp.json');
+const OVERLAY = path.join(ROOT, 'tools/portcov/recipes/staged-numeric-overlay.json');
 fs.mkdirSync(OUT, { recursive: true });
 
 // 1
 const exposure = JSON.parse(fs.readFileSync(EXPOSURE, 'utf8'));
 const schedule = decodeSolarSchedule(exposure.solarIrqs);
-assert.equal(exposure.solarIrqs.format, 'varint-brotli-1');
+assert.equal(exposure.solarIrqs.format, 'varint-brotli-2');
 assert.deepEqual(decodeSolarSchedule(encodeSolarSchedule(schedule)), schedule);
 assert.ok(fs.statSync(EXPOSURE).size < 64 * 1024, 'the exposure recipe stays small');
 assert.equal(schedule.syncs.length, 393944);
@@ -55,11 +58,27 @@ assert.equal(withDepth.stats.nestMissed, 0);
 assert.equal(withDepth.stats.nested, mid.nested.length);
 assert.equal(withDepth.differing, 0, 'the sensor state agrees at every poll');
 const flat = path.join(OUT, 'solar-sensor-midroom-depth1.json');
-fs.writeFileSync(flat, JSON.stringify({ ...midroom, solarIrqs: { ...mid, format: undefined, nested: mid.nested.map(([n, k, a]) => [n, k, a, 1]) } }));
+fs.writeFileSync(flat, JSON.stringify({ ...midroom, solarIrqs: { ...mid, format: undefined, nested: mid.nested.map(([n, k, a, d, s]) => [n, k, a, Math.min(d, 1), s]) } }));
 const without = await diff(flat, { wasm, out: path.join(OUT, 'depth1') });
 assert.ok(without.stats.nestMissed > 0, 'with every depth 1 the port misses a nested call');
 console.log(`2. midroom: ${deep} nested call(s) at depth 2; with depths all ${withDepth.stats.nested} delivered and the ` +
   `sensor agrees at ${withDepth.polls} polls; as depth 1 the port misses ${without.stats.nestMissed}`);
+
+// 2b. staged-numeric-overlay: calls taken inside the other solar functions (depth 0). Without
+// them the port's interrupt counter is one ahead from poll 1428 (Solar_StartMeasurement clears it
+// after Solar_InitTimer enabled the interrupt: a call between the two is undone).
+const overlay = JSON.parse(fs.readFileSync(OVERLAY, 'utf8'));
+const top = decodeSolarSchedule(overlay.solarIrqs);
+assert.ok(top.nested.some((x) => x[3] === 0), 'the overlay recipe has nests at depth 0');
+const withTop = await diff(OVERLAY, { wasm, out: path.join(OUT, 'depth0') });
+assert.equal(withTop.stats.nestMissed, 0);
+assert.equal(withTop.differing, 0, 'the sensor state agrees at every poll');
+const noTop = path.join(OUT, 'staged-numeric-overlay-no-depth0.json');
+fs.writeFileSync(noTop, JSON.stringify({ ...overlay, solarIrqs: { ...top, format: undefined, nested: top.nested.filter((x) => x[3] !== 0) } }));
+const withoutTop = await diff(noTop, { wasm, out: path.join(OUT, 'no-depth0') });
+assert.ok(withoutTop.differing > 0, 'without the depth-0 calls the sensor state differs');
+console.log(`2b. overlay: ${top.nested.filter((x) => x[3] === 0).length} calls at depth 0; with them the sensor agrees at ` +
+  `${withTop.polls} polls; without, it differs at ${withoutTop.differing} (first ${withoutTop.first})`);
 
 // 3
 const accesses = await order(MIDROOM, { wasm, out: path.join(OUT, 'order') });
