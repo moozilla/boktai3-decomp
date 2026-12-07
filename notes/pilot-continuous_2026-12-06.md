@@ -26,10 +26,15 @@ harness) and matched the port at every input poll.
   traps and where they drop Django, timed challenges, items, enemies with spawn conditions and
   attack kinds, story setters and tests, the next beat with its route, hint texts. Read it
   first in any blocked room. Test: `node --test tools/pilot/room.test.mjs`.
-* **Next:** story 56 (shared cutscene 28, Trinity "Unhh...", probably from the CD22 trap area
-  of 3254, event 0xdd2): `GOAL=56 HEAL=4 NEAR=320 HORIZON=80 node
-  tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs --dry`, then 57 (3192,
-  cutscene 187), 58 (3124, cutscene 19), 59 (shared cutscene 228). The coffin and the Pile
+* **Story 56** (kept): the CD22 trap of 3254 runs `trinity_count_gone_scene` (proc 2896,
+  cutscene 28, finish proc 2861 sets 56) only when gs[0x85c] == 6, the saved tether mode:
+  Django must be pulling the Count's coffin. `continuous/coffin-out.mjs` takes hold of it and
+  drags it out (19,540 frames in 3254: the drag is slow; the bank 0014 escort took as long).
+  The generic router walked out without it and wandered for 10,000 frames (beat scene null).
+* **Next:** 57 (3192, cutscene 187), 58 (3124, cutscene 19), 59 (shared cutscene 228), the
+  coffin presumably in tow toward the Pile Driver: `advance` has no coffin handling yet (a
+  walk releases A and drops it; `Pilot.dragTo` holds it). Read 3238's and 3192's scripts for
+  what the coffin needs first. The coffin and the Pile
   Driver come somewhere here: `tactics/coffin.mjs`, `tactics/pile-driver.mjs` and the bank
   segments in `tools/pilot/segments/` have tactics. A boss with no pilot tactic: check
   `tools/pilot/segments/` first, then `boss.mjs`; a boss the sword is too weak for: Dark Trance
@@ -360,6 +365,7 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-52 (same) | to 220,958 | 51 to 52 | 3192 | 0 (21/21) | 0 | 0 | 124 | 4 |
 | story-53 (same) | to 228,031 | 52 to 53 | 3238 (bank 0013, before the Count) | 0 (37/37; 3199 rock switch crossed from its edge) | 0 | 0 | 221 | 7 |
 | count (HEAL=4, FIGHT=9000, trance) | to 234,631 | 53 to 55 | 3254 (the Count beaten) | 0 (8/8, Dark Fang) | 0 | 0 | 64 | 7 |
+| coffin-out-56 (DOOR=CD22) | to 254,352 | 55 to 56 | 3238 (the Count's coffin out of 3254) | 0 | 0 | 0 | 5 | 19 |
 
 Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
 of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
