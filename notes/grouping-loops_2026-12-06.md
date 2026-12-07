@@ -101,7 +101,7 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | PileDriverRig_TickRise | 08059AC4 | 26 | open | the loop's end note stops cse from following into the else arm (fact 193). cse follows a jump only when the target label has one use and a BARRIER before it (cse_end_of_basic_block); no natural spelling with a second use was found | shapes `split`: 11/7 |
 | SceneActorRegistry_UpdateActors | 08070FA8 | 31 | open | local-alloc of the =gGameState address: it needs 5 refs and has 3. The whole function is a goto loop, and `while (actor)` is worse (81/85) | 7/7 |
 | SceneActorTerrain_FindOpenNeighborDirection | 080B713C | 996 | **rw** | first pass: `else!` (the step in both arms, with `for (i = 0, mask = 3; ...)` and a `u8 mask`). Second pass: `if (direction == opposite) { direction = (direction + 1) & 3; continue; }`, no mask local | MATCH |
-| Sword_UpdateDamage (2 sites) | 080F645C | 62, 63 | open | flags (8/36, priority 6666) must rank below the unknown548 counter pointer (4/14, 5714). `u16 flags` flips the order but loads with ldrh. `why` names the rival as pseudo 197, used once in each bonus arm (`AGBCC_PRI=197:+953` matches). The siblings (AxeArmor_RecordDefeat and the other *_RecordDefeat functions) all use `u16 flags` on a u16 field, but Sword's field is read as a word. Respelling the 0x548 counter (cast, raw offset, inline) changes nothing | `u16 flags`: 1/1 |
+| Sword_UpdateDamage (2 sites) | 080F645C | 62, 63 | **rw** | the rival (pseudo 197) is the unknown548 counter pointer inside the file's `IncrementCounter` inline. Written as an if/else that stores in each arm (`if ((s16)*value < 9999) *value = *value + 1; else *value = 9999;`) instead of one ternary store, flow counts both stores and jump2 merges them; the two loops and their brace blocks go, `u32 flags` stays (the ROM loads it with `ldr`) | MATCH |
 | PanelText_DrawDecimal | 0810D60C | 18 | **rw** | subtract from a copy, `remaining = value`, as Hud_DrawDecimalDigits does (value had 7 refs and needed 9) | MATCH |
 | MotionActor_DispatchRequestedState | 0811A030 | 54 | open | zero (4/58) must outrank state (6/85). The unit leans on steering (a `zero` parameter in SetCallback, `TestStateFlags` returning a pointer): a flat natural rewrite is 70/47 because the ROM keeps the u8 inline results (`movs r0, #1; b; movs r0, #0; cmp r0, #0`), so the boolean inlines are real; a rewrite should keep them | 1/1 |
 | Collider_ScheduleUpdates | 0811B094 | 31 | **rw** | delay is computed in each quota arm (`Div(count + 2, 3) - 1`) | MATCH |
@@ -110,18 +110,18 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | Player_StartStatusTimer | 0813D834 | 586 | open | the loop's labels bound how far cse follows (fact 193) | deletion: 17/15 |
 | Player_GetForceDirection (2 sites) | 08140F40 | 97, 98 | open | second pass: written like its sibling TetherActor_AdjustSlopeMovement (early `return -1` for each blocked test, `d = (d + 1) << 5; return d;` at the end of each arm) d has 20 refs, priority 2973 against 3000: `AGBCC_PRI=d:+40` matches. `d++; d <<= 5; return d;` in each arm gives enough refs (2/2) but regmove then ties the add in place (`adds r4, #1` against the ROM's `adds r0, r4, #1`). A `switch` for the diagonal offsets fixes allocation but lays out a compare tree | sibling form + `d++; d <<= 5`: 2/2 |
 | ActorSoundPhase_UpdateConditionalStop | 081A8820 | 42 | **rw** | rewritten on `vanargand_pair_attack.h` like ActorSoundPhase_UpdateStop: `if (q->mode == 0) Vanargand_EnterAction(p, 16); else ... 13`. A sweep of the p/q alias at each use found the match | MATCH |
-| DarkLoan_CreateHiddenDisplay | 081BD854 | 726 | open | rate and rateField both need more refs | 13/13 |
+| DarkLoan_CreateHiddenDisplay | 081BD854 | 726 | open | second pass: the rate field address (3 refs, live 9) must outrank panel (12 refs). Flat `panel->rate = rate; if (rate < 2 \|\| rate > 9) ...`, a rateField local, `rate - 2 > 7`, a SetRate inline and a switch all stay at 13/13 or worse; `why` offers only the store written again in both arms of `if (panel)`, which nobody would write | 13/13 |
 | Otenko_StartProjectedMove | 081D010C | 43 | **rw** | `branches=`: targetAngle in both arms of `m->dir <= 7` | MATCH |
 | Otenko_EnterProjectedIdle | 081D07D8 | 32 | open | the whole body is one block, so it is local-alloc: the 0 constant (7 refs) must come before projection to take r4. A shared state-entry macro was tested and rejected: wrapping the same five statements in do/while (0) breaks Otenko_SetBehaviorTwoFromScript, Otenko_CreateFromScript and Otenko_StartProjectedMove | 12/12 |
 | TutorialOtenko_ConfigureInteractionChildFromScript | 081E9E44 | 2326 | open | orientation's priority. It is tied to the SET_CHILD_SCRIPT macro, which is itself a single-use-macro error | 9/9 |
 | ModeMenu_Update | 081EB8E0 | 167 | **rw** | the goto loop becomes `for (i = 0; i <= 15 && key == unlock[i]; i++)`. magic had 2 refs and needed 3, and loop depth supplies the weight | MATCH |
-| SpriteTrail_CreateFixedEffect | 081F28C4 | 38 | open | the `saved = position` copy across the loop. The unit also has `register` locals, so it needs a whole-function rewrite | 4/4 |
-| SpriteTrail_CreateMotionEffect | 081F2A08 | 37 | open | as in CreateFixedEffect: saved and renderOrigin have 2 refs and need 3 to beat the pool | 4/4 |
+| SpriteTrail_CreateFixedEffect | 081F28C4 | 38 | open | second pass: the `register` keywords change nothing (dropping them alone still matches). A block-local `struct TrailVector *position = &p->position;` at the top of each loop, with no `saved`, gives the ROM's allocation: gcse makes the loop 2 copy itself, and its pseudo gets 3 refs because the first copy sits in loop 1 (draft `build/gl2/st_k2.c`, 2/2). Left: the ROM places that copy right after `tail = p->tail`, before `sprite = head; history = p->history; i = 3`, so in the original those three are not in the preheader block; the ROM's order fits loop.c making them (a reversed counter, a reduced `&p->history[i]` and a reduced sprite giv), but a 0x2c stride multiplies with `muls` and is never reduced. Indexed loops, a single walking pointer, a sprite copy in the loop, a do-while and a shared inline are all worse | 2/2 |
+| SpriteTrail_CreateMotionEffect | 081F2A08 | 37 | open | the same tail as CreateFixedEffect, instruction for instruction from 0x7A: whatever fixes one fixes the other | 4/4 |
 | Sprite_RenderScaledList | 08214B44 | 495 | open | allocation order of p and the gSpriteListHeads constants | 25/25 |
 | Sprite_RenderCameraRelativeList (2 sites) | 08214D20 | 575, 576 | open | as in RenderScaledList | 22/22 |
 | Palette_ApplyObjectFade | 08217430 | 107 | open | src (13/32) needs 15 refs to beat dst (11/25). Palette_ApplyBackgroundFade's operand order does not change it | `*src++` / `*dst++` forms: 6/6 |
 | ResourceRegistry_AllocateEntry (inner) | 0821A184 | 10 | **del** | | MATCH |
-| ResourceRegistry_AllocateEntry (outer) | 0821A184 | 16 | open | entry (priority 5000) must outrank i (6315: 9 refs, live 54). `AGBCC_PRI=entry:+1316` matches. The pointer-walk, break, goto and while forms all give 8/8 or worse | 8/8 |
+| ResourceRegistry_AllocateEntry (outer) | 0821A184 | 16 | open | entry (priority 5000) must outrank i (6315: 9 refs, live 54). `AGBCC_PRI=entry:+1316` matches. Second pass: declaration order, `++count > 31`, `>= 32`, `return NULL`, a while loop, `entry = 0` and returning from inside an endless `for` stay at 8/8 or worse; indexed `&gResourceRegistryEntries[i]` is 13/19 | 8/8 |
 | Random_InitValueTable | 082210B8 | 12 | open | second pass: plain body, `<= 1023`, a `shift` local, `value >>=`, u32/int/u16 i, and a pointer walk all stay at 7/7 or worse; the strength-reduced table pointer must outrank =1023 (5000) | 7/7 |
 | ScalarApproach_ApplyClampedProfileArray | 08221D40 | 13 | **rw** | walk copies `current` and `target`, as ScalarApproach_ApplyProfileArray does | MATCH |
 | RfuManager_StartChildConnect | 082237A0 | 49 | **rw** | it is librfu's rfu_LMAN_CHILD_connectParent: written as the SDK source (`for (i = 0; i < gRfuLinkStatus->findParentCount; i++) if (gRfuLinkStatus->partner[i].id == id) break;`, the real `struct RfuLinkStatus` from rfu_compat.h, LMAN constants) it matches | MATCH |
@@ -148,7 +148,70 @@ unchanged at 62):
   `:58` `entered`, `:59` `address`, `:90` `next`
 * `src/bosses/vanargand/vanargand_parts.c:256` `entering`, `:274` `flip`
 
-## Hand-off
+None of them is gone yet. The SpriteTrail ones change nothing on their own: dropping the keyword
+still matches, but the same unit still needs its grouping loop (see the table), so the keyword goes
+with that rewrite.
+
+### Counts (second pass)
+
+* Linter errors: 62 before, 54 after. All 8 are grouping loops: 39 sites before, 31 after.
+* Warnings: 5,048 before, 5,058 after the new kind, 5,057 now. No landed site added one.
+* Sites, by technique:
+  * **The original source's form** (the library or the real loop): 2 sites.
+    * RfuManager_StartChildConnect: rewritten on librfu's `rfu_LMAN_CHILD_connectParent` (the
+      `for` loop over `gRfuLinkStatus->partner[]` with a `break`, the LMAN state names).
+    * SceneMessages_RunScript: the argument copy as an indexed `for` loop; loop.c's strength
+      reduction gives the ROM's pointer walk.
+  * **An inline that returns from each leaf**: 4 sites (SunClock_GetPhase). Each `return` is a
+    reference to the inline's value pseudo, so the value the four loops used to steer gets its refs
+    from ordinary C. This was the shared cause the brief asked for.
+  * **Store in each arm of an if/else inside a shared inline**: 2 sites (Sword_UpdateDamage's
+    `IncrementCounter`). It is technique 1 above, applied inside the inline.
+* Units checked by `tools/check.py`: all MATCH.
+
+### The four earlier rewrites, reviewed
+
+* NidhoggrDuelBurst_OnContact: natural. The store after the if/else in each arm reads as a
+  plain two-case update. Kept.
+* SceneActorTerrain_FindOpenNeighborDirection: the `u8 mask` local and the arm copies read as
+  contrived. Rewritten as a `for` loop that skips the opposite direction with `continue`; still
+  MATCH, no local.
+* ActorEffect_SelectFlashingValue: natural (`result` set in each arm, no goto). Kept.
+* Otenko_StartProjectedMove: natural. Kept.
+
+### What was ruled out this pass
+
+* Siblings: Trigger_UpdateFalling's form for TetherActor_BeginAuxiliaryState and
+  BatFlockBat_HomeToTarget's for BatFlockBat_Wander gave no match (table). RfuManager_StartConnect
+  was not needed: the library source fixed StartChildConnect.
+* Otenko_EnterProjectedIdle: a macro shared with its siblings, written as the hypothesis, breaks the
+  siblings, so it is not the original.
+* Cse-scan sites: ClockEvents_Update best is 1/3 (`s16 result = 0` returned). PileDriverRig_TickRise
+  and Player_StartStatusTimer: no natural block boundary found.
+
+## Hand-off (second pass)
+
+**Landed** on `claude/wk-grouping2` (pushed, no PR): the `register-local` linter kind with its
+test, and 5 units in one commit each (SceneMessages_RunScript, FindOpenNeighborDirection,
+RfuManager_StartChildConnect, SunClock_GetPhase, Sword_UpdateDamage). No ROM build was run.
+
+**Best leads** (closest first):
+
+1. SpriteTrail_CreateFixedEffect / CreateMotionEffect: 2/2 with a block-local `position` in each
+   loop (`build/gl2/st_k2.c` is scratch; the recipe is in the table). Only the placement of the
+   copy is left. Both units have the same tail, so one fix covers both and their 3 `register-local`
+   warnings.
+2. WirelessGameMenu_UpdateSelectionExchange / UpdateActiveRound: a shared counts-packing inline gives
+   shape 0 with one forced allocation; what is left is reload rotation.
+3. WirelessGameItems_StartOutgoingItems: a `WirelessGameItem_SetCount` inline shared with
+   QueueIncomingItem gives 6/6, shape 2.
+4. Player_GetForceDirection: the sibling form plus `d++; d <<= 5` gives 2/2, a regmove tie.
+
+**Paper cut:** `scope.py land` runs clang-format over the whole unit, which rewrapped all of
+`src/script/demo_manager.c`. For a unit with other hand-formatted functions, copy the function in
+and run `tools/check.py` instead.
+
+## Hand-off (first pass)
 
 **Landed** on `claude/wk-grouping` (pushed, no PR):
 
