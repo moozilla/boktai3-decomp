@@ -1710,6 +1710,14 @@
       "seconds": 195,
       "at": "2026-12-07T05:29:39.046Z",
       "chainedRomState": "same"
+    },
+    {
+      "poll": 234603,
+      "frame": 234631,
+      "match": true,
+      "seconds": 225,
+      "at": "2026-12-07T08:10:12.056Z",
+      "chainedRomState": "same"
     }
   ]
 }

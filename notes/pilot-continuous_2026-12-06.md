@@ -10,16 +10,15 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 228,031 frames from New Game with an
-  erased cartridge, story 53 in 3238 (Ancient Tree, bank 0013's spot, before the Count), no
-  damage taken since story 46 and no healing item used. `node tools/pilot/continuous.mjs
-  status` prints it, with the head checkpoint (`build/pilot/continuous/checkpoints/`, not
-  committed; a fresh worktree verifies the first segment from power-on and writes one).
-  `segmentsSinceFullCheck` is 4: the next kept segment makes a full power-on replay due
-  (`continuous.mjs verify --full`).
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 234,631 frames from New Game with an
+  erased cartridge, story 55 in 3254 (Ancient Tree, the Count beaten), no damage taken since
+  story 46 and no healing item used. `node tools/pilot/continuous.mjs status` prints it, with
+  the head checkpoint (`build/pilot/continuous/checkpoints/`, not committed; a fresh worktree
+  verifies the first segment from power-on and writes one).
 * **3141 solved** (lane `wk-pilot-g`): the weight switch latches its shutter open on a
   one-frame tap, a bug of the original game (docs/BUGS.md L4); see the 3141 section below.
-  **3199 solved**: switches that drop a rock on their own square (see below).
+  **3199 solved**: switches that drop a rock on their own square. **The Count solved**: Dark
+  Trance once the gauge fills (the sword alone meets his flash-windup drain). Sections below.
 * **Room tool:** `python3 tools/pilot/room.py SCENE [--story N] [--json]` (or
   `node tools/pilot/room.mjs SCENE STORY`) prints the room as a puzzle from the scripts:
   doors with their conditions at that story, shutters and what raises or lowers them, floor
@@ -27,11 +26,14 @@ harness) and matched the port at every input poll.
   traps and where they drop Django, timed challenges, items, enemies with spawn conditions and
   attack kinds, story setters and tests, the next beat with its route, hint texts. Read it
   first in any blocked room. Test: `node --test tools/pilot/room.test.mjs`.
-* **Next:** the Count, story 53 to 55: `HEAL=4 node tools/pilot/continuous.mjs play
-  tools/pilot/continuous/count.mjs --dry` (new, not yet run; it wraps `tactics/count.mjs`,
-  which beat the Count from bank 0013 without a bite; at story 53 the door CD23 of 3238 is a
-  trap area that starts the introduction). Then `GOAL=56 ... beat.mjs` onward. A boss with no
-  pilot tactic: check `tools/pilot/segments/` first, then `boss.mjs`.
+* **Next:** story 56 (shared cutscene 28, Trinity "Unhh...", probably from the CD22 trap area
+  of 3254, event 0xdd2): `GOAL=56 HEAL=4 NEAR=320 HORIZON=80 node
+  tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs --dry`, then 57 (3192,
+  cutscene 187), 58 (3124, cutscene 19), 59 (shared cutscene 228). The coffin and the Pile
+  Driver come somewhere here: `tactics/coffin.mjs`, `tactics/pile-driver.mjs` and the bank
+  segments in `tools/pilot/segments/` have tactics. A boss with no pilot tactic: check
+  `tools/pilot/segments/` first, then `boss.mjs`; a boss the sword is too weak for: Dark Trance
+  (`tactics/dark-trance.mjs`).
 * **ROM harness:** if a keep fails with "unknown command fasttick", `tools/emu/harness` is a
   stale link; `make -f tools/emu/Makefile build/emu/harness` (rom.mjs prefers that one).
 * **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
@@ -267,6 +269,8 @@ with `continuous.mjs play PROBE --dry`.
 | Release floor switches: hold with a block, or lure an enemy onto it (work in progress) | `holdSwitchWithBlock`, `tactics/switch-lure.mjs` | 3141 |
 | A shutter that latches on a one-frame tap (room.py `LATCH BY TAP`): tap, walk straight through | `tactics/switch-latch.mjs` in `advance` | 3141 |
 | Switches that drop a rock on press (room.py `TRAP`): keep off; cross the one on the only path from its edge | `tactics/drop-switch.mjs`, `room.mjs trapCells` | 3199 |
+| Damage everyone takes whatever Django does (a screen-wide drain): the cost of standing still is the bar | `lookaheadFight({ unavoidable })` | the Count's flash windup |
+| A boss the sword is too weak for: Dark Trance when the gauge fills | `defeatCount(..., { trance })`, `tactics/dark-trance.mjs` | the Count |
 
 ## Incremental verification (lane `claude/wk-pilot-f`)
 
@@ -355,6 +359,7 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-51 (same) | to 216,808 | 49 to 51 | 3154 (Trinity's chest run) | 0 | 0 | 0 | 3 | 4 |
 | story-52 (same) | to 220,958 | 51 to 52 | 3192 | 0 (21/21) | 0 | 0 | 124 | 4 |
 | story-53 (same) | to 228,031 | 52 to 53 | 3238 (bank 0013, before the Count) | 0 (37/37; 3199 rock switch crossed from its edge) | 0 | 0 | 221 | 7 |
+| count (HEAL=4, FIGHT=9000, trance) | to 234,631 | 53 to 55 | 3254 (the Count beaten) | 0 (8/8, Dark Fang) | 0 | 0 | 64 | 7 |
 
 Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
 of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
