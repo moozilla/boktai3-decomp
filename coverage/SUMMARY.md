@@ -17,10 +17,10 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 64.60% (7,629 / 11,810) | +0.44 pp |
-| Additional strict agreement, staged on both engines | 10.34% (1,221 / 11,810) | -0.35 pp |
+| Strict agreement in ordinary play | 65.23% (7,704 / 11,810) | +0.64 pp |
+| Additional strict agreement, staged on both engines | 9.70% (1,146 / 11,810) | -0.64 pp |
 | Entered on the port only, no strict agreement | 0.12% (14 / 11,810) | +0.00 pp |
-| **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.09 pp |
+| **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.00 pp |
 
 Equality alone, the rule before reviewed outcomes were required, would credit 74.97% (8,854 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
@@ -30,8 +30,8 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 
 | Status | Functions | Share |
 |---|---:|---:|
-| Agreed in ordinary play | 7,629 | 64.60% |
-| Agreed, staged on both engines only | 1,221 | 10.34% |
+| Agreed in ordinary play | 7,704 | 65.23% |
+| Agreed, staged on both engines only | 1,146 | 9.70% |
 | Entered on the port, no agreement yet | 6 | 0.05% |
 | Not entered: needs real play | 1,297 | 10.98% |
 | Never called in the ROM (8 entered on the port only) | 741 | 6.27% |
@@ -508,7 +508,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/password-menu-navigation-open` | staged-on-both | pass | 790 | match | 1714 | yes: outcome:staged-menus-v1 |
 | `auto/password-rejected-new-game` | play | pass | 787 | match | 3408 | yes: expectedOutcome |
 | `auto/pile-trap-4572-solar-pile` | play | pass | 1157 | match | 2118 | yes: conformance:pile-trap |
-| `auto/pilot-ancient-tree-coffin` | staged-on-both | pass | 1510 | match | 4855 | yes: expectedOutcome |
+| `auto/pilot-ancient-tree-coffin` | play | pass | 1478 | match | 4318 | yes: expectedOutcome |
 | `auto/pilot-ancient-tree-earth-armor` | play | pass | 1340 | match | 3980 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-axe-3998-fight` | play | pass | 2750 | match | 33331 | yes: outcome:portcov-v3 |
 | `auto/pilot-continuous` | play | pass | 3764 | match | 195663 | yes: expectedOutcome |
@@ -520,14 +520,14 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-hresvelgr-boundary-pass` | staged-on-both | pass | 1332 | match | 4812 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-central-root` | staged-on-both | pass | 1400 | match | 3717 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-dark-fang` | play | pass | 1514 | match | 2571 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-defeat` | staged-on-both | pass | 1386 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-defeat` | play | pass | 1355 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-first-gust` | staged-on-both | pass | 1270 | match | 2732 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-full-battle` | staged-on-both | pass | 1386 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-north-gust` | staged-on-both | pass | 1350 | match | 8704 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-skylight` | staged-on-both | pass | 1308 | match | 3656 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-slam-loop` | staged-on-both | pass | 1346 | match | 5923 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-south-rim` | staged-on-both | pass | 1346 | match | 7431 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-lifeless-town-count` | staged-on-both | pass | 1737 | match | 9359 | yes: expectedOutcome |
+| `auto/pilot-lifeless-town-count` | play | pass | 1710 | match | 8862 | yes: expectedOutcome |
 | `auto/pilot-lifeless-town-iron-armor` | staged-on-both | pass | 1619 | match | 6443 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-lost-paradise-approach` | staged-on-both | pass | 1474 | match | 5287 | yes: outcome:Lost Paradise descent reaches Vanargand at full player life |
 | `auto/pilot-lost-paradise-ooze` | play | pass | 1178 | match | 2353 | yes: expectedOutcome |
@@ -536,11 +536,11 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-nidhoggr-deck-flyby` | play | pass | 1453 | match | 9261 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-nidhoggr-deck-second-phase` | staged-on-both | pass | 1264 | match | 4220 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-nidhoggr-duel` | staged-on-both | pass | 1442 | match | 2174 | yes: expectedOutcome |
-| `auto/pilot-nidhoggr-full-battle` | staged-on-both | pass | 1712 | match | 8896 | yes: expectedOutcome |
+| `auto/pilot-nidhoggr-full-battle` | play | pass | 1685 | match | 8397 | yes: expectedOutcome |
 | `auto/pilot-pirate-flame-armor` | staged-on-both | pass | 1454 | match | 3288 | yes: outcome:Flame Armor charge and burst counters at full player life |
-| `auto/pilot-pirate-island-coffin` | staged-on-both | pass | 1473 | match | 2337 | yes: outcome:Pirate Island coffin reaches 4579 at full player life |
+| `auto/pilot-pirate-island-coffin` | play | pass | 1442 | match | 1838 | yes: outcome:Pirate Island coffin reaches 4579 at full player life |
 | `auto/pilot-pirate-pile-driver-generators` | staged-on-both | pass | 1443 | match | 2843 | yes: outcome:Pirate Island Pile Driver advances from the approach to its armed room |
-| `auto/pilot-pirate-pile-driver-shadow` | staged-on-both | pass | 1554 | match | 4113 | yes: outcome:Purification shadow returned at full player life |
+| `auto/pilot-pirate-pile-driver-shadow` | play | pass | 1525 | match | 3614 | yes: outcome:Purification shadow returned at full player life |
 | `auto/pilot-ratatosk-clone-counter` | staged-on-both | pass | 1366 | match | 3192 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-ratatosk-dark-fang` | play | pass | 1744 | match | 4230 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-ratatosk-first-volley` | staged-on-both | pass | 1333 | match | 2287 | yes: expectedOutcome, outcome:portcov-v3 |
@@ -548,7 +548,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-ratatosk-orbit-counter` | staged-on-both | pass | 1348 | match | 2729 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-ratatosk-sun-orb` | staged-on-both | pass | 1393 | match | 3633 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-sabata-dark-fang` | play | pass | 1270 | match | 1751 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-defeat` | staged-on-both | pass | 1684 | match | 7311 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-defeat` | play | pass | 1655 | match | 6812 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-sabata-ice-lanes` | staged-on-both | pass | 1473 | match | 5951 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-sabata-orb-volleys` | staged-on-both | pass | 1550 | match | 7183 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-sabata-return-to-sun` | staged-on-both | pass | 1275 | match | 4362 | yes: expectedOutcome, outcome:portcov-v3 |
@@ -566,8 +566,8 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-vanargand-left-claw` | staged-on-both | pass | 1253 | match | 2308 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vorn-3984-fight` | play | pass | 2461 | match | 19468 | yes: outcome:portcov-v3 |
 | `auto/pilot-white-forest-bomber` | staged-on-both | pass | 1841 | match | 8043 | yes: expectedOutcome |
-| `auto/pilot-white-forest-fireball` | staged-on-both | pass | 2562 | match | 20741 | yes: expectedOutcome |
-| `auto/pilot-white-forest-frost-armor` | staged-on-both | pass | 1710 | match | 6173 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-white-forest-fireball` | play | pass | 2533 | match | 20244 | yes: expectedOutcome |
+| `auto/pilot-white-forest-frost-armor` | play | pass | 1683 | match | 5676 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-white-forest-frost-lens` | staged-on-both | pass | 2478 | match | 16289 | yes: expectedOutcome |
 | `auto/pilot-white-forest-ghoul` | staged-on-both | pass | 1721 | match | 6315 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-white-forest-ice-plate` | staged-on-both | pass | 2297 | match | 14654 | yes: expectedOutcome |
