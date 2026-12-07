@@ -1,9 +1,0 @@
-{
-  "save": {"checkpoint":"0032","sha256":"6d90181401b6c19ee2ed122b1fe26e2df1dab65df4cf30af83b39ba961bea7dd"},
-  "keyRuns": [[0,698],[1,1],[0,50],[1,1],[0,127],[1,1],[0,101],[1,1],[0,50],[16,6],[0,10],[512,2],[0,40],[128,6],[0,10],[512,2],[0,40]],
-  "skipPollFrames": [0,1,2,3,10,11,12,944,945,946,947,948,949,950,951,952],
-  "time": "2025-11-13T12:00:00Z",
-  "initialSolar": 232,
-  "solar": [],
-  "outcome": {"observer":"player-position-v1","name":"Two L quick steps (sequence 2)","samples":[{"tick":1013,"scene":4217,"x":1152,"z":2694,"sequence":0},{"tick":1071,"scene":4217,"x":1200,"z":2646,"sequence":0},{"tick":1129,"scene":4217,"x":1248,"z":2694,"sequence":0}]}
-}
