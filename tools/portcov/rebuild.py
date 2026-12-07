@@ -126,6 +126,23 @@ def mgba_libraries():
     return sorted({p.resolve() for p in found})
 
 
+# Fields of prepared JSON files that no replay reads and that differ between
+# checkouts of the same sources. types.json's stamp hashes source mtimes
+# (port/agent/gametypes.py); the trace manifest's unit digests hash each unit's
+# IR including its ModuleID line, an absolute path (port/build_game.py), and
+# only Reuse reads them. Keying on them made a copied cache miss every replay.
+TYPES_UNSTABLE = ('stamp',)
+TRACE_UNSTABLE = ('units', 'module')
+
+
+def stable_digest(path, unstable):
+    """SHA-256 of a JSON file without its checkout-dependent top-level fields."""
+    data = read_json(path)
+    for field in unstable:
+        data.pop(field, None)
+    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 def content_hash(paths, *values):
     digest = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(',', ':')).encode())
     for p in sorted(set(paths)):
@@ -357,14 +374,69 @@ def movie_prefix(recipe, tick):
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 
-def cache_path(recipe, paths, runtime):
+OBSERVERS = TOOL / 'scene_observers.mjs'
+LAYOUT_TABLE = re.compile(r'^export const sceneObservers = \{\n.*?^\};\n', re.S | re.M)
+LAYOUT_DUMP = ("import { pathToFileURL } from 'node:url';"
+               "const m = await import(pathToFileURL(process.argv[1]));"
+               "console.log(JSON.stringify(m.sceneObservers, (k, v) => {"
+               " if (typeof v === 'function') throw new Error('function in a layout'); return v; }));")
+
+
+def observer_layouts(path=OBSERVERS):
+    """scene_observers.mjs split into the code every replay reads and the layouts by name.
+
+    A replay reads only the layouts its recipe names (movie_outcome.mjs, the
+    audit). Keying every replay on the whole file meant that adding one observer
+    for a new recipe replayed all of them (28 minutes, notes/staged-frontier-11).
+    Returns (digest of the file with the table emptied, {name: resolved layout});
+    the layouts come from node, so constants they share are resolved. When the
+    table cannot be split, (digest of the whole file, None): every key moves.
+    """
+    text = path.read_text()
+    rest, count = LAYOUT_TABLE.subn('export const sceneObservers = {};\n', text)
+    whole = hashlib.sha256(text.encode()).hexdigest()
+    if count != 1:
+        return whole, None
+    try:
+        out = run('node', '--input-type=module', '-e', LAYOUT_DUMP, str(path.resolve()),
+                  capture_output=True, text=True).stdout
+        layouts = json.loads(out)
+    except (subprocess.CalledProcessError, ValueError):
+        return whole, None
+    return hashlib.sha256(rest.encode()).hexdigest(), {
+        name: json.dumps(layout, sort_keys=True, separators=(',', ':')) for name, layout in layouts.items()}
+
+
+def observer_names(value):
+    """Every string given as an `observer` anywhere in a recipe."""
+    if isinstance(value, dict):
+        own = [value['observer']] if isinstance(value.get('observer'), str) else []
+        return set(own).union(*(observer_names(v) for v in value.values()))
+    if isinstance(value, list):
+        return set().union(*(observer_names(v) for v in value))
+    return set()
+
+
+def observer_key(recipe, layouts):
+    """The part of scene_observers.mjs a recipe's replay depends on."""
+    rest, table = layouts
+    if table is None:
+        return [rest]
+    return [rest, {name: table.get(name) for name in sorted(observer_names(recipe))}]
+
+
+def cache_path(recipe, paths, runtime, layouts=None):
+    """The replay's cache file. `layouts` (observer_layouts()) adds the
+    scene_observers.mjs code and the layouts the recipe names; `runtime` must
+    then leave that file out."""
     if recipe['kind'] == 'movie':
         # The manifest already decoded and validated the committed movie.
         # Recipe IDs and labels have no effect on a replay.
         paths = [Path(recipe['save'])] if recipe['save'] else []
         recipe = {key: recipe[key] for key in ('kind', 'movie', 'save')} | {
             'batteryStaged': recipe.get('batteryStaged', False)}
-    key = content_hash(paths, runtime, recipe)
+    values = (runtime, recipe) if layouts is None else (runtime, recipe, observer_key(recipe, layouts))
+    key = content_hash(paths, *values)
     return WORK / 'cache' / f'{key}.json.gz'
 
 
@@ -569,7 +641,7 @@ def reading_failure(recipe):
     return verdict[1] if audited in (None, blob) else None
 
 
-def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
+def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, layouts=None):
     """Controls on the port for a credited movie (notes/outcome-audit_2026-12-06.md).
 
     (a) the closing predicate is false at poll 0 and true at the close; (b') the
@@ -585,8 +657,8 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False):
     if not ({'expectedOutcome', 'outcome:portcov-v3', 'stageWitness'} & sources or movie.get('outcome')):
         return None  # a targeted observer alone: no closing predicate to evaluate
     # The audit imports the movie-outcome and observer layouts as well.
-    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
-                        TOOL / 'scene_observers.mjs'], cache.name)
+    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs'],
+                       cache.name, observer_key(recipe, layouts or observer_layouts()))
     path = WORK / 'cache' / f'controls-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
@@ -872,6 +944,7 @@ def main():
     parser.add_argument('--entry-only', action='store_true', help='skip the optional block-instrumented build')
     parser.add_argument('--fresh', action='store_true', help='rerun regardless of the recipe cache')
     parser.add_argument('--cached-only', action='store_true', help='read the existing cache without starting replays')
+    parser.add_argument('--plan', action='store_true', help='count cached and pending replays, run nothing')
     parser.add_argument('--only', metavar='REGEX', help='diagnostic subset, written under build/portcov/partial')
     parser.add_argument('--through-tick', type=int, metavar='TICK',
                         help='with --only, stop archived movies after this zero-based recorded poll')
@@ -908,7 +981,7 @@ def main():
         except ValueError as error:
             parser.error(str(error))
     try:
-        wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only)
+        wasm, trace = ensure_build(not args.entry_only, args.jobs, args.cached_only or args.plan)
         check_types(all_recipes)
     except ValueError as error:
         parser.error(str(error))
@@ -936,18 +1009,23 @@ def main():
     os.environ.pop('BOKTAI3_EXEC_BRANCHES', None)
     if branches:
         os.environ['BOKTAI3_EXEC_BRANCHES'] = '1'
-    dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
-                    Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
-                    TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs', AUDIT,
+    dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
+                    TOOL / 'romcache.mjs', AUDIT,
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
-    dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
+    dependencies += [TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
+    # Two prepared files carry bytes that differ between checkouts of the same
+    # sources; they enter the key without them (stable_digest).
     environment = (os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'),
-                   *(['exec-branches'] if branches else []))
+                   *(['exec-branches'] if branches else []),
+                   stable_digest(Path('build/port/agent/types.json'), TYPES_UNSTABLE),
+                   stable_digest(trace, TRACE_UNSTABLE))
+    # scene_observers.mjs enters each key through the layouts its recipe names.
+    layouts = observer_layouts()
     runtime = content_hash(dependencies, *environment)
-    port_files = {wasm, addresses, trace, block_map}
+    port_files = {wasm, addresses, block_map}
     reuse = Reuse(manifest, read_json(block_map) if block_map else None)
-    portless = content_hash([p for p in dependencies if p not in port_files], *environment, bool(block_map))
+    portless = content_hash([p for p in dependencies if p not in port_files], *environment[:-1], bool(block_map))
     measurements = {}
     cached = 0
     reused = 0
@@ -972,7 +1050,7 @@ def main():
             elif targeted := conform(recipe, data, cache, options, args.fresh, args.cached_only):
                 data['conformance'] = targeted
             if not (record and 'controls' in data):
-                if checked := outcome_controls(recipe, data, cache, options, args.fresh, args.cached_only):
+                if checked := outcome_controls(recipe, data, cache, options, args.fresh, args.cached_only, layouts):
                     data['controls'] = checked
         if not record:
             reuse.store(key, data)
@@ -983,9 +1061,16 @@ def main():
     groups = {}
     reuse_keys = {}
     for recipe, paths in all_recipes:
-        cache = cache_path(recipe, paths, runtime)
+        cache = cache_path(recipe, paths, runtime, layouts)
         groups.setdefault(cache, []).append(recipe)
-        reuse_keys[cache] = cache_path(recipe, paths, portless).name.split('.')[0]
+        reuse_keys[cache] = cache_path(recipe, paths, portless, layouts).name.split('.')[0]
+    if args.plan:
+        stored = sum(cache.exists() for cache in groups)
+        kept = sum(not cache.exists() and reuse.path(reuse_keys[cache]).exists() for cache in groups)
+        print(f'{len(all_recipes)} recipes in {len(groups)} replays: {stored} in the cache, '
+              f'{kept} with a reuse record (used if the code they ran is unchanged), '
+              f'{len(groups) - stored - kept} to replay')
+        return 0
     try:
         with ThreadPoolExecutor(args.jobs) as workers:
             for future in as_completed([workers.submit(replay, key, group) for key, group in groups.items()]):
