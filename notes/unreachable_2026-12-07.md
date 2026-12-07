@@ -415,6 +415,12 @@ computed without its offset in the same function or through a loop (inherited fr
 +0x23C/+0x240 need the base's type; with blocker 1 solved, `selves` + `kinds` would separate
 readers on the Axe's own actor from the rest, but the other-structure readers still need C types.
 
+Counts from one run of `dead_code.py` and `reach.py` at `cba0c3644e` (gen/code.s regenerated
+with `tools/disasm.py` first; the stale copy failed the call recheck as in wk-dead4): all six
+groups PROVEN, resource rule HOLDS, kind writers 0 rows proven; classes unchanged from wk-dead4:
+static 957, unused script command 58, proven 81, link 409 (56 hardware only, 353 partner upper
+bound), data-selected 754, code-reachable 589 (2,848 in all).
+
 ### Hand-off (wk-dead5)
 
 1. Rule 1 (callbacks installed by literal into the own actor's slots, with reviewed slot readers)
