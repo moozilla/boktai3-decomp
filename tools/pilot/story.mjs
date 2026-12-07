@@ -140,9 +140,34 @@ export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done =
   if (name !== false) p.beginFight(fight);
   const r = yield* lookaheadFight(p, { target: q => nearest(q), done, frames, horizon, commit: true,
     approach: q => { const t = nearest(q); return t && q.position ? toward(q.position, t) : null; },
-    seek: { after: 60, frames: [8, 16] }, ...options });
+    seek: { after: 60, frames: [8, 16] }, escape: { legs: [8, 16, 24] }, attackHorizon: Math.max(horizon, 90), ...options });
   if (name !== false) p.endFight(r.done);
   return r.done;
+}
+
+// Walk with a look ahead while the room has enemies: before each `chunk`
+// frames of walking, trial the next `horizon` frames of the same walk and
+// rewind; a trial that costs life stops the walk with reason 'danger' (a
+// skeleton's lunge or bone burst reaches from beyond the stop radius). With no
+// enemies in the room it is the plain navigator.
+const roomDamage = p => p.summary().rooms.reduce((t, r) => t + r.damage, 0);
+export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12 } = {}) {
+  const budget = options.frames ?? 2400, start = p.frame, scene = p.scene;
+  for (;;) {
+    const left = budget - (p.frame - start);
+    if (!foes(p).length || !p.metrics || left <= 0) return yield* p.navigate(box, { ...options, frames: Math.max(left, 1) });
+    p.checkpoint('walk-guard');
+    const before = roomDamage(p);
+    // The trial stops at the door: a trial that crosses a transition would
+    // leave the navigator's per-scene state behind when it is rewound.
+    yield* p.navigate(box, { ...options, frames: Math.min(horizon, left), stopIf: () => p.scene !== scene || !p.position });
+    const hurt = roomDamage(p) - before;
+    p.rewind('walk-guard');
+    if (hurt > 0) return { reached: false, reason: 'danger' };
+    let n = 0;
+    const r = yield* p.navigate(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
+    if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
+  }
 }
 
 // Items the stage places now (conditions hold) that are not in the bags yet.
@@ -490,16 +515,23 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     taken = { scene, box: door.box };
     // Walk; an enemy that comes within `near` units stops the walk and is
     // fought with the lookahead until none is that close, then walk on.
+    // A walk that would be hit (guardedNavigate) stops too: then the
+    // lookahead dodges and fights for a while before the walk resumes.
     let r;
-    for (let leg = 0; leg < 8; leg++) {
-      r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
-      if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
-      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
-      log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
-      if (!ok) {
+    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
+    for (let leg = 0; leg < 16; leg++) {
+      const lifeWas = p.life;
+      r = yield* guardedNavigate(p, door.box, { ...walkOptions(), stopIf: () => close(p, near).length > 0 });
+      if (p.life < lifeWas) log({ walkHit: lifeWas - p.life, foes: close(p, near + 200).map(e => [e.kind, Math.round(e.x), Math.round(e.z), e.tell]) });
+      if (r.reached || p.scene !== scene || (r.reason !== 'stopped' && r.reason !== 'danger')) break;
+      const danger = r.reason === 'danger';
+      const ok = yield* clearRoom(p, { frames: danger ? 90 : fightFrames, horizon, name: false,
+        done: danger ? () => false : q => !close(q, near + 120).length });
+      log({ fought: ok, danger, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
+      if (!ok && !danger) {
         // The fight found no safe opening: walk on without stopping.
-        r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
-        break;
+        r = yield* guardedNavigate(p, door.box, walkOptions());
+        if (r.reason !== 'danger') break;
       }
     }
     if (!r.reached && p.scene === scene && r.reason === 'no path' && !failed.has(`${scene}:${door.box}:push`)) {

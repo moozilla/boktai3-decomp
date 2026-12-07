@@ -648,7 +648,15 @@ class Pilot {
     // `allowPush`/`allowBreak`: let the navigator push blocks or break
     // crates in the way (lib.navigate plans the pushes from the terrain).
     const { allowPush = false, allowBreak = false, ...rest } = options;
-    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak });
+    const plan = { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak };
+    const r = yield* this.#g.lib.navigate(target, plan);
+    // Enemy cells can close the only corridor (3091's door to the Iron Armor hall
+    // planned no path while a registered actor stood in it, with no living enemy
+    // listed): plan again through them. Damage on the way is the caller's watch
+    // (story.mjs guardedNavigate).
+    if (r.reason === 'no path' && !r.frames && plan.avoidEnemies && options.avoidEnemies === undefined)
+      return yield* this.#g.lib.navigate(target, { ...plan, avoidEnemies: false });
+    return r;
   }
 
   *face(target) {

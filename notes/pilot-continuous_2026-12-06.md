@@ -82,6 +82,42 @@ harness) and matched the port at every input poll.
 | Explore when the beat room wants a means the bags lack: open chests, least-visited doors, until the bags change | `explore` in `advance`, `closedChests` | Flame lens chest in 2999 |
 | Charge the gun: hold the sensor in light while a shot waits for energy, charge where the player's sun flag (0x10) shows | `needEnergy`, `p.setSun`, `lib.chargeEnergy` | 2973 street, for 2984's shot |
 
+## Incremental verification (lane `claude/wk-pilot-f`)
+
+Each kept segment used to be verified by replaying the whole movie from power-on on both
+engines (177 s at 195,692 frames, growing with the head). Now the check of a new segment
+starts from the previous segment's verified end:
+
+* **Checkpoint.** When a segment is kept, the verification run also writes its end state:
+  the harness's new `savefull` command (an mGBA savestate with the cartridge save data as
+  extdata, so a fresh harness can `loadstate` it) after the last poll, and the port session's
+  snapshot (live wasm stack, module data, GBA regions; about 200 KiB gzipped) at the same
+  point. `tools/pilot/checkpoint.mjs` stores both in
+  `build/pilot/continuous/checkpoints/poll-NNNNNNN/` with SHA-256 of each file, of the movie
+  prefix (keys and sensor log) and of the game.wasm, and the lux in effect.
+* **Use.** The next segment's ROM replay loads the state (the tick count restarts at 0) and
+  replays only the new polls; the port replays the first 60 polls from power-on (to reach the
+  main loop's VBlank wait, where the snapshot was taken: a snapshot restores memory, not the
+  wasm call stack), jumps to the snapshot and plays the new frames. The pilot itself also
+  jumps to the head checkpoint instead of replaying the head movie (`NOJUMP=1` replays).
+  A checkpoint is used only when every hash agrees; otherwise the check starts at power-on.
+  chain.json records `verifiedFrom` for each segment.
+* **Full replays stay.** `node tools/pilot/continuous.mjs verify` replays the whole movie from
+  power-on on both engines, compares every poll, and rewrites the head checkpoint; the
+  chained checkpoint's game state must come out identical (CPU, timers, DMA, GPIO, I/O other
+  than sound and serial, palette, OAM, VRAM, IWRAM, EWRAM, save data: a replay through a
+  savestate differs from an unbroken one only in mGBA's audio buffers, sound registers and
+  RCNT, 17 bytes measured). `play` runs it by itself before a segment whenever 5 segments
+  have been kept since the last one, and every hand-off runs it. The results are in
+  chain.json `fullChecks`. The ledger's own rebuild of the recipe is a power-on replay too.
+* **Test.** `node --test tools/pilot/checkpoint.test.mjs` (40 s): polls 19,000 to 21,000
+  verified from a checkpoint match (2.0 s against 19.1 s from power-on), end in the same game
+  state as the unbroken replay, and four corruptions are caught: a flipped byte in the ROM
+  state (hash), Django's life changed in the ROM half and rehashed (first poll differs),
+  the same in the port half, and the same change in both halves (passes the segment
+  comparison; the full replay's end state differs).
+* First full replay at the story-46 head: 195,664 polls, match, 180 s (port and mGBA).
+
 ## Take standards and where they were relaxed
 
 The take standards of `tools/pilot/standards.mjs` hold for every kept segment: room and fight
