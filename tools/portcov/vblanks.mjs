@@ -26,7 +26,22 @@ import path from 'node:path';
 
 import { HARNESS_LINE, parseLog, pollCounts } from './vblank_log.mjs';
 
-async function record(recipePath, { write, wasm, confirm }) {
+async function record(recipePath, opts) {
+  const waits = await recordVBlanks(recipePath, opts);
+  const { write } = opts;
+  const field = { recorded: 'tools/portcov/vblanks.mjs', waits };
+  if (write) {
+    const text = fs.readFileSync(recipePath, 'utf8');
+    const data = JSON.parse(text);
+    data.vblanks = field;
+    fs.writeFileSync(recipePath, JSON.stringify(data, null, 1) + '\n');
+    console.log(`wrote ${waits.length} pairs to ${recipePath}`);
+  } else console.log(JSON.stringify(field));
+}
+
+// The lag VBlank pairs the ROM records for a recipe; solarIrqs overrides the recipe's solar
+// schedule (solar_irqs.mjs records the two together).
+export async function recordVBlanks(recipePath, { wasm, confirm, solarIrqs, print = console.log }) {
   const { openSession, rtcFaultLine } = await import('../../port/agent/session.mjs');
   const { HARNESS_LINE: SOLAR_LINE } = await import('./solar_log.mjs');
   const { clock, holdTicks, lux, runRom } = await import('../autopilot/lib/rom.mjs');
@@ -34,6 +49,7 @@ async function record(recipePath, { write, wasm, confirm }) {
   const { sampleSize } = await import('./projection.mjs');
   const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const recipe = JSON.parse(fs.readFileSync(recipePath, 'utf8'));
+  if (solarIrqs) recipe.solarIrqs = solarIrqs;
   const out = path.join(ROOT, 'build/portcov/vblanks', path.basename(recipePath, '.json'));
   fs.mkdirSync(out, { recursive: true });
   const battery = (spec) => {
@@ -84,7 +100,7 @@ async function record(recipePath, { write, wasm, confirm }) {
     const log = parseLog(fs.readFileSync(path.join(out, 'vblanks.tsv'), 'utf8'));
     const lag = session.lagStats();
     const counts = pollCounts(log);
-    console.log(`round ${round}: port ${N} polls (extra frames ${lag.extra}, ahead ${lag.ahead}, stalled ${lag.stalled}); ` +
+    print(`vblanks round ${round}: port ${N} polls (extra frames ${lag.extra}, ahead ${lag.ahead}, stalled ${lag.stalled}); ` +
       `ROM ${status ? `${status[1]} at ${status[2]} polls` : 'no status'}, ${log.end.waits} waits, ` +
       `${log.waits.length} lag pairs, handler ${counts[0]} at poll 0, ${counts[counts.length - 1]} at poll ${counts.length - 1}`);
     const known = waits.filter(([k]) => k < log.end.waits);
@@ -94,18 +110,11 @@ async function record(recipePath, { write, wasm, confirm }) {
     // more with it, so the two conditions can be compared (tools/portcov/vblank_scan.mjs).
     if (confirm && status?.[1] === 'complete' && !same && round === 1) continue;
     if (status?.[1] === 'complete' || same) {
-      if (status?.[1] !== 'complete') console.log(`the ROM differs at poll ${Number(status?.[2]) - 1} with the schedule unchanged`);
+      if (status?.[1] !== 'complete') print(`the ROM differs at poll ${Number(status?.[2]) - 1} with the schedule unchanged`);
       break;
     }
   }
-  const field = { recorded: 'tools/portcov/vblanks.mjs', waits };
-  if (write) {
-    const text = fs.readFileSync(recipePath, 'utf8');
-    const data = JSON.parse(text);
-    data.vblanks = field;
-    fs.writeFileSync(recipePath, JSON.stringify(data, null, 1) + '\n');
-    console.log(`wrote ${waits.length} pairs to ${recipePath}`);
-  } else console.log(JSON.stringify(field));
+  return waits;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {

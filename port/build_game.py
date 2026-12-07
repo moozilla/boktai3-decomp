@@ -72,7 +72,7 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled',
            'port_bios_latch', 'port_bios_latch_changes',
            # recorded lag VBlanks and solar interrupts (port/game/game.c, movies "vblanks", "solarIrqs")
-           'port_lag_schedule', 'port_lag_stats', 'port_solar_schedule', 'port_solar_stats',
+           'port_lag_schedule', 'port_lag_stats', 'port_solar_schedule', 'port_solar_stats', 'port_solar_deltas', 'port_solar_trace',
            # agent harness (port/agent/): hooks, calls into the game, C snippets
            'port_hook_state', 'port_hook_flags', 'port_hook_ring', 'port_icall', 'port_code_known',
            'port_bus_load_i8', 'port_bus_load_i16', 'port_bus_load_i32', 'port_bus_load_ptr',

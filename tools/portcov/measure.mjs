@@ -4,7 +4,7 @@ import path from 'node:path';
 import { holdTicks } from '../autopilot/lib/rom.mjs';
 import { runRomCached } from './romcache.mjs';
 import { compareSchedule, HARNESS_LINE as VBLANKS_LINE, parseLog as parseVBlanks } from './vblank_log.mjs';
-import { rtcFaultLine } from '../../port/agent/session.mjs';
+import { decodeSolarSchedule, rtcFaultLine } from '../../port/agent/session.mjs';
 import { compareSchedule as compareSolar, HARNESS_LINE as SOLAR_LINE, parseLog as parseSolar } from './solar_log.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
@@ -761,7 +761,7 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       const stats = replay.solarStats;
       if (!stats || stats.ahead || stats.stalled || stats.overrun || stats.nestMissed)
         return reject('different', `The port could not follow the solar interrupt schedule (${JSON.stringify(stats)})`);
-      result = { ...result, solarIrqs: { syncs: replay.solarIrqs.syncs.length, driven: stats.driven } };
+      result = { ...result, solarIrqs: { syncs: decodeSolarSchedule(replay.solarIrqs).syncs.length, driven: stats.driven } };
     }
     if (result.status !== 'match') return result;
     const values = [

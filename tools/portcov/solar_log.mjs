@@ -1,5 +1,7 @@
 // The harness's solar interrupt log (tools/emu/harness.c "solarirqs") and the committed
 // schedule (movie "solarIrqs"); see tools/portcov/solar_irqs.mjs.
+import { decodeSolarSchedule } from '../../port/agent/session.mjs';
+
 export const HANDLER = 0x08243D28; // Solar_OnTimerInterrupt
 // The solar functions game code calls and the input poll (Input_UpdatePadStates), where the
 // ledger samples both engines; the port syncs at the same entries (port/game/game.c).
@@ -36,6 +38,7 @@ export function scheduleFrom(log) {
 
 // The committed schedule against the ROM's, over the syncs the ROM ran. Null when equal.
 export function compareSchedule(committed, rom) {
+  committed = decodeSolarSchedule(committed);
   if (!rom.end) return 'The ROM recorded no solar interrupt schedule';
   let n = 0;
   const counts = committed.syncs.map((d) => (n += d));

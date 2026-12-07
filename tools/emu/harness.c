@@ -40,6 +40,9 @@
 //                       command came ("l N V"), handler entries nested in the handler ("n N PC K A":
 //                       after the outer call's K-th data access, at address A, by the instruction
 //                       at PC), "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
+//   solartrace          with solarirqs: also each handler call's data accesses as "c K H" when it
+//                       returns (K accesses, H their addresses' FNV-1a hash; inner calls first), to
+//                       check the port's compiled handler makes the same ones (solar_irqs.mjs order)
 //   vblanks WAIT HANDLER  record lag VBlanks to OUTDIR/vblanks.tsv: count entries to the
 //                       VBlank wait WAIT and to the VBlank handler HANDLER (hex Thumb entries,
 //                       each observed at its first PC-relative literal load). Sparse lines:
@@ -352,6 +355,9 @@ static uint32_t sol_last[8];  // the last memory access of each active handler l
 // instructions, not its literal pool, push or pop) and the address of the last one: a nested
 // call comes after the K-th, which is where the port delivers it (port/game/game.c).
 static uint32_t sol_count[8], sol_addr[8];
+// solartrace: each level's FNV-1a hash of its data access addresses.
+static int sol_trace;
+static uint32_t sol_hash[8];
 #define SOL_LO 0x08243D28u
 #define SOL_HI 0x08243E10u
 static inline void sol_note(uint32_t a) {
@@ -365,6 +371,11 @@ static inline void sol_note(uint32_t a) {
 	if (a >= SOL_LO && a < SOL_HI) return;
 	sol_count[sol_depth - 1]++;
 	sol_addr[sol_depth - 1] = a;
+	if (sol_trace) {
+		uint32_t h = sol_hash[sol_depth - 1];
+		for (int i = 0; i < 4; i++) h = (h ^ ((a >> (8 * i)) & 0xFF)) * 16777619u;
+		sol_hash[sol_depth - 1] = h;
+	}
 }
 #define SOL_HANDLER_EXIT 0x08243DFAu  // pop {r4, r5, r6} of Solar_OnTimerInterrupt
 static void sol_on_load(uint32_t a) {
@@ -378,7 +389,7 @@ static void sol_on_load(uint32_t a) {
 			sol_nested++;
 		}
 		sol_depth++;
-		if (sol_depth <= 8) { sol_last[sol_depth - 1] = cur_pc(); sol_count[sol_depth - 1] = 0; sol_addr[sol_depth - 1] = 0; }
+		if (sol_depth <= 8) { sol_last[sol_depth - 1] = cur_pc(); sol_count[sol_depth - 1] = 0; sol_addr[sol_depth - 1] = 0; sol_hash[sol_depth - 1] = 2166136261u; }
 		sol_handlers++;
 		return;
 	}
@@ -415,7 +426,10 @@ static uint32_t h_loadMultiple(struct ARMCore* c, uint32_t base, int mask, enum 
 	else if (dir & LSM_B) start = base + 4;
 	note_read(start & ~3u, 4 * n);
 	note_word(start & ~3u, n);
-	if (sol_f && sol_depth && cur_pc() == SOL_HANDLER_EXIT) sol_depth--;
+	if (sol_f && sol_depth && cur_pc() == SOL_HANDLER_EXIT) {
+		if (sol_trace && sol_depth <= 8) fprintf(sol_f, "c %u %08X\n", sol_count[sol_depth - 1], sol_hash[sol_depth - 1]);
+		sol_depth--;
+	}
 	return orig.loadMultiple(c, base, mask, dir, cc);
 }
 
@@ -1463,6 +1477,7 @@ int main(int argc, char** argv) {
 			cpu->memory.store16 = h_store16;
 			cpu->memory.store8 = h_store8;
 		}
+		else if (!strcmp(cmd, "solartrace")) sol_trace = 1;
 		else if (!strcmp(cmd, "rtc")) core->rtc.value = (int64_t) strtoll(a1, NULL, 10) * 1000;
 		else if (!strcmp(cmd, "rtcrun")) {
 			rtc_base = (int64_t) strtoll(a1, NULL, 10) * 1000;
