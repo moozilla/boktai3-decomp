@@ -34,7 +34,7 @@ def main():
     args = ap.parse_args()
     path = ROOT / 'tools/portcov/recipes' / f'{args.recipe}.json'
     recipe = json.loads(path.read_text())
-    movie = {k: recipe[k] for k in ('keyRuns', 'commands', 'time', 'initialSolar', 'solar') if k in recipe}
+    movie = {k: recipe[k] for k in ('keyRuns', 'commands', 'time', 'clock', 'initialSolar', 'solar') if k in recipe}
     save = WORK / 'bank' / f'{recipe["save"]["checkpoint"]}.sav'
     result = probe(save, movie, args.observer)
     fields, values = result['fields'], result['values']
