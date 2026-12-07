@@ -1,0 +1,103 @@
+import { clearRoom, close, foes } from '../story.mjs';
+import { grabCoffin, pullFrames, restCoffin, settleCoffin } from './carry.mjs';
+
+// The coffin escort against Otenko's clock, room by room, chosen by trial.
+//
+// Read from the game (notes/pilot-continuous_2026-12-07.md "The escort clock,
+// measured"): a CountdownTimer of r708[0xd4] frames (proc 855, 300 s from proc
+// 856) starts when the coffin leaves one of Otenko's tether rings (proc 9892;
+// rings in 3192, 3107, 3011) and stops when it enters the next (proc 9891).
+// It runs only in field play: room transitions and cutscenes freeze it
+// (3124's cutscene 19 held it at 2,824 for 18,800 frames). At 0 proc 857
+// sends the coffin back to the ring it last left. So a whole leg, ring to
+// ring (3192 -> 3107 is eight rooms), has 18,000 frames of play.
+//
+// Each room is played by trial: from the room's first frame, every strategy
+// (a start delay that shifts Django against the patrols, with or without
+// short fights when a foe is close) is played to its end and rewound; the
+// one that brings the coffin out with the least damage, then the fewest
+// frames, is played for real (the port is deterministic, so it ends the
+// same). This is the lookahead search the segment notes declare.
+
+const struggling = c => Boolean(c && (c.locked || c.mode === 2));
+const gv = p => p.u32('gGameVariables');
+export const clockLeft = p => p.$.gCountdownTimer?.remaining || (gv(p) ? p.u16(gv(p) + 0xd4) : 0);
+export const roomDamage = p => p.summary().rooms.reduce((t, r) => t + r.damage, 0);
+
+// Pull the coffin to `target` (a box name), taking hold again whenever it is
+// dropped (a hit knocks Django off it) and resting before the grip runs out.
+// fight: when the coffin is down and a foe is within `near`, fight it with
+// the lookahead for up to `fight` frames first.
+export function* haul(p, target, { frames = 6000, near = 320, fight = 0, horizon = 50, log = () => {}, avoidCells, arrived } = {}) {
+  const scene = p.scene, end = p.frame + frames;
+  const done = arrived ?? (() => p.scene !== scene);
+  while (!done() && p.frame < end) {
+    const c = p.observe().coffin;
+    if (!c) return false;
+    if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells, near, horizon }); continue; }
+    if (!c.attached) {
+      if (fight && close(p, near).length) {
+        yield* clearRoom(p, { frames: fight, horizon, name: false, done: q => !close(q, near + 120).length });
+        if (done()) break;
+      }
+      const stop = () => p.frame >= end;
+      if (!(yield* grabCoffin(p, { log, avoidCells, stopIf: stop }))) {
+        if (p.frame >= end) break;
+        yield* p.wait(10);
+      }
+      continue;
+    }
+    const need = pullFrames(p, target);
+    if (need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60 && !close(p, near).length) {
+      yield* restCoffin(p, { log, avoidCells, near, horizon });
+      continue;
+    }
+    yield* p.dragTo(target, { frames: Math.max(1, end - p.frame), ...(avoidCells?.size ? { avoidCells } : {}),
+      stopIf: () => !p.observe().coffin?.attached || struggling(p.observe().coffin) || done() || p.frame >= end });
+    if (!done() && p.observe().coffin?.attached && !struggling(p.observe().coffin)) {
+      // The navigator stopped short with the coffin in tow (blocked by it or
+      // by an enemy): give it a moment rather than spinning.
+      yield* p.drag(0, 4);
+    }
+  }
+  return done();
+}
+
+// Strategies tried in each room: a start delay, with or without fights.
+export const STRATEGIES = [0, 60, 120, 200, 300, 450, 600].flatMap(wait => [{ wait, fight: 0 }, { wait, fight: 300 }]);
+
+// Play one room by trial. target: the door box (or ring box) to pull to;
+// arrived(p): the room's goal (default: the scene changed); success also
+// needs the coffin with Django when it is reached.
+export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies = STRATEGIES, arrived, log = () => {}, avoidCells, near = 320 } = {}) {
+  const scene = p.scene, label = `escort-${scene}-${p.frame}`;
+  const goal = arrived ?? (() => p.scene !== scene);
+  const withCoffin = function* () {
+    if (p.scene === scene) return Boolean(p.observe().coffin?.attached);
+    for (let i = 0; i < 8 && !p.observe().coffin; i++) yield* p.wait(1);
+    return Boolean(p.observe().coffin);
+  };
+  const play = function* (s) {
+    const f0 = p.frame, d0 = roomDamage(p), l0 = p.life;
+    yield* p.wait(s.wait);
+    const ok = (yield* haul(p, target, { frames, near, fight: s.fight, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
+    return { ok, frames: p.frame - f0, damage: roomDamage(p) - d0, lifeDrop: l0 - (p.life ?? 0), clock: clockLeft(p) };
+  };
+  p.checkpoint(label);
+  const results = [];
+  for (const s of strategies) {
+    const r = yield* play(s);
+    p.rewind(label);
+    results.push({ ...s, ...r });
+    log({ trial: scene, ...s, ...r });
+    // A clean, quick result needs no more trials.
+    if (r.ok && r.damage === 0 && s.wait === 0) break;
+  }
+  const good = results.filter(r => r.ok && r.damage <= budget)
+    .sort((a, b) => (a.damage > 0) - (b.damage > 0) || a.frames + a.damage * 60 - (b.frames + b.damage * 60));
+  if (!good.length) return { ok: false, results };
+  const pick = good[0];
+  const real = yield* play(pick);
+  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
+  return { ...real, pick, trials: results.length };
+}
