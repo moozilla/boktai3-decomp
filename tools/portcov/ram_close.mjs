@@ -2,7 +2,7 @@
 // Game RAM at a recipe's closing poll on both engines: what differs beyond the projection and the
 // reviewed outcome (notes/port-differences-8_2026-12-07.md section 4).
 //
-//   node tools/portcov/ram_close.mjs RECIPE.json [--wasm W] [--json OUT]
+//   node tools/portcov/ram_close.mjs RECIPE.json [--wasm W] [--json OUT] [--show SYMBOL]
 //
 // Replays the movie (with its recorded lag VBlanks and solar schedule) on the port, and on the ROM
 // through the ledger's script, and dumps EWRAM and IWRAM at the entry to the closing input poll on
@@ -100,8 +100,9 @@ export async function ramClose(recipePath, { wasm } = {}) {
     for (let j = 0; j < size; j++) {
       if (a[j] === b[j]) continue;
       const name = symbolFor(at + j) ?? `(before ${at.toString(16)})`;
-      const g = groups.get(name) ?? { symbol: name, bytes: 0, first: at + j };
+      const g = groups.get(name) ?? { symbol: name, bytes: 0, first: at + j, diffs: [] };
       g.bytes++;
+      if (g.diffs.length < 256) g.diffs.push([(at + j).toString(16), a[j], b[j]]);
       groups.set(name, g);
     }
     offset += size;
@@ -120,4 +121,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(result) + '\n');
   console.log(`${result.recipe}: ${result.polls} polls, ROM ${JSON.stringify(result.rom)}; ${result.groups.length} symbols differ${result.error ? ` (${result.error})` : ''}`);
   for (const g of result.groups.slice(0, 40)) console.log(`  ${g.symbol}: ${g.bytes} bytes from ${g.first}`);
+  // --show SYMBOL: its differing bytes (address, port, ROM).
+  const show = result.groups.find((g) => g.symbol === opt('--show'));
+  if (show) for (const [at, p, r] of show.diffs) console.log(`    ${at} port ${p.toString(16).padStart(2, '0')} ROM ${r.toString(16).padStart(2, '0')}`);
 }

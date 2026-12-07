@@ -403,8 +403,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   (harness `watch 2009380:4`, frame 2596) and holds 088B0000 on the port from poll 2207: the port's
   stack slot held 088B. Found by `tools/portcov/ram_close.mjs` (notes/port-differences-8_2026-12-07.md
   section 4), which shows the same high halfwords (08DD, 08DE, 08DF, 088B) and pointer high bytes
-  (02) differing at regular strides through the allocator's heap at the closing poll of every
-  recipe sampled: copies of uninitialized stack bytes.
+  (02) differing at regular strides through the allocator's heap at the closing poll of both
+  recipes sampled (`solar-sensor-midroom`, `bank0002-prison-crate`): copies of uninitialized
+  stack bytes.
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
 
