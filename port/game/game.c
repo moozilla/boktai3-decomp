@@ -121,9 +121,9 @@ static uint32_t lag_target(uint32_t wait)
  * so a GPIO clock edge or a counter increment can be lost. The CPU takes an
  * interrupt between two instructions; what the outer call has done by then
  * is the data accesses (loads and stores, not literal-pool loads) it has
- * made. The schedule's "nested" list gives each nested call as [N, K, A]:
+ * made. The schedule's "nested" list gives each nested call as [N, K, A, D]:
  * handler call N (zero-based) came after K data accesses of the call it
- * interrupted, the K-th at address A. The port's build puts a preemption
+ * interrupted, the K-th at address A, that call at depth D (1: outermost). The port's build puts a preemption
  * point after every data access of the replayed handler (port/build_game.py
  * PREEMPTIBLE), in source order with no load reused across it, and delivers
  * the nested call at the K-th; A checks that the port's K-th access is the
@@ -151,7 +151,7 @@ void port_game_set_solar(uint32_t level);
 /* The handler count's increase at each sync (the movie's deltas; t77's 733,000 polls make about
  * 1.5 million syncs), then the sensor changes and nested calls. */
 static uint16_t solar_deltas[SOLAR_SYNCS];
-static uint32_t solar_counts[2 * SOLAR_LUX + 3 * SOLAR_NEST], solar_sync_count, solar_lux_count,
+static uint32_t solar_counts[2 * SOLAR_LUX + 4 * SOLAR_NEST], solar_sync_count, solar_lux_count,
     solar_lux_next, solar_nest_count, solar_nest_next, solar_target;
 /* syncs, handler entries, handler calls driven, syncs where the port was ahead,
  * stalls, timer interrupts not taken, syncs past the end of the schedule, the
@@ -189,7 +189,7 @@ uint16_t *port_solar_deltas(void) { return solar_deltas; }
 
 static const uint32_t *solar_nest(uint32_t n)
 {
-    return solar_counts + 2 * solar_lux_count + 3 * n;
+    return solar_counts + 2 * solar_lux_count + 4 * n;
 }
 
 /* With a schedule the handler runs only from it: the port's own overflow is not taken. */
@@ -259,8 +259,10 @@ void port_preempt_point(uint32_t address)
     while (solar_nest_next < solar_nest_count) {
         nest = solar_nest(solar_nest_next);
         /* The next nested call interrupts this call at this access: no handler
-         * call began since the ROM's previous one. */
-        if (nest[0] != solar_stats[1] || nest[1] != *accesses)
+         * call began since the ROM's previous one, and the call is at the depth
+         * the ROM's was (two nested calls can come at the same access count, the
+         * second in the outer call after the first returned). */
+        if (nest[0] != solar_stats[1] || nest[1] != *accesses || nest[3] != solar_levels)
             return;
         solar_nest_next++;
         if (address != nest[2]) { solar_stats[9]++; continue; }

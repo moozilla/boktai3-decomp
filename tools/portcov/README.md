@@ -148,9 +148,9 @@ with `node tools/portcov/vblanks.mjs record RECIPE.json --write`
 `{"recorded": "tools/portcov/solar_irqs.mjs", "format": "varint-brotli-1", "syncs": "...", "lux": [...], "nested": "..."}`,
 the handler count's increase at each solar function entry and input poll, the
 count after which each sensor change came, and each handler call that ran nested
-inside the previous one as `[call, accesses, address]`. `syncs` and `nested`
+inside the previous one as `[call, accesses, address, depth]`. `syncs` and `nested`
 are unsigned LEB128 varints (nested as the call's increase over the previous
-one, then accesses and address), Brotli-compressed and base64-encoded
+one, then accesses, address and the interrupted call's depth), Brotli-compressed and base64-encoded
 (`encodeSolarSchedule` in `port/agent/session.mjs`; the older plain arrays
 still read). Every movie recipe carries one: without it the port takes its own
 timer interrupts, about 22 a frame to the ROM's 20, and the sensor's state

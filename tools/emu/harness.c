@@ -37,9 +37,9 @@
 //                       port's openSession({ runClock }) does
 //   solarirqs HANDLER SYNC...  record solar timer interrupts to OUTDIR/solarirqs.tsv: the HANDLER's
 //                       entry count at each SYNC function entry ("s K N F"), after which each lux
-//                       command came ("l N V"), handler entries nested in the handler ("n N PC K A":
-//                       after the outer call's K-th data access, at address A, by the instruction
-//                       at PC), "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
+//                       command came ("l N V"), handler entries nested in the handler ("n N PC K A D":
+//                       after the K-th data access of the call at depth D, at address A, by the
+//                       instruction at PC), "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
 //   solartrace          with solarirqs: also each handler call's data accesses as "c K H" when it
 //                       returns (K accesses, H their addresses' FNV-1a hash; inner calls first), to
 //                       check the port's compiled handler makes the same ones (solar_irqs.mjs order)
@@ -384,8 +384,10 @@ static void sol_on_load(uint32_t a) {
 		// A timer 3 interrupt taken inside the handler (IntrMain lets the serial timer nest).
 		if (sol_depth) {
 			int o = sol_depth <= 8 ? sol_depth - 1 : 0;
-			fprintf(sol_f, "n %ld %08X %u %08X\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
-			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0);
+			// D, the depth of the interrupted call (1: the outermost), tells two nested calls at
+			// the same access count apart: one inside an inner call, or in the outer one after it.
+			fprintf(sol_f, "n %ld %08X %u %08X %d\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
+			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0, sol_depth);
 			sol_nested++;
 		}
 		sol_depth++;

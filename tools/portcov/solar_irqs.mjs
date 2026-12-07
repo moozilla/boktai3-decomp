@@ -16,7 +16,7 @@
 // (port/game/game.c) takes no timer interrupt of its own for the handler: at each solar function
 // entry it runs the game's handler until its count is the ROM's. About one call in a thousand
 // runs nested inside the previous one (IntrMain lets timer 3 interrupt its own handler); the
-// optional "nested": [[N, K, A], ...] says handler call N came after K data accesses of the call
+// optional "nested": [[N, K, A, D], ...] says handler call N came after K data accesses of the call (at depth D)
 // it interrupted, the K-th at address A, and the port delivers it there (port/game/game.c,
 // notes/port-differences-7_2026-12-06.md). Every ledger run records the
 // schedule again on the ROM and rejects the recipe when it differs from the committed one.
