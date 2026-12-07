@@ -49,12 +49,21 @@ every input poll.
      3452, then the slime fight; not kept, reverted): (a) `guardedNavigate` guarding when
      `observe().hazards` is non-empty (the walk had started plain at entry, before the shots);
      (b) the same plus an unguarded walk in 12-frame chunks that looks again. (b) should have
-     run 60-frame trials once the shots were up; it took the same hit at the same frame, so
-     either the trials never ran or they did not see the damage. **Next step:** log inside
-     `guardedNavigate` per chunk (foes, hazards, trial `hurt`) in a `--dry` run of
-     `GOAL=75 beat.mjs` (3452 is reached at 381,568, about 2 minutes from the checkpoint),
-     then fix the guard. Alternative if the guard cannot see the shots in time: a 3452
-     segment that steps off the x 2432 lane (the shots fly along x 2432 and z 2176 only).
+     run 60-frame trials once the shots were up; it took the same hit at the same frame.
+     **Cause found** (a `--dry` run with a log per chunk inside `guardedNavigate`, version
+     (b)): the trials did run (381,628: 60 frames, hurt 0), but the "12-frame" chunk after it
+     walked about 300 frames and took 18, and later trials lasted 64 and 174 frames. The
+     autopilot navigator (`tools/autopilot/lib/world.js` `navigate`, line ~450) checks
+     `stopIf` only once per path cell, before each cell's walk, not per frame, so neither the
+     chunk nor the trial length is what `guardedNavigate` asks for on long or slow cells
+     (3452's moving platforms). **Next step:** make the per-cell walk honor `stopIf` every
+     frame (pass it into the walk loop under `navigate`; this is shared with the Autopilot, so
+     run `node --test tools/autopilot/*.test.mjs`), then re-apply the hazard guard of (b) (not
+     committed: in `guardedNavigate`, return the plain walk only when `!p.metrics || left <= 0`;
+     with no foes and no `observe().hazards`, walk `chunk` frames unguarded and loop; else the
+     usual trial) and run `GOAL=75 beat.mjs` (3452 is reached at 381,568, about 2.5 minutes
+     from the checkpoint). Alternative: a 3452 segment that keeps off the lanes (the shots
+     fly along x 2432 and z 2176 only).
      Then the armor in 3466 (836 HP; the Autopilot needed Dark trance as soon as the gauge
      was full, notes/autopilot-continuous_2026-11-26.md "Armor in 3466").
   4. Also wasted: the first CD25 failure with a bat present runs the `doorShut` branch
