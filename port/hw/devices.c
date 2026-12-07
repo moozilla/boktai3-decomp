@@ -139,10 +139,54 @@ static void dma_control(Hw *hw, unsigned channel, uint16_t value)
     }
 }
 
+/* The serial port with no cable attached, as mGBA (the ROM harness) models it without an SIO
+ * driver (src/gba/sio.c GBASIOWriteSIOCNT, GBASIOWriteRCNT): in multiplayer mode SIOCNT reads
+ * SI = 1 (no parent on the line) and SD = 1 (ready), in normal mode SI = 1, and the clock line
+ * in RCNT floats high. Transfers are not modeled (mGBA ends them after a delay with no data). */
+static unsigned sio_mode(uint16_t rcnt, uint16_t siocnt)
+{
+    unsigned mode = ((rcnt & 0xc000u) | (siocnt & 0x3000u)) >> 12;
+    return mode < 8 ? (mode & 3) : (mode & 0xc);
+}
+
+static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
+{
+    uint16_t rcnt = hw_get16(hw->io + 0x134);
+    value &= 0x7fff;
+    if ((value ^ old) & 0x3000) {
+        old = value & 0x3000;
+        if (sio_mode(rcnt, old) == 2) rcnt &= ~4u; /* multiplayer: RCNT SI = our id (0) */
+    }
+    switch (sio_mode(rcnt, old)) {
+    case 2: /* multiplayer: id 0, slave (no peer), the clock line high, ready */
+        value = (uint16_t)((value & 0xff83) | 4 | (old & 0x00fc) | 8);
+        rcnt |= 1;
+        break;
+    case 0: case 1: /* normal 8/32-bit: the internal clock pulls SC up; SI reads high */
+        if (value & 1) rcnt |= 1;
+        value |= 4;
+        break;
+    }
+    hw_put16(hw->io + 0x134, rcnt);
+    hw_publish_io(hw, 0x134, 2);
+    return value;
+}
+
+static uint16_t sio_write_rcnt(Hw *hw, uint16_t old, uint16_t value)
+{
+    uint16_t siocnt = hw_get16(hw->io + 0x128);
+    uint16_t rcnt = (uint16_t)((old & 0x1ff) | (value & 0xc000));
+    if (sio_mode(old, siocnt) != sio_mode(rcnt, siocnt) && sio_mode(rcnt, siocnt) == 2) rcnt &= ~4u;
+    if (sio_mode(rcnt, siocnt) == 8) return (uint16_t)((rcnt & 0xc000) | (value & 0x1ff));
+    return (uint16_t)((rcnt & 0xc00f) | (value & 0x1f0));
+}
+
 static void io_write16(Hw *hw, unsigned offset, uint16_t value, uint16_t mask)
 {
     uint16_t old = hw_get16(hw->io + offset);
     if (offset == 0x006 || offset == 0x130) return;
+    if (offset == 0x128) value = sio_write_siocnt(hw, old, value);
+    if (offset == 0x134) value = sio_write_rcnt(hw, old, value & 0xc1ff);
     if (offset == 0x202) value = old & ~value;
     if (offset == 0x004) value = (value & ~7u) | (old & 7);
     if (offset == 0x084) value = (value & 0x80) | (old & 15);
