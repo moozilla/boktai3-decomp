@@ -756,11 +756,20 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
     if (replay.solarIrqs) {
       // The replayed solar interrupts must be the ROM's own, measured again in this run.
       const log = parseSolar(fs.readFileSync(path.join(out, 'solarirqs.tsv'), 'utf8'));
-      const differs = compareSolar(replay.solarIrqs, log);
+      const prefix = Boolean(replay.solarPrefix);
+      const differs = compareSolar(replay.solarIrqs, log, { prefix });
       if (differs) return reject('different', differs);
       const stats = replay.solarStats;
       if (!stats || stats.ahead || stats.stalled || stats.overrun || stats.nestMissed)
         return reject('different', `The port could not follow the solar interrupt schedule (${JSON.stringify(stats)})`);
+      // Running short: a port that makes fewer solar calls than the ROM reaches each next sync
+      // early and never runs ahead; the syncs it leaves unused are the evidence.
+      const schedule = decodeSolarSchedule(replay.solarIrqs);
+      const total = schedule.syncs.reduce((sum, d) => sum + d, 0);
+      const nests = (schedule.nested ?? []).filter(([n]) => n < total).length;
+      if (!prefix && (stats.syncs !== schedule.syncs.length || stats.nested + stats.nestMissed !== nests))
+        return reject('different', `The port ended with unused solar syncs or nested calls (${stats.syncs} of ` +
+          `${schedule.syncs.length} syncs, ${stats.nested + stats.nestMissed} of ${nests} nested calls)`);
       result = { ...result, solarIrqs: { syncs: decodeSolarSchedule(replay.solarIrqs).syncs.length, driven: stats.driven } };
     }
     if (result.status !== 'match') return result;

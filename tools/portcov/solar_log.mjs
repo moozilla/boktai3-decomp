@@ -38,8 +38,12 @@ export function scheduleFrom(log) {
   return schedule;
 }
 
-// The committed schedule against the ROM's, over the syncs the ROM ran. Null when equal.
-export function compareSchedule(committed, rom) {
+// The committed schedule against the ROM's, in both directions: every sync, sensor change and
+// nested call the ROM ran must be committed, and nothing the ROM did not run (a committed
+// schedule longer than the ROM's would let the port end with syncs it never used). `prefix`: the ROM ran
+// only the first part of the movie (rebuild.py --through-tick), so the committed schedule may
+// continue past it. Null when equal.
+export function compareSchedule(committed, rom, { prefix = false } = {}) {
   committed = decodeSolarSchedule(committed);
   if (!rom.end) return 'The ROM recorded no solar interrupt schedule';
   let n = 0;
@@ -57,6 +61,22 @@ export function compareSchedule(committed, rom) {
     const [cn, ck, ca, cd = 1, cs] = nested[i] ?? [];
     if (JSON.stringify([cn, ck, ca, cd, cs]) !== JSON.stringify([n, k, a, d, s]))
       return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a, d, s])}`;
+  }
+  if (!prefix) {
+    // The ledger's ROM run stops at the final poll's sync before logging it: its handler count
+    // there is the end count. The committed schedule (recorded over the port's whole run) holds
+    // that sync at exactly the end count, and may go on past the final poll, where nothing is
+    // observed. Sensor changes and nests from the end count on cannot touch a compared call.
+    const total = rom.end.handlers;
+    const next = counts[rom.syncs.length];
+    if (counts.length < rom.syncs.length || (counts.length > rom.syncs.length && next !== total))
+      return `The committed schedule has ${counts.length} syncs, the ROM ran ${rom.syncs.length}` +
+        (counts.length > rom.syncs.length ? ` and ended at ${total} handler calls, not ${next}` : '');
+    for (const [label, mine, theirs] of [['sensor changes', changes, rom.lux], ['nested calls', nested, rom.nested]])
+      for (let i = theirs.length; i < mine.length; i++)
+        if (mine[i][0] < total)
+          return `The committed schedule has ${mine.length} ${label}, the ROM ran ${theirs.length} ` +
+            `(extra ${JSON.stringify(mine[i])} before the end at ${total} handler calls)`;
   }
   return null;
 }

@@ -149,6 +149,31 @@ def module_closure(entries):
     return sorted(seen)
 
 
+# Data files a module names by a literal: `new URL('catalog.json', import.meta.url)` (beside the
+# module) or `path.join(root, 'data/items.csv')` / `path.join(ROOT, ...)` (the checkout root).
+MODULE_URL_READ = re.compile(r'''new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url\s*\)''')
+MODULE_ROOT_READ = re.compile(r'''path\.join\(\s*(?:root|ROOT)\s*,\s*(['"])([^'"\n]+)\1\s*\)''')
+
+
+def module_reads(scripts):
+    """Committed files the scripts read by a literal name at run time (support.mjs reads
+    tools/testbench/catalog.json and data/items.csv when it loads; notes/audit-solar_2026-12-07.md
+    E). Only committed files count: folders, build output and untracked links to another
+    checkout are skipped (build output enters the key through the prepared files themselves)."""
+    found = set()
+    for script in scripts:
+        if script.suffix not in {'.mjs', '.js'}:
+            continue
+        text = script.read_text()
+        named = [Path(os.path.normpath(script.parent / m[1])) for m in MODULE_URL_READ.findall(text)]
+        named += [Path(os.path.normpath(m[1])) for m in MODULE_ROOT_READ.findall(text)]
+        found.update(p for p in named if p.suffix not in {'.mjs', '.js'} and p.is_file())
+    if not found:
+        return []
+    tracked = set(run('git', 'ls-files', '-z', '--', *map(str, found), capture_output=True, text=True).stdout.split('\0'))
+    return sorted(p for p in found if str(p) in tracked)
+
+
 def replay_dependencies(wasm, addresses, block_map=None):
     """Files every replay's result depends on (the replay key; the controls key
     includes the replay key). The scripts come from the import graph of the
@@ -158,7 +183,7 @@ def replay_dependencies(wasm, addresses, block_map=None):
                AUDIT, TOOL / 'projection.mjs', Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'),
                Path('port/web/run-game.mjs'), Path('tools/autopilot/lib/rom.mjs')]
     scripts = [p for p in module_closure(entries) if p != OBSERVERS]
-    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts,
+    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts, *module_reads(scripts),
             *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
 
 
@@ -431,6 +456,9 @@ def movie_prefix(recipe, tick):
             prefix.pop('stageWitness', None)
     if frame_count != sum(n for _, n in movie['keyRuns']):
         prefix.pop('outcome', None)
+        if 'solarIrqs' in movie:
+            # The ROM runs only this part; the committed schedule continues past it.
+            prefix['solarPrefix'] = True
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 
@@ -702,6 +730,8 @@ def uncredited(data):
         return f'control: {controls["reason"]}'
     if reading := data.get('reading'):
         return f'outcome read as not about the credited play: {reading}'
+    if data.get('review'):
+        return 'needs re-review (judged `fail`, recipe changed since)'
     return None
 
 
@@ -709,19 +739,68 @@ AUDIT = TOOL / 'tests' / 'outcome_audit.mjs'
 READING = TOOL / 'tests' / 'outcome_audit_c.json'
 
 
-def reading_failure(recipe):
-    """The audit's criterion (c) verdict `fail` for this recipe file, if it still applies.
+# Fields a re-recording rewrites without changing what the recipe plays or claims:
+# the ROM's measured interrupt timing (tools/portcov/solar_irqs.mjs, vblanks.mjs).
+TIMING_FIELDS = ('solarIrqs', 'vblanks')
 
-    A judgment names the recipe as it was read; it lapses when the recipe file
-    changes (git blob at the audit commit, `blob` field) and must be read again.
+
+def timing_only_change(judged_text, current_text):
+    """Whether two recipe texts differ only in recorded timing fields (or not at all)."""
+    try:
+        judged, current = json.loads(judged_text), json.loads(current_text)
+    except (TypeError, ValueError):
+        return False
+    if not (isinstance(judged, dict) and isinstance(current, dict)):
+        return False
+    strip = lambda recipe: {k: v for k, v in recipe.items() if k not in TIMING_FIELDS}
+    return strip(judged) == strip(current)
+
+
+def judgment_state(verdict, audited, blob, judged_text, current_text):
+    """('fail', reason), ('needs re-review', reason) or None for one recipe.
+
+    A `fail` judgment names the recipe as the reviewer read it (`_blobs`). It keeps
+    removing credit after the recipe changes: when the change is only recorded timing
+    (TIMING_FIELDS) the judgment carries over, otherwise the recipe needs re-review and
+    earns no credit until a reviewer records a judgment for the new blob.
     """
-    verdicts = read_json(READING)
-    verdict = verdicts.get(Path(recipe.get('recipe', '')).stem)
     if not verdict or verdict[0] != 'fail':
         return None
-    blob = run('git', 'hash-object', recipe['recipe'], capture_output=True, text=True).stdout.strip()
-    audited = verdicts.get('_blobs', {}).get(Path(recipe['recipe']).stem)
-    return verdict[1] if audited in (None, blob) else None
+    if audited in (None, blob):
+        return 'fail', verdict[1]
+    if judged_text is not None and timing_only_change(judged_text, current_text):
+        return 'fail', verdict[1]
+    return 'needs re-review', f'judged `fail` on blob {audited[:10]}, recipe now {blob[:10]}: {verdict[1]}'
+
+
+def judgment(recipe, verdicts=None):
+    """judgment_state for a recipe dict with a `recipe` path."""
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    stem = Path(recipe.get('recipe', '')).stem
+    verdict = verdicts.get(stem)
+    if not verdict or verdict[0] != 'fail':
+        return None
+    path = Path(recipe['recipe'])
+    blob = run('git', 'hash-object', str(path), capture_output=True, text=True).stdout.strip()
+    audited = verdicts.get('_blobs', {}).get(stem)
+    judged = None
+    if audited not in (None, blob):
+        shown = subprocess.run(['git', 'cat-file', '-p', audited], capture_output=True, text=True)
+        judged = shown.stdout if shown.returncode == 0 else None
+    return judgment_state(verdict, audited, blob, judged, path.read_text())
+
+
+def orphaned_judgments(stems, verdicts=None):
+    """Judgments (verdict, recipe stem) whose recipe file no longer exists."""
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    return sorted((value[0], stem) for stem, value in verdicts.items()
+                  if not stem.startswith('_') and stem not in stems)
+
+
+def reading_failure(recipe):
+    """The `fail` reason when the judgment applies (see judgment_state), else None."""
+    state = judgment(recipe)
+    return state[1] if state and state[0] == 'fail' else None
 
 
 @functools.cache
@@ -954,8 +1033,75 @@ def distance_block(functions, entered, evidence, frontier_tsv):
     return lines
 
 
+# Solar_InitTimer, Solar_ShutdownTimer, Solar_Enable, Solar_Disable: they set up timer 3 and its
+# interrupt. Under a schedule the port's own timer-3 interrupt is not taken, so a port error
+# there is invisible to every scheduled replay (notes/audit-solar_2026-12-07.md, B5).
+TIMER_SETUP = (0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30)
+MOVIE_SETS = {'auto', 'checkpoint', 'bank'}
+
+
+def schedule_block(functions, measurements, agreed, trace_entries, scheduled):
+    """What agreement means under a solar schedule, and what no schedule covers."""
+    name_of = lambda a: getattr(functions.get(a), 'name', None) or f'{a:08X}'
+    credited = [name for name, data in measurements.items() if strict_interval(data) and uncredited(data) is None]
+    # Movies can carry a schedule; testbench scenarios (actor/, staged/, menu/, example/) cannot.
+    unscheduled = sorted(name for name in credited if name not in scheduled and name.split('/', 1)[0] in MOVIE_SETS)
+    scenarios = [name for name in credited if name.split('/', 1)[0] not in MOVIE_SETS]
+    lines = ['## What agreement means under a solar schedule', '',
+             'A replay with a schedule (movie `solarIrqs`) runs the solar interrupt handler where the ROM '
+             'ran it, and no port timer-3 interrupt. Its agreement means: given the ROM\'s interrupt timing, '
+             'the port agrees with the ROM on what the `portcov-v3` projection shows. The projection holds no '
+             'solar sensor state (GPIO shadow, phase, counter, measuring flag, result); that is compared only '
+             'when `tools/portcov/solar_irqs.mjs record` writes a schedule.', '',
+             'Not exercised by scheduled replays (the port\'s own timer-3 interrupt and its setup): ' +
+             ', '.join(f'`{name_of(a)}` (witness: {agreed.get(a, "none")}'
+                       f'{"" if not agreed.get(a) or agreed[a].rsplit("@", 1)[0] in scheduled else ", unscheduled"})'
+                       for a in TIMER_SETUP) + '. A port error in their interrupt or timer setup shows only in a '
+             'replay without a schedule.', '',
+             f'{len(unscheduled)} credited movie replays carry no schedule and run on the port\'s own timer '
+             'interrupts' + (': ' + ', '.join(f'`{name}`' for name in unscheduled) if unscheduled else '') + '. '
+             f'The {len(scenarios)} credited testbench scenarios never carry one.']
+    if unscheduled:
+        kept = {name: data for name, data in measurements.items() if name not in unscheduled}
+        _, without, *_ = calculate(functions, kept, None, trace_entries)
+        only = sorted(set(agreed) - set(without), key=name_of)
+        lines.append(f'{len(only)} functions are agreed only through them: ' +
+                     (', '.join(f'`{name_of(a)}`' for a in only) or 'none') + '.')
+    return lines + ['']
+
+
+def review_block(functions, measurements, agreed, trace_entries, orphans=None):
+    """Reviewed `fail` judgments: applied, needing re-review (with the credit they hold back), orphaned."""
+    applied = sorted(name for name, data in measurements.items() if data.get('reading'))
+    pending = sorted(name for name, data in measurements.items() if data.get('review'))
+    lines = ['', '## Reviewed judgments', '',
+             f'{len(applied)} recipes carry a reviewer\'s `fail` reading (tools/portcov/tests/outcome_audit_c.json) '
+             'and earn no credit. A judgment names the recipe blob it read; it carries over a change only in '
+             'recorded timing (`' + '`, `'.join(TIMING_FIELDS) + '`), checked by the tool. Any other change '
+             'makes the recipe "needs re-review": it earns no credit until a reviewer records a judgment for '
+             f'the new blob. {len(pending)} recipes need re-review' + (':' if pending else '.')]
+    if pending:
+        released = {name: {k: v for k, v in data.items() if k != 'review'} for name, data in measurements.items()}
+        _, would, *_ = calculate(functions, released, None, trace_entries)
+        lost = set(would) - set(agreed)
+        held = defaultdict(list)
+        for address in lost:
+            held[would[address].rsplit('@', 1)[0]].append(address)
+        name_of = lambda a: getattr(functions[a], 'name', None) or f'{a:08X}'
+        for name in pending:
+            mine = sorted(held.get(name, ()), key=name_of)
+            lines.append(f'- `{name}`: {measurements[name]["review"]} Credit held back from {len(mine)} functions'
+                         + (': ' + ', '.join(f'`{name_of(a)}`' for a in mine) if mine else '') + '.')
+        lines.append(f'In all {len(lost)} functions lose credit until these are read again (each listed under '
+                     'its shortest would-be witness).')
+    if orphans:
+        lines += ['', f'{len(orphans)} judgments name recipes that no longer exist (orphaned): ' +
+                  ', '.join(f'`{stem}` ({verdict})' for verdict, stem in orphans) + '.']
+    return lines + ['']
+
+
 def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_enabled,
-                  trace_entries, replacements, evidence=None, previous=None):
+                  trace_entries, replacements, evidence=None, previous=None, orphans=None):
     stream = io.StringIO(newline='')
     rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
     rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
@@ -1056,6 +1202,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
               f'{len(bare)} replays with a ROM match run on the port\'s own timer interrupts instead: ' +
               (', '.join([*(f'`{name}`' for name in bare_auto),
                           *(f'{n} {kind}' for kind, n in sorted(bare_kinds.items()))]) or 'none') + '.', '']
+    lines += schedule_block(functions, measurements, agreed, trace_entries, scheduled)
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):
@@ -1069,6 +1216,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
     lines += ['', '## Uncredited strict intervals', '',
               f'{reasons.pop(None, 0)} strict intervals earn credit. Others that agree at every poll earn none: ' +
               (', '.join(f'{n} {reason}' for reason, n in sorted(reasons.items())) or 'none') + '.']
+    lines += review_block(functions, measurements, agreed, trace_entries, orphans)
     for name, data in sorted(measurements.items()):
         if (targeted := data.get('conformance')) and targeted['status'] != 'pass':
             lines.append(f'- `{name}` targeted outcome `{targeted["observer"]}` {targeted["status"]}: '
@@ -1234,8 +1382,12 @@ def main():
                 if data is None:
                     continue
                 for recipe in group:
-                    reading = reading_failure(recipe) if 'recipe' in recipe else None
-                    measurements[recipe['id']] = {**data, 'reading': reading} if reading else data
+                    state = judgment(recipe) if 'recipe' in recipe else None
+                    if state:
+                        field = 'reading' if state[0] == 'fail' else 'review'
+                        measurements[recipe['id']] = {**data, field: state[1]}
+                    else:
+                        measurements[recipe['id']] = data
                 cached += len(group) if seen else len(group) - 1
                 if not seen:
                     ids = ', '.join(recipe['id'] for recipe in group)
@@ -1253,7 +1405,8 @@ def main():
         atomic_write(args.digest, json.dumps({name: {
             'elapsed': data.get('elapsed'), 'status': data['status'], 'kind': data.get('kind'), 'polls': data.get('polls'),
             'firstTicks': data.get('firstTicks'), 'blockHits': data.get('blockHits'),
-            'rom': data.get('rom'), 'conformance': data.get('conformance'), 'controls': data.get('controls'), 'reading': data.get('reading')}
+            'rom': data.get('rom'), 'conformance': data.get('conformance'), 'controls': data.get('controls'), 'reading': data.get('reading'),
+            'review': data.get('review')}
             for name, data in sorted(measurements.items())}, sort_keys=True).encode())
     entered, agreed, blocks, replacements, evidence = calculate(
         funcs, measurements, read_json(block_map) if block_map else None, trace_entries)
@@ -1263,7 +1416,9 @@ def main():
         staging = Path(folder)
         counts = write_reports(staging, funcs, measurements, entered, agreed, blocks, bool(block_map),
                                trace_entries, replacements, evidence,
-                               None if args.only else previous_split(args.compare))
+                               None if args.only else previous_split(args.compare),
+                               None if args.only else orphaned_judgments(
+                                   {Path(r['recipe']).stem for r, _ in all_recipes if 'recipe' in r}))
         if not args.only:
             from frontier import write_frontier
             original_bodies = {entry['rom'] for entry in trace_entries if entry['original']}

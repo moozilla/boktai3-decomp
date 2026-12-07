@@ -115,6 +115,61 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rebuild.battery_class(None), 'implicit')
         self.assertEqual(rebuild.battery_class({'checkpoint': '0025', 'solarBaseline': 230, 'sha256': ''}), 'edited')
 
+    def test_fail_judgment_lapses_to_needs_rereview(self):
+        judged = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "scene": 2}]}'
+        outcome = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "scene": 3}]}'
+        verdict = ['fail', 'Save loaded only.']
+        self.assertEqual(rebuild.judgment_state(verdict, 'aaa', 'aaa', None, judged), ('fail', 'Save loaded only.'))
+        self.assertIsNone(rebuild.judgment_state(['pass', 'ok'], 'aaa', 'bbb', judged, outcome))
+        state, reason = rebuild.judgment_state(verdict, 'aaa', 'bbb', judged, outcome)
+        self.assertEqual(state, 'needs re-review')
+        # An unreadable judged blob cannot be checked, so it needs re-review too.
+        self.assertEqual(rebuild.judgment_state(verdict, 'aaa', 'bbb', None, outcome)[0], 'needs re-review')
+        # A needs-re-review recipe earns no credit; the summary lists what it holds back.
+        trace = [{'trace': 1, 'rom': 1, 'original': True}]
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1],
+               'reviewed': ['expectedOutcome']}
+        case = {'status': 'pass', 'kind': 'play', 'polls': 2, 'firstTicks': [[1, 0]], 'battery': 'bank',
+                'rom': rom, 'review': reason}
+        _, agreed, *_ = rebuild.calculate({1: SimpleNamespace(name='Fn_One')}, {'case': case}, None, trace)
+        self.assertEqual(agreed, {})
+        self.assertTrue(rebuild.uncredited(case).startswith('needs re-review'))
+        block = '\n'.join(rebuild.review_block({1: SimpleNamespace(name='Fn_One')}, {'case': case}, agreed, trace,
+                                               [('fail', 'gone-recipe')]))
+        self.assertIn('1 recipes need re-review', block)
+        self.assertIn('`Fn_One`', block)
+        self.assertIn('`gone-recipe` (fail)', block)
+
+    def test_replay_key_includes_files_modules_read(self):
+        support = Path('tools/testbench/support.mjs')
+        reads = rebuild.module_reads([support])
+        self.assertIn(Path('tools/testbench/catalog.json'), reads)
+        self.assertIn(Path('data/items.csv'), reads)
+
+    def test_summary_names_what_no_schedule_covers(self):
+        trace = [{'trace': 1, 'rom': 1, 'original': True}, {'trace': 2, 'rom': 0x08243C10, 'original': True}]
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1, 0x08243C10],
+               'reviewed': ['expectedOutcome']}
+        case = {'status': 'pass', 'kind': 'play', 'polls': 2, 'firstTicks': [[1, 0], [2, 0]], 'battery': 'bank', 'rom': rom}
+        functions = {1: SimpleNamespace(name='Fn_One'), 0x08243C10: SimpleNamespace(name='Solar_InitTimer')}
+        _, agreed, *_ = rebuild.calculate(functions, {'auto/bare': case}, None, trace)
+        block = '\n'.join(rebuild.schedule_block(functions, {'auto/bare': case}, agreed, trace, set()))
+        self.assertIn('given the ROM\'s interrupt timing', block)
+        self.assertIn('1 credited movie replays carry no schedule', block)
+        self.assertIn('2 functions are agreed only through them: `Fn_One`, `Solar_InitTimer`', block)
+        self.assertIn('`Solar_InitTimer` (witness: auto/bare@1, unscheduled)', block)
+
+    def test_fail_judgment_carries_over_a_timing_only_change(self):
+        judged = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}]}'
+        timed = ('{"keyRuns": [[0, 9]],\n "expectedOutcome": [{"tick": 1}],\n'
+                 ' "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}')
+        self.assertEqual(rebuild.judgment_state(['fail', 'why'], 'aaa', 'bbb', judged, timed), ('fail', 'why'))
+        # Timing plus anything else is not timing only.
+        mixed = timed.replace('[0, 9]', '[0, 8]')
+        self.assertEqual(rebuild.judgment_state(['fail', 'why'], 'aaa', 'bbb', judged, mixed)[0], 'needs re-review')
+        self.assertEqual(rebuild.orphaned_judgments({'kept'}, {'_blobs': {}, 'kept': ['fail', ''], 'gone': ['pass', '']}),
+                         [('pass', 'gone')])
+
     def test_content_hash_changes_per_recipe(self):
         with tempfile.TemporaryDirectory() as folder:
             one, two = (Path(folder) / name for name in ('one', 'two'))
