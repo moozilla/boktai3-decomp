@@ -53,6 +53,20 @@ class LastFunc(unittest.TestCase):
         self.last("Bar_Elsewhere")
         self.assertEqual(self.scope.nonmatching_func(self.src), "Foo_Third")
 
+    def test_strict_never_guesses(self):
+        # a verdict (try, seek) on a unit of several functions: the last-scoped one or nothing
+        self.assertIsNone(self.scope.nonmatching_func(self.src, strict=True))
+        self.last("Bar_Elsewhere")
+        self.assertIsNone(self.scope.nonmatching_func(self.src, strict=True))
+        self.last("Foo_Second")
+        self.assertEqual(self.scope.nonmatching_func(self.src, strict=True), "Foo_Second")
+
+    def test_strict_single_function_and_draft(self):
+        Path(self.src).write_text("void Foo_Only(void)\n{\n}\n")
+        self.assertEqual(self.scope.nonmatching_func(self.src, strict=True), "Foo_Only")
+        Path(self.src).write_text(UNIT + "#ifdef NONMATCHING\nvoid Foo_Draft(void)\n{\n}\n#else\n#endif\n")
+        self.assertEqual(self.scope.nonmatching_func(self.src, strict=True), "Foo_Draft")
+
     def test_an_inline_is_never_chosen(self):
         self.last("helper")
         self.assertEqual(self.scope.nonmatching_func(self.src), "Foo_Third")

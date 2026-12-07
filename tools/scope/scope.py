@@ -279,10 +279,12 @@ def workdir(func):
     return d
 
 
-def nonmatching_func(src):
+def nonmatching_func(src, strict=False):
     """The function a draft file is about: a workspace draft's own (build/scope/work/FUNC.c, from `new`,
     or any copy of it, by its `// scope: write FUNC here` marker), else the first definition inside
-    #ifdef NONMATCHING."""
+    #ifdef NONMATCHING. STRICT (a verdict such as `try`): a matched unit of several functions gives
+    None unless the last-scoped function is one of them, never a guess at its last definition (a try
+    batch scored a matched neighbor that way and printed MATCH for every variant)."""
     text = open(os.path.join(ROOT, src)).read()
     ws = os.path.relpath(os.path.join(ROOT, src), os.path.join(WORK, "work"))
     if not ws.startswith(".."):
@@ -302,6 +304,8 @@ def nonmatching_func(src):
     defs = [d for d in defs if not re.search(r"\b(inline|static)\b.*\b" + d + r"\b", body)]
     if not m and len(defs) > 1 and last_func() in defs:
         return last_func()  # a matched unit: the function `scope.py FILE FUNC` looked at last
+    if strict and not m and len(defs) > 1:
+        return None
     return defs[-1] if defs else None
 
 
@@ -8776,6 +8780,8 @@ def cmd_try(src, func, variants, env):
             mark = "mixed"  # fewer differing insns, larger shape distance: often a step worth keeping
         if n:
             counts = f"{counts}, shape {info.get('shape', '?')}"
+        else:
+            counts = f"{counts} {func}"  # a MATCH row names what matched, even when the header is cut off
         print(f"  {mark:6} {counts:44} {name}" + ("" if change == "knob" else f"  [{change}]"))
     best = rows[0] if rows else None
     if any(r[0] and base_total and (total(r[4]) or base_total) < base_total and key(r[0], r[4]) >= base_k
@@ -9083,9 +9089,14 @@ def main():
         before = [a for a in args[1:i] if "=" not in a]
         env = dict(a.split("=", 1) for a in args[1:i] if "=" in a)
         variants = args[i + 1:]
-        func = before[0] if before else nonmatching_func(src)
+        func = before[0] if before else None
         if variants and not variants[-1].endswith(".c") and "=" not in variants[-1]:
             func = variants.pop()
+        if func is None:
+            func = nonmatching_func(src, strict=True)
+            if func is None:
+                sys.exit(f"{src} defines several functions: name the one to score, "
+                         f"scope.py {src} try VARIANT... FUNC")
         func = source_function(src, func)
         return cmd_try(src, func, variants, env)
     if "probe" in rest:

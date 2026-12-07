@@ -345,7 +345,7 @@ class Target:
                     defs = sorted((span[0], n) for span, n in defs if span)
                     func = next((n for n in aliases if find_def(body, n)),
                                 defs[-1][1] if defs else func)
-        self.func = func or scope.nonmatching_func(self.src)
+        self.func = func or scope.nonmatching_func(self.src, strict=True)
         if not self.func:
             raise SystemExit(f"{src}: no NONMATCHING function found; name it")
         self.rom_name = scope.rom_name(self.src, self.func)
