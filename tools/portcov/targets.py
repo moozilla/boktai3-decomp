@@ -54,6 +54,8 @@ LIVE = ('code-reachable', 'data-selected')
 NEW_GAME_PLUS = re.compile(r'NewGamePlus|NewGame2|Difficulty|HardMode|SecondLoop', re.I)
 MENU_CATEGORY = 'Menus, HUD and dialogue'
 KIND_BY_CATEGORY = {'Bosses': 'boss kind', 'Monsters': 'enemy kind'}
+# Shared code: a registry callback in the same unit says nothing about which actor runs it.
+NO_UNIT_RULE = ('Player', 'Engine core', 'Libraries', MENU_CATEGORY, 'Hardware, time and save')
 
 
 def reverse_edges(edges):
@@ -96,28 +98,55 @@ def scene_story(beats):
     return out
 
 
-def key_story(scenes, stories):
-    """Earliest story value set in any of scenes, or None."""
+def area_story(stories, scene_area):
+    """{area: earliest story value set in any scene of the area}."""
+    out = {}
+    for scene, value in stories.items():
+        area = scene_area.get(scene)
+        if area is not None:
+            out[area] = min(out.get(area, value), value)
+    return out
+
+
+def key_story(scenes, stories, scene_area=None, areas=None):
+    """(earliest story value set in any of scenes, 'scene'), else the same over the scenes' areas
+    ('area'), else (None, None)."""
     values = [stories[s] for s in scenes if s in stories]
-    return min(values) if values else None
+    if values:
+        return min(values), 'scene'
+    values = [areas[scene_area[s]] for s in scenes if scene_area and s in scene_area and scene_area[s] in (areas or {})]
+    return (min(values), 'area') if values else (None, None)
 
 
-def bucket(gate, current):
-    kind, scenes, story = gate['kind'], gate.get('scenes'), gate.get('story')
+BEYOND = 'beyond story {}'
+VISITED = 'run was in a gate scene, not taken'
+SKIPPED = 'gate scenes by story {}, run not in them'
+NO_SCENE = 'no scene places it'
+NO_STORY = 'gate scenes without story value'
+NGP = 'new game+ or difficulty'
+UNKNOWN = 'unknown'
+
+
+def bucket(gate, current, visited=frozenset()):
+    """Where the gate sits relative to the playthrough (story value current, scenes visited)."""
+    kind, scenes, story = gate['kind'], gate.get('scenes') or [], gate.get('story')
     if gate.get('key') and not scenes:
-        return 'no scene places it'
-    if kind == 'new game+ or difficulty':
-        return 'new game+ or difficulty'
+        return NO_SCENE
+    if kind == NGP:
+        return NGP
+    if any(s in visited for s in scenes):
+        return VISITED
     if story is not None:
-        return f'beyond story {current}' if story > current else 'reached story, not taken'
+        return BEYOND.format(current) if story > current else SKIPPED.format(current)
     if scenes:
-        return 'scene without story value'
-    return 'unknown'
+        return NO_STORY
+    return UNKNOWN
 
 
 class Context:
     """Everything a gate needs, built once (main) or by hand (tests)."""
-    def __init__(self, functions, registry, keys, stories, cutscene_procs, tables=None, loaders=None):
+    def __init__(self, functions, registry, keys, stories, cutscene_procs, tables=None, loaders=None,
+                 scene_area=None):
         self.functions = functions                  # {address: rebuild.Function}
         self.registry = registry                    # {callback address: key text}
         self.keys = keys                            # {key: {'scenes': [...], 'procs': [...], 'name': str}}
@@ -125,6 +154,8 @@ class Context:
         self.cutscene_procs = cutscene_procs        # {proc: cutscene}
         self.tables = tables                        # reach.Tables
         self.loaders = loaders or {}                # {table start: {function addresses that load it}}
+        self.scene_area = scene_area or {}          # {scene: area}
+        self.areas = area_story(stories, self.scene_area)
         self.by_unit = defaultdict(list)
         for callback in registry:
             fn = functions.get(callback)
@@ -142,10 +173,10 @@ class Context:
         if procs and len(cutscenes) and all(p in self.cutscene_procs for p in procs):
             kind = 'cutscene'
         scenes = info.get('scenes', [])
-        story = key_story(scenes, self.stories)
+        story, source = key_story(scenes, self.stories, self.scene_area, self.areas)
         shown = ','.join(str(s) for s in scenes[:6]) + (',...' if len(scenes) > 6 else '')
         value = (f'key {key} {fn.name if fn else callback}; {how}; scenes {shown or "none"}'
-                 + (f'; story {story}' if story is not None else '')
+                 + (f'; story {story} ({source})' if story is not None else '')
                  + (f'; cutscene {",".join(map(str, cutscenes))}' if cutscenes else ''))
         return {'kind': kind, 'value': value, 'key': key, 'scenes': scenes, 'story': story}
 
@@ -169,18 +200,16 @@ class Context:
         fn = self.functions.get(target)
         if fn and fn.category == MENU_CATEGORY:
             return {'kind': 'menu or panel', 'value': fn.unit}
+        unit = (fn.category, fn.unit) if fn else None
+        callbacks = self.by_unit.get(unit, [])
+        if fn and fn.category not in NO_UNIT_RULE and callbacks:
+            gates = [self.key_gate(c, 'same unit') for c in sorted(callbacks)]
+            gates.sort(key=lambda g: (g['story'] is None, g['story'] or 0))
+            return gates[0]
         if klass == 'code-reachable':
-            unit = (fn.category, fn.unit) if fn else None
-            callbacks = self.by_unit.get(unit, [])
-            if fn and fn.category in KIND_BY_CATEGORY and callbacks:
-                gates = [self.key_gate(c, 'same unit') for c in sorted(callbacks)]
-                gates.sort(key=lambda g: (g['story'] is None, g['story'] or 0))
-                return gates[0]
             return {'kind': 'branch in agreed caller', 'value': f'{first_kind} from {names[0] if names else "?"}'}
         if klass == 'data-selected' and self.tables is not None and data_words:
-            word = min(data_words)
-            label = self.tables.name(word)
-            return {'kind': 'table row', 'value': label}
+            return {'kind': 'table row', 'value': self.tables.name(min(data_words))}
         return {'kind': 'unknown', 'value': ''}
 
 
@@ -191,12 +220,14 @@ def table_loaders(code_path, tables, graph):
     out = defaultdict(set)
     for caller, items in refs.items():
         for kind, label in items:
-            if kind != 'load' or not isinstance(label, str):
+            if kind not in ('load', 'word') or not isinstance(label, str):
                 continue
-            match = reach.ADDRESS.search(label)
-            if not match:
+            if label.startswith('0x'):
+                value = int(label, 16)
+            elif match := reach.ADDRESS.search(label):
+                value = int(match[1], 16)
+            else:
                 continue
-            value = int(match[1], 16)
             if value < graph.code_end:
                 continue
             i = bisect_right(tables.starts, value) - 1
@@ -205,10 +236,15 @@ def table_loaders(code_path, tables, graph):
     return out
 
 
-def analyze(result, graph, agreed, ctx, current=CURRENT_STORY):
+def analyze(result, graph, agreed, ctx, current=CURRENT_STORY, dead_rows=(), visited=frozenset()):
     """[(address, row dict)] for every live function of reach.classify's result."""
     import reach
     redges = reverse_edges(graph.edges)
+    ranges = [(s, e) for s, e, *_ in dead_rows]
+
+    def live(word):
+        return not any(s <= word < e for s, e in ranges) and not graph.is_excluded(word)
+    holders = {t for t, where in graph.data_refs.items() if any(live(w) for w in where)}
     rows = []
     for address, (klass, _) in sorted(result.items()):
         if klass not in LIVE:
@@ -217,13 +253,11 @@ def analyze(result, graph, agreed, ctx, current=CURRENT_STORY):
         words = ()
         if klass == 'data-selected':
             # The data-held root of the shortest path from the roots, and its data words.
-            root, chain = address, [address]
-            parent = _root_parent(graph, redges, address)
-            while parent.get(root) is not None:
-                root = parent[root]
-                chain.append(root)
-            path = list(reversed(chain))
-            words = graph.data_refs.get(root, ())
+            root, child = _data_root(graph, redges, address, holders)
+            path = [root]
+            while path[-1] != address:
+                path.append(child[path[-1]])
+            words = sorted(w for w in graph.data_refs.get(root, ()) if live(w))
             caller = None
         gate = ctx.gate(address, klass, path, first, data_words=words)
         depth = len(path) - 1 if caller else None
@@ -235,7 +269,7 @@ def analyze(result, graph, agreed, ctx, current=CURRENT_STORY):
                 gate['value'] += f'; loaded by agreed {graph.names.get(loading[0], "")}'
             elif ctx.loaders.get(start):
                 gate['value'] += f'; loaded by {graph.names.get(min(ctx.loaders[start]), "")} (no agreement)'
-        gate['bucket'] = bucket(gate, current)
+        gate['bucket'] = bucket(gate, current, visited)
         rows.append((address, {'function': ctx.functions[address].name, 'class': klass, 'gate': gate['kind'],
                                'value': gate['value'], 'caller': graph.names.get(caller, '') if caller else '',
                                'depth': '' if depth is None else depth, 'bucket': gate['bucket'],
@@ -243,19 +277,20 @@ def analyze(result, graph, agreed, ctx, current=CURRENT_STORY):
     return rows
 
 
-def _root_parent(graph, redges, target, limit=5000):
-    """{node: caller} of a reverse search from target that stops at data-held functions."""
-    parent = {target: None}
+def _data_root(graph, redges, target, holders=None, limit=5000):
+    """(nearest data-held function above target, {node: the node below it toward target}) of a
+    reverse search; (target, {}) when none is found."""
+    child = {target: None}
     queue = deque([target])
-    while queue and len(parent) < limit:
+    while queue and len(child) < limit:
         node = queue.popleft()
-        if node in graph.data_refs:
-            return parent
+        if node in (graph.data_refs if holders is None else holders):
+            return node, child
         for caller in sorted(redges.get(node, ())):
-            if caller not in parent:
-                parent[caller] = node
+            if caller not in child:
+                child[caller] = node
                 queue.append(caller)
-    return {target: None}
+    return target, {}
 
 
 def summarize(rows, current):
@@ -297,7 +332,25 @@ def build_context(functions, graph):
     stories = scene_story(story.beats())
     tables = reach.Tables(rom=graph.rom)
     loaders = table_loaders(Path('gen/code.s'), tables, graph)
-    return Context(functions, registry, keys, stories, story.cutscene_of(), tables, loaders)
+    scene_area = {scene: area for _, scene, area in story.places().values() if scene is not None and area is not None}
+    return Context(functions, registry, keys, stories, story.cutscene_of(), tables, loaders, scene_area)
+
+
+def visited_scenes(path=ROOT / 'tools' / 'pilot' / 'continuous' / 'chain.json'):
+    """Scenes the continuous playthrough has been in: every segment's from, to and rooms."""
+    import json
+    try:
+        chain = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return set()
+    out = set()
+    for segment in chain.get('segments', []):
+        for end in ('from', 'to'):
+            if isinstance(segment.get(end), dict) and segment[end].get('scene') is not None:
+                out.add(segment[end]['scene'])
+        for room in (segment.get('score') or {}).get('rooms', []):
+            out.add(room[0])
+    return out
 
 
 def main(argv=None):
@@ -311,7 +364,7 @@ def main(argv=None):
     result = reach.classify(functions, graph, ledger_rows, proven, dead_rows, reach.Tables(rom=graph.rom))
     agreed = {a for a, r in ledger_rows.items() if r['rom_agreement_kind'] == 'play'}
     ctx = build_context(functions, graph)
-    rows = analyze(result, graph, agreed, ctx, args.story)
+    rows = analyze(result, graph, agreed, ctx, args.story, dead_rows, visited_scenes())
     print(summarize(rows, args.story))
     if args.tsv:
         with open(args.tsv, 'w') as out:
