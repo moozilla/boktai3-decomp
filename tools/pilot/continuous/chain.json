@@ -1744,6 +1744,75 @@
       },
       "coverage": 4359,
       "at": "2026-12-07T08:18:34.658Z"
+    },
+    {
+      "id": "story-57",
+      "title": "Story 57",
+      "params": {
+        "goal": 57,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "horizon": 80,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 254352,
+      "endFrame": 261595,
+      "startPoll": 254324,
+      "endPoll": 261567,
+      "from": {
+        "scene": 3238,
+        "story": 56,
+        "life": 150
+      },
+      "to": {
+        "scene": 3192,
+        "story": 57,
+        "life": 138,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 7141,
+        "strikes": 25,
+        "connected": 25,
+        "damage": 12,
+        "attackAreaFrames": 44,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3238,
+            0,
+            681
+          ],
+          [
+            3232,
+            12,
+            3424
+          ],
+          [
+            3199,
+            0,
+            1360
+          ],
+          [
+            3192,
+            0,
+            1676
+          ]
+        ]
+      },
+      "playSeconds": 163,
+      "verifySeconds": 8,
+      "verifiedFrom": {
+        "poll": 254324,
+        "port": true
+      },
+      "coverage": 4395,
+      "at": "2026-12-07T08:53:42.940Z"
     }
   ],
   "fullChecks": [
