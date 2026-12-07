@@ -373,6 +373,8 @@ exports.navigate = function* (target, opts = {}) {
       const k = sp.cell.join(',');
       danger.set(k, Math.max(danger.get(k) ?? 0, 40));
     }
+    // Pollen flowers and popbuds fire when the player comes in range: costly cells.
+    for (const k of exports.proximityEmitterCells?.() ?? []) danger.set(k, Math.max(danger.get(k) ?? 0, 40));
     if (opts.avoidEnemies) {
       for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
       for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);

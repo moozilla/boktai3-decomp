@@ -9,8 +9,45 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 346,522 frames from New Game, story 69, scene 3377, life 129 of 170.
+* **Head:** 370,061 frames from New Game, story 73, scene 3413, life 93 of 180.
+* **Full replay:** `continuous.mjs verify` replayed the whole movie from power-on through
+  370,061 and compared port and ROM at every input poll (370,033 polls): match, 356 s, chained
+  ROM state same (chain.json fullChecks). Stories 70, 71 and 73 are inside it.
   `node tools/pilot/continuous.mjs status`.
+* **Story 70 kept** (`story-70`, `GOAL=70 beat.mjs`): 346,522 -> 356,879, 3377 -> 3386 ->
+  3391 (lift at CD42) -> 3395 -> 3400 -> 3413. Damage 18, all in 3386 (6,880 frames: 9 on a
+  blind walk-on after three dangers with no foe near, 9 in ghoul fights; room budget 20), 0 in
+  3400 (the navigator now routes round its two popbuds' trigger range). No life gain, no
+  item. **Max life 170 -> 180** at 346,934: advance spent a level-up's two stat points.
+  Checkpoint replay matched every poll (346,494 -> 356,851).
+* **Story 71 kept** (`story-71`, `GOAL=71 beat.mjs`): 356,879 -> 360,266, 3413 -> 3616 ->
+  3422, 0 damage, no life gain, no item; checkpoint match. 3413's talk to proc 40190 used
+  about 1,300 frames with no lines (a candidate for the dialogue-waste lane).
+* **Next: story 73** (no 72 in story.py). `GOAL=72 beat.mjs` was rejected: 40 rooms between
+  3413 and 3400 with no progress. Read: 73 is proc 3419, the completion script of the third
+  hit switch in 3413 (proc 3416 -> proc_1090 -> `HitSwitch_AddFromScript`, at (3072,2560),
+  (2304,2304), (2816,1792)); `HitSwitch_ReceiveCollision` counts only reaction flag 0x20, the
+  Earth lens (lens 5), in a chest in 3425 behind blocks (as the Autopilot found:
+  notes/autopilot-continuous_2026-11-26.md). `advance` has no hit-switch step. New segment
+  `tools/pilot/continuous/earth-switches.mjs`: CD23 to 3425, collect, advance to 3413, hit
+  the open switches with the lens. Prediction: lib.collect plans the pushes and takes the
+  lens; three switch completions set 73. **Confirmed** on the first run (story 73), but
+  rejected on `connected 0/15 strikes`: lens shots at switches were never credited. The
+  strike counter now credits a player attack that raises a switch's hitCount (the hook on
+  `HitSwitch_ReceiveCollision`, like quest barriers and cannon slots), and the segment fires
+  only the hits still needed.
+* **Story 73 kept** (`earth-switches-73`): 360,266 -> 370,061, 3422 -> 3425 (Earth lens,
+  4,297 frames with the block pushes) -> 3422 -> 3616 -> 3413 (three switches, 3 hits each).
+  12 strikes, 9 connected. Damage 18, all in 3413 (room budget 20 of 180), source not traced.
+  No life gain, no item use. Checkpoint match.
+* **Next: story 74** (proc 3283 in 3457, cutscene 33). The Autopilot's route from 3413 was
+  3431, 3436, 3629, 3441, 3457; 3413's CD24 to 3431 had "no path" for advance before the
+  switches were done (the third switch's completion raises a cell). `GOAL=74 beat.mjs`
+  reached story 74 in 3457 at about 374,000 with 0 damage, but was rejected on the standard:
+  **3441 attack area 123/518 frames** (limit 8%). Retry with `NEAR=400` (prediction: stopping
+  to fight earlier keeps Django out of the attack areas) also failed: 144/1,073 (13%), one
+  fight, no damage. Next: read what 3441's attack areas are (log `observe().hazards` owners
+  and callbacks on each in-danger frame, as probe b3400b did for 3400) before a third try.
 * **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
   343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
   cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
@@ -37,8 +74,15 @@ every input poll.
   outside the accounting): A stayed held through navigate's dialogue handling, so
   advanceText's taps had no edge and each page waited 20 x 900 frames. In the kept legs this
   is 3124's 20,815 frames (leg 1) and 6201's 18,950 (leg 3): about 36,000 frames that a replay
-  of legs 1-3 with the fix would save. Not redone yet (it means replaying legs 1 to 3 and the
-  purification again, about 40 minutes).
+  of legs 1-3 with the fix would save. **Left for a later lane. How to redo:** every segment
+  after story-57 depends on the movie before it, so drop `escort-leg-1` and everything after it
+  from chain.json (keep the dropped entries in a note, as `build/pilot/i/drop58.py` did for
+  story-58), restore `tools/portcov/recipes/pilot-continuous.json` to the 261,595-frame head
+  (git history: the recipe at the story-57 commit), then replay in order: `LEG=1`, `LEG=2`,
+  `LEG=3 ... escort.mjs`, `VERIFY=power-on ... purify.mjs`, `bike.mjs`, `DOORS=CD23 GOAL=67
+  doors.mjs`, `VERIFY=power-on GOAL=69 beat.mjs` (both sensor changes need the power-on
+  check). Rooms decided by trial may pick differently; check each keep's damage again. About
+  an hour of wall time; it saves about 36,000 frames (10 game minutes).
 * **Leg 3 kept** (`escort-leg-3`): 300,022 -> 325,304, 3011's ring -> 2984 -> 2973 -> 2969 ->
   2961 -> 6201's trap, story 59. Damage budget 19 a room; damage 9, all in 2973 (plain pull
   88, rush pull 9 kept; fight-first 9; guards 700 and 1,200 failed). 2969: plain pull 12, rush
@@ -60,11 +104,20 @@ every input poll.
   cannot be crossed under the clock; 3219 can" below. Clock left at 3107's ring: 10,010.
   The dropped segment's last max-life level-up (160 -> 170 at 276,773) is not in the new
   timeline.
-* **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
-  life-gain accounting), 261,595 frames (the story-57 head, before leg 1), and **325,304
-  frames, the story-59 head** (match at every poll, chained ROM state the same, 309 s). The
-  purification's check replayed all 332,510 frames from power-on and compared its own polls,
-  so every poll to the current head has been compared on a replay from power-on.
+* **Full power-on replays:** **346,522 frames, the current head: port and ROM compared at
+  every one of the 346,494 input polls from power-on, all match**, chained ROM state the same,
+  328 s (`continuous.mjs verify`, recorded in chain.json `fullChecks`). Earlier: 325,304 (the
+  story-59 head), 261,595 (the story-57 head), and 297,593 twice on the replaced story-58
+  timeline (restored in `fullChecks` from e9b71ad6d6 and marked `superseded`; `sinceFull`
+  skips superseded checks). An earlier version of this hand-off said every poll had been
+  compared from power-on after the purification; that was wrong for the coffin-bike and
+  story-67 polls (checkpoint checks only) until this replay.
+* **What is stored and what was only observed.** The escort legs' per-room figures (room
+  entries with the clock left, every `escortRoom` trial with frames, damage and life drop, the
+  kept pick, ring arrivals) are now stored with each leg in chain.json (`trials.rows`, taken
+  from the kept runs' logs). The clock and trial figures quoted elsewhere in this note for the
+  dropped story-58 timeline, the 3177 probes and the other probes (pd*, r3391*, b3400) were
+  observed during the runs and are not stored; their logs were temporary.
 * **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
   +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
   bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
@@ -88,8 +141,23 @@ every input poll.
      failed. 3386's clear went into a loop of `danger` stops with nothing near (life 129 ->
      123). After 20 minutes of wall time and no new frame logged for 10, at about 357,000, it was
      stopped.
-  The fix to aim at: let the walk guard see bats (swoop contact) in 3400, or fight them first
-  in that room only.
+  4. Why the guard missed the bats: they are category 18 fliers at y 732 against Django's 512,
+     and `close` kept only foes within 128 in y. Now 240 (less than one terrain level). Probe
+     b3400 confirmed the bats; but with 240 the run was identical (walkHit 27, foes []), so
+     prediction 1 (the bats) failed.
+  5. Probe b3400b/c logged the hit: three colliders of power 27 at y 640,
+     `TimedSpriteEffect_OnColliderContact`, owned by slots of a `ProjectilePool_Update` task
+     (probe b3400e). Prediction 2 (Ivy-named callback) and 3 (pollen flowers) failed; back to
+     the code: the pool's emitter is a **popbud** (`ProjectileEmitter_WaitForPlayerApproach`,
+     a 180-frame volley when Django comes within nearRadiusSquared, default 768). Popbuds have
+     no enemy category, so neither `foes` nor the hazard scan sees them before they fire.
+  6. General fix: `proximityEmitterCells` (tools/autopilot/lib/floor-traps.js) lists the
+     trigger cells of live popbuds and pollen flowers; the navigator gives them cost 40.
+     Probe b3400f (prediction 5: the route goes round and takes no volley): 2 popbuds, the
+     walk reached CD25 and 3413 with no hit. Confirmed.
+  7. 3386's stuck CLEAR run: `advance`'s walk loop got `danger` from the trial with no foe
+     near and answered each with a 90-frame `clearRoom` that has nothing to fight, 16 legs
+     over. Now after three such blind dangers in a row it walks on unguarded.
 
 ## The Count's purification (story 59 to 64), read from the game and probed
 

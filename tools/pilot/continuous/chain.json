@@ -2101,7 +2101,294 @@
         "port": true
       },
       "coverage": 4422,
-      "at": "2026-12-07T13:57:24.757Z"
+      "at": "2026-12-07T13:57:24.757Z",
+      "trials": {
+        "note": "stderr of the kept run (tools/pilot/continuous/escort.mjs log lines): room entries with the escort clock left (frames), every trial of escortRoom with its result, the kept pick, ring arrivals. A trial row's frame is the frame its trial ended before the rewind.",
+        "rows": [
+          {
+            "frame": 261955,
+            "trial": 3192,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 270,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 261955,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 270,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 261955,
+            "ringDone": true,
+            "clock": 0
+          },
+          {
+            "frame": 263617,
+            "enter": 3192,
+            "clock": 0,
+            "life": 138
+          },
+          {
+            "frame": 264195,
+            "trial": 3192,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 578,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17696
+          },
+          {
+            "frame": 264195,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 578,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17696
+          },
+          {
+            "frame": 264395,
+            "enter": 3219,
+            "clock": 17584,
+            "life": 138
+          },
+          {
+            "frame": 264997,
+            "trial": 3219,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 602,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16994
+          },
+          {
+            "frame": 264997,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 602,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16994
+          },
+          {
+            "frame": 265197,
+            "enter": 3148,
+            "clock": 16882,
+            "life": 138
+          },
+          {
+            "frame": 266512,
+            "trial": 3148,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 1315,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 15589
+          },
+          {
+            "frame": 266512,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 1315,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 15589
+          },
+          {
+            "frame": 266612,
+            "enter": 3141,
+            "clock": 15567,
+            "life": 138
+          },
+          {
+            "frame": 267064,
+            "trial": 3141,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 452,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 15128
+          },
+          {
+            "frame": 267064,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 452,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 15128
+          },
+          {
+            "frame": 267263,
+            "enter": 3124,
+            "clock": 15016,
+            "life": 138
+          },
+          {
+            "frame": 287305,
+            "trial": 3124,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 20042,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 13135
+          },
+          {
+            "frame": 287305,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 20042,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 13135
+          },
+          {
+            "frame": 288082,
+            "enter": 3112,
+            "clock": 13023,
+            "life": 138
+          },
+          {
+            "frame": 291455,
+            "trial": 3112,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 3373,
+            "damage": 138,
+            "lifeDrop": 138,
+            "clock": 9650
+          },
+          {
+            "frame": 292693,
+            "trial": 3112,
+            "wait": 0,
+            "fight": 0,
+            "stage": 0,
+            "rush": true,
+            "ok": true,
+            "frames": 4611,
+            "damage": 138,
+            "lifeDrop": 18,
+            "clock": 10862
+          },
+          {
+            "frame": 291488,
+            "trial": 3112,
+            "wait": 0,
+            "fight": 300,
+            "stage": 0,
+            "ok": true,
+            "frames": 3406,
+            "damage": 10,
+            "lifeDrop": 10,
+            "clock": 9634
+          },
+          {
+            "frame": 291090,
+            "trial": 3112,
+            "wait": 0,
+            "fight": 0,
+            "guard": 700,
+            "ok": true,
+            "frames": 3008,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 10032
+          },
+          {
+            "frame": 291090,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0,
+              "guard": 700
+            },
+            "ok": true,
+            "frames": 3008,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 10032
+          },
+          {
+            "frame": 291195,
+            "enter": 3107,
+            "clock": 10010,
+            "life": 138
+          },
+          {
+            "frame": 291426,
+            "trial": 3107,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 231,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 291426,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 231,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 291426,
+            "ringDone": true,
+            "clock": 0
+          }
+        ]
+      }
     },
     {
       "id": "escort-leg-2",
@@ -2180,7 +2467,268 @@
         "port": true
       },
       "coverage": 4423,
-      "at": "2026-12-07T14:05:48.682Z"
+      "at": "2026-12-07T14:05:48.682Z",
+      "trials": {
+        "note": "stderr of the kept run (tools/pilot/continuous/escort.mjs log lines): room entries with the escort clock left (frames), every trial of escortRoom with its result, the kept pick, ring arrivals. A trial row's frame is the frame its trial ended before the rewind.",
+        "rows": [
+          {
+            "frame": 291537,
+            "enter": 3107,
+            "clock": 0,
+            "life": 138
+          },
+          {
+            "frame": 291701,
+            "trial": 3107,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 164,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17943
+          },
+          {
+            "frame": 291701,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 164,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17943
+          },
+          {
+            "frame": 291799,
+            "enter": 3095,
+            "clock": 17921,
+            "life": 138
+          },
+          {
+            "frame": 292367,
+            "trial": 3095,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 568,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17366
+          },
+          {
+            "frame": 292367,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 568,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17366
+          },
+          {
+            "frame": 292566,
+            "enter": 3091,
+            "clock": 17254,
+            "life": 138
+          },
+          {
+            "frame": 293080,
+            "trial": 3091,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 514,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16767
+          },
+          {
+            "frame": 293080,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 514,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16767
+          },
+          {
+            "frame": 293175,
+            "enter": 3035,
+            "clock": 16745,
+            "life": 138
+          },
+          {
+            "frame": 293826,
+            "trial": 3035,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 651,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16116
+          },
+          {
+            "frame": 293826,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 651,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 16116
+          },
+          {
+            "frame": 293926,
+            "enter": 3028,
+            "clock": 16094,
+            "life": 138
+          },
+          {
+            "frame": 296232,
+            "trial": 3028,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 2306,
+            "damage": 138,
+            "lifeDrop": 18,
+            "clock": 16116
+          },
+          {
+            "frame": 298757,
+            "trial": 3028,
+            "wait": 0,
+            "fight": 0,
+            "stage": 0,
+            "rush": true,
+            "ok": true,
+            "frames": 4831,
+            "damage": 33,
+            "lifeDrop": 33,
+            "clock": 11280
+          },
+          {
+            "frame": 297226,
+            "trial": 3028,
+            "wait": 0,
+            "fight": 300,
+            "stage": 0,
+            "ok": true,
+            "frames": 3300,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12811
+          },
+          {
+            "frame": 297226,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 300,
+              "stage": 0
+            },
+            "ok": true,
+            "frames": 3300,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12811
+          },
+          {
+            "frame": 297331,
+            "enter": 3016,
+            "clock": 12789,
+            "life": 138
+          },
+          {
+            "frame": 298597,
+            "trial": 3016,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 1266,
+            "damage": 3,
+            "lifeDrop": 3,
+            "clock": 11535
+          },
+          {
+            "frame": 299590,
+            "trial": 3016,
+            "wait": 0,
+            "fight": 0,
+            "stage": 0,
+            "rush": true,
+            "ok": true,
+            "frames": 2259,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 10547
+          },
+          {
+            "frame": 299590,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0,
+              "stage": 0,
+              "rush": true
+            },
+            "ok": true,
+            "frames": 2259,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 10547
+          },
+          {
+            "frame": 299695,
+            "enter": 3011,
+            "clock": 10525,
+            "life": 138
+          },
+          {
+            "frame": 300022,
+            "trial": 3011,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 327,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 300022,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 327,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 0
+          },
+          {
+            "frame": 300022,
+            "ringDone": true,
+            "clock": 0
+          }
+        ]
+      }
     },
     {
       "id": "escort-leg-3",
@@ -2254,7 +2802,262 @@
         "port": true
       },
       "coverage": 4461,
-      "at": "2026-12-07T14:29:36.379Z"
+      "at": "2026-12-07T14:29:36.379Z",
+      "trials": {
+        "note": "stderr of the kept run (tools/pilot/continuous/escort.mjs log lines): room entries with the escort clock left (frames), every trial of escortRoom with its result, the kept pick, ring arrivals. A trial row's frame is the frame its trial ended before the rewind.",
+        "rows": [
+          {
+            "frame": 300133,
+            "enter": 3011,
+            "clock": 0,
+            "life": 138
+          },
+          {
+            "frame": 300419,
+            "trial": 3011,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 286,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17836
+          },
+          {
+            "frame": 300419,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 286,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17836
+          },
+          {
+            "frame": 300517,
+            "enter": 2984,
+            "clock": 17814,
+            "life": 138
+          },
+          {
+            "frame": 300836,
+            "trial": 2984,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 319,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17519
+          },
+          {
+            "frame": 300836,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 319,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 17519
+          },
+          {
+            "frame": 300934,
+            "enter": 2973,
+            "clock": 17497,
+            "life": 138
+          },
+          {
+            "frame": 304353,
+            "trial": 2973,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 3419,
+            "damage": 88,
+            "lifeDrop": 88,
+            "clock": 14091
+          },
+          {
+            "frame": 303439,
+            "trial": 2973,
+            "wait": 0,
+            "fight": 0,
+            "stage": 0,
+            "rush": true,
+            "ok": true,
+            "frames": 2505,
+            "damage": 9,
+            "lifeDrop": 9,
+            "clock": 15005
+          },
+          {
+            "frame": 303439,
+            "trial": 2973,
+            "wait": 0,
+            "fight": 300,
+            "stage": 0,
+            "ok": true,
+            "frames": 2505,
+            "damage": 9,
+            "lifeDrop": 9,
+            "clock": 15005
+          },
+          {
+            "frame": 306960,
+            "trial": 2973,
+            "wait": 0,
+            "fight": 0,
+            "guard": 700,
+            "ok": false,
+            "frames": 6026,
+            "damage": 9,
+            "lifeDrop": 9,
+            "clock": 11471
+          },
+          {
+            "frame": 306954,
+            "trial": 2973,
+            "wait": 0,
+            "fight": 0,
+            "guard": 1200,
+            "ok": false,
+            "frames": 6020,
+            "damage": 36,
+            "lifeDrop": 36,
+            "clock": 11477
+          },
+          {
+            "frame": 303439,
+            "kept": 2973,
+            "pick": {
+              "wait": 0,
+              "fight": 0,
+              "stage": 0,
+              "rush": true
+            },
+            "ok": true,
+            "frames": 2505,
+            "damage": 9,
+            "lifeDrop": 9,
+            "clock": 15005,
+            "predicted": {
+              "frames": 2505,
+              "damage": 9
+            }
+          },
+          {
+            "frame": 303638,
+            "enter": 2969,
+            "clock": 14893,
+            "life": 129
+          },
+          {
+            "frame": 305423,
+            "trial": 2969,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 1785,
+            "damage": 12,
+            "lifeDrop": 12,
+            "clock": 13130
+          },
+          {
+            "frame": 305781,
+            "trial": 2969,
+            "wait": 0,
+            "fight": 0,
+            "stage": 0,
+            "rush": true,
+            "ok": true,
+            "frames": 2143,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12772
+          },
+          {
+            "frame": 305781,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0,
+              "stage": 0,
+              "rush": true
+            },
+            "ok": true,
+            "frames": 2143,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12772
+          },
+          {
+            "frame": 305881,
+            "enter": 2961,
+            "clock": 12750,
+            "life": 129
+          },
+          {
+            "frame": 306347,
+            "trial": 2961,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 466,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12301
+          },
+          {
+            "frame": 306347,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 466,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12301
+          },
+          {
+            "frame": 306452,
+            "enter": 6201,
+            "clock": 12279,
+            "life": 129
+          },
+          {
+            "frame": 324709,
+            "trial": 6201,
+            "wait": 0,
+            "fight": 0,
+            "ok": true,
+            "frames": 18257,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12090
+          },
+          {
+            "frame": 324709,
+            "kept": "trial",
+            "pick": {
+              "wait": 0,
+              "fight": 0
+            },
+            "ok": true,
+            "frames": 18257,
+            "damage": 0,
+            "lifeDrop": 0,
+            "clock": 12090
+          }
+        ]
+      }
     },
     {
       "id": "purify-count",
@@ -2461,6 +3264,216 @@
       "verifiedFrom": "power-on",
       "coverage": 4676,
       "at": "2026-12-07T15:12:41.355Z"
+    },
+    {
+      "id": "story-70",
+      "title": "Story 70",
+      "params": {
+        "goal": 70,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 346522,
+      "endFrame": 356879,
+      "startPoll": 346494,
+      "endPoll": 356851,
+      "from": {
+        "scene": 3377,
+        "story": 69,
+        "life": 129
+      },
+      "to": {
+        "scene": 3413,
+        "story": 70,
+        "life": 111,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 10247,
+        "strikes": 21,
+        "connected": 21,
+        "damage": 18,
+        "attackAreaFrames": 39,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3377,
+            0,
+            963
+          ],
+          [
+            3386,
+            18,
+            6880
+          ],
+          [
+            3391,
+            0,
+            497
+          ],
+          [
+            3395,
+            0,
+            445
+          ],
+          [
+            3400,
+            0,
+            423
+          ],
+          [
+            3413,
+            0,
+            1039
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 307,
+      "verifySeconds": 11,
+      "verifiedFrom": {
+        "poll": 346494,
+        "port": true
+      },
+      "coverage": 4713,
+      "at": "2026-12-07T16:31:15.227Z"
+    },
+    {
+      "id": "story-71",
+      "title": "Story 71",
+      "params": {
+        "goal": 71,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 356879,
+      "endFrame": 360266,
+      "startPoll": 356851,
+      "endPoll": 360238,
+      "from": {
+        "scene": 3413,
+        "story": 70,
+        "life": 111
+      },
+      "to": {
+        "scene": 3422,
+        "story": 71,
+        "life": 111,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 3289,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3413,
+            0,
+            1987
+          ],
+          [
+            3616,
+            0,
+            234
+          ],
+          [
+            3422,
+            0,
+            1068
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 28,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 356851,
+        "port": true
+      },
+      "coverage": 4740,
+      "at": "2026-12-07T16:32:07.938Z"
+    },
+    {
+      "id": "earth-switches-73",
+      "title": "Earth lens and the 3413 hit switches (story 73)",
+      "params": {
+        "route": [
+          "CD23"
+        ]
+      },
+      "startFrame": 360266,
+      "endFrame": 370061,
+      "startPoll": 360238,
+      "endPoll": 370033,
+      "from": {
+        "scene": 3422,
+        "story": 71,
+        "life": 111
+      },
+      "to": {
+        "scene": 3413,
+        "story": 73,
+        "life": 93,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 9689,
+        "strikes": 12,
+        "connected": 9,
+        "damage": 18,
+        "attackAreaFrames": 4,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3422,
+            0,
+            507
+          ],
+          [
+            3425,
+            0,
+            4297
+          ],
+          [
+            3422,
+            0,
+            617
+          ],
+          [
+            3616,
+            0,
+            235
+          ],
+          [
+            3413,
+            18,
+            4033
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 85,
+      "verifySeconds": 10,
+      "verifiedFrom": {
+        "poll": 360238,
+        "port": true
+      },
+      "coverage": 4754,
+      "at": "2026-12-07T16:38:57.825Z"
     }
   ],
   "fullChecks": [
@@ -2497,6 +3510,24 @@
       "chainedRomState": "none"
     },
     {
+      "poll": 297565,
+      "frame": 297593,
+      "match": true,
+      "seconds": 289,
+      "at": "2026-12-07T12:45:55.507Z",
+      "chainedRomState": "none",
+      "superseded": "the movie past frame 261,595 was replaced (story-58 dropped for escort-leg-1); this check covers the old timeline"
+    },
+    {
+      "poll": 297565,
+      "frame": 297593,
+      "match": true,
+      "seconds": 287,
+      "at": "2026-12-07T13:09:27.616Z",
+      "chainedRomState": "same",
+      "superseded": "the movie past frame 261,595 was replaced (story-58 dropped for escort-leg-1); this check covers the old timeline"
+    },
+    {
       "poll": 261567,
       "frame": 261595,
       "match": true,
@@ -2510,6 +3541,22 @@
       "match": true,
       "seconds": 309,
       "at": "2026-12-07T14:35:04.659Z",
+      "chainedRomState": "same"
+    },
+    {
+      "poll": 346494,
+      "frame": 346522,
+      "match": true,
+      "seconds": 328,
+      "at": "2026-12-07T16:01:19.398Z",
+      "chainedRomState": "same"
+    },
+    {
+      "poll": 370033,
+      "frame": 370061,
+      "match": true,
+      "seconds": 356,
+      "at": "2026-12-07T16:45:10.033Z",
       "chainedRomState": "same"
     }
   ]
