@@ -13,6 +13,7 @@ const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B 
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
+const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
@@ -350,6 +351,28 @@ export const sceneObservers = {
     scene,
     { name: 'slot0Callback', base: BIKE_SPREAD_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
     { name: 'slot0Lifetime', base: BIKE_SPREAD_POOL, offset: 0xe4, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // The Mine pool (ParticleBurstManager: six BurstEntry at +0x18, stride 0xd8, frame +0x528), read
+  // through the pool pointer so both engines report zeros before the pool exists. Entry 0: update
+  // +0, collider callback +0x40, sprite flags +0x60, fall velocity +0xb4, y offset +0xc0, duration
+  // +0xc8, active/entered +0xca/+0xcb, key +0xcc, blink timer/state +0xce/+0xcf, blink value
+  // +0xd0. The scene debris pool (gDebrisPool 020004c4, SceneDebris stride 0x20 at +0x18:
+  // active +0x19, timer +0x14) receives the scatter burst. The rider's ActorStats sit at
+  // 0200af1c in this save's ride: value +0x58 and ability.remaining +0x314+0x16.
+  'coffin-bike-mine-v2': [
+    scene,
+    ...[['entry0Update', 0x18, 4], ['entry0ColliderCallback', 0x58, 4], ['entry0Flags', 0x78, 4],
+      ['entry0FallVelocity', 0xcc, -4], ['entry0YOffset', 0xd8, -4], ['entry0Duration', 0xe0, 2],
+      ['entry0Active', 0xe2, 1], ['entry0Entered', 0xe3, 1], ['entry0Id', 0xe4, 2],
+      ['entry0Timer', 0xe6, 1], ['entry0State', 0xe7, 1], ['entry0Blink', 0xe8, 4],
+      ['entry1Update', 0xf0, 4], ['entry1Id', 0x1bc, 2], ['entry2Flags', 0x228, 4], ['frame', 0x528, 4],
+    ].map(([name, at, size]) => ({ name, chain: [BIKE_MINE_POOL, at], bytes: Math.abs(size),
+      read: size < 0 ? 'readInt32LE' : { 1: 'readUInt8', 2: 'readUInt16LE', 4: 'readUInt32LE' }[size] })),
+    ...[['debris0Active', 0x31, 1], ['debris2Active', 0x71, 1], ['debris3Active', 0x91, 1], ['debris0Timer', 0x2c, 4]]
+      .map(([name, at, size]) => ({ name, chain: [DEBRIS_POOL, at], bytes: size,
+        read: size === 1 ? 'readUInt8' : 'readUInt32LE' })),
+    { name: 'riderValue', at: 0x0200af74, bytes: 2, read: 'readInt16LE' },
+    { name: 'abilityRemaining', at: 0x0200b244, bytes: 2, read: 'readUInt16LE' },
   ],
   // The Spread pair pool (FollowingSpriteManager: entries at +0x18, stride 0xdc, frame +0x1d0),
   // read through the pool pointer so both engines report zeros before the pool exists. Entry 0:
