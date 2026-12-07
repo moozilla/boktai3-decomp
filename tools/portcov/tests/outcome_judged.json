@@ -179,10 +179,10 @@
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
-   "blob": "0e5e0af7e87e304d0568d8f0f866d1a327a60d92",
-   "content": "df0df1a857983baefa768fb06201eb5cda71eb7c1ac6c8b86fe6a66211f80fe2",
-   "reason": "Room changes and life 220 to 200 by play.",
-   "verdict": "pass"
+   "blob": "6696328278f1cffd267444ce5f4d07f555e1a7b3",
+   "content": "8f11c937efcb0cbd6370e67b287872430a7f1dcfaadd0fc7787cc1d4de07653b",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0029 (no solarBaseline; keys, time, solar sensor and the recorded lag VBlank schedule only, no memory writes). The recipe has no outcome block; its expectedOutcome now has two rows: scene 3865 story 95 life 220 at 1358, scene 3923 story 96 life 200 at 7506. The room travel and the 20 life lost are play-caused, but the actor rows of the old blob (the room enemies with their HP) were dropped, so nothing ties the life loss or anything else to the bomber's functions; any hit on the way would give the same rows.",
+   "verdict": "weak"
   },
   "reachability-accessory-shop-transactions": {
    "blob": "7636a280b7bcf69f38b607b5b5265d8120e14058",
