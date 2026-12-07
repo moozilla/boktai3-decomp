@@ -37,8 +37,15 @@ every input poll.
   outside the accounting): A stayed held through navigate's dialogue handling, so
   advanceText's taps had no edge and each page waited 20 x 900 frames. In the kept legs this
   is 3124's 20,815 frames (leg 1) and 6201's 18,950 (leg 3): about 36,000 frames that a replay
-  of legs 1-3 with the fix would save. Not redone yet (it means replaying legs 1 to 3 and the
-  purification again, about 40 minutes).
+  of legs 1-3 with the fix would save. **Left for a later lane. How to redo:** every segment
+  after story-57 depends on the movie before it, so drop `escort-leg-1` and everything after it
+  from chain.json (keep the dropped entries in a note, as `build/pilot/i/drop58.py` did for
+  story-58), restore `tools/portcov/recipes/pilot-continuous.json` to the 261,595-frame head
+  (git history: the recipe at the story-57 commit), then replay in order: `LEG=1`, `LEG=2`,
+  `LEG=3 ... escort.mjs`, `VERIFY=power-on ... purify.mjs`, `bike.mjs`, `DOORS=CD23 GOAL=67
+  doors.mjs`, `VERIFY=power-on GOAL=69 beat.mjs` (both sensor changes need the power-on
+  check). Rooms decided by trial may pick differently; check each keep's damage again. About
+  an hour of wall time; it saves about 36,000 frames (10 game minutes).
 * **Leg 3 kept** (`escort-leg-3`): 300,022 -> 325,304, 3011's ring -> 2984 -> 2973 -> 2969 ->
   2961 -> 6201's trap, story 59. Damage budget 19 a room; damage 9, all in 2973 (plain pull
   88, rush pull 9 kept; fight-first 9; guards 700 and 1,200 failed). 2969: plain pull 12, rush
@@ -60,11 +67,20 @@ every input poll.
   cannot be crossed under the clock; 3219 can" below. Clock left at 3107's ring: 10,010.
   The dropped segment's last max-life level-up (160 -> 170 at 276,773) is not in the new
   timeline.
-* **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
-  life-gain accounting), 261,595 frames (the story-57 head, before leg 1), and **325,304
-  frames, the story-59 head** (match at every poll, chained ROM state the same, 309 s). The
-  purification's check replayed all 332,510 frames from power-on and compared its own polls,
-  so every poll to the current head has been compared on a replay from power-on.
+* **Full power-on replays:** **346,522 frames, the current head: port and ROM compared at
+  every one of the 346,494 input polls from power-on, all match**, chained ROM state the same,
+  328 s (`continuous.mjs verify`, recorded in chain.json `fullChecks`). Earlier: 325,304 (the
+  story-59 head), 261,595 (the story-57 head), and 297,593 twice on the replaced story-58
+  timeline (restored in `fullChecks` from e9b71ad6d6 and marked `superseded`; `sinceFull`
+  skips superseded checks). An earlier version of this hand-off said every poll had been
+  compared from power-on after the purification; that was wrong for the coffin-bike and
+  story-67 polls (checkpoint checks only) until this replay.
+* **What is stored and what was only observed.** The escort legs' per-room figures (room
+  entries with the clock left, every `escortRoom` trial with frames, damage and life drop, the
+  kept pick, ring arrivals) are now stored with each leg in chain.json (`trials.rows`, taken
+  from the kept runs' logs). The clock and trial figures quoted elsewhere in this note for the
+  dropped story-58 timeline, the 3177 probes and the other probes (pd*, r3391*, b3400) were
+  observed during the runs and are not stored; their logs were temporary.
 * **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
   +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
   bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
