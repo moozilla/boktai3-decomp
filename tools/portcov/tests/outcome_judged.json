@@ -44,10 +44,10 @@
    "verdict": "weak"
   },
   "lane9-clock-doll-sunday": {
-   "blob": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
-   "content": "509e0d152d9a55d88d8621c3464c9d738fa5d68b56841a02199bfcacfbdb4aeb",
-   "reason": "Re-review 2026-12-07 (wk-rereview): The weekday it shows (0) equals the script local before the inspect; a Clock_GetWeekdayFromScript that wrote nothing gives identical samples. The message-script change only shows the doll was inspected.",
-   "verdict": "fail"
+   "blob": "1b961df3d421ea3f9cacf91313430d3b8d0b65b0",
+   "content": "fd0860ad5ee8efdf3666b6653f6afb6a48118b73a30b9016970c25c9f0c46a6e",
+   "reason": "Re-review 3 2026-12-07 (wk-rereview3): clock-doll-weekday-v2, running RTC from Saturday 2025-11-15 23:59:10. The script local Clock_GetWeekdayFromScript writes goes 0 -> 6 at the first inspect (2134, gSunClock weekday 6), gSunClock rolls to weekday 0 at 00:00:00 (2998), and the second inspect writes 0 over the 6 (3142). A no-op leaves 0 at 2134 and 6 at 3142; a constant cannot give both. Ordinary play: the player sets no state, only plays at 23:59 with the clock running (as on hardware); the lag VBlank schedule is the ROM's and is re-recorded and compared on every check (same boot pattern as staged-npc-story-route-clock). Not shown: a distinct Sunday message (table stays 0x08E01F2A).",
+   "verdict": "pass"
   },
   "lane9-eeprom-save": {
    "blob": null,
@@ -92,10 +92,10 @@
    "verdict": "pass"
   },
   "lane9-stop-return": {
-   "blob": "f5d22e75f184343ad83db86d0ce18d65742f392b",
-   "content": "e5911ee34b1eec494877e4bd6a5d51c4878ed97488980882d956de6d079f443a",
-   "reason": "Re-review 2026-12-07 (wk-rereview): pause-sleep-v1 shows SelectionPanel_ProcessChoice (callback -> WaitThenSleep) and SelectionPanel_WaitThenSleep (delay to 119, callback back, cooldown 30) but nothing of Power_EnterSleep: the cooldown is set before the call, and its effects (forced blank and KEYCNT, both restored, the BIOS Stop, gSleepResumePending -> SunClock_Refresh) are not sampled. Power_EnterSleep as an empty function gives identical samples.",
-   "verdict": "fail"
+   "blob": "e12c735edc6b28dafa6d255b91c369f300b621d6",
+   "content": "cac292a64682e02e6d5223236d3eb41186b8bc1dc5fcfd5fa369ffc55675f09f",
+   "reason": "Re-review 3 2026-12-07 (wk-rereview3): pause-sleep-v2. SelectionPanel_ProcessChoice: callback is WaitThenSleep at 2114, and ProcessChoice (choice 1) is its only setter. SelectionPanel_WaitThenSleep: delay counts to 119 at 2114, then at 2115 the callback goes back to BeginSleepPrompt, the delay resets and the cooldown is 30. Power_EnterSleep: gSleepResumePending is 0 at 2114, 1 at 2115, 0 at 2116 (SceneLifecycle_UpdateTask consumes it). The other writers do not fit: no save read or write at 2115, and SunClock_TickFrame sets it once per game minute, which needs 3600 frames after Clock_SyncFromRtc (fixed RTC 12:00:00, seconds 0); the whole recipe is about 2,160 frames. An empty Power_EnterSleep leaves 0 at 2115. Not shown: forced blank, KEYCNT and the BIOS Stop, all undone before it returns.",
+   "verdict": "pass"
   },
   "monster-book-bestiary": {
    "blob": null,
@@ -218,9 +218,9 @@
    "verdict": "pass"
   },
   "reachability-screamer-defeat": {
-   "blob": "e0b6896a0a53fdc36b04219637f82809167b4f6b",
-   "content": "f905c6d8608a63f357b4ebf78297557fc64e8e0a366530105aad37b29ffc2e07",
-   "reason": "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples.",
+   "blob": "6925f92c8abe2731392ecccf76d61d4466bf463e",
+   "content": "e8945eac6ab658dcbf76379666e3ca8f97347be3f205b497be300bd97472384c",
+   "reason": "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live.",
    "verdict": "fail"
   },
   "reachability-trinity-piledriver": {
