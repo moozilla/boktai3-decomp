@@ -330,5 +330,31 @@ class TerrainDataTests(unittest.TestCase):
         self.assertFalse([text for sections, text in found if sections & {'nav', 'all'}])
 
 
+class CueVariableTests(unittest.TestCase):
+    """wk-dead4: every script write that may touch r700[0x2b0..0x2b1] is found."""
+
+    def scan(self, *texts):
+        blocks = [('proc slot 1', [(1, t) for t in texts])]
+        with patch.object(dead_code, 'script_blocks', lambda rom: blocks):
+            found, _ = dead_code.cue_variable_writes(b'', path=Path('/nonexistent'))
+        return found
+
+    def test_constant_assignment_and_start(self):
+        found = self.scan('r700[0x2b0]:t1 = 5', 'cmd_B745 0x7348 d: 24 c: r700[0x2b0]:t1 p: 0x1a')
+        self.assertEqual((found['assign'], found['start'], found['other']), ([('proc slot 1', 5)], 1, []))
+
+    def test_overlapping_writes_are_other(self):
+        for text in ('r700[0x2b0]:t1 = (arg1)', 'r700[0x2af]:t1 = 3', 'r700[0x2b1]:t2 = 1',
+                     'r700[0x2ae]:t9 = 0', 'r700[0x2b0.3]:t4 = 1', 'r700[0x2a0]:t1(9,8) = 1',
+                     'r700[0x100]:t2(8,(arg1)) = 1', 'cmd_B745 0x1e6e r700[0x2b0]:t1 k: 2'):
+            self.assertEqual(len(self.scan(text)['other']), 1, text)
+
+    def test_reads_and_neighbors_are_not_writes(self):
+        for text in ('r700[0x2af]:t2 = 4', 'r700[0x2b2]:t1 = 1', 'cmd_0D86 ((r700[0x2b0]:t1 == 3)) {',
+                     'r700[0x10]:t2 = r700[0x2b0]:t1', 'r700[0x2a0]:t1(9,7) = 1'):
+            found = self.scan(text)
+            self.assertEqual((found['other'], found['assign']), ([], []), text)
+
+
 if __name__ == '__main__':
     unittest.main()

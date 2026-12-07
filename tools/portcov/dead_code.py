@@ -136,6 +136,13 @@ CANDIDATES = {
     # gScriptLocalVariables + 0x2B0 (indexed r700 writes with a variable index, reference
     # outputs of commands, C writers), and (2) that the value live at each start is one of those
     # (it is a shared local: from the global set, cutscene 239 walks off its step list).
+    # wk-dead4: cue_variable_writes() now lists every operand that may write those two bytes: 20
+    # constant assignments (3-28), the 10 starts, and 31 indexed operands in 7 procedures (964,
+    # 1802, 1804, 2195-2197, 2477, 6362) whose index is a variable the decoder cannot bound; C
+    # touches the region only through script descriptors (LOCALS_USERS, checked). Walked from the
+    # whole assigned set (no liveness), no start sends cue 41 or 42, but cutscene 239 from 14, 15,
+    # 17, 18 or 28 runs off its step list. Missing: bounds for those 31 indices (a value-set
+    # analysis of the index variables), and liveness that keeps 14-28 away from 239's start.
     'player cues 41 and 42': (
         ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
         (),
@@ -335,6 +342,116 @@ def _script_assignments(rom, variable):
             elif not re.search(rf'cmd_B745 0x{CUTSCENE_START:x} d: \d+ c: {re.escape(variable)} ', text):
                 failures.append(f'{label}: {text.strip()}')
     return values, failures
+
+
+# --- Writes to the cutscene start variable r700[0x2b0] (wk-dead4) ---------------------------------
+#
+# Script variables live in three regions; `r700[OFF]:tT` is byte OFF of the local region
+# (gScriptLocalVariables, the pointer at 0x02000700). Types (Script_WriteTypedVariable): 1 and 6
+# are s16, 2 and 3 bytes, 4 one bit (bit number in the descriptor), 8 three bytes, 9 a word; an
+# indexed operand `r700[OFF]:tT(COUNT,INDEX)` writes element INDEX (the VM does not check COUNT).
+
+CUE_VARIABLE = (0x2B0, 0x2B2)       # r700[0x2b0]:t1, an s16
+LOCALS_POINTER = 0x02000700
+_TYPE_SIZE = {'1': 2, '6': 2, '2': 1, '3': 1, '8': 3, '9': 4}
+# Functions that load gScriptLocalVariables: each writes only through a script descriptor, or
+# clears the region (read by hand from src/script/script_virtual_machine.c).
+LOCALS_USERS = {
+    'GameState_SelectRamBase': 'sets the pointer',
+    'Script_ClearLocalVariables': 'Memory_Clear of the region: zero',
+    'Script_DecodeVariableValue': 'reads a script operand',
+    'Script_AssignVariableOperand': 'writes a script operand (its descriptor and index)',
+    'Script_WriteReferenceValue': 'writes a script reference operand',
+    'Script_ReadReferenceValue': 'reads a script reference operand',
+}
+
+
+def _operands(text):
+    """(start, operand text) of every r700 operand in a script line, indexed ones with their
+    (count, index) part (nested parentheses allowed)."""
+    out = []
+    for m in re.finditer(r'r700\[(0x[0-9a-f]+)(?:\.(\d+))?\]:t(\d+)', text):
+        end = m.end()
+        if end < len(text) and text[end] == '(':
+            depth = 0
+            for k in range(end, len(text)):
+                depth += {'(': 1, ')': -1}.get(text[k], 0)
+                if depth == 0:
+                    end = k + 1
+                    break
+        out.append((m.start(), text[m.start():end], int(m[1], 16), m[2], m[3], text[m.end():end]))
+    return out
+
+
+def _covers(offset, bit, kind, index, lo=CUE_VARIABLE[0], hi=CUE_VARIABLE[1]):
+    """True if a write to this operand may change a byte in [lo, hi)."""
+    if kind == '4':
+        first = offset + int(bit or 0) // 8
+        size, stride = 1, 0
+    else:
+        first, size = offset, _TYPE_SIZE.get(kind, 4)
+        stride = size
+    if not index:
+        return first < hi and first + size > lo
+    parts = index[1:-1].split(',', 1)
+    value = parts[1].strip() if len(parts) == 2 else ''
+    if re.fullmatch(r'-?\d+', value):
+        if kind == '4':
+            first = offset + (int(bit or 0) + int(value)) // 8
+        else:
+            first = offset + int(value) * stride
+        return first < hi and first + size > lo
+    return True     # an index the decoder cannot bound: any element
+
+
+def cue_variable_writes(rom, path=Path('gen/code.s')):
+    """({'assign': [(block, value)], 'start': n, 'other': [(block, text)]}, failures): every script
+    line that may write a byte of r700[0x2b0..0x2b1], and the C users of the local region.
+    An operand counts as written wherever it appears outside a parenthesized expression (a
+    command may take it as a reference output), or as the target of `=` anywhere."""
+    found = {'assign': [], 'start': 0, 'other': []}
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for start, operand, offset, bit, kind, index in _operands(text):
+                if not _covers(offset, bit, kind, index):
+                    continue
+                before, after = text[:start], text[start + len(operand):]
+                statement = re.split(r'[{;]', before)[-1]       # this statement, up to the operand
+                depth = statement.count('(') - statement.count(')')
+                assigned = re.match(r'\s*=(?!=)', after) is not None
+                if operand == 'r700[0x2b0]:t1' and assigned and depth == 0 and \
+                        (m := re.fullmatch(r'\s*= (-?\d+|0x[0-9a-f]+)\s*', after)):
+                    found['assign'].append((label, int(m[1], 0)))
+                elif operand == 'r700[0x2b0]:t1' and re.search(rf'cmd_B745 0x{CUTSCENE_START:x} d: \d+ c: $', before):
+                    found['start'] += 1
+                elif assigned or (depth == 0 and not re.search(r'(?<![=!<>])=(?!=)', statement)):
+                    found['other'].append((label, text.strip()))
+    failures = []
+    if not path.exists():
+        return found, failures
+    code = _code_functions(path)
+    users = {f for f, lines in code.items() if any(f'@ =0x{LOCALS_POINTER:08X}' in line for line in lines)}
+    failures += [f'{f} loads gScriptLocalVariables (not reviewed)' for f in sorted(users - set(LOCALS_USERS))]
+    failures += [f'{f} no longer loads gScriptLocalVariables' for f in sorted(set(LOCALS_USERS) - users) if f in code]
+    return found, failures
+
+
+def cue_global_walk(rom, values):
+    """[(scene, first step, problems, cue messages)] for every cutscene started from the variable,
+    walked from every value in `values` (the global write set): no liveness assumed."""
+    out = []
+    scenes = set()
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for m in re.finditer(rf'cmd_(?:9906|B745) 0x{CUTSCENE_START:x} d: (\d+) c: r700\[0x2b0\]:t1', text):
+                scenes.add(int(m[1]))
+    for scene in sorted(scenes):
+        for first in sorted(values):
+            messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
+            cues = [(a, c) for a, kind, c in messages if kind == 2 and c in CUE_COMMANDS]
+            if problems or cues:
+                out.append((scene, first, problems, cues))
+    return sorted(scenes), out
 
 
 def _player_cue_motion17(rom, path=Path('gen/code.s')):
@@ -1765,6 +1882,16 @@ def main():
         state = 'clean' if section not in dirty and 'all' not in dirty and section in TERRAIN_SECTIONS.values() \
             else 'not cleared'
         print(f'  window in terrain entry {entry:08X} at +{at:X}: {section} section, {state}')
+    # The player-cue candidate's start variable (wk-dead4).
+    writes, problems = cue_variable_writes(rom)
+    values = {v for _, v in writes['assign']} | {0}
+    scenes, walks = cue_global_walk(rom, values)
+    print(f'cue variable r700[0x2b0]: {len(writes["assign"])} constant assignments {sorted(values - {0})}, '
+          f'{writes["start"]} cutscene starts read it, {len(writes["other"])} other operands may write it '
+          f'(indices not bounded); C: {"reviewed users only" if not problems else problems}')
+    print(f'  walked from every assigned value and 0 (no liveness): scenes {scenes}; '
+          f'{sum(len(c) for *_, c in walks)} cue 41/42 messages; walks that fail: '
+          f'{[(s, f) for s, f, p, _ in walks if p]}')
     rows = unused_script_rows(rom)
     closure = unreachable(functions, rom, dead, resources=resources)
     print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '
