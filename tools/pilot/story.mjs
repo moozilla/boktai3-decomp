@@ -153,15 +153,27 @@ export const nearest = (p, list = foes(p)) => {
   return list.reduce((a, b) => Math.hypot(a.x - at.x, a.z - at.z) <= Math.hypot(b.x - at.x, b.z - at.z) ? a : b);
 };
 
+// Where to step to close in on `t`: straight at it when its cell is the next
+// one or no path is known, else the centre of the next cell on the path (a
+// straight line ran Django into the wall of 3177's pocket at (9,7) while its
+// skeletons stood on the far side of the west column).
+function wayTo(p, grid, t) {
+  const at = p.position, from = [at.x >> 8, at.z >> 8], to = [t.x >> 8, t.z >> 8];
+  if (!grid || Math.abs(from[0] - to[0]) <= 1 && Math.abs(from[1] - to[1]) <= 1) return t;
+  const path = p.lib.findPath(grid, from, new Set([`${to[0]},${to[1]}`]));
+  return path && path.length > 2 ? { x: path[1][0] * 256 + 128, z: path[1][1] * 256 + 128 } : t;
+}
+
 // Clear the room's enemies with the lookahead: an attack only when its trial
 // connects with no damage over the horizon, else wait or step clear.
 export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done = q => !foes(q).length, ...options } = {}) {
+  const grid = p.lib.grid();
   // name false: an incidental contact on the way, scored by the room only
   // (no named fight whose objective must finish).
   const fight = name ?? `scene ${p.scene} enemies`;
   if (name !== false) p.beginFight(fight);
   const r = yield* lookaheadFight(p, { target: q => nearest(q), done, frames, horizon, commit: true,
-    approach: q => { const t = nearest(q); return t && q.position ? toward(q.position, t) : null; },
+    approach: q => { const t = nearest(q); return t && q.position ? toward(q.position, wayTo(q, grid, t)) : null; },
     seek: { after: 60, frames: [8, 16] }, escape: { legs: [8, 16, 24] }, attackHorizon: Math.max(horizon, 90), ...options });
   if (name !== false) p.endFight(r.done);
   return r.done;

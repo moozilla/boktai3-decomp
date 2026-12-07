@@ -48,7 +48,7 @@ export function pullFrames(p, door) {
 }
 
 // Take hold: stand beside it, face it, press A (each side in turn).
-export function* grabCoffin(p, { log = () => {}, avoidCells } = {}) {
+export function* grabCoffin(p, { log = () => {}, avoidCells, stopIf } = {}) {
   // Never through a door box: a coffin pulled in lies just inside the door
   // (3199's CD22), and a side of it in the box walks Django back out.
   const scene = p.scene, doors = stageOf(scene).doors.map(d => d.box);
@@ -58,7 +58,8 @@ export function* grabCoffin(p, { log = () => {}, avoidCells } = {}) {
     const c = p.observe().coffin;
     if (!c || struggling(c)) break;
     if (inDoor(c.x + dx, c.z + dz)) continue;
-    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600, avoid: doors, ...(avoidCells?.size ? { avoidCells } : {}) });
+    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600, avoid: doors, ...(avoidCells?.size ? { avoidCells } : {}), ...(stopIf ? { stopIf } : {}) });
+    if (stopIf?.()) break;
     if (!r.reached) continue;
     const now = p.observe().coffin;
     if (!now) break;
@@ -101,7 +102,7 @@ export function* restCoffin(p, { log = () => {}, avoidCells, near = 320, horizon
 
 // Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
 // giveUp(): checked between legs and during a drag (the caller's room budget).
-export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 16, giveUp = () => false } = {}) {
+export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 40, giveUp = () => false } = {}) {
   const scene = p.scene;
   let rested = false;
   let traps;
@@ -130,7 +131,10 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       if (!rested) continue;
     }
     if (!c.attached) {
-      if (!(yield* grabCoffin(p, { log, avoidCells: traps }))) return { reached: false, reason: 'no grab' };
+      // Walking to it among enemies (3177: skeletons revive beside it) stops
+      // when one comes near, and the loop fights first.
+      const stop = () => close(p, near).length > 0 || giveUp();
+      if (!(yield* grabCoffin(p, { log, avoidCells: traps, stopIf: stop })) && !stop()) return { reached: false, reason: 'no grab' };
       continue;
     }
     if (rest && !rested) {
