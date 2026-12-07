@@ -186,6 +186,8 @@ starts from the previous segment's verified end:
   the same in the port half, and the same change in both halves (passes the segment
   comparison; the full replay's end state differs).
 * First full replay at the story-46 head: 195,664 polls, match, 180 s (port and mGBA).
+* Hand-off full replay at the story-47 head: match, 195 s, and the chained checkpoint's game
+  state came out the same as the unbroken replay's.
 
 ## Take standards and where they were relaxed
 
