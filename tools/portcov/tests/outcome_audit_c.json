@@ -81,12 +81,12 @@
   "As full-moon."
  ],
  "lane9-clock-doll-monday": [
-  "fail",
-  "Outcome is a walk on the world map. The one credited function, Clock_GetWeekdayFromScript, feeds the doll's message, which is not checked."
+  "pass",
+  "Re-review 2026-12-07 (wk-rereview): clock-doll-weekday-v1: the script local Clock_GetWeekdayFromScript writes goes 0 -> 1 when the doll is inspected on 2025-11-17 (a Monday), and the doll then shows a different message script (0x08E01F14) than the Sunday run (0x08E01F02). The only source of the 1 is gSunClock.field8, the RTC weekday; a no-op or misdirected write leaves 0 and the Sunday message, so the samples fail."
  ],
  "lane9-clock-doll-sunday": [
   "fail",
-  "As monday."
+  "Re-review 2026-12-07 (wk-rereview): The weekday it shows (0) equals the script local before the inspect; a Clock_GetWeekdayFromScript that wrote nothing gives identical samples. The message-script change only shows the doll was inspected."
  ],
  "lane9-eeprom-save": [
   "weak",
@@ -113,12 +113,12 @@
   "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock."
  ],
  "lane9-link-unlock-input": [
-  "fail",
-  "Closing state equals the state at the load poll (scene 6595, story 192); the unlock code input leaves no checked trace."
+  "pass",
+  "Re-review 2026-12-07 (wk-rereview): link-unlock-v1: the mode menu unlock latch (ModeMenu +0x20c) is 0 after 15 presses and 1 after the sixteenth, with the history index 9 -> 15 -> 0; a wrong key, a wrong history walk or no latch fails it. Caveat: in this save the choice count is already 3, so the choiceCount/magic writes of the unlock are idempotent here and not shown (lane9-link-unlock-fresh-save is the recipe for those)."
  ],
  "lane9-stop-return": [
   "fail",
-  "Checks the Sleep page (hudPage 8) and life; would hold had Sleep only been highlighted. Credited: Power_EnterSleep, SelectionPanel_WaitThenSleep."
+  "Re-review 2026-12-07 (wk-rereview): pause-sleep-v1 shows SelectionPanel_ProcessChoice (callback -> WaitThenSleep) and SelectionPanel_WaitThenSleep (delay to 119, callback back, cooldown 30) but nothing of Power_EnterSleep: the cooldown is set before the call, and its effects (forced blank and KEYCNT, both restored, the BIOS Stop, gSleepResumePending -> SunClock_Refresh) are not sampled. Power_EnterSleep as an empty function gives identical samples."
  ],
  "monster-book-bestiary": [
   "pass",
@@ -154,19 +154,19 @@
  ],
  "reachability-coffin-bike-fairy-tail": [
   "fail",
-  "The boss appears with HP 1000 and keeps it; the credited projectile functions leave no checked effect."
+  "Re-review 2026-12-07 (wk-rereview): vanargand-head-hit-v1 shows only that something hit the head (ScreenPhase_DampenMotion: contact 30, slowdown 10). It does not identify the projectile, and the other 15 functions it alone credits (ProjectileMote_*, EffectPool_*, SpriteEffect_RemoveWithBurst, ProjectileEffect_UpdateAcceleratingTrail, EffectActor_BeginHorizontalMotion, ...) leave no checked effect: no motes, pool or burst would still pass."
  ],
  "reachability-coffin-bike-mine": [
   "fail",
-  "Checks the route to scene 6288; the credited mine/scatter functions leave no checked effect."
+  "Re-review 2026-12-07 (wk-rereview): coffin-bike-mine-v1 samples one slot (UpdateFalling, lifetime 300 -> TickActive, 259) with no sample before the mine press. The scatter burst, particle and marker functions it alone credits (SpriteEffect_HideWithScatterBurst, SceneProcParticles_*, ActorMarker_HideSlot, CallbackPool_MarkNextOfKind, ChargeMarker_TickHold) leave no checked effect; removing them gives identical samples."
  ],
  "reachability-coffin-bike-sidewinder": [
   "fail",
-  "As mine: route only."
+  "Re-review 2026-12-07 (wk-rereview): coffin-bike-shot-v1 samples the slot callbacks and a lifetime only, with no sample before firing. The curve ProjectileEffect_UpdateRotatingFlight flies and the angle/direction ProjectileEffect_InitDirectionalSprite sets are not sampled: a straight flight with the same lifetime countdown, or a wrong initial angle, gives identical samples."
  ],
  "reachability-coffin-bike-spread": [
   "fail",
-  "As mine: route only."
+  "Re-review 2026-12-07 (wk-rereview): coffin-bike-spread-v1 shows one slot in FollowingSpriteEffect_UpdateFollowing with its lifetime falling (297 -> 239), no sample before the press, and the callback never changes: the stop and animation-complete paths it alone credits (FollowingSpriteEffect_OnStop, _OnAnimationComplete, _SetStateCallback, SpritePairEntry_CreateEffect) leave no checked effect."
  ],
  "reachability-dark-castle-purification-orb": [
   "pass",
@@ -202,7 +202,7 @@
  ],
  "reachability-screamer-defeat": [
   "fail",
-  "Checks scene, story and position; the Screamer's HP and removal (credited Screamer_HandleDefeat) are not in the expectedOutcome."
+  "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples."
  ],
  "reachability-trinity-piledriver": [
   "pass",
@@ -239,16 +239,16 @@
   "bank0082-continue": "524d30b1aabfbe89928767a0622071f20c25162b",
   "bank0084-continue": "d35a8767fd2996daa7d332172257feaa9da3730d",
   "bank0085-continue": "4997fedb5a74a731ba0b2b74d9f221c24e72b7e9",
-  "lane9-clock-doll-monday": "b48af630bbfb28e47e828b47386a204463c01ff0",
-  "lane9-clock-doll-sunday": "b720d17a7fa4b4584e6ad76b722a8c53024c0638",
+  "lane9-clock-doll-monday": "f436c444b8700c633516baa3776b0d79bf22ac24",
+  "lane9-clock-doll-sunday": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
   "lane9-link-unlock-fresh-save": "0be238d8e0c17f688d8216a8161238806af35451",
-  "lane9-link-unlock-input": "d2ded5a8b8221ca319e43a55ce1a1436d670da4a",
-  "lane9-stop-return": "56bbd6d539bcffee51d06cb8a25664e0889f0718",
-  "reachability-coffin-bike-fairy-tail": "69ae3974687241938702b56f372301971adb394c",
-  "reachability-coffin-bike-mine": "e4ce47ab2e375daad19391a41b1abdf89d3b1eef",
-  "reachability-coffin-bike-sidewinder": "c30e403c5fd7735c5681718e7f2f0491fab512f1",
-  "reachability-coffin-bike-spread": "9fb47488866067345b6e155493226ca20fe276c8",
-  "reachability-screamer-defeat": "d92d7c026c0a31fc6a0d577bddc5e4add6d50d06"
+  "lane9-link-unlock-input": "4d225fcf8db6144b16b985101bcd706ec2848d0b",
+  "lane9-stop-return": "f5d22e75f184343ad83db86d0ce18d65742f392b",
+  "reachability-coffin-bike-fairy-tail": "f766a632bbef0c2e338c0c14e1629563a7262cc6",
+  "reachability-coffin-bike-mine": "0bf698bde97cdf1720b64f8c4e7890833ce89ecb",
+  "reachability-coffin-bike-sidewinder": "0c8ac135903bbddb5e21ee48f5923b563db7ca0d",
+  "reachability-coffin-bike-spread": "e5864d08633957044803e1ce8c4438b224cc2816",
+  "reachability-screamer-defeat": "e0b6896a0a53fdc36b04219637f82809167b4f6b"
  },
- "_about_blobs": "Recipe file blobs as read for each fail verdict; the ledger applies a verdict only while the recipe file is unchanged."
+ "_about_blobs": "Recipe file blobs as read for each verdict that names one; a fail verdict applies while the recipe is that blob (or differs only in timing fields), and any other change makes the recipe need re-review."
 }
