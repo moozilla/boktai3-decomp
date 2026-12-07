@@ -122,12 +122,19 @@ def graph(functions):
     return edges, held
 
 
-def dead_functions(functions):
-    """Functions of the reviewed dead-code groups (dead_code.py), proven against the ROM."""
+def dead_functions(functions, ran=frozenset()):
+    """Functions proven dead (dead_code.py: reviewed groups and the static closure), checked against
+    the ROM; `ran` (functions with an ordinary-play ROM agreement) must not be among them."""
     import dead_code
     names, code = disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
-    return dead_code.proven(functions, names, code, Path('baserom.gba').read_bytes())
+    return dead_code.proven(functions, names, code, Path('baserom.gba').read_bytes(), ran=ran)
+
+
+def ordinary(agreed, measurements):
+    """Functions whose ROM agreement witness is an ordinary-play recipe."""
+    return {a for a, witness in agreed.items()
+            if measurements.get(witness.rsplit('@', 1)[0], {}).get('kind') == 'play'}
 
 
 def nearest_paths(edges, reached):
@@ -239,10 +246,9 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     sys.path.insert(0, str(Path('tools/assets').resolve()))
     import stages
 
-    edges, held = graph(functions)
-    dead = dead_functions(functions)
+    edges, _ = graph(functions)
+    dead = dead_functions(functions, ordinary(agreed, measurements))
     distances, parents = nearest_paths(edges, entered)
-    incoming = {callee for links in edges.values() for callee in links}
     case_ids = {r['id'] for r in recipes}
     owner = origins(functions, edges, case_ids)
     doors = {stage['scene']: {d['scene'] for d in stage['doors'] if d['scene']} for stage in stages.build()}
@@ -297,8 +303,9 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
             category = 'near a save'
         elif origin and (origin.stage or origin.kind in {'actor', 'menu', 'script'}):
             category = 'stageable'
-        elif address not in incoming and address not in held and not origin and fn.category != 'Intentional assembly':
-            category = 'never called'
+        # "Never called" only when proven (dead_code.proven(): the strict any-offset word scan).
+        # The weaker rule here (no edge in this graph, no pointer-map word) called 16 functions
+        # never called that a word or an IWRAM veneer keeps reachable (notes/audit-reach_2026-12-07.md).
         else:
             category = 'needs real play'
         label = origin.name if origin else fn.unit or fn.category

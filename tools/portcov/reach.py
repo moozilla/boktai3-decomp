@@ -24,7 +24,9 @@ an edge too many can hide dead code but an edge too few cannot invent it:
   removed before the search, and the guarded call sites a group reviews are removed with them.
 
 A function that no root reaches is statically unreachable. The rule is checked against the
-ledger: a function with ROM agreement (the game ran it) must be reachable, or the tool fails.
+ledger: a function with ROM agreement in ordinary play (the game ran it) must be reachable, or the
+tool fails. That check, an independent decode of every live body's bytes and a mode check are
+`dead_code.proven()`, which the ledger build (frontier.py) runs too.
 
 Each no-evidence function (C progress inventory, `rom_agreement_kind` none) gets one class:
 
@@ -58,6 +60,9 @@ LABEL = re.compile(r'^(\w+): @ 0x([0-9A-F]{8})')
 LOCAL = re.compile(r'^(_[0-9A-F]{8}):')
 BRANCH = re.compile(r'^\s*(blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
+# Thumb `add rN, pc, #imm`: a code address only when used as one (the IWRAM call veneers at
+# 08219624 enter ARM state with `add r1, pc, #4; bx r1`); gbadisasm prints no target for it.
+ADD_PC = re.compile(r'^add (r[0-7]), pc, #(0x[0-9a-fA-F]+|\d+)$')
 ADDRESS = re.compile(r'(?:^|_)([0-9A-F]{8})$')
 # A body's last instruction that cannot continue into the next function.
 TERMINAL = re.compile(r'^\s*(?:b|bx|b\.n|bal)\s|^\s*pop\s*\{[^}]*pc\}|^\s*mov\s+pc,|^\s*ldm\w*\s+[^,]+,\s*\{[^}]*pc\}'
@@ -97,6 +102,11 @@ def parse_code(path):
             if text.startswith('.4byte'):
                 refs[current].append(('word', text.split()[1]))
             continue
+        if match := ADD_PC.match(text):
+            refs[current].append(('add pc', [match[1], int(match[2], 0), False]))
+        elif text.startswith('bx ') and (previous := last.get(current)) and (match := ADD_PC.match(previous)) \
+                and text == f'bx {match[1]}':
+            refs[current][-1][1][2] = True      # add rN, pc; bx rN enters ARM state at the target
         last[current] = text
         if match := BRANCH.match(line):
             refs[current].append(('call' if match[1].startswith('bl') else 'branch', match[2]))
@@ -132,6 +142,9 @@ class Graph:
 
         for caller, items in refs.items():
             for kind, label in items:
+                if kind == 'add pc':
+                    self._add_pc(caller, *label)
+                    continue
                 target = resolve(label)
                 owner = self.owner(target) if target is not None else None
                 if owner is not None and owner != caller:
@@ -157,30 +170,79 @@ class Graph:
         if before is None or rank.index(kind) < rank.index(before):
             self.edges[caller][callee] = kind
 
-    def _scan_words(self):
-        rom = np.frombuffer(self.rom, dtype=np.uint8)
+    def body_end(self, start):
+        i = bisect_right(self.starts, start)
+        return self.starts[i] if i < len(self.starts) else self.code_end
+
+    def _add_pc(self, caller, register, imm, enters_arm):
+        """Edges of a Thumb `add rN, pc, #imm` of caller's body (every position holding its
+        encoding, since gen/code.s prints no address). When `bx rN` follows, the target is ARM code
+        (the IWRAM call veneers): its branches and pc-relative addresses become edges too."""
+        import dead_code
+        encoding = (0xA000 | int(register[1]) << 8 | imm >> 2).to_bytes(2, 'little')
+        end = self.body_end(caller)
+        for p in range(caller & ~1, end, 2):
+            if self.rom[p - ROM:p - ROM + 2] != encoding:
+                continue
+            target = ((p + 4) & ~3) + imm
+            owner = self.owner(target)
+            if owner is None:
+                continue
+            if owner != caller:
+                self._add(caller, owner, 'load')
+            if enters_arm:
+                for _, t, kind in dead_code.decoded_targets(self.rom, target, self.body_end(owner), 'arm'):
+                    if (callee := self.owner(t)) is not None and callee != owner:
+                        self._add(owner, callee, 'call' if kind == 'arm b' else 'load')
+
+    def apply_resources(self, excluded, blobs):
+        """dead_code.resource_rules(): data words wholly inside an excluded (start, end) range are
+        not references; every word of a decompressed blob (entry address, bytes) is data."""
+        self.excluded = sorted((s, e) for s, e, *_ in excluded)
+        self.blob_refs = defaultdict(set)
+        for entry, data in blobs:
+            for location, value in self._windows(data, aligned_inside=True):
+                target = self.owner(value)
+                if target is None or (value != target and target in self.single_entry):
+                    continue
+                self.blob_refs[target].add((entry, location))
+
+    def is_excluded(self, location):
+        i = bisect_right(self.excluded, (location, 1 << 40)) - 1
+        return i >= 0 and self.excluded[i][0] <= location and location + 4 <= self.excluded[i][1]
+
+    def _windows(self, data, aligned_inside):
+        """(offset, value without the Thumb bit) of every four-byte window of data equal to a
+        function start, and (if aligned_inside) every aligned one pointing into the code."""
+        rom = np.frombuffer(data, dtype=np.uint8)
         starts = np.array(self.starts, dtype=np.uint64)
         for offset in range(4):
             usable = (len(rom) - offset) // 4 * 4
+            if usable <= 0:
+                continue
             words = rom[offset:offset + usable].view('<u4').astype(np.uint64)
             even = words & ~np.uint64(1)
             exact = np.isin(even, starts)
-            inside = (even >= ROM) & (even < self.code_end) & (offset == 0)
+            inside = (even >= ROM) & (even < self.code_end) & (offset == 0) & aligned_inside
             for index in np.nonzero(exact | inside)[0]:
-                location = ROM + offset + 4 * int(index)
-                value = int(even[index])
-                target = self.owner(value)
-                if target is None:
-                    continue
-                holder = self.owner(location) if location < self.code_end else None
-                if holder is None and value != target and target in self.single_entry:
-                    continue    # a data word into the middle of a C function is no entry
-                if holder is not None and offset and holder in self.single_entry:
-                    continue    # unaligned bytes of a C body are instructions; ldr reads aligned words
-                if holder is None:
-                    self.data_refs[target].add(location)
-                elif holder != target:
-                    self._add(holder, target, 'word')
+                yield offset + 4 * int(index), int(even[index])
+
+    def _scan_words(self):
+        self.excluded, self.blob_refs = [], {}
+        for offset, value in self._windows(self.rom, aligned_inside=True):
+            location = ROM + offset
+            target = self.owner(value)
+            if target is None:
+                continue
+            holder = self.owner(location) if location < self.code_end else None
+            if holder is None and value != target and target in self.single_entry:
+                continue    # a data word into the middle of a C function is no entry
+            if holder is not None and offset % 4 and holder in self.single_entry:
+                continue    # unaligned bytes of a C body are instructions; ldr reads aligned words
+            if holder is None:
+                self.data_refs[target].add(location)
+            elif holder != target:
+                self._add(holder, target, 'word')
 
     def code_roots(self):
         """The cartridge entry and the code copied to RAM at boot."""
@@ -188,9 +250,12 @@ class Graph:
 
     def roots(self, dead_data=()):
         """Code roots and every function a data word outside the code points at, except words
-        inside the (start, end) ranges of dead_data, data that a rule proves the game never reads."""
-        return self.code_roots() | {t for t, where in self.data_refs.items()
-                                    if any(not any(s <= w < e for s, e in dead_data) for w in where)}
+        inside the (start, end) ranges of dead_data, data that a rule proves the game never reads,
+        and words wholly inside the resource rule's excluded bytes; plus every function a word of
+        decompressed resource data points at (apply_resources)."""
+        return self.code_roots() | set(self.blob_refs) | {
+            t for t, where in self.data_refs.items()
+            if any(not any(s <= w < e for s, e in dead_data) and not self.is_excluded(w) for w in where)}
 
     def search(self, roots, removed=frozenset()):
         """Shortest-path parents from roots, never entering removed functions."""
@@ -238,11 +303,8 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
     plain = graph.search(graph.roots() - removed, removed)
     rows = [(s, e) for s, e, _ in dead_rows]
     reach = graph.search(graph.roots(rows) - removed, removed)
-    bad = sorted(agreed - set(reach) - removed)
-    if bad:
-        raise SystemExit('reach.py: the game ran functions in ordinary play that the graph calls unreachable '
-                         '(an edge or a script use is missing): '
-                         + ', '.join(f'{a:08X} {functions[a].name}' for a in bad[:20]))
+    # The play check (a function the game ran must be reachable) is dead_code.play_audit, run by
+    # dead_code.proven() on every ledger build and by main() here.
     # From code alone, starting at the entry, the overlays and every function the game ran.
     by_code = graph.search(graph.code_roots() | (agreed & set(graph.starts)), removed)
     link = {a for a, fn in functions.items() if is_link(fn)}
@@ -360,12 +422,16 @@ def load():
     names, code = frontier.disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
     import dead_code
+    resources = dead_code.resource_rules(graph.rom)
+    if resources[2]:
+        raise SystemExit(f'resource rule no longer holds: {resources[2][:3]}')
+    graph.apply_resources(*resources[:2])
     proven = {}
-    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom):
+    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom, excluded=resources[0]):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven: {failures[:3]}')
         proven[group] = addresses
-    return functions, graph, proven, dead_code.unused_script_rows(graph.rom)
+    return functions, graph, proven, dead_code.unused_script_rows(graph.rom), names, code, resources
 
 
 def main(argv=None):
@@ -374,8 +440,13 @@ def main(argv=None):
     parser.add_argument('--groups', action='store_true')
     parser.add_argument('--tsv')
     args = parser.parse_args(argv)
-    functions, graph, proven, dead_rows = load()
+    functions, graph, proven, dead_rows, names, code, resources = load()
     rows = ledger()
+    import dead_code
+    # The ledger build's recheck: groups, closure, play agreement, call decoder, modes.
+    dead_code.proven(functions, names, code, graph.rom,
+                     ran={a for a, r in rows.items() if r['rom_agreement_kind'] == 'play'}, graph=graph,
+                     resources=resources)
     tables = Tables(rom=graph.rom)
     result = classify(functions, graph, rows, proven, dead_rows, tables)
     counts = Counter(kind for kind, _ in result.values())

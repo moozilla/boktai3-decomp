@@ -96,13 +96,8 @@ GROUPS = {
         'CollectionBook_UpdateMenu calls it only when its page-changed flag (r8) is nonzero, and r8 is '
         'set to 0 in the prologue and never written again before the epilogue. docs/BUGS.md D11.',
         {'CollectionBook_UpdateMenu': 1}, 'collection_book_page_flag'),
-}
-
-# Groups whose data check passes but whose functions' addresses also occur as four-byte words in
-# resource data (the archives of tools/assets/archive.py), which the strict any-offset rule above
-# cannot tell from pointers. They are checked and printed, never counted; one becomes a group when
-# a rule that a tool can check shows those words are not read as code pointers.
-CANDIDATES = {
+    # Its 25 data windows equal to UpdateForcedDirection's address lie in PCM sample bodies (21)
+    # and terrain LZ77 streams (4), which the resource rule excludes (resource_rules()).
     'cell gate forced and conditional updates': (
         ('PassageBarrier_UpdateForcedDirection', 'PassageBarrier_UpdateConditionalBarrier',
          'PassageBarrier_TestForcedPassage', 'PassageBarrier_ClampPlayerEdge', 'PassageBarrier_TestTraversalMode'),
@@ -113,6 +108,11 @@ CANDIDATES = {
         'docs/BUGS.md D12.',
         {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
 }
+
+# Groups whose data check passes but whose functions' addresses also occur as four-byte words in
+# data the resource rule does not exclude. They are checked and printed, never counted; one becomes
+# a group when a rule that a tool can check shows those words are not read as code pointers.
+CANDIDATES = {}
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 POOL = re.compile(r'^\s*ldr\s+\w+,\s*_([0-9A-F]{8})\s+@ =')
@@ -150,17 +150,9 @@ def option_values(rom, key, option):
     the script image. A constant counts as itself, a missing option as None, and `argN` as the
     N-th argument of every call of the holding procedure, each of which must be a constant; the
     procedure's id may appear nowhere else in the image (no `-p`, no variable call)."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
-    import gcx
-    image = gcx.Image(rom)
-    lines = []
-    with gcx._lock:
-        saved, gcx.COMMANDS = gcx.COMMANDS, {}
-        try:
-            for pid in range(len(image.procs)):
-                lines += [(pid, text) for _, text in gcx.disassemble(image, pid)]
-        finally:
-            gcx.COMMANDS = saved
+    # Procedure slots, and the main block (pid None), whose calls count like any other.
+    lines = [(int(label.split()[-1]) if label.startswith('proc') else None, text)
+             for label, block in script_blocks(rom) for _, text in block]
     values, failures, holders = [], [], {}
     for pid, text in lines:
         for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745) (0x[0-9a-f]+)([^;}]*)', text):
@@ -173,7 +165,7 @@ def option_values(rom, key, option):
             value = tokens[tokens.index(f'{option}:') + 1]
             if re.fullmatch(r'-?\d+|0x[0-9a-f]+', value):
                 values.append(int(value, 0))
-            elif re.fullmatch(r'arg\d+', value):
+            elif re.fullmatch(r'arg\d+', value) and pid is not None:
                 holders.setdefault(pid + 1, set()).add(int(value[3:]))   # calls use slot + 1
             else:
                 failures.append(f'proc slot {pid}: {text.strip()}')
@@ -224,8 +216,16 @@ def _collection_book_page_flag(rom, path=Path('gen/code.s')):
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag}
 
 
-def check(functions, names, code, rom, candidates=None):
-    """Yield (group, addresses, failures) for every group."""
+def check(functions, names, code, rom, candidates=None, excluded=()):
+    """Yield (group, addresses, failures) for every group. A pointer word wholly inside an
+    `excluded` (start, end, ...) range of the resource rule is not a reference."""
+    spans_excluded = sorted((s, e) for s, e, *_ in excluded)
+
+    def resource(location):
+        import bisect
+        i = bisect.bisect_right(spans_excluded, (location, 1 << 40)) - 1
+        return i >= 0 and spans_excluded[i][0] <= location and location + 4 <= spans_excluded[i][1]
+
     by_name = {f.name: a for a, f in functions.items()}
     bodies = _bodies(functions)
     for group, (members, tables, _, *rest) in {**GROUPS, **(candidates or {})}.items():
@@ -267,7 +267,7 @@ def check(functions, names, code, rom, candidates=None):
         for address in sorted(addresses):
             for value in (address, address | 1):
                 failures += [f'pointer word to {functions[address].name} at {w:08X}'
-                             for w in _words(rom, value) if not inside(w) and w not in pools]
+                             for w in _words(rom, value) if not inside(w) and w not in pools and not resource(w)]
         for start, end in tables:
             for value in range(start, end):
                 failures += [f'pointer word to table {value:08X} at {w:08X}'
@@ -284,33 +284,50 @@ REGISTRY = 0x08603300
 CHARA, COMMAND = 0x9906, 0xB745
 
 
-def script_usage(rom):
-    """(command ids, registry keys, problems) used by the compiled script image (tools/assets/gcx.py).
+def main_block(gcx, image):
+    """(start, end) file offsets of the payload of the image's main block, which Script_RunMainBlock runs:
+    Script_LoadScript sets mainBlock = body + body size + 8 (body = the section's size word)."""
+    packet = image.body - 4 + image.body_size + 8
+    start, n = gcx.length(image.rom, packet)
+    return start, start + n
 
-    Every instruction of every procedure, nested blocks included, is decoded; a `chara` or
-    `command` whose key operand is not a constant is a problem (it could name any key)."""
+
+def script_blocks(rom):
+    """[(label, [(depth, text)])]: every procedure of the script image and its main block,
+    disassembled with every instruction printed as cmd_ID."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
     import gcx
     image = gcx.Image(rom)
-    commands, keys, problems = set(), set(), []
-    # An instruction starts a line or an operand block ({ a; b }), possibly inside an expression.
-    instruction = re.compile(r'(?:^|(?<=\{ )|(?<=; ))cmd_([0-9A-F]{4})(?: ([^\s;}]+))?')
     with gcx._lock:
         saved, gcx.COMMANDS = gcx.COMMANDS, {}     # every instruction prints as cmd_ID
         try:
-            for pid in range(len(image.procs)):
-                for _, text in gcx.disassemble(image, pid):
-                    for match in instruction.finditer(text):
-                        cid = int(match[1], 16)
-                        commands.add(cid)
-                        if cid in (CHARA, COMMAND):
-                            key = match[2] or ''
-                            if re.fullmatch(r'0x[0-9a-f]+|\d+', key):
-                                keys.add(int(key, 0))
-                            else:
-                                problems.append(f'proc slot {pid}: {text.strip()}')
+            blocks = [(f'proc slot {pid}', gcx.disassemble(image, pid)) for pid in range(len(image.procs))]
+            blocks.append(('main block', gcx.instructions(rom, *main_block(gcx, image))))
         finally:
             gcx.COMMANDS = saved
+    return blocks
+
+
+def script_usage(rom):
+    """(command ids, registry keys, problems) used by the compiled script image (tools/assets/gcx.py).
+
+    Every instruction of every procedure and of the main block (Script_RunMainBlock), nested
+    blocks included, is decoded; a `chara` or `command` whose key operand is not a constant is a
+    problem (it could name any key)."""
+    commands, keys, problems = set(), set(), []
+    # An instruction starts a line or an operand block ({ a; b }), possibly inside an expression.
+    instruction = re.compile(r'(?:^|(?<=\{ )|(?<=; ))cmd_([0-9A-F]{4})(?: ([^\s;}]+))?')
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for match in instruction.finditer(text):
+                cid = int(match[1], 16)
+                commands.add(cid)
+                if cid in (CHARA, COMMAND):
+                    key = match[2] or ''
+                    if re.fullmatch(r'0x[0-9a-f]+|\d+', key):
+                        keys.add(int(key, 0))
+                    else:
+                        problems.append(f'{label}: {text.strip()}')
     return commands, keys, problems
 
 
@@ -342,25 +359,339 @@ def unused_script_rows(rom):
     return dead
 
 
-def unreachable(functions, rom, dead):
-    """Functions no root reaches (tools/portcov/reach.py) once the proven groups `dead` are removed
-    and the script rows no instruction selects are not counted as roots."""
+def unreachable(functions, rom, dead, graph=None, resources=None):
+    """Functions no root reaches (tools/portcov/reach.py) once the proven groups `dead` are removed,
+    the script rows no instruction selects are not counted as roots, and the resource rule
+    (`resource_rules()`) is applied: words wholly inside PCM sample bodies and terrain LZ77 streams
+    are not pointers, and the decompressed output of every LZ77 archive entry is data."""
     import reach
-    graph = reach.Graph(functions, rom_path=None, rom=rom)
+    graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
+    excluded, blobs, failures = resources if resources is not None else resource_rules(rom)
+    if failures:
+        raise SystemExit('dead_code.py: the resource rule no longer holds:\n  ' + '\n  '.join(failures[:20]))
+    graph.apply_resources(excluded, blobs)
     rows = [(start, end) for start, end, _ in unused_script_rows(rom)]
     live = graph.search(graph.roots(rows) - dead, dead)
     return {a for a in functions if graph.owner(a) == a and a not in live} - dead
 
 
-def proven(functions, names, code, rom):
+# --- Resource rule (notes/audit-reach_2026-12-07.md, D12) ----------------------------------------
+#
+# A four-byte window counts as a possible pointer everywhere in the ROM, which keeps a function
+# alive when its address happens to occur inside sound samples or compressed data. Two kinds of
+# bytes are excluded, each only when all four bytes of the window lie inside:
+#
+# * the body of a DirectSound sample that tools/m4a.py enumerates from the song table (wave
+#   header + 16 to + 16 + size): the m4a mixer (SoundMainRAM) reads it as signed 8-bit PCM;
+# * the compressed stream of an entry of the terrain archive (type AE6C): its only reader is
+#   Terrain_LoadHP, which hands the entry to Terrain_UnpackHPResource; that returns it as is only
+#   when it starts with "HP" and otherwise LZ77-decompresses it to EWRAM and uses the copy. Every
+#   AE6C entry is a valid LZ77 stream (so never "HP"), and the type and archive key occur only in
+#   ScriptProc_Start and Terrain_LoadHP.
+#
+# Checked here on every build: the entries decode, nothing else names the type or archive key,
+# the reader calls are as described, and no aligned word anywhere in the ROM points into an
+# excluded body (the bytes are reached only through the sample header or the archive lookup).
+# The map archive (C091) is not excluded: some of its readers hand the entry to Bg_SetupLayers
+# without decompressing (see the note). The decompressed output of every LZ77 archive entry (all
+# types) is scanned as data instead: a word there equal to a function start is a root.
+
+TERRAIN_TYPE, TERRAIN_KEY = 0xAE6C, 0xAF05
+POINTER_MAPS = (Path('symbols/pointers.txt'), Path('gen/pointers.txt'))
+
+
+def sample_bodies(rom):
+    """[(start, end)] of every DirectSound sample body tools/m4a.py enumerates."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import m4a
+    bodies = []
+    for header, end in sorted(m4a.walk(rom).samples.items()):
+        if end == header + 16:
+            continue    # a 4-bit programmable wave: 16 bytes, no header
+        size, = struct.unpack_from('<I', rom, header + 12 - ROM)
+        bodies.append((header + 16, header + 16 + size))
+    return bodies
+
+
+def lz77_entries(rom):
+    """[(type, hash, address, size, decompressed or None, compressed length)] of every archive
+    entry that starts with the LZ77 tag."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+    import archive
+    import lz77
+    out = []
+    for _, kind, _, entries in archive.archives(rom):
+        for name, address, size in entries:
+            if rom[address - ROM] == 0x10:
+                result = lz77.decompress(rom, address - ROM)
+                data, used = result if result else (None, 0)
+                out.append((kind, name, address, size, data, used))
+    return out
+
+
+def _terrain_reader_failures(rom, path=Path('gen/code.s')):
+    failures = []
+    text = path.read_text() if path.exists() else ''
+    owners = {}
+    current = None
+    for line in text.splitlines():
+        if match := re.match(r'^(\w+): @ 0x', line):
+            if not line.startswith('_'):
+                current = match[1]
+        for value, label in ((TERRAIN_TYPE, 'type'), (TERRAIN_KEY, 'key')):
+            if re.search(rf'@ =0x0000{value:04X}\b', line):
+                owners.setdefault(label, set()).add(current)
+    if owners.get('type') != {'ScriptProc_Start', 'Terrain_LoadHP'}:
+        failures.append(f'terrain type AE6C loaded by {sorted(owners.get("type", ()))}')
+    if owners.get('key') != {'ScriptProc_Start'}:
+        failures.append(f'terrain archive key AF05 loaded by {sorted(owners.get("key", ()))}')
+    calls = [line for line in function_lines('Terrain_LoadHP', path) if line.startswith('bl ')]
+    if calls[:2] != ['bl ScriptProc_Start', 'bl Terrain_UnpackHPResource'] or calls.count('bl ScriptProc_Start') != 1:
+        failures.append(f'Terrain_LoadHP calls {calls}')
+    if 'bl LZ77UnCompWram' not in function_lines('Terrain_UnpackHPResource', path):
+        failures.append('Terrain_UnpackHPResource does not decompress')
+    # The archive directory is searched only by Script_LookupArchive, called only by ScriptProc_Start.
+    for pattern, expected in ((r'\bScript_LookupArchive\b', {'ScriptProc_Start'}), (r'08614D6C', {'ScriptProc_Start'})):
+        callers = {owner for owner, line in _code_refs(text) if re.search(pattern, line)}
+        if callers != expected:
+            failures.append(f'{pattern} referenced by {sorted(callers)}')
+    return failures
+
+
+def _code_refs(text):
+    """(function, line) for every branch or literal line of gen/code.s text, labels excluded."""
+    current = None
+    for line in text.splitlines():
+        if match := re.match(r'^(\w+): @ 0x', line):
+            if not line.startswith('_'):
+                current = match[1]
+            continue
+        if line.startswith('\t') and (BRANCH.match(line) or '@ =' in line):
+            yield current, line
+
+
+def resource_rules(rom, path=Path('gen/code.s')):
+    """(excluded [(start, end, reason)], blobs [(entry address, decompressed bytes)], failures)."""
+    import bisect
+    failures = []
+    excluded = [(s, e, 'PCM sample body') for s, e in sample_bodies(rom)]
+    entries = lz77_entries(rom)
+    terrain = [e for e in entries if e[0] == TERRAIN_TYPE]
+    if len(terrain) != 528:
+        failures.append(f'{len(terrain)} LZ77 terrain entries, expected 528')
+    for kind, name, address, size, data, used in terrain:
+        if data is None or used > size:
+            failures.append(f'terrain entry {name:04X} at {address:08X} is not a whole LZ77 stream')
+        else:
+            excluded.append((address, address + used, f'terrain entry {name:04X} (LZ77)'))
+    failures += _terrain_reader_failures(rom, path)
+    # The only BIOS decompression the code uses is LZ77 to WRAM (svc 0x11): no Huffman (0x13), RLE
+    # (0x14, 0x15) or VRAM LZ77 (0x12) data can hide pointers that the LZ77 scan below misses.
+    other = sorted(set(re.findall(r'\bsvc #(0x1[2-8])\b', path.read_text() if path.exists() else '')))
+    if other:
+        failures.append(f'BIOS decompression calls {other}: their inputs are not scanned decompressed')
+    # No pointer of the project's pointer maps points into an excluded body: its bytes are reached
+    # only through the sample header or the archive lookup. The maps are symbols/pointers.txt
+    # (words the emulator saw loaded as pointers) and gen/pointers.txt (the relocatable build's
+    # pointer scan) outside the script image; inside the image the scan's hits are bytecode, whose
+    # real 32-bit operands are decoded and checked instead. (A scan of every aligned word is no
+    # use: flag constants such as 0x08808850 in literal pools land in the 3.6 MB by chance.)
+    spans = sorted(excluded)
+
+    def into(value):
+        i = bisect.bisect_right(spans, (value, 1 << 40)) - 1
+        return spans[i][2] if i >= 0 and spans[i][0] < value < spans[i][1] else None
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+    import gcx
+    image = (gcx.IMAGE, ROM + main_block(gcx, gcx.Image(rom))[1])     # main_block gives file offsets
+    for pointers in POINTER_MAPS:
+        if not pointers.exists():
+            failures.append(f'{pointers} missing: cannot check pointers into excluded bytes')
+            continue
+        for line in pointers.read_text().split():
+            if not re.fullmatch(r'[0-9A-Fa-f]{8}', line):
+                continue
+            location = int(line, 16)
+            if not ROM <= location < ROM + len(rom) - 3 or image[0] <= location < image[1]:
+                continue
+            value, = struct.unpack_from('<I', rom, location - ROM)
+            if body := into(value):
+                failures.append(f'pointer {value:08X} at {location:08X} ({pointers}) points into {body}')
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for token in re.findall(r'\b0x[0-9a-f]{7,8}\b', text):
+                if body := into(int(token, 16)):
+                    failures.append(f'script constant {token} in {label} points into {body}')
+    blobs = [(address, data) for _, _, address, size, data, used in entries if data is not None and used <= size]
+    return excluded, blobs, failures
+
+
+# --- Independent rechecks of the closure (notes/audit-reach_2026-12-07.md) -----------------------
+#
+# The closure trusts gen/code.s for the instruction edges. Two cheap checks do not:
+# `call_audit` decodes the ROM bytes of every live body at every halfword (Thumb) or word (ARM)
+# and fails if a branch, call or pc-relative address lands on a dead function; `mode_audit` fails
+# if a function's functions.csv mode disagrees with the `// COMPILER:` line of the C file that
+# defines it, or if a dead Thumb-labelled function starts with ARM code (the 2026-12-07 audit
+# found six ARM RFU functions labelled thumb, whose calls gen/code.s could not show). A third,
+# `play_audit`, fails if the game ran a dead function in ordinary play.
+
+ARM_START = ((0xFFFFFFFF, 0xE1A0C00D),    # mov ip, sp: the APCS frame agbcc -marm emits
+             (0xFFFF0000, 0xE92D0000),    # stmfd sp!, {...}
+             (0xFFFFFFF0, 0xE12FFF10))    # bx rN: an ARM trampoline
+
+
+def symbol_modes(path=Path('symbols/functions.csv')):
+    """{address: 'arm' | 'thumb'} from symbols/functions.csv."""
+    import csv
+    with path.open(newline='') as source:
+        return {int(r['addr'], 16): r['mode'] for r in csv.DictReader(source)}
+
+
+DEFINITION = re.compile(r'^[A-Za-z_][^;{}()=#/]*?\b(\w+)\s*\([^;{}]*\)\s*\{', re.M)
+
+
+def source_modes(root=Path('src')):
+    """{function name: (mode, file)} for every function a C file under root defines (or includes
+    with INCLUDE_ASM), the mode being that file's `// COMPILER:` line (agbcc_arm is ARM)."""
+    found = {}
+    for path in sorted(root.rglob('*.c')):
+        text = path.read_text(errors='replace')
+        mode = 'arm' if re.search(r'^//\s*COMPILER:\s*\w*_arm\b', text, re.M) else 'thumb'
+        names = {m[1] for m in DEFINITION.finditer(text)} - {'if', 'while', 'for', 'switch', 'return'}
+        names |= set(re.findall(r'INCLUDE_ASM\("[^"]*", (\w+)\)', text))
+        for name in names:
+            found.setdefault(name, (mode, str(path)))
+    return found
+
+
+def _sext(value, bits):
+    sign = 1 << (bits - 1)
+    return (value & (sign - 1)) - (value & sign)
+
+
+def decoded_targets(rom, start, end, mode):
+    """[(location, target, kind)] of every branch, call and pc-relative address in rom[start:end)
+    decoded at every halfword (thumb) or word (arm), whether or not it is an instruction."""
+    import numpy as np
+    out = []
+    if mode == 'thumb':
+        start += start & 1
+        h = np.frombuffer(rom[start - ROM:end - ROM + 2], dtype='<u2').astype(np.int64)
+        n = (end - start) // 2
+        h, nxt = h[:n], h[1:n + 1] if len(h) > n else np.append(h[1:n], 0)
+        pc = start + 2 * np.arange(n, dtype=np.int64) + 4
+        bl = np.nonzero(((h & 0xF800) == 0xF000) & ((nxt & 0xF800) == 0xF800))[0]
+        hi = h[bl] & 0x7FF
+        hi = hi - ((hi & 0x400) << 1)
+        out += [(int(pc[i] - 4), int(pc[i] + (int(o) << 12) + (int(l) << 1)), 'bl')
+                for i, o, l in zip(bl, hi, nxt[bl] & 0x7FF)]
+        b = np.nonzero((h & 0xF800) == 0xE000)[0]
+        out += [(int(pc[i] - 4), int(pc[i]) + 2 * _sext(int(h[i]) & 0x7FF, 11), 'b') for i in b]
+        bc = np.nonzero(((h & 0xF000) == 0xD000) & ((h & 0x0F00) < 0x0E00))[0]
+        out += [(int(pc[i] - 4), int(pc[i]) + 2 * _sext(int(h[i]) & 0xFF, 8), 'bcc') for i in bc]
+        add = np.nonzero((h & 0xF800) == 0xA000)[0]
+        out += [(int(pc[i] - 4), (int(pc[i]) & ~3) + 4 * (int(h[i]) & 0xFF), 'add pc') for i in add]
+    else:
+        start = (start + 3) & ~3
+        n = (end - start) // 4
+        w = np.frombuffer(rom[start - ROM:start - ROM + 4 * n], dtype='<u4').astype(np.int64)
+        pc = start + 4 * np.arange(n, dtype=np.int64) + 8
+        br = np.nonzero(((w >> 25) & 7 == 5) & ((w >> 28) != 0xF))[0]
+        out += [(int(pc[i] - 8), int(pc[i]) + 4 * _sext(int(w[i]) & 0xFFFFFF, 24), 'arm b') for i in br]
+        add = np.nonzero((w & 0x0FFF0000) == 0x028F0000)[0]
+        for i in add:
+            rot, imm = (int(w[i]) >> 8 & 0xF) * 2, int(w[i]) & 0xFF
+            out.append((int(pc[i] - 8), int(pc[i]) + ((imm >> rot | imm << (32 - rot)) & 0xFFFFFFFF), 'arm add pc'))
+    return out
+
+
+def guarded_pairs(functions):
+    """{(caller, callee)}: references the reviewed groups allow from their guarded callers."""
+    by_name = {f.name: a for a, f in functions.items()}
+    pairs = set()
+    for members, _, _, *rest in GROUPS.values():
+        for caller in (rest[0] if rest else {}):
+            pairs |= {(by_name.get(caller), by_name.get(m)) for m in members}
+    return pairs
+
+
+def call_audit(graph, rom, dead, modes, allowed=frozenset()):
+    """Failures: a branch, call or pc-relative address decoded anywhere in a live body that lands
+    on a dead function (bl/arm b anywhere in it; b, bcc and add pc on its first byte)."""
+    import reach
+    failures = []
+    starts = graph.starts
+    for i, start in enumerate(starts):
+        if start in dead:
+            continue
+        end = starts[i + 1] if i + 1 < len(starts) else graph.code_end
+        overlay = next(((s, e) for s, e in reach.OVERLAYS if s <= start < e), None)
+        for location, target, kind in decoded_targets(rom, start, end, modes.get(start, 'thumb')):
+            if overlay and not overlay[0] <= target < overlay[1]:
+                continue    # copied to RAM: a relative branch out of the overlay is not into ROM code
+            owner = graph.owner(target)
+            if owner not in dead or (start, owner) in allowed:
+                continue
+            word, = struct.unpack_from('<I', rom, (location & ~3) - ROM)
+            if kind in ('b', 'bcc', 'add pc') and start <= word & ~1 < end:
+                continue    # a jump-table word (an address in its own body) is data, not an instruction
+            if kind in ('bl', 'arm b') or target & ~1 == owner:
+                failures.append(f'{kind} at {location:08X} in live {start:08X} {graph.names.get(start, "")} '
+                                f'-> {target:08X} in dead {owner:08X} {graph.names.get(owner, "")}')
+    return failures
+
+
+def mode_audit(graph, rom, dead, modes, sources):
+    """Failures: a functions.csv mode that disagrees with its C file's COMPILER line, or a dead
+    function labelled thumb that starts with an ARM prologue."""
+    failures = []
+    for address, mode in modes.items():
+        name = graph.names.get(address, '')
+        if name in sources and sources[name][0] != mode:
+            failures.append(f'{address:08X} {name} is {mode} in symbols/functions.csv, '
+                            f'{sources[name][0]} by {sources[name][1]}')
+    for address in sorted(dead):
+        if modes.get(address, 'thumb') != 'thumb' or not ROM <= address < graph.code_end:
+            continue
+        word, = struct.unpack_from('<I', rom, address - ROM)
+        if any(word & mask == value for mask, value in ARM_START):
+            failures.append(f'dead {address:08X} {graph.names.get(address, "")} is labelled thumb '
+                            f'but starts with ARM code {word:08X}')
+    return failures
+
+
+def play_audit(functions, dead, ran):
+    """Failures: a function proven dead that the game ran in ordinary play."""
+    return [f'{a:08X} {functions[a].name if a in functions else ""} ran in ordinary play'
+            for a in sorted(set(ran) & set(dead))]
+
+
+def proven(functions, names, code, rom, ran=frozenset(), graph=None, modes=None, sources=None,
+           resources=None):
     """Addresses of every function proven dead: the reviewed groups, each of which must pass its
-    check (raise if any fails), and the static closure `unreachable()`."""
+    check, and the static closure `unreachable()`. Raises if a group fails, or if the closure
+    fails a recheck: `call_audit`, `mode_audit`, and `play_audit` against `ran`, the functions
+    with an ordinary-play ROM agreement (the ledger build passes them)."""
+    import reach
+    resources = resource_rules(rom) if resources is None else resources
     dead = set()
-    for group, addresses, failures in check(functions, names, code, rom):
+    for group, addresses, failures in check(functions, names, code, rom, excluded=resources[0]):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven:\n  ' + '\n  '.join(failures[:20]))
         dead |= addresses
-    return dead | unreachable(functions, rom, dead)
+    graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
+    dead |= unreachable(functions, rom, dead, graph, resources)
+    modes = symbol_modes() if modes is None else modes
+    sources = source_modes() if sources is None else sources
+    failures = (play_audit(functions, dead, ran) + mode_audit(graph, rom, dead, modes, sources)
+                + call_audit(graph, rom, dead, modes, guarded_pairs(functions)))
+    if failures:
+        raise SystemExit('dead_code.py: the closure fails a recheck (an edge is missing; see '
+                         'notes/audit-reach_2026-12-07.md):\n  ' + '\n  '.join(failures[:20]))
+    return dead
 
 
 def main():
@@ -371,8 +702,14 @@ def main():
     names, code = frontier.disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
     rom = Path('baserom.gba').read_bytes()
+    resources = resource_rules(rom)
+    excluded, blobs, problems = resources
+    print(f'resource rule: {len(excluded)} excluded bodies ({sum(e - s for s, e, _ in excluded)} bytes), '
+          f'{len(blobs)} LZ77 entries scanned decompressed; {"HOLDS" if not problems else "FAILS"}')
+    for problem in problems:
+        print('  !', problem)
     dead = set()
-    for group, addresses, failures in check(functions, names, code, rom):
+    for group, addresses, failures in check(functions, names, code, rom, excluded=excluded):
         print(f'{group}: {len(addresses)} functions, {"PROVEN" if not failures else "FAILED"}')
         print('  ' + GROUPS[group][2])
         for a in sorted(addresses):
@@ -380,7 +717,7 @@ def main():
         for failure in failures:
             print('  !', failure)
         dead |= addresses
-    for group, addresses, failures in check(functions, names, code, rom, CANDIDATES):
+    for group, addresses, failures in check(functions, names, code, rom, CANDIDATES, excluded):
         if group not in CANDIDATES:
             continue
         print(f'candidate {group}: {len(addresses)} functions, not counted')
@@ -393,7 +730,7 @@ def main():
         for failure in data + other:
             print('  !', failure)
     rows = unused_script_rows(rom)
-    closure = unreachable(functions, rom, dead)
+    closure = unreachable(functions, rom, dead, resources=resources)
     print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '
           f'{len(rows)} script table rows no instruction selects')
 

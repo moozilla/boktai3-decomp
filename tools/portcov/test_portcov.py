@@ -329,7 +329,7 @@ class FrontierTests(unittest.TestCase):
             [(_, _, failures)] = dead_code.check(functions, names, {0x08000020: ['\tbl A_Create']}, bytes(rom))
             self.assertEqual(len(failures), 2)
             with self.assertRaises(SystemExit):
-                dead_code.proven(functions, names, {}, bytes(rom))
+                dead_code.proven(functions, names, {}, bytes(rom), resources=([], [], []))
 
     def test_dead_code_guarded_caller_needs_the_reviewed_count(self):
         import dead_code
