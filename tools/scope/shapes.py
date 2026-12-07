@@ -22,6 +22,12 @@ loops, volatile or one-pass loops. The catalog:
               and they do not both touch memory or call
   type        the assigned local's type among u8/s8/u16/s16/u32/s32: valid only when every value it
               holds fits (the tool cannot prove it; the report marks these "check the range")
+  branches    the statement after an if/else into the end of each arm that falls through to it; jump2
+              cross-jumps the copies back into one tail, but flow counted every copy's references, so
+              the registers it reads gain allocation priority (fact 65). branches= : with the tail
+              `LHS = v;` and every such arm ending `v = E;`, each arm assigns `LHS = E;` instead
+  postinc     `... a[i] ...; i++;` -> `... a[i++] ...;` (statements between that do not mention i stay),
+              and the reverse; moves where gcse's PRE finds `i + 1` (NavMesh_FindRoute)
 
 Pure text functions over a unit's source; each rewrite returns (name, new_text, caveat) or nothing.
 """
@@ -513,7 +519,198 @@ def r_type(text, s, e, ctx):
             yield f"type {t}", text[:dstart] + new + text[dend:], "check the range: valid only if every value fits " + t
 
 
-CATALOG = (r_swap, r_split, r_join, r_compound, r_temp, r_inline, r_separate, r_scope, r_loop, r_move, r_type)
+# ------------------------------------------------- statements of a block, if/else arms
+
+def _skip_ws(code, i):
+    while i < len(code) and code[i] in " \t\n":
+        i += 1
+    return i
+
+
+def _match(code, i, open_, close):
+    """Offset of the bracket closing the one at I."""
+    depth = 0
+    for j in range(i, len(code)):
+        depth += (code[j] == open_) - (code[j] == close)
+        if depth == 0:
+            return j
+    raise ValueError("unbalanced")
+
+
+def parse_stmt(code, i):
+    """One statement starting at I (after whitespace): dict(start, end (exclusive), kind, arms). ARMS of an
+    `if` are [(start, end)] of its then and else statements (an else-less if has one); kind is if, block,
+    loop, do, switch or simple."""
+    i = _skip_ws(code, i)
+    m = re.match(r"(if|for|while|switch)\b\s*\(", code[i:])
+    if m:
+        pc = _match(code, i + m.end() - 1, "(", ")")
+        body = parse_stmt(code, pc + 1)
+        if m.group(1) != "if":
+            return dict(start=i, end=body["end"], kind="switch" if m.group(1) == "switch" else "loop", arms=[])
+        arms, end = [(body["start"], body["end"])], body["end"]
+        j = _skip_ws(code, end)
+        if re.match(r"else\b", code[j:]):
+            other = parse_stmt(code, j + 4)
+            arms.append((other["start"], other["end"]))
+            end = other["end"]
+        return dict(start=i, end=end, kind="if", arms=arms, head=pc)
+    if re.match(r"do\b", code[i:]):
+        body = parse_stmt(code, i + 2)
+        j = _skip_ws(code, body["end"])
+        m = re.match(r"while\s*\(", code[j:])
+        if not m:
+            raise ValueError("do without while")
+        pc = _match(code, j + m.end() - 1, "(", ")")
+        return dict(start=i, end=code.index(";", pc) + 1, kind="do", arms=[])
+    if code[i] == "{":
+        return dict(start=i, end=_match(code, i, "{", "}") + 1, kind="block", arms=[])
+    depth, j = 0, i
+    while j < len(code):
+        depth += (code[j] in "([") - (code[j] in ")]")
+        if code[j] == ";" and depth == 0:
+            return dict(start=i, end=j + 1, kind="simple", arms=[])
+        if code[j] in "{}" and depth == 0:
+            raise ValueError("not a statement")
+        j += 1
+    raise ValueError("no end")
+
+
+def block_statements(code, blk):
+    """The statements directly inside the block BLK (open, close), declarations included."""
+    out, i = [], blk[0] + 1
+    while True:
+        i = _skip_ws(code, i)
+        if i >= blk[1]:
+            return out
+        st = parse_stmt(code, i)
+        out.append(st)
+        i = st["end"]
+
+
+def _leaf_arms(code, st):
+    """The innermost arms of an if/else chain as (start, end), with whether each can fall through to the
+    statement after the chain (it does not end in return, break, continue or goto). None when some if in
+    the chain has no else (the chain's fall-through then skips every arm)."""
+    if len(st["arms"]) < 2:
+        return None
+    out = []
+    for a in st["arms"]:
+        sub = parse_stmt(code, a[0])
+        if sub["kind"] == "if":
+            leaves = _leaf_arms(code, sub)
+            if leaves is None:
+                return None
+            out += leaves
+        else:
+            last = code[a[0]:a[1]]
+            if sub["kind"] == "block":
+                inner = block_statements(code, (a[0], a[1] - 1))
+                last = code[inner[-1]["start"]:inner[-1]["end"]] if inner else ""
+            out.append((a, not re.match(r"\s*(return|break|continue|goto)\b", last)))
+    return out
+
+
+def _head_end(code, arm):
+    """Offset just after the `)` or `else` that ARM follows."""
+    j = arm[0] - 1
+    while code[j] in " \t\n":
+        j -= 1
+    return j + 1
+
+
+def _arm_with(text, code, arm, tail):
+    """(start, end, replacement): ARM with TAIL as its last statement; an arm that is a single statement
+    becomes a block whose brace sits on the if or else line."""
+    s, e = arm
+    h = _head_end(code, arm)
+    ind = indent_at(text, h - 1)
+    if code[s] == "{":
+        return s, e, text[s:e - 1].rstrip() + f"\n{ind}    {tail}\n{ind}}}"
+    return h, e, f" {{\n{ind}    {text[s:e]}\n{ind}    {tail}\n{ind}}}"
+
+
+def r_branches(text, s, e, ctx):
+    """The statement after an if/else into each arm that reaches it (jump2 then cross-jumps the copies back
+    into one tail, but flow counted each copy's references: a register's priority, fact 65). With
+    `LHS = v;` after arms that each end `v = E;`, also the form that assigns E to LHS in each arm."""
+    code = ctx["code"]
+    blk = enclosing_block(code, ctx["blocks"], s)
+    if not blk:
+        return
+    stmts = block_statements(code, blk)
+    k = next((n for n, st in enumerate(stmts) if st["start"] == s), None)
+    if not k or stmts[k - 1]["kind"] != "if":
+        return
+    leaves = _leaf_arms(code, stmts[k - 1])
+    if not leaves or not any(f for _, f in leaves):
+        return
+    tail = text[s:e]
+    cut = code.rfind("\n", 0, s)  # the tail's line goes, with the newline before it
+    new = text[:cut] + text[e:]
+    for a, falls in sorted(leaves, key=lambda x: -x[0][0]):
+        if falls:
+            rs, re_, rep = _arm_with(text, code, a, tail)
+            new = new[:rs] + rep + new[re_:]
+    yield "branches", new, ""
+    m = assignment(tail)
+    if not (m and not m[1] and is_name(m[2])) or mentions(code[e:ctx["body"][1]], m[2]):
+        return
+    lasts = []
+    for a, falls in leaves:
+        if not falls:
+            continue
+        last = block_statements(code, (a[0], a[1] - 1))[-1] if code[a[0]] == "{" else dict(start=a[0], end=a[1])
+        la = assignment(text[last["start"]:last["end"]])
+        if not la or la[0] != m[2] or la[1]:
+            return
+        lasts.append((last["start"], last["end"], la[2]))
+    new = text[:cut] + text[e:]
+    for ls, le, rhs in sorted(lasts, reverse=True):
+        new = new[:ls] + f"{m[0]} = {rhs};" + new[le:]
+    yield "branches=", new, ""
+
+
+def r_postinc(text, s, e, ctx):
+    """`... a[i] ...; i++;` <-> `... a[i++] ...;`: the index's increment folded into its one use in the
+    statement before it (statements between that do not mention i stay where they are), or split back out
+    of the statement holding `a[i++]`."""
+    code = ctx["code"]
+    stmt = code[s:e]
+    ind = indent_at(text, s)
+    m = re.search(r"\[\s*([A-Za-z_]\w*)\s*(\+\+|--)\s*\]", stmt)
+    if m and len(re.findall(r"\b" + m.group(1) + r"\b", stmt)) == 1:
+        i, op = m.group(1), m.group(2)
+        new = text[s:e][:m.start()] + f"[{i}]" + text[s:e][m.end():]
+        yield "postinc", replace(text, s, e, f"{new}\n{ind}{i}{op};"), ""
+        return
+    blk = enclosing_block(code, ctx["blocks"], s)
+    if not blk:
+        return
+    stmts = block_statements(code, blk)
+    k = next((n for n, st in enumerate(stmts) if st["start"] == s), None)
+    if k is None:
+        return
+    for name in sorted(set(re.findall(r"\[\s*([A-Za-z_]\w*)\s*\]", stmt))):
+        if len(re.findall(r"\b" + name + r"\b", stmt)) != 1 or not ctx["is_local"](name):
+            continue
+        for st in stmts[k + 1:]:
+            seg = code[st["start"]:st["end"]]
+            inc = re.fullmatch(r"\s*(?:(\+\+|--)\s*" + name + r"|" + name + r"\s*(\+\+|--)|" + name +
+                               r"\s*([-+])=\s*1)\s*;\s*", seg)
+            if inc:
+                op = inc.group(1) or inc.group(2) or inc.group(3) * 2
+                cut = code.rfind("\n", 0, st["start"])
+                new = text[:cut] + text[st["end"]:]
+                folded = re.sub(r"\[\s*" + name + r"\s*\]", f"[{name}{op}]", text[s:e], count=1)
+                yield "postinc", replace(new, s, e, folded), ""
+                break
+            if mentions(seg, name):
+                break
+
+
+CATALOG = (r_swap, r_split, r_join, r_compound, r_temp, r_inline, r_separate, r_scope, r_loop, r_move, r_type,
+           r_branches, r_postinc)
 
 
 def enclosing_function(text, pos):
