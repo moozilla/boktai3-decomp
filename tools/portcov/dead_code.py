@@ -47,6 +47,41 @@ GROUPS = {
         'gRtcProtected, and the Rtc_* routines return 0 only when that lock is held, so the first '
         'try always succeeds and the wait never runs. docs/BUGS.md D5.',
         {'Clock_CheckRtcDate': 1, 'Clock_WriteDateTime': 1, 'Clock_ReadValidatedRtcDateTime': 1}),
+    'status panel account selection': (
+        ('StatusPanel_BeginAccountSelection', 'StatusPanel_BeginSelection', 'StatusPanel_BeginDetail',
+         'StatusPanel_BeginAnimatedTransition', 'StatusPanel_ResetSelectionAnimations',
+         'StatusPanel_DrawProjectedBalance', 'StatusPanel_UpdateGaugePosition', 'StatusPanel_GetDirectionAxis',
+         'PauseMenu_RefreshPriceDigits', 'PauseMenu_UpdateQuantityInput', 'MenuPrompt_RampDisplay',
+         'MenuPrompt_UpdateChoice', 'MenuPrompt_FadeChoice', 'MenuPrompt_UpdateDetail',
+         'MenuPrompt_FinishDelayedChoice', 'Hud_UpdateFirstPostScriptWait'),
+        (),
+        'StatusPanel_BeginAccountSelection has no caller and no pointer word; the quantity-input, '
+        'detail and prompt callbacks below it are installed only from inside the group. '
+        'docs/BUGS.md D7.'),
+    'item action kinds 10-14': (
+        ('PauseMenu_BeginVitalRatioExchange', 'PauseDisplay_BeginRandomTransition',
+         'PauseMenu_BeginTypeThirteenItemUse', 'PauseMenu_BeginTypeFourteenItemUse',
+         'PlayerStatusPanel_RestoreStats', 'PauseMenu_RequestSecondaryEffectMode',
+         'PauseMenu_ClearItemSlotValues', 'PauseMenu_ClearEquippedItemState',
+         'SceneMenuPanel_FinishResultMotion', 'MenuTransition_AnimateMetersToTarget',
+         'MenuTransition_UpdateWidgetFlicker', 'SceneHud_AnimateActionResult', 'SceneHud_TickActionResult',
+         'SceneHud_RefillActionStatB', 'SceneHud_FinishStatBRefill', 'SceneMenuPanel_AdvanceAfterMotion',
+         'SceneHud_ShowActionResultText', 'MotionSequence_AdvanceAfterDelay', 'SceneHud_UpdateTimedMessage',
+         'Presentation_ApplyIndexedGraphicData',
+         'HealthBurstEffect_Create', 'HealthBurstEffect_Init', 'HealthBurstEffect_InitCollider',
+         'HealthBurstEffect_InitParticlePool', 'HealthBurstEffect_InitSprites', 'HealthBurstEffect_InitIcon',
+         'SceneEffectGroup_Remove', 'HealthBurstEffect_OnUpdate', 'HealthBurstEffect_UpdateIconApproach',
+         'HealthBurstEffect_UpdateIconShake', 'HealthBurstEffect_UpdateShockwave',
+         'HealthBurstEffect_UpdateBursts', 'HealthBurstEffect_UpdateBurstSprites',
+         'HealthBurstEffect_StartBurst', 'HealthBurstEffect_UpdateFadeOut', 'FlickerParticle_UpdatePool',
+         'FlickerParticle_StartSecondaryBurst', 'FlickerParticle_UpdateSecondaryMotion'),
+        # Entries 10 and 12-14 of the item-effect table at 08611BF0 (one word per action kind),
+        # which PauseMenu_ApplyItemSlot indexes from its base by the item's kind.
+        ((0x08611C18, 0x08611C1C), (0x08611C20, 0x08611C2C)),
+        'SceneHud_DispatchSelectedAction and PauseMenu_ApplyItemSlot select these by the item '
+        'definition\'s action kind (gUnk_08E61280 +2); no id a bag can hold has kind 10-14, and '
+        'the Health burst is created only when the kind-12 request is set. docs/BUGS.md D8.',
+        {'SceneHud_DispatchSelectedAction': 4, 'SceneHud_FinishPageExit': 1}),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')

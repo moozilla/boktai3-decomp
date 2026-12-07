@@ -71,6 +71,8 @@ a real console.
 | D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
 | D5 | `Clock_CheckRtcDate` | 082290F4 | dead retry (`Clock_WaitCycles` never runs) | no | none |
 | D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
+| D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
+| D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -483,6 +485,53 @@ and 13 are the odd-loop variants (`proc_7699`: `gs[0x59e]` odd and `gs[0x5ac] !=
 are reachable. **Inferred** from the script image and the C; not a reviewed dead-code group
 because the three functions are live entries of a table whose other entries run.
 Source: `notes/near-a-save_2026-12-06.md`.
+
+### D7. `StatusPanel_BeginAccountSelection` (0816A578): an account quantity panel nothing opens
+
+`StatusPanel_BeginAccountSelection` has no `bl`, no code address load and no pointer word at
+any byte offset in the ROM. Below it sit a quantity selector with a projected balance
+(`PauseMenu_UpdateQuantityInput` 0816A280, `StatusPanel_DrawProjectedBalance`,
+`PauseMenu_RefreshPriceDigits`, `StatusPanel_UpdateGaugePosition`), a detail view
+(`StatusPanel_BeginDetail`, `MenuPrompt_UpdateDetail`) and a prompt with a delayed choice
+(`MenuPrompt_RampDisplay`, `MenuPrompt_UpdateChoice`, `MenuPrompt_FadeChoice`,
+`MenuPrompt_FinishDelayedChoice`, `Hud_UpdateFirstPostScriptWait`); every reference to any of
+the 16 comes from inside the 16. The live account panel of the valuables page (valuable 39,
+`Hud_BeginRetryPanel`, `DarkLoan_OpenDisplay`) does not use them. Probably an earlier deposit
+or loan amount entry, replaced. **Verified** by `tools/portcov/dead_code.py` group "status panel
+account selection" on every ledger build. Source: `notes/staged-frontier-10_2026-12-07.md`.
+
+### D8. `SceneHud_DispatchSelectedAction` (0816FB0C): item action kinds 10-14 never occur
+
+Using an item from the pause item or valuables page dispatches on the item definition's action
+kind (`gUnk_08E61280[id].actionKind`, the u16 at +2 of a 16-byte row): kind 10
+`PauseMenu_BeginVitalRatioExchange`, kind 11 `PauseDisplay_BeginRandomTransition`, kind 13
+`PauseMenu_BeginTypeThirteenItemUse`, kind 14 `PauseMenu_BeginTypeFourteenItemUse`. The applied
+effect then runs from the table at 08611BF0 (one word per kind, indexed by
+`PauseMenu_ApplyItemSlot` from that base): entry 10 `PlayerStatusPanel_RestoreStats`, entry 12
+`PauseMenu_RequestSecondaryEffectMode`, 13 `PauseMenu_ClearItemSlotValues`, 14
+`PauseMenu_ClearEquippedItemState`. `SceneHud_FinishPageExit` creates the Health burst effect
+(`HealthBurstEffect_Create` and 17 more) only when `+0x487C` is set, and the only nonzero store to
+it is `PauseMenu_RequestSecondaryEffectMode` (a scan of every literal 0x487C in the code).
+No item has these kinds. Rows 0-54 (the 55 named items) use kinds 0-5, 7, 8, 9 and 16 only;
+the first row at or past 0 whose kind is 10-14 is row 317, past the end of the table. And no
+id of 55 or more reaches a bag: the consumable bag (`GameState +0xA0`) is written only by
+`Inventory_SetItemId` (callers: `Inventory_AddItemWithState` for ids up to 0x26 from
+`Inventory_AddItem`, the shop purchase from the byte catalogs at 0824DF6C and the scripts'
+merchant lists 10, 16, 18, 23, 24, the ice-pop roll 30/31 and the aging replacements 2, 5, 14,
+30/31) and by the swap; the valuables bag (`+0x838`) only by `Inventory_SetKeyItemId` from
+`Inventory_AddKeyItem` (ids over 0x26 from `Inventory_AddItem`), clears and swaps.
+`Inventory_AddItem`'s ids come from the Vector Coffin return (43), the script command 305A and
+the reset 71C6: the script image passes constants 1-43, chest and drop tables whose item entries
+are at most 52 (`text#210`, `text#211`, `text#9941`-`9948`, `text#1568`, the random tables
+`text#5450`-`5454` and `text#9834`-`9837`), the bike points exchange lists (procedures 2195-2197:
+0, 4, 12, 27-29, 36-38) and byte-sized fields (enemy drops masked with `& 255`, `t2` variables),
+none of which can reach 317. So the four dispatch cases, the four table entries and everything
+only they reach (38 functions) never run. Kind 6 is unused as well but shares its code with
+kind 7. The kinds look like effects designed for items that were cut. **Verified** for the code
+references by `tools/portcov/dead_code.py` group "item action kinds 10-14" (the four dispatch
+calls and the one Health burst call are the only references from outside the group, and only the
+table words for entries 10 and 12-14 name its functions); the item-id bound is **inferred** from
+the script image and the data above. Source: `notes/staged-frontier-10_2026-12-07.md`.
 
 ## Logic bugs
 
