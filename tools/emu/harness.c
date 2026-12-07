@@ -40,7 +40,8 @@
 //                       command came ("l N V"), handler entries nested in the handler ("n N PC K A D":
 //                       after the K-th data access of the call at depth D, at address A, by the
 //                       instruction at PC; D = 0: inside another solar function, after K data
-//                       accesses since the last sync, PC 0), "end SYNCS N POLLS NESTED"
+//                       accesses since the last sync, PC 0; S syncs logged before it: "n N PC K A
+//                       D S"), "end SYNCS N POLLS NESTED"
 //                       (tools/portcov/solar_log.mjs)
 //   solartrace          with solarirqs: also each handler call's data accesses as "c K H" when it
 //                       returns (K accesses, H their addresses' FNV-1a hash; inner calls first), to
@@ -409,13 +410,13 @@ static void sol_on_load(uint32_t a) {
 			int o = sol_depth <= 8 ? sol_depth - 1 : 0;
 			// D, the depth of the interrupted call (1: the outermost), tells two nested calls at
 			// the same access count apart: one inside an inner call, or in the outer one after it.
-			fprintf(sol_f, "n %ld %08X %u %08X %d\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
-			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0, sol_depth);
+			fprintf(sol_f, "n %ld %08X %u %08X %d %ld\n", sol_handlers, sol_depth <= 8 ? sol_last[o] : 0,
+			        sol_depth <= 8 ? sol_count[o] : 0, sol_depth <= 8 ? sol_addr[o] : 0, sol_depth, sol_syncs);
 			sol_nested++;
 		} else if (sol0_live) {
 			// Level 0: the interrupt came inside a solar function, after K of its data accesses
 			// since the last sync (D = 0).
-			fprintf(sol_f, "n %ld %08X %u %08X 0\n", sol_handlers, 0u, sol0_count, sol0_addr);
+			fprintf(sol_f, "n %ld %08X %u %08X 0 %ld\n", sol_handlers, 0u, sol0_count, sol0_addr, sol_syncs);
 			sol_nested++;
 		}
 		sol_depth++;

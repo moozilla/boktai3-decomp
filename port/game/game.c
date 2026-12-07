@@ -121,9 +121,10 @@ static uint32_t lag_target(uint32_t wait)
  * so a GPIO clock edge or a counter increment can be lost. The CPU takes an
  * interrupt between two instructions; what the outer call has done by then
  * is the data accesses (loads and stores, not literal-pool loads) it has
- * made. The schedule's "nested" list gives each nested call as [N, K, A, D]:
+ * made. The schedule's "nested" list gives each nested call as [N, K, A, D, S]:
  * handler call N (zero-based) came after K data accesses of the call it
- * interrupted, the K-th at address A, that call at depth D (1: outermost). The port's build puts a preemption
+ * interrupted, the K-th at address A, that call at depth D (1: outermost),
+ * after the ROM's S-th sync. The port's build puts a preemption
  * point after every data access of the replayed handler (port/build_game.py
  * PREEMPTIBLE), in source order with no load reused across it, and delivers
  * the nested call at the K-th; A checks that the port's K-th access is the
@@ -134,8 +135,9 @@ static uint32_t lag_target(uint32_t wait)
  * when Solar_InitTimer enables it and Solar_StartMeasurement then clears the
  * counter: a call before that store is undone by it, one after is not. A nest
  * at depth 0 is a call after K data accesses the solar functions made since
- * the last sync; the port's build puts preemption points in those functions
- * too. */
+ * the last sync, the S-th (Solar_StopMeasurement and the Solar_Disable it
+ * calls both read the enabled flag first: K and A alone do not tell them
+ * apart); the port's build puts preemption points in those functions too. */
 #define SOLAR_HANDLER 0x08243D28u   /* Solar_OnTimerInterrupt */
 #define SOLAR_SYNCS (1u << 21)
 #define SOLAR_LUX 4096u
@@ -159,7 +161,7 @@ static void solar_nest_at(uint32_t address, const uint32_t *accesses);
 /* The handler count's increase at each sync (the movie's deltas; t77's 733,000 polls make about
  * 1.5 million syncs), then the sensor changes and nested calls. */
 static uint16_t solar_deltas[SOLAR_SYNCS];
-static uint32_t solar_counts[2 * SOLAR_LUX + 4 * SOLAR_NEST], solar_sync_count, solar_lux_count,
+static uint32_t solar_counts[2 * SOLAR_LUX + 5 * SOLAR_NEST], solar_sync_count, solar_lux_count,
     solar_lux_next, solar_nest_count, solar_nest_next, solar_target;
 /* syncs, handler entries, handler calls driven, syncs where the port was ahead,
  * stalls, timer interrupts not taken, syncs past the end of the schedule, the
@@ -198,7 +200,7 @@ uint16_t *port_solar_deltas(void) { return solar_deltas; }
 
 static const uint32_t *solar_nest(uint32_t n)
 {
-    return solar_counts + 2 * solar_lux_count + 4 * n;
+    return solar_counts + 2 * solar_lux_count + 5 * n;
 }
 
 /* With a schedule the handler runs only from it: the port's own overflow is not taken. */
@@ -288,7 +290,8 @@ static void solar_nest_at(uint32_t address, const uint32_t *accesses)
          * call began since the ROM's previous one, and the call is at the depth
          * the ROM's was (two nested calls can come at the same access count, the
          * second in the outer call after the first returned). */
-        if (nest[0] != solar_stats[1] || nest[1] != *accesses || nest[3] != solar_levels)
+        if (nest[0] != solar_stats[1] || nest[1] != *accesses || nest[3] != solar_levels ||
+            (!solar_levels && nest[4] != 0xFFFFFFFFu && nest[4] != solar_stats[0]))
             return;
         solar_nest_next++;
         if (address != nest[2]) { solar_stats[9]++; continue; }

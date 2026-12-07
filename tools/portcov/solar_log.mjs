@@ -13,7 +13,8 @@ export const HARNESS_LINE = `solarirqs ${[HANDLER, ...SYNCS].map(a => a.toString
 // "l N V" (sensor set to V after N handler entries), "n N PC K A D" (handler entry N+1 nested in
 // the handler after the K-th data access of the interrupted call, at depth D (1: outermost), at
 // address A, whose last memory access was by the instruction at PC; D 0: it interrupted another
-// solar function after K data accesses since the last sync), "end SYNCS N POLLS NESTED".
+// solar function after K data accesses since the last sync; S syncs logged before it: "n N PC K
+// A D S"), "end SYNCS N POLLS NESTED".
 export function parseLog(text) {
   const syncs = [], functions = [], lux = [], nested = [];
   let end = null;
@@ -22,7 +23,7 @@ export function parseLog(text) {
     const values = rest.map(Number);
     if (kind === 's') { syncs.push(values[1]); functions.push(values[2]); }
     else if (kind === 'l') lux.push(values);
-    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16), rest[4] === undefined ? 1 : values[4]]);
+    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16), rest[4] === undefined ? 1 : values[4], values[5]]);
     else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2], nested: values[3] };
   }
   return { syncs, functions, lux, nested, end };
@@ -33,7 +34,7 @@ export function parseLog(text) {
 export function scheduleFrom(log) {
   let previous = 0;
   const schedule = { syncs: log.syncs.map((n) => { const d = n - previous; previous = n; return d; }), lux: log.lux };
-  if (log.nested.length) schedule.nested = log.nested.map(([n, , k, a, d]) => [n, k, a, d]);
+  if (log.nested.length) schedule.nested = log.nested.map(([n, , k, a, d, s]) => [n, k, a, d, s]);
   return schedule;
 }
 
@@ -52,10 +53,10 @@ export function compareSchedule(committed, rom) {
       return `Solar sensor change ${i} differs: committed ${JSON.stringify(changes[i] ?? null)}, ROM ${JSON.stringify(rom.lux[i])}`;
   const nested = committed.nested ?? [];
   for (let i = 0; i < rom.nested.length; i++) {
-    const [n, , k, a, d] = rom.nested[i];
-    const [cn, ck, ca, cd = 1] = nested[i] ?? [];
-    if (JSON.stringify([cn, ck, ca, cd]) !== JSON.stringify([n, k, a, d]))
-      return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a, d])}`;
+    const [n, , k, a, d, s] = rom.nested[i];
+    const [cn, ck, ca, cd = 1, cs] = nested[i] ?? [];
+    if (JSON.stringify([cn, ck, ca, cd, cs]) !== JSON.stringify([n, k, a, d, s]))
+      return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a, d, s])}`;
   }
   return null;
 }

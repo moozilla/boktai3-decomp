@@ -145,12 +145,16 @@ check records the ROM's schedule again and fails if it differs. Write one
 with `node tools/portcov/vblanks.mjs record RECIPE.json --write`
 (notes/port-differences-5_2026-12-06.md, section 1).
 `solarIrqs` is the same for the light sensor's timer 3 interrupts:
-`{"recorded": "tools/portcov/solar_irqs.mjs", "format": "varint-brotli-1", "syncs": "...", "lux": [...], "nested": "..."}`,
+`{"recorded": "tools/portcov/solar_irqs.mjs", "format": "varint-brotli-2", "syncs": "...", "lux": [...], "nested": "..."}`,
 the handler count's increase at each solar function entry and input poll, the
 count after which each sensor change came, and each handler call that ran nested
-inside the previous one as `[call, accesses, address, depth]`. `syncs` and `nested`
+inside the previous one as `[call, accesses, address, depth, sync]` (depth 0: inside
+another solar function, after that many data accesses since the last entry,
+as when `Solar_StartMeasurement` clears the counter after `Solar_InitTimer`
+enabled the interrupt). `syncs` and `nested`
 are unsigned LEB128 varints (nested as the call's increase over the previous
-one, then accesses, address and the interrupted call's depth), Brotli-compressed and base64-encoded
+one, then accesses, address, the interrupted call's depth and the syncs before
+it as an increase), Brotli-compressed and base64-encoded
 (`encodeSolarSchedule` in `port/agent/session.mjs`; the older plain arrays
 still read). Every movie recipe carries one: without it the port takes its own
 timer interrupts, about 22 a frame to the ROM's 20, and the sensor's state
