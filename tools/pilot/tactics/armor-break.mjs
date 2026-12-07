@@ -15,6 +15,9 @@ import { lookaheadFight } from './lookahead.mjs';
 export const armors = p => p.observe().enemies.filter(e => e.kind === 'Armor');
 export const intact = (p, a) => Boolean(p.u16(a.id + 0xb32) & 1);
 export const armorType = kind => (0x80000000 + kind) >>> 0;
+// The Armor's task outlives its health: the boss projection lists it until the death
+// sequence destroys the task.
+export const armorTaskAlive = (p, id) => p.tasks().some(t => !t.dead && Number(t.task) === id);
 
 const swing = function* (q, key) { yield* q.hold(key, 1); yield* q.hold('b', 2); yield* q.wait(1); };
 

@@ -1,4 +1,4 @@
-import { armorType, armors, breakArmor } from '../tactics/armor-break.mjs';
+import { armorTaskAlive, armorType, armors, breakArmor } from '../tactics/armor-break.mjs';
 import { enterDualArmorRoom } from '../tactics/dual-armor.mjs';
 
 const type = armorType(12);
@@ -27,9 +27,11 @@ export default {
     p.beginFight('Dual Armor: break the plating, then defeat');
     p.caption('Swing only when the swing lands and nothing lands back');
     const result = yield* breakArmor(p, armor, { watch: 900 });
-    yield* p.wait(30);
     p.endFight(Boolean(result.defeated));
     if (!result.defeated || armor()) return false;
+    p.caption('The armor falls apart');
+    if (!(yield* p.until(() => !armorTaskAlive(p, id), 900))) return false;
+    yield* p.wait(10);
     p.review('actor', { scene: 5846, playerLife: p.life, boss: { type, absent: true } });
     p.review('expected', { scene: 5846, story: p.story, playerLife: p.life,
       position: [p.position.x, p.position.y, p.position.z] });
