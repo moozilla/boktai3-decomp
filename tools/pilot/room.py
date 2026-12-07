@@ -43,7 +43,8 @@ ATTACKS = {
     ],
     "skeleton": ["lunge and swing; a struck skeleton replies about 55 frames later; downed at life 1 "
                  "(control 0x39) until it revives"],
-    "ghost": ["contact; hides from sunlight (solar gauge above 1); afterimages"],
+    "ghost": ["contact; reacts to movement, not sight or sound; stays out of sight while the solar gauge is above 1 (text 8972-8975); afterimages"],
+    "hooded figure": ["the ghost family (spawn_ghost_by_kind): contact; reacts to movement; stays out of sight while the solar gauge is above 1"],
     "spider": ["contact bite"],
     "golem": ["slam"],
     "bat": ["swoop contact"],
@@ -380,7 +381,7 @@ def show(rep):
     for e in rep["enemies"]:
         if not e["active"]:
             continue
-        out.append(f"  {e['name']} {e['family']} kind {e['kind']} route {e['route']}")
+        out.append(f"  {e['name']} {e['family']} kind {e['kind']} route {e['route']}" + (f" when {' and '.join(e['when'])}" if e['when'] else ""))
         for a in e["attacks"]:
             out.append(f"     - {a}")
     for v in rep["story_values"]:
