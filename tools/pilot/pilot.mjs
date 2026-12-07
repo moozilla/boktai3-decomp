@@ -5,7 +5,7 @@ import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { WARM_POLL, libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
-import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import { assess, lifeGainCauses, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
 const directions = [
   ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
@@ -98,6 +98,7 @@ class Pilot {
   #shotColliders = [];
   #message = { open: false, id: null };
   #checkpoints = new Map();
+  #lifeWriters = new Set();
   #readKeys = [];
   readFrames = [];
   captions = [];
@@ -298,8 +299,20 @@ class Pilot {
       this.#strikes.rig = null;
     }, { exit: true });
 
-    g.on('HealthBurstEffect_Create', ([addr]) => {
-      if (this.metrics && own(addr)) this.metrics.healingItems++;
+    // Life gains (standards.mjs lifeGainCauses): every routine that can raise
+    // the player's life marks the frame; sample() records each frame on which
+    // life rose with the routines that ran, so a segment's healing is counted
+    // by the tool, whatever the segment's code did. (HealthBurstEffect_Create,
+    // hooked here before, never runs: BUGS D8.)
+    for (const name of Object.keys(lifeGainCauses))
+      g.on(name, () => { this.#lifeWriters.add(name); });
+    // Every item applied from the pause menu, healing or not.
+    g.on('PauseMenu_ApplyItemSlot', ([hud, slot]) => {
+      if (!this.metrics) return;
+      const category = g.at(hud, 'struct SceneHudState').actionCategory;
+      const state = g.u32(g.addr('gGameState'));
+      const item = g.u16(state + (category ? 0x838 : 0xa0) + slot * 2);
+      this.metrics.itemUses.push({ frame: this.frame, scene: this.scene, category, slot, item, life: this.life });
     });
 
     // Keep the host's rewind and every JS observer on the same timeline.
@@ -317,7 +330,7 @@ class Pilot {
       metrics: this.metrics, strikes: this.#strikes, hazards: this.#hazards, lastHazards: this.#lastHazards,
       projectiles: this.#projectiles, lastProjectiles: this.#lastProjectiles,
       forces: this.#forces, lastForces: this.#lastForces,
-      inDanger: this.#inDanger, message: this.#message });
+      inDanger: this.#inDanger, message: this.#message, lifeWriters: [...this.#lifeWriters] });
     return { reads: this.readFrames.slice(), keys: this.#readKeys.slice(), captions: this.captions.slice(),
       reviews: this.reviews.slice(), state };
   }
@@ -338,6 +351,7 @@ class Pilot {
     this.#lastForces = state.lastForces;
     this.#inDanger = state.inDanger;
     this.#message = state.message;
+    this.#lifeWriters = new Set(state.lifeWriters ?? []);
   }
 
   saveDriver() {
@@ -422,7 +436,8 @@ class Pilot {
     const p = this.#g.$.gPlayers[0];
     if (this.metrics && p)
       sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
-        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200));
+        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200), [...this.#lifeWriters]);
+    this.#lifeWriters.clear();
     // A probe's per-frame watch (trial frames too: a rewound trial's frames
     // are sampled again on the kept path, so key what it records by frame).
     this.onSample?.(frame);

@@ -381,9 +381,8 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const before = p.life;
       const r = yield* p.lib.menuSearch(() => p.life > before,
         { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
-      // The hit monitor only sees HealthBurstEffect_Create; a menu item is
-      // counted here so the segment's policy decides.
-      if (p.life > before && p.metrics) p.metrics.healingItems++;
+      // The pilot counts the gain itself (standards.mjs lifeGainCauses: the
+      // item's Inventory_RestoreLifePercent); the segment's policy decides.
       log({ heal: before, to: p.life, done: r.done });
     }
     // Level-up points: spend them as they come (pause menu, status page).

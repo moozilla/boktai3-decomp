@@ -16,10 +16,16 @@ import { waitForField } from '../tactics/white-forest-merchant.mjs';
 //    5 frames starts sequence 4 (back to the wall, Player_UpdateObjectPush), and holding R
 //    there calls Player_BeginDirectionalCameraOffset (Player_UpdateCameraInput).
 // Reviewed: wallet, energy and camera offset (observer player-station-camera-v1) on arrival,
-// after the station and at the close.
+// after the station and at the close. What the outcome shows is the camera offset only:
+// wallet and energy stay 500 and 150 (nothing moved), and the sensor is not calibrated,
+// so the game reads no sunlight. Making the station visible needs energy below its
+// maximum first; at story 23 Django has no gun and no ability that spends energy here
+// (sword strikes, held B and L with every Select ability left 150/150), so a real
+// station recipe needs a bank with spent energy and a reachable station (0003, energy
+// 40/150 in scene 2744, is the nearest candidate; notes/audit-fixes_2026-12-07.md).
 export default {
   id: 'sealed-prison-solar-station',
-  title: 'Sealed Prison - charge pose, the Solar Station, then look out from the wall',
+  title: 'Sealed Prison - charge pose and the Solar Station at full energy (nothing moves), then look out from the wall',
   save: 'build/saves/0004.sav',
   rawBattery: true,
   *play(p) {

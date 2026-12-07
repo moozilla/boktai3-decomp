@@ -131,5 +131,10 @@ that every name is certain, or that the scripts decompile.
    them to the denominator.
 4. Ordinary play: one continuous playthrough to both endings plus a frozen side list, **or**
    accept staged agreement for everything the bank saves do not reach.
+   Bank batteries are built by `saves.py write_sav` from mid-room savestates, not saved
+   by the game (`tools/portcov/README.md`). Of the 7,837 functions agreed in ordinary
+   play (2026-12-07), 2,633 have that evidence only from built bank batteries, 5,204 have
+   it from an erased battery (power-on), and 4,257 from the continuous playthrough. The
+   ledger still counts play from a bank battery as ordinary; the ruling is open.
 5. ROM tables: name the 805 `gUnk_08` tables, **or** leave table names out of scope.
 6. Scripts: build a GCL compiler and match the scripts, **or** keep GCL out of scope.
