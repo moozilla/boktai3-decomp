@@ -157,6 +157,16 @@ re-recorded schedule. The 12 left: the 8 dead linear-mote functions, `Ivy_OnUpda
 `SceneActorReaction_ApplyCategoryDamage`, `StoryCharacter_StartAnimStep`,
 `MessageActor_WaitForState5D`.
 
+After merging main (PRs 1140-1142), rebuilt again under `nice -n 15`: 1,017 recipes, 8 minutes,
+963 cached; the 54 new or changed recipes (main's 46 re-taken pilots, its 6 new pilot recipes,
+`lane9-rfu-cancel`, `pilot-continuous`) all pass with a ROM match under this harness and outcome
+audit. Against main's committed ledger: 8,931 agreed (main 8,926, +5), 7,800 ordinary (7,795),
+1,131 staged (1,131), 12 entered without agreement (14), 0 lost. Two of the five are the solar
+functions above; the other three (`SceneActors_HandleDamageReaction`,
+`SceneActorState_UpdateAction22`, `SceneActors_UpdateShrinkingReaction`) come from main's
+`pilot-continuous` extensions committed after main's ledger was taken (witness poll 254,323 vs
+202,501), not from this branch.
+
 ## Port-only bugs found
 
 * `solar_irqs.mjs record` could write a schedule the ROM does not reproduce (section 1).
