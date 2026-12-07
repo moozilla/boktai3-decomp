@@ -26,6 +26,8 @@
   scope.py FILE.c preorder      the ROM's order of PRE's spilled field addresses against gcse's hash table:
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
+  scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list: the passes);
+                                dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
   scope.py FILE.c hoist         loop-invariant motion pass by pass: what loop.c moved out, what stayed, why
   scope.py FILE.c giv           loop strength reduction: each induction value, loop.c's benefit and decision
   scope.py FILE.c pre           gcse's PRE replacements: expression, where it is computed and inserted, the
@@ -7078,6 +7080,69 @@ def cmd_giv(src, func, env):
     return 0
 
 
+def dump_sections(wd, func, names):
+    """{pass: FUNC's section of u.i.PASS} for the dumps in WD."""
+    import passdump
+    out = {}
+    for p in PASSES:
+        path = os.path.join(wd, "u.i." + p)
+        if os.path.exists(path):
+            sec = None
+            text = open(path).read()
+            for n in names:
+                sec = sec or passdump.function_section(text, n)
+            if sec:
+                out[p] = sec
+    return out
+
+
+def cmd_dump(src, func, env, args, grep=None):
+    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c (tools/scope/passdump.py)."""
+    import passdump
+    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c"
+    if "--list" in args:
+        print("passes, in compiler order (agbcc -d letter: what the pass decides):")
+        for p in PASSES:
+            letter, what = passdump.PASS_INFO[p]
+            print(f"  {p:10} -d{letter}  {what}")
+        print("loop: both loop passes are in one dump, one after the other (the second starts where the"
+              " first loop's 'Loop from' line repeats). regmove's log (Could fix / Fixed) precedes its RTL.")
+        return 0
+    if "--diff" in args:
+        files = [a for a in args if a.endswith(".c")]
+        if len(files) == 1:
+            files = [src] + files
+        if len(files) != 2:
+            cli_error(syntax, "--diff needs one or two .c files")
+        files = [os.path.relpath(os.path.join(ROOT, f) if not os.path.isabs(f) else f, ROOT) for f in files]
+        secs = []
+        for f in files:
+            n, info = score(f, func, env, full=True)
+            secs.append(dump_sections(info["wd"], func, (func, rom_name(f, func))))
+            print(f"{'AB'[len(secs) - 1]} = {f}: {'MATCH' if n == 0 else info.get('counts', str(n) + ' differ')}")
+        found = passdump.first_divergence(secs[0], secs[1], PASSES)
+        counts = [(p, k) for p, k in passdump.diff_counts(secs[0], secs[1], PASSES) if k]
+        for ln in passdump.divergence_report(found, "A", "B", counts):
+            print(ln)
+        return 0
+    want = [a for a in args if a in PASSES]
+    if len(want) != 1:
+        cli_error(syntax, "name one pass (dump --list shows them)")
+    _, _, info = compile_draft(src, func, env)
+    secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
+    sec = secs.get(want[0])
+    if sec is None:
+        sys.exit(f"no {want[0]} dump for {func}")
+    if "--short" in args:
+        rows = passdump.describe(passdump.items(sec))
+    else:
+        rows = sec.rstrip("\n").split("\n")
+    for r in rows:
+        if not grep or re.search(grep, r):
+            print(r)
+    return 0
+
+
 def cmd_hoist(src, func, env):
     """Loop-invariant motion, pass by pass: every invariant set loop.c saw in each loop, whether it
     moved it out (threshold x savings x lifetime >= insns in the loop; the threshold starts at 13 in
@@ -8634,6 +8699,8 @@ def validate_cli(args):
         if len(rest) < 2 or rest[0] == "uses" and not any(a.isdigit() or hard_reg_arg(a) is not None
                                                            for a in rest[1:]):
             cli_error("FILE.c " + rest[0] + " NAME|REG... [FUNC]")
+    elif "dump" in rest:
+        pass  # cmd_dump checks its own arguments
     elif rest and rest[0] == "vs":
         if len(rest) not in (2, 3):
             cli_error("FILE.c vs OTHER.c [FUNC]")
@@ -8822,6 +8889,15 @@ def main():
         rest.remove("giv")
         func = source_function(src, rest[0] if rest else None)
         return cmd_giv(src, func, env)
+    if "dump" in rest:  # FILE.c [FUNC] dump PASS|--list|--diff [A.c] B.c: one function's RTL after one pass
+        i = rest.index("dump")
+        before, after = rest[:i], rest[i + 1:]
+        g = None
+        if "--grep" in args:  # its pattern is the word after --grep, not a function name
+            g = args[args.index("--grep") + 1] if args.index("--grep") + 1 < len(args) else None
+            after = [a for a in after if a not in (g, "--grep")]
+        func = source_function(src, before[0] if before else None)
+        return cmd_dump(src, func, env, after, grep=g)
     if "hoist" in rest:  # FILE.c hoist [FUNC]: loop-invariant motion pass by pass, and why each stayed
         rest.remove("hoist")
         func = source_function(src, rest[0] if rest else None)

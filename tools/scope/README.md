@@ -147,6 +147,10 @@ python3 tools/scope/scope.py FILE.c preorder [FUNC]  the ROM's order of PRE's sp
                                                   the model checked on the draft, the slots out of order, the table sizes
                                                   (insn counts) and pseudo renumberings that give the ROM's order, and the
                                                   body lines whose field offsets an inline helper would fold (fewer insns)
+python3 tools/scope/scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list names
+                                                  the passes); --short: one line per insn/label/loop note with its C line
+python3 tools/scope/scope.py FILE.c FUNC dump --diff [A.c] B.c   the first pass where two drafts' RTL differs (pseudos,
+                                                  labels and uids renumbered), its differing insns, and the count per pass
 python3 tools/scope/scope.py FILE.c hoist [FUNC]  loop-invariant motion pass by pass: what loop.c moved out, what stayed, and why;
                                                   then for each hoisted variable it scores the dead re-set before the loop's closing brace
 python3 tools/scope/scope.py todo [N] [addr|prior|size]   functions with no C yet, in ROM order (default) or by prior art/size
@@ -499,6 +503,18 @@ What remains in a 0.12 s diff: the client's Python startup (~30 ms), cpp
 on an edited file, agbcc with dumps, `as`, and reading the dumps for the
 listing. A diff through the fork server would need per-request dump files
 in the patch.
+
+### Pass dumps (`dump`, 2026-12-06)
+
+`dump PASS` prints FUNC's section of one `-da` dump (the compile scope already makes), so a
+question like "which insns sit between the AND and the multiply when regmove runs" is one
+command: `scope.py FILE.c FUNC dump regmove --short` lists every insn, label and loop note
+with its C line and its REG_DEAD/REG_EQUAL notes. `dump --diff A.c B.c` compiles both and
+walks the passes in order; pseudo numbers, labels and uids are renumbered by first
+appearance, so the first pass it names is the first whose output really differs (two
+spellings that expand alike first differ where a pass decided differently). Code:
+`tools/scope/passdump.py`; test: `tests/test_scope_passdump.py`. It replaces the third
+wrapper-macro pass's `build/w3/dump.py`.
 
 ### Gaps (next work on the tool)
 
