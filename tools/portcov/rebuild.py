@@ -938,7 +938,7 @@ def main():
         os.environ['BOKTAI3_EXEC_BRANCHES'] = '1'
     dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path('build/port/agent/types.json'),
                     Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
-                    TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs',
+                    TOOL / 'scene_observers.mjs', TOOL / 'romcache.mjs', AUDIT,
                     Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
                     Path('tools/autopilot/lib/rom.mjs')]
     dependencies += [trace, TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
