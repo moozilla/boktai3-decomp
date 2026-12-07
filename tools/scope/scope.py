@@ -5363,6 +5363,33 @@ def regmove_operand_copy_operation(wd, uid):
     return None
 
 
+def regmove_scan_note(wd, kind, uid, op, nm, at):
+    """The replay of fixup_match_1's forward scan for the tie regmove made (KIND 'tie') or only considered
+    ('could') at insn UID, operand OP: what it reached or what stopped it (tools/scope/regmovescan.py)."""
+    import passdump
+    import regmovescan
+    path = os.path.join(wd, "u.i.combine")
+    if not os.path.exists(path):
+        return None
+    items = passdump.items(open(path).read())
+    pat = next((t for k, u, t, _ in items if u == uid and k == "insn"), None)
+    ops = regmovescan.operands(pat or "")
+    if not ops:
+        return None
+    dst, ins = ops
+    after = regmovescan.operands(next((r for x, _, r in insn_list(wd, "regmove") if x == uid), "") or "")
+    if kind == "tie" and after and after[0] != dst:
+        src = after[0]
+    elif op is not None and str(op).isdigit() and 1 <= int(op) <= len(ins):
+        src = ins[int(op) - 1]
+    else:
+        return None
+    res = regmovescan.scan(items, uid, src, dst)
+    who = f"regmove's tie of {nm(dst)} (output) to {nm(src)} (dying input) at {at(uid)}"
+    made = "was made" if kind == "tie" else "was considered and not made"
+    return f"    {who} {made}; " + regmovescan.describe(res, nm, at) + "."
+
+
 def explain_regmove(wd, uid, gone, new, nm, at):
     """regmove merged one pseudo into another at or before insn UID: name the two-address tie that did it,
     what in the C would have kept the ROM's separate copy, and the knob that forbids the tie."""
@@ -5398,6 +5425,11 @@ def explain_regmove(wd, uid, gone, new, nm, at):
                   " (SpriteOam_QueueProjectedSprites:"
                   " `matrix = tmp++; *count = tmp;`).")
             return
+        could = [f for f in regmove_fixes(wd) if f[0] == "could" and f[1] == uid]
+        note = regmove_scan_note(wd, "could", uid, could[0][2], nm, at) if could else None
+        if note:
+            print(note)
+            return
         print("    (the regmove log names no tie that touches these registers, and no copy that"
               " optimize_reg_copy could have coalesced was found before this insn)")
         return
@@ -5421,10 +5453,15 @@ def explain_regmove(wd, uid, gone, new, nm, at):
             "offset": f"regmove (fixup_match_2) rewrote the add at insn {u} relative to an earlier add of the"
                       " same base"}[kind]
     print(f"    {what} [{at(u)}].")
+    if kind == "tie":
+        note = regmove_scan_note(wd, "tie", u, op, nm, at)
+        if note:
+            print(note)
     if kind != "offset":
         print(f"    If the ROM keeps a separate copy here, its C differs in one of the things regmove checks:"
               f" {a} is still used after insn {u} (so it does not die there), or {a} or {b} is read between"
-              f" {a}'s set and insn {u}, or a label, branch or call separates them, or {a} is a constant set in"
+              f" {a}'s set and insn {u}, or a label, branch, loop note (a loop's start or end, also a"
+              f" do-while(0)'s) or call separates them, or {a} is a constant set in"
               " another block. Levers: use the value again later, compute it in its own statement before an"
               " if, or give the result its own variable that is read before the operation. For a"
               " byte read and masked (`u8` flags), read it into a byte union and narrow the and:"

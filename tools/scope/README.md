@@ -530,6 +530,18 @@ hand: the inner loop is 27 insns, so `bank * 16` (insn 53) stays at `26 x 1 x 1 
 insns it moves and the loop is strength-reduced and reversed. Code: `tools/scope/loopdump.py`;
 test: `tests/test_scope_loopdump.py`.
 
+### Regmove ties in `why` (2026-12-06)
+
+For a tie regmove made (`Fixed operand ...`) or only considered (`Could fix` with no `Fixed`),
+`why` now replays fixup_match_1's forward scan on regmove's input (the combine dump) and says
+what it reached or what stopped it: the output's death (tie made, with the insns between), or a
+code label, a jump, a `NOTE_INSN_LOOP_BEG`/`LOOP_END` note (any loop's start or end, including a
+do-while(0)'s), a set of either register, a read of the output that is not its death, or a call.
+On StatusScreen_FadeAndExit's `pa2_blue.c`: "regmove's tie of 43 (output) to 39 (color) (dying
+input) at insn 87 (line 27) was made; its forward scan reached the output's death at insn 89
+(line 28) with nothing between". With the wrapper macro, the scan stops at the loop-end note.
+Code: `tools/scope/regmovescan.py`; test: `tests/test_scope_regmove_scan.py`.
+
 ### Gaps (next work on the tool)
 
 * **Largest-function run (2026-10-29), `080C9C04`**: an isolated private compiler
