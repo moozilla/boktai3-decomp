@@ -230,6 +230,17 @@ class Pilot {
       if (hit && g.at(hit.address, 'struct BreakableProp').destroyRequested) this.#hit(hit.attack);
       this.#strikes.barrier = null;
     }, { exit: true });
+    // A hit switch (src/objects/hit_switch.c) counts a hit when the attack
+    // carries reaction flag 0x20 (the Earth lens) and its cooldown is clear:
+    // a shot that raised hitCount connected.
+    g.on('HitSwitch_ReceiveCollision', ([attack, , address]) => {
+      if (this.#attackFrom(attack)) this.#strikes.hitSwitch = { attack, address, count: g.at(address, 'struct HitSwitchEntry').hitCount };
+    });
+    g.on('HitSwitch_ReceiveCollision', () => {
+      const hit = this.#strikes.hitSwitch;
+      if (hit && g.at(hit.address, 'struct HitSwitchEntry').hitCount > hit.count) this.#hit(hit.attack);
+      this.#strikes.hitSwitch = null;
+    }, { exit: true });
     g.on('CallbackSlot_StartWhenTimerReady', ([attack, , address]) => {
       if (this.#attackFrom(attack) && g.at(address, 'struct CallbackSlot').state === 0)
         this.#strikes.cannon = { attack, address };

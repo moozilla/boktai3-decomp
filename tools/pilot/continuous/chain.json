@@ -3403,6 +3403,77 @@
       },
       "coverage": 4740,
       "at": "2026-12-07T16:32:07.938Z"
+    },
+    {
+      "id": "earth-switches-73",
+      "title": "Earth lens and the 3413 hit switches (story 73)",
+      "params": {
+        "route": [
+          "CD23"
+        ]
+      },
+      "startFrame": 360266,
+      "endFrame": 370061,
+      "startPoll": 360238,
+      "endPoll": 370033,
+      "from": {
+        "scene": 3422,
+        "story": 71,
+        "life": 111
+      },
+      "to": {
+        "scene": 3413,
+        "story": 73,
+        "life": 93,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 9689,
+        "strikes": 12,
+        "connected": 9,
+        "damage": 18,
+        "attackAreaFrames": 4,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3422,
+            0,
+            507
+          ],
+          [
+            3425,
+            0,
+            4297
+          ],
+          [
+            3422,
+            0,
+            617
+          ],
+          [
+            3616,
+            0,
+            235
+          ],
+          [
+            3413,
+            18,
+            4033
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 85,
+      "verifySeconds": 10,
+      "verifiedFrom": {
+        "poll": 360238,
+        "port": true
+      },
+      "coverage": 4754,
+      "at": "2026-12-07T16:38:57.825Z"
     }
   ],
   "fullChecks": [

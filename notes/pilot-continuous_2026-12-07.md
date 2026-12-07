@@ -9,7 +9,7 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 360,266 frames from New Game, story 71, scene 3422, life 111 of 180.
+* **Head:** 370,061 frames from New Game, story 73, scene 3413, life 93 of 180.
   `node tools/pilot/continuous.mjs status`.
 * **Story 70 kept** (`story-70`, `GOAL=70 beat.mjs`): 346,522 -> 356,879, 3377 -> 3386 ->
   3391 (lift at CD42) -> 3395 -> 3400 -> 3413. Damage 18, all in 3386 (6,880 frames: 9 on a
@@ -21,6 +21,23 @@ every input poll.
 * **Story 71 kept** (`story-71`, `GOAL=71 beat.mjs`): 356,879 -> 360,266, 3413 -> 3616 ->
   3422, 0 damage, no life gain, no item; checkpoint match. 3413's talk to proc 40190 used
   about 1,300 frames with no lines (a candidate for the dialogue-waste lane).
+* **Next: story 73** (no 72 in story.py). `GOAL=72 beat.mjs` was rejected: 40 rooms between
+  3413 and 3400 with no progress. Read: 73 is proc 3419, the completion script of the third
+  hit switch in 3413 (proc 3416 -> proc_1090 -> `HitSwitch_AddFromScript`, at (3072,2560),
+  (2304,2304), (2816,1792)); `HitSwitch_ReceiveCollision` counts only reaction flag 0x20, the
+  Earth lens (lens 5), in a chest in 3425 behind blocks (as the Autopilot found:
+  notes/autopilot-continuous_2026-11-26.md). `advance` has no hit-switch step. New segment
+  `tools/pilot/continuous/earth-switches.mjs`: CD23 to 3425, collect, advance to 3413, hit
+  the open switches with the lens. Prediction: lib.collect plans the pushes and takes the
+  lens; three switch completions set 73. **Confirmed** on the first run (story 73), but
+  rejected on `connected 0/15 strikes`: lens shots at switches were never credited. The
+  strike counter now credits a player attack that raises a switch's hitCount (the hook on
+  `HitSwitch_ReceiveCollision`, like quest barriers and cannon slots), and the segment fires
+  only the hits still needed.
+* **Story 73 kept** (`earth-switches-73`): 360,266 -> 370,061, 3422 -> 3425 (Earth lens,
+  4,297 frames with the block pushes) -> 3422 -> 3616 -> 3413 (three switches, 3 hits each).
+  12 strikes, 9 connected. Damage 18, all in 3413 (room budget 20 of 180), source not traced.
+  No life gain, no item use. Checkpoint match.
 * **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
   343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
   cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
