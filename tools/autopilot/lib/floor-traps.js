@@ -46,6 +46,45 @@ exports.strikeTrapCells = () => {
   return cells;
 };
 
+// Proximity emitters: no enemy category and no collider of their own, so
+// neither the enemy list nor the hazard scan sees them until they fire.
+// Pollen flowers (src/monsters/pollen_flowers; ProximitySequence_TestPlayerDistance)
+// start a 180-frame spore burst when the player comes within rangeSquared
+// (default 512 units) on X and Z. Popbuds (src/monsters/popbud;
+// ProjectileEmitter_WaitForPlayerApproach) start a 180-frame volley within
+// nearRadiusSquared (default 768) through a ProjectilePool, whose
+// TimedSpriteEffect shots carry projectilePower (3400: 27 a hit). Defeated
+// popbuds are skipped. Returns the cells whose center is within a trigger range.
+exports.proximityEmitterCells = () => {
+  const cells = new Set();
+  const flower = g.addr('PollenFlower_UpdateAnimation') & ~1;
+  const popbud = g.addr('Popbud_UpdateDamageAnimation') & ~1;
+  const add = (x, z, r2) => {
+    const r = Math.ceil(Math.sqrt(r2));
+    for (let cz = (z - r) >> 8; cz <= (z + r) >> 8; cz++) {
+      for (let cx = (x - r) >> 8; cx <= (x + r) >> 8; cx++) {
+        const dx = cx * 256 + 128 - x, dz = cz * 256 + 128 - z;
+        if (dx * dx + dz * dz < r2) cells.add(`${cx},${cz}`);
+      }
+    }
+  };
+  for (let list = 0; list < 14; list++) {
+    for (let t = $.gTaskLists[list].head, n = 0; t && n < 512; t = t.next, n++) {
+      if (t.flags & 1) continue;
+      const update = t.update & ~1;
+      if (update === flower) {
+        const f = g.at(t.$addr, 'struct PollenFlower');
+        add(f.initialPosition.x, f.initialPosition.z, f.rangeSquared);
+      } else if (update === popbud) {
+        const b = g.at(t.$addr, 'struct PinkSpineState');
+        if (b.defeated || b.health <= 0) continue;
+        add(b.sprite.position.x, b.sprite.position.z, b.nearRadiusSquared);
+      }
+    }
+  }
+  return cells;
+};
+
 // SceneIndicator_CreateFromScript (src/ui/hud/scene_indicator.c): terrain
 // spikes with a damage collider, refreshed while visible. Mode 0 cycles on
 // times[], mode 1 rises after the player steps on its tile, mode 2 follows
