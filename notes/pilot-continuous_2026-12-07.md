@@ -57,7 +57,8 @@ every input poll.
      `stopIf` only once per path cell, before each cell's walk, not per frame, so neither the
      chunk nor the trial length is what `guardedNavigate` asks for on long or slow cells
      (3452's moving platforms). **Next step:** make the per-cell walk honor `stopIf` every
-     frame (pass it into the walk loop under `navigate`; this is shared with the Autopilot, so
+     frame (the cell walk is `safeStep(cx, cz, opts)`, and a failed step
+     waits 60 to 600 frames in `g.until`; both need `opts.stopIf` in their loops; this is shared with the Autopilot, so
      run `node --test tools/autopilot/*.test.mjs`), then re-apply the hazard guard of (b) (not
      committed: in `guardedNavigate`, return the plain walk only when `!p.metrics || left <= 0`;
      with no foes and no `observe().hazards`, walk `chunk` frames unguarded and loop; else the
