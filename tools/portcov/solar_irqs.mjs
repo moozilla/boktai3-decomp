@@ -158,6 +158,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
   const rom = fs.readFileSync(path.join(out, 'solar.bin'));
   const polls = Math.min(port.length, rom.length / SAMPLE);
   let first = -1, firstReading = -1, differing = 0, readings = 0, levels = 0;
+  const levelPolls = [];
   for (let t = from; t < polls; t++) {
     const a = port[t], b = rom.subarray(t * SAMPLE, (t + 1) * SAMPLE);
     if (!a.equals(b)) {
@@ -168,7 +169,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
       readings++;
       if (firstReading < 0) firstReading = t;
     }
-    if (a.readUInt16LE(2) !== b.readUInt16LE(2)) levels++;
+    if (a.readUInt16LE(2) !== b.readUInt16LE(2)) { levels++; levelPolls.push(t); }
   }
   const show = (t) => t < 0 ? 'none' : `poll ${t} (frame ${frames[t]})\n  port ${describe(port[t], 0)}\n  ROM  ${describe(rom, t * SAMPLE)}`;
   const log = parseLog(fs.readFileSync(path.join(out, 'solarirqs.tsv'), 'utf8'));
@@ -178,7 +179,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
     `port solar stats ${JSON.stringify(session.solarStats())}; ROM ${log.end?.handlers} handler calls in ${log.end?.syncs} syncs`);
   console.log(`first difference: ${show(first)}`);
   console.log(`first reading difference (intensity or level): ${show(firstReading)}`);
-  return { polls, differing, readings, levels, first, firstReading, frames };
+  return { polls, differing, readings, levels, levelPolls, first, firstReading, frames };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {

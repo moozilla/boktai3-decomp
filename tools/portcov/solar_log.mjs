@@ -8,18 +8,20 @@ export const SYNCS = [0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30, 0x08243E4C
 export const HARNESS_LINE = `solarirqs ${[HANDLER, ...SYNCS].map(a => a.toString(16)).join(' ')}`;
 
 // OUTDIR/solarirqs.tsv: "s K N F" (sync K, handler entries N, function index F),
-// "l N V" (sensor set to V after N handler entries), "end SYNCS N POLLS".
+// "l N V" (sensor set to V after N handler entries), "n N PC" (handler entry N+1 nested in
+// the handler, whose last memory access was at PC), "end SYNCS N POLLS NESTED".
 export function parseLog(text) {
-  const syncs = [], functions = [], lux = [];
+  const syncs = [], functions = [], lux = [], nested = [];
   let end = null;
   for (const line of text.split('\n')) {
     const [kind, ...rest] = line.trim().split(/\s+/);
     const values = rest.map(Number);
     if (kind === 's') { syncs.push(values[1]); functions.push(values[2]); }
     else if (kind === 'l') lux.push(values);
-    else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2] };
+    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16)]);
+    else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2], nested: values[3] };
   }
-  return { syncs, functions, lux, end };
+  return { syncs, functions, lux, nested, end };
 }
 
 // The movie field from a log: deltas of the handler count per sync and the sensor changes.
