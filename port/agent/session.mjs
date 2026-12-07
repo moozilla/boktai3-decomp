@@ -38,6 +38,28 @@ const COVERAGE_TICKS_BASE = 0x03800000; // port/game/hooks.c
 
 class Stop extends Error {}
 
+// A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
+// {"absent": true} (no clock chip), as port_game_set_rtc_fault takes it (HW_RTC_STATUS = 1,
+// HW_RTC_ABSENT = 2) and the harness's "rtcfault" command.
+export function rtcFaultArgs(fault) {
+  if (fault.absent === true && Object.keys(fault).length === 1) return [2, 0];
+  if (Number.isInteger(fault.status) && fault.status >= 0 && fault.status < 256 && Object.keys(fault).length === 1)
+    return [1, fault.status];
+  throw new Error(`Invalid rtcFault ${JSON.stringify(fault)}`);
+}
+export function rtcFaultLine(fault) {
+  const [kind, value] = rtcFaultArgs(fault);
+  return kind === 2 ? 'rtcfault absent' : `rtcfault status ${value.toString(16)}`;
+}
+
+// A movie's "solarIrqs" field: handler-count deltas per sync and [count, value] sensor changes.
+export function solarSchedule({ syncs, lux = [] }) {
+  const counts = [];
+  let n = 0;
+  for (const d of syncs) counts.push(n += d);
+  return { counts, changes: lux };
+}
+
 export async function openSession(opts = {}) {
   const wasmPath = opts.wasm || path.join(ROOT, 'build/port/game/game.wasm');
   const rom = fs.readFileSync(opts.rom || path.join(ROOT, 'baserom.gba'));
@@ -74,7 +96,9 @@ export async function openSession(opts = {}) {
       lastPixels = ptr;
       if (sound) { opts.onAudio(sound.samples, sound.rate, n); sound = null; }
       if (opts.onFrame) opts.onFrame(n);
-      if (solarAt.has(n) && solarAt.get(n) !== solar) { solar = solarAt.get(n); ex.port_game_set_solar(solar); }
+      // With a recorded solar interrupt schedule the port applies each change at the ROM's handler count.
+      if (!opts.solarIrqs && solarAt.has(n) && solarAt.get(n) !== solar) { solar = solarAt.get(n); ex.port_game_set_solar(solar); }
+      else if (opts.solarIrqs && solarAt.has(n)) solar = solarAt.get(n);
       let keys;
       if (stepping) {
         // Calls made by a scenario can themselves wait for VBlank. The running
@@ -138,6 +162,7 @@ export async function openSession(opts = {}) {
     ex.port_game_set_time(time);
     solar = solarAt.has(0) ? solarAt.get(0) : solar0;
     ex.port_game_set_solar(solar);
+    if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
     g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });
     g.loadLib(libSources);
@@ -159,6 +184,15 @@ export async function openSession(opts = {}) {
       const at = ex.port_lag_schedule(pairs.length);
       if (!at) throw new Error(`VBlank schedule too long: ${pairs.length} pairs`);
       new Uint32Array(memory.buffer, at, pairs.length * 2).set(pairs.flat());
+    }
+    if (opts.solarIrqs) {
+      // Recorded solar timer interrupts (movie "solarIrqs", tools/portcov/solar_irqs.mjs): the
+      // ROM's sensor handler count at each solar function entry and the count each sensor
+      // change came after, replayed as hardware time (port/game/game.c).
+      const { counts, changes } = solarSchedule(opts.solarIrqs);
+      const at = ex.port_solar_schedule(counts.length, changes.length);
+      if (!at) throw new Error(`Solar interrupt schedule too long: ${counts.length} syncs, ${changes.length} changes`);
+      new Uint32Array(memory.buffer, at, counts.length + 2 * changes.length).set([...counts, ...changes.flat()]);
     }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
@@ -245,6 +279,15 @@ export async function openSession(opts = {}) {
       if (!opts.vblanks) return null;
       const [waits, handlers, extra, ahead, stalled] = new Uint32Array(memory.buffer, ex.port_lag_stats(), 5);
       return { waits, handlers, extra, ahead, stalled };
+    },
+    // Solar interrupt replay: syncs, handler entries, calls driven, syncs where the port was
+    // ahead, stalls, own timer interrupts not taken, syncs past the schedule, the first sync
+    // the port missed (-1: none). Null when not armed.
+    solarStats() {
+      if (!opts.solarIrqs) return null;
+      const [syncs, handlers, driven, ahead, stalled, skipped, overrun, first] =
+        new Uint32Array(memory.buffer, ex.port_solar_stats(), 8);
+      return { syncs, handlers, driven, ahead, stalled, skipped, overrun, firstMiss: first - 1 };
     },
     pixels() { return new Uint16Array(memory.buffer, lastPixels, 240 * 160).slice(); },
     keyMask,

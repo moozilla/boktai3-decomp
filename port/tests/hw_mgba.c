@@ -726,9 +726,25 @@ static void solar_oracle_sample(struct GBALuminanceSource *source) { (void)sourc
 static uint8_t solar_oracle_read(struct GBALuminanceSource *source) { (void)source; return solar_oracle_threshold; }
 static struct GBALuminanceSource solar_fixed_source = {solar_oracle_sample, solar_oracle_read};
 
+static int solar_pin_matches(struct mCore *core, Hw *hw, uint16_t pins)
+{
+    unsigned original, portable;
+    core->busWrite16(core, 0x080000c4, pins);
+    hw_write16(hw, 0x080000c4, pins);
+    original = core->busRead16(core, 0x080000c4) & 8;
+    portable = hw_read16(hw, 0x080000c4) & 8;
+    if (original == portable) return 1;
+    fprintf(stderr, "Solar pins %u: mGBA %u / port %u\n", pins, original, portable);
+    return 0;
+}
+
 static int solar_oracle(struct mCore *core)
 {
     static const uint8_t thresholds[] = {0,1,20,80,180,232,255};
+    static const struct { uint8_t threshold; uint8_t pins[3]; } sequences[] = {
+        {1, {2, 5, 1}}, /* Leave RTC select with the first solar rising edge. */
+        {2, {3, 4, 1}}, /* Leave RTC select without another solar rising edge. */
+    };
     struct GBA *gba = core->board;
     static Hw hw;
     unsigned setting, pulse, edge, cases = 0;
@@ -740,20 +756,45 @@ static int solar_oracle(struct mCore *core)
     for (setting = 0; setting < sizeof(thresholds); ++setting) {
         solar_oracle_threshold = thresholds[setting];
         hw_set_solar(&hw, thresholds[setting]);
+        for (edge = 2; edge <= 3; ++edge) {
+            if (!solar_pin_matches(core, &hw, (uint16_t)edge)) {
+                fprintf(stderr, "Solar threshold %u during reset\n", thresholds[setting]);
+                return 1;
+            }
+            ++cases;
+        }
         core->busWrite16(core, 0x080000c4, 2); hw_write16(&hw, 0x080000c4, 2);
         for (pulse = 0; pulse < 260; ++pulse) for (edge = 0; edge < 2; ++edge) {
-            unsigned original, portable;
-            core->busWrite16(core, 0x080000c4, (uint16_t)edge);
-            hw_write16(&hw, 0x080000c4, (uint16_t)edge);
-            original = core->busRead16(core, 0x080000c4) & 8;
-            portable = hw_read16(&hw, 0x080000c4) & 8;
-            if (original != portable) {
-                fprintf(stderr, "Solar threshold %u pulse %u edge %u: mGBA %u / port %u\n", thresholds[setting], pulse, edge, original, portable); return 1;
+            if (!solar_pin_matches(core, &hw, (uint16_t)edge)) {
+                fprintf(stderr, "Solar threshold %u pulse %u\n", thresholds[setting], pulse);
+                return 1;
             }
             ++cases;
         }
     }
-    printf("mGBA solar GPIO: PASS (%u edges at seven thresholds)\n", cases);
+    for (setting = 0; setting < sizeof(sequences) / sizeof(*sequences); ++setting) {
+        solar_oracle_threshold = sequences[setting].threshold;
+        hw_set_solar(&hw, solar_oracle_threshold);
+        for (edge = 0; edge < sizeof(sequences[setting].pins); ++edge) {
+            if (!solar_pin_matches(core, &hw, sequences[setting].pins[edge])) {
+                fprintf(stderr, "Solar select sequence %u write %u\n", setting, edge);
+                return 1;
+            }
+            ++cases;
+        }
+    }
+    /* The twelve-bit pulse counter returns to zero on the 4096th edge. */
+    solar_oracle_threshold = 1;
+    hw_set_solar(&hw, solar_oracle_threshold);
+    core->busWrite16(core, 0x080000c4, 2); hw_write16(&hw, 0x080000c4, 2);
+    for (pulse = 0; pulse <= 4096; ++pulse) for (edge = 0; edge < 2; ++edge) {
+        if (!solar_pin_matches(core, &hw, (uint16_t)edge)) {
+            fprintf(stderr, "Solar counter pulse %u\n", pulse);
+            return 1;
+        }
+        ++cases;
+    }
+    printf("mGBA solar GPIO: PASS (%u comparisons including RTC chip select and counter wrap)\n", cases);
     return 0;
 }
 

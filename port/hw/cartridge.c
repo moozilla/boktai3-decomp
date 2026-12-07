@@ -220,20 +220,42 @@ static void rtc_finish_write(Hw *hw)
     }
 }
 
+void hw_set_rtc_fault(Hw *hw, unsigned kind, unsigned value)
+{
+    hw->rtc_absent = kind == HW_RTC_ABSENT;
+    if (kind == HW_RTC_STATUS) hw->rtc_status = (uint8_t)value;
+}
+
 void hw_cartridge_write(Hw *hw, uint32_t address, uint16_t value)
 {
     uint16_t old = hw->gpio_data;
-    if (address == 0x080000c6) { hw->gpio_direction = value & 15; return; }
+    if (address == 0x080000c6) {
+        hw->gpio_direction = value & 15;
+        /* Without a clock chip nothing drives the inputs (mGBA's pinState). */
+        if (hw->rtc_absent)
+            hw->gpio_data = (uint16_t)((old & ~hw->gpio_direction) | (hw->gpio_latch & hw->gpio_direction));
+        return;
+    }
     if (address == 0x080000c8) { hw->gpio_enable = value & 1; return; }
     if (address != 0x080000c4) return;
+    hw->gpio_latch = (uint8_t)(value & 15);
+    if (hw->rtc_absent) value = (uint16_t)((old & ~hw->gpio_direction) | (value & hw->gpio_direction));
     hw->gpio_data = value & 15;
     if (!(value & 4)) {
         hw->rtc_active = 0;
-        if (value & 2) { hw->solar_clocks = 0; hw->solar_sample = hw->solar_threshold; }
-        else if ((value & 1) && !(old & 1) && hw->solar_clocks < 0xffff) ++hw->solar_clocks;
-        hw->solar_output = !(value & 2) && hw->solar_clocks >= hw->solar_sample;
+        if (value & 2) {
+            hw->solar_clocks = 0;
+            hw->solar_clock_low = 1;
+            hw->solar_sample = hw->solar_threshold;
+        }
+        /* The RTC shares the pin, but its writes do not clock the solar device. */
+        if ((value & 1) && hw->solar_clock_low)
+            ++hw->solar_clocks;
+        hw->solar_clock_low = !(value & 1);
+        hw->solar_output = hw->solar_clocks >= hw->solar_sample;
         return;
     }
+    if (hw->rtc_absent) return;
     if (!(old & 4)) {
         hw->rtc_active = 1; hw->rtc_bits = hw->rtc_command = 0;
         return;
