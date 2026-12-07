@@ -82,6 +82,27 @@ Lane rule: no probe without a stated prediction from the source. What the source
   through (leaving the room loses the latch). `tools/pilot/room.py` flags such switches as
   `LATCH BY TAP` from the scripts alone.
 
+### 3199, "Look out above!": switches that drop a rock (story 52 to 53)
+
+* **Symptom:** the first story-53 dry run took 30 damage in 3199 on the walk to CD23 (attack
+  area 62/356 frames) and failed the standards.
+* **Source:** proc 3202 places six floor switches; every press handler (3204 to 3209) calls
+  `proc_1231(n, x, 1024, z, 30)` -> `proc_1232` -> `FallingObject` (type 4, flags 2, speed 100,
+  power 30, force 48) at the center of its own square, and only then counts toward the item
+  counter r700[0x2bc] (above 5: `ancient_tree_3199_items`). The release handlers are empty.
+  `FallingObject_UpdateFalling` drops 100 units a frame from y 1024, so the object lands about
+  8 frames after the press, with a 60 x 80 x 60 attack box on the center
+  (`src/objects/hazards/falling_objects.c`). Every press drops a new one.
+* **Map** (`build/pilot/probe/map3199.mjs`): column 6 is wall except rows 3 and 7, and the door
+  cell (1,5) is reached only through (3,5), whose only neighbor is the switch at (4,5). So
+  one switch must be crossed; the other five are optional (the item puzzle).
+* **Prediction:** keeping off five switches and crossing (4,5) by stepping onto the east edge
+  of its square, standing still while the rock lands on the center (128 units away), then
+  walking on without leaving the square, takes no damage.
+* **Tactic** (`tools/pilot/tactics/drop-switch.mjs`; `room.py` reports such switches as `TRAP`,
+  `room.mjs` `trapCells`): `advance` keeps the door walk off trap switch cells and, when one
+  closes the only path (`trapToCross`), crosses it that way (`crossDropSwitch`).
+
 ### 3141 before (previous lane's probes, kept for the record)
 
 The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23

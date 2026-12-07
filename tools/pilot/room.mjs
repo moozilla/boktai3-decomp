@@ -28,6 +28,11 @@ export function roomInfo(scene, story = null) {
 // Switches whose gate latches open on a one-frame tap (tactics/switch-latch.mjs).
 export const latchSwitches = (scene, story) => roomInfo(scene, story).switches.filter(s => s.latch === 'tap' && s.active);
 
+// Cells to keep off: floor switches whose press drops a falling object (and the
+// cell it lands on). Keys "x,z" for lib.navigate's avoidCells.
+export const trapCells = (scene, story) => new Set(roomInfo(scene, story).switches
+  .filter(s => s.falls && s.active && s.cell).flatMap(s => [s.cell.join(','), s.falls.cell.join(',')]));
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [scene, story] = process.argv.slice(2);
   const r = spawnSync('python3', [path.join(here, 'room.py'), scene, ...(story ? ['--story', story] : [])], { stdio: 'inherit' });

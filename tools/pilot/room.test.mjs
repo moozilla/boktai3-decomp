@@ -1,7 +1,7 @@
 // node --test tools/pilot/room.test.mjs  (needs build/assets/stages.json and the ROM's GCL)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomInfo, latchSwitches } from './room.mjs';
+import { roomInfo, latchSwitches, trapCells } from './room.mjs';
 
 test('3141: the weight switch latches its shutter on a tap', () => {
   const r = roomInfo(3141, 48);
@@ -28,4 +28,14 @@ test('3043: two switches that must be pressed together', () => {
 test('3141 after story 49: the shutter is placed open', () => {
   const r = roomInfo(3141, 49);
   assert.equal(r.shutters.find(s => s.active).placed, 'open');
+});
+
+test('3199: every switch press drops a falling object on its own square', () => {
+  const r = roomInfo(3199, 52);
+  assert.equal(r.switches.length, 6);
+  for (const s of r.switches) {
+    assert.equal(s.falls.power, 30);
+    assert.deepEqual(s.falls.cell, s.cell);
+  }
+  assert.deepEqual([...trapCells(3199, 52)].sort(), ['4,3', '4,5', '4,7', '7,2', '7,4', '7,6']);
 });

@@ -315,6 +315,16 @@ def analyze(scene, story=None):
             sw["mechanism"].append(f"counter {inc.group(1)}: each switch counts once; above "
                                    f"{limit.group(1) if limit else '?'} runs {body}")
             sw["counter"] = inc.group(1)
+        # A trap: the press drops a falling object (proc_1231 -> proc_1232 ->
+        # FallingObject, "Look out above!") at a fixed point, usually on the
+        # switch itself. proc_1231(n, x, y, z, power).
+        for t in texts:
+            fall = re.search(r"proc_1231\(\s*(\w+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(\d+)\)", t)
+            if fall:
+                fx, fz, power = int(fall.group(2)), int(fall.group(4)), int(fall.group(5))
+                sw["falls"] = {"x": fx, "z": fz, "cell": [fx // 256, fz // 256], "power": power}
+                sw["mechanism"].append(f"TRAP: the press drops a falling object on cell [{fx // 256}, {fz // 256}] "
+                                       f"({power} damage); step off at once or keep off the switch")
         if not sw["mechanism"]:
             sw["mechanism"].append("press runs the handler once; release " +
                                    ("runs " + sw["release"] if sw["release"] not in (None, "0", "no_callback") else "does nothing"))
