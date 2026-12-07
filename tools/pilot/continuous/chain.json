@@ -2181,6 +2181,80 @@
       },
       "coverage": 4423,
       "at": "2026-12-07T14:05:48.682Z"
+    },
+    {
+      "id": "escort-leg-3",
+      "title": "The coffin escort, leg 3 to 6201 (story 59)",
+      "params": {
+        "leg": 3
+      },
+      "startFrame": 300022,
+      "endFrame": 325304,
+      "startPoll": 299994,
+      "endPoll": 325276,
+      "from": {
+        "scene": 3011,
+        "story": 58,
+        "life": 138
+      },
+      "to": {
+        "scene": 6201,
+        "story": 59,
+        "life": 129,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 25168,
+        "strikes": 16,
+        "connected": 16,
+        "damage": 9,
+        "attackAreaFrames": 22,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3011,
+            0,
+            299
+          ],
+          [
+            2984,
+            0,
+            413
+          ],
+          [
+            2973,
+            9,
+            2610
+          ],
+          [
+            2969,
+            0,
+            2329
+          ],
+          [
+            2961,
+            0,
+            567
+          ],
+          [
+            6201,
+            0,
+            18950
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 658,
+      "verifySeconds": 24,
+      "verifiedFrom": {
+        "poll": 299994,
+        "port": true
+      },
+      "coverage": 4461,
+      "at": "2026-12-07T14:29:36.379Z"
     }
   ],
   "fullChecks": [

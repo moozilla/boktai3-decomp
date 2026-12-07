@@ -28,7 +28,10 @@ const LEGS = {
   3: { ring: null, story: 59 },
 };
 // The exit of each room on the way (CD22 unless listed).
-const EXITS = { 3192: 'CD24', 3219: 'CD23' };
+// 6201 is entered by CD22 (from 2961) and its goal is not a door: the trap
+// area 0x4CA7 (scene_6201_trap), entered by Django with the coffin pulled
+// (gs[0x85c] == 6), sets story 59.
+const EXITS = { 3192: 'CD24', 3219: 'CD23', 6201: '4CA7' };
 const STRATEGIES = [{ wait: 0, fight: 0 }, ...CLEAR_FIRST, GUARDED[1], GUARDED[3]];
 const RINGS = new Set([3107, 3011]);
 
