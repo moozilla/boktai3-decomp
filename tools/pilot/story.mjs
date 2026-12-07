@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { root } from '../autopilot/lib/rom.mjs';
 import { routeDistances, storyEntrances } from '../autopilot/route-entrances.mjs';
 import { lookaheadFight } from './tactics/lookahead.mjs';
+import { lureOntoSwitch } from './tactics/switch-lure.mjs';
 import { toward } from './pilot.mjs';
 
 const python = fs.existsSync(path.join(root, 'build/venv/bin/python')) ? path.join(root, 'build/venv/bin/python') : 'python3';
@@ -124,7 +125,12 @@ export function doorsToward(p, goal, { failed = new Set(), milestone } = {}) {
 }
 
 // Living enemies the room's registry reports (observe.mjs enemies()).
-export const foes = p => p.observe().enemies.filter(e => e.life === undefined || e.life > 0);
+// A skeleton struck down lies hidden at 1 HP (control 0x39,
+// SceneActorReaction_TickHiddenTimeout) until its revival delay runs out
+// (Skeleton_UpdateDefeat); it neither attacks nor takes ordinary damage then,
+// so it is not fought: the walk goes on while it is down.
+export const downed = e => e.control === 0x39 && e.life <= 1;
+export const foes = p => p.observe().enemies.filter(e => (e.life === undefined || e.life > 0) && !downed(e));
 export const nearest = (p, list = foes(p)) => {
   const at = p.position;
   if (!at || !list.length) return null;
@@ -538,6 +544,40 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       // A first failure: try again letting the navigator push blocks.
       failed.add(`${scene}:${door.box}:push`);
       log({ retry: door.box, push: true });
+      room--;
+      continue;
+    }
+    if (!r.reached && p.scene === scene && ['at the box, no transition', 'no path', 'out of frames'].includes(r.reason) &&
+        !failed.has(`${scene}:switch`) && p.lib.floorSwitches().some(sw => !sw.pressed)) {
+      // A door a floor switch opens (3141: "A weight switch..."): a switch that
+      // releases when left is held with a block (the Autopilot's
+      // holdSwitchWithBlock); a one-shot switch is stepped on.
+      failed.add(`${scene}:switch`);
+      const avoid = stageOf(scene).doors.map(d => d.box);
+      const plates = p.lib.floorSwitches().filter(sw => !sw.pressed);
+      let held = null;
+      if (plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
+      // No block to hold it: the room's enemy is the weight (tactics/switch-lure.mjs).
+      if (!held?.done) for (const sw of plates.filter(s => s.release)) {
+        // A struck-down enemy gets up when its revival delay runs out.
+        if (!foes(p).length && p.observe().enemies.some(downed)) yield* p.until(q => foes(q).length > 0, 1500);
+        if (!foes(p).length) break;
+        held = yield* lureOntoSwitch(p, sw, { foes, log });
+        if (held.done) {
+          // Straight to the door while the enemy lies on the switch.
+          const go = yield* p.navigate(door.box, { frames: 900 });
+          held = { ...held, door: go.reason };
+          break;
+        }
+      }
+      for (const sw of plates.filter(s => !s.release)) {
+        const pressed = () => p.lib.floorSwitches().some(s => s.addr === sw.addr && s.pressed);
+        const step = yield* p.navigate([sw.x, sw.z], { frames: 1200, avoid, stopIf: pressed });
+        held = { ...(held ?? {}), stepped: sw.name, pressed: pressed(), reason: step.reason };
+        yield* untilControl(p, { log });
+      }
+      log({ floorSwitch: door.box, switches: plates.map(s => [s.name, s.x, s.z, s.release]), held });
+      failed.delete(`${scene}:${door.box}`);
       room--;
       continue;
     }
