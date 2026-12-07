@@ -2,254 +2,344 @@
  "_about": "The committed register of reviewer judgments (tools/portcov/tests/outcome_judged.json).",
  "judged": {
   "axe-room-intro-transition": {
-   "blob": null,
-   "content": null,
+   "blob": "40e908fc8364094bc51904f595dec1fa33b16b66",
+   "content": "223b15f754ef09eabcba8bf5673d55ecdf964f57520daf8eb13b35f1b0c0cfc9",
    "reason": "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions.",
    "verdict": "pass"
   },
   "b35": {
-   "blob": null,
-   "content": null,
+   "blob": "c80fc2e0b670fb958217d8074c7e70f2fa0f38c4",
+   "content": "6b9631e87f53977fdc9a2ae184b3b9700e611b55f8f45e6b97ea3dc1c8161f83",
    "reason": "136k polls of play: story 95 to 97 and the world map; a story step caused by play.",
    "verdict": "pass"
   },
   "encoded-record-message-menu": {
-   "blob": null,
-   "content": null,
+   "blob": "6855f02e565326d526e46c4927ab84bbc6baf3e3",
+   "content": "b87b0afb16dcf67fd1f4bdcc217be264b353fa7a6a53c7fd777db534f9069c0f",
    "reason": "Staged menu procedure: scene 6551 with story 1 against 6595/192 without it. No newly credited functions.",
    "verdict": "pass"
   },
   "lane9-bike-local": {
-   "blob": null,
-   "content": null,
+   "blob": "46924b7acd8015aee545fa457066155146d97281",
+   "content": "c054ed4bb9b25e1ad9931bb39e0f560f6f6622bc2fe57b9295e15d3be2b47937",
    "reason": "Menu input reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build.",
    "verdict": "pass"
   },
   "lane9-clock-doll-full-moon": {
-   "blob": null,
-   "content": null,
+   "blob": "d56410e5d58208c2cb4c1b890d08e0b598fae6a9",
+   "content": "cd2ff1c442283d7017981b79ba3ba1efb684813b530977968acd0efc2ab83125",
    "reason": "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked.",
    "verdict": "weak"
   },
   "lane9-clock-doll-monday": {
    "blob": "f436c444b8700c633516baa3776b0d79bf22ac24",
    "content": "2bd2c105fadd425a9e92d1ca6446053e518b270ea67ec7e18e7358a957a510b5",
+   "history": [
+    {
+     "blob": "b48af630bbfb28e47e828b47386a204463c01ff0",
+     "content": "f0a43820864ee9005a744397b0df124458fbdd899201fea17e5f94d6a30bad6d",
+     "reason": "Outcome is a walk on the world map. The one credited function, Clock_GetWeekdayFromScript, feeds the doll's message, which is not checked."
+    }
+   ],
    "reason": "Re-review 2026-12-07 (wk-rereview): clock-doll-weekday-v1: the script local Clock_GetWeekdayFromScript writes goes 0 -> 1 when the doll is inspected on 2025-11-17 (a Monday), and the doll then shows a different message script (0x08E01F14) than the Sunday run (0x08E01F02). The only source of the 1 is gSunClock.field8, the RTC weekday; a no-op or misdirected write leaves 0 and the Sunday message, so the samples fail.",
    "verdict": "pass"
   },
   "lane9-clock-doll-other-moon": {
-   "blob": null,
-   "content": null,
+   "blob": "2ca9a7ddc500f14c8e64cb195b2d94439bd5f2c3",
+   "content": "9d6e9ba4425798e3ef962e840cc567260c153db4fb4cb0f7f73568f462ec5162",
    "reason": "As full-moon.",
    "verdict": "weak"
   },
   "lane9-clock-doll-sunday": {
    "blob": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
    "content": "509e0d152d9a55d88d8621c3464c9d738fa5d68b56841a02199bfcacfbdb4aeb",
+   "history": [
+    {
+     "blob": "b720d17a7fa4b4584e6ad76b722a8c53024c0638",
+     "content": "354907cc8bf37290ebbbb99e6cad18a26e69a271da9a5baab3abbec7914e3913",
+     "reason": "As monday."
+    }
+   ],
    "reason": "Re-review 2026-12-07 (wk-rereview): The weekday it shows (0) equals the script local before the inspect; a Clock_GetWeekdayFromScript that wrote nothing gives identical samples. The message-script change only shows the doll was inspected.",
    "verdict": "fail"
   },
   "lane9-eeprom-save": {
-   "blob": null,
-   "content": null,
+   "blob": "89d90bc5dc1654e9ae28ab873ca139174929201e",
+   "content": "4c56825ffae0c8442651a8559f74d720aa4727195ded206aeb6e455cba93085c",
    "reason": "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases.",
    "verdict": "weak"
   },
   "lane9-first-boot-empty-slots": {
-   "blob": null,
-   "content": null,
+   "blob": "0fe9e3e022dcb508982fcefc41914568164bc2ea",
+   "content": "56daa56385cc676cce4ac48eda589d41841a007862cee8bffea98cac1e3dfe29",
    "reason": "Erased EEPROM: file screen with story -1 after input. No newly credited functions.",
    "verdict": "weak"
   },
   "lane9-flame-shutter": {
-   "blob": null,
-   "content": null,
+   "blob": "7ef3f3f583eb37117bc61bb9dae039a931609dae",
+   "content": "a269be1d7d4bd06bd9f0cda7ca0734543aa25f04bb128d4d2df8d7310b52bab4",
    "reason": "Story 32 to 38 and a room change by play.",
    "verdict": "pass"
   },
   "lane9-gun-equipment-sort": {
-   "blob": null,
-   "content": null,
+   "blob": "5c0abb096dfe3f9166ed7d7a361d443e1a9ed090",
+   "content": "e0f85c47b2f2b85b383c65a82d0c47812be90ff43f4462cfbf378258d34e3864",
    "reason": "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked.",
    "verdict": "weak"
   },
   "lane9-link-local": {
-   "blob": null,
-   "content": null,
+   "blob": "365fe8b5cc8077b53f76872d123ac73adf9cfa66",
+   "content": "42c9b8918aa2f2c481e88d99f00c40920aa740435ca8305bb90f055226767987",
    "reason": "Menu input reaches link scene 1486, built by the credited ModeMenu functions.",
    "verdict": "pass"
   },
   "lane9-link-unlock-fresh-save": {
    "blob": "0be238d8e0c17f688d8216a8161238806af35451",
    "content": "58e4db811d862923c76ccc7b2da66e274f4a40eb73a152265d44377f7352fae2",
+   "history": [
+    {
+     "blob": "9217d74b19c70ddde981cb3582cc3e7d86d6c526",
+     "content": "58e4db811d862923c76ccc7b2da66e274f4a40eb73a152265d44377f7352fae2",
+     "reason": "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock."
+    }
+   ],
    "reason": "On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock.",
    "verdict": "fail"
   },
   "lane9-link-unlock-input": {
    "blob": "4d225fcf8db6144b16b985101bcd706ec2848d0b",
    "content": "ceb21174084814a63c208abbed8d0d7ef2d0416247686853a691ee7c85f599cc",
+   "history": [
+    {
+     "blob": "d2ded5a8b8221ca319e43a55ce1a1436d670da4a",
+     "content": "38168b11e4274aaebf9b1c60f527eaca13147ffcfb9468649b11b530e5ca8fe0",
+     "reason": "Closing state equals the state at the load poll (scene 6595, story 192); the unlock code input leaves no checked trace."
+    }
+   ],
    "reason": "Re-review 2026-12-07 (wk-rereview): link-unlock-v1: the mode menu unlock latch (ModeMenu +0x20c) is 0 after 15 presses and 1 after the sixteenth, with the history index 9 -> 15 -> 0; a wrong key, a wrong history walk or no latch fails it. Caveat: in this save the choice count is already 3, so the choiceCount/magic writes of the unlock are idempotent here and not shown (lane9-link-unlock-fresh-save is the recipe for those).",
    "verdict": "pass"
   },
   "lane9-stop-return": {
    "blob": "f5d22e75f184343ad83db86d0ce18d65742f392b",
    "content": "e5911ee34b1eec494877e4bd6a5d51c4878ed97488980882d956de6d079f443a",
+   "history": [
+    {
+     "blob": "56bbd6d539bcffee51d06cb8a25664e0889f0718",
+     "content": "0409df00f2d3e5031f304cd124c9e63cf3e70250f9cbb16a4a9f20c1c40cf511",
+     "reason": "Checks the Sleep page (hudPage 8) and life; would hold had Sleep only been highlighted. Credited: Power_EnterSleep, SelectionPanel_WaitThenSleep."
+    }
+   ],
    "reason": "Re-review 2026-12-07 (wk-rereview): pause-sleep-v1 shows SelectionPanel_ProcessChoice (callback -> WaitThenSleep) and SelectionPanel_WaitThenSleep (delay to 119, callback back, cooldown 30) but nothing of Power_EnterSleep: the cooldown is set before the call, and its effects (forced blank and KEYCNT, both restored, the BIOS Stop, gSleepResumePending -> SunClock_Refresh) are not sampled. Power_EnterSleep as an empty function gives identical samples.",
    "verdict": "fail"
   },
   "monster-book-bestiary": {
-   "blob": null,
-   "content": null,
+   "blob": "ae0725c632240070ad400a840c973c72a4ce26a6",
+   "content": "b13c5c5ea78a99e4442d61e5c1f6efe24beefa8f731bcfd6f2a25c31b2a068d0",
    "reason": "Staged procedure opens scene 2293 (6595 without it). No newly credited functions.",
    "verdict": "pass"
   },
   "pilot-hresvelgr-central-root": {
-   "blob": null,
-   "content": null,
+   "blob": "54773173fdf4379f911e2784eebc72d25d058e7c",
+   "content": "91b2573bd2b95627d3f7121c120725cd0daf0de40ef207a9d4a06190fc90daab",
    "reason": "Hresvelgr HP 1019 to 1016 by play.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-deck-second-phase": {
-   "blob": null,
-   "content": null,
+   "blob": "f4460250635115b370a7d3469a74c02543269422",
+   "content": "0c45f34e50864948687d5f4510fde97e90cfb8d4dfd4531faaf488a4ccb2d8dd",
    "reason": "Nidhoggr HP 6609 to 2535 with part HP changes.",
    "verdict": "pass"
   },
   "pilot-ratatosk-first-volley": {
-   "blob": null,
-   "content": null,
+   "blob": "40c2b039401ec0edec792617fda8c62c4a851e54",
+   "content": "1a3ce4a8ff826cead7aefc6aa5602504d58b125fae26b78923292c565562ac1f",
    "reason": "Ratatosk HP 4040 to 3296.",
    "verdict": "pass"
   },
   "pilot-ratatosk-orbit-counter": {
-   "blob": null,
-   "content": null,
+   "blob": "3d75df54ba32d7e0cdec93914bc375a3ee1c3a21",
+   "content": "be57e773a8fedaf71222aababcbb0470f72f7337b6805ebbeecc49b1a42d4a22",
    "reason": "Ratatosk HP 4040 to 2681.",
    "verdict": "pass"
   },
   "pilot-sabata-return-to-sun": {
-   "blob": null,
-   "content": null,
+   "blob": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
+   "content": "14263867565b7902e052f390a76aa4b5b8bb98e8446b7a316c9c99b9ea417c28",
    "reason": "Sabata HP 1612 to 1312; credits Sabata AI functions.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
-   "blob": null,
-   "content": null,
+   "blob": "0e5e0af7e87e304d0568d8f0f866d1a327a60d92",
+   "content": "df0df1a857983baefa768fb06201eb5cda71eb7c1ac6c8b86fe6a66211f80fe2",
    "reason": "Room changes and life 220 to 200 by play.",
    "verdict": "pass"
   },
   "reachability-accessory-shop-transactions": {
-   "blob": null,
-   "content": null,
+   "blob": "7636a280b7bcf69f38b607b5b5265d8120e14058",
+   "content": "37a1abe0693439d7a555091ee86aa050d352b0e482208a95fc57bf1f54178127",
    "reason": "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions.",
    "verdict": "pass"
   },
   "reachability-coffin-bike-fairy-tail": {
    "blob": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",
    "content": "c2d4e7601b76f89fefe5f1b7de7ce0e9a20615d748094205fb40e1425d0a19b8",
+   "history": [
+    {
+     "blob": "69ae3974687241938702b56f372301971adb394c",
+     "content": "0567712f55d5bf0da0205c454dd2ce8c38789c15088b150cda5405a8b6eb0359",
+     "reason": "The boss appears with HP 1000 and keeps it; the credited projectile functions leave no checked effect."
+    },
+    {
+     "blob": "f766a632bbef0c2e338c0c14e1629563a7262cc6",
+     "content": "6df912647b0ccb93ea040457676d9d42cc363d6bf426784a014f2ee9cfd499da",
+     "reason": "Re-review 2026-12-07 (wk-rereview): vanargand-head-hit-v1 shows only that something hit the head (ScreenPhase_DampenMotion: contact 30, slowdown 10). It does not identify the projectile, and the other 15 functions it alone credits (ProjectileMote_*, EffectPool_*, SpriteEffect_RemoveWithBurst, ProjectileEffect_UpdateAcceleratingTrail, EffectActor_BeginHorizontalMotion, ...) leave no checked effect: no motes, pool or burst would still pass."
+    }
+   ],
    "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail.",
    "verdict": "fail"
   },
   "reachability-coffin-bike-mine": {
    "blob": "72aa93109b2d5d76a50017b151c31d62bf65bcd5",
    "content": "7ecbe829021957b3c835a5599b2beb7b0e965b056ba7f75a7ef21ee824581fcc",
+   "history": [
+    {
+     "blob": "e4ce47ab2e375daad19391a41b1abdf89d3b1eef",
+     "content": "c562fec5b4a24632e97e6f344759f4ec6157e4b14bd2dfe580c65b647bea87d7",
+     "reason": "Checks the route to scene 6288; the credited mine/scatter functions leave no checked effect."
+    },
+    {
+     "blob": "0bf698bde97cdf1720b64f8c4e7890833ce89ecb",
+     "content": "3eb9ac8bb2cdba780157ca2e91dced8f8150a2bd26da4ca68d4c1a38596274b9",
+     "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-mine-v1 samples one slot (UpdateFalling, lifetime 300 -> TickActive, 259) with no sample before the mine press. The scatter burst, particle and marker functions it alone credits (SpriteEffect_HideWithScatterBurst, SceneProcParticles_*, ActorMarker_HideSlot, CallbackPool_MarkNextOfKind, ChargeMarker_TickHold) leave no checked effect; removing them gives identical samples."
+    }
+   ],
    "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-mine-v2 shows the falling, landing, blink and scatter-burst states, but SceneProcParticles_TestCapacity and CallbackPool_MarkNextOfKind (return value only; an always-allow stub passes), ActorMarker_HideSlot (its write changes nothing sampled) and ChargeMarker_TickHold (empty path, no B held) are credited with no effect shown, as the worker's note admits. The rider value/ability fields are read at the fixed heap address 0x0200af1c (this save's allocation order, not a pointer chain): a shift fails the comparison rather than passing falsely, but nothing in the sample checks that the address holds the rider's ActorStats. No per-function credit, so fail.",
    "verdict": "fail"
   },
   "reachability-coffin-bike-sidewinder": {
    "blob": "8defac3a20ae0030edc836af6965ce3230dcf9b9",
    "content": "8412c0c998cd8e153f584e04196c6f50e4f3f737266a9e7d86dbd16ec3101064",
+   "history": [
+    {
+     "blob": "c30e403c5fd7735c5681718e7f2f0491fab512f1",
+     "content": "f3356d2b234ca77be8bbb9b049351cbdf77f89b02e6d42768fccebd5469cfdde",
+     "reason": "As mine: route only."
+    },
+    {
+     "blob": "0c8ac135903bbddb5e21ee48f5923b563db7ca0d",
+     "content": "0abb31789131230f216630fd21d3fe8dc607c6b7d21c6e15e9b96eb2a425ab09",
+     "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-shot-v1 samples the slot callbacks and a lifetime only, with no sample before firing. The curve ProjectileEffect_UpdateRotatingFlight flies and the angle/direction ProjectileEffect_InitDirectionalSprite sets are not sampled: a straight flight with the same lifetime countdown, or a wrong initial angle, gives identical samples."
+    }
+   ],
    "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-sidewinder-v1 shows the pool absent before the B press (4241), then two slots born on one poll (ActorEmitter_TryEmitPair, reverse 1 then 0) with direction -1/+1 and angles 29/227 = 0x20-3/0xe0+3 (ProjectileEffect_InitDirectionalSprite; nothing else writes direction, a no-op leaves 0). At 4264 (timer 22) angles 191/65 and at 4895 the frozen 111/145 equal exactly the turn schedule of ProjectileEffect_UpdateRotatingFlight (-3 x3, -16 x5, -4 x22 from 0x20; mirrored from 0xe0), with z velocity sign changes; a straight flight or any other schedule fails. Caveat: TryEmitPair's cost deduction and cooldown timer are not sampled.",
    "verdict": "pass"
   },
   "reachability-coffin-bike-spread": {
    "blob": "f6fed3520b63c387cd3f53fc5dad5942028feb2f",
    "content": "2802defe00cd947aa3d4030e6c57127f1ae3bab374b6f80be2598badb5296aeb",
+   "history": [
+    {
+     "blob": "9fb47488866067345b6e155493226ca20fe276c8",
+     "content": "ba41c613b5a416efcd3c3392da0b0f27e966c8232844cfcf46d31bf21f083cfe",
+     "reason": "As mine: route only."
+    },
+    {
+     "blob": "e5864d08633957044803e1ce8c4438b224cc2816",
+     "content": "e18ea6e9e8fea9ebaf2e756486a450a537bd1bb8283e45e27f27c0e698538f3e",
+     "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-spread-v1 shows one slot in FollowingSpriteEffect_UpdateFollowing with its lifetime falling (297 -> 239), no sample before the press, and the callback never changes: the stop and animation-complete paths it alone credits (FollowingSpriteEffect_OnStop, _OnAnimationComplete, _SetStateCallback, SpritePairEntry_CreateEffect) leave no checked effect."
+    }
+   ],
    "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails.",
    "verdict": "fail"
   },
   "reachability-dark-castle-purification-orb": {
-   "blob": null,
-   "content": null,
+   "blob": "3e7344167b50eb03beaebce649db0becb241e5ca",
+   "content": "54e89a154822c87cc9d97103dc59af251aba2811941bea82c521f94b7db36f7d",
    "reason": "Story 170 to 172 and life changes in the Ratatosk fight.",
    "verdict": "pass"
   },
   "reachability-flame-armor-contact": {
-   "blob": null,
-   "content": null,
+   "blob": "fa715467ff6be8bfba081169faf1be8cf5787c9e",
+   "content": "7afdf9b894fd13af60b60bf5b7b8909fbfdc92a50d72e7e757a8168075c566ba",
    "reason": "Armor HP 1482 to 1335, player life 280 to 256.",
    "verdict": "pass"
   },
   "reachability-hresvelgr-collider-contact": {
-   "blob": null,
-   "content": null,
+   "blob": "7578d9fa741d5d9fe95682a54e239f7f5b47bb0c",
+   "content": "f9b3a13f3a5a6d851b2e23880ca247e471754c56956c7842333a03faf0cd13f1",
    "reason": "Hresvelgr HP and player life change.",
    "verdict": "pass"
   },
   "reachability-item-shop-transactions": {
-   "blob": null,
-   "content": null,
+   "blob": "583c9ed8b299a480abcbb96cbcff2bd50a188d06",
+   "content": "8c8ebad9d3122fe2e7bbd8629cc167a511f4abc86e9603936403ab3973b0a14a",
    "reason": "Shop balance 5974, 5999, 5899.",
    "verdict": "pass"
   },
   "reachability-nidhoggr-cannon-contact": {
-   "blob": null,
-   "content": null,
+   "blob": "692c7223c3d7a59bfd3b4551695b41fb474f4972",
+   "content": "3327b7a3ef965fd40cc7f56aeab5f2488664012b9ca18938fae9d05f9692c379",
    "reason": "Nidhoggr HP 6609 to 6318 with part HP.",
    "verdict": "pass"
   },
   "reachability-pause-accessory-transactions": {
-   "blob": null,
-   "content": null,
+   "blob": "a9d14243db87e9593e4125b5195ecce4fdadbad9",
+   "content": "e82bb1dbfb7ff20ba173d06d7bc3fb00e38aaa3912908039b34fdd25b14e49e9",
    "reason": "Accessory page and selection, then a walk; the move, sort and discard results are not checked.",
    "verdict": "weak"
   },
   "reachability-ratatosk-first-threshold": {
-   "blob": null,
-   "content": null,
+   "blob": "0533ac09a2aca0f5e79eb832d771659e07aa9404",
+   "content": "b7ed355a56a7fbf5726b7e0f39e4138271d956e94f64cebb95139445a2dfb2c7",
    "reason": "Ratatosk HP 4040 to 2731, player life 410 to 61.",
    "verdict": "pass"
   },
   "reachability-ratatosk-sun-orb": {
-   "blob": null,
-   "content": null,
+   "blob": "f7d4ef7abe927f2f86cff3533a4aaed3da7f26d4",
+   "content": "75794adeca121d1b01252de9e4a06102914f3b92a6f3f300b367c3587cdb5fb1",
    "reason": "Ratatosk HP to 177.",
    "verdict": "pass"
   },
   "reachability-screamer-defeat": {
    "blob": "e0b6896a0a53fdc36b04219637f82809167b4f6b",
    "content": "f905c6d8608a63f357b4ebf78297557fc64e8e0a366530105aad37b29ffc2e07",
+   "history": [
+    {
+     "blob": "d92d7c026c0a31fc6a0d577bddc5e4add6d50d06",
+     "content": "9029a066cb955d97977d9e3004fb66af9b441875a93bf105275a9f7588d7fcf1",
+     "reason": "Checks scene, story and position; the Screamer's HP and removal (credited Screamer_HandleDefeat) are not in the expectedOutcome."
+    }
+   ],
    "reason": "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples.",
    "verdict": "fail"
   },
   "reachability-trinity-piledriver": {
-   "blob": null,
-   "content": null,
+   "blob": "9c7b4117f142458566907b47f006c2a8afd8687b",
+   "content": "9f2797ef04f2cb09d09bf4f5df9d85415a98bb0778f9f0531a1451679ec69ae0",
    "reason": "Story 86 to 87 and a scene change.",
    "verdict": "pass"
   },
   "reachability-vorn-hidden-recovery": {
-   "blob": null,
-   "content": null,
+   "blob": "3ffcf19c39a0adce1e102c3b6107c27e5fc33363",
+   "content": "bd470b1c38d90c9ebf2d8a7481a40edcc20112b0db5496374769b1f59c13a321",
    "reason": "Vorn HP 248 to 1 and back to 248; credits Vorn_UpdateHiddenRecovery.",
    "verdict": "pass"
   },
   "reachability-weapon-shop-transactions": {
-   "blob": null,
-   "content": null,
+   "blob": "78c55b24bbea4fbc7a0d6d621d661bbb6d683caf",
+   "content": "8760f8f089c7af80d122e88aea3168ec75108b73f486a05d1239e6de2a6a5f9f",
    "reason": "Shop balance 5974 to 5854 through transactions.",
    "verdict": "pass"
   },
   "result-minigame-opening": {
-   "blob": null,
-   "content": null,
+   "blob": "61e9803fc28eba5d37195eb465817b9db1651d10",
+   "content": "2eead149b99bb243e44428b1b8e1c161ac2e05592fe933dc3237629efe1da761",
    "reason": "Staged Result Menu [1, 11, 42] against none without it. No newly credited functions.",
    "verdict": "pass"
   },
   "t77-erased-opening": {
-   "blob": null,
-   "content": null,
+   "blob": "9e25fa2db36b81618438c8a7deb7ede53fe83d7b",
+   "content": "99321014bc53cdc1699431437c42eaf2af1012dff1e42247016ce7b0f292eee1",
    "reason": "New game from erased EEPROM to story 2 and a new room.",
    "verdict": "pass"
   }

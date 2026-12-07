@@ -5,9 +5,11 @@ tools/portcov/tests/outcome_audit_c.json holds the reviewer's verdicts by recipe
 Looked up by name alone, a failed recipe copied under a new name, or a verdict deleted
 from that file, would earn full credit again. The register closes both:
 
-* Content: every `fail` verdict (current or retired) records the blob the reviewer read
-  and a hash of that recipe with the timing fields stripped. A recipe whose blob or
-  stripped content equals one of them is failed whatever its name (`content_failure`).
+* Content: every `fail` verdict records the blob the reviewer read and a hash of that
+  recipe with the timing fields stripped. A newer judgment of the same recipe keeps the
+  earlier `fail` in the entry's `history` (`record`), and retiring keeps it too, so every
+  blob ever judged `fail` stays here. A recipe whose blob or stripped content equals any
+  of them is failed whatever its name, its own included (`content_failure`).
 * Deletion: the register lists every judged recipe name with its verdict and blob. The
   rebuild compares outcome_audit_c.json and the recipe tree against it (`register_errors`)
   and stops on any difference. A judgment leaves only by being retired here with a reason;
@@ -56,28 +58,57 @@ def verdicts_of(reading):
     return {stem: value for stem, value in reading.items() if not stem.startswith('_')}
 
 
+def past_fails(entry):
+    """The earlier `fail` judgments of one register entry, oldest first.
+
+    `history` was added on 2026-12-07; an entry without it (the earlier shape) has none.
+    """
+    history = entry.get('history') or []
+    return [past for past in history if isinstance(past, dict)]
+
+
 def failed_index(register):
-    """{blob or content id: (stem, reason)} for every judged or retired `fail`."""
+    """{blob or content id: (stem, reason, current)} for every blob ever judged `fail`.
+
+    current is True for an entry's current `fail` judgment, False for an earlier one
+    (`history`) and for a retired judgment.
+    """
     index = {}
     for section in ('judged', 'retired'):
         for stem, entry in register.get(section, {}).items():
-            if entry.get('verdict') != 'fail':
-                continue
-            for key in (entry.get('blob'), entry.get('content')):
-                if key:
-                    index.setdefault(key, (stem, entry.get('reason', '')))
+            judgments = [(past, False) for past in past_fails(entry)]
+            if entry.get('verdict') == 'fail':
+                judgments.insert(0, (entry, section == 'judged'))
+            for judgment, current in judgments:
+                for key in (judgment.get('blob'), judgment.get('content')):
+                    if key:
+                        index.setdefault(key, (stem, judgment.get('reason', ''), current))
     return index
 
 
 def content_failure(stem, data, register):
-    """(judged stem, reason) when this recipe's blob or stripped content equals a judged
-    `fail` under another name, else None. Its own name is judgment_state's business."""
+    """(judged stem, reason) when this recipe's blob or stripped content equals any blob
+    ever judged `fail`: a current judgment under another name, or an earlier or retired
+    one under any name. Its own current judgment is judgment_state's business."""
     index = failed_index(register)
     for key in (blob_id(data), content_id(data)):
         hit = index.get(key)
-        if hit and hit[0] != stem:
-            return hit
+        if hit and not (hit[0] == stem and hit[2]):
+            return hit[:2]
     return None
+
+
+def record(register, stem, entry):
+    """Store a new judgment for stem, keeping every earlier `fail` in its history."""
+    old = register['judged'].get(stem) or register['retired'].get(stem)
+    history = list(past_fails(old)) if old else []
+    if old and old.get('verdict') == 'fail':
+        past = {k: old.get(k) for k in ('blob', 'content', 'reason')}
+        if (past['blob'], past['content']) != (entry['blob'], entry['content']) or entry['verdict'] != 'fail':
+            if past not in history:
+                history.append(past)
+    register['judged'][stem] = {**entry, 'history': history} if history else entry
+    register['retired'].pop(stem, None)
 
 
 def register_errors(reading, register, stems):
@@ -104,6 +135,12 @@ def register_errors(reading, register, stems):
     for stem in sorted(set(verdicts) - set(judged)):
         where = 'retired' if stem in retired else 'not in the register'
         errors.append(f'judgment `{stem}` is {where}; record it (judged.py --record)')
+    for section in (judged, retired):
+        for stem, entry in sorted(section.items()):
+            if not isinstance(entry.get('history', []), list):
+                errors.append(f'register entry `{stem}` has a `history` that is not a list')
+            elif any(past.get('blob') is None for past in past_fails(entry)):
+                errors.append(f'earlier fail of `{stem}` in the register has no blob')
     for stem, entry in sorted(retired.items()):
         if not entry.get('retiredBecause'):
             errors.append(f'retired judgment `{stem}` has no reason')
@@ -153,8 +190,7 @@ def main(argv=None):
     if args.record:
         verdicts, blobs = verdicts_of(reading), reading.get('_blobs', {})
         for stem, value in verdicts.items():
-            register['judged'][stem] = entry_for(stem, value, blobs.get(stem))
-            register['retired'].pop(stem, None)
+            record(register, stem, entry_for(stem, value, blobs.get(stem)))
         write(register)
     errors = register_errors(reading, register, recipe_stems())
     for error in errors:
