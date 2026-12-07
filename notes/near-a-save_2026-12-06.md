@@ -70,6 +70,40 @@ from the bank's position, so the route has a precondition not found yet.
 | Take | Bank | Result | Damage per room | Connected | Attack-area overlap | Healing | Agreeing polls | Newly agreed |
 |---|---:|---|---|---|---|---:|---:|---:|
 | Dual Armor break | 0062 | Dual Armor (kind 12) broken at 1,071 HP, white fade, defeated | 5931: 0, 5846: 0 | 24/24 | 0/2,921 room frames | 0 | 4,346 recipe | 15 (6 from none, 9 from staged) |
+| Cloud Armor break | 0059 | Cloud Armor (kind 4) broken below 960 HP, parts launched, defeated | 5378: 0, 5524: 0 | 20/20 | 0 | 0 | 3,869 recipe | 27 (all from staged) |
+| Hresvelgr Dark Fang | 0023 | one Dark Fang bite sequence on Hresvelgr | 3588: 0 | 1/1 (Dark Fang) | 0/465 fight frames | 0 | 1,483 recipe | 8 (5 from none, 3 from staged) |
+
+Player life in the Hresvelgr take rises from 145 to 220: that is the trance form's own life
+(Black Django), not healing; no item is used.
+
+### Cloud Armor break (`pilot-dark-castle-cloud-armor-break`)
+
+Credited through closing poll 3868 (boss type 0x80000004 absent at the close, scene 5524). The
+27 functions are the broken kind 4's fast mode and part launch (behavior 8,
+`Armor_UpdateDelayedAction12`) and the part stretch, orbit and lunge motions, all formerly
+staged only.
+
+### Hresvelgr Dark Fang (`pilot-hresvelgr-dark-fang`)
+
+The first version replayed from the edited battery (`solarBaseline` in the recipe), which
+`rebuild.py` classes as staged even though the play is ordinary; the kept take plays from the
+raw battery (`rawBattery: true`). Newly agreed from none: `Hresvelgr_BeginDamageReaction`,
+`ActorAction_WaitThenChangeBehavior`, `HresvelgrState_Hold37`,
+`ActorReaction_BeginCollisionPhase`, `Hresvelgr_UpdateFlaggedMotionBurst`; from staged:
+`Hresvelgr_SetCosineScaledVelocity`, `Hresvelgr_UpdateSecondaryBehavior`,
+`Hresvelgr_UpdateSecondaryMode`.
+
+### Tried without a take
+
+* Nidhoggr duel (bank 0046) as Black Django: the interior form's body hurts on contact
+  (Django knocked back, mode 30, 15 life a touch) before the fang reaches it; the lookahead
+  found no safe bite in 1,164 frames of trance. `NidhoggrDuel_OnDamage` stays open.
+* Black Knight (kind 11, paired projectiles, behavior 7): route from bank 0022 not found.
+* NG+ (odd kinds): bank 0086 continues through the credits to field 6612 with `gs[0x59e]`
+  still 0; NG+ needs a clear-data new game, not attempted.
+* Flame Armor (kind 6) with the Flame lens, bank 0039: flame contacts do too little damage
+  for the contact-boost accumulation (behaviors 25/26/29 need decision phase 3 or 5) within
+  the run; abandoned.
 
 ### Dual Armor break (`pilot-dark-castle-dual-armor-break`)
 
