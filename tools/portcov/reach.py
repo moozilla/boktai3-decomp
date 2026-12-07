@@ -195,30 +195,54 @@ class Graph:
                     if (callee := self.owner(t)) is not None and callee != owner:
                         self._add(owner, callee, 'call' if kind == 'arm b' else 'load')
 
-    def _scan_words(self):
-        rom = np.frombuffer(self.rom, dtype=np.uint8)
+    def apply_resources(self, excluded, blobs):
+        """dead_code.resource_rules(): data words wholly inside an excluded (start, end) range are
+        not references; every word of a decompressed blob (entry address, bytes) is data."""
+        self.excluded = sorted((s, e) for s, e, *_ in excluded)
+        self.blob_refs = defaultdict(set)
+        for entry, data in blobs:
+            for location, value in self._windows(data, aligned_inside=True):
+                target = self.owner(value)
+                if target is None or (value != target and target in self.single_entry):
+                    continue
+                self.blob_refs[target].add((entry, location))
+
+    def is_excluded(self, location):
+        i = bisect_right(self.excluded, (location, 1 << 40)) - 1
+        return i >= 0 and self.excluded[i][0] <= location and location + 4 <= self.excluded[i][1]
+
+    def _windows(self, data, aligned_inside):
+        """(offset, value without the Thumb bit) of every four-byte window of data equal to a
+        function start, and (if aligned_inside) every aligned one pointing into the code."""
+        rom = np.frombuffer(data, dtype=np.uint8)
         starts = np.array(self.starts, dtype=np.uint64)
         for offset in range(4):
             usable = (len(rom) - offset) // 4 * 4
+            if usable <= 0:
+                continue
             words = rom[offset:offset + usable].view('<u4').astype(np.uint64)
             even = words & ~np.uint64(1)
             exact = np.isin(even, starts)
-            inside = (even >= ROM) & (even < self.code_end) & (offset == 0)
+            inside = (even >= ROM) & (even < self.code_end) & (offset == 0) & aligned_inside
             for index in np.nonzero(exact | inside)[0]:
-                location = ROM + offset + 4 * int(index)
-                value = int(even[index])
-                target = self.owner(value)
-                if target is None:
-                    continue
-                holder = self.owner(location) if location < self.code_end else None
-                if holder is None and value != target and target in self.single_entry:
-                    continue    # a data word into the middle of a C function is no entry
-                if holder is not None and offset and holder in self.single_entry:
-                    continue    # unaligned bytes of a C body are instructions; ldr reads aligned words
-                if holder is None:
-                    self.data_refs[target].add(location)
-                elif holder != target:
-                    self._add(holder, target, 'word')
+                yield offset + 4 * int(index), int(even[index])
+
+    def _scan_words(self):
+        self.excluded, self.blob_refs = [], {}
+        for offset, value in self._windows(self.rom, aligned_inside=True):
+            location = ROM + offset
+            target = self.owner(value)
+            if target is None:
+                continue
+            holder = self.owner(location) if location < self.code_end else None
+            if holder is None and value != target and target in self.single_entry:
+                continue    # a data word into the middle of a C function is no entry
+            if holder is not None and offset % 4 and holder in self.single_entry:
+                continue    # unaligned bytes of a C body are instructions; ldr reads aligned words
+            if holder is None:
+                self.data_refs[target].add(location)
+            elif holder != target:
+                self._add(holder, target, 'word')
 
     def code_roots(self):
         """The cartridge entry and the code copied to RAM at boot."""
@@ -226,9 +250,12 @@ class Graph:
 
     def roots(self, dead_data=()):
         """Code roots and every function a data word outside the code points at, except words
-        inside the (start, end) ranges of dead_data, data that a rule proves the game never reads."""
-        return self.code_roots() | {t for t, where in self.data_refs.items()
-                                    if any(not any(s <= w < e for s, e in dead_data) for w in where)}
+        inside the (start, end) ranges of dead_data, data that a rule proves the game never reads,
+        and words wholly inside the resource rule's excluded bytes; plus every function a word of
+        decompressed resource data points at (apply_resources)."""
+        return self.code_roots() | set(self.blob_refs) | {
+            t for t, where in self.data_refs.items()
+            if any(not any(s <= w < e for s, e in dead_data) and not self.is_excluded(w) for w in where)}
 
     def search(self, roots, removed=frozenset()):
         """Shortest-path parents from roots, never entering removed functions."""
@@ -395,12 +422,16 @@ def load():
     names, code = frontier.disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
     import dead_code
+    resources = dead_code.resource_rules(graph.rom)
+    if resources[2]:
+        raise SystemExit(f'resource rule no longer holds: {resources[2][:3]}')
+    graph.apply_resources(*resources[:2])
     proven = {}
-    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom):
+    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom, excluded=resources[0]):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven: {failures[:3]}')
         proven[group] = addresses
-    return functions, graph, proven, dead_code.unused_script_rows(graph.rom), names, code
+    return functions, graph, proven, dead_code.unused_script_rows(graph.rom), names, code, resources
 
 
 def main(argv=None):
@@ -409,12 +440,13 @@ def main(argv=None):
     parser.add_argument('--groups', action='store_true')
     parser.add_argument('--tsv')
     args = parser.parse_args(argv)
-    functions, graph, proven, dead_rows, names, code = load()
+    functions, graph, proven, dead_rows, names, code, resources = load()
     rows = ledger()
     import dead_code
     # The ledger build's recheck: groups, closure, play agreement, call decoder, modes.
     dead_code.proven(functions, names, code, graph.rom,
-                     ran={a for a, r in rows.items() if r['rom_agreement_kind'] == 'play'}, graph=graph)
+                     ran={a for a, r in rows.items() if r['rom_agreement_kind'] == 'play'}, graph=graph,
+                     resources=resources)
     tables = Tables(rom=graph.rom)
     result = classify(functions, graph, rows, proven, dead_rows, tables)
     counts = Counter(kind for kind, _ in result.values())
