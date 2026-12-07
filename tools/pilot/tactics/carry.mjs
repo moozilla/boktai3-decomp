@@ -1,4 +1,4 @@
-import { clearRoom, close, guardedNavigate } from '../story.mjs';
+import { clearRoom, close, foes, guardedNavigate, stageOf } from '../story.mjs';
 import { trapCells } from '../room.mjs';
 import { crossDropSwitch, trapToCross } from './drop-switch.mjs';
 
@@ -49,13 +49,20 @@ export function pullFrames(p, door) {
 
 // Take hold: stand beside it, face it, press A (each side in turn).
 export function* grabCoffin(p, { log = () => {}, avoidCells } = {}) {
+  // Never through a door box: a coffin pulled in lies just inside the door
+  // (3199's CD22), and a side of it in the box walks Django back out.
+  const scene = p.scene, doors = stageOf(scene).doors.map(d => d.box);
+  const inDoor = (x, z) => p.lib.boxes().some(b => doors.includes(b.name) && x >= b.x0 && x < b.x1 && z >= b.z0 && z < b.z1);
   for (const [dx, dz] of [[0, 110], [0, -110], [110, 0], [-110, 0]]) {
-    if (p.observe().coffin?.attached) break;
+    if (p.scene !== scene || p.observe().coffin?.attached) break;
     const c = p.observe().coffin;
     if (!c || struggling(c)) break;
-    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600, ...(avoidCells?.size ? { avoidCells } : {}) });
+    if (inDoor(c.x + dx, c.z + dz)) continue;
+    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600, avoid: doors, ...(avoidCells?.size ? { avoidCells } : {}) });
     if (!r.reached) continue;
-    yield* p.face(c);
+    const now = p.observe().coffin;
+    if (!now) break;
+    yield* p.face(now);
     yield* p.drag(0, 3);
   }
   const attached = Boolean(p.observe().coffin?.attached);
@@ -93,7 +100,8 @@ export function* restCoffin(p, { log = () => {}, avoidCells, near = 320, horizon
 }
 
 // Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
-export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 16 } = {}) {
+// giveUp(): checked between legs and during a drag (the caller's room budget).
+export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 16, giveUp = () => false } = {}) {
   const scene = p.scene;
   let rested = false;
   let traps;
@@ -102,6 +110,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
   for (let leg = 0; leg < legs && p.scene === scene; leg++) {
     const c = p.observe().coffin;
     if (!c) return { reached: false, reason: 'no coffin' };
+    if (giveUp()) return { reached: false, reason: 'gave up' };
     if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells: traps, near, horizon }); continue; }
     if (close(p, near).length) {
       yield* p.wait(2);
@@ -142,15 +151,20 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       }
     }
     const r = yield* guardedNavigate(p, door, { frames: 2400, ...avoid, stopIf: () => !p.observe().coffin?.attached ||
-      struggling(p.observe().coffin) || close(p, near).length > 0 }, { horizon, move: (t, o) => p.dragTo(t, o) });
+      struggling(p.observe().coffin) || close(p, near).length > 0 || giveUp() }, { horizon, move: (t, o) => p.dragTo(t, o) });
     log({ drag: door, reason: r.reason, scene: p.scene, life: p.life, coffin: p.observe().coffin && { grip: p.observe().coffin.grip, life: p.observe().coffin.life } });
     if (r.reached || p.scene !== scene) return { reached: true, reason: r.reason };
     if (r.reason === 'danger') {
       // A trial was hit: let go and let the lookahead dodge and fight for a
       // while (as advance does for a guarded walk), then pull on.
+      // Nothing near: the danger is on the way ahead (3177's way to CD22 bends
+      // west through a skeleton's patrol, 1300 units off at the start). Go and
+      // fight until one foe is down, since dodging here only repeats the trial.
       yield* p.wait(2);
-      yield* clearRoom(p, { frames: 90, horizon, name: false, done: () => false });
-      log({ carryFight: true, danger: true, life: p.life, foes: close(p, near + 300).map(e => [e.kind, Math.round(e.x), Math.round(e.z)]) });
+      const n0 = foes(p).length, far = !close(p, near + 300).length;
+      if (far && n0) yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => foes(q).length < n0 || giveUp() });
+      else yield* clearRoom(p, { frames: 90, horizon, name: false, done: () => false });
+      log({ carryFight: true, danger: true, far, life: p.life, foes: foes(p).map(e => [e.kind, Math.round(e.x), Math.round(e.z)]) });
     }
   }
   return { reached: p.scene !== scene, reason: p.scene !== scene ? 'scene' : 'legs' };

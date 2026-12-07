@@ -310,7 +310,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
   // Escorting a coffin (tactics/carry.mjs): once it is pulled, or when the next
   // beat's room tests the saved tether mode (room.py `carry`), every door is
   // walked pulling it, until a room has no coffin.
-  let escort = false;
+  let escort = false, escortBack = null, escortBacks = 0;
   // Sunlit scenes seen (the player's status flags 0x30), and the gun energy a
   // pending shot needs: charge in the nearest sunlit scene, then come back.
   const sunny = new Set();
@@ -419,9 +419,10 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     // sword's kind, gGameState equipment entries): a player takes it and
     // equips it when it is newer than the one in hand (3011's sword 1,
     // 3187's sword 2 on the Ancient Tree route).
-    // While escorting, only before the coffin is taken up again (its own
-    // counter allows 1200 frames on the floor).
-    if (p.position && !(escort && p.observe().coffin?.attached) && !close(p, 600).length) {
+    // Not while escorting: the coffin's own counter allows 1200 frames on the
+    // floor, and 3187's sword 2 was not there to take (Django stood on its
+    // cell, no item task, bags unchanged; its flag may need more than this).
+    if (p.position && !escort && !close(p, 600).length) {
       const have = p.lib.bags().swords;
       const sword = openItems(p).find(it => it.category === 6 && !have.includes(it.item) && !tried.has(`${scene}:sword:${it.item}`));
       if (sword) {
@@ -595,8 +596,29 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     // lookahead dodges and fights for a while before the walk resumes.
     let r;
     if (escort && p.observe().coffin) {
-      r = yield* carryTo(p, door.box, { log, near: Math.max(near, 320), horizon: Math.max(horizon, 60), fightFrames: Math.min(fightFrames, 900) });
+      const back = escortBack;
+      escortBack = { label: back?.label === 'escort-a' ? 'escort-b' : 'escort-a', key: `${scene}:${door.box}`, scene };
+      p.checkpoint(escortBack.label);
+      // A room the coffin cannot cross within the room budget (3219's Axe
+      // Armor on the short way to 3124): rewind to the door that led here
+      // and take another (the movie keeps only the chosen way; the
+      // checkpoint restores the metrics too).
+      const room = () => { const last = p.summary().rooms.at(-1); return last?.scene === scene ? last.damage : 0; };
+      const budget = Math.floor(0.12 * (p.status().player?.maxLife ?? 100));
+      r = yield* carryTo(p, door.box, { log, near: Math.max(near, 320), horizon: Math.max(horizon, 60),
+        fightFrames: Math.min(fightFrames, 900), giveUp: () => room() > budget });
       log({ carried: door.box, reached: r.reached, reason: r.reason, scene: p.scene, life: p.life });
+      if (!r.reached && p.scene === scene && back && back.scene !== scene && escortBacks < 4) {
+        escortBacks++;
+        log({ escortBack: back.key, damage: room() });
+        p.rewind(back.label);
+        failed.add(back.key);
+        // Not forgiven when this room is entered by another door.
+        wrongEntrance.add(back.key);
+        lastScene = null;
+        escortBack = null;
+        continue;
+      }
       if (!r.reached && p.scene === scene) failed.add(`${scene}:${door.box}`);
       continue;
     }
