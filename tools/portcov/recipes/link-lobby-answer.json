@@ -1,0 +1,7 @@
+{
+  "save": {"checkpoint": "0086", "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300], [16, 2], [0, 18], [1, 2], [0, 40], [1, 2], [0, 85]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 293], [16, 2], [0, 18], [1, 2], [0, 39], [1, 2], [0, 83]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 6339}, {"afterTick": 1400, "op": "callproc", "procedure": 6347}],
+  "outcome": {"observer": "link-panels-v1", "name": "Procedures 6339 and 6347 open the link lobby on a session; the records page gives way to the yes/no prompt and A answers yes, which sets the session choice and cancel request", "samples": [{"tick": 1400, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 0, "lobbyUpdate": 0, "saveMenu": 0, "saveMenuUpdate": 0, "sessionState": 0, "readyPhase": 0, "menuEvent": 0, "menuChoice": 0, "acknowledgeActive": 0}, {"tick": 1401, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 1, "lobbyUpdate": 135329093, "saveMenu": 0, "saveMenuUpdate": 0, "sessionState": 1, "readyPhase": 0, "menuEvent": 0, "menuChoice": 0, "acknowledgeActive": 0}, {"tick": 1827, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 1, "lobbyUpdate": 135328477, "saveMenu": 0, "saveMenuUpdate": 0, "sessionState": 2, "readyPhase": 1, "menuEvent": 0, "menuChoice": 1, "acknowledgeActive": 0}]}
+}

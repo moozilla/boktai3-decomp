@@ -195,6 +195,16 @@ export const sceneObservers = {
   ],
   'san-miguel-forge-tutorial-v1': [scene, entrance],
   'san-miguel-monster-book-v1': [scene, entrance],
+  // The sun clock after boot read the RTC (Clock_SyncFromRtc): the packed date (gSunClock.stamp),
+  // the base hour and minute, and pad9, which the boot fallback date sets when the read fails
+  // (recipe "rtcFault", notes/port-differences-6).
+  'rtc-fault-v1': [
+    scene,
+    { name: 'sunClockDate', at: 0x03005430, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sunClockHour', at: 0x03005434, bytes: 1, read: 'readUInt8' },
+    { name: 'sunClockMinute', at: 0x03005435, bytes: 1, read: 'readUInt8' },
+    { name: 'sunClockFallback', at: 0x03005439, bytes: 1, read: 'readUInt8' },
+  ],
   // Pause menu Sleep page (SceneHudState): the page, its input callback (an original Thumb
   // code word), the Yes delay that SelectionPanel_WaitThenSleep counts to 120 and the
   // 30-poll input cooldown it sets when it calls Power_EnterSleep.
@@ -434,6 +444,27 @@ export const sceneObservers = {
   // (list 11, LinkRecordPanel_Destroy; update +0x13e8, timer +0x140e), OptionMenu (list 11,
   // OptionMenu_OnDestroy; selection +0x18, timer +0x1c) and SceneEffectSchedule (list 10,
   // SceneEffectSchedule_Destroy; occupiedMask +0x198).
+  // The link panels with a real session (procedure 6339 creates gLinkSession, 020004B4, from its
+  // script options; no peer answers): the record panel (list 11, LinkRecordPanel_Destroy), the
+  // lobby's record menu (LinkLobbyPanel_OnTaskDestroy; update at +0x14d8), the save menu's score
+  // panel (SaveMenu_Destroy; update at +0xfe4) and the session fields the panels write: state
+  // (+0x1c), readyPhase (+0x21, LinkSession_SetCancelRequest), menuEvent (+0x23,
+  // LinkSession_SetMenuRequest), menuChoice (+0x24, LinkSession_SetSelectionResponse) and
+  // acknowledgeActive (+0x29, LinkSession_RequestHandshakeStart). notes/port-differences-6.
+  'link-panels-v1': [
+    scene,
+    { name: 'recordPanel', taskCount: [11, 0x0810d36c], bytes: 1, read: 'readUInt8' },
+    { name: 'recordPanelUpdate', task: [11, 0x0810d36c], offset: 0x13e8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'lobby', taskCount: [11, 0x0810f63c], bytes: 1, read: 'readUInt8' },
+    { name: 'lobbyUpdate', task: [11, 0x0810f63c], offset: 0x14d8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'saveMenu', taskCount: [11, 0x0811086c], bytes: 1, read: 'readUInt8' },
+    { name: 'saveMenuUpdate', task: [11, 0x0811086c], offset: 0xfe4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sessionState', chain: [0x020004b4, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'readyPhase', chain: [0x020004b4, 0x21], bytes: 1, read: 'readUInt8' },
+    { name: 'menuEvent', chain: [0x020004b4, 0x23], bytes: 1, read: 'readUInt8' },
+    { name: 'menuChoice', chain: [0x020004b4, 0x24], bytes: 1, read: 'readUInt8' },
+    { name: 'acknowledgeActive', chain: [0x020004b4, 0x29], bytes: 1, read: 'readUInt8' },
+  ],
   'staged-panels-v1': [
     scene,
     { name: 'timeResult', taskCount: [11, 0x081c61f4], bytes: 1, read: 'readUInt8' },
