@@ -69,6 +69,7 @@ a real console.
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
 | D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
+| D5 | `Clock_CheckRtcDate` | 082290F4 | dead retry (`Clock_WaitCycles` never runs) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -437,6 +438,26 @@ pointer word at any byte offset in the ROM that names a group function or the ta
 the group), which the coverage ledger reruns on every rebuild. The port's testbench enters eight
 of them by direct calls; the ledger counts the twelve as never called.
 Source: `notes/staged-frontier-8_2026-12-06.md`.
+
+### D5. `Clock_CheckRtcDate` (082290F4): the RTC retry loop never retries
+
+At boot `Clock_CheckRtcDate` calls `Clock_CheckRtcStatus` (08229440) up to five times, waiting
+`Clock_WaitCycles(200)` (082284CC) after each -1. `Clock_CheckRtcStatus` returns -1 only when
+the low nibble of `Rtc_CheckAndReset` (082489A0) is not 1, and that happens only when
+`Rtc_ReadStatus` (08248AFC) or the second `Rtc_Reset` (08248A78) returns 0. Both return 0 only
+when the driver's software lock `gRtcProtected` is already 1, never because of anything the chip
+answers: no SIIRTC routine reads an acknowledge bit. `Clock_BeginRtcAccess` has just run
+`Rtc_Initialize`, which clears the lock, and nothing else holds it at that point of `AgbMain`
+(an interrupt that takes the lock finishes before the main thread resumes). So the first call
+always returns 1 and `Clock_WaitCycles` never runs. A missing or faulty chip goes the other way:
+every byte reads FF (absent), which the date check rejects, and the game falls back to
+2005-07-28 12:00 with `gSunClock.pad9` = 1. `Clock_CheckRtcStatus` also tests the power-failure
+bit and returns 1 on both branches, so a power failure is not reported either.
+**Verified** for the fault responses: `auto/lane9-rtc-fault-power-fail` (status 80),
+`auto/lane9-rtc-fault-twelve-hour` (status 00) and `auto/lane9-rtc-fault-absent` (no chip) run
+`Rtc_Reset` and `Rtc_WriteStatus` on both engines with agreement, and none enters
+`Clock_WaitCycles`. The lock argument is **inferred** from the code. Source:
+`notes/port-differences-6_2026-12-06.md`.
 
 ## Logic bugs
 
