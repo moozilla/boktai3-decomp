@@ -146,27 +146,27 @@
    "verdict": "pass"
   },
   "reachability-coffin-bike-fairy-tail": {
-   "blob": "f766a632bbef0c2e338c0c14e1629563a7262cc6",
-   "content": "6df912647b0ccb93ea040457676d9d42cc363d6bf426784a014f2ee9cfd499da",
-   "reason": "Re-review 2026-12-07 (wk-rereview): vanargand-head-hit-v1 shows only that something hit the head (ScreenPhase_DampenMotion: contact 30, slowdown 10). It does not identify the projectile, and the other 15 functions it alone credits (ProjectileMote_*, EffectPool_*, SpriteEffect_RemoveWithBurst, ProjectileEffect_UpdateAcceleratingTrail, EffectActor_BeginHorizontalMotion, ...) leave no checked effect: no motes, pool or burst would still pass.",
+   "blob": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",
+   "content": "c2d4e7601b76f89fefe5f1b7de7ce0e9a20615d748094205fb40e1425d0a19b8",
+   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail.",
    "verdict": "fail"
   },
   "reachability-coffin-bike-mine": {
-   "blob": "0bf698bde97cdf1720b64f8c4e7890833ce89ecb",
-   "content": "3eb9ac8bb2cdba780157ca2e91dced8f8150a2bd26da4ca68d4c1a38596274b9",
-   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-mine-v1 samples one slot (UpdateFalling, lifetime 300 -> TickActive, 259) with no sample before the mine press. The scatter burst, particle and marker functions it alone credits (SpriteEffect_HideWithScatterBurst, SceneProcParticles_*, ActorMarker_HideSlot, CallbackPool_MarkNextOfKind, ChargeMarker_TickHold) leave no checked effect; removing them gives identical samples.",
+   "blob": "72aa93109b2d5d76a50017b151c31d62bf65bcd5",
+   "content": "7ecbe829021957b3c835a5599b2beb7b0e965b056ba7f75a7ef21ee824581fcc",
+   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-mine-v2 shows the falling, landing, blink and scatter-burst states, but SceneProcParticles_TestCapacity and CallbackPool_MarkNextOfKind (return value only; an always-allow stub passes), ActorMarker_HideSlot (its write changes nothing sampled) and ChargeMarker_TickHold (empty path, no B held) are credited with no effect shown, as the worker's note admits. The rider value/ability fields are read at the fixed heap address 0x0200af1c (this save's allocation order, not a pointer chain): a shift fails the comparison rather than passing falsely, but nothing in the sample checks that the address holds the rider's ActorStats. No per-function credit, so fail.",
    "verdict": "fail"
   },
   "reachability-coffin-bike-sidewinder": {
-   "blob": "0c8ac135903bbddb5e21ee48f5923b563db7ca0d",
-   "content": "0abb31789131230f216630fd21d3fe8dc607c6b7d21c6e15e9b96eb2a425ab09",
-   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-shot-v1 samples the slot callbacks and a lifetime only, with no sample before firing. The curve ProjectileEffect_UpdateRotatingFlight flies and the angle/direction ProjectileEffect_InitDirectionalSprite sets are not sampled: a straight flight with the same lifetime countdown, or a wrong initial angle, gives identical samples.",
-   "verdict": "fail"
+   "blob": "8defac3a20ae0030edc836af6965ce3230dcf9b9",
+   "content": "8412c0c998cd8e153f584e04196c6f50e4f3f737266a9e7d86dbd16ec3101064",
+   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-sidewinder-v1 shows the pool absent before the B press (4241), then two slots born on one poll (ActorEmitter_TryEmitPair, reverse 1 then 0) with direction -1/+1 and angles 29/227 = 0x20-3/0xe0+3 (ProjectileEffect_InitDirectionalSprite; nothing else writes direction, a no-op leaves 0). At 4264 (timer 22) angles 191/65 and at 4895 the frozen 111/145 equal exactly the turn schedule of ProjectileEffect_UpdateRotatingFlight (-3 x3, -16 x5, -4 x22 from 0x20; mirrored from 0xe0), with z velocity sign changes; a straight flight or any other schedule fails. Caveat: TryEmitPair's cost deduction and cooldown timer are not sampled.",
+   "verdict": "pass"
   },
   "reachability-coffin-bike-spread": {
-   "blob": "e5864d08633957044803e1ce8c4438b224cc2816",
-   "content": "e18ea6e9e8fea9ebaf2e756486a450a537bd1bb8283e45e27f27c0e698538f3e",
-   "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-spread-v1 shows one slot in FollowingSpriteEffect_UpdateFollowing with its lifetime falling (297 -> 239), no sample before the press, and the callback never changes: the stop and animation-complete paths it alone credits (FollowingSpriteEffect_OnStop, _OnAnimationComplete, _SetStateCallback, SpritePairEntry_CreateEffect) leave no checked effect.",
+   "blob": "f6fed3520b63c387cd3f53fc5dad5942028feb2f",
+   "content": "2802defe00cd947aa3d4030e6c57127f1ae3bab374b6f80be2598badb5296aeb",
+   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails.",
    "verdict": "fail"
   },
   "reachability-dark-castle-purification-orb": {
