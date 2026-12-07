@@ -138,6 +138,60 @@ class GraphTests(unittest.TestCase):
             reach.classify(functions, graph, rows, {})
 
 
+class DataCheckTests(unittest.TestCase):
+    BOOK = """\
+\tthumb_func_start CollectionBook_UpdateMenu
+CollectionBook_UpdateMenu: @ 0x08213888
+\tpush {r4, r5, r6, r7, lr}
+\tmov r7, r8
+\tpush {r7}
+\tmovs r1, #0
+\tmov r8, r1
+\tmov r5, r8
+\tcmp r5, #0
+\tbeq _08213AAE
+\tadds r0, r4, #0
+\tbl CollectionBook_RefreshPage
+\tpop {r3}
+\tmov r8, r3
+\tpop {r4, r5, r6, r7}
+\tpop {r1}
+\tbx r1
+
+\tthumb_func_start CollectionBook_Next
+CollectionBook_Next: @ 0x08213B30
+\tbx lr
+"""
+
+    def run_check(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(text)
+            return dead_code._collection_book_page_flag(b'', path)
+
+    def test_page_flag_written_only_with_zero(self):
+        self.assertEqual(self.run_check(self.BOOK), [])
+        changed = self.BOOK.replace('\tmov r5, r8\n', '\tmovs r2, #1\n\tmov r8, r2\n\tmov r5, r8\n')
+        self.assertTrue(self.run_check(changed))
+        unguarded = self.BOOK.replace('\tcmp r5, #0\n', '')
+        self.assertTrue(self.run_check(unguarded))
+
+    def test_a_guarded_literal_load_may_keep_its_pool_word(self):
+        functions = {address: rebuild.Function(name, 'Objects', 'Gate', True, True) for address, name in
+                     [(0x08000000, 'Gate_Init'), (0x08000020, 'Gate_Forced'), (0x08000030, 'Live')]}
+        names = {f.name: a for a, f in functions.items()}
+        rom = bytearray(0x40)
+        struct.pack_into('<I', rom, 0x18, 0x08000021)       # Gate_Init's literal pool
+        code = {0x08000000: ['\tldr r0, _08000018 @ =Gate_Forced']}
+        groups = {'g': (('Gate_Forced',), (), '', {'Gate_Init': 1})}
+        with patch.object(dead_code, 'GROUPS', groups):
+            [(_, _, failures)] = dead_code.check(functions, names, code, bytes(rom))
+            self.assertEqual(failures, [])
+            struct.pack_into('<I', rom, 0x34, 0x08000021)   # another word, in Live's body
+            [(_, _, failures)] = dead_code.check(functions, names, code, bytes(rom))
+            self.assertEqual(len(failures), 1)
+
+
 class ScriptRowTests(unittest.TestCase):
     def rom(self):
         rom = bytearray(0x08E87960 - ROM)

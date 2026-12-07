@@ -94,7 +94,7 @@ GROUPS = {
         ('CollectionBook_RefreshPage',),
         (),
         'CollectionBook_UpdateMenu calls it only when its page-changed flag (r8) is nonzero, and r8 is '
-        'set to 0 in the prologue and never written again before the epilogue. docs/BUGS.md D10.',
+        'set to 0 in the prologue and never written again before the epilogue. docs/BUGS.md D11.',
         {'CollectionBook_UpdateMenu': 1}, 'collection_book_page_flag'),
 }
 
@@ -110,7 +110,7 @@ CANDIDATES = {
         'PassageBarrier_InitializeFromScript installs UpdatePassageBarrier when bit 0 of the gate\'s '
         '`-t` value is set (default 9) and these only otherwise; every cell gate the scripts place '
         '(`chara 71BA`) takes `-t` from its procedure\'s argument, and every call passes 17 or 9. '
-        'docs/BUGS.md D9.',
+        'docs/BUGS.md D12.',
         {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
 }
 
