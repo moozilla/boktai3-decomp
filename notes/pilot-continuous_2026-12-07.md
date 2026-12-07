@@ -74,6 +74,66 @@ every input poll.
   `python3 port/agent/gametypes.py` (else "unknown symbol Input_UpdatePadStates") and
   `python3 tools/assets/stages.py json`.
 
+## The escort clock, measured (lane `claude/wk-pilot-i`)
+
+A per-frame replay of the kept story-58 movie on the port (`r708[0xd4]`, `gCountdownTimer`,
+r708[0x1c0] bits 4-5, the coffin; probe not committed) corrects the hand-off above:
+
+* **The clock starts at 3192's ring, not at cutscene 19.** It was loaded with 18,000 at
+  frame 262,220, the moment the coffin left 3192's ring (proc 9892), and ran through every
+  room after: 17,784 entering 3187, 17,203 entering 3177, 7,810 leaving 3177 (3177 alone took
+  9,393 frames of it), 5,632 entering 3141, 4,370 entering 3124, 2,824 at the trap.
+* **Cutscenes and room transitions freeze it.** From 278,201 to 296,993 (18,792 frames:
+  cutscene 19 and its dialogue) `r708[0xd4]` stayed 2,824 with no `CountdownTimer` alive.
+  The "14,500-frame drag overrun in 3124" did not spend the clock; it was the cutscene.
+  The scene changes to 3112 at its end (story 58 is read there first).
+* So the first leg is 3192's ring -> 3187 -> 3177 -> 3154 -> 3148 -> 3141 -> 3124 (trap) ->
+  3112 -> 3107's ring, **eight rooms in 18,000 frames of play**. Redoing story 58 "with the
+  overrun dropped" alone gains nothing; the leg needs 3177 (and 3112) done fast.
+* From the head (3112, 2,307 frames shown by the timer at 297,593): a plain drag to CD22 is
+  hit by a mummy (7 to 15) and loses the coffin at every start delay 0..400 (probe p3112);
+  fighting the mummy on the path first took 2,229 frames (two crawl re-grabs) and the clock
+  ran out on the way to the ring (probe p3112b, both mummies: same). The head cannot reach
+  3107's ring; the coffin would go back to 3192.
+
+**3187's "sword 2" is a map.** Category-6 stage items with flags 0x1010102 are maps:
+proc 1122 (the pickup) with `(flags >> 16) & 0xff == 1` calls `GameState_SetMapRevealFlag(item)`
+and prints "You got Map A/B!" (items 1..8 by parity). Proc 1120 (create_item) does not place
+it when `route_flag_state()` (proc 1201) is 0, i.e. while any of r708[0x6e.2][0..2] is set
+(`(flags >> 24) == 1`). There is no sword to fetch; the head's weapon stays sword 0.
+`advance`'s sword pickup (story.mjs `equipSword`) reads category 6 as swords and is wrong.
+
+**Enemies on the escort route at story 58** (room.py with the head's r708[0x6e.2] = 0;
+every exit is CD22):
+
+| Leg | Room | Foes present | What clears them | Kept-run frames | Budget |
+|---|---|---|---|---:|---:|
+| 1 | 3192 (ring) | none on the way out | - | 220 | 300 |
+| 1 | 3187 | none (mummy, hooded figure only when 6e[0..1] are 0: they are listed, not met on the kept run) | - | 680 | 800 |
+| 1 | 3177 | 2 skeletons (light phase; ghouls in the dark phase) at a post (1664,1664) and a patrol (1664..1920, 2432..2944), 180 HP | sword to 1 HP: down about 900 frames, then up again; for good only by an elemental finish (text 8983) | 9,393 | 4,500 |
+| 1 | 3154 | none | - | 600 | 700 |
+| 1 | 3148 | patrol (not met on the kept run) | - | 1,750 | 1,800 |
+| 1 | 3141 | 1 | - | 1,360 | 1,400 |
+| 1 | 3124 | to the CD22 trap; cutscene freezes the clock | - | 1,830 | 1,900 |
+| 1 | 3112 | 2 mummies, grab and swing 7..15 | sword (no revival) | - | 3,500 |
+| 1 | 3107 | none; ring box 92C4 (768..1024, 1536..1792), 1,200 units from the CD23 entrance | - | - | 600 |
+| 2 | 3107 -> 3095 -> 3091 -> 3035 | none (3095's skeletons and 3035's mummy need 6e[0..1]) | - | - | 1,200 each |
+| 2 | 3028 | 2 skeletons; revival 20,000 (never) while r708[0x147.3] == 0, else 300 | sword | - | 3,500 |
+| 2 | 3016 | 2 spiders, contact bite | sword | - | 2,000 |
+| 2 | 3011 | none; ring | - | - | 800 |
+| 3 | 3011 -> 2984 | none (ghoul needs 6e[0]) | - | - | 1,500 |
+| 3 | 2973 | 2 skeletons (revival from the template) | sword, then pass while down | - | 4,000 |
+| 3 | 2969 | 3 crows (spiders need 6e[0]) | - | - | 2,000 |
+| 3 | 2961 -> 6201 | none; 6201's trap sets story 59 with the coffin pulled | - | - | 2,500 |
+
+Leg sums: leg 1 about 13,000 with 3177 at 4,500 (18,000 available); leg 2 about 11,000;
+leg 3 about 10,000. The skeletons and mummies are the whole problem.
+
+**Dark Trance is not an option for 3177** in a story-58 replay: the trance gauge is 213 of
+1,000 there (it is full only at the current head). Plain sword fights with the coffin down cost
+nothing: the lookahead downed both 3177 skeletons for 0 damage (first at 1,026 frames, both by
+1,624); each stays down about 900 frames.
+
 ## The coffin escort (story 56 to 57), read from the game
 
 Story 57 is set on arrival in 3192 from 3199 (proc 3195) only while gs[0x85c] == 6, the saved

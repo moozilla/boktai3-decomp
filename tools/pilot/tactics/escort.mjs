@@ -65,6 +65,25 @@ export function* haul(p, target, { frames = 6000, near = 320, fight = 0, horizon
 
 // Strategies tried in each room: a start delay, with or without fights.
 export const STRATEGIES = [0, 60, 120, 200, 300, 450, 600].flatMap(wait => [{ wait, fight: 0 }, { wait, fight: 300 }]);
+// Where foes stand on the way (3177's skeletons, 3112's mummies): pull the
+// coffin a fraction `stage` of the path, let go, fight until every foe is
+// down (a struck skeleton lies down about 900 frames: measured in 3177; the
+// lookahead fought both there for no damage with the coffin down), then pull
+// on past them.
+export const STAGED = [0, 0.2, 0.35, 0.5, 0.65].map(stage => ({ wait: 0, fight: 300, stage }));
+
+// The cell centre a fraction of the way along the planned path to `target`.
+function waypoint(p, target, fraction) {
+  const grid = p.lib.grid(), box = p.lib.boxes().find(b => b.name === target), at = p.position;
+  if (!grid || !box || !at) return null;
+  const goals = new Set();
+  for (let cz = box.z0 >> 8; cz <= (box.z1 - 1) >> 8; cz++)
+    for (let cx = box.x0 >> 8; cx <= (box.x1 - 1) >> 8; cx++) goals.add(`${cx},${cz}`);
+  const path = p.lib.findPath(grid, [at.x >> 8, at.z >> 8], goals, new Set());
+  if (!path) return null;
+  const c = path[Math.min(path.length - 1, Math.floor(path.length * fraction))];
+  return [c[0] * 256 + 128, c[1] * 256 + 128];
+}
 
 // Play one room by trial. target: the door box (or ring box) to pull to;
 // arrived(p): the room's goal (default: the scene changed); success also
@@ -80,6 +99,16 @@ export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies 
   const play = function* (s) {
     const f0 = p.frame, d0 = roomDamage(p), l0 = p.life;
     yield* p.wait(s.wait);
+    if (s.stage !== undefined && foes(p).length) {
+      const w = s.stage > 0 ? waypoint(p, target, s.stage) : null;
+      if (w) {
+        if (!p.observe().coffin?.attached) yield* grabCoffin(p, { avoidCells });
+        yield* p.dragTo(w, { frames: 1500, tolerance: 40, stopIf: () => !p.observe().coffin?.attached });
+      }
+      yield* p.wait(2);
+      yield* clearRoom(p, { frames: s.fightFrames ?? 2500, horizon: 50, name: false,
+        done: q => !foes(q).length || [3, 4].includes(q.observe().coffin?.mode) });
+    }
     const ok = (yield* haul(p, target, { frames, near, fight: s.fight, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
     return { ok, frames: p.frame - f0, damage: roomDamage(p) - d0, lifeDrop: l0 - (p.life ?? 0), clock: clockLeft(p) };
   };
@@ -98,6 +127,6 @@ export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies 
   if (!good.length) return { ok: false, results };
   const pick = good[0];
   const real = yield* play(pick);
-  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
+  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight, stage: pick.stage }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
   return { ...real, pick, trials: results.length };
 }
