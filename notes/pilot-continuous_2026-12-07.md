@@ -13,9 +13,8 @@ every input poll.
   story 58 in 3112 (Trinity's cutscene 19 in 3124 after the Count's coffin was pulled
   3192 -> 3187 -> 3177 -> 3154 -> 3148 -> 3141 -> 3124), life 126 of 170, no healing item used
   since story 32. `node tools/pilot/continuous.mjs status` prints it.
-* **Full power-on replay:** last run at the story-56 head, 254,352 frames, match, 249 s (port and
-  mGBA, every poll). Stories 57 and 58 (to 297,593) were each checked from their start
-  checkpoint (ROM and port halves).
+* **Full power-on replay:** at the story-58 head, 297,593 frames, match, 384 s (port and mGBA,
+  every poll, `continuous.mjs verify`; chained ROM state the same).
 * **Next: story 59**, a shared cutscene (228) reached from 6201, 6211, 6239 or 6248 (story.py
   `via`; `nextBeat` takes the nearest). Run
   `GOAL=59 HEAL=4 NEAR=320 HORIZON=80 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`.
