@@ -1,4 +1,4 @@
-"""A do { ... } while (0) macro used at only one site counts as a barrier; a shared one is ordinary C."""
+"""A do { ... } while (0) macro without a family (3 users in 2 files) counts as a barrier; a family is ordinary C."""
 from pathlib import Path
 import sys
 import tempfile
@@ -35,6 +35,7 @@ class StatementMacros(unittest.TestCase):
         (self.root / "include/deltas.h").write_text(SHARED_DEF)
         (self.root / "src/fn/a.c").write_text('#include "deltas.h"\nvoid a(void) { DELTAS(x, y); }\n')
         (self.root / "src/fn/b.c").write_text('#include "deltas.h"\nvoid b(void) { DELTAS(x, y); }\n')
+        (self.root / "src/fn/c.c").write_text('#include "deltas.h"\nvoid c(void) { DELTAS(x, y); }\n')
         (self.root / "src/lib/lib.c").write_text("#define COPY(d, s) do { d = s; } while (0)\n"
                                                  "void l(void) { COPY(x, y); }\n")
 
@@ -44,13 +45,15 @@ class StatementMacros(unittest.TestCase):
     def test_single_use_names(self):
         names = sm.single_use_names(self.root)
         self.assertIn("BUMP", names)
-        self.assertNotIn("DELTAS", names)  # shared by two functions
+        self.assertNotIn("DELTAS", names)  # three functions in three files
         self.assertNotIn("COPY", names)  # library code is the original authors'
 
     def test_warm_counts_follow_an_added_edited_and_removed_call(self):
         path = self.root / "src/fn/extra.c"
         self.assertIn("BUMP", sm.single_use_names(self.root))
         path.write_text("void t(void) { BUMP(x); }")
+        self.assertIn("BUMP", sm.single_use_names(self.root))  # two users: no family yet
+        path.write_text("void t(void) { BUMP(x); }\nvoid u(void) { BUMP(x); }")
         self.assertNotIn("BUMP", sm.single_use_names(self.root))
         path.write_text("void t(void) { CALL(x); }")
         self.assertIn("BUMP", sm.single_use_names(self.root))
@@ -66,7 +69,7 @@ class StatementMacros(unittest.TestCase):
         with patch.object(sm, "_file_counts", side_effect=AssertionError("unexpected rescan")):
             self.assertIn("BUMP", sm.single_use_names(self.root))
 
-        path.write_text("void t(void) { BUMP(x); }")
+        path.write_text("void t(void) { BUMP(x); }\nvoid u(void) { BUMP(x); }")
         self.assertNotIn("BUMP", sm.single_use_names(self.root))
         path.unlink()
         self.assertIn("BUMP", sm.single_use_names(self.root))
@@ -76,7 +79,7 @@ class StatementMacros(unittest.TestCase):
         path = self.root / "src/fn/a.c"
         self.assertIn("BUMP", sm.single_use_names(self.root))
         self.assertNotIn("DELTAS", sm.single_use_names(self.root))
-        path.write_text(path.read_text().replace("DELTAS", "BUMP"))
+        path.write_text(path.read_text().replace("DELTAS", "BUMP") + "void a2(void) { BUMP(x); }\n")
         sm._scan_file.cache_clear()
         with patch.object(sm, "_scan_file", wraps=sm._scan_file) as scan:
             names = sm.single_use_names(self.root)
@@ -115,6 +118,7 @@ class StatementMacros(unittest.TestCase):
         (self.root / "build").mkdir()
         path = self.root / "src/fn/once.c"
         (self.root / "src/fn/alias.c").symlink_to(path)
+        (self.root / "src/fn/alias2.c").symlink_to(path)
         self.assertNotIn("BUMP", sm.single_use_names(self.root))
         with patch.object(sm, "_file_counts", side_effect=AssertionError("unexpected rescan")):
             self.assertEqual(sm.single_use_in(ONCE, path, self.root), ["BUMP"])
@@ -125,10 +129,36 @@ class StatementMacros(unittest.TestCase):
         defs, _ = sm.scan("#define SQ(x) ((x) * (x))\n#define LOOP() do { } while (0)\n")
         self.assertEqual(defs, {"LOOP"})
 
-    def test_a_second_site_makes_it_shared(self):
-        got = sm.single_use_in(ONCE + "void g(u8 *c) { BUMP(c); }\n", root=self.root,
-                               exclude=self.root / "src/fn/once.c")
-        self.assertEqual(got, [])
+    def test_the_family_rule_needs_three_users_in_two_files(self):
+        once = self.root / "src/fn/once.c"
+        # three users, all in one file: no family
+        three = ONCE + "void g(u8 *c) { BUMP(c); }\nvoid h(u8 *c) { BUMP(c); }\n"
+        self.assertEqual(sm.single_use_in(three, root=self.root, exclude=once), ["BUMP"])
+        once.write_text(three)
+        self.assertIn("BUMP", sm.single_use_names(self.root))
+        # two users in two files: no family
+        once.write_text(ONCE)
+        other = self.root / "src/fn/other.c"
+        other.write_text("void g(u8 *c) { BUMP(c); }\n")
+        self.assertIn("BUMP", sm.single_use_names(self.root))
+        self.assertEqual(sm.family("BUMP", sm.corpus(self.root)[1]), (2, 2))
+        # three users in two files: a family, at every site
+        other.write_text("void g(u8 *c) { BUMP(c); }\nvoid h(u8 *c) { BUMP(c); }\n")
+        self.assertNotIn("BUMP", sm.single_use_names(self.root))
+        self.assertEqual(sm.single_use_in(ONCE, root=self.root, exclude=once), [])
+        # the counts are computed, not read from a comment
+        other.write_text("// concession-ok(single-use-macro): shared\nvoid g(u8 *c) { BUMP(c); }\n")
+        self.assertIn("BUMP", sm.single_use_names(self.root))
+
+    def test_header_inline_users_count_once_for_the_header(self):
+        # a macro used by one static inline in a header is one user in one file, however many
+        # units include the header
+        (self.root / "include/rand.h").write_text(
+            "#define ADV(i) do { (i) = ((i) + 1) & 1023; } while (0)\n"
+            "static inline int Next(void) { ADV(gIndex); return gTable[gIndex]; }\n")
+        for name in "xyz":
+            (self.root / f"src/fn/{name}.c").write_text(f'#include "rand.h"\nvoid {name}(void) {{ Next(); }}\n')
+        self.assertIn("ADV", sm.single_use_names(self.root))
 
     def test_a_one_statement_wrapper_counts_by_function(self):
         # three calls in the one function that needs the loop do not make it shared
@@ -144,10 +174,10 @@ class StatementMacros(unittest.TestCase):
         (self.root / "src/fn/pick.c").write_text(text)
         self.assertIn("PICK", sm.single_use_names(self.root))
         self.assertEqual(sm.single_use_in(text, exclude=self.root / "src/fn/pick.c", root=self.root), ["PICK"])
-        # several statements or control flow: counted by site as before
+        # several statements or control flow: still one user
         multi = text.replace("(o) = (c) & (m);", "(o) = (c); (o) &= (m);")
         (self.root / "src/fn/pick.c").write_text(multi)
-        self.assertNotIn("PICK", sm.single_use_names(self.root))
+        self.assertIn("PICK", sm.single_use_names(self.root))  # the family rule counts users
         self.assertNotIn(sm.SIMPLE + "PICK", sm.scan(text.replace("(o) = (c) & (m);", "if (c) (o) = (m);"))[1])
 
     def test_progress_marks_its_users(self):

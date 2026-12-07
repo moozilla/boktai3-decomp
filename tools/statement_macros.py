@@ -1,17 +1,18 @@
-"""Single-use statement macros: a `do { ... } while (0)` macro used at only one site.
+"""Statement macros without a family: a `do { ... } while (0)` macro the tree does not share.
 
-A statement macro is ordinary C when the original plausibly had it, and the usual evidence is
-that several functions share it (ARMOR_PLAYER_DELTAS is used by four Armor twins). A macro
-that wraps one statement at one site, written only to double that statement's refs in flow
-(scope README fact 26), is a priority knob in disguise and counts as a barrier, like an empty
-`do { } while (0)`. tools/progress.py, tools/scope/land.py and the matchsearch evaluator count
-it as one.
+A statement macro is ordinary C when the original plausibly had it. The evidence is a family:
+the same macro used by several independent functions in more than one file. A
+`do { } while (0)` steers agbcc (flow weights the references inside it by loop depth, its loop
+notes stop regmove's and cse's scans; scope README fact 26), so a macro written for one function
+is a priority knob in disguise and counts as a barrier, like an empty `do { } while (0)`.
+tools/progress.py, tools/scope/land.py and the matchsearch evaluator count it as one.
 
-A wrapper around a single simple statement (`do { (out) = (c) & (m); } while (0)`) is counted
-by function, not by site: calling it three times in the one function that needs the loop is
-still one user, since nobody wraps one assignment in a loop to share it within a function
-(an expression macro does that). Each use inside another macro's #define counts on its own.
-Macros with several statements or with control flow are counted by site.
+The family rule (FAMILY_USERS, FAMILY_FILES): a statement macro is legitimate only when at
+least FAMILY_USERS distinct users call it, spread over at least FAMILY_FILES files. A user is a
+top-level function body (calling the macro three times in the one function that needs the loop
+is still one user), or a #define that expands it (each counts on its own). A use inside a
+header's static inline counts once, for the header, however many units include it. Fewer users
+or files is an error at every use: no comment can excuse it, only more real users.
 """
 from __future__ import annotations
 
@@ -75,6 +76,11 @@ def _users(text: str):
 # keys in a file's use counts besides plain macro names (never valid C identifiers)
 FUNCTIONS = "fn:"  # FUNCTIONS + name: distinct functions (or #define sites) that call name
 SIMPLE = "one:"  # SIMPLE + name: name is a single-statement wrapper defined in this file
+FILES = "file:"  # FILES + name: 1 per file that calls name (summed: files calling it)
+
+# the family rule: a statement macro needs this many users in this many files
+FAMILY_USERS = 3
+FAMILY_FILES = 2
 _CONTROL = re.compile(r'\b(?:if|else|for|while|do|switch|goto|return|break|continue)\b')
 
 
@@ -105,11 +111,18 @@ def scan(text: str) -> tuple[set[str], dict[str, int]]:
             users.setdefault(m.group(1), set()).add(user(m.start(1)))
     for name, found in users.items():
         uses[FUNCTIONS + name] = len(found)
+        uses[FILES + name] = 1
     return defs, uses
 
 
-def _use_count(name, uses, simple):
-    return uses.get(FUNCTIONS + name, 0) if simple else uses.get(name, 0)
+def family(name, uses) -> tuple[int, int]:
+    """(users, files) of statement macro NAME in the summed counts USES."""
+    return uses.get(FUNCTIONS + name, 0), uses.get(FILES + name, 0)
+
+
+def has_family(name, uses) -> bool:
+    users, files = family(name, uses)
+    return users >= FAMILY_USERS and files >= FAMILY_FILES
 
 
 @functools.lru_cache(maxsize=16384)
@@ -267,20 +280,24 @@ def _except_source(defs, uses, sources, skip):
 
 
 def single_use_names(root: Path = ROOT) -> frozenset[str]:
-    """Statement macros used at exactly one site (a single-statement wrapper: by exactly one
-    function) across the current tree."""
+    """Statement macros used somewhere in the current tree that do not meet the family rule
+    (FAMILY_USERS users in FAMILY_FILES files). The name is historical: the first rule flagged
+    only a macro with one user."""
     defs, uses = corpus(root)
-    return frozenset(name for name in defs if _use_count(name, uses, SIMPLE + name in uses) == 1)
+    return frozenset(name for name in defs
+                     if uses.get(FUNCTIONS + name, 0) and not has_family(name, uses))
 
 
 def single_use_in(text: str, exclude: Path | None = None, root: Path = ROOT) -> list[str]:
-    """Statement macros TEXT uses whose only use in the tree is that one site. EXCLUDE is the
-    file TEXT will replace, so its old copy on disk is not counted."""
+    """Statement macros TEXT uses that do not meet the family rule once TEXT is in the tree.
+    EXCLUDE is the file TEXT will replace, so its old copy on disk is not counted."""
     defs, uses = corpus(root, exclude)
     tdefs, tuses = scan(text)
     found = []
     for name in sorted(defs | tdefs):
-        simple = SIMPLE + name in uses or SIMPLE + name in tuses
-        if _use_count(name, tuses, simple) == 1 and _use_count(name, uses, simple) == 0:
+        if not tuses.get(FUNCTIONS + name, 0):
+            continue
+        total = {k: uses.get(k, 0) + tuses.get(k, 0) for k in (FUNCTIONS + name, FILES + name)}
+        if not has_family(name, total):
             found.append(name)
     return found
