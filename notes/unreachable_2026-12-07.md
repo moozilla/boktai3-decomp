@@ -215,3 +215,100 @@ The D9/D10 drops come from the checked resource rule (spans some word points int
 
 Tests: `build/venv/bin/python -m unittest discover -s tools/portcov -p "test_*.py"`;
 `python3 tools/buglist.py` passes.
+
+## wk-dead4: terrain words, the cue variable, the link split (branch `claude/wk-dead4`)
+
+Static analysis only. Every count below is from one run of `reach.py` and `dead_code.py` on
+`389af6fb9d` (this branch merged with origin/main `6576472e7c`...), after regenerating
+`gen/code.s` with `tools/disasm.py`: the worktree's copy predated six STWI/SIO functions turning
+ARM in functions.csv, and with it `dead_code.proven()` failed its call recheck (IntrSIO32's
+`arm b` into "dead" sio32intr_clock_master). That was a stale file, not a hole.
+
+**1. D12, decompressed terrain words (stays a candidate).** New
+`dead_code.terrain_data_failures()`: a whole-program, context-sensitive taint tracker over
+`gen/code.s` that follows every value derived from the unpacked AE6C copy (the result of
+`Terrain_UnpackHPResource`; loads of the terrain map's fields +4/+0xC/+0x10/+0x14 through
+`gTerrainMap` 0x030052F4, tagged grid/boxes/paths/nav), with label joins to a fixpoint, stack
+slots, `cmp rX, #0; beq` zeroing, call-veneer detection and `gen/code.s` continuation pieces merged
+(`sub_08124240` is the tail of SpreadShot_ResolveTerrain). It fails on a terrain word that is
+called, branched to, passed to an indirect call or to code outside `gen/code.s`, stored to memory,
+or a terrain pointer stored outside the setters. Result: 526 functions followed, 57 sites in the
+grid and paths sections (route structures keep path pointers; 28 callbacks get grid values), none
+in the nav section; one site cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
+`gTerrainMap->traps[i].serial`). All 6 decompressed windows of `PassageBarrier_UpdateForcedDirection`
+lie in nav-mesh sections (`terrain_windows()`, printed by `dead_code.py` as "clean"). Not
+promoted, because (a) section attribution assumes no grid/box/path reader runs past its section
+into the nav meshes and that the map is reached only through `gTerrainMap` (by hand), and (b) the
+group also fails on 19 raw windows in PCM sample bodies that `checked_exclusions()` keeps as data
+because other data words point into them (for example 08CB1DC4 into 0829C448-082A0416, a
+cascade through graphics and other samples). docs/BUGS.md D12 says so. Tests:
+`test_tables.TerrainDataTests` (a nav word called through a veneer, passed to an indirect call,
+stored, assembled from halfwords, spilled and reloaded, in a loop, through a callee; the grid is
+its own section; window placement; the game's nav section is clean).
+
+**2. Player cues 41 and 42 (stays a candidate).** `script_blocks` decodes `r700[OFF]:tT` as byte
+OFF of the local region with type sizes from `Script_WriteTypedVariable` (1/6 s16, 2/3 byte, 4 bit,
+8 three bytes, 9 word); `r700[0x2b0]:t1` is the s16 at 0x2B0-0x2B1, and `r700[0x2af]:t2` next to it
+is a separate byte. New `cue_variable_writes()` lists every operand that may write those bytes
+(plain, bit, constant-index and variable-index elements; outside a parenthesized expression or as
+an `=` target): 20 constant assignments (values 3, 4, 5, 6, 8, 9, 10, 12, 14, 15, 17, 18, 28), the
+10 cutscene starts that read it, and 31 indexed operands in procedures 964, 1802, 1804, 2195-2197,
+2477 and 6362 whose index is a variable the decoder cannot bound (the VM never checks the element
+count). In C only six functions load `gScriptLocalVariables` (0x02000700), all descriptor-driven
+or the clear (`LOCALS_USERS`, checked). `cue_global_walk()` walks all ten starts from every
+assigned value and 0, with no liveness: no walk sends cue 41 or 42, but cutscene 239 from 14, 15,
+17, 18 or 28 runs off its step list (step 253 holds 8959, not a list). Missing: bounds for the 31
+indices (a value-set analysis of r700[0x151], [0x1fa], [0x286], [0x287], r708[0x2b9] and the
+`arg1` callers), and liveness that keeps 14-28 away from 239's start (procedure 12015 stage 4 reads
+the variable that procedure 12016, called from 12017, sets to 4 or 8; the stage counter
+r700[0x119] and the variable are shared by all ten sequences). The region is cleared only by
+`Script_ClearLocalVariables` (called from `Script_ResetLocalVariables`); when that runs relative to
+these sequences was not checked, so "0 at start" is also an assumption. Tests:
+`test_tables.CueVariableTests`.
+
+**3. Ghoul, Bee and Golem state tables (not started as a proof).** The tables set by
+`Ghoul_SetActionHandlers` (08605C9C, `callbacks284`), `Ghoul_SetBehaviorTable` (08605CF0,
+`callbacks29C`) and Bee's 08605D64/08605D9C are indexed by `behavior2AA` (actor +0x2AA), not by a
+route-node byte. `field_accesses` finds 690 stores: constants 0-24 and 64 from shared and
+per-monster code, and 26 that restore `saved.behavior` or a selected local. Every row 0-24 of
+those tables is stored by some writer, so a global bound proves nothing; a proof needs the writer
+set per actor kind (which stores can run on a Ghoul), i.e. the type of the actor pointer at each
+store, the same gap as the Axe fields.
+
+**4. The link class split.** `reach.link_split()` follows direct calls (and an RFU request's own
+`rfu_CB_` callback loads) from reviewed hardware-only seeds (adapter ID check and reset, API init,
+`RfuManager_Init`/`_StartConnect`/`_Update`, the parent and child search screens) and stops at
+reviewed partner gates (connect to a found parent, `RfuManager_StartChildConnect` behind
+`availablePeerCount`, connection recovery, send/receive, master-slave change, received-packet
+analysis). Seeds and gates are names chosen by hand; unknown names fail; tests
+`test_reach.LinkSplitTests`. Also: the six `EEPROM SDK V124` functions were classed link by the
+hardware name rule (`Eeprom_*`); they drive the save chip, so `is_link()` now excludes EEPROM and
+RTC names and they are code-reachable.
+
+| Class | Before (wk-dead3, `6576472e7c`) | After (`389af6fb9d`) |
+|---|---:|---:|
+| unreachable: static (D9) | 957 | 957 |
+| unreachable: unused script command (D10) | 58 | 58 |
+| proven groups | 81 | 81 |
+| link: needs link hardware or a partner | 415 | 409 |
+| of which: needs link hardware only | - | 56 |
+| of which: needs a partner (upper bound) | - | 353 |
+| data-selected | 754 | 754 |
+| code-reachable | 583 | 589 (+6 EEPROM) |
+
+Candidates (checked and printed, not counted): cell gates (5 functions), player cues 41/42 (3).
+
+**5. Axe hold/release fields:** not started.
+
+### Hand-off (wk-dead4)
+
+1. D12: the remaining gaps are the PCM cascade (a rule for which data words are read as
+   pointers, or a reviewed list of the words that drop the 19 sample bodies) and a tool bound
+   that grid/box/path readers stay in their sections (their indices come from the data's own
+   counts and from clamped positions). The nav check itself runs on every `dead_code.py` run.
+2. Cues 41/42: a value-set analysis over script variables (constant writes, copies, indexed
+   writes with bounded indices) would bound the 31 indices; then liveness for procedure 12015.
+3. Monster state tables and Axe fields: both need the C type of the base pointer at each store
+   (type-aware `field_accesses`), e.g. from the matched C's declarations per function.
+4. The link seeds and gates are a reviewed list; an emulator run with an adapter and no partner
+   (ROM agreement in `ledger.tsv`) would check the hardware-only side.
