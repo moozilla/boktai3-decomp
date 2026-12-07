@@ -436,6 +436,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/interaction-marker_2026-10-14.md](../notes/interaction-marker_2026-10-14.md) | Interaction marker, 080537D0–08053D8C |  | 3 |
 | [notes/ivy-matching.md](../notes/ivy-matching.md) | Ivy (080ED914..080F0B8C): matching notes | #matching | 2 |
 | [notes/iwram-layouts_2026-10-27.md](../notes/iwram-layouts_2026-10-27.md) | Shared IWRAM object layouts (2026-10-27) | #matching #tooling #ram | 20 |
+| [notes/judgment-fixes_2026-12-07.md](../notes/judgment-fixes_2026-12-07.md) | Judgment fixes, 2026-12-07 (wk-fix6) | *#tooling* | 5 |
 | [notes/large_scene_animation_controller.md](../notes/large_scene_animation_controller.md) | Large scene animation controller = Nidhoggr boss (081915E0-0819792C) | *#scene #animation* | 5 |
 | [notes/ledger-integrity_2026-12-06.md](../notes/ledger-integrity_2026-12-06.md) | Ledger integrity: reviewed outcomes are now required for credit | #port #coverage #tooling | 6 |
 | [notes/ledger-rebuild-2_2026-12-06.md](../notes/ledger-rebuild-2_2026-12-06.md) | Ledger rebuild 2: staged actor outcomes, BIOS window, hang verdicts (2026-12-06) | #port #coverage #tooling #testbench | 9 |

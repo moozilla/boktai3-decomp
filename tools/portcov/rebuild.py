@@ -732,7 +732,7 @@ def uncredited(data):
     if reading := data.get('reading'):
         return f'outcome read as not about the credited play: {reading}'
     if data.get('review'):
-        return 'needs re-review (judged `fail`, recipe changed since)'
+        return 'needs re-review (judged recipe changed since)'
     return None
 
 
@@ -760,25 +760,35 @@ def timing_only_change(judged_text, current_text):
 def judgment_state(verdict, audited, blob, judged_text, current_text):
     """('fail', reason), ('needs re-review', reason) or None for one recipe.
 
-    A `fail` judgment names the recipe as the reviewer read it (`_blobs`). It keeps
-    removing credit after the recipe changes: when the change is only recorded timing
-    (TIMING_FIELDS) the judgment carries over, otherwise the recipe needs re-review and
-    earns no credit until a reviewer records a judgment for the new blob.
+    Every judgment names the recipe as the reviewer read it (`_blobs`) and holds only
+    for that blob, or for a change in recorded timing alone (TIMING_FIELDS). A `fail`
+    then removes credit and a `pass` or `weak` leaves it (None). Any other change makes
+    the recipe need re-review: it earns no credit until a reviewer records a judgment
+    for the new blob. A `fail` without a blob fails whatever the recipe holds; a `pass`
+    or `weak` without one cannot be tied to what was read and needs re-review.
+    A recipe nobody judged (verdict None) keeps the ordinary rule: None.
     """
-    if not verdict or verdict[0] != 'fail':
+    if not verdict:
         return None
-    if audited in (None, blob):
-        return 'fail', verdict[1]
+    failed = verdict[0] == 'fail'
+    held = ('fail', verdict[1]) if failed else None
+    if audited is None:
+        if failed:
+            return held
+        return 'needs re-review', f'judged `{verdict[0]}` with no blob recorded: {verdict[1]}'
+    if audited == blob:
+        return held
     if judged_text is not None and timing_only_change(judged_text, current_text):
-        return 'fail', verdict[1]
-    return 'needs re-review', f'judged `fail` on blob {audited[:10]}, recipe now {blob[:10]}: {verdict[1]}'
+        return held
+    return 'needs re-review', f'judged `{verdict[0]}` on blob {audited[:10]}, recipe now {blob[:10]}: {verdict[1]}'
 
 
 def judgment(recipe, verdicts=None, register=None):
     """judgment_state for a recipe dict with a `recipe` path.
 
-    A recipe whose blob, or whose content with the timing fields stripped, equals a
-    judged (or retired) `fail` under another name fails with it (judged.content_failure).
+    A recipe whose blob, or whose content with the timing fields stripped, equals any
+    blob ever judged `fail` (current, earlier or retired; judged.content_failure) fails
+    with it under any name, its own included, whatever its current verdict.
     """
     verdicts = read_json(READING) if verdicts is None else verdicts
     register = read_json(judged.REGISTER) if register is None else register
@@ -786,18 +796,21 @@ def judgment(recipe, verdicts=None, register=None):
     path = Path(recipe['recipe'])
     data = path.read_bytes()
     verdict = verdicts.get(stem)
-    if not verdict or verdict[0] != 'fail':
-        copied = judged.content_failure(stem, data, register)
-        if copied:
-            return 'fail', f'same content as judged-fail `{copied[0]}`: {copied[1]}'
-        return None
-    blob = judged.blob_id(data)
-    audited = verdicts.get('_blobs', {}).get(stem)
-    judged_text = None
-    if audited not in (None, blob):
-        shown = subprocess.run(['git', 'cat-file', '-p', audited], capture_output=True, text=True)
-        judged_text = shown.stdout if shown.returncode == 0 else None
-    return judgment_state(verdict, audited, blob, judged_text, path.read_text())
+    state = None
+    if verdict:
+        blob = judged.blob_id(data)
+        audited = verdicts.get('_blobs', {}).get(stem)
+        judged_text = None
+        if audited not in (None, blob):
+            shown = subprocess.run(['git', 'cat-file', '-p', audited], capture_output=True, text=True)
+            judged_text = shown.stdout if shown.returncode == 0 else None
+        state = judgment_state(verdict, audited, blob, judged_text, path.read_text())
+        if state and state[0] == 'fail':
+            return state
+    copied = judged.content_failure(stem, data, register)
+    if copied:
+        return 'fail', f'same content as judged-fail `{copied[0]}`: {copied[1]}'
+    return state
 
 
 def orphaned_judgments(stems, verdicts=None):
@@ -1081,12 +1094,12 @@ def schedule_block(functions, measurements, agreed, trace_entries, scheduled):
 
 
 def review_block(functions, measurements, agreed, trace_entries, orphans=None):
-    """Reviewed `fail` judgments: applied, needing re-review (with the credit they hold back), orphaned."""
+    """Reviewed judgments: `fail` applied, needing re-review (with the credit they hold back), orphaned."""
     applied = sorted(name for name, data in measurements.items() if data.get('reading'))
     pending = sorted(name for name, data in measurements.items() if data.get('review'))
     lines = ['', '## Reviewed judgments', '',
              f'{len(applied)} recipes carry a reviewer\'s `fail` reading (tools/portcov/tests/outcome_audit_c.json) '
-             'and earn no credit. A judgment names the recipe blob it read; it carries over a change only in '
+             'and earn no credit. A judgment (`pass`, `weak` or `fail`) names the recipe blob it read; it carries over a change only in '
              'recorded timing (`' + '`, `'.join(TIMING_FIELDS) + '`), checked by the tool. Any other change '
              'makes the recipe "needs re-review": it earns no credit until a reviewer records a judgment for '
              f'the new blob. {len(pending)} recipes need re-review' + (':' if pending else '.')]
