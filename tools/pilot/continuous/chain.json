@@ -1236,6 +1236,137 @@
       "verifySeconds": 177,
       "coverage": 3844,
       "at": "2026-12-06T23:14:00.808Z"
+    },
+    {
+      "id": "story-47",
+      "title": "Story 47",
+      "params": {
+        "goal": 47,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 195692,
+      "endFrame": 202530,
+      "startPoll": 195664,
+      "endPoll": 202502,
+      "from": {
+        "scene": 3107,
+        "story": 46,
+        "life": 130
+      },
+      "to": {
+        "scene": 3112,
+        "story": 47,
+        "life": 130,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 6700,
+        "strikes": 13,
+        "connected": 13,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3107,
+            0,
+            300
+          ],
+          [
+            2961,
+            0,
+            351
+          ],
+          [
+            2969,
+            0,
+            431
+          ],
+          [
+            2973,
+            0,
+            1671
+          ],
+          [
+            2984,
+            0,
+            245
+          ],
+          [
+            3011,
+            0,
+            360
+          ],
+          [
+            3016,
+            0,
+            711
+          ],
+          [
+            3028,
+            0,
+            632
+          ],
+          [
+            3035,
+            0,
+            372
+          ],
+          [
+            3091,
+            0,
+            286
+          ],
+          [
+            3095,
+            0,
+            352
+          ],
+          [
+            3107,
+            0,
+            267
+          ],
+          [
+            3112,
+            0,
+            722
+          ]
+        ]
+      },
+      "playSeconds": 147,
+      "verifySeconds": 91,
+      "verifiedFrom": {
+        "poll": 195664,
+        "port": false
+      },
+      "coverage": 3890,
+      "at": "2026-12-07T00:54:47.012Z"
+    }
+  ],
+  "fullChecks": [
+    {
+      "poll": 195664,
+      "frame": 195692,
+      "match": true,
+      "seconds": 180,
+      "at": "2026-12-06T23:49:56.343Z",
+      "chainedRomState": "none"
+    },
+    {
+      "poll": 202502,
+      "frame": 202530,
+      "match": true,
+      "seconds": 195,
+      "at": "2026-12-07T05:29:39.046Z",
+      "chainedRomState": "same"
     }
   ]
 }

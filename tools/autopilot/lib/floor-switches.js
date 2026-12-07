@@ -13,7 +13,10 @@ exports.floorSwitches = () => {
     if (g.u32(addr + 0x54) !== region || !g.u32(addr + 0x4c)) continue;
     switches.push({ addr, name: g.u32(addr + 0x48), x: g.s16(addr + 0x1c) + 128,
       y: g.s16(addr + 0x1e), z: g.s16(addr + 0x20) + 128,
-      release: Boolean(g.u32(addr + 0x50)), pressed: Boolean(g.u16(addr + 0x88) & 2) });
+      release: Boolean(g.u32(addr + 0x50)), pressed: Boolean(g.u16(addr + 0x88) & 2),
+      // Option 'd': a pressed switch stays down this many ticks (counted from
+      // the press) after its occupant leaves; held counts toward it.
+      hold: g.u16(addr + 0x8e), held: g.u16(addr + 0x8c) });
   }
   return switches;
 };

@@ -46,27 +46,50 @@ function bytesAt(ram, address, size) {
   return inRam ? Buffer.from(new Uint8Array(ram.buffer, address, size)) : Buffer.alloc(size);
 }
 
-export function romScript(run, tick, regions, from) {
+// The harness script that replays `run` on the ROM and dumps the regions at each poll
+// from `from`. With `resume` ({ state, poll, lux }) it starts from a savefull state taken
+// after poll resume.poll - 1 instead of power-on (the harness's tick count restarts at 0
+// there); with `saveEnd` it writes a savefull state after the last poll.
+export const WARM_POLL = 60;
+
+export function romScript(run, tick, regions, from, { resume = null, saveEnd = null } = {}) {
   const spec = regions.map(({ address, offset, size }) =>
     address.toString(16) + (offset === undefined ? '' : '+' + offset.toString(16)) + ':' + size.toString(16));
-  const lines = ['trace off', 'rtc ' + Date.parse(clock) / 1000, 'lux ' + lux, 'fasttick ' + tick.toString(16),
-    `tickdump ticks ${from}:${run.readFrames.length} ${spec.join(',')},keyinput`];
-  let start = 0;
+  const first = resume ? resume.poll : 0;
+  if (from < first) throw new Error(`Cannot compare poll ${from} from a state at poll ${first}`);
+  const lines = ['trace off', 'rtc ' + Date.parse(clock) / 1000, 'lux ' + (resume ? resume.lux : lux),
+    'fasttick ' + tick.toString(16)];
+  if (resume) lines.push('loadstate ' + path.resolve(resume.state));
+  lines.push(`tickdump ticks ${from - first}:${run.readFrames.length - first} ${spec.join(',')},keyinput`);
+  let start = first;
   for (const [frame, value] of run.solar) {
     const found = run.readFrames.findIndex(f => f >= frame);
     const at = found === -1 ? run.readFrames.length : found;
+    if (at < first) continue;
     lines.push(...holdTicks(run.readFrames.slice(start, at).map(f => run.movie[f])), 'lux ' + value);
     start = at;
   }
   lines.push(...holdTicks(run.readFrames.slice(start).map(f => run.movie[f])));
+  if (saveEnd) lines.push('savefull ' + path.resolve(saveEnd));
   return lines.join('\n') + '\n';
 }
 
-export async function replay(run, out, { wasm, verify = true } = {}) {
+// Replay `run` on both engines and compare every input poll from frame run.start.
+// options.checkpoint (tools/pilot/checkpoint.mjs findCheckpoint): start the ROM from its
+// state and, when it carries one, the port from its snapshot; polls before its poll are not
+// replayed (they were compared when that checkpoint was written). options.saveEnd: return
+// both engines' end states (`endState`: { rom: path, port: snapshot }) for a new checkpoint.
+export async function replay(run, out, { wasm, verify = true, checkpoint = null, saveEnd = false } = {}) {
   const readFrames = [], keys = [], samples = [];
   let regions, tick;
-  const session = await openSession({ save: path.resolve(root, run.save), movie: run.movie, solarLog: run.solar,
-    solar: lux, time: clock, wasm, coverage: true, print: () => {}, lib: [],
+  const portResume = checkpoint?.portSnapshot ?? null;
+  if (checkpoint && run.start < checkpoint.frame) throw new Error('The checkpoint is after the segment start');
+  // A port snapshot restores memory, not the native wasm call stack: restore it where the
+  // game waits for VBlank in its main loop, as the snapshot was taken. Boot frames wait
+  // elsewhere, so a resumed replay first plays the movie to just after poll WARM_POLL.
+  const warm = portResume ? run.readFrames[WARM_POLL] + 1 : 0;
+  const session = await openSession({ save: path.resolve(root, run.save), movie: portResume ? run.movie.slice(0, warm) : run.movie,
+    solarLog: run.solar, solar: lux, time: clock, wasm, coverage: true, print: () => {}, lib: [],
     onBoot(g, s) {
       tick = g.addr('Input_UpdatePadStates') & ~1;
       regions = fields(g.types).concat(run.witnesses ?? []);
@@ -80,13 +103,26 @@ export async function replay(run, out, { wasm, verify = true } = {}) {
       });
     },
   });
-  session.run(function* () {});
+  let portEnd = null;
+  session.run(function* (g, s) {
+    if (portResume) {
+      // At the first frame boundary of a fresh boot: jump to the checkpoint, then play the
+      // rest of the movie one frame at a time (the polls before it are the checkpoint's).
+      s.restore({ ...portResume, keys: run.movie.slice(0, portResume.movie) });
+      readFrames.length = keys.length = samples.length = 0;
+      while (s.frame < run.movie.length) yield g.press(run.movie[s.frame], 1);
+    }
+    if (saveEnd) portEnd = s.snapshot();
+  });
+  // The polls this replay saw, as indices into the whole movie's polls.
+  const firstPoll = portResume ? checkpoint.poll : 0;
+  if (portResume) readFrames.unshift(...run.readFrames.slice(0, firstPoll)), keys.unshift(...Array(firstPoll).fill(null));
   const { functions } = session.types;
   const map = session.coverageMap();
   const coverage = Object.entries(functions).filter(([, addr]) => map[((addr & ~1) - 0x08000000) >> 1])
     .map(([name, address]) => ({ name, address: ((address & ~1) >>> 0).toString(16).padStart(8, '0').toUpperCase() }));
   fs.writeFileSync(path.join(out, 'coverage.json'), JSON.stringify({ save: run.save, movie: 'movie.json',
-    from: 'power-on', throughFrame: run.movie.length - 1, count: coverage.length, functions: coverage }, null, 2) + '\n');
+    from: portResume ? `checkpoint at frame ${checkpoint.frame}` : 'power-on', throughFrame: run.movie.length - 1, count: coverage.length, functions: coverage }, null, 2) + '\n');
 
   if (!verify) return { match: null, coverage: coverage.length, readFrames };
   if (JSON.stringify(run.readFrames) !== JSON.stringify(readFrames)) {
@@ -97,8 +133,11 @@ export async function replay(run, out, { wasm, verify = true } = {}) {
   const romOut = path.join(out, 'rom');
   fs.mkdirSync(romOut, { recursive: true });
   const script = path.join(out, 'harness.txt');
-  fs.writeFileSync(script, romScript(run, tick, regions, from));
-  runRom(script, romOut, { save: path.resolve(root, run.save), render: false, timeout: Math.max(90_000, run.movie.length * 6) });
+  const resume = checkpoint && { state: checkpoint.romState, poll: checkpoint.poll, lux: checkpoint.lux };
+  const romEnd = saveEnd ? path.join(romOut, 'end.ss') : null;
+  fs.writeFileSync(script, romScript(run, tick, regions, from, { resume, saveEnd: romEnd }));
+  const replayed = run.movie.length - (checkpoint ? checkpoint.frame : 0);
+  runRom(script, romOut, { save: path.resolve(root, run.save), render: false, timeout: Math.max(90_000, replayed * 6) });
   const raw = fs.readFileSync(path.join(romOut, 'ticks.bin'));
   const size = regions.reduce((n, field) => n + field.size, 0);
   const recordSize = size + 2;
@@ -114,5 +153,10 @@ export async function replay(run, out, { wasm, verify = true } = {}) {
   }
   const difference = compareSamples(bytes, samples, regions, readFrames.slice(from), keys.slice(from), romKeys);
   if (difference?.frame !== undefined) difference.tick += from;
-  return { match: !difference, difference, ticks: samples.length, coverage: coverage.length, readFrames };
+  const romPolls = Math.floor(raw.length / recordSize);
+  if (!difference && romPolls !== samples.length)
+    return { match: false, difference: `ROM sampled ${romPolls} polls, port ${samples.length}`, coverage: coverage.length, readFrames };
+  return { match: !difference, difference, ticks: samples.length, coverage: coverage.length, readFrames,
+    from: checkpoint ? { poll: checkpoint.poll, frame: checkpoint.frame, port: Boolean(portResume) } : 'power-on',
+    ...(saveEnd && !difference && { endState: { rom: romEnd, port: portEnd } }) };
 }

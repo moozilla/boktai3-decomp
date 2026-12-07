@@ -2,7 +2,8 @@
 // One continuous playthrough from New Game, kept one segment at a time.
 //
 //   node tools/pilot/continuous.mjs status
-//   node tools/pilot/continuous.mjs play tools/pilot/continuous/NN-name.mjs [--video] [--keep-failed]
+//   node tools/pilot/continuous.mjs play tools/pilot/continuous/NN-name.mjs [--video] [--dry]
+//   node tools/pilot/continuous.mjs verify [--full]
 //
 // The chain head is the committed recipe tools/portcov/recipes/pilot-continuous.json:
 // one growing movie from power-on on an erased cartridge (8 KiB of FF, the
@@ -13,8 +14,20 @@
 //   * its objective returns true,
 //   * its play score passes tools/pilot/standards.mjs (a segment without a
 //     field player, such as the title and intro, declares `unscored: true`),
-//   * the ROM replay of the whole movie matches the port at every input poll
-//     of the new segment (earlier polls were checked when their segment was kept).
+//   * the ROM replay matches the port at every input poll of the new segment
+//     (earlier polls were checked when their segment was kept).
+// Incremental verification (tools/pilot/checkpoint.mjs): the replay of a new
+// segment starts both engines from the checkpoint the previous verification
+// wrote at the head (an mGBA savefull state and a port snapshot at the same
+// poll), so its cost is the segment's length, not the movie's. The checkpoint
+// is used only when its hashes agree with the head movie; without one the
+// replay starts at power-on. An honest replay of the whole movie from power-on
+// on both engines (`verify --full`) runs before a segment is played whenever
+// FULL_EVERY segments have been kept since the last one, and at every hand-off;
+// it compares every poll of the movie and rewrites the head checkpoint, whose
+// ROM game state must come out identical to the chained one. chain.json lists
+// these full checks, so the ledger's credit never rests on a chain of states
+// that no replay from power-on has confirmed for long.
 // The driver then appends an `expectedOutcome` review at the closing poll
 // (scene, story, player life), rewrites the recipe, and records the segment in
 // tools/pilot/continuous/chain.json with its frames, polls, score and the
@@ -38,12 +51,15 @@ import { openPilot } from './pilot.mjs';
 import { replay } from './record.mjs';
 import { assess, limits } from './standards.mjs';
 import { makeRecipe, readRecipe, writeRecipe } from './recipe.mjs';
+import { checkpointDir, findCheckpoint, sameGameState, writeCheckpoint } from './checkpoint.mjs';
 import { root } from '../autopilot/lib/rom.mjs';
 
 const ID = 'continuous';
 const RECIPE = path.join(root, 'tools/portcov/recipes', `pilot-${ID}.json`);
 const CHAIN = path.join(root, 'tools/pilot/continuous/chain.json');
 const WORK = path.join(root, 'build/pilot/continuous');
+// A full replay from power-on at least once per this many kept segments.
+export const FULL_EVERY = 5;
 const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 
 export function erasedBattery() {
@@ -64,24 +80,77 @@ export function loadHead() {
   return { chain, movie, readFrames, solar, reviews };
 }
 
+// Kept segments whose polls no full replay from power-on has compared yet.
+export function sinceFull(chain) {
+  const last = (chain.fullChecks ?? []).filter(c => c.match).at(-1);
+  return chain.segments.filter(s => !last || s.endPoll > last.poll).length;
+}
+
 function status() {
-  const { chain, movie, readFrames } = loadHead();
+  const { chain, movie, readFrames, solar } = loadHead();
   const total = chain.segments.reduce((t, s) => ({ play: t.play + s.playSeconds, verify: t.verify + s.verifySeconds }),
     { play: 0, verify: 0 });
+  const rejected = [];
+  const checkpoint = findCheckpoint({ movie, solar, readFrames, poll: readFrames.length, rejected });
   console.log(JSON.stringify({ frames: movie.length, polls: readFrames.length, segments: chain.segments.length,
-    head: chain.segments.at(-1) ?? null, seconds: total }, null, 2));
+    head: chain.segments.at(-1) ?? null, seconds: total, lastFullCheck: chain.fullChecks?.at(-1) ?? null,
+    segmentsSinceFullCheck: sinceFull(chain),
+    checkpoint: checkpoint && { poll: checkpoint.poll, frame: checkpoint.frame, verified: checkpoint.verified, port: Boolean(checkpoint.portSnapshot) },
+    rejected }, null, 2));
+}
+
+// Replay the head movie on both engines. full: from power-on, every poll compared;
+// otherwise from the head's checkpoint (nothing to compare: only rebuilds a port half).
+// Either way the head checkpoint is (re)written from this replay.
+export async function verifyHead({ full = true } = {}) {
+  const head = loadHead();
+  if (!head.movie.length) throw new Error('No head movie');
+  const out = fs.mkdtempSync(path.join(WORK, 'attempts', 'verify-'));
+  const poll = head.readFrames.length;
+  const run = { save: erasedBattery(), movie: head.movie, readFrames: head.readFrames, solar: head.solar, start: 0 };
+  const t0 = performance.now();
+  const evidence = await replay(run, out, { saveEnd: true });
+  const seconds = Math.round((performance.now() - t0) / 1000);
+  delete evidence.readFrames;
+  const check = { poll, frame: head.movie.length, match: evidence.match === true, seconds, at: new Date().toISOString(),
+    ...(evidence.difference && { difference: evidence.difference }) };
+  if (check.match) {
+    // The chained checkpoint at the head (if any) must hold the same ROM state.
+    const stateFile = path.join(checkpointDir(poll), 'rom.ss');
+    const chained = fs.existsSync(stateFile) ? fs.readFileSync(stateFile) : null;
+    writeCheckpoint({ movie: head.movie, solar: head.solar, readFrames: head.readFrames, frame: head.movie.length,
+      poll, romState: evidence.endState.rom, port: evidence.endState.port, verified: 'full', segment: head.chain.segments.at(-1)?.id });
+    const same = chained && sameGameState(chained, fs.readFileSync(evidence.endState.rom));
+    check.chainedRomState = chained ? (same ? 'same' : 'different') : 'none';
+    if (chained && !same) check.match = false;
+  }
+  if (full) {
+    head.chain.fullChecks = [...(head.chain.fullChecks ?? []), check];
+    write(CHAIN, head.chain);
+  }
+  console.log(JSON.stringify(check, null, 2));
+  return check;
 }
 
 async function play(target, flags) {
   const { default: segment } = await import(pathToFileURL(path.resolve(target)));
   if (!/^[a-z0-9][a-z0-9-]*$/.test(segment.id)) throw new Error('Invalid segment ID');
+  fs.mkdirSync(path.join(WORK, 'attempts'), { recursive: true });
+  if (!flags.includes('--dry') && sinceFull(loadHead().chain) >= FULL_EVERY) {
+    process.stderr.write(`${FULL_EVERY} segments since the last full replay: replaying from power-on first\n`);
+    if (!(await verifyHead({ full: true })).match) throw new Error('The full replay from power-on failed; nothing is played');
+  }
   const head = loadHead();
   if (head.chain.segments.some(s => s.id === segment.id)) throw new Error(`Segment ${segment.id} is already kept`);
   const save = erasedBattery();
-  fs.mkdirSync(path.join(WORK, 'attempts'), { recursive: true });
+  const rejected = [];
+  const checkpoint = head.movie.length ? findCheckpoint({ movie: head.movie, solar: head.solar, readFrames: head.readFrames,
+    poll: head.readFrames.length, rejected }) : null;
   const attempt = fs.mkdtempSync(path.join(WORK, 'attempts', segment.id + '-'));
   const t0 = performance.now();
-  const from = head.movie.length ? { movie: head.movie, solar: head.solar } : null;
+  // The port jumps to the head checkpoint instead of replaying the movie (NOJUMP=1: replay).
+  const jump = checkpoint?.portSnapshot && checkpoint.frame === head.movie.length && process.env.NOJUMP !== '1' ? checkpoint.portSnapshot : null;
+  const from = head.movie.length ? { movie: head.movie, solar: head.solar, readFrames: head.readFrames, checkpoint: jump } : null;
   const pilot = await openPilot({ save, out: attempt, rawBattery: true, from });
   const startFrame = head.movie.length;
   let begin = null;
@@ -124,7 +193,7 @@ async function play(target, flags) {
   let evidence = { match: null, skipped: 'play gate' };
   const t1 = performance.now();
   if (gate) {
-    try { evidence = await replay(run, attempt); } catch (error) { evidence = { match: false, error: error.message }; }
+    try { evidence = await replay(run, attempt, { checkpoint, saveEnd: true }); } catch (error) { evidence = { match: false, error: error.message }; }
   }
   const verifySeconds = (performance.now() - t1) / 1000;
   delete evidence.readFrames;
@@ -138,16 +207,23 @@ async function play(target, flags) {
     ...(scored ? { score: { frames: run.metrics.frames, strikes: run.metrics.strikes, connected: run.metrics.connected,
       damage: run.metrics.rooms.reduce((t, r) => t + r.damage, 0), attackAreaFrames: run.metrics.rooms.reduce((t, r) => t + r.attackAreaFrames, 0),
       healingItems: run.metrics.healingItems, scriptedDamage: run.metrics.scriptedDamage, rooms: run.metrics.rooms.map(r => [r.scene, r.damage, r.frames]) } } : { unscored: true }),
-    playSeconds: Math.round(playSeconds), verifySeconds: Math.round(verifySeconds), coverage: evidence.coverage ?? null,
+    playSeconds: Math.round(playSeconds), verifySeconds: Math.round(verifySeconds),
+    verifiedFrom: checkpoint ? { poll: checkpoint.poll, port: Boolean(checkpoint.portSnapshot) } : 'power-on',
+    coverage: evidence.coverage ?? null,
     at: new Date().toISOString(),
   };
-  const report = { kept, objective: run.objective, quality: run.quality ?? null, replay: evidence, entry };
+  const endState = evidence.endState;
+  delete evidence.endState;
+  const report = { kept, objective: run.objective, quality: run.quality ?? null, replay: evidence, entry,
+    ...(rejected.length && { checkpointsRejected: rejected }) };
   write(path.join(attempt, 'report.json'), report);
   if (kept) {
     writeRecipe(makeRecipe(run), ID);
     head.chain.segments.push(entry);
     fs.mkdirSync(path.dirname(CHAIN), { recursive: true });
     write(CHAIN, head.chain);
+    writeCheckpoint({ movie: run.movie, solar: run.solar, readFrames: run.readFrames, frame: run.frames, poll: run.readFrames.length,
+      romState: endState.rom, port: endState.port, verified: 'segment', segment: segment.id });
     fs.cpSync(attempt, path.join(WORK, 'head'), { recursive: true });
     if (flags.includes('--video')) {
       const clip = spawnSync(process.execPath, ['tools/autopilot/video.mjs', path.join(attempt, 'movie.json'),
@@ -163,6 +239,10 @@ async function play(target, flags) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [, , command, target, ...flags] = process.argv;
   if (command === 'status') status();
+  else if (command === 'verify') {
+    fs.mkdirSync(path.join(WORK, 'attempts'), { recursive: true });
+    process.exitCode = (await verifyHead({ full: true })).match ? 0 : 1;
+  }
   else if (command === 'play' && target) await play(target, flags);
-  else throw new Error('Usage: node tools/pilot/continuous.mjs status | play SEGMENT.mjs [--video] [--dry]');
+  else throw new Error('Usage: node tools/pilot/continuous.mjs status | verify | play SEGMENT.mjs [--video] [--dry]');
 }

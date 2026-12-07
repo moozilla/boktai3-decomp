@@ -3,7 +3,7 @@ import path from 'node:path';
 import { openSession, png } from '../../port/agent/session.mjs';
 import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
-import { libraries, prepareBattery } from './record.mjs';
+import { WARM_POLL, libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
 import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
@@ -30,8 +30,13 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
   const stageIndex = new Map((stages ?? (fs.existsSync(stageFile) ?
     JSON.parse(fs.readFileSync(stageFile, 'utf8')) : [])).map(s => [s.scene, s]));
   let take, hookError, driver;
+  // from.checkpoint: a verified port snapshot at the end of from.movie (tools/pilot/checkpoint.mjs);
+  // the session replays only the first WARM_POLL polls (to reach the main loop's VBlank
+  // wait, where the snapshot was taken) and jumps there instead of replaying the movie.
+  const jump = from?.checkpoint ?? null;
+  if (jump && jump.frame !== from.movie.length) throw new Error('The checkpoint is not at the end of the movie');
   const session = await openSession({ save: battery, wasm, render, time: clock, solar: lux,
-    movie: from?.movie, solarLog: from?.solar, lib: libraries,
+    movie: jump ? from.movie.slice(0, from.readFrames[WARM_POLL] + 1) : from?.movie, solarLog: from?.solar, lib: libraries,
     onWrite: (address) => { throw new Error('A pilot may only use pad inputs, attempted RAM write at ' + address.toString(16)); },
     print: text => { if (text.startsWith('[hook ')) hookError = text; },
     onBoot(g, s) {
@@ -47,6 +52,10 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
       hookError = null;
       const outcome = session.run(function* () {
         if (driver) take.resumeDriver(driver);
+        else if (jump) {
+          restore({ ...jump, keys: from.movie.slice(0, jump.movie) });
+          take.adoptPolls(from.readFrames);
+        }
         try {
           return yield* generator(take);
         } finally {
@@ -325,6 +334,13 @@ class Pilot {
 
   saveDriver() {
     return { frame: this.frame, observations: this.#snapshotObservations(), checkpoints: this.#checkpoints };
+  }
+
+  // After a jump to a checkpoint: the polls of the movie before it (their keys are the
+  // movie's; only polls from here on are sampled).
+  adoptPolls(readFrames) {
+    this.readFrames = readFrames.slice();
+    this.#readKeys = readFrames.map(() => null);
   }
 
   resumeDriver(driver) {
@@ -632,7 +648,15 @@ class Pilot {
     // `allowPush`/`allowBreak`: let the navigator push blocks or break
     // crates in the way (lib.navigate plans the pushes from the terrain).
     const { allowPush = false, allowBreak = false, ...rest } = options;
-    return yield* this.#g.lib.navigate(target, { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak });
+    const plan = { avoid, avoidEnemies: true, ...rest, noPush: !allowPush, noBreak: !allowBreak };
+    const r = yield* this.#g.lib.navigate(target, plan);
+    // Enemy cells can close the only corridor (3091's door to the Iron Armor hall
+    // planned no path while a registered actor stood in it, with no living enemy
+    // listed): plan again through them. Damage on the way is the caller's watch
+    // (story.mjs guardedNavigate).
+    if (r.reason === 'no path' && !r.frames && plan.avoidEnemies && options.avoidEnemies === undefined)
+      return yield* this.#g.lib.navigate(target, { ...plan, avoidEnemies: false });
+    return r;
   }
 
   *face(target) {
