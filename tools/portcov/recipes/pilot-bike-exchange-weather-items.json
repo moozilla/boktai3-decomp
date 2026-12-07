@@ -5,5 +5,5 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer":"san-miguel-storage-v1","samples":[{"tick":1875,"scene":2201,"carriedSlot0":4,"storedSlot23":-1},{"tick":3982,"scene":2201,"carriedSlot0":29,"storedSlot23":-1},{"tick":5018,"scene":2201,"carriedSlot0":28,"storedSlot23":-1},{"tick":5692,"scene":2201,"carriedSlot0":-1,"storedSlot23":-1}]}
+  "outcome": {"observer":"weather-items-v1","samples":[{"tick":1875,"scene":2201,"carriedSlot0":4,"sunForecast":0,"rainForecast":0},{"tick":3982,"scene":2201,"carriedSlot0":29,"sunForecast":0,"rainForecast":0},{"tick":4596,"scene":2201,"carriedSlot0":-1,"sunForecast":0,"rainForecast":1},{"tick":5018,"scene":2201,"carriedSlot0":28,"sunForecast":0,"rainForecast":1},{"tick":5692,"scene":2201,"carriedSlot0":-1,"sunForecast":0,"rainForecast":1}]}
 }
