@@ -342,25 +342,178 @@ def unused_script_rows(rom):
     return dead
 
 
-def unreachable(functions, rom, dead):
+def unreachable(functions, rom, dead, graph=None):
     """Functions no root reaches (tools/portcov/reach.py) once the proven groups `dead` are removed
     and the script rows no instruction selects are not counted as roots."""
     import reach
-    graph = reach.Graph(functions, rom_path=None, rom=rom)
+    graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
     rows = [(start, end) for start, end, _ in unused_script_rows(rom)]
     live = graph.search(graph.roots(rows) - dead, dead)
     return {a for a in functions if graph.owner(a) == a and a not in live} - dead
 
 
-def proven(functions, names, code, rom):
+# --- Independent rechecks of the closure (notes/audit-reach_2026-12-07.md) -----------------------
+#
+# The closure trusts gen/code.s for the instruction edges. Two cheap checks do not:
+# `call_audit` decodes the ROM bytes of every live body at every halfword (Thumb) or word (ARM)
+# and fails if a branch, call or pc-relative address lands on a dead function; `mode_audit` fails
+# if a function's functions.csv mode disagrees with the `// COMPILER:` line of the C file that
+# defines it, or if a dead Thumb-labelled function starts with ARM code (the 2026-12-07 audit
+# found six ARM RFU functions labelled thumb, whose calls gen/code.s could not show). A third,
+# `play_audit`, fails if the game ran a dead function in ordinary play.
+
+ARM_START = ((0xFFFFFFFF, 0xE1A0C00D),    # mov ip, sp: the APCS frame agbcc -marm emits
+             (0xFFFF0000, 0xE92D0000),    # stmfd sp!, {...}
+             (0xFFFFFFF0, 0xE12FFF10))    # bx rN: an ARM trampoline
+
+
+def symbol_modes(path=Path('symbols/functions.csv')):
+    """{address: 'arm' | 'thumb'} from symbols/functions.csv."""
+    import csv
+    with path.open(newline='') as source:
+        return {int(r['addr'], 16): r['mode'] for r in csv.DictReader(source)}
+
+
+DEFINITION = re.compile(r'^[A-Za-z_][^;{}()=#/]*?\b(\w+)\s*\([^;{}]*\)\s*\{', re.M)
+
+
+def source_modes(root=Path('src')):
+    """{function name: (mode, file)} for every function a C file under root defines (or includes
+    with INCLUDE_ASM), the mode being that file's `// COMPILER:` line (agbcc_arm is ARM)."""
+    found = {}
+    for path in sorted(root.rglob('*.c')):
+        text = path.read_text(errors='replace')
+        mode = 'arm' if re.search(r'^//\s*COMPILER:\s*\w*_arm\b', text, re.M) else 'thumb'
+        names = {m[1] for m in DEFINITION.finditer(text)} - {'if', 'while', 'for', 'switch', 'return'}
+        names |= set(re.findall(r'INCLUDE_ASM\("[^"]*", (\w+)\)', text))
+        for name in names:
+            found.setdefault(name, (mode, str(path)))
+    return found
+
+
+def _sext(value, bits):
+    sign = 1 << (bits - 1)
+    return (value & (sign - 1)) - (value & sign)
+
+
+def decoded_targets(rom, start, end, mode):
+    """[(location, target, kind)] of every branch, call and pc-relative address in rom[start:end)
+    decoded at every halfword (thumb) or word (arm), whether or not it is an instruction."""
+    import numpy as np
+    out = []
+    if mode == 'thumb':
+        start += start & 1
+        h = np.frombuffer(rom[start - ROM:end - ROM + 2], dtype='<u2').astype(np.int64)
+        n = (end - start) // 2
+        h, nxt = h[:n], h[1:n + 1] if len(h) > n else np.append(h[1:n], 0)
+        pc = start + 2 * np.arange(n, dtype=np.int64) + 4
+        bl = np.nonzero(((h & 0xF800) == 0xF000) & ((nxt & 0xF800) == 0xF800))[0]
+        hi = h[bl] & 0x7FF
+        hi = hi - ((hi & 0x400) << 1)
+        out += [(int(pc[i] - 4), int(pc[i] + (int(o) << 12) + (int(l) << 1)), 'bl')
+                for i, o, l in zip(bl, hi, nxt[bl] & 0x7FF)]
+        b = np.nonzero((h & 0xF800) == 0xE000)[0]
+        out += [(int(pc[i] - 4), int(pc[i]) + 2 * _sext(int(h[i]) & 0x7FF, 11), 'b') for i in b]
+        bc = np.nonzero(((h & 0xF000) == 0xD000) & ((h & 0x0F00) < 0x0E00))[0]
+        out += [(int(pc[i] - 4), int(pc[i]) + 2 * _sext(int(h[i]) & 0xFF, 8), 'bcc') for i in bc]
+        add = np.nonzero((h & 0xF800) == 0xA000)[0]
+        out += [(int(pc[i] - 4), (int(pc[i]) & ~3) + 4 * (int(h[i]) & 0xFF), 'add pc') for i in add]
+    else:
+        start = (start + 3) & ~3
+        n = (end - start) // 4
+        w = np.frombuffer(rom[start - ROM:start - ROM + 4 * n], dtype='<u4').astype(np.int64)
+        pc = start + 4 * np.arange(n, dtype=np.int64) + 8
+        br = np.nonzero(((w >> 25) & 7 == 5) & ((w >> 28) != 0xF))[0]
+        out += [(int(pc[i] - 8), int(pc[i]) + 4 * _sext(int(w[i]) & 0xFFFFFF, 24), 'arm b') for i in br]
+        add = np.nonzero((w & 0x0FFF0000) == 0x028F0000)[0]
+        for i in add:
+            rot, imm = (int(w[i]) >> 8 & 0xF) * 2, int(w[i]) & 0xFF
+            out.append((int(pc[i] - 8), int(pc[i]) + ((imm >> rot | imm << (32 - rot)) & 0xFFFFFFFF), 'arm add pc'))
+    return out
+
+
+def guarded_pairs(functions):
+    """{(caller, callee)}: references the reviewed groups allow from their guarded callers."""
+    by_name = {f.name: a for a, f in functions.items()}
+    pairs = set()
+    for members, _, _, *rest in GROUPS.values():
+        for caller in (rest[0] if rest else {}):
+            pairs |= {(by_name.get(caller), by_name.get(m)) for m in members}
+    return pairs
+
+
+def call_audit(graph, rom, dead, modes, allowed=frozenset()):
+    """Failures: a branch, call or pc-relative address decoded anywhere in a live body that lands
+    on a dead function (bl/arm b anywhere in it; b, bcc and add pc on its first byte)."""
+    import reach
+    failures = []
+    starts = graph.starts
+    for i, start in enumerate(starts):
+        if start in dead:
+            continue
+        end = starts[i + 1] if i + 1 < len(starts) else graph.code_end
+        overlay = next(((s, e) for s, e in reach.OVERLAYS if s <= start < e), None)
+        for location, target, kind in decoded_targets(rom, start, end, modes.get(start, 'thumb')):
+            if overlay and not overlay[0] <= target < overlay[1]:
+                continue    # copied to RAM: a relative branch out of the overlay is not into ROM code
+            owner = graph.owner(target)
+            if owner not in dead or (start, owner) in allowed:
+                continue
+            word, = struct.unpack_from('<I', rom, (location & ~3) - ROM)
+            if kind in ('b', 'bcc', 'add pc') and start <= word & ~1 < end:
+                continue    # a jump-table word (an address in its own body) is data, not an instruction
+            if kind in ('bl', 'arm b') or target & ~1 == owner:
+                failures.append(f'{kind} at {location:08X} in live {start:08X} {graph.names.get(start, "")} '
+                                f'-> {target:08X} in dead {owner:08X} {graph.names.get(owner, "")}')
+    return failures
+
+
+def mode_audit(graph, rom, dead, modes, sources):
+    """Failures: a functions.csv mode that disagrees with its C file's COMPILER line, or a dead
+    function labelled thumb that starts with an ARM prologue."""
+    failures = []
+    for address, mode in modes.items():
+        name = graph.names.get(address, '')
+        if name in sources and sources[name][0] != mode:
+            failures.append(f'{address:08X} {name} is {mode} in symbols/functions.csv, '
+                            f'{sources[name][0]} by {sources[name][1]}')
+    for address in sorted(dead):
+        if modes.get(address, 'thumb') != 'thumb' or not ROM <= address < graph.code_end:
+            continue
+        word, = struct.unpack_from('<I', rom, address - ROM)
+        if any(word & mask == value for mask, value in ARM_START):
+            failures.append(f'dead {address:08X} {graph.names.get(address, "")} is labelled thumb '
+                            f'but starts with ARM code {word:08X}')
+    return failures
+
+
+def play_audit(functions, dead, ran):
+    """Failures: a function proven dead that the game ran in ordinary play."""
+    return [f'{a:08X} {functions[a].name if a in functions else ""} ran in ordinary play'
+            for a in sorted(set(ran) & set(dead))]
+
+
+def proven(functions, names, code, rom, ran=frozenset(), graph=None, modes=None, sources=None):
     """Addresses of every function proven dead: the reviewed groups, each of which must pass its
-    check (raise if any fails), and the static closure `unreachable()`."""
+    check, and the static closure `unreachable()`. Raises if a group fails, or if the closure
+    fails a recheck: `call_audit`, `mode_audit`, and `play_audit` against `ran`, the functions
+    with an ordinary-play ROM agreement (the ledger build passes them)."""
+    import reach
     dead = set()
     for group, addresses, failures in check(functions, names, code, rom):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven:\n  ' + '\n  '.join(failures[:20]))
         dead |= addresses
-    return dead | unreachable(functions, rom, dead)
+    graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
+    dead |= unreachable(functions, rom, dead, graph)
+    modes = symbol_modes() if modes is None else modes
+    sources = source_modes() if sources is None else sources
+    failures = (play_audit(functions, dead, ran) + mode_audit(graph, rom, dead, modes, sources)
+                + call_audit(graph, rom, dead, modes, guarded_pairs(functions)))
+    if failures:
+        raise SystemExit('dead_code.py: the closure fails a recheck (an edge is missing; see '
+                         'notes/audit-reach_2026-12-07.md):\n  ' + '\n  '.join(failures[:20]))
+    return dead
 
 
 def main():

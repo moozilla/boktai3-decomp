@@ -122,12 +122,19 @@ def graph(functions):
     return edges, held
 
 
-def dead_functions(functions):
-    """Functions of the reviewed dead-code groups (dead_code.py), proven against the ROM."""
+def dead_functions(functions, ran=frozenset()):
+    """Functions proven dead (dead_code.py: reviewed groups and the static closure), checked against
+    the ROM; `ran` (functions with an ordinary-play ROM agreement) must not be among them."""
     import dead_code
     names, code = disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
-    return dead_code.proven(functions, names, code, Path('baserom.gba').read_bytes())
+    return dead_code.proven(functions, names, code, Path('baserom.gba').read_bytes(), ran=ran)
+
+
+def ordinary(agreed, measurements):
+    """Functions whose ROM agreement witness is an ordinary-play recipe."""
+    return {a for a, witness in agreed.items()
+            if measurements.get(witness.rsplit('@', 1)[0], {}).get('kind') == 'play'}
 
 
 def nearest_paths(edges, reached):
@@ -240,7 +247,7 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
     import stages
 
     edges, held = graph(functions)
-    dead = dead_functions(functions)
+    dead = dead_functions(functions, ordinary(agreed, measurements))
     distances, parents = nearest_paths(edges, entered)
     incoming = {callee for links in edges.values() for callee in links}
     case_ids = {r['id'] for r in recipes}
