@@ -516,6 +516,20 @@ spellings that expand alike first differ where a pass decided differently). Code
 `tools/scope/passdump.py`; test: `tests/test_scope_passdump.py`. It replaces the third
 wrapper-macro pass's `build/w3/dump.py`.
 
+### Loop counts in `hoist` (2026-12-06)
+
+`hoist` now reads loop.c's own dump next to its trace and prints, for every loop of each loop
+pass (also when nothing moves): the real insn count loop.c compares against, whether a call is
+in the loop, the two thresholds that apply (invariant motion `26 x savings x lifetime >= N`, 13
+with a call, minus 3 per hoist; strength reduction `lifetime x 30 x benefit >= N`, 15 with a
+call), every movable with its verdict and numbers (`kept ... (26 x 1 x 1 < 27)`), each giv the
+dump names as kept or reduced, and the reversal verdict (no counter; not reversible, with
+check_dbra_loop's conditions; reversible but not reversed; reversed). In
+StatusScreen_FadeAndExit this shows in one call what the third wrapper-macro pass measured by
+hand: the inner loop is 27 insns, so `bank * 16` (insn 53) stays at `26 x 1 x 1 < 27`; at 26
+insns it moves and the loop is strength-reduced and reversed. Code: `tools/scope/loopdump.py`;
+test: `tests/test_scope_loopdump.py`.
+
 ### Gaps (next work on the tool)
 
 * **Largest-function run (2026-10-29), `080C9C04`**: an isolated private compiler

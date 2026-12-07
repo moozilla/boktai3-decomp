@@ -7203,10 +7203,44 @@ def cmd_hoist(src, func, env):
     print(f"{func}: {info.get('counts') or 'MATCH'}; loop invariants, {len(passes)} loop pass(es)"
           " (threshold x savings x lifetime >= insns moves it)")
     joined = False
+    import loopdump
+    dumped = []
+    path = os.path.join(wd, "u.i.loop")
+    if os.path.exists(path):
+        text = open(path).read()
+        sec = next((x for x in (loopdump.function_section(text, f) for f in fnames) if x), None)
+        dumped = loopdump.parse(sec) if sec else []
     for i, ps in enumerate(passes, 1):
-        for loop, cands in ps.items():
+        in_dump = {lp["start"]: lp for lp in (dumped[i - 1] if i <= len(dumped) else [])}
+        order = list(ps) + [s for s, lp in in_dump.items() if s not in ps and not lp["phony"]]
+        for loop in order:
+            cands = ps.get(loop, {})
+            lp = in_dump.get(loop)
             first = min(cands, key=lambda u: lines.get(u, 1 << 30)) if cands else None
-            print(f"  pass {i}, loop {loop} (from line {lines.get(first, '?')}):")
+            print(f"  pass {i}, loop {loop} (from line {lines.get(first, lines.get(loop, '?'))}):")
+            if lp:
+                print("    " + loopdump.header(lp))
+                rev = loopdump.reversal(lp)
+                if rev:
+                    print("    reversal: " + rev)
+                for g in lp["givs"]:
+                    print(f"    giv    line {lines.get(g['insn'], '?'):>4}  insn {g['insn']:>5}  {g['verdict']}"
+                          + (f" ({g['detail']})" if g["detail"] else ""))
+                traced = {u for u, c in cands.items() if c["move"]}
+                for mv in lp["movables"]:
+                    if mv["insn"] in traced:
+                        continue  # printed below with the trace's numbers
+                    name = names.get(mv["regno"], "")
+                    test = ""
+                    if mv["savings"] is not None and lp["insns"]:
+                        t = loopdump.MOVE_THRESHOLD[lp["call"]]
+                        test = f"; at threshold {t}: {t} x {mv['savings']} x {mv['life']} = {t * mv['savings'] * mv['life']} vs {lp['insns']}"
+                    print(f"    {'moved' if mv['verdict'] == 'moved' else 'kept '}  line {lines.get(mv['insn'], '?'):>4}"
+                          f"  insn {mv['insn']:>5}  pseudo {mv['regno']}" + (f" `{name}`" if name else "")
+                          + f"  ({mv['verdict']}, life {mv['life']}, savings {mv['savings']}"
+                          + (", " + ", ".join(mv["flags"]) if mv["flags"] else "") + test + ")")
+                if not lp["movables"] and not any(c["move"] for c in cands.values()):
+                    print("    nothing was a movable candidate in this loop")
             quiet = 0
             for uid, c in cands.items():
                 name = names.get(c["reg"], "")
@@ -7215,7 +7249,7 @@ def cmd_hoist(src, func, env):
                 if also:  # the same invariant set again later: its savings and lifetime are in this test
                     what += "  + equal set" + "s" * (len(also) > 1) + " " + ", ".join(
                         f"insn {u} line {lines.get(u, '?')}" for u, _, _ in also)
-                if c["move"] and (c["move"][0] or c["move"][2] > 2 or also):
+                if c["move"]:
                     print(f"    {'moved' if c['move'][0] else 'kept '}  {what}  ({c['move'][1]})")
                     joined |= bool(also) and c["move"][0]
                 elif c["why"]:
