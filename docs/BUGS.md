@@ -74,6 +74,7 @@ a real console.
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
+| L4 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
 
 ## Undefined return values
 
@@ -521,6 +522,26 @@ nothing happens.
 * **Reachable.** Unknown: shipped scripts add one id per call (procedures 5753 and 5775); whether
   any room ever accumulates 15 is not established. **Potential.** None known (a sixteenth
   exclusion box would be ignored).
+
+### L4. `Solar_OnTimerInterrupt` (08243D28): the sensor handler interrupts itself
+
+* **Code.** The timer 3 handler clocks the light sensor once per call: it writes the GPIO
+  shadow (the clock bit), toggles it, and counts calls; the measurement is the count when the
+  sensor's output goes high, halved. It loads globals into registers and stores them back. IntrMain
+  lets timer 3 interrupt its own handler, so when another interrupt (the VCount handler with
+  SoundMain, mostly) delays a call until the timer overflows again, the next call runs inside
+  it. The outer call then finishes with stale values: if the nest comes after its GPIO write, the
+  inner call writes the same clock level again and the two toggles cancel, so one rising clock
+  edge is lost while the counter still counts two; at other points one toggle or one counter
+  increment is lost.
+* **GBA (verified in mGBA).** `solar-sensor-midroom` (5,908 polls): 145 of 124,953 handler calls
+  run nested. The source port running the same calls one after another (no nesting) reads a
+  measurement 1-2 apart and a sun intensity (`gGameState+0x874`) 1-2 apart at 205 polls; with the
+  nest points replayed it agrees at every poll. The sun level (0-10) never differed.
+* **Trigger.** Any play with the sensor measuring (sound playing makes the VCount handler long).
+* **Reachable.** Yes, in every measurement, about once per thousand calls. **Potential.** None:
+  the reading wobbles by one or two units. Source: `notes/port-differences-7_2026-12-06.md`
+  section 2.
 
 ## Checked, not bugs
 
