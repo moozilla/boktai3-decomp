@@ -486,6 +486,11 @@ def resource_rules(rom, path=Path('gen/code.s')):
         else:
             excluded.append((address, address + used, f'terrain entry {name:04X} (LZ77)'))
     failures += _terrain_reader_failures(rom, path)
+    # The only BIOS decompression the code uses is LZ77 to WRAM (svc 0x11): no Huffman (0x13), RLE
+    # (0x14, 0x15) or VRAM LZ77 (0x12) data can hide pointers that the LZ77 scan below misses.
+    other = sorted(set(re.findall(r'\bsvc #(0x1[2-8])\b', path.read_text() if path.exists() else '')))
+    if other:
+        failures.append(f'BIOS decompression calls {other}: their inputs are not scanned decompressed')
     # No pointer of the project's pointer maps points into an excluded body: its bytes are reached
     # only through the sample header or the archive lookup. The maps are symbols/pointers.txt
     # (words the emulator saw loaded as pointers) and gen/pointers.txt (the relocatable build's
