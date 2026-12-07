@@ -190,13 +190,19 @@ export function activeColliders(g, head) {
   return out;
 }
 
+// The game's pair test (Collision_ProcessPairs -> Box_Overlaps): centers at
+// position + offset (PositionList_UpdateTranslatedCoordinates), half extents
+// summed into an s16, for every collider. Flag 0x200 does not change it: the
+// segment test (Collider_TestSegmentCollision, start at x, end at offset) has
+// no caller. Reading 0x200 colliders as a box from the offset (0) to the
+// position flagged a charging golem (0x2301) as covering the whole room
+// corner toward the origin: 3441's "attack area" frames with no contact.
 export function overlaps(attack, body) {
-  const axes = ['x', 'y', 'z'];
-  const low = (c, axis) => (c.flags & 0x200)
-    ? Math.min(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] - c.bounds[axis];
-  const high = (c, axis) => (c.flags & 0x200)
-    ? Math.max(c.pos[axis], c.offset[axis]) : c.pos[axis] + c.offset[axis] + c.bounds[axis];
-  return axes.every(axis => low(attack, axis) <= high(body, axis) && low(body, axis) <= high(attack, axis));
+  return ['x', 'y', 'z'].every(axis => {
+    const e = ((attack.bounds[axis] + body.bounds[axis]) << 16) >> 16;
+    const a = attack.pos[axis] + attack.offset[axis], b = body.pos[axis] + body.offset[axis];
+    return a - e <= b && b - e <= a;
+  });
 }
 
 export function sceneProps(g, doors) {
