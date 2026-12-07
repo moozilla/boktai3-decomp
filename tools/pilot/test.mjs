@@ -6,7 +6,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
-import { assess, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import { assess, limits, newMetrics, sampleFrame, summarize } from './standards.mjs';
 import cloudArmorTake from './segments/dark-castle-cloud-armor.mjs';
 import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
 import pirateShadow from './segments/pirate-pile-driver-shadow.mjs';
@@ -48,8 +48,30 @@ test('healing cannot erase damage and incomplete fights fail their own gate', ()
   assert.deepEqual(assess(report).failures, [
     'scene 3588: room damage 30', 'scene 3588: attack area 1/3 frames',
     'wind: fight damage 30', 'wind: objective unfinished', 'wind: attack area 1/3 frames',
-    'connected 1/2 strikes', '1 healing items used',
+    'connected 1/2 strikes', '1 healing items used', '1 life gains from unknown (+15)',
   ]);
+});
+
+test('every life gain is recorded with its cause and checked by the policy', () => {
+  const state = newMetrics(0, 3000, { life: 100 });
+  const steps = [
+    [1, 90, []], [2, 120, ['Inventory_RestoreLifePercent']],        // a menu item
+    [3, 110, []], [4, 112, ['Player_UpdateGrabMotion']],            // a Dark Fang bite
+    [5, 114, ['Player_UpdateGrabMotion']],                          // the same bite, next frame
+    [6, 150, ['Player_InitializeStatsFromScript'], 3001],           // full life at a scene start
+    [7, 151, ['Player_IncreaseLifeTowardLimit', 'Player_UpdateGrabMotion'], 3001],
+  ];
+  for (const [frame, life, routines, scene = 3000] of steps)
+    sampleFrame(state, frame, scene, { life, maxLife: 200 }, false, false, routines);
+  const report = summarize(state);
+  assert.deepEqual(report.lifeGains.map(g => [g.class, g.from, g.to]),
+    [['item', 90, 120], ['drain', 110, 114], ['scene', 114, 150], ['drain', 150, 151]]);
+  assert.equal(report.healingItems, 1);
+  assert.deepEqual(report.lifeGainsByClass.drain, { events: 2, life: 5 });
+  assert.deepEqual(assess(report).failures.filter(f => /heal|gain/.test(f)),
+    ['1 healing items used', '2 life gains from drain (+5)']);
+  assert.deepEqual(assess(report, { ...limits, healingItems: 1, lifeGains: { drain: 2 } }).failures
+    .filter(f => /heal|gain/.test(f)), []);
 });
 
 test('ROM harness holds keys by input poll and splits a hold for a sensor change', () => {
