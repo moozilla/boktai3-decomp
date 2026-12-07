@@ -10,23 +10,30 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 202,530 frames from New Game with an
-  erased cartridge, story 47 in 3112 (Lifeless Town), no damage taken since story 46.
-  `node tools/pilot/continuous.mjs status` prints it, with the head checkpoint
-  (`build/pilot/continuous/checkpoints/poll-0202502`, not committed; a fresh worktree
-  verifies the first segment from power-on and writes one).
-* **Skeletons: solved** (story 46 to 47 with 0 damage): the attack trial now looks 90 frames
-  ahead (a struck skeleton replies about 55 frames after the swing, past the old 50-frame
-  trial), walks are trialed 60 frames ahead and turn into a fight on damage
-  (`guardedNavigate`), and a downed skeleton (life 1, control 0x39) is not a foe.
-* **Open blocker: 3141 (Ancient Tree, story 48 to 49), unsolved.** See "3141, the weight
-  switch" below for the room, every probe and what is ruled out.
-* **Next:** `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
-  toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
-  Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
-  `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
-  tactic: `boss.mjs` (SCENE, GOAL, NAME); the generic lookahead alone did not beat the Iron
-  Armor (it needs the Dark Trance phase), so check `tools/pilot/segments/` first.
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 228,031 frames from New Game with an
+  erased cartridge, story 53 in 3238 (Ancient Tree, bank 0013's spot, before the Count), no
+  damage taken since story 46 and no healing item used. `node tools/pilot/continuous.mjs
+  status` prints it, with the head checkpoint (`build/pilot/continuous/checkpoints/`, not
+  committed; a fresh worktree verifies the first segment from power-on and writes one).
+  `segmentsSinceFullCheck` is 4: the next kept segment makes a full power-on replay due
+  (`continuous.mjs verify --full`).
+* **3141 solved** (lane `wk-pilot-g`): the weight switch latches its shutter open on a
+  one-frame tap, a bug of the original game (docs/BUGS.md L4); see the 3141 section below.
+  **3199 solved**: switches that drop a rock on their own square (see below).
+* **Room tool:** `python3 tools/pilot/room.py SCENE [--story N] [--json]` (or
+  `node tools/pilot/room.mjs SCENE STORY`) prints the room as a puzzle from the scripts:
+  doors with their conditions at that story, shutters and what raises or lowers them, floor
+  switches with their mechanism (held, LATCH BY TAP, together, counter, TRAP), blocks, floor
+  traps and where they drop Django, timed challenges, items, enemies with spawn conditions and
+  attack kinds, story setters and tests, the next beat with its route, hint texts. Read it
+  first in any blocked room. Test: `node --test tools/pilot/room.test.mjs`.
+* **Next:** the Count, story 53 to 55: `HEAL=4 node tools/pilot/continuous.mjs play
+  tools/pilot/continuous/count.mjs --dry` (new, not yet run; it wraps `tactics/count.mjs`,
+  which beat the Count from bank 0013 without a bite; at story 53 the door CD23 of 3238 is a
+  trap area that starts the introduction). Then `GOAL=56 ... beat.mjs` onward. A boss with no
+  pilot tactic: check `tools/pilot/segments/` first, then `boss.mjs`.
+* **ROM harness:** if a keep fails with "unknown command fasttick", `tools/emu/harness` is a
+  stale link; `make -f tools/emu/Makefile build/emu/harness` (rom.mjs prefers that one).
 * **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
 * Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
@@ -221,6 +228,8 @@ with `continuous.mjs play PROBE --dry`.
 | A downed undead is not a foe (life 1, control 0x39 until it revives) | `downed`, `foes` | 3124 (14,000 frames of re-fights before) |
 | Enemy avoidance blocks the only path: retry without it | `Pilot.navigate` | 3091 to 3095 |
 | Release floor switches: hold with a block, or lure an enemy onto it (work in progress) | `holdSwitchWithBlock`, `tactics/switch-lure.mjs` | 3141 |
+| A shutter that latches on a one-frame tap (room.py `LATCH BY TAP`): tap, walk straight through | `tactics/switch-latch.mjs` in `advance` | 3141 |
+| Switches that drop a rock on press (room.py `TRAP`): keep off; cross the one on the only path from its edge | `tactics/drop-switch.mjs`, `room.mjs trapCells` | 3199 |
 
 ## Incremental verification (lane `claude/wk-pilot-f`)
 
@@ -305,6 +314,10 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
 | story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
 | story-47 (HEAL=4, NEAR=320) | to 202,530 | 46 to 47 | 3112 | 0 | 0 | 0 | 147 | 91 (from poll 195,664) |
+| story-49 (HEAL=4, NEAR=320, HORIZON=80) | to 212,470 | 47 to 49 | 3148 | 0 (26/26 strikes; 3141 by latch) | 0 | 0 | 209 | 205 (power-on) |
+| story-51 (same) | to 216,808 | 49 to 51 | 3154 (Trinity's chest run) | 0 | 0 | 0 | 3 | 4 |
+| story-52 (same) | to 220,958 | 51 to 52 | 3192 | 0 (21/21) | 0 | 0 | 124 | 4 |
+| story-53 (same) | to 228,031 | 52 to 53 | 3238 (bank 0013, before the Count) | 0 (37/37; 3199 rock switch crossed from its edge) | 0 | 0 | 221 | 7 |
 
 Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
 of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
@@ -337,6 +350,15 @@ facility twice (55,000 scored frames of walking and talking).
   match, 3,718 functions entered, all agreed. `newly_agreed.py`: the same 8 as at story 43, so
   **0 new** for stories 43 to 46 (the Iron Armor and Lifeless Town are covered by the bank
   recipes). Lane `wk-pilot-f` so far: 0 new per worker-hour.
+
+* **Lane `wk-pilot-g`** (21:31 to 22:54 PST, one worker, including the 3141 and 3199 source
+  reading, the room tool and every probe): 25,501 kept frames (story 47 to 53), about
+  **18,000 kept frames per worker-hour**, a third of the early-game rate: each new room
+  mechanism costs a source read and a tactic. Machine time for the kept segments: 557 s play,
+  220 s verification. Ledger at the story-52 head (`rebuild.py -j1 --entry-only --only
+  pilot-continuous`, 362 s): pass, ROM match, 3,913 functions entered, all agreed;
+  `newly_agreed.py`: **0 new** (Ancient Tree is covered by the bank recipes), so 0 per
+  worker-hour.
 
 ### Whole-game estimate
 
@@ -388,6 +410,11 @@ the keep gate) from New Game to story 43, about 30 attempts in all.
 | 6 | Scripted damage and the healing it forces | 1 | Lita (San Miguel) | scripted damage reported apart; declared healing policy |
 | 7 | A port/ROM difference | 1 | sensor change in 2984 | change the sensor during a transition |
 | 8 | Ping-pong between two rooms with no progress | 2 | 2553/2537, 2973/2984 | idle stop after 40 new-scene arrivals; failures cleared on a story beat |
+
+Story 47 to 53 (lane `wk-pilot-g`) added: a room puzzle the router cannot see (rank 1) twice,
+3141's latching shutter and 3199's rock switches, each solved from the scripts first and then
+one predicted probe; tool or harness faults (a stale ROM harness, a stack overflow in the
+checkpoint replay) twice; the walk standard's attack area once (3112, fixed by HORIZON=80).
 
 Most stops were found in one attempt and fixed in one to three more; none needed a
 room-specific script except the boss segments, which are parameterized (`boss.mjs`).
