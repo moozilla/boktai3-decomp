@@ -2325,6 +2325,33 @@
       "verifiedFrom": "power-on",
       "coverage": 4581,
       "at": "2026-12-07T14:55:30.586Z"
+    },
+    {
+      "id": "coffin-bike-65",
+      "title": "The coffin bike out of the Ancient Tree (story 65)",
+      "startFrame": 332510,
+      "endFrame": 341750,
+      "startPoll": 332482,
+      "endPoll": 341722,
+      "from": {
+        "scene": 2569,
+        "story": 64
+      },
+      "to": {
+        "scene": 3363,
+        "story": 66,
+        "life": 129,
+        "maxLife": 160
+      },
+      "unscored": true,
+      "playSeconds": 305,
+      "verifySeconds": 9,
+      "verifiedFrom": {
+        "poll": 332482,
+        "port": true
+      },
+      "coverage": 4589,
+      "at": "2026-12-07T15:03:37.508Z"
     }
   ],
   "fullChecks": [
