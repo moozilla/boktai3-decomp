@@ -37,11 +37,13 @@ harness) and matched the port at every input poll.
   `DOORS=CD22,CD22,CD22 GOAL=57 node tools/pilot/continuous.mjs play
   tools/pilot/continuous/coffin-out.mjs --dry` pulls it into 3232 (366 frames, re-grabs on
   arrival), but on reaching 3199 there is no coffin at all (`observe().coffin` null): it did
-  not follow through 3232's CD22. Not yet known whether it came loose on the way (the 3232
-  start is at y 768, the door lower: a ledge the coffin cannot take?) or the scripts refuse it
-  (proc 847/859, the coffin's stage table). Next step: trace `coffin.attached` and its
-  position every few frames of the 3232 drag (`Pilot.onSample`), and read proc 847/859 with
-  the stage ids of 3232 and 3199. Then 58 (3124, cutscene 19), 59 (shared cutscene 228).
+  not follow through 3232's CD22. Traced (`build/pilot/probe/coffin-trace.mjs`, prediction
+  confirmed): it comes loose at (2676, 2028) on the way down from y 768 to 512, with the
+  grip run down from 594 to 278 in 320 frames, and `dragTo` then walks Django out alone.
+  Next step, source first: the grip and the drop (`TetherActor_*`, `tactics/coffin.mjs`
+  `restOnLanding`: grip reloads with a 128-frame warning and a damaging recovery burst), then
+  make the drag stop when the coffin comes loose (`stopIf: !attached`), re-grab, and rest
+  when the grip is low. Then 58 (3124, cutscene 19), 59 (shared cutscene 228).
   `advance` has no coffin handling (a walk releases A and drops it; `Pilot.dragTo` holds it). The coffin and the Pile
   Driver come somewhere here: `tactics/coffin.mjs`, `tactics/pile-driver.mjs` and the bank
   segments in `tools/pilot/segments/` have tactics. A boss with no pilot tactic: check
