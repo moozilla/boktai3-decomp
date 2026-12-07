@@ -641,14 +641,30 @@ def reading_failure(recipe):
     return verdict[1] if audited in (None, blob) else None
 
 
+# Bump when outcome_controls judges an audit differently (its key holds this).
+CONTROL_RULE = 'observer-load-v1'
+
+
+def observer_outcome(movie):
+    """The recipe's outcome is read by an observer (a scene_observers.mjs layout or
+    named memory checks) rather than the portcov-v3 projection."""
+    outcome = movie.get('outcome') or {}
+    return bool(outcome.get('checks')) or bool(outcome.get('observer')) and outcome['observer'] != PROJECTION
+
+
 def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, layouts=None):
     """Controls on the port for a credited movie (notes/outcome-audit_2026-12-06.md).
 
     (a) the closing predicate is false at poll 0 and true at the close; (b') the
     load-only control (the recipe's input up to the load poll, then none) must
-    not reach it for an `expectedOutcome` or actor outcome, and the
+    not reach it for an `expectedOutcome`, actor or observer outcome, and the
     stage-omitted control must not reach it for any recipe with commands.
-    Results are cached by the replay's cache key and the audit script.
+    For an observer outcome poll 0 (the title screen) proves nothing, so (a')
+    the predicate must also be false at the load poll, the first poll with the
+    battery loaded and the field or menu live; a recipe without a load poll
+    (play that never leaves the title menus) instead must not reach it with no
+    input at all (B0). Results are cached by the replay's cache key and the
+    audit script.
     """
     movie = recipe.get('movie', {})
     sources = set(reviewed_sources(data))
@@ -656,9 +672,16 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, lay
         return None
     if not ({'expectedOutcome', 'outcome:portcov-v3', 'stageWitness'} & sources or movie.get('outcome')):
         return None  # a targeted observer alone: no closing predicate to evaluate
-    # The audit imports the movie-outcome and observer layouts as well.
+    observer = observer_outcome(movie)
+    wanted = ['B1'] if {'expectedOutcome', 'outcome:portcov-v3'} & sources or observer else []
+    if observer:
+        wanted.insert(0, 'B0')
+    if movie.get('commands'):
+        wanted.append('B2')
+    # The audit imports the movie-outcome and observer layouts as well; the controls
+    # run and the rule applied to them (CONTROL_RULE) enter the key too.
     key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs'],
-                       cache.name, observer_key(recipe, layouts or observer_layouts()))
+                       cache.name, observer_key(recipe, layouts or observer_layouts()), wanted, CONTROL_RULE)
     path = WORK / 'cache' / f'controls-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
@@ -666,9 +689,6 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, lay
         raise ValueError(f'Missing control cache record for {recipe["id"]}')
     out = WORK / 'runs' / recipe['id'] / 'controls'
     out.mkdir(parents=True, exist_ok=True)
-    wanted = ['B1'] if {'expectedOutcome', 'outcome:portcov-v3'} & sources else []
-    if movie.get('commands'):
-        wanted.append('B2')
     with (out / 'run.log').open('w') as log:
         try:
             run('node', AUDIT, out, f'--only={",".join(wanted) or "none"}',
@@ -681,19 +701,25 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, lay
             cause = lines[-1] if lines else type(error).__name__
             return {'status': 'error', 'reason': f'control run failed: {cause[:120]}'}
     port = audit['port']
+    labels = {'B0': 'no-input control (no input at all)', 'B1': 'load-only control (no input after the load)',
+              'B2': 'stage-omitted control'}
+    # B0 decides for an observer outcome only when there is no load poll to test.
+    checks = [n for n in wanted if n != 'B0' or not port.get('load')]
     if port['first']['value']:
         result = {'status': 'failed', 'reason': 'outcome already holds at poll 0'}
+    elif observer and port.get('load', {}).get('value'):
+        result = {'status': 'failed', 'reason': f'outcome already holds at the load poll {port["load"]["poll"]}'}
     elif not port['close']['value']:
         result = {'status': 'failed', 'reason': f'outcome not met at the close ({port["close"].get("why")})'}
     else:
         result = {'status': 'pass', 'reason': None}
-        for name in wanted:
+        for name in checks:
             control = audit['controls'].get(name)
             if control and control['close']['value']:
-                label = 'load-only control (no input after the load)' if name == 'B1' else 'stage-omitted control'
-                result = {'status': 'failed', 'reason': f'outcome also holds in the {label}'}
+                result = {'status': 'failed', 'reason': f'outcome also holds in the {labels[name]}'}
                 break
-    result['checked'] = ['a', *[n for n in wanted if n in audit['controls']]]
+    result['checked'] = ['a', *(['load'] if observer and port.get('load') else []),
+                         *[n for n in checks if n in audit['controls']]]
     atomic_write(path, json.dumps(result).encode())
     return result
 
