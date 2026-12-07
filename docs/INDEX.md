@@ -553,6 +553,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/raw-battery_2026-12-06.md](../notes/raw-battery_2026-12-06.md) | Raw-battery re-takes of the edited pilot recipes (wk-battery), 2026-12-06 | #port #coverage #pilot | 16 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |
+| [notes/recipes-b_2026-12-07.md](../notes/recipes-b_2026-12-07.md) | Recipe fixes for three failed re-reviews, 2026-12-07 (wk-recipes-b) | #port #coverage #audit | 8 |
 | [notes/region-actor-behavior-round9.md](../notes/region-actor-behavior-round9.md) | IceBoulder_UpdateBehaviorAnimation | *#animation #assets* | 0 |
 | [notes/registry-callback-updater_2026-11-01.md](../notes/registry-callback-updater_2026-11-01.md) | SceneActorRegistry_UpdateActors | *#particles* | 2 |
 | [notes/registry-particle-burst.md](../notes/registry-particle-burst.md) | Registry update and contact particles | #scene-actors #matching | 0 |
