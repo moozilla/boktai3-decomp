@@ -1627,6 +1627,71 @@
       },
       "coverage": 4091,
       "at": "2026-12-07T06:53:57.792Z"
+    },
+    {
+      "id": "count",
+      "title": "Lifeless Town: the Count without a bite",
+      "params": {
+        "heal": 4,
+        "fight": 9000
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 228031,
+      "endFrame": 234631,
+      "startPoll": 228003,
+      "endPoll": 234603,
+      "from": {
+        "scene": 3238,
+        "story": 53,
+        "life": 130
+      },
+      "to": {
+        "scene": 3254,
+        "story": 55,
+        "life": 150,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 6498,
+        "strikes": 8,
+        "connected": 8,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3238,
+            0,
+            746
+          ],
+          [
+            3243,
+            0,
+            2526
+          ],
+          [
+            3247,
+            0,
+            2358
+          ],
+          [
+            3254,
+            0,
+            868
+          ]
+        ]
+      },
+      "playSeconds": 64,
+      "verifySeconds": 7,
+      "verifiedFrom": {
+        "poll": 228003,
+        "port": true
+      },
+      "coverage": 4338,
+      "at": "2026-12-07T08:06:11.034Z"
     }
   ],
   "fullChecks": [

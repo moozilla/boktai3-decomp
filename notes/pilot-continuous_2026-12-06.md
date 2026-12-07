@@ -110,6 +110,43 @@ Lane rule: no probe without a stated prediction from the source. What the source
   `room.mjs` `trapCells`): `advance` keeps the door walk off trap switch cells and, when one
   closes the only path (`trapToCross`), crosses it that way (`crossDropSwitch`).
 
+### The Count (3247, story 53 to 55): the flash windup drain
+
+* **Symptom:** `tools/pilot/continuous/count.mjs` (the bank tactic `tactics/count.mjs`) beat
+  the Count from the head, 30 of 30 strikes, but in 4,000 frames (bank 0013's player: 15
+  strikes, 1,530 frames) and with 34 damage, over the 18 budget. With the default 2,400-frame
+  fight it did not finish.
+* **Measured** (`build/pilot/probe/count-dmg.mjs`, a per-frame life watch through the new
+  `Pilot.onSample` hook, and `PILOT_TRACE=1`): 29 of the 34 came 1 every 10 frames while the
+  Count, 330 units away at life 157 of 503, was in `SceneActorAnimation_UpdateFlashWindup`,
+  with no hazard near Django; every lookahead option cost at least 5 over its horizon.
+* **Source:** the windup starts a `BackgroundFlash`; `BackgroundFlash_UpdateFlickering` calls
+  `PlayerContact_ApplySyntheticContact` on Django every 10 frames wherever he stands, until the
+  windup ends or `actionTryUpdate` (`Count_ApplyPendingDamage`) reports a stagger. During the
+  windup the Count has state flag 0x100000, so each damaging hit counts toward `hitThreshold`
+  (5, the spawn's fourth `health` value); the fifth calls `Count_UpdateSwayReaction`.
+* **Refuted on the way:** "fight in sunlight" (the forced-hit path of `Count_ApplyPendingDamage`
+  when gGameState+0x876 > 0). With `setSunWhenIdle(64)` the arena's gauge read 10 (0 without),
+  yet the fight was identical to the frame (same strikes, same 34 damage, same end frame), so
+  that path did not fire here (the guard or the flag reading is not yet understood) and the
+  sun is not what the bank fight had more of. The difference is the bank player's damage
+  (level 8, swords 1 and 2).
+* **First try, a blind rush** (close to 110 and swing every 12 frames through the windup):
+  the drain stopped (one 1-point tick), but each close swing drew a 5-point knock-back (mode
+  29) about every 80 frames: 26 damage.
+* **Second try, `lookaheadFight({ unavoidable })`** (new, general, kept): while a screen-wide
+  drain is on, standing still is trialed first and its cost becomes the bar that an attack or
+  an approach must not exceed, instead of zero. `defeatCount` passes the windup as
+  `unavoidable` and closes in from 120 units. Close in still drew the knock-backs, so it
+  waited out most of the drain: 34 again.
+* **Solution: damage, the thing the bank player had more of.** Prediction: the trance gauge
+  (940 at the arena) fills during the sword phase; Black Django's Dark Fang
+  (`tactics/dark-trance.mjs`, which beat the Iron Armor) bites far harder than an 18-point
+  sword hit and ends the fight before the windup. Confirmed: `defeatCount(p, frames,
+  { trance: true })` transforms when the gauge is full and the trial of the transformation is
+  clear, then fights with `fangOptions`: 8 of 8 strikes, the Count beaten in 1,641 frames,
+  no damage (the bites heal Django to 150), story 55.
+
 ### 3141 before (previous lane's probes, kept for the record)
 
 The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23

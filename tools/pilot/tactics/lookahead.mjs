@@ -90,6 +90,10 @@ export function shotLine(from, to, tolerance) {
 // eight directions for each of escape.legs frames, then any simple
 // continuation for the horizon; play the first leg of the cheapest. Used
 // before options.rescue.
+// options.unavoidable(p) -> bool: damage everyone takes right now whatever
+// Django does (a screen-wide drain): while true, standing still is trialed
+// first and its cost is the bar an attack or approach must not exceed,
+// instead of zero.
 // options.attack(p, key) -> a generator for one attack toward octant `key`
 // (optional; the default faces and presses B once).
 // options.effect(p) -> a number that a useful attack lowers (such as the
@@ -102,7 +106,8 @@ export function shotLine(from, to, tolerance) {
 // direction whose trial connects with no damage or attack-area contact.
 export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 40, shotWait = 26,
   tolerance = 64, gunReady = () => true, prefer = () => moves, approach = () => null, commit = false,
-  seek = null, attack = null, effect = null, rescue = null, escape = null, attackHorizon = horizon, label = 'lookahead' }) {
+  seek = null, attack = null, effect = null, rescue = null, escape = null, attackHorizon = horizon, label = 'lookahead',
+  unavoidable = () => false }) {
   const end = p.frame + frames;
   // PILOT_TRACE=1: log each played decision that cost life (stderr), with the
   // trial's own verdict, to see why a verified choice was hit.
@@ -121,6 +126,7 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
     const t = target(p);
     // Wait for the previous shot to leave the gun before trying the next.
     if (pending >= 0 && (measure(p).strikes > pending || p.frame > pendingUntil)) pending = -1;
+    const bar = unavoidable(p) ? (yield* safest(p, label, hold(p, 0, step), horizon)).cost : 0;
     const key = t && pending < 0 && gunReady(p) && shotLine(p.position, t, tolerance);
     if (key) {
       const shoot = attack ? () => attack(p, key) :
@@ -128,7 +134,7 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
       // A committed attack is checked over the full horizon: the reply to a
       // swing can land after the follow-through.
       const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, attackHorizon) : shotWait, moves, effect);
-      if (r.cost === 0 && r.hits > 0 && r.strikes > 0 && r.effective) {
+      if (r.cost <= bar && r.hits > 0 && r.strikes > 0 && r.effective) {
         traced('attack', r);
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
@@ -140,11 +146,11 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
       }
     }
     const still = yield* safest(p, label, hold(p, 0, step), horizon);
-    if (still.cost === 0) {
+    if (still.cost <= bar) {
       const closer = approach(p);
       const ahead = closer && (yield* safest(p, label, hold(p, closer, step), horizon, []));
       // Only a step that is clear and actually moves Django; a wall stops it.
-      if (ahead && ahead.cost === 0 && ahead.moved >= step) {
+      if (ahead && ahead.cost <= bar && ahead.moved >= step) {
         traced('approach', ahead);
         yield* p.hold(closer, step);
         moved++;
