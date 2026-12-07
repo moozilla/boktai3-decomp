@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 45 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 46 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -755,6 +755,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-actor-scenarios_2026-12-06.md](../notes/staged-actor-scenarios_2026-12-06.md) | Staged-on-both actor scenarios, 2026-12-06 | #port #coverage #testbench #ubfix | 10 |
 | [notes/staged-effect_2026-10-14.md](../notes/staged-effect_2026-10-14.md) | Contiguous staged effect subsection (Sol, 2026-10-14) | *#tooling* | 4 |
 | [notes/staged-frontier-10_2026-12-07.md](../notes/staged-frontier-10_2026-12-07.md) | Staged frontier, pass 10 (2026-12-07) | #port #coverage #items #dead-code | 8 |
+| [notes/staged-frontier-11_2026-12-07.md](../notes/staged-frontier-11_2026-12-07.md) | Staged frontier, pass 11 (2026-12-07) | #port #coverage #items #password #pilot | 8 |
 | [notes/staged-frontier-2_2026-12-06.md](../notes/staged-frontier-2_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, second pass, 2026-12-06 | #port #coverage #scripts | 7 |
 | [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier-4_2026-12-06.md](../notes/staged-frontier-4_2026-12-06.md) | Coverage frontier by expected gain, fourth staged pass, 2026-12-06 | #port #coverage #scripts | 14 |
