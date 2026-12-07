@@ -55,7 +55,9 @@ async function record(recipePath, { write, wasm }) {
   fs.mkdirSync(out, { recursive: true });
   const commands = (recipe.commands ?? []).map((c) => ({ ...c }));
   const time = recipe.time ?? clock;
-  let schedule = { syncs: [], lux: [] };
+  // Start from the committed schedule: when it is still the ROM's, one round confirms it.
+  const { recorded: _, ...committed } = recipe.solarIrqs ?? {};
+  let schedule = recipe.solarIrqs ? committed : { syncs: [], lux: [] };
   for (let round = 1; round <= 8; round++) {
     let obs, session;
     session = await openSession({
@@ -83,13 +85,17 @@ async function record(recipePath, { write, wasm }) {
       `${log.end.syncs} syncs, ${log.end.handlers} handler calls, ${log.lux.length} sensor changes`);
     const next = scheduleFrom(log);
     const same = JSON.stringify(next.syncs) === JSON.stringify(schedule.syncs.slice(0, next.syncs.length)) &&
-      JSON.stringify(next.lux) === JSON.stringify(schedule.lux.slice(0, next.lux.length));
+      JSON.stringify(next.lux) === JSON.stringify(schedule.lux.slice(0, next.lux.length)) &&
+      JSON.stringify(next.nested ?? []) === JSON.stringify((schedule.nested ?? []).slice(0, (next.nested ?? []).length));
     const done = status?.[1] === 'complete';
+    // The ROM's script follows the port's poll frames, which can depend on the schedule the port
+    // ran with: a schedule is final only when the ROM records it again under itself.
     if (!same || done) schedule = next;
-    if (done || same) {
+    if (same) {
       if (!done) console.log(`the ROM differs at poll ${Number(status?.[2]) - 1} with the schedule unchanged`);
       break;
     }
+    if (round === 8) console.log('the schedule did not settle in 8 rounds');
   }
   const field = { recorded: 'tools/portcov/solar_irqs.mjs', ...schedule };
   if (write) {
