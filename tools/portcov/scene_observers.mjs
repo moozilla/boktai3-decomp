@@ -331,16 +331,27 @@ export const sceneObservers = {
   // update callback (+0x1b0), sprite flags (+0x24, bit 0 hidden) and the body and front collider
   // flags (+0xc6, +0x11a; bit 2 disabled). gEnemyParticlePool (EWRAM 0x02000604, zeroed by
   // DestroyPool) and the pool's live-slot mask (+0x18) through it.
+  // screamer-defeat-v1 plus what Screamer_HideAndDisableColliders and
+  // EnemyAttackParticle_DestroyPool write. The defeated Screamer is not the first live Screamer
+  // task (the `task` selector), so the 2nd and 3rd tasks after the head of gTaskLists[8]
+  // (0x030052c0) are read by chain: their address, destroy callback (+0xc; Screamer_Destroy is
+  // 0820CCF5), update callback (+0x1b0), sprite flags (+0x24, bit 0 hidden) and body and front
+  // collider flags (+0xc6, +0x11a; bit 2 disabled). The pool EnemyAttackParticle_CreatePool
+  // prepends to list 8 moves the Screamer from node 2 to node 3, hence both depths and the
+  // address. gEnemyParticlePool (EWRAM 0x02000604) is zeroed only by DestroyPool.
   'screamer-defeat-v2': [
     scene,
     { name: 'counter87C', offset: 0x87c, bytes: 2, read: 'readUInt16LE' },
     { name: 'counter538', offset: 0x538, bytes: 2, read: 'readUInt16LE' },
     { name: 'counter56A', offset: 0x56a, bytes: 2, read: 'readUInt16LE' },
-    { name: 'screamer', taskCount: [8, 0x0820ccf4], bytes: 1, read: 'readUInt8' },
-    { name: 'screamerUpdate', task: [8, 0x0820ccf4], offset: 0x1b0, bytes: 4, read: 'readUInt32LE' },
-    { name: 'spriteFlags', task: [8, 0x0820ccf4], offset: 0x24, bytes: 4, read: 'readUInt32LE' },
-    { name: 'bodyColliderFlags', task: [8, 0x0820ccf4], offset: 0xc6, bytes: 2, read: 'readUInt16LE' },
-    { name: 'frontColliderFlags', task: [8, 0x0820ccf4], offset: 0x11a, bytes: 2, read: 'readUInt16LE' },
+    ...[2, 3].flatMap(k => [
+      ['Task', []], ['Destroy', [0xc]], ['Update', [0x1b0]],
+    ].map(([what, last]) => ({ name: `node${k}${what}`, chain: [0x030052c0, ...Array(k).fill(4), ...last], bytes: 4,
+      read: 'readUInt32LE' })).concat([
+      { name: `node${k}SpriteFlags`, chain: [0x030052c0, ...Array(k).fill(4), 0x24], bytes: 4, read: 'readUInt32LE' },
+      { name: `node${k}BodyFlags`, chain: [0x030052c0, ...Array(k).fill(4), 0xc6], bytes: 2, read: 'readUInt16LE' },
+      { name: `node${k}FrontFlags`, chain: [0x030052c0, ...Array(k).fill(4), 0x11a], bytes: 2, read: 'readUInt16LE' },
+    ])),
     { name: 'particlePool', at: 0x02000604, bytes: 4, read: 'readUInt32LE' },
     { name: 'particleMask', chain: [0x02000604, 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
