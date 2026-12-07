@@ -7,10 +7,8 @@ struct ResourceRegistryEntry *ResourceRegistry_AllocateEntry(void)
     struct ResourceRegistryEntry *entry;
     do {
         for (entry = gResourceRegistryEntries, i = 0; i < gResourceRegistryCount; i++, entry++) {
-            do {
-                if (!(entry->flags & 0x80))
-                    return entry;
-            } while (0);
+            if (!(entry->flags & 0x80))
+                return entry;
         }
         gResourceRegistryCount++;
         if (gResourceRegistryCount > 31)
