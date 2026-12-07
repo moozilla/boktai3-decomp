@@ -313,3 +313,120 @@ Candidates (checked and printed, not counted): cell gates (5 functions), player 
    (type-aware `field_accesses`), e.g. from the matched C's declarations per function.
 4. The link seeds and gates are a reviewed list; an emulator run with an adapter and no partner
    (ROM agreement in `ledger.tsv`) would check the hardware-only side.
+
+## wk-dead5: per-kind writer sets for the monster state field (branch `claude/wk-dead5`)
+
+Static analysis only. **Nothing promoted**: the attribution tool exists, is tested and runs on
+every `dead_code.py` run, but under its sound rules no row of any state table is proven never
+selected. Counts at the end are from one run on this branch.
+
+**The tool: `tools/portcov/kind_writers.py`** (tests `test_kind_writers.py`, 15, each plants a
+way a value could reach a table). `field_accesses(selves=True)` now also tracks the function's
+own actor (r0 at entry, through copies, constant offsets and callee-saved registers; forgotten at
+loop heads), tags every store with whether its base is that actor, and lists every `bl` / tail `b`
+to a function (with "r0 is the own actor") and every literal load of a function's address. The
+default behavior is unchanged (all earlier tests pass). On top:
+
+* **Tables** (`tables`): a constant ROM address stored into one of the five slots the matched C
+  indexes by `behavior2AA` (+0x284, +0x288, +0x28C, +0x294, +0x29C; read by hand from
+  `struct RoomActor` and the dispatchers; +0x27C/+0x280/+0x290/+0x298/+0x2A0 are indexed by
+  `state2A8`/`phase2A9`). 56 tables found. Each table is its own kind. A non-constant store into a
+  slot offset is a problem (it could move a table, and the field with it, to another actor).
+* **Kinds of a function** (`kinds`, a fixpoint): a ROM word equal to F's address (any byte offset)
+  gives the kind of every table that starts at most 255 words before it (the index is a byte and
+  nothing bounds it yet), ALL anywhere else (literal pools included); a `bl`/`b` from G gives
+  kinds(G) only if r0 is G's own actor, else ALL; a literal load of F gives ALL; a function with no
+  entry found is ALL.
+* **Writers** (`writers`): a store to +0x2AA through the own actor writes to kinds(F), any other
+  base writes to ALL; a store whose value is not a constant set, or an escape of the address, is
+  unknown and blocks every table it may reach.
+* **Linked tables** (`predecessors`): an install of table K by F on its own actor links K with each
+  of kinds(F), in both directions (the actor brings its field value in, and keeps its other
+  slots' tables), transitively; an install through any other base links K with ALL.
+* **Readers**: only the five reviewed dispatchers may load a slot (`REVIEWED_READERS`, by hand:
+  each is `slot[behavior2AA]` called through `Callback_InvokeActor(actor, ...)`, assumed by hand
+  to call fn(actor)); five functions are reviewed BY HAND from their C as other structures
+  (`OTHER_STRUCTS`: SceneActorProfile, Vanargand's DepartureActor); a stale review is a problem.
+
+Where it rests on C read by hand: the slot list and the dispatchers; `Callback_InvokeActor`
+passing the actor; the five other-structure functions. Not seen by construction: a field address
+computed without its offset in the same function or through a loop (inherited from
+`field_accesses`), ARM code, decompressed resource words.
+
+**Why nothing is proven (blockers, in order of weight):**
+
+1. **Entry attribution is almost all ALL**: 11,563 of 11,854 functions. Monster code installs its
+   callbacks by literal into its own actor's other slots (`Ghoul_Init` loads
+   `SceneActorTarget_TryStimulusRoute`, `Bat_ResumeSavedTarget`, ...; `Dog_Init` loads
+   `Dog_ChooseReactionBehavior`), and literals count as ALL. Next rule: a literal stored into a
+   slot of the function's own actor whose (reviewed) reader invokes it with that actor gives
+   kinds(installer). Needs the reader list for every callback slot of `struct ChaseActor`.
+2. **Carried values**: every monster init is entered from a spawn literal (ALL), so every table
+   install links to ALL and the field value an actor brings in is unbounded. Needs: each init
+   stores +0x2AA (or the allocation clears it) before the first dispatch, as a dominance check,
+   and the install functions (`Ghoul_SetActionHandlers`, `Ghoul_SetBehaviorTable`,
+   `Bee_InitActionPreset`, `Bee_InitReactionHandlers`, `SceneActorBehavior_InstallCallbackTables`
+   for Golem and the shared defaults) attributed by rule 1.
+3. **26 stores of unknown value**: the restores (`SceneActorReaction_Restore*`,
+   `SceneActorRegistry_RestoreActorDefaults` and four other registry functions,
+   `Actor_RestoreSnapshot`, `ActorTrail_RestoreSavedState`, `Ghoul_ResumeDelayedChase`,
+   `Golem_ResumeDelayedRoute`, `Golem_UpdateRevival`, Mummy/Dog/Vorn/Bat equivalents,
+   `FloorTrap_ApplyContactEffects`, `Ghost_DecelerateMovement`). Needs a value-flow check that
+   each saved slot holds only earlier values of the same field or constants. The slots seen: the
+   three `SceneActorReaction_Restore*AfterDelay`/`AndClearRestart` reload actor +0x46A;
+   `SceneActorRegistry_RestoreActorDefaults` copies a byte at +0x121 of a record in a loop;
+   `SceneActorReaction_RestoreAfterTurns` stores byte 6 of a pointed-to record (a script operand?);
+   the registry `DefeatActorsFromScript` / `HaltPlacementFlagged` / `ResetEligible` stores are
+   loop-carried registers.
+4. **55 problems in 29 functions**: non-constant stores and loads at the slot offsets in other
+   structures (SceneActorGraphics, Count, MessageWindow, ScreenLayers, PileDriver, Vanargand ...).
+   Each needs a C-type review like `OTHER_STRUCTS`, or a tool that reads the type of the base
+   from the matched C (the build has no debug info: `build/boktai3.elf` has no `.debug_*`).
+5. **Row extents**: the tables are packed (08605C9C runs into 08605CF0; the Vorn, Mummy, Dog
+   tables lie within 255 words of Ghoul's), so with no index bound a Vorn row is also a Ghoul row
+   and its writers count for Ghoul. Breaking it needs a fixpoint (assume the bound, attribute,
+   recheck) that a tool verifies.
+
+**Per table** (from a query of the tool's attribution on this branch, carried values ignored; not a proof):
+
+* Ghoul 08605C9C (+0x284, 19 rows) and 08605CF0 (+0x29C, 10 rows): every row index is stored by a
+  writer that may reach a Ghoul. With own-kind attribution only, rows 9, 11 and 17 have no Ghoul
+  writer; their writers are ALL through rule 1 (`Axe_ConvergeRecoveryMotion` by literal in
+  `Axe_Init`, `SceneActorTarget_TryStimulusRoute` by literal in `Ghoul_Init`, ...). Row 18
+  (`Ghoul_UpdateAimedDiscControl`): its global writers are `Vorn_UpdateRouteApproach`,
+  `Mummy_UpdateDescriptorPursuit`, `Dog_UpdateProbeApproach` (each attributed to its own table,
+  but within 255 words of 08605C9C: blocker 5) and `Dog_ChooseReactionBehavior` (ALL: blocker 1).
+* Bee 08605D64 (+0x284: one function row, then data 2, 3, 4, ...) and 08605D9C (+0x29C, 14 rows):
+  rows 9 and 11 of 08605D9C have no Bee writer; blocked like Ghoul's. Note: 08605D64 rows 1-8 are
+  small integers, so a Bee dispatching through +0x284 with +0x2AA in 1-8 would call a data word;
+  shared writers store 1-8, so either they never run on a Bee in that state or there is a guard.
+* Golem installs only the shared defaults (`SceneActorBehavior_InstallCallbackTables`:
+  08610838 +0x284, 08610890 +0x29C, and the +0x288/+0x28C/+0x294 defaults), shared with every
+  monster, so it has no table of its own to bound.
+* Skeleton 086060B4 rows 25 and 26 (`Skeleton_BeginStationaryPursuit`,
+  `Skeleton_HandleVisibilityRequest`): no writer anywhere stores 25 or 26; open under the sound
+  rules too, blocked only by the unknown stores (3) and the problems (4). No aligned word in the
+  ROM points at 08606114-0860611F, so they are rows 24-26 of 086060B4 (row 27 is data). Since no
+  writer of any kind stores 25 or 26, these two need no kind attribution at all: bounding the 26
+  unknown-value stores (blocker 3) and clearing the 55 slot-offset problems (blocker 4) would
+  prove them. This is the nearest proof.
+
+**Axe hold/release fields: not done.** Same gap: the 28 other readers at +0x610/+0x614 and
++0x23C/+0x240 need the base's type; with blocker 1 solved, `selves` + `kinds` would separate
+readers on the Axe's own actor from the rest, but the other-structure readers still need C types.
+
+Counts from one run of `dead_code.py` and `reach.py` at `cba0c3644e` (gen/code.s regenerated
+with `tools/disasm.py` first; the stale copy failed the call recheck as in wk-dead4): all six
+groups PROVEN, resource rule HOLDS, kind writers 0 rows proven; classes unchanged from wk-dead4:
+static 957, unused script command 58, proven 81, link 409 (56 hardware only, 353 partner upper
+bound), data-selected 754, code-reachable 589 (2,848 in all).
+
+### Hand-off (wk-dead5)
+
+1. Rule 1 (callbacks installed by literal into the own actor's slots, with reviewed slot readers)
+   is the lever: it should turn most monster functions from ALL into their kind. Then rule 2 (an
+   init dominance check for +0x2AA) and rule 3 (saved-slot value flow).
+2. A C-type reader for the base of each access (parse the matched function's parameter and local
+   declarations, map the store's C expression to its struct) would retire `OTHER_STRUCTS` and the
+   55 problems; the build emits no DWARF, so it must come from src/ and include/.
+3. Then the Skeleton rows 25/26 and the Ghoul/Bee rows above are the first candidates.
