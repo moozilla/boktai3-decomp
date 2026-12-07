@@ -279,6 +279,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/audit5-fixes_2026-12-07.md](../notes/audit5-fixes_2026-12-07.md) | Audit 5 fixes (2026-12-07, lane `claude/wk-fix5a`) |  | 8 |
 | [notes/audit5-reach_2026-12-07.md](../notes/audit5-reach_2026-12-07.md) | Audit 5, section 3: the reach.py link split and the EEPROM class (wk-fix5b, 2026-12-07) | *#hardware #tooling* | 6 |
 | [notes/audit5_2026-12-07.md](../notes/audit5_2026-12-07.md) | Audit 5: PRs 1159, 1158, 1156 (2026-12-07) |  | 9 |
+| [notes/audit6-fixes_2026-12-07.md](../notes/audit6-fixes_2026-12-07.md) | Audit 6 fixes (2026-12-07, wk-fix7) | *#scene #tooling* | 1 |
+| [notes/audit6_2026-12-07.md](../notes/audit6_2026-12-07.md) | Audit 6: PRs 1167, 1169 and three pass verdicts (2026-12-07) |  | 6 |
 | [notes/audit_2026-12-07.md](../notes/audit_2026-12-07.md) | Independent audit of the 2026-12-06/07 night run | *#scripts #tooling* | 5 |
 | [notes/autopilot-continuous_2026-11-26.md](../notes/autopilot-continuous_2026-11-26.md) | Continuous Autopilot replay through Lifeless Town | #port #autopilot #verification #scene | 36 |
 | [notes/autopilot-port-conformance_2026-11-26.md](../notes/autopilot-port-conformance_2026-11-26.md) | Autopilot checkpoint conformance, 2026-11-26 | #port #autopilot #verification | 6 |
@@ -566,6 +568,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/rereview3_2026-12-07.md](../notes/rereview3_2026-12-07.md) | Third review of three rewritten recipes, 2026-12-07 | #port #coverage #audit | 6 |
 | [notes/rereview4_2026-12-07.md](../notes/rereview4_2026-12-07.md) | Fourth review: eleven recipes edited after the 2026-12-06 audit, 2026-12-07 | #port #coverage #audit | 4 |
 | [notes/rereview5_2026-12-07.md](../notes/rereview5_2026-12-07.md) | Re-review 5, 2026-12-07: reachability-coffin-bike-mine | *#tooling #process* | 2 |
+| [notes/rereview6_2026-12-07.md](../notes/rereview6_2026-12-07.md) | Re-review 6, 2026-12-07: notShown passes and eeprom-save | *#hardware #process* | 2 |
 | [notes/rereview_2026-12-07.md](../notes/rereview_2026-12-07.md) | Re-review of nine needs-re-review recipes, 2026-12-07 | #port #coverage #audit | 5 |
 | [notes/research-handoff-2026-10-23.md](../notes/research-handoff-2026-10-23.md) | Research handoff: making matching cheaper (2026-10-23) | *#matching #process* | 7 |
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |

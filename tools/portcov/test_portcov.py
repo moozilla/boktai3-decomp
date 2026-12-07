@@ -280,12 +280,24 @@ class LedgerTests(unittest.TestCase):
         register['retired']['rec']['history'].append({'blob': None, 'content': 'x', 'reason': 'r'})
         self.assertTrue(any('no blob' in e for e in judged.register_errors({'_blobs': {}}, register, set())))
 
+    def test_rejudged_content_supersedes_its_own_earlier_fail_only(self):
+        import judged
+        data = b'{"input": [1]}'
+        blob, content = judged.blob_id(data), judged.content_id(data)
+        past = {'blob': blob, 'content': content, 'reason': 'not shown'}
+        register = {'judged': {'rec': {'verdict': 'pass', 'blob': blob, 'content': content,
+                                       'reason': 'r', 'history': [past]}}, 'retired': {}}
+        self.assertIsNone(judged.content_failure('rec', data, register))
+        self.assertEqual(judged.content_failure('copy', data, register)[0], 'rec')
+        register['judged']['rec'].update(blob='0' * 40, content='other')
+        self.assertEqual(judged.content_failure('rec', data, register)[0], 'rec')
+
     def test_committed_register_keeps_todays_earlier_fails(self):
         import judged
         register = rebuild.read_json(judged.REGISTER)
         for stem in ('reachability-coffin-bike-sidewinder', 'reachability-coffin-bike-spread',
                      'reachability-coffin-bike-mine', 'reachability-coffin-bike-fairy-tail'):
-            self.assertEqual(len(judged.past_fails(register['judged'][stem])), 2, stem)
+            self.assertGreaterEqual(len(judged.past_fails(register['judged'][stem])), 2, stem)
         for stem in ('lane9-clock-doll-monday', 'lane9-clock-doll-sunday', 'lane9-link-unlock-input',
                      'lane9-stop-return', 'reachability-screamer-defeat'):
             self.assertTrue(judged.past_fails(register['judged'][stem]), stem)

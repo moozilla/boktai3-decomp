@@ -219,8 +219,8 @@
    "verdict": "pass"
   },
   "reachability-coffin-bike-mine": {
-   "blob": "72aa93109b2d5d76a50017b151c31d62bf65bcd5",
-   "content": "7ecbe829021957b3c835a5599b2beb7b0e965b056ba7f75a7ef21ee824581fcc",
+   "blob": "4f536dd67203216a35559d77fbe2b499744aa323",
+   "content": "9d4d88ae6ed32d9c53ced85334b38e41805501cd8aadbd30979e350e3d115e0e",
    "history": [
     {
      "blob": "e4ce47ab2e375daad19391a41b1abdf89d3b1eef",

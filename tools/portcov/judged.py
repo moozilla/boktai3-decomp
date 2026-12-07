@@ -107,9 +107,14 @@ def content_failure(stem, data, register):
     ever judged `fail`: a current judgment under another name, or an earlier or retired
     one under any name. Its own current judgment is judgment_state's business."""
     index = failed_index(register)
+    # A reviewer who judges the very content that failed before, under the same name, and
+    # records a verdict other than `fail` (a pass with a notShown list, say) supersedes that
+    # earlier fail for this name; under any other name the content still fails.
+    own = register.get('judged', {}).get(stem) or {}
+    rejudged = {own.get('blob'), own.get('content')} if own.get('verdict') not in (None, 'fail') else set()
     for key in (blob_id(data), content_id(data)):
         hit = index.get(key)
-        if hit and not (hit[0] == stem and hit[2]):
+        if hit and not (hit[0] == stem and (hit[2] or key in rejudged)):
             return hit[:2]
     return None
 
