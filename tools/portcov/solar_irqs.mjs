@@ -23,6 +23,8 @@
 //
 //   node tools/portcov/solar_irqs.mjs record RECIPE.json [--write] [--wasm W]
 //     replays the recipe on both engines until the ROM completes it or the schedule stops changing.
+//   node tools/portcov/solar_irqs.mjs report [DIR]
+//     what the record runs found (their build/portcov/solar-irqs/*/summary.json).
 //   node tools/portcov/solar_irqs.mjs order RECIPE.json [--wasm W]
 //     every handler call's data accesses (count and address hash) on both engines, call by call.
 //   node tools/portcov/solar_irqs.mjs diff RECIPE.json [--no-schedule] [--wasm W] [--from POLL]
@@ -166,11 +168,13 @@ function writeRecipe(recipePath, data) {
 // hash of the access addresses when it returns, inner calls first; the recipe must carry a solar
 // schedule, so that the two engines run the same calls. Returns the paths seen (count, hash,
 // calls) and the first call that differs.
-export async function order(recipePath, { wasm, out } = {}) {
-  const { openSession, decodeSolarSchedule } = await import('../../port/agent/session.mjs');
+export async function order(recipePath, { wasm, out, frames } = {}) {
+  const { openSession } = await import('../../port/agent/session.mjs');
   const { clock, lux, runRom } = await import('../autopilot/lib/rom.mjs');
   const { monitor, scriptFor } = await import('./measure.mjs');
-  const { recipe, save, movie } = load(recipePath);
+  const { recipe, save, movie: whole } = load(recipePath);
+  // --frames N: the first N frames of the movie only (to look at one difference again).
+  const movie = frames ? whole.slice(0, frames) : whole;
   if (!recipe.solarIrqs) throw new Error(`${recipePath} has no solar schedule`);
   out ??= path.join(ROOT, 'build/portcov/solar-irqs', path.basename(recipePath, '.json') + '-order');
   fs.mkdirSync(out, { recursive: true });
@@ -186,7 +190,7 @@ export async function order(recipePath, { wasm, out } = {}) {
       const m = /^\[game\] solar call (accesses|hash) 0x([0-9a-f]+)$/.exec(line);
       if (!m) return;
       if (m[1] === 'accesses') pending = parseInt(m[2], 16);
-      else { port.push([pending, parseInt(m[2], 16)]); pending = null; }
+      else { port.push([pending, parseInt(m[2], 16), session.exports.port_solar_stats ? new Uint32Array(session.memory.buffer, session.exports.port_solar_stats(), 10)[1] : 0]); pending = null; }
     },
     onBoot: (g, s) => {
       obs = monitor(session, [], movie.length, null, commands);
@@ -208,11 +212,12 @@ export async function order(recipePath, { wasm, out } = {}) {
   for (let t = 0; t < N; t++) used += sampleSize(o.samples, used);
   fs.writeFileSync(path.join(out, 'portcov-expected.bin'), o.samples.subarray(0, used));
   try { runRom(path.join(out, 'harness.txt'), out, { save, render: false, timeout: 3_600_000 }); } catch { /* compared below */ }
-  const rom = [];
-  for (const line of fs.readFileSync(path.join(out, 'solarirqs.tsv'), 'utf8').split('\n')) {
+  const rom = [], romLine = [];
+  const tsv = fs.readFileSync(path.join(out, 'solarirqs.tsv'), 'utf8').split('\n');
+  tsv.forEach((line, i) => {
     const m = /^c (\d+) ([0-9A-F]{8})$/.exec(line);
-    if (m) rom.push([Number(m[1]), parseInt(m[2], 16)]);
-  }
+    if (m) { rom.push([Number(m[1]), parseInt(m[2], 16)]); romLine.push(i); }
+  });
   const calls = Math.min(port.length, rom.length);
   let first = -1, differing = 0;
   const paths = new Map();
@@ -233,8 +238,48 @@ export async function order(recipePath, { wasm, out } = {}) {
     nested: stats?.nested ?? 0, paths: [...paths.values()].sort((a, b) => a.accesses - b.accesses || b.calls - a.calls) };
   console.log(`${result.recipe}: ${calls} handler calls compared (port ${port.length}, ROM ${rom.length}), ` +
     `${paths.size} distinct access sequences, ${differing} calls differ${first >= 0 ? ` (first: call ${first}, port ${JSON.stringify(port[first])}, ROM ${JSON.stringify(rom[first])})` : ''}`);
+  // Each differing call with the port's handler entry count when it returned and the ROM's log around it.
+  let shown = 0;
+  for (let i = 0; i < calls && shown < 8; i++) {
+    if (port[i][0] === rom[i][0] && port[i][1] === rom[i][1]) continue;
+    shown++;
+    console.log(`call ${i}: port ${port[i][0]} accesses (entries ${port[i][2]}), ROM ${rom[i][0]}; ROM log:`);
+    for (const line of tsv.slice(Math.max(0, romLine[i] - 6), romLine[i] + 3)) console.log(`    ${line}`);
+  }
   for (const p of result.paths) console.log(`  ${p.accesses} accesses, hash ${p.hash}: ${p.calls} calls${p.portDiffers ? `, port differs in ${p.portDiffers}` : ''}`);
   return result;
+}
+
+// The summaries `record` left (build/portcov/solar-irqs/*/summary.json): for how many recipes the
+// port's sensor state differed from the ROM's without a schedule, and whether each schedule settled.
+export function report(dir = path.join(ROOT, 'build/portcov/solar-irqs')) {
+  const rows = [];
+  for (const name of fs.readdirSync(dir).sort()) {
+    const file = path.join(dir, name, 'summary.json');
+    if (fs.existsSync(file)) rows.push(JSON.parse(fs.readFileSync(file, 'utf8')));
+  }
+  const first = (r) => r.rounds[0] ?? {};
+  const last = (r) => r.rounds.at(-1) ?? {};
+  const bare = rows.filter((r) => !first(r).schedule);
+  const count = (list, f) => list.filter(f).length;
+  const out = {
+    recipes: rows.length,
+    withoutSchedule: {
+      measured: bare.length,
+      sensorStateDiffers: count(bare, (r) => first(r).differing > 0),
+      readingDiffers: count(bare, (r) => first(r).readings > 0),
+      levelDiffers: count(bare, (r) => first(r).levels > 0),
+      romIncomplete: count(bare, (r) => first(r).status?.[0] !== 'complete'),
+      sensorIdle: count(bare, (r) => !first(r).handlers),
+    },
+    settled: count(rows, (r) => r.settled),
+    newVblanks: rows.filter((r) => r.newVblanks).map((r) => r.recipe),
+    unsettled: rows.filter((r) => !r.settled).map((r) => ({ recipe: r.recipe, rounds: r.rounds.length, status: last(r).status,
+      differing: last(r).differing, stats: last(r).stats })),
+    readingDiffers: bare.filter((r) => first(r).readings > 0).map((r) => ({ recipe: r.recipe, polls: first(r).polls,
+      readings: first(r).readings, levels: first(r).levels, firstReading: first(r).firstReading })),
+  };
+  return out;
 }
 
 // gGameState->unk874 (intensity) and unk876 (level), the handler's phase, counter, saved pin and
@@ -362,8 +407,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   if (argv[0] === 'record' && argv[1]) await record(argv[1], { write: argv.includes('--write'), wasm: opt('--wasm'), keep: argv.includes('--keep') });
   else if (argv[0] === 'diff' && argv[1])
     await diff(argv[1], { wasm: opt('--wasm'), noSchedule: argv.includes('--no-schedule'), from: Number(opt('--from') ?? 0) });
+  else if (argv[0] === 'report') console.log(JSON.stringify(report(argv[1]), null, 1));
   else if (argv[0] === 'order' && argv[1]) {
-    const result = await order(argv[1], { wasm: opt('--wasm') });
+    const result = await order(argv[1], { wasm: opt('--wasm'), frames: opt('--frames') && Number(opt('--frames')) });
     if (result.differing || !result.calls) process.exitCode = 1;
   } else throw new Error('Usage: solar_irqs.mjs record|diff|order RECIPE.json [--write] [--no-schedule] [--wasm W] [--from POLL]');
 }
