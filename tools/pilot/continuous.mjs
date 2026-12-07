@@ -84,7 +84,8 @@ export function loadHead() {
 
 // Kept segments whose polls no full replay from power-on has compared yet.
 export function sinceFull(chain) {
-  const last = (chain.fullChecks ?? []).filter(c => c.match).at(-1);
+  // A superseded check covered a timeline that was later replaced.
+  const last = (chain.fullChecks ?? []).filter(c => c.match && !c.superseded).at(-1);
   return chain.segments.filter(s => !last || s.endPoll > last.poll).length;
 }
 
