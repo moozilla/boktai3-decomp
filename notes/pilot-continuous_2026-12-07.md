@@ -10,14 +10,16 @@ every input poll.
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
 * **Head:** 370,061 frames from New Game, story 73, scene 3413, life 93 of 180.
+* **Full replay:** `continuous.mjs verify` replayed the whole movie from power-on through
+  370,061 and compared port and ROM at every input poll (370,033 polls): match, 356 s, chained
+  ROM state same (chain.json fullChecks). Stories 70, 71 and 73 are inside it.
   `node tools/pilot/continuous.mjs status`.
 * **Story 70 kept** (`story-70`, `GOAL=70 beat.mjs`): 346,522 -> 356,879, 3377 -> 3386 ->
   3391 (lift at CD42) -> 3395 -> 3400 -> 3413. Damage 18, all in 3386 (6,880 frames: 9 on a
   blind walk-on after three dangers with no foe near, 9 in ghoul fights; room budget 20), 0 in
   3400 (the navigator now routes round its two popbuds' trigger range). No life gain, no
   item. **Max life 170 -> 180** at 346,934: advance spent a level-up's two stat points.
-  Checkpoint replay matched every poll (346,494 -> 356,851). Not yet in a full power-on
-  check: the last one covers 346,522.
+  Checkpoint replay matched every poll (346,494 -> 356,851).
 * **Story 71 kept** (`story-71`, `GOAL=71 beat.mjs`): 356,879 -> 360,266, 3413 -> 3616 ->
   3422, 0 damage, no life gain, no item; checkpoint match. 3413's talk to proc 40190 used
   about 1,300 frames with no lines (a candidate for the dialogue-waste lane).
@@ -38,6 +40,10 @@ every input poll.
   4,297 frames with the block pushes) -> 3422 -> 3616 -> 3413 (three switches, 3 hits each).
   12 strikes, 9 connected. Damage 18, all in 3413 (room budget 20 of 180), source not traced.
   No life gain, no item use. Checkpoint match.
+* **Next: story 74** (proc 3283 in 3457, cutscene 33). The Autopilot's route from 3413 was
+  3431, 3436, 3629, 3441, 3457; 3413's CD24 to 3431 had "no path" for advance before the
+  switches were done (the third switch's completion raises a cell), so try `GOAL=74 beat.mjs`
+  first.
 * **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
   343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
   cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
