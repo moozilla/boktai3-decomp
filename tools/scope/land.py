@@ -407,6 +407,33 @@ def definition_match(text, name):
     return re.search(head + r"\b(?P<name>%s)\s*\([^;{]*\)\s*\{" % spellings, text, re.M)
 
 
+def changed_line_ranges(old, new):
+    """1-based inclusive (first, last) line ranges of NEW that differ from OLD, for `clang-format
+    --lines`: land formats only what it changed, so the unit's other hand-formatted functions keep
+    their layout (formatting the whole file rewrapped all of demo_manager.c). None: format it all
+    (a new file). []: nothing changed."""
+    if old is None:
+        return None
+    import difflib
+    a, b = old.splitlines(), new.splitlines()
+    ranges = []
+    for tag, _, _, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag in ("replace", "insert") and j2 > j1:
+            ranges.append((j1 + 1, j2))
+    return ranges
+
+
+def format_command(fmt, path, ranges):
+    """The clang-format command line for PATH limited to RANGES (changed_line_ranges), or None when
+    there is nothing to format."""
+    if ranges == []:
+        return None
+    cmd = [fmt, "-i"]
+    for first, last in ranges or ():
+        cmd.append(f"--lines={first}:{last}")
+    return cmd + [path]
+
+
 def definition_span(text, name):
     """(start, end) of NAME's definition in TEXT, comment lines directly above included, or None."""
     m = definition_match(text, name)

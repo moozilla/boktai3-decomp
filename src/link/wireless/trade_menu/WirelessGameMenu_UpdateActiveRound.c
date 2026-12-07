@@ -15,7 +15,6 @@ void WirelessGameMenu_SignalStatusPanel(struct WirelessGameExchange *);
 int Mod(int, int);
 int Div(int, int);
 struct StateActor *SceneActors_GetBySlot(u32);
-void WirelessGame_AddWeightedScore(int, int);
 int WirelessExchange_SendPacket(struct WirelessGameExchange *, int, const u32 *, int);
 void Hud_ClearTimer(void);
 void Sound_PlaySong(int);
@@ -39,12 +38,6 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
         struct Player *actor = gPlayers[0];
         struct StateActor *target = SceneActors_GetBySlot(0);
         int a, b;
-        struct WirelessGamePeerStats *e;
-        u32 packed;
-        int total;
-        int i;
-        int shift;
-        u8 *q;
         if (actor && actor->maximumStatA) {
             a = Div(100 * actor->currentStatA, actor->maximumStatA);
         } else {
@@ -58,54 +51,10 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
         } else {
             b = 0;
         }
-        do {
-            if ((b == 0) && (target->health > 0)) {
-                b = 1;
-            }
-            data = a | (b << 8);
-            e = &p->local;
-            packed = 0;
-            total = 0;
-            i = 0;
-            shift = 0;
-            q = e->counts;
-        } while (0);
-        do {
-            int value;
-            u32 flag = e->itemMode;
-            if (flag) {
-                value = *q;
-            } else {
-                int old = *q;
-                u8 *score;
-                int n;
-                score = p->queuedCounts;
-                score += i;
-                n = *score;
-                value = old + n;
-                total += n;
-                *score = (float)flag;
-            }
-            e->counts[i] = 0;
-            if (value > 15) {
-                value = 15;
-            }
-            {
-                int count = shift;
-                u32 merged;
-                value <<= count;
-                merged = packed;
-                merged |= value;
-                packed = merged;
-            }
-            q++;
-            i++;
-            shift += 4;
-        } while (i <= 3);
-        if (total > 0) {
-            WirelessGame_AddWeightedScore(3, 1);
-        }
-        data |= packed << 16;
+        if (b == 0 && target->health > 0)
+            b = 1;
+        data = a | (b << 8);
+        data |= WirelessGameExchange_PackCounts(p) << 16;
         WirelessExchange_SendPacket(p, WIRELESS_PACKET_ROUND_STATUS, &data, 1);
     }
     if (p->playerDefeated || p->opponentDefeated ||

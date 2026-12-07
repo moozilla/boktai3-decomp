@@ -8421,7 +8421,7 @@ def cmd_land(target, draft=None, new_name=None, rom=False, note=None, nonmatchin
     restore.remember = remember
     try:
         return land_write(name, addr, kind, dest, path, text, info, nonmatching, funcs, sizes, restore,
-                          pins, bars, new_name, note, rom, wdraft, base, draft)
+                          pins, bars, new_name, note, rom, wdraft, base, draft, old_text=before[path])
     except BaseException:
         # any failure after the first write (a compile error in the check, a format crash, ^C) puts the
         # tree back as it was; land_write restores and exits itself for a plain mismatch
@@ -8455,13 +8455,18 @@ def register_draft_functions(name, addr, sizes, draft):
 
 
 def land_write(name, addr, kind, dest, path, text, info, nonmatching, funcs, sizes, restore, pins, bars,
-               new_name, note, rom, wdraft, base, draft):
+               new_name, note, rom, wdraft, base, draft, old_text=None):
     import land
     import progress
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w").write(text)
     fmt = os.path.join(ROOT, "build", "venv", "bin", "clang-format")
-    subprocess.run([fmt if os.path.exists(fmt) else "clang-format", "-i", path], cwd=ROOT, check=True)
+    # only the lines the landing changed (the whole file when it is new): the unit's other functions
+    # keep their hand formatting
+    cmd = land.format_command(fmt if os.path.exists(fmt) else "clang-format", path,
+                              land.changed_line_ranges(old_text, text))
+    if cmd:
+        subprocess.run(cmd, cwd=ROOT, check=True)
     bad = []
     names = progress.c_functions(path, with_asm=False)
     if len(names) > 1 and not nonmatching:
