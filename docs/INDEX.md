@@ -516,7 +516,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
-| [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 42 |
+| [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 44 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
@@ -564,6 +564,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/rereview2_2026-12-07.md](../notes/rereview2_2026-12-07.md) | Second re-review of the four Coffin Bike recipes, 2026-12-07 | #port #coverage #audit | 7 |
 | [notes/rereview3_2026-12-07.md](../notes/rereview3_2026-12-07.md) | Third review of three rewritten recipes, 2026-12-07 | #port #coverage #audit | 6 |
 | [notes/rereview4_2026-12-07.md](../notes/rereview4_2026-12-07.md) | Fourth review: eleven recipes edited after the 2026-12-06 audit, 2026-12-07 | #port #coverage #audit | 4 |
+| [notes/rereview5_2026-12-07.md](../notes/rereview5_2026-12-07.md) | Re-review 5, 2026-12-07: reachability-coffin-bike-mine | *#tooling #process* | 2 |
 | [notes/rereview_2026-12-07.md](../notes/rereview_2026-12-07.md) | Re-review of nine needs-re-review recipes, 2026-12-07 | #port #coverage #audit | 5 |
 | [notes/research-handoff-2026-10-23.md](../notes/research-handoff-2026-10-23.md) | Research handoff: making matching cheaper (2026-10-23) | *#matching #process* | 7 |
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |
