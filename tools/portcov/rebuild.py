@@ -147,7 +147,7 @@ def module_closure(entries):
     return sorted(seen)
 
 
-def replay_dependencies(wasm, addresses, node, block_map=None):
+def replay_dependencies(wasm, addresses, block_map=None):
     """Files every replay's result depends on (the replay key; the controls key
     includes the replay key). The scripts come from the import graph of the
     replay and audit entry points, less scene_observers.mjs, which enters each
@@ -156,14 +156,17 @@ def replay_dependencies(wasm, addresses, node, block_map=None):
                AUDIT, TOOL / 'projection.mjs', Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'),
                Path('port/web/run-game.mjs'), Path('tools/autopilot/lib/rom.mjs')]
     scripts = [p for p in module_closure(entries) if p != OBSERVERS]
-    return [wasm, addresses, HARNESS, Path('baserom.gba'), node, *scripts,
+    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts,
             *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
 
 
-def library_digests(libraries):
-    """The mGBA libraries by name and content: they live outside the checkout,
-    and their folder must not enter a key that copies between checkouts."""
-    return [[p.name, hashlib.sha256(p.read_bytes()).hexdigest()] for p in libraries]
+def outside_digests(paths):
+    """Files outside the checkout (node, the mGBA libraries) by name and content.
+    content_hash keys a file by its path too, which for these is absolute and
+    differs between machines and node installs; the content is what matters.
+    Every other key file is named relative to the checkout, so a key computed
+    in another directory is the same (test_portcov)."""
+    return [[p.name, hashlib.sha256(p.read_bytes()).hexdigest()] for p in paths]
 
 
 def mgba_libraries():
@@ -223,7 +226,7 @@ def ensure_build(blocks, jobs, cached_only=False):
     from port.build_game import find_linker
     from port.agent.gametypes import CC, DWARFDUMP
 
-    run('make', '-f', 'tools/emu/Makefile', str(HARNESS))
+    run('make', '-f', 'tools/emu/Makefile', str(HARNESS), stdout=sys.stderr)
     elf = Path('build/boktai3.elf')
     if not elf.is_file():
         raise ValueError('Supply build/boktai3.elf from the matching build or tools/worktree.sh --here')
@@ -248,8 +251,8 @@ def ensure_build(blocks, jobs, cached_only=False):
         raise ValueError('Cached-only rebuild needs matching prepared binaries')
     # Agent types use the default prepared headers even for a block build.
     cmd = [sys.executable, 'port/build_game.py', '-j', str(jobs)]
-    run(*cmd, *(['--blocks'] if blocks else []))
-    run(sys.executable, 'port/agent/gametypes.py', '-j', str(jobs))
+    run(*cmd, *(['--blocks'] if blocks else []), stdout=sys.stderr)
+    run(sys.executable, 'port/agent/gametypes.py', '-j', str(jobs), stdout=sys.stderr)
     atomic_write(stamp, json.dumps([key, content_hash(required)]).encode())
     return wasm, trace
 
@@ -291,7 +294,7 @@ def check_types(selected):
 def load_bank():
     path = TOOL / 'bank.json'
     commit_paths(path)
-    run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK))
+    run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK), stdout=sys.stderr)
     return {r['checkpoint']: r for r in read_json(path)}
 
 
@@ -478,6 +481,29 @@ def observer_key(recipe, layouts):
     if table is None:
         return [rest]
     return [rest, {name: table.get(name) for name in sorted(observer_names(recipe))}]
+
+
+def explain_key(recipe, paths, dependencies, environment, layouts):
+    """Each input of a replay's key with its digest: the dependency files by path (the path is
+    part of the key, so an absolute one differs between checkouts), the environment values, the
+    recipe as keyed, and the resulting cache file name."""
+    def digest(p):
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    runtime = content_hash(dependencies, *environment)
+    keyed = recipe
+    files = paths
+    if recipe['kind'] == 'movie':
+        files = [Path(recipe['save'])] if recipe['save'] else []
+        keyed = {key: recipe[key] for key in ('kind', 'movie', 'save')} | {'batteryStaged': recipe.get('batteryStaged', False)}
+    return {
+        'dependencies': {str(p): digest(p) for p in sorted(set(dependencies))},
+        'environment': list(environment),
+        'runtime': runtime,
+        'files': {str(p): digest(p) for p in sorted(set(files))},
+        'recipe': hashlib.sha256(json.dumps(keyed, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'observers': observer_key(keyed, layouts),
+        'cache': cache_path(recipe, paths, runtime, layouts).name,
+    }
 
 
 def cache_path(recipe, paths, runtime, layouts=None):
@@ -1016,6 +1042,9 @@ def main():
     parser.add_argument('--fresh', action='store_true', help='rerun regardless of the recipe cache')
     parser.add_argument('--cached-only', action='store_true', help='read the existing cache without starting replays')
     parser.add_argument('--plan', action='store_true', help='count cached and pending replays, run nothing')
+    parser.add_argument('--explain', metavar='ID',
+                        help='print every input of this recipe\'s replay key with its digest (as JSON), run nothing; '
+                             'compare two checkouts\' output to find why a copied cache misses')
     parser.add_argument('--only', metavar='REGEX', help='diagnostic subset, written under build/portcov/partial')
     parser.add_argument('--through-tick', type=int, metavar='TICK',
                         help='with --only, stop archived movies after this zero-based recorded poll')
@@ -1081,12 +1110,12 @@ def main():
     os.environ.pop('BOKTAI3_EXEC_BRANCHES', None)
     if branches:
         os.environ['BOKTAI3_EXEC_BRANCHES'] = '1'
-    dependencies = replay_dependencies(wasm, addresses, Path(node), block_map)
+    dependencies = replay_dependencies(wasm, addresses, block_map)
     # Two prepared files carry bytes that differ between checkouts of the same
     # sources; they enter the key without them (stable_digest).
     environment = (os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'),
                    *(['exec-branches'] if branches else []),
-                   library_digests(libraries),
+                   outside_digests([Path(node).resolve(), *libraries]),
                    stable_digest(Path('build/port/agent/types.json'), TYPES_UNSTABLE),
                    stable_digest(trace, TRACE_UNSTABLE))
     # scene_observers.mjs enters each key through the layouts its recipe names.
@@ -1133,6 +1162,13 @@ def main():
         cache = cache_path(recipe, paths, runtime, layouts)
         groups.setdefault(cache, []).append(recipe)
         reuse_keys[cache] = cache_path(recipe, paths, portless, layouts).name.split('.')[0]
+    if args.explain:
+        matches = [(r, d) for r, d in all_recipes if r['id'] == args.explain]
+        if not matches:
+            parser.error(f'--explain: no recipe {args.explain}')
+        print(json.dumps(explain_key(matches[0][0], matches[0][1], dependencies, environment, layouts),
+                         indent=1, sort_keys=True))
+        return 0
     if args.plan:
         stored = sum(cache.exists() for cache in groups)
         kept = sum(not cache.exists() and reuse.path(reuse_keys[cache]).exists() for cache in groups)
