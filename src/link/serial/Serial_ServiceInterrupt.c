@@ -3,11 +3,6 @@
 #include "link/serial/serial.h"
 #include "gba/io_reg.h"
 
-#define SERIAL_QUEUE_TAIL(index)                                                                   \
-    do {                                                                                           \
-        (index) = (gSerialPacketReadIndex + gSerialQueuedPacketCount) & 3;                         \
-    } while (0)
-
 static inline void CopyQueued(u16 *out)
 {
     out[0] = gSerialPacketQueue[gSerialPacketReadIndex][0];
@@ -63,7 +58,8 @@ void Serial_ServiceInterrupt(void)
             bits |= word;
         if (!(bits & 0x4000)) {
             if (gSerialReceivePending) {
-                SERIAL_QUEUE_TAIL(writeSlot);
+                writeSlot = gSerialPacketReadIndex + gSerialQueuedPacketCount;
+                writeSlot &= 3;
                 gSerialPacketQueue[writeSlot][0] = first;
                 gSerialPacketQueue[writeSlot][1] = latest[1];
                 gSerialPacketQueue[writeSlot][2] = latest[2];
@@ -77,13 +73,11 @@ void Serial_ServiceInterrupt(void)
                     nextRead++;
                     nextRead &= 3;
                     gSerialPacketReadIndex = nextRead;
-                    {
-                        u16 savedDepth[1] = {gSerialQueuedPacketCount};
-                        --gSerialQueuedPacketCount;
-                        SERIAL_QUEUE_TAIL(writeSlot);
-                        QueuePacket(latest, writeSlot);
-                        gSerialQueuedPacketCount = savedDepth[0];
-                    }
+                    --gSerialQueuedPacketCount;
+                    writeSlot = gSerialPacketReadIndex + gSerialQueuedPacketCount;
+                    writeSlot &= 3;
+                    QueuePacket(latest, writeSlot);
+                    ++gSerialQueuedPacketCount;
                 } else {
                     receive[0] = first;
                     receive[1] = latest[1];

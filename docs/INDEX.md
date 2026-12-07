@@ -793,4 +793,5 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/wireless-tether_2026-10-14.md](../notes/wireless-tether_2026-10-14.md) | Wireless link indicator and tether actor, October 14 | *#actors #wireless #tether #assets* | 7 |
 | [notes/wireless-warning-cleanup_2026-11-20.md](../notes/wireless-warning-cleanup_2026-11-20.md) | Wireless and result-game warning cleanup | #wireless #menu #actors #matching #tooling | 1 |
 | [notes/wireless_game_items_and_display.md](../notes/wireless_game_items_and_display.md) | Wireless game items and display (tentative) | #wireless #matching #types | 6 |
+| [notes/wrapper-macros-2_2026-12-06.md](../notes/wrapper-macros-2_2026-12-06.md) | One-statement wrapper macros, second pass (2026-12-06) | #matching #concessions #scope | 12 |
 | [notes/wrapper-macros_2026-12-06.md](../notes/wrapper-macros_2026-12-06.md) | One-statement wrapper macros (2026-12-06) | #matching #concessions | 7 |

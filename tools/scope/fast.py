@@ -16,6 +16,7 @@ Adapted from tools/agbserve.py (another thread's tool) so scope owns its copy.
 import hashlib
 import os
 import re
+import select
 import struct
 import subprocess
 import tempfile
@@ -24,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MARK = "\x01"  # right after the prefix's last newline: no extra line
 
 
+COMPILE_TIMEOUT = float(os.environ.get("SCOPE_COMPILE_TIMEOUT", 300))  # seconds per compile
 HELPER_CHARS = 12000  # longest unit-local stretch before FUNC sent with every request
 
 
@@ -149,6 +151,10 @@ class Server:
         if any(" " in v for v in env.values()):
             raise ValueError("knob values may not contain spaces")
         os.write(self.req_w, (f"{src} {out} " + " ".join(f"{k}={v}" for k, v in env.items()) + "\n").encode())
+        if not select.select([self.rep_r], [], [], COMPILE_TIMEOUT)[0]:
+            self.proc.kill()  # a hung compile: the next request starts a new server
+            self.last_error = f"agbcc ran past {COMPILE_TIMEOUT:.0f} s (SCOPE_COMPILE_TIMEOUT sets the limit)"
+            return None
         status = self.reply.readline()
         if not status:
             raise RuntimeError("agbcc server exited")
