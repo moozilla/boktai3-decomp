@@ -8,5 +8,6 @@
     {"tick": 1, "scene": 1430, "story": 1, "life": 990, "presence": 3},
     {"tick": 1539, "scene": 1470, "story": 1, "life": 990, "presence": 3},
     {"tick": 1540, "scene": 1470, "story": 1, "life": 990, "presence": 3}
-  ]
+  ],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H7ELCB4HbqzMQg3R/SDq79m+8Sao250gsH85ZRBZCRAwEQzwxJ8KklBCEvI/gAIE817G1NUlWCtoFSfyYdVNqfVUEfSyhBJFdhS2pQRI3NIszo8+l3ula5PF7sJdJibNXOZmIwBSzSIk3gVQa72xnif1LfxM/bwwNePNl9/xmyctrSupIAvILpQcylhYxQIOCKpR+jMgakyaqLiw8p+5vwGdOQjhxK1TDe0r1rS77xgN+l7Bs7w8gLrtN4apgFcwGYgLE04WJXVgy7gL2bX/9F59APjpd603tNiQr1Zen/gDcE/T1E0A","lux":[],"nested":"H44AAI7UYc0cNxqZ20U8CbrO+ktmlMyIP/mJkMy6S8Kjhsaor6Z60MGhHwjPRY0C4YHHMMnns2J/Fjo+AgMobOXyBRtUPn9Ng0Nxg0sZvCck+lAGf7yjD0YsOKQHTi2ubygk0LDo22AOdWLBgdvA98AmOEEv5z0JGE92bLQLAg=="}
 }

@@ -11,5 +11,6 @@
       {"tick": 1689, "state": {"scene": 3569, "story": 80, "life": 220, "hudUpdate": 135691397}},
       {"tick": 1750, "state": {"scene": 3569, "story": 80, "hudUpdate": 135752053, "hudPage": 1, "hudPageInput": 135724241, "hudCursor": 32}}
     ]
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H5kMCB4HuVnGbxKesJZe/PN779xRoVf4hsU6gaFsX/fA7abQNGM1YTzJvjkwosL079da3XcP18hsoxIKQxTtHgnx69m/82QJ8cb0t4tZFNGSaITCEFq7kLAprh28Oe2cGWl48SHC5PGum3X7HvfCZ69zROdXTz1dXblC8//2yCiOfVUr50pSrnwLuWP1WPiRRhxE2dV6RmaxELQWtks1McU0XgqMVvAqWKUAVFocGZLIJyAfEyFGUKgGGls3FjN0lG5ItLShFC0DaDXJznCZ1NUt6e2BjJqtwHc4QUpwCnFaWIW3v81UC0hbSy5HoALtweAKc1FBqaANXw8B4yhRMYMNY44AFrF8ok4ncdik+3Jli9JaMAJUH0eWvrmaSSLbUYVTvaOXUxjOtylqi4x5mnURKlU+WinBtRZIGGbiLCFYcVbeVNMeFfbeNFb18OdRbCdqR2e8ZeE1NBB0cSDRbCpDa/vKosfVoP/GQ+MRTkYyardgrQiLPRQ3JqQ92NKLQHlDPIUFZoG+xzPpXoupWElh7ANHG1JxvIH03mwSseqA7QLowUJxWYhSLDVsDMEGsgOnGG3C1dIbc0vbxhfW2tf/XvgE/r+0XbcViaRIW5ZWAwFW3p8JEJAGg1nonJsZkEFQC58M7NlKPDHEmhbd/1+D7/a14tS9zFkYwncsj4tob+V5eEH0bjH/bsVw/IopLooJqWrgsJuYEie5gCgtPCYJ26mO7Jx0GZw5PyQmR0pULIzDrexswNVmPjIWymET39FY0KPQWi4q+d0hSZKCI/B4RU7f/9e7/kMA","lux":[],"nested":"H6MBQOance+9+zJnpLi4ZKTf5rYEMkJIhP9392JR1DKIuYX3tdWO1N68eU590O82Xdbl3oGCsT9nLIRQE7yqYPqgWoqO8B+JI7NaoOUz+JcWPTtGxdtcxU7y/HwD0UVYr65KBfIqAeodNTDm36ukQJwgUIcPwV5KU/KG3QQ7CbDoiIvoHxTaPkoURSsYXf9jnw+YIgLOMoqZv8RN3ccIgfGbKJBZRUxUInsCXk0NwByP3G2M9Y7+9A7oIaEXXm51thNJbTVVWjQYQ2+aK7/I4NYer8k6ImwncQUhnxPDCM2wTT4INcTPM3/uVT+IcHsJdrPG0jG/kvepYQ=="}
 }

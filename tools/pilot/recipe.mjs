@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Convert a kept pilot movie into a port coverage recipe:
-//   node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name "reviewed outcome"] [--unscored]
+//   node tools/pilot/recipe.mjs build/pilot/ID/movie.json [--name "reviewed outcome"] [--unscored] [--no-timing]
+// It then records the ROM's solar timer interrupt schedule into the recipe
+// (tools/portcov/solar_irqs.mjs record --write; --no-timing skips it).
 // `--unscored` accepts a take that met its objective but has no play score
 // (a minigame with no field player, such as the coffin bike chase); the
 // ledger's strict replay still decides agreement.
@@ -100,4 +102,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     throw new Error('Only a kept take becomes a recipe');
   const out = writeRecipe(makeRecipe(movie, { name }), movie.goal);
   console.log(path.relative(root, out), `${movie.readFrames.length} polls, ${movie.movie.length} frames`);
+  // The ROM's solar timer interrupts (and lag VBlanks where the sensor needs them) are part of
+  // every recipe: the ledger replays them on the port (tools/portcov/solar_irqs.mjs).
+  if (!options.includes('--no-timing')) {
+    const { record } = await import('../portcov/solar_irqs.mjs');
+    const { settled } = await record(out, { write: true, log: line => console.log(`  ${line}`) });
+    if (!settled) console.log('  no solar schedule written: the ROM did not reproduce the take (see the lines above)');
+  }
 }

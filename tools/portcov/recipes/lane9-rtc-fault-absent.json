@@ -60,5 +60,7 @@
     90
    ]
   ]
- }
+ },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"HygA+KcBGiwuVhmaBAAI+wA=","lux":[]},
+  "vblanks": {"recorded":"tools/portcov/vblanks.mjs","waits":[[0,68],[4,79],[9,90]]}
 }

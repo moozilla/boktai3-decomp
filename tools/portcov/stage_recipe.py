@@ -10,7 +10,8 @@ is that observer at the stage poll (all zero) and at the closing poll.
     build/venv/bin/python tools/portcov/stage_recipe.py NAME... [--write]
 
 Without --write the port-only probe result is printed. With --write the recipe
-goes to tools/portcov/recipes/staged-NAME.json. The probe is not evidence; verify
+goes to tools/portcov/recipes/staged-NAME.json, with the ROM's solar interrupt schedule
+(tools/portcov/solar_irqs.mjs record --write). The probe is not evidence; verify
 with `rebuild.py --entry-only --only '^auto/staged-NAME$'` (both engines, the
 stage-omitted control and the outcome controls).
 """
@@ -167,6 +168,9 @@ def main():
             path = ROOT / 'tools/portcov/recipes' / f'staged-{name}.json'
             path.write_text(json.dumps(recipe, indent=1) + '\n')
             print(f'wrote {path.relative_to(ROOT)}')
+            # The ROM's solar timer interrupts, part of every movie recipe (tools/portcov/solar_irqs.mjs).
+            subprocess.run(['node', str(ROOT / 'tools/portcov/solar_irqs.mjs'), 'record', str(path), '--write'],
+                           check=True, cwd=ROOT, stdout=sys.stderr)
 
 
 if __name__ == '__main__':

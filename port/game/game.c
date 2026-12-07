@@ -121,18 +121,27 @@ static uint32_t lag_target(uint32_t wait)
  * so a GPIO clock edge or a counter increment can be lost. The CPU takes an
  * interrupt between two instructions; what the outer call has done by then
  * is the data accesses (loads and stores, not literal-pool loads) it has
- * made. The schedule's "nested" list gives each nested call as [N, K, A]:
+ * made. The schedule's "nested" list gives each nested call as [N, K, A, D, S]:
  * handler call N (zero-based) came after K data accesses of the call it
- * interrupted, the K-th at address A. The port's build puts a preemption
+ * interrupted, the K-th at address A, that call at depth D (1: outermost),
+ * after the ROM's S-th sync. The port's build puts a preemption
  * point after every data access of the replayed handler (port/build_game.py
  * PREEMPTIBLE), in source order with no load reused across it, and delivers
  * the nested call at the K-th; A checks that the port's K-th access is the
  * ROM's (the same C, compiled by agbcc and by clang, makes the same accesses
- * in the same order, or the replay reports a mismatch). */
+ * in the same order, or the replay reports a mismatch).
+ *
+ * Depth 0. The interrupt can also come while another solar function runs, as
+ * when Solar_InitTimer enables it and Solar_StartMeasurement then clears the
+ * counter: a call before that store is undone by it, one after is not. A nest
+ * at depth 0 is a call after K data accesses the solar functions made since
+ * the last sync, the S-th (Solar_StopMeasurement and the Solar_Disable it
+ * calls both read the enabled flag first: K and A alone do not tell them
+ * apart); the port's build puts preemption points in those functions too. */
 #define SOLAR_HANDLER 0x08243D28u   /* Solar_OnTimerInterrupt */
-#define SOLAR_SYNCS (1u << 19)
+#define SOLAR_SYNCS (1u << 21)
 #define SOLAR_LUX 4096u
-#define SOLAR_NEST (1u << 14)
+#define SOLAR_NEST (1u << 16)
 #define SOLAR_LEVELS 8u
 static const uint32_t solar_sync_functions[] = {
     0x08243C10u, /* Solar_InitTimer */
@@ -148,8 +157,12 @@ static const uint32_t solar_sync_functions[] = {
     0x08219B24u, /* Input_UpdatePadStates: every poll sees the ROM's state */
 };
 void port_game_set_solar(uint32_t level);
-static uint32_t solar_counts[SOLAR_SYNCS + 2 * SOLAR_LUX + 3 * SOLAR_NEST], solar_sync_count, solar_lux_count,
-    solar_lux_next, solar_nest_count, solar_nest_next;
+static void solar_nest_at(uint32_t address, const uint32_t *accesses);
+/* The handler count's increase at each sync (the movie's deltas; t77's 733,000 polls make about
+ * 1.5 million syncs), then the sensor changes and nested calls. */
+static uint16_t solar_deltas[SOLAR_SYNCS];
+static uint32_t solar_counts[2 * SOLAR_LUX + 5 * SOLAR_NEST], solar_sync_count, solar_lux_count,
+    solar_lux_next, solar_nest_count, solar_nest_next, solar_target;
 /* syncs, handler entries, handler calls driven, syncs where the port was ahead,
  * stalls, timer interrupts not taken, syncs past the end of the schedule, the
  * first sync that stalled or was ahead plus one, nested calls delivered, and
@@ -157,8 +170,13 @@ static uint32_t solar_counts[SOLAR_SYNCS + 2 * SOLAR_LUX + 3 * SOLAR_NEST], sola
  * access there was at another address, or the outer call ended first) */
 #define SOLAR_STATS 10u
 static uint32_t solar_stats[SOLAR_STATS];
-/* Per active handler level: the data accesses it has made. */
-static uint32_t solar_level_accesses[SOLAR_LEVELS], solar_levels;
+/* Per active handler level: the data accesses it has made. Level 0: the data accesses the
+ * other solar functions made since the last sync (a nest at depth 0). */
+static uint32_t solar_level_accesses[SOLAR_LEVELS], solar_levels, solar_level0_accesses;
+/* port_solar_trace(1): each call's access count and the FNV-1a hash of the addresses, logged
+ * when it returns, as the harness's "solartrace" does on the ROM (solar_irqs.mjs order). */
+static uint32_t solar_level_hash[SOLAR_LEVELS], solar_trace;
+void port_solar_trace(uint32_t on) { solar_trace = on; }
 
 uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes, uint32_t nested)
 {
@@ -169,6 +187,7 @@ uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes, uint32_t nested)
     solar_lux_next = 0;
     solar_nest_count = nested;
     solar_nest_next = 0;
+    solar_target = 0;
     solar_levels = 0;
     for (i = 0; i < SOLAR_STATS; i++) solar_stats[i] = 0;
     solar_armed = 1;
@@ -177,10 +196,11 @@ uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes, uint32_t nested)
 }
 
 uint32_t *port_solar_stats(void) { return solar_stats; }
+uint16_t *port_solar_deltas(void) { return solar_deltas; }
 
 static const uint32_t *solar_nest(uint32_t n)
 {
-    return solar_counts + solar_sync_count + 2 * solar_lux_count + 3 * n;
+    return solar_counts + 2 * solar_lux_count + 5 * n;
 }
 
 /* With a schedule the handler runs only from it: the port's own overflow is not taken. */
@@ -196,7 +216,7 @@ static int solar_call(void)
 {
     /* IntrMain's table slot for timer 3 (port/core/timing.c order). */
     uint32_t target = *(volatile uint32_t *)(uintptr_t)0x03003A18u, before = solar_stats[1];
-    const uint32_t *changes = solar_counts + solar_sync_count;
+    const uint32_t *changes = solar_counts;
     int driving = solar_driving;
     while (solar_lux_next < solar_lux_count && changes[2 * solar_lux_next] <= solar_stats[1]) {
         port_game_set_solar(changes[2 * solar_lux_next + 1]);
@@ -204,14 +224,21 @@ static int solar_call(void)
     }
     if ((target & ~1u) != SOLAR_HANDLER || solar_levels >= SOLAR_LEVELS) return 0;
     solar_level_accesses[solar_levels] = 0;
+    solar_level_hash[solar_levels] = 2166136261u;
     solar_levels++;
     solar_driving = 1;
     (void)invoke(0, target);
+    if (solar_trace) {
+        port_host_log("solar call accesses", solar_level_accesses[solar_levels - 1]);
+        port_host_log("solar call hash", solar_level_hash[solar_levels - 1]);
+    }
     solar_driving = driving;
     solar_levels--;
     /* Back at the top level: a nested call the ROM took inside a call that has
-     * ended, which the port never reached. */
-    while (!solar_levels && solar_nest_next < solar_nest_count && solar_nest(solar_nest_next)[0] <= solar_stats[1]) {
+     * ended, which the port never reached (a depth-0 call is still to come). */
+    while (!solar_levels && solar_nest_next < solar_nest_count &&
+           (solar_nest(solar_nest_next)[0] < solar_stats[1] ||
+            (solar_nest(solar_nest_next)[0] == solar_stats[1] && solar_nest(solar_nest_next)[3]))) {
         solar_stats[9]++;
         solar_nest_next++;
     }
@@ -230,16 +257,41 @@ static int solar_drive(void)
 void port_preempt_point(uint32_t address)
 {
     uint32_t level, *accesses;
-    const uint32_t *nest;
-    if (!solar_armed || !solar_levels) return;
+    if (!solar_armed) return;
+    if (!solar_levels) {
+        /* Level 0, a solar function outside the handler: counted from its sync (solar_enter,
+         * which also delivers a nest before the first access), so not at its entry. */
+        if (solar_driving || !address) return;
+        ++solar_level0_accesses;
+        solar_nest_at(address, &solar_level0_accesses);
+        return;
+    }
     level = solar_levels - 1;
     accesses = &solar_level_accesses[level];
-    if (address) ++*accesses;
+    if (address) {
+        ++*accesses;
+        if (solar_trace) {
+            uint32_t h = solar_level_hash[level], i;
+            for (i = 0; i < 4; i++) h = (h ^ ((address >> (8 * i)) & 0xFFu)) * 16777619u;
+            solar_level_hash[level] = h;
+        }
+    }
+    solar_nest_at(address, accesses);
+}
+
+/* Deliver the nested calls the ROM took here: after *accesses data accesses of the current
+ * call (or of level 0), the last at address. */
+static void solar_nest_at(uint32_t address, const uint32_t *accesses)
+{
+    const uint32_t *nest;
     while (solar_nest_next < solar_nest_count) {
         nest = solar_nest(solar_nest_next);
         /* The next nested call interrupts this call at this access: no handler
-         * call began since the ROM's previous one. */
-        if (nest[0] != solar_stats[1] || nest[1] != *accesses)
+         * call began since the ROM's previous one, and the call is at the depth
+         * the ROM's was (two nested calls can come at the same access count, the
+         * second in the outer call after the first returned). */
+        if (nest[0] != solar_stats[1] || nest[1] != *accesses || nest[3] != solar_levels ||
+            (!solar_levels && nest[4] != 0xFFFFFFFFu && nest[4] != solar_stats[0]))
             return;
         solar_nest_next++;
         if (address != nest[2]) { solar_stats[9]++; continue; }
@@ -257,11 +309,16 @@ static void solar_enter(uint32_t address)
         if (address == solar_sync_functions[i]) break;
     if (i == sizeof(solar_sync_functions) / sizeof(solar_sync_functions[0])) return;
     if (solar_stats[0] >= solar_sync_count) { solar_stats[0]++; solar_stats[6]++; return; }
-    target = solar_counts[solar_stats[0]++];
+    target = solar_target += solar_deltas[solar_stats[0]++];
     while (solar_stats[1] < target)
         if (!solar_drive()) { solar_stats[4]++; break; }
     if (solar_stats[1] > target) solar_stats[3]++;
     if (solar_stats[1] != target && !solar_stats[7]) solar_stats[7] = solar_stats[0];
+    /* Level 0 counts from here inside a solar function; at the input poll (the last sync) a
+     * level-0 nest cannot come. */
+    solar_level0_accesses = 0;
+    if (i + 1 < sizeof(solar_sync_functions) / sizeof(solar_sync_functions[0]))
+        solar_nest_at(0, &solar_level0_accesses);
 }
 
 void port_lag_enter(uint32_t address)

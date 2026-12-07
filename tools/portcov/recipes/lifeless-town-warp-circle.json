@@ -25,5 +25,6 @@
       "story": 55,
       "warpCircleLift": null
     }
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H3wKKJ4HdqzFsKRC/G+tF1Q22bxs0pvdawgOh1UYoYEcLPahCLsNeE3VBgiYuFgAAf//frO+y8XsIVZ/AxqhcIii3SOh+QWfJtfTzd+yWFxaWyqLSyt1IbQf0nxvfW/76tIlO0ySTCaTrxwBVufv++K+9/Lep+ccGf0m6o15ZcL0f3slAV597SLZdSLZfEGEG+HtH9t8kTRe/yJSdIpi7Ep4tQkjOg29r7i/fXZGRBMN7BwsVYBUqgQEtcAJARvlaylSae7cIvIzY8MgZsVCCTDG0DAzO91oanzONDPSt4YtYdIyazRmdx3Sh9jT1rmXTgFkj2IvWaFKeGiOIrlUlnFjnUA4HNmAlirQ78MkRn+I09lL4cFCYPCiJbRLvUxDSmMtO7LG7M8huPhK0YJ9KR7OYcTSnoECscfAjORlgVgfZHAwHP3SgKcMXvJ9aU5T3sT6nmtuDPNziaJdaFUF6LrR7LdOk7l7AZnM7ft9SnvAbsbFXRh9l1AKQPgGJiEFgUIDVbRC758dzliCdd7k4AQQwta4nhtozvqE2N+VlEcohPhgY1k5XuLRyr2pkBniEtZuz0QWKcpnFGdf/z3AV+LvD3DtFY8NGBLHbleWYgxISHapqtZa2yqNqJJdPnPS7UB3PmzPsI//AwA=","lux":[],"nested":"H0EBQOZsTP++BOwQVVMlK6vKI1BzYzcNhBIIFELkTuwpahnkEP7/Vjup/bx5TgWa21iZyx0o1M8ZCyHUCq8qmD6ok6Ij/EdST9cJvHIG/9JqYHVR8bZm3kme5xuILsJ6XS0O5FUC9N1vYMy/16RAnCBQhwv3IGUovOE07l4CzD+Swv8HjXaIcorcCobrf+LjAVNMwFmSMjNPnNR9jBAYv4kG6RrxoobZFLyam4E5nrjbGOsdfY0eGCDBs5df7d1EUmd9TYsGNPTmhfKLDGk="}
 }

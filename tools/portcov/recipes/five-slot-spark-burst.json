@@ -2,5 +2,6 @@
   "save": {"checkpoint":"0086","sha256":"f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
   "keyRuns": [[0,949],[1,6],[0,144],[8,6],[0,144],[1,6],[0,144],[1,6],[0,57]],
   "tickKeyRuns": [[0,942],[1,6],[0,144],[8,6],[0,144],[1,6],[0,135],[1,6],[0,57]],
-  "commands": [{"afterTick":1400,"op":"callproc","procedure":1043}]
+  "commands": [{"afterTick":1400,"op":"callproc","procedure":1043}],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H54KCB4HuVnGbxKesJraCElmKXDbfSTAUDYNxdQFFbeheZvsHiUskIPFPhRhuwGvqepX+6n9mxeiC5CNSgGFyUQWyLOscMEtECmWyFcNJBSQ0PU1shOhxBeqFaCYF+u2fCGUybz31ps3k68nLM33ub3C956uvnjOEWVflfWWd6mF9v/22iR49LW9VNeUVHOGGBfCyz/YcpKwXjlrQJiIAncRrZGA3HbyuuKurVCaFNGAAU4bQmeSTq0xZ8pAEAYaCjWKJTce68WOJluYChYbc+QSEa5XTKWD9KvIk3TBdOlEm8FgK0q9sbvaOjNkp5vkzhSOoG4IT+miIwpu5FBOFy0QMAlFGLEhG53O4HmD5Cg3ITqaFRGeDVs8aMR2qpthFuGxli5jjqxPIzg5p0DCmabdaYxYWoP5oLhjaHrlZtbZfCMF0QjrhzACJUTh92KuR9SDdT7dOjLNlEQ3VZGrkqkPAa3912Gy9y9TBtP4XTkNb8NugMWOjmSayBFILYIu65JIqclxmdi7GuKIKWGitMibzFwK1rhOHqRp9BShkP7mCmUhNDAWaBRcTcr2EIQ4a9h62iWSxKJ8pHF9//fgA/4fjXMIEPssngQiORsG20iWAHXfVbTgrmo7XU3T0uqGm9end8hLx6GP96e5Ocd9Zb7WRgcY","lux":[],"nested":"H0oBAI7TDTUeqoZ7HQCAqH1inE1iI9NuKS4uiWlpUczEi/HvG1EJkTuRX/TUMkgxjn+/1U5qCeZUAeZOJK5ei+HnWEDNB9f8KsXoGvQHZfOlyGo68J+R1WYRATrlCGlg67yDaMGHqaQLbB8M9LNJjF5/JRkgEzCib+jq8CD8CepHVwbDTIO+4vIHRNCDLyO4B4KLfgb6MwguQxOlYfxn7IhLECCSb4iELwnZaTZcBtB+zAMxYyWcglA8oopVAtag8MDNXY9bKLSQTgr4jJOAO+D3lFmA4joDsgIA"}
 }

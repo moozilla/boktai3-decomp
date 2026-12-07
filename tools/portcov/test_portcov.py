@@ -157,6 +157,84 @@ class LedgerTests(unittest.TestCase):
             types.write_text('{"stamp": "v1-mtimes-b", "types": {"struct A": 2}}')
             self.assertNotEqual(rebuild.stable_digest(types, rebuild.TYPES_UNSTABLE), key)
 
+    def test_replay_key_follows_the_import_graph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'lib').mkdir()
+            (root / 'entry.mjs').write_text(
+                "import fs from 'node:fs';\nimport { a } from './lib/a.mjs';\n"
+                "export { b } from \"./lib/b.mjs\";\nimport './side.mjs';\n"
+                "const later = await import('./lib/late.mjs');\nimport x from 'some-package';\n")
+            (root / 'lib' / 'a.mjs').write_text("import {\n  c,\n} from '../c.mjs';\nexport const a = c;\n")
+            for name in ('lib/b.mjs', 'side.mjs', 'lib/late.mjs', 'c.mjs'):
+                (root / name).write_text('export const b = 1, c = 2;\n')
+            (root / 'unused.mjs').write_text('')
+            found = rebuild.module_closure([root / 'entry.mjs'])
+            self.assertEqual({p.relative_to(root).as_posix() for p in found},
+                             {'entry.mjs', 'lib/a.mjs', 'lib/b.mjs', 'side.mjs', 'lib/late.mjs', 'c.mjs'})
+            # A module that names a missing file is an error, not a silent gap.
+            (root / 'c.mjs').write_text("import { gone } from './gone.mjs';\n")
+            with self.assertRaises(ValueError):
+                rebuild.module_closure([root / 'entry.mjs'])
+        # The checkout's replay key: the schedule builders and the testbench modules
+        # run.mjs loads are in it (notes/audit_2026-12-07.md); scene_observers.mjs is
+        # keyed by layout instead.
+        here = os.getcwd()
+        os.chdir(Path(__file__).resolve().parents[2])
+        try:
+            keyed = {p.as_posix() for p in rebuild.replay_dependencies(Path('w'), Path('f'))}
+            controls = {p.as_posix() for p in rebuild.control_scripts()}
+        finally:
+            os.chdir(here)
+        for path in ('tools/portcov/solar_log.mjs', 'tools/portcov/vblank_log.mjs', 'tools/testbench/runner.mjs',
+                     'tools/testbench/menus.mjs', 'tools/testbench/support.mjs', 'port/agent/session.mjs'):
+            self.assertIn(path, keyed)
+        self.assertIn('tools/portcov/solar_log.mjs', controls)
+        self.assertNotIn('tools/portcov/scene_observers.mjs', keyed | controls)
+
+    def test_replay_key_is_the_same_in_another_directory(self):
+        # Two checkouts of the same files, with node installed in two different places: the
+        # replay key is the same (a copied cache hits), and it moves when content moves.
+        def key_in(folder, node_bytes=b'node v19'):
+            root = Path(folder)
+            (root / 'checkout' / 'scripts').mkdir(parents=True)
+            (root / 'checkout' / 'scripts' / 'entry.mjs').write_text("import { x } from './lib.mjs';\n")
+            (root / 'checkout' / 'scripts' / 'lib.mjs').write_text('export const x = 1;\n')
+            (root / 'checkout' / 'game.wasm').write_bytes(b'\0asm')
+            (root / 'node' / 'bin').mkdir(parents=True)
+            (root / 'node' / 'bin' / 'node').write_bytes(node_bytes)
+            here = os.getcwd()
+            os.chdir(root / 'checkout')
+            try:
+                files = [Path('game.wasm'), *rebuild.module_closure([Path('scripts/entry.mjs')])]
+                runtime = rebuild.content_hash(files, rebuild.outside_digests([(root / 'node' / 'bin' / 'node').resolve()]))
+                recipe = {'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]]}}
+                return rebuild.cache_path(recipe, [], runtime).name, files
+            finally:
+                os.chdir(here)
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two, \
+                tempfile.TemporaryDirectory() as three:
+            first, files = key_in(one)
+            self.assertTrue(all(not p.is_absolute() for p in files))
+            self.assertEqual(key_in(two)[0], first)
+            self.assertNotEqual(key_in(three, b'node v20')[0], first)
+        # The checkout's own key files are all named relative to it.
+        here = os.getcwd()
+        os.chdir(Path(__file__).resolve().parents[2])
+        try:
+            self.assertTrue(all(not p.is_absolute() for p in rebuild.replay_dependencies(Path('w'), Path('f'))))
+        finally:
+            os.chdir(here)
+
+    def test_replay_key_has_the_mgba_library_content_not_its_folder(self):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            first, second = Path(one) / 'libmgba.0.11.dylib', Path(two) / 'libmgba.0.11.dylib'
+            first.write_bytes(b'mgba build')
+            second.write_bytes(b'mgba build')
+            self.assertEqual(rebuild.outside_digests([first]), rebuild.outside_digests([second]))
+            second.write_bytes(b'mgba rebuilt')
+            self.assertNotEqual(rebuild.outside_digests([first]), rebuild.outside_digests([second]))
+
     def test_replay_key_follows_only_the_observer_layouts_it_names(self):
         head = 'export const GAME_STATE = 1;\nconst story = { name: "story", offset: 60 };\n'
         def source(extra='', story_offset=60, tail=''):

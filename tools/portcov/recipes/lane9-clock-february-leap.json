@@ -3,5 +3,6 @@
   "time": "2008-02-28T12:00:00Z",
   "initialSolar": 0,
   "keyRuns": [[0, 1050], [1, 2], [0, 198], [16, 2], [0, 28], [16, 2], [0, 28], [64, 2], [0, 48], [8, 2], [0, 16]],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H4oKAI7TpTbgsPSBmVvqh4LmD4FwK17hDAkQMAH/79/0+xdNIn+9BxQQtfcPtq+trS3BLKAY2kK+2NtE1F6DEnYizQQYHdG4vO7e7ezoGKGbUb5kxGTbxW5TBPCQ028E4aKTMf6+Ov2MFv0aWeQ7wsTlbb/jh4uGxk4YzAPMuxE6ilkwxqYbAZBqxhkwZwyulFlh4Z+J/AKqLoRQ8FU5v1GxpSl7R8tN7wM85HZ607Y9aUaDlBR06MFDl9au7qkA+Jd+aw4=","lux":[],"nested":"H3gAAJ4FdrtJ3KTCRzhst9K8qZvNqQlnmHCXvkeBtClv45zcBdalITfQ6K0nUICaFAagY5zJIIPo+TQOhAMOG2PoaLT9vpdeQIyKdheQR8h86LuBoGOW2rrc/8Dxio51REqF7poUNoX2NmXLq8B08EdB"}
 }
