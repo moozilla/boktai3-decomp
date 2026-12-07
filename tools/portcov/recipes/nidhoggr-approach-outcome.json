@@ -11,5 +11,6 @@
       {"tick": 1841, "state": {"scene": 4906, "story": 143, "playerLife": 320}},
       {"tick": 1863, "state": {"scene": 4906, "story": 143, "playerLife": 274}}
     ]
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H0wNKB4HuVnGbxKesJZeGOnWkxOQJyMgDFYBupo9/6QBPyXczJi1u/Ek+6YgfIXi/9ZandmP2YDHe9so8SKi2SOhnf7Hm11MpJ+YJFRLp2RCIYR2IWEznL1n5ixhRp2ar4uwcbzPrZp8j/l3Tz7n8Iav5noauzIF9X95eOaR9KsBZVx5lDHXIIRNaP+PdGOCF131J9WaTwEUaCkIvULOIZ4TTEDSvifNA1yRqbFI4tmkyMZAiBH0YADhvMJYgzJRZxQQ2pmnIQp0nxruMOozfk0sTA86SXWfCieIJBiyiHHakIYnMke+Kign81ZLPBlLoOMSNBNEdpGb0r0sAvpRonymZiTlosxj2QSlJ8HZciTKGdYUZgywCBJWS82slUnkYlTJYdTgoxSG6VoKcpItoTUXOl46FOKWusJCMwwri4xRq4kYS4YTiUKqHYON/jyMbaQ2tbYVC6egoOS3PKozuUhrentRa52EyGsWZSdvI5JNsQUrRFBoQNRLKpaAU/1AKkKrZ7blRH2p5+c8R433zczc0XWMMzkVcVxgAHnzEGTC/jEET5Bf9qMk8NEtLvlC4PRLGK3aNnQAHJCND6wa+/zfB5+D/w9Y+7YikRRpy9JqIMCiSAIEpMFgFjxnZwZKIK8CfhZh75fxIgi1g+7+j+D82hdN0QKl3aEcez0YiLYswfh89StuTOnMDRnoaF7EqoAAfcFSUS9WGppjHFZQlCUlQEfUTJJrVKDajLxf58jsfb4VnUWnU1ToHB0Fc4HK0ZkOKEBpvfIptbiTBBvkB2pV56LyxIadIy+aOZH+m0DFs0n7bt9+c9f7F9l/r33OZpcnAS2E27znPb9wH/y9fMLcN1VGaxUO","lux":[],"nested":"H+ABQI7DOIYcF60N9zoAAFH7/I/LD504ienepYWy6LgEsM1pSyDj3hokHvJ3pf2CghbkbOLd39grUKKeECI9dTp73JIWiz9XANA82Jk9KrPsGP3RWFPLdNx4+G856T3aBdqNPc+XLfo74oc3y0oTsXUM7TnSRbb4VGqJTGExeoT28Sv/EamFdmFk5JhK5B80jgN8lNw1hOr8I9+uESfxLYyQmz5xF4cIAK7fhJBaSiZGrNILWu+roXyyVe8inpfS9OqEvRTVfPKr7CCFC8wSPHKD7SuDzJeal6YG9ad9BaGN5aWOIqvJNJGdGLz/kXH/gFtk2Q9B+QxbMi6zBURaeqMQGVUh9XesGS+486wjzSDFgqvlGzpT37hUNScD"}
 }

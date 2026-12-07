@@ -5,5 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "expectedOutcome": [{"tick":1332,"scene":4192,"story":110,"playerLife":231},{"tick":1518,"scene":4205,"story":110,"playerLife":231,"position":[2182,256,1408]}]
+  "expectedOutcome": [{"tick":1332,"scene":4192,"story":110,"playerLife":231},{"tick":1518,"scene":4205,"story":110,"playerLife":231,"position":[2182,256,1408]}],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H4YKCB4Hdgz54FLLZnLwFgVuu48wmEGdoRiNSVBrG/rXpFgOobAeq1ZzKH/z9bOgEAgQ2IgoH+F1/ud+r974v1eNf1YBNCzAYYG+uLvnvLvI1LRInn1fkSbzaCgPaBaxq5lDwgZt9WIPYWs/tu3U5+bj3oWZ6Nh11+nMhYXl/+4ILiHLnbRC1k0Ky6/QZdzeHD4s+cuihKuZIzOphHahhEKWDEfFwNWSS7onBIXWzGk29eENXQy36irBqGQbADJTOsDogsm2GLATDi+Lw0ykM41hrU22odkFTcLdnSU/jItZLSfqQpWyySKXrJfvSix3oFOtjM6sDo8lUw9mELBkeLoeF1MdFuswLWqmgSpW0cfN4Sz/6gR+fYyfnjFelpiZEu0qt6Phj8UncHzWsQwy2Ou+1f9OnvnqP+RRmehp/gV00EVArzXL7NLzzIjIV9QyRAUWrsGoJ3xaYTdllvuDcgpWxCqCu7S0MPHR1Q70KG/pL6uPenedKeofc5eDmuMamT52km5XU70njs1aMfCvwMv/GeMkFlsZnwkNXX+Bnu7t7M2erOZ/ML3uJYissSAgeBdRLCDQayrC4rwAX3mIWyDG4AI97Gqw+kAXnrto6cYghHViiATDnOQysyGgAwh3udKrxSAUiqYA4OrkpxGTn7LpAA+j1J/f3qIC","lux":[],"nested":"H3cBQGb4de/jFzDQIa2vq94tMS0y/lVJIVnQv7eSKDSSlORs016xnUD8oUSEyM1pWzzcLCX5uRIDAFrgjRlOnLA6cIa+KEcBq+zlK/itq/p2Jw9tcNWHODP3DkkYr7BMDuQsYXhcSvs5ScIbuGN0EL0h4UwprcBsoj3MnQB5PQjeMxciEKOKIOCaE73NbjhqNNU1n+xIK+qHopExJP80D7UTEF430Lt8jzgp7WhmbBBZFOQZ2YkZocti+QeRKb4XQas0pQ9CKF7NdyJ+gg6gLHHtWDyCakiYgbp1nFNRTSsRTeLpFgA="}
 }

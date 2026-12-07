@@ -28,5 +28,6 @@
       "scene": 2537,
       "story": 64
     }
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H14TCB6HcSzieEMoX9kF/9T97zxs9v6WC1MKENNysk6Y7vtJ8kygGbcWzmMlQmocqDh1jhPBuqs1tQFAmcg36uOSogMSpsI9beD+po5QxpXGX2gLqDOVrJhdraiWAaHqr2dzD3biIhFj/7BZ9CABOP7nctHlR6/pNcteroJ9a10g8FnNmbRdtd21RyG4IHRYHJ2uEAZdmxGjJ2IDuD6miT9cZMLpGn87f++N0C7/MssXxKFgThnlVlc4Db9zkMp2C4QATIxkIAABXZ2xCujHba5MpDBttqo6A1Lw3ysHPXD8df+9+G0D8Pe/L8o+boureJN6+pTh/yru+RtAx7dz7Q/KWq5oXDV9S5uE9P9WFqyqciOv5iok/Mk2VSifH3dIUqwcjtupVqvpAxYpeIMUGqVx1oTupd4GmiZDkGORcUpTJENxnU0hQxWQnKimkWxoLIiC3+KVMBXkCBX5ravMHRyBlWq9coO95dq5neoaLU8sS06wSG4nCSMzZZi+2jCkilZrZghFMiQKjAK2GprUocNavxPELavV3Vv3EYlFzBZusWCZqgHdkPRnCZSt67PsF61ikQSAbkjZ+R8N+EL/W8Trnsj8xSPG/nNk89oT+hAJDimJSRRAbnL9jUSpdBYHIIs2IwPTAHOfDKEVlqiNyC5GgCN4BEcLeqNEkUk9rETMlornOAFSKLBA+U0oH5oos1kQ0wiCkUW9tCIGRD9i/uCSzwAM7kzcUrre0ImeWhV0BF9PSkH4/JvPu51dLs/mhxIeAXYIGrAeUydOVCcKaFgQhw+1o2/OPsqkJQ==","lux":[],"nested":"H30BAOb4ce/dPXwhYRAbnX7IY2P6rEuLjEyCI5k2+LedSDgLLKFcku5nj2o04AKwcG7To4K+YHNKLvGro+1ztwXaZgsBYEB2pMbnkM/4inaPKxA36NGI+yqeBd2aIfzlOL0zbzSKdKxctaDeia9+TL+kf0v0veVPpPLnJVt3u7LR7iHl8LvLgsFx4C07BQDYx9CELPpz0BNpx7lkfuE6wg+5KqofuJx3QnkfDaFdTPAkrzMAyDxrZRXsO3zWjEXRJkfxvWO/UZQ6Ia9ah2OGlVXf0jI3uR03K2VsfAwxS3zfjJnWZK3e5Boy51U8ahaVMz0I"}
 }

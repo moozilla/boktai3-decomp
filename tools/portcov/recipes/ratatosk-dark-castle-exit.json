@@ -26,5 +26,6 @@
       "story": 170,
       "position": [2048, 512, 2816]
     }
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H9IKKB4Hdgz54FLLwYtfFLjtPhIYbKiGYk2Cribnv0nBTwk5yMUi78c/ZBPgWuEqdP2PtVb33zsRx7QRyg1RtHsk1JOPnGjCpZFIu4tn00qjVA01bUjYZutmbJ8eDR8iISIhQ0Y0TFif73Nnj++V1z485/Cur956u7uUgvm/vQ4xHvxYJ8W1IsW8QYwzob1ftl2Cm6/WNTINCqALxlZv8DJm6lVF6dWF5kSt2IAuwFwDSaPJgKAUjMRAQ8FmnZVtIifOM0chAu6Rw0TmEE2baG94L0VPB7N8DDYllKgJ5RJ2kUdGXe5q4302mQsYWkVlPDTGyDauRJ5P4MwGoaQRpEHoSQP8NGy7HPk6rglcoDYgDrjXLE02SwVUN9bSpaKRw2kE0lsKX3IuVcfTGLHtwMCguGJocspSonUgQ0kV40DfN6L9JRzFv0ujnnI92tw1DVeDQTr0ZzVYVQF9bTX6rBUK9y0opfT6dDnrtoHLjMUujd5LKhdwqX8gjSoudLahIlV6ujdwZBotRHj7BNCBrXGznqQF6xWijtLeCfkLMjR7Y1mYK1qp1LNzUeaIlLQuumIadVG+nMk+//fg4/h/NM4VxzYYIjQXkqWoDF+UtqpR2F33Fe645pvpeRQvBjLGK/wTvVv3yQhOZsfnL5trfx4A","lux":[],"nested":"H2IBAObesd/dtm9iDbXEI0UiSUSjN7KaVYXIWyk/STItqFEJ7zd2hQlJ1hOh4uZU9OItbNLLpQQAavHDguPHZXo4JX8c1qwylRov8V+f9Ix2Pllnzwtzp/uOLEKXy0rTkLtIMc9xLtH0V6ke2Qjl9wdRvbwi/5PME9VJoXEDcznlD7H38ZaRu0Bgzp8H7ZnwZDBcSBVn29j52wQA3d9MIquU7dQkaTuyGKpRPOzl6wT/o/AwO7CHA8u58SX7rCROf0Iz8RKoYPxytlFOY3mpHWGFr62tLLWDv8v6Kr2kAKgD"}
 }

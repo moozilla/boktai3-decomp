@@ -13,5 +13,6 @@
     "through": 1704,
     "contactStarts": [1659,1680,1701],
     "healthChanges": [[1655,4040],[1703,3921]]
-  }
+  },
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H3oMCB4HuVnGbxKesJZeFLjtPhIYbKiGYk2CKtvjWbsfjRISSGmgBpDaOkn+tHQEzu9/v1ZndhYTaYQGTbSJR0Jbvefw/gNPJlE0qXWzKlaqhkQtxP5DwklsyeFXzmqMbCBMzvd5fqnfd+fYB5/nMcW/yupb0sss5P9vX95WXPh1ZZmuQTLNSwjYDy7yx+68jfF/5Z6R6aOCGAaDyp1HFwY8VjJlGZuCGhA5/6b41b54wPJQW0CQm74EyIpilxVW5NxSFoQGKGTEUHIC8mN/IT0ZTA9coSopXE8ZQ0m0QC+dqc7Ud5h0vjrSwXVSFYMpqF6V7lCKhzDb5Xy6ILTizD7C0YRtC8abPBBfDbMzDnXtSBIGUgNCHeeW07ajTD+YVufooXbJTKtg+2UqPmIxSytTVZybNnDhhEW5nZIZJGp3kIKpUeC8wegRIcOfR6Odcjta8ZSF0wgYiVeZvzEVsF5mi7arVv1RC50WTlYTTbuKMLOc3EjtwuRiCo50EFwGbXsdeUYz7SEu3omDn6kiJn8CKMBOPWWwJm0NovR3JeOEQogrq+OwtUNnlapPzgChyRtGN5CkMTC+V6dq7//3wWfk/9I4VxzbYEhYdiFZSpThg9HWLAq75+sYF7nHj96f5XhioG/cwh+8t+6TS2zTKzoP2lyjHvlUMzWu8uiWeX8xurMcz+ofAQwycaK8d6CUzXlw5lA6W6ftucUWIF4sZlD75tl3SK8L0bqnOuJwDs6hToguNhKMh5QoGyMKCo9EZJBdDtYGPorrR2flsMf/EQ==","lux":[],"nested":"H8kBQB6HsfNknEgp5auKdR0AgKh9aFyeHua2Bja45KVFGZlSZYMAAQaC//f2pZgkmRbkrLrPxk5hQtH1JtT/3aYYXbJzpJB9OQeABj80xo+Xd4r+KOyBmSItHf7Ls7ZVRUfrnDGu1Ol+I254OTND1EUMcXibWNNfSWsE0/uBeztNI+kTuXFvxmXeAy68/yDQ99FWWfSC3Rt/xjOiiXBNodjhIW76NgKA+ZsIBGaQjfLntkeLMQ+yhwN/HWF/ZH53E2yjVIu8SeX2iflNn6AAOAJkE/4yVmJKSVYAK3RpQU5kbwl+cy8xAOT9cABjjLzqch83/mPOcPDuhRKGAXoXBMJ/fPDp+YbI9vFwtUTeiW7jbkcrUQ=="}
 }
