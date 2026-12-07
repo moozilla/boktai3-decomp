@@ -516,7 +516,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
-| [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `claude/wk-pilot-i`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 36 |
+| [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 42 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
@@ -555,6 +555,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |
 | [notes/recipes-b_2026-12-07.md](../notes/recipes-b_2026-12-07.md) | Recipe fixes for three failed re-reviews, 2026-12-07 (wk-recipes-b) | #port #coverage #audit | 8 |
+| [notes/recipes-c_2026-12-07.md](../notes/recipes-c_2026-12-07.md) | Coffin Bike recipes: a rejected mine spawn, 2026-12-07 | #port #coverage #audit | 6 |
 | [notes/region-actor-behavior-round9.md](../notes/region-actor-behavior-round9.md) | IceBoulder_UpdateBehaviorAnimation | *#animation #assets* | 0 |
 | [notes/registry-callback-updater_2026-11-01.md](../notes/registry-callback-updater_2026-11-01.md) | SceneActorRegistry_UpdateActors | *#particles* | 2 |
 | [notes/registry-particle-burst.md](../notes/registry-particle-burst.md) | Registry update and contact particles | #scene-actors #matching | 0 |
