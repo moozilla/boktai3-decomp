@@ -17,7 +17,10 @@ static inline s32 clamp(s32 v)
 
 static inline void IncrementCounter(u16 *value)
 {
-    *value = (s16)*value < 9999 ? *value + 1 : 9999;
+    if ((s16)*value < 9999)
+        *value = *value + 1;
+    else
+        *value = 9999;
 }
 void Sword_UpdateDamage(struct SwordTask *sword)
 {
@@ -34,33 +37,24 @@ void Sword_UpdateDamage(struct SwordTask *sword)
         sword->damageKind = 0;
         sword->damage = 0;
         if (sword->health <= 0) {
-            do {
-                u32 flags;
-                PhaseObject_EnterMode((void *)sword, 1, 6);
-                sword->update = Ivy_UpdateDefeatBurst;
-                IncrementCounter(&gGameState->counter87C);
-                IncrementCounter(&gGameState->counter538);
-                flags = sword->body.reactionFlags;
-                do {
-                    IncrementCounter(&((struct EnemyDefeatStatistics *)gGameState)->unknown548);
-                    if (flags & 0x80) {
-                        gGameState->targetFlagBonuses[0] =
-                            clamp(gGameState->targetFlagBonuses[0] + 1);
-                    } else if (flags & 0x100) {
-                        gGameState->targetFlagBonuses[1] =
-                            clamp(gGameState->targetFlagBonuses[1] + 1);
-                    } else if (flags & 0x200) {
-                        gGameState->targetFlagBonuses[2] =
-                            clamp(gGameState->targetFlagBonuses[2] + 1);
-                    } else if (flags & 0x400) {
-                        gGameState->targetFlagBonuses[3] =
-                            clamp(gGameState->targetFlagBonuses[3] + 1);
-                    } else if (flags & 0x800) {
-                        gGameState->targetFlagBonuses[4] =
-                            clamp(gGameState->targetFlagBonuses[4] + 1);
-                    }
-                } while (0);
-            } while (0);
+            u32 flags;
+            PhaseObject_EnterMode((void *)sword, 1, 6);
+            sword->update = Ivy_UpdateDefeatBurst;
+            IncrementCounter(&gGameState->counter87C);
+            IncrementCounter(&gGameState->counter538);
+            flags = sword->body.reactionFlags;
+            IncrementCounter(&((struct EnemyDefeatStatistics *)gGameState)->unknown548);
+            if (flags & 0x80) {
+                gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
+            } else if (flags & 0x100) {
+                gGameState->targetFlagBonuses[1] = clamp(gGameState->targetFlagBonuses[1] + 1);
+            } else if (flags & 0x200) {
+                gGameState->targetFlagBonuses[2] = clamp(gGameState->targetFlagBonuses[2] + 1);
+            } else if (flags & 0x400) {
+                gGameState->targetFlagBonuses[3] = clamp(gGameState->targetFlagBonuses[3] + 1);
+            } else if (flags & 0x800) {
+                gGameState->targetFlagBonuses[4] = clamp(gGameState->targetFlagBonuses[4] + 1);
+            }
         }
     }
 }
