@@ -36,7 +36,8 @@ import sys
 
 ROM = 0x08000000
 
-# name: (functions, tables as (start, end) ROM ranges, note[, {guarded caller: reference count}])
+# name: (functions, tables as (start, end) ROM ranges, note[, {guarded caller: reference count}
+#        [, data check: a function of CHECKS, run on the ROM, that returns the failures]])
 GROUPS = {
     'scene particle pool': (
         ('LinearMote_CreateDefaultMode', 'LinearMote_CreateWithMode', 'LinearMote_Create',
@@ -89,9 +90,32 @@ GROUPS = {
         'definition\'s action kind (gUnk_08E61280 +2); no id a bag can hold has kind 10-14, and '
         'the Health burst is created only when the kind-12 request is set. docs/BUGS.md D8.',
         {'SceneHud_DispatchSelectedAction': 4, 'SceneHud_FinishPageExit': 1}),
+    'collection book page refresh': (
+        ('CollectionBook_RefreshPage',),
+        (),
+        'CollectionBook_UpdateMenu calls it only when its page-changed flag (r8) is nonzero, and r8 is '
+        'set to 0 in the prologue and never written again before the epilogue. docs/BUGS.md D10.',
+        {'CollectionBook_UpdateMenu': 1}, 'collection_book_page_flag'),
+}
+
+# Groups whose data check passes but whose functions' addresses also occur as four-byte words in
+# resource data (the archives of tools/assets/archive.py), which the strict any-offset rule above
+# cannot tell from pointers. They are checked and printed, never counted; one becomes a group when
+# a rule that a tool can check shows those words are not read as code pointers.
+CANDIDATES = {
+    'cell gate forced and conditional updates': (
+        ('PassageBarrier_UpdateForcedDirection', 'PassageBarrier_UpdateConditionalBarrier',
+         'PassageBarrier_TestForcedPassage', 'PassageBarrier_ClampPlayerEdge', 'PassageBarrier_TestTraversalMode'),
+        (),
+        'PassageBarrier_InitializeFromScript installs UpdatePassageBarrier when bit 0 of the gate\'s '
+        '`-t` value is set (default 9) and these only otherwise; every cell gate the scripts place '
+        '(`chara 71BA`) takes `-t` from its procedure\'s argument, and every call passes 17 or 9. '
+        'docs/BUGS.md D9.',
+        {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
+POOL = re.compile(r'^\s*ldr\s+\w+,\s*_([0-9A-F]{8})\s+@ =')
 LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
 
 
@@ -108,15 +132,110 @@ def _words(rom, value):
     return hits
 
 
-def check(functions, names, code, rom):
+def function_lines(name, path=Path('gen/code.s')):
+    """The instruction lines of one function in the generated disassembly."""
+    lines, inside = [], False
+    for line in path.read_text().splitlines():
+        if re.match(r'\s*(?:thumb|arm|non_word_aligned_thumb)_func_start\s', line):
+            if inside:
+                break
+            inside = line.split()[-1] == name
+        elif inside and line.startswith('\t') and not line.strip().startswith('.'):
+            lines.append(line.strip())
+    return lines
+
+
+def option_values(rom, key, option):
+    """(values, failures): every value the `option` keyword of `chara KEY` / `command KEY` takes in
+    the script image. A constant counts as itself, a missing option as None, and `argN` as the
+    N-th argument of every call of the holding procedure, each of which must be a constant; the
+    procedure's id may appear nowhere else in the image (no `-p`, no variable call)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+    import gcx
+    image = gcx.Image(rom)
+    lines = []
+    with gcx._lock:
+        saved, gcx.COMMANDS = gcx.COMMANDS, {}
+        try:
+            for pid in range(len(image.procs)):
+                lines += [(pid, text) for _, text in gcx.disassemble(image, pid)]
+        finally:
+            gcx.COMMANDS = saved
+    values, failures, holders = [], [], {}
+    for pid, text in lines:
+        for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745) (0x[0-9a-f]+)([^;}]*)', text):
+            if int(match[2], 16) != key:
+                continue
+            tokens = match[3].split()
+            if f'{option}:' not in tokens:
+                values.append(None)
+                continue
+            value = tokens[tokens.index(f'{option}:') + 1]
+            if re.fullmatch(r'-?\d+|0x[0-9a-f]+', value):
+                values.append(int(value, 0))
+            elif re.fullmatch(r'arg\d+', value):
+                holders.setdefault(pid + 1, set()).add(int(value[3:]))   # calls use slot + 1
+            else:
+                failures.append(f'proc slot {pid}: {text.strip()}')
+    for proc, arguments in holders.items():
+        for pid, text in lines:
+            for call in re.finditer(rf'\bproc_{proc} ([^;}}]*)', text):
+                tokens = call[1].split()
+                for n in arguments:
+                    token = tokens[n - 1] if n <= len(tokens) else '<end>'
+                    if re.fullmatch(r'-?\d+|0x[0-9a-f]+', token):
+                        values.append(int(token, 0))
+                    else:
+                        failures.append(f'slot {pid} passes {token} as arg{n} of proc_{proc}')
+            rest = re.sub(rf'\bproc_{proc}\b', '', text)
+            if re.search(rf'(?<![\w#]){proc}(?!\w)|(?<!\w){proc:#x}(?!\w)', rest):
+                failures.append(f'procedure {proc} named outside a call in slot {pid}: {text.strip()}')
+    return values, failures
+
+
+def _cell_gate_flags(rom):
+    values, failures = option_values(rom, 0x71BA, 't')
+    if not values:
+        failures.append('no cell gate found in the script image')
+    failures += [f'cell gate with -t {v}' for v in values if v is not None and not v & 1]
+    return failures
+
+
+def _collection_book_page_flag(rom, path=Path('gen/code.s')):
+    lines = function_lines('CollectionBook_UpdateMenu', path)
+    failures = []
+    writes = [i for i, line in enumerate(lines) if re.match(r'\w+\s+r8,', line)]
+    for i in writes:
+        source = lines[i].split(',')[1].strip()
+        if lines[i - 1] not in (f'movs {source}, #0', f'pop {{{source}}}'):
+            failures.append(f'r8 written by {lines[i]} after {lines[i - 1]}')
+        if lines[i - 1].startswith('pop') and not any(line.startswith('pop') and 'pc' in line or line.startswith('bx')
+                                                       for line in lines[i + 1:i + 4]):
+            failures.append(f'r8 restored before the end: {lines[i]}')
+    calls = [i for i, line in enumerate(lines) if line == 'bl CollectionBook_RefreshPage']
+    for i in calls:
+        if lines[i - 4:i - 1] != ['mov r5, r8', 'cmp r5, #0', lines[i - 2]] or not lines[i - 2].startswith('beq'):
+            failures.append(f'RefreshPage call not behind r8: {lines[i - 4:i]}')
+    if len(calls) != 1 or len(writes) != 2:
+        failures.append(f'{len(calls)} calls and {len(writes)} writes of r8, expected 1 and 2')
+    return failures
+
+
+CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag}
+
+
+def check(functions, names, code, rom, candidates=None):
     """Yield (group, addresses, failures) for every group."""
     by_name = {f.name: a for a, f in functions.items()}
     bodies = _bodies(functions)
-    for group, (members, tables, _, *rest) in GROUPS.items():
+    for group, (members, tables, _, *rest) in {**GROUPS, **(candidates or {})}.items():
         guards = rest[0] if rest else {}
         failures = [f'unknown function {n}' for n in members + tuple(guards) if n not in by_name]
+        if len(rest) > 1:
+            failures += [f'data check {rest[1]}: {f}' for f in CHECKS[rest[1]](rom)]
         guarded = {by_name[n]: count for n, count in guards.items() if n in by_name}
         seen = dict.fromkeys(guarded, 0)
+        pools = set()
         addresses = {by_name[n] for n in members if n in by_name}
         spans = [bodies[a] for a in addresses] + list(tables)
 
@@ -139,6 +258,8 @@ def check(functions, names, code, rom):
                 hit = target & ~1 in addresses or any(s <= target < e for s, e in tables)
                 if hit and caller in guarded:
                     seen[caller] += 1
+                    if pool := POOL.search(line):     # the reviewed load's literal pool word
+                        pools.add(int(pool[1], 16))
                 elif hit and caller not in addresses:
                     failures.append(f'{caller:08X} {functions[caller].name if caller in functions else ""}: {line.strip()}')
         failures += [f'{functions[c].name}: {n} references into the group, {guarded[c]} reviewed'
@@ -146,7 +267,7 @@ def check(functions, names, code, rom):
         for address in sorted(addresses):
             for value in (address, address | 1):
                 failures += [f'pointer word to {functions[address].name} at {w:08X}'
-                             for w in _words(rom, value) if not inside(w)]
+                             for w in _words(rom, value) if not inside(w) and w not in pools]
         for start, end in tables:
             for value in range(start, end):
                 failures += [f'pointer word to table {value:08X} at {w:08X}'
@@ -259,6 +380,18 @@ def main():
         for failure in failures:
             print('  !', failure)
         dead |= addresses
+    for group, addresses, failures in check(functions, names, code, rom, CANDIDATES):
+        if group not in CANDIDATES:
+            continue
+        print(f'candidate {group}: {len(addresses)} functions, not counted')
+        print('  ' + CANDIDATES[group][2])
+        data = [f for f in failures if f.startswith('data check')]
+        words = [f for f in failures if f.startswith('pointer word') and int(f.split()[-1], 16) >= 0x0824DAFC]
+        other = [f for f in failures if f not in data and f not in words]
+        print(f'  data check {"passes" if not data else "FAILS"}; {len(words)} words in data outside the code; '
+              f'{len(other)} other references')
+        for failure in data + other:
+            print('  !', failure)
     rows = unused_script_rows(rom)
     closure = unreachable(functions, rom, dead)
     print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '
