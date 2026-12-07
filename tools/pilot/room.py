@@ -343,6 +343,12 @@ def analyze(scene, story=None):
         rep["arrivals"].append({"box": "CD" + a.get("box", "")[-2:].upper(), "entrance": num(a.get("entrance")),
                                 "runs": a.get("proc"), "does": body_summary(procs, a.get("proc"))[:6]})
 
+    # The saved tether mode (gs[0x85c], gPlayers[0].tetherMode kept across a
+    # door): 6 while Django pulls the coffin. A script that tests it wants the
+    # coffin brought in (3254's CD22 trap, 3192's arrival from 3199).
+    rep["carry"] = [{"proc": name, "line": ln[1], "when": ln[2]}
+                    for name, ln, m in calls(procs, r"gs\[0x85c\]\s*==\s*6")]
+
     # Enemies.
     kinds = {}
     for name, ln, m in calls(procs, r"spawn_(\w+?)_by_kind\(name=(\w+), kind=(\w+)"):
@@ -433,6 +439,8 @@ def show(rep):
             out.append(f"trigger ({t['proc']}): {t['line']}")
     for a in rep["arrivals"]:
         out.append(f"arrival {a['box']} entrance {a['entrance']}: {a['runs']}")
+    for c in rep.get("carry", []):
+        out.append(f"carry: {c['proc']} tests the saved tether mode ({c['line']}): bring the coffin, pulled (mode 6)")
     if rep["enemies"]:
         out.append("enemies:")
     for e in rep["enemies"]:
