@@ -26,9 +26,15 @@
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
+//   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
+//                       at boot, or no chip (an input pin keeps the level last driven onto it)
 //   rtcrun SECONDS      the same, then the clock advances one GBA frame (280,896
 //                       cycles) per counted tick (input poll), in whole ms; as the
 //                       port's openSession({ runClock }) does
+//   solarirqs HANDLER SYNC...  record solar timer interrupts to OUTDIR/solarirqs.tsv: the HANDLER's
+//                       entry count at each SYNC function entry ("s K N F"), after which each lux
+//                       command came ("l N V"), handler entries nested in the handler ("n N PC"),
+//                       "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
 //   vblanks WAIT HANDLER  record lag VBlanks to OUTDIR/vblanks.tsv: count entries to the
 //                       VBlank wait WAIT and to the VBlank handler HANDLER (hex Thumb entries,
 //                       each observed at its first PC-relative literal load). Sparse lines:
@@ -82,6 +88,7 @@
 #include <mgba/core/serialize.h>
 #include <mgba/gba/interface.h>
 #include <mgba/internal/arm/arm.h>
+#include <mgba/internal/gba/gba.h>
 #include <mgba/internal/arm/isa-inlines.h>
 #include <mgba-util/vfs.h>
 #if __has_include(<mgba-util/image.h>)  // mGBA 0.11 (tools/mgba/build_mgba.sh): savestates match Centaur's
@@ -325,8 +332,46 @@ static void vbl_on_load(uint32_t a) {
 	}
 }
 
+// Solar timer interrupts (solarirqs HANDLER SYNC...): hardware timing the port replays.
+// The ROM loses a timer 3 interrupt whenever the timer overflows twice while interrupts
+// are masked (mostly during SoundMainRAM in the VCount handler), so its sensor handler
+// runs fewer times than the overflow count; the port has no masked time.
+#define SOL_SYNC_MAX 16
+static FILE* sol_f;
+static uint32_t sol_handler_pc, sol_handler_lit, sol_sync_pc[SOL_SYNC_MAX], sol_sync_lit[SOL_SYNC_MAX];
+static uint32_t sol_lit_lo = UINT32_MAX, sol_lit_hi;
+static int sol_nsync, sol_depth;
+static long sol_handlers, sol_syncs, sol_nested;
+static uint32_t sol_last[8];  // the last memory access of each active handler level
+static inline void sol_note(void) {
+	if (!sol_f || !sol_depth || sol_depth > 8) return;
+	uint32_t pc = cur_pc();
+	if (pc >= 0x08243D28u && pc < 0x08243E10u) sol_last[sol_depth - 1] = pc;
+}
+#define SOL_HANDLER_EXIT 0x08243DFAu  // pop {r4, r5, r6} of Solar_OnTimerInterrupt
+static void sol_on_load(uint32_t a) {
+	if (a < sol_lit_lo || a > sol_lit_hi) return;
+	if (a == sol_handler_lit && cur_pc() == sol_handler_pc) {
+		// A timer 3 interrupt taken inside the handler (IntrMain lets the serial timer nest).
+		if (sol_depth) {
+			fprintf(sol_f, "n %ld %08X\n", sol_handlers, sol_depth <= 8 ? sol_last[sol_depth - 1] : 0);
+			sol_nested++;
+		}
+		sol_depth++;
+		if (sol_depth <= 8) sol_last[sol_depth - 1] = cur_pc();
+		sol_handlers++;
+		return;
+	}
+	for (int i = 0; i < sol_nsync; i++)
+		if (a == sol_sync_lit[i] && cur_pc() == sol_sync_pc[i]) {
+			fprintf(sol_f, "s %ld %ld %d\n", sol_syncs++, sol_handlers, i);
+			return;
+		}
+}
+
 static uint32_t h_load32(struct ARMCore* c, uint32_t a, int* cc) {
 	if (vbl_f) vbl_on_load(a);
+	if (sol_f) { sol_on_load(a); sol_note(); }
 	if (fast_tick_running && a == fast_tick_address && cur_pc() == fast_tick_pc)
 		count_tick();
 	note_read(a & ~3u, 4);
@@ -334,6 +379,7 @@ static uint32_t h_load32(struct ARMCore* c, uint32_t a, int* cc) {
 	return orig.load32(c, a, cc);
 }
 static uint32_t h_load16(struct ARMCore* c, uint32_t a, int* cc) {
+	sol_note();
 	if (a == 0x04000130 && count_key_ticks && cur_pc() == key_tick_pc) {
 		tick_hits++;
 		tick_total++;
@@ -349,6 +395,7 @@ static uint32_t h_loadMultiple(struct ARMCore* c, uint32_t base, int mask, enum 
 	else if (dir & LSM_B) start = base + 4;
 	note_read(start & ~3u, 4 * n);
 	note_word(start & ~3u, n);
+	if (sol_f && sol_depth && cur_pc() == SOL_HANDLER_EXIT) sol_depth--;
 	return orig.loadMultiple(c, base, mask, dir, cc);
 }
 
@@ -359,6 +406,7 @@ static void note_store(uint32_t a, uint32_t v, int w) {
 		fprintf(stderr, "[watch] frame %u pc %08X store%d [%08X] = %08X\n", core->frameCounter(core), cur_pc(), w * 8, a, v);
 }
 static void h_store32(struct ARMCore* c, uint32_t a, int32_t v, int* cc) {
+	sol_note();
 	bool observe = observe_before_store(a & ~3u, 4);
 	note_store(a & ~3u, v, 4);
 	if (a >= 0x040000D4 && a <= 0x040000DC && draw_trace_active())
@@ -367,6 +415,7 @@ static void h_store32(struct ARMCore* c, uint32_t a, int32_t v, int* cc) {
 	if (observe) observe_after_store(cur_pc());
 }
 static void h_store16(struct ARMCore* c, uint32_t a, int16_t v, int* cc) {
+	sol_note();
 	bool observe = observe_before_store(a & ~1u, 2);
 	note_store(a & ~1u, (uint16_t)v, 2);
 	orig.store16(c, a, v, cc);
@@ -1347,7 +1396,37 @@ int main(int argc, char** argv) {
 			}
 		}
 		else if (!strcmp(cmd, "unfreeze")) nfreeze = 0;
-		else if (!strcmp(cmd, "lux")) lux = atoi(a1);
+		else if (!strcmp(cmd, "lux")) {
+			lux = atoi(a1);
+			if (sol_f) fprintf(sol_f, "l %ld %d\n", sol_handlers, lux);
+		}
+		else if (!strcmp(cmd, "rtcfault")) {
+			// A faulty clock chip, as the port's recipe field "rtcFault" (hw_set_rtc_fault).
+			struct GBA* gba = core->board;
+			if (!strcmp(a1, "status") && *a2) gba->memory.hw.rtc.control = (uint8_t)strtoul(a2, NULL, 16);
+			else if (!strcmp(a1, "absent")) gba->memory.hw.devices &= ~HW_RTC;
+			else { fprintf(stderr, "rtcfault status HEX | rtcfault absent\n"); return 1; }
+		}
+		else if (!strcmp(cmd, "solarirqs")) {
+			char path[1024], *at = line, *end;
+			uint32_t pc, lit;
+			snprintf(path, sizeof(path), "%s/solarirqs.tsv", outdir);
+			while (*at && !isspace((unsigned char)*at)) at++;
+			for (int n = 0;; n++) {
+				unsigned long entry = strtoul(at, &end, 16);
+				if (end == at) break;
+				at = end;
+				if (sol_f || n > SOL_SYNC_MAX || !first_literal((uint32_t)entry, &pc, &lit)) { n = -1; sol_nsync = -1; break; }
+				if (!n) { sol_handler_pc = pc; sol_handler_lit = lit; }
+				else { sol_sync_pc[n - 1] = pc; sol_sync_lit[n - 1] = lit; sol_nsync = n; }
+				if (lit < sol_lit_lo) sol_lit_lo = lit;
+				if (lit > sol_lit_hi) sol_lit_hi = lit;
+			}
+			if (sol_nsync < 1 || !(sol_f = fopen(path, "w"))) {
+				fprintf(stderr, "solarirqs HANDLER SYNC...: needs a literal load near each entry\n");
+				return 1;
+			}
+		}
 		else if (!strcmp(cmd, "rtc")) core->rtc.value = (int64_t) strtoll(a1, NULL, 10) * 1000;
 		else if (!strcmp(cmd, "rtcrun")) {
 			rtc_base = (int64_t) strtoll(a1, NULL, 10) * 1000;
@@ -1417,6 +1496,10 @@ int main(int argc, char** argv) {
 	if (vbl_f) {
 		fprintf(vbl_f, "end %ld %ld %ld\n", vbl_waits, vbl_handlers, tick_total);
 		if (fclose(vbl_f)) { perror("vblanks.tsv"); return 1; }
+	}
+	if (sol_f) {
+		fprintf(sol_f, "end %ld %ld %ld %ld\n", sol_syncs, sol_handlers, tick_total, sol_nested);
+		if (fclose(sol_f)) { perror("solarirqs.tsv"); return 1; }
 	}
 	if (getenv("BOKTAI3_NO_COVERAGE") || (cov.expected && cov.status != COV_COMPLETE)) {
 		core->deinit(core);

@@ -831,6 +831,11 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
                     if data.get('rom', {}).get('vblanks'))
     lines += [f'{len(lagged)} replays use the ROM\'s recorded lag VBlanks (movie `vblanks`): ' +
               (', '.join(f'`{name}` ({v["pairs"]} pairs, {v["extra"]} extra frames)' for name, v in lagged) or 'none') + '.', '']
+    solar = sorted((name, data['rom']['solarIrqs']) for name, data in measurements.items()
+                   if data.get('rom', {}).get('solarIrqs'))
+    lines += [f'{len(solar)} replays use the ROM\'s recorded solar timer interrupts (movie `solarIrqs`, '
+              'tools/portcov/solar_irqs.mjs): ' +
+              (', '.join(f'`{name}` ({v["syncs"]} syncs, {v["driven"]} handler calls)' for name, v in solar) or 'none') + '.', '']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):

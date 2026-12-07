@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 74.68% (8,838 / 11,834) of the function symbol inventory.
-- **Entered with ROM agreement:** 74.44% (8,809 / 11,834) of the function symbol inventory.
+- **Entered on the port:** 74.81% (8,853 / 11,834) of the function symbol inventory.
+- **Entered with ROM agreement:** 74.69% (8,839 / 11,834) of the function symbol inventory.
 
-The C progress inventory is 74.83% (8,838 / 11,810) entered and 74.59% (8,809 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
+The C progress inventory is 74.96% (8,853 / 11,810) entered and 74.84% (8,839 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,51 +17,49 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 64.01% (7,559 / 11,810) | +0.00 pp |
-| Additional strict agreement, staged on both engines | 10.58% (1,250 / 11,810) | +0.00 pp |
-| Entered on the port only, no strict agreement | 0.25% (29 / 11,810) | +0.00 pp |
-| **Entered on the port, all kinds** | 74.83% (8,838 / 11,810) | +0.00 pp |
+| Strict agreement in ordinary play | 64.16% (7,577 / 11,810) | +0.15 pp |
+| Additional strict agreement, staged on both engines | 10.69% (1,262 / 11,810) | +0.10 pp |
+| Entered on the port only, no strict agreement | 0.12% (14 / 11,810) | -0.13 pp |
+| **Entered on the port, all kinds** | 74.96% (8,853 / 11,810) | +0.13 pp |
 
-Equality alone, the rule before reviewed outcomes were required, would credit 74.64% (8,815 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+Equality alone, the rule before reviewed outcomes were required, would credit 74.88% (8,843 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
 ## Distance to done
 
-The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,001 (25.41%) are not agreed yet, 2,972 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 2,971 (25.16%) are not agreed yet, 2,957 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
 
 | Status | Functions | Share |
 |---|---:|---:|
-| Agreed in ordinary play | 7,559 | 64.01% |
-| Agreed, staged on both engines only | 1,250 | 10.58% |
-| Entered on the port, no agreement yet | 21 | 0.18% |
-| Not entered: needs real play | 1,310 | 11.09% |
+| Agreed in ordinary play | 7,577 | 64.16% |
+| Agreed, staged on both engines only | 1,262 | 10.69% |
+| Entered on the port, no agreement yet | 6 | 0.05% |
+| Not entered: needs real play | 1,303 | 11.03% |
 | Never called in the ROM (8 entered on the port only) | 740 | 6.27% |
 | Not entered: near a save | 485 | 4.11% |
-| Not entered: needs a peer or hardware | 377 | 3.19% |
+| Not entered: needs a peer or hardware | 369 | 3.12% |
 | Not entered: stageable | 68 | 0.58% |
 | **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 74.68% (8,838 / 11,834) | 41.33% (4,705 / 11,384) | 74.44% (8,809 / 11,834) |
-| C progress | 57.98% (6,847 / 11,810) | 74.83% (8,838 / 11,810) | 40.25% (4,753 / 11,810) | 74.59% (8,809 / 11,810) |
-
-**Under half their blocks run:** 266 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+| Function symbols | 59.35% (6,756 / 11,384) | 74.81% (8,853 / 11,834) | 41.33% (4,705 / 11,384) | 74.69% (8,839 / 11,834) |
+| C progress | 57.98% (6,847 / 11,810) | 74.96% (8,853 / 11,810) | 40.25% (4,753 / 11,810) | 74.84% (8,839 / 11,810) |
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 28 | 0.00% (0 / 28) | 0.00% (0 / 28) |
 | Engine core | 983 | 77.01% (757 / 983) | 77.01% (757 / 983) |
-| Effects and presentation | 1,634 | 72.71% (1,188 / 1,634) | 72.22% (1,180 / 1,634) |
+| Effects and presentation | 1,634 | 72.89% (1,191 / 1,634) | 72.40% (1,183 / 1,634) |
 | Field objects and hazards | 1,065 | 82.07% (874 / 1,065) | 82.07% (874 / 1,065) |
-| Menus, HUD and dialogue | 2,012 | 84.00% (1,690 / 2,012) | 83.90% (1,688 / 2,012) |
+| Menus, HUD and dialogue | 2,012 | 84.00% (1,690 / 2,012) | 84.00% (1,690 / 2,012) |
 | Minigames | 117 | 95.73% (112 / 117) | 95.73% (112 / 117) |
 | Scene actors and NPCs | 1,793 | 77.80% (1,395 / 1,793) | 77.64% (1,392 / 1,793) |
-| Link and wireless | 639 | 37.09% (237 / 639) | 35.05% (224 / 639) |
+| Link and wireless | 639 | 38.65% (247 / 639) | 38.65% (247 / 639) |
 | Monsters | 1,460 | 81.03% (1,183 / 1,460) | 80.96% (1,182 / 1,460) |
 | Bosses | 867 | 81.31% (705 / 867) | 81.31% (705 / 867) |
 | Player | 717 | 58.30% (418 / 717) | 58.30% (418 / 717) |
 | Hardware, time and save | 225 | 82.67% (186 / 225) | 81.78% (184 / 225) |
-| Libraries | 298 | 31.21% (93 / 298) | 31.21% (93 / 298) |
+| Libraries | 298 | 31.88% (95 / 298) | 31.88% (95 / 298) |
 
 ## Coverage by recipe set
 
@@ -69,19 +67,21 @@ Counts are cumulative on the C progress inventory.
 
 | Recipe set | Entered | Gain | With ROM agreement | Gain |
 |---|---:|---:|---:|---:|
-| Testbench | 39.50% (4,665 / 11,810) | +39.50 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also checkpoint and bank movies | 43.33% (5,117 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 74.83% (8,838 / 11,810) | +31.51 pp | 73.99% (8,738 / 11,810) | +73.99 pp |
+| Testbench | 39.59% (4,675 / 11,810) | +39.59 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also checkpoint and bank movies | 43.41% (5,127 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also archived Autopilot | 74.96% (8,853 / 11,810) | +31.55 pp | 74.24% (8,768 / 11,810) | +74.24 pp |
 
-999 replays. ROM evidence: 1 different, 789 match, 193 port-only, 16 unavailable.
+1008 replays. ROM evidence: 1 different, 798 match, 193 port-only, 16 unavailable.
 
-1 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
+6 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
+
+1 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): `auto/solar-sensor-midroom` (11420 syncs, 124935 handler calls).
 
 - `auto/t77-implicit-intro-control` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
 
 ## Uncredited strict intervals
 
-622 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 155 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
+629 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 155 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |
 |---|---|---|---:|---|---:|---|
@@ -100,7 +100,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/15DE` | port-only | pass | 1086 | port-only | — | — |
 | `actor/162E` | port-only | pass | 1115 | port-only | — | — |
 | `actor/1744` | port-only | pass | 1201 | port-only | — | — |
-| `actor/1745` | port-only | pass | 1210 | port-only | — | — |
+| `actor/1745` | port-only | pass | 1217 | port-only | — | — |
 | `actor/1909` | port-only | pass | 1092 | port-only | — | — |
 | `actor/1C82` | port-only | pass | 1089 | port-only | — | — |
 | `actor/1E93` | port-only | pass | 1310 | port-only | — | — |
@@ -108,7 +108,7 @@ Counts are cumulative on the C progress inventory.
 | `actor/2687` | port-only | pass | 1096 | port-only | — | — |
 | `actor/2734` | port-only | pass | 1086 | port-only | — | — |
 | `actor/286F` | port-only | pass | 1092 | port-only | — | — |
-| `actor/287D` | port-only | pass | 1125 | port-only | — | — |
+| `actor/287D` | port-only | pass | 1133 | port-only | — | — |
 | `actor/28CB` | port-only | pass | 1109 | port-only | — | — |
 | `actor/2B8C` | port-only | pass | 1239 | port-only | — | — |
 | `actor/2C8A` | port-only | pass | 1107 | port-only | — | — |
@@ -429,7 +429,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-clock-region-cancel` | play | pass | 563 | match | 1973 | no reviewed outcome |
 | `auto/lane9-clock-region-confirm` | play | pass | 573 | match | 1970 | no reviewed outcome |
 | `auto/lane9-clock-year-bounds` | play | pass | 593 | match | 2448 | no reviewed outcome |
-| `auto/lane9-data-cancel` | play | pass | 645 | match | 2062 | yes: expectedOutcome |
+| `auto/lane9-data-cancel` | play | pass | 653 | match | 2064 | yes: expectedOutcome |
 | `auto/lane9-eeprom-game-clear` | play | pass | 1305 | match | 8768 | yes: expectedOutcome |
 | `auto/lane9-eeprom-reload` | play | pass | 1232 | match | 3672 | yes: expectedOutcome |
 | `auto/lane9-eeprom-save` | play | pass | 1216 | match | 2266 | yes: outcome:Open the pause menu Save page, confirm the save and reach the success result |
@@ -445,6 +445,10 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-record-book-sealed` | play | pass | 1228 | match | 3391 | yes: expectedOutcome |
 | `auto/lane9-rfu-cancel` | play | pass | 807 | match | 2569 | yes: expectedOutcome |
 | `auto/lane9-rfu-no-adapter` | play | pass | 780 | match | 2540 | yes: expectedOutcome |
+| `auto/lane9-rtc-fault-absent` | play | pass | 464 | match | 37 | control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate) |
+| `auto/lane9-rtc-fault-absent-clock-screen` | play | pass | 577 | match | 1302 | control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate) |
+| `auto/lane9-rtc-fault-power-fail` | play | pass | 467 | match | 37 | yes: outcome:rtc-fault-v1 |
+| `auto/lane9-rtc-fault-twelve-hour` | play | pass | 467 | match | 37 | yes: outcome:rtc-fault-v1 |
 | `auto/lane9-rtc-fixed-date` | play | pass | 463 | match | 37 | no reviewed outcome |
 | `auto/lane9-solar-calibration-timeout` | play | pass | 580 | match | 1933 | no reviewed outcome |
 | `auto/lane9-solar-exposure-timestamp` | play | pass | 1129 | match | 198540 | no reviewed outcome |
@@ -460,11 +464,14 @@ Counts are cumulative on the C progress inventory.
 | `auto/lifeless-town-trinity-after-count` | play | pass | 1220 | match | 4018 | yes: outcome:lifeless-town-trinity-v1 |
 | `auto/lifeless-town-warp-circle` | staged-on-both | pass | 1116 | match | 1414 | yes: stageWitness |
 | `auto/link-connection-panel-disconnected` | staged-on-both | pass | 787 | match | 1404 | yes: stageWitness |
-| `auto/link-connection-record-panel` | staged-on-both | pass | 853 | match | 1462 | yes: outcome:staged-panels-v1 |
+| `auto/link-connection-record-panel` | staged-on-both | pass | 860 | match | 1462 | yes: outcome:staged-panels-v1 |
+| `auto/link-lobby-answer` | staged-on-both | pass | 887 | match | 1827 | yes: outcome:link-panels-v1 |
 | `auto/link-lobby-screen` | staged-on-both | pass | 769 | match | 1403 | no reviewed outcome |
+| `auto/link-record-panel-exit` | staged-on-both | pass | 879 | match | 1737 | yes: outcome:link-panels-v1 |
 | `auto/link-record-panel-no-session` | staged-on-both | pass | 763 | match | 1403 | no reviewed outcome |
 | `auto/link-score-panel` | staged-on-both | pass | 777 | match | 1404 | yes: stageWitness |
-| `auto/link-session-record-menu` | staged-on-both | pass | 908 | match | 1716 | yes: expectedOutcome |
+| `auto/link-score-panel-session` | staged-on-both | pass | 869 | match | 1650 | yes: outcome:link-panels-v1 |
+| `auto/link-session-record-menu` | staged-on-both | pass | 915 | match | 1716 | yes: expectedOutcome |
 | `auto/link-text-sequence` | staged-on-both | pass | 763 | match | 1403 | yes: outcome:staged-panels-v1 |
 | `auto/lost-paradise-carmilla-meeting` | play | pass | 1188 | match | 4751 | yes: outcome:lost-paradise-carmilla-v1 |
 | `auto/lost-paradise-move-sequence` | staged-on-both | pass | 1306 | match | 1806 | yes: stageWitness |
@@ -504,6 +511,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-ancient-tree-coffin` | staged-on-both | pass | 1510 | match | 4855 | yes: expectedOutcome |
 | `auto/pilot-ancient-tree-earth-armor` | play | pass | 1340 | match | 3980 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-axe-3998-fight` | play | pass | 2750 | match | 33331 | yes: outcome:portcov-v3 |
+| `auto/pilot-continuous` | play | pass | 3764 | match | 195663 | yes: expectedOutcome |
 | `auto/pilot-dark-castle-cloud-armor` | staged-on-both | pass | 1355 | match | 3362 | yes: outcome:Cloud Armor approach and wind counters at full player life |
 | `auto/pilot-dark-castle-dual-armor` | staged-on-both | pass | 1348 | match | 3359 | yes: outcome:Dual Armor counters preserve banked player life |
 | `auto/pilot-ghost-3911-fight` | play | pass | 1655 | match | 6824 | yes: outcome:portcov-v3 |
@@ -657,13 +665,14 @@ Counts are cumulative on the C progress inventory.
 | `auto/sealed-prison-advance-story` | staged-on-both | pass | 1023 | match | 1730 | yes: stageWitness |
 | `auto/sealed-prison-otenko-arrival` | staged-on-both | pass | 1095 | match | 1903 | yes: stageWitness |
 | `auto/sealed-prison-outcome` | play | pass | 1051 | match | 1841 | yes: outcome:Continue into Sealed Prison |
-| `auto/serial-link-handshake-panel` | staged-on-both | pass | 815 | match | 1805 | no reviewed outcome |
+| `auto/serial-link-handshake-panel` | staged-on-both | pass | 823 | match | 1808 | no reviewed outcome |
 | `auto/shop-1929-equipment-trade` | play | pass | 1403 | match | 2042 | yes: conformance:shop-equipment |
 | `auto/skeleton-3232-revival` | play | pass | 1575 | match | 4274 | yes: conformance:skeleton-revival |
 | `auto/smith-forge-result-menu` | staged-on-both | pass | 1423 | match | 3142 | yes: stageWitness |
 | `auto/soft-reset-after-game-over` | play | pass | 1090 | match | 11207 | control: outcome also holds in the load-only control (no input after the load) |
 | `auto/solar-bank-deposit` | play | pass | 1265 | match | 2468 | yes: outcome:solar-bank-v1 |
 | `auto/solar-bank-withdrawal` | play | pass | 1265 | match | 2931 | yes: outcome:solar-bank-v1 |
+| `auto/solar-sensor-midroom` | staged-on-both | pass | 1336 | match | 5907 | yes: outcome:solar-sensor-v1 |
 | `auto/sound-test-menu` | staged-on-both | pass | 795 | match | 1722 | yes: stageWitness |
 | `auto/sound-test-previous-play` | staged-on-both | pass | 794 | match | 1740 | yes: outcome:staged-sound-test-v1 |
 | `auto/stage-result-panel` | staged-on-both | pass | 857 | match | 1745 | yes: stageWitness |
@@ -915,7 +924,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/15DE` | staged-on-both | pass | 1083 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/162E` | staged-on-both | pass | 1112 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/1744` | staged-on-both | pass | 1184 | match | 2317 | yes: outcome:staged-room-v1 |
-| `staged/1745` | staged-on-both | pass | 1207 | match | 2298 | yes: outcome:staged-scene-v1 |
+| `staged/1745` | staged-on-both | pass | 1214 | match | 2298 | yes: outcome:staged-scene-v1 |
 | `staged/1909` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/1C82` | staged-on-both | pass | 1086 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/1E93` | staged-on-both | pass | 1305 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -923,7 +932,7 @@ Counts are cumulative on the C progress inventory.
 | `staged/2687` | staged-on-both | pass | 1093 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/2734` | staged-on-both | pass | 1083 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/286F` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
-| `staged/287D` | staged-on-both | pass | 1122 | match | 2321 | yes: outcome:staged-task-v1 |
+| `staged/287D` | staged-on-both | pass | 1130 | match | 2324 | yes: outcome:staged-task-v1 |
 | `staged/28CB` | staged-on-both | pass | 1106 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/2B8C` | staged-on-both | pass | 1236 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/2C8A` | staged-on-both | pass | 1104 | match | 2373 | yes: outcome:staged-task-v1 |

@@ -1,0 +1,7 @@
+{
+  "save": {"checkpoint": "0086", "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
+  "keyRuns": [[0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 200], [1, 2], [0, 66]],
+  "tickKeyRuns": [[0, 942], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 135], [1, 6], [0, 195], [1, 2], [0, 65]],
+  "commands": [{"afterTick": 1400, "op": "callproc", "procedure": 6339}, {"afterTick": 1400, "op": "callproc", "procedure": 6342}],
+  "outcome": {"observer": "link-panels-v1", "name": "Procedures 6339 and 6342 open the link score panel on a session; the score transfers and A asks the session for the handshake", "samples": [{"tick": 1400, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 0, "lobbyUpdate": 0, "saveMenu": 0, "saveMenuUpdate": 0, "sessionState": 0, "readyPhase": 0, "menuEvent": 0, "menuChoice": 0, "acknowledgeActive": 0}, {"tick": 1401, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 0, "lobbyUpdate": 0, "saveMenu": 1, "saveMenuUpdate": 135333457, "sessionState": 1, "readyPhase": 0, "menuEvent": 0, "menuChoice": 0, "acknowledgeActive": 0}, {"tick": 1650, "scene": 6595, "recordPanel": 0, "recordPanelUpdate": 0, "lobby": 0, "lobbyUpdate": 0, "saveMenu": 1, "saveMenuUpdate": 135332233, "sessionState": 3, "readyPhase": 0, "menuEvent": 0, "menuChoice": 0, "acknowledgeActive": 1}]}
+}

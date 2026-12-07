@@ -22,9 +22,9 @@ uint32_t sub_08249498(uint32_t a, uint32_t b) { return b ? a % b : 0; }  /* __um
 uint32_t umul3232H32(uint32_t a, uint32_t b) { return (uint32_t)(((uint64_t)a * b) >> 32); }
 
 /* librfu Callback_Dummy_M/S/ID: bx r2, bx r1, bx r0. */
-void sub_0824538C(int command, int error, void (*callback)(int, int)) { callback(command, error); }
-void sub_08245390(uint16_t command, void (*callback)(uint16_t)) { callback(command); }
-void sub_08245394(void (*callback)(void)) { callback(); }
+void Callback_Dummy_M(int command, int error, void (*callback)(int, int)) { callback(command, error); }
+void Callback_Dummy_S(uint16_t command, void (*callback)(uint16_t)) { callback(command); }
+void Callback_Dummy_ID(void (*callback)(void)) { callback(); }
 
 /* agbcc expands abs() inline as a builtin; the port builds with -fno-builtin, so
  * the C library function has to exist (wraps like the GBA's neg for INT_MIN). */

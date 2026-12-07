@@ -1,0 +1,10 @@
+{
+  "save": {"checkpoint": "0086", "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
+  "time": "2008-02-28T23:59:59Z",
+  "rtcFault": {"status": 128},
+  "initialSolar": 100,
+  "keyRuns": [[0, 45]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "outcome": {"observer": "rtc-fault-v1", "samples": [{"tick": 0, "scene": 0, "sunClockDate": 537395969, "sunClockHour": 0, "sunClockMinute": 0, "sunClockFallback": 0}, {"tick": 37, "scene": 0, "sunClockDate": 537395752, "sunClockHour": 23, "sunClockMinute": 59, "sunClockFallback": 0}]},
+  "vblanks": {"recorded": "tools/portcov/vblanks.mjs", "waits": [[0, 69], [4, 80], [9, 91]]}
+}

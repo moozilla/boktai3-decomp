@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 34 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 36 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -524,6 +524,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-differences-3_2026-12-06.md](../notes/port-differences-3_2026-12-06.md) | Port versus ROM differences, part 3 (wild pointers), 2026-12-06 | #port #coverage #bios | 16 |
 | [notes/port-differences-4_2026-12-06.md](../notes/port-differences-4_2026-12-06.md) | Port versus ROM differences, part 4 (ARM arithmetic, clock), 2026-12-06 | #port #coverage #bios #rtc | 13 |
 | [notes/port-differences-5_2026-12-06.md](../notes/port-differences-5_2026-12-06.md) | Port versus ROM differences, part 5 (lag VBlanks, conversions, layouts), 2026-12-06 | #port #coverage #timing #layout | 11 |
+| [notes/port-differences-6_2026-12-06.md](../notes/port-differences-6_2026-12-06.md) | Port versus ROM differences, part 6 (sun sensor, RTC faults, link panels, lag scan), 2026-12-06 | #port #coverage #timing #solar #rtc #link | 17 |
 | [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
