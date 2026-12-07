@@ -17,15 +17,40 @@ the game default that `Settings_LoadOrInitializeDefaults` writes). No life, ener
 weapon, position or flag byte is changed. The old pilot (`prepareBattery`) wrote 230 so the
 boot skipped the sensor calibration screen.
 
-On the raw battery the game shows `SolarCalibration_Update` at boot; the pilot's menu step
-confirms it with A, and `Solar_CaptureBaseline` stores `measurement - 2`. The pilot's fixed
-sensor reading is 232 (`lux` in `tools/autopilot/lib/rom.mjs`), so the calibrated baseline is
-230, the same value the edit wrote. After Continue the game state is the same as with the
-edit; what differs is the boot prefix (one more menu, so different frame counts from power-on
-to Continue).
+### What the edit really changed (measured)
 
-So no recipe needs an item, weapon or another bank save: every one can be re-taken on its own
-raw bank battery, and only timing can differ.
+The comment in `tools/pilot/pilot.mjs` said the raw battery's boot screens set the baseline.
+They do not. Probed on bank 0023 (`build/battery/probe-boot.mjs`, not committed):
+
+| Battery | Boot menus before the title | `solarBaseline` in the field |
+|---|---|---:|
+| raw bank (`FF FF FF FE`) | logo notices, title, Continue (field at frame 1,014) | -2 |
+| edited (`00 00 00 E6`) | sensor calibration, date, region, then the same (field at frame 1,760) | 230 |
+
+The raw header is a valid, checksummed one whose baseline is -2 (the player never calibrated),
+so the boot shows no setup screens and keeps -2. The edited header fails its check
+(`Save_ReadHeader` returns 0, the bytes changed without the checksum), so the boot runs the
+first-boot setup: calibration (which stores `measurement - 2` = 230 with the fixed sensor
+reading 232), date and region. `gRandomIndex` is 156 at the first field frame either way.
+
+With baseline -2, `Solar_GetIntensity` returns 0 for every sensor reading (`now > limit`):
+**on the raw battery there is no sunlight at all**. The earlier raw takes (Dark Fang, armor
+breaks, Vanargand) never needed it; every take here that lures a boss through sunlight,
+fires the Gun Del Sol at charge or uses Solar Trance does. A first raw take of
+`hresvelgr-defeat` passed the first gust and failed the skylight; `sabata-defeat` failed the
+sunlit lunge (20 damage).
+
+The ordinary fix is what a player with a sensor does: calibrate from the title screen.
+Title entry 1 is Options (`src/ui/title/options.c`); its first entry, Solar Sensor Settings,
+opens `SolarCalibration_Update`; A captures the reading and writes the header
+(`Save_WriteHeader`); B returns to the title, then Continue. The baseline is then 230, the
+same value the edit wrote, by play. `Pilot.calibrateSensor()` does this, and a segment with
+`calibrateSensor: true` (with `rawBattery: true`) has `continueSave` run it first (additive:
+`openPilot({ calibrateSensor })`, passed by `run.mjs`). Measured: field at frame 1,263,
+baseline 230.
+
+So no recipe needs an item, weapon, position or another bank save: every one can be
+re-taken on its own raw bank battery with a title-screen calibration.
 
 ## Inventory: staged-only functions resting on the edited recipes
 
