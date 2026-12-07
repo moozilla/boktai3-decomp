@@ -760,6 +760,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-frontier-6_2026-12-06.md](../notes/staged-frontier-6_2026-12-06.md) | Coverage frontier by expected gain, sixth staged pass, 2026-12-06 | #port #coverage #scripts #bosses | 8 |
 | [notes/staged-frontier-7_2026-12-06.md](../notes/staged-frontier-7_2026-12-06.md) | Coverage frontier, seventh staged pass: the entered-without-agreement group, 2026-12-06 | #port #coverage #scripts #audio | 10 |
 | [notes/staged-frontier-8_2026-12-06.md](../notes/staged-frontier-8_2026-12-06.md) | Staged frontier, pass 8 (2026-12-06) | *#scene #particles* | 9 |
+| [notes/staged-frontier-9_2026-12-06.md](../notes/staged-frontier-9_2026-12-06.md) | Staged frontier, pass 9 (2026-12-06) | *#scene #menu* | 9 |
 | [notes/staged-frontier_2026-12-06.md](../notes/staged-frontier_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, 2026-12-06 | #port #coverage #scripts #ubfix | 11 |
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |
