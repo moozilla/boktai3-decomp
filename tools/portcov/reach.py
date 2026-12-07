@@ -227,7 +227,7 @@ def ledger(path=Path('coverage/ledger.tsv')):
         return {int(r['address'], 16): r for r in csv.DictReader(source, delimiter='\t')}
 
 
-def classify(functions, graph, ledger_rows, proven_groups, dead_rows=()):
+def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=None):
     """{address: (class, detail)} for every C progress function without agreement.
 
     dead_rows: (start, end, reason) of data rows a rule proves the game never selects."""
@@ -263,7 +263,7 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=()):
         elif address not in solo:
             result[address] = ('link', 'only through link code: ' + _hop(graph, reach, address))
         elif address not in by_code:
-            result[address] = ('data-selected', _data_detail(graph, reach, address))
+            result[address] = ('data-selected', _data_detail(graph, reach, address, tables or Tables()))
         else:
             result[address] = ('code-reachable', _hop(graph, by_code, address))
     return result
@@ -289,14 +289,42 @@ def _hop(graph, reach, address):
     return f'{kind} from {caller:08X} {graph.names.get(caller, "")}'
 
 
-def _data_detail(graph, reach, address):
-    # The data words of the first function on its path that only data keeps alive.
-    a = address
-    while reach.get(a):
-        a = reach[a][0]
+def entry_of(reach, address):
+    """The first function on address's shortest path from the roots (a data-held root)."""
+    while reach.get(address):
+        address = reach[address][0]
+    return address
+
+
+class Tables:
+    """Names data words by the gen/data.s label that holds them, and registry rows by key."""
+    def __init__(self, path=Path('gen/data.s'), rom=b''):
+        self.starts, self.labels = [], []
+        if path.exists():
+            for line in path.read_text().splitlines():
+                if match := re.match(r'^(\w+):$', line):
+                    if m := ADDRESS.search(match[1]):
+                        self.starts.append(int(m[1], 16))
+                        self.labels.append(match[1])
+        import dead_code
+        self.registry = {row: key for row, key, _ in dead_code.registry_rows(rom)} if rom else {}
+
+    def name(self, location):
+        row = location - (location - 0x08603300) % 8
+        if row in self.registry:
+            return f'registry key {self.registry[row]:04X}'
+        i = bisect_right(self.starts, location) - 1
+        if i < 0:
+            return f'{location:08X}'
+        offset = location - self.starts[i]
+        return self.labels[i] + (f'[{offset // 4}]' if offset % 4 == 0 else f'+{offset:#x}')
+
+
+def _data_detail(graph, reach, address, tables):
+    a = entry_of(reach, address)
     where = sorted(graph.data_refs.get(a, ()))
-    shown = ' '.join(f'{w:08X}' for w in where[:4]) + (' ...' if len(where) > 4 else '')
-    return f'via {a:08X} {graph.names.get(a, "")} held at {shown}'
+    shown = ' '.join(tables.name(w) for w in where[:4]) + (' ...' if len(where) > 4 else '')
+    return f'via {a:08X} {graph.names.get(a, "")} in {shown}'
 
 
 def components(graph, members):
@@ -348,7 +376,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     functions, graph, proven, dead_rows = load()
     rows = ledger()
-    result = classify(functions, graph, rows, proven, dead_rows)
+    tables = Tables(rom=graph.rom)
+    result = classify(functions, graph, rows, proven, dead_rows, tables)
     counts = Counter(kind for kind, _ in result.values())
     print(f'{len(result)} functions in the C progress inventory without ROM agreement')
     for kind, n in counts.most_common():
@@ -363,6 +392,17 @@ def main(argv=None):
             for group in components(graph, members):
                 print(f'  {len(group):4d}  ' + ', '.join(functions[a].name for a in group[:6])
                       + (' ...' if len(group) > 6 else ''))
+    if args.groups:
+        # Which tables hold the only references: what a data-value proof would have to bound.
+        held = Counter()
+        for address, (kind, detail) in result.items():
+            if kind == 'data-selected':
+                for name in set(re.findall(r'(registry key \w+|\w+)(?:\[\d+\]|\+0x\w+)?(?: |$)',
+                                           detail.split(' in ', 1)[1])):
+                    held[name] += 1
+        print(f'\ndata-selected: tables holding the only references, by functions behind them')
+        for name, n in held.most_common(40):
+            print(f'  {n:4d}  {name}')
     if args.tsv:
         with open(args.tsv, 'w') as out:
             out.write('address\tfunction\tcategory\tunit\tclass\tdetail\n')
