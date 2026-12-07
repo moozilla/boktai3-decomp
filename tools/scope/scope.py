@@ -7367,9 +7367,10 @@ def cmd_hoist(src, func, env):
                     print(f"    giv    line {lines.get(g['insn'], '?'):>4}  insn {g['insn']:>5}  {g['verdict']}"
                           + (f" ({g['detail']})" if g["detail"] else ""))
                 traced = {u for u, c in cands.items() if c["move"]}
+                folded = {u for (q, _), sets in merged.items() if q == i for u, _, _ in sets}
                 for mv in lp["movables"]:
-                    if mv["insn"] in traced:
-                        continue  # printed below with the trace's numbers
+                    if mv["insn"] in traced or mv["insn"] in folded or {"done", "matches"} <= set(mv["flags"]):
+                        continue  # printed below with the trace's numbers, or folded into an equal set
                     name = names.get(mv["regno"], "")
                     test = ""
                     if mv["savings"] is not None and lp["insns"]:
