@@ -73,10 +73,11 @@ a real console.
 | D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
 | D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
-| D9 | `SpreadShot_Create` and 962 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
-| D10 | `Engine_SoftResetFromScript` and 192 more script commands | 08227D64 | script commands no script uses (58 more functions; 299 staged-only credits) | no | none |
+| D9 | `SpreadShot_Create` and 956 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
+| D10 | `Engine_SoftResetFromScript` and 192 more script commands | 08227D64 | script commands no script uses (58 more functions; 300 staged-only credits) | no | none |
 | D11 | `CollectionBook_RefreshPage` | 08213508 | dead call (page-changed flag always 0) | no | none |
-| D12 | `PassageBarrier_InitializeFromScript` | 080506CC | unused cell gate kinds (5 functions) | no (inferred) | none |
+| D12 | `PassageBarrier_InitializeFromScript` | 080506CC | unused cell gate kinds (5 functions; candidate, not counted) | no (inferred) | none |
+| D13 | `Player_UpdateChargedBurst` | 08144408 | unused player sequence 16 (13 functions: the charged burst) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -557,7 +558,7 @@ calls and the one Health burst call are the only references from outside the gro
 table words for entries 10 and 12-14 name its functions); the item-id bound is **inferred** from
 the script image and the data above. Source: `notes/staged-frontier-10_2026-12-07.md`.
 
-### D9. `SpreadShot_Create` (08125928) and 965 more: functions no reference chain reaches
+### D9. `SpreadShot_Create` (08125928) and 956 more: functions no reference chain reaches
 
 D3 counted functions with no caller; this extends it to everything only dead code reaches.
 `tools/portcov/reach.py` builds a reference graph from the ROM: every `b`/`bl` and code address
@@ -572,16 +573,20 @@ inside a C function's body is instruction bytes (a literal load reads aligned wo
 data word pointing into the middle of a C function is no entry (agbcc emits one entry per
 function and keeps its jump tables in the body); both are counted for library and INCLUDE_ASM
 code. A word wholly inside a PCM sample body or a terrain LZ77 stream is not a reference (the
-resource rule, see D12). The 966 C functions without ROM agreement that this finds are whole
+resource rule, see D12), unless an aligned word anywhere else in the ROM points into or at that
+body (then the body counts as data). The 957 C functions without ROM agreement that this finds are whole
 effect pools (`SpreadShot_Create`, the fragment and slash pools, the red-pulse palette effect),
 69 link session functions (the largest group), the single-precision soft-float routines
 (`__addsf3` ... and `__cmpdf2`, `__truncdfsf2`, `__extendsfdf2`, `__make_dp`; double precision is
 live), debug nudges (`Vanargand_UpdatePartDebugControls`), the wireless uni-packet path and more.
 None is outside the C inventory. **Verified** as a rule: `dead_code.proven()` recomputes the set
 on every ledger build and fails if an independent decode of every live body's bytes (Thumb at
-every halfword, ARM at every word) finds a branch, call or pc-relative address into it, if a
-function's mode disagrees with its C file's compiler, or if the game ran a member in ordinary
-play (none did). Source: `notes/unreachable_2026-12-07.md`, `notes/audit-reach_2026-12-07.md`.
+every halfword, ARM at every word; unlisted functions by their declaration or bytes; the header
+skipped) finds a branch, call or pc-relative address into it, if a function's mode disagrees with
+its C file's compiler, if the game ran a member in ordinary play, or if the ROM entered a member in
+a staged recipe (none did). Counts from one run of `reach.py` on branch `claude/wk-dead3` (base
+`54ed80daea`). Source: `notes/unreachable_2026-12-07.md`, `notes/audit-reach_2026-12-07.md`,
+`notes/audit-reach-2_2026-12-07.md`.
 
 ### D10. `Engine_SoftResetFromScript` (08227D64): 193 script commands no script uses
 
@@ -592,15 +597,17 @@ only reader). Decoding every instruction of every procedure of the script image 
 (`Script_RunMainBlock`), nested blocks
 and expressions included, finds every `chara`/`command` key to be a constant, 532 keys used and
 190 never used, and 3 native commands never used (`eval` 64C0, 0BB3, `map` C091). A row nothing
-selects is not a root, which leaves 60 more C functions without agreement unreachable
+selects is not a root, which leaves 58 more C functions without agreement unreachable
 (`Engine_SoftResetFromScript`, `Password_DecodeWordList`, the orbit background camera hold and
 release, `Actor_CreateControllerFromScript`, `ScriptActor_StartAimSequenceFromScript` and the
-directional sprite effect under it, ...). It also covers 299 functions that the ledger credits
+directional sprite effect under it, ...). It also covers 300 functions that the ledger credits
 as "staged on both engines": those staged recipes call script commands that no shipped script
 contains, so their agreement is real but the game itself never runs them. **Verified** as a
 rule: `dead_code.unused_script_rows()` rescans the image on every ledger build and fails on a
 key that is not a constant; `dead_code.proven()` fails if a function run in ordinary play needs a
-row it calls unused (none does). It assumes the gcx image is the only bytecode the VM runs, as D1, D6
+row it calls unused (none does), or if a function the ROM entered in a staged recipe is
+unreachable even with every row a root. (Counts as of `claude/wk-dead3`: 58 and 300; at
+`54ed80daea` they were 60 and 319, the difference being the checked resource rule.) It assumes the gcx image is the only bytecode the VM runs, as D1, D6
 and D8 do. Source: `notes/unreachable_2026-12-07.md`.
 
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
@@ -614,6 +621,13 @@ refresh" (data check `collection_book_page_flag`: the two writes of r8, the one 
 Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
 
 ### D12. `PassageBarrier_InitializeFromScript` (080506CC): cell gates only ever use the passage update
+
+**Demoted to a candidate** (`dead_code.CANDIDATES`, checked and printed, not counted) by the second
+audit (`notes/audit-reach-2_2026-12-07.md`): the script data check below still holds, but the
+checked resource rule no longer excludes every body holding `UpdateForcedDirection`'s address (a
+body some other word points into stays data), and 6 windows in decompressed terrain entries
+(byte grids) count as roots. Missing: a tool check that decompressed AE6C output is read only as
+grid bytes. The text below is the original argument.
 
 The gate's update is `UpdatePassageBarrier` when bit 0 of its `-t` value is set (default 9),
 `UpdateForcedDirection` when bit 1 is, and `UpdateConditionalBarrier` otherwise. The only
@@ -631,6 +645,27 @@ every entry first (all 528 are LZ77 streams), that no known pointer points into 
 bytes, and scanning every decompressed LZ77 entry as data instead.
 Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`,
 `notes/audit-reach_2026-12-07.md`.
+
+### D13. `Player_UpdateChargedBurst` (08144408): player sequence 16 is never entered
+
+The three player movement updates (`Player_UpdateActionModeMovement`,
+`Player_UpdateInteractionMovement`, `Player_UpdateLinkModeMovement`) run
+`TABLE[player->tetherMode]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
+`Player_UpdateChargedBurst` in the first and third (null in the second); it creates the charged
+burst effect (`ChargedBurst_Create` and its eleven callbacks and helpers). No code ever sets
+`tetherMode` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
+`Player_SetTetherMode` pass constants 0-15 and 17-38 (one passes the result of
+`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `tetherMode` itself), and the
+direct stores (`Countdown_Tick`, `TetherActor_Tick`, the dark generator, the link movement code,
+...) store 0, 1, 4, 36 or 37. So the burst never appears on hardware; the effect looks like a cut
+attack (the tables keep its row). **Verified** by `tools/portcov/dead_code.py` group "player
+charged burst sequence" (data check `player_sequence_16`): `field_accesses()` tracks constants and
+base offsets through every function of `gen/code.s` (joined at labels, forgotten at loop heads)
+and lists every store that overlaps the byte, every setter call and every place the field's
+address is handed on; the tables must be indexed only by that byte. Three word stores at offset
+0x454 are to other structures (`MessageMenu`, `Bee`, `PlayStatsScreen`, by the matched C's types).
+Limits: an address computed in another function and passed in without the field's own offset, or
+copied through a loop, is not tracked. Source: `notes/unreachable_2026-12-07.md` (wk-dead3).
 
 ## Logic bugs
 
