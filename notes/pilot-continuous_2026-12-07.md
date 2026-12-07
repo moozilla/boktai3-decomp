@@ -94,7 +94,7 @@ What the code says (`src/objects/coffin/tether_actor.c`,
 * **Left alone**, the coffin's own counter (`currentValue`, 1200 frames) runs down; at 0 it
   reloads and the coffin crawls toward its home (states 3 and 4). Fights with the coffin down must
   be short. The test that starts this counter compares the coffin's x with its home's z
-  (docs/BUGS.md L5).
+  (docs/BUGS.md L7).
 
 **The 3232 "drop" was not the slope.** The previous lane's trace stopped at the coffin coming
 loose on the way down from y 768 to 512 with the grip at 278. A per-frame trace

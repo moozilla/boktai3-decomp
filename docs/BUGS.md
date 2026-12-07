@@ -77,12 +77,9 @@ a real console.
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
 | L4 | `SlidingDoors_ScriptDeactivate` (with scene 3141's scripts) | 0801E820 | logic (release lost before a scheduled raise) | yes (verified, two ordinary-play movies) | puzzle skip: the 3141 weight switch needs no weight |
-<<<<<<< HEAD
 | L5 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
-=======
-| L5 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
->>>>>>> origin/claude/wk-pilot-h
+| L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 
 ## Undefined return values
 
@@ -601,7 +598,6 @@ nothing happens.
   off on the next frame.
 * **Reachable.** Yes. **Potential.** Skips the weight puzzle; no other effect seen.
 
-<<<<<<< HEAD
 ### L5. `Solar_OnTimerInterrupt` (08243D28): the sensor handler interrupts itself
 
 * **Code.** The timer 3 handler clocks the light sensor once per call: it writes the GPIO
@@ -635,8 +631,7 @@ nothing happens.
 * **Trigger.** Eat an ice pop while life is below its maximum (use condition 2).
 * **Reachable.** Yes: `pilot-white-forest-garigari-soda` (notes/staged-frontier-11_2026-12-07.md).
   **Potential.** None: cosmetic, the bag holds the second draw.
-=======
-### L5. `TetherActor_UpdateFollowingState` (0804BB30): the coffin's distance from home compares x with z
+### L7. `TetherActor_UpdateFollowingState` (0804BB30): the coffin's distance from home compares x with z
 
 * **Code.** A coffin that a script has just placed or reset (`TetherActor_ResetInteraction`
   sets `interactionReset`) has a home point (`interactionTarget`, from the script's keyword
@@ -654,7 +649,6 @@ nothing happens.
   pilot; `tools/pilot/tactics/carry.mjs`): pull it, let go, and watch `currentValue`.
 * **Reachable.** Yes. **Potential.** Low: a coffin dragged north or south from a home on the
   x = z diagonal could be left indefinitely without crawling home; elsewhere it starts early.
->>>>>>> origin/claude/wk-pilot-h
 
 ## Checked, not bugs
 
