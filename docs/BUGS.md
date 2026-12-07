@@ -644,11 +644,11 @@ entries (1134, 1136 at +715; 1189 +47C; 6E25 +2C4; 8B33 +25C; D25F +244). The ne
 `dead_code.terrain_data_failures()` follows every value derived from the unpacked copy through
 `gen/code.s` (the result of `Terrain_UnpackHPResource`, and every load of the terrain map's four
 fields +4/+0xC/+0x10/+0x14 through `gTerrainMap`, each tagged with its section; context-sensitive
-across calls, loops to a fixpoint, stack slots tracked) and reports a word from the copy that is
-called, branched to, passed to an indirect call, handed to code outside `gen/code.s` or stored to
-memory, and a pointer into the copy that is stored. It follows 526 functions; no use touches the
-nav section (57 sites touch grid and paths: route structures keep path pointers, callbacks get grid
-values). One site is cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
+across calls, loops to a fixpoint, stack slots and stack-passed arguments tracked) and reports a
+word from the copy that is called, branched to, passed to an indirect call, handed to code outside
+`gen/code.s` or stored to memory, and a pointer into the copy that is stored. It follows 581
+functions; no use touches the nav section (81 sites touch grid, paths and boxes: route structures
+keep path pointers, callbacks get grid values). One site is cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
 `gTerrainMap->traps[i].serial`, which the tracker sees as a map load with an unbounded index).
 `dead_code.py` prints each window, its section and whether that section is clean. Still missing,
 so not counted: (1) the section attribution assumes no reader of the grid, boxes or paths runs

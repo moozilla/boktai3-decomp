@@ -229,12 +229,13 @@ ARM in functions.csv, and with it `dead_code.proven()` failed its call recheck (
 `gen/code.s` that follows every value derived from the unpacked AE6C copy (the result of
 `Terrain_UnpackHPResource`; loads of the terrain map's fields +4/+0xC/+0x10/+0x14 through
 `gTerrainMap` 0x030052F4, tagged grid/boxes/paths/nav), with label joins to a fixpoint, stack
-slots, `cmp rX, #0; beq` zeroing, call-veneer detection and `gen/code.s` continuation pieces merged
+slots (and stack-passed arguments: a caller's tagged slots reach every stack load of the callee),
+`cmp rX, #0; beq` zeroing, call-veneer detection and `gen/code.s` continuation pieces merged
 (`sub_08124240` is the tail of SpreadShot_ResolveTerrain). It fails on a terrain word that is
-called, branched to, passed to an indirect call or to code outside `gen/code.s`, stored to memory,
-or a terrain pointer stored outside the setters. Result: 526 functions followed, 57 sites in the
-grid and paths sections (route structures keep path pointers; 28 callbacks get grid values), none
-in the nav section; one site cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
+called, branched to, passed to an indirect call (in r0-r3 or on the stack) or to code outside
+`gen/code.s`, stored to memory, or a terrain pointer stored outside the setters, and on a function
+that does not converge. Result: 581 functions followed, 81 sites in the grid, paths and boxes
+sections (route structures keep path pointers; callbacks get grid values), none in the nav section; one site cleared by hand from the C types (`Trap_UpdateProbeContacts` stores
 `gTerrainMap->traps[i].serial`). All 6 decompressed windows of `PassageBarrier_UpdateForcedDirection`
 lie in nav-mesh sections (`terrain_windows()`, printed by `dead_code.py` as "clean"). Not
 promoted, because (a) section attribution assumes no grid/box/path reader runs past its section

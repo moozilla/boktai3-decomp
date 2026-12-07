@@ -308,6 +308,12 @@ class TerrainDataTests(unittest.TestCase):
     def test_a_word_spilled_to_the_stack_and_called_fails(self):
         self.assertTrue(self.failures('str r0, [sp, #4]\n ldr r3, [sp, #4]\n bl Veneer'))
 
+    def test_a_word_passed_on_the_stack_and_called_fails(self):
+        # The fifth argument: the caller stores it at sp+0, the callee loads it from its frame.
+        callee = {'Callee': lines('push {r4, lr}\n ldr r3, [sp, #8]\n movs r0, #0\n bl Veneer\n pop {r4}\n pop {r0}\n bx r0')}
+        found = self.failures('str r0, [sp]\n movs r0, #0\n movs r1, #0\n bl Callee', callee)
+        self.assertIn('Callee', [text.split(':')[0] for _, text in found])
+
     def test_a_grid_word_is_its_own_section(self):
         found = self.failures('ldr r0, [r1, #4]\n ldr r0, [r0]\n str r0, [r2]')
         self.assertEqual([s for s, _ in found], [['grid']])

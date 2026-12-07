@@ -1165,7 +1165,9 @@ def _terrain_function(function, lines, entry, call, veneers, failures):
     position = {line[:-1]: i for i, line in enumerate(lines) if line.endswith(':')}
     at_label = {}
     exits = set()
-    for _ in range(50):
+    incoming_stack = set(entry.get('stack', ()))
+    entry = {r: t for r, t in entry.items() if r != 'stack'}
+    for passes in range(200):
         changed = False
         state = ({r: set(t) for r, t in entry.items()}, {})
         live, compared = True, None
@@ -1259,10 +1261,13 @@ def _terrain_function(function, lines, entry, call, veneers, failures):
                 if callee in veneers and _sections(named(veneers[callee])):
                     fail(f'calls a terrain value through {veneers[callee]}', named(veneers[callee]))
                 if callee in veneers:
-                    passed = set().union(*(named(r) for r in ('r0', 'r1', 'r2', 'r3') if r != veneers[callee]))
+                    passed = set().union(*(named(r) for r in ('r0', 'r1', 'r2', 'r3') if r != veneers[callee]),
+                                         *(t for t in slots.values()))
                     if passed - {'G'}:
                         fail('passes a terrain value to an indirect call', passed)
                 passed = {r: named(r) for r in ('r0', 'r1', 'r2', 'r3') if named(r)}
+                if stacked := set().union(*slots.values()) - {'G'} if slots else set():
+                    passed['stack'] = stacked       # arguments past the fourth go on the stack
                 for r in ('r0', 'r1', 'r2', 'r3', 'lr'):
                     regs.pop(r, None)
                 if callee not in veneers:
@@ -1305,8 +1310,9 @@ def _terrain_function(function, lines, entry, call, veneers, failures):
                     k = None if index and not index.startswith('#') else \
                         at + (int(index[1:], 0) if index else 0)
                     if kind.startswith('ldr'):
-                        regs[value] = set(slots.get(k, ())) if k is not None else \
-                            set().union(*slots.values()) if slots else set()
+                        # (a caller's stack slots may hold this function's fifth or later argument)
+                        regs[value] = (set(slots.get(k, ())) if k is not None else
+                                       set().union(*slots.values()) if slots else set()) | incoming_stack
                     elif k is not None:
                         slots[k] = named(value)
                     else:
@@ -1380,6 +1386,8 @@ def _terrain_function(function, lines, entry, call, veneers, failures):
             regs[dest] = new
         if not changed:
             break
+    else:
+        failures.append((frozenset({'all'}), f'{function}: the tracker did not converge'))
     return exits
 
 
