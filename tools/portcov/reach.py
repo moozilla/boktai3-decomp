@@ -1,0 +1,373 @@
+"""Static reachability of every function from the ROM's own references.
+
+    build/venv/bin/python tools/portcov/reach.py              # counts per class
+    build/venv/bin/python tools/portcov/reach.py --list       # one line per no-evidence function
+    build/venv/bin/python tools/portcov/reach.py --groups     # unreachable groups, largest first
+    build/venv/bin/python tools/portcov/reach.py --tsv OUT    # the per-function table
+
+The question it answers for each function the ledger has no agreement for: can the shipped
+game ever run it? The graph is built from the ROM and `gen/code.s` only, conservatively, so that
+an edge too many can hide dead code but an edge too few cannot invent it:
+
+* nodes are every function start (`gen/code.s` func_start labels and the C progress inventory),
+  a function's body running to the next start;
+* a `b`/`bl` or a code address load (`ldr rX, =label`, `add rX, pc, =label`) in a body is an edge
+  to the function whose body holds the target, mid-body targets included;
+* every four-byte word anywhere in the ROM, at any byte offset, equal to a function start with
+  or without the Thumb bit, and every aligned word that points anywhere inside a function body,
+  is a reference: from the function whose body holds the word, or else from data;
+* a body whose last instruction can continue falls through into the next function (an edge);
+* roots: the cartridge entry (08000000), the IWRAM and sound-mixer overlays copied to RAM at
+  boot, and every function that a data word outside the code references (a data word is assumed
+  live; `dead_code.py` groups name the tables they prove dead);
+* functions in a group that `dead_code.py` proves (its recheck runs here too) and their edges are
+  removed before the search, and the guarded call sites a group reviews are removed with them.
+
+A function that no root reaches is statically unreachable. The rule is checked against the
+ledger: a function with ROM agreement (the game ran it) must be reachable, or the tool fails.
+
+Each no-evidence function (C progress inventory, `rom_agreement_kind` none) gets one class:
+
+* `proven: <group>`: a reviewed `dead_code.py` group (dead by data or by a guarded caller);
+* `unreachable: static`: no root reaches it;
+* `unreachable: only from data`: reachable only through data words whose holder the tool cannot
+  see used; listed with the data address so a reviewer can name the table in a dead_code group;
+* `link partner`: every path from the roots to it passes through link or wireless code
+  (category "Link and wireless" or the hardware name rule of frontier.py), so only a second
+  console or adapter can make it run; not dead;
+* `reachable`: a static path exists. With `--list`, the first hop of the shortest path and its
+  kind (direct call, address load, data word) say where a selecting value would have to come from.
+"""
+from bisect import bisect_right
+from collections import Counter, defaultdict, deque
+import argparse
+import csv
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+ROM = 0x08000000
+CODE_END = 0x0824DAFC   # first byte of gen/data.s
+START = re.compile(r'^\s*(?:thumb|arm|non_word_aligned_thumb)_func_start\s+(\w+)')
+LABEL = re.compile(r'^(\w+): @ 0x([0-9A-F]{8})')
+LOCAL = re.compile(r'^(_[0-9A-F]{8}):')
+BRANCH = re.compile(r'^\s*(blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
+LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
+ADDRESS = re.compile(r'(?:^|_)([0-9A-F]{8})$')
+# A body's last instruction that cannot continue into the next function.
+TERMINAL = re.compile(r'^\s*(?:b|bx|b\.n|bal)\s|^\s*pop\s*\{[^}]*pc\}|^\s*mov\s+pc,|^\s*ldm\w*\s+[^,]+,\s*\{[^}]*pc\}'
+                      r'|^\s*ldr\s+pc,|^\s*(?:sub|add)s?\s+pc,|^\s*movs\s+pc,')
+HARDWARE = re.compile(r'^(?:Rfu|RFU|STWI|Wireless|Sio|SIO|Serial|MultiSio|LinkCable|RtcGpio|EEPROM|Eeprom|SIIRTC)')
+OVERLAYS = ((0x08000350, 0x08000350 + 0x110C), (0x0822F248, 0x0822F248 + 0x400))
+
+
+def parse_code(path):
+    """(starts {address: name}, edges {caller: {callee address: kind}}, fallthrough set, labels)."""
+    starts, labels = {}, {}
+    refs = defaultdict(list)      # caller -> [(kind, label text)]
+    last = {}                     # caller -> its last instruction line
+    current = None
+    awaiting = None
+    for line in path.open():
+        if match := START.match(line):
+            awaiting = match[1]
+            continue
+        if match := LABEL.match(line):
+            address = int(match[2], 16)
+            labels[match[1]] = address
+            if awaiting:
+                current, awaiting = address, None
+                starts[address] = match[1]
+            continue
+        if match := LOCAL.match(line):
+            labels[match[1]] = int(match[1][1:], 16)
+            rest = line[len(match[0]):]
+            if not rest.strip():
+                continue
+            line = '\t' + rest.strip()
+        if current is None or not line.startswith('\t'):
+            continue
+        text = line.strip()
+        if not text or text.startswith('.') or text.startswith('@'):
+            if text.startswith('.4byte'):
+                refs[current].append(('word', text.split()[1]))
+            continue
+        last[current] = text
+        if match := BRANCH.match(line):
+            refs[current].append(('call' if match[1].startswith('bl') else 'branch', match[2]))
+        if match := LITERAL.search(line):
+            refs[current].append(('load', match[1]))
+    falls = {a for a, text in last.items() if not TERMINAL.match('\t' + text)}
+    return starts, refs, falls, labels
+
+
+class Graph:
+    def __init__(self, functions, code_path=Path('gen/code.s'), rom_path=Path('baserom.gba'), rom=None):
+        self.functions = functions
+        self.single_entry = single_entry(functions)
+        starts, refs, falls, labels = parse_code(code_path)
+        for address, fn in functions.items():
+            labels.setdefault(fn.name, address)
+        self.names = {**starts, **{a: f.name for a, f in functions.items()}}
+        self.starts = sorted(a for a in set(starts) | set(functions) if ROM <= a < CODE_END)
+        self.rom = rom if rom is not None else rom_path.read_bytes()
+        self.edges = defaultdict(dict)       # caller -> {callee: kind}
+        self.data_refs = defaultdict(set)    # callee -> {data word locations}
+
+        def resolve(label):
+            if label in labels:
+                return labels[label]
+            if label.startswith('0x'):
+                return int(label, 16)
+            if match := ADDRESS.search(label):
+                return int(match[1], 16)
+            return None
+
+        for caller, items in refs.items():
+            for kind, label in items:
+                target = resolve(label)
+                owner = self.owner(target) if target is not None else None
+                if owner is not None and owner != caller:
+                    self._add(caller, owner, kind)
+        # A fallthrough reaches the next start.
+        for caller in falls:
+            i = bisect_right(self.starts, caller)
+            if i < len(self.starts):
+                self._add(caller, self.starts[i], 'fallthrough')
+        self._scan_words()
+
+    def owner(self, address):
+        """The function start whose body holds address (None outside code)."""
+        address &= ~1
+        if not ROM <= address < CODE_END:
+            return None
+        i = bisect_right(self.starts, address) - 1
+        return self.starts[i] if i >= 0 else None
+
+    def _add(self, caller, callee, kind):
+        rank = ('call', 'branch', 'fallthrough', 'load', 'word')
+        before = self.edges[caller].get(callee)
+        if before is None or rank.index(kind) < rank.index(before):
+            self.edges[caller][callee] = kind
+
+    def _scan_words(self):
+        rom = np.frombuffer(self.rom, dtype=np.uint8)
+        starts = np.array(self.starts, dtype=np.uint64)
+        for offset in range(4):
+            usable = (len(rom) - offset) // 4 * 4
+            words = rom[offset:offset + usable].view('<u4').astype(np.uint64)
+            even = words & ~np.uint64(1)
+            exact = np.isin(even, starts)
+            inside = (even >= ROM) & (even < CODE_END) & (offset == 0)
+            for index in np.nonzero(exact | inside)[0]:
+                location = ROM + offset + 4 * int(index)
+                value = int(even[index])
+                target = self.owner(value)
+                if target is None:
+                    continue
+                holder = self.owner(location) if location < CODE_END else None
+                if holder is None and value != target and target in self.single_entry:
+                    continue    # a data word into the middle of a C function is no entry
+                if holder is not None and offset and holder in self.single_entry:
+                    continue    # unaligned bytes of a C body are instructions; ldr reads aligned words
+                if holder is None:
+                    self.data_refs[target].add(location)
+                elif holder != target:
+                    self._add(holder, target, 'word')
+
+    def code_roots(self):
+        """The cartridge entry and the code copied to RAM at boot."""
+        return {self.owner(ROM)} | {a for a in self.starts if any(s <= a < e for s, e in OVERLAYS)}
+
+    def roots(self, dead_data=()):
+        """Code roots and every function a data word outside the code points at, except words
+        inside the (start, end) ranges of dead_data, data that a rule proves the game never reads."""
+        return self.code_roots() | {t for t, where in self.data_refs.items()
+                                    if any(not any(s <= w < e for s, e in dead_data) for w in where)}
+
+    def search(self, roots, removed=frozenset()):
+        """Shortest-path parents from roots, never entering removed functions."""
+        parent = {r: None for r in roots if r not in removed}
+        queue = deque(parent)
+        while queue:
+            caller = queue.popleft()
+            for callee, kind in self.edges.get(caller, {}).items():
+                if callee in parent or callee in removed:
+                    continue
+                parent[callee] = (caller, kind)
+                queue.append(callee)
+        return parent
+
+
+def single_entry(functions):
+    """Functions compiled from C by the stock compiler: one entry each, so control can enter
+    them only at their start (agbcc emits no computed-goto labels and keeps jump tables in the
+    body). Library units and INCLUDE_ASM placeholders are left out: hand assembly may have more
+    entries than symbols."""
+    placeholders = set()
+    for path in Path('src').rglob('*.c'):
+        placeholders.update(re.findall(r'INCLUDE_ASM\("[^"]*", (\w+)\)', path.read_text(errors='replace')))
+    return {a for a, fn in functions.items()
+            if fn.progress and fn.category != 'Libraries' and fn.name not in placeholders}
+
+
+def is_link(fn):
+    return fn.category == 'Link and wireless' or bool(HARDWARE.match(fn.name)) or fn.unit.startswith('RFU SDK')
+
+
+def ledger(path=Path('coverage/ledger.tsv')):
+    with path.open(newline='') as source:
+        return {int(r['address'], 16): r for r in csv.DictReader(source, delimiter='\t')}
+
+
+def classify(functions, graph, ledger_rows, proven_groups, dead_rows=()):
+    """{address: (class, detail)} for every C progress function without agreement.
+
+    dead_rows: (start, end, reason) of data rows a rule proves the game never selects."""
+    # Ordinary play only: a staged witness forces state the game may never reach by itself.
+    agreed = {a for a, r in ledger_rows.items() if r['rom_agreement_kind'] == 'play'}
+    dead = {a: g for g, members in proven_groups.items() for a in members}
+    removed = set(dead)    # a proven group's guarded call sites lead only into removed functions
+    plain = graph.search(graph.roots() - removed, removed)
+    rows = [(s, e) for s, e, _ in dead_rows]
+    reach = graph.search(graph.roots(rows) - removed, removed)
+    bad = sorted(agreed - set(reach) - removed)
+    if bad:
+        raise SystemExit('reach.py: the game ran functions in ordinary play that the graph calls unreachable '
+                         '(an edge or a script use is missing): '
+                         + ', '.join(f'{a:08X} {functions[a].name}' for a in bad[:20]))
+    # From code alone, starting at the entry, the overlays and every function the game ran.
+    by_code = graph.search(graph.code_roots() | (agreed & set(graph.starts)), removed)
+    link = {a for a, fn in functions.items() if is_link(fn)}
+    solo = graph.search(graph.roots(rows) - link - removed, removed | link)
+    result = {}
+    for address, fn in functions.items():
+        row = ledger_rows.get(address)
+        if not fn.progress or row is None or row['rom_agreement_kind'] != 'none':
+            continue
+        if address in dead:
+            result[address] = ('proven', dead[address])
+        elif address not in plain:
+            result[address] = (UNREACHABLE, 'debug' if 'Debug' in fn.name else '')
+        elif address not in reach:
+            result[address] = (UNUSED_ROW, _row_detail(graph, plain, address, dead_rows))
+        elif address in link:
+            result[address] = ('link', 'link or wireless code')
+        elif address not in solo:
+            result[address] = ('link', 'only through link code: ' + _hop(graph, reach, address))
+        elif address not in by_code:
+            result[address] = ('data-selected', _data_detail(graph, reach, address))
+        else:
+            result[address] = ('code-reachable', _hop(graph, by_code, address))
+    return result
+
+
+UNREACHABLE = 'unreachable: static'
+UNUSED_ROW = 'unreachable: unused script command'
+
+
+def _row_detail(graph, plain, address, dead_rows):
+    a = address
+    while plain.get(a):
+        a = plain[a][0]
+    reasons = sorted({r for w in graph.data_refs.get(a, ()) for s, e, r in dead_rows if s <= w < e})
+    return f'{a:08X} {graph.names.get(a, "")}: ' + ', '.join(reasons)
+
+
+def _hop(graph, reach, address):
+    step = reach.get(address)
+    if not step:
+        return 'data word' if address in graph.data_refs else 'root'
+    caller, kind = step
+    return f'{kind} from {caller:08X} {graph.names.get(caller, "")}'
+
+
+def _data_detail(graph, reach, address):
+    # The data words of the first function on its path that only data keeps alive.
+    a = address
+    while reach.get(a):
+        a = reach[a][0]
+    where = sorted(graph.data_refs.get(a, ()))
+    shown = ' '.join(f'{w:08X}' for w in where[:4]) + (' ...' if len(where) > 4 else '')
+    return f'via {a:08X} {graph.names.get(a, "")} held at {shown}'
+
+
+def components(graph, members):
+    """Weakly connected groups of members over the graph's edges."""
+    members = set(members)
+    links = defaultdict(set)
+    for caller, callees in graph.edges.items():
+        for callee in callees:
+            if caller in members and callee in members:
+                links[caller].add(callee)
+                links[callee].add(caller)
+    seen, groups = set(), []
+    for start in sorted(members):
+        if start in seen:
+            continue
+        group, queue = [], [start]
+        seen.add(start)
+        while queue:
+            a = queue.pop()
+            group.append(a)
+            for b in links[a] - seen:
+                seen.add(b)
+                queue.append(b)
+        groups.append(sorted(group))
+    return sorted(groups, key=lambda g: (-len(g), g[0]))
+
+
+def load():
+    from rebuild import inventory
+    import frontier
+    functions = inventory()
+    graph = Graph(functions)
+    names, code = frontier.disassembly(Path('gen/code.s'))
+    names.update((f.name, a) for a, f in functions.items())
+    import dead_code
+    proven = {}
+    for group, addresses, failures in dead_code.check(functions, names, code, graph.rom):
+        if failures:
+            raise SystemExit(f'dead-code group {group!r} no longer proven: {failures[:3]}')
+        proven[group] = addresses
+    return functions, graph, proven, dead_code.unused_script_rows(graph.rom)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--list', action='store_true')
+    parser.add_argument('--groups', action='store_true')
+    parser.add_argument('--tsv')
+    args = parser.parse_args(argv)
+    functions, graph, proven, dead_rows = load()
+    rows = ledger()
+    result = classify(functions, graph, rows, proven, dead_rows)
+    counts = Counter(kind for kind, _ in result.values())
+    print(f'{len(result)} functions in the C progress inventory without ROM agreement')
+    for kind, n in counts.most_common():
+        print(f'  {n:5d}  {kind}')
+    if args.list:
+        for address, (kind, detail) in sorted(result.items()):
+            print(f'{address:08X}\t{functions[address].name}\t{kind}\t{detail}')
+    if args.groups:
+        for kind in (UNREACHABLE, UNUSED_ROW):
+            members = [a for a, (k, _) in result.items() if k == kind]
+            print(f'\n{kind}: {len(members)} functions')
+            for group in components(graph, members):
+                print(f'  {len(group):4d}  ' + ', '.join(functions[a].name for a in group[:6])
+                      + (' ...' if len(group) > 6 else ''))
+    if args.tsv:
+        with open(args.tsv, 'w') as out:
+            out.write('address\tfunction\tcategory\tunit\tclass\tdetail\n')
+            for address, (kind, detail) in sorted(result.items()):
+                fn = functions[address]
+                out.write(f'{address:08X}\t{fn.name}\t{fn.category}\t{fn.unit}\t{kind}\t{detail}\n')
+
+
+if __name__ == '__main__':
+    main()

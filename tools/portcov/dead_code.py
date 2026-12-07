@@ -15,6 +15,13 @@ ledger is written, and fails loudly if it no longer holds:
 
 A group passes only as a whole, so a live caller anywhere makes the whole group fail the check.
 
+Beside the reviewed groups, `unreachable()` computes the static closure: every function that no
+root of the reference graph in tools/portcov/reach.py reaches (the entry, the RAM overlays, and
+every function a data word anywhere in the ROM points at), once the groups below are removed and
+the script command rows that no instruction of the script image selects (`unused_script_rows()`)
+no longer count as roots. It is recomputed from the ROM, `gen/code.s` and the script image on every
+ledger build; docs/BUGS.md describes the rules.
+
 A group may also name guarded call sites: callers outside the group whose calls into it sit behind
 a condition that a reviewed argument (docs/BUGS.md) shows never holds. The check then allows
 exactly the listed number of references from each named caller and no other; the argument itself
@@ -147,14 +154,92 @@ def check(functions, names, code, rom):
         yield group, addresses, failures
 
 
+# The script VM's command tables: the built-in and engine tables of {u32 command id, handler}
+# (Script_RegisterBuiltinCommands, Script_RegisterEngineCommands; the only two
+# Script_RegisterCommandTable calls), and the registry of {u32 key, callback} that `chara` and
+# `command` search by key (Script_GetActorFactory, its only reader), ending at a null callback.
+COMMAND_TABLES = ((0x0861418C, 6), (0x08E8791C, 8))
+REGISTRY = 0x08603300
+CHARA, COMMAND = 0x9906, 0xB745
+
+
+def script_usage(rom):
+    """(command ids, registry keys, problems) used by the compiled script image (tools/assets/gcx.py).
+
+    Every instruction of every procedure, nested blocks included, is decoded; a `chara` or
+    `command` whose key operand is not a constant is a problem (it could name any key)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+    import gcx
+    image = gcx.Image(rom)
+    commands, keys, problems = set(), set(), []
+    # An instruction starts a line or an operand block ({ a; b }), possibly inside an expression.
+    instruction = re.compile(r'(?:^|(?<=\{ )|(?<=; ))cmd_([0-9A-F]{4})(?: ([^\s;}]+))?')
+    with gcx._lock:
+        saved, gcx.COMMANDS = gcx.COMMANDS, {}     # every instruction prints as cmd_ID
+        try:
+            for pid in range(len(image.procs)):
+                for _, text in gcx.disassemble(image, pid):
+                    for match in instruction.finditer(text):
+                        cid = int(match[1], 16)
+                        commands.add(cid)
+                        if cid in (CHARA, COMMAND):
+                            key = match[2] or ''
+                            if re.fullmatch(r'0x[0-9a-f]+|\d+', key):
+                                keys.add(int(key, 0))
+                            else:
+                                problems.append(f'proc slot {pid}: {text.strip()}')
+        finally:
+            gcx.COMMANDS = saved
+    return commands, keys, problems
+
+
+def registry_rows(rom):
+    """[(row address, key, callback)] of the script command registry."""
+    rows, address = [], REGISTRY
+    while True:
+        key, callback = struct.unpack_from('<II', rom, address - ROM)
+        if not callback:
+            return rows
+        rows.append((address, key, callback))
+        address += 8
+
+
+def unused_script_rows(rom):
+    """[(start, end, reason)] of command-table and registry rows no script instruction can select.
+
+    Raises if a `chara` or `command` key is not a constant (then any row could be selected)."""
+    commands, keys, problems = script_usage(rom)
+    if problems:
+        raise SystemExit('dead_code.py: script keys that are not constants:\n  ' + '\n  '.join(problems[:20]))
+    dead = []
+    for base, count in COMMAND_TABLES:
+        for row in range(base, base + 8 * count, 8):
+            cid, = struct.unpack_from('<I', rom, row - ROM)
+            if cid not in commands:
+                dead.append((row, row + 8, f'command {cid:04X} unused'))
+    dead += [(row, row + 8, f'registry key {key:04X} unused') for row, key, _ in registry_rows(rom) if key not in keys]
+    return dead
+
+
+def unreachable(functions, rom, dead):
+    """Functions no root reaches (tools/portcov/reach.py) once the proven groups `dead` are removed
+    and the script rows no instruction selects are not counted as roots."""
+    import reach
+    graph = reach.Graph(functions, rom_path=None, rom=rom)
+    rows = [(start, end) for start, end, _ in unused_script_rows(rom)]
+    live = graph.search(graph.roots(rows) - dead, dead)
+    return {a for a in functions if graph.owner(a) == a and a not in live} - dead
+
+
 def proven(functions, names, code, rom):
-    """Addresses of every group function whose group passes the check; raise if any fails."""
+    """Addresses of every function proven dead: the reviewed groups, each of which must pass its
+    check (raise if any fails), and the static closure `unreachable()`."""
     dead = set()
     for group, addresses, failures in check(functions, names, code, rom):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven:\n  ' + '\n  '.join(failures[:20]))
         dead |= addresses
-    return dead
+    return dead | unreachable(functions, rom, dead)
 
 
 def main():
@@ -165,6 +250,7 @@ def main():
     names, code = frontier.disassembly(Path('gen/code.s'))
     names.update((f.name, a) for a, f in functions.items())
     rom = Path('baserom.gba').read_bytes()
+    dead = set()
     for group, addresses, failures in check(functions, names, code, rom):
         print(f'{group}: {len(addresses)} functions, {"PROVEN" if not failures else "FAILED"}')
         print('  ' + GROUPS[group][2])
@@ -172,6 +258,11 @@ def main():
             print(f'  {a:08X} {functions[a].name}')
         for failure in failures:
             print('  !', failure)
+        dead |= addresses
+    rows = unused_script_rows(rom)
+    closure = unreachable(functions, rom, dead)
+    print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '
+          f'{len(rows)} script table rows no instruction selects')
 
 
 if __name__ == '__main__':
