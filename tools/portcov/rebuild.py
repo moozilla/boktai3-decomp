@@ -833,9 +833,19 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
               (', '.join(f'`{name}` ({v["pairs"]} pairs, {v["extra"]} extra frames)' for name, v in lagged) or 'none') + '.', '']
     solar = sorted((name, data['rom']['solarIrqs']) for name, data in measurements.items()
                    if data.get('rom', {}).get('solarIrqs'))
+    # Every movie recipe should carry one (notes/port-differences-8_2026-12-07.md section 1): the
+    # ROM-matched replays that do not run on the port's own timer interrupts instead.
+    scheduled = {name for name, _ in solar}
+    bare = sorted(name for name, data in measurements.items()
+                  if name not in scheduled and data.get('rom', {}).get('status') == 'match')
+    bare_auto = [name for name in bare if name.startswith('auto/')]
+    bare_kinds = Counter(name.split('/', 1)[0] for name in bare if not name.startswith('auto/'))
     lines += [f'{len(solar)} replays use the ROM\'s recorded solar timer interrupts (movie `solarIrqs`, '
               'tools/portcov/solar_irqs.mjs): ' +
-              (', '.join(f'`{name}` ({v["syncs"]} syncs, {v["driven"]} handler calls)' for name, v in solar) or 'none') + '.', '']
+              f'{sum(v["syncs"] for _, v in solar)} syncs, {sum(v["driven"] for _, v in solar)} handler calls in all. '
+              f'{len(bare)} replays with a ROM match run on the port\'s own timer interrupts instead: ' +
+              (', '.join([*(f'`{name}`' for name in bare_auto),
+                          *(f'{n} {kind}' for kind, n in sorted(bare_kinds.items()))]) or 'none') + '.', '']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):
