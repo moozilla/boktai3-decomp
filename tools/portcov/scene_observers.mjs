@@ -267,6 +267,14 @@ export const sceneObservers = {
     { name: 'history', base: MODE_MENU, offset: 0x144, bytes: 4, read: 'readUInt32LE' },
     { name: 'accepted', base: MODE_MENU, offset: 0x20c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // What an accepted password writes (Password_ApplyDecoded): GameState values08[0..3]
+  // (1, sessionValue, value660, value536) and the first glyphs of the player name (0x780).
+  'password-entry-v1': [
+    scene,
+    { name: 'values08a', offset: 0x08, bytes: 4, read: 'readUInt32LE' },
+    { name: 'values08b', offset: 0x0c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'name0', offset: 0x780, bytes: 4, read: 'readUInt32LE' },
+  ],
   // The three kill statistics Screamer_HandleDefeat increments (GameState 0x87c, 0x538, 0x56a).
   'screamer-defeat-v1': [
     scene,
