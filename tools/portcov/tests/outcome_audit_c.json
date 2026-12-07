@@ -33,8 +33,8 @@
   "Re-review 3 2026-12-07 (wk-rereview3): clock-doll-weekday-v2, running RTC from Saturday 2025-11-15 23:59:10. The script local Clock_GetWeekdayFromScript writes goes 0 -> 6 at the first inspect (2134, gSunClock weekday 6), gSunClock rolls to weekday 0 at 00:00:00 (2998), and the second inspect writes 0 over the 6 (3142). A no-op leaves 0 at 2134 and 6 at 3142; a constant cannot give both. Ordinary play: the player sets no state, only plays at 23:59 with the clock running (as on hardware); the lag VBlank schedule is the ROM's and is re-recorded and compared on every check (same boot pattern as staged-npc-story-route-clock). Not shown: a distinct Sunday message (table stays 0x08E01F2A)."
  ],
  "lane9-eeprom-save": [
-  "pass",
-  "Re-review 4 2026-12-07 (wk-rereview4): The named check now samples the HUD interaction callback: SelectionPanel_ProcessSecondChoice (0x08176309) at 2160 after the Save page opens, then SceneDialog_FinishSuccessfulResult (0x08176425) at 2266. In scene_dialog.c that callback is installed only by SceneDialog_SelectResultPhase when Save_WriteAlternateSlotAndSelect returns nonzero, which needs Save_WriteMainState, Save_WriteContinuation and Save_WriteHeader to report success for the other slot; a write path that did nothing (returned 0) installs FinishFailedResult (0x08176489) instead, and a missing ProcessSecondChoice/BeginTimedMessage never reaches either. Not shown: the saved bytes themselves, and FinishSuccessfulResult's own work (its delay is still under 119 at 2266). The ledger lists no function this recipe alone credits."
+  "weak",
+  "Re-review 6 2026-12-07 (wk-rereview6), agreeing with the audit: the success dialog (SceneDialog_FinishSuccessfulResult installed at 2266) proves only that Save_WriteMainState, Save_WriteContinuation and Save_WriteHeader returned success; no saved byte is sampled (re-review 4 says so), so write functions stubbed to return 1 pass the same check. The port also replaces the EEPROM functions, so the dialog says nothing about the original save path. Weak, not pass."
  ],
  "lane9-first-boot-empty-slots": [
   "weak",
@@ -97,20 +97,41 @@
   "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions."
  ],
  "reachability-coffin-bike-fairy-tail": [
-  "fail",
-  "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-fairy-tail-v1, per re-review 2. Shown: ScreenPhase_DampenMotion, EffectActor_BeginHorizontalMotion, ProjectileEffect_InitColliderWithDepth, _OnColliderImpact (as the installed callback), _UpdateAcceleratingTrail, ProjectileMote_CreateWithFlag/_CreateBatch/_AllocateEntry/_UpdateAnimatedMotion/_ReleaseEntry, EffectPool_CreateManager/_InitManager/_UpdateEntries. Not shown: ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and sequence loads, no checked effect), and SpriteEffect_RemoveWithBurst (only the callback hand-over and the slot going inactive are sampled, which a removal without the burst also gives; withheld whole since the burst is its distinguishing half).",
+  {
+   "notShown": [
+    "ProjectileEffect_InitUnsequencedSprite",
+    "ProjectileMote_LoadResources",
+    "SpriteEffect_RemoveWithBurst"
+   ]
+  }
  ],
  "reachability-coffin-bike-mine": [
-  "fail",
-  "Re-review 5 2026-12-07 (wk-rereview5): SceneProcParticles_TestCapacity is now shown. In the matched C every mine's key has the same low byte (the ability id) and its own frame byte, so live mines are separate groups; the 5069/5070 press is accepted with two live (an always-refuse stub fails there) and the 5134 and 5161 presses are refused with three live, value 800 and remaining 0 unchanged (an always-allow stub fails there). The only other refusals before StartEntry are Modifier_IsFourthSourceReady (remaining == 0, sampled 0) and value < cost (800 >= the 200 cost seen at 5070), so neither the cooldown nor the value refuses. Still not shown, so the recipe fails: CallbackPool_MarkNextOfKind (mines never share a full key; a do-nothing stub is identical), ActorMarker_HideSlot (its write changes nothing sampled), ChargeMarker_TickHold (no B held, empty path). Rider fields still read at fixed heap address 0x0200af1c."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-mine-v2, per re-reviews 2 and 5. Shown: ActorAbility_SpawnAlternateProjectile, the AbilityScatter manager, state callback, falling and active ticks, SceneProcParticles_Initialize/_SubmitBounds, SpritePool_StartEntry, CallbackPool_Update, SpriteEffect_HideWithScatterBurst (debris pool created at 4470), and SceneProcParticles_TestCapacity (re-review 5: the accepted press at 5070 with two mines live and the refused presses at 5134 and 5161 with three live rule out both always-allow and always-refuse stubs). Not shown: CallbackPool_MarkNextOfKind (mines never share a full key, so it marks nothing; a no-op is identical), ActorMarker_HideSlot (its write changes nothing sampled), ChargeMarker_TickHold (no B held, empty path). Caveat: the rider's value and ability fields are read at the fixed heap address 0x0200af1c, not through a pointer.",
+  {
+   "notShown": [
+    "CallbackPool_MarkNextOfKind",
+    "ActorMarker_HideSlot",
+    "ChargeMarker_TickHold"
+   ]
+  }
  ],
  "reachability-coffin-bike-sidewinder": [
   "pass",
   "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-sidewinder-v1 shows the pool absent before the B press (4241), then two slots born on one poll (ActorEmitter_TryEmitPair, reverse 1 then 0) with direction -1/+1 and angles 29/227 = 0x20-3/0xe0+3 (ProjectileEffect_InitDirectionalSprite; nothing else writes direction, a no-op leaves 0). At 4264 (timer 22) angles 191/65 and at 4895 the frozen 111/145 equal exactly the turn schedule of ProjectileEffect_UpdateRotatingFlight (-3 x3, -16 x5, -4 x22 from 0x20; mirrored from 0xe0), with z velocity sign changes; a straight flight or any other schedule fails. Caveat: TryEmitPair's cost deduction and cooldown timer are not sampled."
  ],
  "reachability-coffin-bike-spread": [
-  "fail",
-  "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-spread-v2, per re-review 2. Shown: ActorAction_TrySpawn (value 1800 -> 1600), FollowingSpriteEffect_EnsureManager/_SetStateCallback/_UpdateFollowing/_OnStop, SpritePairPool_Initialize/_StartEntry, SpritePairEntry_CreateEffect, PairCallbackPool_Update. Not shown: SpritePairPool_TestUnavailable (return value only; no spawn is refused, so an always-allow stub passes), FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is sampled), ChargeMarker_TickHold (no B held, empty path).",
+  {
+   "notShown": [
+    "SpritePairPool_TestUnavailable",
+    "FollowingSpriteEffect_OnAnimationComplete",
+    "ChargeMarker_TickHold"
+   ]
+  }
  ],
  "reachability-dark-castle-purification-orb": [
   "pass",
@@ -145,8 +166,13 @@
   "Ratatosk HP to 177."
  ],
  "reachability-screamer-defeat": [
-  "fail",
-  "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld.",
+  {
+   "notShown": [
+    "EnemyAttackParticle_DestroyPool"
+   ]
+  }
  ],
  "reachability-trinity-piledriver": [
   "pass",
@@ -194,7 +220,7 @@
   "pilot-white-forest-bomber": "6696328278f1cffd267444ce5f4d07f555e1a7b3",
   "reachability-accessory-shop-transactions": "7636a280b7bcf69f38b607b5b5265d8120e14058",
   "reachability-coffin-bike-fairy-tail": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",
-  "reachability-coffin-bike-mine": "72aa93109b2d5d76a50017b151c31d62bf65bcd5",
+  "reachability-coffin-bike-mine": "4f536dd67203216a35559d77fbe2b499744aa323",
   "reachability-coffin-bike-sidewinder": "8defac3a20ae0030edc836af6965ce3230dcf9b9",
   "reachability-coffin-bike-spread": "f6fed3520b63c387cd3f53fc5dad5942028feb2f",
   "reachability-dark-castle-purification-orb": "3e7344167b50eb03beaebce649db0becb241e5ca",

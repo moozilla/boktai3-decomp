@@ -753,6 +753,10 @@ def timing_only_change(judged_text, current_text):
         return False
     if not (isinstance(judged, dict) and isinstance(current, dict)):
         return False
+    # Adding or deleting a timing field turns the ROM-schedule comparison
+    # (measure.mjs) on or off: each must be present on both sides or absent on both.
+    if any((field in judged) != (field in current) for field in TIMING_FIELDS):
+        return False
     strip = lambda recipe: {k: v for k, v in recipe.items() if k not in TIMING_FIELDS}
     return strip(judged) == strip(current)
 

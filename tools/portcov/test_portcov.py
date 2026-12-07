@@ -160,7 +160,8 @@ class LedgerTests(unittest.TestCase):
         self.assertIn('`Solar_InitTimer` (witness: auto/bare@1, unscheduled)', block)
 
     def test_fail_judgment_carries_over_a_timing_only_change(self):
-        judged = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}]}'
+        judged = ('{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}],'
+                  ' "solarIrqs": {"syncs": "AQ=="}, "vblanks": {"waits": [2]}}')
         timed = ('{"keyRuns": [[0, 9]],\n "expectedOutcome": [{"tick": 1}],\n'
                  ' "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}')
         self.assertEqual(rebuild.judgment_state(['fail', 'why'], 'aaa', 'bbb', judged, timed), ('fail', 'why'))
@@ -202,8 +203,9 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(rebuild.judgment({'recipe': str(path)}, verdicts, register), ('fail', 'Save loaded only.'))
 
     def test_pass_holds_only_for_its_blob(self):
-        judged_text = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "hp": 5}]}'
-        timed = judged_text[:-1] + ', "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}'
+        bare = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "hp": 5}]}'
+        judged_text = bare[:-1] + ', "solarIrqs": {"syncs": "AQ=="}, "vblanks": {"waits": [2]}}'
+        timed = bare[:-1] + ', "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}'
         edited = judged_text.replace('"hp": 5', '"hp": 4')
         nested = judged_text.replace('"hp": 5', '"hp": 5, "solarIrqs": 1')
         for verdict in (['pass', 'ok'], ['weak', 'ok']):
@@ -232,6 +234,18 @@ class LedgerTests(unittest.TestCase):
             other = Path(folder) / 'unjudged.json'
             other.write_bytes(edited.encode())
             self.assertIsNone(rebuild.judgment({'recipe': str(other)}, verdicts, register))
+
+    def test_adding_or_removing_a_timing_field_is_not_timing_only(self):
+        # Deleting `solarIrqs` or `vblanks` turns off the ROM-schedule comparison and
+        # adding one turns it on: either needs re-review, never a kept verdict.
+        bare = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "hp": 5}]}'
+        both = bare[:-1] + ', "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}'
+        solar_only = bare[:-1] + ', "solarIrqs": {"syncs": "AA=="}}'
+        for judged_text, current in ((both, solar_only), (both, bare), (bare, both), (solar_only, both)):
+            self.assertFalse(rebuild.timing_only_change(judged_text, current))
+            for verdict in (['pass', 'ok'], ['weak', 'ok']):
+                self.assertEqual(rebuild.judgment_state(verdict, 'aaa', 'bbb', judged_text, current)[0],
+                                 'needs re-review')
 
     def test_every_failed_blob_stays_in_the_register(self):
         import judged
@@ -266,12 +280,24 @@ class LedgerTests(unittest.TestCase):
         register['retired']['rec']['history'].append({'blob': None, 'content': 'x', 'reason': 'r'})
         self.assertTrue(any('no blob' in e for e in judged.register_errors({'_blobs': {}}, register, set())))
 
+    def test_rejudged_content_supersedes_its_own_earlier_fail_only(self):
+        import judged
+        data = b'{"input": [1]}'
+        blob, content = judged.blob_id(data), judged.content_id(data)
+        past = {'blob': blob, 'content': content, 'reason': 'not shown'}
+        register = {'judged': {'rec': {'verdict': 'pass', 'blob': blob, 'content': content,
+                                       'reason': 'r', 'history': [past]}}, 'retired': {}}
+        self.assertIsNone(judged.content_failure('rec', data, register))
+        self.assertEqual(judged.content_failure('copy', data, register)[0], 'rec')
+        register['judged']['rec'].update(blob='0' * 40, content='other')
+        self.assertEqual(judged.content_failure('rec', data, register)[0], 'rec')
+
     def test_committed_register_keeps_todays_earlier_fails(self):
         import judged
         register = rebuild.read_json(judged.REGISTER)
         for stem in ('reachability-coffin-bike-sidewinder', 'reachability-coffin-bike-spread',
                      'reachability-coffin-bike-mine', 'reachability-coffin-bike-fairy-tail'):
-            self.assertEqual(len(judged.past_fails(register['judged'][stem])), 2, stem)
+            self.assertGreaterEqual(len(judged.past_fails(register['judged'][stem])), 2, stem)
         for stem in ('lane9-clock-doll-monday', 'lane9-clock-doll-sunday', 'lane9-link-unlock-input',
                      'lane9-stop-return', 'reachability-screamer-defeat'):
             self.assertTrue(judged.past_fails(register['judged'][stem]), stem)
