@@ -260,5 +260,75 @@ class AuditTwoTests(unittest.TestCase):
         self.assertEqual(dead_code.staged_audit(functions, set(), {0x08000010}), [])
 
 
+class TerrainDataTests(unittest.TestCase):
+    """wk-dead4: the unpacked terrain copy is followed from the map's four fields; each planted
+    use of a terrain word as code (or an escape the tracker cannot follow) is a failure."""
+
+    READER = """
+        push {r4, lr}
+        ldr r1, _08000100 @ =0x030052F4
+        ldr r1, [r1]
+        ldr r4, [r1, #0x14]
+        ldr r0, [r4, #8]
+        {use}
+        pop {r4}
+        pop {r1}
+        bx r1
+    """
+
+    def failures(self, use, extra=None):
+        code = {'Reader': lines(self.READER.replace('{use}', use)), 'Veneer': ['bx r3'],
+                'Terrain_UnpackHPResource': ['bx lr']}
+        code.update(extra or {})
+        found, _ = dead_code.terrain_data_failures(code, entry=(), reviewed_only={})
+        return [(sorted(s), text) for s, text in found]
+
+    def test_a_byte_read_is_clean(self):
+        self.assertEqual(self.failures('ldrb r2, [r4, #1]'), [])
+
+    def test_a_nav_word_called_through_a_veneer_fails(self):
+        found = self.failures('adds r3, r0, #0\n movs r0, #0\n movs r1, #0\n bl Veneer')
+        self.assertEqual([s for s, _ in found], [['nav']])
+        self.assertIn('calls a terrain value', found[0][1])
+        found = self.failures('bl Veneer')          # r0 still holds the word: an argument
+        self.assertIn('passes a terrain value to an indirect call', found[0][1])
+
+    def test_a_nav_word_stored_fails(self):
+        [(sections, _)] = self.failures('str r0, [r2, #4]')
+        self.assertEqual(sections, ['nav'])
+
+    def test_a_word_assembled_from_halfwords_and_stored_fails(self):
+        self.assertTrue(self.failures('ldrh r2, [r4]\n lsls r2, r2, #16\n str r2, [r3]'))
+
+    def test_a_word_passed_to_a_callee_that_calls_it_fails(self):
+        callee = {'Callee': lines('push {lr}\n adds r3, r0, #0\n movs r0, #0\n movs r1, #0\n bl Veneer\n pop {r0}\n bx r0')}
+        [(sections, text)] = self.failures('bl Callee', callee)
+        self.assertEqual((sections, text.split(':')[0]), (['nav'], 'Callee'))
+
+    def test_a_word_spilled_to_the_stack_and_called_fails(self):
+        self.assertTrue(self.failures('str r0, [sp, #4]\n ldr r3, [sp, #4]\n bl Veneer'))
+
+    def test_a_grid_word_is_its_own_section(self):
+        found = self.failures('ldr r0, [r1, #4]\n ldr r0, [r0]\n str r0, [r2]')
+        self.assertEqual([s for s, _ in found], [['grid']])
+
+    def test_a_nav_word_in_a_loop_is_followed(self):
+        # The word is loaded after the loop head and used before the back edge.
+        loop = 'movs r3, #0\n_08000010:\n adds r3, r0, #0\n ldr r0, [r4, #8]\n cmp r2, #1\n bne _08000010\n bl Veneer'
+        self.assertTrue(self.failures(loop))
+
+    def test_windows_are_placed_in_their_section(self):
+        data = bytearray(b'\0' * 4 + b'HP\0\0' + struct.pack('<4I', 0x14, 0x18, 0x1C, 0x20) + b'\0' * 0x30)
+        struct.pack_into('<I', data, 4 + 0x24, 0x08050405)
+        entries = [(dead_code.TERRAIN_TYPE, 1, 0x08700000, 0, bytes(data), 0)]
+        self.assertEqual(dead_code.terrain_windows(b'', [0x08050405], entries), [(0x08700000, 0x28, 'nav')])
+
+    @unittest.skipUnless(Path('gen/code.s').exists(), 'needs gen/code.s')
+    def test_the_nav_section_is_clean_in_the_game(self):
+        found, analyzed = dead_code.terrain_data_failures(dead_code._code_functions(Path('gen/code.s')))
+        self.assertIn('NavMesh_FindRoute', analyzed)
+        self.assertFalse([text for sections, text in found if sections & {'nav', 'all'}])
+
+
 if __name__ == '__main__':
     unittest.main()
