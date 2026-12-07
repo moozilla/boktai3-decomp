@@ -31,6 +31,13 @@ test('attack overlap accounts for world height, offset and both collider bounds'
   assert.ok(overlaps(make(0, 0), make(71, 90, -23)));
   assert.ok(!overlaps(make(0, 0), make(71, 91, -23)));
   assert.ok(!overlaps(make(0, 0), make(71, 90, -22)));
+  // Flag 0x200 (a golem's charge collider, 0x2301) is still a center box in
+  // the game's pair test, not a span from the offset to the position.
+  const charge = { flags: 0x2301, pos: { x: 3396, y: 768, z: 3712 }, offset: { x: 0, y: 128, z: 0 },
+    bounds: { x: 64, y: 120, z: 64 } };
+  const django = { flags: 1, pos: { x: 2580, y: 768, z: 3690 }, offset: { x: 0, y: 0, z: 0 }, bounds: { x: 24, y: 45, z: 24 } };
+  assert.ok(!overlaps(charge, django));
+  assert.ok(overlaps(charge, { ...django, pos: { x: 3396 - 88, y: 768, z: 3712 } }));
 });
 
 test('healing cannot erase damage and incomplete fights fail their own gate', () => {
