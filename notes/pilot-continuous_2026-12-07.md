@@ -9,8 +9,15 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 346,522 frames from New Game, story 69, scene 3377, life 129 of 170.
+* **Head:** 356,879 frames from New Game, story 70, scene 3413, life 111 of 180.
   `node tools/pilot/continuous.mjs status`.
+* **Story 70 kept** (`story-70`, `GOAL=70 beat.mjs`): 346,522 -> 356,879, 3377 -> 3386 ->
+  3391 (lift at CD42) -> 3395 -> 3400 -> 3413. Damage 18, all in 3386 (6,880 frames: 9 on a
+  blind walk-on after three dangers with no foe near, 9 in ghoul fights; room budget 20), 0 in
+  3400 (the navigator now routes round its two popbuds' trigger range). No life gain, no
+  item. **Max life 170 -> 180** at 346,934: advance spent a level-up's two stat points.
+  Checkpoint replay matched every poll (346,494 -> 356,851). Not yet in a full power-on
+  check: the last one covers 346,522.
 * **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
   343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
   cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
