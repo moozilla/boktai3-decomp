@@ -562,6 +562,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/repeated-effect_2026-10-14.md](../notes/repeated-effect_2026-10-14.md) | Contiguous repeated effect cohort (Sol, 2026-10-14) |  | 5 |
 | [notes/rereview2_2026-12-07.md](../notes/rereview2_2026-12-07.md) | Second re-review of the four Coffin Bike recipes, 2026-12-07 | #port #coverage #audit | 7 |
 | [notes/rereview3_2026-12-07.md](../notes/rereview3_2026-12-07.md) | Third review of three rewritten recipes, 2026-12-07 | #port #coverage #audit | 6 |
+| [notes/rereview4_2026-12-07.md](../notes/rereview4_2026-12-07.md) | Fourth review: eleven recipes edited after the 2026-12-06 audit, 2026-12-07 | #port #coverage #audit | 4 |
 | [notes/rereview_2026-12-07.md](../notes/rereview_2026-12-07.md) | Re-review of nine needs-re-review recipes, 2026-12-07 | #port #coverage #audit | 5 |
 | [notes/research-handoff-2026-10-23.md](../notes/research-handoff-2026-10-23.md) | Research handoff: making matching cheaper (2026-10-23) | *#matching #process* | 7 |
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |

@@ -26,9 +26,9 @@
    "verdict": "pass"
   },
   "lane9-clock-doll-full-moon": {
-   "blob": "d56410e5d58208c2cb4c1b890d08e0b598fae6a9",
-   "content": "cd2ff1c442283d7017981b79ba3ba1efb684813b530977968acd0efc2ab83125",
-   "reason": "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked.",
+   "blob": "a532d9ee42a9e412ae335aa75d75b4e11fd941ac",
+   "content": "6c7ddd70c4c6294f1a1e29cdb55e9a4814e4e53b7836a31c2f7e77ef787ad250",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: the chosen doll (GameVariables+0x171) goes 7 to 2 and the message window script goes 0 to 0x08E020A0 at 2780 on 2025-11-05, while -other-moon (one day later, same save and input) gets 0x08E020CE, so the moon phase (SunClock_SetMoonAge / GetMoonPhaseIndex) selecting the message is shown across the pair. But the one function the ledger lists with this recipe as its only witness is AreaEffect_UpdateActionParticles (area-effect particles and the player resource accumulation), and nothing in the samples depends on it: a no-op gives the same doll byte and message script.",
    "verdict": "weak"
   },
   "lane9-clock-doll-monday": {
@@ -45,10 +45,10 @@
    "verdict": "pass"
   },
   "lane9-clock-doll-other-moon": {
-   "blob": "2ca9a7ddc500f14c8e64cb195b2d94439bd5f2c3",
-   "content": "9d6e9ba4425798e3ef962e840cc567260c153db4fb4cb0f7f73568f462ec5162",
-   "reason": "As full-moon.",
-   "verdict": "weak"
+   "blob": "db2c71e70f864df0f4e361e46ca7ea1198da0ab8",
+   "content": "6d91e53f45f146786e01663634fecba5af8316133d08131e7b3b6b81379a141a",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: same save and input as -full-moon on 2025-11-06; the doll goes 7 to 2 and the message window script goes 0 to 0x08E020CE at 2780, against 0x08E020A0 for 2025-11-05. The only input difference is the date, so the different script comes from the moon phase computed from the RTC (SunClock_SetMoonAge, read by GetMoonPhaseIndex); a getter or phase update that did nothing gives the same message on both days, so one of the pair fails. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "lane9-clock-doll-sunday": {
    "blob": "1b961df3d421ea3f9cacf91313430d3b8d0b65b0",
@@ -69,10 +69,10 @@
    "verdict": "pass"
   },
   "lane9-eeprom-save": {
-   "blob": "89d90bc5dc1654e9ae28ab873ca139174929201e",
-   "content": "4c56825ffae0c8442651a8559f74d720aa4727195ded206aeb6e455cba93085c",
-   "reason": "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases.",
-   "verdict": "weak"
+   "blob": "62a3a2b316b08e338ecd46561659a7de900d684e",
+   "content": "233426102c63f54b96863e8d28bf6603f3d8a9eef1e73e5beb5b8e7eb14dd2de",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): The named check now samples the HUD interaction callback: SelectionPanel_ProcessSecondChoice (0x08176309) at 2160 after the Save page opens, then SceneDialog_FinishSuccessfulResult (0x08176425) at 2266. In scene_dialog.c that callback is installed only by SceneDialog_SelectResultPhase when Save_WriteAlternateSlotAndSelect returns nonzero, which needs Save_WriteMainState, Save_WriteContinuation and Save_WriteHeader to report success for the other slot; a write path that did nothing (returned 0) installs FinishFailedResult (0x08176489) instead, and a missing ProcessSecondChoice/BeginTimedMessage never reaches either. Not shown: the saved bytes themselves, and FinishSuccessfulResult's own work (its delay is still under 119 at 2266). The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "lane9-first-boot-empty-slots": {
    "blob": "0fe9e3e022dcb508982fcefc41914568164bc2ea",
@@ -87,10 +87,10 @@
    "verdict": "pass"
   },
   "lane9-gun-equipment-sort": {
-   "blob": "5c0abb096dfe3f9166ed7d7a361d443e1a9ed090",
-   "content": "e0f85c47b2f2b85b383c65a82d0c47812be90ff43f4462cfbf378258d34e3864",
-   "reason": "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked.",
-   "verdict": "weak"
+   "blob": "1f5e56b08991f91ad5e5cef72bee14fa32a98d0c",
+   "content": "72b21abe7bcb22385f63771f84235bdbeece126754123dd23b7e00453c58b234",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now gun-equipment-v1 (GameState frame, quick-frame and lens slots). At 2000 the frame in slot 1 has moved to slot 6 (frames01 0x00030001 to 0x00000001, frames67 0 to 3) and the quick-frame references are remapped (0,1,3,4 to 0,3,4,6): SolarFruit_SwapInventorySlots, reached through SceneHud_UpdateActionTransferSelection/FinishActionTransfer, swaps the slots and rewrites the auxiliary list. At 2123, after Sort is confirmed (MotionSequence_ConfirmReset calls GameState_SortUnlockEntries(0) and SolarFruit_SortInventorySlots(0)), the frames are compacted back (slot 6 empty), the quick frames follow, the lenses go from 2,5,3,-1 to 2,3,5,-1 and the active lens slot changes 3 to 2. A no-op swap leaves the 1399 values at 2000; a no-op sort leaves frame 3 in slot 6 and the lens order. These are the sole-witness functions in the ledger (plus SceneHud_UpdateActionChoice/LoadActionMotion, the menu steps that lead there).",
+   "verdict": "pass"
   },
   "lane9-link-local": {
    "blob": "365fe8b5cc8077b53f76872d123ac73adf9cfa66",
@@ -149,40 +149,40 @@
    "verdict": "pass"
   },
   "pilot-hresvelgr-central-root": {
-   "blob": "54773173fdf4379f911e2784eebc72d25d058e7c",
-   "content": "91b2573bd2b95627d3f7121c120725cd0daf0de40ef207a9d4a06190fc90daab",
-   "reason": "Hresvelgr HP 1019 to 1016 by play.",
+   "blob": "eb7d6d05a1ca1af26957eadae15231f54f134343",
+   "content": "a4d739cfde826463e0882c6727f4b246c486918f4d72736d7b5f347e266b0368",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0023 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Hresvelgr HP 1019 at 2234 and 1016 at 3218 with player life 145 throughout, so the change is the player's swing after the earth hits, between the two samples. With the hit and damage path doing nothing HP stays 1019. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-deck-second-phase": {
-   "blob": "f4460250635115b370a7d3469a74c02543269422",
-   "content": "0c45f34e50864948687d5f4510fde97e90cfb8d4dfd4531faaf488a4ccb2d8dd",
-   "reason": "Nidhoggr HP 6609 to 2535 with part HP changes.",
+   "blob": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
+   "content": "7886c770321ee81a3baa30363e3b98de5bd270a2a50b3e7b29340ae17c24a728",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0045 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Nidhoggr HP 5154 at 1990 and 2535 at 3721 at full player life 320: the second-phase hits between the samples. A damage path that did nothing leaves 5154. The part-HP samples of the old version are gone, so per-part damage is no longer shown. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-ratatosk-first-volley": {
-   "blob": "40c2b039401ec0edec792617fda8c62c4a851e54",
-   "content": "1a3ce4a8ff826cead7aefc6aa5602504d58b125fae26b78923292c565562ac1f",
-   "reason": "Ratatosk HP 4040 to 3296.",
+   "blob": "20666270b9878480b185ae543bbd6a53fab4c9fc",
+   "content": "8bbde2864a5bc8da2133decabd1353c30b82eb247c4b0b15b08b39950915238e",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 4040 at 1340 and 3296 at 1788 with player life 372 throughout: the first-volley counters between the samples. A damage path that did nothing leaves 4040. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-ratatosk-orbit-counter": {
-   "blob": "3d75df54ba32d7e0cdec93914bc375a3ee1c3a21",
-   "content": "be57e773a8fedaf71222aababcbb0470f72f7337b6805ebbeecc49b1a42d4a22",
-   "reason": "Ratatosk HP 4040 to 2681.",
+   "blob": "c345ca797c1a85060a56a6e52a1485d25963a295",
+   "content": "df58ed320a5f24d52a97234476bf553af9fcf9e96d62ec498195e5dcfe5dd301",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 3296 at 1906 and 2681 at 2230 with player life 372 throughout: the orbit counters between the samples (the first sample is already after the first volley, so this recipe shows its own segment). A damage path that did nothing leaves 3296. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-sabata-return-to-sun": {
-   "blob": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
-   "content": "14263867565b7902e052f390a76aa4b5b8bb98e8446b7a316c9c99b9ea417c28",
-   "reason": "Sabata HP 1612 to 1312; credits Sabata AI functions.",
+   "blob": "bbefb6a63040da37885a6f51e2507cef7ea42373",
+   "content": "2de6bb2c4dfcaa248fab33c0d94b36eef07f9c46a9c7b45efc6dabf7cef283a3",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0033 (no solarBaseline; keys, time and the solar sensor (64 from poll 1283) only, no memory writes). Under portcov-v3 the boss sample reads Sabata HP 1612 at 1632 and 1312 at 3863 with player life 280 throughout: the sunlit passes between the samples. A damage path that did nothing leaves 1612. The old blob's intermediate sample (1562) is gone. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
-   "blob": "0e5e0af7e87e304d0568d8f0f866d1a327a60d92",
-   "content": "df0df1a857983baefa768fb06201eb5cda71eb7c1ac6c8b86fe6a66211f80fe2",
-   "reason": "Room changes and life 220 to 200 by play.",
-   "verdict": "pass"
+   "blob": "6696328278f1cffd267444ce5f4d07f555e1a7b3",
+   "content": "8f11c937efcb0cbd6370e67b287872430a7f1dcfaadd0fc7787cc1d4de07653b",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0029 (no solarBaseline; keys, time, solar sensor and the recorded lag VBlank schedule only, no memory writes). The recipe has no outcome block; its expectedOutcome now has two rows: scene 3865 story 95 life 220 at 1358, scene 3923 story 96 life 200 at 7506. The room travel and the 20 life lost are play-caused, but the actor rows of the old blob (the room enemies with their HP) were dropped, so nothing ties the life loss or anything else to the bomber's functions; any hit on the way would give the same rows.",
+   "verdict": "weak"
   },
   "reachability-accessory-shop-transactions": {
    "blob": "7636a280b7bcf69f38b607b5b5265d8120e14058",
@@ -293,10 +293,10 @@
    "verdict": "pass"
   },
   "reachability-pause-accessory-transactions": {
-   "blob": "a9d14243db87e9593e4125b5195ecce4fdadbad9",
-   "content": "e82bb1dbfb7ff20ba173d06d7bc3fb00e38aaa3912908039b34fdd25b14e49e9",
-   "reason": "Accessory page and selection, then a walk; the move, sort and discard results are not checked.",
-   "verdict": "weak"
+   "blob": "1e47345a4f4026e6f200c0e4a966136356520909",
+   "content": "38dc07094dc41baff3b0dea2f3531219187b118ff22d147b11051fa0c074040c",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now accessory-slots-v1 (the sixteen accessory bag slots, GameState 0x160). 1399: 9,25,36,46,13,0,1,44,18,4,7,3,31,5,34,-1. 2500: slots 0 and 1 exchanged (25,9,...), the Move. 3244: 0,-1,3,4,5,7,9,13,18,25,31,34,36,44,46,-1, i.e. the bag sorted ascending and then accessory 1 (sorted into slot 1) discarded, leaving -1. A no-op Move keeps 9,25 at 2500, a no-op Sort keeps the original order and a no-op Discard keeps the 1. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "reachability-ratatosk-first-threshold": {
    "blob": "0533ac09a2aca0f5e79eb832d771659e07aa9404",
