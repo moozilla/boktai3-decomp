@@ -447,7 +447,8 @@ class Pilot {
     const p = this.#g.$.gPlayers[0];
     if (this.metrics && p)
       sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
-        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200), [...this.#lifeWriters]);
+        this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200), [...this.#lifeWriters],
+        p.currentStatA < this.metrics.previousLife ? this.#damageCauses() : []);
     this.#lifeWriters.clear();
     // A probe's per-frame watch (trial frames too: a rewound trial's frames
     // are sampled again on the kept path, so key what it records by frame).
@@ -460,6 +461,23 @@ class Pilot {
     this.#lastForces = this.#forces;
     this.#forces = {};
   }
+
+  // The attacks touching Django on this frame or the one before, as
+  // { actor, attack }: the owner's enemy kind (observe.mjs enemies) or its
+  // collider callback's object, and the collider callback.
+  #damageCauses() {
+    const kinds = new Map(enemies(this.#g).map(e => [Number(e.id), e.kind]));
+    const seen = new Map();
+    for (const c of [...this.#hazards, ...this.#lastHazards].filter(h => h.touching)) {
+      const actor = kinds.get(c.owner) ?? c.callback?.split('_')[0] ?? 'unknown';
+      seen.set(`${actor}:${c.callback}`, { actor, attack: c.callback });
+    }
+    return [...seen.values()];
+  }
+
+  // Mark a walk the walk guard flagged (story.mjs): damage taken until it is
+  // cleared must carry a recorded cause (standards.mjs flaggedWalkCause).
+  flagWalk(on) { if (this.metrics) this.metrics.flaggedWalk = Boolean(on); }
 
   #contactAreas(attackHead, targetHead) {
     const g = this.#g, p = g.$.gPlayers[0];
@@ -476,8 +494,9 @@ class Pilot {
       (!body.collisionId || c.collisionId !== body.collisionId) &&
       (c.power > 0 || c.callback === 'Lun_HandlePlayerContact'));
     const impacts = activeColliders(g, targetHead).filter(c => /IceBoulder|Hazard|DamageController/.test(c.callback));
+    for (const c of [...hazards, ...impacts]) c.touching = overlaps(c, body);
     this.#hazards.push(...hazards, ...impacts);
-    if (this.metrics && hazards.some(c => overlaps(c, body))) this.#inDanger = true;
+    if (this.metrics && hazards.some(c => c.touching)) this.#inDanger = true;
   }
 
   #strike(kind) {

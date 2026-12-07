@@ -64,6 +64,11 @@ Of the 11,810 C functions, 750 are never called: none has a `bl` or a pointer wo
 the ROM (notes/staged-frontier-4_2026-12-06.md), so they are dead and out of scope. That leaves
 **11,060 reachable**. 352 more need a link peer or hardware (RFU, wireless controller, link
 panels), leaving **10,708 reachable on one console**.
+Of the functions without agreement, `tools/portcov/reach.py` (2026-12-07,
+notes/audit5-reach_2026-12-07.md) classes 371 as link code, 38 as ordinary functions whose only
+callers are link code, and 6 as replaced by the port hardware layer (the EEPROM driver: no recipe
+can credit them). Its split of the 371 into adapter alone (54) and needs a partner (317) is an
+estimate, not a proof.
 
 | From `coverage/ledger.tsv` and `frontier.tsv` | Today |
 |---|---:|

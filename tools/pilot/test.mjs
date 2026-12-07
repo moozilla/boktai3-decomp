@@ -48,7 +48,7 @@ test('healing cannot erase damage and incomplete fights fail their own gate', ()
   assert.deepEqual(assess(report).failures, [
     'scene 3588: room damage 30', 'scene 3588: attack area 1/3 frames',
     'wind: fight damage 30', 'wind: objective unfinished', 'wind: attack area 1/3 frames',
-    'connected 1/2 strikes', '1 healing items used', '1 life gains from unknown (+15)',
+    'connected 1/2 strikes', '1 healing items used', '1 life gains from unknown (+15), 0 allowed', '+15 life from unknown (1 gains), +0 allowed',
   ]);
 });
 
@@ -68,10 +68,39 @@ test('every life gain is recorded with its cause and checked by the policy', () 
     [['item', 90, 120], ['drain', 110, 114], ['scene', 114, 150], ['drain', 150, 151]]);
   assert.equal(report.healingItems, 1);
   assert.deepEqual(report.lifeGainsByClass.drain, { events: 2, life: 5 });
-  assert.deepEqual(assess(report).failures.filter(f => /heal|gain/.test(f)),
-    ['1 healing items used', '2 life gains from drain (+5)']);
-  assert.deepEqual(assess(report, { ...limits, healingItems: 1, lifeGains: { drain: 2 } }).failures
-    .filter(f => /heal|gain/.test(f)), []);
+  assert.deepEqual(assess(report).failures.filter(f => /heal|gain|life from/.test(f)),
+    ['1 healing items used', '2 life gains from drain (+5), 0 allowed', '+5 life from drain (2 gains), +0 allowed']);
+  assert.deepEqual(assess(report, { ...limits, healingItems: 1, lifeGainEvents: { drain: 2 }, lifeGainLife: { drain: 5 } }).failures
+    .filter(f => /heal|gain|life from/.test(f)), []);
+});
+
+test('a life-gain limit written in life points is checked in life points (audit 5)', () => {
+  // iron-armor: one bite, +43 measured. A limit of 43 life must not allow 43 bites.
+  const bites = n => ({ frames: 1, rooms: [], fights: [], lifeGainsByClass: { drain: { events: n, life: 43 * n } } });
+  const policy = { ...limits, lifeGainEvents: { drain: 1 }, lifeGainLife: { drain: 43 } };
+  assert.equal(assess(bites(1), policy).pass, true);
+  assert.deepEqual(assess(bites(2), policy).failures,
+    ['2 life gains from drain (+86), 1 allowed', '+86 life from drain (2 gains), +43 allowed']);
+  // Life alone: one bigger bite fails on life even with the event allowed.
+  assert.deepEqual(assess({ ...bites(1), lifeGainsByClass: { drain: { events: 1, life: 44 } } }, policy).failures,
+    ['+44 life from drain (1 gains), +43 allowed']);
+  // The ambiguous old key is refused rather than read either way.
+  assert.throws(() => assess(bites(1), { ...limits, lifeGains: { drain: 43 } }), /ambiguous/);
+});
+
+test('damage on a flagged walk needs a recorded cause (audit 5)', () => {
+  const state = newMetrics(0, 3386, { life: 100 });
+  sampleFrame(state, 1, 3386, { life: 100, maxLife: 200 });
+  state.flaggedWalk = true;
+  sampleFrame(state, 2, 3386, { life: 95, maxLife: 200 }, false, false, [], [{ actor: 'Popbud', attack: 'Projectile_OnContact' }]);
+  sampleFrame(state, 3, 3386, { life: 91, maxLife: 200 });
+  state.flaggedWalk = false;
+  sampleFrame(state, 4, 3386, { life: 90, maxLife: 200 });
+  const report = summarize(state);
+  assert.deepEqual(report.flaggedDamage.map(h => [h.frame, h.damage, h.causes.length]), [[2, 5, 1], [3, 4, 0]]);
+  assert.deepEqual(assess(report).failures, ['scene 3386: 4 damage on a flagged walk at frame 3, no recorded cause']);
+  // Unflagged damage stays under the room budget only (frame 4).
+  assert.equal(report.rooms[0].damage, 10);
 });
 
 test('ROM harness holds keys by input poll and splits a hold for a sensor change', () => {

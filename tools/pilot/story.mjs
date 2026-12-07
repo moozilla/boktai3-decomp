@@ -700,7 +700,8 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const lifeWas = p.life;
       if (blindDangers >= 3) {
         blindDangers = 0;
-        r = yield* p.navigate(door.box, walkOptions());
+        p.flagWalk?.(true);
+        try { r = yield* p.navigate(door.box, walkOptions()); } finally { p.flagWalk?.(false); }
         if (p.life < lifeWas) log({ walkHit: lifeWas - p.life, blind: true });
         if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
         continue;

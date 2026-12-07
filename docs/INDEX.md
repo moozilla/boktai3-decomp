@@ -116,7 +116,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 11 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 17 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
-| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 9 |
+| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 10 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
 | [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
@@ -276,6 +276,9 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/audit-reach-2_2026-12-07.md](../notes/audit-reach-2_2026-12-07.md) | Second audit of reach.py / dead_code.py (2026-12-07) | #port #coverage #dead-code #tooling #audit | 6 |
 | [notes/audit-reach_2026-12-07.md](../notes/audit-reach_2026-12-07.md) | Audit of the reachability proof, and the fixes (2026-12-07) | #port #coverage #dead-code #tooling #audit | 14 |
 | [notes/audit-solar_2026-12-07.md](../notes/audit-solar_2026-12-07.md) | Audit of the solar-schedule work (PR 1155), 2026-12-07 | #port #coverage #audit #tooling | 12 |
+| [notes/audit5-fixes_2026-12-07.md](../notes/audit5-fixes_2026-12-07.md) | Audit 5 fixes (2026-12-07, lane `claude/wk-fix5a`) |  | 8 |
+| [notes/audit5-reach_2026-12-07.md](../notes/audit5-reach_2026-12-07.md) | Audit 5, section 3: the reach.py link split and the EEPROM class (wk-fix5b, 2026-12-07) | *#hardware #tooling* | 6 |
+| [notes/audit5_2026-12-07.md](../notes/audit5_2026-12-07.md) | Audit 5: PRs 1159, 1158, 1156 (2026-12-07) |  | 9 |
 | [notes/audit_2026-12-07.md](../notes/audit_2026-12-07.md) | Independent audit of the 2026-12-06/07 night run | *#scripts #tooling* | 5 |
 | [notes/autopilot-continuous_2026-11-26.md](../notes/autopilot-continuous_2026-11-26.md) | Continuous Autopilot replay through Lifeless Town | #port #autopilot #verification #scene | 36 |
 | [notes/autopilot-port-conformance_2026-11-26.md](../notes/autopilot-port-conformance_2026-11-26.md) | Autopilot checkpoint conformance, 2026-11-26 | #port #autopilot #verification | 6 |

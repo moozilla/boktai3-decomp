@@ -34,13 +34,17 @@ Each no-evidence function (C progress inventory, `rom_agreement_kind` none) gets
 * `unreachable: static`: no root reaches it;
 * `unreachable: only from data`: reachable only through data words whose holder the tool cannot
   see used; listed with the data address so a reviewer can name the table in a dead_code group;
-* `link: needs link hardware or a partner`: every path from the roots to it passes through link
-  or wireless code (category "Link and wireless" or the hardware name rule of frontier.py), so
-  it runs only with a link cable or Wireless Adapter attached, some of it only with a connected
-  second console; not dead. `link_split()` separates it (printed, wk-dead4): "needs link hardware
-  only" for what direct calls reach from reviewed adapter-reset and search entry points without
-  entering a reviewed partner gate (connect, recovery, data transfer, received-packet analysis),
-  "needs a partner (upper bound)" for the rest. The save EEPROM and the RTC are not link code;
+* `replaced by the port hardware layer`: a unit of PORT_UNITS (port/build_game.py) defines it, so
+  the port links its own stand-in and the decompiled body never runs there (the EEPROM driver in
+  port/hw/cartridge.c, BIOS calls, ...); also a function reachable only through a port/hw/
+  stand-in. No recipe can credit these;
+* `link: needs link hardware or a partner`: link or wireless code itself (category "Link and
+  wireless", the hardware name rule of frontier.py, or the RFU SDK unit) that a static path
+  reaches; it runs only with a link cable or Wireless Adapter attached; not dead. `link_split()`
+  gives each one a per-function ESTIMATE, "adapter alone" or "needs a partner", with its reason
+  (see the reviewed lists above link_split). The save EEPROM and the RTC are not link code;
+* `link caller only: ordinary function whose only callers are link code`: not link code, but
+  every static path to it passes through link code (MessageWindow_IsCreated, ...);
 * `reachable`: a static path exists. With `--list`, the first hop of the shortest path and its
   kind (direct call, address load, data word) say where a selecting value would have to come from.
 """
@@ -297,54 +301,174 @@ def is_link(fn):
 
 CARTRIDGE = re.compile(r'^(?:EEPROM|Eeprom|RtcGpio|SIIRTC)')
 
-# The link class split (wk-dead4). Entry points that run on one console with link hardware and no
-# connected peer (read from the names and the RFU SDK's documented flow, by hand): adapter
-# detection and reset, and the wireless parent/child search screens before anyone is chosen.
-LINK_HARDWARE_SEEDS = (
-    'AgbRFU_checkID', 'rfu_REQBN_softReset_and_checkID', 'rfu_REQ_reset', 'rfu_CB_reset', 'rfu_initializeAPI',
-    'Wireless_InitRfuApi', 'RfuManager_Init', 'Wireless_StartParentSearch', 'Wireless_StartChildSearch',
-    'Wireless_SelectParentFromInput', 'Wireless_UpdateParentSearchDelay', 'Wireless_UpdateSearchRestartDelay',
-    'RfuManager_StartConnect',      # starts the parent or child search (Wireless_Start*Search)
-    'RfuManager_Update',            # the per-frame request driver: search start, poll and end
-)
-# Functions that run only once a peer has answered (a connection request to a found parent,
-# connection recovery, and the analysis of a received packet); the search does not enter them.
-LINK_PARTNER_GATES = (
-    'rfu_REQ_startConnectParent', 'rfu_REQ_pollConnectParent', 'rfu_CB_pollConnectParent', 'rfu_REQ_endConnectParent',
-    'rfu_REQ_CHILD_startConnectRecovery', 'rfu_REQ_CHILD_pollConnectRecovery', 'rfu_CB_CHILD_pollConnectRecovery',
-    'rfu_REQ_CHILD_endConnectRecovery','rfu_STC_PARENT_analyzeRecvPacket', 'rfu_STC_CHILD_analyzeRecvPacket',
-    'rfu_STC_NI_receive_Sender', 'rfu_STC_NI_receive_Receiver', 'rfu_STC_UNI_receive',
-    'RfuManager_StartChildConnect',     # only with availablePeerCount (Wireless_SelectParentFromInput)
-    'RfuManager_UpdateLinkRecovery', 'rfu_REQ_sendData', 'rfu_REQ_recvData', 'rfu_REQ_changeMasterSlave',
-)
-LINK_HARDWARE = 'link: needs link hardware only'
-LINK_PARTNER = 'link: needs a partner (upper bound)'
+# The link sub-estimate (wk-dead4, revised by wk-fix5b after notes/audit5_2026-12-07.md section 3).
+#
+# What is proven: the LINK class as a whole (every static path from the roots enters link code).
+# What is NOT proven: which link functions run with the Wireless Adapter alone and which need a
+# connected second console. The split below is a reviewed ESTIMATE: it follows direct calls (and
+# an RFU request's own `rfu_CB_` callback) from the seeds, stops at the gates, and drops the
+# guarded call sites listed in LINK_GUARDED_CALLS. It does not evaluate conditions in general, so a
+# call site nobody reviewed can still carry a partner-only callee to the adapter side, and an
+# entry point nobody listed leaves adapter-only code on the partner side. Both sub-counts are
+# printed as estimates, with a per-function reason (`link_split`, `--tsv` column `link_estimate`).
+#
+# Seeds: entry points that run on one console with an adapter and no peer. Each line says why.
+# "C read" means the matched C was read for this list; "flow" means the RFU SDK's documented
+# request flow (pret/pokeemerald AgbRfu_LinkManager.c) and was not re-read here.
+LINK_HARDWARE_SEEDS = {
+    'AgbRFU_checkID': 'flow: reads the adapter ID over SIO; answers with no peer',
+    'rfu_REQBN_softReset_and_checkID': 'flow: resets the adapter and reads its ID',
+    'rfu_REQ_reset': 'flow: adapter reset request (LMAN_STATE_RESET_ADAPTER in RfuManager_Update)',
+    'rfu_CB_reset': 'flow: the reset request\'s own completion callback',
+    'rfu_initializeAPI': 'flow: sets up the API work buffers; talks to no peer',
+    'Wireless_InitRfuApi': 'flow: wraps rfu_initializeAPI at link start-up',
+    'RfuManager_Init': 'flow: clears the link manager state',
+    'Wireless_StartParentSearch': 'flow: starts a parent search; finding nobody is a normal outcome',
+    'Wireless_StartChildSearch': 'flow: starts a child search; finding nobody is a normal outcome',
+    'Wireless_SelectParentFromInput': 'flow: parent-list input; its connect call is behind the gate '
+                                      'RfuManager_StartChildConnect (availablePeerCount)',
+    'Wireless_UpdateParentSearchDelay': 'flow: the timer between parent searches',
+    'Wireless_UpdateSearchRestartDelay': 'flow: the timer before a search restarts',
+    'RfuManager_StartConnect': 'flow: starts the parent or child search (Wireless_Start*Search)',
+    'RfuManager_Update': 'C read: the per-frame request driver; its switch issues the reset, config '
+                         'and search requests with no peer (the partner-only tail calls are in '
+                         'LINK_GUARDED_CALLS)',
+    # The wireless controller's operation table (the controller selects an operation by number;
+    # the split does not follow the table's data words, so its adapter-only entries are seeds):
+    'WirelessController_StartConfiguredLink': 'C read: after 60 frames calls RfuManager_StartConfiguration '
+                                              '(adapter configuration) with no peer condition',
+    'RfuManager_StartConfiguration': 'C read: configures the adapter (system and game data requests)',
+    'Wireless_RequestAdapterStop': 'C read: RfuManager_RequestStopMode on entry; puts the adapter in stop mode',
+    'Wireless_ResetAfterError': 'C read: on entry Wireless_SetStatus(1) and RfuManager_Stop(1); no peer condition',
+}
+# Gates: functions that run only once a peer has answered. The split does not enter them.
+LINK_PARTNER_GATES = {
+    'rfu_REQ_startConnectParent': 'flow: connects to a parent the search found',
+    'rfu_REQ_pollConnectParent': 'flow: polls that connection',
+    'rfu_CB_pollConnectParent': 'flow: its callback',
+    'rfu_REQ_endConnectParent': 'flow: ends that connection attempt',
+    'rfu_REQ_CHILD_startConnectRecovery': 'flow: recovery of a lost link (linkLossSlotFlag) needs an earlier connection',
+    'rfu_REQ_CHILD_pollConnectRecovery': 'flow: as above',
+    'rfu_CB_CHILD_pollConnectRecovery': 'flow: as above',
+    'rfu_REQ_CHILD_endConnectRecovery': 'flow: as above',
+    'rfu_STC_PARENT_analyzeRecvPacket': 'flow: analyzes a frame received from a child',
+    'rfu_STC_CHILD_analyzeRecvPacket': 'flow: analyzes a frame received from the parent',
+    'rfu_STC_NI_receive_Sender': 'flow: NI reception, driven by a received frame',
+    'rfu_STC_NI_receive_Receiver': 'flow: as above',
+    'rfu_STC_UNI_receive': 'flow: UNI reception, driven by a received frame',
+    'RfuManager_StartChildConnect': 'flow: called only with availablePeerCount (Wireless_SelectParentFromInput)',
+    'RfuManager_UpdateLinkRecovery': 'flow: handles linkLossSlotFlag, set only for a slot that was connected',
+    'rfu_REQ_sendData': 'flow: the MSC data-transfer request of a connected link',
+    'rfu_REQ_recvData': 'flow: as above',
+    'rfu_REQ_changeMasterSlave': 'flow: the clock-master switch of a connected link',
+}
+# Guarded call sites (caller, callee): the call runs only under a condition that needs a partner.
+# Each condition is quoted from the matched C. These edges are dropped from the adapter-only search.
+LINK_GUARDED_CALLS = {
+    ('RfuManager_DropFailingTargets', 'rfu_changeSendTarget'):
+        'NI send slot with SLOT_BUSY_FLAG and a target failCounter > NI_failCounter_limit: a transfer to a peer',
+    ('RfuManager_DropFailingTargets', 'rfu_NI_stopReceivingData'):
+        'NI recv slot with SLOT_BUSY_FLAG and failCounter > limit: a transfer from a peer',
+    ('RfuManager_UpdateChildAdmissions', 'RfuManager_DisconnectAndWait'):
+        'reserveDisconnectSlot_flag, set only for a slot of nameAcceptTimer.active, which a newly '
+        'connected child (connSlotFlag) starts',
+    ('RfuManager_CheckChildNameSend', 'RfuManager_RequestMscCycleCompletion'):
+        'gRfuLinkManager.state == LMAN_STATE_SEND_CHILD_NAME or WAIT_CHILD_DISCONNECT, entered only '
+        'after connecting to a parent',
+    ('RfuManager_CheckChildNameSend', 'RfuManager_DisconnectAndWait'):
+        'state == LMAN_STATE_WAIT_CHILD_DISCONNECT, entered only from SEND_CHILD_NAME',
+    ('rfu_CB_defaultCallback', 'rfu_STC_removeLinkData'):
+        'loop over connSlotFlag | linkLossSlotFlag: runs only for a connected or lost slot',
+    ('RfuManager_Stop', 'RfuManager_DisconnectAndWait'):
+        'case LMAN_STATE_START_LINK_RECOVERY: recovery needs an earlier connection',
+}
+# Known gap, not encoded: RfuManager_ApplyRequestResult calls RfuManager_DisconnectAndWait(15)
+# after a failed SP start with pcswitch_flag == PCSWITCH_2ND_SP, which may happen with no peer.
+# The split does not follow that callback (an address load), so it does not reach it either way.
+LINK_ADAPTER = 'adapter alone (estimate)'
+LINK_PARTNER = 'needs a partner (estimate)'
 
 
 def link_split(graph, result, names, removed=frozenset()):
-    """{address: LINK_HARDWARE or LINK_PARTNER} for every function `result` classes LINK: hardware
-    only if direct calls from LINK_HARDWARE_SEEDS reach it without entering LINK_PARTNER_GATES (or
-    removed functions); an address load counts only for an RFU request's own `rfu_CB_` callback
-    (the API's callback tables and the HUD's link branches are not followed). Partner is an upper
-    bound: a seed the list misses would move functions to hardware only. Raises if a seed or gate
-    name is unknown."""
-    unknown = [n for n in LINK_HARDWARE_SEEDS + LINK_PARTNER_GATES if n not in names]
+    """{address: (LINK_ADAPTER or LINK_PARTNER, reason)} for every function `result` classes LINK.
+
+    Adapter alone if direct calls from LINK_HARDWARE_SEEDS reach it without entering
+    LINK_PARTNER_GATES (or removed functions) and without a LINK_GUARDED_CALLS edge; an address load
+    counts only for an RFU request's own `rfu_CB_` callback (the API's callback tables and the
+    HUD's link branches are not followed). Both sides are estimates (see the lists above). The
+    reason names the seed and the first hop, or the gate or guarded call that stopped the search.
+    Raises if a seed, gate or guarded call names an unknown function."""
+    guarded_names = {n for pair in LINK_GUARDED_CALLS for n in pair}
+    unknown = sorted(n for n in set(LINK_HARDWARE_SEEDS) | set(LINK_PARTNER_GATES) | guarded_names
+                     if n not in names)
     if unknown:
         raise SystemExit(f'link split: unknown names {unknown}')
     blocked = set(removed) | {names[n] for n in LINK_PARTNER_GATES}
-    reached = {names[n] for n in LINK_HARDWARE_SEEDS}
-    queue = deque(reached)
+    guarded = {(names[a], names[b]): why for (a, b), why in LINK_GUARDED_CALLS.items()}
+    parent = {names[n]: None for n in LINK_HARDWARE_SEEDS if names[n] not in blocked}
+    stopped = {}     # callee -> why the search did not enter it (first seen)
+    queue = deque(parent)
     while queue:
         caller = queue.popleft()
         for callee, kind in graph.edges.get(caller, {}).items():
             name = graph.names.get(callee, '')
-            if callee in reached or callee in blocked or \
+            if callee in parent or \
                     not (kind in ('call', 'branch', 'fallthrough', 'add pc') or name.startswith('rfu_CB_')):
                 continue
-            reached.add(callee)
+            if callee in blocked:
+                stopped.setdefault(callee, 'partner gate' if callee not in removed else 'proven dead')
+                continue
+            if (caller, callee) in guarded:
+                stopped.setdefault(callee, f'guarded call from {graph.names.get(caller, "")}: '
+                                           + guarded[caller, callee])
+                continue
+            parent[callee] = caller
             queue.append(callee)
-    return {a: LINK_HARDWARE if a in reached else LINK_PARTNER
+
+    def reason(a):
+        if a in parent:
+            seed = a
+            while parent[seed] is not None:
+                seed = parent[seed]
+            via = parent[a]
+            return f'from seed {graph.names.get(seed, "")}' + \
+                (f' via {graph.names.get(via, "")}' if via is not None and via != seed else '')
+        if a in stopped:
+            return stopped[a]
+        return 'no direct-call path from a seed'
+    return {a: (LINK_ADAPTER if a in parent else LINK_PARTNER, reason(a))
             for a, (kind, _) in result.items() if kind == LINK}
+
+
+def port_units(build_game=Path('port/build_game.py')):
+    """PORT_UNITS of port/build_game.py ({path: game flag}), read without importing it."""
+    import ast
+    tree = ast.parse(build_game.read_text())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'PORT_UNITS':
+            return ast.literal_eval(node.value)
+    raise SystemExit(f'{build_game}: PORT_UNITS not found')
+
+
+# A non-static function definition at the start of a line (return type, name, parameters, body).
+C_DEFINITION = re.compile(r'^(?!static\b|extern\b|typedef\b)[A-Za-z_][\w \t\*]*?[\s\*](\w+)\s*\([^;{}]*?\)\s*\{', re.M)
+
+
+def port_replaced(functions, units=None, root=Path('.')):
+    """{address: port unit} for every game function a PORT_UNITS file defines. build_game.py links
+    the port units with the game and "port definitions replace game ones", so the decompiled body
+    of such a function never runs in the port and no recipe can credit it."""
+    units = port_units(root / 'port/build_game.py') if units is None else units
+    by_name = {fn.name: a for a, fn in functions.items()}
+    replaced = {}
+    for unit in sorted(units):
+        path = root / unit
+        if not path.exists():
+            continue
+        for name in C_DEFINITION.findall(path.read_text(errors='replace')):
+            if name in by_name:
+                replaced.setdefault(by_name[name], unit)
+    return replaced
 
 
 def ledger(path=Path('coverage/ledger.tsv')):
@@ -352,10 +476,14 @@ def ledger(path=Path('coverage/ledger.tsv')):
         return {int(r['address'], 16): r for r in csv.DictReader(source, delimiter='\t')}
 
 
-def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=None):
+def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=None, replaced=None):
     """{address: (class, detail)} for every C progress function without agreement.
 
-    dead_rows: (start, end, reason) of data rows a rule proves the game never selects."""
+    dead_rows: (start, end, reason) of data rows a rule proves the game never selects.
+    replaced: {address: port unit} of port_replaced(); its hardware-layer (port/hw/) entries also
+    take every live function reachable only through them (the port's stand-in emulates the device
+    and never calls the game's internals)."""
+    replaced = replaced or {}
     # Ordinary play only: a staged witness forces state the game may never reach by itself.
     agreed = {a for a, r in ledger_rows.items() if r['rom_agreement_kind'] == 'play'}
     dead = {a: g for g, members in proven_groups.items() for a in members}
@@ -375,6 +503,8 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
     # (notes/audit-reach-2_2026-12-07.md, SaveMenu_UpdateSaveFailure).
     solo_rom = graph.search(graph.roots(rows, blobs=False) - link - removed, removed | link)
     reach_rom = graph.search(graph.roots(rows, blobs=False) - removed, removed)
+    stand_ins = {a for a, unit in replaced.items() if unit.startswith('port/hw/')}
+    in_port = graph.search(graph.roots(rows) - removed - stand_ins, removed | stand_ins)
     result = {}
     for address, fn in functions.items():
         row = ledger_rows.get(address)
@@ -386,13 +516,16 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
             result[address] = (UNREACHABLE, 'debug' if 'Debug' in fn.name else '')
         elif address not in reach:
             result[address] = (UNUSED_ROW, _row_detail(graph, plain, address, dead_rows))
+        elif address in replaced:
+            result[address] = (REPLACED, f'{replaced[address]} defines it')
+        elif address not in in_port:
+            result[address] = (REPLACED, 'only through a port stand-in: ' + _hop(graph, reach, address))
         elif address in link:
             result[address] = (LINK, 'link or wireless code')
         elif address not in solo:
-            result[address] = (LINK, 'only through link code: ' + _hop(graph, reach, address))
+            result[address] = (VIA_LINK, _hop(graph, reach, address))
         elif address not in solo_rom and address in reach_rom:
-            result[address] = (LINK, 'only through link code (and decompressed-data words): '
-                               + _hop(graph, reach_rom, address))
+            result[address] = (VIA_LINK, '(and decompressed-data words) ' + _hop(graph, reach_rom, address))
         elif address not in by_code:
             result[address] = ('data-selected', _data_detail(graph, reach, address, tables or Tables()))
         else:
@@ -401,9 +534,15 @@ def classify(functions, graph, ledger_rows, proven_groups, dead_rows=(), tables=
 
 
 UNREACHABLE = 'unreachable: static'
-# Link code, or reachable only through it. Some of it runs on one console with a Wireless Adapter
-# attached (adapter reset, the parent-search screen); the partner-bound share is not separated.
+# Link code (is_link). Proven: no path avoids link code. Its split into "adapter alone" and "needs a
+# partner" is an estimate (link_split).
 LINK = 'link: needs link hardware or a partner'
+# Not link code itself, but every caller is (wk-fix5b): e.g. MessageWindow_IsCreated, reached only
+# from ScriptPanel_OpenTextWindow. Not counted as link.
+VIA_LINK = 'link caller only: ordinary function whose only callers are link code'
+# The port links its own definition (PORT_UNITS of port/build_game.py), so the decompiled body never
+# runs in the port and no recipe can credit it (the EEPROM driver: port/hw/cartridge.c).
+REPLACED = 'replaced by the port hardware layer'
 UNUSED_ROW = 'unreachable: unused script command'
 
 
@@ -522,17 +661,20 @@ def main(argv=None):
                      resources=resources,
                      staged={a for a, r in rows.items() if r['rom_agreement_kind'] not in ('play', 'none')})
     tables = Tables(rom=graph.rom)
-    result = classify(functions, graph, rows, proven, dead_rows, tables)
+    result = classify(functions, graph, rows, proven, dead_rows, tables, port_replaced(functions))
     counts = Counter(kind for kind, _ in result.values())
     print(f'{len(result)} functions in the C progress inventory without ROM agreement')
     for kind, n in counts.most_common():
         print(f'  {n:5d}  {kind}')
-    split = Counter(link_split(graph, result, {f.name: a for a, f in functions.items()},
-                               {a for members in proven.values() for a in members}).values())
-    print(f'  link split: {split[LINK_HARDWARE]} {LINK_HARDWARE}; {split[LINK_PARTNER]} {LINK_PARTNER}')
+    split = link_split(graph, result, {f.name: a for a, f in functions.items()},
+                       {a for members in proven.values() for a in members})
+    sub = Counter(side for side, _ in split.values())
+    print(f'  of the {counts[LINK]} link functions, ESTIMATES (reviewed seeds, gates and guarded calls; '
+          f'not condition-complete): {sub[LINK_ADAPTER]} {LINK_ADAPTER}; {sub[LINK_PARTNER]} {LINK_PARTNER}')
     if args.list:
         for address, (kind, detail) in sorted(result.items()):
-            print(f'{address:08X}\t{functions[address].name}\t{kind}\t{detail}')
+            extra = f'\t{split[address][0]}: {split[address][1]}' if address in split else ''
+            print(f'{address:08X}\t{functions[address].name}\t{kind}\t{detail}{extra}')
     if args.groups:
         for kind in (UNREACHABLE, UNUSED_ROW):
             members = [a for a, (k, _) in result.items() if k == kind]
@@ -553,10 +695,11 @@ def main(argv=None):
             print(f'  {n:4d}  {name}')
     if args.tsv:
         with open(args.tsv, 'w') as out:
-            out.write('address\tfunction\tcategory\tunit\tclass\tdetail\n')
+            out.write('address\tfunction\tcategory\tunit\tclass\tdetail\tlink_estimate\tlink_reason\n')
             for address, (kind, detail) in sorted(result.items()):
                 fn = functions[address]
-                out.write(f'{address:08X}\t{fn.name}\t{fn.category}\t{fn.unit}\t{kind}\t{detail}\n')
+                side, why = split.get(address, ('', ''))
+                out.write(f'{address:08X}\t{fn.name}\t{fn.category}\t{fn.unit}\t{kind}\t{detail}\t{side}\t{why}\n')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,46 @@
 {
+  "notRecorded": {
+    "why": "Segments kept before audit 5 (2026-12-07) did not store these score fields; no values are invented for them. tools/pilot/reassess.mjs reports the rules that read them as not recorded for these segments. Segments kept from now on store them (continuous.mjs storedRuleData).",
+    "fields": [
+      "score.fights",
+      "score.roomDetail",
+      "score.flaggedDamage"
+    ],
+    "segments": [
+      "dream-vanargand",
+      "story-5-scene-2705",
+      "story-7",
+      "story-8",
+      "story-14",
+      "story-18",
+      "story-19-scene-2782",
+      "story-23",
+      "bronze-armor",
+      "story-30",
+      "story-32",
+      "story-40",
+      "story-43",
+      "iron-armor",
+      "story-46",
+      "story-47",
+      "story-49",
+      "story-51",
+      "story-52",
+      "story-53",
+      "count",
+      "coffin-out-56",
+      "story-57",
+      "escort-leg-1",
+      "escort-leg-2",
+      "escort-leg-3",
+      "purify-count",
+      "doors-cd23-67",
+      "story-69",
+      "story-70",
+      "story-71",
+      "earth-switches-73"
+    ]
+  },
   "segments": [
     {
       "id": "new-game",

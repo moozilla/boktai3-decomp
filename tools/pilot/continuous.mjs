@@ -52,6 +52,7 @@ import { pathToFileURL } from 'node:url';
 import { openPilot } from './pilot.mjs';
 import { replay } from './record.mjs';
 import { assess, limits } from './standards.mjs';
+import { storedRuleData } from './reassess.mjs';
 import { makeRecipe, readRecipe, writeRecipe } from './recipe.mjs';
 import { checkpointDir, findCheckpoint, sameGameState, writeCheckpoint } from './checkpoint.mjs';
 import { root } from '../autopilot/lib/rom.mjs';
@@ -216,7 +217,10 @@ async function play(target, flags) {
     ...(scored ? { score: { frames: run.metrics.frames, strikes: run.metrics.strikes, connected: run.metrics.connected,
       damage: run.metrics.rooms.reduce((t, r) => t + r.damage, 0), attackAreaFrames: run.metrics.rooms.reduce((t, r) => t + r.attackAreaFrames, 0),
       healingItems: run.metrics.healingItems, scriptedDamage: run.metrics.scriptedDamage, rooms: run.metrics.rooms.map(r => [r.scene, r.damage, r.frames]),
-      lifeGains: run.metrics.lifeGains ?? [], lifeGainsByClass: run.metrics.lifeGainsByClass ?? {}, itemUses: run.metrics.itemUses ?? [] } } : { unscored: true }),
+      lifeGains: run.metrics.lifeGains ?? [], lifeGainsByClass: run.metrics.lifeGainsByClass ?? {}, itemUses: run.metrics.itemUses ?? [],
+      // What every keep rule reads, so tools/pilot/reassess.mjs can re-check it from the record (audit 5):
+      // the fights (damage, maxLife, attack-area frames, completed), each room visit in full, flagged-walk damage.
+      ...storedRuleData(run.metrics) } } : { unscored: true }),
     playSeconds: Math.round(playSeconds), verifySeconds: Math.round(verifySeconds),
     verifiedFrom: verifyCheckpoint ? { poll: verifyCheckpoint.poll, port: Boolean(verifyCheckpoint.portSnapshot) } : 'power-on',
     coverage: evidence.coverage ?? null,

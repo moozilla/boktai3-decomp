@@ -170,6 +170,64 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rebuild.orphaned_judgments({'kept'}, {'_blobs': {}, 'kept': ['fail', ''], 'gone': ['pass', '']}),
                          [('pass', 'gone')])
 
+    def test_failed_recipe_copied_under_a_new_name_still_fails(self):
+        import judged
+        failed = b'{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}]}'
+        retired = b'{"keyRuns": [[0, 4]], "expectedOutcome": [{"tick": 2}]}'
+        register = {'judged': {'bad': {'verdict': 'fail', 'reason': 'Save loaded only.', 'blob': judged.blob_id(failed),
+                                       'content': judged.content_id(failed)}},
+                    'retired': {'old': {'verdict': 'fail', 'reason': 'Room loaded.', 'blob': judged.blob_id(retired),
+                                        'content': judged.content_id(retired), 'retiredBecause': 'deleted'}}}
+        verdicts = {'_blobs': {'bad': judged.blob_id(failed)}, 'bad': ['fail', 'Save loaded only.']}
+        copies = {
+            'exact': failed,
+            'reordered': b'{"expectedOutcome": [{"tick": 1}],\n  "keyRuns": [[0, 9]]}',
+            'timed': b'{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}], "solarIrqs": {"syncs": "AA=="}}',
+            'restored': retired,
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            for name, data in copies.items():
+                path = Path(folder) / f'{name}.json'
+                path.write_bytes(data)
+                state = rebuild.judgment({'recipe': str(path)}, verdicts, register)
+                self.assertEqual(state and state[0], 'fail', name)
+                self.assertIn('same content as judged-fail', state[1])
+            # Renamed AND edited is a new recipe: no judgment (stated as the remaining gap).
+            path = Path(folder) / 'edited.json'
+            path.write_bytes(failed.replace(b'[0, 9]', b'[0, 8]'))
+            self.assertIsNone(rebuild.judgment({'recipe': str(path)}, verdicts, register))
+            # Its own name keeps the ordinary rule.
+            path = Path(folder) / 'bad.json'
+            path.write_bytes(failed)
+            self.assertEqual(rebuild.judgment({'recipe': str(path)}, verdicts, register), ('fail', 'Save loaded only.'))
+
+    def test_deleted_or_unrecorded_judgment_is_an_error(self):
+        import judged
+        register = {'judged': {'bad': {'verdict': 'fail', 'reason': 'r', 'blob': 'aaa', 'content': 'c'},
+                               'good': {'verdict': 'pass', 'reason': 'r', 'blob': None, 'content': None}},
+                    'retired': {'old': {'verdict': 'fail', 'blob': 'bbb', 'content': 'd', 'retiredBecause': 'deleted'}}}
+        reading = {'_blobs': {'bad': 'aaa'}, 'bad': ['fail', 'r'], 'good': ['pass', 'r']}
+        self.assertEqual(judged.register_errors(reading, register, {'bad', 'good'}), [])
+        # The entry deleted from outcome_audit_c.json.
+        gone = {k: v for k, v in reading.items() if k != 'bad'}
+        self.assertTrue(any('`bad`' in e and 'gone' in e for e in judged.register_errors(gone, register, {'bad', 'good'})))
+        # The verdict flipped, or the judged blob edited, without a record.
+        flipped = {**reading, 'bad': ['pass', 'r']}
+        self.assertTrue(judged.register_errors(flipped, register, {'bad', 'good'}))
+        reblobbed = {**reading, '_blobs': {'bad': 'ccc'}}
+        self.assertTrue(judged.register_errors(reblobbed, register, {'bad', 'good'}))
+        # The recipe deleted while its judgment stays.
+        self.assertTrue(any('no longer exists' in e for e in judged.register_errors(reading, register, {'good'})))
+        # A retired judgment reappearing, or a new one never recorded.
+        self.assertTrue(judged.register_errors({**reading, 'old': ['fail', 'r']}, register, {'bad', 'good'}))
+        self.assertTrue(judged.register_errors({**reading, 'new': ['weak', 'r']}, register, {'bad', 'good'}))
+
+    def test_committed_judgments_match_the_register(self):
+        import judged
+        reading, register = rebuild.read_json(judged.READING), rebuild.read_json(judged.REGISTER)
+        self.assertEqual(judged.register_errors(reading, register, judged.recipe_stems()), [])
+        self.assertEqual(len([s for s, e in register['retired'].items() if s.startswith('bank')]), 14)
+
     def test_content_hash_changes_per_recipe(self):
         with tempfile.TemporaryDirectory() as folder:
             one, two = (Path(folder) / name for name in ('one', 'two'))
