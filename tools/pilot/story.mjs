@@ -792,8 +792,17 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       // No path to the goal's own door is a fact about where this entrance
       // left Django (a lift's upper floor), not about the door: skip it for
       // this visit only. Other failures hold for the story value.
-      if (r.reason === 'no path' && door.hops === 0) thisVisit.add(door.box);
-      else failed.add(`${scene}:${door.box}`);
+      if (r.reason === 'no path' && door.hops === 0) {
+        thisVisit.add(door.box);
+        // Remember it for the entrance too (routeDistances honors
+        // `scene@entrance:box`), so the route goes round to an entrance that
+        // reaches the door: 3457's CD25 (y 1024) is out of reach from
+        // entrance 7 (CD22, y 512) and reached from entrance 9 (CD24, y 768,
+        // from 3452); without this advance went 3457 <-> 3441 for 40 rooms.
+        const via = enteredBy && stageOf(enteredBy.scene).doors.find(d => d.box === enteredBy.box && d.scene === scene &&
+          d.entrance !== undefined && (!d.cond?.length || p.lib.conditionsAllow(d.cond)));
+        if (via) failed.add(`${scene}@${via.entrance}:${door.box}`);
+      } else failed.add(`${scene}:${door.box}`);
       log({ failedDoor: door.box, reason: r.reason });
       // No path from where this door left us, and the room we came from has
       // another door into this scene (3073's two doors into 3078 land on two

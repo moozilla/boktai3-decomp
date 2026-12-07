@@ -1,4 +1,4 @@
-# Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `claude/wk-pilot-i`)
+# Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`)
 
 Tags: #tooling #port #coverage #pilot #play #ancient-tree #coffin
 
@@ -7,7 +7,67 @@ standards, segments to story 56, rates and blockers up to there). Same rules: or
 from power-on on an erased cartridge, every kept segment replayed on the ROM and matched at
 every input poll.
 
-## Hand-off (current, lane `claude/wk-pilot-i`)
+## Hand-off (current, lane `claude/wk-pilot-j`)
+
+* **Head:** 374,446 frames from New Game, story 74, scene 3457, life 93 of 180.
+* **Full replay** (start of the lane, fresh worktree, no checkpoint): `continuous.mjs verify`
+  through 370,061, every one of the 370,033 polls compared: match, 378 s.
+* **3441's attack areas were a measuring error** (fixed in general, not by a limit). Probe
+  (`onSample` logging the hazards on every in-danger frame of the GOAL=74 walk): every one
+  was a golem's attack collider in its charge state (`Golem_UpdateAttackProperties`, motion
+  flag 0x100: flags 0x2301, contactFlags 0, power 14 and 16) with Django 800 to 1,000 units
+  away (Django (2580, 3690); golems at (3396, 3712) and (2490, 2688), boxes 64 x 120 x 64).
+  The pilot's `overlaps` read any collider with flag 0x200 as a span from its offset (0) to
+  its position, so a charging golem "covered" the whole room toward the origin. The game
+  never does that: `Collision_ProcessPairs` tests every pair with `Box_Overlaps` (center at
+  position + offset, `PositionList_UpdateTranslatedCoordinates`; half extents summed into an
+  s16), and the segment test `Collider_TestSegmentCollision` has no caller (no reference in
+  the code or data). `overlaps` now is that test for every collider (test.mjs has the 3441
+  case). The golems are real threats when touched (default state contactFlags 0x10 and a
+  power from the actor's attack table; charge power scales with speed), but neither run came
+  near one.
+* **Story 74 kept** (`story-74`, `GOAL=74 beat.mjs`, unchanged segment): 370,061 -> 374,446,
+  3413 -> 3431 -> 3436 -> 3629 -> 3441 -> 3457. Damage 0 in every room, 0 attack-area
+  frames, no life gain, no item; ROM match from the 370,033 checkpoint (no sensor change).
+* **Story 75 (armor in 3466) not kept yet.** 3457's CD25 is at y 1024; Django arrives at
+  entrance 7 (CD22, y 512), where it has no path. It is reached from entrance 9 (CD24, y 768),
+  the arrival from 3452's CD23: 3457 CD23 -> 3446 CD23 -> 3452 CD23 -> 3457 -> CD25.
+  1. `GOAL=75 beat.mjs`: 40 rooms 3457 <-> 3441 and rejected (`no story progress`). advance
+     skipped CD25 for the visit only, then took the fewest-hops door, CD22 to 3441, whose only
+     way back is entrance 7 again. Fix in `advance`: a goal door with no path is also
+     recorded for the arrival entrance (`scene@entrance:box`, which `routeDistances` already
+     honors), so the route goes round by 3446 and 3452.
+  2. With that, the route went 3457 -> 3446 -> 3452, but 3452 cost 31 (budget 21). Probe
+     (`p3452`, plain walk through the three CD23s, every life drop logged): 3 x 9 from trap
+     shots (`TimedSpriteEffect_OnColliderContact`, power 9, 8 x 32 x 8, flying along the lanes
+     x 2432 and z 2176; Django's path ran up the x lane) and 4 from the slime's body
+     (`Slime_ApplyBodyHit`). The shots start about 50 frames after Django's control returns
+     (hazard count 0 -> 2 -> 4 while he stands at the entrance, then 3-4 all the way; no
+     enemy until the slime appears near (2432, 1920)), so `guardedNavigate` walks plain (it
+     guards only while `foes` is non-empty).
+  3. Two tries to guard on hazards too both failed the same way (walkHit 27 at 382,116 in
+     3452, then the slime fight; not kept, reverted): (a) `guardedNavigate` guarding when
+     `observe().hazards` is non-empty (the walk had started plain at entry, before the shots);
+     (b) the same plus an unguarded walk in 12-frame chunks that looks again. (b) should have
+     run 60-frame trials once the shots were up; it took the same hit at the same frame, so
+     either the trials never ran or they did not see the damage. **Next step:** log inside
+     `guardedNavigate` per chunk (foes, hazards, trial `hurt`) in a `--dry` run of
+     `GOAL=75 beat.mjs` (3452 is reached at 381,568, about 2 minutes from the checkpoint),
+     then fix the guard. Alternative if the guard cannot see the shots in time: a 3452
+     segment that steps off the x 2432 lane (the shots fly along x 2432 and z 2176 only).
+     Then the armor in 3466 (836 HP; the Autopilot needed Dark trance as soon as the gauge
+     was full, notes/autopilot-continuous_2026-11-26.md "Armor in 3466").
+  4. Also wasted: the first CD25 failure with a bat present runs the `doorShut` branch
+     (`clearRoom`, 4,800 frames; the bat at y 1288 is out of reach), and the route first
+     tries 3441 and 3446's CD22 (both land at 3457's lower floor) before 3452: about 7,000
+     frames from 374,446 to 3452.
+* **Not done:** the two untraced 18-damage hits (3413 at story 73, 3386 at story 70). With no
+  checkpoint before them a trace needs a port replay from power-on to the room plus a damage
+  hook; not cheap in this lane's time.
+* No lookahead search beyond `advance`'s usual fight and walk trials. No bugs of the original
+  game found (docs/BUGS.md unchanged).
+
+## Hand-off (previous, lane `claude/wk-pilot-i`)
 
 * **Head:** 370,061 frames from New Game, story 73, scene 3413, life 93 of 180.
 * **Full replay:** `continuous.mjs verify` replayed the whole movie from power-on through
