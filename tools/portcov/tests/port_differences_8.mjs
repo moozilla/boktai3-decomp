@@ -82,11 +82,13 @@ console.log(`2b. overlay: ${top.nested.filter((x) => x[3] === 0).length} calls a
 
 // 3
 const accesses = await order(MIDROOM, { wasm, out: path.join(OUT, 'order') });
+assert.equal(accesses.portCalls, accesses.romCalls, 'both engines make the same number of handler calls');
 assert.equal(accesses.differing, 0, 'every call makes the same accesses on both engines');
 assert.ok(accesses.calls > 120000);
 
 if (process.argv.includes('--long')) {
   const long = await order(EXPOSURE, { wasm, out: path.join(OUT, 'order-exposure'), frames: 129000 });
+  assert.equal(long.portCalls, long.romCalls, 'both engines make the same number of handler calls');
   assert.equal(long.differing, 0);
   assert.ok(long.calls > 2637010);
 }

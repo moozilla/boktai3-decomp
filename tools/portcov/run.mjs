@@ -86,7 +86,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
   let rom = verifyStrict(observations, {
-    movie, ticks: romTicks, save, time, clock: source.clock, rtcFault: source.rtcFault, vblanks: source.vblanks, lag: session.lagStats(), solarIrqs: source.solarIrqs, solarStats: session.solarStats(), solar, solarLog, expected, commands, outcome, review,
+    movie, ticks: romTicks, save, time, clock: source.clock, rtcFault: source.rtcFault, vblanks: source.vblanks, lag: session.lagStats(), solarIrqs: source.solarIrqs, solarPrefix: source.solarPrefix, solarStats: session.solarStats(), solar, solarLog, expected, commands, outcome, review,
     expectedOutcome: controlReview === undefined ? source.expectedOutcome : undefined,
     actorOutcome: controlReview === undefined ? actorOutcome : undefined,
     controlOnly: controlReview !== undefined,

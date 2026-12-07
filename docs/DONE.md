@@ -136,5 +136,9 @@ that every name is certain, or that the scripts decompile.
    play (2026-12-07), 2,633 have that evidence only from built bank batteries, 5,204 have
    it from an erased battery (power-on), and 4,257 from the continuous playthrough. The
    ledger still counts play from a bank battery as ordinary; the ruling is open.
+   Also open: under a solar schedule agreement means "given the ROM's interrupt timing, on what
+   the projection shows"; the timer-setup functions are not exercised by scheduled replays, and
+   a reviewer's `fail` judgment now holds back credit until the recipe is read again
+   (notes/audit-solar_2026-12-07.md). Rule whether scheduled agreement counts as agreement.
 5. ROM tables: name the 805 `gUnk_08` tables, **or** leave table names out of scope.
 6. Scripts: build a GCL compiler and match the scripts, **or** keep GCL out of scope.

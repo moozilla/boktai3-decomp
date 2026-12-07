@@ -149,6 +149,31 @@ def module_closure(entries):
     return sorted(seen)
 
 
+# Data files a module names by a literal: `new URL('catalog.json', import.meta.url)` (beside the
+# module) or `path.join(root, 'data/items.csv')` / `path.join(ROOT, ...)` (the checkout root).
+MODULE_URL_READ = re.compile(r'''new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url\s*\)''')
+MODULE_ROOT_READ = re.compile(r'''path\.join\(\s*(?:root|ROOT)\s*,\s*(['"])([^'"\n]+)\1\s*\)''')
+
+
+def module_reads(scripts):
+    """Committed files the scripts read by a literal name at run time (support.mjs reads
+    tools/testbench/catalog.json and data/items.csv when it loads; notes/audit-solar_2026-12-07.md
+    E). Only committed files count: folders, build output and untracked links to another
+    checkout are skipped (build output enters the key through the prepared files themselves)."""
+    found = set()
+    for script in scripts:
+        if script.suffix not in {'.mjs', '.js'}:
+            continue
+        text = script.read_text()
+        named = [Path(os.path.normpath(script.parent / m[1])) for m in MODULE_URL_READ.findall(text)]
+        named += [Path(os.path.normpath(m[1])) for m in MODULE_ROOT_READ.findall(text)]
+        found.update(p for p in named if p.suffix not in {'.mjs', '.js'} and p.is_file())
+    if not found:
+        return []
+    tracked = set(run('git', 'ls-files', '-z', '--', *map(str, found), capture_output=True, text=True).stdout.split('\0'))
+    return sorted(p for p in found if str(p) in tracked)
+
+
 def replay_dependencies(wasm, addresses, block_map=None):
     """Files every replay's result depends on (the replay key; the controls key
     includes the replay key). The scripts come from the import graph of the
@@ -158,7 +183,7 @@ def replay_dependencies(wasm, addresses, block_map=None):
                AUDIT, TOOL / 'projection.mjs', Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'),
                Path('port/web/run-game.mjs'), Path('tools/autopilot/lib/rom.mjs')]
     scripts = [p for p in module_closure(entries) if p != OBSERVERS]
-    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts,
+    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts, *module_reads(scripts),
             *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
 
 
@@ -431,6 +456,9 @@ def movie_prefix(recipe, tick):
             prefix.pop('stageWitness', None)
     if frame_count != sum(n for _, n in movie['keyRuns']):
         prefix.pop('outcome', None)
+        if 'solarIrqs' in movie:
+            # The ROM runs only this part; the committed schedule continues past it.
+            prefix['solarPrefix'] = True
     return {**recipe, 'id': f'{recipe["id"]}/through-{tick}', 'movie': prefix}
 
 
@@ -1005,6 +1033,39 @@ def distance_block(functions, entered, evidence, frontier_tsv):
     return lines
 
 
+# Solar_InitTimer, Solar_ShutdownTimer, Solar_Enable, Solar_Disable: they set up timer 3 and its
+# interrupt. Under a schedule the port's own timer-3 interrupt is not taken, so a port error
+# there is invisible to every scheduled replay (notes/audit-solar_2026-12-07.md, B5).
+TIMER_SETUP = (0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30)
+
+
+def schedule_block(functions, measurements, agreed, trace_entries, scheduled):
+    """What agreement means under a solar schedule, and what no schedule covers."""
+    name_of = lambda a: getattr(functions.get(a), 'name', None) or f'{a:08X}'
+    unscheduled = sorted(name for name, data in measurements.items()
+                         if name not in scheduled and strict_interval(data) and uncredited(data) is None)
+    lines = ['## What agreement means under a solar schedule', '',
+             'A replay with a schedule (movie `solarIrqs`) runs the solar interrupt handler where the ROM '
+             'ran it, and no port timer-3 interrupt. Its agreement means: given the ROM\'s interrupt timing, '
+             'the port agrees with the ROM on what the `portcov-v3` projection shows. The projection holds no '
+             'solar sensor state (GPIO shadow, phase, counter, measuring flag, result); that is compared only '
+             'when `tools/portcov/solar_irqs.mjs record` writes a schedule.', '',
+             'Not exercised by scheduled replays (the port\'s own timer-3 interrupt and its setup): ' +
+             ', '.join(f'`{name_of(a)}` (witness: {agreed.get(a, "none")}'
+                       f'{"" if not agreed.get(a) or agreed[a].rsplit("@", 1)[0] in scheduled else ", unscheduled"})'
+                       for a in TIMER_SETUP) + '. A port error in their interrupt or timer setup shows only in a '
+             'replay without a schedule.', '',
+             f'{len(unscheduled)} credited replays carry no schedule and run on the port\'s own timer '
+             'interrupts' + (': ' + ', '.join(f'`{name}`' for name in unscheduled) if unscheduled else '') + '.']
+    if unscheduled:
+        kept = {name: data for name, data in measurements.items() if name not in unscheduled}
+        _, without, *_ = calculate(functions, kept, None, trace_entries)
+        only = sorted(set(agreed) - set(without), key=name_of)
+        lines.append(f'{len(only)} functions are agreed only through them: ' +
+                     (', '.join(f'`{name_of(a)}`' for a in only) or 'none') + '.')
+    return lines + ['']
+
+
 def review_block(functions, measurements, agreed, trace_entries, orphans=None):
     """Reviewed `fail` judgments: applied, needing re-review (with the credit they hold back), orphaned."""
     applied = sorted(name for name, data in measurements.items() if data.get('reading'))
@@ -1137,6 +1198,7 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
               f'{len(bare)} replays with a ROM match run on the port\'s own timer interrupts instead: ' +
               (', '.join([*(f'`{name}`' for name in bare_auto),
                           *(f'{n} {kind}' for kind, n in sorted(bare_kinds.items()))]) or 'none') + '.', '']
+    lines += schedule_block(functions, measurements, agreed, trace_entries, scheduled)
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):

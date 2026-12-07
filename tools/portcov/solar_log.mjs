@@ -38,8 +38,12 @@ export function scheduleFrom(log) {
   return schedule;
 }
 
-// The committed schedule against the ROM's, over the syncs the ROM ran. Null when equal.
-export function compareSchedule(committed, rom) {
+// The committed schedule against the ROM's, in both directions: every sync, sensor change and
+// nested call the ROM ran must be committed, and nothing past them (a committed schedule
+// longer than the ROM's would let the port end with syncs it never used). `prefix`: the ROM ran
+// only the first part of the movie (rebuild.py --through-tick), so the committed schedule may
+// continue past it. Null when equal.
+export function compareSchedule(committed, rom, { prefix = false } = {}) {
   committed = decodeSolarSchedule(committed);
   if (!rom.end) return 'The ROM recorded no solar interrupt schedule';
   let n = 0;
@@ -57,6 +61,12 @@ export function compareSchedule(committed, rom) {
     const [cn, ck, ca, cd = 1, cs] = nested[i] ?? [];
     if (JSON.stringify([cn, ck, ca, cd, cs]) !== JSON.stringify([n, k, a, d, s]))
       return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a, d, s])}`;
+  }
+  if (!prefix) {
+    for (const [label, mine, theirs] of [['syncs', counts, rom.syncs], ['sensor changes', changes, rom.lux],
+      ['nested calls', nested, rom.nested]])
+      if (mine.length !== theirs.length)
+        return `The committed schedule has ${mine.length} ${label}, the ROM ran ${theirs.length}`;
   }
   return null;
 }
