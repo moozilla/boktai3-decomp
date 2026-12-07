@@ -56,6 +56,12 @@ PORT_CODE = {
     'ply_lfodl': 0x0822F7D1, 'ply_modt': 0x0822F7DD, 'ply_tune': 0x0822F7F5,
     'ply_port': 0x0822F809,
 }
+# Interrupt handlers whose interrupt the port replays from a recorded schedule and that the
+# ROM shows taking their own interrupt while they run (IntrMain lets them nest). The CPU takes an
+# interrupt between two instructions; for the handler's own result what matters is how many of
+# its data accesses came before. Each gets a preemption point at entry and after every data
+# access (port/game/game.c port_preempt_point, movie "solarIrqs" "nested").
+PREEMPTIBLE = {'Solar_OnTimerInterrupt'}
 # Units the recorder build leaves alone: its own runtime, the agent hooks (their ring
 # is not game memory), the picture processor (reads game memory, writes only its own).
 RECORD_SKIP = {'tools/recorder/rec_rt.c', 'port/hw/psg.c', 'port/game/hooks.c', 'port/ppu/ppu.c', 'port/game/code_table'}
@@ -372,6 +378,7 @@ def main():
             conversion_count += conversions
             text, aligned = gba_align(text, wild_sites, name)
             align_count += aligned
+            text = add_preempt(text, PREEMPTIBLE)
         unit_digests[name] = ir_digests(text + ''.join(extra))
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
@@ -607,6 +614,61 @@ def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patch
         out.append('declare void @port_hook_enter_replacement(i32, i32, i32, i32, i32, i32)')
     return ('\n'.join(out) + '\ndeclare void @port_hook_enter(i32, i32, i32, i32, i32)\n'
             'declare void @port_hook_exit(i32, i32)\n')
+
+
+_PREEMPT_ACCESS = re.compile(
+    r'\s+(?:%[-\w.$]+ = load (?:volatile )?[^,]+, ptr (?P<load>.+?)'
+    r'|store (?:volatile )?\S+ [^,]+, ptr (?P<store>.+?)'
+    r'|(?:%[-\w.$]+ = )?call \S+ @port_bus_(?:load|store)_\w+\(ptr (?P<bus>inttoptr \(i32 -?\d+ to ptr\)|%[-\w.$]+)[,)].*?)'
+    r'(?:, align \d+)?(?:, !.*)?$')
+
+
+def add_preempt(text, names):
+    """port_preempt_point(0) at the entry of each named function and port_preempt_point(address)
+    after each of its data accesses (loads and stores not to its own locals, and bus calls).
+    The calls also keep the optimizer from reusing a load across them or moving a store past
+    them, so the accesses stay in source order, as agbcc emits them for these handlers."""
+    out = []
+    current = False
+    locals_ = set()
+    n = 0
+    used = False
+    for line in text.splitlines():
+        out.append(line)
+        if line.startswith('define '):
+            m = re.match(r'define [^@]*@([-\w.$]+)\(', line)
+            current = bool(m and m[1] in names)
+            locals_ = set()
+            if current:
+                out.append('  call void @port_preempt_point(i32 0)')
+                used = True
+            continue
+        if line == '}':
+            current = False
+            continue
+        if not current:
+            continue
+        m = re.match(r'\s+(%[-\w.$]+) = alloca ', line)
+        if m:
+            locals_.add(m[1])
+            continue
+        m = _PREEMPT_ACCESS.match(line)
+        if not m:
+            continue
+        pointer = (m['load'] or m['store'] or m['bus']).strip()
+        if pointer in locals_:
+            continue
+        constant = re.fullmatch(r'inttoptr \(i32 (-?\d+) to ptr\)', pointer)
+        if constant:
+            value = constant[1]
+        else:
+            n += 1
+            out.append(f'  %__preempt{n} = ptrtoint ptr {pointer} to i32')
+            value = f'%__preempt{n}'
+        out.append(f'  call void @port_preempt_point(i32 {value})')
+    if not used:
+        return text
+    return '\n'.join(out) + '\ndeclare void @port_preempt_point(i32)\n'
 
 
 def add_watch(text, names, addresses):

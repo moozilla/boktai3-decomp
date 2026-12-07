@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,902 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,899 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,7 +12,7 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,199 |
+| needs real play | 1,196 |
 | never called | 794 |
 | near a save | 472 |
 | needs a peer or hardware | 369 |
@@ -20,12 +20,11 @@ An empty caller or creator indicates missing static evidence.
 
 ## Port entries awaiting ROM agreement
 
-6 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+4 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Hardware, time and save | Solar | 2 | `auto/lane9-solar-exposure-timestamp` (2) |
 | Monsters | Ivy | 1 | `actor/DB8D` (1) |
 | Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
 | Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |
@@ -100,15 +99,7 @@ Replay the nearest reached call site `EffectGroup_UpdatePrimaryParts` and vary t
 Entries to check include `Player_UpdateActionFacingSide` (08238238), `Player_SetAnimationIndex` (08238280), `Player_SetTetherMode` (082383D4), `Player_PlayLocalSong` (08238470).
 TSV group `needs real play / Player / staged/1488 at 08231EF8`.
 
-### 9. Actor graphics and basic states (tentative) · 25 candidates
-
-Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
-Closest recorded recipe is `auto/count-3247-bat-curtains`.
-Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
-Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
-TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
-
-### 10. Axe · 24 candidates
+### 9. Axe · 24 candidates
 
 Monsters / Axe. Near a save.
 `auto/pilot-axe-3998-fight` entered `Axe_Create` on both engines with agreement through poll 33,331.
@@ -117,6 +108,14 @@ Trigger `Axe` through its native encounter and record inputs for the missing sta
 Recorded GCL procedures `1626`, `1627`.
 Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_OnAnimationReset` (080F9374), `Axe_UpdateTurnAnimation` (080F93E0), `Axe_UpdateWaitingAnimation` (080F9694).
 TSV group `near a save / Axe / 2D30`.
+
+### 10. Actor graphics and basic states (tentative) · 24 candidates
+
+Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
+Closest recorded recipe is `auto/count-3247-bat-curtains`.
+Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
+Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
+TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
 
 ### 11. Wireless Trade Menu · 22 candidates
 
@@ -364,10 +363,10 @@ Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary 
 Entries to check include `ActionFlashBurst_RemoveGlowSprite` (0823669C), `ActionFlashBurst_InitGlowSprite` (082366A8), `TimedSprite_UpdateFrames` (0823674C), `ActionFlashBurst_UpdateGlowRise` (08236790).
 TSV group `needs real play / Action flash / 08236AD0`.
 
-### 40. Actor projectile and reaction controllers (tentative) · 11 candidates
+### 40. Link session · 11 candidates
 
-Scene actors and NPCs / Actor projectile and reaction controllers (tentative). Needs real play.
-Closest recorded recipe is `auto/count-3247-bat-curtains`.
-Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
-Entries to check include `SceneActors_UpdateRouteProjectileAttack` (08026AA4), `SceneActors_UpdateTravelProjectileAttack` (08026C38), `SceneActors_UpdateShrinkingReaction` (08026DE0), `SceneActors_UpdateKnockbackReaction` (08026EB4).
-TSV group `needs real play / Actor projectile and reaction controllers (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
+Link and wireless / Link session. Needs real play.
+Closest recorded recipe is `staged/1745`.
+Replay the nearest reached call site `ScriptPanel_WaitForSelectionData` and vary the input or state guarding the missing path.
+Entries to check include `LinkSession_WaitForCompletionFlag` (0810B6DC), `LinkSession_EnterCompletedState` (0810B704), `LinkSelection_UpdateParticipantScores` (0810BBD4), `LinkSession_ClearParticipantCounters` (08138184).
+TSV group `needs real play / Link session / staged/1745 at 08109E98`.

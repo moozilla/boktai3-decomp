@@ -200,8 +200,9 @@ async function runPort(job, variant, terms, close) {
   const session = await openSession({
     wasm: job.portcov.wasm, save: job.save, time: job.movie.time ?? clock, solar: job.movie.initialSolar ?? lux,
     // A running clock is part of the recipe's setup, so every control has it too. The recorded
-    // lag VBlanks belong to the recipe's own program on the ROM: only the recipe run replays them.
-    runClock: job.movie.clock === 'running', vblanks: variant.vblanks,
+    // lag VBlanks and solar timer interrupts belong to the recipe's own program on the ROM: only
+    // the recipe run replays them.
+    runClock: job.movie.clock === 'running', vblanks: variant.vblanks, solarIrqs: variant.solarIrqs,
     solarLog: variant.solarLog, movie: variant.movie,
     print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
     onBoot: () => { observer = monitor(session, functions, variant.movie.length, null, variant.commands, capture, review); },
@@ -347,7 +348,8 @@ async function main() {
     batteryStaged: Boolean(job.batteryStaged) };
 
   const vblanks = source.vblanks?.waits;
-  const full = await runPort(job, { movie, solarLog, commands, vblanks }, terms, Infinity);
+  const solarIrqs = source.solarIrqs;
+  const full = await runPort(job, { movie, solarLog, commands, vblanks, solarIrqs }, terms, Infinity);
   const close = full.polls - 1;
   result.polls = full.polls;
   result.portFault = full.fault ?? full.error ?? null;
@@ -367,7 +369,7 @@ async function main() {
   if (commands.length) variants.B2 = { movie: [...movie, ...Array(extra).fill(0)], solarLog, commands: [] };
   if (only) for (const name of Object.keys(variants)) if (!only.includes(name)) delete variants[name];
   result.controls = {};
-  const runs = only ? {} : { recipe: [full, { movie, solarLog, commands, vblanks }] };
+  const runs = only ? {} : { recipe: [full, { movie, solarLog, commands, vblanks, solarIrqs }] };
   for (const [name, variant] of Object.entries(variants)) {
     const run = await runPort(job, variant, terms, close);
     result.controls[name] = { polls: run.polls, fault: run.fault ?? run.error ?? null,

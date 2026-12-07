@@ -90,6 +90,19 @@ export const sceneObservers = {
     scene,
     { name: 'sunLevel', offset: 0x876, bytes: 2, read: 'readUInt16LE' },
   ],
+  // Saturated sun exposure (Solar_UpdateSaturatedExposure): the clock time
+  // Solar_SaveExposureTimestamp stores while the light is strong, the 0x502 counter that
+  // grows in strong light and decays otherwise, and the exposure (0x504) that is cleared once
+  // Solar_HasExposureCooldownElapsed sees 180 seconds since the stored time.
+  'solar-exposure-v1': [
+    scene,
+    { name: 'exposureDate', offset: 0x4f0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'exposureHour', offset: 0x4f4, bytes: 4, read: 'readInt32LE' },
+    { name: 'exposureMinute', offset: 0x4f8, bytes: 4, read: 'readInt32LE' },
+    { name: 'exposureSecond', offset: 0x4fc, bytes: 4, read: 'readInt32LE' },
+    { name: 'particleRate', offset: 0x502, bytes: 2, read: 'readInt16LE' },
+    { name: 'exposure', offset: 0x504, bytes: 4, read: 'readInt32LE' },
+  ],
   'solar-bank-v1': [
     scene,
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },

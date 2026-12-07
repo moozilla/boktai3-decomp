@@ -8,8 +8,9 @@ export const SYNCS = [0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30, 0x08243E4C
 export const HARNESS_LINE = `solarirqs ${[HANDLER, ...SYNCS].map(a => a.toString(16)).join(' ')}`;
 
 // OUTDIR/solarirqs.tsv: "s K N F" (sync K, handler entries N, function index F),
-// "l N V" (sensor set to V after N handler entries), "n N PC" (handler entry N+1 nested in
-// the handler, whose last memory access was at PC), "end SYNCS N POLLS NESTED".
+// "l N V" (sensor set to V after N handler entries), "n N PC K A" (handler entry N+1 nested in
+// the handler after the interrupted call's K-th data access, at address A, whose last memory
+// access was by the instruction at PC), "end SYNCS N POLLS NESTED".
 export function parseLog(text) {
   const syncs = [], functions = [], lux = [], nested = [];
   let end = null;
@@ -18,16 +19,19 @@ export function parseLog(text) {
     const values = rest.map(Number);
     if (kind === 's') { syncs.push(values[1]); functions.push(values[2]); }
     else if (kind === 'l') lux.push(values);
-    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16)]);
+    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16)]);
     else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2], nested: values[3] };
   }
   return { syncs, functions, lux, nested, end };
 }
 
-// The movie field from a log: deltas of the handler count per sync and the sensor changes.
+// The movie field from a log: deltas of the handler count per sync, the sensor changes and the
+// nested handler calls as [call, accesses, address] (port/game/game.c).
 export function scheduleFrom(log) {
   let previous = 0;
-  return { syncs: log.syncs.map((n) => { const d = n - previous; previous = n; return d; }), lux: log.lux };
+  const schedule = { syncs: log.syncs.map((n) => { const d = n - previous; previous = n; return d; }), lux: log.lux };
+  if (log.nested.length) schedule.nested = log.nested.map(([n, , k, a]) => [n, k, a]);
+  return schedule;
 }
 
 // The committed schedule against the ROM's, over the syncs the ROM ran. Null when equal.
@@ -42,5 +46,11 @@ export function compareSchedule(committed, rom) {
   for (let i = 0; i < rom.lux.length; i++)
     if (JSON.stringify(changes[i] ?? null) !== JSON.stringify(rom.lux[i]))
       return `Solar sensor change ${i} differs: committed ${JSON.stringify(changes[i] ?? null)}, ROM ${JSON.stringify(rom.lux[i])}`;
+  const nested = committed.nested ?? [];
+  for (let i = 0; i < rom.nested.length; i++) {
+    const [n, , k, a] = rom.nested[i];
+    if (JSON.stringify(nested[i] ?? null) !== JSON.stringify([n, k, a]))
+      return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a])}`;
+  }
   return null;
 }

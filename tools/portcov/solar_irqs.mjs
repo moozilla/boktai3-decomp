@@ -14,7 +14,11 @@
 // syncs: at each entry to a solar function (solar_log.mjs SYNCS), the handler count went up by d
 // since the previous one; lux: the sensor was set to V after the N-th handler call. The port
 // (port/game/game.c) takes no timer interrupt of its own for the handler: at each solar function
-// entry it runs the game's handler until its count is the ROM's. Every ledger run records the
+// entry it runs the game's handler until its count is the ROM's. About one call in a thousand
+// runs nested inside the previous one (IntrMain lets timer 3 interrupt its own handler); the
+// optional "nested": [[N, K, A], ...] says handler call N came after K data accesses of the call
+// it interrupted, the K-th at address A, and the port delivers it there (port/game/game.c,
+// notes/port-differences-7_2026-12-06.md). Every ledger run records the
 // schedule again on the ROM and rejects the recipe when it differs from the committed one.
 //
 //   node tools/portcov/solar_irqs.mjs record RECIPE.json [--write] [--wasm W]
@@ -51,7 +55,9 @@ async function record(recipePath, { write, wasm }) {
   fs.mkdirSync(out, { recursive: true });
   const commands = (recipe.commands ?? []).map((c) => ({ ...c }));
   const time = recipe.time ?? clock;
-  let schedule = { syncs: [], lux: [] };
+  // Start from the committed schedule: when it is still the ROM's, one round confirms it.
+  const { recorded: _, ...committed } = recipe.solarIrqs ?? {};
+  let schedule = recipe.solarIrqs ? committed : { syncs: [], lux: [] };
   for (let round = 1; round <= 8; round++) {
     let obs, session;
     session = await openSession({
@@ -79,13 +85,17 @@ async function record(recipePath, { write, wasm }) {
       `${log.end.syncs} syncs, ${log.end.handlers} handler calls, ${log.lux.length} sensor changes`);
     const next = scheduleFrom(log);
     const same = JSON.stringify(next.syncs) === JSON.stringify(schedule.syncs.slice(0, next.syncs.length)) &&
-      JSON.stringify(next.lux) === JSON.stringify(schedule.lux.slice(0, next.lux.length));
+      JSON.stringify(next.lux) === JSON.stringify(schedule.lux.slice(0, next.lux.length)) &&
+      JSON.stringify(next.nested ?? []) === JSON.stringify((schedule.nested ?? []).slice(0, (next.nested ?? []).length));
     const done = status?.[1] === 'complete';
+    // The ROM's script follows the port's poll frames, which can depend on the schedule the port
+    // ran with: a schedule is final only when the ROM records it again under itself.
     if (!same || done) schedule = next;
-    if (done || same) {
+    if (same) {
       if (!done) console.log(`the ROM differs at poll ${Number(status?.[2]) - 1} with the schedule unchanged`);
       break;
     }
+    if (round === 8) console.log('the schedule did not settle in 8 rounds');
   }
   const field = { recorded: 'tools/portcov/solar_irqs.mjs', ...schedule };
   if (write) {
@@ -180,7 +190,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
     `port solar stats ${JSON.stringify(session.solarStats())}; ROM ${log.end?.handlers} handler calls in ${log.end?.syncs} syncs`);
   console.log(`first difference: ${show(first)}`);
   console.log(`first reading difference (intensity or level): ${show(firstReading)}`);
-  return { polls, differing, readings, levels, levelPolls, first, firstReading, frames };
+  return { polls, differing, readings, levels, levelPolls, first, firstReading, frames, stats: session.solarStats(), log };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
