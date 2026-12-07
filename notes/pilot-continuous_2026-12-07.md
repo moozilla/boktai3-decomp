@@ -7,7 +7,31 @@ standards, segments to story 56, rates and blockers up to there). Same rules: or
 from power-on on an erased cartridge, every kept segment replayed on the ROM and matched at
 every input poll.
 
-## Hand-off (current, lane `claude/wk-pilot-j`)
+## Hand-off (current, lane `claude/wk-pilot-k`, on top of `-j` below)
+
+* **Done (item 3's first half):** the navigator now honors `stopIf` every frame.
+  `tools/autopilot/lib/world.js`: `stepTo` checks `opts.stopIf` before each frame and, when
+  a `stopIf` is given, presses one frame at a time (two as before without one) and returns
+  `{ reached: false, reason: 'stopped' }`; `safeStep` checks it first and does not fall back
+  to `searchTo` after a stopped step (it still restores the fall snapshot); `navigate`
+  returns `stopped` right after a stopped step, and the failed-step `g.until` wait (60..600
+  frames) ends on `stopIf` too. Not changed: `searchTo`'s beam search (narrow cells and
+  falls) still runs to its depth; if 3452's platforms take that path, the next stop is there.
+  No limits, budgets, scores or `chain.json` touched.
+* **Test:** `tools/autopilot/world-stop.test.mjs` plants a cell ~500 frames long and a
+  `stopIf` that turns true at frame 20: the walk ends by frame 21 (and walks to the end
+  without one). `node --test` in `tools/autopilot`: the new file passes; `story-skills`
+  fails only "live pressure plates use the center" (it loads only `floor-switches.js`, which this
+  change does not touch). `tools/pilot`: `checkpoint`/`reassess` pass;
+  `room.test.mjs` and `test.mjs` fail in this worktree because `room.py` needs the built
+  base (`tools/worktree.sh --here` could not run in this lane), not from this change.
+* **Next:** re-apply the hazard guard of item 3 (b) in `guardedNavigate` (return the plain
+  walk only when `!p.metrics || left <= 0`; with no foes and no `observe().hazards`, walk
+  `chunk` frames unguarded and loop; else the usual trial), then from a built worktree run
+  `GOAL=75 node tools/pilot/continuous/beat.mjs` (3452 is reached at 381,568). Check with a
+  `--dry` log per chunk that a 12-frame chunk now lasts 12 frames.
+
+## Hand-off (lane `claude/wk-pilot-j`)
 
 * **Head:** 374,446 frames from New Game, story 74, scene 3457, life 93 of 180.
 * **Full replay** (start of the lane, fresh worktree, no checkpoint): `continuous.mjs verify`

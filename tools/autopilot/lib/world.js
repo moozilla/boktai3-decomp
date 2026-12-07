@@ -148,17 +148,20 @@ const KEY8 = { '0,-1': 'up+right', '1,0': 'down+right', '0,1': 'down+left', '-1,
   '1,1': 'down', '-1,-1': 'up', '1,-1': 'right', '-1,1': 'left' };
 exports.stepTo = function* (cx, cz, opts = {}) {
   const p = $.gPlayers[0], tx = cx * CELL + 128, tz = cz * CELL + 128, scene = exports.where().scene;
+  // with opts.stopIf, one frame at a time so the caller's stop lands within a frame
+  const stride = opts.stopIf ? 1 : 2;
   let best = Infinity, since = 0;
-  for (let t = 0; t < (opts.frames ?? 240); t += 2) {
+  for (let t = 0; t < (opts.frames ?? 240); t += stride) {
+    if (opts.stopIf?.()) return { reached: false, reason: 'stopped', x: p.position.x, z: p.position.z };
     const dx = tx - p.position.x, dz = tz - p.position.z, dist = Math.max(Math.abs(dx), Math.abs(dz));
     if (dist <= (opts.tolerance ?? 40)) return { reached: true, x: p.position.x, z: p.position.z };
     if (exports.where().scene !== scene) return { reached: false, reason: 'scene changed' };
-    if (dist < best - 2) { best = dist; since = 0; } else if ((since += 2) > (opts.patience ?? 60)) return { reached: false, reason: `blocked ${best} away`, x: p.position.x, z: p.position.z };
+    if (dist < best - 2) { best = dist; since = 0; } else if ((since += stride) > (opts.patience ?? 60)) return { reached: false, reason: `blocked ${best} away`, x: p.position.x, z: p.position.z };
     // move on each axis whose offset is big enough; small offsets are left alone
     const sx = Math.abs(dx) > 24 ? Math.sign(dx) : 0, sz = Math.abs(dz) > 24 ? Math.sign(dz) : 0;
     const key = KEY8[`${sx},${sz}`];
     if (!key) return { reached: true, x: p.position.x, z: p.position.z };
-    yield g.press(key, 2);
+    yield g.press(key, stride);
   }
   return { reached: false, reason: 'out of frames' };
 };
@@ -206,6 +209,7 @@ exports.safeStep = function* (cx, cz, opts = {}) {
   const S = exports.session, p = $.gPlayers[0], y0 = p.position.y, grid = exports.grid();
   const here = grid.at(p.position.x >> 8, p.position.z >> 8), to = grid.at(cx, cz);
   const narrow = (c) => c && (c.flags & 0x800);
+  if (opts.stopIf?.()) return { reached: false, reason: 'stopped' };
   if (S && (narrow(to) || narrow(here))) return yield* exports.searchTo(cx, cz, opts);
   const snap = S ? S.snapshot() : null;
   const r = yield* exports.stepTo(cx, cz, opts);
@@ -215,6 +219,7 @@ exports.safeStep = function* (cx, cz, opts = {}) {
   const reachedSlope = r.reached && slopeOffset !== null && p.position.y >= to.level * CELL - slopeOffset - 64;
   if (snap && p.position.y < y0 - 64 && !(to && to.level < here.level) && !reachedSlope) {
     S.restore(snap);
+    if (r.reason === 'stopped') return r;
     if (opts.trace) opts.trace({ fell: [cx, cz], searching: true });
     return yield* exports.searchTo(cx, cz, opts);
   }
@@ -462,6 +467,7 @@ exports.navigate = function* (target, opts = {}) {
       const r = yield* exports.safeStep(cx, cz, opts);
       if (exports.where().scene !== scene0) return done(true, 'scene changed');
       if (opts.trace) opts.trace({ to: [cx, cz], ...r });
+      if (r.reason === 'stopped') return done(false, 'stopped');
       // a trigger's dialogue stops the player: read it, then re-plan from there
       if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
       if (!r.reached) {
@@ -469,7 +475,8 @@ exports.navigate = function* (target, opts = {}) {
         // Not while something hurts the player: an enemy in the way is no event.
         const life0 = exports.where().life, me = $.gPlayers[0].position;
         const close = (exports.fightTargets?.() || []).some((t) => t.x !== undefined && Math.hypot(t.x - me.x, t.z - me.z) < 512);
-        yield g.until(() => exports.message().open || exports.where().life < life0, close ? 60 : opts.eventWait ?? 600);
+        yield g.until(() => exports.message().open || exports.where().life < life0 || opts.stopIf?.(), close ? 60 : opts.eventWait ?? 600);
+        if (opts.stopIf?.()) return done(false, 'stopped');
         if (yield* exports.clearInterruptions(opts)) { interrupted = true; break; }
         // something the grid does not show (a person, furniture): search for inputs
         // that get into the cell anyway, once per cell
