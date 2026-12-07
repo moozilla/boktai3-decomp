@@ -10,29 +10,161 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 202,530 frames from New Game with an
-  erased cartridge, story 47 in 3112 (Lifeless Town), no damage taken since story 46.
-  `node tools/pilot/continuous.mjs status` prints it, with the head checkpoint
-  (`build/pilot/continuous/checkpoints/poll-0202502`, not committed; a fresh worktree
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 234,631 frames from New Game with an
+  erased cartridge, story 55 in 3254 (Ancient Tree, the Count beaten), no damage taken since
+  story 46 and no healing item used. `node tools/pilot/continuous.mjs status` prints it, with
+  the head checkpoint (`build/pilot/continuous/checkpoints/`, not committed; a fresh worktree
   verifies the first segment from power-on and writes one).
-* **Skeletons: solved** (story 46 to 47 with 0 damage): the attack trial now looks 90 frames
-  ahead (a struck skeleton replies about 55 frames after the swing, past the old 50-frame
-  trial), walks are trialed 60 frames ahead and turn into a fight on damage
-  (`guardedNavigate`), and a downed skeleton (life 1, control 0x39) is not a foe.
-* **Open blocker: 3141 (Ancient Tree, story 48 to 49), unsolved.** See "3141, the weight
-  switch" below for the room, every probe and what is ruled out.
-* **Next:** `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
-  toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
-  Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
-  `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
-  tactic: `boss.mjs` (SCENE, GOAL, NAME); the generic lookahead alone did not beat the Iron
-  Armor (it needs the Dark Trance phase), so check `tools/pilot/segments/` first.
+* **3141 solved** (lane `wk-pilot-g`): the weight switch latches its shutter open on a
+  one-frame tap, a bug of the original game (docs/BUGS.md L4); see the 3141 section below.
+  **3199 solved**: switches that drop a rock on their own square. **The Count solved**: Dark
+  Trance once the gauge fills (the sword alone meets his flash-windup drain). Sections below.
+* **Room tool:** `python3 tools/pilot/room.py SCENE [--story N] [--json]` (or
+  `node tools/pilot/room.mjs SCENE STORY`) prints the room as a puzzle from the scripts:
+  doors with their conditions at that story, shutters and what raises or lowers them, floor
+  switches with their mechanism (held, LATCH BY TAP, together, counter, TRAP), blocks, floor
+  traps and where they drop Django, timed challenges, items, enemies with spawn conditions and
+  attack kinds, story setters and tests, the next beat with its route, hint texts. Read it
+  first in any blocked room. Test: `node --test tools/pilot/room.test.mjs`.
+* **Story 56** (kept): the CD22 trap of 3254 runs `trinity_count_gone_scene` (proc 2896,
+  cutscene 28, finish proc 2861 sets 56) only when gs[0x85c] == 6, the saved tether mode:
+  Django must be pulling the Count's coffin. `continuous/coffin-out.mjs` takes hold of it and
+  drags it out (19,540 frames in 3254: the drag is slow; the bank 0014 escort took as long).
+  The generic router walked out without it and wandered for 10,000 frames (beat scene null).
+* **Open blocker: story 57.** Source: 3192's CD23 arrival (proc 3195, from 3199) runs proc
+  2954 -> cutscene 187 (Otenko, the Solar Barrier; finish sets 57) only with tether mode 6, so
+  the coffin must be pulled 3238 -> 3232 -> 3199 -> 3192, each time through CD22.
+  `DOORS=CD22,CD22,CD22 GOAL=57 node tools/pilot/continuous.mjs play
+  tools/pilot/continuous/coffin-out.mjs --dry` pulls it into 3232 (366 frames, re-grabs on
+  arrival), but on reaching 3199 there is no coffin at all (`observe().coffin` null): it did
+  not follow through 3232's CD22. Traced (`build/pilot/probe/coffin-trace.mjs`, prediction
+  confirmed): it comes loose at (2676, 2028) on the way down from y 768 to 512, with the
+  grip run down from 594 to 278 in 320 frames, and `dragTo` then walks Django out alone.
+  Next step, source first: the grip and the drop (`TetherActor_*`, `tactics/coffin.mjs`
+  `restOnLanding`: grip reloads with a 128-frame warning and a damaging recovery burst), then
+  make the drag stop when the coffin comes loose (`stopIf: !attached`), re-grab, and rest
+  when the grip is low. Then 58 (3124, cutscene 19), 59 (shared cutscene 228).
+  `advance` has no coffin handling (a walk releases A and drops it; `Pilot.dragTo` holds it). The coffin and the Pile
+  Driver come somewhere here: `tactics/coffin.mjs`, `tactics/pile-driver.mjs` and the bank
+  segments in `tools/pilot/segments/` have tactics. A boss with no pilot tactic: check
+  `tools/pilot/segments/` first, then `boss.mjs`; a boss the sword is too weak for: Dark Trance
+  (`tactics/dark-trance.mjs`).
+* **ROM harness:** if a keep fails with "unknown command fasttick", `tools/emu/harness` is a
+  stale link; `make -f tools/emu/Makefile build/emu/harness` (rom.mjs prefers that one).
 * **Uncommitted at hand-off:** none, unless the "Status at the end" line below says otherwise.
 * Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
   plays from the head with `advance` to a scene, then reports; run with `--dry`.
 
-### 3141, the weight switch (open blocker)
+### 3141, the weight switch: solved by reading the game (lane `claude/wk-pilot-g`)
+
+Lane rule: no probe without a stated prediction from the source. What the source says:
+
+* **Shutter states** (`include/objects/scene_object_slot.h`, `SlidingDoors_InitLiftPlacement`,
+  `SlidingDoors_UpdateRaising`, `SlidingDoors_BeginLowering`): a lift shutter's variant is 1
+  while lowered (closed, cell flags 3, height + 1), 2 while rising, 0 once fully raised (open,
+  cell flags 0xA), 3 while lowering. `SlidingDoors_ScriptDeactivate` lowers variants 0 and 2,
+  so a fully raised shutter *does* drop on release: the previous lead ("raised stays up") was
+  wrong as stated. `SlidingDoors_ScriptActivate` raises variants 1 and 3.
+* **The switch** (proc 3144/3145/3146, `FloorSwitch_UpdateOccupancy`, `FloorSwitch_Create`):
+  option d = 0, so any frame without a body in the square releases it. The first press does not
+  activate: it schedules (Script_ScheduleOnce, delay 2) `begin_event`, a 60-frame pan, and only
+  then `SlidingDoors_ScriptActivate`, about 92 frames after the press. `begin_event` freezes
+  Django two frames after the press.
+* **So:** a release that lands before the activate step meets a variant-1 shutter and does
+  nothing; the event then raises the shutter and nothing lowers it. The shutter latches open if
+  Django is on the switch for one frame only. Holding it through the event (the earlier `shut`
+  probe) raises it and the later release lowers it again. This is a bug of the original game
+  (docs/BUGS.md L4). Later presses (r700[0xf0] = 5) activate at once and do not latch.
+* **Evidence before the probe:** the Autopilot's blank-save movie t77
+  (`~/git/boktai3-decomp/.claude/worktrees/autopilot-story-cd95a8/build/autopilot/t77/movie.json`)
+  crossed 3141 at story 48. Replayed on today's port with a per-frame trace
+  (`build/pilot/probe/t77.mjs`, not committed): Django is on the switch for exactly frame
+  206,239 (z 1784, then pushed back to 1796), the event starts at 206,241, cell (6,1) opens at
+  206,358 and stays open while Django fights the mummy (35 damage) and walks out at 207,570.
+* **Prediction, then one probe** (`build/pilot/probe/latch.mjs`, 2.5 minutes): from (6,7),
+  step north until the switch reports pressed, reverse at once; the cell opens after the event
+  and CD23 leads to 3148. Confirmed on the first trial (1 frame on the switch, life unchanged).
+* **What the route needs:** the scene graph has no other way to 3148 (a BFS over every door of
+  `stages.json`, conditions ignored, from 3112 without 3141's CD23 reaches neither 3148, 3154,
+  3192 nor 3219). The story-49 setter is 3148's arrival cutscene 185.
+* **What a normal player has here** (head against bank 0011, story 45, and 0012, story 49, by
+  `build/pilot/probe/diff.py` and `bags.py` over the save regions): the same abilities (slots88
+  [0, -1, 2, -1]: no Pile Trap either way), so no item or ability is the intended weight. The
+  head lacks what the banks' player picked up in side rooms: the Luna lens (1), swords 1 and 2,
+  gun frame 2 and accessories 11, 12, 28, 28; level 6 against 8, life 150 against 160. None is
+  needed for 3141. The intended weight is still unknown (the mummy, blind and following
+  footsteps, is the likely one; the latch makes it moot).
+* **The mummy** (Bok kind 11, Ghoul family; `Ghoul_UpdateAimedDiscThrow`): the disc spawns at
+  throw-animation frame 5 (control 0x23) and flies 30 frames; it aims at Django only when he is
+  within 45 degrees of the mummy's facing (snapped to four directions) at that frame, otherwise
+  it lands one cell ahead of the mummy. General ranged-enemy tactic: stay off its four facing
+  axes while it is in 0x23, or strike before frame 5; the lookahead (90-frame attack horizon)
+  does this by trial and killed it with no damage.
+* **Tactic:** `tools/pilot/tactics/switch-latch.mjs` (`latchShutter`), tried first by
+  `advance` for a release switch in front of a blocked door; after a latch the walk goes straight
+  through (leaving the room loses the latch). `tools/pilot/room.py` flags such switches as
+  `LATCH BY TAP` from the scripts alone.
+
+### 3199, "Look out above!": switches that drop a rock (story 52 to 53)
+
+* **Symptom:** the first story-53 dry run took 30 damage in 3199 on the walk to CD23 (attack
+  area 62/356 frames) and failed the standards.
+* **Source:** proc 3202 places six floor switches; every press handler (3204 to 3209) calls
+  `proc_1231(n, x, 1024, z, 30)` -> `proc_1232` -> `FallingObject` (type 4, flags 2, speed 100,
+  power 30, force 48) at the center of its own square, and only then counts toward the item
+  counter r700[0x2bc] (above 5: `ancient_tree_3199_items`). The release handlers are empty.
+  `FallingObject_UpdateFalling` drops 100 units a frame from y 1024, so the object lands about
+  8 frames after the press, with a 60 x 80 x 60 attack box on the center
+  (`src/objects/hazards/falling_objects.c`). Every press drops a new one.
+* **Map** (`build/pilot/probe/map3199.mjs`): column 6 is wall except rows 3 and 7, and the door
+  cell (1,5) is reached only through (3,5), whose only neighbor is the switch at (4,5). So
+  one switch must be crossed; the other five are optional (the item puzzle).
+* **Prediction:** keeping off five switches and crossing (4,5) by stepping onto the east edge
+  of its square, standing still while the rock lands on the center (128 units away), then
+  walking on without leaving the square, takes no damage.
+* **Tactic** (`tools/pilot/tactics/drop-switch.mjs`; `room.py` reports such switches as `TRAP`,
+  `room.mjs` `trapCells`): `advance` keeps the door walk off trap switch cells and, when one
+  closes the only path (`trapToCross`), crosses it that way (`crossDropSwitch`).
+
+### The Count (3247, story 53 to 55): the flash windup drain
+
+* **Symptom:** `tools/pilot/continuous/count.mjs` (the bank tactic `tactics/count.mjs`) beat
+  the Count from the head, 30 of 30 strikes, but in 4,000 frames (bank 0013's player: 15
+  strikes, 1,530 frames) and with 34 damage, over the 18 budget. With the default 2,400-frame
+  fight it did not finish.
+* **Measured** (`build/pilot/probe/count-dmg.mjs`, a per-frame life watch through the new
+  `Pilot.onSample` hook, and `PILOT_TRACE=1`): 29 of the 34 came 1 every 10 frames while the
+  Count, 330 units away at life 157 of 503, was in `SceneActorAnimation_UpdateFlashWindup`,
+  with no hazard near Django; every lookahead option cost at least 5 over its horizon.
+* **Source:** the windup starts a `BackgroundFlash`; `BackgroundFlash_UpdateFlickering` calls
+  `PlayerContact_ApplySyntheticContact` on Django every 10 frames wherever he stands, until the
+  windup ends or `actionTryUpdate` (`Count_ApplyPendingDamage`) reports a stagger. During the
+  windup the Count has state flag 0x100000, so each damaging hit counts toward `hitThreshold`
+  (5, the spawn's fourth `health` value); the fifth calls `Count_UpdateSwayReaction`.
+* **Refuted on the way:** "fight in sunlight" (the forced-hit path of `Count_ApplyPendingDamage`
+  when gGameState+0x876 > 0). With `setSunWhenIdle(64)` the arena's gauge read 10 (0 without),
+  yet the fight was identical to the frame (same strikes, same 34 damage, same end frame), so
+  that path did not fire here (the guard or the flag reading is not yet understood) and the
+  sun is not what the bank fight had more of. The difference is the bank player's damage
+  (level 8, swords 1 and 2).
+* **First try, a blind rush** (close to 110 and swing every 12 frames through the windup):
+  the drain stopped (one 1-point tick), but each close swing drew a 5-point knock-back (mode
+  29) about every 80 frames: 26 damage.
+* **Second try, `lookaheadFight({ unavoidable })`** (new, general, kept): while a screen-wide
+  drain is on, standing still is trialed first and its cost becomes the bar that an attack or
+  an approach must not exceed, instead of zero. `defeatCount` passes the windup as
+  `unavoidable` and closes in from 120 units. Close in still drew the knock-backs, so it
+  waited out most of the drain: 34 again.
+* **Solution: damage, the thing the bank player had more of.** Prediction: the trance gauge
+  (940 at the arena) fills during the sword phase; Black Django's Dark Fang
+  (`tactics/dark-trance.mjs`, which beat the Iron Armor) bites far harder than an 18-point
+  sword hit and ends the fight before the windup. Confirmed: `defeatCount(p, frames,
+  { trance: true })` transforms when the gauge is full and the trial of the transformation is
+  clear, then fights with `fangOptions`: 8 of 8 strikes, the Count beaten in 1,641 frames,
+  no damage (the bites heal Django to 150), story 55.
+
+### 3141 before (previous lane's probes, kept for the record)
 
 The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23
 (1536-1792, 256-512; 3154 and 3219 are reached only through 3148). Probes are in
@@ -150,6 +282,10 @@ with `continuous.mjs play PROBE --dry`.
 | A downed undead is not a foe (life 1, control 0x39 until it revives) | `downed`, `foes` | 3124 (14,000 frames of re-fights before) |
 | Enemy avoidance blocks the only path: retry without it | `Pilot.navigate` | 3091 to 3095 |
 | Release floor switches: hold with a block, or lure an enemy onto it (work in progress) | `holdSwitchWithBlock`, `tactics/switch-lure.mjs` | 3141 |
+| A shutter that latches on a one-frame tap (room.py `LATCH BY TAP`): tap, walk straight through | `tactics/switch-latch.mjs` in `advance` | 3141 |
+| Switches that drop a rock on press (room.py `TRAP`): keep off; cross the one on the only path from its edge | `tactics/drop-switch.mjs`, `room.mjs trapCells` | 3199 |
+| Damage everyone takes whatever Django does (a screen-wide drain): the cost of standing still is the bar | `lookaheadFight({ unavoidable })` | the Count's flash windup |
+| A boss the sword is too weak for: Dark Trance when the gauge fills | `defeatCount(..., { trance })`, `tactics/dark-trance.mjs` | the Count |
 
 ## Incremental verification (lane `claude/wk-pilot-f`)
 
@@ -234,6 +370,12 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
 | story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
 | story-47 (HEAL=4, NEAR=320) | to 202,530 | 46 to 47 | 3112 | 0 | 0 | 0 | 147 | 91 (from poll 195,664) |
+| story-49 (HEAL=4, NEAR=320, HORIZON=80) | to 212,470 | 47 to 49 | 3148 | 0 (26/26 strikes; 3141 by latch) | 0 | 0 | 209 | 205 (power-on) |
+| story-51 (same) | to 216,808 | 49 to 51 | 3154 (Trinity's chest run) | 0 | 0 | 0 | 3 | 4 |
+| story-52 (same) | to 220,958 | 51 to 52 | 3192 | 0 (21/21) | 0 | 0 | 124 | 4 |
+| story-53 (same) | to 228,031 | 52 to 53 | 3238 (bank 0013, before the Count) | 0 (37/37; 3199 rock switch crossed from its edge) | 0 | 0 | 221 | 7 |
+| count (HEAL=4, FIGHT=9000, trance) | to 234,631 | 53 to 55 | 3254 (the Count beaten) | 0 (8/8, Dark Fang) | 0 | 0 | 64 | 7 |
+| coffin-out-56 (DOOR=CD22) | to 254,352 | 55 to 56 | 3238 (the Count's coffin out of 3254) | 0 | 0 | 0 | 5 | 19 |
 
 Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
 of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
@@ -266,6 +408,16 @@ facility twice (55,000 scored frames of walking and talking).
   match, 3,718 functions entered, all agreed. `newly_agreed.py`: the same 8 as at story 43, so
   **0 new** for stories 43 to 46 (the Iron Armor and Lifeless Town are covered by the bank
   recipes). Lane `wk-pilot-f` so far: 0 new per worker-hour.
+
+* **Lane `wk-pilot-g`** (21:31 to 00:21 PST, one worker, including the 3141, 3199, Count and
+  coffin source reading, the room tool and every probe): 51,822 kept frames (story 47 to 56,
+  7 segments), about **18,000 kept frames per worker-hour**, a third of the early-game rate:
+  each new room mechanism costs a source read and a tactic. Machine time for the kept
+  segments: 626 s play, 246 s verification, plus a 225 s full power-on replay (match at
+  234,631). Ledger at the story-52 head (`rebuild.py -j1 --entry-only --only
+  pilot-continuous`, 362 s): pass, ROM match, 3,913 functions entered, all agreed;
+  `newly_agreed.py`: **0 new** (Ancient Tree is covered by the bank recipes), so 0 per
+  worker-hour.
 
 ### Whole-game estimate
 
@@ -317,6 +469,11 @@ the keep gate) from New Game to story 43, about 30 attempts in all.
 | 6 | Scripted damage and the healing it forces | 1 | Lita (San Miguel) | scripted damage reported apart; declared healing policy |
 | 7 | A port/ROM difference | 1 | sensor change in 2984 | change the sensor during a transition |
 | 8 | Ping-pong between two rooms with no progress | 2 | 2553/2537, 2973/2984 | idle stop after 40 new-scene arrivals; failures cleared on a story beat |
+
+Story 47 to 53 (lane `wk-pilot-g`) added: a room puzzle the router cannot see (rank 1) twice,
+3141's latching shutter and 3199's rock switches, each solved from the scripts first and then
+one predicted probe; tool or harness faults (a stale ROM harness, a stack overflow in the
+checkpoint replay) twice; the walk standard's attack area once (3112, fixed by HORIZON=80).
 
 Most stops were found in one attempt and fixed in one to three more; none needed a
 room-specific script except the boss segments, which are parameterized (`boss.mjs`).

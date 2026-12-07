@@ -65,6 +65,15 @@ to the output directory with the game's default of 230 and continues it through
 the same boot menus on both engines. The RTC is fixed and sensor changes are
 recorded alongside the pad.
 
+That edited header makes the ledger file the take as staged. A segment with
+`rawBattery: true` loads the bank battery unchanged (ordinary play), but its
+baseline stays -2 and the game then sees no sunlight at all; add
+`calibrateSensor: true` and `continueSave` first calibrates from the title's
+Options, as a player does, which stores 230 (notes/raw-battery_2026-12-06.md).
+Segments whose recipes carry hand-written outcomes are re-taken with
+`tools/pilot/retake/` (per-poll states, then the recipe with the old outcome's
+fields re-measured).
+
 ## Pilot a new scene
 
 A recipe exports `{ id, title, save, witnesses, *play(pilot) {...} }`.

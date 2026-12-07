@@ -2,10 +2,10 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 74.90% (8,864 / 11,834) of the function symbol inventory.
-- **Entered with ROM agreement:** 74.80% (8,852 / 11,834) of the function symbol inventory.
+- **Entered on the port:** 75.55% (8,940 / 11,834) of the function symbol inventory.
+- **Entered with ROM agreement:** 75.43% (8,926 / 11,834) of the function symbol inventory.
 
-The C progress inventory is 75.06% (8,864 / 11,810) entered and 74.95% (8,852 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
+The C progress inventory is 75.70% (8,940 / 11,810) entered and 75.58% (8,926 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,50 +17,50 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 64.61% (7,631 / 11,810) | +0.02 pp |
-| Additional strict agreement, staged on both engines | 10.34% (1,221 / 11,810) | +0.00 pp |
-| Entered on the port only, no strict agreement | 0.10% (12 / 11,810) | -0.02 pp |
-| **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.00 pp |
+| Strict agreement in ordinary play | 66.00% (7,795 / 11,810) | +0.73 pp |
+| Additional strict agreement, staged on both engines | 9.58% (1,131 / 11,810) | -0.08 pp |
+| Entered on the port only, no strict agreement | 0.12% (14 / 11,810) | +0.00 pp |
+| **Entered on the port, all kinds** | 75.70% (8,940 / 11,810) | +0.64 pp |
 
-Equality alone, the rule before reviewed outcomes were required, would credit 74.97% (8,854 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+Equality alone, the rule before reviewed outcomes were required, would credit 75.61% (8,930 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
 ## Distance to done
 
-The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 2,958 (25.05%) are not agreed yet, 2,946 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 2,884 (24.42%) are not agreed yet, 2,870 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
 
 | Status | Functions | Share |
 |---|---:|---:|
-| Agreed in ordinary play | 7,631 | 64.61% |
-| Agreed, staged on both engines only | 1,221 | 10.34% |
-| Entered on the port, no agreement yet | 4 | 0.03% |
-| Not entered: needs real play | 1,297 | 10.98% |
+| Agreed in ordinary play | 7,795 | 66.00% |
+| Agreed, staged on both engines only | 1,131 | 9.58% |
+| Entered on the port, no agreement yet | 6 | 0.05% |
+| Not entered: needs real play | 1,228 | 10.40% |
 | Never called in the ROM (8 entered on the port only) | 741 | 6.27% |
-| Not entered: near a save | 479 | 4.06% |
+| Not entered: near a save | 472 | 4.00% |
 | Not entered: needs a peer or hardware | 369 | 3.12% |
 | Not entered: stageable | 68 | 0.58% |
 | **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 74.90% (8,864 / 11,834) | 41.33% (4,705 / 11,384) | 74.80% (8,852 / 11,834) |
-| C progress | 57.98% (6,847 / 11,810) | 75.06% (8,864 / 11,810) | 40.25% (4,753 / 11,810) | 74.95% (8,852 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 75.55% (8,940 / 11,834) | 41.33% (4,705 / 11,384) | 75.43% (8,926 / 11,834) |
+| C progress | 57.98% (6,847 / 11,810) | 75.70% (8,940 / 11,810) | 40.25% (4,753 / 11,810) | 75.58% (8,926 / 11,810) |
 
-**Under half their blocks run:** 264 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 265 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 28 | 0.00% (0 / 28) | 0.00% (0 / 28) |
-| Engine core | 983 | 77.01% (757 / 983) | 77.01% (757 / 983) |
-| Effects and presentation | 1,634 | 72.89% (1,191 / 1,634) | 72.40% (1,183 / 1,634) |
+| Engine core | 983 | 77.11% (758 / 983) | 77.11% (758 / 983) |
+| Effects and presentation | 1,634 | 73.01% (1,193 / 1,634) | 72.52% (1,185 / 1,634) |
 | Field objects and hazards | 1,065 | 82.07% (874 / 1,065) | 82.07% (874 / 1,065) |
-| Menus, HUD and dialogue | 2,012 | 84.00% (1,690 / 2,012) | 84.00% (1,690 / 2,012) |
+| Menus, HUD and dialogue | 2,012 | 87.52% (1,761 / 2,012) | 87.52% (1,761 / 2,012) |
 | Minigames | 117 | 95.73% (112 / 117) | 95.73% (112 / 117) |
-| Scene actors and NPCs | 1,793 | 78.08% (1,400 / 1,793) | 77.91% (1,397 / 1,793) |
+| Scene actors and NPCs | 1,793 | 78.14% (1,401 / 1,793) | 77.97% (1,398 / 1,793) |
 | Link and wireless | 639 | 38.65% (247 / 639) | 38.65% (247 / 639) |
 | Monsters | 1,460 | 81.10% (1,184 / 1,460) | 81.03% (1,183 / 1,460) |
 | Bosses | 867 | 81.89% (710 / 867) | 81.89% (710 / 867) |
 | Player | 717 | 58.30% (418 / 717) | 58.30% (418 / 717) |
-| Hardware, time and save | 225 | 82.67% (186 / 225) | 82.67% (186 / 225) |
+| Hardware, time and save | 225 | 83.11% (187 / 225) | 82.22% (185 / 225) |
 | Libraries | 298 | 31.88% (95 / 298) | 31.88% (95 / 298) |
 
 ## Coverage by recipe set
@@ -71,19 +71,19 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 39.59% (4,675 / 11,810) | +39.59 pp | 0.00% (0 / 11,810) | +0.00 pp |
 | Also checkpoint and bank movies | 43.41% (5,127 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 75.06% (8,864 / 11,810) | +31.64 pp | 74.35% (8,781 / 11,810) | +74.35 pp |
+| Also archived Autopilot | 75.70% (8,940 / 11,810) | +32.29 pp | 74.98% (8,855 / 11,810) | +74.98 pp |
 
-1011 replays. ROM evidence: 1 different, 801 match, 193 port-only, 16 unavailable.
+1017 replays. ROM evidence: 1 different, 807 match, 193 port-only, 16 unavailable.
 
-7 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/lane9-solar-exposure-timestamp` (18 pairs, 214 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
+6 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
 
-2 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): `auto/lane9-solar-exposure-timestamp` (393944 syncs, 4073557 handler calls), `auto/solar-sensor-midroom` (11420 syncs, 124790 handler calls).
+1 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): `auto/solar-sensor-midroom` (11420 syncs, 124935 handler calls).
 
 - `auto/t77-implicit-intro-control` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
 
 ## Uncredited strict intervals
 
-633 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 154 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
+638 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 155 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |
 |---|---|---|---:|---|---:|---|
@@ -445,7 +445,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-link-unlock-input` | play | pass | 597 | match | 1871 | yes: expectedOutcome, outcome:link-unlock-v1 |
 | `auto/lane9-link-unlock-map-open` | play | pass | 2109 | match | 31720 | yes: expectedOutcome |
 | `auto/lane9-record-book-sealed` | play | pass | 1228 | match | 3391 | yes: expectedOutcome |
-| `auto/lane9-rfu-cancel` | play | pass | 807 | match | 2569 | yes: expectedOutcome |
+| `auto/lane9-rfu-cancel` | play | pass | 807 | match | 2599 | yes: expectedOutcome |
 | `auto/lane9-rfu-no-adapter` | play | pass | 780 | match | 2540 | yes: expectedOutcome |
 | `auto/lane9-rtc-fault-absent` | play | pass | 464 | match | 37 | control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate) |
 | `auto/lane9-rtc-fault-absent-clock-screen` | play | pass | 577 | match | 1302 | control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate) |
@@ -453,7 +453,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-rtc-fault-twelve-hour` | play | pass | 467 | match | 37 | yes: outcome:rtc-fault-v1 |
 | `auto/lane9-rtc-fixed-date` | play | pass | 463 | match | 37 | no reviewed outcome |
 | `auto/lane9-solar-calibration-timeout` | play | pass | 580 | match | 1933 | no reviewed outcome |
-| `auto/lane9-solar-exposure-timestamp` | play | pass | 1129 | match | 198540 | yes: outcome:solar-exposure-v1 |
+| `auto/lane9-solar-exposure-timestamp` | play | pass | 1129 | match | 198540 | no reviewed outcome |
 | `auto/lane9-solar-minimum-staged` | staged-on-both | pass | 2196 | match | 32905 | yes: expectedOutcome |
 | `auto/lane9-stop-return` | play | pass | 1204 | match | 2130 | yes: outcome:pause-sleep-v1 |
 | `auto/lifeless-town-after-armor-outcome` | play | pass | 1239 | match | 2201 | yes: outcome:After-Armor equipment selection and return to the field HUD |
@@ -510,71 +510,77 @@ Counts are cumulative on the C progress inventory.
 | `auto/password-menu-navigation-open` | staged-on-both | pass | 790 | match | 1714 | yes: outcome:staged-menus-v1 |
 | `auto/password-rejected-new-game` | play | pass | 787 | match | 3408 | yes: expectedOutcome |
 | `auto/pile-trap-4572-solar-pile` | play | pass | 1157 | match | 2118 | yes: conformance:pile-trap |
-| `auto/pilot-ancient-tree-coffin` | staged-on-both | pass | 1510 | match | 4855 | yes: expectedOutcome |
+| `auto/pilot-ancient-tree-coffin` | play | pass | 1478 | match | 4318 | yes: expectedOutcome |
 | `auto/pilot-ancient-tree-earth-armor` | play | pass | 1340 | match | 3980 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-axe-3998-fight` | play | pass | 2750 | match | 33331 | yes: outcome:portcov-v3 |
 | `auto/pilot-continuous` | play | pass | 3811 | match | 202501 | yes: expectedOutcome |
-| `auto/pilot-dark-castle-cloud-armor` | staged-on-both | pass | 1355 | match | 3362 | yes: outcome:Cloud Armor approach and wind counters at full player life |
+| `auto/pilot-dark-castle-cloud-armor` | play | pass | 1328 | match | 2863 | yes: outcome:Cloud Armor approach and wind counters at full player life |
 | `auto/pilot-dark-castle-cloud-armor-break` | play | pass | 1396 | match | 3868 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-dark-castle-dual-armor` | staged-on-both | pass | 1348 | match | 3359 | yes: outcome:Dual Armor counters preserve banked player life |
+| `auto/pilot-dark-castle-dual-armor` | play | pass | 1321 | match | 2860 | yes: outcome:Dual Armor counters preserve banked player life |
 | `auto/pilot-dark-castle-dual-armor-break` | play | pass | 1373 | match | 4345 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-ghost-3911-fight` | play | pass | 1655 | match | 6824 | yes: outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-boundary-pass` | staged-on-both | pass | 1332 | match | 4812 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-central-root` | staged-on-both | pass | 1400 | match | 3717 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-boundary-pass` | play | pass | 1301 | match | 4313 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-central-root` | play | pass | 1369 | match | 3218 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-dark-fang` | play | pass | 1514 | match | 2571 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-defeat` | staged-on-both | pass | 1386 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-first-gust` | staged-on-both | pass | 1270 | match | 2732 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-full-battle` | staged-on-both | pass | 1386 | match | 12430 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-north-gust` | staged-on-both | pass | 1350 | match | 8704 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-skylight` | staged-on-both | pass | 1308 | match | 3656 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-slam-loop` | staged-on-both | pass | 1346 | match | 5923 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-south-rim` | staged-on-both | pass | 1346 | match | 7431 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-lifeless-town-count` | staged-on-both | pass | 1737 | match | 9359 | yes: expectedOutcome |
-| `auto/pilot-lifeless-town-iron-armor` | staged-on-both | pass | 1619 | match | 6443 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-lost-paradise-approach` | staged-on-both | pass | 1474 | match | 5287 | yes: outcome:Lost Paradise descent reaches Vanargand at full player life |
+| `auto/pilot-hresvelgr-defeat` | play | pass | 1355 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-first-gust` | play | pass | 1239 | match | 2233 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-full-battle` | play | pass | 1355 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-north-gust` | play | pass | 1319 | match | 8205 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-skylight` | play | pass | 1277 | match | 3157 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-slam-loop` | play | pass | 1315 | match | 5424 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-south-rim` | play | pass | 1315 | match | 6932 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-item-shop-move-and-discard` | play | pass | 1381 | match | 2987 | yes: outcome:san-miguel-storage-v1 |
+| `auto/pilot-lifeless-town-count` | play | pass | 1710 | match | 8862 | yes: expectedOutcome |
+| `auto/pilot-lifeless-town-iron-armor` | play | pass | 1598 | match | 6494 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-lost-paradise-approach` | play | pass | 1445 | match | 4788 | yes: outcome:Lost Paradise descent reaches Vanargand at full player life |
 | `auto/pilot-lost-paradise-ooze` | play | pass | 1178 | match | 2353 | yes: expectedOutcome |
-| `auto/pilot-nidhoggr-deck-cannons` | staged-on-both | pass | 1249 | match | 2468 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-nidhoggr-deck-defeat` | staged-on-both | pass | 1493 | match | 5878 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-nidhoggr-deck-cannons` | play | pass | 1220 | match | 1969 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-nidhoggr-deck-defeat` | play | pass | 1464 | match | 5379 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-nidhoggr-deck-flyby` | play | pass | 1453 | match | 9261 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-nidhoggr-deck-second-phase` | staged-on-both | pass | 1264 | match | 4220 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-nidhoggr-duel` | staged-on-both | pass | 1442 | match | 2174 | yes: expectedOutcome |
-| `auto/pilot-nidhoggr-full-battle` | staged-on-both | pass | 1712 | match | 8896 | yes: expectedOutcome |
-| `auto/pilot-pirate-flame-armor` | staged-on-both | pass | 1454 | match | 3288 | yes: outcome:Flame Armor charge and burst counters at full player life |
-| `auto/pilot-pirate-island-coffin` | staged-on-both | pass | 1473 | match | 2337 | yes: outcome:Pirate Island coffin reaches 4579 at full player life |
-| `auto/pilot-pirate-pile-driver-generators` | staged-on-both | pass | 1443 | match | 2843 | yes: outcome:Pirate Island Pile Driver advances from the approach to its armed room |
-| `auto/pilot-pirate-pile-driver-shadow` | staged-on-both | pass | 1554 | match | 4113 | yes: outcome:Purification shadow returned at full player life |
-| `auto/pilot-ratatosk-clone-counter` | staged-on-both | pass | 1366 | match | 3192 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-nidhoggr-deck-second-phase` | play | pass | 1235 | match | 3721 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-nidhoggr-duel` | play | pass | 1413 | match | 1675 | yes: expectedOutcome |
+| `auto/pilot-nidhoggr-full-battle` | play | pass | 1685 | match | 8397 | yes: expectedOutcome |
+| `auto/pilot-pause-dark-loan-borrow` | play | pass | 1179 | match | 2867 | yes: outcome:dark-loan-v1 |
+| `auto/pilot-pause-items-escape` | play | pass | 1255 | match | 2674 | yes: expectedOutcome |
+| `auto/pilot-pause-map-options-accessories` | play | pass | 1242 | match | 3279 | yes: outcome:accessory-slots-v1 |
+| `auto/pilot-pause-swords-loan-card` | play | pass | 1320 | match | 4302 | yes: outcome:san-miguel-storage-equipment-v1 |
+| `auto/pilot-pirate-flame-armor` | play | pass | 1427 | match | 2789 | yes: outcome:Flame Armor charge and burst counters at full player life |
+| `auto/pilot-pirate-island-coffin` | play | pass | 1442 | match | 1838 | yes: outcome:Pirate Island coffin reaches 4579 at full player life |
+| `auto/pilot-pirate-pile-driver-generators` | play | pass | 1414 | match | 2344 | yes: outcome:Pirate Island Pile Driver advances from the approach to its armed room |
+| `auto/pilot-pirate-pile-driver-shadow` | play | pass | 1525 | match | 3614 | yes: outcome:Purification shadow returned at full player life |
+| `auto/pilot-ratatosk-clone-counter` | play | pass | 1335 | match | 2693 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-ratatosk-dark-fang` | play | pass | 1744 | match | 4230 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-ratatosk-first-volley` | staged-on-both | pass | 1333 | match | 2287 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-ratatosk-full-battle` | staged-on-both | pass | 1758 | match | 6093 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-ratatosk-orbit-counter` | staged-on-both | pass | 1348 | match | 2729 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-ratatosk-sun-orb` | staged-on-both | pass | 1393 | match | 3633 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-ratatosk-first-volley` | play | pass | 1302 | match | 1788 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-ratatosk-full-battle` | play | pass | 1729 | match | 5594 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-ratatosk-orbit-counter` | play | pass | 1317 | match | 2230 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-ratatosk-sun-orb` | play | pass | 1362 | match | 3134 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-sabata-dark-fang` | play | pass | 1270 | match | 1751 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-defeat` | staged-on-both | pass | 1684 | match | 7311 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-ice-lanes` | staged-on-both | pass | 1473 | match | 5951 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-orb-volleys` | staged-on-both | pass | 1550 | match | 7183 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-return-to-sun` | staged-on-both | pass | 1275 | match | 4362 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-solar-flare` | staged-on-both | pass | 1360 | match | 4775 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-sabata-sunlit-lunge` | staged-on-both | pass | 1257 | match | 2338 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-defeat` | play | pass | 1655 | match | 6812 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-ice-lanes` | play | pass | 1444 | match | 5452 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-orb-volleys` | play | pass | 1521 | match | 6684 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-return-to-sun` | play | pass | 1244 | match | 3863 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-solar-flare` | play | pass | 1329 | match | 4276 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sabata-sunlit-lunge` | play | pass | 1226 | match | 1839 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-san-miguel-storage-discard` | play | pass | 1412 | match | 3425 | yes: outcome:san-miguel-storage-equipment-v1 |
 | `auto/pilot-screamer-mimic` | play | pass | 1342 | match | 3171 | yes: outcome:portcov-v3 |
 | `auto/pilot-screamer-mimic-defeat` | play | pass | 1367 | match | 3257 | yes: outcome:portcov-v3 |
-| `auto/pilot-sealed-prison-bronze-armor` | staged-on-both | pass | 1520 | match | 5085 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-sealed-prison-bronze-armor` | play | pass | 1493 | match | 4588 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-skeleton-3232-fight` | play | pass | 1547 | match | 3653 | yes: outcome:portcov-v3 |
 | `auto/pilot-vanargand-defeat` | play | pass | 1472 | match | 20542 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-vanargand-first-break` | staged-on-both | pass | 1225 | match | 1995 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-vanargand-first-break` | play | pass | 1194 | match | 1496 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vanargand-head-chase` | play | pass | 1082 | match | 11042 | yes: expectedOutcome |
 | `auto/pilot-vanargand-head-chase-quit` | play | pass | 1075 | match | 8781 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vanargand-head-chase-retry` | play | pass | 1129 | match | 18145 | yes: expectedOutcome |
-| `auto/pilot-vanargand-left-claw` | staged-on-both | pass | 1253 | match | 2308 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-vanargand-left-claw` | play | pass | 1219 | match | 1809 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-vorn-3984-fight` | play | pass | 2461 | match | 19468 | yes: outcome:portcov-v3 |
-| `auto/pilot-white-forest-bomber` | staged-on-both | pass | 1841 | match | 8043 | yes: expectedOutcome |
-| `auto/pilot-white-forest-fireball` | staged-on-both | pass | 2562 | match | 20741 | yes: expectedOutcome |
-| `auto/pilot-white-forest-frost-armor` | staged-on-both | pass | 1710 | match | 6173 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-white-forest-frost-lens` | staged-on-both | pass | 2478 | match | 16289 | yes: expectedOutcome |
-| `auto/pilot-white-forest-ghoul` | staged-on-both | pass | 1721 | match | 6315 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-white-forest-ice-plate` | staged-on-both | pass | 2297 | match | 14654 | yes: expectedOutcome |
-| `auto/pilot-white-forest-side-door` | staged-on-both | pass | 1234 | match | 2017 | yes: expectedOutcome |
-| `auto/pilot-white-forest-trinity-wall` | staged-on-both | pass | 2216 | match | 12272 | yes: expectedOutcome |
+| `auto/pilot-white-forest-bomber` | play | pass | 1803 | match | 7506 | yes: expectedOutcome |
+| `auto/pilot-white-forest-fireball` | play | pass | 2533 | match | 20244 | yes: expectedOutcome |
+| `auto/pilot-white-forest-frost-armor` | play | pass | 1683 | match | 5676 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-white-forest-frost-lens` | play | pass | 2449 | match | 15790 | yes: expectedOutcome |
+| `auto/pilot-white-forest-ghoul` | play | pass | 1692 | match | 5816 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-white-forest-ice-plate` | play | pass | 2268 | match | 14117 | yes: expectedOutcome |
+| `auto/pilot-white-forest-side-door` | play | pass | 1203 | match | 1518 | yes: expectedOutcome |
+| `auto/pilot-white-forest-trinity-wall` | play | pass | 2186 | match | 11735 | yes: expectedOutcome |
 | `auto/pilot-worst-ending-finale` | play | pass | 1557 | match | 6863 | yes: expectedOutcome |
 | `auto/pirate-helm-skeleton` | staged-on-both | pass | 1198 | match | 1426 | yes: stageWitness |
 | `auto/pirate-island-actor-sequence` | staged-on-both | pass | 1122 | match | 1718 | no reviewed outcome |

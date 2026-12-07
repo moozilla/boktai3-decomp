@@ -74,7 +74,8 @@ a real console.
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
-| L4 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
+| L4 | `SlidingDoors_ScriptDeactivate` (with scene 3141's scripts) | 0801E820 | logic (release lost before a scheduled raise) | yes (verified, two ordinary-play movies) | puzzle skip: the 3141 weight switch needs no weight |
+| L5 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
 
 ## Undefined return values
 
@@ -523,7 +524,30 @@ nothing happens.
   any room ever accumulates 15 is not established. **Potential.** None known (a sixteenth
   exclusion box would be ignored).
 
-### L4. `Solar_OnTimerInterrupt` (08243D28): the sensor handler interrupts itself
+### L4. `SlidingDoors_ScriptDeactivate` (0801E820): a weight switch tapped once latches its shutter open
+
+* **Code.** Scene 3141 (story 48, Otenko: "A weight switch...") puts lift shutter 0xa31e on
+  CD23, the only way on to 3148, and a release-type floor switch in a one-cell alcove (cell 6,6).
+  The press handler (proc 3145) on the first press does not raise the shutter: it schedules a
+  camera event (GCL Script_ScheduleOnce, delay 2: `begin_event`, pan, then
+  `SlidingDoors_ScriptActivate` about 92 frames after the press, then area flag 1 bit 6). The
+  release handler (proc 3146) calls `SlidingDoors_ScriptDeactivate`, which starts lowering only a
+  slot whose variant is 0 (raised idle) or 2 (raising). A lift shutter that has not started to
+  rise is variant 1 (`SlidingDoors_InitLiftPlacement` 0801F058), so a release before the event's
+  activate step does nothing, and the event then raises the shutter with no release left to lower
+  it. The authors evidently meant the shutter to be open only while a weight rests on the switch.
+* **GBA (verified).** `begin_event` freezes Django two frames after the press, so the release has
+  to come within a frame: run onto the edge of the switch square and reverse. The Autopilot's
+  blank-save movie t77 does this by accident at frame 206,239 (one frame on the switch, shutter
+  cell open at 206,358, through CD23 at 207,570 with the switch empty); the continuous pilot does
+  it on purpose (`tools/pilot/tactics/switch-latch.mjs`, segment story-49 in
+  `notes/pilot-continuous_2026-12-06.md`), replayed on the ROM.
+* **Trigger.** First visit at story 48, first press only (later presses find r700[0xf0] = 5 and
+  activate at once, and their release lowers the shutter). Step on the switch from cell (6,7) and
+  off on the next frame.
+* **Reachable.** Yes. **Potential.** Skips the weight puzzle; no other effect seen.
+
+### L5. `Solar_OnTimerInterrupt` (08243D28): the sensor handler interrupts itself
 
 * **Code.** The timer 3 handler clocks the light sensor once per call: it writes the GPIO
   shadow (the clock bit), toggles it, and counts calls; the measurement is the count when the

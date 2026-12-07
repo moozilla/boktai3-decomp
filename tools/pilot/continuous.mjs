@@ -193,7 +193,7 @@ async function play(target, flags) {
   let evidence = { match: null, skipped: 'play gate' };
   const t1 = performance.now();
   if (gate) {
-    try { evidence = await replay(run, attempt, { checkpoint, saveEnd: true }); } catch (error) { evidence = { match: false, error: error.message }; }
+    try { evidence = await replay(run, attempt, { checkpoint, saveEnd: true }); } catch (error) { process.stderr.write(String(error.stack) + "\n"); evidence = { match: false, error: error.message }; }
   }
   const verifySeconds = (performance.now() - t1) / 1000;
   delete evidence.readFrames;

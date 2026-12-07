@@ -15,7 +15,7 @@ checks section 2.
 | `74bb0dbc9e` | `tests/port_differences_7.mjs`; README `solarIrqs` |
 | `3bc4a6767b`, `5590b9e436` | `lane9-solar-exposure-timestamp`: solar schedule, lag VBlank schedule, outcome samples under them; nest table to 16384 |
 | `ee44b7ef0c` | `solar_irqs.mjs record` settles the schedule (section 1) |
-| `e8b968abaf` | BUGS.md L4 |
+| `e8b968abaf` | BUGS.md L5 (L4 when committed; renumbered at the merge with main) |
 | `9d43671ec8`, `73a20db965` | the outcome audit's recipe run replays `solarIrqs`; the audit is a replay dependency |
 | this commit | the note; coverage tables regenerated |
 

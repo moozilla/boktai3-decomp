@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,982 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,906 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,9 +12,9 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,325 |
+| needs real play | 1,256 |
 | never called | 741 |
-| near a save | 479 |
+| near a save | 472 |
 | needs a peer or hardware | 369 |
 | stageable | 68 |
 
@@ -67,7 +67,7 @@ TSV group `needs a peer or hardware / Wireless connection controller / bank/0086
 ### 5. Player · 41 candidates
 
 Player / Player. Near a save.
-`auto/tether-ring-3107-box-edge` entered `Player_Create` on both engines with agreement through poll 1,540.
+`auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Trigger `Player` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `904`, `1003`, `1682`, `3835`, `6549`, `6587`, `6615`.
@@ -303,22 +303,14 @@ TSV group `needs real play / Scene HUD / auto/axe-3998-sword-and-orbit at 0816FB
 ### 33. Vanargand · 13 candidates
 
 Bosses / Vanargand. Near a save.
-`auto/reachability-vanargand-part-contact` entered `Vanargand_Create` on both engines with agreement through poll 1,790.
+`auto/pilot-vanargand-first-break` entered `Vanargand_Create` on both engines with agreement through poll 1,496.
 Start with `bank/0001` and reach scene 6554 (Sabata's dream: Vanargand). Route `6554`.
 Trigger `Vanargand` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `6160`, `6437`, `6557`, `13052`.
 Entries to check include `Vanargand_UpdateMode13` (081A7614), `VanargandPair_RunSelectionScript` (081A7664), `Vanargand_UpdateVariantEntry` (081A8378), `Vanargand_UpdateTimedAlternateTransition` (081A8888).
 TSV group `near a save / Vanargand / 7C56`.
 
-### 34. Pause inventory · 13 candidates
-
-Menus, HUD and dialogue / Pause inventory. Needs real play.
-Closest recorded recipe is `checkpoint/lifeless-town-after-armor`.
-Replay the nearest reached call site `Hud_UpdateInventoryMenuInput` and vary the input or state guarding the missing path.
-Entries to check include `PauseInventory_GetItemCursorPosition` (08173864), `MotionSequence_BeginResetPrompt` (081738D0), `PauseInventory_BeginItemSwapSelection` (081739A8), `PauseInventory_BeginItemDiscardSelection` (08173A14).
-TSV group `needs real play / Pause inventory / checkpoint/lifeless-town-after-armor at 08173B24`.
-
-### 35. Wireless connection controller · 12 candidates
+### 34. Wireless connection controller · 12 candidates
 
 Link and wireless / Wireless connection controller. Needs a peer or hardware.
 Closest recorded recipe is `auto/lane9-rfu-cancel`.
@@ -326,7 +318,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_RestoreLocalInput` (080341B8), `WirelessController_PollInputExchange` (080341E0), `Wireless_BuildParentUniPacket` (0803559C), `Wireless_TryStartParentNiSend` (08035F5C).
 TSV group `needs a peer or hardware / Wireless connection controller / auto/lane9-rfu-cancel at 080367B4`.
 
-### 36. ChargedBurst_Create · 12 candidates
+### 35. ChargedBurst_Create · 12 candidates
 
 Effects and presentation / Charged burst. Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -334,7 +326,7 @@ Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary 
 Entries to check include `ChargedBurst_SetState` (082334F4), `ChargedBurst_UpdateConvergingSparks` (0823350C), `ChargedBurst_EmitSpark` (082335F0), `TimedDisplay_AdvanceIntro` (08233714).
 TSV group `needs real play / Charged burst / 08233B00`.
 
-### 37. Menu transition · 12 candidates
+### 36. Menu transition · 12 candidates
 
 Menus, HUD and dialogue / Menu transition. Needs real play.
 Closest recorded recipe is `auto/axe-3998-sword-and-orbit`.
@@ -342,14 +334,14 @@ Replay the nearest reached call site `SceneHud_DispatchSelectedAction` and vary 
 Entries to check include `MenuTransition_BeginSelectedWidget` (0816E2C8), `SceneMenuPanel_FinishMotionDelay` (0816E390), `PauseMenu_OnItemUseDelayUpdate` (0816E408), `MenuTransition_UpdateTimedMessage` (0816E440).
 TSV group `needs real play / Menu transition / auto/axe-3998-sword-and-orbit at 0816FB0C`.
 
-### 38. SpreadShot_Create · 12 candidates
+### 37. SpreadShot_Create · 12 candidates
 
 Effects and presentation / Spread shot. Needs real play.
 Trace the first missing state or caller and record the input that selects it.
 Entries to check include `SpreadShot_ResolveTerrain` (08123194), `SpreadShot_NoopCollisionHook` (08125498), `SpriteNotice_CreateBetweenPositions` (0812549C), `SpreadShot_NoopTrailHook` (08125524).
 TSV group `needs real play / Spread shot / 08125928`.
 
-### 39. Bee · 11 candidates
+### 38. Bee · 11 candidates
 
 Monsters / Bee. Near a save.
 `auto/t77` entered `Bee_Create` on both engines with agreement through poll 732,877.
@@ -359,12 +351,22 @@ Recorded GCL procedures `1557`, `1558`, `1559`.
 Entries to check include `Bee_ResetIdleAnimation` (080921B0), `Bee_ReturnToPlayerWhenStopped` (08092814), `Bee_StartMoveToBody` (080929A4), `Bee_ResetRoute` (08092BD4).
 TSV group `near a save / Bee / E131`.
 
-### 40. Ghoul · 11 candidates
+### 39. Ghoul · 11 candidates
 
 Monsters / Ghoul. Near a save.
-`auto/reachability-vorn-hidden-recovery` entered `Ghoul_Create` on both engines with agreement through poll 4,287.
+`auto/pilot-white-forest-side-door` entered `Ghoul_Create` on both engines with agreement through poll 1,518.
 Start with `bank/0002` and reach scene 2698 (Opening cell / first chest tutorial). Route `2698`.
 Trigger `Ghoul` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1496`, `1497`, `1498`, `1499`, `1500`.
 Entries to check include `Ghoul_UpdateDeathAnimation` (08086AFC), `Ghoul_UpdateDisplacementRecovery` (08089168), `Ghoul_UpdateDiscThrow` (08089340), `Ghoul_ResumeDelayedChase` (080898FC).
 TSV group `near a save / Ghoul / 05A5`.
+
+### 40. Golem · 11 candidates
+
+Monsters / Golem. Near a save.
+`auto/t77` entered `Golem_Create` on both engines with agreement through poll 732,877.
+Start with `auto/b26` and reach scene 3373 (Clay Golem first-appearance room). Route `3373`.
+Trigger `Golem` through its native encounter and record inputs for the missing state or reaction.
+Recorded GCL procedures `1506`, `1507`, `1508`, `9737`.
+Entries to check include `Golem_ResetCombatState` (080C4F9C), `Golem_ClearControlFlag` (080C515C), `Golem_UpdateRevivalReturn` (080C5F60), `Golem_UpdateRevival` (080C6010).
+TSV group `near a save / Golem / 98EC`.
