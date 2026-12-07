@@ -219,7 +219,7 @@ Tests: `build/venv/bin/python -m unittest discover -s tools/portcov -p "test_*.p
 ## wk-dead4: terrain words, the cue variable, the link split (branch `claude/wk-dead4`)
 
 Static analysis only. Every count below is from one run of `reach.py` and `dead_code.py` on
-`389af6fb9d` (this branch merged with origin/main `6576472e7c`...), after regenerating
+`0bec737a9c` (this branch, merged with origin/main `6576472e7c`), after regenerating
 `gen/code.s` with `tools/disasm.py`: the worktree's copy predated six STWI/SIO functions turning
 ARM in functions.csv, and with it `dead_code.proven()` failed its call recheck (IntrSIO32's
 `arm b` into "dead" sio32intr_clock_master). That was a stale file, not a hole.
@@ -286,7 +286,7 @@ analysis). Seeds and gates are names chosen by hand; unknown names fail; tests
 hardware name rule (`Eeprom_*`); they drive the save chip, so `is_link()` now excludes EEPROM and
 RTC names and they are code-reachable.
 
-| Class | Before (wk-dead3, `6576472e7c`) | After (`389af6fb9d`) |
+| Class | Before (wk-dead3, `6576472e7c`) | After (`0bec737a9c`) |
 |---|---:|---:|
 | unreachable: static (D9) | 957 | 957 |
 | unreachable: unused script command (D10) | 58 | 58 |
