@@ -20,12 +20,11 @@ An empty caller or creator indicates missing static evidence.
 
 ## Port entries awaiting ROM agreement
 
-6 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+4 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Hardware, time and save | Solar | 2 | `auto/lane9-solar-exposure-timestamp` (2) |
 | Monsters | Ivy | 1 | `actor/DB8D` (1) |
 | Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
 | Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |

@@ -3,9 +3,9 @@
 Tags: #port #coverage #tooling
 
 - **Entered on the port:** 74.90% (8,864 / 11,834) of the function symbol inventory.
-- **Entered with ROM agreement:** 74.78% (8,850 / 11,834) of the function symbol inventory.
+- **Entered with ROM agreement:** 74.80% (8,852 / 11,834) of the function symbol inventory.
 
-The C progress inventory is 75.06% (8,864 / 11,810) entered and 74.94% (8,850 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
+The C progress inventory is 75.06% (8,864 / 11,810) entered and 74.95% (8,852 / 11,810) entered with agreement. The ledger includes all 11,838 unique addresses from the two inventories.
 
 52 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
@@ -17,22 +17,22 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 64.60% (7,629 / 11,810) | +0.44 pp |
-| Additional strict agreement, staged on both engines | 10.34% (1,221 / 11,810) | -0.35 pp |
-| Entered on the port only, no strict agreement | 0.12% (14 / 11,810) | +0.00 pp |
-| **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.09 pp |
+| Strict agreement in ordinary play | 64.61% (7,631 / 11,810) | +0.02 pp |
+| Additional strict agreement, staged on both engines | 10.34% (1,221 / 11,810) | +0.00 pp |
+| Entered on the port only, no strict agreement | 0.10% (12 / 11,810) | -0.02 pp |
+| **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.00 pp |
 
 Equality alone, the rule before reviewed outcomes were required, would credit 74.97% (8,854 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
 ## Distance to done
 
-The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 2,960 (25.06%) are not agreed yet, 2,946 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 2,958 (25.05%) are not agreed yet, 2,946 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
 
 | Status | Functions | Share |
 |---|---:|---:|
-| Agreed in ordinary play | 7,629 | 64.60% |
+| Agreed in ordinary play | 7,631 | 64.61% |
 | Agreed, staged on both engines only | 1,221 | 10.34% |
-| Entered on the port, no agreement yet | 6 | 0.05% |
+| Entered on the port, no agreement yet | 4 | 0.03% |
 | Not entered: needs real play | 1,297 | 10.98% |
 | Never called in the ROM (8 entered on the port only) | 741 | 6.27% |
 | Not entered: near a save | 479 | 4.06% |
@@ -42,8 +42,10 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 74.90% (8,864 / 11,834) | 41.33% (4,705 / 11,384) | 74.78% (8,850 / 11,834) |
-| C progress | 57.98% (6,847 / 11,810) | 75.06% (8,864 / 11,810) | 40.25% (4,753 / 11,810) | 74.94% (8,850 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 74.90% (8,864 / 11,834) | 41.33% (4,705 / 11,384) | 74.80% (8,852 / 11,834) |
+| C progress | 57.98% (6,847 / 11,810) | 75.06% (8,864 / 11,810) | 40.25% (4,753 / 11,810) | 74.95% (8,852 / 11,810) |
+
+**Under half their blocks run:** 264 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
@@ -58,7 +60,7 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 | Monsters | 1,460 | 81.10% (1,184 / 1,460) | 81.03% (1,183 / 1,460) |
 | Bosses | 867 | 81.89% (710 / 867) | 81.89% (710 / 867) |
 | Player | 717 | 58.30% (418 / 717) | 58.30% (418 / 717) |
-| Hardware, time and save | 225 | 82.67% (186 / 225) | 81.78% (184 / 225) |
+| Hardware, time and save | 225 | 82.67% (186 / 225) | 82.67% (186 / 225) |
 | Libraries | 298 | 31.88% (95 / 298) | 31.88% (95 / 298) |
 
 ## Coverage by recipe set
@@ -69,19 +71,19 @@ Counts are cumulative on the C progress inventory.
 |---|---:|---:|---:|---:|
 | Testbench | 39.59% (4,675 / 11,810) | +39.59 pp | 0.00% (0 / 11,810) | +0.00 pp |
 | Also checkpoint and bank movies | 43.41% (5,127 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 75.06% (8,864 / 11,810) | +31.64 pp | 74.34% (8,779 / 11,810) | +74.34 pp |
+| Also archived Autopilot | 75.06% (8,864 / 11,810) | +31.64 pp | 74.35% (8,781 / 11,810) | +74.35 pp |
 
 1011 replays. ROM evidence: 1 different, 801 match, 193 port-only, 16 unavailable.
 
-6 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
+7 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/lane9-solar-exposure-timestamp` (18 pairs, 214 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames).
 
-1 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): `auto/solar-sensor-midroom` (11420 syncs, 124935 handler calls).
+2 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): `auto/lane9-solar-exposure-timestamp` (393944 syncs, 4073557 handler calls), `auto/solar-sensor-midroom` (11420 syncs, 124790 handler calls).
 
 - `auto/t77-implicit-intro-control` first differs at tick 1632, port frame 1648, in story (port `-1`, expected `0`).
 
 ## Uncredited strict intervals
 
-632 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 155 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
+633 strict intervals earn credit. Others that agree at every poll earn none: 11 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 154 no reviewed outcome, 1 outcome read as not about the credited play: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock..
 
 | Recipe | Evidence | Port result | Trace IDs | ROM result | Agrees through tick | Credit |
 |---|---|---|---:|---|---:|---|
@@ -451,7 +453,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/lane9-rtc-fault-twelve-hour` | play | pass | 467 | match | 37 | yes: outcome:rtc-fault-v1 |
 | `auto/lane9-rtc-fixed-date` | play | pass | 463 | match | 37 | no reviewed outcome |
 | `auto/lane9-solar-calibration-timeout` | play | pass | 580 | match | 1933 | no reviewed outcome |
-| `auto/lane9-solar-exposure-timestamp` | play | pass | 1129 | match | 198540 | no reviewed outcome |
+| `auto/lane9-solar-exposure-timestamp` | play | pass | 1129 | match | 198540 | yes: outcome:solar-exposure-v1 |
 | `auto/lane9-solar-minimum-staged` | staged-on-both | pass | 2196 | match | 32905 | yes: expectedOutcome |
 | `auto/lane9-stop-return` | play | pass | 1204 | match | 2130 | yes: outcome:pause-sleep-v1 |
 | `auto/lifeless-town-after-armor-outcome` | play | pass | 1239 | match | 2201 | yes: outcome:After-Armor equipment selection and return to the field HUD |
@@ -511,7 +513,7 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-ancient-tree-coffin` | staged-on-both | pass | 1510 | match | 4855 | yes: expectedOutcome |
 | `auto/pilot-ancient-tree-earth-armor` | play | pass | 1340 | match | 3980 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-axe-3998-fight` | play | pass | 2750 | match | 33331 | yes: outcome:portcov-v3 |
-| `auto/pilot-continuous` | play | pass | 3764 | match | 195663 | yes: expectedOutcome |
+| `auto/pilot-continuous` | play | pass | 3811 | match | 202501 | yes: expectedOutcome |
 | `auto/pilot-dark-castle-cloud-armor` | staged-on-both | pass | 1355 | match | 3362 | yes: outcome:Cloud Armor approach and wind counters at full player life |
 | `auto/pilot-dark-castle-cloud-armor-break` | play | pass | 1396 | match | 3868 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-dark-castle-dual-armor` | staged-on-both | pass | 1348 | match | 3359 | yes: outcome:Dual Armor counters preserve banked player life |
