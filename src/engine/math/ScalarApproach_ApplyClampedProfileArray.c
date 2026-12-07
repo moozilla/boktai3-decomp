@@ -3,14 +3,16 @@
 void ScalarApproach_ApplyClampedProfileArray(s16 *values, const s16 *targets, s32 profile,
                                              s32 count)
 {
+    s16 *current;
+    const s16 *target;
     if (profile > 15)
         profile = 15;
     profile = ScalarApproach_ProfileCoefficient(profile);
+    current = values;
+    target = targets;
     while (--count >= 0) {
-        *values = ScalarApproach_Profile(*values, *targets, profile);
-        do {
-            ++values;
-        } while (0);
-        ++targets;
+        *current = ScalarApproach_Profile(*current, *target, profile);
+        ++current;
+        ++target;
     }
 }
