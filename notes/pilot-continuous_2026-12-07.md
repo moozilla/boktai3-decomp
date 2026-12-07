@@ -9,8 +9,15 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 332,510 frames from New Game, story 64, the world map (scene 2569) after the
-  Count's purification and cutscene 29, life 129 of 160. `node tools/pilot/continuous.mjs status`.
+* **Head:** 341,750 frames from New Game, story 66, scene 3363 (after cutscene 31, Otenko
+  "This giant tree..."), life 129 of 160. `node tools/pilot/continuous.mjs status`.
+* **Coffin bike kept** (`coffin-bike-65`, `tools/pilot/continuous/bike.mjs`): 332,510 ->
+  341,750, story 64 -> 65 -> 66. Unscored (no field player). The bike lost 75 of its 360 HP
+  (two hits, at course x 20,658 and 22,209), no game over; Django's life unchanged. Lookahead
+  search: the head chase's `ride` (each lane input for 8 frames, best of six 60-frame
+  continuations). ROM match from the 332,482 checkpoint (no sensor change in it). A first
+  `GOAL=65 beat.mjs` run reached story 66 only after three game overs on the bike (it only
+  pressed buttons to get unstuck) and was not kept (unscored, no field player).
 * **Purification kept** (`purify-count`, `tools/pilot/continuous/purify.mjs`): 325,304 ->
   332,510, story 59 -> 63 -> 64. Damage budget 19 a room; 0 damage, no life gain, no item.
   Verified by a replay of the whole movie from power-on (`VERIFY=power-on`, 319 s; the
@@ -55,9 +62,8 @@ every input poll.
   clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
   all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
   In leg 2: 3028 (clear first) and 3016 (rush). In leg 3: 2973 and 2969 (rush).
-* **Next: story 65** (set in shared_6269; from the world map, 6278 while progress < 65), then
-  66-67 in 3363 (cutscenes 31, 32). `GOAL=65 node tools/pilot/continuous.mjs play
-  tools/pilot/continuous/beat.mjs` first.
+* **Next: story 67** in 3363 (cutscene 32), then 68 (3373), 69 (3377), 70 (3413), 71 (3422):
+  `GOAL=67 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`.
 
 ## The Count's purification (story 59 to 64), read from the game and probed
 
@@ -374,6 +380,7 @@ search; `inHandSword`: gGameState.inventory[itemSlot] -> equipment record kind,
 | escort-leg-2 (lane i) | 291,426 to 300,022 | 58 | 3011 (ring) | 0 | 0 | 482 | 9 (checkpoint) |
 | escort-leg-3 (lane i) | 300,022 to 325,304 | 58 to 59 | 6201 | 9 (2973; budget 19) | 0 | 658 | 24 (checkpoint) |
 | purify-count (lane i) | 325,304 to 332,510 | 59 to 64 | 2569 (map) | 0 | 0 | 3 | 319 (power-on) |
+| coffin-bike-65 (lane i) | 332,510 to 341,750 | 64 to 66 | 3363 | unscored (bike 75 of 360) | 0 | 305 | 9 (checkpoint) |
 
 Attempts that did not keep: a coffin-out dry run with the 551-frame trial bug (let go and grabbed
 nine times in place); a dry run that pulled it through but took 90 in 3199 from three rocks
