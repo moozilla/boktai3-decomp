@@ -516,6 +516,16 @@ def r_type(text, s, e, ctx):
 CATALOG = (r_swap, r_split, r_join, r_compound, r_temp, r_inline, r_separate, r_scope, r_loop, r_move, r_type)
 
 
+def enclosing_function(text, pos):
+    """The name of the function whose body holds offset POS (FUNC itself or an inline helper it calls)."""
+    code = strip_comments(text)
+    for m in re.finditer(r"^[^\n;#{}()]*?\b(\w+)\s*\([^;{}]*\)\s*\{", code, re.M):
+        body = function_body(text, m.group(1))
+        if body and body[0] < pos < body[1]:
+            return m.group(1)
+    return None
+
+
 def context(text, func):
     code = strip_comments(text)
     body = function_body(text, func)
@@ -565,10 +575,16 @@ def context(text, func):
 
 def rewrites(text, func, line):
     """[(name, new_text, caveat)] for the statement at LINE of FUNC, each distinct and different from TEXT."""
-    ctx = context(text, func)
     span = statement_at(text, line)
-    if ctx is None or span is None or not ctx["body"][0] < span[0] < ctx["body"][1]:
+    if span is None:
         return []
+    ctx = context(text, func)
+    if ctx is None or not ctx["body"][0] < span[0] < ctx["body"][1]:
+        # a statement of an inline helper FUNC calls: rewrite it in the helper's body
+        helper = enclosing_function(text, span[0])
+        ctx = context(text, helper) if helper else None
+        if ctx is None:
+            return []
     out, seen = [], {text}
     for r in CATALOG:
         try:

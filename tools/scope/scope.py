@@ -7195,7 +7195,8 @@ def shape_decision(wd, func, target):
         return names.get(x, str(x))
 
     def same(x, want):
-        return str(x) == want or names.get(x) == want
+        n = names.get(x, "")  # an inline parameter copy is named param@Helper, a second pseudo name#1
+        return str(x) == want or n == want or re.split(r"[@#]", n)[0] == want
 
     kind, _, rest = target.partition(":")
     if kind == "notie":
@@ -7240,7 +7241,9 @@ def cmd_shapes(src, func, env, where, target=None):
             sys.exit(f"shapes: {func} is not defined in {src}")
         at = text.find(where, body[0], body[1])
         if at < 0:
-            sys.exit(f"shapes: {where!r} is not in {func}")
+            at = text.find(where)  # a statement of an inline helper
+        if at < 0:
+            sys.exit(f"shapes: {where!r} is not in {func} or the file")
         line = text.count("\n", 0, at) + 1
     variants = shapes.rewrites(text, func, line)
     if not variants:
