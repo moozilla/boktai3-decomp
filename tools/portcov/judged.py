@@ -24,6 +24,7 @@ Usage:
   python3 tools/portcov/judged.py --retire STEM --reason TEXT
 """
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -56,6 +57,21 @@ def content_id(data):
 
 def verdicts_of(reading):
     return {stem: value for stem, value in reading.items() if not stem.startswith('_')}
+
+
+def not_shown(value):
+    """The function names a `pass` verdict withholds credit from (its `notShown` list).
+
+    A verdict is [verdict, reason] or [verdict, reason, {"notShown": [names]}]: the
+    recipe earns credit for every function it runs except those names.
+    """
+    extra = value[2] if len(value) > 2 and isinstance(value[2], dict) else {}
+    return sorted(extra.get('notShown') or [])
+
+
+def known_functions():
+    with Path('symbols/functions.csv').open(newline='') as source:
+        return {row['name'] for row in csv.DictReader(source)}
 
 
 def past_fails(entry):
@@ -111,10 +127,11 @@ def record(register, stem, entry):
     register['retired'].pop(stem, None)
 
 
-def register_errors(reading, register, stems):
+def register_errors(reading, register, stems, known=None):
     """Every way outcome_audit_c.json or the recipe tree disagrees with the register.
 
-    stems: the names of the committed recipes.
+    stems: the names of the committed recipes. known: the function names a `notShown`
+    list may hold (None skips that check).
     """
     errors = []
     verdicts, blobs = verdicts_of(reading), reading.get('_blobs', {})
@@ -127,11 +144,19 @@ def register_errors(reading, register, stems):
         if verdicts[stem][0] != entry['verdict']:
             errors.append(f'judgment `{stem}` changed {entry["verdict"]} -> {verdicts[stem][0]} '
                           f'without being recorded (judged.py --record after a review)')
+        if not_shown(verdicts[stem]) != sorted(entry.get('notShown') or []):
+            errors.append(f'notShown list of `{stem}` changed without being recorded (judged.py --record)')
         if blobs.get(stem) != entry.get('blob'):
             errors.append(f'judged blob of `{stem}` changed {str(entry.get("blob"))[:10]} -> '
                           f'{str(blobs.get(stem))[:10]} without being recorded')
         if stem not in stems:
             errors.append(f'judgment `{stem}` names a recipe that no longer exists; retire it (judged.py --retire)')
+    for stem, value in sorted(verdicts.items()):
+        names = not_shown(value)
+        if names and value[0] != 'pass':
+            errors.append(f'judgment `{stem}` has a notShown list but is `{value[0]}`; only a pass may')
+        if known is not None and (unknown := [name for name in names if name not in known]):
+            errors.append(f'notShown list of `{stem}` names unknown functions: {", ".join(unknown)}')
     for stem in sorted(set(verdicts) - set(judged)):
         where = 'retired' if stem in retired else 'not in the register'
         errors.append(f'judgment `{stem}` is {where}; record it (judged.py --record)')
@@ -149,6 +174,8 @@ def register_errors(reading, register, stems):
 
 def entry_for(stem, value, blob):
     entry = {'verdict': value[0], 'reason': value[1], 'blob': blob, 'content': None}
+    if names := not_shown(value):
+        entry['notShown'] = names
     if blob:
         shown = subprocess.run(['git', 'cat-file', '-p', blob], capture_output=True)
         if shown.returncode != 0:
@@ -192,7 +219,7 @@ def main(argv=None):
         for stem, value in verdicts.items():
             record(register, stem, entry_for(stem, value, blobs.get(stem)))
         write(register)
-    errors = register_errors(reading, register, recipe_stems())
+    errors = register_errors(reading, register, recipe_stems(), known_functions())
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0

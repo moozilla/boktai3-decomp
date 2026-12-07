@@ -276,6 +276,53 @@ class LedgerTests(unittest.TestCase):
                      'lane9-stop-return', 'reachability-screamer-defeat'):
             self.assertTrue(judged.past_fails(register['judged'][stem]), stem)
 
+    def test_not_shown_withholds_only_the_listed_functions(self):
+        import judged
+        trace = [{'trace': 1, 'rom': 1, 'original': True}, {'trace': 2, 'rom': 2, 'original': True}]
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1, 2],
+               'reviewed': ['expectedOutcome']}
+        case = {'status': 'pass', 'kind': 'play', 'polls': 2, 'firstTicks': [[1, 0], [2, 0]], 'battery': 'bank',
+                'rom': rom, 'notShown': ['Fn_Two']}
+        functions = {1: SimpleNamespace(name='Fn_One'), 2: SimpleNamespace(name='Fn_Two')}
+        _, agreed, *_ = rebuild.calculate(functions, {'case': case}, None, trace)
+        self.assertIn(1, agreed)
+        self.assertNotIn(2, agreed)
+        # Another recipe may still credit a name this one withholds.
+        other = {**case, 'notShown': []}
+        _, agreed, *_ = rebuild.calculate(functions, {'case': case, 'other': other}, None, trace)
+        self.assertIn(2, agreed)
+        # The list is read from the verdict, recorded, and checked against known functions.
+        verdict = ['pass', 'r', {'notShown': ['Fn_Two']}]
+        self.assertEqual(judged.not_shown(verdict), ['Fn_Two'])
+        self.assertEqual(judged.not_shown(['pass', 'r']), [])
+        register = {'judged': {'s': {'verdict': 'pass', 'reason': 'r', 'blob': 'aaa', 'content': 'c',
+                                     'notShown': ['Fn_Two']}}, 'retired': {}}
+        reading = {'_blobs': {'s': 'aaa'}, 's': verdict}
+        known = {'Fn_One', 'Fn_Two'}
+        self.assertEqual(judged.register_errors(reading, register, {'s'}, known), [])
+        unknown = {**reading, 's': ['pass', 'r', {'notShown': ['Fn_Nope']}]}
+        self.assertTrue(any('unknown' in e for e in judged.register_errors(unknown, register, {'s'}, known)))
+        # An unrecorded edit of the list, or a list on a non-pass verdict, is an error.
+        edited = {**reading, 's': ['pass', 'r', {'notShown': ['Fn_One']}]}
+        self.assertTrue(any('notShown' in e for e in judged.register_errors(edited, register, {'s'}, known)))
+        failed = {**reading, 's': ['fail', 'r', {'notShown': ['Fn_Two']}]}
+        self.assertTrue(any('only a pass' in e for e in judged.register_errors(failed, register, {'s'}, known)))
+
+    def test_not_shown_lapses_with_an_edited_recipe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'r.json'
+            path.write_text('{"keyRuns": [[0, 9]]}')
+            import judged
+            blob = judged.blob_id(path.read_bytes())
+            verdicts = {'_blobs': {'r': blob}, 'r': ['pass', 'ok', {'notShown': ['Fn_Two']}]}
+            register = {'judged': {}, 'retired': {}}
+            recipe = {'recipe': str(path)}
+            with patch.object(rebuild, 'read_json', return_value=register):
+                self.assertEqual(rebuild.not_shown(recipe, verdicts), ['Fn_Two'])
+                path.write_text('{"keyRuns": [[0, 10]]}')
+                self.assertEqual(rebuild.judgment(recipe, verdicts, register)[0], 'needs re-review')
+                self.assertEqual(rebuild.not_shown(recipe, verdicts), [])
+
     def test_deleted_or_unrecorded_judgment_is_an_error(self):
         import judged
         register = {'judged': {'bad': {'verdict': 'fail', 'reason': 'r', 'blob': 'aaa', 'content': 'c'},

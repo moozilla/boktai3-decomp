@@ -813,6 +813,19 @@ def judgment(recipe, verdicts=None, register=None):
     return state
 
 
+def not_shown(recipe, verdicts=None):
+    """The functions a standing `pass` judgment withholds from this recipe's credit.
+
+    Empty unless the reviewer's `pass` still applies to the recipe as it is (judgment
+    returns None); a changed recipe needs re-review and earns nothing anyway.
+    """
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    verdict = verdicts.get(Path(recipe.get('recipe', '')).stem)
+    if not verdict or verdict[0] != 'pass' or judgment(recipe, verdicts) is not None:
+        return []
+    return judged.not_shown(verdict)
+
+
 def orphaned_judgments(stems, verdicts=None):
     """Judgments (verdict, recipe stem) whose recipe file no longer exists."""
     verdicts = read_json(READING) if verdicts is None else verdicts
@@ -936,6 +949,8 @@ def calculate(functions, measurements, block_map, trace_entries):
         credit = projected and uncredited(data) is None
         kind = 'ordinary' if data.get('kind') == 'play' else 'staged'
         shared = set(rom.get('entries', ())) if projected else set()
+        # A reviewer's `pass` may list functions whose effect the outcome does not show.
+        withheld = set(data.get('notShown', ()))
         for trace, first in data.get('firstTicks', []):
             entry = by_trace[trace]
             address = entry['rom']
@@ -944,13 +959,15 @@ def calculate(functions, measurements, block_map, trace_entries):
             elif address in functions:
                 entered[address].append(name)
                 if address in shared and first <= through:
-                    if credit and kind == 'ordinary':
+                    earns = credit and not (withheld and isinstance(functions, dict)
+                                            and getattr(functions[address], 'name', None) in withheld)
+                    if earns and kind == 'ordinary':
                         batteries[address].add(data.get('battery'))
                         if name == CONTINUOUS:
                             continuous.add(address)
                     candidate = (through, name)
                     # The ordinary and staged unions are computed independently.
-                    target = shortest[kind] if credit else shortest['projection']
+                    target = shortest[kind] if earns else shortest['projection']
                     if address not in target or candidate < target[address]:
                         target[address] = candidate
         if block_map and (hits := data.get('blockHits')):
@@ -1296,7 +1313,8 @@ def main():
     # A judgment that disappears, changes or names a missing recipe without being
     # recorded in the register stops the rebuild (tools/portcov/judged.py).
     if errors := judged.register_errors(read_json(READING), read_json(judged.REGISTER),
-                                        {Path(r['recipe']).stem for r, _ in all_recipes if 'recipe' in r}):
+                                        {Path(r['recipe']).stem for r, _ in all_recipes if 'recipe' in r},
+                                        {f.name for f in funcs.values()}):
         parser.error('judgment register mismatch:\n  ' + '\n  '.join(errors))
     if args.only:
         all_recipes = [(r, d) for r, d in all_recipes if re.search(args.only, r['id'])]
@@ -1414,6 +1432,8 @@ def main():
                     if state:
                         field = 'reading' if state[0] == 'fail' else 'review'
                         measurements[recipe['id']] = {**data, field: state[1]}
+                    elif names := (not_shown(recipe) if 'recipe' in recipe else []):
+                        measurements[recipe['id']] = {**data, 'notShown': names}
                     else:
                         measurements[recipe['id']] = data
                 cached += len(group) if seen else len(group) - 1
