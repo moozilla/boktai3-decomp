@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { root } from '../autopilot/lib/rom.mjs';
 import { routeDistances, storyEntrances } from '../autopilot/route-entrances.mjs';
 import { lookaheadFight } from './tactics/lookahead.mjs';
+import { lureOntoSwitch } from './tactics/switch-lure.mjs';
 import { toward } from './pilot.mjs';
 
 const python = fs.existsSync(path.join(root, 'build/venv/bin/python')) ? path.join(root, 'build/venv/bin/python') : 'python3';
@@ -124,7 +125,12 @@ export function doorsToward(p, goal, { failed = new Set(), milestone } = {}) {
 }
 
 // Living enemies the room's registry reports (observe.mjs enemies()).
-export const foes = p => p.observe().enemies.filter(e => e.life === undefined || e.life > 0);
+// A skeleton struck down lies hidden at 1 HP (control 0x39,
+// SceneActorReaction_TickHiddenTimeout) until its revival delay runs out
+// (Skeleton_UpdateDefeat); it neither attacks nor takes ordinary damage then,
+// so it is not fought: the walk goes on while it is down.
+export const downed = e => e.control === 0x39 && e.life <= 1;
+export const foes = p => p.observe().enemies.filter(e => (e.life === undefined || e.life > 0) && !downed(e));
 export const nearest = (p, list = foes(p)) => {
   const at = p.position;
   if (!at || !list.length) return null;
@@ -140,9 +146,34 @@ export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done =
   if (name !== false) p.beginFight(fight);
   const r = yield* lookaheadFight(p, { target: q => nearest(q), done, frames, horizon, commit: true,
     approach: q => { const t = nearest(q); return t && q.position ? toward(q.position, t) : null; },
-    seek: { after: 60, frames: [8, 16] }, ...options });
+    seek: { after: 60, frames: [8, 16] }, escape: { legs: [8, 16, 24] }, attackHorizon: Math.max(horizon, 90), ...options });
   if (name !== false) p.endFight(r.done);
   return r.done;
+}
+
+// Walk with a look ahead while the room has enemies: before each `chunk`
+// frames of walking, trial the next `horizon` frames of the same walk and
+// rewind; a trial that costs life stops the walk with reason 'danger' (a
+// skeleton's lunge or bone burst reaches from beyond the stop radius). With no
+// enemies in the room it is the plain navigator.
+const roomDamage = p => p.summary().rooms.reduce((t, r) => t + r.damage, 0);
+export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12 } = {}) {
+  const budget = options.frames ?? 2400, start = p.frame, scene = p.scene;
+  for (;;) {
+    const left = budget - (p.frame - start);
+    if (!foes(p).length || !p.metrics || left <= 0) return yield* p.navigate(box, { ...options, frames: Math.max(left, 1) });
+    p.checkpoint('walk-guard');
+    const before = roomDamage(p);
+    // The trial stops at the door: a trial that crosses a transition would
+    // leave the navigator's per-scene state behind when it is rewound.
+    yield* p.navigate(box, { ...options, frames: Math.min(horizon, left), stopIf: () => p.scene !== scene || !p.position });
+    const hurt = roomDamage(p) - before;
+    p.rewind('walk-guard');
+    if (hurt > 0) return { reached: false, reason: 'danger' };
+    let n = 0;
+    const r = yield* p.navigate(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
+    if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
+  }
 }
 
 // Items the stage places now (conditions hold) that are not in the bags yet.
@@ -490,22 +521,63 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     taken = { scene, box: door.box };
     // Walk; an enemy that comes within `near` units stops the walk and is
     // fought with the lookahead until none is that close, then walk on.
+    // A walk that would be hit (guardedNavigate) stops too: then the
+    // lookahead dodges and fights for a while before the walk resumes.
     let r;
-    for (let leg = 0; leg < 8; leg++) {
-      r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`), stopIf: () => close(p, near).length > 0 });
-      if (r.reached || p.scene !== scene || r.reason !== 'stopped') break;
-      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
-      log({ fought: ok, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
-      if (!ok) {
+    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
+    for (let leg = 0; leg < 16; leg++) {
+      const lifeWas = p.life;
+      r = yield* guardedNavigate(p, door.box, { ...walkOptions(), stopIf: () => close(p, near).length > 0 });
+      if (p.life < lifeWas) log({ walkHit: lifeWas - p.life, foes: close(p, near + 200).map(e => [e.kind, Math.round(e.x), Math.round(e.z), e.tell]) });
+      if (r.reached || p.scene !== scene || (r.reason !== 'stopped' && r.reason !== 'danger')) break;
+      const danger = r.reason === 'danger';
+      const ok = yield* clearRoom(p, { frames: danger ? 90 : fightFrames, horizon, name: false,
+        done: danger ? () => false : q => !close(q, near + 120).length });
+      log({ fought: ok, danger, near: close(p, near + 120).map(e => [e.kind, e.life]), life: p.life });
+      if (!ok && !danger) {
         // The fight found no safe opening: walk on without stopping.
-        r = yield* p.navigate(door.box, { frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
-        break;
+        r = yield* guardedNavigate(p, door.box, walkOptions());
+        if (r.reason !== 'danger') break;
       }
     }
     if (!r.reached && p.scene === scene && r.reason === 'no path' && !failed.has(`${scene}:${door.box}:push`)) {
       // A first failure: try again letting the navigator push blocks.
       failed.add(`${scene}:${door.box}:push`);
       log({ retry: door.box, push: true });
+      room--;
+      continue;
+    }
+    if (!r.reached && p.scene === scene && ['at the box, no transition', 'no path', 'out of frames'].includes(r.reason) &&
+        !failed.has(`${scene}:switch`) && p.lib.floorSwitches().some(sw => !sw.pressed)) {
+      // A door a floor switch opens (3141: "A weight switch..."): a switch that
+      // releases when left is held with a block (the Autopilot's
+      // holdSwitchWithBlock); a one-shot switch is stepped on.
+      failed.add(`${scene}:switch`);
+      const avoid = stageOf(scene).doors.map(d => d.box);
+      const plates = p.lib.floorSwitches().filter(sw => !sw.pressed);
+      let held = null;
+      if (plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
+      // No block to hold it: the room's enemy is the weight (tactics/switch-lure.mjs).
+      if (!held?.done) for (const sw of plates.filter(s => s.release)) {
+        // A struck-down enemy gets up when its revival delay runs out.
+        if (!foes(p).length && p.observe().enemies.some(downed)) yield* p.until(q => foes(q).length > 0, 1500);
+        if (!foes(p).length) break;
+        // Each trial ends with the walk to the door while the enemy lies on the switch.
+        const then = function* () {
+          yield* p.navigate(door.box, { frames: 900, avoidEnemies: false });
+          return p.scene !== scene;
+        };
+        held = yield* lureOntoSwitch(p, sw, { foes, then, log });
+        if (held.done) break;
+      }
+      for (const sw of plates.filter(s => !s.release)) {
+        const pressed = () => p.lib.floorSwitches().some(s => s.addr === sw.addr && s.pressed);
+        const step = yield* p.navigate([sw.x, sw.z], { frames: 1200, avoid, stopIf: pressed });
+        held = { ...(held ?? {}), stepped: sw.name, pressed: pressed(), reason: step.reason };
+        yield* untilControl(p, { log });
+      }
+      log({ floorSwitch: door.box, switches: plates.map(s => [s.name, s.x, s.z, s.release]), held });
+      failed.delete(`${scene}:${door.box}`);
       room--;
       continue;
     }

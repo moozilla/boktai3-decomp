@@ -81,6 +81,15 @@ export function shotLine(from, to, tolerance) {
 // for shotWait frames instead of re-planning every step. A sword swing turns
 // toward a direction held during its windup, so a re-planned sidestep can
 // make a swing that connected in its trial miss in the take.
+// options.attackHorizon: frames after an attack that its trial must keep clear
+// (default the horizon). A struck skeleton's reply lands about 55 frames after
+// the swing, while Django is still locked in it: a 50-frame check passes the
+// swing and every option afterwards is a hit.
+// options.escape: when no simple continuation stays clear (cornered between two
+// enemies, a reply already wound up), search two-leg escapes: walk each of the
+// eight directions for each of escape.legs frames, then any simple
+// continuation for the horizon; play the first leg of the cheapest. Used
+// before options.rescue.
 // options.attack(p, key) -> a generator for one attack toward octant `key`
 // (optional; the default faces and presses B once).
 // options.effect(p) -> a number that a useful attack lowers (such as the
@@ -93,10 +102,22 @@ export function shotLine(from, to, tolerance) {
 // direction whose trial connects with no damage or attack-area contact.
 export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 40, shotWait = 26,
   tolerance = 64, gunReady = () => true, prefer = () => moves, approach = () => null, commit = false,
-  seek = null, attack = null, effect = null, rescue = null, label = 'lookahead' }) {
+  seek = null, attack = null, effect = null, rescue = null, escape = null, attackHorizon = horizon, label = 'lookahead' }) {
   const end = p.frame + frames;
+  // PILOT_TRACE=1: log each played decision that cost life (stderr), with the
+  // trial's own verdict, to see why a verified choice was hit.
+  const trace = process.env.PILOT_TRACE === '1';
+  let lifeWas = p.life, history = [];
+  const traced = (kind, r) => { history = [...history.slice(-14), { kind, f: p.frame, life: p.life, cost: r?.cost, damage: r?.damage, cont: r?.cont,
+    me: p.position && [p.position.x, p.position.z], foes: trace ? p.observe().enemies.map(e => [e.x, e.z, e.tell, e.animation]) : undefined }]; };
+  const check = () => {
+    if (trace && p.life < lifeWas) process.stderr.write(JSON.stringify({ hit: lifeWas - p.life, f: p.frame, history,
+      me: p.position && [p.position.x, p.position.z], foes: p.observe().enemies.map(e => [e.kind, e.x, e.z, e.life, e.tell, e.animation]) }) + '\n');
+    lifeWas = p.life;
+  };
   let shots = 0, holds = 0, moved = 0, pending = -1, pendingUntil = 0, attacked = p.frame;
   while (p.frame < end && !done(p)) {
+    check();
     const t = target(p);
     // Wait for the previous shot to leave the gun before trying the next.
     if (pending >= 0 && (measure(p).strikes > pending || p.frame > pendingUntil)) pending = -1;
@@ -106,12 +127,13 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
         function* () { yield* p.hold(key, 1); yield* p.hold('b', 2); yield* p.wait(1); };
       // A committed attack is checked over the full horizon: the reply to a
       // swing can land after the follow-through.
-      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, horizon) : shotWait, moves, effect);
+      const r = yield* safest(p, label, shoot, commit ? Math.max(shotWait, attackHorizon) : shotWait, moves, effect);
       if (r.cost === 0 && r.hits > 0 && r.strikes > 0 && r.effective) {
+        traced('attack', r);
         pending = measure(p).strikes;
         pendingUntil = p.frame + shotWait;
         yield* shoot();
-        if (commit) yield* holdCont(p, r.cont, Math.max(shotWait, horizon), shotWait)();
+        if (commit) yield* holdCont(p, r.cont, Math.max(shotWait, attackHorizon), shotWait)();
         shots++;
         attacked = p.frame;
         continue;
@@ -123,6 +145,7 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
       const ahead = closer && (yield* safest(p, label, hold(p, closer, step), horizon, []));
       // Only a step that is clear and actually moves Django; a wall stops it.
       if (ahead && ahead.cost === 0 && ahead.moved >= step) {
+        traced('approach', ahead);
         yield* p.hold(closer, step);
         moved++;
         continue;
@@ -146,11 +169,13 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
         }
         attacked = p.frame;
         if (found) {
+          traced('seek', { cont: found });
           yield* p.hold(found[0], found[1]);
           moved++;
           continue;
         }
       }
+      traced('wait', still);
       yield* p.wait(step);
       holds++;
       continue;
@@ -161,14 +186,33 @@ export function* lookaheadFight(p, { target, done, frames, step = 4, horizon = 4
       if (r.cost < best.cost) { best = r; bestKey = dir; }
       if (r.cost === 0) break;
     }
+    if (best.cost > 0 && escape) {
+      let found = null;
+      for (const length of [].concat(escape.legs ?? [8, 16])) {
+        for (const dir of moves) {
+          const r = yield* safest(p, label, hold(p, dir, length), horizon);
+          if (!found || r.cost < found.cost) found = { ...r, dir, length };
+          if (r.cost === 0) break;
+        }
+        if (found.cost === 0) break;
+      }
+      if (found.cost < best.cost) {
+        traced('escape', { ...found, cont: [found.dir, found.length, found.cont] });
+        yield* p.hold(found.dir, found.length);
+        moved++;
+        continue;
+      }
+    }
     // options.rescue(p): a deeper search to play when no simple
     // continuation stays clear; it returns false when it found nothing.
     if (best.cost > 0 && rescue && (yield* rescue(p))) {
       moved++;
       continue;
     }
+    traced('dodge', { ...best, cont: [bestKey, best.cont] });
     yield* p.hold(bestKey, step);
     moved++;
   }
+  check();
   return { shots, holds, moved, done: done(p) };
 }

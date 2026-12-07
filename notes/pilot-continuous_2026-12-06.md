@@ -10,16 +10,18 @@ harness) and matched the port at every input poll.
 
 ## Hand-off (current)
 
-* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 195,692 frames from New Game with an
-  erased cartridge, story 46 in 3107 (Lifeless Town, after the Iron Armor), life 130/150.
-  `node tools/pilot/continuous.mjs status` prints it. Every kept segment matched the ROM.
-* **Open blocker:** route fights with the Lifeless Town skeletons. A dry run to story 49
-  reached story 47 (3112) but took 9 to 11 per skeleton hit, 130 to 76 over 3112 and 3124,
-  over the 12% room budget. The lookahead in `clearRoom` (horizon 50 or 70) still takes hits
-  while the walk stops with skeletons already close. Next step: give the skeleton fight its
-  own tactic, as the Bronze and Iron Armors have (look at why the trial misses the reply,
-  as notes/pilot_2026-12-06.md did for the Armor), or route around them.
-* **Next:** after that, `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
+* **Head:** `tools/portcov/recipes/pilot-continuous.json`, 202,530 frames from New Game with an
+  erased cartridge, story 47 in 3112 (Lifeless Town), no damage taken since story 46.
+  `node tools/pilot/continuous.mjs status` prints it, with the head checkpoint
+  (`build/pilot/continuous/checkpoints/poll-0202502`, not committed; a fresh worktree
+  verifies the first segment from power-on and writes one).
+* **Skeletons: solved** (story 46 to 47 with 0 damage): the attack trial now looks 90 frames
+  ahead (a struck skeleton replies about 55 frames after the swing, past the old 50-frame
+  trial), walks are trialed 60 frames ahead and turn into a fight on damage
+  (`guardedNavigate`), and a downed skeleton (life 1, control 0x39) is not a foe.
+* **Open blocker: 3141 (Ancient Tree, story 48 to 49), unsolved.** See "3141, the weight
+  switch" below for the room, every probe and what is ruled out.
+* **Next:** `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
   toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
   Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
   `--dry` first; it prints the keep-gate score without a ROM replay. A boss with no pilot
@@ -29,6 +31,67 @@ harness) and matched the port at every input poll.
 * Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
   plays from the head with `advance` to a scene, then reports; run with `--dry`.
+
+### 3141, the weight switch (open blocker)
+
+The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23
+(1536-1792, 256-512; 3154 and 3219 are reached only through 3148). Probes are in
+`build/pilot/probe/` (not committed); each plays from the head with `advance` to 3141 and runs
+with `continuous.mjs play PROBE --dry`.
+
+* **Script** (`python3 tools/assets/gclview.py 3141 3142 3143 3144 3145 3146`): proc 3144
+  places shutter 0xa31e at CD23 and floor switch 0x5fc0 (origin 1536,256,1536, so cell (6,6);
+  `d=0 s=0 f=0`, tile 0xb0bc). Press runs proc 3145: the first time a camera event
+  (`begin_event`, pan, `SlidingDoors_ScriptActivate`, area flag 1 bit 6, about 210 frames);
+  later presses just activate. Release runs proc 3146, `SlidingDoors_ScriptDeactivate`: the
+  shutter closes again. Cutscene 183 (story 48) pans to the switch: Otenko, "A weight
+  switch... you can activate one by placing a heavy object on top of it, but for weight
+  switches with a cross mark..." (text 8955 to 8957, cut off). Proc 3143: one enemy, 0x56b
+  kind 11, a **Mummy** (text 8947 to 8951: blind, hears footsteps), patrolling
+  (1920,1152)-(1920,896)-(1408,896)-(1408,1152).
+* **Occupancy** (src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c): any scene body with
+  flags bit 1 clear inside the 256 square (0 to 32 above) holds it; a kind-0 body (Django)
+  counts unless actionMode 3. Option `d` (+0x8E) would keep it down `d` ticks after the
+  occupant leaves; here it is 0 (probe `hold`): it releases the next tick. No timed dash.
+* **Map** (probe `map`, 256-unit cells, z rows): the switch is a one-cell dead-end alcove
+  (6,6), open only to the south (6,7); (6,5) is wall. The way to the door is (6,7), along row 7
+  to column 4 or 8, up to row 4, then (6,3), (6,2), the shutter cell (6,1). About 8 cells.
+  Django on the switch opens (6,1); stepping off shuts it (probe `shut`); walking to CD23 from
+  the switch ends at z 542, in front of the shut door (probe `pile`).
+* **Bodies in the registry** (probe `k7`): Django f5eb (kind 0), the mummy 56b (kind 4), the
+  Pile Trap marker f5ec (kind 7, at 0,0: the player's Pile Trap, `PileTrap_TryPlace` drops it
+  on Django's cell) and Otenko 9cfe (kind 7, at 754,1656, from the cutscene). No block, crate,
+  coffin or roaming object.
+* **Ruled out:**
+  * A block (`holdSwitchWithBlock`): none in the room.
+  * The Pile Trap (a kind-7 body placed on Django's cell would hold any switch): not learned.
+    gGameState slots88 = [0, -1, 2, -1] (Dash, Dark Trance), and Select+L cycles 0 and 2 only
+    (probe `abil`). The Pirate Island recipe `pile-trap-4572-solar-pile` has it much later.
+  * Killing the mummy on the switch: `clearRoom` kills it with no damage in 812 frames
+    (probe `kill`), but its body moves to (0,0) at once and it did not revive in 2,400
+    frames. A dead mummy weighs nothing.
+  * Luring the mummy: it reacts to Django only within about 250 units, then throws discs
+    (10 per hit, `Ghoul_UpdateAimedDiscThrow`) or swings (5); it never followed Django to the
+    switch (probes `mummy`, `lead`; `lead` died at 2529,1133 from discs). Noise in the alcove
+    with the mummy 460 units away drew nothing (probe `decoy`). `tactics/switch-lure.mjs`
+    (lead, fight downed on the switch, then the door, all as checkpointed trials) is general
+    but has no working case; `advance` calls it only after the block tactic fails.
+* **Not yet tried:** the bank save after this point is checkpoint 0012 (3154, story 49); 0011
+  is story 45 (3095). Build them (`python3 tools/assets/saves.py bank --make`, needs
+  `../boktai3trans/saves`) and compare gGameState slots88 (+0x88), bags and area flags with
+  the head: if 0012 has a learned ability or an item the head lacks, the room wants it (and
+  its source is an earlier side room). Also check `tools/portcov/recipes/` and bank recipes
+  for one that crosses 3141 at story 48 (none found by a grep for 3141/3148: only
+  staged-registry and coffin recipes mention it), and the cross-mark tile 0xb0bc.
+* **Lead worth following first:** `SlidingDoors_ScriptDeactivate` starts lowering only a slot
+  whose variant is `SCENE_OBJ_INACTIVE` or `SCENE_OBJ_ACTIVATING`. If a shutter that finished
+  rising is in neither state, release does nothing once it is fully open. Probe `shut` held the
+  switch 400 frames (the first-press camera event runs inside that) and then walked to CD23
+  with the default enemy avoidance: "out of frames" after 1,500 frames, and Django had no
+  position at the end (dead or in a game over; the mummy's discs probably). Repeat it with the
+  mummy killed first (`clearRoom`, 0 damage) and read slot 0xa31e's variant in the 0x85e6 pool
+  before and after the release: if the shutter stays up, the room is "kill the mummy, stand
+  on the switch until the shutter is up, walk out", and `advance` needs only a longer hold.
 
 ## The driver
 
@@ -81,6 +144,50 @@ harness) and matched the port at every input poll.
 | Light a scripted Breakable (candlestick) with an owned lens carrying its state's flag | `breakerMeans` (tools/autopilot/breakers.py data) + `lightBreakable` (Quick Change, Solar Gun, `hitAt` from 2/1/3 cells) | 2984's B88C (Flame; story 36 to 38) |
 | Explore when the beat room wants a means the bags lack: open chests, least-visited doors, until the bags change | `explore` in `advance`, `closedChests` | Flame lens chest in 2999 |
 | Charge the gun: hold the sensor in light while a shot waits for energy, charge where the player's sun flag (0x10) shows | `needEnergy`, `p.setSun`, `lib.chargeEnergy` | 2973 street, for 2984's shot |
+| A delayed counterattack: the attack trial looks `attackHorizon` (90) frames ahead | `lookaheadFight` | 3112/3124 skeletons |
+| Step out of a corner: two-leg escape search when every single move costs life | `lookaheadFight({ escape })` | 3124 |
+| Walk with a lookahead: trial 60 frames of the route, fight on damage | `guardedNavigate` in `advance` | 3112 skeleton lunges |
+| A downed undead is not a foe (life 1, control 0x39 until it revives) | `downed`, `foes` | 3124 (14,000 frames of re-fights before) |
+| Enemy avoidance blocks the only path: retry without it | `Pilot.navigate` | 3091 to 3095 |
+| Release floor switches: hold with a block, or lure an enemy onto it (work in progress) | `holdSwitchWithBlock`, `tactics/switch-lure.mjs` | 3141 |
+
+## Incremental verification (lane `claude/wk-pilot-f`)
+
+Each kept segment used to be verified by replaying the whole movie from power-on on both
+engines (177 s at 195,692 frames, growing with the head). Now the check of a new segment
+starts from the previous segment's verified end:
+
+* **Checkpoint.** When a segment is kept, the verification run also writes its end state:
+  the harness's new `savefull` command (an mGBA savestate with the cartridge save data as
+  extdata, so a fresh harness can `loadstate` it) after the last poll, and the port session's
+  snapshot (live wasm stack, module data, GBA regions; about 200 KiB gzipped) at the same
+  point. `tools/pilot/checkpoint.mjs` stores both in
+  `build/pilot/continuous/checkpoints/poll-NNNNNNN/` with SHA-256 of each file, of the movie
+  prefix (keys and sensor log) and of the game.wasm, and the lux in effect.
+* **Use.** The next segment's ROM replay loads the state (the tick count restarts at 0) and
+  replays only the new polls; the port replays the first 60 polls from power-on (to reach the
+  main loop's VBlank wait, where the snapshot was taken: a snapshot restores memory, not the
+  wasm call stack), jumps to the snapshot and plays the new frames. The pilot itself also
+  jumps to the head checkpoint instead of replaying the head movie (`NOJUMP=1` replays).
+  A checkpoint is used only when every hash agrees; otherwise the check starts at power-on.
+  chain.json records `verifiedFrom` for each segment.
+* **Full replays stay.** `node tools/pilot/continuous.mjs verify` replays the whole movie from
+  power-on on both engines, compares every poll, and rewrites the head checkpoint; the
+  chained checkpoint's game state must come out identical (CPU, timers, DMA, GPIO, I/O other
+  than sound and serial, palette, OAM, VRAM, IWRAM, EWRAM, save data: a replay through a
+  savestate differs from an unbroken one only in mGBA's audio buffers, sound registers and
+  RCNT, 17 bytes measured). `play` runs it by itself before a segment whenever 5 segments
+  have been kept since the last one, and every hand-off runs it. The results are in
+  chain.json `fullChecks`. The ledger's own rebuild of the recipe is a power-on replay too.
+* **Test.** `node --test tools/pilot/checkpoint.test.mjs` (40 s): polls 19,000 to 21,000
+  verified from a checkpoint match (2.0 s against 19.1 s from power-on), end in the same game
+  state as the unbroken replay, and four corruptions are caught: a flipped byte in the ROM
+  state (hash), Django's life changed in the ROM half and rehashed (first poll differs),
+  the same in the port half, and the same change in both halves (passes the segment
+  comparison; the full replay's end state differs).
+* First full replay at the story-46 head: 195,664 polls, match, 180 s (port and mGBA).
+* Hand-off full replay at the story-47 head: match, 195 s, and the chained checkpoint's game
+  state came out the same as the unbroken replay's.
 
 ## Take standards and where they were relaxed
 
@@ -126,9 +233,11 @@ generator's searches; verify seconds are the port replay plus the mGBA replay.
 | story-43 (HEAL=4, NEAR=320) | to 176,823 | 40 to 43 | 3087 | 9 | 0 | 0 | 134 | 163 |
 | iron-armor (HEAL=4) | to 192,073 | 43 to 45 | 3095 | 0 (22/22 strikes) | 0 | 0 | 87 | 174 |
 | story-46 (HEAL=4, NEAR=320) | to 195,692 | 45 to 46 | 3107 | 0 | 0 | 0 | 50 | 177 |
+| story-47 (HEAL=4, NEAR=320) | to 202,530 | 46 to 47 | 3112 | 0 | 0 | 0 | 147 | 91 (from poll 195,664) |
 
-Totals: 195,692 frames (54 minutes of game time), story 0 to 46, 879 s of play and 1,234 s of
-verification. The story-32 segment is long because the first San Miguel tour visits every
+Totals: 202,530 frames (56 minutes of game time), story 0 to 47, 1,026 s of play and 1,325 s
+of verification. The story-47 check started from the story-46 checkpoint (ROM half; the port
+half was refused because game.wasm had been relinked, so the port replayed from power-on). The story-32 segment is long because the first San Miguel tour visits every
 facility twice (55,000 scored frames of walking and talking).
 
 ## Rates (measured at the story-43 head)
@@ -153,6 +262,10 @@ facility twice (55,000 scored frames of walking and talking).
   Presentation_UpdateAllocationSelection, MenuSelection_ProcessConfirmation). About **3 per
   worker-hour**. This stretch is already well covered by the Autopilot and bank recipes, so the
   ledger gain is small. The value of the run is that every frame is ordinary play from power-on.
+* **Story-46 head** (`rebuild.py -j1 --entry-only --only pilot-continuous`, 318 s): pass, ROM
+  match, 3,718 functions entered, all agreed. `newly_agreed.py`: the same 8 as at story 43, so
+  **0 new** for stories 43 to 46 (the Iron Armor and Lifeless Town are covered by the bank
+  recipes). Lane `wk-pilot-f` so far: 0 new per worker-hour.
 
 ### Whole-game estimate
 
@@ -184,6 +297,8 @@ story 82; this run needed 177,000 for 43 (the first 43 values are shorter than l
   new threshold at once, so the new level arrives earlier on the port. **Way around:**
   `Pilot.setSunWhenIdle` holds a sensor change until gSolarEnabled is 0 (about 30 frames of each
   room transition), so both engines start their next measurement with the same light.
+  Main now records a sun-sensor schedule for ledger recipes (PR 1133); live pilot play has
+  none yet, so the pilot still changes the sensor only during room transitions.
 
 No bug in the original game was found in this stretch (docs/BUGS.md unchanged).
 

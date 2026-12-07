@@ -19,6 +19,10 @@
 //                       built with FFmpeg); "stoprecord" ends it (so does exit)
 //   loadstate PATH      load an mGBA savestate (raw or PNG, e.g. one Centaur
 //                       wrote); PATH relative to the script's directory
+//   savefull PATH       write a raw mGBA savestate that also carries the cartridge's
+//                       save data (extdata), so "loadstate PATH" in a fresh harness
+//                       resumes exactly here (tools/pilot/checkpoint.mjs); PATH relative
+//                       to OUTDIR. Tick counts restart at 0 in the new run.
 //   dump NAME ADDR:LEN  raw memory dump (hex address and length)
 //   peek ADDR           print the word, halfword and byte at ADDR (hex) read through the bus
 //   watch ADDR:LEN      log stores into a RAM range (hex) to stderr
@@ -1041,6 +1045,16 @@ static void loadstate(const char* rel) {
 	vf->close(vf);
 }
 
+static void savefull(const char* rel) {
+	char path[2048];
+	if (rel[0] == '/') snprintf(path, sizeof(path), "%s", rel);
+	else snprintf(path, sizeof(path), "%s/%s", outdir, rel);
+	struct VFile* vf = VFileOpen(path, O_CREAT | O_TRUNC | O_RDWR);
+	if (!vf) { perror(path); exit(1); }
+	if (!mCoreSaveStateNamed(core, vf, SAVESTATE_SAVEDATA)) { fprintf(stderr, "cannot write state %s\n", path); exit(1); }
+	vf->close(vf);
+}
+
 int main(int argc, char** argv) {
 	if (argc != 4) { fprintf(stderr, "usage: %s ROM SCRIPT OUTDIR\n", argv[0]); return 1; }
 	outdir = argv[3];
@@ -1346,6 +1360,7 @@ int main(int argc, char** argv) {
 		else if (!strcmp(cmd, "save")) savestate(a1, 0);
 		else if (!strcmp(cmd, "load")) savestate(a1, 1);
 		else if (!strcmp(cmd, "loadstate")) loadstate(a1);
+		else if (!strcmp(cmd, "savefull")) savefull(a1);
 #ifdef USE_FFMPEG
 		else if (!strcmp(cmd, "record")) {
 			FFmpegEncoderInit(&encoder);
