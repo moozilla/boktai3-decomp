@@ -6,6 +6,13 @@ Lane wk-dead1, branch `claude/wk-dead1`. Reading and static analysis only: no re
 rebuild, no emulator. `src/`, `include/`, the port layer, `tools/pilot/` and
 `tools/portcov/rebuild.py` were not touched; `coverage/*` was not regenerated.
 
+**Corrected by the audit (wk-dead2, `notes/audit-reach_2026-12-07.md`).** Six ARM functions of
+the RFU interrupt unit were labelled thumb, which hid `IntrSIO32`'s calls: D9 was 960, not 954,
+and "3 outside the C inventory" was 0. The closure is now rechecked on every ledger build
+(independent byte decoder, mode check, play check), the main script block is decoded, a resource
+rule excludes PCM sample bodies and terrain LZ77 streams (D12 is now proven), and the frontier no
+longer has its own weaker "never called" rule. The tables below carry the corrected counts.
+
 ## The tool
 
 `tools/portcov/reach.py` (tests: `tools/portcov/test_reach.py`) builds a reference graph of the
@@ -43,13 +50,13 @@ play) comes out unreachable; staged witnesses are not used as evidence of reacha
 
 | Group | Functions (C, no agreement) | Rule | Rechecked by |
 |---|---:|---|---|
-| D9 static closure | 960 (+3 outside the C inventory) | no reference chain from a root | `dead_code.unreachable()` on every ledger build; `reach.py` play check |
-| D10 unused script commands | 58 (+299 credited staged-on-both) | registry/command row no instruction selects | `dead_code.unused_script_rows()` on every ledger build |
+| D9 static closure | 966 (none outside the C inventory) | no reference chain from a root | `dead_code.proven()` on every ledger build: closure, byte decoder, mode and play checks |
+| D10 unused script commands | 60 (+299 credited staged-on-both) | registry/command row no instruction selects | `dead_code.unused_script_rows()` on every ledger build |
 | D11 `CollectionBook_RefreshPage` | 1 | guarded call; r8 is 0 for the whole function | group "collection book page refresh", check `collection_book_page_flag` |
 | D4, D5, D7, D8 (existing) | 67 | unchanged | unchanged |
-| D12 cell gate kinds (candidate, not counted) | 5 | every `chara 71BA` `-t` is 17 or 9 | candidate in `dead_code.CANDIDATES`; data check passes |
+| D12 cell gate kinds | 5 | every `chara 71BA` `-t` is 17 or 9 | group "cell gate forced and conditional updates", check `cell_gate_flags`, resource rule |
 
-Largest D9 groups (`reach.py --groups`): 68 link session functions, 22 soft-float library, 14
+Largest D9 groups (`reach.py --groups`): 69 link session functions, 22 single-precision soft-float, 14
 wireless uni-packet path, the slash/homing pool (11), fragment pools (9 and 8), the spread shot
 pool (7), the red-pulse/white-flash palette effect (7), the segment collider (6), the screen
 orbit effect (6). Debug-only code among them: `Vanargand_UpdatePartDebugControls` and its nudges,
@@ -68,24 +75,24 @@ Ledger of `origin/main` at `5bc01765b1` (2,848 C functions without ROM agreement
 
 | Class | Functions |
 |---|---:|
-| unreachable: static (D9) | 960 |
-| unreachable: unused script command (D10) | 58 |
-| proven groups (D4, D5, D7, D8, D11) | 68 |
-| link: link or wireless code, reachable | 372 |
-| link: other code reachable only through link code | 38 |
-| data-selected: reachable only through a data word (callback, state or registry tables) | 769 |
-| code-reachable: a static call or address load from code the game runs | 583 |
+| unreachable: static (D9) | 966 |
+| unreachable: unused script command (D10) | 60 |
+| proven groups (D4, D5, D7, D8, D11, D12) | 73 |
+| link: link or wireless code, or reachable only through it | 412 |
+| data-selected: reachable only through a data word (callback, state or registry tables) | 759 |
+| code-reachable: a static call or address load from code the game runs | 578 |
 | **Total** | 2,848 |
 
-Link and wireless: 410 no-evidence functions need a partner (372 link code, 38 reached only
-through it), separate from the 128 link-category functions that D9 shows are dead even with a
-partner. "Link code" is by category and the frontier's hardware name rule; some of it (opening
-the link menu alone) may run without a partner, so 410 is an upper bound.
+Link and wireless: 412 no-evidence functions need a partner (link code, or reached only through
+it), separate from the link-category functions that D9 shows are dead even with a partner. "Link
+code" is by category and the frontier's hardware name rule; some of it (opening the link menu
+alone) may run without a partner, so 412 is an upper bound.
 
 **Expected change at the next ledger build** (frontier classes, from this tool's own count; no
-ledger was rebuilt): never called 794 → 1,102 (+308: 193 from needs real play, 63 from needs a
-peer or hardware, 51 from stageable, 1 from near a save). Needs real play 1,149 → 956, peer or
-hardware 369 → 306, stageable 63 → 12. Agreement counts do not change: the 299 staged-agreed
+ledger was rebuilt; corrected): never called 794 → 1,099 (313 in: 195 from needs real play, 59
+from needs a peer or hardware, 53 from stageable, 6 from near a save; 8 out, the functions the
+frontier's own weaker rule called never called and the strict rule keeps alive). Agreement
+counts do not change: the 299 staged-agreed
 functions behind unused commands stay agreed (the frontier skips agreed functions).
 
 ## Item 2: D4 and the entered-without-agreement leftovers
@@ -105,19 +112,17 @@ code-reachable) are not dead by any rule here and stay "entered on the port, no 
 * **The frontier's per-function "never called" rule is weaker than dead_code's.** It reads
   `gen/pointers.txt`/`symbols/pointers.txt` only. 16 functions it calls never called are
   reachable in this graph: 12 through a word equal to their address in data (mostly unaligned,
-  in sound or archive data), 2 IWRAM overlay functions (roots here), 2 link functions. The strict rule would keep them alive; no
-  change was made (not this lane's check).
-* **Coincidental words cost little overall:** excluding PCM sample bodies (`tools/m4a.py`), the
-  resource archives and the script image from the word scan would add only 22 functions. It
-  matters for guarded groups: it is the only thing blocking D12.
+  in sound or archive data), 2 IWRAM overlay functions (roots here), 2 link functions.
+  *Decided by wk-dead2:* 8 are now proven by the resource rule; the frontier's own rule is gone,
+  so the other 8 leave "never called".
+* **Coincidental words cost little overall:** *corrected by wk-dead2:* the "22" did not reproduce.
+  Excluding sample bodies adds 25 closure functions (12 C without agreement); excluding every
+  LZ77 archive entry too, 35 (15). The implemented rule (samples and terrain only) adds 34 (14)
+  and unblocks D12.
 
 ## Not decided, and what is missing
 
-* **Cell gates (D12, 5 functions).** Data check passes. Blocked by 25 windows equal to
-  `UpdateForcedDirection`'s address: 21 inside MP2K sample PCM bodies, 4 inside LZ77 terrain
-  entries (archive AE6C). Needed: a checked rule that PCM sample bodies and compressed archive
-  entries are never read as code pointers (the m4a mixer reads samples as s8 audio; the HP
-  loader decompresses AE6C entries before use). With it, move the candidate into `GROUPS`.
+* **Cell gates (D12, 5 functions).** *Done by wk-dead2* (resource rule; now a group).
 * **Axe hold and release (`Axe_UpdateDamageSpin`, `Axe_ReleaseAndIdle`).** Only
   `SceneActorReaction_SetMotionMode` reads `heldControl`/`releaseControl`, and its address is
   loaded only by the Octopus, Ivy, Mimic, Golem and Vorn init code (`TargetRegistry_RegisterActor`
@@ -146,15 +151,13 @@ code-reachable) are not dead by any rule here and stay "entered on the port, no 
 
 ## Hand-off
 
-1. Rebuild the ledger once wk-diff8's `rebuild.py` lands; expect never called +308 as above. The
-   frontier runs `dead_code.proven()`, which now includes the closure (about 5 s more).
-2. Decide the PCM/compressed-data rule (D12): it is the cheapest next proof and would unlock
-   other guarded groups whose addresses collide with sample bytes.
+1. Rebuild the ledger once wk-diff8's `rebuild.py` lands; expect never called 794 → 1,099 as above.
+   The frontier runs `dead_code.proven()` (closure, rechecks, resource rule: about 15 s).
+2. (Done by wk-dead2: the resource rule; D12 proven.)
 3. Count the 299 staged-only agreed functions behind unused commands with the dead in
-   docs/DONE.md, and decide whether the frontier's per-function never-called rule should use the
-   strict word scan (16 functions).
+   docs/DONE.md. (The 16 frontier functions: decided by wk-dead2.)
 4. Next proofs by size: route-node decoding for monster state tables; player action-mode bounds
    for the sequence tables; the Axe field reader check; the player cue sender check.
 
-Tests: `build/venv/bin/python -m unittest discover -s tools/portcov -p "test_*.py"` (37 pass);
+Tests: `build/venv/bin/python -m unittest discover -s tools/portcov -p "test_*.py"`;
 `python3 tools/buglist.py` passes.

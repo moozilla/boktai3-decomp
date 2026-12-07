@@ -567,46 +567,50 @@ calls and the one Health burst call are the only references from outside the gro
 table words for entries 10 and 12-14 name its functions); the item-id bound is **inferred** from
 the script image and the data above. Source: `notes/staged-frontier-10_2026-12-07.md`.
 
-### D9. `SpreadShot_Create` (08125928) and 962 more: functions no reference chain reaches
+### D9. `SpreadShot_Create` (08125928) and 965 more: functions no reference chain reaches
 
 D3 counted functions with no caller; this extends it to everything only dead code reaches.
 `tools/portcov/reach.py` builds a reference graph from the ROM: every `b`/`bl` and code address
-load in `gen/code.s`, every four-byte word at any byte offset equal to a function start (with or
-without the Thumb bit), every aligned word that points into a body, and a fallthrough edge from
-any body whose last instruction can continue. Its roots are the cartridge entry, the code copied
+load in `gen/code.s` (with the RFU interrupt functions decoded as the ARM code they are), every
+Thumb `add rN, pc` (and the ARM code an `add`/`bx` veneer enters), every four-byte word at any byte
+offset equal to a function start (with or without the Thumb bit), every aligned word that points
+into a body, every word of the decompressed LZ77 archive entries, and a fallthrough edge from any
+body whose last instruction can continue. Its roots are the cartridge entry, the code copied
 to IWRAM at boot, and every function that a data word outside the code points at. A function no
 root reaches never runs. Two refinements, each a fact about agbcc output: an unaligned window
 inside a C function's body is instruction bytes (a literal load reads aligned words only), and a
 data word pointing into the middle of a C function is no entry (agbcc emits one entry per
 function and keeps its jump tables in the body); both are counted for library and INCLUDE_ASM
-code. The 960 C functions without ROM agreement that this finds include the 711 the frontier
-already called never called and 249 more that only dead functions reach: whole effect pools
-(`SpreadShot_Create`, the fragment and slash pools, the red-pulse palette effect), 68 link
-session functions (the largest group), the soft-float library, debug nudges
-(`Vanargand_UpdatePartDebugControls`), and the wireless uni-packet path. 3 more are outside the
-C inventory. **Verified** as a rule: `tools/portcov/dead_code.py` recomputes the set on every
-ledger build, and `reach.py` fails if any function the game ran in ordinary play is in it (none
-is). Words at any offset are counted even inside PCM samples and compressed archives, so a
-coincidental byte match keeps a function alive: excluding PCM sample bodies, the archives and the script image would add 22 (see D12).
-Source: `notes/unreachable_2026-12-07.md`.
+code. A word wholly inside a PCM sample body or a terrain LZ77 stream is not a reference (the
+resource rule, see D12). The 966 C functions without ROM agreement that this finds are whole
+effect pools (`SpreadShot_Create`, the fragment and slash pools, the red-pulse palette effect),
+69 link session functions (the largest group), the single-precision soft-float routines
+(`__addsf3` ... and `__cmpdf2`, `__truncdfsf2`, `__extendsfdf2`, `__make_dp`; double precision is
+live), debug nudges (`Vanargand_UpdatePartDebugControls`), the wireless uni-packet path and more.
+None is outside the C inventory. **Verified** as a rule: `dead_code.proven()` recomputes the set
+on every ledger build and fails if an independent decode of every live body's bytes (Thumb at
+every halfword, ARM at every word) finds a branch, call or pc-relative address into it, if a
+function's mode disagrees with its C file's compiler, or if the game ran a member in ordinary
+play (none did). Source: `notes/unreachable_2026-12-07.md`, `notes/audit-reach_2026-12-07.md`.
 
 ### D10. `Engine_SoftResetFromScript` (08227D64): 193 script commands no script uses
 
 The script VM finds native code only through two command tables (built-in 0861418C, 6 rows;
 engine 08E8791C, 8 rows; the only `Script_RegisterCommandTable` calls) and the 722-row registry
 at 08603300 that `chara` and `command` search by key (`Script_GetActorFactory` (08225884) is its
-only reader). Decoding every instruction of every procedure of the script image, nested blocks
+only reader). Decoding every instruction of every procedure of the script image and of its main block
+(`Script_RunMainBlock`), nested blocks
 and expressions included, finds every `chara`/`command` key to be a constant, 532 keys used and
 190 never used, and 3 native commands never used (`eval` 64C0, 0BB3, `map` C091). A row nothing
-selects is not a root, which leaves 58 more C functions without agreement unreachable
+selects is not a root, which leaves 60 more C functions without agreement unreachable
 (`Engine_SoftResetFromScript`, `Password_DecodeWordList`, the orbit background camera hold and
 release, `Actor_CreateControllerFromScript`, `ScriptActor_StartAimSequenceFromScript` and the
 directional sprite effect under it, ...). It also covers 299 functions that the ledger credits
 as "staged on both engines": those staged recipes call script commands that no shipped script
 contains, so their agreement is real but the game itself never runs them. **Verified** as a
 rule: `dead_code.unused_script_rows()` rescans the image on every ledger build and fails on a
-key that is not a constant; `reach.py` fails if a function run in ordinary play needs a row it
-calls unused (none does). It assumes the gcx image is the only bytecode the VM runs, as D1, D6
+key that is not a constant; `dead_code.proven()` fails if a function run in ordinary play needs a
+row it calls unused (none does). It assumes the gcx image is the only bytecode the VM runs, as D1, D6
 and D8 do. Source: `notes/unreachable_2026-12-07.md`.
 
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
@@ -627,13 +631,16 @@ The gate's update is `UpdatePassageBarrier` when bit 0 of its `-t` value is set 
 `-t`; procedure 1071's 29 calls pass 17 or 9, and its id appears nowhere else in the image. So
 `PassageBarrier_UpdateForcedDirection` (08050404), `PassageBarrier_UpdateConditionalBarrier`
 (080505BC), `PassageBarrier_TestForcedPassage` (08050310), `PassageBarrier_ClampPlayerEdge`
-(080503A0) and `PassageBarrier_TestTraversalMode` (08050574) never run. **Inferred**, not counted:
-the script data check passes (`dead_code.py` candidate "cell gate forced and conditional
-updates"), but the address of `UpdateForcedDirection` also occurs as 25 four-byte windows in
-data, 21 inside PCM sample bodies of the MP2K voicegroups (`tools/m4a.py`) and 4 inside LZ77
-terrain entries (archive `AE6C`), which the strict any-offset rule cannot tell from pointers.
-It becomes a group when a checked rule excludes sample and compressed bytes.
-Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
+(080503A0) and `PassageBarrier_TestTraversalMode` (08050574) never run. **Verified** by
+`dead_code.py` group "cell gate forced and conditional updates" (data check `cell_gate_flags`,
+the main block included). The address of `UpdateForcedDirection` also occurs as 25 four-byte
+windows in data, 21 inside PCM sample bodies of the MP2K voicegroups (`tools/m4a.py`) and 4 inside
+LZ77 terrain entries (archive `AE6C`); the resource rule (`dead_code.resource_rules()`) excludes
+exactly those bytes, rechecking each build that the terrain archive's only reader decompresses
+every entry first (all 528 are LZ77 streams), that no known pointer points into the excluded
+bytes, and scanning every decompressed LZ77 entry as data instead.
+Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`,
+`notes/audit-reach_2026-12-07.md`.
 
 ## Logic bugs
 

@@ -1,4 +1,5 @@
 """Checks for the static reachability graph (reach.py) and the script-row rule (dead_code.py)."""
+from functools import partial
 from pathlib import Path
 import struct
 import sys
@@ -131,11 +132,133 @@ class GraphTests(unittest.TestCase):
         result = reach.classify(functions, graph, rows, {})
         self.assertEqual(result[ROM + 0x20][0], reach.UNREACHABLE)
         self.assertEqual(result[ROM + 0x10][0], 'code-reachable')
-        rows[ROM + 0x30] = {'rom_agreement_kind': 'staged-on-both'}
-        reach.classify(functions, graph, rows, {})             # staged play proves nothing
-        rows[ROM + 0x30] = {'rom_agreement_kind': 'play'}
-        with self.assertRaises(SystemExit):
-            reach.classify(functions, graph, rows, {})
+        # The check itself is dead_code.proven()'s play audit, run on every ledger build.
+        proven = partial(dead_code.proven, functions, {}, {}, graph.rom, graph=graph, modes={}, sources={},
+                          resources=([], [], []))
+        with patch.object(dead_code, 'GROUPS', {}), patch.object(dead_code, 'unused_script_rows', return_value=[]):
+            dead = proven()
+            self.assertIn(ROM + 0x30, dead)
+            with self.assertRaises(SystemExit):
+                proven(ran={ROM + 0x30})
+            # frontier passes only ordinary-play witnesses: a staged one proves nothing.
+            import frontier
+            measurements = {'a': {'kind': 'play'}, 'b': {'kind': 'staged-on-both'}}
+            self.assertEqual(frontier.ordinary({ROM + 0x10: 'a@5', ROM + 0x30: 'b@9'}, measurements), {ROM + 0x10})
+
+    def test_an_add_pc_bx_veneer_enters_arm_code_and_its_return(self):
+        # sub_08219624's shape: push {lr}; add r1, pc, #4; bx r1; then ARM ldr/add lr/bx and
+        # `add r2, pc, #5` to a Thumb `pop {r0}; bx r0` return.
+        code = ('\tthumb_func_start Entry\nEntry: @ 0x08000000\n\tpush {lr}\n\tadd r1, pc, #0x4\n\tbx r1\n'
+                '\tthumb_func_start Arm\nArm: @ 0x08000008\n\t.byte 0\n'
+                '\tthumb_func_start Back\nBack: @ 0x08000020\n\tpop {r0}\n\tbx r0\n'
+                '\tthumb_func_start Orphan\nOrphan: @ 0x08000030\n\tbx lr\n')
+        rom = bytearray(0x100)
+        struct.pack_into('<HHH', rom, 0, 0xB500, 0xA101, 0x4708)
+        struct.pack_into('<IIII', rom, 8, 0xE59F100C, 0xE28FE000, 0xE12FFF11, 0xE28F2009)  # add r2, pc, #9
+        functions = {ROM + o: function(n) for o, n in ((0, 'Entry'), (8, 'Arm'), (0x20, 'Back'), (0x30, 'Orphan'))}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(code)
+            graph = reach.Graph(functions, code_path=path, rom=bytes(rom), code_end=CODE_END, single=set())
+        self.assertEqual(set(graph.search(graph.roots())), {ROM, ROM + 8, ROM + 0x20})
+
+
+class AuditTests(unittest.TestCase):
+    """The rechecks of the closure: each must fail on a planted error."""
+    NAMES = ['Entry', 'Intr', 'Master', 'Dead']     # at 08000000, 08000020, 08000040, 08000060
+
+    def setup(self, rom, modes):
+        """gen/code.s as gbadisasm writes it: Intr's ARM bl shows only when Master is labelled arm
+        (otherwise the overlapping Thumb decode turns Intr into bytes)."""
+        functions = {ROM + 0x20 * i: function(n) for i, n in enumerate(self.NAMES)}
+        bodies = {'Entry': 'bl Intr', 'Intr': 'bl Master' if modes.get(ROM + 0x40) == 'arm' else '.byte 0'}
+        text = ''.join(f'\t{modes.get(ROM + 0x20 * i, "thumb")}_func_start {n}\n{n}: @ 0x{ROM + 0x20 * i:08X}\n'
+                       f'\t{bodies.get(n, "bx lr")}\n' for i, n in enumerate(self.NAMES))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(text)
+            graph = reach.Graph(functions, code_path=path, rom=bytes(rom), code_end=CODE_END, single=set())
+        return functions, graph
+
+    def audit(self, rom, modes, sources):
+        functions, graph = self.setup(rom, modes)
+        with patch.object(dead_code, 'GROUPS', {}), patch.object(dead_code, 'unused_script_rows', return_value=[]):
+            return dead_code.proven(functions, {}, {}, bytes(rom), graph=graph, modes=modes, sources=sources,
+                                    resources=([], [], []))
+
+    def rfu_rom(self):
+        """IntrSIO32's shape: an ARM function whose only call (an ARM bl) goes to another ARM
+        function; gen/code.s knows neither call when the callee is labelled thumb."""
+        rom = bytearray(0x100)
+        struct.pack_into('<H', rom, 0, 0xF000)
+        struct.pack_into('<H', rom, 2, 0xF800 | (0x20 - 4) >> 1)            # Entry: bl Intr
+        struct.pack_into('<III', rom, 0x20, 0xE1A0C00D, 0xE92DD800, 0xEB000000 | (0x40 - 0x28 - 8) >> 2)
+        struct.pack_into('<II', rom, 0x40, 0xE1A0C00D, 0xE92DD870)          # Master's APCS prologue
+        return rom
+
+    def test_rfu_regression_mislabelled_arm_callee(self):
+        rom = self.rfu_rom()
+        sources = {'Intr': ('arm', 'src/lib/rfu/librfu_intr.c'), 'Master': ('arm', 'src/lib/rfu/librfu_intr.c')}
+        right = {ROM + 0x20: 'arm', ROM + 0x40: 'arm'}
+        dead = self.audit(rom, right, sources)
+        self.assertNotIn(ROM + 0x40, dead)              # the ARM bl is an edge once the modes are right
+        self.assertIn(ROM + 0x60, dead)
+        wrong = {ROM + 0x20: 'arm', ROM + 0x40: 'thumb'}
+        with self.assertRaises(SystemExit) as caught:
+            self.audit(rom, wrong, sources)
+        message = str(caught.exception)
+        self.assertIn('is thumb in symbols/functions.csv, arm by', message)
+        self.assertIn('starts with ARM code E1A0C00D', message)
+        self.assertIn('arm b at 08000028', message)
+
+    def test_each_check_fails_alone(self):
+        rom = self.rfu_rom()
+        functions, graph = self.setup(rom, {ROM + 0x20: 'arm', ROM + 0x40: 'thumb'})
+        dead = {ROM + 0x40, ROM + 0x60}
+        self.assertTrue(dead_code.call_audit(graph, bytes(rom), dead, {ROM + 0x20: 'arm'}))
+        self.assertTrue(dead_code.mode_audit(graph, bytes(rom), dead, {ROM + 0x40: 'thumb'}, {}))
+        self.assertTrue(dead_code.mode_audit(graph, bytes(rom), set(), {ROM + 0x40: 'thumb'},
+                                             {'Master': ('arm', 'x.c')}))
+        self.assertTrue(dead_code.play_audit(functions, dead, {ROM + 0x60}))
+        self.assertEqual(dead_code.play_audit(functions, dead, {ROM}), [])
+
+    def test_thumb_decoder_finds_calls_at_any_halfword(self):
+        rom = bytearray(0x100)
+        struct.pack_into('<HHH', rom, 2, 0xF000, 0xF800 | (0x60 - 6) >> 1, 0)   # bl Dead at 08000002
+        functions, graph = self.setup(rom, {})
+        failures = dead_code.call_audit(graph, bytes(rom), {ROM + 0x60}, {})
+        self.assertEqual(len(failures), 1)
+        self.assertIn('bl at 08000002', failures[0])
+        # A guarded caller a reviewed group names may keep its call.
+        self.assertEqual(dead_code.call_audit(graph, bytes(rom), {ROM + 0x60}, {}, {(ROM, ROM + 0x60)}), [])
+
+    def test_a_jump_table_word_is_not_an_add_pc(self):
+        # Script_DecodeOperand's case: a jump-table word (an address inside its own body) whose low
+        # halfword reads as `add r0, pc, #12`, landing on the next function's first byte.
+        rom = bytearray(0xA200)
+        struct.pack_into('<I', rom, 0xA0F0, 0x0800A003)
+        functions = {ROM: function('Live'), ROM + 0xA100: function('Dead')}
+        code = '\tthumb_func_start Live\nLive: @ 0x08000000\n\tbx lr\n\tthumb_func_start Dead\nDead: @ 0x0800A100\n\tbx lr\n'
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(code)
+            graph = reach.Graph(functions, code_path=path, rom=bytes(rom), code_end=ROM + 0xA200, single=set())
+        self.assertEqual(dead_code.call_audit(graph, bytes(rom), {ROM + 0xA100}, {}), [])
+        struct.pack_into('<I', rom, 0xA0F0, 0x0900A003)                    # not into its own body
+        self.assertEqual(len(dead_code.call_audit(graph, bytes(rom), {ROM + 0xA100}, {})), 1)
+
+    def test_source_modes_read_the_compiler_line(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'a.c').write_text('// COMPILER: agbcc_arm\nvoid IntrSIO32(void)\n{\n}\n'
+                                      'static u16 handshake_wait(u16 slot)\n{\n}\n')
+            (root / 'b.c').write_text('void Thumb_Fn(int a,\n             int b)\n{\n}\n'
+                                      'INCLUDE_ASM("asm/nonmatching", sub_08000000);\n')
+            modes = dead_code.source_modes(root)
+        self.assertEqual(modes['IntrSIO32'][0], 'arm')
+        self.assertEqual(modes['handshake_wait'][0], 'arm')
+        self.assertEqual(modes['Thumb_Fn'][0], 'thumb')
+        self.assertEqual(modes['sub_08000000'][0], 'thumb')
 
 
 class DataCheckTests(unittest.TestCase):
@@ -192,6 +315,79 @@ CollectionBook_Next: @ 0x08213B30
             self.assertEqual(len(failures), 1)
 
 
+class ResourceRuleTests(unittest.TestCase):
+    """dead_code.resource_rules(): sample bodies and terrain streams are not pointers, only when
+    the whole window is inside; decompressed entries are data."""
+
+    def graph(self, rom):
+        functions = {ROM: function('Entry'), ROM + 0x10: function('Target'), ROM + 0x20: function('Other')}
+        code = ''.join(f'\tthumb_func_start {n}\n{n}: @ 0x{a:08X}\n\tbx lr\n' for a, n in
+                       ((ROM, 'Entry'), (ROM + 0x10, 'Target'), (ROM + 0x20, 'Other')))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(code)
+            return reach.Graph(functions, code_path=path, rom=bytes(rom), code_end=CODE_END, single=set())
+
+    def test_only_whole_windows_inside_an_excluded_body_are_dropped(self):
+        rom = bytearray(0x200)
+        struct.pack_into('<I', rom, 0x150, 0x08000011)       # Target's address inside a sample body
+        graph = self.graph(rom)
+        self.assertIn(ROM + 0x10, graph.roots())
+        graph.apply_resources([(ROM + 0x140, ROM + 0x160, 'PCM sample body')], [])
+        self.assertNotIn(ROM + 0x10, graph.roots())
+        graph.apply_resources([(ROM + 0x140, ROM + 0x152, 'PCM sample body')], [])   # window straddles the end
+        self.assertIn(ROM + 0x10, graph.roots())
+
+    def test_a_decompressed_entry_is_data(self):
+        graph = self.graph(bytearray(0x200))
+        self.assertNotIn(ROM + 0x20, graph.roots())
+        graph.apply_resources([], [(ROM + 0x180, b'\0\0\x21\0\0\x08\0')])        # unaligned, Thumb bit
+        self.assertIn(ROM + 0x20, graph.roots())
+
+    def test_a_group_word_inside_an_excluded_body_is_allowed(self):
+        functions = {ROM: function('Gate_Init'), ROM + 0x20: function('Gate_Forced')}
+        names = {f.name: a for a, f in functions.items()}
+        rom = bytearray(0x200)
+        struct.pack_into('<I', rom, 0x151, 0x08000021)
+        groups = {'g': (('Gate_Forced',), (), '')}
+        with patch.object(dead_code, 'GROUPS', groups):
+            [(_, _, failures)] = dead_code.check(functions, names, {}, bytes(rom))
+            self.assertEqual(len(failures), 1)
+            [(_, _, failures)] = dead_code.check(functions, names, {}, bytes(rom),
+                                                 excluded=[(ROM + 0x140, ROM + 0x160, 'PCM sample body')])
+            self.assertEqual(failures, [])
+
+    def test_the_terrain_reader_check(self):
+        text = """\
+\tthumb_func_start Script_LookupArchive
+Script_LookupArchive: @ 0x0821A4E8
+\tbx lr
+\tthumb_func_start ScriptProc_Start
+ScriptProc_Start: @ 0x0821A520
+\tldr r0, _0821A588 @ =0x0000AE6C
+\tldr r4, _0821A5FC @ =0x0000AF05
+\tldr r1, _0821A600 @ =gUnk_08614D6C
+\tbl Script_LookupArchive
+\tthumb_func_start Terrain_UnpackHPResource
+Terrain_UnpackHPResource: @ 0x08225C08
+\tbl LZ77UnCompWram
+\tthumb_func_start Terrain_LoadHP
+Terrain_LoadHP: @ 0x08225C48
+\tldr r0, _08225C64 @ =0x0000AE6C
+\tbl ScriptProc_Start
+\tbl Terrain_UnpackHPResource
+\tbl Terrain_SetGrid
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(text)
+            self.assertEqual(dead_code._terrain_reader_failures(b'', path), [])
+            path.write_text(text + '\tthumb_func_start Other\nOther: @ 0x08000000\n\tldr r0, _0 @ =0x0000AE6C\n')
+            self.assertTrue(dead_code._terrain_reader_failures(b'', path))
+            path.write_text(text.replace('\tbl Terrain_UnpackHPResource\n', ''))
+            self.assertTrue(dead_code._terrain_reader_failures(b'', path))
+
+
 class ScriptRowTests(unittest.TestCase):
     def rom(self):
         rom = bytearray(0x08E87960 - ROM)
@@ -209,6 +405,20 @@ class ScriptRowTests(unittest.TestCase):
             rows = dead_code.unused_script_rows(self.rom())
         self.assertEqual([r for _, _, r in rows], ['registry key 0101 unused', 'registry key 9053 unused'])
         self.assertEqual(rows[0][:2], (dead_code.REGISTRY, dead_code.REGISTRY + 8))
+
+    def test_the_main_block_is_decoded_too(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+        import gcx
+
+        class Image:        # Script_LoadScript: mainBlock = body + body size + 8
+            body, body_size = 0x104, 0x20
+            rom = bytes(0x128) + bytes([0x83, 1, 2, 3])
+        self.assertEqual(dead_code.main_block(gcx, Image()), (0x129, 0x12C))
+        blocks = [('proc slot 0', [(0, 'cmd_9906 0x101')]), ('main block', [(0, 'cmd_B745 0x9053'), (0, 'cmd_9906 arg1')])]
+        with patch.object(dead_code, 'script_blocks', return_value=blocks):
+            commands, keys, problems = dead_code.script_usage(b'')
+        self.assertEqual(keys, {0x101, 0x9053})
+        self.assertEqual(problems, ['main block: cmd_9906 arg1'])
 
     def test_a_key_that_is_not_a_constant_fails(self):
         usage = (set(), set(), ['proc slot 1: cmd_9906 arg1'])
