@@ -31,10 +31,18 @@ harness) and matched the port at every input poll.
   Django must be pulling the Count's coffin. `continuous/coffin-out.mjs` takes hold of it and
   drags it out (19,540 frames in 3254: the drag is slow; the bank 0014 escort took as long).
   The generic router walked out without it and wandered for 10,000 frames (beat scene null).
-* **Next:** 57 (3192, cutscene 187), 58 (3124, cutscene 19), 59 (shared cutscene 228), the
-  coffin presumably in tow toward the Pile Driver: `advance` has no coffin handling yet (a
-  walk releases A and drops it; `Pilot.dragTo` holds it). Read 3238's and 3192's scripts for
-  what the coffin needs first. The coffin and the Pile
+* **Open blocker: story 57.** Source: 3192's CD23 arrival (proc 3195, from 3199) runs proc
+  2954 -> cutscene 187 (Otenko, the Solar Barrier; finish sets 57) only with tether mode 6, so
+  the coffin must be pulled 3238 -> 3232 -> 3199 -> 3192, each time through CD22.
+  `DOORS=CD22,CD22,CD22 GOAL=57 node tools/pilot/continuous.mjs play
+  tools/pilot/continuous/coffin-out.mjs --dry` pulls it into 3232 (366 frames, re-grabs on
+  arrival), but on reaching 3199 there is no coffin at all (`observe().coffin` null): it did
+  not follow through 3232's CD22. Not yet known whether it came loose on the way (the 3232
+  start is at y 768, the door lower: a ledge the coffin cannot take?) or the scripts refuse it
+  (proc 847/859, the coffin's stage table). Next step: trace `coffin.attached` and its
+  position every few frames of the 3232 drag (`Pilot.onSample`), and read proc 847/859 with
+  the stage ids of 3232 and 3199. Then 58 (3124, cutscene 19), 59 (shared cutscene 228).
+  `advance` has no coffin handling (a walk releases A and drops it; `Pilot.dragTo` holds it). The coffin and the Pile
   Driver come somewhere here: `tactics/coffin.mjs`, `tactics/pile-driver.mjs` and the bank
   segments in `tools/pilot/segments/` have tactics. A boss with no pilot tactic: check
   `tools/pilot/segments/` first, then `boss.mjs`; a boss the sword is too weak for: Dark Trance
