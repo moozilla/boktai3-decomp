@@ -26,9 +26,9 @@
    "verdict": "pass"
   },
   "lane9-clock-doll-full-moon": {
-   "blob": "d56410e5d58208c2cb4c1b890d08e0b598fae6a9",
-   "content": "cd2ff1c442283d7017981b79ba3ba1efb684813b530977968acd0efc2ab83125",
-   "reason": "Outcome visits scene 2539 (the book reached by input) and walks on the map; the moon-phase result the credited functions compute is not checked.",
+   "blob": "a532d9ee42a9e412ae335aa75d75b4e11fd941ac",
+   "content": "6c7ddd70c4c6294f1a1e29cdb55e9a4814e4e53b7836a31c2f7e77ef787ad250",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: the chosen doll (GameVariables+0x171) goes 7 to 2 and the message window script goes 0 to 0x08E020A0 at 2780 on 2025-11-05, while -other-moon (one day later, same save and input) gets 0x08E020CE, so the moon phase (SunClock_SetMoonAge / GetMoonPhaseIndex) selecting the message is shown across the pair. But the one function the ledger lists with this recipe as its only witness is AreaEffect_UpdateActionParticles (area-effect particles and the player resource accumulation), and nothing in the samples depends on it: a no-op gives the same doll byte and message script.",
    "verdict": "weak"
   },
   "lane9-clock-doll-monday": {
