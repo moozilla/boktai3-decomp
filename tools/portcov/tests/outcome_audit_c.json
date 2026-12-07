@@ -78,7 +78,7 @@
  ],
  "pilot-ratatosk-first-volley": [
   "pass",
-  "Ratatosk HP 4040 to 3296."
+  "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 4040 at 1340 and 3296 at 1788 with player life 372 throughout: the first-volley counters between the samples. A damage path that did nothing leaves 4040. The ledger lists no function this recipe alone credits."
  ],
  "pilot-ratatosk-orbit-counter": [
   "pass",
@@ -188,7 +188,7 @@
   "monster-book-bestiary": "ae0725c632240070ad400a840c973c72a4ce26a6",
   "pilot-hresvelgr-central-root": "eb7d6d05a1ca1af26957eadae15231f54f134343",
   "pilot-nidhoggr-deck-second-phase": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
-  "pilot-ratatosk-first-volley": "40c2b039401ec0edec792617fda8c62c4a851e54",
+  "pilot-ratatosk-first-volley": "20666270b9878480b185ae543bbd6a53fab4c9fc",
   "pilot-ratatosk-orbit-counter": "3d75df54ba32d7e0cdec93914bc375a3ee1c3a21",
   "pilot-sabata-return-to-sun": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
   "pilot-white-forest-bomber": "0e5e0af7e87e304d0568d8f0f866d1a327a60d92",

@@ -161,9 +161,9 @@
    "verdict": "pass"
   },
   "pilot-ratatosk-first-volley": {
-   "blob": "40c2b039401ec0edec792617fda8c62c4a851e54",
-   "content": "1a3ce4a8ff826cead7aefc6aa5602504d58b125fae26b78923292c565562ac1f",
-   "reason": "Ratatosk HP 4040 to 3296.",
+   "blob": "20666270b9878480b185ae543bbd6a53fab4c9fc",
+   "content": "8bbde2864a5bc8da2133decabd1353c30b82eb247c4b0b15b08b39950915238e",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 4040 at 1340 and 3296 at 1788 with player life 372 throughout: the first-volley counters between the samples. A damage path that did nothing leaves 4040. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-ratatosk-orbit-counter": {
