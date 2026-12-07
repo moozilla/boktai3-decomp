@@ -15,9 +15,40 @@ every input poll.
   since story 32. `node tools/pilot/continuous.mjs status` prints it.
 * **Full power-on replay:** at the story-58 head, 297,593 frames, match, 384 s (port and mGBA,
   every poll, `continuous.mjs verify`; chained ROM state the same).
-* **Next: story 59**, a shared cutscene (228) reached from 6201, 6211, 6239 or 6248 (story.py
-  `via`; `nextBeat` takes the nearest). Run
-  `GOAL=59 HEAL=4 NEAR=320 HORIZON=80 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`.
+* **Blocked: story 59.** 6201's trap (`scene_6201_trap`) sets it only with the coffin pulled
+  (gs[0x85c] == 6), and 6201 is 12 rooms from the head: 3112 -> 3107 -> 3095 -> 3091 -> 3035 ->
+  3028 -> 3016 -> 3011 -> 2984 -> 2973 -> 2969 -> 2961 -> 6201. What the code says (see "Story 59:
+  the escort clock" below): a 300 s `CountdownTimer` runs from Otenko's last tether ring (rings
+  in 3192, 3107, 3011); at 0 proc 857 sends the coffin back to its home ring. **The head has
+  2,217 frames left**, in 3112, one room short of 3107's ring, because the kept story-58 segment
+  spent about 14,500 frames in one navigate leg in 3124 after cutscene 19. 3112 holds two
+  mummies (grab and swing, 7 to 12 a hit) on the way from the CD23 entrance to CD22.
+* **Probes for story 59 (prediction -> result):**
+  1. Run as is (escort with `carryTo`) -> pull through 3112: mummies cost 51 while pulling, all
+     three doors given up, a heal used; rejected.
+  2. Probe p3112, `clearRoom` with the coffin down -> the lookahead kills both mummies without
+     damage: confirmed, 0 damage in 1,440 frames.
+  3. Run with a 1,800-frame clear first (grab whenever the idle counter ran low) -> clear, then
+     pull: the mummies outlived 1,800 frames, the coffin was lost.
+  4. Run, grab only when the coffin starts to crawl -> same, lost.
+  5. Run, clear first only with the coffin away from doors -> no clear (it lies at the door),
+     mummies 30, gave up.
+  6. Run, every carry fight through `keptFight` -> lost at frame 299,900.
+  7. Probe p3112, per-frame trace -> the coffin rose (state 5) at 299,900 on flat floor while
+     pulled: not terrain (cell flags 0) but the clock's proc 857. Mechanism found.
+  8. Run, drag into 3107's ring first and no clear while the clock runs -> mummies 30 in 3112,
+     gave up before the ring.
+* **Recommended next step:** drop the story-58 keep (restore
+  `tools/portcov/recipes/pilot-continuous.json` and `tools/pilot/continuous/chain.json` from
+  commit 59cc05811f, head 261,595) and replay story 58 with the 3124 stall found and fixed, so
+  the clock starts after cutscene 19 with most of its 300 s; then pull 3124 -> 3112 (clear the
+  mummies first while the coffin lies at the entrance: 1,440 frames measured) -> 3107's ring
+  within the 18,000 frames. Each later leg (3107 -> 3011: 6 rooms; 3011 -> 6201: 5 rooms) has a
+  fresh 300 s. The alternative from the current head is to let the clock run out (the coffin
+  returns to its home ring, 3192) and fetch it again, 8 rooms.
+* **Life increases:** story 58 raised max life 160 -> 170 (a level-up's stat points spent at
+  frame 276,773, `stats` in the log); life itself stayed 126 (no healing item, no pickup).
+  Story 57: none.
 * **Sword:** still sword 0. 3187's sword 2 was not on the floor (Django stood on its cell, no
   item task, bags unchanged); its flag (0x1010102 / 32) may need more. Unresolved.
 * **ROM harness:** `make -f tools/emu/Makefile build/emu/harness` if a keep fails with "unknown
@@ -102,6 +133,30 @@ guarded walk from now on (kept segments are movies and are not affected).
   in a probe). Result: 12 damage in 9,489 frames.
 * `grabCoffin` never walks into a door box: in 3199 the coffin lies just inside CD22, and a side
   of it in the box walked Django back to 3192 forty times.
+
+## Story 59: the escort clock and Otenko's rings
+
+The coffin was lost in 3112 three times in ways that looked like separate bugs (crawled off,
+dropped into nothing). A per-frame trace showed it rising (state 5,
+`TetherActor_BeginAuxiliaryState`) while pulled on flat floor, which led to the scripts
+(`tools/assets/gclview.py 841 848 855 857 9891 9892`):
+
+* **A 300-second clock.** Proc 855 spawns a `CountdownTimer` from r708[0xd4] on room load;
+  its completion proc 857 sends the coffin back to its home (`TetherActor_StartAuxiliaryState`
+  -> proc 16992). `gCountdownTimer.remaining` reads it.
+* **Otenko's tether rings** (TetherRing, box 0x92C4, proc 851) are the checkpoints: the coffin
+  entering one stops the clock and makes that ring home (proc 9891); leaving it restarts the full
+  300 s (proc 9892, 300 from proc 856). On the way out of the Ancient Tree to 6201 (story 59's
+  trap, which needs the coffin pulled) the rings are in 3192, 3107 and 3011.
+* **The kept story-58 segment spent the clock.** Its 3124 drag ran 18,482 frames (the cutscene
+  plus a navigate leg that did not end), so the story-58 head has 2,217 frames left, in 3112,
+  one room short of 3107's ring.
+* The coffin's own idle counter (currentValue, 1200) runs only while it lies idle, carries over
+  between rooms, and is reloaded only when it runs out (it then crawls back toward its
+  interaction target, state 3/4) or under a ring. Taking hold again does not reload it.
+
+`carryTo` now drags into a ring first when the clock runs, skips the clear-first fight while it
+runs, and fights with the coffin down only in `keptFight` (takes hold when it starts to crawl).
 
 ## Swords on the way
 

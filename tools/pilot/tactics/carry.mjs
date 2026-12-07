@@ -100,14 +100,71 @@ export function* restCoffin(p, { log = () => {}, avoidCells, near = 320, horizon
   return yield* settleCoffin(p, { log, avoidCells, near, horizon });
 }
 
+// Fight with the coffin down for up to `frames`. Its idle counter
+// (currentValue, 1200) runs only while it lies idle and away from where it
+// was last reset, carries over between rooms, and is reloaded only when it
+// runs out (TetherActor_SelectInteractionState: it then crawls back toward its
+// interactionTarget, state 3/4) or under Otenko's tether rings
+// (TetherRing_TickActive -> blendRequested). Taking hold again does not
+// reload it. So when it starts to crawl, stop fighting and take hold (the
+// crawl stops; the counter is full again), let go and fight on.
+const crawling = c => c && (c.mode === 3 || c.mode === 4);
+function* keptFight(p, { frames, horizon, log, avoidCells, done }) {
+  const end = p.frame + frames;
+  while (p.frame < end && !done(p)) {
+    const ok = yield* clearRoom(p, { frames: end - p.frame, horizon, name: false, done: q => done(q) || crawling(q.observe().coffin) });
+    if (!p.observe().coffin) return false;
+    if (ok && !crawling(p.observe().coffin)) return true;
+    if (crawling(p.observe().coffin)) {
+      yield* p.wait(2);
+      const held = yield* grabCoffin(p, { log, avoidCells });
+      log({ coffinKept: held, life: p.observe().coffin?.life, mode: p.observe().coffin?.mode });
+      yield* p.wait(2);
+      if (!held) return false;
+    }
+  }
+  return done(p);
+}
+
 // Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
 // giveUp(): checked between legs and during a drag (the caller's room budget).
-export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 40, giveUp = () => false } = {}) {
+export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 40, giveUp = () => false, clearFirst = 1800 } = {}) {
   const scene = p.scene;
   let rested = false;
   let traps;
   try { traps = trapCells(scene, p.story); } catch { traps = new Set(); }
+  // Pits (cell flag 0x40): the navigator only charges extra for them, but a
+  // coffin over one drops in (TetherActor_TestTerrainTransition -> state 5,
+  // destroyed after 256 frames and put back by its script: lost from 3112).
+  for (const c of p.lib.grid()?.cells ?? []) if (c.flags & 0x40) traps.add(`${c.x},${c.z}`);
   const avoid = traps.size ? { avoidCells: traps } : {};
+  // A player clears the room before hauling the coffin through it: 3112's two
+  // mummies grab and swing at a puller (51 damage while pulling), but the
+  // fight alone, coffin down, took them both for none in 1,440 frames.
+  // Skeletons get up again (3177), so this is time-boxed and the drag still
+  // fights what comes near.
+  // The escort clock (proc 855: a CountdownTimer of r708[0xd4], 300 s from
+  // proc 856, completion proc 857 sends the coffin back to its home ring) runs
+  // from Otenko's last tether ring (TetherRing, box 0x92C4 via proc 851: 3192,
+  // 3107, 3011 on the way out of the Ancient Tree). Bringing the coffin into a
+  // ring stops it and makes that ring home (proc 9891); leaving restarts the
+  // full 300 s (proc 9892). No clearing the room while it runs.
+  const timer = () => { const t = p.$.gCountdownTimer; return t && t.remaining > 0 ? t.remaining : 0; };
+  const ring = p.lib.boxes().find(b => b.name === '92C4');
+  if (ring && timer() && p.observe().coffin) {
+    for (let k = 0; k < 6 && timer() && p.scene === scene; k++) {
+      if (!p.observe().coffin?.attached && !(yield* grabCoffin(p, { log, avoidCells: traps }))) break;
+      yield* guardedNavigate(p, '92C4', { frames: 1200, ...avoid, stopIf: () => !p.observe().coffin?.attached || !timer() || close(p, near).length > 0 },
+        { horizon, move: (t, o) => p.dragTo(t, o) });
+      for (let i = 0; i < 90 && timer() && p.observe().coffin?.attached; i++) yield* p.drag(0, 1);
+      if (timer() && close(p, near).length) yield* clearRoom(p, { frames: 120, horizon, name: false, done: q => !close(q, near).length });
+    }
+    log({ ring: !timer(), timer: timer(), life: p.life });
+  }
+  if (clearFirst && !timer() && foes(p).length && p.observe().coffin && !p.observe().coffin.attached) {
+    const ok = yield* keptFight(p, { frames: clearFirst, horizon, log, avoidCells: traps, done: q => !foes(q).length || giveUp() });
+    log({ carryClear: ok, life: p.life, coffin: p.observe().coffin?.life });
+  }
   for (let leg = 0; leg < legs && p.scene === scene; leg++) {
     const c = p.observe().coffin;
     if (!c) return { reached: false, reason: 'no coffin' };
@@ -115,7 +172,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
     if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells: traps, near, horizon }); continue; }
     if (close(p, near).length) {
       yield* p.wait(2);
-      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
+      const ok = yield* keptFight(p, { frames: fightFrames, horizon, log, avoidCells: traps, done: q => !close(q, near + 120).length });
       log({ carryFight: ok, life: p.life, coffin: p.observe().coffin?.life });
       continue;
     }
@@ -125,7 +182,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       // A rest takes about 430 frames: first fight what is within reach of it
       // (a struck skeleton lies down for a while; foes() leaves it out).
       yield* p.wait(2);
-      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 300).length });
+      const ok = yield* keptFight(p, { frames: fightFrames, horizon, log, avoidCells: traps, done: q => !close(q, near + 300).length });
       log({ carryFight: ok, beforeRest: true, life: p.life, coffin: p.observe().coffin?.life });
       if (!ok) rested = true;
       if (!rested) continue;
@@ -166,7 +223,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       // fight until one foe is down, since dodging here only repeats the trial.
       yield* p.wait(2);
       const n0 = foes(p).length, far = !close(p, near + 300).length;
-      if (far && n0) yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => foes(q).length < n0 || giveUp() });
+      if (far && n0) yield* keptFight(p, { frames: fightFrames, horizon, log, avoidCells: traps, done: q => foes(q).length < n0 || giveUp() });
       else yield* clearRoom(p, { frames: 90, horizon, name: false, done: () => false });
       log({ carryFight: true, danger: true, far, life: p.life, foes: foes(p).map(e => [e.kind, Math.round(e.x), Math.round(e.z)]) });
     }
