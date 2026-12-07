@@ -217,5 +217,48 @@ class CueTests(unittest.TestCase):
         self.assertTrue(any('Rogue' in f for f in failures))
 
 
+class AuditTwoTests(unittest.TestCase):
+    """notes/audit-reach-2_2026-12-07.md: each fix fails on its planted error."""
+
+    def test_an_exclusion_over_a_table_a_literal_names_is_dropped(self):
+        # The 08604B48 shape: a two-entry callback table whose start a code literal pool holds.
+        rom = bytearray(0x200)
+        struct.pack_into('<I', rom, 0x40, 0x08000100)                  # literal pool: =table
+        struct.pack_into('<II', rom, 0x100, 0x08000011, 0x08000021)    # the table
+        span = [(0x08000100, 0x08000108, 'planted')]
+        self.assertEqual(dead_code.checked_exclusions(bytes(rom), span, facts=set())[0], [])
+        struct.pack_into('<I', rom, 0x40, 0x08000104)                  # a word into the middle
+        self.assertEqual(dead_code.checked_exclusions(bytes(rom), span, facts=set())[0], [])
+        struct.pack_into('<I', rom, 0x40, 0)                           # nothing names it
+        self.assertEqual(len(dead_code.checked_exclusions(bytes(rom), span, facts=set())[0]), 1)
+        _, failures = dead_code.checked_exclusions(bytes(rom), span, facts={0x08000104})
+        self.assertTrue(failures)                                      # a known pointer inside
+
+    @unittest.skipUnless(Path('baserom.gba').exists(), 'needs the ROM')
+    def test_the_real_08604B48_exclusion_is_dropped(self):
+        rom = Path('baserom.gba').read_bytes()
+        kept, _ = dead_code.checked_exclusions(rom, [(0x08604B48, 0x08604B50, 'planted')], facts=set())
+        self.assertEqual(kept, [])
+
+    def test_a_decompressed_word_fails_a_group(self):
+        from collections import namedtuple
+        Function = namedtuple('Function', 'name')
+        functions = {0x08000000: Function('Live'), 0x08000010: Function('Member')}
+        groups = {'g': (('Member',), (), '')}
+        blob = (0x08000100, struct.pack('<I', 0x08000011))
+        with patch.object(dead_code, 'GROUPS', groups):
+            [(_, _, failures)] = dead_code.check(functions, {}, {}, bytes(0x40))
+            self.assertEqual(failures, [])
+            [(_, _, failures)] = dead_code.check(functions, {}, {}, bytes(0x40), blobs=[blob])
+            self.assertTrue(failures)
+
+    def test_a_staged_entry_into_the_closure_fails(self):
+        from collections import namedtuple
+        Function = namedtuple('Function', 'name')
+        functions = {0x08000010: Function('F')}
+        self.assertTrue(dead_code.staged_audit(functions, {0x08000010}, {0x08000010}))
+        self.assertEqual(dead_code.staged_audit(functions, set(), {0x08000010}), [])
+
+
 if __name__ == '__main__':
     unittest.main()

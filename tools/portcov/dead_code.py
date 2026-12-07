@@ -96,17 +96,6 @@ GROUPS = {
         'CollectionBook_UpdateMenu calls it only when its page-changed flag (r8) is nonzero, and r8 is '
         'set to 0 in the prologue and never written again before the epilogue. docs/BUGS.md D11.',
         {'CollectionBook_UpdateMenu': 1}, 'collection_book_page_flag'),
-    # Its 25 data windows equal to UpdateForcedDirection's address lie in PCM sample bodies (21)
-    # and terrain LZ77 streams (4), which the resource rule excludes (resource_rules()).
-    'cell gate forced and conditional updates': (
-        ('PassageBarrier_UpdateForcedDirection', 'PassageBarrier_UpdateConditionalBarrier',
-         'PassageBarrier_TestForcedPassage', 'PassageBarrier_ClampPlayerEdge', 'PassageBarrier_TestTraversalMode'),
-        (),
-        'PassageBarrier_InitializeFromScript installs UpdatePassageBarrier when bit 0 of the gate\'s '
-        '`-t` value is set (default 9) and these only otherwise; every cell gate the scripts place '
-        '(`chara 71BA`) takes `-t` from its procedure\'s argument, and every call passes 17 or 9. '
-        'docs/BUGS.md D12.',
-        {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
     'player charged burst sequence': (
         ('Player_UpdateChargedBurst', 'ChargedBurst_SetState', 'ChargedBurst_UpdateConvergingSparks',
          'ChargedBurst_EmitSpark', 'TimedDisplay_AdvanceIntro', 'ChargedBurst_EmitTerminalDebris',
@@ -124,6 +113,20 @@ GROUPS = {
 # data the resource rule does not exclude. They are checked and printed, never counted; one becomes
 # a group when a rule that a tool can check shows those words are not read as code pointers.
 CANDIDATES = {
+    # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
+    # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
+    # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
+    # entries (byte grids), which the closure counts as roots. Missing: a tool check that the
+    # decompressed AE6C output is read only as grid bytes, and a rule for those windows.
+    'cell gate forced and conditional updates': (
+        ('PassageBarrier_UpdateForcedDirection', 'PassageBarrier_UpdateConditionalBarrier',
+         'PassageBarrier_TestForcedPassage', 'PassageBarrier_ClampPlayerEdge', 'PassageBarrier_TestTraversalMode'),
+        (),
+        'PassageBarrier_InitializeFromScript installs UpdatePassageBarrier when bit 0 of the gate\'s '
+        '`-t` value is set (default 9) and these only otherwise; every cell gate the scripts place '
+        '(`chara 71BA`) takes `-t` from its procedure\'s argument, and every call passes 17 or 9. '
+        'docs/BUGS.md D12.',
+        {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
     # Data check passes; not counted because one input is not bounded yet: ten cutscene starts
     # (`command 7348`) take their first step from the script local r700[0x2b0]:t1. Every plain
     # assignment to it is a constant, and the check walks each such start from the values its own
@@ -440,7 +443,7 @@ def _values(state):
     return frozenset([state[1]]) if state[0] == 'const' else state[1] if state[0] == 'consts' else None
 
 
-def field_accesses(code, lo, hi, callees=(), returns=None, exits=False):
+def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument='r1'):
     """[(function, line, 'load' | 'store', offset, width, stored constants or None)] of every access
     in `code` ({function: lines}, as _code_functions gives) that overlaps [lo, hi) from a base;
     also ('call', None, None, the constants r1 may hold or None) for every `bl` to one of `callees`, and
@@ -504,7 +507,7 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False):
                 continue
             if op in ('bl', 'blx', 'bx'):
                 if op == 'bl' and args and args[0] in callees:
-                    value = regs.get('r1')
+                    value = regs.get(argument)
                     out.append((function, line, 'call', None, None,
                                 _values(value) if value else None))
                 for r in ('r0', 'r1', 'r2', 'r3'):
@@ -566,7 +569,7 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False):
                     if width == 1 and any(o is not None and lo <= o < hi for o in offsets):
                         regs[value] = ('consts', frozenset())     # the field's own value
                 continue
-            if not args or not re.fullmatch(r'r\d+', args[0]):
+            if not args or not re.fullmatch(r'r\d+|sl|sb|fp|ip|lr', args[0]):
                 continue
             dest = args[0]
             if '[' in line or any(a.startswith('#') and not re.fullmatch(r'#-?(?:0x[0-9a-f]+|\d+)', a)
@@ -574,7 +577,7 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False):
                 unknown(dest)       # an access or form the tracker does not model (ARM code)
                 continue
             imm = [int(a[1:], 0) for a in args[1:] if a.startswith('#')]
-            srcs = [a for a in args[1:] if re.fullmatch(r'r\d+|sp', a)]
+            srcs = [a for a in args[1:] if re.fullmatch(r'r\d+|sl|sb|fp|ip|lr|sp', a)]
             if op == 'movs' and imm:
                 regs[dest] = ('const', imm[0])
             elif op in ('mov', 'adds', 'subs') and len(srcs) == 1 and (op == 'mov' or imm == [0]) and len(args) >= 2:
@@ -710,9 +713,11 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16}
 
 
-def check(functions, names, code, rom, candidates=None, excluded=()):
+def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):
     """Yield (group, addresses, failures) for every group. A pointer word wholly inside an
-    `excluded` (start, end, ...) range of the resource rule is not a reference."""
+    `excluded` (start, end, ...) range of the resource rule is not a reference. A window of
+    decompressed resource data (`blobs`, (entry address, bytes)) equal to a member's address is
+    one, as it is a root for the closure (notes/audit-reach-2_2026-12-07.md)."""
     spans_excluded = sorted((s, e) for s, e, *_ in excluded)
 
     def resource(location):
@@ -762,6 +767,9 @@ def check(functions, names, code, rom, candidates=None, excluded=()):
             for value in (address, address | 1):
                 failures += [f'pointer word to {functions[address].name} at {w:08X}'
                              for w in _words(rom, value) if not inside(w) and w not in pools and not resource(w)]
+                for entry, data in blobs:
+                    failures += [f'decompressed word to {functions[address].name} in entry {entry:08X} at +{w - ROM:X}'
+                                 for w in _words(data, value)]
         for start, end in tables:
             for value in range(start, end):
                 failures += [f'pointer word to table {value:08X} at {w:08X}'
@@ -853,7 +861,7 @@ def unused_script_rows(rom):
     return dead
 
 
-def unreachable(functions, rom, dead, graph=None, resources=None):
+def unreachable(functions, rom, dead, graph=None, resources=None, rows_as_roots=False):
     """Functions no root reaches (tools/portcov/reach.py) once the proven groups `dead` are removed,
     the script rows no instruction selects are not counted as roots, and the resource rule
     (`resource_rules()`) is applied: words wholly inside PCM sample bodies and terrain LZ77 streams
@@ -861,10 +869,12 @@ def unreachable(functions, rom, dead, graph=None, resources=None):
     import reach
     graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
     excluded, blobs, failures = resources if resources is not None else resource_rules(rom)
+    excluded, problems = checked_exclusions(rom, excluded)     # whoever built the list
+    failures = list(failures) + problems
     if failures:
         raise SystemExit('dead_code.py: the resource rule no longer holds:\n  ' + '\n  '.join(failures[:20]))
     graph.apply_resources(excluded, blobs)
-    rows = [(start, end) for start, end, _ in unused_script_rows(rom)]
+    rows = [] if rows_as_roots else [(start, end) for start, end, _ in unused_script_rows(rom)]
     live = graph.search(graph.roots(rows) - dead, dead)
     return {a for a in functions if graph.owner(a) == a and a not in live} - dead
 
@@ -943,6 +953,14 @@ def _terrain_reader_failures(rom, path=Path('gen/code.s')):
     calls = [line for line in function_lines('Terrain_LoadHP', path) if line.startswith('bl ')]
     if calls[:2] != ['bl ScriptProc_Start', 'bl Terrain_UnpackHPResource'] or calls.count('bl ScriptProc_Start') != 1:
         failures.append(f'Terrain_LoadHP calls {calls}')
+    # Every archive lookup names its type with a constant (r0 of ScriptProc_Start), so only the
+    # two loads above can fetch terrain entries. (That Terrain_LoadHP uses only the unpacked copy
+    # is read by hand: notes/audit-reach-2_2026-12-07.md.)
+    code = _code_functions(path)
+    calls = [a for a in field_accesses(code, 0, 0, {'ScriptProc_Start'}, argument='r0') if a[2] == 'call']
+    failures += [f'{f}: {line} with a type that is not a constant' for f, line, *_, value in calls if not value]
+    if path.exists() and not calls:
+        failures.append('no ScriptProc_Start call found')
     if 'bl LZ77UnCompWram' not in function_lines('Terrain_UnpackHPResource', path):
         failures.append('Terrain_UnpackHPResource does not decompress')
     # The archive directory is searched only by Script_LookupArchive, called only by ScriptProc_Start.
@@ -963,6 +981,52 @@ def _code_refs(text):
             continue
         if line.startswith('\t') and (BRANCH.match(line) or '@ =' in line):
             yield current, line
+
+
+def pointer_facts():
+    """Locations the project's pointer maps mark as holding a pointer."""
+    facts = set()
+    for pointers in POINTER_MAPS:
+        if pointers.exists():
+            facts |= {int(t, 16) for t in pointers.read_text().split() if re.fullmatch(r'[0-9A-Fa-f]{8}', t)}
+    return facts
+
+
+def checked_exclusions(rom, excluded, facts=None):
+    """(kept, failures) of the resource rule's excluded spans (notes/audit-reach-2_2026-12-07.md).
+
+    A span is excluded only if no aligned word anywhere in the ROM outside the kept spans (code
+    literal pools and data alike) equals an address inside it or its start; a span some word
+    points into is kept as ordinary data (a coincidental constant costs only that span). It is a
+    failure if a span holds a location the pointer facts mark as a pointer. Repeated until no span
+    is dropped, since a dropped span's words count as data."""
+    import numpy as np
+    facts = pointer_facts() if facts is None else facts
+    spans = sorted((s, e, r) for s, e, r in excluded)
+    failures = []
+    for fact in sorted(facts):
+        s, e, r = spans[bisect_index(spans, fact)] if spans else (0, 0, '')
+        if s <= fact and fact + 4 <= e:
+            failures.append(f'pointer fact {fact:08X} inside {r} {s:08X}-{e:08X}')
+    words = np.frombuffer(rom[:len(rom) // 4 * 4], dtype='<u4').astype(np.int64)
+    locations = ROM + 4 * np.arange(len(words), dtype=np.int64)
+    while spans:
+        starts = np.array([s for s, _, _ in spans], dtype=np.int64)
+        ends = np.array([e for _, e, _ in spans], dtype=np.int64)
+        i = np.clip(np.searchsorted(starts, locations, side='right') - 1, 0, None)
+        inside = (locations >= starts[i]) & (locations + 4 <= ends[i])
+        k = np.searchsorted(starts, words, side='right') - 1
+        into = (k >= 0) & (words >= starts[np.clip(k, 0, None)]) & (words < ends[np.clip(k, 0, None)])
+        hit = set(int(t) for t in k[into & ~inside])
+        if not hit:
+            break
+        spans = [span for n, span in enumerate(spans) if n not in hit]
+    return spans, failures
+
+
+def bisect_index(spans, location):
+    import bisect
+    return max(bisect.bisect_right(spans, (location, 1 << 40)) - 1, 0)
 
 
 def resource_rules(rom, path=Path('gen/code.s')):
@@ -1019,7 +1083,8 @@ def resource_rules(rom, path=Path('gen/code.s')):
                 if body := into(int(token, 16)):
                     failures.append(f'script constant {token} in {label} points into {body}')
     blobs = [(address, data) for _, _, address, size, data, used in entries if data is not None and used <= size]
-    return excluded, blobs, failures
+    excluded, problems = checked_exclusions(rom, excluded)
+    return excluded, blobs, failures + problems
 
 
 # --- Independent rechecks of the closure (notes/audit-reach_2026-12-07.md) -----------------------
@@ -1035,6 +1100,26 @@ def resource_rules(rom, path=Path('gen/code.s')):
 ARM_START = ((0xFFFFFFFF, 0xE1A0C00D),    # mov ip, sp: the APCS frame agbcc -marm emits
              (0xFFFF0000, 0xE92D0000),    # stmfd sp!, {...}
              (0xFFFFFFF0, 0xE12FFF10))    # bx rN: an ARM trampoline
+
+
+HEADER = (0x08000004, 0x080000C0)
+
+
+def guess_modes(graph, rom, modes, path=Path('gen/code.s')):
+    """modes plus, for every start functions.csv does not list, 'arm' if gen/code.s declares it
+    with arm_func_start, begins with an ARM prologue (ARM_START) or its first two words have the
+    'always' condition, and 'thumb' otherwise (sub_0822F1B8 is ARM and unlisted)."""
+    out = dict(modes)
+    text = path.read_text() if path.exists() else ''
+    for match in re.finditer(r'arm_func_start (\w+)\n\1: @ 0x([0-9A-F]{8})', text):
+        out.setdefault(int(match[2], 16), 'arm')
+    for start in graph.starts:
+        if start not in out and ROM <= start < graph.code_end - 3:
+            words = struct.unpack_from('<4I', rom, start - ROM)
+            # In Thumb code two such words need two unconditional branches in a row at odd halfwords.
+            arm = any(words[0] & m == v for m, v in ARM_START) or all(w >> 28 == 0xE for w in words[:2])
+            out[start] = 'arm' if start % 4 == 0 and arm else 'thumb'
+    return out
 
 
 def symbol_modes(path=Path('symbols/functions.csv')):
@@ -1124,6 +1209,8 @@ def call_audit(graph, rom, dead, modes, allowed=frozenset()):
         end = starts[i + 1] if i + 1 < len(starts) else graph.code_end
         overlay = next(((s, e) for s, e in reach.OVERLAYS if s <= start < e), None)
         for location, target, kind in decoded_targets(rom, start, end, modes.get(start, 'thumb')):
+            if start == ROM and HEADER[0] <= location < HEADER[1]:
+                continue    # the entry's body holds the cartridge header (logo, title, checksums)
             if overlay and not overlay[0] <= target < overlay[1]:
                 continue    # copied to RAM: a relative branch out of the overlay is not into ROM code
             owner = graph.owner(target)
@@ -1157,6 +1244,13 @@ def mode_audit(graph, rom, dead, modes, sources):
     return failures
 
 
+def staged_audit(functions, closure, staged):
+    """Failures: a function the ROM entered in a staged recipe that no root reaches even with every
+    script row a root (only a missing edge explains it)."""
+    return [f'{a:08X} {functions[a].name if a in functions else ""} entered by the ROM in a staged recipe'
+            for a in sorted(set(staged) & set(closure))]
+
+
 def play_audit(functions, dead, ran):
     """Failures: a function proven dead that the game ran in ordinary play."""
     return [f'{a:08X} {functions[a].name if a in functions else ""} ran in ordinary play'
@@ -1164,24 +1258,34 @@ def play_audit(functions, dead, ran):
 
 
 def proven(functions, names, code, rom, ran=frozenset(), graph=None, modes=None, sources=None,
-           resources=None):
+           resources=None, staged=frozenset()):
     """Addresses of every function proven dead: the reviewed groups, each of which must pass its
     check, and the static closure `unreachable()`. Raises if a group fails, or if the closure
     fails a recheck: `call_audit`, `mode_audit`, and `play_audit` against `ran`, the functions
-    with an ordinary-play ROM agreement (the ledger build passes them)."""
+    with an ordinary-play ROM agreement (the ledger build passes them), and `staged_audit` against
+    `staged`, every other function the ROM entered in a recipe."""
     import reach
     resources = resource_rules(rom) if resources is None else resources
+    resources = (checked_exclusions(rom, resources[0])[0],) + tuple(resources[1:])
     dead = set()
-    for group, addresses, failures in check(functions, names, code, rom, excluded=resources[0]):
+    for group, addresses, failures in check(functions, names, code, rom, excluded=resources[0],
+                                            blobs=resources[1]):
         if failures:
             raise SystemExit(f'dead-code group {group!r} no longer proven:\n  ' + '\n  '.join(failures[:20]))
         dead |= addresses
     graph = graph or reach.Graph(functions, rom_path=None, rom=rom)
+    groups = set(dead)
     dead |= unreachable(functions, rom, dead, graph, resources)
+    # Staged recipes call script commands directly, so a function they entered may be dead only by
+    # the unused-row rule (D10); it must not be dead with every script row counted as a root.
+    staged = set(staged) - set(ran)
+    without_rows = unreachable(functions, rom, groups, graph, resources, rows_as_roots=True) if staged else set()
     modes = symbol_modes() if modes is None else modes
+    decoding = guess_modes(graph, rom, modes)      # unlisted functions: mode by declaration or bytes
     sources = source_modes() if sources is None else sources
-    failures = (play_audit(functions, dead, ran) + mode_audit(graph, rom, dead, modes, sources)
-                + call_audit(graph, rom, dead, modes, guarded_pairs(functions)))
+    failures = (play_audit(functions, dead, ran) + staged_audit(functions, without_rows, staged)
+                + mode_audit(graph, rom, dead, modes, sources)
+                + call_audit(graph, rom, dead, decoding, guarded_pairs(functions)))
     if failures:
         raise SystemExit('dead_code.py: the closure fails a recheck (an edge is missing; see '
                          'notes/audit-reach_2026-12-07.md):\n  ' + '\n  '.join(failures[:20]))
@@ -1203,7 +1307,7 @@ def main():
     for problem in problems:
         print('  !', problem)
     dead = set()
-    for group, addresses, failures in check(functions, names, code, rom, excluded=excluded):
+    for group, addresses, failures in check(functions, names, code, rom, excluded=excluded, blobs=blobs):
         print(f'{group}: {len(addresses)} functions, {"PROVEN" if not failures else "FAILED"}')
         print('  ' + GROUPS[group][2])
         for a in sorted(addresses):
@@ -1211,7 +1315,7 @@ def main():
         for failure in failures:
             print('  !', failure)
         dead |= addresses
-    for group, addresses, failures in check(functions, names, code, rom, CANDIDATES, excluded):
+    for group, addresses, failures in check(functions, names, code, rom, CANDIDATES, excluded, blobs):
         if group not in CANDIDATES:
             continue
         print(f'candidate {group}: {len(addresses)} functions, not counted')
