@@ -423,6 +423,9 @@ class Pilot {
     if (this.metrics && p)
       sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
         this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200));
+    // A probe's per-frame watch (trial frames too: a rewound trial's frames
+    // are sampled again on the kept path, so key what it records by frame).
+    this.onSample?.(frame);
     this.#inDanger = false;
     this.#lastHazards = this.#hazards;
     this.#hazards = [];
