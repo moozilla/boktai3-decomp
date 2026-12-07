@@ -1,7 +1,7 @@
 """Per-kind writer sets for an actor field (wk-dead5, notes/unreachable_2026-12-07.md).
 
 The monster state tables (Ghoul 08605C9C / 08605CF0, Bee 08605D64 / 08605D9C, ...) are installed
-into an actor's callback slots (+0x284, +0x29C) and indexed by `behavior2AA` (actor +0x2AA).
+into an actor's callback slots (+0x284, +0x288, +0x28C, +0x294, +0x29C) and indexed by `behavior2AA` (actor +0x2AA).
 Game-wide some writer stores every value 0-24 and 64, so a row is dead only if no writer that
 can run on an actor holding that table stores its index. This module computes, for every
 function, the set of table kinds whose actor it may run on as its first argument, and attributes
@@ -55,12 +55,17 @@ import dead_code
 ROM = 0x08000000
 ALL = 'ALL'
 FIELD = 0x2AA
-SLOTS = (0x284, 0x29C)
+# Every callback slot of struct RoomActor the matched C indexes by behavior2AA (the others, +0x27C,
+# +0x280, +0x290, +0x298, +0x2A0, are indexed by state2A8 or phase2A9).
+SLOTS = (0x284, 0x288, 0x28C, 0x294, 0x29C)
 # Functions that read a state-table slot. Each reviewed by hand from the matched C: the slot is
 # indexed by behavior2AA of the same actor and the row called with that actor.
 REVIEWED_READERS = {
     'SceneActorBehavior_DispatchPrimaryOrEnterState2': 'callbacks284[behavior2AA], Callback_InvokeActor(actor, ...)',
     'SceneActorState_DispatchTable29CState': 'callbacks29C[behavior2AA], Callback_InvokeActor(actor, ...)',
+    'SceneActorBehavior_DispatchAlternateOrEnterState2': 'alternateBehaviorCallbacks[behavior2AA] (+0x288)',
+    'SceneActorBehavior_DispatchOrEnterState2': 'behaviorCallbacks[behavior2AA] (+0x28C)',
+    'SceneActorState_InvokeBehaviorCallback': 'callbacks294[behavior2AA]',
 }
 
 
@@ -264,7 +269,12 @@ def summary(code, rom, names):
         out.append(f'kind writers of +0x{FIELD:X} ({mode}): {len(result)} state tables; {every} of '
                    f'{len(kind_of)} functions may run on any kind; {proven} rows proven never selected')
         if carry:
-            out += [f'  ! {p}' for p in problems]
+            by_function = defaultdict(list)
+            for p in problems:
+                by_function[p.split(':')[0]].append(p.split(': ', 1)[1].split(':')[0])
+            out.append(f'  ! {len(problems)} problems in {len(by_function)} functions (each blocks every '
+                       f'proof; most are other structures at a slot offset, to be shown by C type):')
+            out += [f'    {f}: {sorted(set(v))[0]}{f" (x{len(v)})" if len(v) > 1 else ""}' for f, v in sorted(by_function.items())]
         for start, r in sorted(result.items()):
             if not r['open']:
                 continue
