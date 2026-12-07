@@ -54,6 +54,11 @@ LIVE = ('code-reachable', 'data-selected')
 NEW_GAME_PLUS = re.compile(r'NewGamePlus|NewGame2|Difficulty|HardMode|SecondLoop', re.I)
 MENU_CATEGORY = 'Menus, HUD and dialogue'
 KIND_BY_CATEGORY = {'Bosses': 'boss kind', 'Monsters': 'enemy kind'}
+# Tables whose row index the repository has named (dead_code.SEQUENCE_TABLES: the player's motion
+# sequence, selected by the byte at Player +0x457 that the action mode sets).
+KNOWN_TABLES = {(0x08610B70, 0x08610C0C): 'player motion sequence, Player +0x457',
+                (0x08610C0C, 0x08610D88): 'player motion sequence, Player +0x457',
+                (0x08610D88, 0x08610E88): 'player motion sequence, Player +0x457'}
 # Shared code: a registry callback in the same unit says nothing about which actor runs it.
 NO_UNIT_RULE = ('Player', 'Engine core', 'Libraries', MENU_CATEGORY, 'Hardware, time and save')
 
@@ -121,7 +126,7 @@ def key_story(scenes, stories, scene_area=None, areas=None):
 BEYOND = 'beyond story {}'
 VISITED = 'run was in a gate scene, not taken'
 SKIPPED = 'gate scenes by story {}, run not in them'
-NO_SCENE = 'no scene places it'
+NO_SCENE = 'no scene places it'      # or no cutscene sends the command
 NO_STORY = 'gate scenes without story value'
 NGP = 'new game+ or difficulty'
 UNKNOWN = 'unknown'
@@ -130,7 +135,7 @@ UNKNOWN = 'unknown'
 def bucket(gate, current, visited=frozenset()):
     """Where the gate sits relative to the playthrough (story value current, scenes visited)."""
     kind, scenes, story = gate['kind'], gate.get('scenes') or [], gate.get('story')
-    if gate.get('key') and not scenes:
+    if gate.get('unsent') or (gate.get('key') and not scenes):
         return NO_SCENE
     if kind == NGP:
         return NGP
@@ -146,7 +151,7 @@ def bucket(gate, current, visited=frozenset()):
 class Context:
     """Everything a gate needs, built once (main) or by hand (tests)."""
     def __init__(self, functions, registry, keys, stories, cutscene_procs, tables=None, loaders=None,
-                 scene_area=None):
+                 scene_area=None, cues=None):
         self.functions = functions                  # {address: rebuild.Function}
         self.registry = registry                    # {callback address: key text}
         self.keys = keys                            # {key: {'scenes': [...], 'procs': [...], 'name': str}}
@@ -156,6 +161,7 @@ class Context:
         self.loaders = loaders or {}                # {table start: {function addresses that load it}}
         self.scene_area = scene_area or {}          # {scene: area}
         self.areas = area_story(stories, self.scene_area)
+        self.cues = cues or {}                      # {handler address: Cue}
         self.by_unit = defaultdict(list)
         for callback in registry:
             fn = functions.get(callback)
@@ -180,10 +186,23 @@ class Context:
                  + (f'; cutscene {",".join(map(str, cutscenes))}' if cutscenes else ''))
         return {'kind': kind, 'value': value, 'key': key, 'scenes': scenes, 'story': story}
 
+    def cue_gate(self, cue, handler):
+        story, source = key_story(cue.scenes, self.stories, self.scene_area, self.areas)
+        shown = ','.join(map(str, cue.cutscenes[:6])) + (',...' if len(cue.cutscenes) > 6 else '')
+        scenes = ','.join(map(str, cue.scenes[:6])) + (',...' if len(cue.scenes) > 6 else '')
+        value = (f'{cue.receiver} command {cue.command} ({handler}); cutscenes {shown or "none"}; '
+                 f'scenes {scenes or "none"}' + (f'; story {story} ({source})' if story is not None else ''))
+        return {'kind': 'cutscene', 'value': value, 'key': f'{cue.receiver} {cue.command}' if not cue.cutscenes else None,
+                'scenes': cue.scenes, 'story': story, 'unsent': not cue.cutscenes}
+
     def gate(self, target, klass, path, first_kind, data_root=None, data_words=()):
         names = [self.functions[a].name for a in path if a in self.functions]
         if any(NEW_GAME_PLUS.search(n) for n in names):
             return {'kind': 'new game+ or difficulty', 'value': next(n for n in names if NEW_GAME_PLUS.search(n))}
+        # A cutscene message handler on the chain (the dispatcher is the agreed caller).
+        for a in reversed(path[1:] if klass == 'code-reachable' else path):
+            if a in self.cues:
+                return self.cue_gate(self.cues[a], self.functions[a].name if a in self.functions else f'{a:08X}')
         # A registry callback on the chain, nearest the target first (the agreed caller itself is
         # excluded: its key already ran).
         for a in reversed(path[1:] if klass == 'code-reachable' else path):
@@ -209,7 +228,12 @@ class Context:
         if klass == 'code-reachable':
             return {'kind': 'branch in agreed caller', 'value': f'{first_kind} from {names[0] if names else "?"}'}
         if klass == 'data-selected' and self.tables is not None and data_words:
-            return {'kind': 'table row', 'value': self.tables.name(min(data_words))}
+            word = min(data_words)
+            label = self.tables.name(word)
+            for (table, end), meaning in KNOWN_TABLES.items():
+                if table <= word < end and (word - table) % 4 == 0:
+                    label += f' ({meaning}, row {(word - table) // 4})'
+            return {'kind': 'table row', 'value': label}
         return {'kind': 'unknown', 'value': ''}
 
 
@@ -332,8 +356,48 @@ def build_context(functions, graph):
     stories = scene_story(story.beats())
     tables = reach.Tables(rom=graph.rom)
     loaders = table_loaders(Path('gen/code.s'), tables, graph)
+    cues = cutscene_cues(functions)
     scene_area = {scene: area for _, scene, area in story.places().values() if scene is not None and area is not None}
-    return Context(functions, registry, keys, stories, story.cutscene_of(), tables, loaders, scene_area)
+    return Context(functions, registry, keys, stories, story.cutscene_of(), tables, loaders, scene_area, cues)
+
+
+class Cue:
+    """A cutscene message: receiver kind and command, the cutscenes that send it and their scenes."""
+    def __init__(self, receiver, command, cutscenes=(), scenes=()):
+        self.receiver, self.command = receiver, command
+        self.cutscenes, self.scenes = sorted(cutscenes), sorted(scenes)
+
+
+def cutscene_cues(functions):
+    """{handler address: Cue} of every receiver dispatcher's command handlers (cutscenes.handlers),
+    with the cutscenes of gEventBytecodePtrs that send that kind and command, and the scenes whose
+    scripts start those cutscenes (cutscenes.scan starters, actors.proc_scenes). A handler that
+    serves several commands keeps the one with the most cutscenes."""
+    import actors
+    import cutscenes
+    by_name = {f.name: a for a, f in functions.items()}
+    sent = defaultdict(set)
+    for index, steps in enumerate(cutscenes.table()):
+        for step in steps or ():
+            for message in step:
+                sent[(message['kind'], message['cmd'])].add(index)
+    starters = defaultdict(set)
+    proc_scenes = actors.proc_scenes()
+    for start in cutscenes.scan()['starts']:
+        starters[start['event']].update(proc_scenes.get(start['proc'], ()))
+    handlers = cutscenes.handlers()
+    out = {}
+    for kind, (label, _, dispatcher) in cutscenes.KINDS.items():
+        for command, names in (handlers.get(dispatcher, {}) if dispatcher else {}).items():
+            for name in (names or '').split('+'):
+                address = by_name.get(name)
+                if address is None:
+                    continue
+                events = sent.get((kind, command), set())
+                cue = Cue(label, command, events, {s for e in events for s in starters.get(e, ())})
+                if address not in out or len(cue.cutscenes) > len(out[address].cutscenes):
+                    out[address] = cue
+    return out
 
 
 def visited_scenes(path=ROOT / 'tools' / 'pilot' / 'continuous' / 'chain.json'):

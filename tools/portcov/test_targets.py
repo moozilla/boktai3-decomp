@@ -83,6 +83,19 @@ class Gates(unittest.TestCase):
         self.assertEqual(gate['kind'], 'cutscene')
         self.assertEqual(targets.bucket(gate, 73), 'beyond story 73')
 
+    def test_cutscene_command_handler(self):
+        cues = {6: targets.Cue('player', 25, [], []), 3: targets.Cue('player', 7, [12], [200])}
+        gate = context(cues=cues).gate(3, 'code-reachable', [1, 3], 'call')
+        self.assertEqual((gate['kind'], gate['story']), ('cutscene', 90))
+        self.assertEqual(targets.bucket(gate, 73), 'beyond story 73')
+        unsent = context(cues=cues).gate(6, 'code-reachable', [1, 6], 'call')
+        self.assertEqual(targets.bucket(unsent, 73), targets.NO_SCENE)
+
+    def test_known_table_row(self):
+        ctx = context(tables=FakeTables({0x08610B74: 'gUnk_08610B70[1]'}))
+        gate = ctx.gate(6, 'data-selected', [6], None, data_words=[0x08610B74])
+        self.assertEqual(gate['value'], 'gUnk_08610B70[1] (player motion sequence, Player +0x457, row 1)')
+
     def test_menu(self):
         gate = context().gate(5, 'code-reachable', [1, 5], 'call')
         self.assertEqual(gate, {'kind': 'menu or panel', 'value': 'Pause menu'})
