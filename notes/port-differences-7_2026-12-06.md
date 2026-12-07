@@ -167,6 +167,10 @@ functions above; the other three (`SceneActors_HandleDamageReaction`,
 `pilot-continuous` extensions committed after main's ledger was taken (witness poll 254,323 vs
 202,501), not from this branch.
 
+A second merge (PR 1143, `pilot-bike-exchange-weather-items` and two dead-code groups) and a cached
+rebuild (1,018 recipes, 1,017 cached, 22 s): 8,935 agreed against main's 8,930 (+5, the same five),
+7,809 ordinary (7,804), 1,126 staged (1,126), 12 entered without agreement (14), 0 lost.
+
 ## Port-only bugs found
 
 * `solar_irqs.mjs record` could write a schedule the ROM does not reproduce (section 1).
