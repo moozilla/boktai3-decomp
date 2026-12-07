@@ -267,10 +267,20 @@
      "blob": "e5864d08633957044803e1ce8c4438b224cc2816",
      "content": "e18ea6e9e8fea9ebaf2e756486a450a537bd1bb8283e45e27f27c0e698538f3e",
      "reason": "Re-review 2026-12-07 (wk-rereview): coffin-bike-spread-v1 shows one slot in FollowingSpriteEffect_UpdateFollowing with its lifetime falling (297 -> 239), no sample before the press, and the callback never changes: the stop and animation-complete paths it alone credits (FollowingSpriteEffect_OnStop, _OnAnimationComplete, _SetStateCallback, SpritePairEntry_CreateEffect) leave no checked effect."
+    },
+    {
+     "blob": "f6fed3520b63c387cd3f53fc5dad5942028feb2f",
+     "content": "2802defe00cd947aa3d4030e6c57127f1ae3bab374b6f80be2598badb5296aeb",
+     "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails."
     }
    ],
-   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails.",
-   "verdict": "fail"
+   "notShown": [
+    "ChargeMarker_TickHold",
+    "FollowingSpriteEffect_OnAnimationComplete",
+    "SpritePairPool_TestUnavailable"
+   ],
+   "reason": "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-spread-v2, per re-review 2. Shown: ActorAction_TrySpawn (value 1800 -> 1600), FollowingSpriteEffect_EnsureManager/_SetStateCallback/_UpdateFollowing/_OnStop, SpritePairPool_Initialize/_StartEntry, SpritePairEntry_CreateEffect, PairCallbackPool_Update. Not shown: SpritePairPool_TestUnavailable (return value only; no spawn is refused, so an always-allow stub passes), FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is sampled), ChargeMarker_TickHold (no B held, empty path).",
+   "verdict": "pass"
   },
   "reachability-dark-castle-purification-orb": {
    "blob": "3e7344167b50eb03beaebce649db0becb241e5ca",

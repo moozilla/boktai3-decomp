@@ -116,8 +116,15 @@
   "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-sidewinder-v1 shows the pool absent before the B press (4241), then two slots born on one poll (ActorEmitter_TryEmitPair, reverse 1 then 0) with direction -1/+1 and angles 29/227 = 0x20-3/0xe0+3 (ProjectileEffect_InitDirectionalSprite; nothing else writes direction, a no-op leaves 0). At 4264 (timer 22) angles 191/65 and at 4895 the frozen 111/145 equal exactly the turn schedule of ProjectileEffect_UpdateRotatingFlight (-3 x3, -16 x5, -4 x22 from 0x20; mirrored from 0xe0), with z velocity sign changes; a straight flight or any other schedule fails. Caveat: TryEmitPair's cost deduction and cooldown timer are not sampled."
  ],
  "reachability-coffin-bike-spread": [
-  "fail",
-  "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-spread-v2 shows the pool, entry start, UpdateFollowing easing, OnStop and the TrySpawn cost, but two functions it alone credits leave no checked effect (the worker's note admits it): SpritePairPool_TestUnavailable (return value only; a stub that always allows passes) and FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is seen). ChargeMarker_TickHold (shared with -mine) takes its empty path: no B is held. The ledger has no per-function credit, so the recipe fails."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-spread-v2, per re-review 2. Shown: ActorAction_TrySpawn (value 1800 -> 1600), FollowingSpriteEffect_EnsureManager/_SetStateCallback/_UpdateFollowing/_OnStop, SpritePairPool_Initialize/_StartEntry, SpritePairEntry_CreateEffect, PairCallbackPool_Update. Not shown: SpritePairPool_TestUnavailable (return value only; no spawn is refused, so an always-allow stub passes), FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is sampled), ChargeMarker_TickHold (no B held, empty path).",
+  {
+   "notShown": [
+    "SpritePairPool_TestUnavailable",
+    "FollowingSpriteEffect_OnAnimationComplete",
+    "ChargeMarker_TickHold"
+   ]
+  }
  ],
  "reachability-dark-castle-purification-orb": [
   "pass",
