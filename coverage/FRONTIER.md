@@ -2,19 +2,19 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,993 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,982 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
 A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.
-“Never called” means the scan found no inbound branch, recorded pointer, or known creator, or the function belongs to a reviewed dead-code group whose only callers are each other.
+“Never called” means the scan found no inbound branch, recorded pointer, or known creator, or the function belongs to a reviewed dead-code group whose only callers are each other or sit behind a reviewed condition that never holds (docs/BUGS.md).
 An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,331 |
-| never called | 740 |
-| near a save | 485 |
+| needs real play | 1,325 |
+| never called | 741 |
+| near a save | 479 |
 | needs a peer or hardware | 369 |
 | stageable | 68 |
 
@@ -118,17 +118,7 @@ Recorded GCL procedures `1626`, `1627`.
 Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_OnAnimationReset` (080F9374), `Axe_UpdateTurnAnimation` (080F93E0), `Axe_UpdateWaitingAnimation` (080F9694).
 TSV group `near a save / Axe / 2D30`.
 
-### 11. Hresvelgr · 23 candidates
-
-Bosses / Hresvelgr. Near a save.
-`auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
-Start with `bank/0023` and reach scene 3588. Route `3588`.
-Trigger `Hresvelgr` through its native encounter and record inputs for the missing state or reaction.
-Recorded GCL procedures `1681`, `6409`, `12942`.
-Entries to check include `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_BeginDamageReaction` (0819C29C), `Hresvelgr_UpdateTerrainManeuver` (0819D4D8).
-TSV group `near a save / Hresvelgr / C077`.
-
-### 12. Wireless Trade Menu · 22 candidates
+### 11. Wireless Trade Menu · 22 candidates
 
 Link and wireless / Wireless trade and selection menu (tentative). Needs a peer or hardware.
 `auto/lane9-rfu-no-adapter` entered `WirelessTradeMenu_Create` on both engines with agreement through poll 2,540.
@@ -138,7 +128,7 @@ Recorded GCL procedures `1658`.
 Entries to check include `WirelessGameMenu_LoadBackground` (080380C4), `WirelessGameMenu_SetStatusPanelState` (08038128), `WirelessGameMenu_SignalStatusPanel` (08038138), `WirelessGameMenu_UpdateHealthIndicators` (08038148).
 TSV group `needs a peer or hardware / Wireless trade and selection menu (tentative) / AF33`.
 
-### 13. Grid Attack Actor · 21 candidates
+### 12. Grid Attack Actor · 21 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
 `auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,580.
@@ -148,14 +138,14 @@ Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
 Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuel_OnDamage` (08029CC0), `NidhoggrDuel_EmitSpriteParticles` (08029EB4), `NidhoggrDuel_UpdateDamageHold` (0802A4F4).
 TSV group `near a save / Grid attack actor (tentative) / 917F`.
 
-### 14. Serial · 20 candidates
+### 13. Serial · 20 candidates
 
 Link and wireless / Serial. Needs a peer or hardware.
 Exercise the missing send, receive, disconnect, or hardware state with a peer or device fixture.
 Entries to check include `Serial_EnterCriticalSection` (0822253C), `Serial_LeaveCriticalSection` (08222548), `Serial_EnableTimer3Polling` (08222554), `Serial_DisableTimer3Polling` (082225AC).
 TSV group `needs a peer or hardware / Serial / unattributed`.
 
-### 15. Player cue · 20 candidates
+### 14. Player cue · 20 candidates
 
 Player / Player cue. Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -163,7 +153,25 @@ Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or 
 Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
 TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
 
-### 16. Armor · 18 candidates
+### 15. Hresvelgr · 18 candidates
+
+Bosses / Hresvelgr. Near a save.
+`auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
+Start with `bank/0023` and reach scene 3588. Route `3588`.
+Trigger `Hresvelgr` through its native encounter and record inputs for the missing state or reaction.
+Recorded GCL procedures `1681`, `6409`, `12942`.
+Entries to check include `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_UpdateTerrainManeuver` (0819D4D8), `Hresvelgr_UpdateOpeningAttackCycle` (0819DAB4).
+TSV group `near a save / Hresvelgr / C077`.
+
+### 16. HealthBurstEffect_Create · 18 candidates
+
+Effects and presentation / Health burst effect. Needs real play.
+Closest recorded recipe is `bank/0015`.
+Replay the nearest reached call site `SceneHud_FinishPageExit` and vary the input or state guarding the missing path.
+Entries to check include `FlickerParticle_UpdateSecondaryMotion` (0823511C), `FlickerParticle_StartSecondaryBurst` (08235174), `FlickerParticle_UpdatePool` (08235294), `HealthBurstEffect_UpdateFadeOut` (082352C8).
+TSV group `needs real play / Health burst effect / 08235D68`.
+
+### 17. Armor · 17 candidates
 
 Monsters / Armor. Near a save.
 `auto/dark-castle-outcome` entered `Armor_Create` on both engines with agreement through poll 1,841.
@@ -172,14 +180,6 @@ Trigger `Armor` through its native encounter and record inputs for the missing s
 Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.
 Entries to check include `Armor_SpawnPairedProjectiles` (0818573C), `Armor_UpdatePairedProjectileAttack` (081857E0), `Armor_UpdateAction30` (08185E30), `Armor_UpdateFacingAction32` (08185F44).
 TSV group `near a save / Armor / E043`.
-
-### 17. HealthBurstEffect_Create · 18 candidates
-
-Effects and presentation / Health burst effect. Needs real play.
-Closest recorded recipe is `bank/0015`.
-Replay the nearest reached call site `SceneHud_FinishPageExit` and vary the input or state guarding the missing path.
-Entries to check include `FlickerParticle_UpdateSecondaryMotion` (0823511C), `FlickerParticle_StartSecondaryBurst` (08235174), `FlickerParticle_UpdatePool` (08235294), `HealthBurstEffect_UpdateFadeOut` (082352C8).
-TSV group `needs real play / Health burst effect / 08235D68`.
 
 ### 18. RFU SDK 1024 · 17 candidates
 
