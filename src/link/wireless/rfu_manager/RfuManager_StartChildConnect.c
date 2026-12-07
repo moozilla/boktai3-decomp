@@ -1,59 +1,45 @@
 #include "global.h"
+#include "lib/rfu/rfu_compat.h"
 #include "link/wireless/rfu_manager.h"
 
-struct RfuLink {
-    u8 pad0[8];
-    u8 count;
-    u8 pad9[11];
-    u16 id;
-    u8 pad16[10];
-};
-extern struct RfuLink *gRfuLinkStatus;
-u32 rfu_getMasterSlave(void);
 void RfuManager_NotifyEvent(u32, u32);
 
-u32 RfuManager_StartChildConnect(u16 id, u16 b)
+/* librfu rfu_LMAN_CHILD_connectParent: connects to the parent candidate with this id. */
+u32 RfuManager_StartChildConnect(u16 id, u16 connectPeriod)
 {
     u8 i;
-    u32 count;
-    if (gRfuLinkManager.state != 0 && (u8)(gRfuLinkManager.state - 9) > 2) {
+    if (gRfuLinkManager.state != LMAN_STATE_READY &&
+        (gRfuLinkManager.state < LMAN_STATE_START_SEARCH_PARENT ||
+         gRfuLinkManager.state > LMAN_STATE_END_SEARCH_PARENT)) {
         gRfuLinkManager.event.words.code = 1;
-        RfuManager_NotifyEvent(0xf3, 1);
+        RfuManager_NotifyEvent(LMAN_MSG_LMAN_API_ERROR_RETURN, 1);
         return 1;
     }
-    if ((u8)rfu_getMasterSlave() == 0) {
+    if (!rfu_getMasterSlave()) {
         gRfuLinkManager.event.words.code = 2;
-        RfuManager_NotifyEvent(0xf3, 1);
+        RfuManager_NotifyEvent(LMAN_MSG_LMAN_API_ERROR_RETURN, 1);
         return 2;
     }
-    i = 0;
-    *(&count) = gRfuLinkStatus->count;
-    if (i < count && gRfuLinkStatus[0].id != id) {
-        struct RfuLink *l = gRfuLinkStatus;
-        do {
-            i++;
-            if (i >= count)
-                break;
-        } while (((struct RfuLink *)((u8 *)l + (i << 5)))->id != id);
+    for (i = 0; i < gRfuLinkStatus->findParentCount; i++) {
+        if (gRfuLinkStatus->partner[i].id == id)
+            break;
     }
-    count = gRfuLinkStatus->count;
-    if (count == 0 || i == count) {
+    if (gRfuLinkStatus->findParentCount == 0 || i == gRfuLinkStatus->findParentCount) {
         gRfuLinkManager.event.words.code = 3;
-        RfuManager_NotifyEvent(0xf3, 1);
+        RfuManager_NotifyEvent(LMAN_MSG_LMAN_API_ERROR_RETURN, 1);
         return 3;
     }
-    if (gRfuLinkManager.state == 0 || gRfuLinkManager.state == 9) {
-        do {
-            gRfuLinkManager.state = 0xc;
-            gRfuLinkManager.next_state = 0xd;
-        } while (0);
+    if (gRfuLinkManager.state == LMAN_STATE_READY ||
+        gRfuLinkManager.state == LMAN_STATE_START_SEARCH_PARENT) {
+        gRfuLinkManager.state = LMAN_STATE_START_CONNECT_PARENT;
+        gRfuLinkManager.next_state = LMAN_STATE_POLL_CONNECT_PARENT;
     } else {
-        gRfuLinkManager.state = 0xb;
-        gRfuLinkManager.next_state = 0xc;
+        gRfuLinkManager.state = LMAN_STATE_END_SEARCH_PARENT;
+        gRfuLinkManager.next_state = LMAN_STATE_START_CONNECT_PARENT;
     }
     gRfuLinkManager.work = id;
-    gRfuLinkManager.connect_period = b;
+    gRfuLinkManager.connect_period = connectPeriod;
     if (gRfuLinkManager.pcswitch_flag != 0)
-        gRfuLinkManager.pcswitch_flag = 7;
+        gRfuLinkManager.pcswitch_flag = PCSWITCH_CP;
     return 0;
 }

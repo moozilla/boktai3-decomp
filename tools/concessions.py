@@ -70,6 +70,9 @@ its spelling, so each one is a question, not a verdict:
   the rest for the owner to rule on. A loop counter or anything reassigned is not one; a write to
   a member of the same name (`p->state = 1`) or to an inner local that shadows it is not a change.
 * `addr-deref`: `*(&x)` in place of `x`.
+* `register-local`: a local or parameter declared with the plain `register` keyword and no asm
+  register name (that one is a scored `pin`). Period C did use the keyword, so it is a warning,
+  but agbcc honors it in allocation, so a match that needs it is steered.
 * `subtract-negative`: `x - -y` or `x - (-y)` in place of an addition.
 * `duplicate-branches`: the same statements in both arms of an `if`/`else`, or in every arm of a
   `switch` that has a default. The test decides nothing.
@@ -109,7 +112,7 @@ COMPILER = ("dead-code", "proved-zero")  # found by tools/deadcode.py, not by si
 TREE = ("literal-param",)  # found by literal_params(), a pass over the whole tree, not by sites()
 WARN = COMPILER + ("once-loop", "stmt-expr", "const-local", "literal-local", "addr-deref",
         "subtract-negative", "duplicate-branches", "placeholder-name", "volatile-view", "local-union",
-        "dead-local-update") + TREE
+        "dead-local-update", "register-local") + TREE
 TRACKED = ("goto",)
 # words that make a concession-ok reason an admission of steering rather than a claim about the original
 ADMISSION = re.compile(
@@ -165,6 +168,9 @@ _WARN_REGEX = {
     "addr-deref": re.compile(r"\*\s*\(\s*&\s*\w+\s*\)"),
     "subtract-negative": re.compile(r"(?:[)\]]|\b(?!(?:return|case|sizeof|_Alignof)\b)\w+)"
                                     r"\s*-(?:\s+|\s*\(\s*)-\s*(?=[A-Za-z_])"),
+    # the plain `register` keyword with no asm binding (that is a `pin`): agbcc's local-alloc
+    # and global-alloc treat it as a hint, so it steers allocation even without a register name
+    "register-local": re.compile(r"\bregister\b(?![^;{}]*?\b(?:asm|__asm__)\s*\()"),
     "placeholder-name": re.compile(r"(?m)^[ \t]+[\w \t]*?\w[ \t]+\**\s*(?:new_var\w*|dummy\w*|fake\w*)\s*[=;,\[]"),
     "volatile-view": re.compile(
         r"\(\s*(?:const\s+)?volatile\s+(?:const\s+)?\w+\s*\*\s*\)\s*(?!&|REG_|0x0?4[0-9A-Fa-f]{6}\b)[\w(*]"

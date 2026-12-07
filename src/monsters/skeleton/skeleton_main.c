@@ -988,20 +988,19 @@ s32 SceneActorTerrain_FindOpenNeighborDirection(struct ChaseActor *actor, s32 an
 {
     s32 direction = ((angle + 0x10) & 0xff) >> 6;
     s32 opposite = (direction + 2) & 3;
-    u8 mask;
     s32 i;
-    for (i = 0, mask = 3; i <= 3; i++) {
+    for (i = 0; i <= 3; i++) {
         if (direction == opposite) {
-            direction = (direction + 1) & mask;
-        } else {
-            if (SceneActorTerrain_GetNeighborCell((struct SceneActorTerrainView *)&actor->base,
-                                                  direction) >= 0)
-                return direction;
-            direction = (direction + 1) & mask;
+            direction = (direction + 1) & 3;
+            continue;
         }
+        if (SceneActorTerrain_GetNeighborCell((struct SceneActorTerrainView *)&actor->base, direction) >= 0)
+            return direction;
+        direction = (direction + 1) & 3;
     }
     return -1;
 }
+
 
 static inline s32 NextValue(void)
 {

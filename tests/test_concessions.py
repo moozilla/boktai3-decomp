@@ -435,7 +435,19 @@ void clear(void) {
         source = ("void f(void) {\n    register u32 zero;\n    const register u32 mask = 4;\n"
                   "    register int index = 0;\n    while (index < 4)\n        g(index++);\n"
                   "    zero = 0;\n    g(zero, mask);\n}\n")
-        self.assertEqual(warns(source), ["const-local", "literal-local"])
+        self.assertEqual(warns(source), ["const-local", "register-local", "literal-local", "register-local",
+                                         "register-local"])
+
+    def test_plain_register_keyword_is_a_warning_and_a_pin_is_not(self):
+        self.assertEqual(warns("void f(struct A *p) {\n    register struct A *q = p;\n    g(q);\n}\n"),
+                         ["register-local"])
+        self.assertEqual(warns("void f(register int n) {\n    g(n);\n}\n"), ["register-local"])
+        pinned = "void f(int n) {\n    register int m asm(\"r4\") = n;\n    g(m);\n}\n"
+        self.assertEqual(warns(pinned), [])
+        self.assertEqual([s.kind for s in c.sites(pinned, kinds=c.SCORED)], ["pin"])
+        # a comment, a macro body or a library source is not counted
+        self.assertEqual(warns("/* register use */\n#define R(x) register int x\nvoid f(void) {}\n"), [])
+        self.assertEqual(warns("void f(void) {\n    register int n = g();\n    h(n);\n}\n", "src/lib/x.c"), [])
 
     def test_literal_local_with_separate_assignment(self):
         source = """void f(void)
