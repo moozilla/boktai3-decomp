@@ -13,6 +13,8 @@ const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B 
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
+const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
+const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
 const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
@@ -323,6 +325,24 @@ export const sceneObservers = {
     { name: 'slot1Callback', base: BIKE_SHOT_POOL, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
     { name: 'slot0Lifetime', base: BIKE_SHOT_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Sidewinder pair (ProjectileEffect pool slots 0 and 1, slot = pool + 0x18 + 0xd8 n),
+  // read through the pool pointer so both engines report zeros before the pool exists:
+  // angle +0xca and direction +0xd0 that ProjectileEffect_InitDirectionalSprite sets (0x20/-1,
+  // 0xe0/+1), and the timer +0xd4, velocity +0xb0/+0xb8 and position z +0xa8 that
+  // ProjectileEffect_UpdateRotatingFlight turns along the curve each frame.
+  'coffin-bike-sidewinder-v1': [
+    scene,
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Angle`, chain: [BIKE_SHOT_POOL, at + 0xca], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Direction`, chain: [BIKE_SHOT_POOL, at + 0xd0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}VelocityZ`, chain: [BIKE_SHOT_POOL, at + 0xb8], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}PositionZ`, chain: [BIKE_SHOT_POOL, at + 0xa8], bytes: 4, read: 'readInt32LE' },
+    ]),
+    { name: 'slot0Lifetime', chain: [BIKE_SHOT_POOL, 0x18 + 0xc8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot0Timer', chain: [BIKE_SHOT_POOL, 0x18 + 0xd4], bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0VelocityX', chain: [BIKE_SHOT_POOL, 0x18 + 0xb0], bytes: 4, read: 'readInt32LE' },
+  ],
   'coffin-bike-mine-v1': [
     scene,
     { name: 'slot0Callback', base: BIKE_MINE_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
@@ -333,6 +353,48 @@ export const sceneObservers = {
     { name: 'slot0Callback', base: BIKE_SPREAD_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
     { name: 'slot0Lifetime', base: BIKE_SPREAD_POOL, offset: 0xe4, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Mine pool (ParticleBurstManager: six BurstEntry at +0x18, stride 0xd8, frame +0x528), read
+  // through the pool pointer so both engines report zeros before the pool exists. Entry 0: update
+  // +0, collider callback +0x40, sprite flags +0x60, fall velocity +0xb4, y offset +0xc0, duration
+  // +0xc8, active/entered +0xca/+0xcb, key +0xcc, blink timer/state +0xce/+0xcf, blink value
+  // +0xd0. The scene debris pool (gDebrisPool 020004c4, SceneDebris stride 0x20 at +0x18:
+  // active +0x19, timer +0x14) receives the scatter burst. The rider's ActorStats sit at
+  // 0200af1c in this save's ride: value +0x58 and ability.remaining +0x314+0x16.
+  'coffin-bike-mine-v2': [
+    scene,
+    ...[['entry0Update', 0x18, 4], ['entry0ColliderCallback', 0x58, 4], ['entry0Flags', 0x78, 4],
+      ['entry0FallVelocity', 0xcc, -4], ['entry0YOffset', 0xd8, -4], ['entry0Duration', 0xe0, 2],
+      ['entry0Active', 0xe2, 1], ['entry0Entered', 0xe3, 1], ['entry0Id', 0xe4, 2],
+      ['entry0Timer', 0xe6, 1], ['entry0State', 0xe7, 1], ['entry0Blink', 0xe8, 4],
+      ['entry1Update', 0xf0, 4], ['entry1Id', 0x1bc, 2], ['entry2Flags', 0x228, 4], ['frame', 0x528, 4],
+    ].map(([name, at, size]) => ({ name, chain: [BIKE_MINE_POOL, at], bytes: Math.abs(size),
+      read: size < 0 ? 'readInt32LE' : { 1: 'readUInt8', 2: 'readUInt16LE', 4: 'readUInt32LE' }[size] })),
+    ...[['debris0Active', 0x31, 1], ['debris2Active', 0x71, 1], ['debris3Active', 0x91, 1], ['debris0Timer', 0x2c, 4]]
+      .map(([name, at, size]) => ({ name, chain: [DEBRIS_POOL, at], bytes: size,
+        read: size === 1 ? 'readUInt8' : 'readUInt32LE' })),
+    { name: 'riderValue', at: 0x0200af74, bytes: 2, read: 'readInt16LE' },
+    { name: 'abilityRemaining', at: 0x0200b244, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // The Spread pair pool (FollowingSpriteManager: entries at +0x18, stride 0xdc, frame +0x1d0),
+  // read through the pool pointer so both engines report zeros before the pool exists. Entry 0:
+  // update +0, collider callback +0x40, sprite flags +0x60, position x +0xa4, duration +0xcc,
+  // active/entered +0xce/+0xcf, key +0xd0; through its anchor (+0xa0, the rider's
+  // ActorStats.position) the anchor x and ActorStats.value (position + 0x48).
+  'coffin-bike-spread-v2': [
+    scene,
+    { name: 'entry0Update', chain: [BIKE_SPREAD_POOL, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0Flags', chain: [BIKE_SPREAD_POOL, 0x78], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0Active', chain: [BIKE_SPREAD_POOL, 0xe6], bytes: 1, read: 'readUInt8' },
+    { name: 'entry0Entered', chain: [BIKE_SPREAD_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
+    { name: 'entry0Duration', chain: [BIKE_SPREAD_POOL, 0xe4], bytes: 2, read: 'readUInt16LE' },
+    { name: 'entry0Id', chain: [BIKE_SPREAD_POOL, 0xe8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'entry0ColliderCallback', chain: [BIKE_SPREAD_POOL, 0x58], bytes: 4, read: 'readUInt32LE' },
+    { name: 'entry0PositionX', chain: [BIKE_SPREAD_POOL, 0xbc], bytes: 4, read: 'readInt32LE' },
+    { name: 'entry0AnchorX', chain: [BIKE_SPREAD_POOL, 0xb8, 0], bytes: 4, read: 'readInt32LE' },
+    { name: 'riderValue', chain: [BIKE_SPREAD_POOL, 0xb8, 0x48], bytes: 2, read: 'readInt16LE' },
+    { name: 'entry1Flags', chain: [BIKE_SPREAD_POOL, 0x154], bytes: 4, read: 'readUInt32LE' },
+    { name: 'frame', chain: [BIKE_SPREAD_POOL, 0x1d0], bytes: 4, read: 'readUInt32LE' },
+  ],
   // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
   // ScreenPhase_DampenMotion when a bike shot reaches the head.
   'vanargand-head-hit-v1': [
@@ -340,6 +402,33 @@ export const sceneObservers = {
     { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
     { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
     { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+  ],
+  // Fairy Tail: the head contact fields above, the shot pair in ProjectileEffect pool slots 0 and 1
+  // (through the pool pointer: callback +0, collider callback +0x40, x velocity +0xb0, speed +0xc4,
+  // lifetime +0xc8, active +0xcf, direction +0xd0, timer +0xd4; slot = pool + 0x18 + 0xd8 n) and
+  // the projectile motes (gParticleManager 020001dc, NativeParticle entries at +0x720, stride
+  // 0x1c: x +0, state +0x12, index +0x13, timer +0x14, active +0x18).
+  'coffin-bike-fairy-tail-v1': [
+    scene,
+    { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
+    { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}ColliderCallback`, chain: [BIKE_SHOT_POOL, at + 0x40], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}VelocityX`, chain: [BIKE_SHOT_POOL, at + 0xb0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Speed`, chain: [BIKE_SHOT_POOL, at + 0xc4], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Lifetime`, chain: [BIKE_SHOT_POOL, at + 0xc8], bytes: 2, read: 'readUInt16LE' },
+      { name: `${slot}Active`, chain: [BIKE_SHOT_POOL, at + 0xcf], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Direction`, chain: [BIKE_SHOT_POOL, at + 0xd0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Timer`, chain: [BIKE_SHOT_POOL, at + 0xd4], bytes: 4, read: 'readUInt32LE' },
+    ]),
+    { name: 'mote0X', chain: [PARTICLE_MANAGER, 0x720], bytes: 2, read: 'readInt16LE' },
+    { name: 'mote0State', chain: [PARTICLE_MANAGER, 0x732], bytes: 1, read: 'readUInt8' },
+    { name: 'mote0Index', chain: [PARTICLE_MANAGER, 0x733], bytes: 1, read: 'readInt8' },
+    { name: 'mote0Timer', chain: [PARTICLE_MANAGER, 0x734], bytes: 2, read: 'readUInt16LE' },
+    { name: 'mote0Active', chain: [PARTICLE_MANAGER, 0x738], bytes: 4, read: 'readUInt32LE' },
+    { name: 'mote7Active', chain: [PARTICLE_MANAGER, 0x720 + 7 * 0x1c + 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
   // Staged-on-both recipes (tools/portcov/stage_recipe.py): each synthesized block stores
   // what its command returned, or what a follow-up query of the changed state returned,
