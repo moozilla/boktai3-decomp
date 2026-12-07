@@ -97,8 +97,15 @@
   "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions."
  ],
  "reachability-coffin-bike-fairy-tail": [
-  "fail",
-  "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-fairy-tail-v1, per re-review 2. Shown: ScreenPhase_DampenMotion, EffectActor_BeginHorizontalMotion, ProjectileEffect_InitColliderWithDepth, _OnColliderImpact (as the installed callback), _UpdateAcceleratingTrail, ProjectileMote_CreateWithFlag/_CreateBatch/_AllocateEntry/_UpdateAnimatedMotion/_ReleaseEntry, EffectPool_CreateManager/_InitManager/_UpdateEntries. Not shown: ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and sequence loads, no checked effect), and SpriteEffect_RemoveWithBurst (only the callback hand-over and the slot going inactive are sampled, which a removal without the burst also gives; withheld whole since the burst is its distinguishing half).",
+  {
+   "notShown": [
+    "ProjectileEffect_InitUnsequencedSprite",
+    "ProjectileMote_LoadResources",
+    "SpriteEffect_RemoveWithBurst"
+   ]
+  }
  ],
  "reachability-coffin-bike-mine": [
   "pass",

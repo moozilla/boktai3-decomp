@@ -203,10 +203,20 @@
      "blob": "f766a632bbef0c2e338c0c14e1629563a7262cc6",
      "content": "6df912647b0ccb93ea040457676d9d42cc363d6bf426784a014f2ee9cfd499da",
      "reason": "Re-review 2026-12-07 (wk-rereview): vanargand-head-hit-v1 shows only that something hit the head (ScreenPhase_DampenMotion: contact 30, slowdown 10). It does not identify the projectile, and the other 15 functions it alone credits (ProjectileMote_*, EffectPool_*, SpriteEffect_RemoveWithBurst, ProjectileEffect_UpdateAcceleratingTrail, EffectActor_BeginHorizontalMotion, ...) leave no checked effect: no motes, pool or burst would still pass."
+    },
+    {
+     "blob": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",
+     "content": "c2d4e7601b76f89fefe5f1b7de7ce0e9a20615d748094205fb40e1425d0a19b8",
+     "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail."
     }
    ],
-   "reason": "Re-review 2 2026-12-07 (wk-rereview2): coffin-bike-fairy-tail-v1 shows the shot pair, acceleration, motes and impact removal, but ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and script sequence loads) leave no checked effect, as the worker's note admits, and the burst debris of SpriteEffect_RemoveWithBurst is not sampled (only the callback hand-over and the slot going inactive, which a removal without burst also gives). No per-function credit, so fail.",
-   "verdict": "fail"
+   "notShown": [
+    "ProjectileEffect_InitUnsequencedSprite",
+    "ProjectileMote_LoadResources",
+    "SpriteEffect_RemoveWithBurst"
+   ],
+   "reason": "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-fairy-tail-v1, per re-review 2. Shown: ScreenPhase_DampenMotion, EffectActor_BeginHorizontalMotion, ProjectileEffect_InitColliderWithDepth, _OnColliderImpact (as the installed callback), _UpdateAcceleratingTrail, ProjectileMote_CreateWithFlag/_CreateBatch/_AllocateEntry/_UpdateAnimatedMotion/_ReleaseEntry, EffectPool_CreateManager/_InitManager/_UpdateEntries. Not shown: ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and sequence loads, no checked effect), and SpriteEffect_RemoveWithBurst (only the callback hand-over and the slot going inactive are sampled, which a removal without the burst also gives; withheld whole since the burst is its distinguishing half).",
+   "verdict": "pass"
   },
   "reachability-coffin-bike-mine": {
    "blob": "72aa93109b2d5d76a50017b151c31d62bf65bcd5",
