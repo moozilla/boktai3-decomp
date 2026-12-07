@@ -87,10 +87,10 @@
    "verdict": "pass"
   },
   "lane9-gun-equipment-sort": {
-   "blob": "5c0abb096dfe3f9166ed7d7a361d443e1a9ed090",
-   "content": "e0f85c47b2f2b85b383c65a82d0c47812be90ff43f4462cfbf378258d34e3864",
-   "reason": "hudSelection goes 9 to 0 after Sort; the sorted order (SolarFruit_SortInventorySlots) is not checked.",
-   "verdict": "weak"
+   "blob": "1f5e56b08991f91ad5e5cef72bee14fa32a98d0c",
+   "content": "72b21abe7bcb22385f63771f84235bdbeece126754123dd23b7e00453c58b234",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now gun-equipment-v1 (GameState frame, quick-frame and lens slots). At 2000 the frame in slot 1 has moved to slot 6 (frames01 0x00030001 to 0x00000001, frames67 0 to 3) and the quick-frame references are remapped (0,1,3,4 to 0,3,4,6): SolarFruit_SwapInventorySlots, reached through SceneHud_UpdateActionTransferSelection/FinishActionTransfer, swaps the slots and rewrites the auxiliary list. At 2123, after Sort is confirmed (MotionSequence_ConfirmReset calls GameState_SortUnlockEntries(0) and SolarFruit_SortInventorySlots(0)), the frames are compacted back (slot 6 empty), the quick frames follow, the lenses go from 2,5,3,-1 to 2,3,5,-1 and the active lens slot changes 3 to 2. A no-op swap leaves the 1399 values at 2000; a no-op sort leaves frame 3 in slot 6 and the lens order. These are the sole-witness functions in the ledger (plus SceneHud_UpdateActionChoice/LoadActionMotion, the menu steps that lead there).",
+   "verdict": "pass"
   },
   "lane9-link-local": {
    "blob": "365fe8b5cc8077b53f76872d123ac73adf9cfa66",
