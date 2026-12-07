@@ -110,6 +110,19 @@ class Catalog(unittest.TestCase):
 }
 """
         self.assertNotIn("separate", {n for n, _, _ in shapes.rewrites(src, "F", 4)})
+        # a value that flows past its block to a conditional reassignment is not separable
+        cond = """int F(int m)
+{
+    int day;
+    {
+        day = 0;
+    }
+    if (m < 3)
+        day = 1;
+    return day;
+}
+"""
+        self.assertNotIn("separate", {n for n, _, _ in shapes.rewrites(cond, "F", 5)})
 
     def test_else_writes_the_tail_in_both_arms_of_an_if_without_else(self):
         src = """int F(int d, int o, int m)

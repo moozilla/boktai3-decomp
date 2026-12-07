@@ -358,6 +358,10 @@ def r_separate(text, s, e, ctx):
         nxt = re.search(r"(?<![\w.>])" + re.escape(x) + r"\b", after)
         if nxt and not re.match(re.escape(x) + r"\s*=(?!=)", after[nxt.start():]):
             return
+        # ... and that next assignment must run on every path: no branch, loop or block between
+        if nxt and re.search(r"\b(if|else|while|for|switch|case|default|do|goto|return|break|continue)\b|[{}]",
+                             after[1:nxt.start()]):
+            return
     # x must not be set in the region by ++/--/OP= (then it is not one value)
     if re.search(r"(?<![\w.>])" + re.escape(x) + r"\s*(?:\+\+|--|(?:<<|>>|[-+*/%&|^])=)|(?:\+\+|--)\s*" + re.escape(x)
                  + r"\b", code[e:region_end]):
