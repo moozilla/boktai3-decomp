@@ -31,6 +31,8 @@ HARNESS = Path('build/emu/harness')
 FIXTURES = Path('port/tests/verify-movies.json')
 STOP = Path('build/STOP')
 PROJECTION = 'portcov-v3'
+# The power-on continuous playthrough (tools/pilot/continuous.mjs).
+CONTINUOUS = 'auto/pilot-continuous'
 # Targeted outcome observers (tools/portcov/conformance/) by recipe field.
 CONFORMANCE = {
     'armorApproachV1': 'armor-approach', 'armorLocomotionV1': 'armor-locomotion',
@@ -728,6 +730,10 @@ def calculate(functions, measurements, block_map, trace_entries):
     by_trace = {entry['trace']: entry for entry in trace_entries}
     entered, replacements = defaultdict(list), defaultdict(list)
     shortest = {'ordinary': {}, 'staged': {}, 'projection': {}}
+    # Ordinary credit by where the play started: the battery class of every crediting
+    # recipe (README "What a bank battery is"), and the power-on continuous playthrough.
+    batteries = defaultdict(set)
+    continuous = set()
     union = 0
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
@@ -748,6 +754,10 @@ def calculate(functions, measurements, block_map, trace_entries):
             elif address in functions:
                 entered[address].append(name)
                 if address in shared and first <= through:
+                    if credit and kind == 'ordinary':
+                        batteries[address].add(data.get('battery'))
+                        if name == CONTINUOUS:
+                            continuous.add(address)
                     candidate = (through, name)
                     # The ordinary and staged unions are computed independently.
                     target = shortest[kind] if credit else shortest['projection']
@@ -766,7 +776,8 @@ def calculate(functions, measurements, block_map, trace_entries):
     agreed = {address: f'{name}@{through}' for address, (through, name) in witnesses.items()}
     evidence = {'ordinary': set(shortest['ordinary']), 'staged': set(shortest['staged']),
                 # The equality-only rule before 2026-12-06: any strict interval, reviewed or not.
-                'projection': set(witnesses) | set(shortest['projection'])}
+                'projection': set(witnesses) | set(shortest['projection']),
+                'batteries': dict(batteries), 'continuous': continuous}
     return entered, agreed, blocks, replacements, evidence
 
 
@@ -808,6 +819,19 @@ def evidence_table(progress, entered, evidence, previous):
     lines += ['', f'Equality alone, the rule before reviewed outcomes were required, would credit '
               f'{pct(len(projection), len(progress))}. The difference comes from strict intervals without a '
               'reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".', '']
+    batteries = evidence.get('batteries', {})
+    bank_only = {a for a in ordinary if batteries.get(a, set()) <= {'bank'}}
+    erased = {a for a in ordinary if 'erased' in batteries.get(a, set())}
+    continuous = evidence.get('continuous', set()) & ordinary
+    lines += ['Ordinary play by where it starts. A bank battery is built, not saved by the game: '
+              '`tools/assets/saves.py write_sav` copies the game-state regions of an emulator savestate '
+              'taken mid-room into a template save, stamps the script timestamp and sets the "has saved" bit '
+              '(tools/portcov/README.md, "What a bank battery is"). Whether play from a built battery is '
+              'ordinary play is an open ruling (docs/DONE.md).', '',
+              '| Ordinary evidence | Unique addresses |', '|---|---:|',
+              f'| Only from bank batteries (built saves) | {pct(len(bank_only), len(progress))} |',
+              f'| From an erased battery (power-on) | {pct(len(erased), len(progress))} |',
+              f'| From the continuous playthrough (`{CONTINUOUS}`) | {pct(len(continuous), len(progress))} |', '']
     return lines
 
 
