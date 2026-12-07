@@ -64,21 +64,32 @@ export function* grabCoffin(p, { log = () => {}, avoidCells } = {}) {
 }
 
 // Let go and stand 420-900 units away until the lock and the burst are over.
-export function* settleCoffin(p, { log = () => {}, avoidCells = new Set() } = {}) {
+export function* settleCoffin(p, { log = () => {}, avoidCells = new Set(), near = 320, horizon = 60 } = {}) {
   yield* p.wait(2);
-  const t = p.$.gTetherActor;
+  const t = p.$.gTetherActor, scene = p.scene, life = p.life;
   if (t) yield* p.lib.standClear(t, { avoidCells: [...avoidCells] });
-  const ok = yield* p.until(q => !struggling(q.observe().coffin), 700);
-  log({ settled: ok, life: p.life });
+  // Wait it out; an enemy that comes close meanwhile is dodged or fought
+  // with the lookahead (the coffin is no help now).
+  for (let i = 0; i < 80 && p.scene === scene && struggling(p.observe().coffin); i++) {
+    if (close(p, near).length) yield* clearRoom(p, { frames: 60, horizon, name: false, done: q => !close(q, near).length });
+    else yield* p.wait(10);
+  }
+  const ok = !struggling(p.observe().coffin);
+  log({ settled: ok, life: p.life, hurt: life - p.life });
   return ok;
 }
 
-// Hold on in place until the grip runs out (it reloads), then settle.
-export function* restCoffin(p, { log = () => {}, avoidCells } = {}) {
-  const c = p.observe().coffin;
+// Hold on in place until the grip runs out (it reloads), then settle. Stops
+// (still holding) when an enemy comes close or Django is hurt.
+export function* restCoffin(p, { log = () => {}, avoidCells, near = 320, horizon = 60 } = {}) {
+  const c = p.observe().coffin, life = p.life;
   log({ rest: c?.grip });
-  for (let i = 0; i < (c?.grip ?? 0) + 20 && !p.observe().coffin?.locked && p.observe().coffin?.attached; i++) yield* p.drag(0, 1);
-  return yield* settleCoffin(p, { log, avoidCells });
+  for (let i = 0; i < (c?.grip ?? 0) + 20 && !p.observe().coffin?.locked && p.observe().coffin?.attached; i++) {
+    if (close(p, near).length || p.life < life) return false;
+    yield* p.drag(0, 1);
+  }
+  if (!p.observe().coffin?.locked) return false;
+  return yield* settleCoffin(p, { log, avoidCells, near, horizon });
 }
 
 // Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
@@ -91,7 +102,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
   for (let leg = 0; leg < legs && p.scene === scene; leg++) {
     const c = p.observe().coffin;
     if (!c) return { reached: false, reason: 'no coffin' };
-    if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells: traps }); continue; }
+    if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells: traps, near, horizon }); continue; }
     if (close(p, near).length) {
       yield* p.wait(2);
       const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
@@ -103,9 +114,10 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       continue;
     }
     const need = pullFrames(p, door);
-    if (need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60 && !rested) {
+    // Rest only with no enemy within reach of the long wait (about 430 frames).
+    if (need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60 && !rested && !close(p, near + 300).length) {
       rested = true;
-      yield* restCoffin(p, { log, avoidCells: traps });
+      yield* restCoffin(p, { log, avoidCells: traps, near, horizon });
       continue;
     }
     rested = false;

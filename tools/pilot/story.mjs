@@ -202,6 +202,24 @@ export function openItems(p) {
     (!it.cond?.length || p.lib.conditionsAllow(it.cond)));
 }
 
+// The sword in hand: the equip list entry the selected slot names (slots 0-7
+// are swords; Player_RefreshActionEquipment), its equipment record's kind.
+export function inHandSword(p) {
+  const gs = p.$.gGameState;
+  if (!gs || gs.itemSlot > 7) return -1;
+  const entry = gs.inventory[gs.itemSlot];
+  return entry >= 0 ? gs.itemStorage.itemRecords.equipmentEntries[entry].kind : -1;
+}
+
+// Equip a sword from the pause menu by search (the menu's own state decides
+// what each key did), as the Autopilot's menuSearch does for items.
+export function* equipSword(p, kind) {
+  if (inHandSword(p) === kind) return true;
+  const r = yield* p.lib.menuSearch(() => inHandSword(p) === kind,
+    { max: 400, keys: ['down', 'right', 'up', 'left', 'a', 'r', 'l', 'b'], settle: 20 });
+  return r.done && inHandSword(p) === kind;
+}
+
 // Cells Django has stood near (per scene), and the open cell farthest from them.
 function mark(p, walked, scene) {
   if (!walked.has(scene)) walked.set(scene, new Set());
@@ -395,6 +413,25 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       else if (!escort && beat?.scene != null) {
         try { escort = roomInfo(beat.scene, p.story).carry.length > 0; } catch { escort = false; }
         if (escort) log({ escort: beat.scene });
+      }
+    }
+    // A sword lying in a room on the way (stage item category 6, item = the
+    // sword's kind, gGameState equipment entries): a player takes it and
+    // equips it when it is newer than the one in hand (3011's sword 1,
+    // 3187's sword 2 on the Ancient Tree route).
+    // While escorting, only before the coffin is taken up again (its own
+    // counter allows 1200 frames on the floor).
+    if (p.position && !(escort && p.observe().coffin?.attached) && !close(p, 600).length) {
+      const have = p.lib.bags().swords;
+      const sword = openItems(p).find(it => it.category === 6 && !have.includes(it.item) && !tried.has(`${scene}:sword:${it.item}`));
+      if (sword) {
+        tried.add(`${scene}:sword:${sword.item}`);
+        const r = yield* p.lib.collect(sword.x, sword.z, {});
+        log({ sword: sword.item, done: r.done, reason: r.reason, swords: p.lib.bags().swords });
+        if (p.lib.bags().swords.includes(sword.item) && sword.item > inHandSword(p))
+          log({ equipSword: sword.item, done: yield* equipSword(p, sword.item), inHand: inHandSword(p) });
+        room--;
+        continue;
       }
     }
     if (talk && !escort && !foes(p).length) {
