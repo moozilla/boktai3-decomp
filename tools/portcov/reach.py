@@ -73,7 +73,7 @@ def parse_code(path):
     last = {}                     # caller -> its last instruction line
     current = None
     awaiting = None
-    for line in path.open():
+    for line in path.read_text().splitlines(True):
         if match := START.match(line):
             awaiting = match[1]
             continue
@@ -107,14 +107,16 @@ def parse_code(path):
 
 
 class Graph:
-    def __init__(self, functions, code_path=Path('gen/code.s'), rom_path=Path('baserom.gba'), rom=None):
+    def __init__(self, functions, code_path=Path('gen/code.s'), rom_path=Path('baserom.gba'), rom=None,
+                 code_end=CODE_END, single=None):
         self.functions = functions
-        self.single_entry = single_entry(functions)
+        self.code_end = code_end
+        self.single_entry = single_entry(functions) if single is None else single
         starts, refs, falls, labels = parse_code(code_path)
         for address, fn in functions.items():
             labels.setdefault(fn.name, address)
         self.names = {**starts, **{a: f.name for a, f in functions.items()}}
-        self.starts = sorted(a for a in set(starts) | set(functions) if ROM <= a < CODE_END)
+        self.starts = sorted(a for a in set(starts) | set(functions) if ROM <= a < code_end)
         self.rom = rom if rom is not None else rom_path.read_bytes()
         self.edges = defaultdict(dict)       # caller -> {callee: kind}
         self.data_refs = defaultdict(set)    # callee -> {data word locations}
@@ -144,7 +146,7 @@ class Graph:
     def owner(self, address):
         """The function start whose body holds address (None outside code)."""
         address &= ~1
-        if not ROM <= address < CODE_END:
+        if not ROM <= address < self.code_end:
             return None
         i = bisect_right(self.starts, address) - 1
         return self.starts[i] if i >= 0 else None
@@ -163,14 +165,14 @@ class Graph:
             words = rom[offset:offset + usable].view('<u4').astype(np.uint64)
             even = words & ~np.uint64(1)
             exact = np.isin(even, starts)
-            inside = (even >= ROM) & (even < CODE_END) & (offset == 0)
+            inside = (even >= ROM) & (even < self.code_end) & (offset == 0)
             for index in np.nonzero(exact | inside)[0]:
                 location = ROM + offset + 4 * int(index)
                 value = int(even[index])
                 target = self.owner(value)
                 if target is None:
                     continue
-                holder = self.owner(location) if location < CODE_END else None
+                holder = self.owner(location) if location < self.code_end else None
                 if holder is None and value != target and target in self.single_entry:
                     continue    # a data word into the middle of a C function is no entry
                 if holder is not None and offset and holder in self.single_entry:

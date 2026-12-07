@@ -91,7 +91,7 @@ GROUPS = {
         {'SceneHud_DispatchSelectedAction': 4, 'SceneHud_FinishPageExit': 1}),
 }
 
-BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
+BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
 
 
