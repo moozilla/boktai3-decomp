@@ -145,7 +145,9 @@ exports.standClear = function* (coffin, opts = {}) {
   const grid = exports.grid();
   if (!grid) return;
   const { x, z } = coffin.position, p = $.gPlayers[0].position;
-  const bad = new Set([...exports.floorTrapCells(), ...exports.sceneSpikes().filter((s) => s.visible && s.mode === 2).map((s) => s.cell.join(','))]);
+  // opts.avoidCells: more cells to keep off ("x,z"; the pilot's drop switches).
+  const bad = new Set([...exports.floorTrapCells(), ...(opts.avoidCells || []),
+    ...exports.sceneSpikes().filter((s) => s.visible && s.mode === 2).map((s) => s.cell.join(','))]);
   const here = exports.cellOf(p.x, p.z);
   // Never toward a door: standing in its box would leave the coffin behind.
   for (const b of exports.boxes()) if (/^CD/.test(b.name) || (opts.avoid || []).includes(b.name))
@@ -159,7 +161,8 @@ exports.standClear = function* (coffin, opts = {}) {
   if (!cells.length) return;
   const { c } = cells[0];
   const doors = exports.boxes().filter((b) => /^CD/.test(b.name)).map((b) => b.name);
-  yield* exports.navigate([c.x * 256 + 128, c.z * 256 + 128], { ...opts, avoid: [...(opts.avoid || []), ...doors], noPush: holding(), noBreak: holding(), frames: 240, stopIf: undefined });
+  yield* exports.navigate([c.x * 256 + 128, c.z * 256 + 128], { ...opts, avoid: [...(opts.avoid || []), ...doors],
+    avoidCells: [...bad], noPush: holding(), noBreak: holding(), frames: 240, stopIf: undefined });
 };
 
 // Push blocks (PuzzleBlock planning) until the door box is reachable, on foot.
