@@ -323,6 +323,24 @@ export const sceneObservers = {
     { name: 'slot1Callback', base: BIKE_SHOT_POOL, offset: 0xf0, bytes: 4, read: 'readUInt32LE' },
     { name: 'slot0Lifetime', base: BIKE_SHOT_POOL, offset: 0xe0, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Sidewinder pair (ProjectileEffect pool slots 0 and 1, slot = pool + 0x18 + 0xd8 n),
+  // read through the pool pointer so both engines report zeros before the pool exists:
+  // angle +0xca and direction +0xd0 that ProjectileEffect_InitDirectionalSprite sets (0x20/-1,
+  // 0xe0/+1), and the timer +0xd4, velocity +0xb0/+0xb8 and position z +0xa8 that
+  // ProjectileEffect_UpdateRotatingFlight turns along the curve each frame.
+  'coffin-bike-sidewinder-v1': [
+    scene,
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Angle`, chain: [BIKE_SHOT_POOL, at + 0xca], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Direction`, chain: [BIKE_SHOT_POOL, at + 0xd0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}VelocityZ`, chain: [BIKE_SHOT_POOL, at + 0xb8], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}PositionZ`, chain: [BIKE_SHOT_POOL, at + 0xa8], bytes: 4, read: 'readInt32LE' },
+    ]),
+    { name: 'slot0Lifetime', chain: [BIKE_SHOT_POOL, 0x18 + 0xc8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot0Timer', chain: [BIKE_SHOT_POOL, 0x18 + 0xd4], bytes: 4, read: 'readUInt32LE' },
+    { name: 'slot0VelocityX', chain: [BIKE_SHOT_POOL, 0x18 + 0xb0], bytes: 4, read: 'readInt32LE' },
+  ],
   'coffin-bike-mine-v1': [
     scene,
     { name: 'slot0Callback', base: BIKE_MINE_POOL, offset: 0x18, bytes: 4, read: 'readUInt32LE' },
