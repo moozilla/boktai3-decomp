@@ -1,0 +1,138 @@
+import { clearRoom, close, guardedNavigate } from '../story.mjs';
+import { trapCells } from '../room.mjs';
+import { crossDropSwitch, trapToCross } from './drop-switch.mjs';
+
+// Carry (pull) a coffin to a door, as a player does: hold A the whole way.
+//
+// Read from the game (src/objects/coffin/tether_actor.c,
+// src/player/interaction/Player_UpdateTetherMovement.c):
+// * Pulling is player tether mode 6 while A is held; the coffin follows
+//   (TetherActor_SelectNextState: state 1 only while gPlayers[0].tetherMode
+//   is 6). Releasing A, or any hit that knocks Django back (mode 29), drops
+//   it. The story-57 attempt "came loose on the drop" in 3232: the trace showed
+//   mode 29 and 12 damage from the patrol at the foot of the slope, not the
+//   slope itself.
+// * The grip (secondaryValue, kind table x 60 = 600 frames here) runs down
+//   one a frame while pulling (TetherActor_UpdateSecondaryLock), moving or
+//   not. At 0 it reloads to full and the coffin locks: 128 frames of shaking
+//   (TetherActor_UpdateLockedShake), then the recovery state 2 for 300 frames
+//   (recoveryDuration), the first 236 with a damaging burst collider 256 then
+//   128 units wide round the coffin (TetherActor_UpdateRecoveryState). So a
+//   rest costs about 430 frames and must be waited out well away.
+// * Left alone (state 0) the coffin's own counter (currentValue, kind x 120 =
+//   1200) runs down once it has been moved more than 256 units from its
+//   starting point; at 0 it crawls off on its own (TetherActor_
+//   SelectInteractionState, states 3/4). Fights with the coffin down must be
+//   short.
+//
+// Tactic: a guarded drag (the walk lookahead with A held): a trial that would
+// be hit stops the drag; then let go, fight what is close with the lookahead,
+// grab it again and go on. Before a leg whose route needs more grip than is
+// left, rest: hold on in place until it locks, let go, stand clear until it
+// settles, grab again with a full grip. Floor switches that drop a rock
+// (room.py TRAP, 3199) are kept off by every move; one that closes the only
+// way is crossed from its edge with the coffin in tow (drop-switch.mjs).
+
+const struggling = c => Boolean(c && (c.locked || c.mode === 2));
+const FRAMES_PER_CELL = 52;  // measured: about 5 units a frame pulling in 3232
+
+// Frames of pulling to the door box along the planned path (cells x 52).
+export function pullFrames(p, door) {
+  const grid = p.lib.grid(), box = p.lib.boxes().find(b => b.name === door), at = p.position;
+  if (!grid || !box || !at) return null;
+  const goals = new Set();
+  for (let cz = box.z0 >> 8; cz <= (box.z1 - 1) >> 8; cz++)
+    for (let cx = box.x0 >> 8; cx <= (box.x1 - 1) >> 8; cx++) goals.add(`${cx},${cz}`);
+  const path = p.lib.findPath(grid, [at.x >> 8, at.z >> 8], goals, new Set());
+  return path ? path.length * FRAMES_PER_CELL : null;
+}
+
+// Take hold: stand beside it, face it, press A (each side in turn).
+export function* grabCoffin(p, { log = () => {}, avoidCells } = {}) {
+  for (const [dx, dz] of [[0, 110], [0, -110], [110, 0], [-110, 0]]) {
+    if (p.observe().coffin?.attached) break;
+    const c = p.observe().coffin;
+    if (!c || struggling(c)) break;
+    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600, ...(avoidCells?.size ? { avoidCells } : {}) });
+    if (!r.reached) continue;
+    yield* p.face(c);
+    yield* p.drag(0, 3);
+  }
+  const attached = Boolean(p.observe().coffin?.attached);
+  log({ grab: attached, at: p.position && [p.position.x, p.position.z], coffin: p.observe().coffin && [p.observe().coffin.x, p.observe().coffin.z] });
+  return attached;
+}
+
+// Let go and stand 420-900 units away until the lock and the burst are over.
+export function* settleCoffin(p, { log = () => {}, avoidCells = new Set() } = {}) {
+  yield* p.wait(2);
+  const t = p.$.gTetherActor;
+  if (t) yield* p.lib.standClear(t, { avoidCells: [...avoidCells] });
+  const ok = yield* p.until(q => !struggling(q.observe().coffin), 700);
+  log({ settled: ok, life: p.life });
+  return ok;
+}
+
+// Hold on in place until the grip runs out (it reloads), then settle.
+export function* restCoffin(p, { log = () => {}, avoidCells } = {}) {
+  const c = p.observe().coffin;
+  log({ rest: c?.grip });
+  for (let i = 0; i < (c?.grip ?? 0) + 20 && !p.observe().coffin?.locked && p.observe().coffin?.attached; i++) yield* p.drag(0, 1);
+  return yield* settleCoffin(p, { log, avoidCells });
+}
+
+// Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
+export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 16 } = {}) {
+  const scene = p.scene;
+  let rested = false;
+  let traps;
+  try { traps = trapCells(scene, p.story); } catch { traps = new Set(); }
+  const avoid = traps.size ? { avoidCells: traps } : {};
+  for (let leg = 0; leg < legs && p.scene === scene; leg++) {
+    const c = p.observe().coffin;
+    if (!c) return { reached: false, reason: 'no coffin' };
+    if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells: traps }); continue; }
+    if (close(p, near).length) {
+      yield* p.wait(2);
+      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 120).length });
+      log({ carryFight: ok, life: p.life, coffin: p.observe().coffin?.life });
+      continue;
+    }
+    if (!c.attached) {
+      if (!(yield* grabCoffin(p, { log, avoidCells: traps }))) return { reached: false, reason: 'no grab' };
+      continue;
+    }
+    const need = pullFrames(p, door);
+    if (need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60 && !rested) {
+      rested = true;
+      yield* restCoffin(p, { log, avoidCells: traps });
+      continue;
+    }
+    rested = false;
+    // A rock switch on the only way to the door: cross it from its edge.
+    if (traps.size) {
+      const box = p.lib.boxes().find(b => b.name === door), goals = new Set();
+      if (box) for (let cz = box.z0 >> 8; cz <= (box.z1 - 1) >> 8; cz++) for (let cx = box.x0 >> 8; cx <= (box.x1 - 1) >> 8; cx++) goals.add(`${cx},${cz}`);
+      const live = new Map(p.lib.floorSwitches().map(s => [`${s.x >> 8},${s.z >> 8}`, s]).filter(([k]) => traps.has(k)));
+      const cross = box && trapToCross(p, live, goals);
+      if (cross) {
+        const r = yield* crossDropSwitch(p, cross, { avoidCells: traps, log, drag: true });
+        log({ carryCrossed: cross.cell, ...r, life: p.life, attached: p.observe().coffin?.attached });
+        traps.delete(cross.cell);
+        if (!r.done) continue;
+      }
+    }
+    const r = yield* guardedNavigate(p, door, { frames: 2400, ...avoid, stopIf: () => !p.observe().coffin?.attached ||
+      struggling(p.observe().coffin) || close(p, near).length > 0 }, { horizon, move: (t, o) => p.dragTo(t, o) });
+    log({ drag: door, reason: r.reason, scene: p.scene, life: p.life, coffin: p.observe().coffin && { grip: p.observe().coffin.grip, life: p.observe().coffin.life } });
+    if (r.reached || p.scene !== scene) return { reached: true, reason: r.reason };
+    if (r.reason === 'danger') {
+      // A trial was hit: let go and let the lookahead dodge and fight for a
+      // while (as advance does for a guarded walk), then pull on.
+      yield* p.wait(2);
+      yield* clearRoom(p, { frames: 90, horizon, name: false, done: () => false });
+      log({ carryFight: true, danger: true, life: p.life, foes: close(p, near + 300).map(e => [e.kind, Math.round(e.x), Math.round(e.z)]) });
+    }
+  }
+  return { reached: p.scene !== scene, reason: p.scene !== scene ? 'scene' : 'legs' };
+}

@@ -12,17 +12,20 @@ import { routeDistances, storyEntrances } from '../autopilot/route-entrances.mjs
 import { lookaheadFight } from './tactics/lookahead.mjs';
 import { lureOntoSwitch } from './tactics/switch-lure.mjs';
 import { latchShutter } from './tactics/switch-latch.mjs';
-import { trapCells } from './room.mjs';
+import { roomInfo, trapCells } from './room.mjs';
+import { carryTo } from './tactics/carry.mjs';
 import { trapToCross, crossDropSwitch } from './tactics/drop-switch.mjs';
 import { toward } from './pilot.mjs';
 
 const python = fs.existsSync(path.join(root, 'build/venv/bin/python')) ? path.join(root, 'build/venv/bin/python') : 'python3';
 function generated(file, args) {
   const out = path.join(root, file);
-  if (!fs.existsSync(out)) {
+  // Regenerated when the generator script is newer than the output.
+  const stale = !fs.existsSync(out) || fs.statSync(path.join(root, args[0])).mtimeMs > fs.statSync(out).mtimeMs;
+  if (stale) {
     const r = spawnSync(python, args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
     if (r.status !== 0) throw new Error(`Could not generate ${file}: ${r.stderr}`);
-    if (r.stdout && !fs.existsSync(out)) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, r.stdout); }
+    if (r.stdout && (!fs.existsSync(out) || fs.statSync(out).mtimeMs < Date.now() - 5000)) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, r.stdout); }
   }
   return JSON.parse(fs.readFileSync(out, 'utf8'));
 }
@@ -59,10 +62,20 @@ export const nextBankBeat = story => BANK.find(b => b.story > story);
 
 // The next story value and the scene whose script sets it, as in the
 // Autopilot (story.py setters; else a first-visit entrance gated on it).
-export function nextBeat(story) {
+// A setter in a shared procedure (story 56: the onfinish of cutscene 28) has
+// no scene of its own; story.py lists the scenes whose scripts reach it
+// (`via`), and the one nearest `from` (fewest door hops) is the goal, so the
+// walk does not wander.
+export function nextBeat(story, from = null) {
   const beat = STORY.find(e => e.value > story);
   const setter = beat?.setters.find(e => e.scene !== null && stageIndex.has(e.scene));
   if (setter) return { value: beat.value, scene: setter.scene };
+  const via = [...new Set((beat?.setters ?? []).flatMap(e => e.via ?? []))].filter(s => stageIndex.has(s));
+  if (via.length) {
+    const hops = s => s === from ? 0 : from === null ? 0 : routeDistances(STAGES, s, new Set()).get(from) ?? Infinity;
+    const scene = via.map(s => [s, hops(s)]).sort((a, b) => a[1] - b[1])[0][0];
+    return { value: beat.value, scene, via };
+  }
   const threshold = beat && `progress<${beat.value}`;
   for (const st of beat ? STAGES : []) for (const door of st.doors)
     if (stageIndex.has(door.scene) && door.cond?.some(c => c.replace(/[()\s]/g, '') === threshold))
@@ -160,21 +173,25 @@ export function* clearRoom(p, { frames = 3600, horizon = 50, name = null, done =
 // skeleton's lunge or bone burst reaches from beyond the stop radius). With no
 // enemies in the room it is the plain navigator.
 const roomDamage = p => p.summary().rooms.reduce((t, r) => t + r.damage, 0);
-export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12 } = {}) {
+// `move` walks (default p.navigate; tactics/carry.mjs passes p.dragTo).
+export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, move = (t, o) => p.navigate(t, o) } = {}) {
   const budget = options.frames ?? 2400, start = p.frame, scene = p.scene;
   for (;;) {
     const left = budget - (p.frame - start);
-    if (!foes(p).length || !p.metrics || left <= 0) return yield* p.navigate(box, { ...options, frames: Math.max(left, 1) });
+    if (!foes(p).length || !p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
     p.checkpoint('walk-guard');
     const before = roomDamage(p);
     // The trial stops at the door: a trial that crosses a transition would
     // leave the navigator's per-scene state behind when it is rewound.
-    yield* p.navigate(box, { ...options, frames: Math.min(horizon, left), stopIf: () => p.scene !== scene || !p.position });
+    // lib.navigate checks its frame budget only between path legs, so the
+    // trial's length is held by stopIf.
+    const t0 = p.frame, span = Math.min(horizon, left);
+    yield* move(box, { ...options, frames: span, stopIf: () => p.scene !== scene || !p.position || p.frame - t0 >= span });
     const hurt = roomDamage(p) - before;
     p.rewind('walk-guard');
     if (hurt > 0) return { reached: false, reason: 'danger' };
     let n = 0;
-    const r = yield* p.navigate(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
+    const r = yield* move(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
     if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
   }
 }
@@ -272,6 +289,10 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
   // change.
   const owned = () => { const b = p.lib.bags(); return JSON.stringify([b.lenses, b.swords, b.frames, b.accessories, b.valuables]); };
   let explore = false, bagsAt = owned();
+  // Escorting a coffin (tactics/carry.mjs): once it is pulled, or when the next
+  // beat's room tests the saved tether mode (room.py `carry`), every door is
+  // walked pulling it, until a room has no coffin.
+  let escort = false;
   // Sunlit scenes seen (the player's status flags 0x30), and the gun energy a
   // pending shot needs: charge in the nearest sunlit scene, then come back.
   const sunny = new Set();
@@ -279,7 +300,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
   for (let room = 0; room < rooms; room++) {
     if (!(yield* untilControl(p, { log }))) { log({ stop: 'no control' }); return false; }
     if (goal(p)) return true;
-    const scene = p.scene, beat = nextBeat(p.story);
+    const scene = p.scene, beat = nextBeat(p.story, p.scene);
     // A story beat opens doors: what failed before may not now.
     if (p.story !== storyAt) { storyAt = p.story; idle = 0; failed.clear(); for (const k of wrongEntrance) failed.add(k); explore = false; }
     if (owned() !== bagsAt) {
@@ -367,7 +388,16 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     if (!p.metrics && p.position) p.beginSegment();
     // People: talk to each once (a town's facilities record the first
     // conversation; the first San Miguel tour needs ten of them).
-    if (talk && !foes(p).length) {
+    {
+      const c = p.position && p.observe().coffin;
+      if (!c) escort = false;
+      else if (c.attached) escort = true;
+      else if (!escort && beat?.scene != null) {
+        try { escort = roomInfo(beat.scene, p.story).carry.length > 0; } catch { escort = false; }
+        if (escort) log({ escort: beat.scene });
+      }
+    }
+    if (talk && !escort && !foes(p).length) {
       // A second visit talks again: some facilities record a second
       // conversation too (proc 2301 sets r708[0x19c.4][6], which the end of
       // the first San Miguel tour also needs).
@@ -443,7 +473,7 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       }
       // Walk the room: an area trigger (a cutscene, an Otenko lesson) fires
       // on entry. Visit the open cells farthest from those walked so far.
-      const spot = !toggled && !explore && unwalked(p, walked.get(scene));
+      const spot = !toggled && !explore && !escort && unwalked(p, walked.get(scene));
       if (spot && (sweeps.get(scene) ?? 0) < 6) {
         sweeps.set(scene, (sweeps.get(scene) ?? 0) + 1);
         const story0 = p.story;
@@ -527,6 +557,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     // A walk that would be hit (guardedNavigate) stops too: then the
     // lookahead dodges and fights for a while before the walk resumes.
     let r;
+    if (escort && p.observe().coffin) {
+      r = yield* carryTo(p, door.box, { log, near: Math.max(near, 320), horizon: Math.max(horizon, 60), fightFrames: Math.min(fightFrames, 900) });
+      log({ carried: door.box, reached: r.reached, reason: r.reason, scene: p.scene, life: p.life });
+      if (!r.reached && p.scene === scene) failed.add(`${scene}:${door.box}`);
+      continue;
+    }
     // Keep off floor switches whose press drops a falling object (room.py
     // TRAP; 3199's six "Look out above!" switches) on the way to a door.
     let traps;
