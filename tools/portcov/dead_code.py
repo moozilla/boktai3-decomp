@@ -562,18 +562,29 @@ def _values(state):
     return frozenset([state[1]]) if state[0] == 'const' else state[1] if state[0] == 'consts' else None
 
 
-def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument='r1'):
+def _identity(state):
+    """'self' for the entry r0 (plus any offset), else None."""
+    return 'self' if state and state[0] == 'base' and state[1] == 'self' else None
+
+
+def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument='r1', selves=False):
     """[(function, line, 'load' | 'store', offset, width, stored constants or None)] of every access
     in `code` ({function: lines}, as _code_functions gives) that overlaps [lo, hi) from a base;
     also ('call', None, None, the constants r1 may hold or None) for every `bl` to one of `callees`, and
     ('escape', offset, None, None) for a call made while r0-r3 hold a base + an offset in range
     (the field's address handed to another function) or stored as a value. `returns` gives the
     constants r0 holds after a call to each named function; with `exits`, ('exit', None, None, the
-    constants r0 may hold) at every return. A byte loaded from the range counts as no new value."""
+    constants r0 may hold) at every return. A byte loaded from the range counts as no new value.
+
+    With `selves` (tools/portcov/kind_writers.py), r0 at entry is the base 'self' (the function's
+    first argument), every store and escape tuple gets a seventh element, the base's identity at
+    that access ('self', or None for any other or unknown base), and two more kinds are listed:
+    ('invoke', target, None, True if r0 holds 'self') for every `bl` or `b` to a function of
+    `code`, and ('literal', name, None, None) for every literal-pool load of a function's address."""
     returns = returns or {}
     out = []
     for function, lines in code.items():
-        regs = {}
+        regs = {'r0': ('base', 'self', 0)} if selves else {}
         # A label's state is the agreement of every way in: the fallthrough and each earlier
         # branch to it. A label some later instruction branches back to, or only a jump table
         # names, starts with nothing known.
@@ -608,6 +619,8 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
             parts = line.replace(',', ' ').split()
             op, args = parts[0], parts[1:]
             if re.fullmatch(r'b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?', op) and args:
+                if selves and args[0] in code:      # a tail call
+                    out.append((function, line, 'invoke', args[0], None, regs.get('r0') == ('base', 'self', 0)))
                 taken = dict(regs)
                 if compared and op in ('beq', 'bne'):    # `cmp rX, #K`: rX is K on the equal side
                     (taken if op == 'beq' else regs)[compared[0]] = ('const', compared[1])
@@ -625,6 +638,8 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
                 live = False
                 continue
             if op in ('bl', 'blx', 'bx'):
+                if selves and op == 'bl' and args and args[0] in code:
+                    out.append((function, line, 'invoke', args[0], None, regs.get('r0') == ('base', 'self', 0)))
                 if op == 'bl' and args and args[0] in callees:
                     value = regs.get(argument)
                     out.append((function, line, 'call', None, None,
@@ -632,12 +647,14 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
                 for r in ('r0', 'r1', 'r2', 'r3'):
                     value = regs.get(r)
                     if value and value[0] == 'base' and lo <= value[2] < hi:
-                        out.append((function, line, 'escape', value[2], None, None))
+                        out.append((function, line, 'escape', value[2], None, None) + ((_identity(value),) if selves else ()))
                     unknown(r)
                 if op == 'bl' and args and returns.get(args[0]) is not None:
                     regs['r0'] = ('consts', returns[args[0]])
                 continue
             if literal := re.fullmatch(r'ldr (r\d+), _[0-9A-F]{8} @ =(0x[0-9A-Fa-f]+|\w+)', line):
+                if selves and literal[2] in code:
+                    out.append((function, line, 'literal', literal[2], None, None))
                 if literal[2].startswith('0x'):
                     regs[literal[1]] = ('const', int(literal[2], 16))
                 else:
@@ -659,6 +676,7 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
                             unknown(value)
                     continue
                 b = get(base)
+                ident = _identity(b)
                 if index is None:
                     offsets = [b[-1] if b[0] == 'base' else None]
                 elif index.startswith('#'):
@@ -669,9 +687,9 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
                     if b[0] == 'base' and i[0] == 'const':
                         offsets = [b[2] + i[1]]
                     elif i[0] == 'base' and b[0] == 'const':
-                        offsets = [i[2] + b[1]]
+                        offsets, ident = [i[2] + b[1]], _identity(i)
                     elif b[0] == 'base' and i[0] == 'base':
-                        offsets = [b[2] + i[2]]       # pointer + unknown index: base offset only
+                        offsets, ident = [b[2] + i[2]], None     # pointer + unknown index: base offset only
                     else:
                         offsets = [None]
                 width = _WIDTH[kind]
@@ -679,10 +697,10 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
                     if offset is not None and offset < hi and offset + width > lo:
                         stored = regs.get(value) if kind.startswith('str') else None
                         out.append((function, line, 'store' if kind.startswith('str') else 'load', offset, width,
-                                    _values(stored) if stored else None))
+                                    _values(stored) if stored else None) + ((ident,) if selves else ()))
                 stored = regs.get(value)
                 if kind.startswith('str') and stored and stored[0] == 'base' and lo <= stored[2] < hi:
-                    out.append((function, line, 'escape', stored[2], None, None))
+                    out.append((function, line, 'escape', stored[2], None, None) + ((_identity(stored),) if selves else ()))
                 if kind.startswith('ldr'):
                     unknown(value)
                     if width == 1 and any(o is not None and lo <= o < hi for o in offsets):
@@ -1900,6 +1918,10 @@ def main():
     print(f'  walked from every assigned value and 0 (no liveness): scenes {scenes}; '
           f'{sum(len(c) for *_, c in walks)} cue 41/42 messages; walks that fail: '
           f'{[(s, f) for s, f, p, _ in walks if p]}')
+    # The monster state tables indexed by actor +0x2AA (wk-dead5): per-kind writer sets.
+    import kind_writers
+    print('\n'.join(kind_writers.summary(_code_functions(Path('gen/code.s')), rom,
+                                         {f.name: a for a, f in functions.items()})))
     rows = unused_script_rows(rom)
     closure = unreachable(functions, rom, dead, resources=resources)
     print(f'static closure: {len(closure)} functions no root reaches (tools/portcov/reach.py); '
