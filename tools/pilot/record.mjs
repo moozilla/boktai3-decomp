@@ -57,7 +57,7 @@ export function romScript(run, tick, regions, from, { resume = null, saveEnd = n
     address.toString(16) + (offset === undefined ? '' : '+' + offset.toString(16)) + ':' + size.toString(16));
   const first = resume ? resume.poll : 0;
   if (from < first) throw new Error(`Cannot compare poll ${from} from a state at poll ${first}`);
-  const lines = ['trace off', 'rtc ' + Date.parse(clock) / 1000, 'lux ' + (resume ? resume.lux : lux),
+  const lines = ['trace off', 'rtc ' + Date.parse(run.time ?? clock) / 1000, 'lux ' + (resume ? resume.lux : lux),
     'fasttick ' + tick.toString(16)];
   if (resume) lines.push('loadstate ' + path.resolve(resume.state));
   lines.push(`tickdump ticks ${from - first}:${run.readFrames.length - first} ${spec.join(',')},keyinput`);
@@ -89,7 +89,7 @@ export async function replay(run, out, { wasm, verify = true, checkpoint = null,
   // elsewhere, so a resumed replay first plays the movie to just after poll WARM_POLL.
   const warm = portResume ? run.readFrames[WARM_POLL] + 1 : 0;
   const session = await openSession({ save: path.resolve(root, run.save), movie: portResume ? run.movie.slice(0, warm) : run.movie,
-    solarLog: run.solar, solar: lux, time: clock, wasm, coverage: true, print: () => {}, lib: [],
+    solarLog: run.solar, solar: lux, time: run.time ?? clock, wasm, coverage: true, print: () => {}, lib: [],
     onBoot(g, s) {
       tick = g.addr('Input_UpdatePadStates') & ~1;
       regions = fields(g.types).concat(run.witnesses ?? []);
