@@ -8,7 +8,10 @@ what it costs. Every frame is pad input on the source port from power-on with an
 cartridge; no bank save is ever loaded. Each kept segment was replayed on the ROM (mGBA
 harness) and matched the port at every input poll.
 
-## Hand-off (current)
+## Hand-off (superseded)
+
+**The current hand-off is in [pilot-continuous_2026-12-07.md](pilot-continuous_2026-12-07.md)**
+(lane `wk-pilot-h`: the coffin escort, story 57 on). The section below is the state at story 56.
 
 * **Head:** `tools/portcov/recipes/pilot-continuous.json`, 234,631 frames from New Game with an
   erased cartridge, story 55 in 3254 (Ancient Tree, the Count beaten), no damage taken since

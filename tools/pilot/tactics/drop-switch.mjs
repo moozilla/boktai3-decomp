@@ -40,18 +40,22 @@ export function trapToCross(p, traps, goals) {
   return null;
 }
 
-export function* crossDropSwitch(p, { sw, from }, { avoidCells, log = () => {}, wait = 90 } = {}) {
+// drag: pull the coffin across (A held throughout; tactics/carry.mjs). It
+// trails about 150-220 units behind, so it enters the square while Django is
+// still on it and the switch stays pressed: one object falls, on the center.
+export function* crossDropSwitch(p, { sw, from }, { avoidCells, log = () => {}, wait = 90, drag = false } = {}) {
   const pressed = () => p.lib.floorSwitches().some(s => s.addr === sw.addr && s.pressed);
   const scene = p.scene, life = p.life;
   const start = [from[0] * 256 + 128, from[1] * 256 + 128];
-  const walk = yield* p.navigate(start, { frames: 1200, avoidCells, stopIf: pressed });
+  const walk = yield* (drag ? p.dragTo(start, { frames: 1200, avoidCells, stopIf: () => pressed() || !p.observe().coffin?.attached })
+    : p.navigate(start, { frames: 1200, avoidCells, stopIf: pressed }));
   if (p.scene !== scene || pressed()) return { done: false, why: 'approach', reason: walk.reason };
   const dir = toward(p.position, sw);
   let n = 0;
-  while (!pressed() && n < 60) { yield* p.hold(dir, 1); n++; }
+  while (!pressed() && n < 60) { yield* (drag ? p.drag(dir, 1) : p.hold(dir, 1)); n++; }
   if (!pressed()) return { done: false, why: 'no press' };
   // Stand on the edge while the object falls on the center and breaks.
-  yield* p.wait(wait);
+  yield* (drag ? p.drag(0, wait) : p.wait(wait));
   const r = { done: pressed() && p.life >= life, on: n, edge: Math.round(Math.hypot(p.position.x - sw.x, p.position.z - sw.z)), hurt: life - p.life };
   log({ dropSwitch: sw.addr, ...r });
   return r;

@@ -1,5 +1,6 @@
 import { untilControl } from '../story.mjs';
 import { takeControl } from '../tactics/count.mjs';
+import { carryTo } from '../tactics/carry.mjs';
 
 // Take a beaten Immortal's coffin out through a chain of doors.
 //
@@ -20,22 +21,6 @@ import { takeControl } from '../tactics/count.mjs';
 const doors = (process.env.DOORS ?? process.env.DOOR ?? 'CD22').split(',');
 const goal = Number(process.env.GOAL ?? 56);
 
-function* grab(p, log) {
-  for (const [dx, dz] of [[0, 110], [0, -110], [110, 0], [-110, 0]]) {
-    if (p.observe().coffin?.attached) break;
-    const c = p.observe().coffin;
-    if (!c) break;
-    const r = yield* p.navigate([c.x + dx, c.z + dz], { tolerance: 35, frames: 600 });
-    log({ grabFrom: [dx, dz], reached: r.reached, reason: r.reason });
-    if (!r.reached) continue;
-    yield* p.face(c);
-    yield* p.drag(0, 3);
-  }
-  const attached = Boolean(p.observe().coffin?.attached);
-  log({ attached, at: p.position, scene: p.scene, coffin: p.observe().coffin });
-  return attached;
-}
-
 export default {
   id: `coffin-out-${goal}`,
   title: `Take the coffin out through ${doors.join(', ')} (story ${goal})`,
@@ -48,13 +33,13 @@ export default {
     if (!p.observe().coffin) return false;
     p.caption('Take hold of the coffin');
     for (const door of doors) {
-      if (!(yield* grab(p, log))) return false;
       p.caption(`Pull it out through ${door}`);
       const scene = p.scene;
-      const r = yield* p.dragTo(door, { frames: 2400 });
-      log({ dragged: r.reason, door, from: scene, scene: p.scene, story: p.story, life: p.life, coffin: p.observe().coffin?.life });
+      const r = yield* carryTo(p, door, { log });
+      log({ carried: r.reason, door, from: scene, scene: p.scene, story: p.story, life: p.life, coffin: p.observe().coffin?.life });
       if (!(yield* takeControl(p, q => q.scene !== scene || q.story >= goal, 900))) return false;
       if (p.story >= goal) break;
+      if (p.scene === scene) return false;
     }
     return (yield* takeControl(p, q => q.story >= goal, 900)) && p.story >= goal;
   },
