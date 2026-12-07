@@ -562,13 +562,13 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         // A struck-down enemy gets up when its revival delay runs out.
         if (!foes(p).length && p.observe().enemies.some(downed)) yield* p.until(q => foes(q).length > 0, 1500);
         if (!foes(p).length) break;
-        held = yield* lureOntoSwitch(p, sw, { foes, log });
-        if (held.done) {
-          // Straight to the door while the enemy lies on the switch.
-          const go = yield* p.navigate(door.box, { frames: 900 });
-          held = { ...held, door: go.reason };
-          break;
-        }
+        // Each trial ends with the walk to the door while the enemy lies on the switch.
+        const then = function* () {
+          yield* p.navigate(door.box, { frames: 900, avoidEnemies: false });
+          return p.scene !== scene;
+        };
+        held = yield* lureOntoSwitch(p, sw, { foes, then, log });
+        if (held.done) break;
       }
       for (const sw of plates.filter(s => !s.release)) {
         const pressed = () => p.lib.floorSwitches().some(s => s.addr === sw.addr && s.pressed);

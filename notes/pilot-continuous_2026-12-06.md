@@ -19,11 +19,8 @@ harness) and matched the port at every input poll.
   ahead (a struck skeleton replies about 55 frames after the swing, past the old 50-frame
   trial), walks are trialed 60 frames ahead and turn into a fight on damage
   (`guardedNavigate`), and a downed skeleton (life 1, control 0x39) is not a foe.
-* **Open blocker:** 3141 (story 48), the door CD23 to 3148 is a shutter opened by a release
-  floor switch (0x5fc0 at 1664,1664) and shut again when it is released. Otenko: a weight
-  switch "with a cross mark..." (text 8955 to 8957). No block, crate or coffin in the room;
-  one Bok ghoul patrols. Found: the switch's option `d` (FloorSwitch_Create, +0x8E) keeps it
-  down that many ticks after the press, so a timed dash may be the answer (see below).
+* **Open blocker: 3141 (Ancient Tree, story 48 to 49), unsolved.** See "3141, the weight
+  switch" below for the room, every probe and what is ruled out.
 * **Next:** `GOAL=49 HEAL=4 NEAR=320 node tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`
   toward bank 0012 (3154, story 49, Trinity Puzzle), 0013 (3238, story 53, before the
   Count: `tools/pilot/tactics/` and `segments/lifeless-town-count.mjs` have its fight). Try
@@ -34,6 +31,67 @@ harness) and matched the port at every input poll.
 * Probe generators (not committed) lived in `build/pilot/probe/`: `room.mjs` (map, lifts,
   observe), `walk2.mjs` (navigate with a trace), `candle.mjs`, `sun.mjs`, `sensor.mjs`. Each
   plays from the head with `advance` to a scene, then reports; run with `--dry`.
+
+### 3141, the weight switch (open blocker)
+
+The story-49 setter is 3148 (cutscene 185), and the only way in at story 48 is 3141's CD23
+(1536-1792, 256-512; 3154 and 3219 are reached only through 3148). Probes are in
+`build/pilot/probe/` (not committed); each plays from the head with `advance` to 3141 and runs
+with `continuous.mjs play PROBE --dry`.
+
+* **Script** (`python3 tools/assets/gclview.py 3141 3142 3143 3144 3145 3146`): proc 3144
+  places shutter 0xa31e at CD23 and floor switch 0x5fc0 (origin 1536,256,1536, so cell (6,6);
+  `d=0 s=0 f=0`, tile 0xb0bc). Press runs proc 3145: the first time a camera event
+  (`begin_event`, pan, `SlidingDoors_ScriptActivate`, area flag 1 bit 6, about 210 frames);
+  later presses just activate. Release runs proc 3146, `SlidingDoors_ScriptDeactivate`: the
+  shutter closes again. Cutscene 183 (story 48) pans to the switch: Otenko, "A weight
+  switch... you can activate one by placing a heavy object on top of it, but for weight
+  switches with a cross mark..." (text 8955 to 8957, cut off). Proc 3143: one enemy, 0x56b
+  kind 11, a **Mummy** (text 8947 to 8951: blind, hears footsteps), patrolling
+  (1920,1152)-(1920,896)-(1408,896)-(1408,1152).
+* **Occupancy** (src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c): any scene body with
+  flags bit 1 clear inside the 256 square (0 to 32 above) holds it; a kind-0 body (Django)
+  counts unless actionMode 3. Option `d` (+0x8E) would keep it down `d` ticks after the
+  occupant leaves; here it is 0 (probe `hold`): it releases the next tick. No timed dash.
+* **Map** (probe `map`, 256-unit cells, z rows): the switch is a one-cell dead-end alcove
+  (6,6), open only to the south (6,7); (6,5) is wall. The way to the door is (6,7), along row 7
+  to column 4 or 8, up to row 4, then (6,3), (6,2), the shutter cell (6,1). About 8 cells.
+  Django on the switch opens (6,1); stepping off shuts it (probe `shut`); walking to CD23 from
+  the switch ends at z 542, in front of the shut door (probe `pile`).
+* **Bodies in the registry** (probe `k7`): Django f5eb (kind 0), the mummy 56b (kind 4), the
+  Pile Trap marker f5ec (kind 7, at 0,0: the player's Pile Trap, `PileTrap_TryPlace` drops it
+  on Django's cell) and Otenko 9cfe (kind 7, at 754,1656, from the cutscene). No block, crate,
+  coffin or roaming object.
+* **Ruled out:**
+  * A block (`holdSwitchWithBlock`): none in the room.
+  * The Pile Trap (a kind-7 body placed on Django's cell would hold any switch): not learned.
+    gGameState slots88 = [0, -1, 2, -1] (Dash, Dark Trance), and Select+L cycles 0 and 2 only
+    (probe `abil`). The Pirate Island recipe `pile-trap-4572-solar-pile` has it much later.
+  * Killing the mummy on the switch: `clearRoom` kills it with no damage in 812 frames
+    (probe `kill`), but its body moves to (0,0) at once and it did not revive in 2,400
+    frames. A dead mummy weighs nothing.
+  * Luring the mummy: it reacts to Django only within about 250 units, then throws discs
+    (10 per hit, `Ghoul_UpdateAimedDiscThrow`) or swings (5); it never followed Django to the
+    switch (probes `mummy`, `lead`; `lead` died at 2529,1133 from discs). Noise in the alcove
+    with the mummy 460 units away drew nothing (probe `decoy`). `tactics/switch-lure.mjs`
+    (lead, fight downed on the switch, then the door, all as checkpointed trials) is general
+    but has no working case; `advance` calls it only after the block tactic fails.
+* **Not yet tried:** the bank save after this point is checkpoint 0012 (3154, story 49); 0011
+  is story 45 (3095). Build them (`python3 tools/assets/saves.py bank --make`, needs
+  `../boktai3trans/saves`) and compare gGameState slots88 (+0x88), bags and area flags with
+  the head: if 0012 has a learned ability or an item the head lacks, the room wants it (and
+  its source is an earlier side room). Also check `tools/portcov/recipes/` and bank recipes
+  for one that crosses 3141 at story 48 (none found by a grep for 3141/3148: only
+  staged-registry and coffin recipes mention it), and the cross-mark tile 0xb0bc.
+* **Lead worth following first:** `SlidingDoors_ScriptDeactivate` starts lowering only a slot
+  whose variant is `SCENE_OBJ_INACTIVE` or `SCENE_OBJ_ACTIVATING`. If a shutter that finished
+  rising is in neither state, release does nothing once it is fully open. Probe `shut` held the
+  switch 400 frames (the first-press camera event runs inside that) and then walked to CD23
+  with the default enemy avoidance: "out of frames" after 1,500 frames, and Django had no
+  position at the end (dead or in a game over; the mummy's discs probably). Repeat it with the
+  mummy killed first (`clearRoom`, 0 damage) and read slot 0xa31e's variant in the 0x85e6 pool
+  before and after the release: if the shutter stays up, the room is "kill the mummy, stand
+  on the switch until the shutter is up, walk out", and `advance` needs only a longer hold.
 
 ## The driver
 
