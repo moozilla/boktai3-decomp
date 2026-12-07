@@ -1,4 +1,4 @@
-# Continuous pilot playthrough, continued (lane `claude/wk-pilot-h`)
+# Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `claude/wk-pilot-i`)
 
 Tags: #tooling #port #coverage #pilot #play #ancient-tree #coffin
 
@@ -7,7 +7,31 @@ standards, segments to story 56, rates and blockers up to there). Same rules: or
 from power-on on an erased cartridge, every kept segment replayed on the ROM and matched at
 every input poll.
 
-## Hand-off (current)
+## Hand-off (current, lane `claude/wk-pilot-i`)
+
+* **Head:** 291,426 frames from New Game, story 58, scene 3107, the Count's coffin in
+  Otenko's ring there (clock stopped), life 138 of 160. `node tools/pilot/continuous.mjs status`.
+* **Story 58 replaced.** The `story-58` segment (to 297,593, coffin in 3112 with 2,307 frames
+  of clock, unable to reach the ring) was dropped and replaced by `escort-leg-1`
+  (`LEG=1 ... play tools/pilot/continuous/escort.mjs`): 261,595 -> 291,426, 0 damage in every
+  room, no life gain, no item, ROM match from the 261,567 checkpoint. Route and why: "3177
+  cannot be crossed under the clock; 3219 can" below. Clock left at 3107's ring: 10,010.
+  The dropped segment's last max-life level-up (160 -> 170 at 276,773) is not in the new
+  timeline.
+* **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
+  life-gain accounting), and 261,595 frames (the story-57 head, before leg 1). The new head is
+  covered by the segment check only.
+* **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
+  +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
+  bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
+  None since.
+* **Lookahead search:** every escort room is played by trial (`escortRoom`): plain pull,
+  clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
+  all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
+* **Next:** `LEG=2` (3107's ring -> 3095 -> 3091 -> 3035 -> 3028 -> 3016 -> 3011's ring), then
+  `LEG=3` (-> 2984 -> 2973 -> 2969 -> 2961 -> 6201, story 59).
+
+## Hand-off of lane `claude/wk-pilot-h` (superseded)
 
 * **Head:** `tools/portcov/recipes/pilot-continuous.json`, 297,593 frames from New Game,
   story 58 in 3112 (Trinity's cutscene 19 in 3124 after the Count's coffin was pulled
