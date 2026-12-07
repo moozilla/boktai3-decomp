@@ -73,8 +73,22 @@ every input poll.
   clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
   all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
   In leg 2: 3028 (clear first) and 3016 (rush). In leg 3: 2973 and 2969 (rush).
-* **Next: story 70** (3413, cutscene 196), 71 (3422): `GOAL=70 node
-  tools/pilot/continuous.mjs play tools/pilot/continuous/beat.mjs`.
+* **Next: story 70** (3413, cutscene 196), route 3377 -> 3386 -> 3391 (CD42) -> 3395 -> 3400
+  (CD25) -> 3413. Found on the way:
+  1. `GOAL=70 beat.mjs` went 40 rooms without progress: 3391's CD42 is a **lift door**
+     (door_949 -> proc 950 wants Django at the ledge height, gs[0x32] within 255 of 5 << 8; a
+     moving platform waits in the door box at the floor, and the planner counts its cell as
+     occupied). Probe r3391c (prediction: step on with the d-pad and stand, it lifts and CD42
+     fires): confirmed, about 170 frames. `advance` now calls `rideLift` when a door walk fails.
+  2. With the lift: story 70 reached at 356,xxx but rejected on the room standard: **3400 took
+     27** (budget 20) from its bats while walking to CD25 (walkHit 27 with no foe in the guard's
+     list: the bats are not counted by `close`), 3386 took 9 in 5,613 frames of ghoul fights. Max
+     life went 170 -> 180 on the way (a level-up's points).
+  3. `CLEAR=1 GOAL=70` (prediction: clearing each room first kills 3400's bats before the walk):
+     see the latest result below the hand-off if recorded; 3386's clear alone ran over 4,000
+     frames in a danger loop.
+  The fix to aim at: let the walk guard see bats (swoop contact) in 3400, or fight them first
+  in that room only.
 
 ## The Count's purification (story 59 to 64), read from the game and probed
 
