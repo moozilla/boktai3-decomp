@@ -132,7 +132,7 @@ static uint32_t lag_target(uint32_t wait)
 #define SOLAR_HANDLER 0x08243D28u   /* Solar_OnTimerInterrupt */
 #define SOLAR_SYNCS (1u << 19)
 #define SOLAR_LUX 4096u
-#define SOLAR_NEST 4096u
+#define SOLAR_NEST (1u << 14)
 #define SOLAR_LEVELS 8u
 static const uint32_t solar_sync_functions[] = {
     0x08243C10u, /* Solar_InitTimer */
