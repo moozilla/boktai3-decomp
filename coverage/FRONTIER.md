@@ -68,7 +68,7 @@ TSV group `needs a peer or hardware / Wireless connection controller / bank/0086
 ### 5. Player · 41 candidates
 
 Player / Player. Near a save.
-`auto/tether-ring-3107-box-edge` entered `Player_Create` on both engines with agreement through poll 1,540.
+`auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Trigger `Player` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `904`, `1003`, `1682`, `3835`, `6549`, `6587`, `6615`.
@@ -304,7 +304,7 @@ TSV group `needs real play / Scene HUD / auto/axe-3998-sword-and-orbit at 0816FB
 ### 33. Vanargand · 13 candidates
 
 Bosses / Vanargand. Near a save.
-`auto/reachability-vanargand-part-contact` entered `Vanargand_Create` on both engines with agreement through poll 1,790.
+`auto/pilot-vanargand-first-break` entered `Vanargand_Create` on both engines with agreement through poll 1,496.
 Start with `bank/0001` and reach scene 6554 (Sabata's dream: Vanargand). Route `6554`.
 Trigger `Vanargand` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `6160`, `6437`, `6557`, `13052`.
@@ -363,7 +363,7 @@ TSV group `near a save / Bee / E131`.
 ### 40. Ghoul · 11 candidates
 
 Monsters / Ghoul. Near a save.
-`auto/reachability-vorn-hidden-recovery` entered `Ghoul_Create` on both engines with agreement through poll 4,287.
+`auto/pilot-white-forest-side-door` entered `Ghoul_Create` on both engines with agreement through poll 1,518.
 Start with `bank/0002` and reach scene 2698 (Opening cell / first chest tutorial). Route `2698`.
 Trigger `Ghoul` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1496`, `1497`, `1498`, `1499`, `1500`.
