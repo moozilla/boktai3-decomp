@@ -256,6 +256,16 @@ export const sceneObservers = {
     { name: 'sleepDelay', base: HUD_STATE, offset: 0xa4e, bytes: 2, read: 'readUInt16LE' },
     { name: 'pageInputCooldown', base: HUD_STATE, offset: 0x48bc, bytes: 1, read: 'readUInt8' },
   ],
+  // pause-sleep-v1 plus gSleepResumePending (IWRAM 0x03005404), which Power_EnterSleep sets after
+  // the BIOS Stop returns and SceneLifecycle_UpdateTask clears when it calls SunClock_Refresh.
+  'pause-sleep-v2': [
+    scene,
+    { name: 'hudPage', base: HUD_STATE, offset: 0x1414, bytes: 1, read: 'readUInt8' },
+    { name: 'hudPageInput', base: HUD_STATE, offset: 0xa54, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sleepDelay', base: HUD_STATE, offset: 0xa4e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'pageInputCooldown', base: HUD_STATE, offset: 0x48bc, bytes: 1, read: 'readUInt8' },
+    { name: 'sleepResumePending', at: 0x03005404, bytes: 4, read: 'readUInt32LE' },
+  ],
   // The weekday Clock_GetWeekdayFromScript writes into the script's local (0x28c) and the
   // message script the doll then shows (MessageWindow +0x1a4, a ROM address on both engines).
   'clock-doll-weekday-v1': [
@@ -315,6 +325,24 @@ export const sceneObservers = {
     { name: 'counter87C', offset: 0x87c, bytes: 2, read: 'readUInt16LE' },
     { name: 'counter538', offset: 0x538, bytes: 2, read: 'readUInt16LE' },
     { name: 'counter56A', offset: 0x56a, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // screamer-defeat-v1 plus what Screamer_HideAndDisableColliders and
+  // EnemyAttackParticle_DestroyPool write. The Screamer (list 8, Screamer_Destroy 0820CCF4): its
+  // update callback (+0x1b0), sprite flags (+0x24, bit 0 hidden) and the body and front collider
+  // flags (+0xc6, +0x11a; bit 2 disabled). gEnemyParticlePool (EWRAM 0x02000604, zeroed by
+  // DestroyPool) and the pool's live-slot mask (+0x18) through it.
+  'screamer-defeat-v2': [
+    scene,
+    { name: 'counter87C', offset: 0x87c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'counter538', offset: 0x538, bytes: 2, read: 'readUInt16LE' },
+    { name: 'counter56A', offset: 0x56a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'screamer', taskCount: [8, 0x0820ccf4], bytes: 1, read: 'readUInt8' },
+    { name: 'screamerUpdate', task: [8, 0x0820ccf4], offset: 0x1b0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'spriteFlags', task: [8, 0x0820ccf4], offset: 0x24, bytes: 4, read: 'readUInt32LE' },
+    { name: 'bodyColliderFlags', task: [8, 0x0820ccf4], offset: 0xc6, bytes: 2, read: 'readUInt16LE' },
+    { name: 'frontColliderFlags', task: [8, 0x0820ccf4], offset: 0x11a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'particlePool', at: 0x02000604, bytes: 4, read: 'readUInt32LE' },
+    { name: 'particleMask', chain: [0x02000604, 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
   // Slot callbacks are original Thumb code words on both engines.
   'coffin-bike-shot-v1': [
