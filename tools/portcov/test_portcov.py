@@ -152,12 +152,12 @@ class LedgerTests(unittest.TestCase):
                'reviewed': ['expectedOutcome']}
         case = {'status': 'pass', 'kind': 'play', 'polls': 2, 'firstTicks': [[1, 0], [2, 0]], 'battery': 'bank', 'rom': rom}
         functions = {1: SimpleNamespace(name='Fn_One'), 0x08243C10: SimpleNamespace(name='Solar_InitTimer')}
-        _, agreed, *_ = rebuild.calculate(functions, {'bare': case}, None, trace)
-        block = '\n'.join(rebuild.schedule_block(functions, {'bare': case}, agreed, trace, set()))
+        _, agreed, *_ = rebuild.calculate(functions, {'auto/bare': case}, None, trace)
+        block = '\n'.join(rebuild.schedule_block(functions, {'auto/bare': case}, agreed, trace, set()))
         self.assertIn('given the ROM\'s interrupt timing', block)
-        self.assertIn('1 credited replays carry no schedule', block)
+        self.assertIn('1 credited movie replays carry no schedule', block)
         self.assertIn('2 functions are agreed only through them: `Fn_One`, `Solar_InitTimer`', block)
-        self.assertIn('`Solar_InitTimer` (witness: bare@1, unscheduled)', block)
+        self.assertIn('`Solar_InitTimer` (witness: auto/bare@1, unscheduled)', block)
 
     def test_fail_judgment_carries_over_a_timing_only_change(self):
         judged = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}]}'

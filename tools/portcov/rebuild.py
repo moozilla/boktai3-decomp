@@ -1037,13 +1037,16 @@ def distance_block(functions, entered, evidence, frontier_tsv):
 # interrupt. Under a schedule the port's own timer-3 interrupt is not taken, so a port error
 # there is invisible to every scheduled replay (notes/audit-solar_2026-12-07.md, B5).
 TIMER_SETUP = (0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30)
+MOVIE_SETS = {'auto', 'checkpoint', 'bank'}
 
 
 def schedule_block(functions, measurements, agreed, trace_entries, scheduled):
     """What agreement means under a solar schedule, and what no schedule covers."""
     name_of = lambda a: getattr(functions.get(a), 'name', None) or f'{a:08X}'
-    unscheduled = sorted(name for name, data in measurements.items()
-                         if name not in scheduled and strict_interval(data) and uncredited(data) is None)
+    credited = [name for name, data in measurements.items() if strict_interval(data) and uncredited(data) is None]
+    # Movies can carry a schedule; testbench scenarios (actor/, staged/, menu/, example/) cannot.
+    unscheduled = sorted(name for name in credited if name not in scheduled and name.split('/', 1)[0] in MOVIE_SETS)
+    scenarios = [name for name in credited if name.split('/', 1)[0] not in MOVIE_SETS]
     lines = ['## What agreement means under a solar schedule', '',
              'A replay with a schedule (movie `solarIrqs`) runs the solar interrupt handler where the ROM '
              'ran it, and no port timer-3 interrupt. Its agreement means: given the ROM\'s interrupt timing, '
@@ -1055,8 +1058,9 @@ def schedule_block(functions, measurements, agreed, trace_entries, scheduled):
                        f'{"" if not agreed.get(a) or agreed[a].rsplit("@", 1)[0] in scheduled else ", unscheduled"})'
                        for a in TIMER_SETUP) + '. A port error in their interrupt or timer setup shows only in a '
              'replay without a schedule.', '',
-             f'{len(unscheduled)} credited replays carry no schedule and run on the port\'s own timer '
-             'interrupts' + (': ' + ', '.join(f'`{name}`' for name in unscheduled) if unscheduled else '') + '.']
+             f'{len(unscheduled)} credited movie replays carry no schedule and run on the port\'s own timer '
+             'interrupts' + (': ' + ', '.join(f'`{name}`' for name in unscheduled) if unscheduled else '') + '. '
+             f'The {len(scenarios)} credited testbench scenarios never carry one.']
     if unscheduled:
         kept = {name: data for name, data in measurements.items() if name not in unscheduled}
         _, without, *_ = calculate(functions, kept, None, trace_entries)

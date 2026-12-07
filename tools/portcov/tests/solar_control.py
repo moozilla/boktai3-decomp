@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control: the ledger replay rejects a corrupted solar schedule (notes/audit-solar_2026-12-07.md, C).
 
-    python3 tools/portcov/tests/solar_control.py [RECIPE_ID]
+    python3 tools/portcov/tests/solar_control.py [RECIPE_ID] [--committed-only]
 
 Replays one short scheduled recipe through the ledger's own path (rebuild.measure, run.mjs,
 measure.mjs) with its committed schedule and with four corruptions of it: one handler delta
@@ -31,7 +31,8 @@ DECODE = ("import { decodeSolarSchedule } from './port/agent/session.mjs';"
 
 
 def main():
-    wanted = sys.argv[1] if len(sys.argv) > 1 else 'auto/lane9-rtc-fixed-date'
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    wanted = args[0] if args else 'auto/lane9-rtc-fixed-date'
     recipe = next(r for r, _ in rebuild.recipes(rebuild.load_bank()) if r['id'] == wanted)
     field = recipe['movie']['solarIrqs']
     plain = json.loads(subprocess.run(['node', '--input-type=module', '-e', DECODE], input=json.dumps(field),
@@ -45,6 +46,8 @@ def main():
         'one sync too many': {**plain, 'syncs': [*syncs, 0]},
         'one sync too few': {**plain, 'syncs': syncs[:-1]},
     }
+    if '--committed-only' in sys.argv:
+        variants = {'committed': field}
     wasm = rebuild.GAME / 'game-blocks.wasm'
     options = {'wasm': str(wasm), 'functions': str(rebuild.WORK / 'functions.json'),
                'trace': str(rebuild.GAME / 'trace-blocks.json'), 'blocks': str(rebuild.GAME / 'blocks.json')}
@@ -55,8 +58,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     failures = []
     for i, (label, schedule) in enumerate(variants.items()):
-        variant = {**recipe, 'id': f'tests/solar-control/{i}', 'movie': {**recipe['movie'], 'solarIrqs': schedule}}
-        data, _ = rebuild.measure(variant, out / f'{i}.json.gz', options, fresh=True)
+        variant = {**recipe, 'id': f'tests/solar-control/{wanted.split("/")[-1]}-{i}', 'movie': {**recipe['movie'], 'solarIrqs': schedule}}
+        data, _ = rebuild.measure(variant, out / f'{wanted.split("/")[-1]}-{i}.json.gz', options, fresh=True)
         rom = data.get('rom', {})
         print(f'{label}: ROM {rom.get("status")}: {rom.get("reason", "")}')
         if (rom.get('status') == 'match') != (label == 'committed'):
