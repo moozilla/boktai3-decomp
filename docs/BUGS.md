@@ -70,6 +70,7 @@ a real console.
 | D3 | 750 functions never called | | dead code | no | none |
 | D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
 | D5 | `Clock_CheckRtcDate` | 082290F4 | dead retry (`Clock_WaitCycles` never runs) | no | none |
+| D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -449,7 +450,13 @@ when the driver's software lock `gRtcProtected` is already 1, never because of a
 answers: no SIIRTC routine reads an acknowledge bit. `Clock_BeginRtcAccess` has just run
 `Rtc_Initialize`, which clears the lock, and nothing else holds it at that point of `AgbMain`
 (an interrupt that takes the lock finishes before the main thread resumes). So the first call
-always returns 1 and `Clock_WaitCycles` never runs. A missing or faulty chip goes the other way:
+always returns 1 and `Clock_WaitCycles` never runs. The two other retry loops that call it,
+`Clock_ReadValidatedRtcDateTime` (08229258) and `Clock_WriteDateTime` (08229180), are dead the same
+way and more plainly: each sets `REG_IME = 0` and runs `Clock_BeginRtcAccess` (so `Rtc_Initialize`
+clears the lock) right before `Rtc_ReadDateTime` or `Rtc_WriteDateTime`, which return 0 only when
+that lock is held, so their first try returns 1 too. `tools/portcov/dead_code.py` group "RTC retry
+wait" checks on every ledger build that these three call sites are the only references to the
+function, and the frontier counts it as never called. A missing or faulty chip goes the other way:
 every byte reads FF (absent), which the date check rejects, and the game falls back to
 2005-07-28 12:00 with `gSunClock.pad9` = 1. `Clock_CheckRtcStatus` also tests the power-failure
 bit and returns 1 on both branches, so a power failure is not reported either.
@@ -458,6 +465,22 @@ bit and returns 1 on both branches, so a power failure is not reported either.
 `Rtc_Reset` and `Rtc_WriteStatus` on both engines with agreement, and none enters
 `Clock_WaitCycles`. The lock argument is **inferred** from the code. Source:
 `notes/port-differences-6_2026-12-06.md`.
+
+### D6. `Armor_UpdateAlignedStrikeDecision` (08189D04): three Armor kinds nothing creates
+
+The Armor (`Armor_Create`, registry key E043) picks its decision function from the 16-entry
+kind table at 0824F0CC by the kind byte `+0xB38`, which `Armor_InitFromScript` reads from
+script keyword `t` and nothing writes afterwards. The thirteen script procedures that spawn an
+Armor (1628 to 1639 and 7698; `tools/assets/actors.py`) pass the constant kinds 0 to 9, 11, 12
+and 13 only, so kind 10 (`Armor_UpdateAlignedStrikeDecision`), kind 14
+(`Armor_UpdatePrimaryBehaviorByInverseFlag`, 08189CAC) and kind 15
+(`Armor_UpdateSecondaryBehaviorByInverseFlag`, 08189CD8) never run, along with the kind-10,
+14 and 15 branches elsewhere (`Armor_ReceiveColliderContact`'s element table,
+`Armor_InitParts`, the kind-14 white fade in `Armor_UpdateTimedAttackMode`). Kinds 3, 5, 7, 9
+and 13 are the odd-loop variants (`proc_7699`: `gs[0x59e]` odd and `gs[0x5ac] != 8`), so they
+are reachable. **Inferred** from the script image and the C; not a reviewed dead-code group
+because the three functions are live entries of a table whose other entries run.
+Source: `notes/near-a-save_2026-12-06.md`.
 
 ## Logic bugs
 

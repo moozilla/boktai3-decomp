@@ -15,6 +15,11 @@ ledger is written, and fails loudly if it no longer holds:
 
 A group passes only as a whole, so a live caller anywhere makes the whole group fail the check.
 
+A group may also name guarded call sites: callers outside the group whose calls into it sit behind
+a condition that a reviewed argument (docs/BUGS.md) shows never holds. The check then allows
+exactly the listed number of references from each named caller and no other; the argument itself
+is the review, so every guarded group cites its BUGS.md entry.
+
     build/venv/bin/python tools/portcov/dead_code.py      # print the groups and their proofs
 """
 from pathlib import Path
@@ -24,7 +29,7 @@ import sys
 
 ROM = 0x08000000
 
-# name: (functions, tables as (start, end) ROM ranges, note)
+# name: (functions, tables as (start, end) ROM ranges, note[, {guarded caller: reference count}])
 GROUPS = {
     'scene particle pool': (
         ('LinearMote_CreateDefaultMode', 'LinearMote_CreateWithMode', 'LinearMote_Create',
@@ -34,6 +39,14 @@ GROUPS = {
         ((0x08610808, 0x08610814),),
         'The two LinearMote_Create wrappers have no caller; the pool and its slot callbacks (the '
         'three-word table at 08610808) are reached only from LinearMote_Create. docs/BUGS.md D-entry.'),
+    'RTC retry wait': (
+        ('Clock_WaitCycles',),
+        (),
+        'Each caller retries an SIIRTC call up to five times and waits only after a failure. Every '
+        'call follows Clock_BeginRtcAccess, whose Rtc_Initialize clears the software lock '
+        'gRtcProtected, and the Rtc_* routines return 0 only when that lock is held, so the first '
+        'try always succeeds and the wait never runs. docs/BUGS.md D5.',
+        {'Clock_CheckRtcDate': 1, 'Clock_WriteDateTime': 1, 'Clock_ReadValidatedRtcDateTime': 1}),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
@@ -57,8 +70,11 @@ def check(functions, names, code, rom):
     """Yield (group, addresses, failures) for every group."""
     by_name = {f.name: a for a, f in functions.items()}
     bodies = _bodies(functions)
-    for group, (members, tables, _) in GROUPS.items():
-        failures = [f'unknown function {n}' for n in members if n not in by_name]
+    for group, (members, tables, _, *rest) in GROUPS.items():
+        guards = rest[0] if rest else {}
+        failures = [f'unknown function {n}' for n in members + tuple(guards) if n not in by_name]
+        guarded = {by_name[n]: count for n, count in guards.items() if n in by_name}
+        seen = dict.fromkeys(guarded, 0)
         addresses = {by_name[n] for n in members if n in by_name}
         spans = [bodies[a] for a in addresses] + list(tables)
 
@@ -79,8 +95,12 @@ def check(functions, names, code, rom):
                 if target is None:
                     continue
                 hit = target & ~1 in addresses or any(s <= target < e for s, e in tables)
-                if hit and caller not in addresses:
+                if hit and caller in guarded:
+                    seen[caller] += 1
+                elif hit and caller not in addresses:
                     failures.append(f'{caller:08X} {functions[caller].name if caller in functions else ""}: {line.strip()}')
+        failures += [f'{functions[c].name}: {n} references into the group, {guarded[c]} reviewed'
+                     for c, n in seen.items() if n != guarded[c]]
         for address in sorted(addresses):
             for value in (address, address | 1):
                 failures += [f'pointer word to {functions[address].name} at {w:08X}'
