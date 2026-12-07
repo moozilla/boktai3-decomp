@@ -26,6 +26,8 @@ loops, volatile or one-pass loops. The catalog:
               cross-jumps the copies back into one tail, but flow counted every copy's references, so
               the registers it reads gain allocation priority (fact 65). branches= : with the tail
               `LHS = v;` and every such arm ending `v = E;`, each arm assigns `LHS = E;` instead
+  else/else!  `if (c) A; T;` -> `if (c) { A; T } else { T }` (else!: `if (!c) { T } else { A; T }`):
+              the same extra references for an if that had no else
   postinc     `... a[i] ...; i++;` -> `... a[i++] ...;` (statements between that do not mention i stay),
               and the reverse; moves where gcse's PRE finds `i + 1` (NavMesh_FindRoute)
 

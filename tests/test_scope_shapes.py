@@ -97,6 +97,30 @@ class Catalog(unittest.TestCase):
         no_else = "void F(int *p, int a)\n{\n    if (a)\n        a = 2;\n    *p = a;\n}\n"
         self.assertNotIn("branches", {n for n, _, _ in shapes.rewrites(no_else, "F", 5)})
 
+    def test_else_writes_the_tail_in_both_arms_of_an_if_without_else(self):
+        src = """int F(int d, int o, int m)
+{
+    int i;
+    for (i = 0; i <= 3; i++) {
+        if (d != o) {
+            if (G(d) >= 0)
+                return d;
+        }
+        d = (d + 1) & m;
+    }
+    return -1;
+}
+"""
+        v = {n: t for n, t, _ in shapes.rewrites(src, "F", 9)}
+        self.assertIn("        if (d != o) {\n            if (G(d) >= 0)\n                return d;\n"
+                      "            d = (d + 1) & m;\n        } else {\n            d = (d + 1) & m;\n        }\n    }",
+                      v["else"])
+        self.assertIn("        if (d == o) {\n            d = (d + 1) & m;\n        } else {\n            if (G(d)",
+                      v["else!"])
+        self.assertEqual(shapes.negate("a < b"), "a >= b")
+        self.assertEqual(shapes.negate("p->n"), "!(p->n)")
+        self.assertEqual(shapes.negate("x"), "!x")
+
     def test_postinc_folds_and_splits_the_index_increment(self):
         src = """void F(u8 *a, u8 *b, int n)
 {
