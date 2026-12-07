@@ -9,8 +9,17 @@ every input poll.
 
 ## Hand-off (current, lane `claude/wk-pilot-i`)
 
-* **Head:** 300,022 frames from New Game, story 58, scene 3011, the Count's coffin in
-  Otenko's ring there (clock stopped), life 138 of 160. `node tools/pilot/continuous.mjs status`.
+* **Head:** 325,304 frames from New Game, story 59, scene 6201 (after Otenko's "All right.
+  This is it." cutscene 228), life 129 of 160. `node tools/pilot/continuous.mjs status`.
+* **Leg 3 kept** (`escort-leg-3`): 300,022 -> 325,304, 3011's ring -> 2984 -> 2973 -> 2969 ->
+  2961 -> 6201's trap, story 59. Damage budget 19 a room; damage 9, all in 2973 (plain pull
+  88, rush pull 9 kept; fight-first 9; guards 700 and 1,200 failed). 2969: plain pull 12, rush
+  pull 0 kept. No life gain, no item, ROM match. 6201's goal is not a door (its CD22 is the way
+  back to 2961; the first run shuttled 6201 <-> 2961 and was rejected): it is the trap area
+  4CA7 entered with the coffin pulled (`scene_6201_trap`, gs[0x85c] == 6); the escort reached
+  it 189 frames after entry. Rooms (frames): 3011 299, 2984 413, 2973 2,610, 2969 2,329, 2961
+  567, 6201 18,950 (almost all the story-59 cutscene and its dialogue; not yet looked at for
+  waste). Play 658 s, verify 24 s.
 * **Leg 2 kept** (`escort-leg-2`): 291,426 -> 300,022, 3107's ring -> 3095 -> 3091 -> 3035 ->
   3028 -> 3016 -> 3011's ring, 0 damage in every room, no life gain, no item, ROM match from
   the 291,398 poll. Clock used 7,475 of 18,000 (10,525 left on entering 3011). Rooms (frames):
@@ -25,8 +34,8 @@ every input poll.
   The dropped segment's last max-life level-up (160 -> 170 at 276,773) is not in the new
   timeline.
 * **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
-  life-gain accounting), and 261,595 frames (the story-57 head, before leg 1). The new head is
-  covered by the segment check only.
+  life-gain accounting), 261,595 frames (the story-57 head, before leg 1), and **325,304
+  frames, the current head** (match at every poll, chained ROM state the same, 309 s).
 * **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
   +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
   bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
@@ -34,8 +43,11 @@ every input poll.
 * **Lookahead search:** every escort room is played by trial (`escortRoom`): plain pull,
   clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
   all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
-  In leg 2: 3028 (clear first) and 3016 (rush).
-* **Next:** `LEG=3` (3011's ring -> 2984 -> 2973 -> 2969 -> 2961 -> 6201, story 59).
+  In leg 2: 3028 (clear first) and 3016 (rush). In leg 3: 2973 and 2969 (rush).
+* **Next: story 63, the Count's purification.** Set in shared_6184 (`gclview.py 6184`) on
+  stages 515-525 with story 59-62, through the Pile Driver script status. The only Pile Driver
+  play so far is Pirate Island's (`tools/pilot/tactics/pile-driver.mjs`: dock the coffin, four
+  generator shots, purification under `p.setSun`), with fixed coordinates for that rig.
 
 ## Hand-off of lane `claude/wk-pilot-h` (superseded)
 
