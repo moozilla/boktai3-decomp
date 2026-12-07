@@ -145,8 +145,13 @@
   "Ratatosk HP to 177."
  ],
  "reachability-screamer-defeat": [
-  "fail",
-  "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live."
+  "pass",
+  "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld.",
+  {
+   "notShown": [
+    "EnemyAttackParticle_DestroyPool"
+   ]
+  }
  ],
  "reachability-trinity-piledriver": [
   "pass",

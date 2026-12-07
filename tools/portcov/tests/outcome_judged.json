@@ -323,10 +323,18 @@
      "blob": "e0b6896a0a53fdc36b04219637f82809167b4f6b",
      "content": "f905c6d8608a63f357b4ebf78297557fc64e8e0a366530105aad37b29ffc2e07",
      "reason": "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples."
+    },
+    {
+     "blob": "6925f92c8abe2731392ecccf76d61d4466bf463e",
+     "content": "e8945eac6ab658dcbf76379666e3ca8f97347be3f205b497be300bd97472384c",
+     "reason": "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live."
     }
    ],
-   "reason": "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live.",
-   "verdict": "fail"
+   "notShown": [
+    "EnemyAttackParticle_DestroyPool"
+   ],
+   "reason": "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld.",
+   "verdict": "pass"
   },
   "reachability-trinity-piledriver": {
    "blob": "9c7b4117f142458566907b47f006c2a8afd8687b",
