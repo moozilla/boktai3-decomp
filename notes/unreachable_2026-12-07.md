@@ -372,7 +372,12 @@ computed without its offset in the same function or through a loop (inherited fr
    `Actor_RestoreSnapshot`, `ActorTrail_RestoreSavedState`, `Ghoul_ResumeDelayedChase`,
    `Golem_ResumeDelayedRoute`, `Golem_UpdateRevival`, Mummy/Dog/Vorn/Bat equivalents,
    `FloorTrap_ApplyContactEffects`, `Ghost_DecelerateMovement`). Needs a value-flow check that
-   each saved slot holds only earlier values of the same field or constants.
+   each saved slot holds only earlier values of the same field or constants. The slots seen: the
+   three `SceneActorReaction_Restore*AfterDelay`/`AndClearRestart` reload actor +0x46A;
+   `SceneActorRegistry_RestoreActorDefaults` copies a byte at +0x121 of a record in a loop;
+   `SceneActorReaction_RestoreAfterTurns` stores byte 6 of a pointed-to record (a script operand?);
+   the registry `DefeatActorsFromScript` / `HaltPlacementFlagged` / `ResetEligible` stores are
+   loop-carried registers.
 4. **55 problems in 29 functions**: non-constant stores and loads at the slot offsets in other
    structures (SceneActorGraphics, Count, MessageWindow, ScreenLayers, PileDriver, Vanargand ...).
    Each needs a C-type review like `OTHER_STRUCTS`, or a tool that reads the type of the base
@@ -400,8 +405,11 @@ computed without its offset in the same function or through a loop (inherited fr
   monster, so it has no table of its own to bound.
 * Skeleton 086060B4 rows 25 and 26 (`Skeleton_BeginStationaryPursuit`,
   `Skeleton_HandleVisibilityRequest`): no writer anywhere stores 25 or 26; open under the sound
-  rules too, blocked only by the unknown stores (3) and the problems (4). These may be rows of a
-  table installed at run time rather than of 086060B4 (not checked).
+  rules too, blocked only by the unknown stores (3) and the problems (4). No aligned word in the
+  ROM points at 08606114-0860611F, so they are rows 24-26 of 086060B4 (row 27 is data). Since no
+  writer of any kind stores 25 or 26, these two need no kind attribution at all: bounding the 26
+  unknown-value stores (blocker 3) and clearing the 55 slot-offset problems (blocker 4) would
+  prove them. This is the nearest proof.
 
 **Axe hold/release fields: not done.** Same gap: the 28 other readers at +0x610/+0x614 and
 +0x23C/+0x240 need the base's type; with blocker 1 solved, `selves` + `kinds` would separate
