@@ -196,6 +196,18 @@ def analyze(scene, story=None):
     st = stages.get(scene, {"doors": [], "enemies": [], "items": [], "entrances": []})
     lines = readable(scene)
     procs = parse(lines, story)
+    # Handlers the scene file calls by number (proc_N outside the file): read them too.
+    missing = sorted({int(n) for n in re.findall(r"\bproc_(\d+)\b", "\n".join(lines))} -
+                     {p["id"] for p in procs.values()})
+    if missing:
+        view = subprocess.run([sys.executable, os.path.join(ROOT, "tools/assets/gclview.py"), *map(str, missing)],
+                              capture_output=True, text=True, check=False).stdout.splitlines()
+        extra = []
+        for ln in view:
+            m = re.match(r"# proc (\d+)$", ln)
+            extra.append(f"def proc_{m.group(1)}():  # proc {m.group(1)}" if m else "    " + ln)
+        for name, p in parse(extra, story).items():
+            procs.setdefault(name, p)
     rep = {"scene": scene, "story": story, "doors": [], "shutters": [], "switches": [], "blocks": [],
            "triggers": [], "arrivals": [], "enemies": [], "story_values": [], "hints": [], "next": None}
 
@@ -292,6 +304,17 @@ def analyze(scene, story=None):
         if sets and tests and any(s not in " ".join(tests) for s in sets) and not sched:
             sw["mechanism"].append(MECHANISMS["together"].format(mine=", ".join(sets), other=" and ".join(tests)))
             sw["together"] = True
+        # A counter: each switch counts once toward a total that runs a script.
+        texts = [ln[1] for ln in press["lines"]]
+        inc = next((re.match(r"(r\d+\[\w+\]) = \1 \+ 1$", t) for t in texts if re.match(r"(r\d+\[\w+\]) = \1 \+ 1$", t)), None)
+        if inc:
+            limit = next((re.search(re.escape(inc.group(1)) + r" > (\d+)", t) for t in texts
+                          if re.search(re.escape(inc.group(1)) + r" > (\d+)", t)), None)
+            then = next((t for i, t in enumerate(texts) if limit and limit.group(0) in t and i + 1 < len(texts)), None)
+            body = texts[texts.index(then) + 1] if then else "?"
+            sw["mechanism"].append(f"counter {inc.group(1)}: each switch counts once; above "
+                                   f"{limit.group(1) if limit else '?'} runs {body}")
+            sw["counter"] = inc.group(1)
         if not sw["mechanism"]:
             sw["mechanism"].append("press runs the handler once; release " +
                                    ("runs " + sw["release"] if sw["release"] not in (None, "0", "no_callback") else "does nothing"))
