@@ -149,8 +149,62 @@ code-reachable) are not dead by any rule here and stay "entered on the port, no 
   link player mode tables 08E87A10/08E87A90/08E879D8 (28/27/27), 08604F08 (23), 0824F014 (17).
   Each needs its selecting value bounded (enemy kind, action mode, route byte).
 
+## wk-dead3: the data-selected tables (branch `claude/wk-dead3`)
+
+Static analysis only; no ledger rebuild, no replay. The second audit's fixes came first
+(`notes/audit-reach-2_2026-12-07.md`); the counts below are from one run of `reach.py` on this
+branch (base `54ed80daea`).
+
+New tool: `dead_code.field_accesses(code, lo, hi, callees, returns, exits, argument)` tracks
+constants and base + offset values through every function of `gen/code.s` (states merged at
+labels, a `cmp rX, #K; beq` side fixing rX, call results from `returns`, high registers; loop
+heads and jump-table targets forget everything) and lists every load and store that overlaps a
+field offset, every call of named setters with the constants their argument may hold, every place
+the field's address is handed to a call or stored, and (with `exits`) a function's return values.
+It found every C write of `Player.tetherMode` (17 store sites) and resolves all 435
+`ScriptProc_Start` types. Limits: an address computed in another function without the field's
+own offset, or through a loop, is not seen; offsets common to many structures give many
+other-structure hits that need the matched C's types to tell apart.
+
+| Table (functions behind) | Index | Result |
+|---|---|---|
+| 08610B70 / 08610C0C / 08610D88 player sequence tables (34/44/41) | `Player.tetherMode` (+0x457) | **row 16 proven never selected**: group "player charged burst sequence", 13 functions, data check `player_sequence_16`, docs/BUGS.md D13. Every other row with functions is a value some writer sets (0-15, 17-38). |
+| registry key DB8D (49) | script key, used | all selectable (Ivy is placed by scripts) |
+| 08E87A10 / 08E87A90 (28/27) | `Player_SelectInputMode` (tetherMode, or 21, 29, 30), and 31/32 | rows with functions (0-4, 7, 13, 17, 24-28) are all tetherMode values some writer sets: treated as selectable (by reading, not a tool check) |
+| 08E879D8 (27) | a player byte loaded in `Player_InitializeActionState` | undecided: field and writers not collected |
+| 08604F08 (23) | requested scene-actor state (`SceneActors_TryApplyRequestedState`, 1-40) | undecided: the requested state comes from script commands and C; needs the script operand decode per command |
+| 0824F014 (17) Armor behavior | Armor +0xB3C | all selectable: setter calls pass 0-43 and 45, every row with functions is among them |
+| 08605BB0 (16) route sprite pool | loop over pool slots | undecided (index is the slot kind; writers not collected) |
+| 08604E44 (13) scene actor phase | +0xAE of a scene actor | undecided: offset 0xAE is shared by many structures; needs type-aware filtering |
+| 0824F67C (13) scene effect | SceneEffect +0x157 | all selectable: stores set 1-8 (and 0 at init) |
+| 08610734 (12) pair slot pool | slot bit loop | undecided |
+| 086136A8 (12) timed effect | entry +0x48 (word) | undecided |
+| 08605C9C / 08605CF0 ... Ghoul, Bee, Golem | route-node action bytes and control states (tables stored in the actor at +0x284 / +0x29C, read by the shared route code) | undecided: needs the route-node decoder (which action bytes each stage's routes use) and the readers of the stored table pointers |
+| player cues 41 and 42 (3 functions, code-reachable) | message command byte | **candidate** "player cues 41 and 42" (checked every build, not counted): all C senders of `SceneMessages_Send` reviewed by tool (constant commands or receiver kinds), every `command DDD0` `-a` constant and never 41/42, every cutscene message walked strictly. Missing: ten cutscene starts take their first step from the script local `r700[0x2b0]`; its plain assignments are constants, but indexed r700 writes with variable indices, command reference outputs and C writers are not bounded, and which assigned value is live at each start needs control flow (from the global set cutscene 239 walks off its step list). |
+| Axe hold and release (`Axe_UpdateDamageSpin`, `Axe_ReleaseAndIdle`, code-reachable) | group +0x23C/+0x240 (actor +0x610/+0x614) | undecided: the tracker finds 14 word readers at actor +0x610/+0x614 and 14 at +0x23C/+0x240 (Ghost, menus, save screens, ...) plus address escapes; each must be shown to be another structure by type. |
+
+Counts per class (2,848 C functions without ROM agreement):
+
+| Class | Before (main `54ed80daea`) | After (`claude/wk-dead3`) |
+|---|---:|---:|
+| unreachable: static (D9) | 966 | 957 |
+| unreachable: unused script command (D10) | 60 | 58 |
+| proven groups | 73 | 81 (D13 +13, D12 demoted -5) |
+| link: needs link hardware or a partner | 412 | 415 |
+| data-selected | 759 | 754 |
+| code-reachable | 578 | 583 |
+
+The D9/D10 drops come from the checked resource rule (spans some word points into stay data):
+13 functions moved to data-selected or link; see the second audit note for the list.
+
 ## Hand-off
 
+0. (wk-dead3) Next table proofs, in order of size: the Ghoul/Bee/Golem route-node decoder; the
+   player cue start variable `r700[0x2b0]` (a write-set analysis of the script image's indexed and
+   reference writes would promote the candidate); type-aware filtering for field_accesses (the C
+   types of each function's base register) to settle the Axe fields and the shared offsets
+   (0xAE, 0x157). `field_accesses` with `bound`-style queries makes each a few minutes once the
+   index field is known.
 1. Rebuild the ledger once wk-diff8's `rebuild.py` lands; expect never called 794 → 1,099 as above.
    The frontier runs `dead_code.proven()` (closure, rechecks, resource rule: about 15 s).
 2. (Done by wk-dead2: the resource rule; D12 proven.)
