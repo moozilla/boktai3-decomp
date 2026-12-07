@@ -1,6 +1,6 @@
 {
   "notRecorded": {
-    "why": "Segments kept before audit 5 (2026-12-07) did not store these score fields; no values are invented for them. tools/pilot/reassess.mjs reports the rules that read them as not recorded for these segments. Segments kept from now on store them (continuous.mjs storedRuleData).",
+    "why": "Segments kept before audit 5 (2026-12-07) did not store these score fields; no values are invented for them. tools/pilot/reassess.mjs reports the rules that read them as not recorded for these segments. Segments kept from now on store them (continuous.mjs storedRuleData). story-74 was kept on 2026-12-07 by a worktree that predated the audit 5 pilot change, so it is listed here too.",
     "fields": [
       "score.fights",
       "score.roomDetail",
@@ -38,7 +38,8 @@
       "story-69",
       "story-70",
       "story-71",
-      "earth-switches-73"
+      "earth-switches-73",
+      "story-74"
     ]
   },
   "segments": [
