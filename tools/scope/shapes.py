@@ -630,6 +630,69 @@ def _arm_with(text, code, arm, tail):
     return h, e, f" {{\n{ind}    {text[s:e]}\n{ind}    {tail}\n{ind}}}"
 
 
+_NEGATE = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
+
+
+def negate(cond):
+    """COND negated as a person writes it: a single comparison flipped, `!x` for a name, else `!(...)`."""
+    c = unparen(cond)
+    tops = [(o, i) for o, i in _top_comparisons(c)]
+    if len(tops) == 1 and not re.search(r"&&|\|\||\?", c):
+        o, i = tops[0]
+        return f"{c[:i].rstrip()} {_NEGATE[o]} {c[i + len(o):].lstrip()}"
+    if is_name(c):
+        return f"!{c}"
+    if c.startswith("!") and is_name(c[1:].strip()):
+        return c[1:].strip()
+    return f"!({c})"
+
+
+def _top_comparisons(expr):
+    out, depth, i = [], 0, 0
+    while i < len(expr):
+        ch, two = expr[i], expr[i:i + 2]
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif depth == 0 and two in ("==", "!=", "<=", ">="):
+            out.append((two, i))
+            i += 2
+            continue
+        elif depth == 0 and two in ("<<", ">>", "->"):
+            i += 2
+            continue
+        elif depth == 0 and ch in "<>":
+            out.append((ch, i))
+        i += 1
+    return out
+
+
+def _else_with_tail(text, code, st, s, e):
+    """`if (c) A; T;` (A falls through) -> `if (c) { A; T } else { T }` and `if (!c) { T } else { A; T }`:
+    the tail written in an else the if did not have, for the same reference count as `branches`."""
+    (a0, a1), = st["arms"]
+    sub = parse_stmt(code, a0)
+    last = code[a0:a1]
+    if sub["kind"] == "block":
+        inner = block_statements(code, (a0, a1 - 1))
+        last = code[inner[-1]["start"]:inner[-1]["end"]] if inner else ""
+    if re.match(r"\s*(return|break|continue|goto)\b", last):
+        return
+    po = code.index("(", st["start"])
+    cond = text[po + 1:st["head"]]
+    tail = text[s:e]
+    ind = indent_at(text, st["start"])
+    arm = text[a0 + 1:a1 - 1].strip("\n").rstrip() if sub["kind"] == "block" else f"{ind}    {text[a0:a1]}"
+    then = f"{arm}\n{ind}    {tail}"
+    other = f"{ind}    {tail}"
+    cut = code.rfind("\n", 0, s)
+    head = text[:st["start"]]
+    rest = text[e:]
+    yield "else", head + f"if ({cond}) {{\n{then}\n{ind}}} else {{\n{other}\n{ind}}}" + rest, ""
+    yield "else!", head + f"if ({negate(cond)}) {{\n{other}\n{ind}}} else {{\n{then}\n{ind}}}" + rest, ""
+
+
 def r_branches(text, s, e, ctx):
     """The statement after an if/else into each arm that reaches it (jump2 then cross-jumps the copies back
     into one tail, but flow counted each copy's references: a register's priority, fact 65). With
@@ -641,6 +704,9 @@ def r_branches(text, s, e, ctx):
     stmts = block_statements(code, blk)
     k = next((n for n, st in enumerate(stmts) if st["start"] == s), None)
     if not k or stmts[k - 1]["kind"] != "if":
+        return
+    if len(stmts[k - 1]["arms"]) == 1:
+        yield from _else_with_tail(text, code, stmts[k - 1], s, e)
         return
     leaves = _leaf_arms(code, stmts[k - 1])
     if not leaves or not any(f for _, f in leaves):
