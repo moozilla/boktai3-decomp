@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,906 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,903 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,7 +12,7 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,256 |
+| needs real play | 1,253 |
 | never called | 741 |
 | near a save | 472 |
 | needs a peer or hardware | 369 |
@@ -99,15 +99,7 @@ Replay the nearest reached call site `EffectGroup_UpdatePrimaryParts` and vary t
 Entries to check include `Player_UpdateActionFacingSide` (08238238), `Player_SetAnimationIndex` (08238280), `Player_SetTetherMode` (082383D4), `Player_PlayLocalSong` (08238470).
 TSV group `needs real play / Player / staged/1488 at 08231EF8`.
 
-### 9. Actor graphics and basic states (tentative) · 25 candidates
-
-Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
-Closest recorded recipe is `auto/count-3247-bat-curtains`.
-Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
-Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
-TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
-
-### 10. Axe · 24 candidates
+### 9. Axe · 24 candidates
 
 Monsters / Axe. Near a save.
 `auto/pilot-axe-3998-fight` entered `Axe_Create` on both engines with agreement through poll 33,331.
@@ -116,6 +108,14 @@ Trigger `Axe` through its native encounter and record inputs for the missing sta
 Recorded GCL procedures `1626`, `1627`.
 Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_OnAnimationReset` (080F9374), `Axe_UpdateTurnAnimation` (080F93E0), `Axe_UpdateWaitingAnimation` (080F9694).
 TSV group `near a save / Axe / 2D30`.
+
+### 10. Actor graphics and basic states (tentative) · 24 candidates
+
+Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
+Closest recorded recipe is `auto/count-3247-bat-curtains`.
+Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
+Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
+TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
 
 ### 11. Wireless Trade Menu · 22 candidates
 
