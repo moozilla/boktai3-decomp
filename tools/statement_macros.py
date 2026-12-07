@@ -13,6 +13,10 @@ top-level function body (calling the macro three times in the one function that 
 is still one user), or a #define that expands it (each counts on its own). A use inside a
 header's static inline counts once, for the header, however many units include it. Fewer users
 or files is an error at every use: no comment can excuse it, only more real users.
+
+Limit: counting cannot tell an original macro from a knob reused at many sites.
+PARTICLE_RANDOM_READ_SAMPLE passes the count, yet its loop is needed at 15 of its 17 sites and
+breaks 43% of the plain reads of the same body elsewhere (notes/do-while-macros_2026-12-06.md).
 """
 from __future__ import annotations
 
