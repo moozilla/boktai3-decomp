@@ -548,6 +548,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |
 | [notes/reviewed-outcomes-auto_2026-12-06.md](../notes/reviewed-outcomes-auto_2026-12-06.md) | Reviewed outcomes for the `auto/` movies (2026-12-06) | *#process* | 29 |
 | [notes/reviewed-outcomes-bank_2026-12-06.md](../notes/reviewed-outcomes-bank_2026-12-06.md) | Reviewed outcomes for the bank smoke and checkpoint movies | #port #coverage | 18 |
+| [notes/rewrites_2026-12-06.md](../notes/rewrites_2026-12-06.md) | Whole-function rewrites (2026-12-06, branch `claude/wk-rewrite1`) |  | 12 |
 | [notes/room-actor-layout_2026-11-15.md](../notes/room-actor-layout_2026-11-15.md) | The registry actor base: merged layout (2026-11-15) | #object-model #structs #actors #registry #enemies | 10 |
 | [notes/root-batch6.md](../notes/root-batch6.md) | Main-thread batch 6 evidence | *#scene #hardware #tooling* | 2 |
 | [notes/round1-luna-a.md](../notes/round1-luna-a.md) | Luna A production round |  | 2 |
