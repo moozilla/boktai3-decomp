@@ -1,7 +1,7 @@
 """Rewrite a pilot recipe from a raw-battery take, keeping the old reviewed outcome's shape.
 
 python3 tools/pilot/retake/rerecipe.py ID MIDFRAME [--kind ENEMYKIND] [--closing-boss keep|absent|hp]
-    [--actor-frame FRAME] [--movie build/pilot/ID/movie.padded.json]
+    [--actor-frame FRAME|boss] [--movie build/pilot/ID/movie.padded.json]
 
 For segments whose recipes carry hand-written outcomes (no p.review marks). Writes
 tools/portcov/recipes/pilot-ID.json from the kept take (via tools/pilot/recipe.mjs for
@@ -79,7 +79,12 @@ if 'expectedOutcome' in old:
 o = old.get('outcome')
 if o and o.get('observer') == 'portcov-v3':
     a, b = o['samples']
-    amid = pick(int(opts['--actor-frame'])) if '--actor-frame' in opts else mid
+    if opts.get('--actor-frame') == 'boss':  # the first stable poll from MIDFRAME with the boss present
+        amid = mid
+        while not any(k == kind for k, _ in states[amid - 2]['enemies']) or not stable(amid):
+            amid += 1
+    else:
+        amid = pick(int(opts['--actor-frame'])) if '--actor-frame' in opts else mid
     first = {**state(amid, [k for k in a if k != 'boss']), 'boss': {'type': a['boss']['type'], 'hp': boss_hp(amid)}}
     last = state(closing, [k for k in b if k != 'boss'])
     mode = opts.get('--closing-boss', 'keep')
