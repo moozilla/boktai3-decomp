@@ -265,10 +265,13 @@ test('live pressure plates use the center of the occupied square', () => {
     [slot + 0x48]: 0x5fc0, [slot + 0x4c]: 3145, [slot + 0x50]: 3146, [slot + 0x54]: 31 };
   const positions = { [slot + 0x1c]: 1536, [slot + 0x1e]: 256, [slot + 0x20]: 1536 };
   const g = { types: { globals: { gFloorSwitchManager: { addr: 0x020001a8 } } },
-    u32: (address) => words[address] ?? 0, s16: (address) => positions[address] ?? 0, u16: () => 2 };
+    u32: (address) => words[address] ?? 0, s16: (address) => positions[address] ?? 0,
+    // 0x88 bit 1 = pressed; 0x8c = ticks held so far, 0x8e = hold delay (FloorSwitch_UpdateOccupancy)
+    u16: (address) => ({ [slot + 0x88]: 2, [slot + 0x8c]: 1, [slot + 0x8e]: 5 })[address] ?? 0 };
   const game = { gGameState: { region: 31 } };
   const { floorSwitches } = skill('floor-switches', g, game);
-  assert.deepEqual(floorSwitches(), [{ addr: slot, name: 0x5fc0, x: 1664, y: 256, z: 1664, release: true, pressed: true }]);
+  assert.deepEqual(floorSwitches(), [{ addr: slot, name: 0x5fc0, x: 1664, y: 256, z: 1664,
+    release: true, pressed: true, hold: 5, held: 1 }]);
   game.gGameState.region = 32;
   assert.deepEqual(floorSwitches(), []);
 });
