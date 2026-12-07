@@ -10,6 +10,10 @@
 // the `portcov-v3` outcome). Each list must end at the closing input poll.
 // A movie that starts from an erased cartridge (8 KiB of FF: New Game, see
 // tools/pilot/continuous.mjs) gets the ledger's `{"erased":true}` battery.
+// p.review('observer', { observer: NAME, ...fields }) marks samples of a scene
+// observer in tools/portcov/scene_observers.mjs (every field of its layout, the
+// first at the segment's start, the last at the closing poll); they become an
+// `outcome` with that observer when the segment marks no actor review.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,13 +54,20 @@ export function makeRecipe(movie, { name = null } = {}) {
   const strip = ({ kind, frame, ...fields }) => fields;
   const expected = reviews.filter(r => r.kind === 'expected').map(strip);
   const actor = reviews.filter(r => r.kind === 'actor').map(strip);
-  for (const list of [expected, actor])
+  const observed = reviews.filter(r => r.kind === 'observer').map(strip);
+  const observers = new Set(observed.map(r => r.observer));
+  if (observers.size > 1) throw new Error('A segment may mark one scene observer');
+  const samples = observed.map(({ observer, ...fields }) => fields);
+  if (observed.length && actor.length) throw new Error('An observer review and an actor review both need the outcome field');
+  if (observed.length === 1) throw new Error('An observer outcome needs an initial and a closing sample');
+  for (const list of [expected, actor, samples])
     if (list.length && list.at(-1).tick !== closing)
       throw new Error(`A reviewed list ends at poll ${list.at(-1).tick}, not the closing poll ${closing}`);
-  if (!expected.length && !actor.length) throw new Error('The segment marked no reviewed outcome');
+  if (!expected.length && !actor.length && !samples.length) throw new Error('The segment marked no reviewed outcome');
 
   const recipe = { save, keyRuns, skipPollFrames, time: clock, initialSolar: lux, solar: movie.solar };
   if (actor.length) recipe.outcome = { observer: 'portcov-v3', ...(name && { name }), samples: actor };
+  if (samples.length) recipe.outcome = { observer: [...observers][0], ...(name && { name }), samples };
   if (expected.length) recipe.expectedOutcome = expected;
   return recipe;
 }
