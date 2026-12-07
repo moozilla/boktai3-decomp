@@ -13,10 +13,10 @@ other sites (scratch in `build/gl/`, not committed). Then each site was taken on
 
 ## Counts
 
-* Linter errors: 74 before, 66 after.
-  * All 8 removed errors are grouping loops: 51 sites before, 43 after.
+* Linter errors: 74 before, 63 after.
+  * All 11 removed errors are grouping loops: 51 sites before, 40 after.
 * Plain deletion: 1 site (ResourceRegistry_AllocateEntry, inner loop).
-* Rewrite: 7 sites:
+* Rewrite: 10 sites:
   * NidhoggrDuelBurst_OnContact
   * SceneActorTerrain_FindOpenNeighborDirection
   * ActorEffect_SelectFlashingValue
@@ -24,6 +24,9 @@ other sites (scratch in `build/gl/`, not committed). Then each site was taken on
   * Collider_ScheduleUpdates
   * ScalarApproach_ApplyClampedProfileArray
   * ModeMenu_Update
+  * PanelText_DrawDecimal
+  * PanelText_DrawDigits
+  * ActorSoundPhase_UpdateConditionalStop
 * No site landed with a new warning. Every landed unit checks MATCH with `tools/check.py`.
 
 What worked, in order of yield:
@@ -36,9 +39,14 @@ What worked, in order of yield:
    in each arm.
    * Collider: `Div(count + 2, 3) - 1` in each arm, instead of `count += 2; divisor = 3;` followed by
      one shared `Div` call.
-3. **Use the matched sibling's form.**
+3. **Use the matched sibling's form.** This had the best yield per try: 4 of the 5 siblings checked
+   gave a match.
    * ScalarApproach_ApplyClampedProfileArray matches with ScalarApproach_ApplyProfileArray's walk
      copies, `current = values; target = targets;`.
+   * PanelText_DrawDecimal and PanelText_DrawDigits match with Hud_DrawDecimalDigits'
+     `remaining = value;`.
+   * ActorSoundPhase_UpdateConditionalStop matches when rewritten on `vanargand_pair_attack.h` like
+     ActorSoundPhase_UpdateStop, with EnterAction in each mode arm (form 1).
    * Check `tools/relatives.py FUNC --c` first.
 4. **Write a goto loop as a real loop.**
    * ModeMenu_Update's unlock-code scan was an unrolled first test, a `loop:` label and a `goto`.
@@ -91,14 +99,14 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | SceneActorRegistry_UpdateActors | 08070FA8 | 31 | open | local-alloc of the =gGameState address: it needs 5 refs and has 3. The whole function is a goto loop, and `while (actor)` is worse (81/85) | 7/7 |
 | SceneActorTerrain_FindOpenNeighborDirection | 080B713C | 996 | **rw** | `else!`: the direction step goes in both arms | MATCH |
 | Sword_UpdateDamage (2 sites) | 080F645C | 62, 63 | open | flags (8/36, priority 6666) must rank below the unknown548 counter pointer (4/14, 5714). `u16 flags` flips the order but loads with ldrh | `u16 flags`: 1/1 |
-| PanelText_DrawDecimal | 0810D60C | 18 | open | value (7 refs, live 32) against cell (7/19): value needs 9 refs | |
+| PanelText_DrawDecimal | 0810D60C | 18 | **rw** | subtract from a copy, `remaining = value`, as Hud_DrawDecimalDigits does (value had 7 refs and needed 9) | MATCH |
 | MotionActor_DispatchRequestedState | 0811A030 | 54 | open | zero (4/58) must outrank state (6/85). Moving `zero = 0` after the store flips the order but reorders the movs | 1/1 |
 | Collider_ScheduleUpdates | 0811B094 | 31 | **rw** | delay is computed in each quota arm (`Div(count + 2, 3) - 1`) | MATCH |
-| PanelText_DrawDigits | 0811D270 | 627 | open | as in DrawDecimal: value needs 9 refs | |
-| SceneActorTarget_UpdateWaitThenReturn | 08136F58 | 53 | open | bit (3 refs, live 48) needs 4. Using `bit` for the motionFlags mask is worse | |
+| PanelText_DrawDigits | 0811D270 | 627 | **rw** | as in DrawDecimal | MATCH |
+| SceneActorTarget_UpdateWaitThenReturn | 08136F58 | 53 | open | bit (3 refs, live 48) needs 4. Using `bit` for the motionFlags mask is worse. MoveTo uses `bit` as both the mask and the group offset of `destination` (both are 0x200), which is a steer. A rewrite on SceneActorRoute_UpdateContactRecovery's TryRoute is 27/29 | 13/13 |
 | Player_StartStatusTimer | 0813D834 | 586 | open | the loop's labels bound how far cse follows (fact 193) | deletion: 17/15 |
 | Player_GetForceDirection (2 sites) | 08140F40 | 97, 98 | open | d (17 refs, live 267) needs 23 | 34/34 |
-| ActorSoundPhase_UpdateConditionalStop | 081A8820 | 42 | open | q (4/37) needs 6 refs to beat p (7/46) | |
+| ActorSoundPhase_UpdateConditionalStop | 081A8820 | 42 | **rw** | rewritten on `vanargand_pair_attack.h` like ActorSoundPhase_UpdateStop: `if (q->mode == 0) Vanargand_EnterAction(p, 16); else ... 13`. A sweep of the p/q alias at each use found the match | MATCH |
 | DarkLoan_CreateHiddenDisplay | 081BD854 | 726 | open | rate and rateField both need more refs | 13/13 |
 | Otenko_StartProjectedMove | 081D010C | 43 | **rw** | `branches=`: targetAngle in both arms of `m->dir <= 7` | MATCH |
 | Otenko_EnterProjectedIdle | 081D07D8 | 32 | open | not yet analyzed beyond the first diff | 12/12 |
@@ -122,14 +130,14 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 
 **Landed** on `claude/wk-grouping` (pushed, no PR):
 
-* 8 sites, each in its own commit.
+* 11 sites in 10 commits. The two PanelText units share one commit.
 * Every changed unit is MATCH by `tools/check.py`, and none has a new warning.
 * Tool changes: shapes `branches`, `branches=`, `else`, `else!` and `postinc`; the target `pre:N`;
   and the `separate` fixes.
 * `python3 -m unittest tests.test_scope_shapes` passes.
 * No ROM build was run; a working branch does not need one.
 
-**Open:** the 43 sites marked open above.
+**Open:** the 40 sites marked open above.
 
 * Almost all are one allocation-order decision: the value the ROM allocates first is a ref or two
   short. A grouping loop supplies those refs by counting them at loop depth.
@@ -139,6 +147,12 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 **Next step**, for each open site, before respelling the single statement any further:
 
 1. Run `python3 tools/relatives.py FUNC --c` and compare with the closest matched sibling's spelling.
+   * Siblings not yet tried: ConvergingEffects_EmitNearParticle (81% of
+     LinkPlayer_EmitConvergingParticle), AxeArmor_RecordDefeat and the other *_RecordDefeat
+     functions (67% of Sword_UpdateDamage), Trigger_UpdateFalling (53% of
+     TetherActor_BeginAuxiliaryState) and BatFlockBat_HomeToTarget (41% of BatFlockBat_Wander).
+   * When the function reads the same object through an alias (`q = p`), sweep which name each use
+     goes through, as was done for ActorSoundPhase.
 2. Look for a hidden real loop: a goto loop, or an unrolled first iteration.
 3. Look for a statement after an if/else that can go into both arms.
 
