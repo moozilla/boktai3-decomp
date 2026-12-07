@@ -157,6 +157,50 @@ class LedgerTests(unittest.TestCase):
             types.write_text('{"stamp": "v1-mtimes-b", "types": {"struct A": 2}}')
             self.assertNotEqual(rebuild.stable_digest(types, rebuild.TYPES_UNSTABLE), key)
 
+    def test_replay_key_follows_the_import_graph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'lib').mkdir()
+            (root / 'entry.mjs').write_text(
+                "import fs from 'node:fs';\nimport { a } from './lib/a.mjs';\n"
+                "export { b } from \"./lib/b.mjs\";\nimport './side.mjs';\n"
+                "const later = await import('./lib/late.mjs');\nimport x from 'some-package';\n")
+            (root / 'lib' / 'a.mjs').write_text("import {\n  c,\n} from '../c.mjs';\nexport const a = c;\n")
+            for name in ('lib/b.mjs', 'side.mjs', 'lib/late.mjs', 'c.mjs'):
+                (root / name).write_text('export const b = 1, c = 2;\n')
+            (root / 'unused.mjs').write_text('')
+            found = rebuild.module_closure([root / 'entry.mjs'])
+            self.assertEqual({p.relative_to(root).as_posix() for p in found},
+                             {'entry.mjs', 'lib/a.mjs', 'lib/b.mjs', 'side.mjs', 'lib/late.mjs', 'c.mjs'})
+            # A module that names a missing file is an error, not a silent gap.
+            (root / 'c.mjs').write_text("import { gone } from './gone.mjs';\n")
+            with self.assertRaises(ValueError):
+                rebuild.module_closure([root / 'entry.mjs'])
+        # The checkout's replay key: the schedule builders and the testbench modules
+        # run.mjs loads are in it (notes/audit_2026-12-07.md); scene_observers.mjs is
+        # keyed by layout instead.
+        here = os.getcwd()
+        os.chdir(Path(__file__).resolve().parents[2])
+        try:
+            keyed = {p.as_posix() for p in rebuild.replay_dependencies(Path('w'), Path('f'), Path('node'))}
+            controls = {p.as_posix() for p in rebuild.control_scripts()}
+        finally:
+            os.chdir(here)
+        for path in ('tools/portcov/solar_log.mjs', 'tools/portcov/vblank_log.mjs', 'tools/testbench/runner.mjs',
+                     'tools/testbench/menus.mjs', 'tools/testbench/support.mjs', 'port/agent/session.mjs'):
+            self.assertIn(path, keyed)
+        self.assertIn('tools/portcov/solar_log.mjs', controls)
+        self.assertNotIn('tools/portcov/scene_observers.mjs', keyed | controls)
+
+    def test_replay_key_has_the_mgba_library_content_not_its_folder(self):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            first, second = Path(one) / 'libmgba.0.11.dylib', Path(two) / 'libmgba.0.11.dylib'
+            first.write_bytes(b'mgba build')
+            second.write_bytes(b'mgba build')
+            self.assertEqual(rebuild.library_digests([first]), rebuild.library_digests([second]))
+            second.write_bytes(b'mgba rebuilt')
+            self.assertNotEqual(rebuild.library_digests([first]), rebuild.library_digests([second]))
+
     def test_replay_key_follows_only_the_observer_layouts_it_names(self):
         head = 'export const GAME_STATE = 1;\nconst story = { name: "story", offset: 60 };\n'
         def source(extra='', story_offset=60, tail=''):
