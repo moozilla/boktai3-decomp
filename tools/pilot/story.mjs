@@ -426,16 +426,16 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         if (escort) log({ escort: beat.scene });
       }
     }
-    // A sword lying in a room on the way (stage item category 6, item = the
-    // sword's kind, gGameState equipment entries): a player takes it and
-    // equips it when it is newer than the one in hand (3011's sword 1,
-    // 3187's sword 2 on the Ancient Tree route).
-    // Not while escorting: the coffin's own counter allows 1200 frames on the
-    // floor, and 3187's sword 2 was not there to take (Django stood on its
-    // cell, no item task, bags unchanged; its flag may need more than this).
+    // A sword lying in a room on the way: a player takes it and equips it
+    // when it is newer than the one in hand. Category-6 stage items whose
+    // flags have (flags >> 16) & 0xff == 1 are maps, not swords (proc 1122
+    // calls GameState_SetMapRevealFlag and prints "You got Map A/B!"): every
+    // category-6 placement on the way (2755, 3011, 3187, ...) is one, so this
+    // takes nothing until a real sword placement is found.
+    // Not while escorting: the coffin's own counter allows 1200 frames on the floor.
     if (p.position && !escort && !close(p, 600).length) {
       const have = p.lib.bags().swords;
-      const sword = openItems(p).find(it => it.category === 6 && !have.includes(it.item) && !tried.has(`${scene}:sword:${it.item}`));
+      const sword = openItems(p).find(it => it.category === 6 && ((Number(it.flags) >> 16) & 0xff) !== 1 && !have.includes(it.item) && !tried.has(`${scene}:sword:${it.item}`));
       if (sword) {
         tried.add(`${scene}:sword:${sword.item}`);
         const r = yield* p.lib.collect(sword.x, sword.z, {});
