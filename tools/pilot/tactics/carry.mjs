@@ -128,8 +128,8 @@ function* keptFight(p, { frames, horizon, log, avoidCells, done }) {
 
 // Pull the coffin through `door` (an HP box name). Returns { reached, reason }.
 // giveUp(): checked between legs and during a drag (the caller's room budget).
-export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 40, giveUp = () => false, clearFirst = 1800 } = {}) {
-  const scene = p.scene;
+export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fightFrames = 900, legs = 40, giveUp = () => false, clearFirst = 0 } = {}) {
+  const scene = p.scene, story = p.story;
   let rested = false;
   let traps;
   try { traps = trapCells(scene, p.story); } catch { traps = new Set(); }
@@ -148,7 +148,7 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
   // from Otenko's last tether ring (TetherRing, box 0x92C4 via proc 851: 3192,
   // 3107, 3011 on the way out of the Ancient Tree). Bringing the coffin into a
   // ring stops it and makes that ring home (proc 9891); leaving restarts the
-  // full 300 s (proc 9892). No clearing the room while it runs.
+  // full 300 s (proc 9892). Clear the room first only with 6,000 frames left.
   const timer = () => { const t = p.$.gCountdownTimer; return t && t.remaining > 0 ? t.remaining : 0; };
   const ring = p.lib.boxes().find(b => b.name === '92C4');
   if (ring && timer() && p.observe().coffin) {
@@ -161,7 +161,13 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
     }
     log({ ring: !timer(), timer: timer(), life: p.life });
   }
-  if (clearFirst && !timer() && foes(p).length && p.observe().coffin && !p.observe().coffin.attached) {
+  // Not where skeletons stand: they get up again (3177: a clear first cost 12
+  // and then 36 more, where the guarded drag had cost 12).
+  const revive = foes(p).some(e => e.kind === 'Skeleton');
+  // Off by default: the guarded drag carried the coffin 3192 -> 3124 for 12
+  // damage, and a clear first in 3187 spent the grip it needed in 3177 (57
+  // damage there). advance retries a room it gave up on with it (3112).
+  if (clearFirst && !revive && foes(p).length && p.observe().coffin && !p.observe().coffin.attached) {
     const ok = yield* keptFight(p, { frames: clearFirst, horizon, log, avoidCells: traps, done: q => !foes(q).length || giveUp() });
     log({ carryClear: ok, life: p.life, coffin: p.observe().coffin?.life });
   }
@@ -212,9 +218,13 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       }
     }
     const r = yield* guardedNavigate(p, door, { frames: 2400, ...avoid, stopIf: () => !p.observe().coffin?.attached ||
-      struggling(p.observe().coffin) || close(p, near).length > 0 || giveUp() }, { horizon, move: (t, o) => p.dragTo(t, o) });
+      struggling(p.observe().coffin) || close(p, near).length > 0 || giveUp() || p.story !== story }, { horizon, move: (t, o) => p.dragTo(t, o) });
     log({ drag: door, reason: r.reason, scene: p.scene, life: p.life, coffin: p.observe().coffin && { grip: p.observe().coffin.grip, life: p.observe().coffin.life } });
     if (r.reached || p.scene !== scene) return { reached: true, reason: r.reason };
+    // A story beat on the way (3124's CD22 trap plays cutscene 19 and starts
+    // the escort clock): hand back to the caller at once. The story-58 keep
+    // let one leg run on 14,500 frames after it and spent the clock.
+    if (p.story !== story) return { reached: false, reason: 'story' };
     if (r.reason === 'danger') {
       // A trial was hit: let go and let the lookahead dodge and fight for a
       // while (as advance does for a guarded walk), then pull on.

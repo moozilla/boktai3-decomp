@@ -38,6 +38,24 @@ every input poll.
      pulled: not terrain (cell flags 0) but the clock's proc 857. Mechanism found.
   8. Run, drag into 3107's ring first and no clear while the clock runs -> mummies 30 in 3112,
      gave up before the ring.
+* **Story-58 replays tried after that (head kept at story 58 meanwhile):**
+  9. Replay 58 with a clear-first in every room -> faster to 3124: 3187's clear spent the grip
+     3177 needed; 3177 cost 57; rejected.
+  10. Clear-first not where skeletons stand -> same 3187 clear (the clock already runs from
+      3192's ring, so "only under the clock" did not separate them); 3177 cost 57; rejected.
+  11. Clear-first only as a retry of a room given up (advance rewinds to the room's door and
+      carries again with it), and drag into a ring first while the clock runs -> 3192's ring
+      step stops the clock (`ring: true`) but shifts every later frame: 3177's skeletons hit on
+      both tries (24), 3199's rocks/patrol 30; ping-pong 3187/3192; rejected.
+  The kept story-58 path went through 3177 for 12 only by its timing. **Stopped probing here.**
+* **Mechanism summary for the next worker:** the obstacle is two-fold and both parts are read
+  from the scripts and C: (a) the 300 s escort clock from the last ring (procs 851/855/857/9891/
+  9892, `gCountdownTimer`), and (b) 3177's two skeletons (one at its post (6,6), one patrolling
+  (6..7, 9..11)) that stand on the only way from the CD23 entrance to CD22 (the west column
+  (5,8)) and get up again after being struck down (`Skeleton_UpdateDefeat`: hidden timeout,
+  control 0x39), so they cannot be cleared for good with the sword in hand (sword 0; 3187's
+  sword 2 was not on the floor). A 16-cell pull needs one rest (grip 600 frames = about 11
+  cells) inside their reach.
 * **Recommended next step:** drop the story-58 keep (restore
   `tools/portcov/recipes/pilot-continuous.json` and `tools/pilot/continuous/chain.json` from
   commit 59cc05811f, head 261,595) and replay story 58 with the 3124 stall found and fixed, so

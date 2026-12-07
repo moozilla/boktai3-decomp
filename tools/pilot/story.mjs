@@ -617,9 +617,19 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       // checkpoint restores the metrics too).
       const room = () => { const last = p.summary().rooms.at(-1); return last?.scene === scene ? last.damage : 0; };
       const budget = Math.floor(0.12 * (p.status().player?.maxLife ?? 100));
-      r = yield* carryTo(p, door.box, { log, near: Math.max(near, 320), horizon: Math.max(horizon, 60),
-        fightFrames: Math.min(fightFrames, 900), giveUp: () => room() > budget });
+      const carryOpts = { log, near: Math.max(near, 320), horizon: Math.max(horizon, 60),
+        fightFrames: Math.min(fightFrames, 900), giveUp: () => room() > budget };
+      r = yield* carryTo(p, door.box, carryOpts);
+      if (!r.reached && r.reason === 'gave up' && p.scene === scene && foes(p).length) {
+        // Too costly pulled through: take the room again from its door, clearing
+        // it first with the coffin down (3112's mummies: 51 pulled through,
+        // none fought first).
+        p.rewind(escortBack.label);
+        log({ carryRetry: door.box, clearFirst: true });
+        r = yield* carryTo(p, door.box, { ...carryOpts, clearFirst: 1800 });
+      }
       log({ carried: door.box, reached: r.reached, reason: r.reason, scene: p.scene, life: p.life });
+      if (r.reason === 'story') continue;
       if (!r.reached && p.scene === scene && back && back.scene !== scene && escortBacks < 4) {
         escortBacks++;
         log({ escortBack: back.key, damage: room() });
