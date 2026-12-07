@@ -1,0 +1,48 @@
+import { toward } from '../pilot.mjs';
+import { lookaheadFight } from '../tactics/lookahead.mjs';
+import { fangOptions, transformWhenSafe } from '../tactics/dark-trance.mjs';
+
+const type = 0x081a2c3c;
+
+// Bank 0023 opens in Hresvelgr's arena (scene 3588, story 82) with a full trance gauge.
+// Hresvelgr registers `Hresvelgr_BeginDamageReaction` as its scene-actor damage callback,
+// which only Dark Fang reaches (`SceneActors_ApplyDamage` from `PlayerGrab_Hit`); sword and
+// gun contacts take the collider path. Transform when a trial of it is safe, then bite under
+// the lookahead whenever a trial lands and nothing lands back.
+export default {
+  id: 'hresvelgr-dark-fang',
+  title: 'Hresvelgr - Black Django bites',
+  save: 'build/saves/0023.sav',
+  witnesses: [{ name: 'Hresvelgr life', address: 0x020005ac, offset: 0x94, size: 2 }],
+  *play(p) {
+    yield* p.continueSave();
+    yield* p.wait(20);
+    const boss = () => p.observe().enemies.find(e => e.kind === 'Hresvelgr');
+    const start = boss()?.life;
+    if (p.scene !== 3588 || p.story !== 82 || p.life !== 145 || !start ||
+        p.observe().player?.tranceGauge < 1000) return false;
+    p.beginSegment();
+    p.review('expected', { scene: 3588, story: 82, playerLife: 145 });
+    p.review('actor', { scene: 3588, playerLife: 145, boss: { type, hp: start } });
+    p.beginFight('Hresvelgr, Dark Fang');
+    p.caption('Transform when nothing can land during it');
+    if (!(yield* transformWhenSafe(p))) { p.endFight(false); return false; }
+    p.caption('Bite only when a trial lands and nothing lands back');
+    const fight = yield* lookaheadFight(p, { ...fangOptions, target: () => boss() ?? null,
+      done: () => (boss()?.life ?? 0) < start && p.observe().player?.mode !== 12,
+      effect: () => boss()?.life ?? 0, frames: 1500, horizon: 60,
+      approach: q => { const t = boss(); return t && Math.hypot(t.x - q.position.x, t.z - q.position.z) > 300 ? toward(q.position, t) : null; } });
+    if (!fight.done) { p.endFight(false); return false; }
+    p.caption('Keep clear while Hresvelgr recovers');
+    yield* lookaheadFight(p, { target: () => null, done: () => false, frames: 120, horizon: 60 });
+    const close = boss()?.life;
+    p.endFight(Boolean(close) && close < start);
+    if (!close || close >= start) return false;
+    p.review('actor', { scene: 3588, playerLife: p.life, boss: { type, hp: close } });
+    p.review('expected', { scene: p.scene, story: p.story, playerLife: p.life,
+      position: [p.position.x, p.position.y, p.position.z] });
+    const score = p.summary();
+    return score.strikes > 0 && score.connected === score.strikes && !score.healingItems &&
+      score.rooms.every(room => !room.damage && !room.attackAreaFrames);
+  },
+};
