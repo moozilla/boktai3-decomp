@@ -449,7 +449,13 @@ when the driver's software lock `gRtcProtected` is already 1, never because of a
 answers: no SIIRTC routine reads an acknowledge bit. `Clock_BeginRtcAccess` has just run
 `Rtc_Initialize`, which clears the lock, and nothing else holds it at that point of `AgbMain`
 (an interrupt that takes the lock finishes before the main thread resumes). So the first call
-always returns 1 and `Clock_WaitCycles` never runs. A missing or faulty chip goes the other way:
+always returns 1 and `Clock_WaitCycles` never runs. The two other retry loops that call it,
+`Clock_ReadValidatedRtcDateTime` (08229258) and `Clock_WriteDateTime` (08229180), are dead the same
+way and more plainly: each sets `REG_IME = 0` and runs `Clock_BeginRtcAccess` (so `Rtc_Initialize`
+clears the lock) right before `Rtc_ReadDateTime` or `Rtc_WriteDateTime`, which return 0 only when
+that lock is held, so their first try returns 1 too. `tools/portcov/dead_code.py` group "RTC retry
+wait" checks on every ledger build that these three call sites are the only references to the
+function, and the frontier counts it as never called. A missing or faulty chip goes the other way:
 every byte reads FF (absent), which the date check rejects, and the game falls back to
 2005-07-28 12:00 with `gSunClock.pad9` = 1. `Clock_CheckRtcStatus` also tests the power-failure
 bit and returns 1 on both branches, so a power failure is not reported either.

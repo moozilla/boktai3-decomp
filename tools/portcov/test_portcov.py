@@ -300,6 +300,22 @@ class FrontierTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 dead_code.proven(functions, names, {}, bytes(rom))
 
+    def test_dead_code_guarded_caller_needs_the_reviewed_count(self):
+        import dead_code
+        functions = {address: rebuild.Function(name, 'Clock', 'Clock', True, True) for address, name in
+                     [(0x08000000, 'Wait'), (0x08000010, 'Retry'), (0x08000020, 'Live')]}
+        rom = bytes(0x40)
+        groups = {'g': (('Wait',), (), '', {'Retry': 1})}
+        names = {f.name: a for a, f in functions.items()}
+        with patch.object(dead_code, 'GROUPS', groups):
+            [(_, dead, failures)] = dead_code.check(functions, names, {0x08000010: ['\tbl Wait']}, rom)
+            self.assertEqual((dead, failures), ({0x08000000}, []))
+            [(_, _, failures)] = dead_code.check(functions, names, {0x08000010: ['\tbl Wait', '\tbl Wait']}, rom)
+            self.assertEqual(len(failures), 1)
+            [(_, _, failures)] = dead_code.check(
+                functions, names, {0x08000010: ['\tbl Wait'], 0x08000020: ['\tbl Wait']}, rom)
+            self.assertEqual(len(failures), 1)
+
     def test_agreement_gap_ranking_uses_distinct_port_entries(self):
         def function(name, category, unit):
             return rebuild.Function(name, category, unit, True, True)

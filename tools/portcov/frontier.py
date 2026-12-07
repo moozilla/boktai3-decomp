@@ -341,7 +341,8 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
              'A creator witness is the shortest strict replay that entered the attributed creator on both engines.',
              'A code address load or table edge shows a possible callback. A door route is static and may require flags, an item, or a fight.',
              '“Never called” means the scan found no inbound branch, recorded pointer, or known creator, '
-             'or the function belongs to a reviewed dead-code group whose only callers are each other.',
+             'or the function belongs to a reviewed dead-code group whose only callers are each other '
+             'or sit behind a reviewed condition that never holds (docs/BUGS.md).',
              'An empty caller or creator indicates missing static evidence.', '',
              '| Class | Functions |', '|---|---:|',
              *[f'| {category} | {count:,} |' for category, count in counts.most_common()]]
