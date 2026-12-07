@@ -1,4 +1,4 @@
-# Continuous pilot playthrough, continued (lane `claude/wk-pilot-h`)
+# Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `claude/wk-pilot-i`)
 
 Tags: #tooling #port #coverage #pilot #play #ancient-tree #coffin
 
@@ -7,7 +7,124 @@ standards, segments to story 56, rates and blockers up to there). Same rules: or
 from power-on on an erased cartridge, every kept segment replayed on the ROM and matched at
 every input poll.
 
-## Hand-off (current)
+## Hand-off (current, lane `claude/wk-pilot-i`)
+
+* **Head:** 346,522 frames from New Game, story 69, scene 3377, life 129 of 170.
+  `node tools/pilot/continuous.mjs status`.
+* **Story 67-68 kept** (`doors-cd23-67`, new `tools/pilot/continuous/doors.mjs`): 341,750 ->
+  343,599. 3363's beat is its own CD23 (back into 3363 at entrance 58, whose arrival runs
+  cutscene 32, story 67; then on to 3373, cutscene 188, story 68); `advance` never takes a door
+  into its own scene and went CD22 <-> 6211 for 40 rooms. 0 damage, checkpoint match.
+* **Story 69 kept** (`story-69`, beat.mjs): 343,599 -> 346,522, 3373 -> 3377, 0 damage, no
+  item. **Max life 160 -> 170** at 344,011: advance spent a level-up's two stat points (not a
+  life gain; life stayed 129). advance set the sensor back to shade (lux 232) at its first
+  transition; with that change in the segment the checkpoint check failed on `sun` (tick
+  345,846, port 0x0A00, ROM 0), so it was verified from power-on (`VERIFY=power-on`, 333 s,
+  match). The sensor is now at shade again; later segments without a change verify from the
+  checkpoint.
+* **Coffin bike kept** (`coffin-bike-65`, `tools/pilot/continuous/bike.mjs`): 332,510 ->
+  341,750, story 64 -> 65 -> 66. Unscored (no field player). The bike lost 75 of its 360 HP
+  (two hits, at course x 20,658 and 22,209), no game over; Django's life unchanged. Lookahead
+  search: the head chase's `ride` (each lane input for 8 frames, best of six 60-frame
+  continuations). ROM match from the 332,482 checkpoint (no sensor change in it). A first
+  `GOAL=65 beat.mjs` run reached story 66 only after three game overs on the bike (it only
+  pressed buttons to get unstuck) and was not kept (unscored, no field player).
+* **Purification kept** (`purify-count`, `tools/pilot/continuous/purify.mjs`): 325,304 ->
+  332,510, story 59 -> 63 -> 64. Damage budget 19 a room; 0 damage, no life gain, no item.
+  Verified by a replay of the whole movie from power-on (`VERIFY=power-on`, 319 s; the
+  segment's polls compared, all match). See "The Count's purification" below.
+* **dragTo wasted about 18,000 frames per scripted dialogue** (fixed in `pilot.mjs` dragTo,
+  outside the accounting): A stayed held through navigate's dialogue handling, so
+  advanceText's taps had no edge and each page waited 20 x 900 frames. In the kept legs this
+  is 3124's 20,815 frames (leg 1) and 6201's 18,950 (leg 3): about 36,000 frames that a replay
+  of legs 1-3 with the fix would save. Not redone yet (it means replaying legs 1 to 3 and the
+  purification again, about 40 minutes).
+* **Leg 3 kept** (`escort-leg-3`): 300,022 -> 325,304, 3011's ring -> 2984 -> 2973 -> 2969 ->
+  2961 -> 6201's trap, story 59. Damage budget 19 a room; damage 9, all in 2973 (plain pull
+  88, rush pull 9 kept; fight-first 9; guards 700 and 1,200 failed). 2969: plain pull 12, rush
+  pull 0 kept. No life gain, no item, ROM match. 6201's goal is not a door (its CD22 is the way
+  back to 2961; the first run shuttled 6201 <-> 2961 and was rejected): it is the trap area
+  4CA7 entered with the coffin pulled (`scene_6201_trap`, gs[0x85c] == 6); the escort reached
+  it 189 frames after entry. Rooms (frames): 3011 299, 2984 413, 2973 2,610, 2969 2,329, 2961
+  567, 6201 18,950 (the dragTo dialogue wait above). Play 658 s, verify 24 s.
+* **Leg 2 kept** (`escort-leg-2`): 291,426 -> 300,022, 3107's ring -> 3095 -> 3091 -> 3035 ->
+  3028 -> 3016 -> 3011's ring, 0 damage in every room, no life gain, no item, ROM match from
+  the 291,398 poll. Clock used 7,475 of 18,000 (10,525 left on entering 3011). Rooms (frames):
+  3107 177, 3095 673, 3091 695, 3035 747, 3028 3,401 (plain pull: 138 damage counted,
+  life down 18; rush pull 33; kept: clear first with a 300-frame fight, 0), 3016 2,360 (plain pull
+  3 damage; kept: rush pull, 0), 3011 429. Play 482 s, verify 9 s.
+* **Story 58 replaced.** The `story-58` segment (to 297,593, coffin in 3112 with 2,307 frames
+  of clock, unable to reach the ring) was dropped and replaced by `escort-leg-1`
+  (`LEG=1 ... play tools/pilot/continuous/escort.mjs`): 261,595 -> 291,426, 0 damage in every
+  room, no life gain, no item, ROM match from the 261,567 checkpoint. Route and why: "3177
+  cannot be crossed under the clock; 3219 can" below. Clock left at 3107's ring: 10,010.
+  The dropped segment's last max-life level-up (160 -> 170 at 276,773) is not in the new
+  timeline.
+* **Full power-on replays:** 297,593 frames (the old head; twice, before and after the
+  life-gain accounting), 261,595 frames (the story-57 head, before leg 1), and **325,304
+  frames, the story-59 head** (match at every poll, chained ROM state the same, 309 s). The
+  purification's check replayed all 332,510 frames from power-on and compared its own polls,
+  so every poll to the current head has been compared on a replay from power-on.
+* **Life gains** (pilot accounting from main, `continuous.mjs gains`): dream-vanargand scene
+  +820, story-32 items +156 (3 potions), iron-armor drain +43, count drain +20 (Dark Fang
+  bites: the Dark Trance mechanic; both segments now declare `lifeGains: { drain: N }`).
+  None since.
+* **Lookahead search:** every escort room is played by trial (`escortRoom`): plain pull,
+  clear first, guarded pulls; a clean trial is kept as played. Rooms decided by it in leg 1:
+  all plain except 3112 (guard 700: let go and fight whenever a mummy stands within 700).
+  In leg 2: 3028 (clear first) and 3016 (rush). In leg 3: 2973 and 2969 (rush).
+* **Next: story 70** (3413, cutscene 196), route 3377 -> 3386 -> 3391 (CD42) -> 3395 -> 3400
+  (CD25) -> 3413. Found on the way:
+  1. `GOAL=70 beat.mjs` went 40 rooms without progress: 3391's CD42 is a **lift door**
+     (door_949 -> proc 950 wants Django at the ledge height, gs[0x32] within 255 of 5 << 8; a
+     moving platform waits in the door box at the floor, and the planner counts its cell as
+     occupied). Probe r3391c (prediction: step on with the d-pad and stand, it lifts and CD42
+     fires): confirmed, about 170 frames. `advance` now calls `rideLift` when a door walk fails.
+  2. With the lift: story 70 reached at 356,xxx but rejected on the room standard: **3400 took
+     27** (budget 20) from its bats while walking to CD25 (walkHit 27 with no foe in the guard's
+     list: the bats are not counted by `close`), 3386 took 9 in 5,613 frames of ghoul fights. Max
+     life went 170 -> 180 on the way (a level-up's points).
+  3. `CLEAR=1 GOAL=70` (prediction: clearing each room first kills 3400's bats before the walk):
+     failed. 3386's clear went into a loop of `danger` stops with nothing near (life 129 ->
+     123). After 20 minutes of wall time and no new frame logged for 10, at about 357,000, it was
+     stopped.
+  The fix to aim at: let the walk guard see bats (swoop contact) in 3400, or fight them first
+  in that room only.
+
+## The Count's purification (story 59 to 64), read from the game and probed
+
+* **Where.** 6201 holds the Pile Driver at story 59 (`gPileDriver`, center (1900,1900),
+  approach (2244,2244), four generators at 1406/2434 x 1996/1844 and 1844/1996 x 1406/2434);
+  its continue proc goes to 6195, the purification field. Story 63 is proc 6192 (shared_6184)
+  when the darkness (gGameState+0x618, 2000) reaches 0; cutscene 29 then sets 64 and leaves
+  for the world map.
+* **Docking.** Probe pd3 (prediction: a drag toward the center starts the rig's script within
+  400 frames): the script took the coffin (mode 12, phase 3, generators state 2) but the drag
+  ran 18,292 frames: the dragTo bug above. With the fix: 588 frames.
+* **Sunlight.** The gun is empty indoors (energy 0, sun 0). The sensor may change only during a
+  transition (`setSunWhenIdle`), so Django goes out to 2961 and back (about 300 frames). Three
+  kept-gate failures, all at the first poll with the new sun level (port 0, ROM 0x0A00, ticks
+  325,635 / 325,563 / 325,755), with the change on the way out, the way out plus a wait, and
+  the way back. A replay of the third attempt's movie from power-on matched at every poll
+  (probe fullrep), so the difference comes from resuming both engines at the head checkpoint
+  (their saved solar measurement phases disagree), not from the play. Fix:
+  `VERIFY=power-on` for a segment with a sensor change; the checkpoint itself is unchanged.
+* **Generators.** One gun shot each from 240 units inside its home toward the center
+  (PileDriverSubject_ApplyContact: any contact in state 2; limit 1); the sun refills the gun
+  between shots. Probe pd5: all four state 4 in 361 frames; `armGenerators`.
+* **Purification.** Darkness falls about 4 a frame while the generators burn; the shadow
+  (rig) breaks one now and then (state 6, then 2), and darkness still reached 0 with two
+  broken (probe pd7, no re-arming). The only damage: PileDriver_TickHazardSpawner drops an
+  AnimatedHazard on Django's position every 600 frames (scheduledInterval) that strikes 47
+  frames later where it was dropped (power 15; pd7 took 30 standing still, pd10 took 30
+  pacing between two cells, since the pacing came back over the drop). `holdPurification`
+  stands on the open cell farthest from the generators and the center and walks to a second
+  cell 380-640 units away on each drop (scheduledFrame resets): 0 damage (pd11 and the kept
+  run). 6195 lasted 2,386 frames.
+* **Spent where:** 6201 before the trip 101, 2961 188, 6201 1,968 (dock 539, generators 389,
+  walk to the approach and the entry script 1,436), 6195 2,386, cutscene 29 in 6201 2,302.
+
+## Hand-off of lane `claude/wk-pilot-h` (superseded)
 
 * **Head:** `tools/portcov/recipes/pilot-continuous.json`, 297,593 frames from New Game,
   story 58 in 3112 (Trinity's cutscene 19 in 3124 after the Count's coffin was pulled
@@ -73,6 +190,99 @@ every input poll.
   command fasttick". A fresh worktree also needs `python3 port/build_game.py`,
   `python3 port/agent/gametypes.py` (else "unknown symbol Input_UpdatePadStates") and
   `python3 tools/assets/stages.py json`.
+
+## The escort clock, measured (lane `claude/wk-pilot-i`)
+
+A per-frame replay of the kept story-58 movie on the port (`r708[0xd4]`, `gCountdownTimer`,
+r708[0x1c0] bits 4-5, the coffin; probe not committed) corrects the hand-off above:
+
+* **The clock starts at 3192's ring, not at cutscene 19.** It was loaded with 18,000 at
+  frame 262,220, the moment the coffin left 3192's ring (proc 9892), and ran through every
+  room after: 17,784 entering 3187, 17,203 entering 3177, 7,810 leaving 3177 (3177 alone took
+  9,393 frames of it), 5,632 entering 3141, 4,370 entering 3124, 2,824 at the trap.
+* **Cutscenes and room transitions freeze it.** From 278,201 to 296,993 (18,792 frames:
+  cutscene 19 and its dialogue) `r708[0xd4]` stayed 2,824 with no `CountdownTimer` alive.
+  The "14,500-frame drag overrun in 3124" did not spend the clock; it was the cutscene.
+  The scene changes to 3112 at its end (story 58 is read there first).
+* So the first leg is 3192's ring -> 3187 -> 3177 -> 3154 -> 3148 -> 3141 -> 3124 (trap) ->
+  3112 -> 3107's ring, **eight rooms in 18,000 frames of play**. Redoing story 58 "with the
+  overrun dropped" alone gains nothing; the leg needs 3177 (and 3112) done fast.
+* From the head (3112, 2,307 frames shown by the timer at 297,593): a plain drag to CD22 is
+  hit by a mummy (7 to 15) and loses the coffin at every start delay 0..400 (probe p3112);
+  fighting the mummy on the path first took 2,229 frames (two crawl re-grabs) and the clock
+  ran out on the way to the ring (probe p3112b, both mummies: same). The head cannot reach
+  3107's ring; the coffin would go back to 3192.
+
+**3187's "sword 2" is a map.** Category-6 stage items with flags 0x1010102 are maps:
+proc 1122 (the pickup) with `(flags >> 16) & 0xff == 1` calls `GameState_SetMapRevealFlag(item)`
+and prints "You got Map A/B!" (items 1..8 by parity). Proc 1120 (create_item) does not place
+it when `route_flag_state()` (proc 1201) is 0, i.e. while any of r708[0x6e.2][0..2] is set
+(`(flags >> 24) == 1`). There is no sword to fetch; the head's weapon stays sword 0.
+`advance`'s sword pickup (story.mjs `equipSword`) reads category 6 as swords and is wrong.
+
+**Enemies on the escort route at story 58** (room.py with the head's r708[0x6e.2] = 0;
+every exit is CD22):
+
+| Leg | Room | Foes present | What clears them | Kept-run frames | Budget |
+|---|---|---|---|---:|---:|
+| 1 | 3192 (ring) | none on the way out | - | 220 | 300 |
+| 1 | 3187 | none (mummy, hooded figure only when 6e[0..1] are 0: they are listed, not met on the kept run) | - | 680 | 800 |
+| 1 | 3177 | 2 skeletons (light phase; ghouls in the dark phase) at a post (1664,1664) and a patrol (1664..1920, 2432..2944), 180 HP | sword to 1 HP: down about 900 frames, then up again; for good only by an elemental finish (text 8983) | 9,393 | 4,500 |
+| 1 | 3154 | none | - | 600 | 700 |
+| 1 | 3148 | patrol (not met on the kept run) | - | 1,750 | 1,800 |
+| 1 | 3141 | 1 | - | 1,360 | 1,400 |
+| 1 | 3124 | to the CD22 trap; cutscene freezes the clock | - | 1,830 | 1,900 |
+| 1 | 3112 | 2 mummies, grab and swing 7..15 | sword (no revival) | - | 3,500 |
+| 1 | 3107 | none; ring box 92C4 (768..1024, 1536..1792), 1,200 units from the CD23 entrance | - | - | 600 |
+| 2 | 3107 -> 3095 -> 3091 -> 3035 | none (3095's skeletons and 3035's mummy need 6e[0..1]) | - | - | 1,200 each |
+| 2 | 3028 | 2 skeletons; revival 20,000 (never) while r708[0x147.3] == 0, else 300 | sword | - | 3,500 |
+| 2 | 3016 | 2 spiders, contact bite | sword | - | 2,000 |
+| 2 | 3011 | none; ring | - | - | 800 |
+| 3 | 3011 -> 2984 | none (ghoul needs 6e[0]) | - | - | 1,500 |
+| 3 | 2973 | 2 skeletons (revival from the template) | sword, then pass while down | - | 4,000 |
+| 3 | 2969 | 3 crows (spiders need 6e[0]) | - | - | 2,000 |
+| 3 | 2961 -> 6201 | none; 6201's trap sets story 59 with the coffin pulled | - | - | 2,500 |
+
+Leg sums: leg 1 about 13,000 with 3177 at 4,500 (18,000 available); leg 2 about 11,000;
+leg 3 about 10,000. The skeletons and mummies are the whole problem.
+
+**Dark Trance is not an option for 3177** in a story-58 replay: the trance gauge is 213 of
+1,000 there (it is full only at the current head). Plain sword fights with the coffin down cost
+nothing: the lookahead downed both 3177 skeletons for 0 damage (first at 1,026 frames, both by
+1,624); each stays down about 900 frames.
+
+### 3177 cannot be crossed under the clock; 3219 can
+
+Probes from the old movie at 3177's entrance (263,139, clock 17,203), each a written
+prediction, every strategy played by trial (`tools/pilot/tactics/escort.mjs`):
+
+1. Plain pulls with start delays and short fights -> through for 55 damage at best (2,409
+   frames); Django dies (138) on most. Predicted <= 20: failed.
+2. Pull to a staging cell, fight both skeletons down, pull past -> deaths (138) and runs to
+   the clock's end. Failed.
+3. Never pull with a standing foe within 500..1,200 units -> 0 damage but no way through in
+   6,000 frames: both skeletons converge on Django, each fall lasts about 900 frames, and the
+   grip runs out (lock, 430 frames) in the gap. Failed.
+4. Dark Trance: the gauge is 213 there and gained 500 in 5,000 frames of fighting. Not usable.
+
+Mechanism, from the scripts: the skeletons are light-phase spawns (`is_dark_light_phase`,
+SunClock phases 0/4/5 are dark: ghouls instead), killed for good only by an elemental finish
+(`Skeleton_UpdateDefeat`: `hitAttributes & 0x100017`; text 8983), and Django has energy 0 in
+the tree. So the leg goes round 3177: **3192 -> CD24 3219 -> CD23 3148 (entrance 9) ->
+3141 -> 3124**, one room fewer.
+
+3219 and 3148 hold two one-time puzzles that close that way with the coffin; both are solved
+ahead **without the coffin, while it lies in 3192's ring (the clock stopped)**:
+
+* 3219: four `SceneIndicator` spike floors (power 15) on cells (4,5) (4,6) (4,7) (5,7) block
+  CD22 -> CD23 while floor switch 4 (1280,1024) is up (proc 3221). The block at (1792,1024)
+  pushed west twice sits on it (proc 3222 sets r708[0x147.4], read on later entries). A pull
+  over the spikes lost 135 life in a probe. The Axe Armor (80 HP) falls to the lookahead in
+  278 frames for no damage; it is back on every entry.
+* 3148: its block (2048,512) closes the corridor from CD24; one push west (proc 3152 sets
+  r708[0x147.5]). With it in place the pull stood still holding on until the grip locked and
+  the coffin's burst hit Django three times (45 each). `haul` now lets go on 'no path'.
+* 3148's two hooded figures (ghosts) were passed for 0 damage by the plain pull (1,315 frames).
 
 ## The coffin escort (story 56 to 57), read from the game
 
@@ -191,7 +401,14 @@ search; `inHandSword`: gGameState.inventory[itemSlot] -> equipment record kind,
 | Segment | Frames | Story | End scene | Room damage | Heals | Play s | Verify s |
 |---|---|---|---|---:|---:|---:|---:|
 | story-57 (HEAL=4, NEAR=320, HORIZON=80; beat.mjs, advance escorting) | 254,352 to 261,595 | 56 to 57 | 3192 | 12 (3232 skeleton during a fight before a rest; 25/25 strikes) | 0 | 163 | 8 (from the 254,324 checkpoint) |
-| story-58 (same settings) | 261,595 to 297,593 | 57 to 58 | 3112 | 12 (3177 skeleton; 105/105 strikes) | 0 | 926 | 45 (from the 261,567 checkpoint) |
+| story-58 (same settings; dropped, lane i) | 261,595 to 297,593 | 57 to 58 | 3112 | 12 (3177 skeleton; 105/105 strikes) | 0 | 926 | 45 (from the 261,567 checkpoint) |
+| escort-leg-1 (lane i) | 261,595 to 291,426 | 57 to 58 | 3107 (ring) | 0 | 0 | 427 | 30 (checkpoint) |
+| escort-leg-2 (lane i) | 291,426 to 300,022 | 58 | 3011 (ring) | 0 | 0 | 482 | 9 (checkpoint) |
+| escort-leg-3 (lane i) | 300,022 to 325,304 | 58 to 59 | 6201 | 9 (2973; budget 19) | 0 | 658 | 24 (checkpoint) |
+| purify-count (lane i) | 325,304 to 332,510 | 59 to 64 | 2569 (map) | 0 | 0 | 3 | 319 (power-on) |
+| coffin-bike-65 (lane i) | 332,510 to 341,750 | 64 to 66 | 3363 | unscored (bike 75 of 360) | 0 | 305 | 9 (checkpoint) |
+| doors-cd23-67 (lane i) | 341,750 to 343,599 | 66 to 68 | 3373 | 0 | 0 | 1 | 2 (checkpoint) |
+| story-69 (lane i) | 343,599 to 346,522 | 68 to 69 | 3377 | 0 | 0 | 33 | 333 (power-on) |
 
 Attempts that did not keep: a coffin-out dry run with the 551-frame trial bug (let go and grabbed
 nine times in place); a dry run that pulled it through but took 90 in 3199 from three rocks

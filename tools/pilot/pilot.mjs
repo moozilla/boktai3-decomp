@@ -825,8 +825,13 @@ class Pilot {
   *dragTo(target, options = {}) {
     const g = this.#g, previous = g.keys;
     g.keys = previous | 1;
+    // A held through a scripted dialogue leaves advanceText's taps without an
+    // edge: navigate then spends 20 x 900 frames per interruption on one page
+    // (6201's trap and Pile Driver, 3124's cutscene: about 18,000 frames
+    // each). The script has taken the coffin by then; let go before reading.
+    const beforeText = () => { g.keys = previous; options.beforeText?.(); };
     try {
-      return yield* this.navigate(target, options);
+      return yield* this.navigate(target, { ...options, beforeText });
     } finally {
       g.keys = previous;
     }

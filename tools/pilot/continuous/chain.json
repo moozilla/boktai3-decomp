@@ -64,7 +64,27 @@
             0,
             2068
           ]
-        ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 11756,
+            "lastFrame": 11756,
+            "scene": 6554,
+            "from": 170,
+            "to": 990,
+            "class": "scene",
+            "routines": [
+              "Player_InitializeStatsFromScript"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "scene": {
+            "events": 1,
+            "life": 820
+          }
+        },
+        "itemUses": []
       },
       "playSeconds": 31,
       "verifySeconds": 17,
@@ -112,7 +132,10 @@
             0,
             975
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 6,
       "verifySeconds": 20,
@@ -160,7 +183,10 @@
             0,
             2919
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 10,
       "verifySeconds": 23,
@@ -218,7 +244,10 @@
             0,
             667
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 12,
       "verifySeconds": 26,
@@ -271,7 +300,10 @@
             0,
             6061
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 23,
       "verifySeconds": 38,
@@ -324,7 +356,10 @@
             0,
             2180
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 41,
       "verifySeconds": 44,
@@ -382,7 +417,10 @@
             0,
             2922
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 13,
       "verifySeconds": 46,
@@ -440,7 +478,10 @@
             0,
             944
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 19,
       "verifySeconds": 52,
@@ -483,7 +524,10 @@
             3,
             3084
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 260,
       "verifySeconds": 56,
@@ -571,7 +615,10 @@
             0,
             760
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 20,
       "verifySeconds": 72,
@@ -869,6 +916,73 @@
             0,
             1127
           ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 77474,
+            "lastFrame": 77474,
+            "scene": 2537,
+            "from": 43,
+            "to": 95,
+            "class": "item",
+            "routines": [
+              "Inventory_RestoreLifePercentTimed"
+            ]
+          },
+          {
+            "frame": 92423,
+            "lastFrame": 92423,
+            "scene": 1995,
+            "from": 1,
+            "to": 53,
+            "class": "item",
+            "routines": [
+              "Inventory_RestoreLifePercentTimed"
+            ]
+          },
+          {
+            "frame": 93105,
+            "lastFrame": 93105,
+            "scene": 2391,
+            "from": 53,
+            "to": 105,
+            "class": "item",
+            "routines": [
+              "Inventory_RestoreLifePercentTimed"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "item": {
+            "events": 3,
+            "life": 156
+          }
+        },
+        "itemUses": [
+          {
+            "frame": 77473,
+            "scene": 2537,
+            "category": 0,
+            "slot": 0,
+            "item": 1,
+            "life": 43
+          },
+          {
+            "frame": 92422,
+            "scene": 1995,
+            "category": 0,
+            "slot": 1,
+            "item": 1,
+            "life": 1
+          },
+          {
+            "frame": 93104,
+            "scene": 2391,
+            "category": 0,
+            "slot": 3,
+            "item": 1,
+            "life": 53
+          }
         ]
       },
       "playSeconds": 53,
@@ -967,7 +1081,10 @@
             0,
             1461
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 117,
       "verifySeconds": 183,
@@ -1056,7 +1173,10 @@
             0,
             1756
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 134,
       "verifySeconds": 163,
@@ -1070,7 +1190,10 @@
         "heal": 4
       },
       "policy": {
-        "healingItems": 4
+        "healingItems": 4,
+        "lifeGains": {
+          "drain": 43
+        }
       },
       "startFrame": 176823,
       "endFrame": 192073,
@@ -1176,7 +1299,27 @@
             0,
             5468
           ]
-        ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 191400,
+            "lastFrame": 191400,
+            "scene": 3095,
+            "from": 87,
+            "to": 130,
+            "class": "drain",
+            "routines": [
+              "Player_UpdateGrabMotion"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "drain": {
+            "events": 1,
+            "life": 43
+          }
+        },
+        "itemUses": []
       },
       "playSeconds": 87,
       "verifySeconds": 174,
@@ -1230,7 +1373,10 @@
             0,
             1767
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 50,
       "verifySeconds": 177,
@@ -1339,7 +1485,10 @@
             0,
             722
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 147,
       "verifySeconds": 91,
@@ -1408,7 +1557,10 @@
             0,
             744
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 209,
       "verifySeconds": 205,
@@ -1479,7 +1631,10 @@
             0,
             886
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 3,
       "verifySeconds": 4,
@@ -1548,7 +1703,10 @@
             0,
             716
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 124,
       "verifySeconds": 4,
@@ -1617,7 +1775,10 @@
             0,
             1380
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 221,
       "verifySeconds": 7,
@@ -1636,7 +1797,10 @@
         "fight": 9000
       },
       "policy": {
-        "healingItems": 4
+        "healingItems": 4,
+        "lifeGains": {
+          "drain": 20
+        }
       },
       "startFrame": 228031,
       "endFrame": 234631,
@@ -1682,7 +1846,27 @@
             0,
             868
           ]
-        ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 232945,
+            "lastFrame": 232945,
+            "scene": 3247,
+            "from": 130,
+            "to": 150,
+            "class": "drain",
+            "routines": [
+              "Player_UpdateGrabMotion"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "drain": {
+            "events": 1,
+            "life": 20
+          }
+        },
+        "itemUses": []
       },
       "playSeconds": 64,
       "verifySeconds": 7,
@@ -1734,7 +1918,10 @@
             0,
             87
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 5,
       "verifySeconds": 19,
@@ -1803,7 +1990,10 @@
             0,
             1676
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
       "playSeconds": 163,
       "verifySeconds": 8,
@@ -1815,93 +2005,462 @@
       "at": "2026-12-07T08:53:42.940Z"
     },
     {
-      "id": "story-58",
-      "title": "Story 58",
+      "id": "escort-leg-1",
+      "title": "The coffin escort, leg 1 to 3107's ring",
       "params": {
-        "goal": 58,
-        "scene": null,
-        "clear": false,
-        "heal": 4,
-        "horizon": 80,
-        "near": 320
-      },
-      "policy": {
-        "healingItems": 4
+        "leg": 1
       },
       "startFrame": 261595,
-      "endFrame": 297593,
+      "endFrame": 291426,
       "startPoll": 261567,
-      "endPoll": 297565,
+      "endPoll": 291398,
       "from": {
         "scene": 3192,
         "story": 57,
         "life": 138
       },
       "to": {
-        "scene": 3112,
+        "scene": 3107,
         "story": 58,
-        "life": 126,
-        "maxLife": 170
+        "life": 138,
+        "maxLife": 160
       },
       "score": {
-        "frames": 35880,
-        "strikes": 105,
-        "connected": 105,
-        "damage": 12,
-        "attackAreaFrames": 22,
+        "frames": 29701,
+        "strikes": 13,
+        "connected": 13,
+        "damage": 0,
+        "attackAreaFrames": 223,
         "healingItems": 0,
         "scriptedDamage": 0,
         "rooms": [
           [
             3192,
             0,
-            767
+            446
           ],
           [
-            3187,
+            3219,
             0,
-            677
-          ],
-          [
-            3177,
-            12,
-            9489
-          ],
-          [
-            3154,
-            0,
-            605
+            853
           ],
           [
             3148,
             0,
-            1765
+            260
+          ],
+          [
+            3219,
+            0,
+            294
+          ],
+          [
+            3192,
+            0,
+            645
+          ],
+          [
+            3219,
+            0,
+            798
+          ],
+          [
+            3148,
+            0,
+            1501
           ],
           [
             3141,
             0,
-            1358
+            557
           ],
           [
             3124,
             0,
-            20622
+            20815
           ],
           [
             3112,
             0,
-            597
+            3199
+          ],
+          [
+            3107,
+            0,
+            333
           ]
-        ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
       },
-      "playSeconds": 926,
-      "verifySeconds": 45,
+      "playSeconds": 427,
+      "verifySeconds": 30,
       "verifiedFrom": {
         "poll": 261567,
         "port": true
       },
-      "coverage": 4400,
-      "at": "2026-12-07T09:56:15.641Z"
+      "coverage": 4422,
+      "at": "2026-12-07T13:57:24.757Z"
+    },
+    {
+      "id": "escort-leg-2",
+      "title": "The coffin escort, leg 2 to 3011's ring",
+      "params": {
+        "leg": 2
+      },
+      "startFrame": 291426,
+      "endFrame": 300022,
+      "startPoll": 291398,
+      "endPoll": 299994,
+      "from": {
+        "scene": 3107,
+        "story": 58,
+        "life": 138
+      },
+      "to": {
+        "scene": 3011,
+        "story": 58,
+        "life": 138,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 8482,
+        "strikes": 33,
+        "connected": 33,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3107,
+            0,
+            177
+          ],
+          [
+            3095,
+            0,
+            673
+          ],
+          [
+            3091,
+            0,
+            695
+          ],
+          [
+            3035,
+            0,
+            747
+          ],
+          [
+            3028,
+            0,
+            3401
+          ],
+          [
+            3016,
+            0,
+            2360
+          ],
+          [
+            3011,
+            0,
+            429
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 482,
+      "verifySeconds": 9,
+      "verifiedFrom": {
+        "poll": 291398,
+        "port": true
+      },
+      "coverage": 4423,
+      "at": "2026-12-07T14:05:48.682Z"
+    },
+    {
+      "id": "escort-leg-3",
+      "title": "The coffin escort, leg 3 to 6201 (story 59)",
+      "params": {
+        "leg": 3
+      },
+      "startFrame": 300022,
+      "endFrame": 325304,
+      "startPoll": 299994,
+      "endPoll": 325276,
+      "from": {
+        "scene": 3011,
+        "story": 58,
+        "life": 138
+      },
+      "to": {
+        "scene": 6201,
+        "story": 59,
+        "life": 129,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 25168,
+        "strikes": 16,
+        "connected": 16,
+        "damage": 9,
+        "attackAreaFrames": 22,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3011,
+            0,
+            299
+          ],
+          [
+            2984,
+            0,
+            413
+          ],
+          [
+            2973,
+            9,
+            2610
+          ],
+          [
+            2969,
+            0,
+            2329
+          ],
+          [
+            2961,
+            0,
+            567
+          ],
+          [
+            6201,
+            0,
+            18950
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 658,
+      "verifySeconds": 24,
+      "verifiedFrom": {
+        "poll": 299994,
+        "port": true
+      },
+      "coverage": 4461,
+      "at": "2026-12-07T14:29:36.379Z"
+    },
+    {
+      "id": "purify-count",
+      "title": "The Count's purification (story 63)",
+      "params": {
+        "sun": 64,
+        "sunAt": "back"
+      },
+      "startFrame": 325304,
+      "endFrame": 332510,
+      "startPoll": 325276,
+      "endPoll": 332482,
+      "from": {
+        "scene": 6201,
+        "story": 59,
+        "life": 129
+      },
+      "to": {
+        "scene": 2569,
+        "story": 64
+      },
+      "score": {
+        "frames": 6946,
+        "strikes": 4,
+        "connected": 4,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            6201,
+            0,
+            101
+          ],
+          [
+            2961,
+            0,
+            188
+          ],
+          [
+            6201,
+            0,
+            1968
+          ],
+          [
+            6195,
+            0,
+            2386
+          ],
+          [
+            6201,
+            0,
+            2302
+          ],
+          [
+            2569,
+            0,
+            1
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 3,
+      "verifySeconds": 319,
+      "verifiedFrom": "power-on",
+      "coverage": 4581,
+      "at": "2026-12-07T14:55:30.586Z"
+    },
+    {
+      "id": "coffin-bike-65",
+      "title": "The coffin bike out of the Ancient Tree (story 65)",
+      "startFrame": 332510,
+      "endFrame": 341750,
+      "startPoll": 332482,
+      "endPoll": 341722,
+      "from": {
+        "scene": 2569,
+        "story": 64
+      },
+      "to": {
+        "scene": 3363,
+        "story": 66,
+        "life": 129,
+        "maxLife": 160
+      },
+      "unscored": true,
+      "playSeconds": 305,
+      "verifySeconds": 9,
+      "verifiedFrom": {
+        "poll": 332482,
+        "port": true
+      },
+      "coverage": 4589,
+      "at": "2026-12-07T15:03:37.508Z"
+    },
+    {
+      "id": "doors-cd23-67",
+      "title": "Through CD23 (story 67)",
+      "params": {
+        "doors": "CD23",
+        "goal": 67
+      },
+      "startFrame": 341750,
+      "endFrame": 343599,
+      "startPoll": 341722,
+      "endPoll": 343571,
+      "from": {
+        "scene": 3363,
+        "story": 66,
+        "life": 129
+      },
+      "to": {
+        "scene": 3373,
+        "story": 68,
+        "life": 129,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 1751,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3363,
+            0,
+            919
+          ],
+          [
+            3373,
+            0,
+            832
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 1,
+      "verifySeconds": 2,
+      "verifiedFrom": {
+        "poll": 341722,
+        "port": true
+      },
+      "coverage": 4606,
+      "at": "2026-12-07T15:05:40.872Z"
+    },
+    {
+      "id": "story-69",
+      "title": "Story 69",
+      "params": {
+        "goal": 69,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 343599,
+      "endFrame": 346522,
+      "startPoll": 343571,
+      "endPoll": 346494,
+      "from": {
+        "scene": 3373,
+        "story": 68,
+        "life": 129
+      },
+      "to": {
+        "scene": 3377,
+        "story": 69,
+        "life": 129,
+        "maxLife": 170
+      },
+      "score": {
+        "frames": 2829,
+        "strikes": 13,
+        "connected": 13,
+        "damage": 0,
+        "attackAreaFrames": 30,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3373,
+            0,
+            2089
+          ],
+          [
+            3377,
+            0,
+            740
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 33,
+      "verifySeconds": 333,
+      "verifiedFrom": "power-on",
+      "coverage": 4676,
+      "at": "2026-12-07T15:12:41.355Z"
     }
   ],
   "fullChecks": [
@@ -1936,6 +2495,22 @@
       "seconds": 249,
       "at": "2026-12-07T08:30:34.054Z",
       "chainedRomState": "none"
+    },
+    {
+      "poll": 261567,
+      "frame": 261595,
+      "match": true,
+      "seconds": 253,
+      "at": "2026-12-07T13:17:06.679Z",
+      "chainedRomState": "none"
+    },
+    {
+      "poll": 325276,
+      "frame": 325304,
+      "match": true,
+      "seconds": 309,
+      "at": "2026-12-07T14:35:04.659Z",
+      "chainedRomState": "same"
     }
   ]
 }
