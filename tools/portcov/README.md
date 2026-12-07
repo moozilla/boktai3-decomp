@@ -231,6 +231,27 @@ EEPROM supplies ordinary play evidence. A `solarBaseline` header edit or a
 named derivation makes it staged on both, even with no commands. Testbench operations that execute only
 on the port are port-only evidence.
 
+### What a bank battery is
+
+An "ordinary battery" here is almost always a bank battery (`"checkpoint"` in the
+recipe's `save`), and a bank battery is built, not written by the game.
+`tools/assets/saves.py bank --make` (`write_sav`) takes each mGBA savestate of the
+bank in `../boktai3trans/saves` (a state captured mid-room during someone's play,
+not at a save point), copies its three game-state regions (the script variables,
+GameState and the second GameState block) into both save copies of a template
+battery (`tests/saves/ShinBok2.sav`, whose header it keeps), overwrites the first
+GameState word with the script image's timestamp (0x42A05217), forces the "has
+saved" bit (variables +0x6E bit 1) and writes fresh copy checksums. "Unedited" in
+these notes means not edited after it was built this way. The game accepts such a
+battery and continues from it, and both engines load the same bytes, so the strict
+comparison holds; but no player could have produced exactly this battery by saving,
+and the state it continues from (mid-room, with a forced saved bit) is not one the
+game's own save writes. Only an erased battery (`{"erased":true}`, New Game from
+power-on, as in the continuous playthrough `pilot-continuous`) starts from nothing
+built. The ledger counts play from both as ordinary; SUMMARY.md reports how many
+ordinarily agreed functions rest only on bank batteries, and the owner's ruling on
+whether they need their own class is pending (docs/DONE.md).
+
 [Tutorial Otenko](recipes/tutorial-otenko-controller.json) is a staged-on-both
 example. It loads bank 0086, invokes procedure 1482 to create and configure the
 controller, then lets the scheduler run the controller and its motion callbacks.

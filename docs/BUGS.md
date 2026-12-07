@@ -73,12 +73,17 @@ a real console.
 | D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
 | D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
+| D9 | `SpreadShot_Create` and 962 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
+| D10 | `Engine_SoftResetFromScript` and 192 more script commands | 08227D64 | script commands no script uses (58 more functions; 299 staged-only credits) | no | none |
+| D11 | `CollectionBook_RefreshPage` | 08213508 | dead call (page-changed flag always 0) | no | none |
+| D12 | `PassageBarrier_InitializeFromScript` | 080506CC | unused cell gate kinds (5 functions) | no (inferred) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
 | L4 | `SlidingDoors_ScriptDeactivate` (with scene 3141's scripts) | 0801E820 | logic (release lost before a scheduled raise) | yes (verified, two ordinary-play movies) | puzzle skip: the 3141 weight switch needs no weight |
 | L5 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
+| L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 
 ## Undefined return values
 
@@ -536,13 +541,99 @@ the reset 71C6: the script image passes constants 1-43, chest and drop tables wh
 are at most 52 (`text#210`, `text#211`, `text#9941`-`9948`, `text#1568`, the random tables
 `text#5450`-`5454` and `text#9834`-`9837`), the bike points exchange lists (procedures 2195-2197:
 0, 4, 12, 27-29, 36-38) and byte-sized fields (enemy drops masked with `& 255`, `t2` variables),
-none of which can reach 317. So the four dispatch cases, the four table entries and everything
+none of which can reach 317. Sources the first version of this proof left out (independent
+audit, `notes/audit_2026-12-07.md`; each bound rechecked from the C and from `gclview` output,
+`notes/audit-fixes_2026-12-07.md`): `Inventory_AgeItems` (0822D2E0) writes the constants 7, 8
+and 21 straight into the consumable bag when a spoiling item 6 changes its grid neighbors (its
+other replacements come from `Inventory_GetAgedItemReplacement`, 0822D248: 2, 5, 14, the ice-pop
+stick 30/31 or -1); the enemy drop procedure 1139 passes `data(5455)` (6 byte pairs category,
+item: items 1, 13, 19, 22, 20, 25) and `data(5456)` (4 pairs: items 0, 12, 15, 17) to proc 1143,
+which reads them with `ScriptUtility_ReadIndexed` size 0 (one byte) at
+`(Random(count << 4) >> 4) % count` with count 6 and 4, the tables' own lengths: at most 25;
+proc 2535 (the Doronbo prize) writes one of two 14-value lists (2, 5, 8, 14, 30, 36, 37, 38, 4,
+5, 18, 20, 32, 42 or 2, 5, 8, 14, 30, 27, 28, 29, 2, 3, 12, 13, 19, 31) and picks index
+`Random(14)`: at most 42; proc 6384 (the rank trial reward, with 6382 and 6383) holds four
+5-value lists (24, 6, 7, 8, 21; 35, 0, 12, 4, 4; 45, 27, 28, 29, 29; 8, 36, 38, 37, 37) indexed
+by proc 6382's result, 0 or 1 + `Random(4)` (Bronze) / 1 + `Random(3)`: at most 45; the password
+New Game procedure 546 adds the constants 37, 19, 22, 25, 4, 36 and 1; and the script VM's own
+GameState accesses (`gs[...]` in `gclview`) are all at constant offsets, none of them a write
+inside `+0xA0`-`+0xBF` or `+0x838`-`+0x857`: the only bag access is proc 907's
+`Script_SaveVariables(gs[0xa0][arg1])` for slots 0-15, a read that snapshots the bag, and the two
+indexed accesses past `+0x800` are reads compared with 0. So the four dispatch cases, the four table entries and everything
 only they reach (38 functions) never run. Kind 6 is unused as well but shares its code with
 kind 7. The kinds look like effects designed for items that were cut. **Verified** for the code
 references by `tools/portcov/dead_code.py` group "item action kinds 10-14" (the four dispatch
 calls and the one Health burst call are the only references from outside the group, and only the
 table words for entries 10 and 12-14 name its functions); the item-id bound is **inferred** from
 the script image and the data above. Source: `notes/staged-frontier-10_2026-12-07.md`.
+
+### D9. `SpreadShot_Create` (08125928) and 962 more: functions no reference chain reaches
+
+D3 counted functions with no caller; this extends it to everything only dead code reaches.
+`tools/portcov/reach.py` builds a reference graph from the ROM: every `b`/`bl` and code address
+load in `gen/code.s`, every four-byte word at any byte offset equal to a function start (with or
+without the Thumb bit), every aligned word that points into a body, and a fallthrough edge from
+any body whose last instruction can continue. Its roots are the cartridge entry, the code copied
+to IWRAM at boot, and every function that a data word outside the code points at. A function no
+root reaches never runs. Two refinements, each a fact about agbcc output: an unaligned window
+inside a C function's body is instruction bytes (a literal load reads aligned words only), and a
+data word pointing into the middle of a C function is no entry (agbcc emits one entry per
+function and keeps its jump tables in the body); both are counted for library and INCLUDE_ASM
+code. The 960 C functions without ROM agreement that this finds include the 711 the frontier
+already called never called and 249 more that only dead functions reach: whole effect pools
+(`SpreadShot_Create`, the fragment and slash pools, the red-pulse palette effect), 68 link
+session functions (the largest group), the soft-float library, debug nudges
+(`Vanargand_UpdatePartDebugControls`), and the wireless uni-packet path. 3 more are outside the
+C inventory. **Verified** as a rule: `tools/portcov/dead_code.py` recomputes the set on every
+ledger build, and `reach.py` fails if any function the game ran in ordinary play is in it (none
+is). Words at any offset are counted even inside PCM samples and compressed archives, so a
+coincidental byte match keeps a function alive: excluding PCM sample bodies, the archives and the script image would add 22 (see D12).
+Source: `notes/unreachable_2026-12-07.md`.
+
+### D10. `Engine_SoftResetFromScript` (08227D64): 193 script commands no script uses
+
+The script VM finds native code only through two command tables (built-in 0861418C, 6 rows;
+engine 08E8791C, 8 rows; the only `Script_RegisterCommandTable` calls) and the 722-row registry
+at 08603300 that `chara` and `command` search by key (`Script_GetActorFactory` (08225884) is its
+only reader). Decoding every instruction of every procedure of the script image, nested blocks
+and expressions included, finds every `chara`/`command` key to be a constant, 532 keys used and
+190 never used, and 3 native commands never used (`eval` 64C0, 0BB3, `map` C091). A row nothing
+selects is not a root, which leaves 58 more C functions without agreement unreachable
+(`Engine_SoftResetFromScript`, `Password_DecodeWordList`, the orbit background camera hold and
+release, `Actor_CreateControllerFromScript`, `ScriptActor_StartAimSequenceFromScript` and the
+directional sprite effect under it, ...). It also covers 299 functions that the ledger credits
+as "staged on both engines": those staged recipes call script commands that no shipped script
+contains, so their agreement is real but the game itself never runs them. **Verified** as a
+rule: `dead_code.unused_script_rows()` rescans the image on every ledger build and fails on a
+key that is not a constant; `reach.py` fails if a function run in ordinary play needs a row it
+calls unused (none does). It assumes the gcx image is the only bytecode the VM runs, as D1, D6
+and D8 do. Source: `notes/unreachable_2026-12-07.md`.
+
+### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
+
+`CollectionBook_UpdateMenu` (08213888) calls it only when its page-changed flag is nonzero. The
+flag lives in r8, which the prologue sets to 0 (`movs r1, #0; mov r8, r1`) and nothing writes
+again before the epilogue restores it (the C has `pageChanged = 0` and never sets it). No other
+reference exists. So the book never redraws a whole page; the L/R page turn the flag was meant
+for is missing. **Verified** by `tools/portcov/dead_code.py` group "collection book page
+refresh" (data check `collection_book_page_flag`: the two writes of r8, the one guarded call).
+Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
+
+### D12. `PassageBarrier_InitializeFromScript` (080506CC): cell gates only ever use the passage update
+
+The gate's update is `UpdatePassageBarrier` when bit 0 of its `-t` value is set (default 9),
+`UpdateForcedDirection` when bit 1 is, and `UpdateConditionalBarrier` otherwise. The only
+`chara 71BA` in the script image is in procedure 1071, which passes its second argument as
+`-t`; procedure 1071's 29 calls pass 17 or 9, and its id appears nowhere else in the image. So
+`PassageBarrier_UpdateForcedDirection` (08050404), `PassageBarrier_UpdateConditionalBarrier`
+(080505BC), `PassageBarrier_TestForcedPassage` (08050310), `PassageBarrier_ClampPlayerEdge`
+(080503A0) and `PassageBarrier_TestTraversalMode` (08050574) never run. **Inferred**, not counted:
+the script data check passes (`dead_code.py` candidate "cell gate forced and conditional
+updates"), but the address of `UpdateForcedDirection` also occurs as 25 four-byte windows in
+data, 21 inside PCM sample bodies of the MP2K voicegroups (`tools/m4a.py`) and 4 inside LZ77
+terrain entries (archive `AE6C`), which the strict any-offset rule cannot tell from pointers.
+It becomes a group when a checked rule excludes sample and compressed bytes.
+Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`.
 
 ## Logic bugs
 
@@ -640,6 +731,24 @@ nothing happens.
 * **Trigger.** Eat an ice pop while life is below its maximum (use condition 2).
 * **Reachable.** Yes: `pilot-white-forest-garigari-soda` (notes/staged-frontier-11_2026-12-07.md).
   **Potential.** None: cosmetic, the bag holds the second draw.
+### L7. `TetherActor_UpdateFollowingState` (0804BB30): the coffin's distance from home compares x with z
+
+* **Code.** A coffin that a script has just placed or reset (`TetherActor_ResetInteraction`
+  sets `interactionReset`) has a home point (`interactionTarget`, from the script's keyword
+  0x70). While Django pulls it, `TetherActor_UpdateFollowingState` clears `interactionReset`
+  once the coffin is more than 256 units from home: `abs(x - home.x) > 256 || abs(x - home.z) >
+  256`. The second term should use z. Only with `interactionReset` clear does a coffin left on the
+  floor count down (`TetherActor_UpdateInteractionValue`, `currentValue` from kind x 120 frames,
+  1200 for the Count's); at zero it crawls back home (`TetherActor_SelectInteractionState`,
+  states 3 and 4). The matched C keeps the original's operand (comment in
+  `src/objects/coffin/tether_actor.c`).
+* **GBA (inferred).** The countdown starts as soon as the coffin's x is more than 256 from its
+  home's z, which can be on the first frame of a pull with no movement at all; and a coffin
+  pulled only along z from a home with x close to z never starts it. Not yet measured on screen.
+* **Trigger.** Any coffin escort (the Count's at story 55 to 57, 3238 to 3192, in the continuous
+  pilot; `tools/pilot/tactics/carry.mjs`): pull it, let go, and watch `currentValue`.
+* **Reachable.** Yes. **Potential.** Low: a coffin dragged north or south from a home on the
+  x = z diagonal could be left indefinitely without crawling home; elsewhere it starts early.
 
 ## Checked, not bugs
 

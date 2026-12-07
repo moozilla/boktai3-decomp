@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,873 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,869 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,19 +12,21 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,179 |
+| needs real play | 1,177 |
 | never called | 794 |
-| near a save | 468 |
+| near a save | 466 |
 | needs a peer or hardware | 369 |
 | stageable | 63 |
 
 ## Port entries awaiting ROM agreement
 
-4 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+7 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
+| Libraries | SIIRTC | 2 | `auto/lane9-rtc-fault-absent` (2) |
+| Menus, HUD and dialogue | Modifier selection and stat previews (tentative) | 1 | `auto/bank0000-modifier-exit` (1) |
 | Monsters | Ivy | 1 | `actor/DB8D` (1) |
 | Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
 | Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |
@@ -165,7 +167,7 @@ TSV group `near a save / Hresvelgr / C077`.
 ### 16. Armor · 17 candidates
 
 Monsters / Armor. Near a save.
-`auto/dark-castle-outcome` entered `Armor_Create` on both engines with agreement through poll 1,841.
+`auto/armor-3466-straight-approach` entered `Armor_Create` on both engines with agreement through poll 2,245.
 Start with `bank/0005` and reach scene 2803 (Last corridor before the seal). Route `2803`.
 Trigger `Armor` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.

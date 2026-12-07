@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 46 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 56 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -272,6 +272,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/area-effect-link_2026-10-14.md](../notes/area-effect-link_2026-10-14.md) | Link variant of area effects (Sol, 2026-10-14) |  | 2 |
 | [notes/area-effect_2026-10-14.md](../notes/area-effect_2026-10-14.md) | Rectangular area effect manager (Sol, 2026-10-14) | *#tooling* | 4 |
 | [notes/arm-08000430.md](../notes/arm-08000430.md) | sub_08000430: unpinned exact match, and how it works | #matching #compiler #register-pinning #arm | 6 |
+| [notes/audit-fixes_2026-12-07.md](../notes/audit-fixes_2026-12-07.md) | Fixes for the 2026-12-07 audit |  | 11 |
 | [notes/audit_2026-12-07.md](../notes/audit_2026-12-07.md) | Independent audit of the 2026-12-06/07 night run | *#scripts #tooling* | 5 |
 | [notes/autopilot-continuous_2026-11-26.md](../notes/autopilot-continuous_2026-11-26.md) | Continuous Autopilot replay through Lifeless Town | #port #autopilot #verification #scene | 36 |
 | [notes/autopilot-port-conformance_2026-11-26.md](../notes/autopilot-port-conformance_2026-11-26.md) | Autopilot checkpoint conformance, 2026-11-26 | #port #autopilot #verification | 6 |
@@ -508,6 +509,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
+| [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lane `claude/wk-pilot-h`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 14 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
@@ -758,6 +760,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-frontier-10_2026-12-07.md](../notes/staged-frontier-10_2026-12-07.md) | Staged frontier, pass 10 (2026-12-07) | #port #coverage #items #dead-code | 8 |
 | [notes/staged-frontier-11_2026-12-07.md](../notes/staged-frontier-11_2026-12-07.md) | Staged frontier, pass 11 (2026-12-07) | #port #coverage #items #password #pilot | 8 |
 | [notes/staged-frontier-12_2026-12-07.md](../notes/staged-frontier-12_2026-12-07.md) | Staged frontier, pass 12 (2026-12-07) | #port #coverage #items #pilot #tooling | 8 |
+| [notes/staged-frontier-13_2026-12-07.md](../notes/staged-frontier-13_2026-12-07.md) | Staged frontier, pass 13 (2026-12-07) | #port #coverage #pilot #monsters | 9 |
 | [notes/staged-frontier-2_2026-12-06.md](../notes/staged-frontier-2_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, second pass, 2026-12-06 | #port #coverage #scripts | 7 |
 | [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier-4_2026-12-06.md](../notes/staged-frontier-4_2026-12-06.md) | Coverage frontier by expected gain, fourth staged pass, 2026-12-06 | #port #coverage #scripts | 14 |
@@ -789,6 +792,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/unintended-behavior-catalog.md](../notes/unintended-behavior-catalog.md) | Boktai 3 unintended behavior catalog | #glitch #verification #clock #08228848 #08228928 | 6 |
 | [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) | Functions that match alone but not inside a unit | #units #selector-macros #scene-actors | 7 |
 | [notes/unit-identities_2026-11-25.md](../notes/unit-identities_2026-11-25.md) | Unit identities from checkpoint replays | #actors #scene #assets #tooling | 85 |
+| [notes/unreachable_2026-12-07.md](../notes/unreachable_2026-12-07.md) | Unreachable code, proven from the ROM (2026-12-07) | #port #coverage #dead-code #tooling | 11 |
 | [notes/volatile-scene-link-list_2026-12-06.md](../notes/volatile-scene-link-list_2026-12-06.md) | The volatile `gSceneLinkList` in the two TargetRegistry_Register* functions (2026-12-06) | #matching #compiler #alias #holdout | 10 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |
 | [notes/w0.md](../notes/w0.md) | w0 notes | *#tooling* | 5 |

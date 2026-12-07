@@ -97,6 +97,39 @@ def cutscene_of():
     return out
 
 
+def scenes_reaching(p, limit=400):
+    """Scenes whose scripts reach a shared procedure: [(scene, proc)], nearest first.
+
+    Walks callers upward (a `proc_N` reference, or a cutscene starter for its
+    onfinish procedure) and stops each branch at the first procedure that sits
+    in a scene file (story 56's setter, shared proc 2861, is the onfinish of
+    cutscene 28, which 3254's CD22 trap starts)."""
+    if "up" not in _cache:
+        import cutscenes
+        _, _, callers = scan()
+        up = collections.defaultdict(set)
+        for k, v in callers.items():
+            up[k] |= v
+        for st in cutscenes.scan()["starts"]:
+            if st["onfinish"] and st["proc"]:
+                up[st["onfinish"]].add(st["proc"])
+        _cache["up"] = up
+    up, pl = _cache["up"], places()
+    seen, queue, out = {p}, collections.deque([p]), []
+    while queue and len(seen) < limit:
+        x = queue.popleft()
+        for c in sorted(up.get(x, ())):
+            if c in seen:
+                continue
+            seen.add(c)
+            scene = pl.get(c, (None, None, None))[1]
+            if scene is not None:
+                out.append((scene, c))
+            else:
+                queue.append(c)
+    return out
+
+
 def describe_test(t):
     t = t.replace(VAR, "story")
     return re.sub(r"\s+", " ", t)[:140]
@@ -130,7 +163,8 @@ def beats():
                         line = int(m.group(1))
                         break
             setters.append({"proc": p, "file": fid, "scene": scene, "area": area, "cutscene": c,
-                            "text": line, "excerpt": tx.get(line) if line is not None else None})
+                            "text": line, "excerpt": tx.get(line) if line is not None else None,
+                            **({"via": [sc for sc, _ in scenes_reaching(p)]} if scene is None else {})})
         uses = []
         for p, t in tests.get(v, []):
             fid, scene, area = pl.get(p, (None, None, None))

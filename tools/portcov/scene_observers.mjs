@@ -144,6 +144,17 @@ export const sceneObservers = {
     scene,
     { name: 'pendingChoice', base: SCRIPT_LOCALS, offset: 0x1d4, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The weather items (pilot bike-exchange-weather-items): the first bag slot and the two
+  // forecast flags item action kind 8 sets (PauseMenu_ApplyCharacterSelection): +0x610 holds
+  // the sun at level 2 or more, +0x612 caps it at 2 (Solar_ApplyIntensityModifiers), each
+  // shown on the HUD with the item's icon (27, 28) until the next day
+  // (Solar_ResetDailyExposureIfNewDay).
+  'weather-items-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
+    { name: 'sunForecast', offset: 0x610, bytes: 2, read: 'readInt16LE' },
+    { name: 'rainForecast', offset: 0x612, bytes: 2, read: 'readInt16LE' },
+  ],
   'san-miguel-storage-v1': [
     scene,
     { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },

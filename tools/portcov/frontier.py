@@ -15,7 +15,7 @@ from rebuild import atomic_write, read_json
 ROM = 0x08000000
 START = re.compile(r'^\s*(?:thumb|arm|non_word_aligned_thumb)_func_start\s+\w+')
 LABEL = re.compile(r'^(\w+): @ 0x([0-9A-F]{8})')
-BRANCH = re.compile(r'^\s*(blx?|b(?:eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
+BRANCH = re.compile(r'^\s*(blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
 ADDRESS = re.compile(r'(?:^|_)([0-9A-F]{8})(?:__addr)?$')
 HARDWARE = re.compile(r'^(?:Rfu|RFU|STWI|Wireless|Sio|SIO|Serial|MultiSio|LinkCable|RtcGpio|EEPROM|Eeprom|SIIRTC)')
