@@ -167,9 +167,9 @@
    "verdict": "pass"
   },
   "pilot-ratatosk-orbit-counter": {
-   "blob": "3d75df54ba32d7e0cdec93914bc375a3ee1c3a21",
-   "content": "be57e773a8fedaf71222aababcbb0470f72f7337b6805ebbeecc49b1a42d4a22",
-   "reason": "Ratatosk HP 4040 to 2681.",
+   "blob": "c345ca797c1a85060a56a6e52a1485d25963a295",
+   "content": "df58ed320a5f24d52a97234476bf553af9fcf9e96d62ec498195e5dcfe5dd301",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 3296 at 1906 and 2681 at 2230 with player life 372 throughout: the orbit counters between the samples (the first sample is already after the first volley, so this recipe shows its own segment). A damage path that did nothing leaves 3296. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-sabata-return-to-sun": {
