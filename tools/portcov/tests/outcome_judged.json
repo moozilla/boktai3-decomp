@@ -69,10 +69,10 @@
    "verdict": "pass"
   },
   "lane9-eeprom-save": {
-   "blob": "89d90bc5dc1654e9ae28ab873ca139174929201e",
-   "content": "4c56825ffae0c8442651a8559f74d720aa4727195ded206aeb6e455cba93085c",
-   "reason": "Checks that the Save page (hudPage 9) is open at close; not that the save was confirmed or written. Credited: SceneDialog result phases.",
-   "verdict": "weak"
+   "blob": "62a3a2b316b08e338ecd46561659a7de900d684e",
+   "content": "233426102c63f54b96863e8d28bf6603f3d8a9eef1e73e5beb5b8e7eb14dd2de",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): The named check now samples the HUD interaction callback: SelectionPanel_ProcessSecondChoice (0x08176309) at 2160 after the Save page opens, then SceneDialog_FinishSuccessfulResult (0x08176425) at 2266. In scene_dialog.c that callback is installed only by SceneDialog_SelectResultPhase when Save_WriteAlternateSlotAndSelect returns nonzero, which needs Save_WriteMainState, Save_WriteContinuation and Save_WriteHeader to report success for the other slot; a write path that did nothing (returned 0) installs FinishFailedResult (0x08176489) instead, and a missing ProcessSecondChoice/BeginTimedMessage never reaches either. Not shown: the saved bytes themselves, and FinishSuccessfulResult's own work (its delay is still under 119 at 2266). The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "lane9-first-boot-empty-slots": {
    "blob": "0fe9e3e022dcb508982fcefc41914568164bc2ea",
