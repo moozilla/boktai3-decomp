@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 36 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 37 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -470,6 +470,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/native-effect-profile-round9.md](../notes/native-effect-profile-round9.md) | ProjectileEffect_CreateFromProfile |  | 1 |
 | [notes/naturalize-pilot_2026-11-27.md](../notes/naturalize-pilot_2026-11-27.md) | Review baseline and the naturalize pilot (2026-11-27) | #process #phase3 #tooling #matching | 6 |
 | [notes/nav-mesh-route-round9.md](../notes/nav-mesh-route-round9.md) | NavMesh_FindRoute |  | 1 |
+| [notes/near-a-save_2026-12-06.md](../notes/near-a-save_2026-12-06.md) | Near a save (wk-near1), 2026-12-06 | #port #coverage #pilot #armor | 13 |
 | [notes/nidhoggr-init-parts-match.md](../notes/nidhoggr-init-parts-match.md) | Nidhoggr_InitParts (081940F8) | #matching #nidhoggr #cse #reload | 1 |
 | [notes/nidhoggr-restored-collider-ranges.md](../notes/nidhoggr-restored-collider-ranges.md) | Nidhoggr restored collider ranges | #matching #nidhoggr #register-allocation | 1 |
 | [notes/night-run_2026-12-02.md](../notes/night-run_2026-12-02.md) | Night run, 2026-12-01 to 12-02: port coverage, the pilot, naturalize | #process #coverage #port #naturalize #review | 5 |
