@@ -29,8 +29,8 @@
   "Re-review 2026-12-07 (wk-rereview): clock-doll-weekday-v1: the script local Clock_GetWeekdayFromScript writes goes 0 -> 1 when the doll is inspected on 2025-11-17 (a Monday), and the doll then shows a different message script (0x08E01F14) than the Sunday run (0x08E01F02). The only source of the 1 is gSunClock.field8, the RTC weekday; a no-op or misdirected write leaves 0 and the Sunday message, so the samples fail."
  ],
  "lane9-clock-doll-sunday": [
-  "fail",
-  "Re-review 2026-12-07 (wk-rereview): The weekday it shows (0) equals the script local before the inspect; a Clock_GetWeekdayFromScript that wrote nothing gives identical samples. The message-script change only shows the doll was inspected."
+  "pass",
+  "Re-review 3 2026-12-07 (wk-rereview3): clock-doll-weekday-v2, running RTC from Saturday 2025-11-15 23:59:10. The script local Clock_GetWeekdayFromScript writes goes 0 -> 6 at the first inspect (2134, gSunClock weekday 6), gSunClock rolls to weekday 0 at 00:00:00 (2998), and the second inspect writes 0 over the 6 (3142). A no-op leaves 0 at 2134 and 6 at 3142; a constant cannot give both. Ordinary play: the player sets no state, only plays at 23:59 with the clock running (as on hardware); the lag VBlank schedule is the ROM's and is re-recorded and compared on every check (same boot pattern as staged-npc-story-route-clock). Not shown: a distinct Sunday message (table stays 0x08E01F2A)."
  ],
  "lane9-eeprom-save": [
   "weak",
@@ -61,8 +61,8 @@
   "Re-review 2026-12-07 (wk-rereview): link-unlock-v1: the mode menu unlock latch (ModeMenu +0x20c) is 0 after 15 presses and 1 after the sixteenth, with the history index 9 -> 15 -> 0; a wrong key, a wrong history walk or no latch fails it. Caveat: in this save the choice count is already 3, so the choiceCount/magic writes of the unlock are idempotent here and not shown (lane9-link-unlock-fresh-save is the recipe for those)."
  ],
  "lane9-stop-return": [
-  "fail",
-  "Re-review 2026-12-07 (wk-rereview): pause-sleep-v1 shows SelectionPanel_ProcessChoice (callback -> WaitThenSleep) and SelectionPanel_WaitThenSleep (delay to 119, callback back, cooldown 30) but nothing of Power_EnterSleep: the cooldown is set before the call, and its effects (forced blank and KEYCNT, both restored, the BIOS Stop, gSleepResumePending -> SunClock_Refresh) are not sampled. Power_EnterSleep as an empty function gives identical samples."
+  "pass",
+  "Re-review 3 2026-12-07 (wk-rereview3): pause-sleep-v2. SelectionPanel_ProcessChoice: callback is WaitThenSleep at 2114, and ProcessChoice (choice 1) is its only setter. SelectionPanel_WaitThenSleep: delay counts to 119 at 2114, then at 2115 the callback goes back to BeginSleepPrompt, the delay resets and the cooldown is 30. Power_EnterSleep: gSleepResumePending is 0 at 2114, 1 at 2115, 0 at 2116 (SceneLifecycle_UpdateTask consumes it). The other writers do not fit: no save read or write at 2115, and SunClock_TickFrame sets it once per game minute, which needs 3600 frames after Clock_SyncFromRtc (fixed RTC 12:00:00, seconds 0); the whole recipe is about 2,160 frames. An empty Power_EnterSleep leaves 0 at 2115. Not shown: forced blank, KEYCNT and the BIOS Stop, all undone before it returns."
  ],
  "monster-book-bestiary": [
   "pass",
@@ -146,7 +146,7 @@
  ],
  "reachability-screamer-defeat": [
   "fail",
-  "Re-review 2026-12-07 (wk-rereview): screamer-defeat-v1 checks the three kill counters Screamer_HandleDefeat increments. The two functions it alone credits are not shown: Screamer_HideAndDisableColliders (sprite hidden, both colliders disabled) and EnemyAttackParticle_DestroyPool (slots released, gEnemyParticlePool cleared); either as an empty function gives identical samples."
+  "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live."
  ],
  "reachability-trinity-piledriver": [
   "pass",
@@ -176,7 +176,7 @@
   "lane9-clock-doll-full-moon": "d56410e5d58208c2cb4c1b890d08e0b598fae6a9",
   "lane9-clock-doll-monday": "f436c444b8700c633516baa3776b0d79bf22ac24",
   "lane9-clock-doll-other-moon": "2ca9a7ddc500f14c8e64cb195b2d94439bd5f2c3",
-  "lane9-clock-doll-sunday": "1effee0f3bf741048e01971a4f7e40171dbbc58b",
+  "lane9-clock-doll-sunday": "1b961df3d421ea3f9cacf91313430d3b8d0b65b0",
   "lane9-eeprom-save": "89d90bc5dc1654e9ae28ab873ca139174929201e",
   "lane9-first-boot-empty-slots": "0fe9e3e022dcb508982fcefc41914568164bc2ea",
   "lane9-flame-shutter": "7ef3f3f583eb37117bc61bb9dae039a931609dae",
@@ -184,7 +184,7 @@
   "lane9-link-local": "365fe8b5cc8077b53f76872d123ac73adf9cfa66",
   "lane9-link-unlock-fresh-save": "0be238d8e0c17f688d8216a8161238806af35451",
   "lane9-link-unlock-input": "4d225fcf8db6144b16b985101bcd706ec2848d0b",
-  "lane9-stop-return": "f5d22e75f184343ad83db86d0ce18d65742f392b",
+  "lane9-stop-return": "e12c735edc6b28dafa6d255b91c369f300b621d6",
   "monster-book-bestiary": "ae0725c632240070ad400a840c973c72a4ce26a6",
   "pilot-hresvelgr-central-root": "54773173fdf4379f911e2784eebc72d25d058e7c",
   "pilot-nidhoggr-deck-second-phase": "f4460250635115b370a7d3469a74c02543269422",
@@ -205,7 +205,7 @@
   "reachability-pause-accessory-transactions": "a9d14243db87e9593e4125b5195ecce4fdadbad9",
   "reachability-ratatosk-first-threshold": "0533ac09a2aca0f5e79eb832d771659e07aa9404",
   "reachability-ratatosk-sun-orb": "f7d4ef7abe927f2f86cff3533a4aaed3da7f26d4",
-  "reachability-screamer-defeat": "e0b6896a0a53fdc36b04219637f82809167b4f6b",
+  "reachability-screamer-defeat": "6925f92c8abe2731392ecccf76d61d4466bf463e",
   "reachability-trinity-piledriver": "9c7b4117f142458566907b47f006c2a8afd8687b",
   "reachability-vorn-hidden-recovery": "3ffcf19c39a0adce1e102c3b6107c27e5fc33363",
   "reachability-weapon-shop-transactions": "78c55b24bbea4fbc7a0d6d621d661bbb6d683caf",

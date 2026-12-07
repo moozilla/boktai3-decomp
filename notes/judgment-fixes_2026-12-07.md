@@ -30,8 +30,10 @@ that wrote the verdict (f60e567cde for all 32). Against today's recipe files:
   lane9-clock-doll-other-moon, lane9-eeprom-save, lane9-gun-equipment-sort,
   reachability-pause-accessory-transactions (outcome changed).
 
-Unchanged by this fix but already pending: lane9-clock-doll-sunday, lane9-stop-return and
-reachability-screamer-defeat (fail judgments, recipes edited since) need re-review.
+lane9-clock-doll-sunday, lane9-stop-return and reachability-screamer-defeat (fail judgments, recipes
+edited since) were pending re-review; claude/wk-rereview3 (merged here) judged their new blobs: sunday
+and stop-return pass, screamer-defeat fails. `--record` moved each replaced fail into `history`
+(two earlier fail blobs each), and neither new pass matches any of them.
 
 ## 2. Every blob ever judged fail stays in the register
 
