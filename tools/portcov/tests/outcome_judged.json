@@ -149,9 +149,9 @@
    "verdict": "pass"
   },
   "pilot-hresvelgr-central-root": {
-   "blob": "54773173fdf4379f911e2784eebc72d25d058e7c",
-   "content": "91b2573bd2b95627d3f7121c120725cd0daf0de40ef207a9d4a06190fc90daab",
-   "reason": "Hresvelgr HP 1019 to 1016 by play.",
+   "blob": "eb7d6d05a1ca1af26957eadae15231f54f134343",
+   "content": "a4d739cfde826463e0882c6727f4b246c486918f4d72736d7b5f347e266b0368",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0023 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Hresvelgr HP 1019 at 2234 and 1016 at 3218 with player life 145 throughout, so the change is the player's swing after the earth hits, between the two samples. With the hit and damage path doing nothing HP stays 1019. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-deck-second-phase": {
