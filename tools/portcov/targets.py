@@ -139,7 +139,7 @@ REACHED_SYSTEM = 'branch or state of agreed code, condition not decoded'
 def bucket(gate, current, visited=frozenset()):
     """Where the gate sits relative to the playthrough (story value current, scenes visited)."""
     kind, scenes, story = gate['kind'], gate.get('scenes') or [], gate.get('story')
-    if gate.get('unsent') or (gate.get('key') and not scenes):
+    if gate.get('unsent') or (gate.get('key') and not scenes and not gate.get('inferred')):
         return NO_SCENE
     if kind == NGP:
         return NGP
@@ -229,8 +229,8 @@ class Context:
         callbacks = self.by_unit.get(unit, [])
         if fn and fn.category not in NO_UNIT_RULE and callbacks:
             gates = [self.key_gate(c, 'same unit') for c in sorted(callbacks)]
-            gates.sort(key=lambda g: (g['story'] is None, g['story'] or 0))
-            return gates[0]
+            gates.sort(key=lambda g: (not g['scenes'], g['story'] is None, g['story'] or 0))
+            return dict(gates[0], inferred=True)
         if klass == 'code-reachable' and first_kind is None:
             return {'kind': 'unknown', 'value': 'code root (cartridge entry or boot overlay) with no agreed caller'}
         if klass == 'code-reachable' and fn and fn.category == 'Libraries':

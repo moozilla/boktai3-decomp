@@ -77,6 +77,9 @@ class Gates(unittest.TestCase):
         # The agreed caller's own key already ran; the same-unit rule still names the family.
         gate = context().gate(3, 'code-reachable', [4, 3], 'call')
         self.assertIn('same unit', gate['value'])
+        self.assertTrue(gate['inferred'])
+        # A same-unit key that no scene places says nothing about the function: not a dead candidate.
+        self.assertEqual(targets.bucket(dict(gate, scenes=[], story=None), 73), targets.UNKNOWN)
 
     def test_cutscene_when_every_spawning_proc_is_a_cutscene(self):
         gate = context().gate(9, 'code-reachable', [1, 8, 9], 'call')
