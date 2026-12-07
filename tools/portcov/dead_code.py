@@ -107,12 +107,38 @@ GROUPS = {
         '(`chara 71BA`) takes `-t` from its procedure\'s argument, and every call passes 17 or 9. '
         'docs/BUGS.md D12.',
         {'PassageBarrier_InitializeFromScript': 2}, 'cell_gate_flags'),
+    'player charged burst sequence': (
+        ('Player_UpdateChargedBurst', 'ChargedBurst_SetState', 'ChargedBurst_UpdateConvergingSparks',
+         'ChargedBurst_EmitSpark', 'TimedDisplay_AdvanceIntro', 'ChargedBurst_EmitTerminalDebris',
+         'ChargedBurst_OnTaskUpdate', 'ChargedBurst_OnTaskDestroy', 'ChargedBurst_InitCollider',
+         'ChargedBurst_InitCoreEffect', 'ChargedBurst_InitParticles', 'ChargedBurst_Init', 'ChargedBurst_Create'),
+        # Row 16 of the action-mode and link-mode sequence tables (row 16 of 08610C0C is null).
+        ((0x08610B70 + 64, 0x08610B70 + 68), (0x08610D88 + 64, 0x08610D88 + 68)),
+        'The movement updates call SEQUENCE_TABLE[player->tetherMode]; no writer of tetherMode '
+        '(Player + 0x457) stores 16: every setter call passes constants (or a function returning '
+        'constants or the field), every direct store a constant. docs/BUGS.md D13.',
+        {}, 'player_sequence_16'),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
 # data the resource rule does not exclude. They are checked and printed, never counted; one becomes
 # a group when a rule that a tool can check shows those words are not read as code pointers.
-CANDIDATES = {}
+CANDIDATES = {
+    # Data check passes; not counted because one input is not bounded yet: ten cutscene starts
+    # (`command 7348`) take their first step from the script local r700[0x2b0]:t1. Every plain
+    # assignment to it is a constant, and the check walks each such start from the values its own
+    # procedure and the next slot assign (and 0). Missing: (1) that nothing else writes
+    # gScriptLocalVariables + 0x2B0 (indexed r700 writes with a variable index, reference
+    # outputs of commands, C writers), and (2) that the value live at each start is one of those
+    # (it is a shared local: from the global set, cutscene 239 walks off its step list).
+    'player cues 41 and 42': (
+        ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
+        (),
+        'PlayerCue_Dispatch calls the two only for message commands 41 and 42; no cutscene message, '
+        '`command DDD0` packet or C sender of SceneMessages_Send sends either to the player (kind 2). '
+        'The animation action is installed only by the two.',
+        {'PlayerCue_Dispatch': 2}, 'player_cue_motion17'),
+}
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
 POOL = re.compile(r'^\s*ldr\s+\w+,\s*_([0-9A-F]{8})\s+@ =')
@@ -213,7 +239,475 @@ def _collection_book_page_flag(rom, path=Path('gen/code.s')):
     return failures
 
 
-CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag}
+# --- Player cues 41 and 42 (PlayerCue_Dispatch's cases for PlayerCue_Motion17 and its variant) ---
+#
+# A player cue is a scene message (`u16 receiver, u8 receiver kind, u8 trigger, u16 0, u8 command,
+# u8 count, s16 args[]`) of receiver kind 2. Messages reach a receiver's queue only through
+# SceneMessages_Enqueue, called by SceneMessages_Update (the cutscene table gEventBytecodePtrs,
+# scene `d` and first step `c` of `command 7348`) and SceneMessages_Send. The C senders of
+# SceneMessages_Send are reviewed below; Packet_QueueFromScript is `command DDD0` (`-a` command).
+
+CUE_COMMANDS = (41, 42)
+CUTSCENE_TABLE = 0x08E8755C
+CUTSCENE_START, PACKET_COMMAND = 0x7348, 0xDDD0
+# Every caller of SceneMessages_Send, and what it sends. 'r1': the command is the r1 argument of
+# each call of that function, a constant at every call site; 'kind': the receiver-kind byte
+# (packet + 2) it stores is a constant other than 2; 'script': `command DDD0`; 'uncalled': no
+# reference to it anywhere.
+CUE_SENDERS = {'ResultMenu_SendCommand': 'r1', 'NidhoggrDuel_RequestLinkedActorState': 'kind',
+               'NidhoggrDuel_NotifyLinkedActorLatePhase': 'kind', 'CoffinBike_StopWithMessage': 'kind',
+               'Packet_QueueFromScript': 'script', 'Player_SendSceneMessage': 'uncalled'}
+
+
+def _code_functions(path):
+    """{function: [instruction or label lines]} of gen/code.s, labels kept (`_0801C1E8:`)."""
+    out, current = {}, None
+    for line in path.read_text().splitlines() if path.exists() else ():
+        if match := re.match(r'^(\w+): @ 0x', line):
+            if not line.startswith('_'):
+                current = match[1]
+                out[current] = []
+                continue
+        if current is None:
+            continue
+        if re.fullmatch(r'_[0-9A-F]{8}:\s*', line):     # a code label (pool words and tables are data)
+            out[current].append(line.split()[0])
+        elif line.startswith('\t') and not line.strip().startswith('.'):
+            out[current].append(line.strip())
+    return out
+
+
+def _constant_in(lines, i, register):
+    """The constant `movs REG, #K` that last sets REG before line i in the same block, or None."""
+    for line in reversed(lines[:i]):
+        if line.endswith(':') or line.startswith(('b ', 'bl ', 'bx ', 'pop')):
+            return None
+        if re.match(rf'\w+\s+{register},', line):
+            match = re.fullmatch(rf'movs {register}, #(0x[0-9a-f]+|\d+)', line)
+            return int(match[1], 0) if match else None
+    return None
+
+
+def cutscene_messages(rom, table, scene, first):
+    """(messages [(address, kind, command)], failures) of one cutscene from step `first` on: steps
+    until a null step pointer, each a null-terminated list of message pointers (any other word fails)."""
+    def word(address):
+        return struct.unpack_from('<I', rom, address - ROM)[0] if ROM <= address <= ROM + len(rom) - 4 else None
+
+    def pointer(value):
+        return value is not None and ROM <= value < ROM + len(rom) - 8
+
+    steps = word(table + 4 * scene)
+    if steps == 0:
+        return [], []
+    if not pointer(steps):
+        return [], [f'cutscene {scene}: entry {steps} is not a ROM pointer']
+    messages, failures, step = [], [], first
+    while (list_ := word(steps + 4 * step)) != 0:
+        if not pointer(list_):
+            return messages, failures + [f'cutscene {scene} step {step}: {list_} is not a message list']
+        k = 0
+        while (message := word(list_ + 4 * k)) != 0:
+            if not pointer(message):
+                return messages, failures + [f'cutscene {scene} step {step}: message {message} is not a pointer']
+            messages.append((message, rom[message - ROM + 2], rom[message - ROM + 6]))
+            k += 1
+        step += 1
+    return messages, failures
+
+
+def _script_assignments(rom, variable):
+    """({block label: [constants]}, failures): every value a script line `VARIABLE = K` assigns, by
+    procedure; any other use of the variable but a cutscene start's `c:` fails (an unbounded write)."""
+    values, failures = {}, []
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            if variable not in text:
+                continue
+            match = re.fullmatch(rf'\s*{re.escape(variable)} = (-?\d+|0x[0-9a-f]+)\s*', text)
+            if match:
+                values.setdefault(label, []).append(int(match[1], 0))
+            elif not re.search(rf'cmd_B745 0x{CUTSCENE_START:x} d: \d+ c: {re.escape(variable)} ', text):
+                failures.append(f'{label}: {text.strip()}')
+    return values, failures
+
+
+def _player_cue_motion17(rom, path=Path('gen/code.s')):
+    failures = []
+    code = _code_functions(path)
+    # 1. The only enqueuers: SceneMessages_Update and SceneMessages_Send; Send's callers are reviewed.
+    def callers(name):
+        found = {f for f, lines in code.items() for line in lines
+                 if re.fullmatch(rf'(?:b|bl)\s+{name}', line) or re.search(rf'@ ={name}\b', line)}
+        return found
+    if (found := callers('SceneMessages_Enqueue')) != {'SceneMessages_Update', 'SceneMessages_Send'}:
+        failures.append(f'SceneMessages_Enqueue referenced by {sorted(found)}')
+    if (found := callers('SceneMessages_Send')) != set(CUE_SENDERS) - {'Player_SendSceneMessage'} | (
+            {'Player_SendSceneMessage'} & set(code)):
+        failures.append(f'SceneMessages_Send referenced by {sorted(found)}')
+    for sender, rule in CUE_SENDERS.items():
+        lines = code.get(sender, [])
+        if rule == 'r1':
+            calls = [(f, i) for f, ls in code.items() for i, line in enumerate(ls) if line == f'bl {sender}']
+            if callers(sender) != {f for f, _ in calls} or not calls:
+                failures.append(f'{sender} referenced other than by bl: {sorted(callers(sender))}')
+            for f, i in calls:
+                value = _constant_in(code[f], i, 'r1')
+                if value is None or value in CUE_COMMANDS:
+                    failures.append(f'{f} calls {sender} with command {value}')
+        elif rule == 'kind':
+            stores = [i for i, line in enumerate(lines) if re.fullmatch(r'strb (r\d), \[r\d, #2\]', line)]
+            if len(stores) != 1:
+                failures.append(f'{sender}: {len(stores)} receiver-kind stores, expected 1')
+            for i in stores:
+                value = _constant_in(lines, i, lines[i].split()[1].rstrip(','))
+                if value is None or value == 2:
+                    failures.append(f'{sender} sends to receiver kind {value}')
+        elif rule == 'uncalled' and sender in code:
+            if callers(sender):
+                failures.append(f'{sender} referenced by {sorted(callers(sender))}')
+    # 1b. PlayerCue_Dispatch reaches the two calls only through jump-table cases 41 and 42: each
+    # call's block starts at a label that only its own case entry names (no fallthrough into it).
+    lines = code.get('PlayerCue_Dispatch', [])
+    # The outer switch: the command byte (message + 6) bounded, then the first jump table.
+    switch = [i for i in range(1, len(lines)) if re.fullmatch(r'ldrb r0, \[r\d, #6\]', lines[i - 1])
+              and re.fullmatch(r'cmp r0, #(0x[0-9a-f]+|\d+)', lines[i])]
+    tables = [(i, int(m[1], 16)) for i, line in enumerate(lines) if (m := re.search(r'@ =_([0-9A-F]{8})$', line))]
+    if len(switch) != 1 or not tables or tables[0][0] < switch[0]:
+        failures.append(f'PlayerCue_Dispatch: no switch on the command byte found')
+    else:
+        bound = int(lines[switch[0]].split('#')[1], 0)
+        cases = struct.unpack_from(f'<{bound + 1}I', rom, tables[0][1] - ROM)
+        for case, callee in zip(CUE_COMMANDS, ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2')):
+            calls = [i for i, line in enumerate(lines) if line == f'bl {callee}']
+            label = f'_{cases[case]:08X}:'
+            start = lines.index(label) if label in lines else None
+            others = [k for k, c in enumerate(cases) if c == cases[case] and k != case]
+            named = [line for line in lines if line.split()[-1] == label[:-1] and not line.endswith(':')]
+            if len(calls) != 1 or start is None or others or named or \
+                    any(line.endswith(':') for line in lines[start + 1:calls[0]]) or \
+                    not re.match(r'(?:b|pop|bx|mov pc)\b', lines[start - 1]):
+                failures.append(f'PlayerCue_Dispatch: {callee} not only behind case {case}')
+    # 2. `command DDD0` (Packet_QueueFromScript): every `-a` is a constant other than 41 and 42.
+    values, problems = option_values(rom, PACKET_COMMAND, 'a')
+    failures += [f'command DDD0: {p}' for p in problems]
+    failures += [f'command DDD0 sends command {v}' for v in values if v in CUE_COMMANDS]
+    # 3. Cutscenes: every `command 7348` names a constant scene `d` and a constant first step `c`,
+    # or the variable r700[0x2b0], walked from every value the scripts assign it and 0 (cleared).
+    variable = 'r700[0x2b0]:t1'
+    assigned, problems = _script_assignments(rom, variable)
+    failures += [f'{variable}: {p}' for p in problems]
+    pairs = set()
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(?:9906|B745) 0x7348([^;}]*)', text):
+                tokens = match[1].split()
+                scene, first = (tokens[tokens.index(f'{o}:') + 1] if f'{o}:' in tokens else None for o in 'dc')
+                if not (scene and scene.isdigit()) or not (first and first.isdigit() or first == variable):
+                    failures.append(f'{label}: cutscene start not constant: {text.strip()}')
+                    continue
+                # The variable: 0, or a value the starting procedure or the next slot assigns
+                # (each such start's case procedure); CANDIDATES notes why this is not yet a proof.
+                after = f'proc slot {int(label.split()[-1]) + 1}' if label.startswith('proc') else label
+                local = set(assigned.get(label, [])) | set(assigned.get(after, [])) | {0}
+                for start in ([int(first)] if first.isdigit() else sorted(local)):
+                    pairs.add((int(scene), start))
+    if not pairs:
+        failures.append('no cutscene start found in the script image')
+    for scene, first in sorted(pairs):
+        messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
+        failures += [f'{p} (from step {first})' for p in problems]
+        failures += [f'cutscene {scene} message {a:08X} sends player cue {c}'
+                     for a, kind, c in messages if kind == 2 and c in CUE_COMMANDS]
+    return failures
+
+
+# --- Field accesses by offset ---------------------------------------------------------------------
+#
+# `field_accesses()` lists every load and store in gen/code.s whose address a block-local tracker
+# resolves to (some base register) + an offset in a given range: constants from movs/lsls/adds/subs
+# and literal pools, added to a base register, then the access's own immediate or index register.
+# Knowledge is dropped at every label (a join) and r0-r3 after a call, so an address computed in
+# another block or passed in is not seen: the scan finds the accesses agbcc emits for a field of a
+# local struct pointer, not every alias. It is evidence for a reviewed argument, not a proof alone.
+
+_ACCESS = re.compile(r'(ldr|ldrb|ldrh|ldrsb|ldrsh|str|strb|strh) (r\d+), \[(r\d+|sp|pc)(?:, (#0x[0-9a-f]+|#\d+|r\d+))?\]$')
+_WIDTH = {'ldr': 4, 'str': 4, 'ldrh': 2, 'strh': 2, 'ldrsh': 2, 'ldrb': 1, 'strb': 1, 'ldrsb': 1}
+
+
+def _values(state):
+    """The constants a tracked register may hold (a frozenset), or None if not only constants."""
+    return frozenset([state[1]]) if state[0] == 'const' else state[1] if state[0] == 'consts' else None
+
+
+def field_accesses(code, lo, hi, callees=(), returns=None, exits=False):
+    """[(function, line, 'load' | 'store', offset, width, stored constants or None)] of every access
+    in `code` ({function: lines}, as _code_functions gives) that overlaps [lo, hi) from a base;
+    also ('call', None, None, the constants r1 may hold or None) for every `bl` to one of `callees`, and
+    ('escape', offset, None, None) for a call made while r0-r3 hold a base + an offset in range
+    (the field's address handed to another function) or stored as a value. `returns` gives the
+    constants r0 holds after a call to each named function; with `exits`, ('exit', None, None, the
+    constants r0 may hold) at every return. A byte loaded from the range counts as no new value."""
+    returns = returns or {}
+    out = []
+    for function, lines in code.items():
+        regs = {}
+        # A label's state is the agreement of every way in: the fallthrough and each earlier
+        # branch to it. A label some later instruction branches back to, or only a jump table
+        # names, starts with nothing known.
+        position = {line[:-1]: i for i, line in enumerate(lines) if line.endswith(':')}
+        backward = {target for i, line in enumerate(lines) if line.startswith('b')
+                    for target in line.split()[1:2] if position.get(target, len(lines)) < i}
+        incoming, live, compared = {}, True, None
+
+        def get(r):
+            if r not in regs:
+                regs[r] = ('base', 0, 0)    # an unknown value: a base pointer at offset 0
+            return regs[r] if regs[r][0] != 'consts' else ('base', 0, 0)
+
+        def unknown(r):
+            regs.pop(r, None)
+
+        for line in lines:
+            if line.endswith(':'):
+                label = line[:-1]
+                ways = incoming.pop(label, []) + ([dict(regs)] if live else [])
+                if label in backward or not ways:
+                    regs = {}
+                else:
+                    regs = {r: v for r, v in ways[0].items() if all(w.get(r) == v for w in ways[1:])}
+                    for r in ways[0]:      # constants that differ by path: the set of them
+                        if r not in regs and all(w.get(r, ('',))[0] in ('const', 'consts') for w in ways):
+                            regs[r] = ('consts', frozenset().union(*(_values(w[r]) for w in ways)))
+                live, compared = True, None
+                continue
+            if not live:
+                continue
+            parts = line.replace(',', ' ').split()
+            op, args = parts[0], parts[1:]
+            if re.fullmatch(r'b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?', op) and args:
+                taken = dict(regs)
+                if compared and op in ('beq', 'bne'):    # `cmp rX, #K`: rX is K on the equal side
+                    (taken if op == 'beq' else regs)[compared[0]] = ('const', compared[1])
+                incoming.setdefault(args[0], []).append(taken)
+                live = op != 'b'
+                continue
+            compared = None
+            if match := re.fullmatch(r'cmp (r\d+), #(0x[0-9a-f]+|\d+)', line):
+                compared = (match[1], int(match[2], 0))
+                continue
+            if op == 'bx' or op == 'pop' and 'pc}' in line or line.startswith('mov pc'):
+                if exits and not line.startswith('mov pc'):
+                    value = regs.get('r0')
+                    out.append((function, line, 'exit', None, None, _values(value) if value else None))
+                live = False
+                continue
+            if op in ('bl', 'blx', 'bx'):
+                if op == 'bl' and args and args[0] in callees:
+                    value = regs.get('r1')
+                    out.append((function, line, 'call', None, None,
+                                _values(value) if value else None))
+                for r in ('r0', 'r1', 'r2', 'r3'):
+                    value = regs.get(r)
+                    if value and value[0] == 'base' and lo <= value[2] < hi:
+                        out.append((function, line, 'escape', value[2], None, None))
+                    unknown(r)
+                if op == 'bl' and args and returns.get(args[0]) is not None:
+                    regs['r0'] = ('consts', returns[args[0]])
+                continue
+            if literal := re.fullmatch(r'ldr (r\d+), _[0-9A-F]{8} @ =(0x[0-9A-Fa-f]+|\w+)', line):
+                if literal[2].startswith('0x'):
+                    regs[literal[1]] = ('const', int(literal[2], 16))
+                else:
+                    unknown(literal[1])
+                continue
+            if op in ('pop', 'ldm', 'ldmia'):
+                for a in args[1:] if op != 'pop' else args:
+                    unknown(a.strip('{}!'))
+                if op != 'pop':
+                    unknown(args[0].rstrip('!'))
+                continue
+            if match := _ACCESS.match(line):
+                kind, value, base, index = match[1], match[2], match[3], match[4]
+                if base in ('sp', 'pc'):
+                    if kind.startswith('ldr'):
+                        literal = re.search(r'@ =(0x[0-9A-Fa-f]+)', line)
+                        regs[value] = ('const', int(literal[1], 16)) if literal else None
+                        if regs[value] is None:
+                            unknown(value)
+                    continue
+                b = get(base)
+                if index is None:
+                    offsets = [b[-1] if b[0] == 'base' else None]
+                elif index.startswith('#'):
+                    offsets = [(b[-1] if b[0] == 'base' else None), int(index[1:], 0)]
+                    offsets = [offsets[0] + offsets[1]] if offsets[0] is not None else [None]
+                else:
+                    i = get(index)
+                    if b[0] == 'base' and i[0] == 'const':
+                        offsets = [b[2] + i[1]]
+                    elif i[0] == 'base' and b[0] == 'const':
+                        offsets = [i[2] + b[1]]
+                    elif b[0] == 'base' and i[0] == 'base':
+                        offsets = [b[2] + i[2]]       # pointer + unknown index: base offset only
+                    else:
+                        offsets = [None]
+                width = _WIDTH[kind]
+                for offset in offsets:
+                    if offset is not None and offset < hi and offset + width > lo:
+                        stored = regs.get(value) if kind.startswith('str') else None
+                        out.append((function, line, 'store' if kind.startswith('str') else 'load', offset, width,
+                                    _values(stored) if stored else None))
+                stored = regs.get(value)
+                if kind.startswith('str') and stored and stored[0] == 'base' and lo <= stored[2] < hi:
+                    out.append((function, line, 'escape', stored[2], None, None))
+                if kind.startswith('ldr'):
+                    unknown(value)
+                    if width == 1 and any(o is not None and lo <= o < hi for o in offsets):
+                        regs[value] = ('consts', frozenset())     # the field's own value
+                continue
+            if not args or not re.fullmatch(r'r\d+', args[0]):
+                continue
+            dest = args[0]
+            if '[' in line or any(a.startswith('#') and not re.fullmatch(r'#-?(?:0x[0-9a-f]+|\d+)', a)
+                                  for a in args[1:]):
+                unknown(dest)       # an access or form the tracker does not model (ARM code)
+                continue
+            imm = [int(a[1:], 0) for a in args[1:] if a.startswith('#')]
+            srcs = [a for a in args[1:] if re.fullmatch(r'r\d+|sp', a)]
+            if op == 'movs' and imm:
+                regs[dest] = ('const', imm[0])
+            elif op in ('mov', 'adds', 'subs') and len(srcs) == 1 and (op == 'mov' or imm == [0]) and len(args) >= 2:
+                if srcs[0] == 'sp':
+                    unknown(dest)
+                else:
+                    get(srcs[0])
+                    regs[dest] = regs[srcs[0]]      # a copy keeps a set of constants too
+            elif op in ('adds', 'subs', 'add', 'sub') and imm and srcs[:1] in ([], [dest]) or \
+                    op in ('adds', 'subs') and imm and len(srcs) == 1:
+                s = get(srcs[0]) if srcs else get(dest)
+                k = imm[0] if op.startswith('add') else -imm[0]
+                regs[dest] = ('const', s[1] + k) if s[0] == 'const' else ('base', s[1], s[2] + k)
+            elif op in ('adds', 'add') and len(srcs) >= 1 and not imm:
+                a, b = (get(srcs[0]), get(srcs[1])) if len(srcs) == 2 else (get(dest), get(srcs[0]))
+                if a[0] == 'const' and b[0] == 'const':
+                    regs[dest] = ('const', a[1] + b[1])
+                elif a[0] == 'const':
+                    regs[dest] = ('base', b[1], b[2] + a[1])
+                elif b[0] == 'const':
+                    regs[dest] = ('base', a[1], a[2] + b[1])
+                else:
+                    unknown(dest)
+            elif op == 'lsls' and imm and srcs and get(srcs[0])[0] == 'const':
+                regs[dest] = ('const', (get(srcs[0])[1] << imm[0]) & 0xFFFFFFFF)
+            elif op in ('push', 'cmp', 'tst', 'cmn', 'stm', 'stmia') or op.startswith('b'):
+                pass
+            else:
+                unknown(dest)
+    return out
+
+
+# --- Player sequence 16 (the charged burst) -------------------------------------------------------
+#
+# The three movement updates call `TABLE[player->tetherMode]` (byte at Player + 0x457) from the
+# sequence tables 08610B70 (action mode), 08610C0C (interaction) and 08610D88 (link mode). Row 16
+# is Player_UpdateChargedBurst in the first and third, null in the second. tetherMode is written by
+# Player_SetTetherMode and ActorSequence_Begin (from their second argument) and by direct stores;
+# `field_accesses()` lists every store the tracker resolves to offset 0x457.
+
+SEQUENCE_FIELD = 0x457
+SEQUENCE_TABLES = (0x08610B70, 0x08610C0C, 0x08610D88)
+SEQUENCE_SETTERS = ('Player_SetTetherMode', 'ActorSequence_Begin')
+# Functions whose return value a setter call passes on: each returns constants or tetherMode itself.
+SEQUENCE_SOURCES = ('Player_SelectRequestedActionMode',)
+# Stores that overlap the byte but are made to other structures (matched C, by type):
+SEQUENCE_OTHER_STRUCTS = {
+    'MessageMenu_LoadBackground': 'struct MessageMenu: m->map (word at 0x454)',
+    'Bee_ApproachSavedPlayerPosition': 'struct Bee: body->curveSubject.position (word at 0x454)',
+    'PlayStats_SetState': 'struct PlayStatsScreen: screen->callback (word at 0x454)',
+}
+
+
+def _return_values(lines):
+    """The constants r0 may hold at every exit of a function, or None if one exit is not only
+    constants or a reload of the sequence field (which adds no value)."""
+    values = set()
+    for function, line, kind, offset, _, value in field_accesses({'f': lines}, SEQUENCE_FIELD, SEQUENCE_FIELD + 1, exits=True):
+        if kind == 'exit':
+            if value is None:
+                return None
+            values |= value
+    return frozenset(values)
+
+
+def _player_sequence_16(rom, path=Path('gen/code.s'), row=16):
+    failures = []
+    code = _code_functions(path)
+    returns = {}
+    for name in SEQUENCE_SOURCES:
+        returns[name] = _return_values(code.get(name, []))
+        if returns[name] is None:
+            failures.append(f'{name} returns a value that is not a constant or the sequence field')
+    accesses = field_accesses(code, SEQUENCE_FIELD, SEQUENCE_FIELD + 1, set(SEQUENCE_SETTERS), returns=returns)
+    for function, line, kind, offset, width, value in accesses:
+        if kind == 'escape':
+            failures.append(f'{function}: the address of the sequence field escapes: {line}')
+        elif kind == 'call':
+            if value is None or row in value:
+                failures.append(f'{function}: {line} with sequence {sorted(value) if value else value}')
+        elif kind == 'store':
+            if function in SEQUENCE_SETTERS and width == 1:
+                continue
+            if function in SEQUENCE_OTHER_STRUCTS:
+                continue
+            byte = None if value is None else {(v >> 8 * (SEQUENCE_FIELD - offset)) & 0xFF for v in value}
+            if byte is None or row in byte:
+                failures.append(f'{function}: {line} stores {sorted(byte) if byte else byte} into the sequence field')
+    stores = {f for f, _, kind, *_ in accesses if kind == 'store'}
+    failures += [f'{f}: reviewed as another structure but no longer stores there'
+                 for f in SEQUENCE_OTHER_STRUCTS if f not in stores]
+    # The setters are reached only by calls, so every value they store is one of the calls'.
+    for setter in SEQUENCE_SETTERS:
+        refs = {f for f, lines in code.items() for line in lines
+                if re.search(rf'@ ={setter}\b', line) or re.fullmatch(rf'b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?\s+{setter}', line)}
+        if refs:
+            failures.append(f'{setter} referenced other than by bl from {sorted(refs)}')
+    # The tables are read only as TABLE[tetherMode]: the literal load is followed by a byte load
+    # of the field, scaled by four and added to the table.
+    loads = {(f, line) for f, line, kind, offset, *_ in field_accesses(code, SEQUENCE_FIELD, SEQUENCE_FIELD + 1)
+             if kind == 'load'}
+    for table in SEQUENCE_TABLES:
+        sites = [(f, i) for f, lines in code.items() for i, line in enumerate(lines)
+                 if re.search(rf'@ =(?:0x{table:08X}|gUnk_{table:08X})$', line)]
+        if not sites:
+            failures.append(f'sequence table {table:08X} is never loaded')
+        for f, i in sites:
+            lines = code[f]
+            register = lines[i].split()[1].rstrip(',')
+            window = lines[i + 1:i + 7]
+            index = next((k for k, line in enumerate(window) if re.fullmatch(r'ldrb r\d, \[r\d(?:, #\w+)?\]', line)), None)
+            between = window[:index] if index is not None else window
+            if index is None or (f, window[index]) not in loads or any(
+                    line.endswith(':') or re.match(rf'\w+ {register},', line) for line in between):
+                failures.append(f'{f}: sequence table {table:08X} not indexed by the field: {lines[i:i + 7]}')
+                continue
+            value = window[index].split()[1].rstrip(',')
+            if window[index + 1:index + 3] != [f'lsls {value}, {value}, #2', f'adds {value}, {value}, {register}']:
+                failures.append(f'{f}: sequence table {table:08X} not indexed by the field: {lines[i:i + 7]}')
+        for word in _words(rom, table):
+            owner = [f for f, _ in sites]
+            if not any(_pool_of(code, f, word) for f in owner):
+                failures.append(f'word {table:08X} at {word:08X} outside the reviewed loads')
+    return failures
+
+
+def _pool_of(code, function, location):
+    """True if `location` is a literal-pool word that `function` loads."""
+    return any(re.search(rf'ldr r\d+, _{location:08X} @', line) for line in code.get(function, []))
+
+
+CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
+          'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=()):

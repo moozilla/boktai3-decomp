@@ -1,0 +1,221 @@
+"""Checks for the data-selected table proofs of dead_code.py: the field-access tracker, player
+sequence 16 (the charged burst) and the player-cue 41/42 candidate. Each test plants a violation
+and expects the check to fail."""
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dead_code
+
+ROM = 0x08000000
+
+
+def lines(text):
+    return [line.strip() for line in text.strip().splitlines()]
+
+
+class FieldAccessTests(unittest.TestCase):
+    def test_a_store_through_a_literal_offset_is_found(self):
+        code = {'F': lines("""
+            ldr r1, _08000010 @ =0x00000457
+            adds r0, r4, r1
+            movs r2, #5
+            strb r2, [r0]
+        """)}
+        [(f, _, kind, offset, width, value)] = dead_code.field_accesses(code, 0x457, 0x458)
+        self.assertEqual((f, kind, offset, width, value), ('F', 'store', 0x457, 1, frozenset({5})))
+
+    def test_state_is_merged_at_a_label(self):
+        # The address is computed on two paths before the join; the value differs by path.
+        code = {'F': lines("""
+            cmp r4, #0
+            beq _08000020
+            ldr r1, _08000030 @ =0x00000457
+            adds r0, r5, r1
+            movs r2, #3
+            b _08000024
+            _08000020:
+            ldr r1, _08000030 @ =0x00000457
+            adds r0, r5, r1
+            movs r2, #9
+            _08000024:
+            strb r2, [r0]
+        """)}
+        [access] = dead_code.field_accesses(code, 0x457, 0x458)
+        self.assertEqual(access[5], frozenset({3, 9}))
+
+    def test_a_compare_fixes_the_register_on_the_equal_side(self):
+        code = {'F': lines("""
+            ldrb r4, [r0]
+            cmp r4, #0
+            beq _08000010
+            b _08000020
+            _08000010:
+            ldr r1, _08000030 @ =0x00000457
+            adds r0, r5, r1
+            strb r4, [r0]
+            _08000020:
+            bx lr
+        """)}
+        [access] = dead_code.field_accesses(code, 0x457, 0x458)
+        self.assertEqual(access[5], frozenset({0}))
+
+    def test_a_loop_label_forgets_everything(self):
+        code = {'F': lines("""
+            ldr r1, _08000030 @ =0x00000457
+            adds r0, r5, r1
+            _08000010:
+            strb r2, [r0]
+            b _08000010
+        """)}
+        self.assertEqual(dead_code.field_accesses(code, 0x457, 0x458), [])
+
+    def test_calls_escapes_and_returns(self):
+        code = {'F': lines("""
+            movs r1, #7
+            bl Setter
+            ldr r1, _08000030 @ =0x00000457
+            adds r0, r5, r1
+            bl Consume
+            bl Source
+            adds r1, r0, #0
+            bl Setter
+        """)}
+        out = dead_code.field_accesses(code, 0x457, 0x458, {'Setter'}, returns={'Source': frozenset({2, 3})})
+        self.assertEqual([(k, v) for _, _, k, _, _, v in out],
+                         [('call', frozenset({7})), ('escape', None), ('call', frozenset({2, 3}))])
+
+
+SEQUENCE = """\
+\tthumb_func_start Movement
+Movement: @ 0x08000000
+\tldr r1, _08000100 @ =0x08000200
+\tldr r2, _08000104 @ =0x00000457
+\tadds r0, r4, r2
+\tldrb r0, [r0]
+\tlsls r0, r0, #2
+\tadds r0, r0, r1
+\tldr r1, [r0]
+\tbl Callback_InvokeActor
+\tpop {pc}
+_08000100: .4byte 0x08000200
+_08000104: .4byte 0x00000457
+
+\tthumb_func_start Caller
+Caller: @ 0x08000010
+\tadds r0, r4, #0
+\tmovs r1, #3
+\tmovs r2, #0
+\tbl ActorSequence_Begin
+\tpop {pc}
+
+\tthumb_func_start Direct
+Direct: @ 0x08000020
+\tldr r1, _08000108 @ =0x00000457
+\tadds r0, r4, r1
+\tmovs r2, #4
+\tstrb r2, [r0]
+\tbx lr
+_08000108: .4byte 0x00000457
+
+\tthumb_func_start ActorSequence_Begin
+ActorSequence_Begin: @ 0x08000030
+\tldr r3, _0800010C @ =0x00000457
+\tadds r3, r0, r3
+\tstrb r1, [r3]
+\tbx lr
+_0800010C: .4byte 0x00000457
+"""
+
+
+class SequenceTests(unittest.TestCase):
+    def run_check(self, text):
+        rom = bytearray(0x300)
+        struct.pack_into('<I', rom, 0x100, 0x08000200)       # Movement's literal pool word
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(dead_code, 'SEQUENCE_TABLES', (0x08000200,)), \
+                patch.object(dead_code, 'SEQUENCE_SOURCES', ()), \
+                patch.object(dead_code, 'SEQUENCE_OTHER_STRUCTS', {}):
+            path = Path(folder) / 'code.s'
+            path.write_text(text)
+            return dead_code._player_sequence_16(bytes(rom), path)
+
+    def test_the_model_passes(self):
+        self.assertEqual(self.run_check(SEQUENCE), [])
+
+    def test_a_setter_call_with_sixteen_fails(self):
+        self.assertTrue(self.run_check(SEQUENCE.replace('movs r1, #3', 'movs r1, #0x10')))
+
+    def test_a_setter_call_with_an_unknown_value_fails(self):
+        self.assertTrue(self.run_check(SEQUENCE.replace('movs r1, #3', 'ldrb r1, [r5]')))
+
+    def test_a_direct_store_of_sixteen_fails(self):
+        self.assertTrue(self.run_check(SEQUENCE.replace('movs r2, #4', 'movs r2, #16')))
+
+    def test_a_setter_taken_by_address_fails(self):
+        planted = SEQUENCE + '\n\tthumb_func_start Other\nOther: @ 0x08000040\n\tldr r0, _08000110 @ =ActorSequence_Begin\n'
+        self.assertTrue(self.run_check(planted))
+
+    def test_a_table_indexed_by_something_else_fails(self):
+        self.assertTrue(self.run_check(SEQUENCE.replace('@ =0x00000457\n\tadds r0, r4, r2', '@ =0x00000458\n\tadds r0, r4, r2')))
+
+    def test_the_field_address_handed_to_a_call_fails(self):
+        self.assertTrue(self.run_check(SEQUENCE.replace('\tstrb r2, [r0]\n', '\tbl Somewhere\n')))
+
+
+class CueTests(unittest.TestCase):
+    def rom(self, kind=2, command=40):
+        table = dead_code.CUTSCENE_TABLE
+        rom = bytearray(table - ROM + 0x40)
+        base = 0x1000
+        struct.pack_into('<I', rom, table - ROM, ROM + base)              # cutscene 0: steps
+        struct.pack_into('<II', rom, base, ROM + base + 0x10, 0)          # one step, then the end
+        struct.pack_into('<II', rom, base + 0x10, ROM + base + 0x20, 0)   # one message
+        struct.pack_into('<HBBHBB', rom, base + 0x20, 0x1234, kind, 0, 0, command, 0)
+        return bytes(rom)
+
+    def test_cutscene_walk(self):
+        [(address, kind, command)], failures = dead_code.cutscene_messages(self.rom(), dead_code.CUTSCENE_TABLE, 0, 0)
+        self.assertEqual((kind, command, failures), (2, 40, []))
+        rom = bytearray(self.rom())
+        struct.pack_into('<I', rom, 0x1004, 0x1234)        # a step pointer that is not a pointer
+        _, failures = dead_code.cutscene_messages(bytes(rom), dead_code.CUTSCENE_TABLE, 0, 0)
+        self.assertTrue(failures)
+
+    def run_check(self, rom, blocks, code=''):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(dead_code, 'script_blocks', return_value=blocks):
+            path = Path(folder) / 'code.s'
+            path.write_text(code)
+            return dead_code._player_cue_motion17(rom, path)
+
+    def script_failures(self, rom, blocks):
+        return [f for f in self.run_check(rom, blocks) if 'DDD0' in f or 'cutscene' in f or 'r700' in f]
+
+    def test_script_and_cutscene_parts(self):
+        blocks = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: 0'), (0, 'cmd_B745 0xddd0 n: 5 k: 2 a: 40')])]
+        self.assertEqual(self.script_failures(self.rom(), blocks), [])
+        self.assertTrue(self.script_failures(self.rom(command=41), blocks))
+        sent = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: 0'), (0, 'cmd_B745 0xddd0 n: 5 k: 2 a: 42')])]
+        self.assertTrue(self.script_failures(self.rom(), sent))
+        variable = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: local1')])]
+        self.assertTrue(self.script_failures(self.rom(), variable))
+
+    def test_an_unbounded_write_of_the_start_variable_fails(self):
+        blocks = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: r700[0x2b0]:t1 p: 1')]),
+                  ('proc slot 2', [(0, 'r700[0x2b0]:t1 = 0'), (0, 'r700[0x2b0]:t1 = (local1 + 1)')])]
+        self.assertTrue(any('r700' in f for f in self.run_check(self.rom(), blocks)))
+
+    def test_an_unreviewed_sender_fails(self):
+        code = ('\tthumb_func_start Rogue\nRogue: @ 0x08000000\n\tbl SceneMessages_Send\n'
+                '\tthumb_func_start SceneMessages_Send\nSceneMessages_Send: @ 0x08000010\n\tbl SceneMessages_Enqueue\n')
+        failures = self.run_check(self.rom(), [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: 0')])], code)
+        self.assertTrue(any('Rogue' in f for f in failures))
+
+
+if __name__ == '__main__':
+    unittest.main()

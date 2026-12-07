@@ -632,6 +632,27 @@ bytes, and scanning every decompressed LZ77 entry as data instead.
 Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.md`,
 `notes/audit-reach_2026-12-07.md`.
 
+### D13. `Player_UpdateChargedBurst` (08144408): player sequence 16 is never entered
+
+The three player movement updates (`Player_UpdateActionModeMovement`,
+`Player_UpdateInteractionMovement`, `Player_UpdateLinkModeMovement`) run
+`TABLE[player->tetherMode]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
+`Player_UpdateChargedBurst` in the first and third (null in the second); it creates the charged
+burst effect (`ChargedBurst_Create` and its eleven callbacks and helpers). No code ever sets
+`tetherMode` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
+`Player_SetTetherMode` pass constants 0-15 and 17-38 (one passes the result of
+`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `tetherMode` itself), and the
+direct stores (`Countdown_Tick`, `TetherActor_Tick`, the dark generator, the link movement code,
+...) store 0, 1, 4, 36 or 37. So the burst never appears on hardware; the effect looks like a cut
+attack (the tables keep its row). **Verified** by `tools/portcov/dead_code.py` group "player
+charged burst sequence" (data check `player_sequence_16`): `field_accesses()` tracks constants and
+base offsets through every function of `gen/code.s` (joined at labels, forgotten at loop heads)
+and lists every store that overlaps the byte, every setter call and every place the field's
+address is handed on; the tables must be indexed only by that byte. Three word stores at offset
+0x454 are to other structures (`MessageMenu`, `Bee`, `PlayStatsScreen`, by the matched C's types).
+Limits: an address computed in another function and passed in without the field's own offset, or
+copied through a loop, is not tracked. Source: `notes/unreachable_2026-12-07.md` (wk-dead3).
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
