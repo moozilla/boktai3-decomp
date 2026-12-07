@@ -4,6 +4,7 @@ import path from 'node:path';
 import { holdTicks } from '../autopilot/lib/rom.mjs';
 import { runRomCached } from './romcache.mjs';
 import { compareSchedule, HARNESS_LINE as VBLANKS_LINE, parseLog as parseVBlanks } from './vblank_log.mjs';
+import { rtcFaultLine } from '../../port/agent/session.mjs';
 import { compareSchedule as compareSolar, HARNESS_LINE as SOLAR_LINE, parseLog as parseSolar } from './solar_log.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
@@ -679,10 +680,11 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   return outcome;
 }
 
-export function scriptFor({ ticks, time, clock, vblanks, solarIrqs, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
+export function scriptFor({ ticks, time, clock, rtcFault, vblanks, solarIrqs, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
   // A recipe with "clock": "running" runs the RTC from `time` with emulated time on both engines.
   // One with "vblanks" (recorded lag VBlanks, tools/portcov/vblanks.mjs) has the ROM record them again.
-  const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
+  const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+    ...(rtcFault ? [rtcFaultLine(rtcFault)] : []), `lux ${solar}`,
     `fasttick ${input.toString(16)}`, ...(vblanks ? [VBLANKS_LINE] : []), ...(solarIrqs ? [SOLAR_LINE] : []),
     `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'

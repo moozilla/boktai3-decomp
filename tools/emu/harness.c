@@ -26,9 +26,15 @@
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
+//   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
+//                       at boot, or no chip (an input pin keeps the level last driven onto it)
 //   rtcrun SECONDS      the same, then the clock advances one GBA frame (280,896
 //                       cycles) per counted tick (input poll), in whole ms; as the
 //                       port's openSession({ runClock }) does
+//   solarirqs HANDLER SYNC...  record solar timer interrupts to OUTDIR/solarirqs.tsv: the HANDLER's
+//                       entry count at each SYNC function entry ("s K N F"), after which each lux
+//                       command came ("l N V"), handler entries nested in the handler ("n N PC"),
+//                       "end SYNCS N POLLS NESTED" (tools/portcov/solar_log.mjs)
 //   vblanks WAIT HANDLER  record lag VBlanks to OUTDIR/vblanks.tsv: count entries to the
 //                       VBlank wait WAIT and to the VBlank handler HANDLER (hex Thumb entries,
 //                       each observed at its first PC-relative literal load). Sparse lines:
@@ -82,6 +88,7 @@
 #include <mgba/core/serialize.h>
 #include <mgba/gba/interface.h>
 #include <mgba/internal/arm/arm.h>
+#include <mgba/internal/gba/gba.h>
 #include <mgba/internal/arm/isa-inlines.h>
 #include <mgba-util/vfs.h>
 #if __has_include(<mgba-util/image.h>)  // mGBA 0.11 (tools/mgba/build_mgba.sh): savestates match Centaur's
@@ -1392,6 +1399,13 @@ int main(int argc, char** argv) {
 		else if (!strcmp(cmd, "lux")) {
 			lux = atoi(a1);
 			if (sol_f) fprintf(sol_f, "l %ld %d\n", sol_handlers, lux);
+		}
+		else if (!strcmp(cmd, "rtcfault")) {
+			// A faulty clock chip, as the port's recipe field "rtcFault" (hw_set_rtc_fault).
+			struct GBA* gba = core->board;
+			if (!strcmp(a1, "status") && *a2) gba->memory.hw.rtc.control = (uint8_t)strtoul(a2, NULL, 16);
+			else if (!strcmp(a1, "absent")) gba->memory.hw.devices &= ~HW_RTC;
+			else { fprintf(stderr, "rtcfault status HEX | rtcfault absent\n"); return 1; }
 		}
 		else if (!strcmp(cmd, "solarirqs")) {
 			char path[1024], *at = line, *end;

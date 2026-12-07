@@ -38,6 +38,20 @@ const COVERAGE_TICKS_BASE = 0x03800000; // port/game/hooks.c
 
 class Stop extends Error {}
 
+// A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
+// {"absent": true} (no clock chip), as port_game_set_rtc_fault takes it (HW_RTC_STATUS = 1,
+// HW_RTC_ABSENT = 2) and the harness's "rtcfault" command.
+export function rtcFaultArgs(fault) {
+  if (fault.absent === true && Object.keys(fault).length === 1) return [2, 0];
+  if (Number.isInteger(fault.status) && fault.status >= 0 && fault.status < 256 && Object.keys(fault).length === 1)
+    return [1, fault.status];
+  throw new Error(`Invalid rtcFault ${JSON.stringify(fault)}`);
+}
+export function rtcFaultLine(fault) {
+  const [kind, value] = rtcFaultArgs(fault);
+  return kind === 2 ? 'rtcfault absent' : `rtcfault status ${value.toString(16)}`;
+}
+
 // A movie's "solarIrqs" field: handler-count deltas per sync and [count, value] sensor changes.
 export function solarSchedule({ syncs, lux = [] }) {
   const counts = [];
@@ -148,6 +162,7 @@ export async function openSession(opts = {}) {
     ex.port_game_set_time(time);
     solar = solarAt.has(0) ? solarAt.get(0) : solar0;
     ex.port_game_set_solar(solar);
+    if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
     g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });
     g.loadLib(libSources);

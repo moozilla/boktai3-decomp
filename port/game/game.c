@@ -270,6 +270,16 @@ void port_game_set_solar(uint32_t level)
     if (port_devices_hardware()) hw_set_solar(port_devices_hardware(), solar_level);
 }
 
+/* A faulty RTC (recipe "rtcFault", the harness's "rtcfault"): kind HW_RTC_STATUS sets the
+ * status register the game reads at boot (value), HW_RTC_ABSENT removes the chip. */
+static uint32_t rtc_fault_kind, rtc_fault_value;
+void port_game_set_rtc_fault(uint32_t kind, uint32_t value)
+{
+    rtc_fault_kind = kind;
+    rtc_fault_value = value;
+    if (port_devices_hardware()) hw_set_rtc_fault(port_devices_hardware(), kind, value);
+}
+
 /* RTC wall clock in seconds since 1970 (the host passes local time). */
 void port_game_set_time(uint32_t unix_seconds) { port_devices_set_time((int64_t)unix_seconds); }
 
@@ -299,6 +309,7 @@ int port_game_run(uint32_t save_size)
     port_devices_hardware()->host.reset = soft_reset;
     hw_open_bus = port_bios_open_bus;
     hw_set_solar(port_devices_hardware(), solar_level);
+    hw_set_rtc_fault(port_devices_hardware(), rtc_fault_kind, rtc_fault_value);
     /* AgbMain's Eeprom_SetCapacity(64) keeps a save already configured. */
     hw_save_configure(port_devices_hardware(), HW_SAVE_EEPROM_8K);
     if (save_size == 8192) hw_save_load(port_devices_hardware(), save_stage, save_size);

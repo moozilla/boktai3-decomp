@@ -56,6 +56,7 @@ async function record(recipePath, { write, wasm }) {
     let obs, session;
     session = await openSession({
       wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits, solarIrqs: schedule,
+      rtcFault: recipe.rtcFault,
       solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [], movie, print: () => {},
       onBoot: () => { obs = monitor(session, [], movie.length, null, commands); },
     });
@@ -66,7 +67,7 @@ async function record(recipePath, { write, wasm }) {
     for (let t = 0; t < N; t++) used += sampleSize(o.samples, used);
     fs.writeFileSync(path.join(out, 'portcov-expected.bin'), o.samples.subarray(0, used));
     const keys = o.frames.map((f) => movie[f]);
-    const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, vblanks: recipe.vblanks, solarIrqs: true,
+    const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, rtcFault: recipe.rtcFault, vblanks: recipe.vblanks, solarIrqs: true,
       solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [] },
     commands.filter((c) => c.afterTick < N - 1), o.input, keys, 'check');
     fs.writeFileSync(path.join(out, 'harness.txt'), script);
@@ -116,7 +117,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
   const time = recipe.time ?? clock;
   const frames = [], port = [];
   const session = await openSession({
-    wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits,
+    wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits, rtcFault: recipe.rtcFault,
     solarIrqs: noSchedule ? undefined : recipe.solarIrqs, solar: recipe.initialSolar ?? lux,
     solarLog: recipe.solar ?? [], movie, print: () => {}, lib: [],
     onBoot(g, s) {
