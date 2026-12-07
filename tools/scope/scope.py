@@ -7206,7 +7206,8 @@ def shape_decision(wd, func, target):
             if k != "tie":
                 continue
             o1, o2 = regmovescan.operands(before.get(u, "")), regmovescan.operands(after.get(u, ""))
-            if o1 and o2 and same(o1[0], a) and same(o2[0], b):
+            # an unnamed output (a temporary combine made for A's statement) counts as A
+            if o1 and o2 and (same(o1[0], a) or o1[0] not in names) and same(o2[0], b):
                 return False, f"regmove tied {nm(o1[0])} to {nm(o2[0])} at insn {u}"
         return True, f"no tie of {a} to {b}"
     if kind == "pri":
