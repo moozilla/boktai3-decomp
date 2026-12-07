@@ -1,4 +1,6 @@
 import { clearRoom, close, foes } from '../story.mjs';
+import { toward } from '../pilot.mjs';
+import { trapCells } from '../room.mjs';
 import { grabCoffin, pullFrames, restCoffin, settleCoffin } from './carry.mjs';
 
 // The coffin escort against Otenko's clock, room by room, chosen by trial.
@@ -28,19 +30,31 @@ export const roomDamage = p => p.summary().rooms.reduce((t, r) => t + r.damage, 
 // dropped (a hit knocks Django off it) and resting before the grip runs out.
 // fight: when the coffin is down and a foe is within `near`, fight it with
 // the lookahead for up to `fight` frames first.
-export function* haul(p, target, { frames = 6000, near = 320, fight = 0, horizon = 50, log = () => {}, avoidCells, arrived } = {}) {
+// guard: never pull with a standing foe within this radius: let go and fight
+// it (the lookahead fights with the coffin down for no damage) until every
+// foe that near is down; a struck skeleton lies down about 900 frames, time
+// to pull past it. A coffin that starts to crawl home is taken hold of again
+// between fights.
+export function* haul(p, target, { frames = 6000, near = 320, fight = 0, guard = 0, horizon = 50, log = () => {}, avoidCells, arrived } = {}) {
   const scene = p.scene, end = p.frame + frames;
   const done = arrived ?? (() => p.scene !== scene);
+  const crawling = () => [3, 4].includes(p.observe().coffin?.mode);
   while (!done() && p.frame < end) {
     const c = p.observe().coffin;
     if (!c) return false;
+    if (guard && close(p, guard).length && !crawling()) {
+      yield* p.wait(2);
+      yield* clearRoom(p, { frames: Math.max(1, end - p.frame), horizon, name: false,
+        done: q => !close(q, guard).length || crawling() || done() });
+      continue;
+    }
     if (struggling(c)) { yield* settleCoffin(p, { log, avoidCells, near, horizon }); continue; }
     if (!c.attached) {
       if (fight && close(p, near).length) {
         yield* clearRoom(p, { frames: fight, horizon, name: false, done: q => !close(q, near + 120).length });
         if (done()) break;
       }
-      const stop = () => p.frame >= end;
+      const stop = () => p.frame >= end || (guard && close(p, guard).length > 0 && !crawling());
       if (!(yield* grabCoffin(p, { log, avoidCells, stopIf: stop }))) {
         if (p.frame >= end) break;
         yield* p.wait(10);
@@ -53,11 +67,15 @@ export function* haul(p, target, { frames = 6000, near = 320, fight = 0, horizon
       continue;
     }
     yield* p.dragTo(target, { frames: Math.max(1, end - p.frame), ...(avoidCells?.size ? { avoidCells } : {}),
-      stopIf: () => !p.observe().coffin?.attached || struggling(p.observe().coffin) || done() || p.frame >= end });
-    if (!done() && p.observe().coffin?.attached && !struggling(p.observe().coffin)) {
-      // The navigator stopped short with the coffin in tow (blocked by it or
-      // by an enemy): give it a moment rather than spinning.
-      yield* p.drag(0, 4);
+      stopIf: () => !p.observe().coffin?.attached || struggling(p.observe().coffin) || done() || p.frame >= end ||
+        (guard && close(p, guard).length > 0) });
+    const now = p.observe().coffin;
+    if (!done() && now?.attached && !struggling(now)) {
+      // At the target with the coffin trailing (a ring box: the coffin has to
+      // enter it, not Django), or stopped short: walk on away from the coffin
+      // for a moment.
+      const key = toward(now, p.position);
+      yield* p.drag(key || 0, key ? 16 : 4);
     }
   }
   return done();
@@ -71,6 +89,7 @@ export const STRATEGIES = [0, 60, 120, 200, 300, 450, 600].flatMap(wait => [{ wa
 // lookahead fought both there for no damage with the coffin down), then pull
 // on past them.
 export const STAGED = [0, 0.2, 0.35, 0.5, 0.65].map(stage => ({ wait: 0, fight: 300, stage }));
+export const GUARDED = [500, 700, 900, 1200].map(guard => ({ wait: 0, fight: 0, guard }));
 
 // The cell centre a fraction of the way along the planned path to `target`.
 function waypoint(p, target, fraction) {
@@ -90,6 +109,12 @@ function waypoint(p, target, fraction) {
 // needs the coffin with Django when it is reached.
 export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies = STRATEGIES, arrived, log = () => {}, avoidCells, near = 320 } = {}) {
   const scene = p.scene, label = `escort-${scene}-${p.frame}`;
+  // Rock switches and pits (cell flag 0x40: a coffin over one drops in;
+  // Django falls) are kept off by every pull, as carryTo does.
+  if (!avoidCells) {
+    try { avoidCells = trapCells(scene, p.story); } catch { avoidCells = new Set(); }
+    for (const c of p.lib.grid()?.cells ?? []) if (c.flags & 0x40) avoidCells.add(`${c.x},${c.z}`);
+  }
   const goal = arrived ?? (() => p.scene !== scene);
   const withCoffin = function* () {
     if (p.scene === scene) return Boolean(p.observe().coffin?.attached);
@@ -109,7 +134,7 @@ export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies 
       yield* clearRoom(p, { frames: s.fightFrames ?? 2500, horizon: 50, name: false,
         done: q => !foes(q).length || [3, 4].includes(q.observe().coffin?.mode) });
     }
-    const ok = (yield* haul(p, target, { frames, near, fight: s.fight, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
+    const ok = (yield* haul(p, target, { frames, near, fight: s.fight, guard: s.guard ?? 0, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
     return { ok, frames: p.frame - f0, damage: roomDamage(p) - d0, lifeDrop: l0 - (p.life ?? 0), clock: clockLeft(p) };
   };
   p.checkpoint(label);
@@ -127,6 +152,6 @@ export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies 
   if (!good.length) return { ok: false, results };
   const pick = good[0];
   const real = yield* play(pick);
-  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight, stage: pick.stage }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
+  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight, stage: pick.stage, guard: pick.guard }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
   return { ...real, pick, trials: results.length };
 }
