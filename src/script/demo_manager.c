@@ -76,17 +76,10 @@ void SceneMessages_RunScript(struct SceneEventDispatchState *controller, struct 
     int id = (u16)SceneMessages_FindScript((u16)message->value);
     if (id) {
         int count = message->argumentCount;
-        if (count > 1) {
-            s16 *in = &message->value + 1;
-            int *out = args;
-            int remaining = count - 1;
-            do {
-                do {
-                    *(out++) = *(in++);
-                } while (0);
-                remaining--;
-            } while (remaining);
-        }
+        int i;
+        s16 *values = &message->value;
+        for (i = 1; i < count; i++)
+            args[i - 1] = values[i];
         call.count = 8;
         call.values = args;
         Script_Call(id, &call);
