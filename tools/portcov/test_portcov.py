@@ -120,7 +120,7 @@ class LedgerTests(unittest.TestCase):
         outcome = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "scene": 3}]}'
         verdict = ['fail', 'Save loaded only.']
         self.assertEqual(rebuild.judgment_state(verdict, 'aaa', 'aaa', None, judged), ('fail', 'Save loaded only.'))
-        self.assertIsNone(rebuild.judgment_state(['pass', 'ok'], 'aaa', 'bbb', judged, outcome))
+        self.assertEqual(rebuild.judgment_state(['pass', 'ok'], 'aaa', 'bbb', judged, outcome)[0], 'needs re-review')
         state, reason = rebuild.judgment_state(verdict, 'aaa', 'bbb', judged, outcome)
         self.assertEqual(state, 'needs re-review')
         # An unreadable judged blob cannot be checked, so it needs re-review too.
@@ -200,6 +200,81 @@ class LedgerTests(unittest.TestCase):
             path = Path(folder) / 'bad.json'
             path.write_bytes(failed)
             self.assertEqual(rebuild.judgment({'recipe': str(path)}, verdicts, register), ('fail', 'Save loaded only.'))
+
+    def test_pass_holds_only_for_its_blob(self):
+        judged_text = '{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1, "hp": 5}]}'
+        timed = judged_text[:-1] + ', "solarIrqs": {"syncs": "AA=="}, "vblanks": {"waits": [3]}}'
+        edited = judged_text.replace('"hp": 5', '"hp": 4')
+        nested = judged_text.replace('"hp": 5', '"hp": 5, "solarIrqs": 1')
+        for verdict in (['pass', 'ok'], ['weak', 'ok']):
+            self.assertIsNone(rebuild.judgment_state(verdict, 'aaa', 'aaa', None, judged_text))
+            self.assertIsNone(rebuild.judgment_state(verdict, 'aaa', 'bbb', judged_text, timed))
+            for changed in (edited, nested):
+                state, reason = rebuild.judgment_state(verdict, 'aaa', 'bbb', judged_text, changed)
+                self.assertEqual(state, 'needs re-review')
+                self.assertIn(f'judged `{verdict[0]}`', reason)
+            # An unreadable judged blob, or a pass with no blob at all, cannot be checked.
+            self.assertEqual(rebuild.judgment_state(verdict, 'aaa', 'bbb', None, timed)[0], 'needs re-review')
+            self.assertEqual(rebuild.judgment_state(verdict, None, 'bbb', None, timed)[0], 'needs re-review')
+        # A recipe nobody judged keeps the ordinary rule.
+        self.assertIsNone(rebuild.judgment_state(None, None, 'bbb', None, edited))
+        # Planted: a passed recipe edited after review, through judgment() on a file.
+        import judged
+        passed = judged_text.encode()
+        verdicts = {'_blobs': {'good': judged.blob_id(passed)}, 'good': ['pass', 'HP drops.']}
+        register = {'judged': {}, 'retired': {}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'good.json'
+            path.write_bytes(passed)
+            self.assertIsNone(rebuild.judgment({'recipe': str(path)}, verdicts, register))
+            path.write_bytes(edited.encode())
+            self.assertEqual(rebuild.judgment({'recipe': str(path)}, verdicts, register)[0], 'needs re-review')
+            other = Path(folder) / 'unjudged.json'
+            other.write_bytes(edited.encode())
+            self.assertIsNone(rebuild.judgment({'recipe': str(other)}, verdicts, register))
+
+    def test_every_failed_blob_stays_in_the_register(self):
+        import judged
+        first = b'{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}]}'
+        second = b'{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}, {"tick": 2, "hp": 3}]}'
+        fixed = b'{"keyRuns": [[0, 9]], "expectedOutcome": [{"tick": 1}, {"tick": 2, "hp": 4}]}'
+        entry = lambda verdict, reason, data: {'verdict': verdict, 'reason': reason, 'blob': judged.blob_id(data),
+                                              'content': judged.content_id(data)}
+        # The earlier register shape (no history) still loads and records.
+        register = {'judged': {'rec': entry('fail', 'first read', first)}, 'retired': {}}
+        self.assertEqual(judged.content_failure('copy', first, register)[0], 'rec')
+        judged.record(register, 'rec', entry('fail', 'second read', second))
+        judged.record(register, 'rec', entry('pass', 'now shown', fixed))
+        judged.record(register, 'rec', entry('pass', 'now shown', fixed))  # idempotent
+        history = register['judged']['rec']['history']
+        self.assertEqual([past['reason'] for past in history], ['first read', 'second read'])
+        verdicts = {'_blobs': {'rec': judged.blob_id(fixed)}, 'rec': ['pass', 'now shown']}
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ('rec', 'renamed'):
+                path = Path(folder) / f'{name}.json'
+                # Planted: an earlier failed version restored, as is or with new timing.
+                for data in (first, second, second[:-1] + b', "vblanks": {"waits": [1]}}'):
+                    path.write_bytes(data)
+                    state = rebuild.judgment({'recipe': str(path)}, verdicts, register)
+                    self.assertEqual(state and state[0], 'fail', (name, data))
+                    self.assertIn('same content as judged-fail `rec`', state[1])
+                path.write_bytes(fixed)
+                self.assertIsNone(rebuild.judgment({'recipe': str(path)}, verdicts, register))
+        # Retiring keeps the history; a history entry without a blob is an error.
+        register['retired']['rec'] = {**register['judged'].pop('rec'), 'retiredBecause': 'deleted'}
+        self.assertEqual(judged.content_failure('rec', first, register)[0], 'rec')
+        register['retired']['rec']['history'].append({'blob': None, 'content': 'x', 'reason': 'r'})
+        self.assertTrue(any('no blob' in e for e in judged.register_errors({'_blobs': {}}, register, set())))
+
+    def test_committed_register_keeps_todays_earlier_fails(self):
+        import judged
+        register = rebuild.read_json(judged.REGISTER)
+        for stem in ('reachability-coffin-bike-sidewinder', 'reachability-coffin-bike-spread',
+                     'reachability-coffin-bike-mine', 'reachability-coffin-bike-fairy-tail'):
+            self.assertEqual(len(judged.past_fails(register['judged'][stem])), 2, stem)
+        for stem in ('lane9-clock-doll-monday', 'lane9-clock-doll-sunday', 'lane9-link-unlock-input',
+                     'lane9-stop-return', 'reachability-screamer-defeat'):
+            self.assertTrue(judged.past_fails(register['judged'][stem]), stem)
 
     def test_deleted_or_unrecorded_judgment_is_an_error(self):
         import judged
