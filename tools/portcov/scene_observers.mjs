@@ -14,6 +14,7 @@ const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
+const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
 const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
@@ -401,6 +402,33 @@ export const sceneObservers = {
     { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
     { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
     { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+  ],
+  // Fairy Tail: the head contact fields above, the shot pair in ProjectileEffect pool slots 0 and 1
+  // (through the pool pointer: callback +0, collider callback +0x40, x velocity +0xb0, speed +0xc4,
+  // lifetime +0xc8, active +0xcf, direction +0xd0, timer +0xd4; slot = pool + 0x18 + 0xd8 n) and
+  // the projectile motes (gParticleManager 020001dc, NativeParticle entries at +0x720, stride
+  // 0x1c: x +0, state +0x12, index +0x13, timer +0x14, active +0x18).
+  'coffin-bike-fairy-tail-v1': [
+    scene,
+    { name: 'contactActive', base: SCENE_ACTOR_SLOT7, offset: 0x18a, bytes: 1, read: 'readUInt8' },
+    { name: 'contactTimer', base: SCENE_ACTOR_SLOT7, offset: 0x1ae, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slowdownTimer', base: SCENE_ACTOR_SLOT7, offset: 0x5c2, bytes: 2, read: 'readInt16LE' },
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}ColliderCallback`, chain: [BIKE_SHOT_POOL, at + 0x40], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}VelocityX`, chain: [BIKE_SHOT_POOL, at + 0xb0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Speed`, chain: [BIKE_SHOT_POOL, at + 0xc4], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Lifetime`, chain: [BIKE_SHOT_POOL, at + 0xc8], bytes: 2, read: 'readUInt16LE' },
+      { name: `${slot}Active`, chain: [BIKE_SHOT_POOL, at + 0xcf], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Direction`, chain: [BIKE_SHOT_POOL, at + 0xd0], bytes: 4, read: 'readInt32LE' },
+      { name: `${slot}Timer`, chain: [BIKE_SHOT_POOL, at + 0xd4], bytes: 4, read: 'readUInt32LE' },
+    ]),
+    { name: 'mote0X', chain: [PARTICLE_MANAGER, 0x720], bytes: 2, read: 'readInt16LE' },
+    { name: 'mote0State', chain: [PARTICLE_MANAGER, 0x732], bytes: 1, read: 'readUInt8' },
+    { name: 'mote0Index', chain: [PARTICLE_MANAGER, 0x733], bytes: 1, read: 'readInt8' },
+    { name: 'mote0Timer', chain: [PARTICLE_MANAGER, 0x734], bytes: 2, read: 'readUInt16LE' },
+    { name: 'mote0Active', chain: [PARTICLE_MANAGER, 0x738], bytes: 4, read: 'readUInt32LE' },
+    { name: 'mote7Active', chain: [PARTICLE_MANAGER, 0x720 + 7 * 0x1c + 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
   // Staged-on-both recipes (tools/portcov/stage_recipe.py): each synthesized block stores
   // what its command returned, or what a follow-up query of the changed state returned,
