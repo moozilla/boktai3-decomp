@@ -140,7 +140,61 @@ The functions:
 
 ## Takes
 
-(in progress)
+Every take below is the committed segment, unchanged, run with `rawBattery: true,
+calibrateSensor: true` (a two-line wrapper; the play is the same generator, so the take is a
+fresh play of it, not a replay of the old pad stream). Each kept take passed its segment
+objective, `tools/pilot/standards.mjs` and the pilot's own ROM replay, and its recipe
+replaces the edited one under the same ID (each covers every staged-only function its old
+recipe entered). Reviewed outcomes keep the old recipe's fields and shape, re-measured on the
+new take (`tools/pilot/retake/rerecipe.py`, below).
+
+| Recipe | Bank | Polls | Damage per room (measured segment) | Connected | Attack-area frames | Healing | Moves |
+|---|---:|---:|---|---|---:|---:|---:|
+| `hresvelgr-defeat` | 0023 | 11,932 | 3588: 0 | no attacks (sunlight kills) | 0 | 0 | 39 |
+| `sabata-defeat` | 0033 | 6,813 | 4233: 0, 4227: 0 | 6/6 | 0 | 0 | 12 |
+| `ancient-tree-coffin` | 0024 | 4,319 | 3472: 0, 3634: 0, 3478: 16, 3641: 0 | no attacks | 3 | 0 | 6 |
+| `pirate-pile-driver-shadow` | 0048 | 3,615 | 6195: 0 | 1/1 | 0 | 0 | 6 |
+| `nidhoggr-full-battle` | 0045 | 8,398 | 4906: 0, 4915: 0, 4859: 0 | 41/41 | 0 | 0 | 6 |
+| `white-forest-frost-armor` | 0030 | 5,677 | 4006: 0, 4010: 0, 4017: 0 | 10/10 | 0 | 0 | 2 |
+| `pirate-island-coffin` | 0047 | 1,839 | 4587: 0, 4579: 0 | 7/7 | 0 | 0 | 2 |
+| `lifeless-town-count` | 0013 | 8,863 | 3238: 0, 3243: 0, 3247: 0, 3254: 0 | 15/15 | 0 | 0 | 1 |
+| `white-forest-fireball` | 0029 | 20,245 | 3984: 0, 3979: 0, 3972: 0, 3967: 0, 3960: 0, 3938: 11, 3949: 0, 3955: 0 | 1/1 | 18 | 0 | 1 |
+
+Damage accepted, all of it the same as in the committed edited takes (the closing life of
+every re-take equals the old recipe's):
+
+* `ancient-tree-coffin`: 16 life in 3478, 2 every 40 frames while Django drags the coffin
+  to CD23 (eight ticks from poll 3953). Django cannot attack or dodge while dragging; the
+  segment stops if life falls below 194. Old take: 220 to 204, the same.
+* `white-forest-fireball`: 11 in the measured return window (3938, the lava crossing), and
+  76 more in the unmeasured approach from bank 0029 (3923: 20, 3905: 16, 3938: 11,
+  3979: 11, 3984: 18 in the Frost Lens guardian fight), 220 to 133 in all, exactly the
+  committed take's. The one staged-only function it carries, `Vorn_UpdateStaggerRecovery`,
+  is entered in the guardian fight. Not re-played with a damage-free tactic here (one
+  function; noted under hand-off).
+
+Verification (`rebuild.py -j3 --entry-only --only` of the nine): every one `pass, ROM match`
+through its closing poll, credited as `play` (hresvelgr-defeat and sabata-defeat and
+frost-armor `expectedOutcome, outcome:portcov-v3`; coffin, Nidhoggr, Count and fireball
+`expectedOutcome`; the two Pirate takes their named `outcome` checks), controls pass (`a`
+and `B1` where the recipe has an `expectedOutcome` or actor outcome; `a` for the two named
+checks). 3,869 symbol functions entered, 3,869 with ROM agreement. `tools/pilot/newly_agreed.py`
+against the committed ledger: **75 newly agreed in ordinary play, all 75 moved from staged**
+(the whole inventory above).
+
+### How the reviewed outcomes were re-measured
+
+`recipe.mjs` needs reviews that the old segments do not mark (their outcomes were added to
+the recipes by hand). `tools/pilot/retake/states.mjs` replays a kept movie on the port with the
+recorded pads and sensor changes and records, per input poll, scene, story, life, position
+and the enemies; `tools/pilot/retake/rerecipe.py` writes the recipe with the old outcome's fields
+at a middle poll (the segment's first measured frame, moved forward to a poll whose
+surrounding five rows agree) and the closing poll. Measured offset: the projection at poll T
+equals that replay's row for T-2 (the coffin closing review failed at 1,880 vs the
+projection's 1,872 with the row-for-T value; the Pirate coffin's middle check the same way).
+The fireball take ends on the frame that enters 3960, so its recipe appends 40 neutral polled
+frames (`tools/pilot/retake/pad.py`), as the committed recipe did, and closes in 3960 with the
+player present at (1508, 256, 996).
 
 ## Hand-off
 
