@@ -11,6 +11,7 @@ import { root } from '../autopilot/lib/rom.mjs';
 import { routeDistances, storyEntrances } from '../autopilot/route-entrances.mjs';
 import { lookaheadFight } from './tactics/lookahead.mjs';
 import { lureOntoSwitch } from './tactics/switch-lure.mjs';
+import { latchShutter } from './tactics/switch-latch.mjs';
 import { toward } from './pilot.mjs';
 
 const python = fs.existsSync(path.join(root, 'build/venv/bin/python')) ? path.join(root, 'build/venv/bin/python') : 'python3';
@@ -556,7 +557,22 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const avoid = stageOf(scene).doors.map(d => d.box);
       const plates = p.lib.floorSwitches().filter(sw => !sw.pressed);
       let held = null;
-      if (plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
+      // A shutter whose first press only schedules its opening event latches
+      // open when the switch is tapped (tactics/switch-latch.mjs; 3141).
+      for (const sw of plates.filter(s => s.release)) {
+        held = yield* latchShutter(p, sw, { ...stageOf(scene).doors.find(d => d.box === door.box), ...door },
+          { untilControl, log });
+        if (held.done) break;
+      }
+      if (held?.done) {
+        // Latched: go through now. Leaving the room first would lose it (a
+        // later press activates at once and its release lowers the shutter).
+        log({ floorSwitch: door.box, latched: held });
+        const w = yield* guardedNavigate(p, door.box, walkOptions());
+        log({ throughLatched: door.box, reason: w.reason, scene: p.scene, life: p.life });
+        continue;
+      }
+      if (!held?.done && plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
       // No block to hold it: the room's enemy is the weight (tactics/switch-lure.mjs).
       if (!held?.done) for (const sw of plates.filter(s => s.release)) {
         // A struck-down enemy gets up when its revival delay runs out.
