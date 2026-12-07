@@ -6,13 +6,13 @@ Where a fix lowers a number, the number is lowered.
 
 ## Numbers
 
-| | Before (committed ledger) | After |
+| | Before (origin/main at the merge) | After (this branch, merged) |
 |---|---|---|
-| Strict agreement, all | 8,961 | 8,958 (-3) |
-| Ordinary play | 7,837 | 7,833 (-4) |
+| Strict agreement, all | 8,965 | 8,962 (-3) |
+| Ordinary play | 7,841 | 7,837 (-4) |
 | Staged on both engines | 1,124 | 1,125 (+1) |
 
-Entered on the port is unchanged (8,973). Port-only without agreement went from 12 to 15, and strict intervals that earn credit went from 645 to 630. Every change comes from item 2: the stricter controls, which now apply to every recipe whose outcome has `checks` or a targeted observer. The full rebuild covered 1,023 recipes in 3,281 s. The shared cache gave 28 hits, so nearly everything replayed.
+Entered on the port is unchanged (8,977). Port-only without agreement went from 12 to 15, and strict intervals that earn credit went from 646 to 631. Every change comes from item 2: the stricter controls, which now apply to every recipe whose outcome has `checks` or a targeted observer. The full rebuild covered 1,023 recipes in 3,281 s, and the post-merge rebuild covered 1,024 recipes in 471 s. The shared cache gave 28 hits, so nearly everything replayed.
 
 ## 1. Healing counter (audit "flatter" 4)
 
@@ -148,9 +148,9 @@ line with the counts.
 
 | Functions with ordinary-play evidence | Count |
 |---|---|
-| Only from bank batteries (built saves) | 2,630 |
-| From an erased battery (power-on) | 5,203 |
-| From the power-on continuous playthrough | 4,216 |
+| Only from bank batteries (built saves) | 2,633 |
+| From an erased battery (power-on) | 5,204 |
+| From the power-on continuous playthrough | 4,257 |
 
 ## 6. The frozen clock (audit "flatter" 3)
 
