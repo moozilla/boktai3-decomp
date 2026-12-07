@@ -339,7 +339,19 @@ def r_separate(text, s, e, ctx):
     blk = enclosing_block(code, ctx["blocks"], s)
     end = blk[1] if blk else body[1]
     rest = code[e:end]
-    m = re.search(r"(?<![\w.>])" + re.escape(x) + r"\s*=(?!=)", rest)
+
+    def deref(i):  # `*x = ...` stores through x: not an assignment of x
+        j = i - 1
+        while j >= 0 and rest[j] in " \t\n":
+            j -= 1
+        if j < 0 or rest[j] != "*":
+            return False
+        k = j - 1
+        while k >= 0 and rest[k] in " \t\n":
+            k -= 1
+        return k < 0 or rest[k] in ";{}(,=!&|?:"
+    m = next((m for m in re.finditer(r"(?<![\w.>])" + re.escape(x) + r"\s*=(?!=)", rest) if not deref(m.start())),
+             None)
     region_end = e + (m.start() if m else len(rest))
     if not m:  # the value must not flow past the block
         after = code[end:body[1]]

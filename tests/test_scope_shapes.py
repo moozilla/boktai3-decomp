@@ -97,6 +97,20 @@ class Catalog(unittest.TestCase):
         no_else = "void F(int *p, int a)\n{\n    if (a)\n        a = 2;\n    *p = a;\n}\n"
         self.assertNotIn("branches", {n for n, _, _ in shapes.rewrites(no_else, "F", 5)})
 
+    def test_separate_does_not_take_a_store_through_x_for_its_next_assignment(self):
+        src = """void F(int n)
+{
+    u16 *cell;
+    cell = G(3);
+    while (n > 0) {
+        *cell = n;
+        cell++;
+        n--;
+    }
+}
+"""
+        self.assertNotIn("separate", {n for n, _, _ in shapes.rewrites(src, "F", 4)})
+
     def test_else_writes_the_tail_in_both_arms_of_an_if_without_else(self):
         src = """int F(int d, int o, int m)
 {
