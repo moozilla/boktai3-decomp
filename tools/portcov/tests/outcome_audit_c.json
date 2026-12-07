@@ -86,7 +86,7 @@
  ],
  "pilot-sabata-return-to-sun": [
   "pass",
-  "Sabata HP 1612 to 1312; credits Sabata AI functions."
+  "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0033 (no solarBaseline; keys, time and the solar sensor (64 from poll 1283) only, no memory writes). Under portcov-v3 the boss sample reads Sabata HP 1612 at 1632 and 1312 at 3863 with player life 280 throughout: the sunlit passes between the samples. A damage path that did nothing leaves 1612. The old blob's intermediate sample (1562) is gone. The ledger lists no function this recipe alone credits."
  ],
  "pilot-white-forest-bomber": [
   "pass",
@@ -190,7 +190,7 @@
   "pilot-nidhoggr-deck-second-phase": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
   "pilot-ratatosk-first-volley": "20666270b9878480b185ae543bbd6a53fab4c9fc",
   "pilot-ratatosk-orbit-counter": "c345ca797c1a85060a56a6e52a1485d25963a295",
-  "pilot-sabata-return-to-sun": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
+  "pilot-sabata-return-to-sun": "bbefb6a63040da37885a6f51e2507cef7ea42373",
   "pilot-white-forest-bomber": "0e5e0af7e87e304d0568d8f0f866d1a327a60d92",
   "reachability-accessory-shop-transactions": "7636a280b7bcf69f38b607b5b5265d8120e14058",
   "reachability-coffin-bike-fairy-tail": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",

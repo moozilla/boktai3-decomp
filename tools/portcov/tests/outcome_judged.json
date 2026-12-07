@@ -173,9 +173,9 @@
    "verdict": "pass"
   },
   "pilot-sabata-return-to-sun": {
-   "blob": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
-   "content": "14263867565b7902e052f390a76aa4b5b8bb98e8446b7a316c9c99b9ea417c28",
-   "reason": "Sabata HP 1612 to 1312; credits Sabata AI functions.",
+   "blob": "bbefb6a63040da37885a6f51e2507cef7ea42373",
+   "content": "2de6bb2c4dfcaa248fab33c0d94b36eef07f9c46a9c7b45efc6dabf7cef283a3",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0033 (no solarBaseline; keys, time and the solar sensor (64 from poll 1283) only, no memory writes). Under portcov-v3 the boss sample reads Sabata HP 1612 at 1632 and 1312 at 3863 with player life 280 throughout: the sunlit passes between the samples. A damage path that did nothing leaves 1612. The old blob's intermediate sample (1562) is gone. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
