@@ -109,18 +109,25 @@ export function* carryTo(p, door, { log = () => {}, near = 320, horizon = 60, fi
       log({ carryFight: ok, life: p.life, coffin: p.observe().coffin?.life });
       continue;
     }
+    const need = pullFrames(p, door);
+    const rest = need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60;
+    if (rest && close(p, near + 300).length) {
+      // A rest takes about 430 frames: first fight what is within reach of it
+      // (a struck skeleton lies down for a while; foes() leaves it out).
+      yield* p.wait(2);
+      const ok = yield* clearRoom(p, { frames: fightFrames, horizon, name: false, done: q => !close(q, near + 300).length });
+      log({ carryFight: ok, beforeRest: true, life: p.life, coffin: p.observe().coffin?.life });
+      if (!ok) rested = true;
+      if (!rested) continue;
+    }
     if (!c.attached) {
       if (!(yield* grabCoffin(p, { log, avoidCells: traps }))) return { reached: false, reason: 'no grab' };
       continue;
     }
-    const need = pullFrames(p, door);
-    // Rest only with no enemy within reach of the long wait (about 430 frames).
-    if (need !== null && c.grip < need + 30 && c.grip < c.gripMax - 60 && !rested && !close(p, near + 300).length) {
-      rested = true;
+    if (rest && !rested) {
       yield* restCoffin(p, { log, avoidCells: traps, near, horizon });
       continue;
     }
-    rested = false;
     // A rock switch on the only way to the door: cross it from its edge.
     if (traps.size) {
       const box = p.lib.boxes().find(b => b.name === door), goals = new Set();
