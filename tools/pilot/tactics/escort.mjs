@@ -54,7 +54,7 @@ export function* haul(p, target, { frames = 6000, near = 320, fight = 0, guard =
         yield* clearRoom(p, { frames: fight, horizon, name: false, done: q => !close(q, near + 120).length });
         if (done()) break;
       }
-      const stop = () => p.frame >= end || (guard && close(p, guard).length > 0 && !crawling());
+      const stop = () => p.frame >= end || done() || (guard && close(p, guard).length > 0 && !crawling());
       if (!(yield* grabCoffin(p, { log, avoidCells, stopIf: stop }))) {
         if (p.frame >= end) break;
         yield* p.wait(10);
@@ -66,9 +66,16 @@ export function* haul(p, target, { frames = 6000, near = 320, fight = 0, guard =
       yield* restCoffin(p, { log, avoidCells, near, horizon });
       continue;
     }
-    yield* p.dragTo(target, { frames: Math.max(1, end - p.frame), ...(avoidCells?.size ? { avoidCells } : {}),
+    const moved = yield* p.dragTo(target, { frames: Math.max(1, end - p.frame), ...(avoidCells?.size ? { avoidCells } : {}),
       stopIf: () => !p.observe().coffin?.attached || struggling(p.observe().coffin) || done() || p.frame >= end ||
         (guard && close(p, guard).length > 0) });
+    if (moved?.reason === 'no path' && !done()) {
+      // Nothing to pull along (3148's block closed its corridor): let go
+      // rather than hold on until the grip locks and the burst hits.
+      yield* p.wait(2);
+      log({ haul: 'no path', target, at: p.position && [p.position.x, p.position.z] });
+      return false;
+    }
     const now = p.observe().coffin;
     if (!done() && now?.attached && !struggling(now)) {
       // At the target with the coffin trailing (a ring box: the coffin has to
@@ -90,6 +97,15 @@ export const STRATEGIES = [0, 60, 120, 200, 300, 450, 600].flatMap(wait => [{ wa
 // on past them.
 export const STAGED = [0, 0.2, 0.35, 0.5, 0.65].map(stage => ({ wait: 0, fight: 300, stage }));
 export const GUARDED = [500, 700, 900, 1200].map(guard => ({ wait: 0, fight: 0, guard }));
+// Clear first: fight every foe down with the coffin where it lies (the room's
+// entrance), then pull. 3219's Axe Armor fell in 278 frames for no damage
+// this way (it is back on every entry); mummies stay down.
+export const CLEAR_FIRST = [{ wait: 0, fight: 0, stage: 0, rush: true }, { wait: 0, fight: 300, stage: 0 }];
+// The window: pull to a staging cell short of the foes, spend the grip there
+// (rest), fight until every foe is down, then pull past without stopping
+// while they lie down (about 900 frames for a skeleton).
+export const WINDOW = [0.2, 0.3, 0.4, 0.5].flatMap(stage => [{ wait: 0, fight: 0, stage, rest: true, rush: true, guard: 700 },
+  { wait: 0, fight: 0, stage, rest: false, rush: true, guard: 700 }]);
 
 // The cell centre a fraction of the way along the planned path to `target`.
 function waypoint(p, target, fraction) {
@@ -107,16 +123,30 @@ function waypoint(p, target, fraction) {
 // Play one room by trial. target: the door box (or ring box) to pull to;
 // arrived(p): the room's goal (default: the scene changed); success also
 // needs the coffin with Django when it is reached.
-export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies = STRATEGIES, arrived, log = () => {}, avoidCells, near = 320 } = {}) {
+// accept(p): reached without the coffin check (a trap's cutscene that took it).
+export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies = STRATEGIES, arrived, accept = () => false, log = () => {}, avoidCells, near = 320 } = {}) {
   const scene = p.scene, label = `escort-${scene}-${p.frame}`;
   // Rock switches and pits (cell flag 0x40: a coffin over one drops in;
   // Django falls) are kept off by every pull, as carryTo does.
   if (!avoidCells) {
     try { avoidCells = trapCells(scene, p.story); } catch { avoidCells = new Set(); }
     for (const c of p.lib.grid()?.cells ?? []) if (c.flags & 0x40) avoidCells.add(`${c.x},${c.z}`);
+    // Damaging floor that stands still (3219: three 15-power colliders, owned
+    // by SceneIndicators, on cells (4,5..7) beside the way to CD23; the pull
+    // walked over them and lost 135 life): every attack collider away from
+    // the enemies at the room's start.
+    const en = p.observe().enemies;
+    for (const h of p.observe().hazards ?? []) {
+      if (!h.pos || !h.power || en.some(e => Math.hypot(e.x - h.pos.x, e.z - h.pos.z) < 256)) continue;
+      const bx = h.bounds?.x ?? 0, bz = h.bounds?.z ?? 0;
+      for (let x = (h.pos.x - bx) >> 8; x <= (h.pos.x + bx - 1) >> 8; x++)
+        for (let z = (h.pos.z - bz) >> 8; z <= (h.pos.z + bz - 1) >> 8; z++) avoidCells.add(`${x},${z}`);
+    }
+    if (avoidCells.size) log({ avoid: scene, cells: [...avoidCells] });
   }
   const goal = arrived ?? (() => p.scene !== scene);
   const withCoffin = function* () {
+    if (accept(p)) return true;
     if (p.scene === scene) return Boolean(p.observe().coffin?.attached);
     for (let i = 0; i < 8 && !p.observe().coffin; i++) yield* p.wait(1);
     return Boolean(p.observe().coffin);
@@ -127,31 +157,51 @@ export function* escortRoom(p, target, { budget = 20, frames = 6000, strategies 
     if (s.stage !== undefined && foes(p).length) {
       const w = s.stage > 0 ? waypoint(p, target, s.stage) : null;
       if (w) {
-        if (!p.observe().coffin?.attached) yield* grabCoffin(p, { avoidCells });
-        yield* p.dragTo(w, { frames: 1500, tolerance: 40, stopIf: () => !p.observe().coffin?.attached });
+        if (!p.observe().coffin?.attached) yield* grabCoffin(p, { avoidCells, stopIf: () => p.frame - f0 > frames });
+        yield* p.dragTo(w, { frames: 1500, tolerance: 40, ...(avoidCells?.size ? { avoidCells } : {}),
+          stopIf: () => !p.observe().coffin?.attached || (s.guard && close(p, s.guard).length > 0) });
       }
+      // Spend the grip here, away from the foes, so the pull past them has
+      // all 600 frames of it (a lock costs about 430 frames wherever it falls).
+      if (s.rest && p.observe().coffin?.attached && !close(p, s.guard || near).length)
+        yield* restCoffin(p, { avoidCells, near: s.guard || near });
       yield* p.wait(2);
-      yield* clearRoom(p, { frames: s.fightFrames ?? 2500, horizon: 50, name: false,
-        done: q => !foes(q).length || [3, 4].includes(q.observe().coffin?.mode) });
+      // Down every foe; take hold whenever the coffin starts to crawl home.
+      const end = p.frame + (s.fightFrames ?? 4000);
+      while (foes(p).length && p.frame < end) {
+        yield* clearRoom(p, { frames: end - p.frame, horizon: 50, name: false,
+          done: q => !foes(q).length || [3, 4].includes(q.observe().coffin?.mode) });
+        if ([3, 4].includes(p.observe().coffin?.mode)) { yield* grabCoffin(p, { avoidCells, stopIf: () => p.frame >= end }); yield* p.wait(2); }
+      }
     }
-    const ok = (yield* haul(p, target, { frames, near, fight: s.fight, guard: s.guard ?? 0, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
+    const rush = s.rush ? { guard: 0, fight: 0 } : { guard: s.guard ?? 0, fight: s.fight };
+    const ok = (yield* haul(p, target, { frames, near, ...rush, log: () => {}, avoidCells, arrived: goal })) && (yield* withCoffin());
     return { ok, frames: p.frame - f0, damage: roomDamage(p) - d0, lifeDrop: l0 - (p.life ?? 0), clock: clockLeft(p) };
   };
+  // A clean trial is kept as played (no replay: the navigator's own state is
+  // not part of a rewind, so a replay can drift from its trial; 3124's
+  // drifted by 18,000 frames). Otherwise the best trial is played again and
+  // kept only if it ends as well; else the next best.
   p.checkpoint(label);
   const results = [];
+  const pickOf = s => ({ wait: s.wait, fight: s.fight, stage: s.stage, guard: s.guard, rest: s.rest, rush: s.rush });
   for (const s of strategies) {
     const r = yield* play(s);
-    p.rewind(label);
     results.push({ ...s, ...r });
     log({ trial: scene, ...s, ...r });
-    // A clean, quick result needs no more trials.
-    if (r.ok && r.damage === 0 && s.wait === 0) break;
+    if (r.ok && r.damage === 0) {
+      log({ escorted: scene, pick: pickOf(s), ...r, kept: 'trial' });
+      return { ...r, pick: s, trials: results.length };
+    }
+    p.rewind(label);
   }
   const good = results.filter(r => r.ok && r.damage <= budget)
-    .sort((a, b) => (a.damage > 0) - (b.damage > 0) || a.frames + a.damage * 60 - (b.frames + b.damage * 60));
-  if (!good.length) return { ok: false, results };
-  const pick = good[0];
-  const real = yield* play(pick);
-  log({ escorted: scene, pick: { wait: pick.wait, fight: pick.fight, stage: pick.stage, guard: pick.guard }, ...real, predicted: { frames: pick.frames, damage: pick.damage } });
-  return { ...real, pick, trials: results.length };
+    .sort((a, b) => a.frames + a.damage * 60 - (b.frames + b.damage * 60));
+  for (const pick of good) {
+    const real = yield* play(pick);
+    log({ escorted: scene, pick: pickOf(pick), ...real, predicted: { frames: pick.frames, damage: pick.damage } });
+    if (real.ok && real.damage <= budget) return { ...real, pick, trials: results.length };
+    p.rewind(label);
+  }
+  return { ok: false, results };
 }

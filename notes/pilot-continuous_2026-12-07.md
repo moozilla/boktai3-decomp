@@ -134,6 +134,39 @@ leg 3 about 10,000. The skeletons and mummies are the whole problem.
 nothing: the lookahead downed both 3177 skeletons for 0 damage (first at 1,026 frames, both by
 1,624); each stays down about 900 frames.
 
+### 3177 cannot be crossed under the clock; 3219 can
+
+Probes from the old movie at 3177's entrance (263,139, clock 17,203), each a written
+prediction, every strategy played by trial (`tools/pilot/tactics/escort.mjs`):
+
+1. Plain pulls with start delays and short fights -> through for 55 damage at best (2,409
+   frames); Django dies (138) on most. Predicted <= 20: failed.
+2. Pull to a staging cell, fight both skeletons down, pull past -> deaths (138) and runs to
+   the clock's end. Failed.
+3. Never pull with a standing foe within 500..1,200 units -> 0 damage but no way through in
+   6,000 frames: both skeletons converge on Django, each fall lasts about 900 frames, and the
+   grip runs out (lock, 430 frames) in the gap. Failed.
+4. Dark Trance: the gauge is 213 there and gained 500 in 5,000 frames of fighting. Not usable.
+
+Mechanism, from the scripts: the skeletons are light-phase spawns (`is_dark_light_phase`,
+SunClock phases 0/4/5 are dark: ghouls instead), killed for good only by an elemental finish
+(`Skeleton_UpdateDefeat`: `hitAttributes & 0x100017`; text 8983), and Django has energy 0 in
+the tree. So the leg goes round 3177: **3192 -> CD24 3219 -> CD23 3148 (entrance 9) ->
+3141 -> 3124**, one room fewer.
+
+3219 and 3148 hold two one-time puzzles that close that way with the coffin; both are solved
+ahead **without the coffin, while it lies in 3192's ring (the clock stopped)**:
+
+* 3219: four `SceneIndicator` spike floors (power 15) on cells (4,5) (4,6) (4,7) (5,7) block
+  CD22 -> CD23 while floor switch 4 (1280,1024) is up (proc 3221). The block at (1792,1024)
+  pushed west twice sits on it (proc 3222 sets r708[0x147.4], read on later entries). A pull
+  over the spikes lost 135 life in a probe. The Axe Armor (80 HP) falls to the lookahead in
+  278 frames for no damage; it is back on every entry.
+* 3148: its block (2048,512) closes the corridor from CD24; one push west (proc 3152 sets
+  r708[0x147.5]). With it in place the pull stood still holding on until the grip locked and
+  the coffin's burst hit Django three times (45 each). `haul` now lets go on 'no path'.
+* 3148's two hooded figures (ghosts) were passed for 0 damage by the plain pull (1,315 frames).
+
 ## The coffin escort (story 56 to 57), read from the game
 
 Story 57 is set on arrival in 3192 from 3199 (proc 3195) only while gs[0x85c] == 6, the saved
