@@ -5,5 +5,6 @@
   "initialSolar": 100,
   "keyRuns": [[0, 600], [1, 2], [0, 204], [1, 2], [0, 200], [1, 2], [0, 300]],
   "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
-  "outcome": {"observer": "rtc-fault-v1", "samples": [{"tick": 0, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}, {"tick": 1302, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}]}
+  "outcome": {"observer": "rtc-fault-v1", "samples": [{"tick": 0, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}, {"tick": 1302, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}]},
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H9IJYI7UTjdW7mqAgIaJoLVZhIfkEAi17+Cx3SNHvgoowgQz6tbjOLIsyDXk3QA/fd2mk167Kpi0kiqEYIL02+kfOkJxNrXMLSREupxyiiGQriMPQnYCcq1erp1i5qb9A7LOl4PZlE98x182FGoiAYoARQ/yhBQTCw0V8OsiX+Q4HBpYrAlUMv9i/nftP8LjRMfl+o+vlekB","lux":[],"nested":"jxiA8Q0CyNSBGAB4xBMCyNSBGADgAfYyAAAAyATTNwPEgYBAAfUExxoAAACyAvAxAAAAvAQD"}
 }

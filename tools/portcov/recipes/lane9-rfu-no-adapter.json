@@ -10,5 +10,6 @@
     {"tick": 2379, "scene": 1652, "story": 192, "life": 460, "presence": 3},
     {"tick": 2384, "scene": 1652, "story": 194, "life": 460, "presence": 3},
     {"tick": 2540, "scene": 1652, "story": 194, "life": 460, "presence": 3}
-  ]
+  ],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"Hy8QCB6JcUyKcw1NvhaKbl1yewtCYwGHU/2lhWXQJMHVYXngSFLV/2/tV+fNw73SKIlDFI0midBWLzZo3D+ohbzybQiZ6KVQtQVCCRsytkWLWb96vmWRQ7yKacLp3nOrAe+b/XfvPudQ/9dQfQe60p5+pL6ieOSvzZWCQkpbbguP3OXmD3YTQzVXz3dkVirDNsPerTDWRE996MnGfhDdmdMrIQc6oNKQS72cSGEfVQyw2F1ifRXKSC44CihCsA2kcyfjMH4XMunB3QTlnt0tn3WZKgzYIxFtxa6Y36pkNlxH3BBRBeOr3IQsbJSgRKUkpwUIVCpV5VUsKBWpNISzTVZuVSKG8Qg3FUYAiwtRtSW6cYT4fJwx1hlz7v00SvHNlImk3xKijVGb7hDZUjM1EG05kOrEVdYtVQcp6vkdme6gMNEAjIFtJelkskE01kS7BRzKovCEDR43PjNVdrDqf2MbLyeDUXw3NOOzzYxKWS+JINBmoBDFyZXuNZYm2oTiKhMxObJ1DcLirTJ7gZQObH1yPP3aLCAhwjmtW2EA9bcHzgX6U1Xx2DxVhjKMR/VonilZAJJ/ryGuQ34FiYHLrd3qjXhiA1UdrqUExBZkd+ttMShg43U8JbVqws5Gik9mKi4AQnJPXEdfGURk4NsffHvNcxCHq2ToetERag3sk1krNc2EZhojZqa3DyGfsKV9IXZRLHVwPXnoLl3D+9c2KsSyA+j4+vlxl5s2N2NauZB/WusG","lux":[],"nested":"H9UBAI7DuI07L1IqFqqxDgBA1D79uPfpgxqdxOtLuw5eF9KPoxPIKBj+01PkclQqGJRaWd5l8gdLjjrQxqe8DWh2s5CPPVY6h+3fOQA01xqDaznyNtAnBS2GQnNEcO7AL7ncagjLKBUAMRugU+tEHc3fEWc8m5MdiDqNoT/6mVi9t9lypA/TxiSvHWqVtDAT8wb1uVfl6OJPv09I75xQ9S00eJQ0ddz4bmcIp3SFHf2clb6KAGB+IyWFPhnj6uZyi3H3pIk6gSU8cr8m7hEDTSvsh/dLfIUp1txsPS/7CJK/JfziGtlnxl4HtZWZRoKNLk9SguCDrJU6Ywsxu9dw4YEgaAD/NtH/EcmcdCI93OVXkVo29C0fAg=="}
 }

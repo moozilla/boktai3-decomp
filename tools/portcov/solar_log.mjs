@@ -1,5 +1,7 @@
 // The harness's solar interrupt log (tools/emu/harness.c "solarirqs") and the committed
 // schedule (movie "solarIrqs"); see tools/portcov/solar_irqs.mjs.
+import { decodeSolarSchedule } from '../../port/agent/session.mjs';
+
 export const HANDLER = 0x08243D28; // Solar_OnTimerInterrupt
 // The solar functions game code calls and the input poll (Input_UpdatePadStates), where the
 // ledger samples both engines; the port syncs at the same entries (port/game/game.c).
@@ -8,9 +10,11 @@ export const SYNCS = [0x08243C10, 0x08243CDC, 0x08243E10, 0x08243E30, 0x08243E4C
 export const HARNESS_LINE = `solarirqs ${[HANDLER, ...SYNCS].map(a => a.toString(16)).join(' ')}`;
 
 // OUTDIR/solarirqs.tsv: "s K N F" (sync K, handler entries N, function index F),
-// "l N V" (sensor set to V after N handler entries), "n N PC K A" (handler entry N+1 nested in
-// the handler after the interrupted call's K-th data access, at address A, whose last memory
-// access was by the instruction at PC), "end SYNCS N POLLS NESTED".
+// "l N V" (sensor set to V after N handler entries), "n N PC K A D" (handler entry N+1 nested in
+// the handler after the K-th data access of the interrupted call, at depth D (1: outermost), at
+// address A, whose last memory access was by the instruction at PC; D 0: it interrupted another
+// solar function after K data accesses since the last sync; S syncs logged before it: "n N PC K
+// A D S"), "end SYNCS N POLLS NESTED".
 export function parseLog(text) {
   const syncs = [], functions = [], lux = [], nested = [];
   let end = null;
@@ -19,7 +23,7 @@ export function parseLog(text) {
     const values = rest.map(Number);
     if (kind === 's') { syncs.push(values[1]); functions.push(values[2]); }
     else if (kind === 'l') lux.push(values);
-    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16)]);
+    else if (kind === 'n') nested.push([values[0], parseInt(rest[1], 16), values[2], parseInt(rest[3], 16), rest[4] === undefined ? 1 : values[4], values[5]]);
     else if (kind === 'end') end = { syncs: values[0], handlers: values[1], polls: values[2], nested: values[3] };
   }
   return { syncs, functions, lux, nested, end };
@@ -30,12 +34,13 @@ export function parseLog(text) {
 export function scheduleFrom(log) {
   let previous = 0;
   const schedule = { syncs: log.syncs.map((n) => { const d = n - previous; previous = n; return d; }), lux: log.lux };
-  if (log.nested.length) schedule.nested = log.nested.map(([n, , k, a]) => [n, k, a]);
+  if (log.nested.length) schedule.nested = log.nested.map(([n, , k, a, d, s]) => [n, k, a, d, s]);
   return schedule;
 }
 
 // The committed schedule against the ROM's, over the syncs the ROM ran. Null when equal.
 export function compareSchedule(committed, rom) {
+  committed = decodeSolarSchedule(committed);
   if (!rom.end) return 'The ROM recorded no solar interrupt schedule';
   let n = 0;
   const counts = committed.syncs.map((d) => (n += d));
@@ -48,9 +53,10 @@ export function compareSchedule(committed, rom) {
       return `Solar sensor change ${i} differs: committed ${JSON.stringify(changes[i] ?? null)}, ROM ${JSON.stringify(rom.lux[i])}`;
   const nested = committed.nested ?? [];
   for (let i = 0; i < rom.nested.length; i++) {
-    const [n, , k, a] = rom.nested[i];
-    if (JSON.stringify(nested[i] ?? null) !== JSON.stringify([n, k, a]))
-      return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a])}`;
+    const [n, , k, a, d, s] = rom.nested[i];
+    const [cn, ck, ca, cd = 1, cs] = nested[i] ?? [];
+    if (JSON.stringify([cn, ck, ca, cd, cs]) !== JSON.stringify([n, k, a, d, s]))
+      return `Nested solar handler call ${i} differs: committed ${JSON.stringify(nested[i] ?? null)}, ROM ${JSON.stringify([n, k, a, d, s])}`;
   }
   return null;
 }

@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 from dataclasses import dataclass
 import fcntl
+import functools
 import gzip
 import hashlib
 import io
@@ -113,6 +114,63 @@ def inventory():
     return dict(sorted(functions.items()))
 
 
+# Static `import ... from 'x'`, `export ... from 'x'`, bare `import 'x'` and
+# `import('x')` with a literal specifier.
+IMPORT_SPECIFIER = re.compile(
+    r'''(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s*)(['"])([^'"\n]+)\1''', re.M)
+
+
+def module_closure(entries):
+    """Every local module the entry scripts load, following relative imports.
+
+    The replay key used a hand-kept list of scripts, which missed what they
+    import (solar_log.mjs, vblank_log.mjs, the testbench modules run.mjs loads;
+    notes/audit_2026-12-07.md). Bare and `node:` specifiers are not files of
+    this checkout. A dynamic import of a computed specifier is not seen; the
+    callers that make one (run.mjs's scenario modules) key on those files
+    themselves. A relative specifier that names no file is an error, so a
+    renamed module cannot silently leave the key.
+    """
+    seen, stack = set(), [Path(p) for p in entries]
+    while stack:
+        path = stack.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        if path.suffix not in {'.mjs', '.js'}:
+            continue
+        for _, specifier in IMPORT_SPECIFIER.findall(path.read_text()):
+            if not specifier.startswith('.'):
+                continue
+            target = Path(os.path.normpath(path.parent / specifier))
+            if not target.is_file():
+                raise ValueError(f'{path} imports {specifier}, which is not a file')
+            stack.append(target)
+    return sorted(seen)
+
+
+def replay_dependencies(wasm, addresses, block_map=None):
+    """Files every replay's result depends on (the replay key; the controls key
+    includes the replay key). The scripts come from the import graph of the
+    replay and audit entry points, less scene_observers.mjs, which enters each
+    key through the layouts its recipe names (observer_key)."""
+    entries = [TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs', TOOL / 'romcache.mjs',
+               AUDIT, TOOL / 'projection.mjs', Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'),
+               Path('port/web/run-game.mjs'), Path('tools/autopilot/lib/rom.mjs')]
+    scripts = [p for p in module_closure(entries) if p != OBSERVERS]
+    return [wasm, addresses, HARNESS, Path('baserom.gba'), *scripts,
+            *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
+
+
+def outside_digests(paths):
+    """Files outside the checkout (node, the mGBA libraries) by name and content.
+    content_hash keys a file by its path too, which for these is absolute and
+    differs between machines and node installs; the content is what matters.
+    Every other key file is named relative to the checkout, so a key computed
+    in another directory is the same (test_portcov)."""
+    return [[p.name, hashlib.sha256(p.read_bytes()).hexdigest()] for p in paths]
+
+
 def mgba_libraries():
     """The mGBA shared library files the harness loads (resolved through its rpath)."""
     if sys.platform == 'darwin':
@@ -170,7 +228,7 @@ def ensure_build(blocks, jobs, cached_only=False):
     from port.build_game import find_linker
     from port.agent.gametypes import CC, DWARFDUMP
 
-    run('make', '-f', 'tools/emu/Makefile', str(HARNESS))
+    run('make', '-f', 'tools/emu/Makefile', str(HARNESS), stdout=sys.stderr)
     elf = Path('build/boktai3.elf')
     if not elf.is_file():
         raise ValueError('Supply build/boktai3.elf from the matching build or tools/worktree.sh --here')
@@ -195,8 +253,8 @@ def ensure_build(blocks, jobs, cached_only=False):
         raise ValueError('Cached-only rebuild needs matching prepared binaries')
     # Agent types use the default prepared headers even for a block build.
     cmd = [sys.executable, 'port/build_game.py', '-j', str(jobs)]
-    run(*cmd, *(['--blocks'] if blocks else []))
-    run(sys.executable, 'port/agent/gametypes.py', '-j', str(jobs))
+    run(*cmd, *(['--blocks'] if blocks else []), stdout=sys.stderr)
+    run(sys.executable, 'port/agent/gametypes.py', '-j', str(jobs), stdout=sys.stderr)
     atomic_write(stamp, json.dumps([key, content_hash(required)]).encode())
     return wasm, trace
 
@@ -238,7 +296,7 @@ def check_types(selected):
 def load_bank():
     path = TOOL / 'bank.json'
     commit_paths(path)
-    run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK))
+    run(sys.executable, 'tools/assets/saves.py', 'bank', '--make', str(BANK), stdout=sys.stderr)
     return {r['checkpoint']: r for r in read_json(path)}
 
 
@@ -427,6 +485,29 @@ def observer_key(recipe, layouts):
     return [rest, {name: table.get(name) for name in sorted(observer_names(recipe))}]
 
 
+def explain_key(recipe, paths, dependencies, environment, layouts):
+    """Each input of a replay's key with its digest: the dependency files by path (the path is
+    part of the key, so an absolute one differs between checkouts), the environment values, the
+    recipe as keyed, and the resulting cache file name."""
+    def digest(p):
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    runtime = content_hash(dependencies, *environment)
+    keyed = recipe
+    files = paths
+    if recipe['kind'] == 'movie':
+        files = [Path(recipe['save'])] if recipe['save'] else []
+        keyed = {key: recipe[key] for key in ('kind', 'movie', 'save')} | {'batteryStaged': recipe.get('batteryStaged', False)}
+    return {
+        'dependencies': {str(p): digest(p) for p in sorted(set(dependencies))},
+        'environment': list(environment),
+        'runtime': runtime,
+        'files': {str(p): digest(p) for p in sorted(set(files))},
+        'recipe': hashlib.sha256(json.dumps(keyed, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'observers': observer_key(keyed, layouts),
+        'cache': cache_path(recipe, paths, runtime, layouts).name,
+    }
+
+
 def cache_path(recipe, paths, runtime, layouts=None):
     """The replay's cache file. `layouts` (observer_layouts()) adds the
     scene_observers.mjs code and the layouts the recipe names; `runtime` must
@@ -563,7 +644,7 @@ def conform(recipe, data, cache, options, fresh, cached_only=False):
     if not field or data.get('rom', {}).get('status') != 'match':
         return None
     observer = TOOL / 'conformance' / f'{CONFORMANCE[field]}.mjs'
-    key = content_hash([observer, TOOL / 'conformance' / 'movie.mjs'], cache.name, CONFORMANCE[field])
+    key = content_hash(module_closure([observer, TOOL / 'conformance' / 'movie.mjs']), cache.name, CONFORMANCE[field])
     path = WORK / 'cache' / f'conformance-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
@@ -643,6 +724,13 @@ def reading_failure(recipe):
     return verdict[1] if audited in (None, blob) else None
 
 
+@functools.cache
+def control_scripts():
+    """The audit and every module it loads (scene_observers.mjs by layout)."""
+    return [p for p in module_closure([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs'])
+            if p != OBSERVERS]
+
+
 # Bump when outcome_controls judges an audit differently (its key holds this).
 CONTROL_RULE = 'observer-load-v1'
 
@@ -680,10 +768,10 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, lay
         wanted.insert(0, 'B0')
     if movie.get('commands'):
         wanted.append('B2')
-    # The audit imports the movie-outcome and observer layouts as well; the controls
-    # run and the rule applied to them (CONTROL_RULE) enter the key too.
-    key = content_hash([AUDIT, TOOL / 'projection.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs'],
-                       cache.name, observer_key(recipe, layouts or observer_layouts()), wanted, CONTROL_RULE)
+    # The audit and every module it imports (scene_observers.mjs by the layouts the
+    # recipe names); the controls run and the rule applied to them (CONTROL_RULE) too.
+    key = content_hash(control_scripts(), cache.name, observer_key(recipe, layouts or observer_layouts()),
+                       wanted, CONTROL_RULE)
     path = WORK / 'cache' / f'controls-{key}.json'
     if path.exists() and not fresh:
         return read_json(path)
@@ -955,9 +1043,19 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
               (', '.join(f'`{name}` ({v["pairs"]} pairs, {v["extra"]} extra frames)' for name, v in lagged) or 'none') + '.', '']
     solar = sorted((name, data['rom']['solarIrqs']) for name, data in measurements.items()
                    if data.get('rom', {}).get('solarIrqs'))
+    # Every movie recipe should carry one (notes/port-differences-8_2026-12-07.md section 1): the
+    # ROM-matched replays that do not run on the port's own timer interrupts instead.
+    scheduled = {name for name, _ in solar}
+    bare = sorted(name for name, data in measurements.items()
+                  if name not in scheduled and data.get('rom', {}).get('status') == 'match')
+    bare_auto = [name for name in bare if name.startswith('auto/')]
+    bare_kinds = Counter(name.split('/', 1)[0] for name in bare if not name.startswith('auto/'))
     lines += [f'{len(solar)} replays use the ROM\'s recorded solar timer interrupts (movie `solarIrqs`, '
               'tools/portcov/solar_irqs.mjs): ' +
-              (', '.join(f'`{name}` ({v["syncs"]} syncs, {v["driven"]} handler calls)' for name, v in solar) or 'none') + '.', '']
+              f'{sum(v["syncs"] for _, v in solar)} syncs, {sum(v["driven"] for _, v in solar)} handler calls in all. '
+              f'{len(bare)} replays with a ROM match run on the port\'s own timer interrupts instead: ' +
+              (', '.join([*(f'`{name}`' for name in bare_auto),
+                          *(f'{n} {kind}' for kind, n in sorted(bare_kinds.items()))]) or 'none') + '.', '']
     for name, data in sorted(measurements.items()):
         rom = data.get('rom', {})
         if changes := rom.get('changes'):
@@ -995,6 +1093,9 @@ def main():
     parser.add_argument('--fresh', action='store_true', help='rerun regardless of the recipe cache')
     parser.add_argument('--cached-only', action='store_true', help='read the existing cache without starting replays')
     parser.add_argument('--plan', action='store_true', help='count cached and pending replays, run nothing')
+    parser.add_argument('--explain', metavar='ID',
+                        help='print every input of this recipe\'s replay key with its digest (as JSON), run nothing; '
+                             'compare two checkouts\' output to find why a copied cache misses')
     parser.add_argument('--only', metavar='REGEX', help='diagnostic subset, written under build/portcov/partial')
     parser.add_argument('--through-tick', type=int, metavar='TICK',
                         help='with --only, stop archived movies after this zero-based recorded poll')
@@ -1048,7 +1149,8 @@ def main():
     # ROM runs are reused across port rebuilds when their inputs are identical
     # (romcache.mjs). The fingerprint covers the ROM, harness and mGBA library.
     os.environ['PORTCOV_ROM_CACHE'] = str((WORK / 'romcache').resolve())
-    os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *mgba_libraries()])
+    libraries = mgba_libraries()
+    os.environ['PORTCOV_ROM_FINGERPRINT'] = content_hash([Path('baserom.gba'), HARNESS, *libraries])
     os.environ['PORTCOV_ROM_CACHE_READ'] = '0' if args.fresh else '1'
     os.environ['PORTCOV_ROM_TIMES'] = str((WORK / 'romtimes.log').resolve())
     # Traced ROM runs record branch targets at full speed instead of stepping
@@ -1059,15 +1161,12 @@ def main():
     os.environ.pop('BOKTAI3_EXEC_BRANCHES', None)
     if branches:
         os.environ['BOKTAI3_EXEC_BRANCHES'] = '1'
-    dependencies = [wasm, addresses, HARNESS, Path('baserom.gba'), Path(node), TOOL / 'run.mjs', TOOL / 'measure.mjs', TOOL / 'movie_outcome.mjs',
-                    TOOL / 'romcache.mjs', AUDIT,
-                    Path('port/agent/session.mjs'), Path('port/agent/gameapi.mjs'), Path('port/web/run-game.mjs'),
-                    Path('tools/autopilot/lib/rom.mjs')]
-    dependencies += [TOOL / 'projection.mjs', *Path('port/agent/lib').glob('*.js'), *([block_map] if block_map else [])]
+    dependencies = replay_dependencies(wasm, addresses, block_map)
     # Two prepared files carry bytes that differ between checkouts of the same
     # sources; they enter the key without them (stable_digest).
     environment = (os.environ.get('NODE_OPTIONS'), os.environ.get('NODE_PATH'),
                    *(['exec-branches'] if branches else []),
+                   outside_digests([Path(node).resolve(), *libraries]),
                    stable_digest(Path('build/port/agent/types.json'), TYPES_UNSTABLE),
                    stable_digest(trace, TRACE_UNSTABLE))
     # scene_observers.mjs enters each key through the layouts its recipe names.
@@ -1114,6 +1213,13 @@ def main():
         cache = cache_path(recipe, paths, runtime, layouts)
         groups.setdefault(cache, []).append(recipe)
         reuse_keys[cache] = cache_path(recipe, paths, portless, layouts).name.split('.')[0]
+    if args.explain:
+        matches = [(r, d) for r, d in all_recipes if r['id'] == args.explain]
+        if not matches:
+            parser.error(f'--explain: no recipe {args.explain}')
+        print(json.dumps(explain_key(matches[0][0], matches[0][1], dependencies, environment, layouts),
+                         indent=1, sort_keys=True))
+        return 0
     if args.plan:
         stored = sum(cache.exists() for cache in groups)
         kept = sum(not cache.exists() and reuse.path(reuse_keys[cache]).exists() for cache in groups)

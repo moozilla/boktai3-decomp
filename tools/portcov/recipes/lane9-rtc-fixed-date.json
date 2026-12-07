@@ -3,5 +3,6 @@
   "time": "2008-02-28T23:59:59Z",
   "initialSolar": 100,
   "keyRuns": [[0, 45]],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"HygA+KcBGiwuVhmaBAAI+wA=","lux":[]}
 }

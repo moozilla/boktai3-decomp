@@ -3,5 +3,6 @@
   "time": "2005-10-01T07:00:00Z",
   "initialSolar": 0,
   "keyRuns": [[0, 1300], [8, 2], [0, 118], [16, 2], [0, 43], [16, 2], [0, 43], [1, 2], [0, 188], [1, 2], [0, 168], [1, 2], [0, 69]],
-  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12]
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"H/oOKB4JNm5xzYSMmuhNqDod/TspsOFsfwp2BDkcWCdMSS5A98JPq/fD/dT+y3WMisDISSI5YSpkkuaNbigJ3ex08kd/miWwkLNmQui1byqijuRpj+IghCJOijiRkKMzhMP728+Q98XPvp21+MDbcL3BtlxPPFqPD0++Rik7e82Rizfqz6Xg7/5gPMtLt773gCiiKgYEFeAEEgJ+klylxc2jNkRYagtmQs8zKU/pmDM5qiIALlZzof6EzFOCn40WojJVDX1x9Inbkc10wTZ/LpkZnULDYL1hlMTMIG4VI2m0ptkIkcDEkI3RYHwOGTIJoSINBIqEIh4EgVzo8kyYHi9LZnwbomuKwhDO4KQgtXhHYt7aVi9Md9ac064FwyVNACp2S2pdYsw0c1I2ozFqWXGUOK6wIDPyTTp+VmYZqkBnAOY6plWptpy4BqIq2l8K+FPB0wkN3Da8pBPbGXG/ONXlVLAJL2HSLutFyGQhnOzirAECCYel9tGG2i9QKEsTEmh566BVoJuJI69h6rhxJIl2o2SpDZ3AlsrtT9d3lJ7zp5XsorkUEiFoF3RhromyADj3O1wlkQ+18yjTNQjhBOOUbGtVxIW2kVxSdzsBza6dwOswkm4KTJLObQMQlT04RlxUqd7e2x5c23IOxXKMAF6KcfYfnmtkORYwC7yEsv/7i0Z+qzm3XK3CKzMJQGJ0r+i5lyr6R9YDe9N8tqnzfdyZz/dAr0HOHtDnF4OdPVm/P2s6","lux":[],"nested":"H/QBIBZKa4V/79v7gAO4FOpMqlSpUqYmarESWMKE520XmkYRoiaUINlt7B2bvQt2PwnZutqdm3NaV51OQK1gNA8lGNvO1TMleLCc2S79cWjNyFxVNg7xr7dPI/6a4jIMEneRuaw8eJx/sD1ZS7k5oeAusBC3QuxFQ085erCbiKxDLkCkcpV0yM2RGiVHmNxPeQn55uAu952Y+vWz7hPyB35f+WozD3Ef9bccdZ8wf9j9jMI18fHIKHCL47lTE/hbBB1+2CQj31FoMDd3T6v/ljvLsup3KRR0j1qMgJ/V9zABri67gO2EpPxCkob8ClRnKXosKAtUOjtZ/22qHIcubjwmVbECTiXCZdqZZvbyj7YHa5xSw+UZzcS9Ag=="}
 }

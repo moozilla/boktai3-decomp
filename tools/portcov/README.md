@@ -145,12 +145,28 @@ check records the ROM's schedule again and fails if it differs. Write one
 with `node tools/portcov/vblanks.mjs record RECIPE.json --write`
 (notes/port-differences-5_2026-12-06.md, section 1).
 `solarIrqs` is the same for the light sensor's timer 3 interrupts:
-`{"recorded": "tools/portcov/solar_irqs.mjs", "syncs": [...], "lux": [...], "nested": [...]}`,
-the handler count at each solar function entry, the count after which each sensor
-change came, and each handler call that ran nested inside the previous one as
-`[call, accesses, address]`. Write one with
-`node tools/portcov/solar_irqs.mjs record RECIPE.json --write`
-(notes/port-differences-6_2026-12-06.md section 1, -7 section 2).
+`{"recorded": "tools/portcov/solar_irqs.mjs", "format": "varint-brotli-2", "syncs": "...", "lux": [...], "nested": "..."}`,
+the handler count's increase at each solar function entry and input poll, the
+count after which each sensor change came, and each handler call that ran nested
+inside the previous one as `[call, accesses, address, depth, sync]` (depth 0: inside
+another solar function, after that many data accesses since the last entry,
+as when `Solar_StartMeasurement` clears the counter after `Solar_InitTimer`
+enabled the interrupt). `syncs` and `nested`
+are unsigned LEB128 varints (nested as the call's increase over the previous
+one, then accesses, address, the interrupted call's depth and the syncs before
+it as an increase), Brotli-compressed and base64-encoded
+(`encodeSolarSchedule` in `port/agent/session.mjs`; the older plain arrays
+still read). Every movie recipe carries one: without it the port takes its own
+timer interrupts, about 22 a frame to the ROM's 20, and the sensor's state
+differs from the ROM's at most polls even where no credited function shows it
+(notes/port-differences-8_2026-12-07.md section 1). Recording a recipe records it
+(`tools/pilot/recipe.mjs`, `stage_recipe.py --write`); for any other recipe run
+`node tools/portcov/solar_irqs.mjs record RECIPE.json --write`. It replays the
+recipe on both engines until the ROM records again the schedule the port ran
+with and the whole sensor state agrees at every poll, records the lag VBlanks
+too when the port cannot follow the schedule without them, and writes nothing
+when it does not settle (notes/port-differences-6_2026-12-06.md section 1, -7
+section 2, -8).
 
 Movies with Autopilot's synthetic `solarBaseline` header edit are staged
 on both engines.

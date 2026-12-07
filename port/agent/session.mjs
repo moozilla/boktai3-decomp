@@ -53,8 +53,71 @@ export function rtcFaultLine(fault) {
 }
 
 // A movie's "solarIrqs" field: handler-count deltas per sync, [count, value] sensor changes and
-// [call, accesses, address] nested handler calls (port/game/game.c).
-export function solarSchedule({ syncs, lux = [], nested = [] }) {
+// [call, accesses, address, depth, sync] nested handler calls (port/game/game.c; depth 1, the
+// outermost call, when absent; sync, the syncs the ROM had made, which places a depth-0 call).
+// Written compactly ("format": "varint-brotli-2"): "syncs" is the deltas as unsigned LEB128
+// varints, "nested" the quintuples [call - previous call, accesses, address, depth, sync -
+// previous sync] the same way, each Brotli-compressed and base64-encoded (a 198,000-poll
+// schedule: 1.5 MB of JSON, 30 KB this way). "varint-brotli-1" (quadruples, no sync) still reads.
+const SOLAR_FORMAT = 'varint-brotli-2';
+
+function varints(values) {
+  const bytes = [];
+  for (let v of values) {
+    if (!Number.isSafeInteger(v) || v < 0) throw new RangeError(`solar schedule value ${v} is not a count`);
+    while (v >= 128) { bytes.push((v % 128) | 128); v = Math.floor(v / 128); }
+    bytes.push(v);
+  }
+  return Buffer.from(bytes);
+}
+
+function unvarints(buffer) {
+  const values = [];
+  let v = 0, scale = 1;
+  for (const b of buffer) {
+    v += (b & 127) * scale;
+    if (b & 128) scale *= 128;
+    else { values.push(v); v = 0; scale = 1; }
+  }
+  if (scale !== 1) throw new Error('truncated solar schedule');
+  return values;
+}
+
+const pack = (values) => zlibModule.brotliCompressSync(varints(values), {
+  params: { [zlibModule.constants.BROTLI_PARAM_QUALITY]: 11, [zlibModule.constants.BROTLI_PARAM_LGWIN]: 24 },
+}).toString('base64');
+const unpack = (text) => unvarints(zlibModule.brotliDecompressSync(Buffer.from(text, 'base64')));
+
+// The committed form of a schedule ({syncs, lux, nested} as arrays).
+export function encodeSolarSchedule({ recorded, syncs, lux = [], nested = [] }) {
+  let previous = 0, previousSync = 0;
+  return {
+    ...(recorded && { recorded }), format: SOLAR_FORMAT, syncs: pack(syncs), lux,
+    ...(nested.length && { nested: pack(nested.flatMap(([n, k, a, depth = 1, sync = 0]) => {
+      const d = n - previous, ds = sync - previousSync;
+      previous = n;
+      previousSync = sync;
+      return [d, k, a, depth, ds];
+    })) }),
+  };
+}
+
+// The arrays of a committed schedule, in either form.
+export function decodeSolarSchedule(field) {
+  if (!field || field.format === undefined) return field;
+  const width = { 'varint-brotli-1': 4, [SOLAR_FORMAT]: 5 }[field.format];
+  if (!width) throw new Error(`unknown solar schedule format ${field.format}`);
+  const flat = field.nested ? unpack(field.nested) : [];
+  const nested = [];
+  let n = 0, sync = 0;
+  for (let i = 0; i < flat.length; i += width)
+    nested.push(width === 5 ? [n += flat[i], flat[i + 1], flat[i + 2], flat[i + 3], sync += flat[i + 4]] : [n += flat[i], flat[i + 1], flat[i + 2], flat[i + 3]]);
+  const { format: _, ...rest } = field;
+  return { ...rest, syncs: unpack(field.syncs), lux: field.lux ?? [], ...(nested.length && { nested }) };
+}
+
+export function solarSchedule(field) {
+  const { syncs, lux = [], nested = [] } = decodeSolarSchedule(field);
   const counts = [];
   let n = 0;
   for (const d of syncs) counts.push(n += d);
@@ -193,8 +256,14 @@ export async function openSession(opts = {}) {
       const { counts, changes, nested } = solarSchedule(opts.solarIrqs);
       const at = ex.port_solar_schedule(counts.length, changes.length, nested.length);
       if (!at) throw new Error(`Solar interrupt schedule too long: ${counts.length} syncs, ${changes.length} changes, ${nested.length} nested`);
-      new Uint32Array(memory.buffer, at, counts.length + 2 * changes.length + 3 * nested.length)
-        .set([...counts, ...changes.flat(), ...nested.flat()]);
+      const deltas = new Uint16Array(memory.buffer, ex.port_solar_deltas(), counts.length);
+      for (let i = 0, previous = 0; i < counts.length; previous = counts[i++]) {
+        if (counts[i] - previous > 0xffff || counts[i] < previous) throw new Error(`Solar interrupt schedule step ${counts[i] - previous} at sync ${i}`);
+        deltas[i] = counts[i] - previous;
+      }
+      // A nest without its sync (older schedules) is not placed by it: 0xFFFFFFFF.
+      new Uint32Array(memory.buffer, at, 2 * changes.length + 5 * nested.length)
+        .set([...changes.flat(), ...nested.flatMap(([n, k, a, d = 1, sync = 0xFFFFFFFF]) => [n, k, a, d, sync])]);
     }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
