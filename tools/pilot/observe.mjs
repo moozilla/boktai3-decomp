@@ -182,10 +182,13 @@ export function collider(g, c) {
 
 // Pending colliders are flushed at the end of a scheduler pass. This reader
 // runs at Collision_ProcessPairs entry to see the same list the game will use.
-export function activeColliders(g, head) {
+// Collision_ProcessPairs skips flag 4 only on the list-B (target) collider; a
+// list-A (pending/attack) collider with flag 4 still overlaps and calls back,
+// so an attack list is read with { listA: true } to keep those.
+export function activeColliders(g, head, { listA = false } = {}) {
   const out = [];
   for (let c = g.at(head, 'struct ContactCollider').next, i = 0; c && i < 512; c = c.next, i++) {
-    if (!(c.flags & 4)) out.push(collider(g, c));
+    if (listA || !(c.flags & 4)) out.push(collider(g, c));
   }
   return out;
 }

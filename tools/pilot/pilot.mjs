@@ -483,7 +483,7 @@ class Pilot {
     const g = this.#g, p = g.$.gPlayers[0];
     if (!p) return;
     const body = collider(g, g.at(p.collider.$addr, 'struct ContactCollider'));
-    const attacks = activeColliders(g, attackHead);
+    const attacks = activeColliders(g, attackHead, { listA: true });
     for (const c of attacks) {
       if (/Projectile|Shot|Missile|Bullet|TimedEffect_OnContact/.test(c.callback)) {
         this.#projectiles.set(c.id, { ...c, fromPlayer: this.#strikes.shots.has(c.id),
