@@ -78,6 +78,7 @@ a real console.
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
 | L4 | `SlidingDoors_ScriptDeactivate` (with scene 3141's scripts) | 0801E820 | logic (release lost before a scheduled raise) | yes (verified, two ordinary-play movies) | puzzle skip: the 3141 weight switch needs no weight |
 | L5 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
+| L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
 
 ## Undefined return values
 
@@ -615,6 +616,20 @@ nothing happens.
 * **Reachable.** Yes, in every measurement, about once per thousand calls. **Potential.** None:
   the reading wobbles by one or two units. Source: `notes/port-differences-7_2026-12-06.md`
   section 2.
+
+### L6. `SceneHud_BeginRandomActionReturn` (0816DC78): the stick shown is not the stick kept
+
+* **Code.** Eating an ice pop (GariGari Soda 10 or Cola 11, item action kind 16) from the pause
+  item page ends here. It calls `Inventory_RollIcePopStick` (0822D210: Winner Stick 31 when
+  `RANDOM_NEXT() % 100 < 2`, else 30) twice: the first result picks the sprite that flies back
+  into the bag slot (`Selection_GetDisplayFrame`), the second is what `Inventory_SetItemId`
+  stores. The authors evidently meant one draw.
+* **GBA (inferred).** The two draws agree on about 96 eats in 100; about 2 in 100 show a Winner
+  Stick and leave a plain stick, and about 2 in 100 the reverse. The chance to win is still 2%.
+  The recipe below runs the code (stick 30 kept) but did not read the shown sprite.
+* **Trigger.** Eat an ice pop while life is below its maximum (use condition 2).
+* **Reachable.** Yes: `pilot-white-forest-garigari-soda` (notes/staged-frontier-11_2026-12-07.md).
+  **Potential.** None: cosmetic, the bag holds the second draw.
 
 ## Checked, not bugs
 
