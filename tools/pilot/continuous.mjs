@@ -3,6 +3,7 @@
 //
 //   node tools/pilot/continuous.mjs status
 //   node tools/pilot/continuous.mjs play tools/pilot/continuous/NN-name.mjs [--video] [--dry]
+//     (VERIFY=power-on: check the new segment by a replay from power-on, not from the checkpoint)
 //   node tools/pilot/continuous.mjs verify [--full]
 //   node tools/pilot/continuous.mjs gains     (life gains and item uses of every kept segment -> chain.json)
 //
@@ -147,6 +148,7 @@ async function play(target, flags) {
   const rejected = [];
   const checkpoint = head.movie.length ? findCheckpoint({ movie: head.movie, solar: head.solar, readFrames: head.readFrames,
     poll: head.readFrames.length, rejected }) : null;
+  const verifyCheckpoint = process.env.VERIFY === 'power-on' ? null : checkpoint;
   const attempt = fs.mkdtempSync(path.join(WORK, 'attempts', segment.id + '-'));
   const t0 = performance.now();
   // The port jumps to the head checkpoint instead of replaying the movie (NOJUMP=1: replay).
@@ -194,7 +196,12 @@ async function play(target, flags) {
   let evidence = { match: null, skipped: 'play gate' };
   const t1 = performance.now();
   if (gate) {
-    try { evidence = await replay(run, attempt, { checkpoint, saveEnd: true }); } catch (error) { process.stderr.write(String(error.stack) + "\n"); evidence = { match: false, error: error.message }; }
+    // VERIFY=power-on: replay the whole movie on both engines instead of
+    // resuming at the head checkpoint. A sensor change inside the segment can
+    // differ after a resume (the two engines' saved solar measurement phases
+    // do not agree; purify-count's first sun change: a poll apart after the
+    // resume, identical from power-on).
+    try { evidence = await replay(run, attempt, { checkpoint: verifyCheckpoint, saveEnd: true }); } catch (error) { process.stderr.write(String(error.stack) + "\n"); evidence = { match: false, error: error.message }; }
   }
   const verifySeconds = (performance.now() - t1) / 1000;
   delete evidence.readFrames;
@@ -210,7 +217,7 @@ async function play(target, flags) {
       healingItems: run.metrics.healingItems, scriptedDamage: run.metrics.scriptedDamage, rooms: run.metrics.rooms.map(r => [r.scene, r.damage, r.frames]),
       lifeGains: run.metrics.lifeGains ?? [], lifeGainsByClass: run.metrics.lifeGainsByClass ?? {}, itemUses: run.metrics.itemUses ?? [] } } : { unscored: true }),
     playSeconds: Math.round(playSeconds), verifySeconds: Math.round(verifySeconds),
-    verifiedFrom: checkpoint ? { poll: checkpoint.poll, port: Boolean(checkpoint.portSnapshot) } : 'power-on',
+    verifiedFrom: verifyCheckpoint ? { poll: verifyCheckpoint.poll, port: Boolean(verifyCheckpoint.portSnapshot) } : 'power-on',
     coverage: evidence.coverage ?? null,
     at: new Date().toISOString(),
   };

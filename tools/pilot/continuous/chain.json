@@ -2255,6 +2255,76 @@
       },
       "coverage": 4461,
       "at": "2026-12-07T14:29:36.379Z"
+    },
+    {
+      "id": "purify-count",
+      "title": "The Count's purification (story 63)",
+      "params": {
+        "sun": 64,
+        "sunAt": "back"
+      },
+      "startFrame": 325304,
+      "endFrame": 332510,
+      "startPoll": 325276,
+      "endPoll": 332482,
+      "from": {
+        "scene": 6201,
+        "story": 59,
+        "life": 129
+      },
+      "to": {
+        "scene": 2569,
+        "story": 64
+      },
+      "score": {
+        "frames": 6946,
+        "strikes": 4,
+        "connected": 4,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            6201,
+            0,
+            101
+          ],
+          [
+            2961,
+            0,
+            188
+          ],
+          [
+            6201,
+            0,
+            1968
+          ],
+          [
+            6195,
+            0,
+            2386
+          ],
+          [
+            6201,
+            0,
+            2302
+          ],
+          [
+            2569,
+            0,
+            1
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 3,
+      "verifySeconds": 319,
+      "verifiedFrom": "power-on",
+      "coverage": 4581,
+      "at": "2026-12-07T14:55:30.586Z"
     }
   ],
   "fullChecks": [
