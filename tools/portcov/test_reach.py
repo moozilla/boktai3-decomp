@@ -331,6 +331,20 @@ class ScriptRowTests(unittest.TestCase):
         self.assertEqual([r for _, _, r in rows], ['registry key 0101 unused', 'registry key 9053 unused'])
         self.assertEqual(rows[0][:2], (dead_code.REGISTRY, dead_code.REGISTRY + 8))
 
+    def test_the_main_block_is_decoded_too(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+        import gcx
+
+        class Image:        # Script_LoadScript: mainBlock = body + body size + 8
+            body, body_size = 0x104, 0x20
+            rom = bytes(0x128) + bytes([0x83, 1, 2, 3])
+        self.assertEqual(dead_code.main_block(gcx, Image()), (0x129, 0x12C))
+        blocks = [('proc slot 0', [(0, 'cmd_9906 0x101')]), ('main block', [(0, 'cmd_B745 0x9053'), (0, 'cmd_9906 arg1')])]
+        with patch.object(dead_code, 'script_blocks', return_value=blocks):
+            commands, keys, problems = dead_code.script_usage(b'')
+        self.assertEqual(keys, {0x101, 0x9053})
+        self.assertEqual(problems, ['main block: cmd_9906 arg1'])
+
     def test_a_key_that_is_not_a_constant_fails(self):
         usage = (set(), set(), ['proc slot 1: cmd_9906 arg1'])
         with patch.object(dead_code, 'script_usage', return_value=usage), self.assertRaises(SystemExit):

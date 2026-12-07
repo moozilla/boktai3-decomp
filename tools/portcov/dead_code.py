@@ -150,17 +150,9 @@ def option_values(rom, key, option):
     the script image. A constant counts as itself, a missing option as None, and `argN` as the
     N-th argument of every call of the holding procedure, each of which must be a constant; the
     procedure's id may appear nowhere else in the image (no `-p`, no variable call)."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
-    import gcx
-    image = gcx.Image(rom)
-    lines = []
-    with gcx._lock:
-        saved, gcx.COMMANDS = gcx.COMMANDS, {}
-        try:
-            for pid in range(len(image.procs)):
-                lines += [(pid, text) for _, text in gcx.disassemble(image, pid)]
-        finally:
-            gcx.COMMANDS = saved
+    # Procedure slots, and the main block (pid None), whose calls count like any other.
+    lines = [(int(label.split()[-1]) if label.startswith('proc') else None, text)
+             for label, block in script_blocks(rom) for _, text in block]
     values, failures, holders = [], [], {}
     for pid, text in lines:
         for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745) (0x[0-9a-f]+)([^;}]*)', text):
@@ -173,7 +165,7 @@ def option_values(rom, key, option):
             value = tokens[tokens.index(f'{option}:') + 1]
             if re.fullmatch(r'-?\d+|0x[0-9a-f]+', value):
                 values.append(int(value, 0))
-            elif re.fullmatch(r'arg\d+', value):
+            elif re.fullmatch(r'arg\d+', value) and pid is not None:
                 holders.setdefault(pid + 1, set()).add(int(value[3:]))   # calls use slot + 1
             else:
                 failures.append(f'proc slot {pid}: {text.strip()}')
@@ -284,33 +276,50 @@ REGISTRY = 0x08603300
 CHARA, COMMAND = 0x9906, 0xB745
 
 
-def script_usage(rom):
-    """(command ids, registry keys, problems) used by the compiled script image (tools/assets/gcx.py).
+def main_block(gcx, image):
+    """(start, end) of the payload of the image's main block, which Script_RunMainBlock runs:
+    Script_LoadScript sets mainBlock = body + body size + 8 (body = the section's size word)."""
+    packet = image.body - 4 + image.body_size + 8
+    start, n = gcx.length(image.rom, packet)
+    return start, start + n
 
-    Every instruction of every procedure, nested blocks included, is decoded; a `chara` or
-    `command` whose key operand is not a constant is a problem (it could name any key)."""
+
+def script_blocks(rom):
+    """[(label, [(depth, text)])]: every procedure of the script image and its main block,
+    disassembled with every instruction printed as cmd_ID."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
     import gcx
     image = gcx.Image(rom)
-    commands, keys, problems = set(), set(), []
-    # An instruction starts a line or an operand block ({ a; b }), possibly inside an expression.
-    instruction = re.compile(r'(?:^|(?<=\{ )|(?<=; ))cmd_([0-9A-F]{4})(?: ([^\s;}]+))?')
     with gcx._lock:
         saved, gcx.COMMANDS = gcx.COMMANDS, {}     # every instruction prints as cmd_ID
         try:
-            for pid in range(len(image.procs)):
-                for _, text in gcx.disassemble(image, pid):
-                    for match in instruction.finditer(text):
-                        cid = int(match[1], 16)
-                        commands.add(cid)
-                        if cid in (CHARA, COMMAND):
-                            key = match[2] or ''
-                            if re.fullmatch(r'0x[0-9a-f]+|\d+', key):
-                                keys.add(int(key, 0))
-                            else:
-                                problems.append(f'proc slot {pid}: {text.strip()}')
+            blocks = [(f'proc slot {pid}', gcx.disassemble(image, pid)) for pid in range(len(image.procs))]
+            blocks.append(('main block', gcx.instructions(rom, *main_block(gcx, image))))
         finally:
             gcx.COMMANDS = saved
+    return blocks
+
+
+def script_usage(rom):
+    """(command ids, registry keys, problems) used by the compiled script image (tools/assets/gcx.py).
+
+    Every instruction of every procedure and of the main block (Script_RunMainBlock), nested
+    blocks included, is decoded; a `chara` or `command` whose key operand is not a constant is a
+    problem (it could name any key)."""
+    commands, keys, problems = set(), set(), []
+    # An instruction starts a line or an operand block ({ a; b }), possibly inside an expression.
+    instruction = re.compile(r'(?:^|(?<=\{ )|(?<=; ))cmd_([0-9A-F]{4})(?: ([^\s;}]+))?')
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for match in instruction.finditer(text):
+                cid = int(match[1], 16)
+                commands.add(cid)
+                if cid in (CHARA, COMMAND):
+                    key = match[2] or ''
+                    if re.fullmatch(r'0x[0-9a-f]+|\d+', key):
+                        keys.add(int(key, 0))
+                    else:
+                        problems.append(f'{label}: {text.strip()}')
     return commands, keys, problems
 
 
