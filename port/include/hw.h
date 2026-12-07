@@ -110,10 +110,15 @@ struct Hw {
     uint16_t gpio_data, gpio_direction, gpio_enable;
     /* solar_sample: the threshold latched when the game resets the sensor, as mGBA
      * samples the light then; a change mid-measurement waits for the next one */
-    uint16_t solar_threshold, solar_clocks, solar_sample;
+    uint16_t solar_threshold;
+    uint16_t solar_clocks : 12, solar_clock_low : 1;
+    uint16_t solar_sample;
     uint8_t solar_output;
     uint8_t rtc_command, rtc_bits, rtc_data[8], rtc_count, rtc_read;
     uint8_t rtc_status, rtc_active, rtc_protected, rtc_alarm[2];
+    /* rtc_absent: no clock chip answers (recipe "rtcFault": {"absent": true}); as in mGBA without
+     * its RTC device, an input pin keeps the level last driven onto it. gpio_latch: last write. */
+    uint8_t rtc_absent, gpio_latch;
     int64_t rtc_offset;
     uint16_t eeprom_bits, eeprom_address, eeprom_read_bit;
     uint8_t eeprom_command, eeprom_buffer[8];
@@ -148,6 +153,9 @@ void hw_vblank(Hw *hw);
 void hw_set_keys(Hw *hw, uint16_t pressed);
 void hw_request_interrupt(Hw *hw, uint16_t mask);
 void hw_set_solar(Hw *hw, unsigned threshold); /* 0 bright .. 255 dark, not lux */
+/* A faulty clock chip: HW_RTC_STATUS sets the status register (value), HW_RTC_ABSENT removes it. */
+enum { HW_RTC_OK, HW_RTC_STATUS, HW_RTC_ABSENT };
+void hw_set_rtc_fault(Hw *hw, unsigned kind, unsigned value);
 void hw_rtc_datetime(Hw *hw, uint8_t bcd[7]); /* UTC unless host applies an offset */
 int hw_rtc_set_datetime(Hw *hw, const uint8_t bcd[7]);
 void hw_save_configure(Hw *hw, enum HwSaveKind kind);

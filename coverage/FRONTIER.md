@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-3,008 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,993 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,25 +12,20 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| needs real play | 1,338 |
+| needs real play | 1,331 |
 | never called | 740 |
 | near a save | 485 |
-| needs a peer or hardware | 377 |
+| needs a peer or hardware | 369 |
 | stageable | 68 |
 
 ## Port entries awaiting ROM agreement
 
-21 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+6 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
-| Link and wireless | Link score panel | 6 | `actor/3960` (6) |
-| Link and wireless | Link record panel | 3 | `actor/30AC` (3) |
-| Link and wireless | Link session | 3 | `actor/33FF` (2) |
 | Hardware, time and save | Solar | 2 | `auto/lane9-solar-exposure-timestamp` (2) |
-| Menus, HUD and dialogue | Save menu | 2 | `actor/3960` (2) |
-| Link and wireless | Link lobby panel | 1 | `actor/33FF` (1) |
 | Monsters | Ivy | 1 | `actor/DB8D` (1) |
 | Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
 | Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |
@@ -286,9 +281,9 @@ TSV group `needs real play / Fragment effect / 0812CAAC`.
 
 Link and wireless / Link selection. Needs real play.
 Closest recorded recipe is `staged/1745`.
-Replay the nearest reached call site `ScriptPanel_PollSelection` and vary the input or state guarding the missing path.
+Replay the nearest reached call site `ScriptPanel_WaitForSelectionData` and vary the input or state guarding the missing path.
 Entries to check include `LinkSelection_WaitForEmptySlots` (0810A9D0), `SceneSelection_WaitForSlotTransition` (0810AACC), `LinkSession_OnStageIconComplete` (0810ABAC), `SessionMenu_CreateStageIconDisplay` (0810ABC0).
-TSV group `needs real play / Link selection / staged/1745 at 08109DF8`.
+TSV group `needs real play / Link selection / staged/1745 at 08109E98`.
 
 ### 31. Radial burst effect · 14 candidates
 

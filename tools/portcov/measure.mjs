@@ -4,6 +4,8 @@ import path from 'node:path';
 import { holdTicks } from '../autopilot/lib/rom.mjs';
 import { runRomCached } from './romcache.mjs';
 import { compareSchedule, HARNESS_LINE as VBLANKS_LINE, parseLog as parseVBlanks } from './vblank_log.mjs';
+import { rtcFaultLine } from '../../port/agent/session.mjs';
+import { compareSchedule as compareSolar, HARNESS_LINE as SOLAR_LINE, parseLog as parseSolar } from './solar_log.mjs';
 import { describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project, PROJECTION, sampleSize } from './projection.mjs';
 
 const ROM = 0x08000000;
@@ -678,11 +680,13 @@ function checkWitness(observations, { beforeTick, closeTick, before, after }) {
   return outcome;
 }
 
-function scriptFor({ ticks, time, clock, vblanks, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
+export function scriptFor({ ticks, time, clock, rtcFault, vblanks, solarIrqs, solar, solarLog, outcome, review, taskWatch }, commands, input, keys, mode) {
   // A recipe with "clock": "running" runs the RTC from `time` with emulated time on both engines.
   // One with "vblanks" (recorded lag VBlanks, tools/portcov/vblanks.mjs) has the ROM record them again.
-  const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
-    `fasttick ${input.toString(16)}`, ...(vblanks ? [VBLANKS_LINE] : []), `${PROJECTION} ${keys.length} ${mode}`,
+  const lines = ['trace off', `${clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+    ...(rtcFault ? [rtcFaultLine(rtcFault)] : []), `lux ${solar}`,
+    `fasttick ${input.toString(16)}`, ...(vblanks ? [VBLANKS_LINE] : []), ...(solarIrqs ? [SOLAR_LINE] : []),
+    `${PROJECTION} ${keys.length} ${mode}`,
     ...commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'
       ? ['covblock', afterTick, address.toString(16), bytes] : ['covcall', afterTick, procedure, ...args]).join(' '))];
   if (outcome && mode === 'trace') lines.push(outcome.command);
@@ -748,6 +752,16 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       if (lag?.ahead || lag?.stalled)
         return reject('different', `The port could not follow the VBlank schedule (${JSON.stringify(lag)})`);
       result = { ...result, vblanks: { pairs: replay.vblanks.waits.length, extra: lag?.extra ?? 0 } };
+    }
+    if (replay.solarIrqs) {
+      // The replayed solar interrupts must be the ROM's own, measured again in this run.
+      const log = parseSolar(fs.readFileSync(path.join(out, 'solarirqs.tsv'), 'utf8'));
+      const differs = compareSolar(replay.solarIrqs, log);
+      if (differs) return reject('different', differs);
+      const stats = replay.solarStats;
+      if (!stats || stats.ahead || stats.stalled || stats.overrun)
+        return reject('different', `The port could not follow the solar interrupt schedule (${JSON.stringify(stats)})`);
+      result = { ...result, solarIrqs: { syncs: replay.solarIrqs.syncs.length, driven: stats.driven } };
     }
     if (result.status !== 'match') return result;
     const values = [

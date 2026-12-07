@@ -69,7 +69,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
     before: witness.before, after: witness.after } : controlReview;
   let observer, fault;
   const session = await openSession({
-    wasm: recipe.portcov.wasm, save, time, runClock: source.clock === 'running', vblanks: source.vblanks?.waits, solar, solarLog, movie, print: line => {
+    wasm: recipe.portcov.wasm, save, time, runClock: source.clock === 'running', vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault, solar, solarLog, movie, print: line => {
       if (line.startsWith('[fatal]')) fault ??= line;
       console.error(line);
     },
@@ -86,7 +86,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
   let rom = verifyStrict(observations, {
-    movie, ticks: romTicks, save, time, clock: source.clock, vblanks: source.vblanks, lag: session.lagStats(), solar, solarLog, expected, commands, outcome, review,
+    movie, ticks: romTicks, save, time, clock: source.clock, rtcFault: source.rtcFault, vblanks: source.vblanks, lag: session.lagStats(), solarIrqs: source.solarIrqs, solarStats: session.solarStats(), solar, solarLog, expected, commands, outcome, review,
     expectedOutcome: controlReview === undefined ? source.expectedOutcome : undefined,
     actorOutcome: controlReview === undefined ? actorOutcome : undefined,
     controlOnly: controlReview !== undefined,
@@ -94,7 +94,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
     entries, coverage, complete, runOut, Math.max(45_000, movie.length * 10));
   if (witness && rom.status === 'match') {
     // The control runs a different program on the ROM, so the recorded VBlanks do not apply.
-    const controlMovie = { ...source, commands: [], stageWitness: undefined, outcome: undefined, vblanks: undefined };
+    const controlMovie = { ...source, commands: [], stageWitness: undefined, outcome: undefined, vblanks: undefined, solarIrqs: undefined };
     const control = await runMovie({ ...recipe, movie: controlMovie }, path.join(runOut, 'without-command'),
       { ...review, after: witness.without });
     if (control.rom.status === 'match') rom.control = control.rom.witness;

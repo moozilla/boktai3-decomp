@@ -1,0 +1,9 @@
+{
+  "save": {"checkpoint": "0086", "sha256": "f3c3383b68c3f883b286fa53dd38d248ae9f75724ea52a34fe1153430a64fc96"},
+  "time": "2008-02-28T23:59:59Z",
+  "rtcFault": {"absent": true},
+  "initialSolar": 100,
+  "keyRuns": [[0, 600], [1, 2], [0, 204], [1, 2], [0, 200], [1, 2], [0, 300]],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12],
+  "outcome": {"observer": "rtc-fault-v1", "samples": [{"tick": 0, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}, {"tick": 1302, "scene": 0, "sunClockDate": 537200424, "sunClockHour": 12, "sunClockMinute": 0, "sunClockFallback": 1}]}
+}
