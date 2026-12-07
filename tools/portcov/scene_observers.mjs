@@ -108,6 +108,23 @@ export const sceneObservers = {
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
+  // The Solar Station and the wall look-out (pilot sealed-prison-solar-station): the wallet
+  // a station draws from (ResourceStation_TransferStoredResource), the player's energy, and
+  // the camera offset Player_BeginDirectionalCameraOffset raises while R is held at a wall.
+  'player-station-camera-v1': [
+    scene,
+    { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
+    { name: 'energy', base: PLAYER0, offset: 0x428, bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraOffsetActive', base: PLAYER0, offset: 0x4b6, bytes: 2, read: 'readInt16LE' },
+  ],
+  // The player's position and sequence (pilot white-forest-quick-step: L with action request
+  // kind 0 starts sequence 2, Player_UpdateBriefAction, a 15-frame step).
+  'player-position-v1': [
+    scene,
+    { name: 'x', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
+    { name: 'z', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
+    { name: 'sequence', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
+  ],
   'dark-loan-v1': [
     scene,
     { name: 'energy', offset: 0x2c, bytes: 2, read: 'readUInt16LE' },

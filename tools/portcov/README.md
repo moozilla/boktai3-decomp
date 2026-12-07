@@ -244,7 +244,19 @@ Movies with identical normalized inputs and batteries share one replay.
 `--only REGEX` runs a diagnostic subset under `build/portcov/partial`.
 `--fresh` reruns the selection. A `build/STOP` marker skips queued runs and keeps
 already completed cache entries. `--cached-only` fails on a missing build or
-recipe cache record before it starts any replay.
+recipe cache record before it starts any replay. `--plan` only counts the
+replays the cache holds and the ones that would run.
+
+A replay key depends on file contents only, so `build/portcov/cache` and
+`romcache` copied into another checkout of the same sources are reused there.
+Two prepared files carry checkout-dependent bytes and enter the key without
+them: `types.json`'s `stamp` (source mtimes) and the trace manifest's `units`
+and `module` digests (each unit's IR starts with its absolute ModuleID).
+`scene_observers.mjs` enters a key as its code outside the `sceneObservers`
+table plus the layouts the recipe names, so adding an observer for a new
+recipe replays nothing else. The `reuse` records (across port rebuilds) still
+compare those path-dependent unit digests, so they help only in the checkout
+that wrote them.
 
 Use `--through-tick` with `--only` to diagnose an archived movie through one
 recorded, zero-based input poll. The diagnostic keeps the earlier frame

@@ -756,6 +756,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/staged-effect_2026-10-14.md](../notes/staged-effect_2026-10-14.md) | Contiguous staged effect subsection (Sol, 2026-10-14) | *#tooling* | 4 |
 | [notes/staged-frontier-10_2026-12-07.md](../notes/staged-frontier-10_2026-12-07.md) | Staged frontier, pass 10 (2026-12-07) | #port #coverage #items #dead-code | 8 |
 | [notes/staged-frontier-11_2026-12-07.md](../notes/staged-frontier-11_2026-12-07.md) | Staged frontier, pass 11 (2026-12-07) | #port #coverage #items #password #pilot | 8 |
+| [notes/staged-frontier-12_2026-12-07.md](../notes/staged-frontier-12_2026-12-07.md) | Staged frontier, pass 12 (2026-12-07) | #port #coverage #items #pilot #tooling | 8 |
 | [notes/staged-frontier-2_2026-12-06.md](../notes/staged-frontier-2_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, second pass, 2026-12-06 | #port #coverage #scripts | 7 |
 | [notes/staged-frontier-3_2026-12-06.md](../notes/staged-frontier-3_2026-12-06.md) | Staged-on-both recipes for the coverage frontier, third pass, 2026-12-06 | #port #coverage #scripts | 8 |
 | [notes/staged-frontier-4_2026-12-06.md](../notes/staged-frontier-4_2026-12-06.md) | Coverage frontier by expected gain, fourth staged pass, 2026-12-06 | #port #coverage #scripts | 14 |
