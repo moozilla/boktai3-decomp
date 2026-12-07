@@ -67,7 +67,7 @@ export function makeRecipe(movie, { name = null } = {}) {
       throw new Error(`A reviewed list ends at poll ${list.at(-1).tick}, not the closing poll ${closing}`);
   if (!expected.length && !actor.length && !samples.length) throw new Error('The segment marked no reviewed outcome');
 
-  const recipe = { save, keyRuns, skipPollFrames, time: clock, initialSolar: lux, solar: movie.solar };
+  const recipe = { save, keyRuns, skipPollFrames, time: movie.time ?? clock, initialSolar: lux, solar: movie.solar };
   if (actor.length) recipe.outcome = { observer: 'portcov-v3', ...(name && { name }), samples: actor };
   if (samples.length) recipe.outcome = { observer: [...observers][0], ...(name && { name }), samples };
   if (expected.length) recipe.expectedOutcome = expected;

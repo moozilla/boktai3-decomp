@@ -147,6 +147,37 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(duplicate, [], 'runtime'))
         self.assertNotEqual(rebuild.cache_path(one, [], 'runtime'), rebuild.cache_path(changed, [], 'runtime'))
 
+    def test_replay_key_ignores_checkout_dependent_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            types = Path(folder) / 'types.json'
+            types.write_text('{"stamp": "v1-mtimes-a", "types": {"struct A": 1}}')
+            key = rebuild.stable_digest(types, rebuild.TYPES_UNSTABLE)
+            types.write_text('{"types": {"struct A": 1}, "stamp": "v1-mtimes-b"}')
+            self.assertEqual(rebuild.stable_digest(types, rebuild.TYPES_UNSTABLE), key)
+            types.write_text('{"stamp": "v1-mtimes-b", "types": {"struct A": 2}}')
+            self.assertNotEqual(rebuild.stable_digest(types, rebuild.TYPES_UNSTABLE), key)
+
+    def test_replay_key_follows_only_the_observer_layouts_it_names(self):
+        head = 'export const GAME_STATE = 1;\nconst story = { name: "story", offset: 60 };\n'
+        def source(extra='', story_offset=60, tail=''):
+            return (head.replace('60', str(story_offset)) + 'export const sceneObservers = {\n'
+                    "  'a-v1': [story],\n" + extra + '};\n' + tail)
+        one = {'kind': 'movie', 'save': None, 'movie': {'keyRuns': [[0, 3]], 'outcome': {'observer': 'a-v1'}}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'scene_observers.mjs'
+            def key(text):
+                path.write_text(text)
+                return rebuild.cache_path(one, [], 'runtime', rebuild.observer_layouts(path))
+            base = key(source())
+            self.assertIsNotNone(rebuild.observer_layouts(path)[1])
+            # Another recipe's new observer leaves this replay's key alone.
+            self.assertEqual(key(source("  'b-v1': [{ name: 'x', offset: 1 }],\n")), base)
+            # Its own layout, a constant that layout uses, or code outside the table move it.
+            self.assertNotEqual(key(source(story_offset=61)), base)
+            self.assertNotEqual(key(source(tail='export const INPUT = 2;\n')), base)
+            # A table that cannot be split keys on the whole file.
+            self.assertNotEqual(key(source().replace('};\n', '}\n')), base)
+
     def test_erased_eeprom_is_reproducible_and_checks_its_digest(self):
         digest = '7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f'
         erased = {'erased': True, 'sha256': digest}

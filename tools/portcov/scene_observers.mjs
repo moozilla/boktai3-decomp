@@ -108,6 +108,23 @@ export const sceneObservers = {
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
+  // The Solar Station and the wall look-out (pilot sealed-prison-solar-station): the wallet
+  // a station draws from (ResourceStation_TransferStoredResource), the player's energy, and
+  // the camera offset Player_BeginDirectionalCameraOffset raises while R is held at a wall.
+  'player-station-camera-v1': [
+    scene,
+    { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
+    { name: 'energy', base: PLAYER0, offset: 0x428, bytes: 2, read: 'readUInt16LE' },
+    { name: 'cameraOffsetActive', base: PLAYER0, offset: 0x4b6, bytes: 2, read: 'readInt16LE' },
+  ],
+  // The player's position and sequence (pilot white-forest-quick-step: L with action request
+  // kind 0 starts sequence 2, Player_UpdateBriefAction, a 15-frame step).
+  'player-position-v1': [
+    scene,
+    { name: 'x', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
+    { name: 'z', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
+    { name: 'sequence', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
+  ],
   'dark-loan-v1': [
     scene,
     { name: 'energy', offset: 0x2c, bytes: 2, read: 'readUInt16LE' },
@@ -266,6 +283,20 @@ export const sceneObservers = {
     scene,
     { name: 'history', base: MODE_MENU, offset: 0x144, bytes: 4, read: 'readUInt32LE' },
     { name: 'accepted', base: MODE_MENU, offset: 0x20c, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The sixteen consumable bag slots (GameState +0xA0, s16 item ids, -1 empty) as eight words.
+  'consumable-bag-v1': [
+    scene,
+    ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
+      read: 'readUInt32LE' })),
+  ],
+  // What an accepted password writes (Password_ApplyDecoded): GameState values08[0..3]
+  // (1, sessionValue, value660, value536) and the first glyphs of the player name (0x780).
+  'password-entry-v1': [
+    scene,
+    { name: 'values08a', offset: 0x08, bytes: 4, read: 'readUInt32LE' },
+    { name: 'values08b', offset: 0x0c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'name0', offset: 0x780, bytes: 4, read: 'readUInt32LE' },
   ],
   // The three kill statistics Screamer_HandleDefeat increments (GameState 0x87c, 0x538, 0x56a).
   'screamer-defeat-v1': [
