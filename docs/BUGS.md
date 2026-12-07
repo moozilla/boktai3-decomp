@@ -75,6 +75,7 @@ a real console.
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
 | L4 | `SlidingDoors_ScriptDeactivate` (with scene 3141's scripts) | 0801E820 | logic (release lost before a scheduled raise) | yes (verified, two ordinary-play movies) | puzzle skip: the 3141 weight switch needs no weight |
+| L5 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 
 ## Undefined return values
 
@@ -545,6 +546,25 @@ nothing happens.
   activate at once, and their release lowers the shutter). Step on the switch from cell (6,7) and
   off on the next frame.
 * **Reachable.** Yes. **Potential.** Skips the weight puzzle; no other effect seen.
+
+### L5. `TetherActor_UpdateFollowingState` (0804BB30): the coffin's distance from home compares x with z
+
+* **Code.** A coffin that a script has just placed or reset (`TetherActor_ResetInteraction`
+  sets `interactionReset`) has a home point (`interactionTarget`, from the script's keyword
+  0x70). While Django pulls it, `TetherActor_UpdateFollowingState` clears `interactionReset`
+  once the coffin is more than 256 units from home: `abs(x - home.x) > 256 || abs(x - home.z) >
+  256`. The second term should use z. Only with `interactionReset` clear does a coffin left on the
+  floor count down (`TetherActor_UpdateInteractionValue`, `currentValue` from kind x 120 frames,
+  1200 for the Count's); at zero it crawls back home (`TetherActor_SelectInteractionState`,
+  states 3 and 4). The matched C keeps the original's operand (comment in
+  `src/objects/coffin/tether_actor.c`).
+* **GBA (inferred).** The countdown starts as soon as the coffin's x is more than 256 from its
+  home's z, which can be on the first frame of a pull with no movement at all; and a coffin
+  pulled only along z from a home with x close to z never starts it. Not yet measured on screen.
+* **Trigger.** Any coffin escort (the Count's at story 55 to 57, 3238 to 3192, in the continuous
+  pilot; `tools/pilot/tactics/carry.mjs`): pull it, let go, and watch `currentValue`.
+* **Reachable.** Yes. **Potential.** Low: a coffin dragged north or south from a home on the
+  x = z diagonal could be left indefinitely without crawling home; elsewhere it starts early.
 
 ## Checked, not bugs
 
