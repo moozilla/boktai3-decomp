@@ -804,7 +804,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/unintended-behavior-catalog.md](../notes/unintended-behavior-catalog.md) | Boktai 3 unintended behavior catalog | #glitch #verification #clock #08228848 #08228928 | 6 |
 | [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) | Functions that match alone but not inside a unit | #units #selector-macros #scene-actors | 7 |
 | [notes/unit-identities_2026-11-25.md](../notes/unit-identities_2026-11-25.md) | Unit identities from checkpoint replays | #actors #scene #assets #tooling | 85 |
-| [notes/unreachable_2026-12-07.md](../notes/unreachable_2026-12-07.md) | Unreachable code, proven from the ROM (2026-12-07) | #port #coverage #dead-code #tooling | 23 |
+| [notes/unreachable_2026-12-07.md](../notes/unreachable_2026-12-07.md) | Unreachable code, proven from the ROM (2026-12-07) | #port #coverage #dead-code #tooling | 32 |
 | [notes/volatile-scene-link-list_2026-12-06.md](../notes/volatile-scene-link-list_2026-12-06.md) | The volatile `gSceneLinkList` in the two TargetRegistry_Register* functions (2026-12-06) | #matching #compiler #alias #holdout | 10 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |
 | [notes/w0.md](../notes/w0.md) | w0 notes | *#tooling* | 5 |
