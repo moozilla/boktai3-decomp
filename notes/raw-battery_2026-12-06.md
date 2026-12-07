@@ -196,6 +196,68 @@ The fireball take ends on the frame that enters 3960, so its recipe appends 40 n
 frames (`tools/pilot/retake/pad.py`), as the committed recipe did, and closes in 3960 with the
 player present at (1508, 256, 996).
 
+### The other 37 recipes
+
+The same procedure (segment unchanged, `rawBattery: true, calibrateSensor: true`, kept take,
+`rerecipe.py`, same ID) re-took the remaining 37 edited recipes, so none of the 46 replays
+from an edited battery any more:
+
+* Hresvelgr: `full-battle`, `north-gust`, `south-rim`, `slam-loop`, `boundary-pass`,
+  `skylight`, `first-gust`, `central-root`.
+* Sabata: `orb-volleys`, `ice-lanes`, `solar-flare`, `return-to-sun`, `sunlit-lunge`.
+* Nidhoggr: `duel`, `deck-defeat`, `deck-second-phase`, `deck-cannons`.
+* Ratatosk: `full-battle`, `sun-orb`, `clone-counter`, `orbit-counter`, `first-volley`.
+* Armor breaks and rooms: `dark-castle-cloud-armor`, `-dual-armor`,
+  `lifeless-town-iron-armor`, `lost-paradise-approach`, `pirate-flame-armor`,
+  `pirate-pile-driver-generators`, `sealed-prison-bronze-armor`, `vanargand-first-break`,
+  `-left-claw`.
+* White Forest: `bomber`, `ice-plate`, `side-door`, `trinity-wall`, `ghoul`, `frost-lens`.
+
+Damage accepted (each equal to the committed edited take's; closing life unchanged):
+`sabata-orb-volleys` 20 (closing life 260, the volley the segment walks through);
+`white-forest-bomber` 20 in 3923 and `white-forest-frost-lens` 18 in 3984, both on the
+approach from bank 0029 that the fireball take shares. No healing was accepted anywhere: the
+`lifeless-town-iron-armor` rise from 140 to 160 is Dark Fang's drain on hit, not a heal.
+Hand corrections: `white-forest-side-door`'s middle review moved to tick 1332 (scene 4192,
+the first stable poll after the door); `white-forest-ghoul` keeps the old closing
+`roomActor` hp -32 (the defeated Ghoul is gone from the states replay, rebuild.py still
+reads its slot); `white-forest-frost-lens` keeps the old closing `actors` list. `rerecipe.py`
+supports both (`roomActor` samples and copied `actors` lists).
+
+Every recipe verified with `rebuild.py --only`: `pass, ROM match` at every poll, credited
+`play`, controls pass.
+
+### lane9-rfu-cancel
+
+Step 4 (does `pilot-continuous` enter staged-only functions with agreement that the ledger
+still files as staged?): no. In the committed ledger it enters none. The only staged rows
+entered by a credited ordinary recipe were five `Wireless*_Destroy` functions in
+`lane9-rfu-cancel`, first run on the port at tick 2570, one tick after its closing poll 2569,
+so the ledger rightly did not credit them. The recipe now ends with 30 more neutral polls and
+closes at 2599 with the same reviewed state; they are now play. No ledger precedence or
+regeneration bug was found.
+
+### Result
+
+Final ledger rebuild (`nice`, cached, `--compare` against main): C-progress functions in
+ordinary play 7,629 to 7,709, staged on both 1,221 to 1,141, none 2,960 unchanged. **80
+functions moved from staged to ordinary (75 from the battery re-takes, 5 from
+lane9-rfu-cancel); none lost agreement.** No port-vs-ROM difference was found in any take.
+
 ## Hand-off
 
-(in progress)
+Done: all 46 edited-battery recipes are re-taken on their raw bank batteries (same IDs, the
+edited versions are in git history), `coverage/*` regenerated and committed. No recipe was
+kept in its edited form.
+
+Open:
+
+* Mechanism to keep: `calibrateSensor: true` is what a player does at the title screen;
+  any future segment that needs sunlight on a bank battery should set it (with
+  `rawBattery: true`) instead of editing the battery.
+* `white-forest-fireball` / `-frost-lens` / `-bomber` still take 18 to 20 damage per
+  approach room from bank 0029, as before. A damage-free approach is a segment change, not a
+  battery one.
+* `rerecipe.py` exists because the old segments carry no `p.review` marks. Adding reviews to
+  those segments would let `recipe.mjs` write the outcomes directly.
+* The remaining staged functions (1,141) rest on staged recipes other than these 46.

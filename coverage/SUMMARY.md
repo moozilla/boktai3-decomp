@@ -17,8 +17,8 @@ C progress inventory. The first three rows partition the entered functions. A st
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 65.28% (7,709 / 11,810) | +0.04 pp |
-| Additional strict agreement, staged on both engines | 9.66% (1,141 / 11,810) | -0.04 pp |
+| Strict agreement in ordinary play | 65.28% (7,709 / 11,810) | +0.68 pp |
+| Additional strict agreement, staged on both engines | 9.66% (1,141 / 11,810) | -0.68 pp |
 | Entered on the port only, no strict agreement | 0.12% (14 / 11,810) | +0.00 pp |
 | **Entered on the port, all kinds** | 75.06% (8,864 / 11,810) | +0.00 pp |
 
@@ -568,8 +568,8 @@ Counts are cumulative on the C progress inventory.
 | `auto/pilot-white-forest-bomber` | play | pass | 1803 | match | 7506 | yes: expectedOutcome |
 | `auto/pilot-white-forest-fireball` | play | pass | 2533 | match | 20244 | yes: expectedOutcome |
 | `auto/pilot-white-forest-frost-armor` | play | pass | 1683 | match | 5676 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-white-forest-frost-lens` | staged-on-both | pass | 2478 | match | 16289 | yes: expectedOutcome |
-| `auto/pilot-white-forest-ghoul` | staged-on-both | pass | 1721 | match | 6315 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-white-forest-frost-lens` | play | pass | 2449 | match | 15790 | yes: expectedOutcome |
+| `auto/pilot-white-forest-ghoul` | play | pass | 1692 | match | 5816 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-white-forest-ice-plate` | play | pass | 2268 | match | 14117 | yes: expectedOutcome |
 | `auto/pilot-white-forest-side-door` | play | pass | 1203 | match | 1518 | yes: expectedOutcome |
 | `auto/pilot-white-forest-trinity-wall` | play | pass | 2186 | match | 11735 | yes: expectedOutcome |
