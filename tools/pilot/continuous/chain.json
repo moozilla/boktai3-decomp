@@ -2352,6 +2352,61 @@
       },
       "coverage": 4589,
       "at": "2026-12-07T15:03:37.508Z"
+    },
+    {
+      "id": "doors-cd23-67",
+      "title": "Through CD23 (story 67)",
+      "params": {
+        "doors": "CD23",
+        "goal": 67
+      },
+      "startFrame": 341750,
+      "endFrame": 343599,
+      "startPoll": 341722,
+      "endPoll": 343571,
+      "from": {
+        "scene": 3363,
+        "story": 66,
+        "life": 129
+      },
+      "to": {
+        "scene": 3373,
+        "story": 68,
+        "life": 129,
+        "maxLife": 160
+      },
+      "score": {
+        "frames": 1751,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3363,
+            0,
+            919
+          ],
+          [
+            3373,
+            0,
+            832
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": []
+      },
+      "playSeconds": 1,
+      "verifySeconds": 2,
+      "verifiedFrom": {
+        "poll": 341722,
+        "port": true
+      },
+      "coverage": 4606,
+      "at": "2026-12-07T15:05:40.872Z"
     }
   ],
   "fullChecks": [
