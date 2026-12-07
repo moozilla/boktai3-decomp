@@ -144,6 +144,13 @@ previous wait. The port runs extra frames at the wait to reach it; every
 check records the ROM's schedule again and fails if it differs. Write one
 with `node tools/portcov/vblanks.mjs record RECIPE.json --write`
 (notes/port-differences-5_2026-12-06.md, section 1).
+`solarIrqs` is the same for the light sensor's timer 3 interrupts:
+`{"recorded": "tools/portcov/solar_irqs.mjs", "syncs": [...], "lux": [...], "nested": [...]}`,
+the handler count at each solar function entry, the count after which each sensor
+change came, and each handler call that ran nested inside the previous one as
+`[call, accesses, address]`. Write one with
+`node tools/portcov/solar_irqs.mjs record RECIPE.json --write`
+(notes/port-differences-6_2026-12-06.md section 1, -7 section 2).
 
 Movies with Autopilot's synthetic `solarBaseline` header edit are staged
 on both engines.

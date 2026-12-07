@@ -14,7 +14,11 @@
 // syncs: at each entry to a solar function (solar_log.mjs SYNCS), the handler count went up by d
 // since the previous one; lux: the sensor was set to V after the N-th handler call. The port
 // (port/game/game.c) takes no timer interrupt of its own for the handler: at each solar function
-// entry it runs the game's handler until its count is the ROM's. Every ledger run records the
+// entry it runs the game's handler until its count is the ROM's. About one call in a thousand
+// runs nested inside the previous one (IntrMain lets timer 3 interrupt its own handler); the
+// optional "nested": [[N, K, A], ...] says handler call N came after K data accesses of the call
+// it interrupted, the K-th at address A, and the port delivers it there (port/game/game.c,
+// notes/port-differences-7_2026-12-06.md). Every ledger run records the
 // schedule again on the ROM and rejects the recipe when it differs from the committed one.
 //
 //   node tools/portcov/solar_irqs.mjs record RECIPE.json [--write] [--wasm W]
@@ -180,7 +184,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
     `port solar stats ${JSON.stringify(session.solarStats())}; ROM ${log.end?.handlers} handler calls in ${log.end?.syncs} syncs`);
   console.log(`first difference: ${show(first)}`);
   console.log(`first reading difference (intensity or level): ${show(firstReading)}`);
-  return { polls, differing, readings, levels, levelPolls, first, firstReading, frames };
+  return { polls, differing, readings, levels, levelPolls, first, firstReading, frames, stats: session.solarStats(), log };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
