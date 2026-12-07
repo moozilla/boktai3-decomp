@@ -36,7 +36,7 @@ class Kinds(unittest.TestCase):
         self.assertEqual(kinds("void f(int x) { if (g(x)) { } }"), ["empty-if"])
         self.assertEqual(kinds("void f(int x) { if (g(x)) {\n DEBUG_PRINT();\n } }"), [])
         self.assertEqual(kinds("void f(void) { DEBUG_NOP(); }"), ["debug-nop"])
-        self.assertEqual(kinds("void f(void) { do { g(); } while (0); }"), [])
+        self.assertEqual(kinds("void f(void) { do { g(); } while (0); }"), ["grouping-loop"])
 
     def test_volatile_objects_not_hardware(self):
         self.assertEqual(kinds("void f(void) { volatile u32 zero = 0; }"), ["volatile"])
@@ -207,9 +207,37 @@ def warns(text, path=None):
     return [s.kind for s in c.warnings(c.sites(text, path))]
 
 
+class GroupingLoop(unittest.TestCase):
+    """A one-pass do-while with no exit of its own only groups statements: scored, not a warning."""
+
+    def test_loop_step_grouping_is_scored(self):
+        text = ("void f(void) {\n    for (; i < 16; i++) {\n        g(i);\n        do {\n            p += 4;\n"
+                "            slot++;\n        } while (0);\n    }\n}\n")
+        self.assertEqual(kinds(text, kinds=c.SCORED), ["grouping-loop"])
+        self.assertEqual(warns(text), [])
+
+    def test_exits_owned_by_nested_loops_and_switches_do_not_count(self):
+        for body in ("for (;;) { if (a) break; }", "switch (a) { case 1: break; }", "while (x) break;"):
+            text = "void f(void) {\n    do {\n        " + body + "\n        b = 1;\n    } while (0);\n}\n"
+            self.assertEqual(kinds(text), ["grouping-loop"], body)
+
+    def test_own_break_or_continue_is_a_structured_exit(self):
+        for body in ("if (a) break;", "switch (a) { case 1: continue; }"):
+            text = "void f(void) {\n    do {\n        " + body + "\n        b = 1;\n    } while (0);\n}\n"
+            self.assertEqual(kinds(text), [], body)
+            self.assertEqual(warns(text), ["once-loop"], body)
+
+    def test_macro_bodies_and_excuses(self):
+        self.assertEqual(kinds("#define SET(x) do { x = 0; } while (0)\nvoid f(void) {\n    SET(a);\n}\n"), [])
+        ok = ("void f(void) {\n    do {\n        a = 0;\n    } while (0);  // concession-ok(grouping-loop):"
+              " expansion of the SDK's DmaClear macro\n}\n")
+        self.assertEqual(kinds(ok), [])
+
+
 class Warnings(unittest.TestCase):
     def test_once_loop_with_a_body_but_not_in_a_macro(self):
-        self.assertEqual(warns("void f(void) {\n    do {\n        zero = 0;\n    } while (0);\n}\n"), ["once-loop"])
+        self.assertEqual(warns("void f(void) {\n    do {\n        if (a)\n            break;\n        zero = 0;\n    } while (0);\n}\n"),
+                         ["once-loop"])
         self.assertEqual(warns("#define SET(x) do { x = 0; } while (0)\nvoid f(void) {\n    SET(a);\n}\n"), [])
         self.assertEqual(kinds("void f(void) {\n    do { } while (0);\n}\n"), ["empty-loop"])
 
@@ -518,7 +546,7 @@ union Local {
         self.assertEqual(warns(text, "src/lib/m4a/m4a.c"), [])
 
     def test_a_justification_silences_and_an_admission_does_not(self):
-        good = "void f(void) {\n    do {\n        a = 0;\n    } while (0);  // concession-ok(once-loop): expansion of the SDK's DmaClear macro\n}\n"
+        good = "void f(void) {\n    do {\n        if (b) break; a = 0;\n    } while (0);  // concession-ok(once-loop): expansion of the SDK's DmaClear macro\n}\n"
         bad = good.replace("expansion of the SDK's DmaClear macro", "keeps the table in r4 through reload")
         self.assertEqual(warns(good), [])
         self.assertEqual(c.lint(good), [])

@@ -147,6 +147,13 @@ python3 tools/scope/scope.py FILE.c preorder [FUNC]  the ROM's order of PRE's sp
                                                   the model checked on the draft, the slots out of order, the table sizes
                                                   (insn counts) and pseudo renumberings that give the ROM's order, and the
                                                   body lines whose field offsets an inline helper would fold (fewer insns)
+python3 tools/scope/scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list names
+                                                  the passes); --short: one line per insn/label/loop note with its C line
+python3 tools/scope/scope.py FILE.c FUNC dump --diff [A.c] B.c   the first pass where two drafts' RTL differs (pseudos,
+                                                  labels and uids renumbered), its differing insns, and the count per pass
+python3 tools/scope/scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   meaning-preserving rewrites of one statement
+                                                  (and its loop or declaration), each scored; TARGET notie:A:B, pri:A>B or
+                                                  reg:A:rN ranks the rewrites that flip that compiler decision first
 python3 tools/scope/scope.py FILE.c hoist [FUNC]  loop-invariant motion pass by pass: what loop.c moved out, what stayed, and why;
                                                   then for each hoisted variable it scores the dead re-set before the loop's closing brace
 python3 tools/scope/scope.py todo [N] [addr|prior|size]   functions with no C yet, in ROM order (default) or by prior art/size
@@ -499,6 +506,64 @@ What remains in a 0.12 s diff: the client's Python startup (~30 ms), cpp
 on an edited file, agbcc with dumps, `as`, and reading the dumps for the
 listing. A diff through the fork server would need per-request dump files
 in the patch.
+
+### Pass dumps (`dump`, 2026-12-06)
+
+`dump PASS` prints FUNC's section of one `-da` dump (the compile scope already makes), so a
+question like "which insns sit between the AND and the multiply when regmove runs" is one
+command: `scope.py FILE.c FUNC dump regmove --short` lists every insn, label and loop note
+with its C line and its REG_DEAD/REG_EQUAL notes. `dump --diff A.c B.c` compiles both and
+walks the passes in order; pseudo numbers, labels and uids are renumbered by first
+appearance, so the first pass it names is the first whose output really differs (two
+spellings that expand alike first differ where a pass decided differently). Code:
+`tools/scope/passdump.py`; test: `tests/test_scope_passdump.py`. It replaces the third
+wrapper-macro pass's `build/w3/dump.py`.
+
+### Loop counts in `hoist` (2026-12-06)
+
+`hoist` now reads loop.c's own dump next to its trace and prints, for every loop of each loop
+pass (also when nothing moves): the real insn count loop.c compares against, whether a call is
+in the loop, the two thresholds that apply (invariant motion `26 x savings x lifetime >= N`, 13
+with a call, minus 3 per hoist; strength reduction `lifetime x 30 x benefit >= N`, 15 with a
+call), every movable with its verdict and numbers (`kept ... (26 x 1 x 1 < 27)`), each giv the
+dump names as kept or reduced, and the reversal verdict (no counter; not reversible, with
+check_dbra_loop's conditions; reversible but not reversed; reversed). In
+StatusScreen_FadeAndExit this shows in one call what the third wrapper-macro pass measured by
+hand: the inner loop is 27 insns, so `bank * 16` (insn 53) stays at `26 x 1 x 1 < 27`; at 26
+insns it moves and the loop is strength-reduced and reversed. Code: `tools/scope/loopdump.py`;
+test: `tests/test_scope_loopdump.py`.
+
+### Regmove ties in `why` (2026-12-06)
+
+For a tie regmove made (`Fixed operand ...`) or only considered (`Could fix` with no `Fixed`),
+`why` now replays fixup_match_1's forward scan on regmove's input (the combine dump) and says
+what it reached or what stopped it: the output's death (tie made, with the insns between), or a
+code label, a jump, a `NOTE_INSN_LOOP_BEG`/`LOOP_END` note (any loop's start or end, including a
+do-while(0)'s), a set of either register, a read of the output that is not its death, or a call.
+On StatusScreen_FadeAndExit's `pa2_blue.c`: "regmove's tie of 43 (output) to 39 (color) (dying
+input) at insn 87 (line 27) was made; its forward scan reached the output's death at insn 89
+(line 28) with nothing between". With the wrapper macro, the scan stops at the loop-end note.
+Code: `tools/scope/regmovescan.py`; test: `tests/test_scope_regmove_scan.py`.
+
+### What-if search over natural shapes (`shapes`, 2026-12-06)
+
+Once a knob has proved which decision blocks a match (`AGBCC_NOTIE=87`, `AGBCC_PRI=x:+N`), the
+question is which ordinary C makes that decision. `shapes LINE [TARGET]` writes every rewrite of
+the statement at LINE from a fixed catalog, compiles each and reports whether TARGET flipped and
+how close the function gets (differing insns, then shape). The catalog only holds rewrites that
+keep the C's meaning and read like C a person writes: swap a commutative operand pair, split
+`x = a OP b` into `x = a; x OP= b` or join the reverse, compound vs plain assignment, the left
+operand in its own block-local `t`, inline a temp read once, separate a reused variable into its
+own (`x2`, until x's next plain assignment), declaration in the innermost block holding every use
+or at the top, the enclosing loop as while/for/guarded do, the statement up or down past an
+independent neighbor (dependences on locals, and memory: globals, `->`, `[]`, `*`, calls), and the
+assigned local's type among u8/s8/u16/s16/u32/s32 (marked "check the range": the tool cannot prove
+the values fit). No pins, barriers, empty or one-pass loops, volatile. Targets: `notie:A:B` (no
+regmove tie of output A to input B), `pri:A>B` (A's global-alloc priority above B's), `reg:A:rN`.
+A and B are C names or pseudo numbers; quote a `>` for the shell. Variants are kept in
+`build/scope/work/FILE.shapeK-NAME.c` to stack by hand. Code: `tools/scope/shapes.py`; test:
+`tests/test_scope_shapes.py`. On `pa2_blue.c` line 27 with `notie:blue:color`, `u16`/`s16 blue`
+flip the tie (still 3/1: another decision then differs) and nothing else does.
 
 ### Gaps (next work on the tool)
 

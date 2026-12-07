@@ -719,6 +719,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/scene_actor_contact_candidates.md](../notes/scene_actor_contact_candidates.md) | Scene actor contact candidates | #matching #scene-actors | 1 |
 | [notes/scene_body_owner_validation_2026-10-30.md](../notes/scene_body_owner_validation_2026-10-30.md) | SceneBody owner validation | #matching #compiler #structs #ram | 4 |
 | [notes/scene_panel_control_and_lifecycle.md](../notes/scene_panel_control_and_lifecycle.md) | Scene panel control and lifecycle unit | #scene #panel #matching #types | 5 |
+| [notes/scope-gaps_2026-12-06.md](../notes/scope-gaps_2026-12-06.md) | Scope gaps and wrapper macros, pass 4 (2026-12-06, branch `claude/wk-scope1`) | *#tooling* | 13 |
 | [notes/script-entry-points_2026-10-16.md](../notes/script-entry-points_2026-10-16.md) | Script entry points, batches 1-9 (2026-10-16) | #scripts #text #actors #tooling | 24 |
 | [notes/script-keyframe-pool_2026-10-14.md](../notes/script-keyframe-pool_2026-10-14.md) | Script keyframe pool | *#scripts* | 2 |
 | [notes/script-selector-display_2026-10-14.md](../notes/script-selector-display_2026-10-14.md) | Script selector and shared display animation | *#scripts #animation* | 7 |
@@ -794,4 +795,5 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/wireless-warning-cleanup_2026-11-20.md](../notes/wireless-warning-cleanup_2026-11-20.md) | Wireless and result-game warning cleanup | #wireless #menu #actors #matching #tooling | 1 |
 | [notes/wireless_game_items_and_display.md](../notes/wireless_game_items_and_display.md) | Wireless game items and display (tentative) | #wireless #matching #types | 6 |
 | [notes/wrapper-macros-2_2026-12-06.md](../notes/wrapper-macros-2_2026-12-06.md) | One-statement wrapper macros, second pass (2026-12-06) | #matching #concessions #scope | 12 |
+| [notes/wrapper-macros-3_2026-12-06.md](../notes/wrapper-macros-3_2026-12-06.md) | One-statement wrapper macros, third pass (2026-12-06) | #matching #concessions #scope | 9 |
 | [notes/wrapper-macros_2026-12-06.md](../notes/wrapper-macros_2026-12-06.md) | One-statement wrapper macros (2026-12-06) | #matching #concessions | 7 |

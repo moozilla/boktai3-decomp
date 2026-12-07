@@ -26,6 +26,12 @@
   scope.py FILE.c preorder      the ROM's order of PRE's spilled field addresses against gcse's hash table:
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
+  scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list: the passes);
+                                dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
+  scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   a fixed catalog of meaning-preserving rewrites of one
+                                statement (swap, split/join, compound, temp, inline, separate, inner/outer
+                                declaration, for/while/do, up/down, type), each scored; TARGET (notie:A:B,
+                                pri:A>B, reg:A:rN) ranks the ones that flip that compiler decision first
   scope.py FILE.c hoist         loop-invariant motion pass by pass: what loop.c moved out, what stayed, why
   scope.py FILE.c giv           loop strength reduction: each induction value, loop.c's benefit and decision
   scope.py FILE.c pre           gcse's PRE replacements: expression, where it is computed and inserted, the
@@ -5361,6 +5367,33 @@ def regmove_operand_copy_operation(wd, uid):
     return None
 
 
+def regmove_scan_note(wd, kind, uid, op, nm, at):
+    """The replay of fixup_match_1's forward scan for the tie regmove made (KIND 'tie') or only considered
+    ('could') at insn UID, operand OP: what it reached or what stopped it (tools/scope/regmovescan.py)."""
+    import passdump
+    import regmovescan
+    path = os.path.join(wd, "u.i.combine")
+    if not os.path.exists(path):
+        return None
+    items = passdump.items(open(path).read())
+    pat = next((t for k, u, t, _ in items if u == uid and k == "insn"), None)
+    ops = regmovescan.operands(pat or "")
+    if not ops:
+        return None
+    dst, ins = ops
+    after = regmovescan.operands(next((r for x, _, r in insn_list(wd, "regmove") if x == uid), "") or "")
+    if kind == "tie" and after and after[0] != dst:
+        src = after[0]
+    elif op is not None and str(op).isdigit() and 1 <= int(op) <= len(ins):
+        src = ins[int(op) - 1]
+    else:
+        return None
+    res = regmovescan.scan(items, uid, src, dst)
+    who = f"regmove's tie of {nm(dst)} (output) to {nm(src)} (dying input) at {at(uid)}"
+    made = "was made" if kind == "tie" else "was considered and not made"
+    return f"    {who} {made}; " + regmovescan.describe(res, nm, at) + "."
+
+
 def explain_regmove(wd, uid, gone, new, nm, at):
     """regmove merged one pseudo into another at or before insn UID: name the two-address tie that did it,
     what in the C would have kept the ROM's separate copy, and the knob that forbids the tie."""
@@ -5396,6 +5429,11 @@ def explain_regmove(wd, uid, gone, new, nm, at):
                   " (SpriteOam_QueueProjectedSprites:"
                   " `matrix = tmp++; *count = tmp;`).")
             return
+        could = [f for f in regmove_fixes(wd) if f[0] == "could" and f[1] == uid]
+        note = regmove_scan_note(wd, "could", uid, could[0][2], nm, at) if could else None
+        if note:
+            print(note)
+            return
         print("    (the regmove log names no tie that touches these registers, and no copy that"
               " optimize_reg_copy could have coalesced was found before this insn)")
         return
@@ -5419,10 +5457,15 @@ def explain_regmove(wd, uid, gone, new, nm, at):
             "offset": f"regmove (fixup_match_2) rewrote the add at insn {u} relative to an earlier add of the"
                       " same base"}[kind]
     print(f"    {what} [{at(u)}].")
+    if kind == "tie":
+        note = regmove_scan_note(wd, "tie", u, op, nm, at)
+        if note:
+            print(note)
     if kind != "offset":
         print(f"    If the ROM keeps a separate copy here, its C differs in one of the things regmove checks:"
               f" {a} is still used after insn {u} (so it does not die there), or {a} or {b} is read between"
-              f" {a}'s set and insn {u}, or a label, branch or call separates them, or {a} is a constant set in"
+              f" {a}'s set and insn {u}, or a label, branch, loop note (a loop's start or end, also a"
+              f" do-while(0)'s) or call separates them, or {a} is a constant set in"
               " another block. Levers: use the value again later, compute it in its own statement before an"
               " if, or give the result its own variable that is read before the operation. For a"
               " byte read and masked (`u8` flags), read it into a byte union and narrow the and:"
@@ -7078,6 +7121,171 @@ def cmd_giv(src, func, env):
     return 0
 
 
+def dump_sections(wd, func, names):
+    """{pass: FUNC's section of u.i.PASS} for the dumps in WD."""
+    import passdump
+    out = {}
+    for p in PASSES:
+        path = os.path.join(wd, "u.i." + p)
+        if os.path.exists(path):
+            sec = None
+            text = open(path).read()
+            for n in names:
+                sec = sec or passdump.function_section(text, n)
+            if sec:
+                out[p] = sec
+    return out
+
+
+def cmd_dump(src, func, env, args, grep=None):
+    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c (tools/scope/passdump.py)."""
+    import passdump
+    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c"
+    if "--list" in args:
+        print("passes, in compiler order (agbcc -d letter: what the pass decides):")
+        for p in PASSES:
+            letter, what = passdump.PASS_INFO[p]
+            print(f"  {p:10} -d{letter}  {what}")
+        print("loop: both loop passes are in one dump, one after the other (the second starts where the"
+              " first loop's 'Loop from' line repeats). regmove's log (Could fix / Fixed) precedes its RTL.")
+        return 0
+    if "--diff" in args:
+        files = [a for a in args if a.endswith(".c")]
+        if len(files) == 1:
+            files = [src] + files
+        if len(files) != 2:
+            cli_error(syntax, "--diff needs one or two .c files")
+        files = [os.path.relpath(os.path.join(ROOT, f) if not os.path.isabs(f) else f, ROOT) for f in files]
+        secs = []
+        for f in files:
+            n, info = score(f, func, env, full=True)
+            secs.append(dump_sections(info["wd"], func, (func, rom_name(f, func))))
+            print(f"{'AB'[len(secs) - 1]} = {f}: {'MATCH' if n == 0 else info.get('counts', str(n) + ' differ')}")
+        found = passdump.first_divergence(secs[0], secs[1], PASSES)
+        counts = [(p, k) for p, k in passdump.diff_counts(secs[0], secs[1], PASSES) if k]
+        for ln in passdump.divergence_report(found, "A", "B", counts):
+            print(ln)
+        return 0
+    want = [a for a in args if a in PASSES]
+    if len(want) != 1:
+        cli_error(syntax, "name one pass (dump --list shows them)")
+    _, _, info = compile_draft(src, func, env)
+    secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
+    sec = secs.get(want[0])
+    if sec is None:
+        sys.exit(f"no {want[0]} dump for {func}")
+    if "--short" in args:
+        rows = passdump.describe(passdump.items(sec))
+    else:
+        rows = sec.rstrip("\n").split("\n")
+    for r in rows:
+        if not grep or re.search(grep, r):
+            print(r)
+    return 0
+
+
+def shape_decision(wd, func, target):
+    """(holds, text) for a TARGET decision in WD's last compile: notie:A:B (regmove did not tie output A to
+    input B), pri:A>B (A's global-alloc priority above B's), reg:A:rN (A ended in rN). A and B are C names
+    or pseudo numbers."""
+    import regmovescan
+    names = {**early_names(wd, func), **pseudo_names(wd, func)}
+
+    def nm(x):
+        return names.get(x, str(x))
+
+    def same(x, want):
+        n = names.get(x, "")  # an inline parameter copy is named param@Helper, a second pseudo name#1
+        return str(x) == want or n == want or re.split(r"[@#]", n)[0] == want
+
+    kind, _, rest = target.partition(":")
+    if kind == "notie":
+        a, _, b = rest.partition(":")
+        before = {u: r for u, _, r in insn_list(wd, "combine")}
+        after = {u: r for u, _, r in insn_list(wd, "regmove")}
+        for k, u, op in regmove_fixes(wd):
+            if k != "tie":
+                continue
+            o1, o2 = regmovescan.operands(before.get(u, "")), regmovescan.operands(after.get(u, ""))
+            # an unnamed output (a temporary combine made for A's statement) counts as A
+            if o1 and o2 and (same(o1[0], a) or o1[0] not in names) and same(o2[0], b):
+                return False, f"regmove tied {nm(o1[0])} to {nm(o2[0])} at insn {u}"
+        return True, f"no tie of {a} to {b}"
+    if kind == "pri":
+        a, _, b = rest.partition(">")
+        recs = alloc_records(wd, func, global_order=True)
+        pa = [r for x, r in recs.items() if same(x, a)]
+        pb = [r for x, r in recs.items() if same(x, b)]
+        if not pa or not pb:
+            return False, f"{a if not pa else b} has no global-alloc record"
+        return pa[0][2] > pb[0][2], f"priority {a} {pa[0][2]} vs {b} {pb[0][2]}"
+    if kind == "reg":
+        a, _, r = rest.partition(":")
+        want = {"sb": 9, "sl": 10, "fp": 11, "ip": 12}.get(r, int(r.lstrip("r")) if r.lstrip("r").isdigit() else -1)
+        recs = alloc_records(wd, func)
+        got = [rec[-1] for x, rec in recs.items() if same(x, a)]
+        return bool(got) and got[0] == want, f"{a} in {('r' + str(got[0])) if got else 'no register'}"
+    sys.exit(f"shapes: unknown target {target!r} (notie:A:B, pri:A>B, reg:A:rN)")
+
+
+def cmd_shapes(src, func, env, where, target=None):
+    """FILE.c FUNC shapes LINE|TEXT [TARGET]: the catalog of tools/scope/shapes.py around one statement,
+    each variant scored, flips of TARGET first."""
+    import shapes
+    text = open(os.path.join(ROOT, src)).read()
+    if where.isdigit():
+        line = int(where)
+    else:
+        body = shapes.function_body(text, func)
+        if body is None:
+            sys.exit(f"shapes: {func} is not defined in {src}")
+        at = text.find(where, body[0], body[1])
+        if at < 0:
+            at = text.find(where)  # a statement of an inline helper
+        if at < 0:
+            sys.exit(f"shapes: {where!r} is not in {func} or the file")
+        line = text.count("\n", 0, at) + 1
+    variants = shapes.rewrites(text, func, line)
+    if not variants:
+        sys.exit(f"shapes: line {line} is not a simple statement of {func} the catalog can rewrite"
+                 " (an assignment, ++/--, or a call; not a brace, declaration or control header)")
+    full = bool(target)
+    base, info = score(src, func, env, full=full)
+    head = f"{func} line {line}: {text.split(chr(10))[line - 1].strip()}"
+    print(head)
+    base_dec = shape_decision(info["wd"], func, target) if target else None
+    print(f"  as written: {info.get('counts', 'MATCH') if base else 'MATCH'}"
+          + (f"; {target}: {'holds' if base_dec[0] else 'does not hold'} ({base_dec[1]})" if target else ""))
+    outdir = os.path.join(WORK, "work")
+    os.makedirs(outdir, exist_ok=True)
+    rows = []
+    for k, (name, new, caveat) in enumerate(variants):
+        var = os.path.join(os.path.relpath(outdir, ROOT),
+                           os.path.basename(src)[:-2] + f".shape{k}-{re.sub(r'\W+', '_', name)}.c")
+        with open(os.path.join(ROOT, var), "w") as f:
+            f.write(new)
+        try:
+            n, inf = score(var, func, env, full=full)
+        except SystemExit as error:
+            rows.append((name, None, None, None, f"does not compile: {str(error).splitlines()[0][:100]}", var,
+                         caveat))
+            continue
+        dec = shape_decision(inf["wd"], func, target) if target else None
+        rows.append((name, n, inf.get("shape", 0), dec, inf.get("counts", "MATCH") if n else "MATCH", var, caveat))
+    ok = [r for r in rows if r[1] is not None]
+    ok.sort(key=lambda r: (not (r[3] and r[3][0]) if target else 0, r[1], r[2]))
+    for name, n, shp, dec, counts, var, caveat in ok + [r for r in rows if r[1] is None]:
+        flag = ""
+        if target and dec:
+            flag = ("FLIPS " if dec[0] != base_dec[0] else "same  ") + f"({dec[1]}) "
+        rel = "" if n is None else ("better" if n < base else "same" if n == base else "worse")
+        print(f"  {name:10} {flag}{counts}" + (f" shape {shp}" if n else "") + (f" [{rel}]" if rel else "")
+              + (f"  [{caveat}]" if caveat else "") + f"  {var}")
+    print("  each variant changes only the statement (or its loop or declaration); stack two that help by"
+          " editing the file and running shapes again")
+    return 0
+
+
 def cmd_hoist(src, func, env):
     """Loop-invariant motion, pass by pass: every invariant set loop.c saw in each loop, whether it
     moved it out (threshold x savings x lifetime >= insns in the loop; the threshold starts at 13 in
@@ -7138,10 +7346,45 @@ def cmd_hoist(src, func, env):
     print(f"{func}: {info.get('counts') or 'MATCH'}; loop invariants, {len(passes)} loop pass(es)"
           " (threshold x savings x lifetime >= insns moves it)")
     joined = False
+    import loopdump
+    dumped = []
+    path = os.path.join(wd, "u.i.loop")
+    if os.path.exists(path):
+        text = open(path).read()
+        sec = next((x for x in (loopdump.function_section(text, f) for f in fnames) if x), None)
+        dumped = loopdump.parse(sec) if sec else []
     for i, ps in enumerate(passes, 1):
-        for loop, cands in ps.items():
+        in_dump = {lp["start"]: lp for lp in (dumped[i - 1] if i <= len(dumped) else [])}
+        order = list(ps) + [s for s, lp in in_dump.items() if s not in ps and not lp["phony"]]
+        for loop in order:
+            cands = ps.get(loop, {})
+            lp = in_dump.get(loop)
             first = min(cands, key=lambda u: lines.get(u, 1 << 30)) if cands else None
-            print(f"  pass {i}, loop {loop} (from line {lines.get(first, '?')}):")
+            print(f"  pass {i}, loop {loop} (from line {lines.get(first, lines.get(loop, '?'))}):")
+            if lp:
+                print("    " + loopdump.header(lp))
+                rev = loopdump.reversal(lp)
+                if rev:
+                    print("    reversal: " + rev)
+                for g in lp["givs"]:
+                    print(f"    giv    line {lines.get(g['insn'], '?'):>4}  insn {g['insn']:>5}  {g['verdict']}"
+                          + (f" ({g['detail']})" if g["detail"] else ""))
+                traced = {u for u, c in cands.items() if c["move"]}
+                folded = {u for (q, _), sets in merged.items() if q == i for u, _, _ in sets}
+                for mv in lp["movables"]:
+                    if mv["insn"] in traced or mv["insn"] in folded or {"done", "matches"} <= set(mv["flags"]):
+                        continue  # printed below with the trace's numbers, or folded into an equal set
+                    name = names.get(mv["regno"], "")
+                    test = ""
+                    if mv["savings"] is not None and lp["insns"]:
+                        t = loopdump.MOVE_THRESHOLD[lp["call"]]
+                        test = f"; at threshold {t}: {t} x {mv['savings']} x {mv['life']} = {t * mv['savings'] * mv['life']} vs {lp['insns']}"
+                    print(f"    {'moved' if mv['verdict'] == 'moved' else 'kept '}  line {lines.get(mv['insn'], '?'):>4}"
+                          f"  insn {mv['insn']:>5}  pseudo {mv['regno']}" + (f" `{name}`" if name else "")
+                          + f"  ({mv['verdict']}, life {mv['life']}, savings {mv['savings']}"
+                          + (", " + ", ".join(mv["flags"]) if mv["flags"] else "") + test + ")")
+                if not lp["movables"] and not any(c["move"] for c in cands.values()):
+                    print("    nothing was a movable candidate in this loop")
             quiet = 0
             for uid, c in cands.items():
                 name = names.get(c["reg"], "")
@@ -7150,7 +7393,7 @@ def cmd_hoist(src, func, env):
                 if also:  # the same invariant set again later: its savings and lifetime are in this test
                     what += "  + equal set" + "s" * (len(also) > 1) + " " + ", ".join(
                         f"insn {u} line {lines.get(u, '?')}" for u, _, _ in also)
-                if c["move"] and (c["move"][0] or c["move"][2] > 2 or also):
+                if c["move"]:
                     print(f"    {'moved' if c['move'][0] else 'kept '}  {what}  ({c['move'][1]})")
                     joined |= bool(also) and c["move"][0]
                 elif c["why"]:
@@ -8634,6 +8877,8 @@ def validate_cli(args):
         if len(rest) < 2 or rest[0] == "uses" and not any(a.isdigit() or hard_reg_arg(a) is not None
                                                            for a in rest[1:]):
             cli_error("FILE.c " + rest[0] + " NAME|REG... [FUNC]")
+    elif "dump" in rest or "shapes" in rest:
+        pass  # cmd_dump and cmd_shapes check their own arguments
     elif rest and rest[0] == "vs":
         if len(rest) not in (2, 3):
             cli_error("FILE.c vs OTHER.c [FUNC]")
@@ -8822,6 +9067,27 @@ def main():
         rest.remove("giv")
         func = source_function(src, rest[0] if rest else None)
         return cmd_giv(src, func, env)
+    if "shapes" in rest:  # FILE.c [FUNC] shapes LINE|TEXT [TARGET]: semantics-preserving rewrites, scored
+        i = args.index("shapes")
+        before = [a for a in args[1:i] if "=" not in a]
+        after = args[i + 1:]  # LINE|TEXT may hold '=' (a statement): not a knob
+        if not after:
+            cli_error("FILE.c [FUNC] shapes LINE|TEXT [notie:A:B|pri:A>B|reg:A:rN]")
+        for a in after[:2]:
+            if "=" in a:
+                env.pop(a.split("=", 1)[0], None)
+        target = after[1] if len(after) > 1 and re.match(r"(notie|pri|reg):", after[1]) else None
+        func = source_function(src, before[0] if before else None)
+        return cmd_shapes(src, func, env, after[0], target)
+    if "dump" in rest:  # FILE.c [FUNC] dump PASS|--list|--diff [A.c] B.c: one function's RTL after one pass
+        i = rest.index("dump")
+        before, after = rest[:i], rest[i + 1:]
+        g = None
+        if "--grep" in args:  # its pattern is the word after --grep, not a function name
+            g = args[args.index("--grep") + 1] if args.index("--grep") + 1 < len(args) else None
+            after = [a for a in after if a not in (g, "--grep")]
+        func = source_function(src, before[0] if before else None)
+        return cmd_dump(src, func, env, after, grep=g)
     if "hoist" in rest:  # FILE.c hoist [FUNC]: loop-invariant motion pass by pass, and why each stayed
         rest.remove("hoist")
         func = source_function(src, rest[0] if rest else None)

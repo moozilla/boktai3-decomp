@@ -9,7 +9,10 @@ Scored kinds, in two groups:
 * Never the original's C, so no comment excuses them: `pin` (`register T x asm("r4")`),
   `operand` (`asm("" : "+r"(x))`), `clobber` (`asm("" ::: "r4")`), `barrier` (`asm("")`,
   `asm("" ::: "memory")`).
-* Judgment calls: `debug-nop` (DEBUG_NOP()), `empty-loop` (`do { } while (0)`), `empty-if`
+* Judgment calls: `debug-nop` (DEBUG_NOP()), `empty-loop` (`do { } while (0)`), `grouping-loop`
+  (`do { a += 4; b++; } while (0);` written in a function body, not a macro: a single pass whose
+  body never leaves it with `break` or `continue`, so the loop only groups statements, for
+  example in a loop step; the loop notes it adds are what it is for), `empty-if`
   (an `if` with nothing in its body), `single-use-macro` (a statement macro used at one site,
   or a one-statement `do { x = y; } while (0)` wrapper used by one function, tools/statement_macros.py), `volatile` (a volatile local or by-value parameter, including the
   `vu32`/`vs16` family of typedefs, a `T *volatile` or a
@@ -47,8 +50,9 @@ its spelling, so each one is a question, not a verdict:
   instrumented agbcc, tools/scope/build_agbcc.sh), so respelling the C does not hide them.
 * `dead-local-update`: a block initializes a scalar and updates only that scalar using
   its own value and integer constants, then discards it.
-* `once-loop`: a `do { ... } while (0)` with a body, outside a macro. Usually the expansion of a
-  macro of the original's: give the macro a name in a header and the warning goes.
+* `once-loop`: a `do { ... } while (0)` with a body, outside a macro, that a `break` or `continue`
+  leaves early (a structured exit). One with no exit only groups statements: that is the scored
+  `grouping-loop`.
 * `stmt-expr`: a `({ ... })` outside a macro, or an expression macro that wraps a single
   assignment in a one-pass loop before returning the assigned temporary.
 * `const-local`: a local named for a number (`zero`, `one`, `two`, `zeroX`, `four`, ...), which
@@ -98,7 +102,8 @@ from pathlib import Path
 from source_layout import is_upstream
 
 HARD = ("pin", "operand", "clobber", "barrier")
-EXCUSABLE = ("debug-nop", "empty-loop", "empty-if", "single-use-macro", "volatile", "alias", "cflags", "raw-offset")
+EXCUSABLE = ("debug-nop", "empty-loop", "empty-if", "single-use-macro", "volatile", "alias", "cflags", "raw-offset",
+             "grouping-loop")
 SCORED = HARD + EXCUSABLE
 COMPILER = ("dead-code", "proved-zero")  # found by tools/deadcode.py, not by sites()
 TREE = ("literal-param",)  # found by literal_params(), a pass over the whole tree, not by sites()
@@ -438,8 +443,12 @@ def _duplicate_branches(code: str, source: str):
             yield match.start()
 
 
-def _warn_sites(code: str, weights):
-    """(offset, kind) for the warning kinds in CODE (comments already blanked)."""
+def _warn_sites(code: str, weights, loops_only=False):
+    """(offset, kind) for the warning kinds in CODE (comments already blanked), and the scored
+    `grouping-loop`, the only one LOOPS_ONLY (no warning kind wanted) computes."""
+    if loops_only:
+        yield from _once_loops(_QUOTED.sub(_blank, _MACRO_DEF.sub(_blank, code)))
+        return
     for macro in _MACRO_DEF.finditer(code):
         if _WRAPPED_EXPR_MACRO.fullmatch(macro.group(0).replace("\\\n", " ")):
             yield macro.start(), "stmt-expr"
@@ -467,6 +476,11 @@ def _warn_sites(code: str, weights):
                 yield params_start + param.start() + scalar.start(1), "const-local"
     for offset in _duplicate_branches(code, source):
         yield offset, "duplicate-branches"
+    yield from _once_loops(code)
+
+
+def _once_loops(code: str):
+    """(offset, kind) of each `do { body } while (0)` with a body in CODE (macros blanked)."""
     for m in _ONCE_END.finditer(code):
         depth, i = 0, m.start()
         while i >= 0:
@@ -478,7 +492,34 @@ def _warn_sites(code: str, weights):
                     break
             i -= 1
         if i >= 0 and code[i + 1:m.start()].strip():
-            yield m.start(), "once-loop"
+            yield m.start(), "once-loop" if _leaves_early(code[i + 1:m.start()]) else "grouping-loop"
+
+
+_OWNER = re.compile(r"\b(?:for|while|switch)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*$|\bdo\s*$")
+
+
+def _leaves_early(body: str) -> bool:
+    """True when BODY (a do-while(0)'s, comments blanked) has a `break` or `continue` of its own: one not
+    inside a nested loop (or, for `break`, a nested switch) of the body."""
+    for m in re.finditer(r"\b(break|continue)\s*;", body):
+        owners, depth, i = [], 0, m.start() - 1
+        while i >= 0:  # the headers of the blocks that enclose the statement, innermost first
+            if body[i] == "}":
+                depth += 1
+            elif body[i] == "{":
+                if depth == 0:
+                    head = _OWNER.search(body[max(0, i - 400):i])
+                    owners.append(head.group(0).split("(")[0].strip() if head else "")
+                else:
+                    depth -= 1
+            i -= 1
+        # an unbraced `for (...) break;`: the header right before the statement owns it
+        bare = _OWNER.search(body[max(0, m.start() - 400):m.start()])
+        if bare:
+            owners.insert(0, bare.group(0).split("(")[0].strip())
+        if not any(o in ("for", "while", "do") or (o == "switch" and m.group(1) == "break") for o in owners):
+            return True
+    return False
 
 
 def sites(text: str, path=None, *, single_use=frozenset(), kinds=SCORED + WARN + TRACKED,
@@ -513,9 +554,9 @@ def sites(text: str, path=None, *, single_use=frozenset(), kinds=SCORED + WARN +
         for pos in _volatile_typedef_locals(code):
             if not any(start <= pos < end for start, end in volatile_spans):
                 add(pos, "volatile")
-    if any(k in kinds for k in WARN) and not library:
+    if any(k in kinds for k in WARN + ("grouping-loop",)) and not library:
         seen = set()
-        for pos, kind in _warn_sites(code, weights):
+        for pos, kind in _warn_sites(code, weights, loops_only=not any(k in kinds for k in WARN)):
             if kind in kinds and ((_line(code, pos), kind) not in seen or
                                   split_locals and kind in ("const-local", "literal-local")):
                 seen.add((_line(code, pos), kind))
