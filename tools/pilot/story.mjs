@@ -11,6 +11,9 @@ import { root } from '../autopilot/lib/rom.mjs';
 import { routeDistances, storyEntrances } from '../autopilot/route-entrances.mjs';
 import { lookaheadFight } from './tactics/lookahead.mjs';
 import { lureOntoSwitch } from './tactics/switch-lure.mjs';
+import { latchShutter } from './tactics/switch-latch.mjs';
+import { trapCells } from './room.mjs';
+import { trapToCross, crossDropSwitch } from './tactics/drop-switch.mjs';
 import { toward } from './pilot.mjs';
 
 const python = fs.existsSync(path.join(root, 'build/venv/bin/python')) ? path.join(root, 'build/venv/bin/python') : 'python3';
@@ -524,7 +527,26 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
     // A walk that would be hit (guardedNavigate) stops too: then the
     // lookahead dodges and fights for a while before the walk resumes.
     let r;
-    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`) });
+    // Keep off floor switches whose press drops a falling object (room.py
+    // TRAP; 3199's six "Look out above!" switches) on the way to a door.
+    let traps;
+    try { traps = trapCells(scene, p.story); } catch { traps = new Set(); }
+    // When one of them closes the only way to the door, cross it the safe way
+    // (tactics/drop-switch.mjs): press from the edge, let the object fall, walk on.
+    const box = traps.size && p.lib.boxes().find(b => b.name === door.box);
+    if (box) {
+      const goals = new Set();
+      for (let cz = box.z0 >> 8; cz <= (box.z1 - 1) >> 8; cz++) for (let cx = box.x0 >> 8; cx <= (box.x1 - 1) >> 8; cx++) goals.add(`${cx},${cz}`);
+      const live = new Map(p.lib.floorSwitches().map(s => [`${s.x >> 8},${s.z >> 8}`, s]).filter(([c]) => traps.has(c)));
+      const cross = trapToCross(p, live, goals);
+      if (cross) {
+        const c = yield* crossDropSwitch(p, cross, { avoidCells: traps, log });
+        log({ crossedTrap: cross.cell, ...c, life: p.life });
+        traps.delete(cross.cell);
+      }
+    }
+    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
+      ...(traps.size ? { avoidCells: traps } : {}) });
     for (let leg = 0; leg < 16; leg++) {
       const lifeWas = p.life;
       r = yield* guardedNavigate(p, door.box, { ...walkOptions(), stopIf: () => close(p, near).length > 0 });
@@ -556,7 +578,22 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const avoid = stageOf(scene).doors.map(d => d.box);
       const plates = p.lib.floorSwitches().filter(sw => !sw.pressed);
       let held = null;
-      if (plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
+      // A shutter whose first press only schedules its opening event latches
+      // open when the switch is tapped (tactics/switch-latch.mjs; 3141).
+      for (const sw of plates.filter(s => s.release)) {
+        held = yield* latchShutter(p, sw, { ...stageOf(scene).doors.find(d => d.box === door.box), ...door },
+          { untilControl, log });
+        if (held.done) break;
+      }
+      if (held?.done) {
+        // Latched: go through now. Leaving the room first would lose it (a
+        // later press activates at once and its release lowers the shutter).
+        log({ floorSwitch: door.box, latched: held });
+        const w = yield* guardedNavigate(p, door.box, walkOptions());
+        log({ throughLatched: door.box, reason: w.reason, scene: p.scene, life: p.life });
+        continue;
+      }
+      if (!held?.done && plates.some(sw => sw.release)) held = yield* p.lib.holdSwitchWithBlock({ door: true, avoid });
       // No block to hold it: the room's enemy is the weight (tactics/switch-lure.mjs).
       if (!held?.done) for (const sw of plates.filter(s => s.release)) {
         // A struck-down enemy gets up when its revival delay runs out.

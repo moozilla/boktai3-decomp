@@ -116,7 +116,13 @@ export async function replay(run, out, { wasm, verify = true, checkpoint = null,
   });
   // The polls this replay saw, as indices into the whole movie's polls.
   const firstPoll = portResume ? checkpoint.poll : 0;
-  if (portResume) readFrames.unshift(...run.readFrames.slice(0, firstPoll)), keys.unshift(...Array(firstPoll).fill(null));
+  // Not unshift(...list): a spread of 200,000 arguments overflows the stack (story-51 head).
+  if (portResume) {
+    const before = run.readFrames.slice(0, firstPoll), now = readFrames.splice(0), pressed = keys.splice(0);
+    for (const list of [before, now]) for (const f of list) readFrames.push(f);
+    for (let i = 0; i < firstPoll; i++) keys.push(null);
+    for (const k of pressed) keys.push(k);
+  }
   const { functions } = session.types;
   const map = session.coverageMap();
   const coverage = Object.entries(functions).filter(([, addr]) => map[((addr & ~1) - 0x08000000) >> 1])

@@ -1349,6 +1349,401 @@
       },
       "coverage": 3890,
       "at": "2026-12-07T00:54:47.012Z"
+    },
+    {
+      "id": "story-49",
+      "title": "Story 49",
+      "params": {
+        "goal": 49,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "horizon": 80,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 202530,
+      "endFrame": 212470,
+      "startPoll": 202502,
+      "endPoll": 212442,
+      "from": {
+        "scene": 3112,
+        "story": 47,
+        "life": 130
+      },
+      "to": {
+        "scene": 3148,
+        "story": 49,
+        "life": 130,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 9838,
+        "strikes": 26,
+        "connected": 26,
+        "damage": 0,
+        "attackAreaFrames": 72,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3112,
+            0,
+            1296
+          ],
+          [
+            3124,
+            0,
+            1815
+          ],
+          [
+            3141,
+            0,
+            5983
+          ],
+          [
+            3148,
+            0,
+            744
+          ]
+        ]
+      },
+      "playSeconds": 209,
+      "verifySeconds": 205,
+      "verifiedFrom": "power-on",
+      "coverage": 3985,
+      "at": "2026-12-07T06:21:06.324Z"
+    },
+    {
+      "id": "story-51",
+      "title": "Story 51",
+      "params": {
+        "goal": 51,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "horizon": 80,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 212470,
+      "endFrame": 216808,
+      "startPoll": 212442,
+      "endPoll": 216780,
+      "from": {
+        "scene": 3148,
+        "story": 49,
+        "life": 130
+      },
+      "to": {
+        "scene": 3154,
+        "story": 51,
+        "life": 130,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 4232,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3148,
+            0,
+            508
+          ],
+          [
+            3154,
+            0,
+            1186
+          ],
+          [
+            3161,
+            0,
+            1178
+          ],
+          [
+            3168,
+            0,
+            474
+          ],
+          [
+            3154,
+            0,
+            886
+          ]
+        ]
+      },
+      "playSeconds": 3,
+      "verifySeconds": 4,
+      "verifiedFrom": {
+        "poll": 212442,
+        "port": true
+      },
+      "coverage": 4026,
+      "at": "2026-12-07T06:22:25.845Z"
+    },
+    {
+      "id": "story-52",
+      "title": "Story 52",
+      "params": {
+        "goal": 52,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "horizon": 80,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 216808,
+      "endFrame": 220958,
+      "startPoll": 216780,
+      "endPoll": 220930,
+      "from": {
+        "scene": 3154,
+        "story": 51,
+        "life": 130
+      },
+      "to": {
+        "scene": 3192,
+        "story": 52,
+        "life": 130,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 4048,
+        "strikes": 21,
+        "connected": 21,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3154,
+            0,
+            172
+          ],
+          [
+            3177,
+            0,
+            2851
+          ],
+          [
+            3187,
+            0,
+            309
+          ],
+          [
+            3192,
+            0,
+            716
+          ]
+        ]
+      },
+      "playSeconds": 124,
+      "verifySeconds": 4,
+      "verifiedFrom": {
+        "poll": 216780,
+        "port": true
+      },
+      "coverage": 4038,
+      "at": "2026-12-07T06:27:43.808Z"
+    },
+    {
+      "id": "story-53",
+      "title": "Story 53",
+      "params": {
+        "goal": 53,
+        "scene": null,
+        "clear": false,
+        "heal": 4,
+        "horizon": 80,
+        "near": 320
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 220958,
+      "endFrame": 228031,
+      "startPoll": 220930,
+      "endPoll": 228003,
+      "from": {
+        "scene": 3192,
+        "story": 52,
+        "life": 130
+      },
+      "to": {
+        "scene": 3238,
+        "story": 53,
+        "life": 130,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 6971,
+        "strikes": 37,
+        "connected": 37,
+        "damage": 0,
+        "attackAreaFrames": 116,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3192,
+            0,
+            1735
+          ],
+          [
+            3199,
+            0,
+            1170
+          ],
+          [
+            3232,
+            0,
+            2686
+          ],
+          [
+            3238,
+            0,
+            1380
+          ]
+        ]
+      },
+      "playSeconds": 221,
+      "verifySeconds": 7,
+      "verifiedFrom": {
+        "poll": 220930,
+        "port": true
+      },
+      "coverage": 4091,
+      "at": "2026-12-07T06:53:57.792Z"
+    },
+    {
+      "id": "count",
+      "title": "Lifeless Town: the Count without a bite",
+      "params": {
+        "heal": 4,
+        "fight": 9000
+      },
+      "policy": {
+        "healingItems": 4
+      },
+      "startFrame": 228031,
+      "endFrame": 234631,
+      "startPoll": 228003,
+      "endPoll": 234603,
+      "from": {
+        "scene": 3238,
+        "story": 53,
+        "life": 130
+      },
+      "to": {
+        "scene": 3254,
+        "story": 55,
+        "life": 150,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 6498,
+        "strikes": 8,
+        "connected": 8,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3238,
+            0,
+            746
+          ],
+          [
+            3243,
+            0,
+            2526
+          ],
+          [
+            3247,
+            0,
+            2358
+          ],
+          [
+            3254,
+            0,
+            868
+          ]
+        ]
+      },
+      "playSeconds": 64,
+      "verifySeconds": 7,
+      "verifiedFrom": {
+        "poll": 228003,
+        "port": true
+      },
+      "coverage": 4338,
+      "at": "2026-12-07T08:06:11.034Z"
+    },
+    {
+      "id": "coffin-out-56",
+      "title": "Take the coffin out through CD22 (story 56)",
+      "params": {
+        "door": "CD22",
+        "goal": 56
+      },
+      "startFrame": 234631,
+      "endFrame": 254352,
+      "startPoll": 234603,
+      "endPoll": 254324,
+      "from": {
+        "scene": 3254,
+        "story": 55,
+        "life": 150
+      },
+      "to": {
+        "scene": 3238,
+        "story": 56,
+        "life": 150,
+        "maxLife": 150
+      },
+      "score": {
+        "frames": 19627,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3254,
+            0,
+            19540
+          ],
+          [
+            3238,
+            0,
+            87
+          ]
+        ]
+      },
+      "playSeconds": 5,
+      "verifySeconds": 19,
+      "verifiedFrom": {
+        "poll": 234603,
+        "port": true
+      },
+      "coverage": 4359,
+      "at": "2026-12-07T08:18:34.658Z"
     }
   ],
   "fullChecks": [
@@ -1366,6 +1761,14 @@
       "match": true,
       "seconds": 195,
       "at": "2026-12-07T05:29:39.046Z",
+      "chainedRomState": "same"
+    },
+    {
+      "poll": 234603,
+      "frame": 234631,
+      "match": true,
+      "seconds": 225,
+      "at": "2026-12-07T08:10:12.056Z",
       "chainedRomState": "same"
     }
   ]
