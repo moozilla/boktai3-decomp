@@ -74,7 +74,7 @@
  ],
  "pilot-nidhoggr-deck-second-phase": [
   "pass",
-  "Nidhoggr HP 6609 to 2535 with part HP changes."
+  "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0045 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Nidhoggr HP 5154 at 1990 and 2535 at 3721 at full player life 320: the second-phase hits between the samples. A damage path that did nothing leaves 5154. The part-HP samples of the old version are gone, so per-part damage is no longer shown. The ledger lists no function this recipe alone credits."
  ],
  "pilot-ratatosk-first-volley": [
   "pass",
@@ -187,7 +187,7 @@
   "lane9-stop-return": "e12c735edc6b28dafa6d255b91c369f300b621d6",
   "monster-book-bestiary": "ae0725c632240070ad400a840c973c72a4ce26a6",
   "pilot-hresvelgr-central-root": "eb7d6d05a1ca1af26957eadae15231f54f134343",
-  "pilot-nidhoggr-deck-second-phase": "f4460250635115b370a7d3469a74c02543269422",
+  "pilot-nidhoggr-deck-second-phase": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
   "pilot-ratatosk-first-volley": "40c2b039401ec0edec792617fda8c62c4a851e54",
   "pilot-ratatosk-orbit-counter": "3d75df54ba32d7e0cdec93914bc375a3ee1c3a21",
   "pilot-sabata-return-to-sun": "1a3a53247b55ceb0fa6c80eddf8bd331dbf643ca",
