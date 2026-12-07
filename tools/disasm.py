@@ -31,7 +31,6 @@ IWRAM_ARM = [0x08000350, 0x08000430, 0x08000E90, 0x08001038, 0x08001120, 0x08001
 ARM_ENTRIES = [0x0824538C, 0x08245390, 0x08245394]
 # Inventory starts gbadisasm cannot take as seeds; split.py cuts them from the bytes instead
 NO_SEED = {
-    0x08244A38: "IntrSIO32: seeding it trips gbadisasm's print_disassembly assertion (addr <= nextAddr)",
     0x0822F1B8: "m4a stub that branches into SoundMainRAM's ROM copy: seeded, gbadisasm decodes that"
                 " overlay as ARM code; unseeded it still finds the stub by its caller",
 }
