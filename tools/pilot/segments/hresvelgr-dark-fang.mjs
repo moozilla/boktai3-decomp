@@ -11,7 +11,7 @@ const type = 0x081a2c3c;
 // the lookahead whenever a trial lands and nothing lands back.
 export default {
   id: 'hresvelgr-dark-fang',
-  title: 'Hresvelgr - Black Django bites',
+  title: 'Hresvelgr - defeated by Black Django',
   save: 'build/saves/0023.sav',
   rawBattery: true,
   witnesses: [{ name: 'Hresvelgr life', address: 0x020005ac, offset: 0x94, size: 2 }],
@@ -30,17 +30,19 @@ export default {
     if (!(yield* transformWhenSafe(p))) { p.endFight(false); return false; }
     p.caption('Bite only when a trial lands and nothing lands back');
     const fight = yield* lookaheadFight(p, { ...fangOptions, target: () => boss() ?? null,
-      done: () => (boss()?.life ?? 0) < start && p.observe().player?.mode !== 12,
-      effect: () => boss()?.life ?? 0, frames: 1500, horizon: 60,
+      done: () => !boss() || boss().life <= 0 || p.scene !== 3588,
+      effect: () => boss()?.life ?? 0, frames: 2000, horizon: 60,
       approach: q => { const t = boss(); return t && Math.hypot(t.x - q.position.x, t.z - q.position.z) > 300 ? toward(q.position, t) : null; } });
-    if (!fight.done) { p.endFight(false); return false; }
-    p.caption('Keep clear while Hresvelgr recovers');
-    yield* lookaheadFight(p, { target: () => null, done: () => false, frames: 120, horizon: 60 });
-    const close = boss()?.life;
-    p.endFight(Boolean(close) && close < start);
-    if (!close || close >= start) return false;
-    p.review('actor', { scene: 3588, playerLife: p.life, boss: { type, hp: close } });
-    p.review('expected', { scene: p.scene, story: p.story, playerLife: p.life,
+    p.endFight(Boolean(fight.done));
+    if (!fight.done) return false;
+    // Three bite sequences defeat it: the defeat sequence runs and the story returns
+    // Django to the trunk below (scene 3583, story 83).
+    p.caption('Hresvelgr falls');
+    if (!(yield* p.until(() => p.scene === 3583 && p.position, 1500))) return false;
+    yield* p.wait(30);
+    if (p.story !== 83) return false;
+    p.review('actor', { scene: 3583, playerLife: p.life, boss: { type, absent: true } });
+    p.review('expected', { scene: 3583, story: 83, playerLife: p.life,
       position: [p.position.x, p.position.y, p.position.z] });
     const score = p.summary();
     return score.strikes > 0 && score.connected === score.strikes && !score.healingItems &&
