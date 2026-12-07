@@ -41,11 +41,11 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 | Agreed in ordinary play | 7,837 | 66.36% |
 | Agreed, staged on both engines only | 1,125 | 9.53% |
 | Entered on the port, no agreement yet | 7 | 0.06% |
-| Never called in the ROM (8 entered on the port only) | 1,099 | 9.31% |
-| Not entered: needs real play | 962 | 8.15% |
-| Not entered: near a save | 460 | 3.90% |
-| Not entered: needs a peer or hardware | 310 | 2.62% |
-| Not entered: stageable | 10 | 0.08% |
+| Never called in the ROM (8 entered on the port only) | 1,096 | 9.28% |
+| Not entered: needs real play | 957 | 8.10% |
+| Not entered: near a save | 464 | 3.93% |
+| Not entered: needs a peer or hardware | 312 | 2.64% |
+| Not entered: stageable | 12 | 0.10% |
 | **Total** | 11,810 | 100.00% |
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |

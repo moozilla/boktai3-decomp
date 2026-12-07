@@ -38,8 +38,9 @@ Regression: `node tools/portcov/tests/port_differences_8.mjs [--wasm W] [--long]
 
 `coverage/ledger.tsv` is byte-identical to main's: no function gained or lost credit. The
 schedules change what the port's hidden sensor state is, not what the credited projection saw.
-With main's reach changes (wk-dead2, PR 1153, merged) the never-called class is 1,099 (794
-before), as expected; `dead_code.proven()`'s new checks pass.
+With main's reach changes (wk-dead2, PR 1153, and the later reach audit, merged at
+7:21) the never-called class is 1,096 (794 before; 1,099 with PR 1153 alone);
+`dead_code.proven()`'s new checks pass.
 
 ## 1. Solar schedules for every recipe
 

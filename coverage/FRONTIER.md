@@ -12,11 +12,11 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| never called | 1,099 |
-| needs real play | 990 |
-| near a save | 460 |
-| needs a peer or hardware | 310 |
-| stageable | 10 |
+| never called | 1,096 |
+| needs real play | 985 |
+| near a save | 464 |
+| needs a peer or hardware | 312 |
+| stageable | 12 |
 
 ## Port entries awaiting ROM agreement
 
@@ -59,7 +59,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_ResetPeerExchange` (08034178), `WirelessController_SetLocalInput` (080341B0), `WirelessController_ConsumePeerRefreshRequest` (08034240), `WirelessController_RebuildAvailablePeerList` (08034270).
 TSV group `needs a peer or hardware / Wireless connection controller / bank/0086 at 08033E18`.
 
-### 4. Player · 39 candidates
+### 4. Player · 38 candidates
 
 Player / Player. Near a save.
 `auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
@@ -262,15 +262,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_RestoreLocalInput` (080341B8), `WirelessController_PollInputExchange` (080341E0), `Wireless_BuildParentUniPacket` (0803559C), `Wireless_TryStartParentNiSend` (08035F5C).
 TSV group `needs a peer or hardware / Wireless connection controller / auto/lane9-rfu-cancel at 080367B4`.
 
-### 27. ChargedBurst_Create · 12 candidates
-
-Effects and presentation / Charged burst. Needs real play.
-Closest recorded recipe is `bank/0000`.
-Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary the input or state guarding the missing path.
-Entries to check include `ChargedBurst_SetState` (082334F4), `ChargedBurst_UpdateConvergingSparks` (0823350C), `ChargedBurst_EmitSpark` (082335F0), `TimedDisplay_AdvanceIntro` (08233714).
-TSV group `needs real play / Charged burst / 08233B00`.
-
-### 28. Bee · 11 candidates
+### 27. Bee · 11 candidates
 
 Monsters / Bee. Near a save.
 `auto/t77` entered `Bee_Create` on both engines with agreement through poll 732,877.
@@ -280,7 +272,7 @@ Recorded GCL procedures `1557`, `1558`, `1559`.
 Entries to check include `Bee_ResetIdleAnimation` (080921B0), `Bee_ReturnToPlayerWhenStopped` (08092814), `Bee_StartMoveToBody` (080929A4), `Bee_ResetRoute` (08092BD4).
 TSV group `near a save / Bee / E131`.
 
-### 29. Ghoul · 11 candidates
+### 28. Ghoul · 11 candidates
 
 Monsters / Ghoul. Near a save.
 `auto/pilot-white-forest-side-door` entered `Ghoul_Create` on both engines with agreement through poll 1,518.
@@ -290,7 +282,7 @@ Recorded GCL procedures `1496`, `1497`, `1498`, `1499`, `1500`.
 Entries to check include `Ghoul_UpdateDeathAnimation` (08086AFC), `Ghoul_UpdateDisplacementRecovery` (08089168), `Ghoul_UpdateDiscThrow` (08089340), `Ghoul_ResumeDelayedChase` (080898FC).
 TSV group `near a save / Ghoul / 05A5`.
 
-### 30. Golem · 11 candidates
+### 29. Golem · 11 candidates
 
 Monsters / Golem. Near a save.
 `auto/t77` entered `Golem_Create` on both engines with agreement through poll 732,877.
@@ -300,7 +292,7 @@ Recorded GCL procedures `1506`, `1507`, `1508`, `9737`.
 Entries to check include `Golem_ResetCombatState` (080C4F9C), `Golem_ClearControlFlag` (080C515C), `Golem_UpdateRevivalReturn` (080C5F60), `Golem_UpdateRevival` (080C6010).
 TSV group `near a save / Golem / 98EC`.
 
-### 31. RFU SDK 1024 · 11 candidates
+### 30. RFU SDK 1024 · 11 candidates
 
 Libraries / RFU SDK 1024. Needs a peer or hardware.
 Closest recorded recipe is `auto/lane9-rfu-cancel`.
@@ -308,7 +300,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `STWI_send_DataRxREQ` (082444EC), `rfu_REQ_recvData` (0824780C), `rfu_CB_recvData` (0824784C), `rfu_STC_PARENT_analyzeRecvPacket` (08247938).
 TSV group `needs a peer or hardware / RFU SDK 1024 / auto/lane9-rfu-cancel at 08034A2C`.
 
-### 32. ActionFlashBurst_Create · 11 candidates
+### 31. ActionFlashBurst_Create · 11 candidates
 
 Effects and presentation / Action flash. Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -316,7 +308,7 @@ Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary 
 Entries to check include `ActionFlashBurst_RemoveGlowSprite` (0823669C), `ActionFlashBurst_InitGlowSprite` (082366A8), `TimedSprite_UpdateFrames` (0823674C), `ActionFlashBurst_UpdateGlowRise` (08236790).
 TSV group `needs real play / Action flash / 08236AD0`.
 
-### 33. Link session · 11 candidates
+### 32. Link session · 11 candidates
 
 Link and wireless / Link session. Needs real play.
 Closest recorded recipe is `staged/1745`.
@@ -324,7 +316,7 @@ Replay the nearest reached call site `ScriptPanel_WaitForSelectionData` and vary
 Entries to check include `LinkSession_WaitForCompletionFlag` (0810B6DC), `LinkSession_EnterCompletedState` (0810B704), `LinkSelection_UpdateParticipantScores` (0810BBD4), `LinkSession_ClearParticipantCounters` (08138184).
 TSV group `needs real play / Link session / staged/1745 at 08109E98`.
 
-### 34. Hud · 10 candidates
+### 33. Hud · 10 candidates
 
 Menus, HUD and dialogue / HUD. Near a save.
 `auto/pilot-vanargand-first-break` entered `Hud_Create` on both engines with agreement through poll 1,496.
@@ -334,7 +326,7 @@ Recorded GCL procedures `1268`, `1271`, `1273`, `6338`.
 Entries to check include `SceneHud_RefreshActionKeyframes` (081785F4), `SceneHud_DrawSlotMarkers` (081786A0), `SceneHud_DrawSlotMeter` (0817871C), `SceneHud_RefreshGameplayDisplay` (08178820).
 TSV group `near a save / HUD / CC28`.
 
-### 35. Ivy · 10 candidates
+### 34. Ivy · 10 candidates
 
 Monsters / Ivy. Near a save.
 `auto/t77` entered `Ivy_Create` on both engines with agreement through poll 732,877.
@@ -344,7 +336,7 @@ Recorded GCL procedures `1588`.
 Entries to check include `Ivy_OnSecondaryContact` (080ED39C), `Ivy_BeginRelease` (080EDEA8), `Ivy_UpdateRestartFlags` (080EE148), `Ivy_WaitForHold` (080EFEA0).
 TSV group `near a save / Ivy / 1744`.
 
-### 36. Nidhoggr · 10 candidates
+### 35. Nidhoggr · 10 candidates
 
 Effects and presentation / Large scene animation controller (tentative). Near a save.
 `auto/nidhoggr-4906-middle-cannon` entered `Nidhoggr_Create` on both engines with agreement through poll 1,778.
@@ -354,7 +346,7 @@ Recorded GCL procedures `4909`, `6421`.
 Entries to check include `Nidhoggr_UpdatePartAnimation1E` (08192C18), `Nidhoggr_UpdatePartAnimation1F` (08192CA4), `Nidhoggr_UpdatePartAnimation26` (08193078), `Nidhoggr_UpdatePartAnimation28` (08193104).
 TSV group `near a save / Large scene animation controller (tentative) / B06E`.
 
-### 37. Mummy · 10 candidates
+### 36. Mummy · 10 candidates
 
 Monsters / Mummy. Near a save.
 `auto/reachability-vorn-hidden-recovery` entered `Mummy_Create` on both engines with agreement through poll 4,287.
@@ -364,7 +356,7 @@ Recorded GCL procedures `1502`, `1503`, `1504`.
 Entries to check include `Mummy_OnUnusedState` (080D0EB8), `Mummy_UpdateDeath` (080D211C), `Mummy_ResumeRouteAfterRecovery` (080D2194), `Mummy_UpdateDisplacementRecovery` (080D2584).
 TSV group `near a save / Mummy / 6913`.
 
-### 38. Link effect · 10 candidates
+### 37. Link effect · 10 candidates
 
 Effects and presentation / Link effect. Needs real play.
 Closest recorded recipe is `auto/b26`.
@@ -372,7 +364,7 @@ Replay the nearest reached call site `PileDriver_InitScheduledAction` and vary t
 Entries to check include `DirectionalActor_GetForwardPosition` (0819AAF4), `SceneOrbitHazard_SetState` (0819AB64), `SceneOrbitHazard_TransitionIfComplete` (0819AB78), `SceneOrbitHazard_UpdateOrbit` (0819AB90).
 TSV group `needs real play / Link effect / auto/b26 at 080592F4`.
 
-### 39. Linked effect · 10 candidates
+### 38. Linked effect · 10 candidates
 
 Effects and presentation / Linked effect. Needs real play.
 Closest recorded recipe is `bank/0021`.
@@ -380,10 +372,17 @@ Replay the nearest reached call site `Armor_DispatchBehaviorUpdate` and vary the
 Entries to check include `ActorEffect_OrientFromPositions` (0812A558), `LinkedEffect_ApplyVariant` (0812A60C), `ActorEffect_InitColliders` (0812A660), `LargeEffectPool_AllocateSlot` (0812B084).
 TSV group `needs real play / Linked effect / bank/0021 at 08186BF8`.
 
-### 40. Projectile task · 10 candidates
+### 39. Projectile task · 10 candidates
 
 Effects and presentation / Projectile task. Needs real play.
 Closest recorded recipe is `bank/0023`.
 Replay the nearest reached call site `TimedEffect_SpawnProjectile` and vary the input or state guarding the missing path.
 Entries to check include `ProjectileTask_StartDirectionalAnimation` (081D85F8), `ProjectileTask_StepTimedSequence` (081D873C), `ProjectileTask_StartTimedImpact` (081D8B98), `ProjectileTask_UpdateGrowingImpact` (081D8CF0).
 TSV group `needs real play / Projectile task / bank/0023 at 081DA810`.
+
+### 40. SpriteNotice_Create · 10 candidates
+
+Effects and presentation / Scene scheduled effect. Needs real play.
+Trace the first missing state or caller and record the input that selects it.
+Entries to check include `SceneScheduledEffect_Shutdown` (08122DF0), `SequencedSprite_StepAnimation` (08122DF4), `SceneAnimatedEffect_ReleaseEntry` (08122F38), `SpriteNotice_AllocateSlot` (08122F78).
+TSV group `needs real play / Scene scheduled effect / 08122FC4`.
