@@ -26,10 +26,14 @@ class LandPins(unittest.TestCase):
     def test_removing_pins_elsewhere_adds_none(self):
         self.assertEqual(land.added_concessions(KEPT + DRAFT, "int G(void) { return 0; }\n" + DRAFT), (0, 0))
 
-    def test_an_empty_do_while_counts_as_a_barrier(self):
+    def test_an_empty_or_grouping_do_while_counts_as_a_barrier(self):
         loop = "int F(void) { do {\n    } while (0);\n    return 0; }\n"
         self.assertEqual(land.added_concessions(DRAFT, loop), (0, 1))
-        self.assertEqual(land.added_concessions(DRAFT, "int F(void) { do { g(); } while (0); return 0; }\n"), (0, 0))
+        # one with a body but no break or continue only groups statements: the scored grouping-loop
+        self.assertEqual(land.added_concessions(DRAFT, "int F(void) { do { g(); } while (0); return 0; }\n"), (0, 1))
+        # one a break leaves early is a structured exit: a once-loop warning, not a concession
+        self.assertEqual(land.added_concessions(
+            DRAFT, "int F(void) { do { if (g()) break; h(); } while (0); return 0; }\n"), (0, 0))
 
     def test_debug_nop_counts_as_a_barrier(self):
         self.assertEqual(land.added_concessions(DRAFT, "int F(void) { DEBUG_NOP(); return 0; }\n"), (0, 1))

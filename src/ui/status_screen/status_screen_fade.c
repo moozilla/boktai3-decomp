@@ -1,4 +1,3 @@
-#include "engine/video/palette_channel.h"
 #include "ui/status_screen/status_screen.h"
 #include "engine/engine.h"
 #include "ui/status_screen/numeric_overlay.h"
@@ -9,27 +8,17 @@
 void StatusScreen_FadeAndExit(struct StatusScreen *p)
 {
     int factor = 32 - p->timer;
-    int bank, i;
-    int blueMask;
-    u16 *buffer;
+    int bank = 0;
+    u16 *buffer = p->buffer;
 
-    bank = 0;
-    buffer = p->buffer;
-    blueMask = 0x7C00;
     for (; bank < 2; bank++) {
+        int i;
         for (i = 0; i < 16; i++) {
-            int entry = bank * 16 + i;
-            int color = buffer[entry];
-            int r, g, b;
-            int red, green, blue;
-
-            PALETTE_EXTRACT_CHANNEL(red, color, 0x001F);
-            r = (red * factor) & 0x7C0;
-            PALETTE_EXTRACT_CHANNEL(green, color, 0x03E0);
-            g = (green * factor) & 0xF800;
-            PALETTE_EXTRACT_CHANNEL(blue, color, blueMask);
-            b = (blue * factor) & 0x1F0000;
-            buffer[entry] = (r | g | b) >> 6;
+            u16 *entry = &buffer[bank * 16 + i];
+            int r = ((*entry & 0x1F) * factor) & 0x7C0;
+            int g = ((*entry & 0x3E0) * factor) & 0xF800;
+            int b = ((*entry & 0x7C00) * factor) & 0x1F0000;
+            *entry = (r | g | b) >> 6;
         }
     }
 
