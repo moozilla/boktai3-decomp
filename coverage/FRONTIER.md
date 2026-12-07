@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,869 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
+2,867 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (8; [dead_code.py](../tools/portcov/dead_code.py)).
 33 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -14,23 +14,29 @@ An empty caller or creator indicates missing static evidence.
 |---|---:|
 | never called | 1,096 |
 | needs real play | 985 |
-| near a save | 464 |
+| near a save | 462 |
 | needs a peer or hardware | 312 |
 | stageable | 12 |
 
 ## Port entries awaiting ROM agreement
 
-7 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+30 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
 |---|---|---:|---|
+| Menus, HUD and dialogue | Inventory action transitions | 4 | `auto/reachability-accessory-shop-transactions` (3) |
+| Effects and presentation | Following sprite effect | 3 | `auto/reachability-coffin-bike-spread` (2) |
+| Bosses | Ratatosk | 2 | `auto/reachability-dark-castle-purification-orb` (1) |
+| Effects and presentation | Projectile effect | 2 | `auto/reachability-coffin-bike-fairy-tail` (2) |
 | Libraries | SIIRTC | 2 | `auto/lane9-rtc-fault-absent` (2) |
-| Menus, HUD and dialogue | Modifier selection and stat previews (tentative) | 1 | `auto/bank0000-modifier-exit` (1) |
-| Monsters | Ivy | 1 | `actor/DB8D` (1) |
-| Scene actors and NPCs | Scene actor reaction | 1 | `actor/0AC7` (1) |
-| Scene actors and NPCs | Scripted message actor 08612344 (tentative) | 1 | `actor/C281` (1) |
-| Scene actors and NPCs | State actor kind 086121C4 (tentative) | 1 | `actor/C281` (1) |
+| Menus, HUD and dialogue | Inventory values and display | 2 | `auto/reachability-accessory-shop-transactions` (1) |
+| Player | Player clone | 2 | `auto/reachability-dark-castle-purification-orb` (2) |
+| Bosses | Hresvelgr | 1 | `auto/reachability-hresvelgr-collider-contact` (1) |
+| Effects and presentation | Ability scatter | 1 | `auto/reachability-coffin-bike-mine` (1) |
+| Effects and presentation | Projectile mote | 1 | `auto/reachability-coffin-bike-fairy-tail` (1) |
+| Effects and presentation | Sprite projectile | 1 | `auto/reachability-dark-castle-purification-orb` (1) |
+| Menus, HUD and dialogue | Inventory transactions and catalogs | 1 | `auto/reachability-accessory-shop-transactions` (1) |
 
 ## Highest-yield groups
 
@@ -285,7 +291,7 @@ TSV group `near a save / Ghoul / 05A5`.
 ### 29. Golem · 11 candidates
 
 Monsters / Golem. Near a save.
-`auto/t77` entered `Golem_Create` on both engines with agreement through poll 732,877.
+`auto/pilot-continuous` entered `Golem_Create` on both engines with agreement through poll 374,417.
 Start with `auto/b26` and reach scene 3373 (Clay Golem first-appearance room). Route `3373`.
 Trigger `Golem` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1506`, `1507`, `1508`, `9737`.
@@ -329,7 +335,7 @@ TSV group `near a save / HUD / CC28`.
 ### 34. Ivy · 10 candidates
 
 Monsters / Ivy. Near a save.
-`auto/t77` entered `Ivy_Create` on both engines with agreement through poll 732,877.
+`auto/pilot-continuous` entered `Ivy_Create` on both engines with agreement through poll 374,417.
 Start with `auto/b26` and reach scene 3377 (Ivy tutorial passage). Route `3377`.
 Trigger `Ivy` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1588`.
@@ -349,7 +355,7 @@ TSV group `near a save / Large scene animation controller (tentative) / B06E`.
 ### 36. Mummy · 10 candidates
 
 Monsters / Mummy. Near a save.
-`auto/reachability-vorn-hidden-recovery` entered `Mummy_Create` on both engines with agreement through poll 4,287.
+`auto/reachability-coffin-trap-bounce` entered `Mummy_Create` on both engines with agreement through poll 9,595.
 Start with `bank/0031` and reach scene 4017. Route `4017`.
 Trigger `Mummy` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1502`, `1503`, `1504`.
