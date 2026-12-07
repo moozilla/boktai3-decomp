@@ -237,7 +237,6 @@ include/engine/shared/modifier_list.h,include/scene/actor/modifier_list.h,"share
 include/engine/shared/monster_particle_random.h,include/engine/math/monster_particle_random.h,"owned by src/engine/math; included from bosses,effects,link,monsters,npc,objects,player,scene,ui",,
 include/engine/shared/movement_curve.h,include/engine/math/movement_curve.h,"owned by src/engine/math; included from monsters,scene",,
 include/engine/shared/moving_particle_pool.h,include/effects/particles/moving_particle_pool.h,owned by src/effects/particles,,
-include/engine/shared/palette_channel.h,include/engine/video/palette_channel.h,"owned by src/engine/video; included from effects,ui",,
 include/engine/shared/palette_pulse.h,include/engine/video/palette_pulse.h,"owned by src/engine/video; included from link,system,ui",,
 include/engine/shared/palette_resource.h,include/engine/video/palette_resource.h,"owned by src/engine/video; included from bosses,effects,link",,
 include/engine/shared/particle_effect_state.h,include/effects/particles/particle_effect_state.h,owned by src/effects/particles,,
