@@ -426,26 +426,52 @@ class ScriptRowTests(unittest.TestCase):
             dead_code.unused_script_rows(self.rom())
 
 
-class LinkSplitTests(unittest.TestCase):
-    """wk-dead4: the link class is split at reviewed partner gates; EEPROM and RTC are not link."""
+def split_graph(edges, extra=()):
+    """(graph, names) of a SimpleNamespace graph over the reviewed lists' names plus extra."""
+    from types import SimpleNamespace
+    every = list(reach.LINK_HARDWARE_SEEDS) + list(reach.LINK_PARTNER_GATES) \
+        + [n for pair in reach.LINK_GUARDED_CALLS for n in pair] + list(extra) \
+        + [n for a, out in edges.items() for n in (a, *out)]
+    names = {}
+    for n in every:
+        names.setdefault(n, 0x100 + len(names))
+    graph = SimpleNamespace(edges={names[a]: {names[b]: kind for b, kind in out.items()} for a, out in edges.items()},
+                            names={a: n for n, a in names.items()})
+    return graph, names
 
-    def split(self, edges):
-        from types import SimpleNamespace
-        names = {n: 0x100 + i for i, n in enumerate(reach.LINK_HARDWARE_SEEDS + reach.LINK_PARTNER_GATES
-                                                   + ('A', 'B', 'C', 'rfu_CB_x'))}
-        graph = SimpleNamespace(edges={names[a]: {names[b]: kind for b, kind in out.items()}
-                                       for a, out in edges.items()},
-                                names={a: n for n, a in names.items()})
-        result = {names[n]: (reach.LINK, '') for n in ('A', 'B', 'C', 'rfu_CB_x')}
+
+class LinkSplitTests(unittest.TestCase):
+    """The link class's per-function estimate (wk-dead4, wk-fix5b); EEPROM and RTC are not link."""
+
+    def split(self, edges, members=('A', 'B', 'C', 'rfu_CB_x')):
+        graph, names = split_graph(edges, members)
+        result = {names[n]: (reach.LINK, '') for n in members}
         split = reach.link_split(graph, result, names)
-        return {n: split[names[n]] for n in ('A', 'B', 'C', 'rfu_CB_x')}
+        return {n: split[names[n]] for n in members}
 
     def test_a_gate_stops_the_search(self):
-        seed, gate = reach.LINK_HARDWARE_SEEDS[0], reach.LINK_PARTNER_GATES[0]
+        seed, gate = next(iter(reach.LINK_HARDWARE_SEEDS)), next(iter(reach.LINK_PARTNER_GATES))
         out = self.split({seed: {'A': 'call', gate: 'call', 'rfu_CB_x': 'load'}, gate: {'B': 'call'},
                           'A': {'C': 'load'}})
-        self.assertEqual(out, {'A': reach.LINK_HARDWARE, 'rfu_CB_x': reach.LINK_HARDWARE,
-                               'B': reach.LINK_PARTNER, 'C': reach.LINK_PARTNER})
+        self.assertEqual({n: side for n, (side, _) in out.items()},
+                         {'A': reach.LINK_ADAPTER, 'rfu_CB_x': reach.LINK_ADAPTER,
+                          'B': reach.LINK_PARTNER, 'C': reach.LINK_PARTNER})
+        self.assertEqual(out['A'][1], f'from seed {seed}')
+        self.assertEqual(out['C'][1], 'no direct-call path from a seed')
+
+    def test_a_guarded_call_is_not_followed_but_another_path_is(self):
+        (caller, callee), why = next(iter(reach.LINK_GUARDED_CALLS.items()))
+        seed = 'RfuManager_Update'
+        out = self.split({seed: {caller: 'call'}, caller: {callee: 'call'}}, (callee,))
+        self.assertEqual(out[callee], (reach.LINK_PARTNER, f'guarded call from {caller}: {why}'))
+        out = self.split({seed: {caller: 'call', 'A': 'call'}, caller: {callee: 'call'}, 'A': {callee: 'call'}},
+                         (callee,))
+        self.assertEqual(out[callee][0], reach.LINK_ADAPTER)
+
+    def test_every_list_entry_has_a_reason(self):
+        for table in (reach.LINK_HARDWARE_SEEDS, reach.LINK_PARTNER_GATES, reach.LINK_GUARDED_CALLS):
+            for key, why in table.items():
+                self.assertTrue(why.strip(), key)
 
     def test_an_unknown_seed_fails(self):
         from types import SimpleNamespace
@@ -457,6 +483,141 @@ class LinkSplitTests(unittest.TestCase):
         self.assertFalse(reach.is_link(rebuild.Function('Eeprom_ReadBlock', 'Save', 'EEPROM SDK V124', True, True)))
         self.assertFalse(reach.is_link(rebuild.Function('SIIRTC_Probe', 'Clock', 'RTC', True, True)))
         self.assertTrue(reach.is_link(rebuild.Function('rfu_REQ_reset', 'Libraries', 'RFU SDK 1024', True, True)))
+
+
+# The call paths notes/audit5_2026-12-07.md section 3 names, as they are in the matched C and the
+# ROM graph (each edge checked against reach.Graph on 2026-12-07, notes/audit5-reach_2026-12-07.md;
+# the seed hop RfuManager_StartConnect -> rfu_REQ_startSearchChild stands in for the search path).
+AUDIT_EDGES = {
+    'RfuManager_Update': {'RfuManager_DropFailingTargets': 'call', 'RfuManager_UpdateChildAdmissions': 'call',
+                          'RfuManager_CheckChildNameSend': 'call'},
+    'RfuManager_DropFailingTargets': {'rfu_changeSendTarget': 'call', 'rfu_NI_stopReceivingData': 'call'},
+    'RfuManager_UpdateChildAdmissions': {'RfuManager_DisconnectAndWait': 'call'},
+    'RfuManager_CheckChildNameSend': {'RfuManager_RequestMscCycleCompletion': 'call',
+                                      'RfuManager_DisconnectAndWait': 'call'},
+    'RfuManager_DisconnectAndWait': {'rfu_REQ_disconnect': 'call'},
+    'RfuManager_StartConnect': {'rfu_REQ_startSearchChild': 'call'},
+    'rfu_REQ_startSearchChild': {'rfu_CB_defaultCallback': 'load'},
+    'rfu_CB_defaultCallback': {'rfu_STC_removeLinkData': 'call'},
+    'Wireless_ResetAfterError': {'RfuManager_Stop': 'call'},
+    'RfuManager_Stop': {'RfuManager_DisconnectAndWait': 'call'},
+    'Wireless_StartChildSearch': {'rfu_setRecvBuffer': 'call'},
+    'Wireless_SelectParentFromInput': {'WirelessController_RebuildAvailablePeerList': 'call'},
+    'WirelessController_StartConfiguredLink': {'RfuManager_StartConfiguration': 'call'},
+    'Wireless_RequestAdapterStop': {'RfuManager_RequestStopMode': 'call'},
+}
+AUDIT_PARTNER = ('rfu_changeSendTarget', 'rfu_NI_stopReceivingData', 'RfuManager_DisconnectAndWait',
+                 'rfu_REQ_disconnect', 'RfuManager_RequestMscCycleCompletion', 'rfu_STC_removeLinkData')
+AUDIT_ADAPTER = ('rfu_setRecvBuffer', 'WirelessController_RebuildAvailablePeerList',
+                 'WirelessController_StartConfiguredLink', 'RfuManager_StartConfiguration',
+                 'Wireless_RequestAdapterStop', 'Wireless_ResetAfterError')
+
+
+class AuditFiveLinkTests(unittest.TestCase):
+    """One test per function the audit named: each comes out on the side the matched C says."""
+
+    def side(self, name):
+        members = AUDIT_PARTNER + AUDIT_ADAPTER
+        graph, names = split_graph(AUDIT_EDGES, members)
+        result = {names[n]: (reach.LINK, '') for n in members}
+        return reach.link_split(graph, result, names)[names[name]]
+
+
+def _audit_test(name, side):
+    def test(self):
+        got, why = self.side(name)
+        self.assertEqual(got, side, why)
+        self.assertTrue(why)
+    return test
+
+
+for _name in AUDIT_PARTNER:
+    setattr(AuditFiveLinkTests, f'test_partner_{_name}', _audit_test(_name, reach.LINK_PARTNER))
+for _name in AUDIT_ADAPTER:
+    setattr(AuditFiveLinkTests, f'test_adapter_{_name}', _audit_test(_name, reach.LINK_ADAPTER))
+
+
+VIA_CODE = """\
+\tthumb_func_start Entry
+Entry: @ 0x08000000
+\tbl Middle
+\tpop {pc}
+
+\tthumb_func_start Middle
+Middle: @ 0x08000010
+\tbl Leaf
+\tpop {pc}
+
+\tthumb_func_start Leaf
+Leaf: @ 0x08000020
+\tbx lr
+"""
+
+
+class ClassTests(unittest.TestCase):
+    """wk-fix5b: the port-replaced class and the link-caller-only class."""
+
+    def classify(self, middle, category='Effects', replaced=None, leaf='Leaf'):
+        functions = {ROM: function('Entry'), ROM + 0x10: function(middle, category), ROM + 0x20: function(leaf)}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(VIA_CODE)
+            graph = reach.Graph(functions, code_path=path, rom=bytes(0x200), code_end=CODE_END, single=set(functions))
+        rows = {a: {'rom_agreement_kind': 'none'} for a in functions}
+        result = reach.classify(functions, graph, rows, {}, replaced=replaced)
+        return result[ROM + 0x10], result[ROM + 0x20]
+
+    def test_a_port_hw_definition_and_what_only_it_calls_are_replaced(self):
+        middle, leaf = self.classify('Eeprom_ReadBlock', replaced={ROM + 0x10: 'port/hw/cartridge.c'})
+        self.assertEqual(middle, (reach.REPLACED, 'port/hw/cartridge.c defines it'))
+        self.assertEqual(leaf[0], reach.REPLACED)
+        self.assertIn('only through a port stand-in', leaf[1])
+
+    def test_a_replaced_dispatcher_outside_port_hw_keeps_its_callees(self):
+        middle, leaf = self.classify('Callback_InvokeActor', replaced={ROM + 0x10: 'port/core/callback.c'})
+        self.assertEqual(middle[0], reach.REPLACED)
+        self.assertEqual(leaf[0], 'code-reachable')
+
+    def _via_link(self, caller, leaf):
+        middle, out = self.classify(caller, 'Link and wireless', leaf=leaf)
+        self.assertEqual(middle[0], reach.LINK)
+        self.assertEqual(out[0], reach.VIA_LINK)
+        self.assertIn(caller, out[1])
+
+    # The four ordinary functions the audit named, each with its one link caller (2026-12-07 run).
+    def test_message_window_is_created(self):
+        self._via_link('ScriptPanel_OpenTextWindow', 'MessageWindow_IsCreated')
+
+    def test_text_window_manager_destroy_all_windows(self):
+        self._via_link('WirelessStatusMenu_InitDisplay', 'TextWindowManager_DestroyAllWindows')
+
+    def test_clock_panel_capture_time(self):
+        self._via_link('SceneMenu_UpdateRecords', 'ClockPanel_CaptureTime')
+
+    def test_count_try_queue_command(self):
+        self._via_link('WirelessGameItems_PublishPendingEffects', 'Count_TryQueueCommand')
+
+    def test_port_replaced_reads_port_units_and_skips_statics(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'port/hw').mkdir(parents=True)
+            (root / 'port/build_game.py').write_text("PORT_UNITS = {\n    'port/hw/cartridge.c': False,\n}\n")
+            (root / 'port/hw/cartridge.c').write_text(
+                'static void Eeprom_Helper(void) { }\n'
+                'uint16_t Eeprom_ReadBlock(uint16_t address,\n                         uint16_t *data)\n{\n}\n'
+                'uint16_t Eeprom_VerifyBlock(uint16_t a, const uint16_t *d);\n')
+            functions = {ROM: function('Eeprom_ReadBlock'), ROM + 4: function('Eeprom_Helper'),
+                         ROM + 8: function('Eeprom_VerifyBlock')}
+            self.assertEqual(reach.port_replaced(functions, root=root), {ROM: 'port/hw/cartridge.c'})
+
+    def test_the_real_port_replaces_the_eeprom_driver(self):
+        names = ('Eeprom_SetCapacity', 'Eeprom_ReadBlock', 'Eeprom_WriteBlock', 'Eeprom_VerifyBlock',
+                 'Eeprom_WriteBlockWithFullDelay')
+        functions = {ROM + 4 * i: function(n) for i, n in enumerate(names)}
+        root = Path(__file__).resolve().parents[2]
+        replaced = reach.port_replaced(functions, root=root)
+        self.assertEqual({functions[a].name for a in replaced}, set(names))
+        self.assertEqual(set(replaced.values()), {'port/hw/cartridge.c'})
 
 
 if __name__ == '__main__':
