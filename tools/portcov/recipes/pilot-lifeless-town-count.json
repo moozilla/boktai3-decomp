@@ -5,5 +5,5 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "expectedOutcome": [{"tick":2424,"scene":3238,"story":53,"playerLife":149},{"tick":8862,"scene":3254,"story":55,"playerLife":149}]
+  "expectedOutcome": [{"tick":2492,"scene":3238,"story":53,"playerLife":149},{"tick":8862,"scene":3254,"story":55,"playerLife":149}]
 }

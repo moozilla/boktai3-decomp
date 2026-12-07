@@ -5,6 +5,6 @@
   "time": "2025-11-13T12:00:00Z",
   "initialSolar": 232,
   "solar": [],
-  "outcome": {"observer":"portcov-v3","samples":[{"tick":2452,"scene":4017,"playerLife":240,"boss":{"type":2147483656,"hp":1230}},{"tick":5676,"scene":4017,"playerLife":240,"boss":{"type":2147483656,"absent":true}}]},
+  "outcome": {"observer":"portcov-v3","samples":[{"tick":2475,"scene":4017,"playerLife":240,"boss":{"type":2147483656,"hp":1230}},{"tick":5676,"scene":4017,"playerLife":240,"boss":{"type":2147483656,"absent":true}}]},
   "expectedOutcome": [{"tick":1260,"scene":4006,"story":101,"playerLife":240},{"tick":5676,"scene":4017,"story":103,"playerLife":240}]
 }
