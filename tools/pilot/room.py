@@ -223,6 +223,22 @@ def analyze(scene, story=None):
                                 "placed": a.get("variant"), "when": ln[2], "active": active(ln[2], story), "proc": name,
                                 "note": "numbered object: seals the box until its count (usually the room's enemy count) is met",
                                 "actions": []})
+    for name, ln, m in calls(procs, r"place_scene_object_at_box_default\((.*)\)"):
+        a = kwargs(m.group(1))
+        rep["shutters"].append({"id": a.get("id"), "box": "CD" + a.get("box", "")[-2:].upper(), "type": "key door",
+                                "placed": "locked", "when": ln[2], "active": active(ln[2], story), "proc": name,
+                                "note": f"lock bit r708[0x62] bit {a.get('id')} (tools/autopilot/lib/locks.js); "
+                                        "opened with A at the door holding its key", "actions": []})
+    # Timed challenges: proc 1221 shows "Open the treasure chest!" and proc 1229 starts a
+    # CountdownTimer from r708[0xd4] (frames).
+    for name, ln, m in calls(procs, r"proc_1221\(|proc_1229\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
+        rep.setdefault("timers", []).append({"proc": name, "line": ln[1], "when": ln[2]})
+    # Items: chests and floor items the scripts place, with what picking one up runs.
+    for name, ln, m in calls(procs, r"\b(place_item|floor_item)\((.*)\)"):
+        a = kwargs(m.group(2))
+        rep.setdefault("items", []).append({"kind": "chest" if m.group(1) == "place_item" else "floor",
+                                            "item": num(a.get("item")), "at": [num(a.get("x")), num(a.get("z"))],
+                                            "runs": a.get("proc"), "when": ln[2], "active": active(ln[2], story)})
     by_id = {}
     for s in rep["shutters"]:
         if s["id"]:
@@ -387,6 +403,11 @@ def show(rep):
     for v in rep["story_values"]:
         out.append(f"story: " + (f"sets {v['sets']} (proc {v['proc']}, cutscene {v['cutscene']}: {v['text']})" if "sets" in v
                                  else f"tests {v['tests']} (proc {v['proc']}: {v['test']})"))
+    for t in rep.get("timers", []):
+        out.append(f"timed challenge ({t['proc']}): {t['line']}")
+    for it in rep.get("items", []):
+        if it["active"]:
+            out.append(f"item: {it['kind']} item {it['item']} at {it['at']}" + (f" runs {it['runs']}" if it["runs"] else "") + (f" when {' and '.join(it['when'])}" if it["when"] else ""))
     for h in rep["hints"]:
         out.append(f"hint {h['text']}: {h['line']}")
     return "\n".join(out)
