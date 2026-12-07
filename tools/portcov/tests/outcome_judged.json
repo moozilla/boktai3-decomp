@@ -293,10 +293,10 @@
    "verdict": "pass"
   },
   "reachability-pause-accessory-transactions": {
-   "blob": "a9d14243db87e9593e4125b5195ecce4fdadbad9",
-   "content": "e82bb1dbfb7ff20ba173d06d7bc3fb00e38aaa3912908039b34fdd25b14e49e9",
-   "reason": "Accessory page and selection, then a walk; the move, sort and discard results are not checked.",
-   "verdict": "weak"
+   "blob": "1e47345a4f4026e6f200c0e4a966136356520909",
+   "content": "38dc07094dc41baff3b0dea2f3531219187b118ff22d147b11051fa0c074040c",
+   "reason": "Re-review 4 2026-12-07 (wk-rereview4): Outcome now accessory-slots-v1 (the sixteen accessory bag slots, GameState 0x160). 1399: 9,25,36,46,13,0,1,44,18,4,7,3,31,5,34,-1. 2500: slots 0 and 1 exchanged (25,9,...), the Move. 3244: 0,-1,3,4,5,7,9,13,18,25,31,34,36,44,46,-1, i.e. the bag sorted ascending and then accessory 1 (sorted into slot 1) discarded, leaving -1. A no-op Move keeps 9,25 at 2500, a no-op Sort keeps the original order and a no-op Discard keeps the 1. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
   },
   "reachability-ratatosk-first-threshold": {
    "blob": "0533ac09a2aca0f5e79eb832d771659e07aa9404",
