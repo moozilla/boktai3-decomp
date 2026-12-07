@@ -229,6 +229,14 @@ def analyze(scene, story=None):
                                 "placed": "locked", "when": ln[2], "active": active(ln[2], story), "proc": name,
                                 "note": f"lock bit r708[0x62] bit {a.get('id')} (tools/autopilot/lib/locks.js); "
                                         "opened with A at the door holding its key", "actions": []})
+    # Floor traps (proc 1079 -> 1080: FloorTrap at the cell, runs its script when stepped on;
+    # a script that calls door_transition_* drops Django to another scene).
+    for name, ln, m in calls(procs, r"proc_1079\((\w+), (\d+), (\d+), \w+, (\w+)"):
+        x, z, script = int(m.group(2)), int(m.group(3)), m.group(4)
+        drops = [l[1] for l in procs.get(script, {"lines": []})["lines"] if "door_transition" in l[1]]
+        rep.setdefault("floor_traps", []).append({"cell": [x // 256, z // 256], "runs": script,
+                                                  "drops_to": drops[0] if drops else None, "when": ln[2],
+                                                  "active": active(ln[2], story)})
     # Timed challenges: proc 1221 shows "Open the treasure chest!" and proc 1229 starts a
     # CountdownTimer from r708[0xd4] (frames).
     for name, ln, m in calls(procs, r"proc_1221\(|proc_1229\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
@@ -403,6 +411,9 @@ def show(rep):
     for v in rep["story_values"]:
         out.append(f"story: " + (f"sets {v['sets']} (proc {v['proc']}, cutscene {v['cutscene']}: {v['text']})" if "sets" in v
                                  else f"tests {v['tests']} (proc {v['proc']}: {v['test']})"))
+    for t in rep.get("floor_traps", []):
+        if t["active"]:
+            out.append(f"floor trap cell {t['cell']}: runs {t['runs']}" + (f", drops: {t['drops_to']}" if t["drops_to"] else ""))
     for t in rep.get("timers", []):
         out.append(f"timed challenge ({t['proc']}): {t['line']}")
     for it in rep.get("items", []):
