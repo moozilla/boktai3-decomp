@@ -1,11 +1,13 @@
 {
   "save": {"checkpoint": "0017", "sha256": "89c2e62a7a6ee1f3c24b88d97284d971d619b06970040b6a22a3b42ba59c1036"},
-  "time": "2025-11-16T12:00:00Z",
+  "time": "2025-11-15T23:59:10Z",
+  "clock": "running",
   "initialSolar": 232,
   "keyRuns": [
     [0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 355],
     [512, 2], [0, 48], [1, 2], [0, 209], [96, 96], [32, 12], [96, 6], [64, 2], [0, 12],
-    [1, 2], [0, 80]
+    [1, 2], [0, 80], [1, 2], [0, 60], [1, 2], [0, 60], [1, 2], [0, 800], [1, 2], [0, 80],
+    [1, 2], [0, 60], [1, 2], [0, 60], [1, 2], [0, 60], [1, 2], [0, 60], [1, 2], [0, 60]
   ],
   "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
   "expectedOutcome": [
@@ -13,9 +15,14 @@
     {"tick": 1862, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [2164, 256, 1152]},
     {"tick": 2214, "scene": 2537, "story": 64, "life": 49, "presence": 7, "playerLife": 49, "position": [799, 512, 1216]}
   ],
-  "outcome": {"observer": "clock-doll-weekday-v1", "samples": [
-    {"tick": 1862, "scene": 2537, "scriptWeekday": 0, "messageScript": 0},
-    {"tick": 2214, "scene": 2537, "scriptWeekday": 0, "messageScript": 148905730}
+  "outcome": {"observer": "clock-doll-weekday-v2", "samples": [
+    {"tick": 1862, "scene": 2537, "scriptWeekday": 0, "messageScript": 0, "messageIndex": 0, "clockWeekday": 6, "clockHmsf": 220740375},
+    {"tick": 2134, "scene": 2537, "scriptWeekday": 6, "messageScript": 148905770, "messageIndex": 0, "clockWeekday": 6, "clockHmsf": 757873431},
+    {"tick": 3048, "scene": 2537, "scriptWeekday": 6, "messageScript": 148905770, "messageIndex": 2, "clockWeekday": 6, "clockHmsf": 993737495},
+    {"tick": 3049, "scene": 2537, "scriptWeekday": 6, "messageScript": 148905770, "messageIndex": 2, "clockWeekday": 0, "clockHmsf": 0},
+    {"tick": 3141, "scene": 2537, "scriptWeekday": 6, "messageScript": 148905770, "messageIndex": 2, "clockWeekday": 0, "clockHmsf": 537001984},
+    {"tick": 3142, "scene": 2537, "scriptWeekday": 0, "messageScript": 148905770, "messageIndex": 0, "clockWeekday": 0, "clockHmsf": 553779200},
+    {"tick": 3532, "scene": 2537, "scriptWeekday": 0, "messageScript": 148905770, "messageIndex": 1, "clockWeekday": 0, "clockHmsf": 50921472}
   ]},
   "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"Hx4QCB6HcSzieEMoX9kFqW21JN9eNzQOqzDCA2ku8n74J5a08rWAFeCibJoenzBxf+6ntu/nUuA/QBQGXafmgVRvQhXyRJb+dnMEDtUU52eEjiWrGbubnrATxu8KoeZK4xReiy5Q5AJ56a6XkrTsf5t0e1917YdnLRVoM2+dLPVH+S+oeeBHYyVZm5QEeOgfLvZwrPyylpgo91bzCIRDtWAZhzZlfUSCfFbjxBqbFpamxoi7cT0K51QwdIIRJcOCbiCnb9k40VGxpxQLFzSVHCAEPRF60BzW2N5i2h1Ytr+FcG04kt1g2UQSS4btTqadE6e7ueEssol4BD2jpIoolDbIPXmDUg3hzA6BCJWZArIrKsMoexoBrZRqv1f00I2wuHNxbMrFhAN4BVUFy8xJ1gnB3KfEp70w8NYERGXNRDkkNQCMWcyckvlGCh+NLveuiazD9IM/P5q6KneFccS4Yg2BjDhiajVV0sU38430voqxLxgiMsFl0EJLG5RqJiW9AWdC8QhO9SUQqpeOlF80sWN3FHuC4INeRFWZiFqxwnIDM2N3E0n1mpUVY1A8HL9BmcOBdTVwSiATymvjJptos/EkxXE8+gXR1/8eSa8i34+63saxLVlKWdXRjGcKxtI3Z2bODSQz5+4MXE6/4j5sjlOU4LSX/yb8u7V0OYH7cG5PJksxCXdoG6w+1RRgKgbYaTQjBS5gCYJnEnlOw5z2SVXsqiI83UBCMH1AorZd5YEFqGQOG9SbpBYZdXjKArn/fijFzlJs4RGEReLwtmLFRYRCFB46vJPOyxavrVqlvS+vPXeLZ488OzZaeF6t1d32hW4pCcwnqSr5FIKrttZWdGosKMpY0NStAheGc/z0GQQpupGDBVh/prxNW/aJZnFjYkmXmdUpns9/0bCgfYSYJ3RLVW7VGbCEfa7hlcbRwEYFZVv/CjPwpmkxChwQTISDVvwmQcXS4TbzCpTGTQSSfVEA","lux":[],"nested":"H4ICYI7DuLELCyJOFu2vgXE6ydE6HJ+eACYywhF0IvrSaeHt7v5+G7QkD6RAoFWsgU0s+K9uQnu0VBYQNrO2f6VHdRQFkss1gZ3OaRQ9t49ApRXndw8AAM/xk1yagwHv2AAA3DO8W39XV3NnCs9suWsFhGjBe6PWSdhOrLFR3Kb+i0HIqHQERdLJ0EUYqPyyPKUIhJE8RPJ0bBl/DMFjz/UDfooqNZXjgYmArc1hjtiqr9RaA0DrlYIy1xEeVX3OidPpjO5GcZ/AyTOvG9afPqtaUU9Sliuj1tyyVtMDjKyAx0TUGdL+AF+jNby1AiieCou4BoJzbLmbcsrLnIynFOhaIyfZ27GRaMIA0Lhl+FKijOt/9PYAziyhSUI2F9C2MOKNXN8UJ1DupMEky824l81+AfTXQpv/TaT894xbzpOQpbUh6EoE4m7xFLffIoxvlPPB+BIAFP1r5ZEsLBfapAhdMJg4R3gl4Vr6jPGtyNyTAA=="}
 }

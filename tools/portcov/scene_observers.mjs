@@ -273,6 +273,17 @@ export const sceneObservers = {
     { name: 'scriptWeekday', base: SCRIPT_LOCALS, offset: 0x28c, bytes: 2, read: 'readUInt16LE' },
     { name: 'messageScript', base: MESSAGE_WINDOW, offset: 0x1a4, bytes: 4, read: 'readUInt32LE' },
   ],
+  // clock-doll-weekday-v1 plus gSunClock (IWRAM 0x03005430): the weekday it keeps (+8, which
+  // Clock_GetWeekdayFromScript copies into the script local) and its hour, minute, second and
+  // frame bytes (+4..+7, one word) that SunClock_TickFrame advances, rolling the weekday at midnight.
+  'clock-doll-weekday-v2': [
+    scene,
+    { name: 'scriptWeekday', base: SCRIPT_LOCALS, offset: 0x28c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'messageScript', base: MESSAGE_WINDOW, offset: 0x1a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'messageIndex', base: MESSAGE_WINDOW, offset: 0x180, bytes: 2, read: 'readUInt16LE' },
+    { name: 'clockWeekday', at: 0x03005438, bytes: 1, read: 'readUInt8' },
+    { name: 'clockHmsf', at: 0x03005434, bytes: 4, read: 'readUInt32LE' },
+  ],
   // The doll chosen in the Dolls book (GameVariables 0x171) and the message script the moon
   // phase selects when the doll is inspected.
   'clock-doll-moon-v1': [
