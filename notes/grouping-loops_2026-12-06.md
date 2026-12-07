@@ -13,10 +13,10 @@ other sites (scratch in `build/gl/`, not committed). Then each site was taken on
 
 ## Counts
 
-* Linter errors: 74 before, 63 after.
-  * All 11 removed errors are grouping loops: 51 sites before, 40 after.
+* Linter errors: 74 before, 62 after.
+  * All 12 removed errors are grouping loops: 51 sites before, 39 after.
 * Plain deletion: 1 site (ResourceRegistry_AllocateEntry, inner loop).
-* Rewrite: 10 sites:
+* Rewrite: 11 sites:
   * NidhoggrDuelBurst_OnContact
   * SceneActorTerrain_FindOpenNeighborDirection
   * ActorEffect_SelectFlashingValue
@@ -27,6 +27,7 @@ other sites (scratch in `build/gl/`, not committed). Then each site was taken on
   * PanelText_DrawDecimal
   * PanelText_DrawDigits
   * ActorSoundPhase_UpdateConditionalStop
+  * LinkPlayer_EmitConvergingParticle
 * No site landed with a new warning. Every landed unit checks MATCH with `tools/check.py`.
 
 What worked, in order of yield:
@@ -39,7 +40,7 @@ What worked, in order of yield:
    in each arm.
    * Collider: `Div(count + 2, 3) - 1` in each arm, instead of `count += 2; divisor = 3;` followed by
      one shared `Div` call.
-3. **Use the matched sibling's form.** This had the best yield per try: 4 of the 5 siblings checked
+3. **Use the matched sibling's form.** This had the best yield per try: 5 of the 7 siblings checked
    gave a match.
    * ScalarApproach_ApplyClampedProfileArray matches with ScalarApproach_ApplyProfileArray's walk
      copies, `current = values; target = targets;`.
@@ -47,6 +48,8 @@ What worked, in order of yield:
      `remaining = value;`.
    * ActorSoundPhase_UpdateConditionalStop matches when rewritten on `vanargand_pair_attack.h` like
      ActorSoundPhase_UpdateStop, with EnterAction in each mode arm (form 1).
+   * LinkPlayer_EmitConvergingParticle matches with ConvergingEffects_EmitNearParticle's
+     `u16 radiusSample` and `% 64`.
    * Check `tools/relatives.py FUNC --c` first.
 4. **Write a goto loop as a real loop.**
    * ModeMenu_Update's unlock-code scan was an unrolled first test, a `loop:` label and a `goto`.
@@ -98,7 +101,7 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | PileDriverRig_TickRise | 08059AC4 | 26 | open | the loop's end note stops cse from following into the else arm (fact 193) | shapes `split`: 11/7 |
 | SceneActorRegistry_UpdateActors | 08070FA8 | 31 | open | local-alloc of the =gGameState address: it needs 5 refs and has 3. The whole function is a goto loop, and `while (actor)` is worse (81/85) | 7/7 |
 | SceneActorTerrain_FindOpenNeighborDirection | 080B713C | 996 | **rw** | `else!`: the direction step goes in both arms | MATCH |
-| Sword_UpdateDamage (2 sites) | 080F645C | 62, 63 | open | flags (8/36, priority 6666) must rank below the unknown548 counter pointer (4/14, 5714). `u16 flags` flips the order but loads with ldrh | `u16 flags`: 1/1 |
+| Sword_UpdateDamage (2 sites) | 080F645C | 62, 63 | open | flags (8/36, priority 6666) must rank below the unknown548 counter pointer (4/14, 5714). `u16 flags` flips the order but loads with ldrh. `why` names the rival as pseudo 197, used once in each bonus arm (`AGBCC_PRI=197:+953` matches). The siblings (AxeArmor_RecordDefeat and the other *_RecordDefeat functions) all use `u16 flags` on a u16 field, but Sword's field is read as a word. Respelling the 0x548 counter (cast, raw offset, inline) changes nothing | `u16 flags`: 1/1 |
 | PanelText_DrawDecimal | 0810D60C | 18 | **rw** | subtract from a copy, `remaining = value`, as Hud_DrawDecimalDigits does (value had 7 refs and needed 9) | MATCH |
 | MotionActor_DispatchRequestedState | 0811A030 | 54 | open | zero (4/58) must outrank state (6/85). Moving `zero = 0` after the store flips the order but reorders the movs | 1/1 |
 | Collider_ScheduleUpdates | 0811B094 | 31 | **rw** | delay is computed in each quota arm (`Div(count + 2, 3) - 1`) | MATCH |
@@ -123,21 +126,21 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 | ScalarApproach_ApplyClampedProfileArray | 08221D40 | 13 | **rw** | walk copies `current` and `target`, as ScalarApproach_ApplyProfileArray does | MATCH |
 | RfuManager_StartChildConnect | 082237A0 | 49 | open | =gRfuLinkManager (15 refs, live 480) needs 17 refs to beat id (5/72, 1388). `branches` on `work = id` gives the same result, and the stack sweep found nothing | 13/13 |
 | SunClock_GetPhase (4 sites) | 08228DB8 | 54, 64, 101, 111 | open | each site matches when deleted alone, but not all four together: day needs more refs than gSunClock's address | one site at a time: MATCH |
-| LinkPlayer_EmitConvergingParticle | 082392E8 | 45 | open | radius (3 refs, live 21) needs 4 | 9/9 |
+| LinkPlayer_EmitConvergingParticle | 082392E8 | 45 | **rw** | ConvergingEffects_EmitNearParticle's form: `radiusSample = ReadDirectSample(...); radius = radiusSample % 64 + 128;`, with `angle & 255` | MATCH |
 | ActorEffect_SelectFlashingValue | 0823A028 | 18 | **rw** | `result` is set in each arm of an if/else, with no goto | MATCH |
 
 ## Hand-off
 
 **Landed** on `claude/wk-grouping` (pushed, no PR):
 
-* 11 sites in 10 commits. The two PanelText units share one commit.
+* 12 sites in 11 commits. The two PanelText units share one commit.
 * Every changed unit is MATCH by `tools/check.py`, and none has a new warning.
 * Tool changes: shapes `branches`, `branches=`, `else`, `else!` and `postinc`; the target `pre:N`;
   and the `separate` fixes.
 * `python3 -m unittest tests.test_scope_shapes` passes.
 * No ROM build was run; a working branch does not need one.
 
-**Open:** the 40 sites marked open above.
+**Open:** the 39 sites marked open above.
 
 * Almost all are one allocation-order decision: the value the ROM allocates first is a ref or two
   short. A grouping loop supplies those refs by counting them at loop depth.
@@ -147,10 +150,9 @@ allocated before B. In the "closest" column, "N/M" means N ROM and M draft instr
 **Next step**, for each open site, before respelling the single statement any further:
 
 1. Run `python3 tools/relatives.py FUNC --c` and compare with the closest matched sibling's spelling.
-   * Siblings not yet tried: ConvergingEffects_EmitNearParticle (81% of
-     LinkPlayer_EmitConvergingParticle), AxeArmor_RecordDefeat and the other *_RecordDefeat
-     functions (67% of Sword_UpdateDamage), Trigger_UpdateFalling (53% of
-     TetherActor_BeginAuxiliaryState) and BatFlockBat_HomeToTarget (41% of BatFlockBat_Wander).
+   * Siblings not yet tried: Trigger_UpdateFalling (53% of TetherActor_BeginAuxiliaryState),
+     BatFlockBat_HomeToTarget (41% of BatFlockBat_Wander) and RfuManager_StartConnect (29% of
+     RfuManager_StartChildConnect).
    * When the function reads the same object through an alias (`q = p`), sweep which name each use
      goes through, as was done for ActorSoundPhase.
 2. Look for a hidden real loop: a goto loop, or an unrolled first iteration.
