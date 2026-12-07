@@ -31,11 +31,24 @@ Gate kinds, first that applies:
 * `new game+ or difficulty`: a name on the chain says so (none today; kept so the rule is visible).
 * `unknown`: none of the above.
 
-Buckets for the summary (`bucket` column): `beyond story S` (the gate's scenes are first set
-after the playthrough's story value: the continuous run reaches them by playing on), `reached
-story, not taken` (a gate scene sets a story value at or below S: optional room, enemy behavior or
-branch the run did not take), `no scene places it` (a registry key no script spawns: a
-dead-code-lane candidate, not a proof), `scene without story value`, `unknown`.
+Gates are tried in this order: a cutscene message handler on the chain (`cutscene`: the
+cutscenes of gEventBytecodePtrs that send the command and the scenes that start them; script
+`command DDD0` packet command numbers count as sent), then the registry rules above, menus,
+`library input` and `clock or save state` (a libgcc/libc or time/save path below an agreed
+caller), `branch in agreed caller`, `table row`.
+
+Buckets for the summary (`bucket` column), first that applies:
+
+* `no scene places it`: a registry key on the chain (not a same-unit inference) that no script
+  spawns, or a cutscene command no cutscene or packet sends: a dead-code-lane candidate, not a proof;
+* `run was in a gate scene, not taken`: the continuous run (tools/pilot/continuous/chain.json) has
+  been in one of the gate's scenes; a behavior or state there did not happen;
+* `beyond story S`: the gate's earliest story value (scene, else area) is above S: the run reaches
+  it by playing on;
+* `gate scenes by story S, run not in them`: optional rooms the run skipped;
+* `gate scenes without story value`: placed only in scenes and areas that set no story value;
+* `branch or state of agreed code, condition not decoded`: no scene, but an agreed caller exists;
+* `unknown`.
 """
 from bisect import bisect_right
 from collections import Counter, defaultdict, deque
