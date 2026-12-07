@@ -59,6 +59,7 @@ KIND_BY_CATEGORY = {'Bosses': 'boss kind', 'Monsters': 'enemy kind'}
 KNOWN_TABLES = {(0x08610B70, 0x08610C0C): 'player motion sequence, Player +0x457',
                 (0x08610C0C, 0x08610D88): 'player motion sequence, Player +0x457',
                 (0x08610D88, 0x08610E88): 'player motion sequence, Player +0x457'}
+CLOCK = re.compile(r'^(?:Time_|Rtc|RTC|SIIRTC|Save_|Eeprom|EEPROM)')
 # Shared code: a registry callback in the same unit says nothing about which actor runs it.
 NO_UNIT_RULE = ('Player', 'Engine core', 'Libraries', MENU_CATEGORY, 'Hardware, time and save')
 
@@ -130,6 +131,9 @@ NO_SCENE = 'no scene places it'      # or no cutscene sends the command
 NO_STORY = 'gate scenes without story value'
 NGP = 'new game+ or difficulty'
 UNKNOWN = 'unknown'
+# No scene can be named, but the nearest agreed caller is known: a state, branch or argument value
+# of code the run already executes. The condition is not decoded.
+REACHED_SYSTEM = 'branch or state of agreed code, condition not decoded'
 
 
 def bucket(gate, current, visited=frozenset()):
@@ -191,9 +195,11 @@ class Context:
         shown = ','.join(map(str, cue.cutscenes[:6])) + (',...' if len(cue.cutscenes) > 6 else '')
         scenes = ','.join(map(str, cue.scenes[:6])) + (',...' if len(cue.scenes) > 6 else '')
         value = (f'{cue.receiver} command {cue.command} ({handler}); cutscenes {shown or "none"}; '
-                 f'scenes {scenes or "none"}' + (f'; story {story} ({source})' if story is not None else ''))
-        return {'kind': 'cutscene', 'value': value, 'key': f'{cue.receiver} {cue.command}' if not cue.cutscenes else None,
-                'scenes': cue.scenes, 'story': story, 'unsent': not cue.cutscenes}
+                 f'scenes {scenes or "none"}' + (f'; story {story} ({source})' if story is not None else '')
+                 + ('; script packets (command DDD0) send this command number to an undecoded receiver'
+                    if cue.packet else ''))
+        return {'kind': 'cutscene', 'value': value, 'scenes': cue.scenes, 'story': story,
+                'unsent': not cue.cutscenes and not cue.packet}
 
     def gate(self, target, klass, path, first_kind, data_root=None, data_words=()):
         names = [self.functions[a].name for a in path if a in self.functions]
@@ -225,6 +231,10 @@ class Context:
             gates = [self.key_gate(c, 'same unit') for c in sorted(callbacks)]
             gates.sort(key=lambda g: (g['story'] is None, g['story'] or 0))
             return gates[0]
+        if klass == 'code-reachable' and fn and fn.category == 'Libraries':
+            return {'kind': 'library input', 'value': f'{first_kind} from {names[0] if names else "?"}'}
+        if klass == 'code-reachable' and (fn and fn.category == 'Hardware, time and save' or CLOCK.match(names[0])):
+            return {'kind': 'clock or save state', 'value': f'{first_kind} from {names[0]}'}
         if klass == 'code-reachable':
             return {'kind': 'branch in agreed caller', 'value': f'{first_kind} from {names[0] if names else "?"}'}
         if klass == 'data-selected' and self.tables is not None and data_words:
@@ -294,6 +304,8 @@ def analyze(result, graph, agreed, ctx, current=CURRENT_STORY, dead_rows=(), vis
             elif ctx.loaders.get(start):
                 gate['value'] += f'; loaded by {graph.names.get(min(ctx.loaders[start]), "")} (no agreement)'
         gate['bucket'] = bucket(gate, current, visited)
+        if gate['bucket'] == UNKNOWN and caller is not None:
+            gate['bucket'] = REACHED_SYSTEM
         rows.append((address, {'function': ctx.functions[address].name, 'class': klass, 'gate': gate['kind'],
                                'value': gate['value'], 'caller': graph.names.get(caller, '') if caller else '',
                                'depth': '' if depth is None else depth, 'bucket': gate['bucket'],
@@ -363,9 +375,10 @@ def build_context(functions, graph):
 
 class Cue:
     """A cutscene message: receiver kind and command, the cutscenes that send it and their scenes."""
-    def __init__(self, receiver, command, cutscenes=(), scenes=()):
+    def __init__(self, receiver, command, cutscenes=(), scenes=(), packet=False):
         self.receiver, self.command = receiver, command
         self.cutscenes, self.scenes = sorted(cutscenes), sorted(scenes)
+        self.packet = packet        # a script `command DDD0` packet sends this command number
 
 
 def cutscene_cues(functions):
@@ -386,6 +399,9 @@ def cutscene_cues(functions):
     for start in cutscenes.scan()['starts']:
         starters[start['event']].update(proc_scenes.get(start['proc'], ()))
     handlers = cutscenes.handlers()
+    import dead_code
+    packets, problems = dead_code.option_values(cutscenes.rom(), dead_code.PACKET_COMMAND, 'a')
+    packets = set(packets)
     out = {}
     for kind, (label, _, dispatcher) in cutscenes.KINDS.items():
         for command, names in (handlers.get(dispatcher, {}) if dispatcher else {}).items():
@@ -394,7 +410,8 @@ def cutscene_cues(functions):
                 if address is None:
                     continue
                 events = sent.get((kind, command), set())
-                cue = Cue(label, command, events, {s for e in events for s in starters.get(e, ())})
+                cue = Cue(label, command, events, {s for e in events for s in starters.get(e, ())},
+                          bool(problems) or command in packets)
                 if address not in out or len(cue.cutscenes) > len(out[address].cutscenes):
                     out[address] = cue
     return out
