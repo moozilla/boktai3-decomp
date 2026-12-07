@@ -1,16 +1,28 @@
 // Thresholds are set before a take. A room and a fight each get their own
 // damage budget; a life gain never cancels a previous loss.
-// `healingItems` bounds the life gains whose cause is an item; `lifeGains`
-// bounds the other healing causes by gain events (see lifeGainCauses). A
-// cause class missing from `lifeGains` (script, scene, link) is reported in
-// the summary but not limited: the story, not the player, chose it.
+// `healingItems` bounds the life gains whose cause is an item. The other
+// healing causes (see lifeGainCauses) are bounded twice, both named for what
+// they count: `lifeGainEvents` by gain events, `lifeGainLife` by life points
+// gained. A segment that allows one Dark Trance bite of +43 sets
+// { lifeGainEvents: { drain: 1 }, lifeGainLife: { drain: 43 } }. A cause class
+// missing from both (script, scene, link) is reported in the summary but not
+// limited: the story, not the player, chose it. The old single `lifeGains`
+// limit was compared with the event count although segments wrote it as life
+// points (audit 5); assess refuses it.
+//
+// `flaggedWalkCause`: damage taken on a walk the walk guard had flagged
+// (story.mjs: after three damage warnings with no enemy near, walk on
+// unguarded) must have a recorded cause, an actor and an attack kind touching
+// Django on the frame or the one before (notes/audit5-fixes_2026-12-07.md).
 export const limits = Object.freeze({
   roomDamageFraction: 0.12,
   fightDamageFraction: 0.12,
   hitFraction: 0.75,
   attackAreaFraction: 0.08,
   healingItems: 0,
-  lifeGains: Object.freeze({ drain: 0, ability: 0, regeneration: 0, unknown: 0 }),
+  lifeGainEvents: Object.freeze({ drain: 0, ability: 0, regeneration: 0, unknown: 0 }),
+  lifeGainLife: Object.freeze({ drain: 0, ability: 0, regeneration: 0, unknown: 0 }),
+  flaggedWalkCause: true,
 });
 
 // Every routine of the matched C that can raise the player's life
@@ -73,10 +85,18 @@ export function assess(metrics, policy = limits) {
   if (metrics.strikes && metrics.connected / metrics.strikes < policy.hitFraction)
     failures.push(`connected ${metrics.connected}/${metrics.strikes} strikes`);
   if (metrics.healingItems > policy.healingItems) failures.push(`${metrics.healingItems} healing items used`);
+  if (policy.lifeGains) throw new Error('policy.lifeGains is ambiguous: use lifeGainEvents (events) and lifeGainLife (life points)');
   const gains = metrics.lifeGainsByClass ?? {};
-  for (const [kind, allowed] of Object.entries({ ...limits.lifeGains, ...policy.lifeGains }))
+  for (const [kind, allowed] of Object.entries({ ...limits.lifeGainEvents, ...policy.lifeGainEvents }))
     if ((gains[kind]?.events ?? 0) > allowed)
-      failures.push(`${gains[kind].events} life gains from ${kind} (+${gains[kind].life})`);
+      failures.push(`${gains[kind].events} life gains from ${kind} (+${gains[kind].life}), ${allowed} allowed`);
+  for (const [kind, allowed] of Object.entries({ ...limits.lifeGainLife, ...policy.lifeGainLife }))
+    if ((gains[kind]?.life ?? 0) > allowed)
+      failures.push(`+${gains[kind].life} life from ${kind} (${gains[kind].events} gains), +${allowed} allowed`);
+  if (policy.flaggedWalkCause !== false)
+    for (const hit of metrics.flaggedDamage ?? [])
+      if (!hit.causes?.length)
+        failures.push(`scene ${hit.scene}: ${hit.damage} damage on a flagged walk at frame ${hit.frame}, no recorded cause`);
   if (!metrics.frames) failures.push('empty segment');
   if (metrics.died) failures.push('Django fell');
   return { pass: failures.length === 0, failures };
@@ -84,7 +104,8 @@ export function assess(metrics, policy = limits) {
 
 export function newMetrics(frame, scene, player) {
   return { start: frame, scene, previousLife: player.life, frames: 0, rooms: [], fights: [], activeFight: null,
-    strikes: [], attackAreaFrames: 0, combatFrames: 0, healingItems: 0, died: false, lifeGains: [], itemUses: [] };
+    strikes: [], attackAreaFrames: 0, combatFrames: 0, healingItems: 0, died: false, lifeGains: [], itemUses: [],
+    flaggedWalk: false, flaggedDamage: [] };
 }
 
 // One life gain: consecutive frames with the same class make one event (the
@@ -111,7 +132,10 @@ function recordGain(metrics, frame, scene, from, to, routines) {
 // `routines`: the life writers (lifeGainCauses) that ran since the previous
 // frame. Every frame whose life is above the previous frame's is recorded in
 // `lifeGains`, a scene change included, whatever its cause.
-export function sampleFrame(metrics, frame, scene, player, inDanger = false, scripted = false, routines = []) {
+//
+// `causes`: when life fell, the attacks touching Django ({ actor, attack });
+// damage while `metrics.flaggedWalk` is set is kept in `flaggedDamage` with them.
+export function sampleFrame(metrics, frame, scene, player, inDanger = false, scripted = false, routines = [], causes = []) {
   if (!metrics || !player?.maxLife || frame <= metrics.start) return;
   const { life, maxLife } = player;
   if (life > metrics.previousLife) recordGain(metrics, frame, scene, metrics.previousLife, life, routines);
@@ -128,6 +152,8 @@ export function sampleFrame(metrics, frame, scene, player, inDanger = false, scr
     damage = 0;
   }
   room.damage += damage;
+  if (damage && metrics.flaggedWalk)
+    (metrics.flaggedDamage ??= []).push({ frame, scene, damage, causes: [...causes] });
   room.frames++;
   if (inDanger) room.attackAreaFrames++;
   metrics.frames++;
@@ -156,6 +182,6 @@ export function summarize(metrics) {
   }
   return { start, frames, rooms, fights, combatFrames, attackAreaFrames, healingItems, died,
     lifeGains, lifeGainsByClass, itemUses: metrics.itemUses ?? [],
-    scriptedDamage: metrics.scriptedDamage ?? 0,
+    scriptedDamage: metrics.scriptedDamage ?? 0, flaggedDamage: metrics.flaggedDamage ?? [],
     strikes: strikes.length, connected: strikes.filter(s => s.hit).length, attacks: strikes };
 }

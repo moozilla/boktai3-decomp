@@ -16,7 +16,7 @@ every input poll.
   `node tools/pilot/continuous.mjs status`.
 * **Story 70 kept** (`story-70`, `GOAL=70 beat.mjs`): 346,522 -> 356,879, 3377 -> 3386 ->
   3391 (lift at CD42) -> 3395 -> 3400 -> 3413. Damage 18, all in 3386 (6,880 frames: 9 on a
-  blind walk-on after three dangers with no foe near, 9 in ghoul fights; room budget 20), 0 in
+  blind walk-on after three dangers with no foe near, 9 in ghoul fights; room budget 21), 0 in
   3400 (the navigator now routes round its two popbuds' trigger range). No life gain, no
   item. **Max life 170 -> 180** at 346,934: advance spent a level-up's two stat points.
   Checkpoint replay matched every poll (346,494 -> 356,851).
@@ -38,7 +38,7 @@ every input poll.
   only the hits still needed.
 * **Story 73 kept** (`earth-switches-73`): 360,266 -> 370,061, 3422 -> 3425 (Earth lens,
   4,297 frames with the block pushes) -> 3422 -> 3616 -> 3413 (three switches, 3 hits each).
-  12 strikes, 9 connected. Damage 18, all in 3413 (room budget 20 of 180), source not traced.
+  12 strikes, 9 connected. Damage 18, all in 3413 (room budget 21 of 180), source not traced.
   No life gain, no item use. Checkpoint match.
 * **Next: story 74** (proc 3283 in 3457, cutscene 33). The Autopilot's route from 3413 was
   3431, 3436, 3629, 3441, 3457; 3413's CD24 to 3431 had "no path" for advance before the
