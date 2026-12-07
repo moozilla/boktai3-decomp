@@ -13,8 +13,9 @@ Scored kinds, in two groups:
   (`do { a += 4; b++; } while (0);` written in a function body, not a macro: a single pass whose
   body never leaves it with `break` or `continue`, so the loop only groups statements, for
   example in a loop step; the loop notes it adds are what it is for), `empty-if`
-  (an `if` with nothing in its body), `single-use-macro` (a statement macro used at one site,
-  or a one-statement `do { x = y; } while (0)` wrapper used by one function, tools/statement_macros.py), `volatile` (a volatile local or by-value parameter, including the
+  (an `if` with nothing in its body), `single-use-macro` (a `do { ... } while (0)` statement macro
+  without a family: fewer than three users (function bodies or #defines) or all of them in one
+  file, counted from the tree by tools/statement_macros.py; a comment cannot excuse it), `volatile` (a volatile local or by-value parameter, including the
   `vu32`/`vs16` family of typedefs, a `T *volatile` or a
   `(volatile T *)&x` cast), `alias` (an `extern ... asm("Symbol")` declaration that gives a
   function a second prototype), `cflags` (a `// CFLAGS:` line other than the default flags,
@@ -108,6 +109,8 @@ HARD = ("pin", "operand", "clobber", "barrier")
 EXCUSABLE = ("debug-nop", "empty-loop", "empty-if", "single-use-macro", "volatile", "alias", "cflags", "raw-offset",
              "grouping-loop")
 SCORED = HARD + EXCUSABLE
+# computed from the tree (the family rule, tools/statement_macros.py): no comment excuses it
+COMPUTED = ("single-use-macro",)
 COMPILER = ("dead-code", "proved-zero")  # found by tools/deadcode.py, not by sites()
 TREE = ("literal-param",)  # found by literal_params(), a pass over the whole tree, not by sites()
 WARN = COMPILER + ("once-loop", "stmt-expr", "const-local", "literal-local", "addr-deref",
@@ -543,7 +546,7 @@ def sites(text: str, path=None, *, single_use=frozenset(), kinds=SCORED + WARN +
 
     def add(pos, kind):
         line = _line(code, pos)
-        excused = kind in EXCUSABLE + WARN and (library or kind in ok.get(line, {}))
+        excused = kind in EXCUSABLE + WARN and (library or kind in ok.get(line, {}) and kind not in COMPUTED)
         found.append(Site(line, kind, excused, weight=weights.get(pos, 1), offset=pos))
 
     for m in _ASM_EMPTY.finditer(code):
@@ -1091,6 +1094,9 @@ def lint(text: str, path=None, *, single_use=frozenset(), compiler=None, tree=No
         for k in kinds:
             if k in HARD:
                 problems.append(f"{where}: {k} is never the original's C, so no comment excuses it")
+            elif k in COMPUTED:
+                problems.append(f"{where}: {k} is computed from the tree (a family of 3 users in 2 files); "
+                                "no comment excuses it")
             elif k not in EXCUSABLE + WARN:
                 problems.append(f"{where}: unknown concession kind {k!r} (one of {', '.join(EXCUSABLE + WARN)})")
             elif k in COMPILER and compiler is None or k in TREE and tree is None:

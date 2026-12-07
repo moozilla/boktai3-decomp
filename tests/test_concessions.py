@@ -136,6 +136,14 @@ static inline void f(void)
         text = "#define ONCE(x) do { g(x); } while (0)\nvoid f(int x) { ONCE(x); }"
         self.assertEqual(kinds(text, single_use={"ONCE"}), ["single-use-macro"])
 
+    def test_a_macro_without_a_family_is_not_excused_by_a_comment(self):
+        # the family rule is computed from the tree; a comment cannot stand in for users
+        text = ("#define ONCE(x) do { g(x); } while (0)\n"
+                "void f(int x) {\n    ONCE(x);  // concession-ok(single-use-macro): the original's macro\n}")
+        site, = [s for s in c.sites(text, single_use={"ONCE"}) if s.kind == "single-use-macro"]
+        self.assertFalse(site.excused)
+        self.assertTrue(any("computed from the tree" in p for p in c.lint(text, single_use={"ONCE"})))
+
     def test_alias_and_cflags(self):
         self.assertEqual(c.aliases('extern int CpuSetResult(const void *, void *, u32) asm("CpuSet");\n'),
                          {"CpuSetResult": False})
