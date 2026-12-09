@@ -30,8 +30,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             Armor_StartFullPaletteRestoreDelay(actor);
             if (setSpeed)
                 actor->animationDuration = 120;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -73,8 +72,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             Armor_SetAnimationFromStart(actor, &gUnk_0824EBF4[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -140,8 +138,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xb9);
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -348,8 +345,7 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
             Armor_SetAnimationFromStart(actor, &gUnk_0824ED58[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
@@ -382,8 +378,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
             Armor_SetAnimationFromStart(actor, &gUnk_0824ED78[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
@@ -407,8 +402,7 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             Armor_SetAnimationFromStart(actor, &gUnk_0824ED98[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Armor_StartPaletteTransition(actor);
             break;
