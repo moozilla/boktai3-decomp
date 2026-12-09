@@ -70,6 +70,11 @@ struct MapMenuMarker {
     u8 type, page, x, y;
 };
 
+/* Per area (gGameState->savedX): its navigation pages, floor locations and marker list. */
+extern const struct SceneHudNavigationPage *gMapAreaNavigationPages[];
+extern const struct MapFloorLocation *gMapAreaFloorLocations[];
+extern struct MapMenuMarker *gMapAreaMarkers[];
+
 /* Scene HUD owner: offsets established by 081651B0, 081658C8 and its initializer 08178FC8. */
 struct SceneHudState {
     struct Task task;

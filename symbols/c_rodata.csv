@@ -410,3 +410,4 @@ start,end,unit
 08613CF4,08613D80,src/ui/title/tutorial_otenko.c
 0824DBC0,0824DC78,src/minigames/result_game/result_tutorial.c
 086107A0,086107B0,src/effects/feathers/FeatherEffectPool_UpdateTask.c
+08610E98,08611BF0,src/ui/pause/map/map_area_view.c
