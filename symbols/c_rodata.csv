@@ -153,3 +153,4 @@ start,end,unit
 08605B78,08605B84,src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c
 08605C28,08605C3C,src/scene/actor/control/SceneActorControl_SetDefaultPreset.c
 08606098,086060A0,src/monsters/skeleton/skeleton_rise.c
+086064CC,086064E8,src/objects/moving_platforms/MovingPlatform_UpdatePool.c

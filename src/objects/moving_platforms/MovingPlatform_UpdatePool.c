@@ -5,7 +5,19 @@
 #include "objects/moving_platforms/named_object.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
-extern void *gMovingPlatformStateHandlers[];
+void MovingPlatformActor_InitMovementHooks(void);
+void MovingPlatform_UpdateTravelToTarget(struct NamedObject *);
+void MovingPlatform_UpdateVerticalTravel(struct NamedObject *);
+void MovingPlatform_UpdateRouteFollower(struct NamedObject *);
+void MovingPlatform_UpdateContactTrigger(struct NamedObject *);
+void MovingPlatform_InitLookupHooks(void);
+void MovingPlatform_InitFollowHooks(void);
+static void *const sMovingPlatformStateHandlers[] = {
+    MovingPlatformActor_InitMovementHooks, MovingPlatform_UpdateTravelToTarget,
+    MovingPlatform_UpdateVerticalTravel,   MovingPlatform_UpdateRouteFollower,
+    MovingPlatform_UpdateContactTrigger,   MovingPlatform_InitLookupHooks,
+    MovingPlatform_InitFollowHooks,
+};
 void MovingPlatform_RegisterFollowCells(struct NamedObject *);
 void MovingPlatform_UpdateFollowers(struct NamedObject *);
 void MovingPlatform_UpdatePlayerFollowTarget(struct NamedObject *);
@@ -37,7 +49,8 @@ u32 MovingPlatform_UpdatePool(struct NamedObjectManager *manager)
             if (isActive(*active, 1 << i)) {
                 if (objects[i].state != 6) {
                     Callback_InvokeActor(&objects[i], objects[i].handlers[0]);
-                    Callback_InvokeActor(&objects[i], gMovingPlatformStateHandlers[objects[i].state]);
+                    Callback_InvokeActor(&objects[i],
+                                         sMovingPlatformStateHandlers[objects[i].state]);
                     Callback_InvokeActor(&objects[i], objects[i].handlers[1]);
                     Callback_InvokeActor(&objects[i], objects[i].handlers[2]);
                     MovingPlatform_RegisterFollowCells(&objects[i]);

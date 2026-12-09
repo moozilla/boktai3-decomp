@@ -162,7 +162,6 @@ addr,name,size,kind,confidence,source,notes
 086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
-086064CC,gMovingPlatformStateHandlers,1C,table,low,MovingPlatform_UpdatePool,Moving platform callbacks indexed by state
 086064E8,gLootDepositCallbacks,14,table,low,LootDepositCallbackPool_UpdateEntries,Loot deposit entry callbacks indexed by callbackIndex
 086064FC,gIceBoulderStateHandlers,14,table,low,IceBoulderPool_UpdateActors,Ice boulder callbacks indexed by state
 08606510,gFloorTrapStateHandlers,20,table,low,FloorTrap_TickManager,Floor trap tile callbacks indexed by state
