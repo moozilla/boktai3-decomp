@@ -292,3 +292,4 @@ start,end,unit
 08611CD0,08611D14,src/bosses/sabata/Sabata_InitStateDispatch.c
 08611D14,08611D1C,src/monsters/armor/SceneEffectPool_Update.c
 08611D5C,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
+08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
