@@ -152,10 +152,12 @@ def scan_items(rom, starts, code_end, skip=()):
         item = items.setdefault(word, Item(word, "ref"))
         item.readers.add(starts[i])
     for lo, hi in RODATA:
+        inside = 0  # the end of the last string found: no new one starts before it
         for addr in range(lo + (-lo & 3), hi, 4):
-            text = string_at(rom, addr)
-            if not text or rom[addr - ROM_BASE - 1] != 0:
-                continue  # not a string start (literals are 4-aligned after a NUL or padding)
+            text = string_at(rom, addr) if addr >= inside else None
+            if not text:
+                continue
+            inside = addr + len(text) + 1
             if text.endswith("eneexin.h"):
                 kind = "copy"
             elif FILE_NAME.match(text):
