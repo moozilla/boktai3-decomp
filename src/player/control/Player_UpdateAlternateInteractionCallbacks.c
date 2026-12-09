@@ -3,7 +3,44 @@
 #include "player/player_status_flags.h"
 #include "system/game_state/game_state.h"
 
-extern void *gPlayerAltInteractionHandlers[];
+void PlayerCue_UpdateSideSequence(struct Player *);
+void Player_UpdateWalkFootsteps(struct Player *);
+void Player_UpdateRearSpiralCue(struct Player *);
+void Player_UpdateSpiralTrailAction(struct Player *);
+void Player_UpdateMovementPose(struct Player *);
+void Player_UpdateOddDirectionPose(struct Player *);
+void Player_UpdatePoseRecovery(struct Player *);
+void Player_UpdateRecoilMotion(struct Player *);
+static void (*sPlayerAltInteractionHandlers[])(struct Player *) = {
+    PlayerCue_UpdateSideSequence,
+    Player_UpdateWalkFootsteps,
+    NULL,
+    NULL,
+    Player_UpdateRearSpiralCue,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateSpiralTrailAction,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateMovementPose,
+    Player_UpdateOddDirectionPose,
+    NULL,
+    NULL,
+    Player_UpdatePoseRecovery,
+    Player_UpdateRecoilMotion,
+    NULL,
+    NULL,
+};
 void Player_AccumulateAction(struct Player *, s32);
 bool32 Player_CanUseSceneFeature(struct Player *);
 void Player_UpdateTimedScriptEvent(struct Player *);
@@ -36,7 +73,7 @@ void Player_UpdateAlternateInteractionCallbacks(struct Player *p)
             Player_UpdateDirectionHistory(p);
             mode = Player_SelectAlternateInteractionMode(p);
             Player_UpdateCameraInput(p, mode);
-            Callback_InvokeActor(p, gPlayerAltInteractionHandlers[mode]);
+            Callback_InvokeActor(p, sPlayerAltInteractionHandlers[mode]);
             if (p->movementVelocityLocked)
                 PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             Player_SynchronizeInteractionDisplay(p);
