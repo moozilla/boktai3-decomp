@@ -46,10 +46,6 @@ addr,name,size,kind,confidence,source,notes
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
 08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
-08605D64,gBeeActionHandlers,4,table,low,Bee_InitActionPreset,Bee action callback table
-08605D88,gBeeBehaviorHandlers,14,table,low,Bee_InitBehaviorHandlers,Bee behavior callback table
-08605D9C,gBeeReactionHandlers,1C,table,low,Bee_InitReactionHandlers,Bee reaction callback table
-08605DB8,gBeeScriptCommands,1C,table,high,Bee_InstallRoutes,Bee actor script command handlers (7 entries; data/manifest.csv bee_script_commands)
 08605E94,gCrowActionHandlers,14,table,low,Crow_InitActionTable,Crow action callback table
 08605EB8,gCrowBehaviorHandlers,C,table,low,Crow_SetBehaviorTable,Crow behavior callback table
 08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers

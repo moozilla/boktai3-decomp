@@ -401,3 +401,5 @@ start,end,unit
 086060B4,08606120,src/monsters/skeleton/skeleton.c
 086062B0,08606384,src/monsters/octopus.c
 08606384,0860641C,src/monsters/ivy/ivy.c
+08605D64,08605D68,src/monsters/bee.c
+08605D88,08605DD4,src/monsters/bee.c

@@ -384,11 +384,13 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gBeeActionHandlers[];
+static void *sBeeActionHandlers[] = {
+    Bee_ReturnToPlayerWhenStopped,
+};
 
 void Bee_InitActionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gBeeActionHandlers;
+    actor->base.callbacks284 = sBeeActionHandlers;
 }
 
 u8 *SceneBody_GetById(int);
@@ -1150,18 +1152,36 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gBeeBehaviorHandlers[];
+static void *sBeeBehaviorHandlers[] = {
+    Bee_FollowWanderRoute,   SceneActorControl_TickPendingTarget,
+    Bee_UpdateReactionPhase, Bee_ApproachSavedPlayerPosition,
+    Bee_UpdateWanderPause,
+};
 
 void Bee_InitBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gBeeBehaviorHandlers;
+    actor->base.behaviorCallbacks = sBeeBehaviorHandlers;
 }
 
-extern void *gBeeReactionHandlers[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void *sBeeReactionHandlers[] = {
+    SceneActorControl_AdvancePhase,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+    Bee_FollowAnchorRoute,
+};
 
 void Bee_InitReactionHandlers(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gBeeReactionHandlers;
+    actor->base.callbacks29C = sBeeReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -1249,7 +1269,20 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gBeeScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sBeeScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Bee_StartMoveToBody,
+};
 
 extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
@@ -1365,7 +1398,7 @@ static inline void Bee_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Bee_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gBeeScriptCommands);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sBeeScriptCommands);
     actor->base.routeReset = Bee_ResetRoute;
     actor->base.reactionGate = Bee_SetTrackingReactionFlag;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Bee_OnDetectionCheck);
