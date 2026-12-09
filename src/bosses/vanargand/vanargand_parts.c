@@ -253,7 +253,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
     struct ContactPosition *player;
     u32 baseY;
     u32 mask;
-    register u32 entering;
+    u32 entering;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
         p->entered = 0;
@@ -271,7 +271,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 Vanargand_AddVectorReversedValue(&delta, &p->offset, &delta);
                 {
                     void *data = boss->effectResource;
-                    register u32 flip = 4;
+                    u32 flip = 4;
                     Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, flip);
                     Vanargand_StepSequenceEnded(p);
                 }
