@@ -1,0 +1,661 @@
+{
+ "162E": {
+  "verdict": "pass",
+  "notShown": [
+   "Countdown_Destroy",
+   "Hud_UpdateCountdownDisplay",
+   "Player_UpdateAttachmentCue"
+  ],
+  "reason": "staged-task-v1: the Countdown task is born at 1690 and killed at 1720 (30 polls). Shown: Countdown_CreateFromScript (no task without it), Countdown_InitializeFromScript (sets the 30-frame interval and a remaining count of 1; a stub leaves both 0 and the task dies at once), Countdown_Tick (decrements and kills itself). Not shown: Countdown_Destroy is empty; Hud_UpdateCountdownDisplay writes HUD gauge fields nothing samples; Player_UpdateAttachmentCue runs for the tether mode the kill sets, and no player field is sampled.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/162E; blob is tools/testbench/staged_outcomes.json"
+ },
+ "2B8C": {
+  "verdict": "pass",
+  "notShown": [
+   "FadingParticleGroup_Spawn",
+   "FadingParticleGroup_Update",
+   "FadingParticleManager_Create",
+   "FadingParticleManager_Destroy",
+   "FadingParticleManager_Initialize",
+   "FadingParticleManager_Update",
+   "FallingObject_UpdateLanding"
+  ],
+  "reason": "staged-task-v1 destroyed, but the change is only presence: the Falling Object manager task (FallingObjectManager_Update) is present 1690 to 1711, never marked dead, and gone at 1712. No falling-object code kills the manager (only its Create on a failed init), so the disappearance is not shown to come from the credited functions. FallingObject_UpdateLanding updates the object's landing wobble, state and colliders (object fields, not the sampled task header); the six FadingParticle functions run the separate dust-particle task. Pass for the manager's existence only; all seven withheld. Doubtful: what removes the task at 1712 is unknown without a trace.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/2B8C; blob is tools/testbench/staged_outcomes.json"
+ },
+ "4759": {
+  "verdict": "pass",
+  "notShown": [
+   "SavedPositionMarker_SetState"
+  ],
+  "reason": "staged-task-v1 existence: the Saved Position Marker task present at 1690 with its callbacks and position [734,512,1920]. CreateFromScript makes the task; InitializeFromScript writes the sampled position. SavedPositionMarker_SetState only stores the marker's internal state pointer and frame, which nothing samples before the close one poll later.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/4759; blob is tools/testbench/staged_outcomes.json"
+ },
+ "73FE": {
+  "verdict": "pass",
+  "notShown": [
+   "ShadowRegistry_LinkEntry"
+  ],
+  "reason": "staged-task-v1 existence: the Shadow Registry task present at 1690. ShadowRegistry_CreateFromScript and ShadowRegistry_Create reach ShadowRegistry_GetTask, which creates the sampled task; a stub of either leaves no task. ShadowRegistry_LinkEntry only links the new entry into the registry's list, which is not sampled.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/73FE; blob is tools/testbench/staged_outcomes.json"
+ },
+ "7CA2": {
+  "verdict": "pass",
+  "notShown": [
+   "ForgingBook_OnTaskDestroy",
+   "ForgingBook_ReleaseBackgrounds",
+   "ForgingBook_RemoveDisplayObjects"
+  ],
+  "reason": "staged-task-v1 destroyed: the Forging Book task is killed at 2312 and gone at 2313. The three functions it alone credits are the destroy side: ForgingBook_OnTaskDestroy (calls the other two, clears gForgingBook), ForgingBook_RemoveDisplayObjects (sprites, anims, two helper tasks) and ForgingBook_ReleaseBackgrounds (empty). The task leaves the list whatever its destroy callback does and none of their writes is sampled; the kill comes from functions credited elsewhere. Pass for the existence and kill; all three withheld.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/7CA2; blob is tools/testbench/staged_outcomes.json"
+ },
+ "82B7": {
+  "verdict": "pass",
+  "notShown": [
+   "BlendTransition_Destroy"
+  ],
+  "reason": "staged-task-v1 destroyed: the Blend Transition task is present at 1690 and killed at 1751 after its 60-frame duration. Shown: BlendTransition_Create (the task), BlendTransition_InitializeFromScript (the duration that times the kill), BlendTransition_Update (kills at time >= duration). BlendTransition_Destroy is empty (returns 0).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/82B7; blob is tools/testbench/staged_outcomes.json"
+ },
+ "9053": {
+  "verdict": "pass",
+  "notShown": [
+   "Bg_SetupLayer",
+   "ScrollingBackground_Initialize"
+  ],
+  "reason": "staged-task-v1 existence: the Scrolling Background task present at 1690 with its callbacks. Shown: ScrollingBackground_CreateFromScript and ScrollingBackground_Create (the task). ScrollingBackground_Initialize and Bg_SetupLayer configure BG layers and scroll state; a do-nothing stub returning 0 leaves the task present with the same callbacks, and no layer register is sampled.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/9053; blob is tools/testbench/staged_outcomes.json"
+ },
+ "ACE3": {
+  "verdict": "pass",
+  "notShown": [
+   "ClockEvents_Initialize"
+  ],
+  "reason": "staged-task-v1 existence: the Clock Events task present at 1690 with its callbacks. ClockEvents_Create is shown (the task). ClockEvents_Initialize only fills clock fields and returns 0; a stub returning 0 leaves the same task, and no field is sampled before the close.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/ACE3; blob is tools/testbench/staged_outcomes.json"
+ },
+ "B426": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageWindow_GetRemainingTextWidth",
+   "ScanlinePresentation_Destroy",
+   "ScanlinePresentation_UpdateNoise",
+   "TextState_MeasureTextColumns"
+  ],
+  "reason": "staged-task-v1 destroyed: the Scanline Presentation task is present at 1690 and killed at 2014. Shown: ScanlinePresentation_Create (the task), ScanlinePresentation_Initialize (delay 0x40, duration 0x40, hold: the kill time), ScanlinePresentation_Update (the state machine), ScanlinePresentation_UpdateFadeIn (clearing fade moves state 1 to 2; a stub stalls before the fade-out), ScanlinePresentation_UpdateFadeOut (the Task_Kill). Not shown: UpdateNoise fills scanline rows (not sampled, no effect on timing); Destroy removes anims after the kill; MessageWindow_GetRemainingTextWidth and TextState_MeasureTextColumns only compute a BG scroll offset in Initialize.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/B426; blob is tools/testbench/staged_outcomes.json"
+ },
+ "BD3D": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room-v1 existence: a family-1 scene actor (type 14691840, id 0) appears at [734,512,1920] one poll after the block. StoryCharacter_CreateFromScript and StoryCharacter_CreateFromScriptEntry create that actor and set its position; a stub of either leaves no row.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/BD3D; blob is tools/testbench/staged_outcomes.json"
+ },
+ "DFDC": {
+  "verdict": "pass",
+  "notShown": [
+   "Vorn_RunPendingScript"
+  ],
+  "reason": "staged-room-v1 acts: the staged Vorn moves from [734,512,1920] to [222,0,368] by 2372. SceneActorReaction_UpdateFacingAttack is shown: it is the Chase control of the facing attack and, after 60 frames, starts Vorn_BeginPursuitRoute, so a stub leaves Vorn in place. SceneActorRegistry_CountLiving gates that attack (count > 1 returns); its true value 1 opens the gate the movement depends on, credited as a gate whose open path is shown. Vorn_RunPendingScript calls Vorn's pending script at frame 14; what that script does is not sampled.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/DFDC; blob is tools/testbench/staged_outcomes.json"
+ },
+ "FE92": {
+  "verdict": "pass",
+  "notShown": [
+   "PoisonHand_UpdateEmergence"
+  ],
+  "reason": "staged-task-v1 acts: Poison Hand health 120 at 1690 to -21 at 2300. PoisonHand_ApplyHitReaction stores the hit's damage that PoisonHand_Update subtracts, so it is shown. PoisonHand_UpdateEmergence runs the emergence countdown, particles and attack animation; the collider is active in every state (PoisonHand_Update), the position does not change, so the sampled health does not depend on it.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/FE92; blob is tools/testbench/staged_outcomes.json"
+ },
+ "bank0000-continue": {
+  "verdict": "pass",
+  "notShown": [
+   "Actor_BeginScriptControl",
+   "Actor_FindById",
+   "Actor_SetFrontBackAnimation",
+   "Actor_UpdateTargetFacing",
+   "Camera_NotifyMoveComplete",
+   "Camera_SnapToWithoutCompletion",
+   "Otenko_EnterTriggeredMode",
+   "Otenko_FollowSceneTarget",
+   "Player_BlendCameraTarget",
+   "Player_ClampCameraOffsets",
+   "Player_IsActionAllowed",
+   "Player_RestoreCameraFollow",
+   "Player_RestrictActionRequestsFromScript",
+   "Player_UpdateCameraOffset",
+   "SceneCharacter_UpdateProximityWaitState",
+   "SceneCharacter_UpdateTargetProximityState"
+  ],
+  "reason": "The outcome is the title (1) and the continued save loaded in scene 2201, story 64 (1688), then the player one step away (+16, -16) at 1841, with story, life and presence unchanged. The step is ordinary walking right after the load (Right at 1689). The 16 functions this recipe alone credits run on the later B, Start, R, B presses: NPC script control and facing, Otenko's triggered mode, the R camera offset and camera snapping. None of their effects (camera offsets, NPC facing, Otenko state, the action-restriction flag) is sampled, and the position is reached by the step. Pass for the load and the step; all 16 withheld. Doubtful: Camera_NotifyMoveComplete can resume a waiting script, but no sampled value changes after the step.",
+  "blob": "a7a6659a755c7d87e482fc72a79aeded02fdbda3"
+ },
+ "bank0001-dream-transition": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneCommands_StopShake",
+   "SceneComposite_Destroy",
+   "VanargandAfterimagePool_Destroy",
+   "VanargandProjectilePool_BeginIdleExpiry",
+   "VanargandProjectilePool_Destroy",
+   "Vanargand_DestroyAnimatedPart",
+   "Vanargand_DestroyPartController",
+   "Vanargand_DestroyPartSprites",
+   "Vanargand_RemovePartSprites"
+  ],
+  "reason": "8,866 polls of play through the dream: story 1 to 2, scene 6554 to 6559 to 2698, player life 170 to 990 to 50 and positions change. Shown: the cutscene steps that complete actions or consume triggers, so a stub stalls the sequence before the story and scene changes: Vanargand_UpdateIdleTransition, SceneActor_UpdateState29Command, SceneActor_UpdateState14AndReturnCommand, Ratatosk_UpdateFadeIn and SceneActor_UpdateAnimation0Timer (actionFinished), Player_UpdateTransitionAnimation, PlayerCue_Windblown and PlayerCue_WindblownVariant2 (install that callback). Not shown: the Vanargand teardown (RemovePartSprites, DestroyAnimatedPart, DestroyPartSprites, SceneComposite_Destroy, DestroyPartController, the two pool Destroys) frees sprites and pools when the scene ends; SceneCommands_StopShake clears screen shake; VanargandProjectilePool_BeginIdleExpiry starts the idle projectiles' expiry (no projectile or contact sampled after it).",
+  "blob": "aa746a74b02d1886a73f64f22d40ac2aacd49d17"
+ },
+ "bank0004-bronze-victory": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Bronze armor fight by play: boss HP 360 to 344 to 36 to 0, boss positions change between samples, it disappears and story goes 23 to 24. The four functions it alone credits are the armor's action controller states (Armor_UpdateAction5 forces action 5, Armor_UpdateAction15 begins state 15, ActorController_UpdateLayeredMidNoSound, ActorController_UpdateFastMotionReset); they decide the boss's actions and movement, which the sampled boss positions follow.",
+  "blob": "8c48b45c2f2ab3b792140378800476b60088c170"
+ },
+ "bank0016-continue": {
+  "verdict": "pass",
+  "notShown": [
+   "TetherActor_AccumulateCharge",
+   "TetherActor_OnChargeContact",
+   "TetherActor_UpdateInteractionValue"
+  ],
+  "reason": "Same template as bank0000-continue: the save loads in scene 6201, story 58 at 1688, and at 1841 the player is one step away (+16, -16) with story, life and presence unchanged. The three functions it alone credits are the coffin tether's charge contact and interaction countdown, reached by the later presses; the tether's charge and interaction value are not sampled. Pass for the load and the step; all three withheld.",
+  "blob": "0a9f6a0516c9a39ce0ff49154dd6a3a18cf8e78b"
+ },
+ "bank0023-hresvelgr-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorAction_UpdateDirectionalAnimation",
+   "HresvelgrMotion_Create",
+   "HresvelgrMotion_CreateWithDelta",
+   "HresvelgrMotion_UpdateFalling",
+   "Hresvelgr_EmitFacingMotion",
+   "Hresvelgr_FindInactiveEffect",
+   "Player_SetActionOrigin",
+   "TetherActor_GetRequestStatus",
+   "Trigger_TryOpenNearby"
+  ],
+  "reason": "Hresvelgr contact by play: player life 145 to 125 at 1825 with the position pushed from x 2816 to 3196, then 3276 at 2003. Shown: Hresvelgr_UpdateFacingActionPhase and ActionState_AdvanceState (the boss action whose finish moves the fight on), Player_GetForceDirection (the push direction behind the sampled position), Player_UpdateFlaggedResourceRecovery (the A-held action state the presses enter; a stub never returns control, so the later move differs). Not shown: the HresvelgrMotion dust particles (EmitFacingMotion, FindInactiveEffect, Create, CreateWithDelta, UpdateFalling), ActorAction_UpdateDirectionalAnimation (animation only), Player_SetActionOrigin (particle origin), TetherActor_GetRequestStatus (no tether here; returns 0) and Trigger_TryOpenNearby (nothing opened is sampled).",
+  "blob": "30c310decdb53f912ea1d1d1bdc17c1309f75614"
+ },
+ "bank0029-axe-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "EffectManager_RemoveEffect",
+   "Vorn_OnContactEvent"
+  ],
+  "reason": "41,780 polls of play: story 95 to 101 through six scenes, then the Axe fight (HP 900 to 834 to 558, player life 34 to 21). Holds as a play recipe. Its two sole credits are not shown: EffectManager_RemoveEffect removes a homing effect's particle sprites (teardown), and Vorn_OnContactEvent records a contact ID on a Vorn; no Vorn is sampled and no sampled change is attributable to that reaction.",
+  "blob": "fc30d7db942342515be2ceeaccb49a04798db56d"
+ },
+ "bank0039-flame-victory": {
+  "verdict": "pass",
+  "notShown": [
+   "Armor_SpawnScatterEffect",
+   "SpriteEffectController_UpdateTileBounce"
+  ],
+  "reason": "Flame armor fight by play: boss HP 1482 to 900 to 213 to -83 with sampled boss positions changing, the boss gone and story 127 to 128. Shown: the armor's motion controllers (Armor_UpdateWalkNormalWithScatterEffect, Armor_UpdateStrafeNormal, Armor_UpdateStrafeNormalWithScatterEffect, ActorController_UpdatePositiveTurnSpeed32, Armor_UpdateDelayedTrackingModeZero, Armor_UpdateDelayedTrackingAction31) move the boss whose positions are sampled. Not shown: Armor_SpawnScatterEffect and SpriteEffectController_UpdateTileBounce are the scattered debris sprites.",
+  "blob": "f11e826d4f2be64f232d0158160776dffdd5ae62"
+ },
+ "bank0042-rope-transit": {
+  "verdict": "pass",
+  "notShown": [
+   "MovingPlatformActor_PlayMovementSound",
+   "PlayerCue_IsStateFour",
+   "Screamer_Destroy"
+  ],
+  "reason": "Rope and lift transit by play: scenes 4729, 4771, 4767, 4716, 4711 with the player's height sampled going 266 to 1192 and back between rooms. Shown: MovingPlatform_UpdateVerticalTravel (the sampled vertical travel), MovingPlatform_IsPlayerWithinContactBounds (gates riding), MovingPlatformActor_SetMoveModeFromScript and MovingPlatformActor_SetModeFromScript (the script commands that start the platform). Not shown: MovingPlatformActor_PlayMovementSound (sound only), Screamer_Destroy (teardown), PlayerCue_IsStateFour (a script query; which branch it decides is not established and no sample follows it specifically).",
+  "blob": "f23e986b8779c1498d5f9475981317eb205d1000"
+ },
+ "bank0044-octopus-hold": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Octopus room by play: of three Octopuses two are removed (3088, 3932), the third goes HP 266 to 142, then grabs the player (height 762 to 782, life 320 to 143) and releases at [2176,512,1920]. The seven functions it alone credits are the Octopus's own contact, stagger, defeat and reaction states (Octopus_OnBodyContact, Octopus_UpdateStagger, Octopus_UpdateDefeat, Octopus_WaitLimitThenResetPhase, SceneActorReaction_ReturnToIdle, SceneActorReaction_BeginHiddenCollisionless, Octopus_PlayReactionAndBeginTransition); they decide the sampled removals, HP and hold sequence.",
+  "blob": "08e8ae84d35df5e3323e61bbc0f1db86bba862f6"
+ },
+ "bank0046-continue": {
+  "verdict": "pass",
+  "notShown": [
+   "BouncingBomb_ApplyContactImpulse",
+   "BouncingBomb_HandleTimerContact",
+   "NidhoggrDuelMinion_ApplyHealthContact",
+   "NidhoggrDuel_SpawnTargetedProjectile",
+   "NidhoggrDuel_UpdateAttackAction",
+   "NidhoggrDuel_UpdateTargetedAttack"
+  ],
+  "reason": "Same template as bank0000-continue: the save loads in scene 4915, story 144 at 1688; at 1841 the player is one step away (+16, -16) with life 305 and presence unchanged. The six functions it alone credits are the Nidhoggr duel's attacks, a minion's health contact and bouncing-bomb contacts running in the background; no boss, minion, bomb or player-life change is sampled. Pass for the load and the step; all six withheld.",
+  "blob": "e683138c94a3c57c3840d4c9256918768c3cd235"
+ },
+ "bank0064-ratatosk-door": {
+  "verdict": "pass",
+  "notShown": [
+   "OrbitingParticles_Create",
+   "ProximityIcon_Destroy",
+   "SceneCommands_CreateEffect"
+  ],
+  "reason": "Play through the door: scene 5948 to 5952 at 2107, then the player moves from z 3188 to 2048 by 2488 (story 169 throughout). Credited as the scene's entry cutscene that must finish before control returns: SceneActor_UpdateState1Command (consumes the trigger the script waits on), Ratatosk_UpdateScriptedState and Ratatosk_UpdateScriptedMode (dispatch the scripted Ratatosk actions). Doubtful: no sample sits inside the cutscene. Not shown: OrbitingParticles_Create and SceneCommands_CreateEffect (particle effect) and ProximityIcon_Destroy (teardown).",
+  "blob": "eb71ff7b4a7287440809371945b06f7b477f52be"
+ },
+ "bank0070-vanargand-advance": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Vanargand fight by play: boss HP 8004 to 7832 at 1730, player life 460 to 384, and the boss moves from [640,768,640] to [768,512,768] by 2009. Both sole credits are shown: Vanargand_UpdateMotionReturn moves the boss along its MotionTrack back to [0x300,0x200,0x300] (the sampled final position) and sets finished; VanargandPair_UpdateActiveTransition enters that action and advances the phase when it finishes.",
+  "blob": "7c29ef9802597e9f4f8b10105b9b27dccb4cb43e"
+ },
+ "bank0085-dream-strike": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "16,933 polls of play: story 192 to 193 to 1 through the ending into the dream, scenes 6612 to 6623, 6627, 6551, 1290, 6554, then the dream Vanargand fight (HP 30000 to 29904, player life 170 to 161, positions change). Its one sole credit, Player_UpdateUnflaggedResourceRecovery, is the player's A-held action state that the recipe's A presses enter; it holds the player (facing, animation, phases) until the button is released, so a stub changes the sampled player positions and the fight that follows.",
+  "blob": "ca8b73e9c63374e21f9ed30fc66b05b22bad47d3"
+ },
+ "bank0086-credits-watch": {
+  "verdict": "pass",
+  "notShown": [
+   "BestiaryDisplay_SetPosition",
+   "TextSequence_ReturnZero"
+  ],
+  "reason": "Watching the credits: scene 6595 until 8449, then scene 6612 at 8450 with the player placed. TextSequence_UpdateHold and TextSequence_UpdateFadeOut step the credit text sequence (hold timer to state 2; fade-out advances stepIndex), which is what ends the credits at the sampled scene change; credited, doubtful only in that no sample sits inside the sequence. Not shown: BestiaryDisplay_SetPosition stores a display origin; TextSequence_ReturnZero returns 0 and does nothing.",
+  "blob": "b020d8999d16d6904bd7153b3f09174e05d8b8d5"
+ },
+ "bestiary-2294-chain-and-wobble": {
+  "verdict": "pass",
+  "notShown": [
+   "Anim_DrawDecimalDigits",
+   "Bestiary_AreAllEntriesUnlocked",
+   "Bestiary_CountUnlockedGroupEntries",
+   "Bestiary_GetEntryGroup",
+   "Bestiary_IsGroupComplete",
+   "Bestiary_UpdateCompletionBadges",
+   "Bg_FillTilemapRectangle",
+   "MonsterBook_ClearWindows",
+   "MonsterBook_DrawEntryDetails",
+   "MonsterBook_SetupPageBackgrounds",
+   "MonsterBook_UpdateDescription",
+   "MonsterBook_UpdateHighlightPulse"
+  ],
+  "reason": "conformance:bestiary-motion samples the Monster Book display lifecycle (entry 13 shown at 1864, hidden at 1957, entry 65 shown at 2138) and the per-frame sprite coordinates of the Centipede chain and the Nidhoggr wobble. Shown: the navigation that selects entries 13 and 65 (MonsterBook_UpdateNavigation, MonsterBook_SetPage, MonsterBook_RefreshPage, Bestiary_SelectCategoryForEntry, the category/group first-entry and count getters, Bestiary_IsEntryUnlocked), the book's creation (MonsterBook_Create, MonsterBook_Init, MonsterBook_InitWidgets), the display lifecycle (BestiaryDisplay_Create, Initialize, SetEntry, Show, Hide, UpdateEntry) and the motion (PaletteTransition_* chain and wobble functions and Dir_Decompose, which they use for the sampled coordinates). Not shown: text and window drawing (MonsterBook_DrawEntryDetails, UpdateDescription, ClearWindows, SetupPageBackgrounds, Bg_FillTilemapRectangle, Anim_DrawDecimalDigits), the highlight pulse, and the completion badges with their helpers (Bestiary_UpdateCompletionBadges, IsGroupComplete, AreAllEntriesUnlocked, CountUnlockedGroupEntries, GetEntryGroup), none of which is sampled.",
+  "blob": "e0440c2fbfa21c02d72de7b7a8da276cdf29e08f"
+ },
+ "dark-loan-2391-overdue-balance": {
+  "verdict": "pass",
+  "notShown": [
+   "Background_LoadMapFromScript",
+   "SolarBank_GetBalance"
+  ],
+  "reason": "conformance:dark-loan samples debt, energy, Solar Bank balance, reserve and loan status from 1800 to 4596 and the loan adjustment, date menu and RTC write: debt 0 to 1269, bank 1221 to 221 after a purchase, then collection to debt 350, bank 0, reserve 0 and loan status 64. Shown, as steps on that path: ResultPrompt_Create, ResultPrompt_Init and ResultPrompt_Update (the save prompt whose script call continues the sequence), Shop_UpdateMixedCatalogCategory (the catalog page category the purchase is made from). Doubtful: neither sits next to a sample. Not shown: Background_LoadMapFromScript (a BG map) and SolarBank_GetBalance (a getter with no C caller found; no sampled value is attributable to it).",
+  "blob": "2459eeaed0185d511ccdd3531636b8bc04439751"
+ },
+ "dark-loans-generator-result": {
+  "verdict": "pass",
+  "notShown": [
+   "DarkGenerator_ShowInputGauge",
+   "DarkGenerator_ShowInteractionDisplay",
+   "DarkGenerator_ShowValueDisplay",
+   "DarkGenerator_UpdateGaugeIndicator",
+   "ScriptKeyframe_SetFrameFromScript",
+   "ScriptKeyframe_SetTargetFromScript",
+   "Sound_SetChannel10Tempo",
+   "Sound_SetChannel10TempoFromScript",
+   "m4aMPlayTempoControl"
+  ],
+  "reason": "stageWitness: after the Dark Generator is played by input, procedure 1006 at 3977 moves the player from [896,384,1408] to [960,320,1408] by 3998; without it the player stays at [896,384,1408]. The generator code places and holds the player: DarkGenerator_BeginInteraction and DarkGenerator_ResetPlayerForInteractionPrompt write x 0x380, z 0x580 (the sampled before-position), DarkGenerator_OnStartPromptComplete and DarkGenerator_UpdateInteraction run the interaction, and Player_UpdateInputCadenceCue moves x within 0x380..0x3FF by the segment count that DarkGenerator_UpdatePlayerSegments, DarkGenerator_AccumulateInput and the multiplier/timer helpers (GetInputMultiplier, ApplyMultiplierMode, TickMultiplierTimer, UpdateSustainedInputTimer, ClearPlayerInputHistory, BeginIdle) feed; credited as producing the sampled positions, doubtful in detail. Not shown: the generator's displays (UpdateGaugeIndicator, ShowValueDisplay, ShowInputGauge, ShowInteractionDisplay), the music tempo (Sound_SetChannel10Tempo, Sound_SetChannel10TempoFromScript, m4aMPlayTempoControl) and the script keyframe object (ScriptKeyframe_SetFrameFromScript, SetTargetFromScript), which moves a keyframe sprite, not the player.",
+  "blob": "6d6e65201fcdebbf9b093c2d7ca49af66b4c0a85"
+ },
+ "forging-2129-timing-tutorial": {
+  "verdict": "pass",
+  "notShown": [
+   "ResultGame_HideTargetMarker",
+   "ResultGame_SetPressVisibility",
+   "ResultGame_ShowPressMarker",
+   "ResultGame_ShowTargetMarker",
+   "ResultMenu_ConfigureLayers",
+   "ResultMenu_CreateGraphics",
+   "ResultMenu_EnqueueMarker",
+   "ResultMenu_InitializeLayer",
+   "ResultMenu_UpdateDisplay",
+   "ResultMenu_UpdateMarkers"
+  ],
+  "reason": "conformance:forging-tutorial samples, at each demonstrated press, its tick, the demo kind, the player-minus-target delta, the grade and the running total: late 312/1/3 at 3890, early 1104/2/3 at 3952, accurate 48/0 with totals 8, 13, 18 at 4233, 4304, 4375. Shown: the lesson's task and sequence (ResultTutorial_CreateTask, Initialize, ReadScript, Open, UpdateSequence, Finish), every timed step whose completion moves the sequence on and so sets the sampled ticks (FadeIn, FadeOut, ShowPrompt, HidePrompt, SlideMarkerIn/Out, Blink*, RaiseMarker, LowerMarker, MovePlayer, DemonstrateMovement, DemonstrateTracking, InitializePressDemo, the three press demos, BlinkScore), ResultTutorial_Press, ResultGame_ScorePress and ResultGame_ScoreAlignment (delta, grade, total), ResultGame_InitializeDisplay (target center and bounds used by the score), ResultMenu_SetPhase, and ChoiceMenu_FindSelectableRow (the menu choice that opens the lesson; doubtful). Not shown: the feedback markers (ResultMenu_UpdateMarkers, EnqueueMarker), marker visibility (ResultGame_ShowPressMarker, whose entry the conformance hooks but whose body changes nothing sampled; ShowTargetMarker, HideTargetMarker, SetPressVisibility) and graphics setup and drawing (ResultMenu_ConfigureLayers, InitializeLayer, CreateGraphics, UpdateDisplay).",
+  "blob": "5dafe7c6bb9f789d6429ed0d04b01825fcec9d24"
+ },
+ "hresvelgr-3588-shot-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "PileDriver_IsPresent",
+   "Sound_RestartPlayer30Song",
+   "TetherActor_RequestKindNineAction",
+   "TetherActor_UpdateKindNineRecoil",
+   "TetherActor_WriteTransformToScript"
+  ],
+  "reason": "conformance:hresvelgr-shot samples one Hresvelgr shot's collision, release and response in slot 6 at 3198 and the player/boss health from 3198 to 3201 (player 145 to 125 at 3200, boss 1019). The five functions it alone credits are not part of that: TetherActor_RequestKindNineAction, TetherActor_UpdateKindNineRecoil and TetherActor_WriteTransformToScript move the coffin tether actor (movement delta, display offset, state), PileDriver_IsPresent is a presence query, Sound_RestartPlayer30Song restarts a song. The shot's damage and response come from the collision code; no tether field is sampled. Pass for the shot contact; all five withheld.",
+  "blob": "0690c5b55cf4de83460d040df694357f59d691ab"
+ },
+ "hresvelgr-lift-opening-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "HitSwitch_DestroyManager",
+   "Hresvelgr_BeginRestAnimation",
+   "Hresvelgr_DestroyMovingProjectile",
+   "Hresvelgr_UpdateRandomAnimation"
+  ],
+  "reason": "Ride the Ancient Tree lift by play: scene 3569 to 3583 to 3588, story 80 to 82, then Hresvelgr's opening hit (player life 220 to 200 at 4167). Shown: the scripted Hresvelgr actions that consume triggers the story sequence waits on (Hresvelgr_UpdateActionTwentyNineRequest, ThirtyRequest, ThirtyOneRequest, the Hresvelgr_UpdateTriggerBehavior and UpdateTriggerMode dispatchers) and the projectile and falling hazard that deal the sampled hit (Hresvelgr_CreateMovingProjectile, UpdateMovingProjectile, UpdateRisingProjectile, InitializeMotionCollider, InitializeFallingActor, UpdateFallingMotion, ResetMotionState, TimedEffect_UpdateShutdown; doubtful which one lands the hit). Not shown: teardown (HitSwitch_DestroyManager, Hresvelgr_DestroyMovingProjectile) and idle animation (Hresvelgr_UpdateRandomAnimation, Hresvelgr_BeginRestAnimation, which zero the boss's motion while resting; no boss state is sampled).",
+  "blob": "394a320434c8246edd31f96e406482f46c4a3107"
+ },
+ "lane9-eeprom-game-clear": {
+  "verdict": "pass",
+  "notShown": [
+   "Inventory_ResetEquipmentAssignments",
+   "MessageMenu_Destroy",
+   "ResultPrompt_Destroy"
+  ],
+  "reason": "Play through the ending: story 192 to 193 (scenes 6612, 6616, 6619), the new cycle at story 1 (6551, life 990), back to the title (1430) and continued into 6551 again at 8760. Shown: MessageActor_RepeatState3CInto3E (a state-command callback that acknowledges completion, which the ending script waits on) and GameState_SetSavedSceneFromScript (stores the saved scene that the continue at 8760 loads). Not shown: ResultPrompt_Destroy and MessageMenu_Destroy (teardown) and Inventory_ResetEquipmentAssignments (equipment slots, not sampled).",
+  "blob": "e8c7e228d04f2ede3e3f0e604f70ae2215471907"
+ },
+ "lane9-link-unlock-map-open": {
+  "verdict": "pass",
+  "notShown": [
+   "EffectGroup_Reset",
+   "MapMenu_ResetMarkers",
+   "MapScreen_ClearMapLayer",
+   "Player_FlushQueuedEffects",
+   "SceneActorControl_Destroy",
+   "Spider_Destroy"
+  ],
+  "reason": "31,720 polls from an erased EEPROM: new game, story 1 to 7 to 9 through scenes 6551, 2712, 2724, life 42 to 40, then the field map opened. Shown, as the route's enemy play: the Spider route AI (Spider_ApproachRouteProbe, Spider_SelectRouteEntryAwayFromTarget, SceneActorControl_UpdateRouteResponse, SceneActorReaction_ResumeEntryTarget); doubtful, since no spider is sampled and only the small life change could follow from it. Not shown: teardown (SceneActorControl_Destroy, Spider_Destroy), player effect sprites (Player_FlushQueuedEffects, EffectGroup_Reset) and the map screen's tilemap and markers (MapScreen_ClearMapLayer, MapMenu_ResetMarkers): the map opens at 31715 and nothing about it is sampled at 31720.",
+  "blob": "1757a98709853a739ec4d394dbe8a082ae645c45"
+ },
+ "lane9-rfu-no-adapter": {
+  "verdict": "pass",
+  "notShown": [
+   "AgbRFU_SoftReset",
+   "AgbRFU_checkID",
+   "BackgroundAnimation_Destroy",
+   "Inventory_ClearItemSlot",
+   "Inventory_ClearKeyItemSlot",
+   "Inventory_SetConsumableEntry",
+   "Inventory_SetFlag",
+   "PaletteCycleBackground_Create",
+   "PaletteCycleBackground_Init",
+   "PaletteLevels_Reset",
+   "RfuManager_CheckChildNameSend",
+   "RfuManager_CheckVBlankSync",
+   "RfuManager_DropFailingTargets",
+   "RfuManager_Init",
+   "RfuManager_StartPendingRecovery",
+   "RfuManager_Update",
+   "RfuManager_UpdateChildAdmissions",
+   "STWI_init_Callback_M",
+   "STWI_init_Callback_S",
+   "STWI_init_all",
+   "STWI_init_timer",
+   "STWI_set_Callback_ID",
+   "STWI_set_Callback_M",
+   "STWI_set_Callback_S",
+   "ScriptValues_LoadRotatedArray",
+   "ScriptValues_TickRotation",
+   "Sio32IDInit",
+   "Sio32IDMain",
+   "TextWindow_SetString",
+   "WirelessController_ConsumeAdvanceRequest",
+   "WirelessController_InitLinkCallbacks",
+   "WirelessController_PollPeerRosterSend",
+   "WirelessController_ResetSession",
+   "WirelessController_UpdateAdapterSetup",
+   "WirelessController_UpdatePeerRosterSend",
+   "WirelessExchange_ClearPeerCounts",
+   "WirelessExchange_Get",
+   "WirelessExchange_GetPeerEntry",
+   "WirelessGameMenu_UpdateIdle",
+   "WirelessGame_SuppressPlayerReset",
+   "WirelessLinkIndicator_Create",
+   "WirelessLinkIndicator_Get",
+   "WirelessLinkIndicator_Initialize",
+   "WirelessLinkIndicator_SetPosition",
+   "WirelessLinkIndicator_Update",
+   "WirelessLinkIndicator_UpdateLinkStatus",
+   "WirelessPeerMenu_GetFirstConnectedPlayer",
+   "WirelessPeerMenu_InitBackground",
+   "WirelessPeerMenu_Update",
+   "WirelessPeerMenu_UpdateCancelInput",
+   "WirelessPeerMenu_UpdateConnectionState",
+   "WirelessPeerMenu_UpdateDismissibleNotice",
+   "WirelessPeerPanel_Create",
+   "WirelessPeerPanel_Init",
+   "WirelessPeerPanel_Initialize",
+   "WirelessPeerPanel_SetAvailable",
+   "WirelessPeerPanel_SetUnavailable",
+   "WirelessPeerPanel_Update",
+   "WirelessStatusMenu_Create",
+   "WirelessStatusMenu_Get",
+   "WirelessStatusMenu_InitFromScript",
+   "WirelessStatusMenu_Update",
+   "WirelessStatusMenu_UpdateIdleState",
+   "WirelessText_GetCharacterTable",
+   "WirelessText_InitCharacterTableFromScript",
+   "WirelessTradeMenu_Create",
+   "WirelessTradeMenu_InitFromScript",
+   "WirelessTradeMenu_Update",
+   "Wireless_CheckAdapterReady",
+   "Wireless_CreateController",
+   "Wireless_GetConnectedSlotMask",
+   "Wireless_GetLocalSessionId",
+   "Wireless_GetOperation",
+   "Wireless_GetPeerHandshakeData",
+   "Wireless_GetStatus",
+   "Wireless_InitControllerFromScript",
+   "Wireless_InitRfuApi",
+   "Wireless_IsSessionConnected",
+   "Wireless_UpdateConnectionSession",
+   "Wireless_UpdateControllerTask",
+   "Wireless_WaitForReset",
+   "rfu_NI_checkCommFailCounter",
+   "rfu_REQBN_softReset_and_checkID",
+   "rfu_STC_clearAPIVariables",
+   "rfu_clearAllSlot",
+   "rfu_enableREQCallback",
+   "rfu_initializeAPI",
+   "rfu_setMSCCallback",
+   "rfu_setREQCallback",
+   "rfu_setTimerInterrupt",
+   "rfu_syncVBlank"
+  ],
+  "reason": "From the link menu (scene 1486, story 192) the recipe enters the wireless scene 1652 at 2379, story 194 at 2384, and the samples at 2384 and 2540 are identical. The 91 functions it alone credits are the wireless stack that runs inside that scene: controller, status, peer and trade menus, link indicator, the RFU manager and the librfu/STWI/Sio32ID adapter detection, a palette-cycling background, and the link mode's inventory clearing. Their only effect is the adapter check failing and menus drawing; no sample after the entry changes, so none of them is shown (the scene change and story value come from the scene's script, before or independent of the adapter check). Pass for reaching the wireless scene; all 91 withheld. Doubtful only if the scene script waits on a wireless call before setting story 194, which is not visible from the samples.",
+  "blob": "56016a592d0defede9497d53c002d662ecc268c5"
+ },
+ "lifeless-town-floor-switches": {
+  "verdict": "pass",
+  "notShown": [
+   "Palette_BrightnessIdle",
+   "SlidingDoors_AddPrimaryId",
+   "SlidingDoors_AnimateActive",
+   "SlidingDoors_AnimateInactive",
+   "SlidingDoors_BeginActivation",
+   "SlidingDoors_BeginDeactivation",
+   "SlidingDoors_Destroy",
+   "SlidingDoors_HasPrimaryId",
+   "SlidingDoors_HasSecondaryId",
+   "SlidingDoors_InitPlacement",
+   "SlidingDoors_InitSlotPlacement",
+   "SlidingDoors_UpdateActiveIdle",
+   "SlidingDoors_UpdateIdleB",
+   "SlidingDoors_UpdateInactiveIdle",
+   "SlidingDoors_UpdatePoseA",
+   "SlidingDoors_UpdatePoseC",
+   "Weather_UpdateStormTrigger"
+  ],
+  "reason": "lifeless-town-switch-v1 samples two floor plates' flags (manager +0xa0) and the script locals their state scripts write: plate 1 pressed at 2242, plate 2 at 2309, both released at 2377. Shown: FloorSwitch_Release (flags 2 to 1 on release) and FloorSwitch_RunStateScript (calls the pressed/released script that writes the sampled locals). Not shown: the 15 SlidingDoors functions (the doors the plates drive; door state is not sampled; three of them, UpdateInactiveIdle, UpdateActiveIdle and UpdateIdleB, are empty), Weather_UpdateStormTrigger and Palette_BrightnessIdle.",
+  "blob": "3a4edee904114fba0847bb7f2f1f155c6ec00917"
+ },
+ "lifeless-town-skeleton-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "Crow_PlayEntry2",
+   "Crow_SteerAroundPlayer",
+   "MovingGlyph_Create",
+   "MovingGlyph_DestroyTask",
+   "MovingGlyph_SetState",
+   "MovingGlyph_UpdateFlash",
+   "MovingGlyph_UpdateTask",
+   "MovingSprite_Initialize",
+   "MovingSprite_UpdateMotion",
+   "NumericDisplay_DrawPair",
+   "NumericDisplay_DrawStatusValues",
+   "PlayerCue_Shoot",
+   "Player_UpdateSixPhaseAction",
+   "SceneActorRegistry_RequestScriptState",
+   "Skeleton_UpdateVisibilityFlicker",
+   "StatusScreen_BeginClose",
+   "StatusScreen_CheckConfirm",
+   "StatusScreen_ClearScanlineNoise",
+   "StatusScreen_Close",
+   "StatusScreen_Destroy",
+   "StatusScreen_DrawClock",
+   "StatusScreen_FadeInPalette",
+   "StatusScreen_FadeOutPalette",
+   "StatusScreen_GetTilePtr",
+   "StatusScreen_Initialize",
+   "StatusScreen_Open",
+   "StatusScreen_PlayCloseEffect",
+   "StatusScreen_RefreshDirtyDisplays",
+   "StatusScreen_Reveal",
+   "StatusScreen_Update",
+   "StatusScreen_UpdateScanlineNoise",
+   "StatusScreen_WaitForClose",
+   "StatusScreen_WaitForReveal",
+   "StatusScreen_WaitForStart"
+  ],
+  "reason": "portcov-v3 outcome: in scene 2973 the player's life stays 118 from 3905 to 5067 and drops to 109 by 5394 while the Skeleton (type 5) keeps HP 123. Shown, doubtfully, as the room actor behavior that brings the Skeleton into contact: SceneActorReaction_DispatchPendingCommands, SceneActorControl_AdvancePhase, UpdateTriggerApproach, UpdateCallbackTrigger, SceneActorState_DispatchTable29CState, SceneActor_DispatchActivePhase. Not shown (34): the status screen opened and closed by Start (21 StatusScreen_ and NumericDisplay_ functions; nothing of it sampled), the Crow's steering and entry (no crow sampled), Skeleton_UpdateVisibilityFlicker (flicker), the MovingGlyph spiral-trail effect (7), PlayerCue_Shoot and Player_UpdateSixPhaseAction (a shot that leaves the sampled Skeleton HP unchanged), SceneActorRegistry_RequestScriptState (no sampled change follows a script state request).",
+  "blob": "62ff439d33d675550d31957b6bfd5b2703a55def"
+ },
+ "link-connection-record-panel": {
+  "verdict": "pass",
+  "notShown": [
+   "ClockPanel_CaptureSnapshot",
+   "LinkPanelSlots_ShowSlotDefaultFrame",
+   "LinkPanel_GetConnectionStatus",
+   "LinkPanel_UpdateAnimations",
+   "LinkPanel_UpdateConnection",
+   "LinkPanel_UpdateLastEntry",
+   "LinkPanel_UpdateStatusMessage",
+   "LinkRecordPanel_CreateTextWindows",
+   "LinkRecordPanel_DrawPeerTimes",
+   "LinkRecordPanel_DrawTime",
+   "LinkRecordPanel_InitializeEntryValues",
+   "LinkRecordPanel_InitializePreviews",
+   "LinkRecordPanel_InitializeWidgets",
+   "LinkRecordPanel_LoadBackground",
+   "LinkRecordPanel_PositionWidgets",
+   "LinkRecordPanel_StartDescriptions",
+   "LinkSession_InitSessionSettings",
+   "LinkSession_ResetTransferCounters",
+   "LinkSession_SetMenuRequest",
+   "PanelText_DrawDigits",
+   "ScriptPanel_ConfirmSelection",
+   "ScriptPanel_PollSelection",
+   "ScriptPanel_WaitForSelectionData",
+   "ScriptUtility_SetPauseLatch",
+   "SerialLink_InitMultiplayer",
+   "Serial_GetRole",
+   "Serial_ReadLatestPacket"
+  ],
+  "reason": "staged-panels-v1: procedures 6339 and 6345 at 1400 create the link record panel (present at 1401 with its update callback) whose timer counts 0 to 61 by 1462; without the procedures none of it exists. Shown: LinkRecordPanel_Create, LinkRecordPanel_InitializeFromScript (installs UpdateDelay), LinkRecordPanel_Update and LinkRecordPanel_UpdateDelay (the sampled timer), and the link session from procedure 6339 that LinkRecordPanel_Update requires to be nonzero or it kills the panel (LinkSession_Create, RunSession, SetState, ConsumeStateEntry). Not shown (27): the panel's background, text windows, widgets, previews, time and digit drawing, the session's settings and transfer counters, the script panel selection, the serial link setup and packet reads, the link panel animations and status messages, and ScriptUtility_SetPauseLatch; none of their values is sampled.",
+  "blob": "853513dcc00b604a7ca7a27d4c692ed8d610c98f"
+ },
+ "link-score-panel": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkMenu_LoadSelectionSprite",
+   "LinkScorePanel_CreateTextWindows",
+   "LinkScorePanel_InitGlyphFrames",
+   "LinkScorePanel_LoadBackground",
+   "LinkScorePanel_PositionWidgets",
+   "LinkScorePanel_RefreshPlayerName",
+   "LinkScorePanel_RemoveSprites",
+   "LinkScorePanel_SetRowNumber",
+   "LinkScorePanel_UpdateDisplayedScore",
+   "RecordList_InitializeSprites",
+   "SaveMenu_CreateFromScript",
+   "SaveMenu_Destroy",
+   "SaveMenu_InitializeFromScript",
+   "SaveMenu_Update"
+  ],
+  "reason": "stageWitness: procedure 6342 at 1400 takes the fade levels from [0,64] to [4,4] by 1404 (without it [3,64]). The 14 functions it alone credits build the link score panel (the SaveMenu task and the LinkScorePanel background, text windows, names, glyphs, widgets, row numbers, displayed score); none of them writes gBgFadeLevel or gObjFadeLevel, so the sampled fade comes from the procedure's own commands. Pass for the procedure's effect; all 14 withheld.",
+  "blob": "249b712d655bfa994701785579c30d9485a5676f"
+ },
+ "link-text-sequence": {
+  "verdict": "pass",
+  "notShown": [
+   "OptionMenu_Initialize",
+   "OptionMenu_SetScriptsFromScript"
+  ],
+  "reason": "staged-panels-v1: procedure 1434 at 1400 opens the scripted option menu (present at 1401) and its timeout timer reads 2 at 1403. Shown: OptionMenu_Create (the task) and OptionMenu_Update (increments the sampled timer). Not shown: OptionMenu_Initialize returns 0 and does nothing; OptionMenu_SetScriptsFromScript stores the callback scripts, which are not called before the close.",
+  "blob": "f8285f6a2c069b8a9825d59d02b2d8a83d06e8a3"
+ },
+ "lost-paradise-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneCharacter_UpdateFloatBob",
+   "SceneCharacter_UpdatePaletteFade"
+  ],
+  "reason": "Continue into Lost Paradise: title at 1, then scene 6138, story 184, life 460 and the player at [2182,3194,1648] at 1841 after the bank0000-continue input (B, Start, R, B after the load), which the load-only control does not reproduce. The two functions it alone credits are a story character's palette fade and float bob (sprite palette and vertical bob), not sampled. Pass for the load and the post-load move; both withheld.",
+  "blob": "780fc944b78eaebe4dcf4a7af6764f86203a1361"
+ },
+ "nidhoggr-body-part-defeat": {
+  "verdict": "pass",
+  "notShown": [
+   "Nidhoggr_CreateLowerSweepBurst"
+  ],
+  "reason": "Nidhoggr fight by play: boss HP 6609 to 5946 with part HP falling (one part to 0), player life 320 down to 90 with a heal to 228. BossAttack_ActivateCollider is shown: it arms the timed attack collider (attack power x5) that deals the sampled player-life losses. Nidhoggr_CreateLowerSweepBurst only spawns seven particle sprites.",
+  "blob": "76b1020a541b2a614cdd0d62168b42f677992990"
+ },
+ "octopus-grab-release": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Octopus grab by play: the player is lifted to [2546,762,3232] with life 320 to 257, released to [2432,512,3200] (life 143) and walks on to z 2649. Its one sole credit, Player_ApplyPositionRequest, applies the position requested for the player (the grab and release placement), which the sampled positions show.",
+  "blob": "deae6b5f6bd19ff5e4c4ec0b001abc1921590de2"
+ },
+ "password-rejected-new-game": {
+  "verdict": "pass",
+  "notShown": [
+   "DialogueTransition_UpdateFadeOut",
+   "DialogueTransition_UpdateHold",
+   "GlyphTable_FindPair",
+   "NameEntry_MoveCursorLeft",
+   "NameEntry_ToggleCharacterPage",
+   "PasswordMenu_AppendSelection",
+   "PasswordMenu_BuildLabels",
+   "PasswordMenu_Destroy",
+   "PasswordMenu_EraseSelection",
+   "PasswordMenu_JoinTextRows",
+   "PasswordMenu_LoadSelections",
+   "PasswordMenu_MoveCursorLeft",
+   "PasswordMenu_MoveCursorUp",
+   "PasswordMenu_RedrawSelection",
+   "PasswordMenu_ResetSelections",
+   "PasswordMenu_SaveSelections",
+   "PasswordMenu_UpdateEntryCursor",
+   "PasswordMenu_UpdateKeyboardCursor",
+   "Password_EncodeSymbols",
+   "Text_CopyWithoutTags"
+  ],
+  "reason": "From the post-clear title menu (scene 6595, story 192) the recipe enters a password, has it rejected and starts a new game: scene 6551, story 1, life 990 at 3408. Shown: the password menu's task and flow (PasswordMenu_Create, Initialize, SetParametersFromScript, Update) and Password_DecodeEntry, whose rejection sends the game down the new-game path. Not shown (20): which symbols were typed does not matter to a rejected password, so the cursor, keyboard, selection and label functions (PasswordMenu_MoveCursorUp/Left, UpdateKeyboardCursor, UpdateEntryCursor, AppendSelection, EraseSelection, Save/Load/ResetSelections, JoinTextRows, BuildLabels, RedrawSelection), the encoding helpers (Password_EncodeSymbols, GlyphTable_FindPair, Text_CopyWithoutTags), NameEntry_MoveCursorLeft and ToggleCharacterPage, the dialogue transition hold/fade (timing absorbed by 1,000 idle polls before the close) and PasswordMenu_Destroy. Doubtful: the exact role of DecodeEntry's return in the rejection.",
+  "blob": "792fe68565f868d16b9faf9feaf2cc66fd488f88"
+ },
+ "pilot-ancient-tree-earth-armor": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3 outcome: the Earth Armor (HP 836, player life 200) comes apart, rains its parts and is gone by 3980 (player life 176). The eleven functions it alone credits are that sequence: the break-apart transition and alternate death sequence (the sampled removal), the falling parts (Armor_QueueFallingParts, InitPartDescent, UpdatePartDescent, UpdatePartRebound; the life loss) and the armor's turning, facing, fixed-speed motion and action-10 sequence leading into it.",
+  "blob": "21ffb1b89814190a97f04d78e23e3d5d78137b95"
+ }
+}
