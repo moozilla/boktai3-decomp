@@ -189,7 +189,7 @@ int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
     tutorial->playerPosition += tutorial->playerVelocity;
 }
 
-u32 ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial)
+int ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial)
 {
     switch (tutorial->phase) {
         case 0:

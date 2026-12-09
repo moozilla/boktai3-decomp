@@ -112,7 +112,7 @@ struct ResultMenu {
 struct ResultTutorialStep {
     s16 prompt;
     u8 wait, hide;
-    int (*run)(void *);
+    int (*run)(struct ResultMenu *);
 };
 
 int ResultTutorial_FadeIn(struct ResultMenu *tutorial);
@@ -123,7 +123,7 @@ int ResultTutorial_SlideMarkerIn(struct ResultMenu *tutorial);
 int ResultTutorial_BlinkPlayer(struct ResultMenu *tutorial);
 int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial);
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input);
-u32 ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial);
+int ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial);
 int ResultTutorial_RaiseMarker(struct ResultMenu *tutorial);
 int ResultTutorial_LowerMarker(struct ResultMenu *tutorial);
 int ResultTutorial_DemonstrateTracking(struct ResultMenu *tutorial);
