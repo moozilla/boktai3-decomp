@@ -269,9 +269,10 @@ void WirelessGameItems_UpdateHiddenItem(struct WirelessGameItems *p, struct Wire
     }
 }
 
-extern const u16 gWirelessGameItemAnimationByFrame[];
+static const u16 sWirelessGameItemAnimationByFrame[] = {0x1A1, 0x19C, 0x19B, 0x19D,
+                                                        0x1A1, 0x19F, 0x19E, 0x1A0};
 
-extern const u16 gWirelessGameItemColumnX[];
+static const u16 sWirelessGameItemColumnX[] = {0, 0x30, 0x18, 0x48};
 
 static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct WirelessGameItem *item,
                                   int index)
@@ -288,7 +289,7 @@ static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct Wirele
             frame = (index & 3) + 4;
         else
             frame = index & 3;
-        Anim_LoadKeyframe(drawing, resource, gWirelessGameItemAnimationByFrame[frame], 0);
+        Anim_LoadKeyframe(drawing, resource, sWirelessGameItemAnimationByFrame[frame], 0);
     }
     item->drawing.flags &= ~1;
 }
@@ -301,7 +302,7 @@ static inline void Item_Place(struct WirelessGameItem *p, int index)
     int y = 0x80;
     if (index > 7)
         y = 0x90;
-    pos->x = gWirelessGameItemColumnX[index & 3] + 0x50;
+    pos->x = sWirelessGameItemColumnX[index & 3] + 0x50;
     pos->y = y;
     pos->z = 0;
     if (p->shakeTicks) {
@@ -375,8 +376,6 @@ void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const u16 gWirelessGameItemAnimationByFrame[], gWirelessGameItemColumnX[];
-
 void Vec16_Lerp(void *, void *, void *, int, int);
 
 void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
@@ -392,7 +391,7 @@ void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
             int y = 128;
             if (index > 7)
                 y = 144;
-            item->end.x = gWirelessGameItemColumnX[index & 3] + 80;
+            item->end.x = sWirelessGameItemColumnX[index & 3] + 80;
             end->y = y;
             end->z = 0;
         }
@@ -459,7 +458,7 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
         start = &item->start;
         {
             int y = index > 7 ? 144 : 128;
-            const u16 *offsets = gWirelessGameItemColumnX;
+            const u16 *offsets = sWirelessGameItemColumnX;
             entry = &offsets[index & 3];
             item->start.x = *entry + 80;
             start->y = y;
@@ -496,7 +495,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
             const u16 *entry;
             start = &item->start;
             {
-                const u16 *table = gWirelessGameItemColumnX;
+                const u16 *table = sWirelessGameItemColumnX;
                 entry = &table[index & 3];
             }
             item->start.x = 272 + *entry;
@@ -575,7 +574,7 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
         Item_LoadFrame(owner, item, index);
         start = &item->start;
         {
-            const u16 *table = gWirelessGameItemColumnX;
+            const u16 *table = sWirelessGameItemColumnX;
             entry = &table[index & 3];
         }
         item->start.x = 272 + *entry;
@@ -627,7 +626,7 @@ void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const struct ContactPosition gWirelessGameItemSpriteOffset;
+static const struct ContactPosition sWirelessGameItemSpriteOffset = {0};
 
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, const void *);
 
@@ -652,9 +651,9 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
     else
         frame = index & 3;
     {
-        int animation = gWirelessGameItemAnimationByFrame[frame];
+        int animation = sWirelessGameItemAnimationByFrame[frame];
         AnimSprite_InitLinked(&item->drawing, &owner->resource, animation, 17, 0, 0, 60,
-                              &gWirelessGameItemSpriteOffset);
+                              &sWirelessGameItemSpriteOffset);
     }
     item->drawing.changed = 1;
     WirelessGameItem_EnterState(item, state);
@@ -695,7 +694,12 @@ void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p)
     }
 }
 
-extern void *gWirelessGameItemStateHandlers[];
+static void *sWirelessGameItemStateHandlers[] = {
+    WirelessGameItems_UpdateHiddenItem,    WirelessGameItems_UpdateSteadyItem,
+    WirelessGameItems_UpdateBlinkingItem,  WirelessGameItems_UpdateItemMerge,
+    WirelessGameItems_UpdateOutgoingItem,  WirelessGameItems_UpdateIncomingItem,
+    WirelessGameItems_UpdateScatteredItem, WirelessGameItems_UpdateTemporaryItem,
+};
 
 int Wireless_GetStatus(void);
 
@@ -707,7 +711,7 @@ int WirelessGameItems_Update(struct WirelessGameItems *owner)
         struct WirelessGameItem *item = owner->items;
         int i;
         for (i = 0; i < 16; i++, item++)
-            sub_08249244(owner, item, i, gWirelessGameItemStateHandlers[item->state]);
+            sub_08249244(owner, item, i, sWirelessGameItemStateHandlers[item->state]);
         WirelessGameItems_PublishPendingEffects(owner);
     }
     return 0;
@@ -1042,12 +1046,19 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p)
         p->timer++;
 }
 
-extern void (*gWirelessGameDisplayStateHandlers[])(struct WirelessGameDisplay *);
+static void (*sWirelessGameDisplayStateHandlers[])(struct WirelessGameDisplay *) = {
+    WirelessGameDisplay_UpdateHidden,
+    WirelessGameDisplay_UpdateStaticNotice,
+    WirelessGameDisplay_UpdateAlternatingNotice,
+    WirelessGameDisplay_UpdateRoundAnnouncement,
+    WirelessGameDisplay_UpdateShakeAnimation,
+    WirelessGameDisplay_UpdateChimeAnimation,
+};
 
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p)
 {
     if (!Wireless_GetStatus())
-        gWirelessGameDisplayStateHandlers[p->state](p);
+        sWirelessGameDisplayStateHandlers[p->state](p);
     return 0;
 }
 

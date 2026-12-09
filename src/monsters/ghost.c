@@ -931,11 +931,14 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
         route->routeSpeed += 2;
 }
 
-extern void *gGhostActionHandlers[];
+static void *sGhostActionHandlers[] = {
+    Ghost_ChooseRouteDestination, Ghost_DecelerateMovement,   Ghost_FollowRoute,
+    Ghost_RecoilTowardEndpoint,   Ghost_AdvanceApproachRoute,
+};
 
 void Ghost_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gGhostActionHandlers;
+    actor->base.callbacks284 = sGhostActionHandlers;
 }
 
 void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
@@ -1311,7 +1314,8 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
     {
         u8 **slots;
         slots = &(*(u8 **)gPlayers);
-        Chase_Delta(&delta, (const void *)&state->previousPlayer, (const void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, (const void *)&state->previousPlayer,
+                    (const void *)&gPlayers[0]->position);
     }
     state->previousPlayer = gPlayers[0]->position;
     if (state->reactionDelay) {
@@ -2037,11 +2041,15 @@ void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern const u32 gGhostBehaviorHandlers[];
+static void *sGhostBehaviorHandlers[] = {
+    Ghost_FollowDrainedPlayer,
+    Ghost_FollowPlayerLoop,
+    Ghost_PursuePlayerLoop,
+};
 
 void Ghost_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gGhostBehaviorHandlers;
+    actor->base.behaviorCallbacks = sGhostBehaviorHandlers;
 }
 
 void Ghost_ApproachPlayer(struct ChaseActor *actor)
@@ -2098,11 +2106,14 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gGhostAltBehaviorHandlers[];
+static void *sGhostAltBehaviorHandlers[] = {
+    Ghost_ApproachPlayer,
+    Ghost_ChooseMovementDestination,
+};
 
 void Ghost_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gGhostAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sGhostAltBehaviorHandlers;
 }
 
 extern u32 gPlayerSlotStatus[4];
@@ -2148,11 +2159,23 @@ void Ghost_UpdateTriggerControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhostReactionHandlers[];
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void *sGhostReactionHandlers[] = {
+    Ghost_UpdateFacingTrigger,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+};
 
 void Ghost_InitEffectTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gGhostReactionHandlers;
+    actor->base.callbacks29C = sGhostReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -2240,7 +2263,21 @@ void SceneActorPlacement_PlayResponseAndResetState(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-extern SceneActorCommandHandler const gGhostScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sGhostScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    SceneActor_BeginLinkedIdleReaction,
+    Ghost_RequestVisibility,
+};
 
 static inline u8 Ghost_GetAnimationIndex(struct ChaseActor *actor)
 {
@@ -2341,7 +2378,7 @@ static inline void Ghost_InitializeCallbacks(struct ChaseActor *actor)
     actor->base.routeReset = Ghost_ResetMovementState;
     actor->base.reactionGate = Ghost_OnControlCleanup;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Ghost_GetControlStatus);
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gGhostScriptCommands);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, sGhostScriptCommands);
     MonsterInit_SetMotionFlags(actor, 0x20);
     MonsterInit_SetBehaviorFlags(actor, 0x200);
     MonsterInit_SetStatusFlags(actor, 0x02100400);

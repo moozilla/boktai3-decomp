@@ -920,11 +920,14 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gLunActionHandlers[];
+static void *sLunActionHandlers[] = {
+    Lun_ChooseMovementDestination, Lun_DecayRouteMotion,    Lun_FollowRoute,
+    Lun_UpdateLaunchedReaction,    Lun_UpdateTimedRecovery,
+};
 
 void Lun_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gLunActionHandlers;
+    actor->base.callbacks284 = sLunActionHandlers;
 }
 
 /* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
@@ -1068,7 +1071,7 @@ void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *actor)
     Collider_SetCallback(&actor->base.colliderB, Lun_HandlePlayerContact, actor);
 }
 
-extern const u32 gLunRouteProgressRates[8];
+static u32 sLunRouteProgressRates[8] = {2, 3, 4, 6, 8, 9, 0xA, 0xC};
 
 u32 Lun_GetRouteProgressRate(void *actor)
 {
@@ -1078,7 +1081,7 @@ u32 Lun_GetRouteProgressRate(void *actor)
     s16 index = phase;
     if (phase > 7)
         index = 7;
-    return gLunRouteProgressRates[index];
+    return sLunRouteProgressRates[index];
 }
 
 void Lun_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
@@ -1442,11 +1445,14 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
     }
 }
 
-extern void *gLunBehaviorHandlers[];
+static void *sLunBehaviorHandlers[] = {
+    Lun_FollowParticipantDisplacement,
+    Lun_RenewPlayerRoute,
+};
 
 void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gLunBehaviorHandlers;
+    actor->base.behaviorCallbacks = sLunBehaviorHandlers;
 }
 
 static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor, u32 mask)
@@ -1509,11 +1515,14 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gLunAltBehaviorHandlers[];
+static void *sLunAltBehaviorHandlers[] = {
+    RouteActor_UpdatePlayerDestinationPhase,
+    Lun_ChooseDelayedDestination,
+};
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gLunAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sLunAltBehaviorHandlers;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
@@ -1679,7 +1688,20 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern MonsterInitCommandHandler const gLunScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sLunScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Lun_BeginLinkedIdleReaction,
+};
 
 extern MonsterInitCommandHandler const gMonsterBaseScriptCommands[];
 
@@ -1811,7 +1833,7 @@ static inline void Lun_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Lun_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gLunScriptCommands);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sLunScriptCommands);
     actor->base.routeReset = Lun_ResetMovementState;
     actor->base.reactionGate = Lun_EnterIdleOrCopyCell;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Lun_OnTargetCheck);

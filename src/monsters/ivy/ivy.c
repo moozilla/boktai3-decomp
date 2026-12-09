@@ -134,7 +134,16 @@ struct IvyOffset {
     u16 x, y, z, pad;
 };
 
-extern const struct IvyOffset gIvyGrabOffsets[2][5];
+static struct IvyOffset sIvyGrabOffsets[2][5] = {{{0x52, 0xFA},
+                                                  {0x70, 0x10E, 0xFFFB},
+                                                  {0x76, 0x10E, 0xFFFB},
+                                                  {0x76, 0x10E, 0xFFFB},
+                                                  {0x5C, 0x104, 0xFFFB}},
+                                                 {{0xFFE8, 0xFA, 0x52},
+                                                  {0xFFEC, 0x10E, 0x6A},
+                                                  {0xFFEC, 0x10E, 0x6A},
+                                                  {0xFFEC, 0x10E, 0x6A},
+                                                  {0xFFEC, 0x10E, 0x6A}}};
 
 static inline void Ivy_Facing(struct ChaseActor *actor, u8 *quadrant, u8 *flip)
 {
@@ -204,9 +213,9 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor)
             SceneActorChase_SetState(actor, 0, 2, 1);
 
             Ivy_Facing(actor, &quadrant, &flip);
-            pos.x = actor->base.body.position.x + gIvyGrabOffsets[flip][anim->index].x;
-            pos.y = actor->base.body.position.y + gIvyGrabOffsets[flip][anim->index].y;
-            pos.z = actor->base.body.position.z + gIvyGrabOffsets[flip][anim->index].z;
+            pos.x = actor->base.body.position.x + sIvyGrabOffsets[flip][anim->index].x;
+            pos.y = actor->base.body.position.y + sIvyGrabOffsets[flip][anim->index].y;
+            pos.z = actor->base.body.position.z + sIvyGrabOffsets[flip][anim->index].z;
             target = (void *)actor->base.tracking.target;
             if (target->mode <= 3) {
                 Player_BeginPositionRequest(gPlayers[target->mode], (void *)&pos, 0, 0, flip, 0, 0,
@@ -352,7 +361,7 @@ static inline void ReportDrain(struct ChaseActor *victim)
 }
 
 /* Ivy hold (tentative): keeps the held actor or player at the vine's per-frame offset
- * (gIvyGrabOffsets, mirrored for the left-facing quadrants). A held actor (target kind 4) is
+ * (sIvyGrabOffsets, mirrored for the left-facing quadrants). A held actor (target kind 4) is
  * drained after 140 frames (HUD update, damage number) and handed back with its control
  * callback at group+0x22C; a held player (kind <= 3) is released onto the centre of the
  * actor's cell once its hold time runs out or it stops struggling, otherwise kept in place.
@@ -402,9 +411,9 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
     } else {
         index = sequence->index;
     }
-    position.x = actor->base.body.position.x + gIvyGrabOffsets[flip][index].x;
-    position.y = actor->base.body.position.y + gIvyGrabOffsets[flip][index].y;
-    position.z = actor->base.body.position.z + gIvyGrabOffsets[flip][index].z;
+    position.x = actor->base.body.position.x + sIvyGrabOffsets[flip][index].x;
+    position.y = actor->base.body.position.y + sIvyGrabOffsets[flip][index].y;
+    position.z = actor->base.body.position.z + sIvyGrabOffsets[flip][index].z;
     if (target->mode == 4) {
         struct ChaseActor *victim;
         ((struct IvyDrawable *)actor->base.drawable)->mode = 2;
@@ -1041,17 +1050,31 @@ void Ivy_UpdateIdle(struct ChaseActor *actor)
     }
 }
 
-extern void *gIvyActionHandlers[];
+static void *sIvyBehaviorHandlers[] = {
+    Ivy_WaitForHold,
+    Ivy_WaitThenBeginRelease,
+    Ivy_WaitThenResumeActive,
+    Ivy_ClearAnimationRestartFlag,
+};
+static void *sIvyActionHandlers[] = {
+    SceneActorControl_WaitForTarget,
+    SceneActorControl_UpdateTargetApproachPhase,
+    Ivy_WaitThenResetPhase,
+    Ivy_UpdateIdle,
+};
 
-extern void *gIvyBehaviorHandlers[];
-
-extern void *gIvyCallbacks294[];
+void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *);
+static void *sIvyCallbacks294[] = {
+    Ivy_WaitLimitThenResetPhase,
+    SceneActorControl_AdvancePhaseIfFlagged,
+    SceneActorControl_HideAndDisableCollision,
+};
 
 void Ivy_InitControlPresets(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gIvyActionHandlers;
-    actor->base.behaviorCallbacks = gIvyBehaviorHandlers;
-    actor->base.callbacks294 = gIvyCallbacks294;
+    actor->base.callbacks284 = sIvyActionHandlers;
+    actor->base.behaviorCallbacks = sIvyBehaviorHandlers;
+    actor->base.callbacks294 = sIvyCallbacks294;
 }
 
 void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 frame);
@@ -1419,7 +1442,21 @@ s32 Ivy_UpdateInteraction(void *);
 
 u32 Ivy_Destroy(struct ChaseActor *actor);
 
-extern SceneActorCommandHandler const gIvyScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_HideActor(void *, s32);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sIvyScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Ivy_ReleaseCapturedPlayer,
+};
 
 void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words) */
 
@@ -1549,7 +1586,7 @@ static inline void IvyInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
 static inline void IvyInit_InstallRoutes(struct ChaseActor *actor)
 {
     actor->base.routeReset = Ivy_TickDrawable;
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gIvyScriptCommands);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, sIvyScriptCommands);
 }
 
 static inline void IvyInit_ResetCapture(void *object)

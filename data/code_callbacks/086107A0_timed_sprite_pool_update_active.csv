@@ -1,5 +1,0 @@
-index,callback,name
-0,08128B49,FeatherEffectPool_NoOpState
-1,08128B9D,FeatherEffectPool_UpdateOpeningAnimation
-2,081292D5,FeatherEffectPool_UpdateScatterAnimation
-3,08129445,FadingSprite_UpdateExpiry

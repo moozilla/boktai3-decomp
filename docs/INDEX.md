@@ -403,6 +403,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/drawable-reset-playback.md](../notes/drawable-reset-playback.md) | Drawable playback in the monster reset callbacks | #monsters #matching | 1 |
 | [notes/effects-background-flash_2026-10-14.md](../notes/effects-background-flash_2026-10-14.md) | Transient sprite effects and BG1 flash controller, October 14 | *#assets* | 7 |
 | [notes/encoded-records_2026-10-14.md](../notes/encoded-records_2026-10-14.md) | Encoded records and password callers, 08044C80–080454C0 | *#menu #tooling* | 5 |
+| [notes/eneexin_runs_2026-12-09.md](../notes/eneexin_runs_2026-12-09.md) | The eneexin.h strings as translation-unit markers (2026-12-09) | *#text* | 5 |
 | [notes/ewram-layout_2026-10-27.md](../notes/ewram-layout_2026-10-27.md) | EWRAM shared declarations and layouts (2026-10-27) | #matching #tooling | 11 |
 | [notes/far-branch-tails.md](../notes/far-branch-tails.md) | Far-branch tails: big functions that were split in pieces | #matching #tooling | 3 |
 | [notes/field_effects_b_cleanup_2026-11-13.md](../notes/field_effects_b_cleanup_2026-11-13.md) | Field effects B cleanup, 2026-11-13 | #actors #particles #animation #matching | 3 |
@@ -583,7 +584,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/reviewed-outcomes-auto_2026-12-06.md](../notes/reviewed-outcomes-auto_2026-12-06.md) | Reviewed outcomes for the `auto/` movies (2026-12-06) | *#process* | 29 |
 | [notes/reviewed-outcomes-bank_2026-12-06.md](../notes/reviewed-outcomes-bank_2026-12-06.md) | Reviewed outcomes for the bank smoke and checkpoint movies | #port #coverage | 18 |
 | [notes/rewrites_2026-12-06.md](../notes/rewrites_2026-12-06.md) | Whole-function rewrites (2026-12-06, branch `claude/wk-rewrite1`) |  | 18 |
-| [notes/rodata2_2026-12-09.md](../notes/rodata2_2026-12-09.md) | Unit-owned rodata, lane rodata2 (2026-12-09) | *#wireless* | 10 |
+| [notes/rodata2_2026-12-09.md](../notes/rodata2_2026-12-09.md) | Unit-owned rodata, lane rodata2 (2026-12-09) |  | 13 |
 | [notes/room-actor-layout_2026-11-15.md](../notes/room-actor-layout_2026-11-15.md) | The registry actor base: merged layout (2026-11-15) | #object-model #structs #actors #registry #enemies | 10 |
 | [notes/root-batch6.md](../notes/root-batch6.md) | Main-thread batch 6 evidence | *#scene #hardware #tooling* | 2 |
 | [notes/round1-luna-a.md](../notes/round1-luna-a.md) | Luna A production round |  | 2 |

@@ -1,5 +1,8 @@
 #include "effects/feathers/feather_effect_pool.h"
 #include "engine/engine_pause.h"
+FeatherStateCallback gFeatherEffectStateHandlers[4] = {
+    FeatherEffectPool_NoOpState, FeatherEffectPool_UpdateOpeningAnimation,
+    FeatherEffectPool_UpdateScatterAnimation, FadingSprite_UpdateExpiry};
 
 u32 FeatherEffectPool_UpdateTask(struct FeatherPool *pool)
 {

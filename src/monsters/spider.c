@@ -853,14 +853,46 @@ void Spider_TickActionTimer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gSpiderActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+static void *sSpiderActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    Spider_UpdateIdleWander,
+    SceneActorControl_UpdateEntryWait,
+    Spider_UpdateProbeNavigation,
+    NULL,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    Spider_ApproachRouteProbe,
+    SceneActorControl_UpdateRouteResponse,
+    NULL,
+    Spider_TickActionUntilComplete,
+    Spider_HandleUnusedAction,
+};
 
-extern void *gSpiderCallbacks294[];
+void SceneActorControl_EnterTimedState(struct ChaseActor *);
+void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *);
+void SceneActorControl_HideOffscreen(struct ChaseActor *);
+static void *sSpiderCallbacks294[] = {
+    SceneActorControl_EnterTimedState,
+    SceneActorControl_AdvancePhaseIfFlagged,
+    SceneActorControl_HideOffscreen,
+};
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gSpiderActionHandlers;
-    actor->base.callbacks294 = gSpiderCallbacks294;
+    actor->base.callbacks284 = sSpiderActionHandlers;
+    actor->base.callbacks294 = sSpiderCallbacks294;
 }
 
 struct Z {
@@ -1729,7 +1761,20 @@ u32 Spider_OnSecondaryUpdate(void *);
 
 s32 Spider_Destroy(struct ChaseActor *actor);
 
-extern SceneActorCommandHandler const gSpiderScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sSpiderScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Spider_BeginPlayerPursuit,
+};
 
 static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *arg0)
 {
@@ -1748,7 +1793,7 @@ static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *arg
 static inline void Spider_InstallContact(struct ChaseActor *actor,
                                          struct SceneActorChaseGroup *group)
 {
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gSpiderScriptCommands);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, sSpiderScriptCommands);
     group->common.gate.control = SceneActorReaction_ResumeEntryTarget;
     if (MonsterInit_GetPaletteOffset(actor) == 0)
         MonsterInit_WriteContactPredicate(&actor->base.contactQuery.predicate,

@@ -1,5 +1,5 @@
 #include "global.h"
-extern const s32 gCollectionBookEntryIds[];
+extern s32 gCollectionBookEntryIds[];
 s32 Lookup_FindValueIndex(s32 unused, s32 value)
 {
     s32 result = -1;
