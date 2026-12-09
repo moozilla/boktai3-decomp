@@ -420,8 +420,6 @@ addr,name,size,kind,confidence,source,notes
 0824F27C,gNidhoggrSeekingAttackColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Attack collider bounds {48,128,48} of the seeking attack effect"
 0824F284,gNidhoggrSeekingColliderOffset,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Collider offset {0,-128,0} shared by both seeking attack colliders"
 0824F28C,gNidhoggrDistanceEffectPhaseFrames,6,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Six frame thresholds for the distance-limited effect phases
-0824F29C,gNidhoggrDistanceEffectColliderBounds,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,"Collider bounds {96,96,96} of the distance-limited effect"
-0824F2A4,gNidhoggrDistanceEffectColliderOffset,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,Zero collider offset of the distance-limited effect
 0824F2AC,gBossAttackColliderBounds,8,table,high,BossAttack_ActivateCollider.c,"Timed collider bounds {0x2000,0x2000,0x2000} activated by BossAttack_ActivateCollider"
 0824F2B4,gBossAttackColliderOffset,8,table,high,BossAttack_ActivateCollider.c,Zero timed collider offset activated by BossAttack_ActivateCollider
 0824F2BC,gSceneAnimationTimedColliderBounds,8,table,high,SceneAnimation_InitTimedCollider.c,"Timed collider bounds {0x200,0x100,0x200}"
