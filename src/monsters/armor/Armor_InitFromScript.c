@@ -1,4 +1,4 @@
-#include "monsters/armor/scene_combat_actor.h"
+#include "monsters/armor/scene_combat_colliders.h"
 #include "scene/collision/contact_sample_vector_layout.h"
 
 s32 Script_GetValue(void);
@@ -44,7 +44,7 @@ struct S {
     struct ContactSampleVector fd4;
     u8 pad1[0x114 - 0xdc];
     u8 f114[0x6c];
-    u32 f180[2];
+    struct ActorControllerMotion motion;
     u8 pad2[0x2e0 - 0x188];
     u8 f2e0[0x1c];
     u8 f2fc[0x1c];
@@ -104,8 +104,6 @@ s32 Armor_InitFromScript(struct S *p, u32 arg)
     void *q;
     u32 r;
     s32 i;
-    u32 *n;
-    u32 one;
 
     t.x = 0x480;
     t.y = 0x100;
@@ -169,10 +167,8 @@ s32 Armor_InitFromScript(struct S *p, u32 arg)
     TerrainOverlay_QueueAddActor(p->f3c);
     SceneBody_SetKeyframeDisplay(p->f3c, p->fb4);
     p->fd4 = t;
-    n = p->f180;
-    TargetRegistry_RegisterActor(n, p->f3c, Armor_ReceiveTargetEvent);
-    one = 1;
-    n[1] |= one;
+    TargetRegistry_RegisterActor(&p->motion, p->f3c, Armor_ReceiveTargetEvent);
+    ActorControllerMotion_SetFlags(&p->motion, 1);
     ScaledShadow_InitializeDefaultLarge(p->f114, &p->fd4);
     ProximityVolume_TranslateBounds(p->f18, &t);
     Armor_InitCombatColliders(p, arg);
