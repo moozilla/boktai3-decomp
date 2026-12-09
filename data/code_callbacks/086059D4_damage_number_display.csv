@@ -1,8 +1,3 @@
 index,callback,name
 0,08046F5D,DamageNumberDisplay_UpdateBouncing
 1,08047069,DamageNumberDisplay_UpdateLeaving
-2,08047885,BackgroundFlash_UpdateInactive
-3,080478A5,BackgroundFlash_UpdateAppearing
-4,08047911,BackgroundFlash_UpdateFlickering
-5,08047975,BackgroundFlash_UpdateAlternating
-6,080479B1,BackgroundFlash_UpdateDisappearing
