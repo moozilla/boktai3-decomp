@@ -45,7 +45,9 @@ void ActorPalette_LoadScriptBanks(struct SceneCombatActor *actor)
     Palette_CopyBank(destination, bank);
 }
 
-extern const u32 gArmorKindPaletteScripts[];
+static const u32 sArmorKindPaletteScripts[] = {
+    0,      0xCB7F, 0xCB8F, 0xCB8F, 0,      0xCB8F, 0xCB7F, 0,      0xCB7F, 0xCB7F,
+    0xCB8F, 0,      0xCB7F, 0,      0xCB7F, 0xCB7F, 0xCB7F, 0xCB7F, 0xCB7F, 0};
 
 static const u8 sArmorKindPaletteBanks[] = {3, 3, 0, 6, 9, 9, 0, 6, 9, 6,
                                             3, 0, 0, 6, 9, 6, 9, 6, 0, 6};
@@ -63,11 +65,11 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
 
     if (actor->flags & 0x200)
         index += 4;
-    if (gArmorKindPaletteScripts[index] != 0) {
+    if (sArmorKindPaletteScripts[index] != 0) {
         struct ActorPaletteSource *asset =
-            ScriptProc_Start(ARMOR_KIND_PALETTE_SCRIPT, gArmorKindPaletteScripts[index]);
+            ScriptProc_Start(ARMOR_KIND_PALETTE_SCRIPT, sArmorKindPaletteScripts[index]);
         source = asset->kindBanks;
-        tag = 0xf000 | gArmorKindPaletteScripts[index];
+        tag = 0xf000 | sArmorKindPaletteScripts[index];
     } else {
         source = gPaletteBankData + 0x41e0;
         tag = 0xf20f;

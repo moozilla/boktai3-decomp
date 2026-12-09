@@ -360,7 +360,6 @@ addr,name,size,kind,confidence,source,notes
 0824E768,gActorMarkerRingSparkSpread,8,table,medium,actor_marker.c,"Vector {32,32,32}: per-axis spread passed to SparkParticle_Spawn by the ring effect"
 0824E770,gActorMarkerIndexedSparkSpread,8,table,medium,actor_marker.c,"Vector {50,50,50}: per-axis spread passed to SparkParticle_Spawn by the indexed effect"
 0824E778,gActorMarkerIndexedEffectOffsets,A0,table,high,actor_marker.c,"Groups of ten {x,y,z,pad} u16 offsets for the indexed marker effect"
-0824E8A8,gArmorKindPaletteScripts,50,table,high,actor_palette.c,u32 palette script argument per armor kind; zero means none
 0824E920,gArmorActorKeyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
 0824EB74,gArmorScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
 0824EB7C,gSceneActorSpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create
