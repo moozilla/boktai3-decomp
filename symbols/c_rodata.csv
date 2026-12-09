@@ -309,3 +309,4 @@ start,end,unit
 086124D4,08612568,src/npc/otenko/Otenko_DispatchModeHandler.c
 08612568,086125F0,src/npc/otenko/Otenko_OnStateChange.c
 086135B8,08613684,src/ui/books/monster_book/bestiary.c
+086136F0,08613CF4,src/ui/title/sound_test.c
