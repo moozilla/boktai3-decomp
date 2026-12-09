@@ -1,7 +1,6 @@
 name,start,end,format,file,description
 m4a_songs,0857D8D8,08602CA0,m4a_songs,build/sound/songs.s,"MP2K song headers and track streams as MPlayDef-style text (ROM-derived source, extracted on demand)"
 actor_registry,08603300,08604998,keyed_callbacks,data/actor_registry.csv,Script command table: string-hash key to the native routine `chara`/`command` call (722 entries + sentinel; tasks, state setters and system commands as well as actors)
-crow_script_commands,08605EC4,08605EE0,callback_array,data/actor_commands/crow.csv,Crow actor script command handlers (7 entries)
 spider_script_commands,08605F34,08605F50,callback_array,data/actor_commands/spider.csv,Spider actor script command handlers (7 entries)
 vorn_script_commands,08606038,08606058,callback_array,data/actor_commands/vorn.csv,Vorn actor script command handlers (8 entries)
 actor_default_commands,086108B0,086108C8,callback_array,data/actor_commands/default.csv,Default actor script command handlers (6 entries)
@@ -28,8 +27,6 @@ callbacks_086059A4,086059A4,086059B4,callback_array,data/code_callbacks/086059A4
 callbacks_086059D4,086059D4,086059DC,callback_array,data/code_callbacks/086059D4_damage_number_display.csv,"Thumb callback table (2 entries) read by damage_number_display, BackgroundFlash_Update"
 callbacks_08605C94,08605C94,08605CE8,callback_array,data/code_callbacks/08605C94_ghoul.csv,"Thumb callback table (21 entries) read by ghoul"
 callbacks_08605CF0,08605CF0,08605D14,callback_array,data/code_callbacks/08605CF0_ghoul.csv,"Thumb callback table (9 entries) read by ghoul, slime"
-callbacks_08605E94,08605E94,08605EA8,callback_array,data/code_callbacks/08605E94_crow.csv,"Thumb callback table (5 entries) read by crow"
-callbacks_08605EB8,08605EB8,08605EC4,callback_array,data/code_callbacks/08605EB8_crow.csv,"Thumb callback table (3 entries) read by crow"
 callbacks_08605EE0,08605EE0,08605F30,callback_array,data/code_callbacks/08605EE0_spider.csv,"Thumb callback table (20 entries) read by spider"
 callbacks_08605F94,08605F94,08606004,callback_array,data/code_callbacks/08605F94_centipede_init_state_handlers.csv,"Thumb callback table (28 entries) read by Centipede_InitStateHandlers, vorn_main"
 callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010_vorn_main.csv,"Thumb callback table (10 entries) read by vorn_main"

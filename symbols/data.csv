@@ -46,9 +46,6 @@ addr,name,size,kind,confidence,source,notes
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
 08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
-08605E94,gCrowActionHandlers,14,table,low,Crow_InitActionTable,Crow action callback table
-08605EB8,gCrowBehaviorHandlers,C,table,low,Crow_SetBehaviorTable,Crow behavior callback table
-08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers
 08605EE0,gSpiderActionHandlers,44,table,low,Spider_SetBehaviorTables,Spider action callback table (callbacks284)
 08605F24,gSpiderCallbacks294,C,table,low,Spider_SetBehaviorTables,Spider callback table stored at actor offset 0x294
 08605F34,gSpiderScriptCommands,1C,table,low,Spider_InstallContact,Spider actor extra script command handlers (command table data pointer)

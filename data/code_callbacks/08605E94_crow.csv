@@ -1,6 +1,0 @@
-index,callback,name
-0,0809FC75,Crow_UpdateWanderTimer
-1,0809F84D,Crow_SteerAroundPlayer
-2,0809F511,Crow_HopWithinHomeCell
-3,0809FDAD,Crow_UpdateReturnAnimation
-4,0809FE79,Crow_ApproachPlayer

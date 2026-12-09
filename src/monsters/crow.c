@@ -621,11 +621,14 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gCrowActionHandlers[];
+static void *sCrowActionHandlers[] = {
+    Crow_UpdateWanderTimer,     Crow_SteerAroundPlayer, Crow_HopWithinHomeCell,
+    Crow_UpdateReturnAnimation, Crow_ApproachPlayer,
+};
 
 void Crow_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gCrowActionHandlers;
+    actor->base.callbacks284 = sCrowActionHandlers;
 }
 
 void Crow_BeginScriptedAction(struct ChaseActor *actor)
@@ -1263,11 +1266,15 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     }
 }
 
-extern void *gCrowBehaviorHandlers[];
+static void *sCrowBehaviorHandlers[] = {
+    Crow_UpdateKnockback,
+    Crow_ApproachPlayerThenRecoil,
+    Crow_ReturnToGround,
+};
 
 void Crow_SetBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gCrowBehaviorHandlers;
+    actor->base.behaviorCallbacks = sCrowBehaviorHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -1347,7 +1354,20 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gCrowScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sCrowScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Crow_BeginScriptedAction,
+};
 
 extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
@@ -1440,7 +1460,7 @@ static inline void Crow_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Crow_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gCrowScriptCommands);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sCrowScriptCommands);
     actor->base.routeReset = Crow_ResetGroundState;
     actor->base.reactionGate = Crow_BeginReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
