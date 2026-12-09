@@ -39,7 +39,6 @@ addr,name,size,kind,confidence,source,notes
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
-08606078,gSceneActorReactionCategory7TileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for category 7 actors
 08606130,gGolemMirrorFlags,4,table,low,Golem_MirrorFlags,"Sprite flip flags per mirror value (0, 0x4)"
 086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform

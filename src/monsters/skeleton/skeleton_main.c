@@ -954,11 +954,13 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
         Callback_InvokeActor(actor, group->fallback);
 }
 
-extern const u16 gSceneActorReactionCategory7TileParameters[2][8];
-
 static u16 sSceneActorReactionDefaultTileParameters[2][8] = {
     {0x190, 0x190, 0x0, 0x104, 0x17C, 0x154, 0x0, 0x17C},
     {0x1E0, 0x1E0, 0x0, 0x138, 0x1F8, 0x198, 0x0, 0x1C8}};
+
+static u16 sSceneActorReactionCategory7TileParameters[2][8] = {
+    {0x258, 0x258, 0, 0x186, 0x23A, 0x1FE, 0, 0x23A},
+    {0x2D0, 0x2D0, 0, 0x1D4, 0x2F4, 0x264, 0, 0x2AC}};
 
 u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor)
 {
@@ -971,7 +973,7 @@ u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor)
         variant = (u16)(actor->base.motionFlags & mask) != 0;
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
-            return gSceneActorReactionCategory7TileParameters[variant][tile->frameIndex & 7];
+            return sSceneActorReactionCategory7TileParameters[variant][tile->frameIndex & 7];
         } else {
             return sSceneActorReactionDefaultTileParameters[variant][defaultTile->frameIndex & 7];
         }

@@ -421,3 +421,4 @@ start,end,unit
 08606468,0860649C,src/monsters/axe/axe.c
 08606164,086061B8,src/monsters/mummy/mummy_entry.c
 086061C4,086061E4,src/monsters/mummy/mummy_entry.c
+08606078,08606098,src/monsters/skeleton/skeleton_main.c
