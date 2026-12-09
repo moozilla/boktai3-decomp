@@ -157,7 +157,11 @@ s32 ProjectileMote_CreateWithoutFlag(struct ContactPosition *position, s16 *rang
                                       spriteFlags, 0);
 }
 
-extern void *gProjectileMoteStateHandlers[];
+static void *const sProjectileMoteStateHandlers[] = {
+    ProjectileMote_IgnoreUpdate,
+    ProjectileMote_UpdateAnimatedMotion,
+    ProjectileMote_ReleaseEntry,
+};
 
 s32 sub_08249240(void *, void *, void *);
 
@@ -170,7 +174,7 @@ s32 EffectPool_UpdateEntries(struct ParticleManager *pool)
         if (entry->control.active) {
             if (!(Engine_PauseBits(0x200) || ((gEngineFlags & 0x800) && (gEnginePauseFlags & 7))) ||
                 !(entry->control.flags & 1))
-                sub_08249240(pool, entry, gProjectileMoteStateHandlers[entry->control.state]);
+                sub_08249240(pool, entry, sProjectileMoteStateHandlers[entry->control.state]);
         }
     }
     return 0;

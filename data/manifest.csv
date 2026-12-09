@@ -77,7 +77,6 @@ callbacks_086063D4,086063D4,08606400,callback_array,data/code_callbacks/086063D4
 callbacks_08606434,08606434,08606458,callback_array,data/code_callbacks/08606434_ivy_child.csv,"Thumb callback table (9 entries) read by ivy_child, Sword_UpdateComponents, axe"
 callbacks_08606468,08606468,086064B4,callback_array,data/code_callbacks/08606468_axe.csv,"Thumb callback table (19 entries) read by axe, SlotPool_UpdateActiveSlots, SpriteSlots_UpdateActive"
 callbacks_086064E8,086064E8,08606544,callback_array,data/code_callbacks/086064E8_moving_platform_update_pool.csv,"Thumb callback table (23 entries) read by MovingPlatform_UpdatePool, LootDepositCallbackPool_UpdateEntries, ice_boulders, floor_traps, animated_tile"
-callbacks_086106B4,086106B4,086106C0,callback_array,data/code_callbacks/086106B4_projectile_motes.csv,"Thumb callback table (3 entries) read by projectile_motes"
 callbacks_086106C8,086106C8,086106E0,callback_array,data/code_callbacks/086106C8_action_group_run_selected_callbacks.csv,"Thumb callback table (6 entries) read by ActionGroup_RunSelectedCallbacks, SpriteGroup_UpdateEntries"
 callbacks_086106E4,086106E4,086106F0,callback_array,data/code_callbacks/086106E4_sprite_effect.csv,"Thumb callback table (3 entries) read by sprite_effect"
 callbacks_08610704,08610704,08610710,callback_array,data/code_callbacks/08610704_scene_scheduled_effect.csv,"Thumb callback table (3 entries) read by scene_scheduled_effect"
