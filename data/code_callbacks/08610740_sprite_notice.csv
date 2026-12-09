@@ -1,0 +1,17 @@
+index,callback,name
+0,08125B65,DebrisMote_NoopHook
+1,08125BF9,DebrisMote_Update
+2,08125E75,EffectSlot_Release
+3,08126141,SceneMovingParticle_NoopHook
+4,08126171,DriftingSprite_Update
+5,0812632D,ScriptedParticle_ReleaseSlot
+6,0812665D,ScriptedParticle_RunIdleHook
+7,081266B5,SceneStatusIndicator_UpdateBlink
+8,081267D5,EffectPool_ReleaseSlot
+9,081269E1,BlinkingEffect_RunIdleHook
+10,081269E5,BouncingParticle_Update
+11,08126A7D,BurstSpark_ReleaseSlot
+12,08126D39,BurstSpark_RunIdleHook
+13,08126D89,SpriteProjectile_UpdateRebounds
+14,08127275,SpriteProjectile_UpdateExpiry
+15,08127479,PooledSprite_UpdateRemoval

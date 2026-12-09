@@ -124,7 +124,6 @@ addr,name,size,kind,confidence,source,notes
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
 0860654C,gSelectionPanelMaxColumns,4,table,low,SelectionPanel_HandleInput,"Maximum column per panel layout (5, 4)"
 086106F0,gSpriteEffectKeyframes,14,table,low,SpriteEffectSet_UpdateAnimState,Keyframe per sprite effect animation state
-08610734,gSpreadShotStateHandlers,C,table,low,PairSlotPool_Update,Spread shot entry callbacks indexed by state
 08610740,gDebrisMoteStateHandlers,C,table,low,DebrisMote_UpdatePool,Debris mote callbacks indexed by state
 0861074C,gScriptedParticleStateHandlers,C,table,low,ScriptedParticle_UpdatePool,Scripted particle callbacks indexed by state
 08610758,gSceneStatusIndicatorHandlers,C,table,low,SceneStatusIndicator_UpdateManager,Status indicator callbacks indexed by the active flag
