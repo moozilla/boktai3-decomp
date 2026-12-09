@@ -152,7 +152,6 @@ addr,name,size,kind,confidence,source,notes
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
 08613E14,gRatatoskReactionHandlers,94,table,low,Ratatosk_InitRequestedState,Ratatosk reaction callbacks indexed by action animation
-08613F60,gRatatoskParticleHandlers,C,table,low,SceneParticles_SpawnAtPosition,Ratatosk particle update callback per particle kind
 08613F6C,gRatatoskAnimatedParticleHandlers,1C,table,low,Ratatosk_SpawnAnimatedParticle,Ratatosk animated particle update callback per behavior
 08614019,gForgingBookEntriesB,33,table,low,ForgingBook_InitializeFromScript,Forging book entry list (51 bytes) for the second script mode
 0861407C,gCollectionBookEntryIds,28,table,low,CollectionBook_InitSprites,Entry id per collection book slot
