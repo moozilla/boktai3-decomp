@@ -1,9 +1,26 @@
 #include "global.h"
 #include "bosses/hresvelgr/offset_actor_layout.h"
-static u32 sHresvelgrPrimaryBehaviorHandlers[] = {0x819D661, 0x819D719, 0x819D2C1, 0x819D395,
-                                                        0x819D4D9, 0x819D1D1, 0x819D769, 0x819D84D,
-                                                        0x819D929, 0x819DAB5, 0x819DD45, 0x819E029};
-void Callback_InvokeActor(void *, u32);
+void OffsetActor_UpdateFacingWait(void *);
+void Hresvelgr_UpdateActionTwoRequest(void *);
+void OffsetActor_UpdateAnimationSequence(void *);
+void OffsetActor_UpdateExtendedAnimationSequence(void *);
+void Hresvelgr_UpdateTerrainManeuver(void *);
+void OffsetActor_UpdateRepeatedAnimation(void *);
+void ActorAction_PlayDescentSequence(void *);
+void ActorAction_PlayTetherSequence(void *);
+void Hresvelgr_UpdateRepeatedCharge(void *);
+void Hresvelgr_UpdateOpeningAttackCycle(void *);
+void Hresvelgr_UpdateAttackCycle(void *);
+void Hresvelgr_UpdateActionTwentySevenRequest(void *);
+static void *sHresvelgrPrimaryBehaviorHandlers[] = {
+    OffsetActor_UpdateFacingWait,        Hresvelgr_UpdateActionTwoRequest,
+    OffsetActor_UpdateAnimationSequence, OffsetActor_UpdateExtendedAnimationSequence,
+    Hresvelgr_UpdateTerrainManeuver,     OffsetActor_UpdateRepeatedAnimation,
+    ActorAction_PlayDescentSequence,     ActorAction_PlayTetherSequence,
+    Hresvelgr_UpdateRepeatedCharge,      Hresvelgr_UpdateOpeningAttackCycle,
+    Hresvelgr_UpdateAttackCycle,         Hresvelgr_UpdateActionTwentySevenRequest,
+};
+s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SelectNextBehavior(void *);
 void Hresvelgr_UpdatePrimaryBehavior(struct OffsetActor *p)
 {
