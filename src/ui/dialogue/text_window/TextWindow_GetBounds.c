@@ -10,7 +10,7 @@ int TextWindow_GetBounds(int id, int *bounds)
 {
     struct TextWindow *window = TextWindow_Find(id);
 
-    struct TextState *text;
+    struct MessagePlaybackState *text;
 
     if (!window)
         return -1;

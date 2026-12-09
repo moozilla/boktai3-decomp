@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/dialogue/text_state.h"
-void TextState_AdvanceLine(struct TextState *state)
+void TextState_AdvanceLine(struct MessagePlaybackState *state)
 {
     if (state->wrap != 1) {
         if (state->y - state->top < state->height) {

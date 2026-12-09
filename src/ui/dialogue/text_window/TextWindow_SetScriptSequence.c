@@ -6,12 +6,12 @@
 
 struct TextWindow *TextWindow_Find(int);
 const u8 *TextWindow_ResolveString(struct TextWindow *, int);
-void TextState_Reset(struct TextState *);
+void TextState_Reset(struct MessagePlaybackState *);
 
 int TextWindow_SetScriptSequence(int id, const u8 *script, u32 count, u32 frame, u16 *frames)
 {
     struct TextWindow *window = TextWindow_Find(id);
-    struct TextState *text;
+    struct MessagePlaybackState *text;
     int i;
 
     if (!window)

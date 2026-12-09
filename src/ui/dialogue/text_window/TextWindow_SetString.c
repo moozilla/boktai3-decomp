@@ -4,7 +4,7 @@
 #include "ui/dialogue/text_window_manager.h"
 
 struct TextWindow *TextWindow_Find(int);
-int TextState_SetString(struct TextState *, int, int);
+int TextState_SetString(struct MessagePlaybackState *, int, int);
 
 int TextWindow_SetString(int id, int index, int string)
 {

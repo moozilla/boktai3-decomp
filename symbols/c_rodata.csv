@@ -54,3 +54,4 @@ start,end,unit
 0824F354,0824F35C,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSevenEffect.c
 0824F35C,0824F364,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceNineEffect.c
 0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
+0824DC80,0824DE60,src/ui/dialogue/text_interpreter/text_playback.c

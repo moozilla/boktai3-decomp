@@ -2,7 +2,7 @@
 # tool decodes to an editable form and re-encodes byte-exact (docs/DATA_TRACKING.md)
 start,end,what,tool,level
 0824DB0C,0824DB2D,C .rodata,c,exact
-0824DC78,0824DC80,C .rodata,c,exact
+0824DC78,0824DE60,C .rodata,c,exact
 0824DE9C,0824DEAC,C .rodata,c,exact
 0824DF38,0824DF3C,C .rodata,c,exact
 0824DF8C,0824DF98,callbacks_0824DF8C,datafmt/callback_array,exact
