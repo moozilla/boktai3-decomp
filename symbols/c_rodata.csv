@@ -370,3 +370,4 @@ start,end,unit
 08611DF4,08611E04,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c
 08611E04,08611E08,src/bosses/hresvelgr/Hresvelgr_UpdateActiveMode.c
 08611E08,08611E0C,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryMode.c
+08611E1C,08611EB8,src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c
