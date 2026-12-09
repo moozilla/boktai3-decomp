@@ -54,7 +54,6 @@ callbacks_08605A58,08605A58,08605A78,callback_array,data/code_callbacks/08605A58
 callbacks_08605ABC,08605ABC,08605B40,callback_array,data/code_callbacks/08605ABC_pile_driver_tick_rig.csv,"Thumb callback table (33 entries) read by PileDriver_TickRig, control_and_lifecycle, PileDriverSubject_SetState, ActorAttachment_UpdateFollowingOffset, ActorAttachment_TickManager"
 callbacks_08605B50,08605B50,08605B68,callback_array,data/code_callbacks/08605B50_scene_actor_control_update.csv,"Thumb callback table (6 entries) read by SceneActorControl_Update, SceneParticleBurst_Update, SceneParticlePool_Update"
 callbacks_08605B84,08605B84,08605BC8,callback_array,data/code_callbacks/08605B84_spark_explosion_update_pool.csv,"Thumb callback table (17 entries) read by SparkExplosion_UpdatePool, SpriteEffectController_UpdatePool, SceneSteeringActor_UpdatePool, RouteSpritePool_Tick"
-callbacks_08605C28,08605C28,08605C3C,callback_array,data/code_callbacks/08605C28_scene_actor_control_set_default_preset.csv,"Thumb callback table (5 entries) read by SceneActorControl_SetDefaultPreset"
 callbacks_08605C5C,08605C5C,08605C74,callback_array,data/code_callbacks/08605C5C_scene_actor_stored_motion.csv,"Thumb callback table (6 entries) read by scene_actor_stored_motion"
 callbacks_08605C94,08605C94,08605CE8,callback_array,data/code_callbacks/08605C94_ghoul.csv,"Thumb callback table (21 entries) read by ghoul"
 callbacks_08605CF0,08605CF0,08605D58,callback_array,data/code_callbacks/08605CF0_ghoul.csv,"Thumb callback table (26 entries) read by ghoul, slime"
