@@ -37,7 +37,7 @@ static inline s32 groundHeight(struct ContactPosition *position)
 }
 static inline void ClearMotion(void *dest)
 {
-    u32 zero = 0; // concession-ok(const-local): CpuSet fills from this source word in memory, as the SDK's CpuFill32 does with its tmp.
+    u32 zero = 0;
     CpuSet(&zero, dest, 0x05000002);
 }
 void LootDeposit_UpdateMemberFall(void *unused, struct CallbackPoolEntry *entry)
