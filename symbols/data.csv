@@ -144,3 +144,13 @@ addr,name,size,kind,confidence,source,notes
 0824E8A8,Armor_KindPaletteScripts,50,table,high,actor_palette.c,u32 palette script argument per armor kind; zero means none
 0824E8F8,Armor_KindPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: first palette bank bound
 0824E90C,Armor_KindAccentPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: second palette bank bound
+0824E920,ArmorActor_Keyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
+0824EB60,ArmorActor_KindKeyframeVariant,14,table,high,armor_motion.c,Byte per armor kind (+4 when flag 0x200): row of ArmorActor_Keyframes
+0824EB74,Armor_ScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
+0824EB7C,SceneActor_SpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create
+0824EB84,Armor_FacingAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest, one per facing quadrant"
+0824EB94,Armor_WalkAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest walk animations, one per facing quadrant"
+0824EBA4,Armor_RunAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest run animations, one per facing quadrant"
+0824EBB4,Armor_StrafeAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest strafe animations, one per direction"
+0824EBC4,Armor_PositiveTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest positive-turn animations
+0824EBD4,Armor_NegativeTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest negative-turn animations
