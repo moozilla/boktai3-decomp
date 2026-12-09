@@ -493,7 +493,7 @@ addr,name,size,kind,confidence,source,notes
 0824DE48,gTextStateTagLabelEnd,8,table,high,TextState_ProcessTag.c,"""/LABEL"": text tag matched by TextState_ProcessTag"
 0824DE50,gTextStateTagParenEnd,8,table,high,TextState_ProcessTag.c,"""/PAREN"": text tag matched by TextState_ProcessTag"
 0824DE58,gTextStateTagAlterEnd,8,table,high,TextState_ProcessTag.c,"""/ALTER"": text tag matched by TextState_ProcessTag"
-0824DE60,gWirelessConnectGameIds,4,table,low,Wireless_StartParentSearch.c,"Halfword list {0x2B, 0xFFFF}: game ids accepted by RfuManager_StartConnect for parent and child search"
+0824DE60,gWirelessAcceptedSerialNos,4,table,medium,Wireless_StartParentSearch.c,"u16 list {0x2B, 0xFFFF}: serial numbers accepted when connecting (librfu LMAN acceptable_serialNo_list), passed to RfuManager_StartConnect"
 0824DE64,gWirelessPeerPanelStyles,18,table,high,peer_panel.c,"struct WirelessPeerStyle per panel kind: resource, palette bank, priority, animation, x, y"
 0824DE7C,gWirelessGameItemAnimationByFrame,10,table,high,wireless_game_items_and_display.c,"Eight u16 animation ids indexed by item frame (index&3, +4 for the second player)"
 0824DE8C,gWirelessGameItemColumnX,8,table,high,wireless_game_items_and_display.c,Four u16 column x offsets (added to 80) indexed by item index&3
