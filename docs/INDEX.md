@@ -113,8 +113,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CLOUD.md](../docs/CLOUD.md) | Cloud workers | #tooling #matching | 6 |
 | [docs/COMPILER_REFERENCES.md](../docs/COMPILER_REFERENCES.md) | Community references and checked agbcc patterns | *#assets #matching* | 4 |
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
-| [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 11 |
-| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 17 |
+| [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 13 |
+| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 19 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 10 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -380,6 +380,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cx-sol11.md](../notes/cx-sol11.md) | Campaign worker sol11 | #matching #actors | 13 |
 | [notes/cx-xhigh.md](../notes/cx-xhigh.md) | Campaign worker xhigh | #matching #monsters #compiler #register-pinning | 9 |
 | [notes/data-roundtrip-gfx_2026-12-09.md](../notes/data-roundtrip-gfx_2026-12-09.md) | Data round-trip: graphics (2026-12-09, lane data-gfx) | *#sound #tooling* | 3 |
+| [notes/data-roundtrip-snd_2026-12-09.md](../notes/data-roundtrip-snd_2026-12-09.md) | ROM data round-trip: sound and code tables (lane data-snd, 2026-12-09) | *#scripts #sound* | 8 |
 | [notes/defeat-stats-template.md](../notes/defeat-stats-template.md) | Defeat-statistics handlers: how sub_08132D2C (5740 bytes) was matched | #matching | 7 |
 | [notes/depin-manual-2_2026-10-21.md](../notes/depin-manual-2_2026-10-21.md) | depin-manual-2 worklog (2026-10-21) | *#tooling* | 8 |
 | [notes/depin-manual-3_2026-10-21.md](../notes/depin-manual-3_2026-10-21.md) | depin-manual-3 worklog (2026-10-21) | *#actors #tooling* | 7 |
