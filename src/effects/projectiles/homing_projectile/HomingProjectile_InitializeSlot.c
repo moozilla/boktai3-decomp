@@ -2,7 +2,7 @@
 #include "scene/collision/packed_contact_vector.h"
 
 void Sprite_InitUnlinked(void *, void *, s32);
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 s32 Collider_Refresh(void *);

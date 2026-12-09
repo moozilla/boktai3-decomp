@@ -1,7 +1,7 @@
 #include "bosses/hresvelgr/hresvelgr_shot.h"
 #include "scene/collision/packed_contact_vector.h"
 
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);
 s32 Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);

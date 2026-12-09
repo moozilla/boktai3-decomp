@@ -1,7 +1,7 @@
 #include "bosses/vanargand/vanargand_damage_part.h"
 #include "scene/collision/packed_contact_halfwords.h"
 #include "scene/collision/packed_contact_vector.h"
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 s32 Collider_Refresh(void *);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 void Collider_SetCallback(void *, void *, void *);

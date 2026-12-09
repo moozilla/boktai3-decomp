@@ -66,7 +66,7 @@ void Collider_Remove(struct ContactCollider *n)
 }
 
 void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 a, u32 contactFlags,
-                   struct ContactPosition *size, struct ContactPosition *offset)
+                   const struct ContactPosition *size, const struct ContactPosition *offset)
 {
     collider->flags = flags;
     collider->collisionId = id;

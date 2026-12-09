@@ -108,7 +108,7 @@ static struct ContactPosition sStateSpriteColliderSizeA = {48, 32, 220};
 static struct ContactPosition sStateSpriteColliderSizeB = {48, 32, 276};
 static struct ContactPosition sStateSpriteColliderSizeC = {48, 32, 384};
 
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 
 void Collider_SetCallback(void *, void *, void *);
 
