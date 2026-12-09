@@ -11,7 +11,7 @@ void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *actor)
         one &= flags;
         if (!one && (flags & 2)) {
             SceneActorRegistry_RestoreActorDefaults(actor);
-            actor->base.colliderA.responseValue = one;
+            actor->base.colliderA.responseValue = 0;
         }
     }
 }

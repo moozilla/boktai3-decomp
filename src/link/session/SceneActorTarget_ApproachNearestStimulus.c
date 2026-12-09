@@ -124,7 +124,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
         control->timer = 0;
         *timer = 180;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
-        SceneActorControl_Begin(actor, group->common.field43C, 9, 0);
+        SceneActorControl_Begin(actor, group->common.field43C, 9);
         SceneActorTerrain_EnterState(actor, 0, 0, 11);
     }
     {

@@ -178,6 +178,7 @@ s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
                     position->y += cursor->velocity.y;
                     position->z += cursor->velocity.z;
                 } else {
+                    // concession-ok(const-local): the ROM at 081DA5B2 loads 0 and still compares it with 0 before the branch, then passes it to Collider_SetPosition, so the original tested and passed a variable that is always 0 on this path
                     s32 zero = 0;
                     if (status != 1) {
                         struct ContactPosition *position = &sprite->position;

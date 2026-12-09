@@ -487,17 +487,16 @@ void Sprite_RenderScaledList(void)
     struct ContactPosition pos;
     struct DisplaySequenceSprite *p;
     u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
-    do {
-        p = gSpriteListHeads[gRenderListIndex];
-        if (!p) {
-            return;
-        }
-    } while (0);
-    for (; p; p = p->next) {
+    p = gSpriteListHeads[gRenderListIndex];
+    if (!p) {
+        return;
+    }
+    while (p) {
         s32 x;
         s32 y;
         struct SpriteRenderResource *resource;
         if (p->flags & skip) {
+            p = p->next;
             continue;
         }
         resource = (struct SpriteRenderResource *)p->resource;
@@ -545,10 +544,12 @@ void Sprite_RenderScaledList(void)
             }
             if ((((left > 240) || (top > 160)) || ((left + ((s32)width)) < 0)) ||
                 ((top + ((s32)height)) < 0)) {
+                p = p->next;
                 continue;
             }
         }
         Sprite_QueueFramePieces(p, x, y, z);
+        p = p->next;
     }
 }
 
@@ -566,19 +567,16 @@ void Sprite_RenderCameraRelativeList(void)
     u32 width, height;
     s32 left, top;
     u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
-    do {
-        do {
-            p = gSpriteListHeads[gRenderListIndex];
-            if (!p) {
-                return;
-            }
-        } while (0);
-    } while (0);
-    for (; p; p = p->next) {
+    p = gSpriteListHeads[gRenderListIndex];
+    if (!p) {
+        return;
+    }
+    while (p) {
         s32 x;
         s32 y;
         struct SpriteRenderResource *resource;
         if (p->flags & skip) {
+            p = p->next;
             continue;
         }
         resource = (struct SpriteRenderResource *)p->resource;
@@ -601,10 +599,12 @@ void Sprite_RenderCameraRelativeList(void)
                 height = resource->height;
             }
             if (left > 240 || top > 160 || left + (s32)width < 0 || top + (s32)height < 0) {
+                p = p->next;
                 continue;
             }
         }
         Sprite_QueueFramePieces(p, x, y, z);
+        p = p->next;
     }
 }
 

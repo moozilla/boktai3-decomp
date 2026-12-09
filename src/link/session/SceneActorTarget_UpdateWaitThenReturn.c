@@ -34,7 +34,7 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorControl_Begin(actor, actor->base.onStanding, 0, 0);
+        SceneActorControl_Begin(actor, actor->base.onStanding, 0);
         SceneActorContact_ResetEntry(actor);
     }
     if (((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) == 0) {
@@ -45,7 +45,7 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
         if ((s32)actor->base.counter2AC > 60) {
             u32 bit;
             SceneActorTerrain_EnterState(actor, 0, 0, 7);
-            SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1, 0);
+            SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1);
             // The loop around this assignment doubles bit's use weight in
             // global allocation, which gives it r8 ahead of group (rasolve).
             do {
