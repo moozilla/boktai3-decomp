@@ -265,3 +265,4 @@ start,end,unit
 086106D4,086106E0,src/effects/sprites/sprite_effect/SpriteGroup_UpdateEntries.c
 086106E0,086106F0,src/effects/sprites/sprite_effect/sprite_effect.c
 08610734,08610740,src/effects/particles/spread_shot.c
+0861074C,08610758,src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c

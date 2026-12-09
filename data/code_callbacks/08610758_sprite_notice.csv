@@ -1,0 +1,11 @@
+index,callback,name
+0,0812665D,ScriptedParticle_RunIdleHook
+1,081266B5,SceneStatusIndicator_UpdateBlink
+2,081267D5,EffectPool_ReleaseSlot
+3,081269E1,BlinkingEffect_RunIdleHook
+4,081269E5,BouncingParticle_Update
+5,08126A7D,BurstSpark_ReleaseSlot
+6,08126D39,BurstSpark_RunIdleHook
+7,08126D89,SpriteProjectile_UpdateRebounds
+8,08127275,SpriteProjectile_UpdateExpiry
+9,08127479,PooledSprite_UpdateRemoval
