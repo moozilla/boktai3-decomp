@@ -1,7 +1,7 @@
 #include "link/wireless/scene_pool.h"
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *,
                                 const struct ScenePoolSpeedBounds *);
-extern const struct ScenePoolSpeedBounds gScenePoolSpeedBoundsFast[];
+extern struct ScenePoolSpeedBounds gScenePoolSpeedBoundsFast[];
 void Player_GetWorldPosition(s32, struct ScenePoolVec32 *);
 s32 Player_GetHorizontalVelocity(s32);
 s32 Terrain_GetHeightAtFixedPosition(struct ScenePoolVec32 *);
@@ -83,3 +83,11 @@ s32 ScenePool_StateLaunchShortArc(void *manager, struct ScenePoolActor *actor,
     entry->stateFrame++;
     return 0;
 }
+
+/* Speed bounds of the two tracking speeds (.data). */
+struct ScenePoolSpeedBounds gScenePoolSpeedBoundsSlow[] = {
+    {0x96000, 0x78000, 0x46000, 0x96000, -0x46000},
+};
+struct ScenePoolSpeedBounds gScenePoolSpeedBoundsFast[] = {
+    {0x96000, -0x5A000, -0x96000, 0x46000, -0x96000},
+};
