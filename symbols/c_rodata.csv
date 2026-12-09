@@ -414,3 +414,4 @@ start,end,unit
 086056EC,08605770,src/link/wireless/connection/Wireless_UpdateConnectionSession.c
 08605C94,08605CE8,src/monsters/ghoul.c
 08605CF0,08605D14,src/monsters/ghoul.c
+08605F94,08605F9C,src/monsters/vorn/vorn_find.c
