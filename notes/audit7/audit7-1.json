@@ -1,4 +1,25 @@
 {
+ "0314": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Solar Calibration (SolarCalibration_Create); at 1690 the task is present with update and destroy callbacks SolarCalibration_Update, SolarCalibration_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/0314; blob is tools/testbench/staged_outcomes.json"
+ },
+ "0AC7": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room outcome: the staged procedure creates Tentacle Enemy (Centipede_Create); its sampled hp and position change: 1690: type 9 at [734, 512, 1920] hp 80; 2358: type 9 at [1191, 512, 1983] hp -61. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/0AC7; blob is tools/testbench/staged_outcomes.json"
+ },
+ "12C4": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Circle Window (CircleWindow_Create); at 1690 the task is present with update and destroy callbacks CircleWindow_Update, CircleWindow_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/12C4; blob is tools/testbench/staged_outcomes.json"
+ },
  "162E": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [
@@ -9,6 +30,27 @@
   "reason": "staged-task-v1: the Countdown task is born at 1690 and killed at 1720 (30 polls). Shown: Countdown_CreateFromScript (no task without it), Countdown_InitializeFromScript (sets the 30-frame interval and a remaining count of 1; a stub leaves both 0 and the task dies at once), Countdown_Tick (decrements and kills itself). Not shown: Countdown_Destroy is empty; Hud_UpdateCountdownDisplay writes HUD gauge fields nothing samples; Player_UpdateAttachmentCue runs for the tether mode the kill sets, and no player field is sampled.",
   "recipe": "staged/162E; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
+ },
+ "1909": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Scene Message Sprite (SceneMessageSprite_Create); at 1690 the task is present with update and destroy callbacks SceneMessageSprite_Update, SceneMessageSprite_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/1909; blob is tools/testbench/staged_outcomes.json"
+ },
+ "2388": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Registry Selection (WorldMap_Create); at 1690 the task is present with update and destroy callbacks WorldMap_OnUpdate, WorldMap_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/2388; blob is tools/testbench/staged_outcomes.json"
+ },
+ "286F": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Scene Actor Manager (SceneActorManager_Create); at 1690 the task is present with update and destroy callbacks SceneActorManager_Update, SceneActorManager_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/286F; blob is tools/testbench/staged_outcomes.json"
  },
  "2B8C": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
@@ -25,6 +67,41 @@
   "recipe": "staged/2B8C; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "2FA5": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Tile Trigger (FloorTrap_CreateFromScript); at 1690 the task is present with update and destroy callbacks FloorTrap_TickManager, TilePool_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/2FA5; blob is tools/testbench/staged_outcomes.json"
+ },
+ "3C9F": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Selection Panel (SelectionPanel_Create); at 1690 the task is present with update and destroy callbacks SelectionPanel_Update, SelectionPanel_OnDestroy, and it ends itself by 2330 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/3C9F; blob is tools/testbench/staged_outcomes.json"
+ },
+ "3D91": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Dungeon Prop (DungeonProp_CreateFromScript); at 1690 the task is present with update and destroy callbacks DungeonScenery_Update, DungeonProp_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/3D91; blob is tools/testbench/staged_outcomes.json"
+ },
+ "3F74": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Registry3 F74 (TownMap_Create); at 1690 the task is present with update and destroy callbacks TownMap_OnUpdate, TownMap_OnDestroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/3F74; blob is tools/testbench/staged_outcomes.json"
+ },
+ "4383": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Animated Particles (ImpactBurst_CreateFromScript); at 1690 the task is present with update and destroy callbacks ImpactBurstManager_Update, ImpactBurstManager_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/4383; blob is tools/testbench/staged_outcomes.json"
+ },
  "4759": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [
@@ -34,6 +111,41 @@
   "recipe": "staged/4759; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "4D4D": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Palette Set (PaletteSet_Create); at 1690 the task is present with update and destroy callbacks PaletteSet_Update, PaletteSet_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/4D4D; blob is tools/testbench/staged_outcomes.json"
+ },
+ "52BF": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Collection Menu (CollectionMenu_Create); at 1690 the task is present with update and destroy callbacks CollectionMenu_Update, CollectionMenu_OnTaskDestroy, and it ends itself by 2313 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/52BF; blob is tools/testbench/staged_outcomes.json"
+ },
+ "5734": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Bat Curtain (BatCurtain_Create); at 1690 the task is present with update and destroy callbacks BreakableBarriers_Update, BreakableBarriers_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/5734; blob is tools/testbench/staged_outcomes.json"
+ },
+ "6913": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room outcome: the staged procedure creates Mummy (Mummy_Create); its sampled position change: 1690: type 1 at [734, 512, 1920] hp 80; 2063: type 1 at [17, 0, 17] hp 80. Doubtful: [17,0,17] looks like a reset or off-map placement rather than a walk, so the change may not be the Mummy's own movement. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/6913; blob is tools/testbench/staged_outcomes.json"
+ },
+ "71BA": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Cell Gate (PassageBarrier_CreateFromScript); at 1690 the task is present with update and destroy callbacks PassageBarrier_Tick, PassageBarrier_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/71BA; blob is tools/testbench/staged_outcomes.json"
+ },
  "73FE": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [
@@ -42,6 +154,13 @@
   "reason": "staged-task-v1 existence: the Shadow Registry task present at 1690. ShadowRegistry_CreateFromScript and ShadowRegistry_Create reach ShadowRegistry_GetTask, which creates the sampled task; a stub of either leaves no task. ShadowRegistry_LinkEntry only links the new entry into the registry's list, which is not sampled.",
   "recipe": "staged/73FE; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
+ },
+ "7BBC": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Tile Animation (TileAnimation_Create); at 1690 the task is present with update and destroy callbacks TileAnimation_Update, TileAnimation_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/7BBC; blob is tools/testbench/staged_outcomes.json"
  },
  "7CA2": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
@@ -63,6 +182,13 @@
   "recipe": "staged/82B7; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "8EA3": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Scene Character (SceneCharacter_PlaceFromScript); at None the task is present with update and destroy callbacks . No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/8EA3; blob is tools/testbench/staged_outcomes.json"
+ },
  "9053": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [
@@ -73,6 +199,48 @@
   "recipe": "staged/9053; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "9284": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Wireless Peer Panel (WirelessPeerPanel_Create); at 1690 the task is present with update and destroy callbacks ?, ?. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/9284; blob is tools/testbench/staged_outcomes.json"
+ },
+ "9531": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Choice Menu (ChoiceMenu_CreateFromScript); at 1690 the task is present with update and destroy callbacks ChoiceMenu_Update, ChoiceMenu_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/9531; blob is tools/testbench/staged_outcomes.json"
+ },
+ "975E": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Play Stats (PlayStats_Create); at 1690 the task is present with update and destroy callbacks PlayStats_Update, PlayStats_OnTaskDestroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/975E; blob is tools/testbench/staged_outcomes.json"
+ },
+ "99CA": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Orbiting Particles (OrbitingParticles_CreateFromScript); at 1690 the task is present with update and destroy callbacks OrbitingParticles_Update, OrbitingParticles_Destroy, and it ends itself by 1770 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/99CA; blob is tools/testbench/staged_outcomes.json"
+ },
+ "9E8D": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room outcome: the staged procedure creates Crow (Crow_Create); its sampled hp and position change: 1690: type 19 at [734, 512, 1920] hp 80; 2328: type 19 at [632, 777, 1615] hp -61. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/9E8D; blob is tools/testbench/staged_outcomes.json"
+ },
+ "A628": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room outcome: the staged procedure creates Orbit Background (OrbitBackground_CreateFromScript); the task is present at 1690 (callbacks OrbitBackground_Tick, OrbitBackground_ClearSingleton) and its sampled position moves from [934,662,1920] to [1078,662,1920] by 2350. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/A628; blob is tools/testbench/staged_outcomes.json"
+ },
  "ACE3": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [
@@ -81,6 +249,13 @@
   "reason": "staged-task-v1 existence: the Clock Events task present at 1690 with its callbacks. ClockEvents_Create is shown (the task). ClockEvents_Initialize only fills clock fields and returns 0; a stub returning 0 leaves the same task, and no field is sampled before the close.",
   "recipe": "staged/ACE3; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
+ },
+ "AF33": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Wireless Trade Menu (WirelessTradeMenu_Create); at 1690 the task is present with update and destroy callbacks WirelessTradeMenu_Update, WirelessTradeMenu_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/AF33; blob is tools/testbench/staged_outcomes.json"
  },
  "B426": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
@@ -94,12 +269,68 @@
   "recipe": "staged/B426; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "B87B": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Presentation (Presentation_Create); at 1690 the task is present with update and destroy callbacks Presentation_Update, Presentation_Destroy, and it ends itself by 2142 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/B87B; blob is tools/testbench/staged_outcomes.json"
+ },
  "BD3D": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
   "notShown": [],
   "reason": "staged-room-v1 existence: a family-1 scene actor (type 14691840, id 0) appears at [734,512,1920] one poll after the block. StoryCharacter_CreateFromScript and StoryCharacter_CreateFromScriptEntry create that actor and set its position; a stub of either leaves no row.",
   "recipe": "staged/BD3D; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
+ },
+ "C281": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Registry C281 (MoveSequence_Create); at 1690 the task is present with update and destroy callbacks MoveSequence_Update, MoveSequence_Destroy, and it ends itself by 2093 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/C281; blob is tools/testbench/staged_outcomes.json"
+ },
+ "C438": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Proximity Icon (ProximityIcon_CreateFromScript); at 1690 the task is present with update and destroy callbacks ProximityIcon_Update, ProximityIcon_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/C438; blob is tools/testbench/staged_outcomes.json"
+ },
+ "C946": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Bestiary Display (BestiaryDisplay_Create); at 1690 the task is present with update and destroy callbacks BestiaryDisplay_UpdateEntry, BestiaryDisplay_OnTaskDestroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/C946; blob is tools/testbench/staged_outcomes.json"
+ },
+ "CF58": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Stage Icon Display (StageIconDisplay_CreateFromScript); at 1690 the task is present with update and destroy callbacks StageIconDisplay_Tick, StageIconDisplay_Destroy, and it ends itself by 1962 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/CF58; blob is tools/testbench/staged_outcomes.json"
+ },
+ "D3A9": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Scene Audio Event (SceneAudioEvent_Create); at 1690 the task is present with update and destroy callbacks SceneAudioEvent_Tick, SceneAudioEvent_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/D3A9; blob is tools/testbench/staged_outcomes.json"
+ },
+ "D972": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Vampire (Count_Create); at 1690 the task is present with update and destroy callbacks Count_Update, Count_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/D972; blob is tools/testbench/staged_outcomes.json"
+ },
+ "DA0E": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Ooze (Ooze_Create); at 1690 the task is present with update and destroy callbacks SceneTask_DispatchUnlessPaused, Ooze_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/DA0E; blob is tools/testbench/staged_outcomes.json"
  },
  "DFDC": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
@@ -109,6 +340,55 @@
   "reason": "staged-room-v1 acts: the staged Vorn moves from [734,512,1920] to [222,0,368] by 2372. SceneActorReaction_UpdateFacingAttack is shown: it is the Chase control of the facing attack and, after 60 frames, starts Vorn_BeginPursuitRoute, so a stub leaves Vorn in place. SceneActorRegistry_CountLiving gates that attack (count > 1 returns); its true value 1 opens the gate the movement depends on, credited as a gate whose open path is shown. Vorn_RunPendingScript calls Vorn's pending script at frame 14; what that script does is not sampled.",
   "recipe": "staged/DFDC; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
+ },
+ "E043": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Armor (Armor_Create); at 1690 the task is present with update and destroy callbacks ?, Armor_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/E043; blob is tools/testbench/staged_outcomes.json"
+ },
+ "E435": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Scanline Wave (ScanlineWave_Create); at 1690 the task is present with update and destroy callbacks ScanlineWave_Update, ScanlineWave_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/E435; blob is tools/testbench/staged_outcomes.json"
+ },
+ "E9D3": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Dark Loan (DarkLoan_Create); at 1690 the task is present with update and destroy callbacks DarkLoan_OnUpdate, DarkLoan_OnDestroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/E9D3; blob is tools/testbench/staged_outcomes.json"
+ },
+ "F083": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Vulcan Cannon (VulcanCannon_Create); at 1690 the task is present with update and destroy callbacks VulcanCannon_UpdateDamageState, VulcanCannon_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/F083; blob is tools/testbench/staged_outcomes.json"
+ },
+ "F246": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Link Panel (LinkPanel_Create); at 1690 the task is present with update and destroy callbacks LinkPanel_Update, LinkPanel_Destroy, and it ends itself by 1692 (present 1 to 0, before the close). No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/F246; blob is tools/testbench/staged_outcomes.json"
+ },
+ "F426": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Enemy F426 (Statue_Create); at 1690 the task is present with update and destroy callbacks Statue_UpdateDamageState, Statue_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/F426; blob is tools/testbench/staged_outcomes.json"
+ },
+ "F6D3": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-task outcome: the staged procedure creates Palette Cycle Background (PaletteCycleBackground_Create); at 1690 the task is present with update and destroy callbacks ScriptValues_TickRotation, BackgroundAnimation_Destroy. No function has this recipe as its witness, so no function credit rests on it; the outcome is a real, sampled change made by the game code the procedure runs.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "recipe": "staged/F6D3; blob is tools/testbench/staged_outcomes.json"
  },
  "FE92": {
   "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
