@@ -796,7 +796,8 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
         actor->base.field2C2 = 0x40;
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) == 0) {
-        if (HasFlag(context, 4)) {
+        u32 four = 4;
+        if (SceneActorChase_Test(context->flags62C, four)) {
             if ((u8)SceneActor_IsWithinTetherRange(actor, 0x40, 0x40)) {
                 actor->base.field2C2 = 0x40;
                 Spider_SelectRandomEntry(&group->homeRoute);
