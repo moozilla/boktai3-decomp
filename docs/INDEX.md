@@ -114,7 +114,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/COMPILER_REFERENCES.md](../docs/COMPILER_REFERENCES.md) | Community references and checked agbcc patterns | *#assets #matching* | 4 |
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 13 |
-| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 19 |
+| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 10 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -582,6 +582,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/reviewed-outcomes-auto_2026-12-06.md](../notes/reviewed-outcomes-auto_2026-12-06.md) | Reviewed outcomes for the `auto/` movies (2026-12-06) | *#process* | 29 |
 | [notes/reviewed-outcomes-bank_2026-12-06.md](../notes/reviewed-outcomes-bank_2026-12-06.md) | Reviewed outcomes for the bank smoke and checkpoint movies | #port #coverage | 18 |
 | [notes/rewrites_2026-12-06.md](../notes/rewrites_2026-12-06.md) | Whole-function rewrites (2026-12-06, branch `claude/wk-rewrite1`) |  | 18 |
+| [notes/rodata2_2026-12-09.md](../notes/rodata2_2026-12-09.md) | Unit-owned rodata, lane rodata2 (2026-12-09) |  | 6 |
 | [notes/room-actor-layout_2026-11-15.md](../notes/room-actor-layout_2026-11-15.md) | The registry actor base: merged layout (2026-11-15) | #object-model #structs #actors #registry #enemies | 10 |
 | [notes/root-batch6.md](../notes/root-batch6.md) | Main-thread batch 6 evidence | *#scene #hardware #tooling* | 2 |
 | [notes/round1-luna-a.md](../notes/round1-luna-a.md) | Luna A production round |  | 2 |
