@@ -947,7 +947,6 @@ void Vanargand_UpdatePartFlashFade(struct VanargandAttackPair *boss, struct Pair
 
 void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct PairedSceneHalf *p)
 {
-    u32 zero;
     Vanargand_SetFlags(p, 12);
     if (p->entered) {
         p->entered = 0;
@@ -956,10 +955,7 @@ void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct Pa
             Anim_SetSequence(&p->graphics.sequence, resource, 11, (u8)p->mode, 0);
         }
         PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
-        zero = 0;
-        p->actionCounters[0] = 0;
-        p->actionCounters[1] = zero;
-        p->actionEntered = 1;
+        PairedSceneHalf_BeginActionPhase(p, 0);
     }
     switch (p->actionCounters[0]) {
         case 0: {
@@ -1202,7 +1198,6 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
     struct AnimSprite *animation;
     u32 entering;
     u32 mask = 12;
-    u32 zero;
     p->actionFlags |= mask;
     if (p->entered) {
         p->entered = 0;
@@ -1223,10 +1218,7 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
         }
         PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
         CpuSet(p->palettes[0], p->graphics.palette, 0x04000008);
-        zero = 0;
-        p->actionCounters[0] = 0;
-        p->actionCounters[1] = zero;
-        p->actionEntered = 1;
+        PairedSceneHalf_BeginActionPhase(p, 0);
     }
     switch (p->actionCounters[0]) {
         case 0:
