@@ -1,8 +1,0 @@
-index,callback,name
-0,080F636D,Sword_HandleUnusedComponentState
-1,080F6371,Sword_UpdateComponentControl
-2,080FA671,SceneActorControl_UpdatePausePhase
-3,080FA215,SceneActorControl_ApplyDampedMotion
-4,080F9FB9,Axe_UpdatePursuit
-5,080FA32D,Axe_UpdateHealthPacedMotion
-6,080FA541,Axe_UpdateCollapsePhase

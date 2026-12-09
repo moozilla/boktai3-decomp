@@ -109,7 +109,6 @@ addr,name,size,kind,confidence,source,notes
 086063E4,gIvyActionHandlers,10,table,low,Ivy_InitControlPresets,Ivy action callback table
 086063F4,gIvyCallbacks294,C,table,low,Ivy_InitControlPresets,Ivy callback table stored at actor offset 0x294
 08606400,gIvyScriptCommands,1C,table,low,IvyInit_InstallRoutes,Ivy actor extra script command handlers (command table data pointer)
-0860643C,gSwordComponentHandlers,8,table,low,Sword_UpdateComponents,Sword component callbacks indexed by the active flag
 08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
 08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
 08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table
