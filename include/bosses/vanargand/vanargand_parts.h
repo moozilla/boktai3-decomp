@@ -194,16 +194,18 @@ static inline void Vanargand_AddPlanar(struct ContactPosition *v, struct Contact
     v->z = v->z + origin->z;
 }
 
-static inline void Vanargand_ChangeAction(struct PairedSceneHalf *p, u8 action, u32 phase)
+static inline void Vanargand_ChangeAction(struct PairedSceneHalf *p, u8 action)
 {
+    u32 zero = 0;
     if ((u8)(p->requestedState - 25) <= 1 && !p->finished)
         return;
     p->requestedState = action;
     p->state = action;
     p->entered = 1;
-    p->finished = 0;
-    p->stateTimer = 0;
-    Vanargand_SetState(p, phase);
+    p->finished = zero;
+    p->stateTimer = zero;
+    p->actionCounters[0] = zero;
+    p->actionCounters[1] = zero;
 }
 
 static inline s32 Vanargand_TerrainHeight(struct ContactPosition *v)
