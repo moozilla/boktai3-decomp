@@ -129,9 +129,9 @@ struct BossInit {
     u8 pad50D[0x12];
     u8 active;
     u8 pad520[0xE0];
-    u8 tiles0[0x200];
-    u8 tiles1[0x200];
-    u8 tiles2[0x200];
+    u8 tiles0[16][0x20];
+    u8 tiles1[16][0x20];
+    u8 tiles2[16][0x20];
     u8 tiles3[0x20];
     u8 padC20[0x10];
     struct CameraTracking camera;
@@ -168,7 +168,6 @@ s32 Sabata_InitFromScript(struct BossInit *boss, u32 arg1)
     u8 *targets;
     u32 *cameraTarget;
     u8 *volumePosition;
-    u32 zero;
     struct BossInit *actor = boss;
 
     gGameState->flags868 |= 0x400;
@@ -315,27 +314,20 @@ s32 Sabata_InitFromScript(struct BossInit *boss, u32 arg1)
 
     {
         u8 *srcp;
-        u8 *dstp;
-        u8 *normalTiles, *specialTiles;
-        u32 off;
-        u8 **tiles = &gPaletteBankData;
-        for (dstp = boss->tiles0, off = 0x680, i = 15; i >= 0; dstp += 0x20, off += 0x20, i--) {
-            srcp = *tiles + off;
-            CpuSet(srcp, dstp, 0x04000008);
+        for (i = 0; i < 16; i++) {
+            srcp = gPaletteBankData + 0x680 + i * 0x20;
+            CpuSet(srcp, boss->tiles0[i], 0x04000008);
         }
         srcp = gPaletteBankData + 0x3240;
-        for (normalTiles = boss->tiles1, i = 15; i >= 0; normalTiles += 0x20, i--) {
-            CpuSet(srcp, normalTiles, 0x04000008);
-        }
+        for (i = 0; i < 16; i++)
+            CpuSet(srcp, boss->tiles1[i], 0x04000008);
         srcp = gPaletteBankData + 0x3240;
-        for (specialTiles = boss->tiles2, i = 15; i >= 0; specialTiles += 0x20, i--) {
-            CpuSet(srcp, specialTiles, 0x04000008);
-        }
-        zero = 0;
+        for (i = 0; i < 16; i++)
+            CpuSet(srcp, boss->tiles2[i], 0x04000008);
         CpuSet(srcp, boss->tiles3, 0x04000008);
     }
 
-    boss->widget.tileData = boss->tiles0;
+    boss->widget.tileData = boss->tiles0[0];
     boss->effectIndex = 0;
     boss->effectResource = 0x34;
     boss->effectState = 0;
@@ -350,6 +342,6 @@ s32 Sabata_InitFromScript(struct BossInit *boss, u32 arg1)
     TimedEffect_GetOrCreateManager(0x11);
     boss->signalPending = 0;
     boss->signalTimer = 0;
-    boss->active = zero;
+    boss->active = 0;
     return 0;
 }
