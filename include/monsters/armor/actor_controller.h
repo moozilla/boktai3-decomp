@@ -47,11 +47,6 @@ static inline void ActorController_SelectPairedColliders(struct SceneCombatActor
     collider->flags |= CONTACT_COLLIDER_DISABLED;
 }
 
-static inline void ActorController_ClearMotionFlags(struct ActorControllerMotion *motion, u32 flags)
-{
-    motion->flags &= ~flags;
-}
-
 static inline s32 ActorController_TruncateMotion(s32 value)
 {
     if (value >= 0)
