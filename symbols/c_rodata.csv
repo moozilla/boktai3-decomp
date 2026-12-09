@@ -330,3 +330,4 @@ start,end,unit
 0824EDF8,0824EE10,src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c
 0824EE10,0824EE20,src/monsters/armor/ActorController_UpdateLayeredMidNoSound.c
 0824EE20,0824EE30,src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c
+0824EE30,0824EE40,src/monsters/armor/ActorController_UpdateBounceParticle.c
