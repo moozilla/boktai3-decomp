@@ -194,3 +194,4 @@ start,end,unit
 0824F29C,0824F2AC,src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c
 0824F2BC,0824F2CC,src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c
 0824F700,0824F724,src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c
+0824F744,0824F74C,src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c

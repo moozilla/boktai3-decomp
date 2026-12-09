@@ -466,7 +466,6 @@ addr,name,size,kind,confidence,source,notes
 0824F6F0,gDeckCannonProjectileColliderBounds,8,table,high,DeckCannon_InitProjectile.c,"Collider bounds {16,16,16} of a deck cannon projectile"
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
-0824F744,gHresvelgrAdjacentRandomBurstAngles,10,table,high,Hresvelgr_UpdateAdjacentRandomBurstPhase.c,Angle initializer copied by the adjacent random burst phase
 0824F754,gHresvelgrUpdateTableInit,C,table,low,Hresvelgr_CopyUpdateTable.c,"Three words {12,6,4} copied (and discarded) by Hresvelgr_CopyUpdateTable"
 0824F760,gHresvelgrEffectPoolEntryTypes,10,table,high,HresvelgrEffectPool_UpdateEntry.c,"Four effect types {8,4,2,12} copied by HresvelgrEffectPool_UpdateEntry and indexed at random"
 0824F770,gHresvelgrMotionCounts,C,table,high,HresvelgrMotion_Create.c,"Initializer of struct MotionCounts {8,8,2} copied by HresvelgrMotion_Create"
