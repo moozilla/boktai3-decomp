@@ -261,7 +261,6 @@ addr,name,size,kind,confidence,source,notes
 0824EDA8,gActorControllerLayeredTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (layered transition, first phase)"
 0824EDB8,gActorControllerLayeredTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (layered transition, second phase)"
 0824EDC8,gDirectionalActorSequenceAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the directional sequence
-0824EDD8,gActorControllerLayeredMidAnimations,10,table,high,ActorController_UpdateLayeredMid.c,Four struct ArmorAnimationRequest per facing quadrant (layered mid phase)
 0824EDE8,gActorControllerLayeredEndAnimations,10,table,high,ActorController_UpdateLayeredEnd.c,Four struct ArmorAnimationRequest per facing quadrant (layered end phase)
 0824EDF8,gArmorActorFixedSpeedMotionAnimations,10,table,high,ArmorActor_UpdateFixedSpeedMotion.c,Four struct ArmorAnimationRequest per facing quadrant (fixed-speed motion)
 0824EE08,gArmorActorFixedSpeedMotionBurstSpread,8,table,low,ArmorActor_UpdateFixedSpeedMotion.c,Vector passed to SceneParticleBurst_CreateWithPause by the fixed-speed motion
