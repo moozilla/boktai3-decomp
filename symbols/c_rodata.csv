@@ -255,7 +255,7 @@ start,end,unit
 086106C0,086106C4,src/scene/actor/actor_particles.c
 086106C8,086106D4,src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c
 086106D4,086106E0,src/effects/sprites/sprite_effect/SpriteGroup_UpdateEntries.c
-086106E0,086106F0,src/effects/sprites/sprite_effect/sprite_effect.c
+086106E0,08610704,src/effects/sprites/sprite_effect/sprite_effect.c
 08610734,08610740,src/effects/particles/spread_shot.c
 0861074C,08610758,src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c
 08610758,08610770,src/effects/particles/trap_and_spell_effects/scene_status_indicator.c
@@ -433,3 +433,5 @@ start,end,unit
 08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
 0860588C,086058B4,src/link/wireless/battle/ScenePool_StateLaunchShortArc.c
 086058E8,086058EC,src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c
+086064B4,086064C4,src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c
+086064C4,086064CC,src/objects/moving_platforms/MovingPlatform_ConstrainTether.c
