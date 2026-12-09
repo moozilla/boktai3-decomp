@@ -1,7 +1,0 @@
-index,callback,name
-0,08084285,SceneActorControl_WanderAroundPlayer
-1,080844B9,SceneActorControl_UpdateStoredMotion
-2,081305D1,SceneActorControl_AdvancePhase
-3,00000000,
-4,08084DB9,SceneActorControl_ConsumePendingEntry
-5,08084BCD,SceneActorControl_UpdateWanderTarget
