@@ -1,7 +1,6 @@
 name,start,end,format,file,description
 m4a_songs,0857D8D8,08602CA0,m4a_songs,build/sound/songs.s,"MP2K song headers and track streams as MPlayDef-style text (ROM-derived source, extracted on demand)"
 actor_registry,08603300,08604998,keyed_callbacks,data/actor_registry.csv,Script command table: string-hash key to the native routine `chara`/`command` call (722 entries + sentinel; tasks, state setters and system commands as well as actors)
-vorn_script_commands,08606038,08606058,callback_array,data/actor_commands/vorn.csv,Vorn actor script command handlers (8 entries)
 actor_default_commands,086108B0,086108C8,callback_array,data/actor_commands/default.csv,Default actor script command handlers (6 entries)
 text_bank,08D6B1E4,08DD6B96,text_bank,build/text/bank.tsv,"Script text: gcx section words, entry table + strings and blobs (ROM-derived source, extracted on demand; strings may change length)"
 effect_random_samples,086141BC,086149BC,math_lookup,build/effect_random_samples.csv,Fixed effect random sample bank
@@ -21,7 +20,6 @@ callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0
 callbacks_08604A54,08604A54,08604A60,callback_array,data/code_callbacks/08604A54_homing_effect.csv,"Thumb callback table (3 entries) read by homing_effect"
 callbacks_08604A78,08604A78,08604AB4,callback_array,data/code_callbacks/08604A78_homing_effect.csv,"Thumb callback table (15 entries) read by homing_effect"
 callbacks_08604E44,08604E44,08604F08,callback_array,data/code_callbacks/08604E44_actor_graphics_and_basic_states.csv,"Thumb callback table (49 entries) read by actor_graphics_and_basic_states, SabataPosition_FindTrackedPointInBounds, SceneActors_TryApplyRequestedState, duel, pooled_actor_controller"
-callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010_vorn_main.csv,"Thumb callback table (10 entries) read by vorn_main"
 callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164_golem_2.csv,"Thumb callback table (21 entries) read by golem_2, golem_main_2, mummy_entry"
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
 callbacks_08606444,08606444,08606458,callback_array,data/code_callbacks/08606444_ivy_child.csv,"Thumb callback table (5 entries) read by ivy_child, Sword_UpdateComponents, axe"

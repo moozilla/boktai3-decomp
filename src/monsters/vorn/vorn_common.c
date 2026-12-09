@@ -1497,11 +1497,28 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
     }
 }
 
-extern const u32 gVornReactionHandlers[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
+    SceneActorControl_AdvancePhase,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+    NULL,
+    NULL,
+    NULL,
+    Vorn_RestoreControlAfterItemLaunch,
+};
 
 void Vorn_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = (void **)gVornReactionHandlers;
+    actor->base.callbacks29C = (void **)sVornReactionHandlers;
 }
 
 s32 Vorn_UpdateBehavior(void *);
@@ -1578,7 +1595,9 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor);
 
 void SceneActorPlacement_ResetStateThree(void);
 
-extern const u8 gVornScriptCommands[];
+static u8 sVornScriptCommands[] = {0xB1, 0x6E, 0x13, 8,    0x81, 0x6C, 0x13, 8,    0xFD, 0x6D, 0x13,
+                                   8,    0x41, 0x6D, 0x13, 8,    0x4D, 0x6C, 0x13, 8,    0x75, 0x6C,
+                                   0x13, 8,    0xA1, 0x41, 0xB,  8,    1,    0x42, 0xB,  8};
 
 static inline void VornInit_BeginBehavior(struct ChaseActor *actor, u32 behavior)
 {
@@ -1845,7 +1864,7 @@ s32 Vorn_Init(void *object)
     MonsterInit_SetRouteReset(actor, SceneActor_ResetContextAnimation);
     MonsterInit_SetReactionGate(actor, Vorn_SelectReactionControl);
     MonsterInit_SetContactCallback(actor, Vorn_SelectHitRecovery);
-    VornInit_SetReactionTable(actor, gVornScriptCommands);
+    VornInit_SetReactionTable(actor, sVornScriptCommands);
     group->contactControl = Vorn_UpdateKnockbackRecovery;
     group->animationEndControl = SceneActorReaction_ResumeOrRunScript;
     group->responseCallback = Vorn_OnAnimationCleanup;
