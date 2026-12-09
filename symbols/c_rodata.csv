@@ -99,7 +99,7 @@ start,end,unit
 08605D68,08605D88,src/monsters/bee.c
 08605EA8,08605EB8,src/monsters/crow.c
 08605F80,08605F90,src/monsters/centipede/Centipede_OnResolveVariantValue.c
-08606004,08606010,src/monsters/vorn/vorn_main.c
+08606004,08606010,src/monsters/vorn/vorn_common.c
 08606120,08606130,src/monsters/golem/golem_main.c
 086061B8,086061C0,src/monsters/mummy/mummy_entry.c
 086061C0,086061C4,src/monsters/mummy/mummy_entry.c
@@ -390,3 +390,6 @@ start,end,unit
 08605B5C,08605B68,src/effects/particles/hit_effects/SceneParticlePool_Update.c
 08605B98,08605BB0,src/scene/actor/steering_actor/SceneSteeringActor_UpdatePool.c
 08605C74,08605C94,src/monsters/bat.c
+0824E218,0824E224,src/monsters/vorn/vorn_find.c
+0824E224,0824E230,src/monsters/vorn/vorn_think.c
+0824E230,0824E23C,src/monsters/vorn/vorn_common.c
