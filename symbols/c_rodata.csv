@@ -394,3 +394,5 @@ start,end,unit
 0824E224,0824E230,src/monsters/vorn/vorn_think.c
 0824E230,0824E23C,src/monsters/vorn/vorn_common.c
 08604C58,08604C64,src/effects/palette/palette_level_transitions.c
+0824DE7C,0824DE9C,src/link/wireless/battle/wireless_game_items_and_display.c
+086057DC,08605814,src/link/wireless/battle/wireless_game_items_and_display.c
