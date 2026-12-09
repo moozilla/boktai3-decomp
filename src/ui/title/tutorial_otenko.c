@@ -2023,33 +2023,71 @@ void TutorialOtenko_UpdateRegionChildren(struct ActorRegionController *p)
 
 /* Tentative role: Copy the saved position and dispatch the animation phase. */
 
-extern void (*const gTutorialOtenkoMotionHandlers[])(struct ActorAnimController *);
+static void (*sTutorialOtenkoMotionHandlers[])() = {
+    TutorialOtenko_UpdateRotatingAnimation,
+    TutorialOtenko_UpdateAppearanceAnimation,
+    TutorialOtenko_UpdateCompactEntryAnimation,
+    TutorialOtenko_UpdateProjectedEntryAnimation,
+    TutorialOtenko_UpdateSilentProjectedEntryAnimation,
+    TutorialOtenko_UpdateShadowedRestAnimation,
+    TutorialOtenko_UpdateLargeRestAnimation,
+    TutorialOtenko_HideAndResetChildren,
+    TutorialOtenko_MoveAlongCurveToRest,
+    TutorialOtenko_MoveAlongScriptedCurve,
+    TutorialOtenko_MoveTowardTarget,
+    TutorialOtenko_UpdateFadeAnimation,
+    TutorialOtenko_UpdateReverseFadeAnimation,
+    TutorialOtenko_UpdateNotifyingAnimation,
+    TutorialOtenko_InitPaletteEffectPose,
+    TutorialOtenko_UpdateBlinkBurstDisappearance,
+};
 
 void TutorialOtenko_UpdateMotionPhase(struct ActorAnimController *p)
 {
     p->body.position.x = p->savedPosition.x;
     p->body.position.y = p->savedPosition.y;
     p->body.position.z = p->savedPosition.z;
-    gTutorialOtenkoMotionHandlers[p->phase](p);
+    sTutorialOtenkoMotionHandlers[p->phase](p);
 }
 
-extern void *const gTutorialOtenkoAnimationHandlers[];
+static void *sTutorialOtenkoAnimationHandlers[] = {
+    TutorialOtenko_OnAnimationNoOp,
+    TutorialOtenko_UpdateRotatingAnimation2,
+    TutorialOtenko_UpdateRotatingAnimation3,
+    TutorialOtenko_UpdateRotatingAnimation4,
+    TutorialOtenko_UpdateRotatingAnimation5,
+    TutorialOtenko_UpdateRotatingAnimation6,
+    TutorialOtenko_UpdateRotatingAnimation7,
+    TutorialOtenko_UpdateRotatingAnimation8,
+    TutorialOtenko_UpdateRotatingAnimation9,
+    TutorialOtenko_UpdateFinishingAnimation,
+    TutorialOtenko_UpdateRotatingGrowth,
+    TutorialOtenko_UpdateRotatingShrink,
+    NULL,
+    TutorialOtenko_UpdateShadowlessFadeAnimation,
+    NULL,
+};
 
 s32 Callback_InvokeActor(void *, void *);
 
 void TutorialOtenko_DispatchAnimationPhase(struct ActorAnimController *p)
 {
-    Callback_InvokeActor(p, gTutorialOtenkoAnimationHandlers[p->phase]);
+    Callback_InvokeActor(p, sTutorialOtenkoAnimationHandlers[p->phase]);
 }
 
 /* Tentative role: Prepare the actor and dispatch its mode. */
 
-extern void (*const gTutorialOtenkoInteractionHandlers[])(struct ActorAnimController *);
+static void (*sTutorialOtenkoInteractionHandlers[])() = {
+    TutorialOtenko_UpdateInactiveAnimation,
+    TutorialOtenko_UpdateRegionChildren,
+    TutorialOtenko_UpdateMotionPhase,
+    TutorialOtenko_DispatchAnimationPhase,
+};
 
 void TutorialOtenko_UpdateInteractionMode(struct ActorAnimController *p)
 {
     TutorialOtenko_SelectNearestInteraction(p);
-    gTutorialOtenkoInteractionHandlers[p->mode](p);
+    sTutorialOtenkoInteractionHandlers[p->mode](p);
 }
 
 /* Tentative role: Check referenced resources and request actor removal for expired entries. */
