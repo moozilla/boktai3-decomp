@@ -30,7 +30,7 @@ void sub_08219624(void);
 
 void *memcpy(void *, const void *, u32);
 
-extern const struct MenuCursorEntry gUnk_0824F878[11];
+extern const struct MenuCursorEntry TownMap_CursorEntries[11];
 
 static inline u32 TestFlags(struct MenuCursor *cursor, u32 mask)
 {
@@ -245,7 +245,7 @@ void TownMap_OnDestroy(struct RegistryChoiceMenu *menu)
 void TownMap_CreateSelectionCursor(struct RegistryChoiceMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[11];
-    memcpy(entries, gUnk_0824F878, sizeof(entries));
+    memcpy(entries, TownMap_CursorEntries, sizeof(entries));
     menu->cursor = MenuCursor_Create(1, selection, 11, entries);
 }
 

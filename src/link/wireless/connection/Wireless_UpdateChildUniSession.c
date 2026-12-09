@@ -7,7 +7,7 @@ void RfuManager_Update(int);
 void WirelessController_UpdatePeerRosterSend(struct Engine *);
 void WirelessController_PollPeerRosterSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
-extern void *gUnk_086056EC[];
+extern void *gWirelessSessionOperationHandlers[];
 void WirelessController_RestoreLocalInput(struct Engine *);
 void WirelessController_PollInputExchange(struct Engine *);
 void Wireless_BuildParentUniPacket(struct Engine *);
@@ -38,6 +38,6 @@ int Wireless_UpdateChildUniSession(struct Engine *p)
     rfu_getMasterSlave();
     WirelessController_RestoreLocalInput(p);
     WirelessController_PollInputExchange(p);
-    Callback_InvokeActor(p, gUnk_086056EC[p->operation]);
+    Callback_InvokeActor(p, gWirelessSessionOperationHandlers[p->operation]);
     publishInputs(p);
 }

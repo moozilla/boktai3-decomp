@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "engine/math/movement_curve.h"
 #include "monsters/centipede/centipede_segment_animation.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct TentacleWaveSegment {
     u8 unknown0[0x1C];
     struct ContactPosition position;
@@ -44,17 +44,17 @@ void Centipede_UpdateSegmentWave(struct ChaseActor *actor)
     s32 sign, i;
     {
         struct TentacleWaveDrawable *drawable = actor->base.drawable;
-        drawable->position.x += Tentacle_TruncateFixed12(gUnk_086149C4[(trail->phase + 64) & 255] * 2);
+        drawable->position.x += Tentacle_TruncateFixed12(gSineTable[(trail->phase + 64) & 255] * 2);
     }
     {
         struct TentacleWaveDrawable *drawable = actor->base.drawable;
-        drawable->position.z += Tentacle_TruncateFixed12(gUnk_086149C4[trail->phase] * 16);
+        drawable->position.z += Tentacle_TruncateFixed12(gSineTable[trail->phase] * 16);
     }
     trail->phase += 8;
     sign = 1;
     for (i = 1; i < trail->count - 1; i += 2) {
         trail->segments[i].position.x +=
-            sign * Tentacle_TruncateFixed12(gUnk_086149C4[trail->segments[i].phase] * 4);
+            sign * Tentacle_TruncateFixed12(gSineTable[trail->segments[i].phase] * 4);
         trail->segments[i].phase += 8;
         sign = -sign;
     }

@@ -23,7 +23,7 @@ struct ProjectedDisplay *ProjectedDisplay_PositionEntry(struct ProjectedDisplay 
         ProjectedDisplay_Project(&entry->position, &display->world);
     else
         entry->position = display->screen;
-    entry->position.z += gUnk_0860594C[index];
+    entry->position.z += gProjectedDisplayDepthOffsets[index];
 }
 
 struct ProjectedDisplay *ProjectedDisplay_PositionEntry(struct ProjectedDisplay *, s32);
@@ -42,7 +42,7 @@ struct ProjectedDisplayFrame {
     u16 frame, unknown2;
 };
 
-extern const struct ProjectedDisplayFrame gUnk_08605960[];
+extern const struct ProjectedDisplayFrame gProjectedDisplayFrames[];
 
 s32 AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, void *);
 
@@ -54,7 +54,7 @@ s32 ProjectedDisplay_InitializeEntries(struct ProjectedDisplay *display)
     for (; index < 5; index++, entry++) {
         if (AnimSprite_InitLinked(entry, resource, 0, 16, 2, 0, 60, &display->screen) < 0)
             return -1;
-        Anim_SetKeyframes(entry, resource, gUnk_08605960[index].frame, 1, 4);
+        Anim_SetKeyframes(entry, resource, gProjectedDisplayFrames[index].frame, 1, 4);
         ProjectedDisplay_PositionEntry(display, index);
     }
     return 0;

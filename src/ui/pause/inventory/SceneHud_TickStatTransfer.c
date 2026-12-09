@@ -1,11 +1,10 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
-#define gStatTransferProfiles gUnk_08E60F80
 struct StatTransferProfile {
     u8 data[16];
 };
-extern const struct StatTransferProfile gUnk_08E60F80[];
+extern const struct StatTransferProfile gConsumableDefinitions[];
 void PauseMenu_SmoothPoint(void *, void *, s32);
 void GameState_EquipConsumableSlot(u32);
 void Player_RefreshEquipmentWithOptions(void *, const void *, s32);
@@ -33,7 +32,7 @@ void SceneHud_TickStatTransfer(struct SceneHudState *p)
         Sound_PlaySong(0x10C);
         GameState_EquipConsumableSlot(p->actionSelection);
         Player_RefreshEquipmentWithOptions(
-            p->actionOwner, &gUnk_08E60F80[p->comparisonProfiles[gGameState->party[0]]], -1);
+            p->actionOwner, &gConsumableDefinitions[p->comparisonProfiles[gGameState->party[0]]], -1);
         Hud_SetInteractionCallback(p, SceneHud_UpdateStatComparison, 1);
         PauseInventory_ClearConsumableEffects(p);
         PauseInventory_RefreshConsumableIcons(p);

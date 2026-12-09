@@ -4,7 +4,7 @@
 
 // confidence=low: holding input charges recoil and release advances the tether attack.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
@@ -93,8 +93,8 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gUnk_086149C4[(ang + 0x40) & 0xFF] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gUnk_086149C4[ang]);
+                p->velocityX = -scale(gSineTable[(ang + 0x40) & 0xFF] * n);
+                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = (p->contactMagnitude * 3) >> 2;
             } else {
                 p->tetherFrame++;

@@ -12,7 +12,7 @@ struct PresentationEquipmentDefinition {
     u16 group;
     u8 unknown8[4], stringB, unknownD[3], stringC, unknown11[15];
 };
-extern const struct PresentationEquipmentDefinition gUnk_08E6092C[];
+extern const struct PresentationEquipmentDefinition gEquipmentDefinitions[];
 struct InventoryGridPosition {
     s16 x, y;
 };

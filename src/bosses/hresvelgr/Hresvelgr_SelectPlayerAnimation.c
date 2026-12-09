@@ -11,12 +11,12 @@ struct Hresvelgr {
 struct HresvelgrAnimationPresets {
     u32 sequence[3][3];
 };
-extern const struct HresvelgrAnimationPresets gUnk_0824F700;
+extern const struct HresvelgrAnimationPresets Hresvelgr_PlayerAnimationPresets;
 void Hresvelgr_SetAnimation(struct Hresvelgr *, void *, void *, u32, u32, u32);
 const void *Player_GetCollisionData(void);
 void Hresvelgr_SelectPlayerAnimation(struct Hresvelgr *actor, u32 variant)
 {
-    struct HresvelgrAnimationPresets presets = gUnk_0824F700;
+    struct HresvelgrAnimationPresets presets = Hresvelgr_PlayerAnimationPresets;
     if (variant <= 2) {
         switch (actor->player->actionMode) {
             case 0:

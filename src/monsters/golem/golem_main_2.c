@@ -753,11 +753,11 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     Golem_RouteAfterArrival(actor);
 }
 
-extern const u8 gUnk_0860613C[];
+extern const u8 gGolemBehaviorHandlers[];
 
 void Golem_InitSpecialActionHandlers(struct Golem *actor)
 {
-    actor->chase.base.behaviorCallbacks = (void **)gUnk_0860613C;
+    actor->chase.base.behaviorCallbacks = (void **)gGolemBehaviorHandlers;
 }
 
 void Golem_TickFacingQuadrant(void *);

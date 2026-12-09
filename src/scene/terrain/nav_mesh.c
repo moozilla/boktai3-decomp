@@ -399,7 +399,7 @@ void NavMesh_UpdateProbe(struct NavSteeringProbe *probe, struct NavSteeringPosit
         NavMesh_StepTowardTarget(navigation, probe, position);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Terrain_AreCellsConnected(s16 *, s16 *, s32);
 
@@ -416,9 +416,9 @@ s32 Actor_MoveAlongAngle(struct NavSteeringPosition *pos, u32 angle, s32 dist)
     struct NavSteeringPosition d;
     struct NavSteeringPosition *p = &d;
     struct NavSteeringPosition *q;
-    p->x = Mul12(dist, gUnk_086149C4[(angle + 64) & 255]);
+    p->x = Mul12(dist, gSineTable[(angle + 64) & 255]);
     p->y = 0;
-    p->z = Mul12(dist, gUnk_086149C4[angle & 255]);
+    p->z = Mul12(dist, gSineTable[angle & 255]);
     q = &d;
     d.x = d.x + pos->x;
     q->y = pos->y + q->y;

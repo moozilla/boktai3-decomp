@@ -6,7 +6,7 @@
 struct VanargandHalfChoices {
     u32 masks[2];
 };
-extern const struct VanargandHalfChoices gUnk_0824F790;
+extern const struct VanargandHalfChoices Vanargand_SingleHalfChoices;
 static inline s32 RandomValue(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
@@ -31,7 +31,7 @@ void Vanargand_UpdateSingleHalfAction(struct VanargandPairAttack *p)
                 struct VanargandHalfChoices choices;
                 switch ((s32)PairedSceneActor_GetActiveMask(p->pair)) {
                     case 0:
-                        choices = gUnk_0824F790;
+                        choices = Vanargand_SingleHalfChoices;
                         PairedSceneActor_ApplyToSelectedHalves(
                             p->pair, choices.masks[(RandomValue() >> 4) & 1], 1);
                         break;

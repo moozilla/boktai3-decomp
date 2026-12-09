@@ -4,7 +4,7 @@
 #include "scene/terrain/terrain_sampling.h"
 /* Tests whether the terrain cell just ahead of the player is low enough to step onto (tentative). */
 void Player_UpdateActionFacingSide(struct Player *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {
@@ -26,8 +26,8 @@ s32 Player_TryStepForward(struct Player *p)
             u32 ang = ((p->coordinateAxis + 1) & 7) << 5;
             u32 height;
             pt = *(struct ContactPosition *)&p->position;
-            pt.x += -Scale(gUnk_086149C4[(ang + 0x40) & 0xff] * 0x32);
-            pt.z += -Scale(gUnk_086149C4[ang] * 0x32);
+            pt.x += -Scale(gSineTable[(ang + 0x40) & 0xff] * 0x32);
+            pt.z += -Scale(gSineTable[ang] * 0x32);
             height = Terrain_SampleHeight(&pt);
             if (height >= (u32)(p->position.y + 0xc8))
                 return 1;

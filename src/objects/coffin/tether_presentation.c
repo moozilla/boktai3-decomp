@@ -76,9 +76,9 @@ s32 TetherActor_IsNearRequestTerrain(void *unused)
         for (; distance <= 2; distance++) {
             s32 radius = distance << 8;
             struct ContactPosition *position = &probe;
-            position->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+            position->x = scale(gSineTable[(angle + 64) & 255] * radius);
             position->y = 0;
-            position->z = scale(gUnk_086149C4[angle & 255] * radius);
+            position->z = scale(gSineTable[angle & 255] * radius);
             position->x += center->x;
             position->y += center->y;
             position->z += center->z;

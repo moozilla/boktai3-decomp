@@ -147,6 +147,7 @@ start,end,what,tool,level
 086149C4,08614C44,math_sine,datafmt/math_lookup,exact
 08614C44,08614D45,math_atan,datafmt/math_lookup,exact
 08614DCC,08614FA4,anm container,datafmt/resource_archive,exact
+08614FA4,08617084,anm,animation,exact
 08617084,08617754,map container,datafmt/resource_archive,exact
 08617754,086237C4,map,map,lz-exact
 086237C4,08628170,map (raw),map,exact
@@ -217,6 +218,7 @@ start,end,what,tool,level
 089F8EF4,08A2AF80,fnt,font,exact
 08A2AF80,08A2AF9C,tCEAA container,datafmt/resource_archive,exact
 08A2D944,08A2D960,t98F5 container,datafmt/resource_archive,exact
+08A2D960,08BDDE08,t98F5,sprite,exact
 08BDDE08,08BDDF2C,tCB05 container,datafmt/resource_archive,exact
 08BDDF2C,08D530DC,tCB05,sprite,exact
 08D530DC,08D530F8,t9B1B container,datafmt/resource_archive,exact

@@ -4,13 +4,13 @@
 #include "bosses/vanargand/vanargand_parts.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void Vector(struct MotionTrackVector *out, s32 angle, s32 radius)
 {
-    out->x = Vanargand_TruncateScale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->x = Vanargand_TruncateScale(gSineTable[(angle + 64) & 255] * radius);
     out->y = 0;
-    out->z = Vanargand_TruncateScale(gUnk_086149C4[angle & 255] * radius);
+    out->z = Vanargand_TruncateScale(gSineTable[angle & 255] * radius);
 }
 static inline void Add(struct MotionTrackVector *out, struct MotionTrackVector *base,
                        struct MotionTrackVector *offset)

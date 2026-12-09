@@ -4,7 +4,7 @@
 #include "scene/collision/contact_position.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 SceneRoute_ScaleComponent(s32 component)
 {
@@ -17,7 +17,7 @@ static inline s32 SceneRoute_ScaleComponent(s32 component)
 static inline void SceneRoute_ProjectRandomOffset(struct ContactPosition *out, u32 angle, s32 speed,
                                                  u32 origin, u32 *savedOrigin)
 {
-    const s16 *sine = gUnk_086149C4;
+    const s16 *sine = gSineTable;
     s32 x, z;
     s32 sample;
 
@@ -26,7 +26,7 @@ static inline void SceneRoute_ProjectRandomOffset(struct ContactPosition *out, u
     x = sample * speed;
     out->x = SceneRoute_ScaleComponent(x);
     out->y = 0;
-    z = gUnk_086149C4[angle & 255] * speed;
+    z = gSineTable[angle & 255] * speed;
     out->z = SceneRoute_ScaleComponent(z);
 }
 

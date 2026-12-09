@@ -7,7 +7,7 @@
 #include "npc/manager/scene_actor_animation.h"
 #include "scene/motion/scene_actor_chase.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
@@ -80,8 +80,8 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
     difference = Tentacle_HeadingDifference(actor->base.nextDirection, actor->base.body.direction);
     if (abs(difference) > 8) {
         s32 x = Tentacle_ShiftTowardZero(
-            speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
-        s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
+            speed * gSineTable[(actor->base.body.direction + 64) & 255], 12);
+        s32 z = Tentacle_ShiftTowardZero(speed * gSineTable[actor->base.body.direction], 12);
         actor->base.body.motion.x += x;
         actor->base.body.motion.z += z;
     }

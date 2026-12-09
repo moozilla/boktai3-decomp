@@ -49,11 +49,11 @@ void SceneHud_DrawCenteredMeter(s32 count)
 {
     u16 *cell = SceneHud_GetMapCell(0, 5, 2);
     s32 i = 0;
-    s32 start = gUnk_0824DEB8[count - 1];
+    s32 start = SceneHud_MeterStartByCount[count - 1];
     s32 end = start + count;
-    const u16 *empty = gUnk_0824DED0;
+    const u16 *empty = SceneHud_MeterEmptyTiles;
     u32 offset = 0;
-    const u16 *selected = gUnk_0824DEC0;
+    const u16 *selected = SceneHud_MeterFilledTiles;
     do {
         if (i >= start && i < end) {
             *cell++ = *(const u16 *)(offset + (u32)selected);

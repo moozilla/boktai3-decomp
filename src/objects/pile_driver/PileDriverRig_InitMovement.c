@@ -6,7 +6,7 @@ void PileDriverRig_InitMovement(struct PileDriverRig *rig)
     rig->angle = angle << 4;
     rig->turnStep = 0;
     if (angle - 32 <= 63 || angle - 160 <= 63)
-        rig->distance = Div(dz << 12, gUnk_086149C4[angle & 255]);
+        rig->distance = Div(dz << 12, gSineTable[angle & 255]);
     else
-        rig->distance = Div(dx << 12, gUnk_086149C4[(angle + 64) & 255]);
+        rig->distance = Div(dx << 12, gSineTable[(angle + 64) & 255]);
 }

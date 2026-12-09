@@ -254,11 +254,11 @@ void Ghoul_ResumeDelayedChase(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605C94[];
+extern void *gGhoulAltBehaviorHandlers[];
 
 void Ghoul_SetBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605C94;
+    actor->base.alternateBehaviorCallbacks = gGhoulAltBehaviorHandlers;
 }
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
@@ -365,11 +365,11 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605C9C[];
+extern void *gGhoulActionHandlers[];
 
 void Ghoul_SetActionHandlers(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605C9C;
+    actor->base.callbacks284 = gGhoulActionHandlers;
 }
 
 void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *);
@@ -407,11 +407,11 @@ void Ghoul_UpdateAimedDiscControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605CE4[];
+extern void *gGhoulBehaviorHandlers[];
 
 void Ghoul_SetSpecialHandlers(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605CE4;
+    actor->base.behaviorCallbacks = gGhoulBehaviorHandlers;
 }
 
 void Ghoul_EnterIdleControl(struct ChaseActor *actor)
@@ -548,7 +548,7 @@ void SceneActorMovement_ResolveRoutePosition(void *);
 
 // confidence=low: resets the ghoul route timers, positions, and response state before stepping animation.
 
-extern const u8 gUnk_0824E15C[];
+extern const u8 SourceFile_BokucomC[];
 
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
@@ -562,7 +562,7 @@ void Ghoul_ResetRouteState(struct ChaseActor *actor)
     Memory_Clear(actor->group.destination, 8);
     Memory_Clear(&context->discTargets[1], 8);
     Memory_Clear(&context->discTargets[0], 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E15C, 0x92);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, SourceFile_BokucomC, 0x92);
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
@@ -580,7 +580,7 @@ void Ghoul_BindProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(4, 0);
 }
 
-extern u16 gUnk_08605CE8[];
+extern u16 gGhoulAnimationCodes[];
 
 u32 Bat_LookupAnimationEntry(void *object)
 {
@@ -592,9 +592,9 @@ u32 Bat_LookupAnimationEntry(void *object)
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (sequence->index <= 3)
-            return gUnk_08605CE8[sequence->index];
+            return gGhoulAnimationCodes[sequence->index];
         if ((u16)(sequence->index - 10) <= 3)
-            return gUnk_08605CE8[currentSequence->index - 10];
+            return gGhoulAnimationCodes[currentSequence->index - 10];
     }
     return 0;
 }
@@ -708,8 +708,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     u8 *cursor;
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
-    heading.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    heading.z = (gUnk_086149C4[angle] * 10) >> 12;
+    heading.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    heading.z = (gSineTable[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData((void *)route->points);
     found = 0;
     for (pointIndex = 0; pointIndex < (route->points->count); pointIndex++) {
@@ -1002,11 +1002,11 @@ void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605CF0[];
+extern void *gGhoulReactionHandlers[];
 
 void Ghoul_SetBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gUnk_08605CF0;
+    actor->base.callbacks29C = gGhoulReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(void *);

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gUnk_086064B4;
+extern const struct ContactPosition gMovingPlatformContactBounds;
 u32 TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_SetPosition(struct ContactPosition *);
 void TetherActor_AddStatusFlags(u32, u32);
@@ -13,8 +13,8 @@ void MovingPlatform_SnapTetherToPlatform(struct NamedObjectManager *manager,
     if (object->kind == 2) {
         TetherActor_CopyPosition(&target);
         SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
-        if (delta.x <= gUnk_086064B4.x && delta.x >= -gUnk_086064B4.x &&
-            delta.z <= gUnk_086064B4.z && delta.z >= -gUnk_086064B4.z) {
+        if (delta.x <= gMovingPlatformContactBounds.x && delta.x >= -gMovingPlatformContactBounds.x &&
+            delta.z <= gMovingPlatformContactBounds.z && delta.z >= -gMovingPlatformContactBounds.z) {
             TetherActor_SetPosition(&object->body.position);
             MovingPlatform_ClearAttachmentFlag(manager->tetherName, 1);
             manager->tetherName = object->name;

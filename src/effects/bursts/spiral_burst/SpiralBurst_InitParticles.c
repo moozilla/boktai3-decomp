@@ -31,7 +31,7 @@ void SpiralBurst_InitParticles(struct SpiralBurst *burst)
                 s16 sample;
             } wave;
             s32 radius = frame->motion.radius;
-            wave.table = gUnk_086149C4;
+            wave.table = gSineTable;
             wave.sample = wave.table[((frame->motion.angle + 64) & 255)];
             frame->motion.position.x =
                 burst->origin.x + SceneVec_TruncateComponent(radius * wave.sample);
@@ -39,7 +39,7 @@ void SpiralBurst_InitParticles(struct SpiralBurst *burst)
         frame->motion.position.y = burst->origin.y;
         frame->motion.position.z =
             burst->origin.z +
-            SceneVec_TruncateComponent(frame->motion.radius * gUnk_086149C4[frame->motion.angle]);
+            SceneVec_TruncateComponent(frame->motion.radius * gSineTable[frame->motion.angle]);
         sprite->priority = 2;
         frame->depthOffset = -20;
         frame->motion.animationFrame = ParticleRandom_ReadDirectSample(table) & 7;

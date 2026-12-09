@@ -73,9 +73,9 @@ void PlayerClone_OnPassiveColliderContact(void)
 {
 }
 
-extern u16 gUnk_086141BC[];
+extern u16 gEffectRandomSamples[];
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Div(s32, s32);
 
@@ -103,9 +103,9 @@ static inline s32 Clone_ScaleCoordinate(s32 x)
 
 static inline void Clone_CreateAngleVector(struct ContactPosition *v, s32 angle, s32 speed)
 {
-    v->x = Clone_ScaleCoordinate(gUnk_086149C4[(angle + 0x40) & 0xff] * speed);
+    v->x = Clone_ScaleCoordinate(gSineTable[(angle + 0x40) & 0xff] * speed);
     v->y = 0;
-    v->z = Clone_ScaleCoordinate(gUnk_086149C4[angle & 0xff] * speed);
+    v->z = Clone_ScaleCoordinate(gSineTable[angle & 0xff] * speed);
 }
 
 static inline void Clone_AddVectors(struct ContactPosition *d, struct ContactPosition *a,
@@ -125,7 +125,7 @@ static inline s32 Clone_NextRandomByte(void)
 static inline u16 Clone_NextRandomAngle(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 static inline void Clone_ClearVector(const void *value, void *destination, u32 control)
@@ -400,9 +400,9 @@ static inline CloneUpdateCallback CloneCallback_Get(struct CloneCallback operati
 
 static inline void Vec_FromAngle(struct ContactPosition *v, s32 angle, s32 speed)
 {
-    v->x = Clone_ScaleCoordinate(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->x = Clone_ScaleCoordinate(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
-    v->z = Clone_ScaleCoordinate(gUnk_086149C4[angle & 255] * speed);
+    v->z = Clone_ScaleCoordinate(gSineTable[angle & 255] * speed);
 }
 
 static inline void Vec_Sum(struct ContactPosition *d, struct ContactPosition *a,

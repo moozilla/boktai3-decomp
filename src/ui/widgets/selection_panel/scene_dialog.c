@@ -33,7 +33,7 @@ void Hud_InitSelectionBounds(u32, u32);
 void Hud_SetUpdateCallback(void *, void (*)(struct SceneHudState *));
 void MenuDisplay_UpdateHighlightPalette(void *);
 void SceneHud_FadeOutPage(void *);
-extern void *gUnk_08611C34[];
+extern void *gSceneDialogVariantHandlers[];
 void PauseMenu_InitSleepTab(struct SceneHudState *menu)
 {
     PauseMenu_CloseTextWindows(menu);
@@ -175,7 +175,7 @@ void PauseMenu_EnterPrompt(struct SceneHudState *menu)
 
 void SceneDialog_ConfigureVariantSlot(struct SceneHudState *menu)
 {
-    Callback_InvokeActor(menu, gUnk_08611C34[menu->mode]);
+    Callback_InvokeActor(menu, gSceneDialogVariantHandlers[menu->mode]);
     Hud_DrawSelectedClock(menu);
     PauseMenu_SetSpritePosition(menu, 3, menu->mode * 8, 0);
     PauseMenu_ClearSpriteFlags(menu, 3, 1);

@@ -1,7 +1,7 @@
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
 
-extern const struct ContactPosition gUnk_086064B4;
+extern const struct ContactPosition gMovingPlatformContactBounds;
 u32 TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_RemoveStatusFlags(u32);
 void MovingPlatform_ClearAttachmentFlag(u32, s32);
@@ -17,8 +17,8 @@ void MovingPlatform_UpdateTetherAttachment(struct NamedObject *object)
     target.z += object->motion.z;
     SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
     manager = gNamedActorManager;
-    if (delta.x <= gUnk_086064B4.x && delta.x >= -gUnk_086064B4.x && delta.y <= gUnk_086064B4.y &&
-        delta.y >= -gUnk_086064B4.y && delta.z <= gUnk_086064B4.z && delta.z >= -gUnk_086064B4.z) {
+    if (delta.x <= gMovingPlatformContactBounds.x && delta.x >= -gMovingPlatformContactBounds.x && delta.y <= gMovingPlatformContactBounds.y &&
+        delta.y >= -gMovingPlatformContactBounds.y && delta.z <= gMovingPlatformContactBounds.z && delta.z >= -gMovingPlatformContactBounds.z) {
         MovingPlatform_ClearAttachmentFlag(manager->tetherName, 1);
         manager->tetherName = object->name;
         MovingPlatform_UpdateTetherFollowFlags(object);

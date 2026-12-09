@@ -59,8 +59,8 @@ void ActorEffect_InitializeOffset(struct SabataAttackActor *actor)
     Projectile_SetCollisionMask(&actor->projectileParameters, 0x10);
     SetProjectileOrigin((s16 *)&pos, volume->position[0], volume->position[1], volume->position[2]);
     angle = ProjectileDirection(volume);
-    x = gUnk_086149C4[(angle + 0x40) & 0xFF];
-    z = gUnk_086149C4[angle & 0xFF];
+    x = gSineTable[(angle + 0x40) & 0xFF];
+    z = gSineTable[angle & 0xFF];
     pos.x += ScaleQ12(0xB4 * x);
     pos.z += ScaleQ12(0xB4 * z);
     Projectile_CreateForOwner(&actor->projectileParameters, (s16 *)&pos, 1);
@@ -247,8 +247,8 @@ void Sabata_UpdatePursuitSpin(struct SabataAttackActor *actor, s32 elapsed)
                     volume->reached = 1;
                 } else {
                     int angle = Math_Atan2(dx, dz) & 0xE0;
-                    actor->velocity[0] = ScaleQ12(gUnk_086149C4[(angle + 0x40) & 255] * speed);
-                    actor->velocity[2] = ScaleQ12(gUnk_086149C4[angle] * speed);
+                    actor->velocity[0] = ScaleQ12(gSineTable[(angle + 0x40) & 255] * speed);
+                    actor->velocity[2] = ScaleQ12(gSineTable[angle] * speed);
                 }
             }
             actor->timer = (actor->timer + 16) & 255;
@@ -303,8 +303,8 @@ void Sabata_UpdateImpactSlide(struct SabataAttackActor *actor)
             case 0:
                 if (actor->speed) {
                     u32 angle = actor->impactDirection;
-                    actor->velocity[0] = ScaleQ12(gUnk_086149C4[(angle + 64) & 255] * actor->speed);
-                    actor->velocity[2] = ScaleQ12(gUnk_086149C4[angle] * volume->speed);
+                    actor->velocity[0] = ScaleQ12(gSineTable[(angle + 64) & 255] * actor->speed);
+                    actor->velocity[2] = ScaleQ12(gSineTable[angle] * volume->speed);
                     if (volume->slowDown)
                         volume->speed = (volume->speed * 3) >> 2;
                     else
@@ -407,11 +407,11 @@ static inline int TerrainHeight(s16 *position)
 
 static inline void SetVelocity(s16 *velocity, u32 angle, s32 speed)
 {
-    s32 x = ScaleQ12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    s32 x = ScaleQ12(gSineTable[(angle + 64) & 255] * speed);
     s32 zero = 0;
     velocity[0] = x;
     velocity[1] = zero;
-    velocity[2] = ScaleQ12(gUnk_086149C4[angle] * speed);
+    velocity[2] = ScaleQ12(gSineTable[angle] * speed);
 }
 
 // confidence=low: decays impact velocity and height before landing animations

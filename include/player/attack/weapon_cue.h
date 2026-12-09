@@ -12,6 +12,6 @@ struct WeaponCueRecord {
     u16 speed, unknown2;
     struct WeaponCuePhase phases[5];
 };
-extern const struct WeaponCueRecord gUnk_08E5FA6C[];
+extern const struct WeaponCueRecord gWeaponCueRecords[];
 
 #endif

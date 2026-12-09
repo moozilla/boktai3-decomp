@@ -3,7 +3,7 @@
 #include "engine/math/scene_vec.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine_globals.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 struct SceneVec *Player_GetEffectivePosition(s32);
 void Sound_PlaySong(u32);
@@ -16,9 +16,9 @@ static inline void CopyPosition(struct SceneVec *out, struct SceneVec *in)
 }
 static inline void Polar(struct SceneVec *v, s32 angle, s32 length)
 {
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * length, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * length, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * length, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle] * length, 12);
 }
 u32 GarmrStatue_FireAimedVolley(struct GarmrStatue *p)
 {

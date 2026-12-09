@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "engine/math/movement_curve.h"
 
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void PhaseObject_BeginEntryMotion(struct PhaseObject *);
 
@@ -33,9 +33,9 @@ void PhaseObject_UpdateEntryScatter(struct PhaseObject *p)
             p->offsetZ = p->entries[0].presentation.z - p->position.z;
             angle = MovementCurve_RandomByte();
             p->position.x =
-                p->target->position.x + Div(gUnk_086149C4[(angle + 64) & 255] * 200, 4096);
+                p->target->position.x + Div(gSineTable[(angle + 64) & 255] * 200, 4096);
             p->position.y = p->target->position.y + 350;
-            p->position.z = p->target->position.z + Div(gUnk_086149C4[angle & 255] * 200, 4096);
+            p->position.z = p->target->position.z + Div(gSineTable[angle & 255] * 200, 4096);
             for (i = 0; i < 4; i++) {
                 p->entries[i].flags |= 1;
                 p->entries[i].presentation.x = p->saved[i].x = p->position.x + p->offsetX;

@@ -30,12 +30,12 @@ s32 ImpactFragment_Spawn(struct DirectionalParticleSource *source, u32 direction
     motion->lifetime = (ParticleRandom_ReadDirectSample(earlyTable) & 7) + 10;
     speed = (ParticleRandom_ReadDirectSample(earlyTable) & 7) + 24;
     {
-        s32 product = gUnk_086149C4[(direction + 64) & 255] * speed;
+        s32 product = gSineTable[(direction + 64) & 255] * speed;
         sampleOrigin = randomOrigin;
         motion->velocity.x = scaleVelocity(product);
     }
     motion->velocity.y = 0;
-    motion->velocity.z = scaleVelocity(gUnk_086149C4[direction & 255] * speed);
+    motion->velocity.z = scaleVelocity(gSineTable[direction & 255] * speed);
     point = &position.position;
     *point = *source->position;
     {

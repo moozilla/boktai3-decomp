@@ -93,10 +93,10 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
             struct ContactPosition a, b;
             s32 angle = ((p->facing + 5) & 7) << 5;
             s32 v;
-            v = gUnk_086149C4[(angle + 64) & 255] * 80;
+            v = gSineTable[(angle + 64) & 255] * 80;
             a.x = SceneVec_TruncateComponent(v);
             a.y = 200;
-            v = gUnk_086149C4[angle] * 80;
+            v = gSineTable[angle] * 80;
             a.z = SceneVec_TruncateComponent(v);
             SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0, 1);
         }

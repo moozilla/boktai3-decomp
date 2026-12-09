@@ -125,8 +125,8 @@ bool32 SceneActorMotion_AimTowardTarget(struct ContactPosition *from, struct Con
     u16 ax = to->x - from->x, az = to->z - from->z;
     u8 angle = Math_Atan2((s16)ax, (s16)az);
     s32 d;
-    vel->x = (gUnk_086149C4[(angle + 0x40) & 0xff] * speed) >> 16;
-    vel->z = (gUnk_086149C4[angle] * speed) >> 16;
+    vel->x = (gSineTable[(angle + 0x40) & 0xff] * speed) >> 16;
+    vel->z = (gSineTable[angle] * speed) >> 16;
     *angleOut = angle;
     d = from->x - to->x;
     if (d < 0)
@@ -151,7 +151,7 @@ s16 Math_GetVectorLength(s16 x, s16 y)
             vertical = -vertical;
         return vertical;
     } else {
-        result = Div(x << 12, gUnk_086149C4[(angle + 64) & 255]);
+        result = Div(x << 12, gSineTable[(angle + 64) & 255]);
         if (result < 0)
             result = -result;
     }
@@ -354,9 +354,9 @@ void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
     u32 angle;
     if (amount > 0) {
         angle = (actor->base.reactionDirection + 128) & 255;
-        velocity.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
+        velocity.x = gSineTable[(angle + 64) & 255] >> 10;
         velocity.y = ActorParticles_NextRandom() & 7;
-        velocity.z = gUnk_086149C4[angle & 255] >> 10;
+        velocity.z = gSineTable[angle & 255] >> 10;
         spread.x = (ActorParticles_NextRandom() & 7) + 3;
         spread.y = (ActorParticles_NextRandom() & 7) + 3;
         spread.z = (ActorParticles_NextRandom() & 7) + 3;

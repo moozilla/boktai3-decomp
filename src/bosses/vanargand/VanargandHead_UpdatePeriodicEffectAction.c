@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "bosses/vanargand/scene_departure_display.h"
 // confidence=low: action role inferred from movement and effect calls.
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 SceneMover_ApproachScreenX(struct DepartureActor *, s32);
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 s32 Player_GetHorizontalVelocity(void *);
@@ -13,7 +13,7 @@ void Anim_RestartSequence(struct DisplaySequenceState *, const void *, u16, s32,
 static inline u32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 static inline void Update(struct DepartureActor *p, s32 time)
 {

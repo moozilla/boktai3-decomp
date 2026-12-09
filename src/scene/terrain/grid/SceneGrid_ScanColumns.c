@@ -1,6 +1,6 @@
 #include "scene/terrain/scene_grid.h"
 /* The 10 x 8 board, placed at grid column 5, row 8. */
-extern const s8 gUnk_08605BC8[][8];
+extern const s8 gSceneGridCellKinds[10][8];
 
 /* Negative results encode a cell two steps beyond a blocked candidate. */
 s32 SceneGrid_ScanColumns(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
@@ -15,13 +15,13 @@ s32 SceneGrid_ScanColumns(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
     }
     if (steps < 0) {
         for (count = 1;
-             count <= -steps && column - count >= 0 && gUnk_08605BC8[row][column - count] == kind;
+             count <= -steps && column - count >= 0 && gSceneGridCellKinds[row][column - count] == kind;
              count++)
             ;
         column -= count - 1;
     } else {
         for (count = 1;
-             count <= steps && column + count <= 7 && gUnk_08605BC8[row][column + count] == kind;
+             count <= steps && column + count <= 7 && gSceneGridCellKinds[row][column + count] == kind;
              count++)
             ;
         column += count - 1;
@@ -32,11 +32,11 @@ s32 SceneGrid_ScanColumns(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
     cell = column + rowBase;
     if (cell == blocked) {
         if (steps < 0) {
-            if (column - 2 < 0 || gUnk_08605BC8[row][column - 2] != kind)
+            if (column - 2 < 0 || gSceneGridCellKinds[row][column - 2] != kind)
                 goto noCell;
             return 2 - cell;
         } else {
-            if (column + 2 > 7 || gUnk_08605BC8[row][column + 2] != kind)
+            if (column + 2 > 7 || gSceneGridCellKinds[row][column + 2] != kind)
                 goto noCell;
             return -(cell + 2);
         }

@@ -1,7 +1,7 @@
 #include "effects/projectiles/timed_sprite.h"
 #include "engine/ram.h"
 
-extern void *gUnk_08610784[];
+extern void *gTimedSpriteStateHandlers[];
 s32 sub_08249240(void *, void *, void *);
 
 static inline u8 IsActive(u32 *mask, s32 slot)
@@ -16,7 +16,7 @@ s32 TimedSpritePool_UpdateActive(struct TimedSpritePool *pool)
     s32 i;
     for (i = 0; i < 12; i++) {
         if (IsActive(&pool->allocated, i))
-            sub_08249240(pool, &pool->sprites[i], gUnk_08610784[pool->sprites[i].state]);
+            sub_08249240(pool, &pool->sprites[i], gTimedSpriteStateHandlers[pool->sprites[i].state]);
     }
     return 0;
 }

@@ -180,7 +180,7 @@ struct SceneActorManager {
     struct Player *player;
 };
 
-extern const struct SceneActorResourceEntry gUnk_086053D4[], gUnk_086054D4[];
+extern const struct SceneActorResourceEntry gSceneActorResourceTable[], gSceneActorResourceTableAlt[];
 void *Actor_FindResourceData(int, int);
 const struct SceneActorResourceEntry *Actor_FindResourceEntry(int, int);
 int Actor_InitResources(void *, struct SceneActor *, int, int);

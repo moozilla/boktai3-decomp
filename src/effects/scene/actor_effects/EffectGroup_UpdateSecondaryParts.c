@@ -15,7 +15,7 @@ struct ScreenPoint {
 struct EffectGroupEffectPart;
 struct EffectGroup;
 typedef void (*EffectPartHandler)(void *, struct EffectGroup *, struct EffectGroupEffectPart *);
-extern EffectPartHandler const gUnk_08E879B4[];
+extern EffectPartHandler const gEffectGroupSecondaryPartHandlers[];
 static inline s32 scale50(s32 v)
 {
     if (v >= 0)
@@ -46,7 +46,7 @@ void EffectGroup_UpdateSecondaryParts(void *context, struct EffectGroup *group)
     dest[0] = dest[0] - gCameraOrigin[0] + 120;
     dest[1] = y - gCameraOrigin[1] + 80;
     dest[2] = depth - gCameraOrigin[2];
-    table = gUnk_08E879B4;
+    table = gEffectGroupSecondaryPartHandlers;
     point = &screen;
     for (i = 0; i < 4; i++) {
         part = &group->parts[i];

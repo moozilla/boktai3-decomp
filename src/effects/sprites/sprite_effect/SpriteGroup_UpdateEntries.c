@@ -1,6 +1,5 @@
 #include "global.h"
 
-#define gSpriteGroupEntryUpdates gUnk_086106D4
 struct SpriteGroupEntry {
     u8 pad[10];
     u8 state;
@@ -11,7 +10,7 @@ struct SpriteGroup {
     u32 used;
     struct SpriteGroupEntry entries[8];
 };
-extern void *gUnk_086106D4[];
+extern void *gSpriteGroupEntryUpdates[];
 s32 sub_08249240(void *, void *, void *);
 static inline u8 Occupied(u32 *used, u32 mask)
 {
@@ -36,7 +35,7 @@ s32 SpriteGroup_UpdateEntries(struct SpriteGroup *input)
     i = 0;
     used = SlotMask(pool);
     slot = pool->entries;
-    table = gUnk_086106D4;
+    table = gSpriteGroupEntryUpdates;
     for (; i < 8; slot++, i++) {
         if (Occupied(used, 1 << i))
             sub_08249240(pool, slot, table[slot->state]);

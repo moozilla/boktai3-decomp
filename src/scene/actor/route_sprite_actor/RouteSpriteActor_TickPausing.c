@@ -19,7 +19,7 @@ void RouteSpriteActor_TickPausing(struct RouteSpritePool *pool, struct RouteSpri
     ended = PlayerCue_StepSequenceEnded(sprite, sequence);
     if (actor->angle >= 0) {
         sprite->position.y =
-            actor->savedPosition.y - Truncate12(gUnk_086149C4[((u8)actor->angle + 64) & 255] * 64);
+            actor->savedPosition.y - Truncate12(gSineTable[((u8)actor->angle + 64) & 255] * 64);
         actor->angle += 4;
     }
     if (actor->frames <= 59)

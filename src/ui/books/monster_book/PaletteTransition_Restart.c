@@ -6,7 +6,7 @@ s32 PaletteTransition_StartDisplay(struct BestiaryDisplay *p, int index);
 
 void PaletteTransition_Restart(struct BestiaryDisplay *p)
 {
-    const struct BestiaryDisplayConfig *config = &gUnk_086126E0[p->entry];
+    const struct BestiaryDisplayConfig *config = &gBestiaryDisplayConfigs[p->entry];
     s32 i;
 
     p->config = config;

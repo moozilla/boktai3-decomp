@@ -19,8 +19,8 @@ void Player_AddControlFlags(struct Player *, u16);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-extern void *const gUnk_08610D88[];
-extern const s16 gUnk_086149C4[];
+extern void *const gPlayerLinkMovementHandlers[];
+extern const s16 gSineTable[];
 union ProbePosition {
     struct SceneVec point;
     struct {
@@ -87,7 +87,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             Player_UpdateCameraInput(p, p->tetherMode);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gUnk_08610D88[p->tetherMode]);
+            Callback_InvokeActor(p, gPlayerLinkMovementHandlers[p->tetherMode]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             else
@@ -110,8 +110,8 @@ void Player_UpdateLinkModeMovement(struct Player *p)
                         s32 angle;
                         pos.point = p->position;
                         angle = ((p->facing + 5) & 7) << 5;
-                        pos.words.x += scale(gUnk_086149C4[(angle + 64) & 255] * 50);
-                        pos.words.z += scale(gUnk_086149C4[angle] * 50);
+                        pos.words.x += scale(gSineTable[(angle + 64) & 255] * 50);
+                        pos.words.z += scale(gSineTable[angle] * 50);
                         if ((u32)groundHeight(&pos.point) < (u32)(p->position.y + 200) ||
                             terrainFlag(&pos.point))
                             break;
@@ -134,7 +134,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             }
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gUnk_08610D88[p->tetherMode]);
+            Callback_InvokeActor(p, gPlayerLinkMovementHandlers[p->tetherMode]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:

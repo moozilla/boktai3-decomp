@@ -31,7 +31,7 @@ struct SceneActorGraphics {
     s16 recoveryGroundHeight; /* 0x352: compared with the forward terrain probe. */
     u16 approachFrames;       /* 0x354: duration passed to the polar interpolator. */
     u16 recoveryTimer;        /* 0x356: frames of recovery set by the *ThenRecover handlers. */
-    s32 stepTableKind;        /* 0x358: selects one of the gUnk_08604DC4 family tables. */
+    s32 stepTableKind;        /* 0x358: selects one of the gSceneActorStepTableKind0 family tables. */
     s16 attackWidth0, attackHeight0, attackDepth0; /* 0x35C: variant-0 attack properties. */
     s16 attackWidth1, attackHeight1, attackDepth1; /* 0x362: variant-1 attack properties. */
     s16 grabHealthAmount;     /* 0x368: taken from the grabbed player (tentative). */

@@ -68,8 +68,8 @@ static inline void PlaceOnRing(struct ScreenOrbitSlot *slot)
 {
     slot->sprite.flags &= ~1;
     slot->sprite.position.x =
-        Math_ShiftTowardZero(gUnk_086149C4[(slot->angle + 64) & 255] * 50, 12) + 120;
-    slot->sprite.position.y = Math_ShiftTowardZero(gUnk_086149C4[slot->angle] * 50, 12) + 80;
+        Math_ShiftTowardZero(gSineTable[(slot->angle + 64) & 255] * 50, 12) + 120;
+    slot->sprite.position.y = Math_ShiftTowardZero(gSineTable[slot->angle] * 50, 12) + 80;
     slot->sprite.position.z = 0;
     slot->sprite.angle = 160 - slot->angle;
 }

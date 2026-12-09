@@ -87,14 +87,14 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                 s32 denominator;
                 background->target.x =
                     gPlayers[background->playerIndex]->position.x +
-                    VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
+                    VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] *
                                               background->radius);
                 background->target.y =
                     (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
                     gPlayers[background->playerIndex]->position.y;
                 background->target.z =
                     (u16)gPlayers[background->playerIndex]->position.z +
-                    VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
+                    VanargandProjectile_Scale(gSineTable[background->angle & 255] *
                                               background->radius);
                 background->blendFrame--;
                 denominator = background->blendFrame + 1;
@@ -110,13 +110,13 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                 background->blendFrame = 0;
                 background->position.x =
                     gPlayers[background->playerIndex]->position.x +
-                    VanargandProjectile_Scale(gUnk_086149C4[(background->angle + 64) & 255] *
+                    VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] *
                                               background->radius);
                 background->position.y =
                     (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
                     gPlayers[background->playerIndex]->position.y;
                 finalZ = (u16)gPlayers[background->playerIndex]->position.z +
-                         VanargandProjectile_Scale(gUnk_086149C4[background->angle & 255] *
+                         VanargandProjectile_Scale(gSineTable[background->angle & 255] *
                                                    background->radius);
             }
         }

@@ -23,7 +23,7 @@ struct SceneActorRoutePoint *Route_GetNextPoint(struct SceneActorRouteCursor *cu
                                            next * sizeof(struct SceneActorRoutePoint));
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -52,8 +52,8 @@ s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *
         out[2] = dz;
         return 1;
     }
-    out[0] = scale(gUnk_086149C4[(angle + 0x40) & 0xff] * speed);
-    out[2] = scale(gUnk_086149C4[angle] * speed);
+    out[0] = scale(gSineTable[(angle + 0x40) & 0xff] * speed);
+    out[2] = scale(gSineTable[angle] * speed);
     return 0;
 }
 

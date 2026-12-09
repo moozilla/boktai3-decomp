@@ -560,7 +560,7 @@ void PlayerCue_Aim(struct Player *player, s32 facing, u32 parameter)
     player->triggerAnimationCallback = Player_UpdateSixPhaseAction;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline int TruncateQ12(int x)
 {
@@ -575,9 +575,9 @@ void PlayerCue_Shoot(struct Player *player, s32 projectileParameter, u32 paramet
 
     position = player->position;
     angle = ((player->facing + 5) & 7) << 5;
-    position.x += TruncateQ12(gUnk_086149C4[(angle + 0x40) & 0xFF] * 150);
+    position.x += TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * 150);
     position.y += 0xE6;
-    position.z += TruncateQ12(gUnk_086149C4[angle] * 150);
+    position.z += TruncateQ12(gSineTable[angle] * 150);
     if (player->actionMode == 6) {
         Sound_PlaySong(0x203);
         spriteId = 0x51;

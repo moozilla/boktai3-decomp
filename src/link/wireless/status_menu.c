@@ -132,7 +132,7 @@ int WirelessStatusMenu_Update(struct WirelessStatusMenu *menu)
         else if (state == 2)
             WirelessStatusMenu_SetState(menu, 2);
     }
-    Callback_InvokeActor(menu, gUnk_08605770[menu->state]);
+    Callback_InvokeActor(menu, gWirelessStatusMenuStateHandlers[menu->state]);
     return 0;
 }
 

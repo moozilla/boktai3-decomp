@@ -1,6 +1,6 @@
 #include "ui/town/shop_item_values.h"
-extern const struct SceneValueItemDefinition gUnk_08E61280[];
+extern const struct SceneValueItemDefinition gItemActionDefinitions[];
 u32 SceneItemValue_GetItemBaseValue(s32 index)
 {
-    return gUnk_08E61280[index].baseValue;
+    return gItemActionDefinitions[index].baseValue;
 }

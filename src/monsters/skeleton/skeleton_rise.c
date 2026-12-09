@@ -470,10 +470,10 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern const u32 gUnk_08606098[];
+extern const u32 gSkeletonAltBehaviorHandlers[];
 
 void Skeleton_SetAttackControlTable(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08606098;
+    actor->base.alternateBehaviorCallbacks = (void **)gSkeletonAltBehaviorHandlers;
 }

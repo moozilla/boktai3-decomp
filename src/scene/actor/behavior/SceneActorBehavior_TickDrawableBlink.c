@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/word_flags.h"
 /* SceneActorBehavior_TickDrawableBlink: Toggles drawable visibility at age-dependent intervals and restores visibility after age 60 */
-extern const s16 gUnk_08605C20[3];
+extern const s16 gSceneActorBlinkPeriods[3];
 static inline u8 TestNonzero(u32 value)
 {
     if (value)
@@ -17,7 +17,7 @@ u8 SceneActorBehavior_TickDrawableBlink(struct ChaseActor *actor, s32 age)
         if (age > 10)
             cadence = 1;
     }
-    if (!Mod(age, gUnk_08605C20[cadence])) {
+    if (!Mod(age, gSceneActorBlinkPeriods[cadence])) {
         void *drawable;
         u32 kind;
         u32 hidden;

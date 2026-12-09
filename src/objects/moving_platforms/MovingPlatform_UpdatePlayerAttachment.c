@@ -4,8 +4,8 @@
 #include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gUnk_086064B4;
-extern const struct ContactPosition gUnk_086064BC;
+extern const struct ContactPosition gMovingPlatformContactBounds;
+extern const struct ContactPosition gMovingPlatformAttachBounds;
 void MovingPlatform_ClearAttachmentFlag(u32, s32);
 void MovingPlatform_UpdatePlayerFollowFlags(struct NamedObject *);
 void Player_ClearAttachmentFlags(struct Player *, u32);
@@ -22,7 +22,7 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
     target.z = player->position.z + object->motion.z;
     SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
     manager = gNamedActorManager;
-    if (IN_BOUNDS(gUnk_086064B4)) {
+    if (IN_BOUNDS(gMovingPlatformContactBounds)) {
         MovingPlatform_ClearAttachmentFlag(manager->followName, 0);
         manager->followName = object->name;
         MovingPlatform_UpdatePlayerFollowFlags(object);
@@ -30,11 +30,11 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
         gPlayers[0]->shadow[1] |= 1;
     } else if (manager->followName == object->name) {
         if (object->kind == 1 && !(object->field_E0 & 8)) {
-            if (IN_BOUNDS(gUnk_086064BC)) {
+            if (IN_BOUNDS(gMovingPlatformAttachBounds)) {
                 MovingPlatform_UpdatePlayerFollowFlags(object);
                 return;
             }
-        } else if (IN_BOUNDS(gUnk_086064B4)) {
+        } else if (IN_BOUNDS(gMovingPlatformContactBounds)) {
             MovingPlatform_UpdatePlayerFollowFlags(object);
             return;
         }

@@ -190,7 +190,7 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     return entry;
 }
 
-extern void *gUnk_08610758[];
+extern void *gSceneStatusIndicatorHandlers[];
 
 s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manager)
 {
@@ -201,7 +201,7 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manag
         return 0;
     for (i = 0; i < 12; i++) {
         if (SceneStatusIndicator_TestMask(&manager->allocated, i))
-            sub_08249240(manager, &entries[i], gUnk_08610758[entries[i].active]);
+            sub_08249240(manager, &entries[i], gSceneStatusIndicatorHandlers[entries[i].active]);
     }
     return 0;
 }
@@ -344,7 +344,7 @@ struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *pool)
     return NULL;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct BurstSparkPool *BurstSpark_EnsurePool(void);
 
@@ -388,9 +388,9 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     sprite->delay = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + delay;
     sprite->stepInterval = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 1;
     velocity = &sprite->velocity;
-    velocity->x = Truncate(gUnk_086149C4[(direction + 64) & 255] * speed);
+    velocity->x = Truncate(gSineTable[(direction + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = Truncate(gUnk_086149C4[direction & 255] * speed);
+    velocity->z = Truncate(gSineTable[direction & 255] * speed);
     p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
     p->frameShift = mode;
     if (palette > 0)
@@ -398,15 +398,13 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     return 0;
 }
 
-#define gEffectPoolUpdateCallbacks gUnk_08610764
-
-extern void *gUnk_08610764[];
+extern void *gEffectPoolUpdateCallbacks[];
 
 s32 sub_08249240(void *, void *, void *);
 
 s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
 {
-    void **callbacks = gUnk_08610764;
+    void **callbacks = gEffectPoolUpdateCallbacks;
     struct BurstSpark *effect = pool->entries;
     u8 *state = &effect->state;
     s32 i;

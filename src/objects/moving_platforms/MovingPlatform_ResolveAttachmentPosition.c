@@ -1,7 +1,7 @@
 #include "objects/moving_platforms/named_object.h"
 #include "engine/math/scene_vec.h"
-extern const struct SceneVec gUnk_086064B4;
-extern const struct SceneVec gUnk_086064BC;
+extern const struct SceneVec gMovingPlatformContactBounds;
+extern const struct SceneVec gMovingPlatformAttachBounds;
 void MovingPlatform_ResolveAttachmentPosition(struct SceneVec *target, struct SceneVec *unused,
                                            struct NamedObject *object)
 {
@@ -12,9 +12,9 @@ void MovingPlatform_ResolveAttachmentPosition(struct SceneVec *target, struct Sc
     if (object->kind == 2)
         return;
     if (object->kind == 1 && !(object->field_E0 & 8))
-        bounds = gUnk_086064BC;
+        bounds = gMovingPlatformAttachBounds;
     else
-        bounds = gUnk_086064B4;
+        bounds = gMovingPlatformContactBounds;
     if (delta.x < 0) {
         if (delta.x < -bounds.x)
             delta.x = object->speed - bounds.x;

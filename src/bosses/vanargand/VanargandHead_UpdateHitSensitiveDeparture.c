@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(void *, s32, s32);
 void SceneMover_ApproachScreenX(void *, s32);
 s32 Player_GetHorizontalVelocity(s32);
@@ -10,7 +10,7 @@ void Player_GetWorldPosition(s32, void *);
 static inline u32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 void VanargandHead_UpdateHitSensitiveDeparture(struct DepartureActor *input, s32 time)

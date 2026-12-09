@@ -55,7 +55,7 @@ void Video_DrawClockAndValueOnBackground(u32);
 
 void ModifierMenu_InitSelectionSnapshot(void *, void *);
 
-extern const u8 gUnk_0860654C[];
+extern const u8 gSelectionPanelMaxColumns[];
 
 static inline u8 SelectionPanel_IsEntryUnlocked(struct SelectionPanel *panel)
 {
@@ -235,10 +235,10 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
         if (changed) {
             if (panel->page == 0) {
                 panel->entryIds[1] = 0x1f;
-                panel->maximumColumn = gUnk_0860654C[0];
+                panel->maximumColumn = gSelectionPanelMaxColumns[0];
             } else {
                 panel->entryIds[1] = 0x20;
-                panel->maximumColumn = gUnk_0860654C[1];
+                panel->maximumColumn = gSelectionPanelMaxColumns[1];
             }
             if (panel->column > panel->maximumColumn)
                 panel->column = panel->maximumColumn;

@@ -9,7 +9,7 @@
 #include "player/player.h"
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_chase.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
 void CpuSet(const void *, void *, u32);
@@ -37,9 +37,9 @@ static inline u32 Rand(void)
 }
 static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gUnk_086149C4[angle & 255] * speed);
+    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
 }
 static inline void Add(struct ContactPosition *out, const struct ContactPosition *from)
 {
@@ -68,8 +68,8 @@ static inline u8 Approach(struct ChaseActor *actor, struct CentipedeRoute *route
     if (dx || dz) {
         body->direction = Math_Atan2(dx, dz);
         body->motion.x +=
-            SceneRoute_ScaleComponent(gUnk_086149C4[(body->direction + 64) & 255] * speed);
-        body->motion.z += SceneRoute_ScaleComponent(gUnk_086149C4[body->direction] * speed);
+            SceneRoute_ScaleComponent(gSineTable[(body->direction + 64) & 255] * speed);
+        body->motion.z += SceneRoute_ScaleComponent(gSineTable[body->direction] * speed);
     }
     return 0;
 }

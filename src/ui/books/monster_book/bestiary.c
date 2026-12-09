@@ -2,17 +2,17 @@
 
 s32 Bestiary_GetCategoryFirstEntry(u32 category)
 {
-    return gUnk_08613580[category];
+    return gBestiaryCategoryFirstEntries[category];
 }
 
 s32 Bestiary_GetCategoryEntryCount(u32 category)
 {
-    return gUnk_086135B8[category];
+    return gBestiaryCategoryEntryCounts[category];
 }
 
 s32 Bestiary_GetGroupEntryCount(s32 group)
 {
-    return gUnk_086135F0[group];
+    return gBestiaryGroupEntryCounts[group];
 }
 
 s32 Bestiary_GetGroupFirstEntry(s32 group)

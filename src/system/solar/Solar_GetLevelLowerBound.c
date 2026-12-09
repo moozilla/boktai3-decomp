@@ -1,6 +1,6 @@
 #include "global.h"
-extern const u16 gUnk_08E8798A[];
+extern const u16 gSolarLevelLowerBounds[];
 u16 Solar_GetLevelLowerBound(u32 i)
 {
-    return gUnk_08E8798A[i];
+    return gSolarLevelLowerBounds[i];
 }
