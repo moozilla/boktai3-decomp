@@ -68,8 +68,6 @@ addr,name,size,kind,confidence,source,notes
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
 08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
-08605D14,gSlimeAltBehaviorHandlers,4,table,low,Slime_SetSecondaryStateTable,Slime alternate behavior callback table
-08605D18,gSlimeActionHandlers,40,table,low,Slime_SetPrimaryStateTable,Slime action callback table
 08605D64,gBeeActionHandlers,4,table,low,Bee_InitActionPreset,Bee action callback table
 08605D88,gBeeBehaviorHandlers,14,table,low,Bee_InitBehaviorHandlers,Bee behavior callback table
 08605D9C,gBeeReactionHandlers,1C,table,low,Bee_InitReactionHandlers,Bee reaction callback table
