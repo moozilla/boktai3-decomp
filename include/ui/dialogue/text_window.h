@@ -20,8 +20,7 @@ struct TextWindow {
     u16 sequenceCount;
     u16 sequence[32];
     void *callback;
-    struct TextState text;
-    u8 pad170[0x54];
+    struct MessagePlaybackState text;
     struct TextWindow *next;
     struct TextWindow *previous;
 };

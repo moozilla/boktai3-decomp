@@ -18,7 +18,8 @@ struct ArmorActor {
     u8 variant;
 };
 
-extern const u8 gArmorActorKindKeyframeVariant[];
+static const u8 sArmorActorKindKeyframeVariant[] = {1, 1, 0, 3, 2, 3, 0, 3, 2, 3,
+                                                    1, 0, 0, 3, 2, 3, 2, 3, 0, 3};
 
 extern const u16 gArmorActorKeyframes[][2][36];
 
@@ -37,7 +38,7 @@ void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimat
     kind = s->variant;
     if (s->flags & 0x200)
         kind += 4;
-    variant = gArmorActorKindKeyframeVariant[kind];
+    variant = sArmorActorKindKeyframeVariant[kind];
     switch (request->mode) {
         case 0:
         default:
@@ -54,8 +55,8 @@ void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimat
         s->renderFlags |= 4;
     else
         s->renderFlags &= ~4;
-    Anim_SetKeyframes(s->animation, s->animationData, gArmorActorKeyframes[variant][side][index], mode,
-                      (u16)flags);
+    Anim_SetKeyframes(s->animation, s->animationData, gArmorActorKeyframes[variant][side][index],
+                      mode, (u16)flags);
     s->animationSpeed = 0x40;
     s->flags &= ~0x20;
 }
@@ -110,8 +111,8 @@ void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
     lifetime = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     lifetime &= 0x3f;
     lifetime += 0x14;
-    SpriteEffectController_Create(s->position, &gArmorScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
-                                  0, lifetime, 4, 1, 0x200004, 30, 8, 8);
+    SpriteEffectController_Create(s->position, &gArmorScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0,
+                                  0x31, 0, 1, 0, 0, lifetime, 4, 1, 0x200004, 30, 8, 8);
 }
 
 struct SceneEffectActor {
@@ -125,8 +126,8 @@ extern const struct ContactPosition gSceneActorSpriteEffectOffset;
 
 void SceneActor_SpawnSpriteEffect(struct SceneEffectActor *p)
 {
-    SpriteEffectController_Create(&p->position, &gSceneActorSpriteEffectOffset, 0x1c1a, 0xd1b8, 0x12, 0, 0x11, 0, 1,
-                                  0, 0, 0, 4, 1, 0x400008, 30, 8, 8);
+    SpriteEffectController_Create(&p->position, &gSceneActorSpriteEffectOffset, 0x1c1a, 0xd1b8,
+                                  0x12, 0, 0x11, 0, 1, 0, 0, 0, 4, 1, 0x400008, 30, 8, 8);
 }
 
 /* Observed component offsets; collision interpretations are tentative. */

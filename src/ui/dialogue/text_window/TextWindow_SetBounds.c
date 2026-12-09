@@ -5,14 +5,14 @@
 
 struct TextWindow *TextWindow_Find(int);
 void TextWindow_BlankRect(int, int, int, int);
-int TextState_SetBounds(struct TextState *, int, int, int, int);
+int TextState_SetBounds(struct MessagePlaybackState *, int, int, int, int);
 
 int TextWindow_SetBounds(int id, int x, int y, int width, int height)
 {
     struct TextWindow *window = TextWindow_Find(id);
 
     if (window) {
-        struct TextState *text = &window->text;
+        struct MessagePlaybackState *text = &window->text;
 
         TextWindow_BlankRect(window->x, window->y, window->width, window->height);
         window->x = x;

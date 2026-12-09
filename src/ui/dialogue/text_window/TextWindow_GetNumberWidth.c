@@ -5,7 +5,7 @@
 /* TextWindow_GetNumberWidth: Returns the decimal display width of an indexed number including its sign */
 
 struct TextWindow *TextWindow_Find(int);
-int TextState_GetNumberWidth(struct TextState *, int);
+int TextState_GetNumberWidth(struct MessagePlaybackState *, int);
 
 int TextWindow_GetNumberWidth(int id, int index)
 {

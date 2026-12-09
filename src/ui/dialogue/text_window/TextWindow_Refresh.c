@@ -5,15 +5,15 @@
 
 struct TextWindow *TextWindow_Find(int);
 const u8 *TextWindow_ResolveString(struct TextWindow *, int);
-void TextState_Reset(struct TextState *);
+void TextState_Reset(struct MessagePlaybackState *);
 void TextWindow_BlankRect(int, int, int, int);
-void TextState_SetBounds(struct TextState *, int, int, int, int);
+void TextState_SetBounds(struct MessagePlaybackState *, int, int, int, int);
 void TextWindow_OnPlayback(struct WindowManager *, struct TextWindow *);
 
 int TextWindow_Refresh(int id, int index)
 {
     struct TextWindow *window = TextWindow_Find(id);
-    struct TextState *text;
+    struct MessagePlaybackState *text;
 
     if (!window)
         return -1;

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/dialogue/text_state.h"
 u16 Text_DecodeGlyphEscape(const u8 *);
-int TextState_MeasureTextColumns(struct TextState *state)
+int TextState_MeasureTextColumns(struct MessagePlaybackState *state)
 {
     const u8 *text = state->pc;
     int columns = 0;

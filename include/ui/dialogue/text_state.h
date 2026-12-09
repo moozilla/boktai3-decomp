@@ -3,39 +3,32 @@
 
 #include "global.h"
 
-struct TextState {
-    u8 x; /* confidence=low */
-    u8 y;
-    u8 left;
-    u8 top;
-    u8 width;
-    u8 height;
-    u8 palette;
-    u8 style;
-    u8 entered; /* confidence=low */
-    u8 mode;    /* confidence=low */
-    u8 skip;
-    u8 busy;
-    u8 defaultDelay; /* confidence=low */
-    u8 choiceCount;
-    u8 padE; /* confidence=low */
-    u8 fresh;
-    u8 pad10; /* confidence=low */
-    u8 voice;
-    u8 toggle;
-    u8 lastWidth;
-    u8 pauseOnTags; /* confidence=low: when clear, a finished tag sets hold */
-    s8 current;
-    u8 instant;
-    u8 wrap;
-    u32 frame;
-    const u8 *pc;
-    const u8 *streams[4];
-    u8 pad30[0xd8];
-    u8 depth;
-    u8 styles[7];
+/* Parsed markup argument and scratch space for formatting substitutions. */
+struct MessageTagScratch {
+    s32 hasValue, length;
+    u8 value[64];
+    u8 unknown78[4];
+    u8 number[12];
 };
 
-typedef char TextStateSizeCheck[sizeof(struct TextState) == 0x110 ? 1 : -1];
+/* Shared text interpreter storage embedded in the message-window task. */
+struct MessagePlaybackState {
+    u8 x, y, left, top, width, height, palette;
+    u8 stream; /* which stream feeds the text: 0 script, 1-4 inserted strings */
+    u8 characterTimer, characterDelay, skip, busy, defaultDelay, choiceCount;
+    u8 hold, complete, unknown10, voice, toggle, lastWidth, pauseOnTags;
+    s8 speaker;
+    u8 instant, wrap;
+    u32 frame;
+    const u8 *pc, *streams[4];
+    struct MessageTagScratch tag;
+    u32 numbers[16], choices[16];
+    u8 depth, styles[7];
+    const u8 *strings[16];
+    u32 selectedCount;
+    u8 selectedChoices[16];
+};
+
+typedef char MessagePlaybackStateSizeCheck[sizeof(struct MessagePlaybackState) == 0x164 ? 1 : -1];
 
 #endif
