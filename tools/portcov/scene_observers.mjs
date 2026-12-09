@@ -398,6 +398,27 @@ export const sceneObservers = {
       .map(([name, off]) => ({ name: name.startsWith('state') ? name : name + i,
         chain: [0x02000040, 0x28 + 0x148 * i + off], bytes: 1, read: 'readUInt8' }))),
   ],
+  // The songs last started in music slots 20 and 25 (gMusicSlotSongs 03005470, u16 each;
+  // Sound_PlaySong records them): slot 20 holds the wall knock (0xEB/0xEC), slot 25 the
+  // locked-door sound 0x184 that Player_UpdateObjectPush plays when the knocked cell is a key
+  // door's (SlidingDoors_HasTypeTwoResource) (pilot lifeless-town-knock-key-door).
+  'knock-sound-v1': [
+    scene,
+    { name: 'song20', at: 0x03005470 + 40, bytes: 2, read: 'readUInt16LE' },
+    { name: 'song25', at: 0x03005470 + 50, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // The first falling object of gFallingObjectManager (0x0200046C; head +0x1C): type +2,
+  // state +4 (type 1, states 1-3: FallingObject_UpdateShatter), timer +6, parameter +8 (30 once
+  // the shatter starts) and remove +0xD; all 0 with no manager or no object; and the story
+  // value (pilot paradise-phantom-sabata-rocks).
+  'falling-object-v1': [
+    scene,
+    story,
+    ...[['type', 2], ['state', 4], ['remove', 0xd]].map(([name, off]) =>
+      ({ name, chain: [0x0200046c, 0x1c, off], bytes: 1, read: 'readUInt8' })),
+    ...[['timer', 6], ['parameter', 8]].map(([name, off]) =>
+      ({ name, chain: [0x0200046c, 0x1c, off], bytes: 2, read: 'readUInt16LE' })),
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of

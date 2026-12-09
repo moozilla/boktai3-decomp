@@ -540,6 +540,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play-targets_2026-12-07.md](../notes/play-targets_2026-12-07.md) | Play targets: what the game must do to run each live function (wk-targets, 2026-12-07) | *#tooling* | 9 |
 | [notes/play10_2026-12-09.md](../notes/play10_2026-12-09.md) | Lane play10: ordinary-input recipes for open functions (successor of play9) | #port #coverage #pilot #recipes | 16 |
 | [notes/play11_2026-12-09.md](../notes/play11_2026-12-09.md) | Lane play11: ordinary-input recipes for open functions (successor of play10) | #port #coverage #pilot #recipes | 14 |
+| [notes/play12_2026-12-09.md](../notes/play12_2026-12-09.md) | Lane play12: ordinary-input recipes for open functions (successor of play11) | #port #coverage #pilot #recipes | 13 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
