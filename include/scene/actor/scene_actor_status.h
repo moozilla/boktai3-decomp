@@ -395,10 +395,7 @@ static inline void ActorStatus_Particles(struct ChaseActor *actor)
     u32 lifetime;
     s32 t;
     struct ContactPackedVector sparkSpec;
-    union {
-        struct ContactPosition position;
-        struct ContactPackedVector packed;
-    } sparkPos;
+    struct ContactPosition sparkPos;
     /* flicker spark while the hit timer runs */
     if ((*(u16 *)&actor->base.particleTimer) != 0) {
         (*(u16 *)&actor->base.particleTimer)--;
@@ -406,8 +403,8 @@ static inline void ActorStatus_Particles(struct ChaseActor *actor)
             u8 baseAngle = actor->base.reactionDirection;
             u32 rb;
 
-            sparkPos.position = actor->base.body.position;
-            sparkPos.packed.y += (ActorStatus_RandomSample(gRandomTable) & 255);
+            sparkPos = actor->base.body.position;
+            sparkPos.y +=(ActorStatus_RandomSample(gRandomTable) & 255);
             rb = ActorStatus_ParticleHeading(
                 baseAngle, (s32)(ActorStatus_RandomSample(gRandomTable) & 31) - 16);
             sparkSpec.x = 0x3C;
