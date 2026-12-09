@@ -360,3 +360,4 @@ start,end,unit
 0824E6F8,0824E8A8,src/monsters/armor/actor_marker.c
 0824F2AC,0824F2BC,src/bosses/nidhoggr/BossAttack_ActivateCollider.c
 0824F6E8,0824F6F8,src/objects/deck_cannons/DeckCannon_InitProjectile.c
+08604A00,08604A18,src/objects/strike_traps.c
