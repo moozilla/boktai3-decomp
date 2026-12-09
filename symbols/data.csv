@@ -274,7 +274,6 @@ addr,name,size,kind,confidence,source,notes
 08613E08,gVanargandTrailStateHandlers,C,table,low,SpriteGroup_UpdateSlots,Vanargand trail sprite callbacks indexed by state
 08613E14,gRatatoskReactionHandlers,94,table,low,Ratatosk_InitRequestedState,Ratatosk reaction callbacks indexed by action animation
 08613EA8,gRatatoskScriptedStateHandlers,5C,table,low,Ratatosk_UpdateScriptedState,Ratatosk scripted callbacks indexed by actionPhase
-08613F04,gRatatoskAttackHandlers,30,table,low,Ratatosk_UpdateAttackSelection,Ratatosk attack callbacks indexed by actionPhase
 08613F34,gRatatoskInactiveStateHandlers,14,table,low,Ratatosk_UpdateInactiveState,Ratatosk inactive callbacks indexed by actionPhase
 08613F48,gRatatoskCombatModeHandlers,4,table,low,Ratatosk_UpdateCombatMode,Ratatosk combat mode callbacks indexed by actionIndex
 08613F4C,gRatatoskInactiveModeHandlers,4,table,low,Ratatosk_UpdateInactiveMode,Ratatosk inactive mode callbacks indexed by actionIndex
@@ -467,9 +466,6 @@ addr,name,size,kind,confidence,source,notes
 0824FD50,gGameStartSaveInfoSequences,C,table,high,game_start.c,Initializer of struct GameStartSeqs copied by GameStart_DrawSaveInfo
 0824FD5C,gGameStartTitleTiles,60,table,high,game_start.c,Title tile indices copied by GameStart_DrawSaveInfo
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
-0824FDF8,gRatatoskAttackChoicesA,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {3,5,-1} copied by Ratatosk_UpdateAttackSelection"
-0824FE08,gRatatoskAttackChoicesB,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {4,7,-1} copied by Ratatosk_UpdateAttackSelection"
-0824FE18,gRatatoskAttackChoicesC,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {11,11,6,-1} copied by Ratatosk_UpdateAttackSelection"
 0824FE34,gOrbitEffectElementSprites,10,table,high,OrbitEffect_FireVolley.c,"Initializer of struct OrbitElementSprites {5,7,8,7}"
 0824FE5C,gAxeArmorSpawnOffsets,20,table,high,AxeArmor_InitializeFromScript.c,Initializer of struct SpawnOffsets copied by AxeArmor_InitializeFromScript
 0824FEB4,gCollectionMenuSequences,78,table,high,CollectionMenu_InitGraphics.c,"u32 sequence id per collection entry, copied by CollectionMenu_InitGraphics"

@@ -209,3 +209,5 @@ start,end,unit
 0824FCCC,0824FD2C,src/ui/title/date_menu.c
 0824FD34,0824FD50,src/ui/title/password_menu.c
 086136D8,086136F0,src/ui/title/password_menu.c
+0824FDF8,0824FE28,src/bosses/ratatosk/Ratatosk_UpdateAttackSelection.c
+08613F04,08613F34,src/bosses/ratatosk/Ratatosk_UpdateAttackSelection.c
