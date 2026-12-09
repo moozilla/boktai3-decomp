@@ -170,3 +170,4 @@ start,end,unit
 08613DA8,08613DCC,src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c
 08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c
 0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
+0824DE64,0824DE7C,src/link/wireless/peer_panel.c
