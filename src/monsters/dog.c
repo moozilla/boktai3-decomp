@@ -556,7 +556,6 @@ void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
 {
     struct Dog *cooldown = actor->base.context;
     u32 mask;
-    u32 one;
     if (SceneActor_ActionsBlocked(actor))
         return;
     mask = 0xE33F;
@@ -574,8 +573,7 @@ void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
         cooldown->actionTimer = cooldown->alternateActionDelay;
     else
         cooldown->actionTimer = cooldown->actionDelay;
-    one = 1;
-    cooldown->flags |= one;
+    WordFlags_Set(1, &cooldown->flags);
     if (HasPending(&actor->base.context)) {
         QueueAction(actor);
     }
