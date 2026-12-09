@@ -17,7 +17,7 @@ start,end,unit
 0824FE4C,0824FE54,src/monsters/statue/Statue_ApplyHitReaction.c
 0824FE54,0824FE5C,src/monsters/axe_armor/AxeArmor_ApplyHitReaction.c
 0824F724,0824F72C,src/bosses/hresvelgr/Hresvelgr_RefreshTarget.c
-0824F788,0824F790,src/bosses/vanargand/Vanargand_UpdateSweepingProjectileAttack.c
+0824F788,0824F798,src/bosses/vanargand/vanargand_actions.c
 0824FDF0,0824FDF8,src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c
 086055E0,086055E4,src/ui/dialogue/text_interpreter/TextState_PlayGlyphSound.c
 08604C54,08604C58,src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c
@@ -50,7 +50,6 @@ start,end,unit
 0824DEA4,0824DEAC,src/objects/pile_driver/PileDriver_TickHandlePosition.c
 0824F150,0824F158,src/monsters/armor/Armor_InitPartDescent.c
 0824F2E4,0824F60C,src/bosses/nidhoggr/large_scene_animation_controller.c
-0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
 0824DC80,0824DE60,src/ui/dialogue/text_interpreter/text_playback.c
 0824DEE0,0824DF28,src/ui/town/shop/SceneInputPanel_InitWidgets.c
 0824DF28,0824DF38,src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c
