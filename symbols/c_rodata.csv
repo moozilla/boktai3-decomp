@@ -190,3 +190,4 @@ start,end,unit
 0824F1DC,0824F214,src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c
 0824F214,0824F244,src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c
 0824F244,0824F264,src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackEffect.c
+0824F264,0824F274,src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c
