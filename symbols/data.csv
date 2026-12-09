@@ -499,7 +499,6 @@ addr,name,size,kind,confidence,source,notes
 08604A78,gHomingEffectParticleCallbacks,,table,high,homing_effect.c,EffectParticleUpdate [type][particle state]
 08604B3C,gStatusScreenDefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
 08604B48,gBatFlockPieceStateCallbacks,,table,high,bat_flock.c,Callbacks indexed by bat flock piece state
-08604B84,gBreakableBarrierStateCallbacks,,table,high,breakable_barrier.c,Callbacks indexed by breakable barrier state
 08604B90,gImpactParticleTiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
 08604C30,gImpactFragmentFramesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,Frame per impact fragment group type
 08604C58,gPaletteLevelsStateCallbacks,4,table,high,palette_level_transitions.c,Callbacks indexed by palette level transition state (entry 0 null)

@@ -219,3 +219,4 @@ start,end,unit
 08604ACC,08604B3C,src/objects/hazards/falling_objects.c
 08604B3C,08604B48,src/ui/status_screen/status_screen_fade.c
 08604B6C,08604B84,src/objects/hazards/animated_hazard.c
+08604B84,08604B90,src/objects/bat_curtain/breakable_barrier.c

@@ -211,11 +211,15 @@ void BreakableBarrier_UpdateBroken(struct BreakableBarrierManager *m, struct Bre
     }
 }
 
-extern void *const gBreakableBarrierStateCallbacks[];
+static void *sBreakableBarrierStateCallbacks[] = {
+    BreakableBarrier_Hide,
+    BreakableBarrier_Update,
+    BreakableBarrier_UpdateBroken,
+};
 
 u32 BreakableBarrier_UpdateSprite(void *a, struct BreakableBarrier *p)
 {
-    sub_08249240(a, p, gBreakableBarrierStateCallbacks[p->state]);
+    sub_08249240(a, p, sBreakableBarrierStateCallbacks[p->state]);
     p->timer += 1;
     return 0;
 }
