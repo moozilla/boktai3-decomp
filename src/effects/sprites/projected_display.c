@@ -43,7 +43,7 @@ struct ProjectedDisplayFrame {
     u16 frame, unknown2;
 };
 
-extern const struct ProjectedDisplayFrame gProjectedDisplayFrames[];
+static struct ProjectedDisplayFrame sProjectedDisplayFrames[] = {{0}, {1}, {2}, {3}, {4}};
 
 s32 AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, void *);
 
@@ -55,7 +55,7 @@ s32 ProjectedDisplay_InitializeEntries(struct ProjectedDisplay *display)
     for (; index < 5; index++, entry++) {
         if (AnimSprite_InitLinked(entry, resource, 0, 16, 2, 0, 60, &display->screen) < 0)
             return -1;
-        Anim_SetKeyframes(entry, resource, gProjectedDisplayFrames[index].frame, 1, 4);
+        Anim_SetKeyframes(entry, resource, sProjectedDisplayFrames[index].frame, 1, 4);
         ProjectedDisplay_PositionEntry(display, index);
     }
     return 0;
