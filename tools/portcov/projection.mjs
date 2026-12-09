@@ -91,7 +91,7 @@ export function project(memory, sample) {
     for (const p of scene.reverse()) {
       if (!memory.getUint8(p)) continue;
       const resource = u32(p + 0x2bc);
-      const type = resource >= 0x08000000 && resource <= 0x087ffffd
+      const type = (resource >= 0x08000000 && resource <= 0x087ffffd) || (resource >= 0x10000 && resource < 0x01000000)
         ? u16(resource) * 256 + memory.getUint8(resource + 2) : u32(p + 0x2e0) & 0xfffffffe;
       actor(type, u32(p + 0x5c), p + 0x68, 0, 0, 1);
       sample[20]++;
