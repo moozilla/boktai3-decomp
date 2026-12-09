@@ -337,3 +337,27 @@ addr,name,size,kind,confidence,source,notes
 0824FB58,SceneCharacter_ResourceVariants,C4,table,high,SceneCharacter_GetResourceVariant.c,"Forty u32 resource variants per story character, copied by SceneCharacter_GetResourceVariant"
 0824FC1C,MonsterBook_PaletteResources,34,table,high,PaletteTransition_LoadSource.c,"u32 palette script resource per entry (zero for none), read by PaletteTransition_LoadSource"
 0824FC50,MonsterBook_PaletteBanks,D,table,high,PaletteTransition_LoadSource.c,"Byte palette bank per entry, read by PaletteTransition_LoadSource"
+0824FC5D,MonsterBook_AccentPaletteBanks,F,table,high,PaletteTransition_LoadSource.c,"Byte second palette bank per entry, read by PaletteTransition_LoadSource"
+0824FC6C,BestiaryDisplay_EntryIds,38,table,high,BestiaryDisplay_CreateEntryAnimations.c,Initializer of struct EntryIds copied by BestiaryDisplay_CreateEntryAnimations
+0824FCA4,TextSequence_Callbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
+0824FCBC,NameEntry_CursorColumns,8,table,high,name_entry.c,"Eight byte cursor column x positions (0xFF unused), copied by NameEntry_UpdateCursor"
+0824FCC4,NameEntry_CursorRows,8,table,high,name_entry.c,"Eight byte cursor row y positions, copied by NameEntry_UpdateCursor"
+0824FCCC,DateMenu_DigitPositions,60,table,high,date_menu.c,Digit widget positions copied by DateMenu_InitializeDigitWidgets
+0824FD2C,PasswordMenu_KeyboardColumns,8,table,high,password_menu.c,Eight byte keyboard cursor columns (0xFF unused)
+0824FD34,PasswordMenu_KeyboardRows,8,table,high,password_menu.c,Eight byte keyboard cursor rows (0xFF unused)
+0824FD3C,PasswordMenu_SelectionRects,8,table,high,password_menu.c,"Eight bytes copied by PasswordMenu_RedrawSelection (two x,y pairs)"
+0824FD44,PasswordMenu_EntryColumns,C,table,high,password_menu.c,Twelve byte entry cursor x positions copied by PasswordMenu_UpdateEntryCursor
+0824FD50,GameStart_SaveInfoSequences,C,table,high,game_start.c,Initializer of struct GameStartSeqs copied by GameStart_DrawSaveInfo
+0824FD5C,GameStart_TitleTiles,60,table,high,game_start.c,Title tile indices copied by GameStart_DrawSaveInfo
+0824FDBC,GameStart_SaveInfoMisc,C,table,low,game_start.c,Twelve bytes copied by GameStart_DrawSaveInfo for the time and level sprites
+0824FDC8,TutorialOtenko_PairedFrames,8,table,high,tutorial_otenko.c,Eight byte frames copied by TutorialOtenko_UpdatePairedSpriteAnimation
+0824FDD0,Ratatosk_PlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
+0824FDF0,Ratatosk_DamageSparkVelocity,8,table,low,Ratatosk_ApplyQueuedDamage.c,"Vector {32,32,32} used as spark velocity when damage is applied"
+0824FDF8,Ratatosk_AttackChoicesA,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {3,5,-1} copied by Ratatosk_UpdateAttackSelection"
+0824FE08,Ratatosk_AttackChoicesB,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {4,7,-1} copied by Ratatosk_UpdateAttackSelection"
+0824FE18,Ratatosk_AttackChoicesC,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {11,11,6,-1} copied by Ratatosk_UpdateAttackSelection"
+0824FE28,Projectile_Behaviors,,table,high,scene_projectile_config.c,Initializer of struct Behaviors (three callbacks) copied by Projectile_SpawnAtPosition
+0824FE34,OrbitEffect_ElementSprites,10,table,high,OrbitEffect_FireVolley.c,"Initializer of struct OrbitElementSprites {5,7,8,7}"
+0824FE44,MuspellHead_HitSparkVelocity,8,table,low,MuspellHead_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE4C,Statue_HitSparkVelocity,8,table,low,Statue_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE54,AxeArmor_HitSparkVelocity,8,table,low,AxeArmor_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
