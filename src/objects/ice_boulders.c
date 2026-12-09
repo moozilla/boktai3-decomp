@@ -401,9 +401,7 @@ void IceBoulder_CreateFromScript(void)
         p->overlayActive = 0;
 }
 
-#define gRegionActorUpdateCallbacks gUnk_086064FC
-
-extern void *gUnk_086064FC[];
+extern void *gIceBoulderStateHandlers[];
 
 s32 Callback_InvokeActor(void *, void *);
 
@@ -441,7 +439,7 @@ s32 IceBoulderPool_UpdateActors(struct RegionSpriteManager *pool)
         i = 0;
         used = &pool->used;
         cursor = (u8 *)&pool->cursor;
-        callbacks = gUnk_086064FC;
+        callbacks = gIceBoulderStateHandlers;
         do {
             if (IceBoulderPool_TestSlotBit(used, 1U << i)) {
                 if (TestFlags(actors[i]) && !IsCurrentRegion(actors[i]))

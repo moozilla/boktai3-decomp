@@ -3,7 +3,7 @@
 
 #include "scene/motion/scene_actor_chase_reaction.h"
 
-extern const u16 gUnk_08606130[];
+extern const u16 gGolemMirrorFlags[];
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 
@@ -32,7 +32,7 @@ static inline void Golem_SetMotionFlags(struct ChaseActor *actor, u16 mask)
 
 static inline u32 Golem_MirrorFlags(u8 mirror)
 {
-    return gUnk_08606130[mirror] | mirror;
+    return gGolemMirrorFlags[mirror] | mirror;
 }
 
 static inline void Golem_GetDirectionVariant(struct ChaseActor *actor, u8 *variant, u8 *mirror)

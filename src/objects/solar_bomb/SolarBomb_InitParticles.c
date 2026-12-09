@@ -31,11 +31,11 @@ void SolarBomb_InitParticles(struct SolarBomb *bomb)
         particle->position.x =
             bomb->source.x +
             SceneVec_TruncateComponent(bomb->particles[i].radius *
-                                       gUnk_086149C4[(bomb->particles[i].angle + 64) & 255]);
+                                       gSineTable[(bomb->particles[i].angle + 64) & 255]);
         particle->position.y = 300 + bomb->source.y;
         particle->position.z = bomb->source.z + SceneVec_TruncateComponent(
                                                     bomb->particles[i].radius *
-                                                    gUnk_086149C4[bomb->particles[i].angle & 255]);
+                                                    gSineTable[bomb->particles[i].angle & 255]);
         particle->renderMode = 2;
         particle->palette = 0xec;
     }

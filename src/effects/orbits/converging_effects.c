@@ -2,7 +2,7 @@
 #include "monsters/ghoul_disc.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -24,8 +24,8 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
             } else {
                 s32 angle = Math_Atan2(e->offsetX, e->offsetZ);
                 e->offsetX -=
-                    Math_ShiftTowardZero(e->speed * gUnk_086149C4[(angle + 64) & 255], 12);
-                e->offsetZ -= Math_ShiftTowardZero(e->speed * gUnk_086149C4[angle & 255], 12);
+                    Math_ShiftTowardZero(e->speed * gSineTable[(angle + 64) & 255], 12);
+                e->offsetZ -= Math_ShiftTowardZero(e->speed * gSineTable[angle & 255], 12);
                 draw->position.x = player->actionOrigin.x + e->offsetX;
                 draw->position.z = player->actionOrigin.z + e->offsetZ;
                 if (++e->ticks == 4)
@@ -56,8 +56,8 @@ void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 64 + 128;
-        e->offsetX = Math_ShiftTowardZero(radius * gUnk_086149C4[(angle + 64) & 255], 12);
-        e->offsetZ = Math_ShiftTowardZero(radius * gUnk_086149C4[angle & 255], 12);
+        e->offsetX = Math_ShiftTowardZero(radius * gSineTable[(angle + 64) & 255], 12);
+        e->offsetZ = Math_ShiftTowardZero(radius * gSineTable[angle & 255], 12);
         draw->position = *position;
         draw->position.x += e->offsetX;
         draw->position.z += e->offsetZ;
@@ -86,8 +86,8 @@ void ConvergingEffects_EmitFarParticle(struct Player *player, struct SceneVec *p
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 128 + 256;
-        e->offsetX = Math_ShiftTowardZero(radius * gUnk_086149C4[(angle + 64) & 255], 12);
-        e->offsetZ = Math_ShiftTowardZero(radius * gUnk_086149C4[angle], 12);
+        e->offsetX = Math_ShiftTowardZero(radius * gSineTable[(angle + 64) & 255], 12);
+        e->offsetZ = Math_ShiftTowardZero(radius * gSineTable[angle], 12);
         draw->position = *position;
         draw->position.x += (u16)e->offsetX;
         draw->position.z += (u16)e->offsetZ;

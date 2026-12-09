@@ -36,14 +36,14 @@ s32 Shop_TickModeMenu(struct ShopControlView *panel)
             panel->modeIndex--;
             if (panel->modeIndex > 3)
                 panel->modeIndex = 3;
-            panel->mode = gUnk_0824DF38[panel->modeIndex];
+            panel->mode = Shop_ModeMenuModes[panel->modeIndex];
             Sound_PlaySong(0xDC);
             break;
         case 0x80:
             panel->modeIndex++;
             if (panel->modeIndex > 3)
                 panel->modeIndex = 0;
-            panel->mode = gUnk_0824DF38[panel->modeIndex];
+            panel->mode = Shop_ModeMenuModes[panel->modeIndex];
             Sound_PlaySong(0xDC);
             break;
     }

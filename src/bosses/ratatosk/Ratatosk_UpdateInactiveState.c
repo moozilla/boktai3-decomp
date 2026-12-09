@@ -1,10 +1,10 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-extern void *const gUnk_08613F34[];
+extern void *const gRatatoskInactiveStateHandlers[];
 void Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateInactiveState(struct Ratatosk *p)
 {
-    Callback_InvokeActor(p, gUnk_08613F34[p->actionPhase]);
+    Callback_InvokeActor(p, gRatatoskInactiveStateHandlers[p->actionPhase]);
 }

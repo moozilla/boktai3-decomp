@@ -3,7 +3,7 @@
 #include "gba/macro.h"
 #include "gba/syscall.h"
 
-extern const u32 gUnk_08612154[];
+extern const u32 gSolarRootFlashPalettes[];
 
 // Starts 32-tick palette flashes and blends their last 15 ticks.
 void SolarRoot_UpdateSharedFlash(struct SolarRootManager *manager)
@@ -28,12 +28,12 @@ void SolarRoot_UpdateSharedFlash(struct SolarRootManager *manager)
                 CpuCopy32(gPaletteBankData + 0x1AA0, manager->palettes[i],
                           sizeof(manager->palettes[i]));
             } else if (manager->flashTimers[i] > 15) {
-                CpuCopy32(gPaletteBankData + gUnk_08612154[i] * 32, manager->palettes[i],
+                CpuCopy32(gPaletteBankData + gSolarRootFlashPalettes[i] * 32, manager->palettes[i],
                           sizeof(manager->palettes[i]));
             } else {
                 s32 weight = manager->flashTimers[i];
                 s32 inverse = 16 - weight;
-                const u16 *from = (const u16 *)(gPaletteBankData + gUnk_08612154[i] * 32);
+                const u16 *from = (const u16 *)(gPaletteBankData + gSolarRootFlashPalettes[i] * 32);
                 const u16 *to = (const u16 *)(gPaletteBankData + 0x1AA0);
                 s32 color;
 

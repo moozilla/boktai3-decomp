@@ -55,9 +55,9 @@ void Hresvelgr_UpdateAnimationAndTargets(struct Hresvelgr *actor)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
         actor->renderPosition.x +=
-            SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * (actor->shake << 2));
+            SceneVec_TruncateComponent(gSineTable[(angle + 64) & 255] * (actor->shake << 2));
         actor->renderPosition.z +=
-            SceneVec_TruncateComponent(gUnk_086149C4[angle & 255] * (actor->shake << 2));
+            SceneVec_TruncateComponent(gSineTable[angle & 255] * (actor->shake << 2));
         actor->shake--;
     }
     SceneActors_UpdateTargetMetrics(owner);

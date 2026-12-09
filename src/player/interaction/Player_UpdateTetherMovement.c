@@ -6,7 +6,7 @@
 #include "objects/dungeon_prop/orbit_motion.h"
 
 // confidence=low: updates movement and step cues while constraining the tether target.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Player_ConsumeStateEntry(void *);
 void ActorSequence_Begin(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, u32);
@@ -61,8 +61,8 @@ void Player_UpdateTetherMovement(struct Player *p)
             angle = ((p->lockedFacing + 1) & 7) << 5;
         else
             angle = ((p->facing + 1) & 7) << 5;
-        cosine = gUnk_086149C4[(angle + 64) & 255];
-        sine = gUnk_086149C4[angle & 255];
+        cosine = gSineTable[(angle + 64) & 255];
+        sine = gSineTable[angle & 255];
         moving = 0;
         rate = 64;
     } else {
@@ -74,8 +74,8 @@ void Player_UpdateTetherMovement(struct Player *p)
         if (p->movementVelocityLocked) {
             rate = 32;
             angle = ((p->lockedFacing + 1) & 7) << 5;
-            cosine = gUnk_086149C4[(angle + 64) & 255];
-            sine = gUnk_086149C4[angle & 255];
+            cosine = gSineTable[(angle + 64) & 255];
+            sine = gSineTable[angle & 255];
         } else {
             if (speed == 8)
                 rate = 64;
@@ -84,8 +84,8 @@ void Player_UpdateTetherMovement(struct Player *p)
             else
                 rate = 64 - ((speed - 8) << 2);
             angle = ((p->facing + 1) & 7) << 5;
-            cosine = gUnk_086149C4[(angle + 64) & 255];
-            sine = gUnk_086149C4[angle & 255];
+            cosine = gSineTable[(angle + 64) & 255];
+            sine = gSineTable[angle & 255];
             if (p->animation.frameIndex & 3) {
                 p->velocityX = -scale12(cosine * speed);
                 p->velocityZ = -scale12(sine * speed);

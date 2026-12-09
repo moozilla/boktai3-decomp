@@ -853,14 +853,14 @@ void Spider_TickActionTimer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605EE0[];
+extern void *gSpiderActionHandlers[];
 
-extern void *gUnk_08605F24[];
+extern void *gSpiderCallbacks294[];
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605EE0;
-    actor->base.callbacks294 = gUnk_08605F24;
+    actor->base.callbacks284 = gSpiderActionHandlers;
+    actor->base.callbacks294 = gSpiderCallbacks294;
 }
 
 struct Z {
@@ -1172,7 +1172,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 // confidence=low: periodically probes a randomized heading and updates the Spider route endpoint and cooldown.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u8 Test(struct Spider *ctx, u32 mask)
 {
@@ -1219,9 +1219,9 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
         heading = SelectHeading(table[index], &actor->base.body.direction);
     }
     if (Mod(actor->base.counter2AC, 30) == 0 && context->wanderTimer <= 0) {
-        target.x = ((gUnk_086149C4[(heading + 64) & 255] * distance) >> 14) + body->position.x;
+        target.x = ((gSineTable[(heading + 64) & 255] * distance) >> 14) + body->position.x;
         target.y = body->position.y;
-        target.z = ((gUnk_086149C4[heading] * distance) >> 14) + body->position.z;
+        target.z = ((gSineTable[heading] * distance) >> 14) + body->position.z;
         if (!Nav_IsPositionInMesh(actor->group.route, &actor->base.body.position, &target)) {
             if (!Test(context, 16))
                 actor->base.field2C2 = 64;
@@ -1515,8 +1515,8 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
 #endif
         angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                            actor->base.tracking.target->position.z - actor->base.body.position.z);
-    dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    dir.z = (gUnk_086149C4[angle] * 10) >> 12;
+    dir.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    dir.z = (gSineTable[angle] * 10) >> 12;
     entry = Path_GetPointData(route->definition);
     found = 0;
     for (i = 0; i < route->definition->pointCount; i++) {
@@ -1558,7 +1558,7 @@ void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
     q->point = (void *)(points + q->pointIndex);
 }
 
-extern const u16 gUnk_08605F30[];
+extern const u16 gSpiderAnimationEvents[];
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s)
 {
@@ -1566,7 +1566,7 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s)
         &((struct SceneActorAnimationSequenceDrawable *)s->base.drawable)->sequence;
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(s, 0x10000);
-        return gUnk_08605F30[sequence->index & 1];
+        return gSpiderAnimationEvents[sequence->index & 1];
     }
     return 0;
 }
@@ -1671,7 +1671,7 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -1729,7 +1729,7 @@ u32 Spider_OnSecondaryUpdate(void *);
 
 s32 Spider_Destroy(struct ChaseActor *actor);
 
-extern const u8 gUnk_08605F34[];
+extern const u8 gSpiderScriptCommands[];
 
 static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *arg0)
 {
@@ -1748,7 +1748,7 @@ static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *arg
 static inline void Spider_InstallContact(struct ChaseActor *actor,
                                          struct SceneActorChaseGroup *group)
 {
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_08605F34);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gSpiderScriptCommands);
     group->common.gate.control = SceneActorReaction_ResumeEntryTarget;
     if (MonsterInit_GetPaletteOffset(actor) == 0)
         MonsterInit_WriteContactPredicate(&actor->base.contactQuery.predicate,

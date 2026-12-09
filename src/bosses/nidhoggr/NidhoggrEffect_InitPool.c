@@ -1,7 +1,5 @@
 #include "global.h"
 
-#define gScenePanelEffectColliderShape gUnk_0824F184
-
 struct NidhoggrEffectSlot {
     u32 state;
     u32 flags;
@@ -22,7 +20,7 @@ struct NidhoggrEffectPool {
     u32 position[2];
     void *script;
 };
-extern u8 gScenePanelEffectColliderShape[];
+extern u8 NidhoggrEffect_ColliderOffset[];
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 void *ScriptProc_Start(u16, u16);
 
@@ -44,9 +42,9 @@ void NidhoggrEffect_InitPool(struct NidhoggrEffectPool *pool)
     for (i = 48; i > 0; i--, collision++) {
         collision->state = 0;
         collision->flags = 0;
-        Collider_Init(collision->colliderCC, 0, 0x2001, 0, 0x10, gScenePanelEffectColliderShape,
-                      gScenePanelEffectColliderShape);
-        Collider_Init(collision->collider120, 0, 0x4001, 0, 0x10, gScenePanelEffectColliderShape,
-                      gScenePanelEffectColliderShape);
+        Collider_Init(collision->colliderCC, 0, 0x2001, 0, 0x10, NidhoggrEffect_ColliderOffset,
+                      NidhoggrEffect_ColliderOffset);
+        Collider_Init(collision->collider120, 0, 0x4001, 0, 0x10, NidhoggrEffect_ColliderOffset,
+                      NidhoggrEffect_ColliderOffset);
     }
 }

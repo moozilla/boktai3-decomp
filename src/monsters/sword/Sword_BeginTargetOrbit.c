@@ -6,7 +6,7 @@
 #include "engine/engine_globals.h"
 
 // confidence=low: computes a target-relative endpoint before accelerating the turn.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
 void ActorPhase_AccelerateTurn(struct SwordComponent *);
@@ -32,10 +32,10 @@ void Sword_BeginTargetOrbit(struct SwordComponent *component)
     component->origin.y = component->sprite.position.y;
     component->origin.z = component->sprite.position.z;
     component->destination.x = component->sprite.position.x +
-                               Div(gUnk_086149C4[(component->angle + 64) & 255] * 800, 4096);
+                               Div(gSineTable[(component->angle + 64) & 255] * 800, 4096);
     component->destination.y = parent->target->position.y + 220;
     component->destination.z =
-        component->sprite.position.z + Div(gUnk_086149C4[component->angle] * 800, 4096);
+        component->sprite.position.z + Div(gSineTable[component->angle] * 800, 4096);
     component->delta.x = component->destination.x - component->origin.x;
     component->delta.y = component->destination.y - component->origin.y;
     component->delta.z = component->destination.z - component->origin.z;

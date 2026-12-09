@@ -1,6 +1,5 @@
-#define gActorBounceAnimations gUnk_0824EE30
 #include "monsters/armor/scene_combat_actor.h"
-extern const u32 gActorBounceAnimations[];
+extern const u32 ActorController_BounceAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void SceneCombatActor_SpawnBouncingParticle(void *);
 void ActorController_UpdateBounceParticle(struct SceneCombatActor *actor)
@@ -9,7 +8,7 @@ void ActorController_UpdateBounceParticle(struct SceneCombatActor *actor)
         case 0: {
             u32 four;
             Armor_SetAnimationFromStart(
-                actor, &gActorBounceAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                actor, &ActorController_BounceAnimations[((actor->heading + 0x60) >> 6) & 3]);
             four = 0xb32;
             actor->actionPhase++;
             actor->actionReady = 0;

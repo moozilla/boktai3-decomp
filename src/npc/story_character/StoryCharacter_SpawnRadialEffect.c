@@ -4,7 +4,7 @@
 #include "npc/story_character/state_actor.h"
 #include "engine/engine.h"
 #include "engine/math/math_shift.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void *SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                     u32, u32, u32, u32, u32, s32, s32);
 // confidence=low: emits a radial effect around the actor tag's position.
@@ -22,9 +22,9 @@ void StoryCharacter_SpawnRadialEffect(struct StateActor *actor)
     v = &velocity;
     speed = bits + 32;
     sampleOrigin = randomOrigin;
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] * speed, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(heading + 64) & 255] * speed, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[heading] * speed, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[heading] * speed, 12);
     frames =
         (((s32)ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) >>
           4) &

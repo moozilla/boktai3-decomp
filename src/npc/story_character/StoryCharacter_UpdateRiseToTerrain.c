@@ -3,7 +3,7 @@
 #include "engine/math/math_shift.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct RiseTag {
     u8 unknown0[6];
@@ -20,10 +20,10 @@ void StoryCharacter_UpdateRiseToTerrain(void *context, struct SceneActor *actor,
         actor->animationEntered = 0;
         actor->finished = 0;
         pos->y = height + 0x80 +
-                 Math_ShiftTowardZero(gUnk_086149C4[(actor->stateFrame << 2) & 0xFF] << 4, 12);
+                 Math_ShiftTowardZero(gSineTable[(actor->stateFrame << 2) & 0xFF] << 4, 12);
         actor->drawable.sequence.position->world.y =
             height + 0x80 +
-            Math_ShiftTowardZero(gUnk_086149C4[(actor->stateFrame << 2) & 0xFF] << 4, 12);
+            Math_ShiftTowardZero(gSineTable[(actor->stateFrame << 2) & 0xFF] << 4, 12);
         actor->animationPhase = 0;
         tag->field6 = 0;
     }

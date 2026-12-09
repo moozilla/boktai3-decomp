@@ -2,7 +2,7 @@
 #include "scene/collision/contact_position.h"
 #include "player/player.h"
 // confidence=low: held charge followed by decaying reverse motion suggests a charged dash.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_SetTetherMode(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);
@@ -87,8 +87,8 @@ void Player_UpdateChargedDashAttack(struct Player *p)
                     SceneParticleBurst_CreateWhilePaused(&p->position, &offset, &size, 1, 3, 4);
                 }
                 angle = ((p->facing + 5) & 7) << 5;
-                p->velocityX = -scale(p->contactMagnitude * gUnk_086149C4[(angle + 64) & 255]);
-                p->velocityZ = -scale(p->contactMagnitude * gUnk_086149C4[angle]);
+                p->velocityX = -scale(p->contactMagnitude * gSineTable[(angle + 64) & 255]);
+                p->velocityZ = -scale(p->contactMagnitude * gSineTable[angle]);
                 p->contactMagnitude = (p->contactMagnitude * 3) >> 2;
             } else if (++p->tetherFrame > 4)
                 Player_SetTetherMode(p, 3, 6);

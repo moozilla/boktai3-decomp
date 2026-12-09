@@ -19,9 +19,9 @@ void HealthBurstEffect_StartBurst(struct HealthBurstEffect *effect)
     sector = Div(effect->timer, 18);
     angle = (sector * 64 + (ParticleRandom_ReadDirectSample(gRandomTable) & 63)) & 255;
     radius = (ParticleRandom_ReadDirectSample(gRandomTable) & 255) + 128;
-    ringX = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    ringX = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * radius, 12);
     x = ringX;
-    z = Math_ShiftTowardZero(radius * gUnk_086149C4[angle] * 3, 13);
+    z = Math_ShiftTowardZero(radius * gSineTable[angle] * 3, 13);
     sprite->flags &= ~1;
     sprite->position = *(struct ContactPosition *)&gCamera.position;
     sprite->position.x += x - z - 75;

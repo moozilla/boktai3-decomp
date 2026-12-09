@@ -2,8 +2,8 @@
 #include "player/player_slot_status.h"
 #include "engine/engine_pause.h"
 
-extern const struct ContactPosition gUnk_0824F27C, gUnk_0824F274;
-extern struct ContactPosition gUnk_0824F284;
+extern const struct ContactPosition Nidhoggr_SeekingAttackColliderBounds, Nidhoggr_SeekingBodyColliderBounds;
+extern struct ContactPosition Nidhoggr_SeekingColliderOffset;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateSeekingAttackEffect(void *);
@@ -48,16 +48,16 @@ void Nidhoggr_CreateSeekingAttackEffect(struct NidhoggrEffectPool *pool,
     position->z = anchor->z + offset->z;
     effect->owner = (struct NidhoggrEffect *)boss;
     attack = &effect->attackCollider;
-    attack->bounds = gUnk_0824F27C;
-    attack->offset = gUnk_0824F284;
+    attack->bounds = Nidhoggr_SeekingAttackColliderBounds;
+    attack->offset = Nidhoggr_SeekingColliderOffset;
     attackFlag = 4;
 
     attack->flags |= 4;
     Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
     Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
     body = &effect->bodyCollider;
-    body->bounds = gUnk_0824F274;
-    body->offset = gUnk_0824F284;
+    body->bounds = Nidhoggr_SeekingBodyColliderBounds;
+    body->offset = Nidhoggr_SeekingColliderOffset;
     body->flags &= ~attackFlag;
     bodyFlags = 0x1008;
 

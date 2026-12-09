@@ -340,7 +340,7 @@ s32 PursuingActor_UpdateManager(struct PursuingActorManager *pool)
         for (i = 0; i < 8; i++) {
             struct PursuingActor *actor = &actors[i];
             if (Used(pool, 1 << i))
-                sub_08249240(pool, actor, gUnk_086107D8[actor->active]);
+                sub_08249240(pool, actor, gPursuingActorHandlers[actor->active]);
         }
     }
     return 0;

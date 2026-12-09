@@ -6,7 +6,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Truncate12(s32 v)
 {
@@ -41,8 +41,8 @@ void Player_UpdateRecoil(struct Player *p)
             u32 angle = ((p->facing + 1) & 7) << 5;
             struct ContactPosition pos;
             u32 cell;
-            p->velocityX = Truncate12(gUnk_086149C4[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = Truncate12(gUnk_086149C4[angle] * p->directionFrame);
+            p->velocityX = Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->velocityZ = Truncate12(gSineTable[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
             pos = PlayerCue_Coordinates(p)->position;
             pos.x += p->velocityX;

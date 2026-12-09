@@ -226,7 +226,7 @@ int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)
 /* Actor_PlayFootstepSound: plays a step sound when the animation hits one of two marked frames */
 
 /* Two step sounds per surface, indexed by the resource entry's sound. */
-extern const u16 gUnk_086055D4[][2];
+extern const u16 gSceneActorFootstepSongs[][2];
 
 void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
 {
@@ -244,9 +244,9 @@ void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
         const s8 *table = actor->resourceEntry->payload.footstepFrames;
         const s8 *frames = table + foot;
         if (frames[0] == frame)
-            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][0]);
+            Sound_PlaySong(gSceneActorFootstepSongs[actor->resourceEntry->sound][0]);
         else if (frames[1] == frame)
-            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][1]);
+            Sound_PlaySong(gSceneActorFootstepSongs[actor->resourceEntry->sound][1]);
     }
 }
 
@@ -327,7 +327,7 @@ void Actor_SetAttachmentEffect(struct SceneActor *actor, unsigned kind, int time
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -337,9 +337,9 @@ void Terrain_MoveFootprint(void *, struct ContactPosition *, struct ContactPosit
 static inline void SceneActor_OffsetAlongHeading(struct ContactPosition *v, u32 angle,
                                                  const s32 radius)
 {
-    v->x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = SceneActor_ChargeComponent(gUnk_086149C4[angle & 255] * radius);
+    v->z = SceneActor_ChargeComponent(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: emits toward flagged nearby actors using an outward radial offset.

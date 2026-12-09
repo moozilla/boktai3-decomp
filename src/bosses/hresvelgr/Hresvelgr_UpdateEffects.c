@@ -5,7 +5,7 @@ struct MotionPool {
     u8 unknown0[0x5c];
     struct MotionEntry entries[32];
 };
-extern void (*const gUnk_08611F40[])(struct MotionEntry *);
+extern void (*const gHresvelgrMotionHandlers[])(struct MotionEntry *);
 
 void Hresvelgr_UpdateEffects(struct MotionPool *pool)
 {
@@ -13,7 +13,7 @@ void Hresvelgr_UpdateEffects(struct MotionPool *pool)
     struct MotionEntry *entry = pool->entries;
     for (i = 0; i < 32; entry++, i++) {
         if (entry->lifetime != 0) {
-            gUnk_08611F40[entry->mode](entry);
+            gHresvelgrMotionHandlers[entry->mode](entry);
             entry->frame++;
         }
     }

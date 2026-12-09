@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/books/bestiary_display.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void DisplayAnimation_SetFlags(void *, u32);
 void DisplayAnimation_ClearFlags(void *, u32);
 void PaletteTransition_Restart(void *);
@@ -36,7 +36,7 @@ s32 BestiaryDisplay_UpdateEntry(struct BestiaryDisplay *p)
     }
     p->sprite.flags &= ~1;
     p->holdAnimation = 0;
-    config = &gUnk_086126E0[p->entry];
+    config = &gBestiaryDisplayConfigs[p->entry];
     p->config = config;
     if (p->entryChanged) {
         p->swayPhase = 0;
@@ -57,7 +57,7 @@ s32 BestiaryDisplay_UpdateEntry(struct BestiaryDisplay *p)
 
         p->swayPhase += config->swaySpeed;
         angle = Scale(p->swayPhase, 5) + 128;
-        sway = Scale(config->swayAmplitude * gUnk_086149C4[angle & 255], 13);
+        sway = Scale(config->swayAmplitude * gSineTable[angle & 255], 13);
         p->animations[0].position[1] = p->origin[1] + sway;
     }
     if (!config->overlay) {

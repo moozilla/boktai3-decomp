@@ -39,7 +39,7 @@ struct Actor {
     int (*callback)(struct Actor *);
 };
 u8 *TerrainModifiers_FindCellOverride(int, int);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 int Actor_PlayAnimationEntry(struct Actor *, int, int, int, int);
 void Actor_PlayFootstepSound(struct Actor *, int);
 void DisplayAnimation_SetFlags(void *, int);
@@ -133,12 +133,12 @@ void StoryCharacter_UpdateTargetApproach(void *unused, struct Actor *p)
         int angle = *ap;
         int speed = p->speed;
 
-        s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
+        s32 product = speed * gSineTable[(angle + 64) & 255];
         u8 *savedAngle = ap;
 
         vel->x = scale(product);
         vel->y = 0;
-        vel->z = scale(speed * gUnk_086149C4[angle]);
+        vel->z = scale(speed * gSineTable[angle]);
         p->targetAngle = Math_Atan2(to->x - from->x, to->z - from->z);
         value = p->targetAngle;
         out = savedAngle;

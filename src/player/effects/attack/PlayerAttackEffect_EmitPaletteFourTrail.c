@@ -1,7 +1,7 @@
 #include "player/effects/player_attack_particles.h"
 #include "engine/engine.h"
 #include "scene/collision/contact_position.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 static inline s32 shift12(s32 x)
@@ -10,7 +10,7 @@ static inline s32 shift12(s32 x)
         return x >> 12;
     return -((-x) >> 12);
 }
-#define SIN(n) gUnk_086149C4[(n) & 255]
+#define SIN(n) gSineTable[(n) & 255]
 static inline s32 shift_distance(s32 x)
 {
     if (x >= 0)
@@ -46,7 +46,7 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
         angle = mask8(angle);
         a.x = p->owner->position.x + shift12(p->radius * SIN(angle + 64));
         a.y = p->owner->position.y + 200;
-        a.z = p->owner->position.z + shift12(p->radius * gUnk_086149C4[angle]);
+        a.z = p->owner->position.z + shift12(p->radius * gSineTable[angle]);
         PlayerAttackEffect_AllocateParticle(p, &a, 5, &p->graphics[5], 4, 1);
         p->frame++;
     } else if (state == 2) {
@@ -63,7 +63,7 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
             b.y = p->owner->position.y + shift12(p->radius * SIN(pitch)) + 190;
             distance = shift_distance(p->radius * SIN(pitch + 64));
             b.x = p->owner->position.x + shift12(distance * SIN(angle + 64)) - 16;
-            b.z = p->owner->position.z + shift12(distance * gUnk_086149C4[angle]) + 16;
+            b.z = p->owner->position.z + shift12(distance * gSineTable[angle]) + 16;
             PlayerAttackEffect_AllocateParticle(p, &b, 5, &p->graphics[5], 4, 1);
         }
         p->frame++;
@@ -79,7 +79,7 @@ s32 PlayerAttackEffect_EmitPaletteFourTrail(struct AttackParticleEffect *p)
             angle = ((*p->facing + 5) & 7) * 32;
             c.x = p->owner->position.x + shift12(p->radius * SIN(angle + 64)) - 16;
             c.y = p->owner->position.y + 200;
-            c.z = p->owner->position.z + shift12(p->radius * gUnk_086149C4[angle]) + 16;
+            c.z = p->owner->position.z + shift12(p->radius * gSineTable[angle]) + 16;
             PlayerAttackEffect_AllocateParticle(p, &c, 5, &p->graphics[5], 4, 1);
         }
         p->frame++;

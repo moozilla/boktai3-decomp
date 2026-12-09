@@ -67,9 +67,9 @@ int OrbitingParticles_Update(struct OrbitingParticles *m)
             out = position;
             angle = p->angle;
             radius = p->radius;
-            out->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+            out->x = scale(gSineTable[(angle + 64) & 255] * radius);
             out->y = 0;
-            out->z = scale(gUnk_086149C4[angle] * radius);
+            out->z = scale(gSineTable[angle] * radius);
             p->sprite.position.y += p->rise;
             p->sprite.position.x += m->position.x;
             p->sprite.position.y += m->position.y;
@@ -168,9 +168,9 @@ int OrbitingParticles_Initialize(struct OrbitingParticles *particles, struct Sce
         angle = orb->angle;
         orbRadius = orb->radius;
         orb->sprite.position.x =
-            Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * orbRadius, 12);
+            Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * orbRadius, 12);
         orb->sprite.position.y = 0;
-        orb->sprite.position.z = Math_ShiftTowardZero(gUnk_086149C4[angle] * orbRadius, 12);
+        orb->sprite.position.z = Math_ShiftTowardZero(gSineTable[angle] * orbRadius, 12);
         orb->sprite.position.y += orb->rise;
         orb->sprite.position.x += particles->position.x;
         orb->sprite.position.y += particles->position.y;

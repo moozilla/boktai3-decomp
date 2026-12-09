@@ -16,7 +16,7 @@ struct PlayerEventCall {
 struct DirectionalEffectFrame {
     u8 frame, flipX, flipY, unknown3;
 };
-extern const struct DirectionalEffectFrame gUnk_086108F8[];
+extern const struct DirectionalEffectFrame gPlayerDirectionalEffectFrames[];
 void Anim_SetFrameDurationScale(void *, u32);
 s32 AreaEffect_TestPlayerCoverage(u8 *);
 s32 SunClock_GetPhase(void);

@@ -205,7 +205,7 @@ struct PileDriver {
     struct PileDriverReceiver receiver;
     u8 unknown17D8[0xC];
 };
-extern const u16 gUnk_08605A88[];
+extern const u16 gPileDriverBackgroundResources[];
 void PileDriver_SetChannelValue(struct PileDriver *, s32, u16);
 void PileDriver_SetState(struct PileDriver *, void (*)(struct PileDriver *));
 s32 PileDriver_GetPaletteOffset(struct PileDriver *);

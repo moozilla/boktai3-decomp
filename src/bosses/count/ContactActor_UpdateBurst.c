@@ -31,9 +31,9 @@ void ContactActor_UpdateBurst(struct ContactActorPool *pool, struct ContactActor
         speed = (32 - slot->stateFrame) * 16;
     write = &delta;
     direction = slot->direction;
-    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
     write->y = 0;
-    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     position = &slot->position;
     origin = &slot->origin;
     read = &delta;

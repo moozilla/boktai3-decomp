@@ -2,7 +2,7 @@
 
 /* tentative: 4-state armor defeat sequence with particle bursts */
 
-extern const u32 gUnk_0824EE40[];
+extern const u32 Armor_DefeatAnimations[];
 void Sound_PlaySongChecked(u32);
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Armor_SpawnRandomDirectionalParticle(u8 *);
@@ -26,7 +26,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
     switch (st) {
         case 0: {
             u32 one;
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EE40[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &Armor_DefeatAnimations[((actor->heading + 0x60) >> 6) & 3]);
             (*(p + 0xb40))++;
             actor->actionReady = st;
             ((struct ContactCollider *)(p + 0x238))->flags |= 4;

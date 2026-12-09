@@ -16,9 +16,9 @@ void CountBats_UpdateAdvance(struct ContactSwarm *pool, struct ContactSwarmSlot 
         velocity = &slot->velocity;
         direction = slot->direction;
         speed = slot->advanceSpeed;
-        velocity->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+        velocity->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+        velocity->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     }
     position = &sprite->position;
     velocity = &slot->velocity;

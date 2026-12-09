@@ -25,7 +25,7 @@ struct ParticleManager {
 
 extern struct ParticleManager *gUnk_020001DC;
 extern u32 gUnk_03005304;
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 extern u8 *gUnk_02000710;
 
 struct ParticleManager *EffectPool_CreateManager(void);
@@ -38,7 +38,7 @@ void Anim_SetSequence(void *, void *, u32, u32, u32);
 static inline u16 random(u32 *seed)
 {
     *seed = (*seed + 1) & 1023;
-    return gUnk_086141BC[*seed];
+    return gEffectRandomSamples[*seed];
 }
 
 static inline u8 night(void)

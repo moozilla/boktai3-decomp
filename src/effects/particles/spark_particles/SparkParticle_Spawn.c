@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 void Effect_SetPalette(void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
@@ -32,9 +32,9 @@ static inline s32 SparkParticle_ScaleVelocity(s32 value)
 static inline void SparkParticle_SetVelocity(struct ContactPosition *input, s32 angle, s32 speed)
 {
     struct ContactPosition *velocity = input;
-    velocity->x = SparkParticle_ScaleVelocity(gUnk_086149C4[(angle + 64) & 255] * speed);
+    velocity->x = SparkParticle_ScaleVelocity(gSineTable[(angle + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = SparkParticle_ScaleVelocity(gUnk_086149C4[angle & 255] * speed);
+    velocity->z = SparkParticle_ScaleVelocity(gSineTable[angle & 255] * speed);
 }
 
 s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,

@@ -26,8 +26,8 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(struct RoomActor *actor,
         return 1;
     if (dx || dz) {
         actor->body.direction = Math_Atan2(dx, dz);
-        x = ScaleProduct(gUnk_086149C4[(actor->body.direction + 64) & 255] * speed);
-        z = ScaleProduct(gUnk_086149C4[actor->body.direction] * speed);
+        x = ScaleProduct(gSineTable[(actor->body.direction + 64) & 255] * speed);
+        z = ScaleProduct(gSineTable[actor->body.direction] * speed);
         actor->body.motion.x += abs(x) > 10 ? x : 0;
         actor->body.motion.z += abs(z) > 10 ? z : 0;
     }

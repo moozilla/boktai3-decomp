@@ -1,8 +1,8 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern const HomingBehavior gUnk_08613FA8[];
-extern const s16 gUnk_086149C4[];
+extern const HomingBehavior gHomingProjectileBehaviors[];
+extern const s16 gSineTable[];
 void HomingProjectile_CreateManager(void);
 struct HomingSlot *HomingProjectile_FindFreeSlot(struct HomingManager *, s32 *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
@@ -17,10 +17,10 @@ static inline s32 Scale(s32 x)
 static inline void Vector(struct ContactPosition *v, s32 angle, s32 inScale)
 {
     s32 scale = inScale;
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * scale);
     v->y = 0;
     {
-        s32 sample = gUnk_086149C4[angle & 255];
+        s32 sample = gSineTable[angle & 255];
         v->z = Scale(sample * scale);
     }
 }
@@ -45,7 +45,7 @@ s32 HomingProjectile_Spawn(struct HomingParams *params, struct ContactPosition *
     p = HomingProjectile_FindFreeSlot(m, &index);
     if (!p)
         return -1;
-    HomingProjectile_SetBehaviorCallback(params, gUnk_08613FA8[params->variant]);
+    HomingProjectile_SetBehaviorCallback(params, gHomingProjectileBehaviors[params->variant]);
     Memory_Copy(&p->params, params, 0x20);
     p->lifetime = 0;
     p->state = 0;

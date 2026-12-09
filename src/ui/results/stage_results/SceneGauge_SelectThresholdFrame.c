@@ -2,14 +2,14 @@
 #include "ui/results/stage_results.h"
 
 s32 AnimSprite_SelectGlyph(void *, void *, u32);
-extern const u8 gUnk_086106B0[];
+extern const u8 gSceneGaugeThresholds[];
 
 s32 SceneGauge_SelectThresholdFrame(struct StageResults *results, s32 value)
 {
     s32 level = -1;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (value >= gUnk_086106B0[i]) {
+        if (value >= gSceneGaugeThresholds[i]) {
             level = i;
             break;
         }

@@ -9,9 +9,7 @@
 #include "lib/libm/libm_compat.h"
 
 #define one (1.0)
-extern const double gUnk_08602F48[];
-#define Zero gUnk_08602F48
-
+extern const double __ieee754_fmod_Zero[];
  double __ieee754_fmod(double x, double y)
 {
  __int32_t n,hx,hy,hz,ix,iy,sx,i;
@@ -27,7 +25,7 @@ extern const double gUnk_08602F48[];
  if(hx<=hy) {
      if((hx<hy)||(lx<ly)) return x;
      if(lx==ly)
-  return Zero[(__uint32_t)sx>>31];
+  return __ieee754_fmod_Zero[(__uint32_t)sx>>31];
  }
  if(hx<0x00100000) {
      if(hx==0) {
@@ -73,14 +71,14 @@ extern const double gUnk_08602F48[];
      if(hz<0){hx = hx+hx+(lx>>31); lx = lx+lx;}
      else {
       if((hz|lz)==0)
-      return Zero[(__uint32_t)sx>>31];
+      return __ieee754_fmod_Zero[(__uint32_t)sx>>31];
       hx = hz+hz+(lz>>31); lx = lz+lz;
      }
  }
  hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
  if(hz>=0) {hx=hz;lx=lz;}
  if((hx|lx)==0)
-     return Zero[(__uint32_t)sx>>31];
+     return __ieee754_fmod_Zero[(__uint32_t)sx>>31];
  while(hx<0x00100000) {
      hx = hx+hx+(lx>>31); lx = lx+lx;
      iy -= 1;

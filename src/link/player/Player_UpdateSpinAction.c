@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player_status_flags.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
@@ -15,9 +15,9 @@ static inline s32 scale(s32 product)
 static inline void PlaceAttack(struct PlayerStatModifierContext *q, s32 radius)
 {
     q->contactDestination.x =
-        q->contactOrigin.x + scale(gUnk_086149C4[(q->contactHeading + 64) & 255] * radius);
+        q->contactOrigin.x + scale(gSineTable[(q->contactHeading + 64) & 255] * radius);
     q->contactDestination.y = q->contactOrigin.y;
-    q->contactDestination.z = q->contactOrigin.z + scale(gUnk_086149C4[q->contactHeading] * radius);
+    q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * radius);
     Collider_SetPosition(&q->attackCollider, &q->contactDestination, 0);
     Collider_Refresh(&q->attackCollider);
 }

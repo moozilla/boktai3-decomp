@@ -34,7 +34,7 @@ u8 ScenePool_CanAcceptControl(struct ScenePoolActor *actor)
 
 // confidence=low: body-volume callback applies knockback and records special contacts.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -64,9 +64,9 @@ static inline s32 CoffinBike_ScaleVelocity(s32 value)
 
 static inline void CoffinBike_SetPolarVelocity(struct ContactPosition *v, s32 angle, s32 speed)
 {
-    v->x = CoffinBike_ScaleVelocity(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->x = CoffinBike_ScaleVelocity(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
-    v->z = CoffinBike_ScaleVelocity(gUnk_086149C4[angle & 255] * speed);
+    v->z = CoffinBike_ScaleVelocity(gSineTable[angle & 255] * speed);
 }
 
 void SceneMotion_PlayKindSound(struct SpatialEntry *);
@@ -136,7 +136,7 @@ void CoffinBike_ReceiveBodyContact(void *owner, struct SpatialEntry *other)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u8 Recoil_IsIgnored(s32 type)
 {

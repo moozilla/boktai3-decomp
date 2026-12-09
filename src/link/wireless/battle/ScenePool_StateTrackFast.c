@@ -3,7 +3,7 @@ s32 ScenePool_SelectStateAtPositionLimit(struct ScenePoolEntry *);
 s32 ScenePool_ResumeAfterIdle(void *, struct ScenePoolEntry *);
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *,
                                 const struct ScenePoolSpeedBounds *);
-extern const struct ScenePoolSpeedBounds gUnk_086058A0[];
+extern const struct ScenePoolSpeedBounds gScenePoolSpeedBoundsFast[];
 s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
                              struct ScenePoolEntry *entry)
 {
@@ -19,7 +19,7 @@ s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
     if (ScenePool_ResumeAfterIdle(actor, entry))
         return 0;
     ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
-    ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058A0);
+    ScenePool_UpdateSpeedPulse(actor, entry, gScenePoolSpeedBoundsFast);
     if (entry->speedControlActive) {
         if (!(actor->controlFlags & SCENE_POOL_CONTROL_BOOST)) {
             if (abs(entry->unknown5c) > 0xa000) {

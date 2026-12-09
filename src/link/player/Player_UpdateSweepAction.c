@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player_status_flags.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
@@ -31,9 +31,9 @@ s32 Player_UpdateSweepAction(struct Player *p)
             angle &= 255;
         }
         q->contactDestination.x =
-            q->contactOrigin.x + scale(gUnk_086149C4[(angle + 64) & 255] * 160);
+            q->contactOrigin.x + scale(gSineTable[(angle + 64) & 255] * 160);
         q->contactDestination.y = q->contactOrigin.y;
-        q->contactDestination.z = q->contactOrigin.z + scale(gUnk_086149C4[angle] * 160);
+        q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[angle] * 160);
         Collider_SetPosition(&q->attackCollider, &q->contactDestination, 0);
         Collider_Refresh(&q->attackCollider);
         if (q->savedActionIndex >= 0) {

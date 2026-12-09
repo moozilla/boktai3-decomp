@@ -74,10 +74,10 @@ s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPo
         slot->desiredHeight = position->y;
         slot->targetHeight = position->y + (NextRandom(table) & 511);
         slot->position.x = position->x + SceneActor_ChargeComponent(
-                                             gUnk_086149C4[(slot->direction + 64) & 255] * radius);
+                                             gSineTable[(slot->direction + 64) & 255] * radius);
         slot->position.y = slot->targetHeight;
         slot->position.z =
-            SceneActor_ChargeComponent(gUnk_086149C4[slot->direction] * radius) + position->z;
+            SceneActor_ChargeComponent(gSineTable[slot->direction] * radius) + position->z;
         slot->steeringTimer = (NextRandom(table) & 7) + 7;
         actorPosition = &slot->position;
         sprite->position = slot->position;

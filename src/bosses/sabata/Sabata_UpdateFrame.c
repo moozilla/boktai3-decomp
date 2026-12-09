@@ -41,7 +41,7 @@ struct SabataTick {
     u8 pad512;
     u8 shake2;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Sabata_DispatchCommands(void *);
 void CellObject_Init(void *, void *);
 void Obj_StepPosition(void *);
@@ -70,18 +70,18 @@ void Sabata_UpdateFrame(struct SabataTick *p)
     p->renderPosition.z = sprite->position.z;
     if (SceneActorState_TestFlags((struct StateActor *)owner, 0x20000)) {
         p->renderPosition.x += SceneActor_ChargeComponent(
-            gUnk_086149C4[(p->shakeAngle + 64) & 255] * (p->shakeAmp << 2));
+            gSineTable[(p->shakeAngle + 64) & 255] * (p->shakeAmp << 2));
         p->renderPosition.z +=
-            SceneActor_ChargeComponent(gUnk_086149C4[p->shakeAngle] * (p->shakeAmp << 2));
+            SceneActor_ChargeComponent(gSineTable[p->shakeAngle] * (p->shakeAmp << 2));
     }
     if (p->shake2) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
         p->renderPosition.x +=
-            SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * (p->shake2 << 2));
+            SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * (p->shake2 << 2));
         p->renderPosition.z +=
-            SceneActor_ChargeComponent(gUnk_086149C4[angle & 255] * (p->shake2 << 2));
+            SceneActor_ChargeComponent(gSineTable[angle & 255] * (p->shake2 << 2));
         p->shake2--;
     }
     if (p->b475 <= 0x59)

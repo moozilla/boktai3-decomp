@@ -38,7 +38,7 @@ exports.darkTranceTactics = (direction) => {
   ];
 };
 
-// Action 38 dispatches Player_UpdateTargetMotion through gUnk_08610B70.
+// Action 38 dispatches Player_UpdateTargetMotion through gPlayerActionMovementHandlers.
 // B starts the seeking attack. A can start the orbiting strike, depending
 // on direction history. The seeking phase also buffers a follow-up B.
 exports.solarTranceTactics = (direction) => {

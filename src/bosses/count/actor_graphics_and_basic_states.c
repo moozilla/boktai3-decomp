@@ -431,7 +431,7 @@ void SceneActors_SpawnSparkBurst(void *owner, s32 big)
     SparkParticle_Spawn(&pos, 5, &size, angle, count, speed, 0, 2);
 }
 typedef struct PackedContactVector BurstVec;
-extern const BurstVec gUnk_08604D84[];
+extern const BurstVec gSceneActorBurstOffsets[8];
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 void ImpactBurst_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
@@ -463,9 +463,9 @@ void SceneActors_SpawnRadialBurst(BurstVec *p)
     center.y += 0xc8;
     for (i = 0; i < 8; i++) {
         void *data = gRandomTable;
-        pos.x = (s16)(p->x + gUnk_08604D84[i].x - 16) + (BurstRandom(data) & 0x1f);
-        pos.y = (s16)(p->y + gUnk_08604D84[i].y - 16) + (BurstRandom(data) & 0x1f);
-        pos.z = (s16)(p->z + gUnk_08604D84[i].z - 16) + (BurstRandom(data) & 0x1f);
+        pos.x = (s16)(p->x + gSceneActorBurstOffsets[i].x - 16) + (BurstRandom(data) & 0x1f);
+        pos.y = (s16)(p->y + gSceneActorBurstOffsets[i].y - 16) + (BurstRandom(data) & 0x1f);
+        pos.z = (s16)(p->z + gSceneActorBurstOffsets[i].z - 16) + (BurstRandom(data) & 0x1f);
         data = &pos;
         ImpactBurst_EmitBurst(data, 1, 0, 0x40, 0xc, 0xc, 4, 4);
         vel.x = pos.x - center.x;
@@ -573,7 +573,7 @@ void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl)
     if (actor->graphics.stepTableCol > 7)
         actor->graphics.stepTableCol = 0;
 }
-extern const u8 gUnk_08604DC4[], gUnk_08604DE4[], gUnk_08604E04[], gUnk_08604E24[];
+extern const u8 gSceneActorStepTableKind0[], gSceneActorStepTableKind1[], gSceneActorStepTableKind2[], gSceneActorStepTableKind3[];
 
 void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
 
@@ -581,16 +581,16 @@ int SceneActorState_StepTableByKind(struct StateActor *p)
 {
     switch (((struct SceneGraphicsActor *)p)->graphics.stepTableKind) {
         case 0:
-            SceneActorState_StepTableByte(p, gUnk_08604DC4);
+            SceneActorState_StepTableByte(p, gSceneActorStepTableKind0);
             return 1;
         case 1:
-            SceneActorState_StepTableByte(p, gUnk_08604DE4);
+            SceneActorState_StepTableByte(p, gSceneActorStepTableKind1);
             return 1;
         case 2:
-            SceneActorState_StepTableByte(p, gUnk_08604E04);
+            SceneActorState_StepTableByte(p, gSceneActorStepTableKind2);
             return 1;
         case 3:
-            SceneActorState_StepTableByte(p, gUnk_08604E24);
+            SceneActorState_StepTableByte(p, gSceneActorStepTableKind3);
             return 1;
     }
     return 0;
@@ -1068,11 +1068,11 @@ void SceneActorState_PlayAnimation39AndConsumeTrigger(struct StateActor *p)
         p->actionTimer++;
 }
 
-extern const u32 gUnk_08604E44[];
+extern const u32 gSceneActorPhaseHandlers[];
 
 void SceneActorState_DispatchPhaseHandler(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gUnk_08604E44[p->actionPhase]);
+    Callback_InvokeActor(p, gSceneActorPhaseHandlers[p->actionPhase]);
 }
 
 int SceneActorState_TryStartDeathOrFlaggedAction(struct StateActor *p)
@@ -1157,9 +1157,9 @@ static inline s32 ProbeTruncate12(s32 value)
 
 static inline void ProbeProject(struct ContactPosition *out, u8 angle, s32 distance)
 {
-    out->x = ProbeTruncate12(gUnk_086149C4[(angle + 0x40) & 0xff] * distance);
+    out->x = ProbeTruncate12(gSineTable[(angle + 0x40) & 0xff] * distance);
     out->y = 0;
-    out->z = ProbeTruncate12(gUnk_086149C4[angle] * distance);
+    out->z = ProbeTruncate12(gSineTable[angle] * distance);
 }
 
 static inline void ProbeAdd(struct ContactPosition *dst, const struct ContactPosition *src)
@@ -1502,53 +1502,53 @@ void SceneActorState_UpdatePassiveAction(struct StateActor *p)
     p->actionTimer++;
 }
 
-extern const u32 gUnk_08604E9C[];
+extern const u32 gSceneActorPrimaryActionHandlers[];
 
 void SceneActorState_DispatchPrimaryAction(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gUnk_08604E9C[p->actionPhase]);
+    Callback_InvokeActor(p, gSceneActorPrimaryActionHandlers[p->actionPhase]);
 }
 
-extern const u32 gUnk_08604EE0[];
+extern const u32 gSceneActorSecondaryActionHandlers[];
 
 void SceneActorState_DispatchSecondaryAction(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gUnk_08604EE0[p->actionPhase]);
+    Callback_InvokeActor(p, gSceneActorSecondaryActionHandlers[p->actionPhase]);
 }
 
 extern u32 gPlayerSlotStatus[4];
 
-extern const u32 gUnk_08604EF0[];
+extern const u32 gSceneActorActiveActionUpdates[];
 
 void SceneActorState_UpdateActiveActions(struct StateActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (SceneActorState_TryStartDeathOrFlaggedAction(p) == 0) {
-            Callback_InvokeActor(p, gUnk_08604EF0[p->actionIndex]);
+            Callback_InvokeActor(p, gSceneActorActiveActionUpdates[p->actionIndex]);
         }
     }
 }
 
-extern const u32 gUnk_08604EF4[];
+extern const u32 gSceneActorSecondaryActionUpdates[];
 
 void SceneActorState_UpdateSecondaryActions(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gUnk_08604EF4[p->actionIndex]);
+    Callback_InvokeActor(p, gSceneActorSecondaryActionUpdates[p->actionIndex]);
 }
 
-extern const u32 gUnk_08604EF8[];
+extern const u32 gSceneActorPassiveActionUpdates[];
 
 void SceneActorState_UpdatePassiveActions(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gUnk_08604EF8[p->actionIndex]);
+    Callback_InvokeActor(p, gSceneActorPassiveActionUpdates[p->actionIndex]);
 }
 
-extern u32 gUnk_08604EFC[];
+extern u32 gSceneActorControllerModeUpdates[];
 
 void SceneActorState_UpdateActionController(struct StateActor *p)
 {
     p->unkA1 = 0;
-    Callback_InvokeActor(p, gUnk_08604EFC[p->actionMode]);
+    Callback_InvokeActor(p, gSceneActorControllerModeUpdates[p->actionMode]);
 }
 
 void SceneActorAnimation_UpdateDirectionalCallback(struct StateActor *p)

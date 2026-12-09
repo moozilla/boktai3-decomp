@@ -10,7 +10,7 @@ union CloudPackedPosition {
         s32 x : 16, y : 16, z : 16, pad : 16;
     } packed;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void *AnimData_FindEntry(u32);
 s32 Mod(s32, s32);
 void ParticleSprite_Initialize(void *, void *, s32);
@@ -31,9 +31,9 @@ static inline s32 Truncate(s32 value)
 }
 static inline void SetPosition(struct CloudSprite *sprite, s32 angle, s32 radius)
 {
-    sprite->position.x = Truncate(gUnk_086149C4[(angle + 64) & 255] * radius);
+    sprite->position.x = Truncate(gSineTable[(angle + 64) & 255] * radius);
     sprite->position.y = 0;
-    sprite->position.z = Truncate(gUnk_086149C4[angle] * radius);
+    sprite->position.z = Truncate(gSineTable[angle] * radius);
 }
 // confidence=low: initializes forty particles around the player, with one of two sheets.
 s32 PlayerParticleCloud_Initialize(struct CloudTask *p, const union CloudPackedPosition *input,

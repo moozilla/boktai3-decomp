@@ -132,7 +132,7 @@ extern u8 gSpriteMosaicAttr;
 extern u32 gSpriteAttrFlags;
 extern s32 gAffineRequestCount;
 extern struct IwAffineParam gSpriteAffineParams[];
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 extern u8 gSpriteHeightPixels[];
 extern u8 gSpriteWidthPixels[];
 extern u32 gSpriteShapeAttr[];
@@ -293,8 +293,8 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
             affTbl[3] = affTbl[0];
         }
         idx = (u16)obj->angle;
-        sinv = gUnk_086149C4[(-idx) & 0xff];
-        cosv = gUnk_086149C4[(-idx + 0x40) & 0xff];
+        sinv = gSineTable[(-idx) & 0xff];
+        cosv = gSineTable[(-idx + 0x40) & 0xff];
     }
 
     p = obj->spr;

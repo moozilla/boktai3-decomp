@@ -146,7 +146,7 @@ struct ArmorProjectileActor {
     u8 direction;
 };
 
-extern const struct ContactPosition gUnk_0824EFDC[];
+extern const struct ContactPosition Armor_PairedProjectileOffsets[];
 
 void ActorEffect_Spawn(struct ContactPosition *, struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -166,7 +166,7 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     s32 i;
     struct ContactPosition position;
     for (i = 0; i < 2; i++) {
-        const struct ContactPosition *offset = &gUnk_0824EFDC[direction + i];
+        const struct ContactPosition *offset = &Armor_PairedProjectileOffsets[direction + i];
         Armor_OffsetProjectilePosition(&position, &p->position, offset);
         ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position, p->projectileParam,
                           20, 0x40000, 30, 20, 120, 240, ((i << 6) + p->direction - 32) & 255);
@@ -464,7 +464,7 @@ struct ArmorDefeatActor {
 
 extern u32 gPlayerSlotStatus[4];
 
-extern const u8 gUnk_0824F004[];
+extern const u8 Armor_BestiaryEntryByVariant[];
 
 void Player_AddExperience(s32);
 
@@ -499,7 +499,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
         else if (v < 0)
             v = 0;
         H(gGameState, 0x58c) = v;
-        Bestiary_UnlockEntry(gUnk_0824F004[p->variant]);
+        Bestiary_UnlockEntry(Armor_BestiaryEntryByVariant[p->variant]);
         if (p->defeatScript) {
             args.count = 8;
             args.values = values;

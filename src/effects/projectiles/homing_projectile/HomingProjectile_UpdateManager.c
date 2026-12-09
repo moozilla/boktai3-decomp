@@ -6,7 +6,7 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/engine_pause.h"
 extern u32 gPlayerSlotStatus[4];
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);
 
 static inline s32 Scale(s32 x)
@@ -16,10 +16,10 @@ static inline s32 Scale(s32 x)
 
 static inline void Vector(struct ContactPosition *v, s32 angle, s32 scale)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * scale);
     v->y = 0;
     {
-        s32 sample = gUnk_086149C4[angle & 255];
+        s32 sample = gSineTable[angle & 255];
         v->z = Scale(sample * scale);
     }
 }

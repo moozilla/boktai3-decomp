@@ -6,7 +6,7 @@
 
 /* tentative: reads the action mode from the script and installs its callback and input slot */
 
-extern void *const gUnk_08610964[];
+extern void *const gPlayerActionModeUpdates[];
 
 void Player_UpdateLinkModeMovement(struct Player *);
 void ActorSequence_Begin(struct Player *, u32, u32);
@@ -35,7 +35,7 @@ s32 Player_InitActionMode(struct Player *p)
             gPlayerInitialSlotValues[i] = 0;
         p->updateCallback = Player_UpdateLinkModeMovement;
     } else {
-        p->updateCallback = gUnk_08610964[p->actionMode];
+        p->updateCallback = gPlayerActionModeUpdates[p->actionMode];
     }
     p->unk45C = 1;
     ActorSequence_Begin(p, 0, 0);

@@ -64,14 +64,14 @@ static inline s32 interpolate(s32 end, s32 duration, s32 start, s32 time)
 }
 static inline void polar(struct OrbitVector *v, s32 angle, s32 radius)
 {
-    v->x = scale12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale12(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale12(gSineTable[angle & 255] * radius);
 }
 static inline void polarXY(struct OrbitVector *v, s32 angle, s32 radius)
 {
-    v->x = scale12(gUnk_086149C4[(angle + 64) & 255] * radius);
-    v->y = scale12(gUnk_086149C4[angle & 255] * radius);
+    v->x = scale12(gSineTable[(angle + 64) & 255] * radius);
+    v->y = scale12(gSineTable[angle & 255] * radius);
     v->z = 0;
 }
 static inline void add(struct OrbitVector *out, struct OrbitVector *a, struct OrbitVector *b)

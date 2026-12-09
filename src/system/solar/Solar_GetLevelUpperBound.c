@@ -1,6 +1,6 @@
 #include "global.h"
-extern const u16 gUnk_08E87974[];
+extern const u16 gSolarLevelUpperBounds[];
 u16 Solar_GetLevelUpperBound(u32 i)
 {
-    return gUnk_08E87974[i];
+    return gSolarLevelUpperBounds[i];
 }

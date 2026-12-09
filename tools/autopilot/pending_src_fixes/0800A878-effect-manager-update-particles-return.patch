@@ -17,14 +17,14 @@ The explicit form changed the ROM bytes. The guarded form passed the unit ROM ch
 +        u8 state;
 +        for (; i < 4; p++, i++) {
 +            state = p->state;
-+            gUnk_08604A78[effect->type][state](manager, effect, i, one, mask, context);
++            HomingEffect_ParticleCallbacks[effect->type][state](manager, effect, i, one, mask, context);
 +        }
 +        return state == 0 ? (s32)manager : 0x0800A8C9;
 +    }
 +#else
      p = effect->particles;
      for (; i < 4; p++, i++)
-         gUnk_08604A78[effect->type][p->state](manager, effect, i, one, mask, context);
+         HomingEffect_ParticleCallbacks[effect->type][p->state](manager, effect, i, one, mask, context);
 +#endif
  }
  

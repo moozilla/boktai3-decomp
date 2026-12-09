@@ -26,11 +26,11 @@ void CallbackGroup_EmitAtPosition(struct RadialBurst *burst, struct ContactPosit
         drawable->position.x =
             particle->vector.origin.x +
             SpiralBurst_ScaleOffset(particle->radius *
-                                    gUnk_086149C4[(particle->angle + 0x40) & 0xFF]);
+                                    gSineTable[(particle->angle + 0x40) & 0xFF]);
         drawable->position.y = particle->vector.origin.y;
         drawable->position.z =
             particle->vector.origin.z +
-            SpiralBurst_ScaleOffset(particle->radius * gUnk_086149C4[particle->angle]);
+            SpiralBurst_ScaleOffset(particle->radius * gSineTable[particle->angle]);
         drawable->priority = 2;
         if (++emitter->nextParticle > 11)
             emitter->nextParticle = 0;

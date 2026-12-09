@@ -9,7 +9,7 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 
 extern u32 gPlayerSlotStatus[4];
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void OrbitEffect_RemoveSlot(struct OrbitEffectManager *, struct OrbitEffect *, s32);
 void OrbitEffect_UpdateTrailSprite(struct OrbitTrailSprite *, void *);
 void OrbitEffect_SpawnOrbitTrail(struct OrbitEffect *);
@@ -21,9 +21,9 @@ static inline void Polar(struct OrbitEffectPosition *out, struct OrbitEffectPara
 {
     s32 angle = params->angle;
     s32 speed = params->speed;
-    out->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 64) & 255], 12);
+    out->x = Math_ShiftTowardZero(speed * gSineTable[(angle + 64) & 255], 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle & 255], 12);
+    out->z = Math_ShiftTowardZero(speed * gSineTable[angle & 255], 12);
 }
 static inline void AddPosition(struct OrbitEffectPosition *out, struct OrbitEffectPosition *in)
 {
