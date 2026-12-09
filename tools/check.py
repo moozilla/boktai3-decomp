@@ -53,6 +53,10 @@ def elf_symbols():
     with open(os.path.join(ROOT, "symbols", "functions.csv"), newline="") as f:
         for r in csv.DictReader(f):
             syms[r["name"]] = (int(r["addr"], 16) | (r["mode"] == "thumb"), "FUNC")
+    # Likewise a ROM table named in symbols/data.csv after the last disasm.
+    with open(os.path.join(ROOT, "symbols", "data.csv"), newline="") as f:
+        for r in csv.DictReader(f):
+            syms.setdefault(r["name"], (int(r["addr"], 16), "OBJECT"))
     return syms
 
 
