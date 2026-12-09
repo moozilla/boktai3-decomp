@@ -57,6 +57,8 @@ armor_animation_keyframes,0824E920,0824EB60,struct_table,data/tables/armor_anima
 scene_actor_resources,086053D4,086054D4,struct_table,data/tables/scene_actor_resources.csv,Scene actor resource entries with data pointers (struct SceneActorResourceEntry [32])
 scene_actor_footsteps,086054D4,086055D4,struct_table,data/tables/scene_actor_footsteps.csv,Scene actor resource entries with footstep frames (struct SceneActorResourceEntry [32])
 scene_actor_animations,08605058,086053D4,struct_table,data/tables/scene_actor_animations.csv,"Scene actor animation lists, back to back (struct SceneActorAnimationEntry [223]; scene_actor_resources points at each list)"
+armor_collider_offsets,0824ECCC,0824ED0C,struct_table,data/tables/armor_collider_offsets.csv,Armor collider offset by frame (struct ContactPosition [8])
+armor_collider_bounds,0824ED0C,0824ED4C,struct_table,data/tables/armor_collider_bounds.csv,Armor collider bounds by frame (struct ContactPosition [8])
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
 nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])
 scene_grid_kinds,08605BC8,08605C18,struct_table,data/tables/scene_grid_kinds.csv,"SceneGrid cell kinds, eight columns per row (s8 [10][8])"
