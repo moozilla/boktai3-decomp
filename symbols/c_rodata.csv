@@ -16,3 +16,6 @@ start,end,unit
 0824FE84,0824FE8C,src/monsters/garmr_statue/GarmrStatue_ApplyHitReaction.c
 0824FE4C,0824FE54,src/monsters/statue/Statue_ApplyHitReaction.c
 0824FE54,0824FE5C,src/monsters/axe_armor/AxeArmor_ApplyHitReaction.c
+0824F724,0824F72C,src/bosses/hresvelgr/Hresvelgr_RefreshTarget.c
+0824F788,0824F790,src/bosses/vanargand/Vanargand_UpdateSweepingProjectileAttack.c
+0824FDF0,0824FDF8,src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c
