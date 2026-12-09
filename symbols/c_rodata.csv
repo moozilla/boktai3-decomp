@@ -429,3 +429,4 @@ start,end,unit
 0824F274,0824F28C,src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c
 0824F2CC,0824F2E4,src/bosses/nidhoggr/effect_pool.c
 086108B0,086108C8,src/scene/actor/placement/scene_actor_base_commands.c
+08614D6C,08614DCC,src/script/script_archive_directory.c

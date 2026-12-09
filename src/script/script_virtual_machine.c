@@ -39,7 +39,7 @@ u8 *Script_LookupResource(u8 *base, u32 unused, u16 key, u16 context)
     return (u8 *)(((u32 *)header.records)[index] + (u32)base);
 }
 
-u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi)
+u8 *Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi)
 {
     s32 mid;
     while (lo < hi) {
@@ -50,11 +50,9 @@ u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi
             hi = mid;
     }
     if (tbl[lo].key == key)
-        return tbl[lo].value;
-    return 0;
+        return tbl[lo].archive;
+    return NULL;
 }
-
-extern struct ScriptArchiveEntry gScriptArchiveTable[];
 
 void *ScriptProc_Start(u16 key, u16 context)
 {
@@ -115,7 +113,7 @@ void *ScriptProc_Start(u16 key, u16 context)
             break;
     }
     combined = (key << 16) | context;
-    result = (u8 *)Script_LookupArchive(combined, gScriptArchiveTable, 0, 10);
+    result = Script_LookupArchive(combined, gScriptArchiveTable, 0, 10);
     if (special == 1) {
         u32 third = saved_context;
         result = Script_LookupResource(result, key, third, combined);
