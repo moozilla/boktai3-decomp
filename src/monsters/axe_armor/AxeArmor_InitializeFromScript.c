@@ -9,7 +9,7 @@ struct SpawnOffset {
 struct SpawnOffsets {
     struct SpawnOffset e[4];
 };
-extern const struct SpawnOffsets gAxeArmorSpawnOffsets;
+static const struct SpawnOffsets sAxeArmorSpawnOffsets = {{{3, 6}, {-1, 10}, {10, -1}, {6, 3}}};
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
 s32 Script_GetValueSafe(void);
@@ -104,7 +104,7 @@ inline static u32 Arg1(u32 k_, u8 *p)
 
 s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
 {
-    struct SpawnOffsets offsets = gAxeArmorSpawnOffsets;
+    struct SpawnOffsets offsets = sAxeArmorSpawnOffsets;
     void *resource;
     void **slot;
     struct DisplaySequenceSprite *sprite;

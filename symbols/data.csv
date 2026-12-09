@@ -466,7 +466,6 @@ addr,name,size,kind,confidence,source,notes
 0824FD50,gGameStartSaveInfoSequences,C,table,high,game_start.c,Initializer of struct GameStartSeqs copied by GameStart_DrawSaveInfo
 0824FD5C,gGameStartTitleTiles,60,table,high,game_start.c,Title tile indices copied by GameStart_DrawSaveInfo
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
-0824FE5C,gAxeArmorSpawnOffsets,20,table,high,AxeArmor_InitializeFromScript.c,Initializer of struct SpawnOffsets copied by AxeArmor_InitializeFromScript
 0824FEB4,gCollectionMenuSequences,78,table,high,CollectionMenu_InitGraphics.c,"u32 sequence id per collection entry, copied by CollectionMenu_InitGraphics"
 0824FF2C,gCollectionMenuPalettes,6C,table,high,CollectionMenu_InitGraphics.c,"u32 palette per collection entry, copied by CollectionMenu_InitGraphics"
 0824FF98,gForgingBookFrameTable,10,table,high,ForgingBook_Update.c,"Initializer of struct FrameTable {0x5E,0x72,0x5E,-1} copied by ForgingBook_Update"
