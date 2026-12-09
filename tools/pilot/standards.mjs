@@ -20,8 +20,8 @@ export const limits = Object.freeze({
   hitFraction: 0.75,
   attackAreaFraction: 0.08,
   healingItems: 0,
-  lifeGainEvents: Object.freeze({ drain: 0, ability: 0, regeneration: 0, unknown: 0 }),
-  lifeGainLife: Object.freeze({ drain: 0, ability: 0, regeneration: 0, unknown: 0 }),
+  lifeGainEvents: Object.freeze({ drain: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
+  lifeGainLife: Object.freeze({ drain: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
   flaggedWalkCause: true,
 });
 
@@ -39,6 +39,9 @@ export const limits = Object.freeze({
 //   drain: a Dark Fang bite (Player_UpdateGrabMotion adds the damage dealt);
 //     life drain on contact (accessory reaction flag 0x20).
 //   ability: Player_UpdateStatARestoreAction (spends 2 energy for 40 life).
+//   pickup: Player_RestoreLifeWithModifier, the hit callback of a type-1 homing
+//     particle (homing_effect.c: strike crystal and area-effect life particles)
+//     when it reaches the player; it calls Player_IncreaseLifeTowardLimit.
 //   regeneration: Player_IncreaseLifeTowardLimit (stat bonus flag 4 every
 //     period, flag 0 while moving; the status timers items start in modes
 //     1, 3, 4 and 5 instead of healing at once).
@@ -52,6 +55,7 @@ export const lifeGainCauses = Object.freeze({
   PlayerStatusPanel_RestoreStats: 'item',
   Player_UpdateGrabMotion: 'drain', Player_RestoreHealthFromContact: 'drain',
   Player_UpdateStatARestoreAction: 'ability',
+  Player_RestoreLifeWithModifier: 'pickup',
   Player_IncreaseLifeTowardLimit: 'regeneration',
   ScriptActor_SetLifeEnergyFromScript: 'script', ScriptActor_SetLevelFromScript: 'script',
   PlayerOrbitEffect_UpdateStatTransfer: 'script',
@@ -61,7 +65,7 @@ export const lifeGainCauses = Object.freeze({
 
 // The class of a gain whose frame ran `routines` (healing classes first, so a
 // frame that ran an item effect and a scene setup counts as the item).
-const classOrder = ['item', 'drain', 'ability', 'regeneration', 'script', 'scene', 'link'];
+const classOrder = ['item', 'drain', 'ability', 'pickup', 'regeneration', 'script', 'scene', 'link'];
 export function gainClass(routines) {
   const classes = new Set(routines.map(name => lifeGainCauses[name]).filter(Boolean));
   return classOrder.find(c => classes.has(c)) ?? 'unknown';

@@ -118,10 +118,16 @@ export function enemies(g) {
         id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
       const a = g.at(id, 'struct Ratatosk');
       if (a.health <= 0 || (a.flags & 2)) continue;
-      // File-static in Ratatosk_UpdateAttackSelection.c: the ELF's local symbol (08613F04).
-      const phaseTable = g.addr('sRatatoskAttackHandlers');
+      // sRatatoskAttackHandlers is a static table of Ratatosk_UpdateAttackSelection.c (no
+      // symbol on the port): its entries by name, in source order.
+      const handlers = ['AnimationActor_ProcessKeys', 'PreviewActor_UpdateHeading',
+        'Ratatosk_UpdateDirectionalTrigger', 'AnimationActor_UpdateProjectileSequence',
+        'Ratatosk_UpdateCloneAttack', 'Ratatosk_UpdatePlayerOrbitAttack',
+        'Ratatosk_UpdateSunOrbPlacement', 'AnimationActor_UpdateRepeatedAttack',
+        'Ratatosk_UpdateSunOrbRelocation', 'SceneSong_EnterAndWait',
+        'Ratatosk_UpdateRetreatSequence', 'Ratatosk_UpdateRepeatedRetreat'];
       const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
-        g.u32(phaseTable + a.actionPhase * 4);
+        handlers[a.actionPhase] ? g.addr(handlers[a.actionPhase]) : 0;
       out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.health,
         maxLife: a.maxHealth, facing: a.facing8, mode: a.actionState, phase: a.actionPhase,
         phaseFrame: a.callbackFrame, sequence: a.sequence, healthPhase: a.healthPhase,

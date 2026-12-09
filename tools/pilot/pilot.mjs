@@ -5,7 +5,7 @@ import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { WARM_POLL, libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
-import { assess, lifeGainCauses, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import { assess, lifeGainCauses, limits, newMetrics, sampleFrame, summarize } from './standards.mjs';
 
 const directions = [
   ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
@@ -72,11 +72,11 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
       if (hookError) throw new Error(hookError);
       return outcome;
     },
-    recording({ id, title, result, witnesses }) {
+    recording({ id, title, result, witnesses, policy }) {
       return { goal: id, title, save: battery, ...(time !== clock && { time }), movie: session.movie.slice(), solar: session.solarLog,
         frames: session.movie.length, readFrames: take.readFrames.filter(f => f < session.movie.length),
         start: take.metrics?.start ?? 0, end: take.status(), captions: take.captions, reviews: take.reviews, witnesses,
-        objective: result === true, ...(take.metrics ? { metrics: take.summary(), quality: assess(take.summary()) } : {}) };
+        objective: result === true, ...(take.metrics ? { metrics: take.summary(), quality: assess(take.summary(), { ...limits, ...policy }) } : {}) };
     },
   };
 }
