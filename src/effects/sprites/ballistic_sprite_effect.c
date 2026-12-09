@@ -91,17 +91,13 @@ s32 BallisticSpriteEffect_UpdateManager(struct BallisticSpriteEffectManager *man
 
 s32 BallisticSpriteEffect_DestroyManager(struct BallisticSpriteEffectManager *manager)
 {
-    s32 remaining;
-    u32 zero;
-    struct ContactSwarmSprite *sprite = &manager->entries[0].sprite;
-    remaining = 3;
-    do {
-        if (sprite->unknown4[0] != 0)
-            Sprite_Remove(sprite);
-        sprite = (void *)((u8 *)sprite + sizeof(manager->entries[0]));
-    } while (--remaining >= 0);
-    zero = 0;
-    gSceneProcSprites = zero;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (manager->entries[i].sprite.unknown4[0] != 0)
+            Sprite_Remove(&manager->entries[i].sprite);
+    }
+    gSceneProcSprites = NULL;
     return 0;
 }
 
