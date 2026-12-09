@@ -155,6 +155,41 @@ class ProposalTest(unittest.TestCase):
         self.assertIn('Shown only by stall or desync (policy choice) (2)', stubtest.summary(rows))
 
 
+class ConformanceTest(unittest.TestCase):
+    """A projection-only `not-shown` in a `*V1` recipe is settled by the stubbed observer."""
+    BASE = {'complete': True, 'frames': 10, 'polls': 9, 'hits': 0, 'projection': ['a'] * 9, 'wall': 1}
+
+    def pair(self, observed, returns=False):
+        from unittest.mock import patch
+        runs = []
+
+        def observe(recipe, stub=None, timeout=None):
+            runs.append(stub)
+            return 'pass' if stub is None else observed.get(stub[1], 'pass')
+        with patch.object(stubtest, 'replay', side_effect=lambda r, stub=None, timeout=None:
+                          {**self.BASE, 'hits': 0 if stub is None else 2}), \
+                patch.object(stubtest, 'address_of', return_value=0x08000100), \
+                patch.object(stubtest, 'returns_value', return_value=returns), \
+                patch.object(stubtest, 'observer_of', return_value='tether-ring'), \
+                patch.object(stubtest, 'observe', side_effect=observe):
+            return stubtest.test_pair('auto/x', 'F'), runs
+
+    def test_observer_failure_is_shown(self):
+        result, runs = self.pair({1: 'failed: AssertionError: ring latch'})
+        self.assertEqual(result['verdict'], 'shown')
+        self.assertTrue(result['changed'][0].startswith('conformance:tether-ring'))
+        self.assertEqual(runs, [None, (0x08000100, 1)])
+
+    def test_observer_pass_stays_not_shown_and_tries_both_variants(self):
+        result, runs = self.pair({}, returns=True)
+        self.assertEqual(result['verdict'], 'not-shown')
+        self.assertEqual(runs, [None, (0x08000100, 1), (0x08000100, 2)])
+
+    def test_observer_timeout_or_fault_is_a_stall(self):
+        self.assertEqual(self.pair({1: 'timeout'})[0]['verdict'], 'stall')
+        self.assertEqual(self.pair({1: 'failed: Port movie ended early'})[0]['verdict'], 'stall')
+
+
 class PairsTest(unittest.TestCase):
     def test_sole_pairs_from_ledger_and_summary(self):
         ledger = ('address\tfunction\tport_recipes\trom_agreement_kind\n'
