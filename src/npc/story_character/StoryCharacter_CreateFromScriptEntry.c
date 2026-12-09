@@ -33,7 +33,7 @@ static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
     npc->enterCommand = 1;
 }
 
-static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, u8 state, void (*update)(void))
+static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
 {
     npc->prevState = state;
     npc->update = update;
@@ -120,11 +120,11 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
             npc->parameter21C = 0x400;
             npc->parameter220 = 0x1000;
             SceneNpc_SetCommandState(npc, 0xA);
-            SceneNpc_EnterUpdate(npc, 0xA, Actor_UpdateTargetFacing);
+            SceneNpc_EnterUpdate(npc, Actor_UpdateTargetFacing, 0xA);
             break;
         case 1:
             SceneNpc_SetCommandState(npc, 0);
-            SceneNpc_EnterUpdate(npc, 1, Actor_OnHiddenIdleUpdate);
+            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
             break;
     }
 }
