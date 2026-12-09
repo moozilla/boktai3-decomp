@@ -514,7 +514,6 @@ addr,name,size,kind,confidence,source,notes
 0824F5B0,gNidhoggrEffectAttackPositionB,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (second choice)
 0824F5B8,gNidhoggrEffectAttackPositionC,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (third choice)
 0824F5C0,gNidhoggrBehaviorCallbacks,,table,high,large_scene_animation_controller.c,Thumb callbacks indexed by the Nidhoggr behavior mode (offset 0x7249)
-0824F6C8,gDeckCannonStateCallbacks,,table,high,DeckCannon_UpdateCannon.c,Four Thumb callbacks indexed by the deck cannon state
 0824F6D8,gDeckCannonColliderBounds,8,table,high,DeckCannon_InitCannon.c,"Collider bounds {96,96,96} of a deck cannon"
 0824F6E0,gDeckCannonColliderOffset,8,table,high,DeckCannon_InitCannon.c,"Collider offset {0,128,0} of a deck cannon"
 0824F6E8,gDeckCannonProjectileColliderOffset,8,table,high,DeckCannon_InitProjectile.c,Zero collider offset of a deck cannon projectile

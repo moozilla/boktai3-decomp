@@ -137,3 +137,4 @@ start,end,unit
 0824F014,0824F0CC,src/monsters/armor/armor_behavior.c
 0824F158,0824F174,src/monsters/armor/Armor_UpdatePart.c
 0824F60C,0824F6C8,src/effects/scene/scene_effect.c
+0824F6C8,0824F6D8,src/objects/deck_cannons/DeckCannon_UpdateCannon.c
