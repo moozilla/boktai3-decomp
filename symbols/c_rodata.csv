@@ -279,3 +279,4 @@ start,end,unit
 08610C0C,08610CA8,src/player/control/Player_UpdateInteractionMovement.c
 08610CA8,08610D18,src/player/control/Player_UpdateInteractionCallbacks.c
 08610D18,08610D88,src/player/control/Player_UpdateAlternateInteractionCallbacks.c
+08610D88,08610E24,src/player/control/Player_UpdateLinkModeMovement.c
