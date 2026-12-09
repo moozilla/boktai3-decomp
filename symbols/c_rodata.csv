@@ -261,3 +261,4 @@ start,end,unit
 08606548,0860654C,src/link/message_panel/LinkSession_GetSlotValues.c
 08606550,086102C1,src/ui/save/scene_tilemap.c
 086106C0,086106C4,src/scene/actor/actor_particles.c
+086106C8,086106D4,src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c
