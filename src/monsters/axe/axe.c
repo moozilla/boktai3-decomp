@@ -2779,6 +2779,7 @@ void Axe_FireAttack(struct ChaseActor *actor)
             Axe_ApplyAttack(&actor->base.colliderB, actor, 1);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 1);
             Axe_ApplyAttack(&context->extraAttack[1], actor, 1);
+            // concession-ok(duplicate-branches): the ROM still tests flag 0x1000 at 080FCF56 and keeps both copies of the index-0 attack (080FCF66 and 080FCFD4), so the original had a separate 0x1000 arm whose values coincide with the default
         } else if (Axe_TestSelectionFlags(0x1000, &selection)) {
             Axe_ApplyAttack(&actor->base.colliderB, actor, 0);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 0);
