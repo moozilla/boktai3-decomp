@@ -427,3 +427,4 @@ start,end,unit
 0824E920,0824EB60,src/monsters/armor/armor_motion.c
 0824EB74,0824EBE4,src/monsters/armor/armor_motion.c
 08605058,086055D4,src/npc/manager/scene_actor_lifecycle.c
+08605BC8,08605C18,src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c

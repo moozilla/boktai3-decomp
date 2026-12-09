@@ -23,4 +23,3 @@ callbacks_08604E44,08604E44,08604F08,callback_array,data/code_callbacks/08604E44
 m4a_tables,0824FFDC,082502B4,m4a_tables,build/sound/m4a_tables.json,"MP2K library tables (pret src/m4a_tables.c): player jump table, scale and frequency tables, CGB tables, clock table, xcmd table (ROM-derived, extracted on demand)"
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
 nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])
-scene_grid_kinds,08605BC8,08605C18,struct_table,data/tables/scene_grid_kinds.csv,"SceneGrid cell kinds, eight columns per row (s8 [10][8])"

@@ -1,7 +1,4 @@
 #include "scene/terrain/scene_grid.h"
-/* The 10 x 8 board, placed at grid column 5, row 8. */
-extern const s8 gSceneGridCellKinds[10][8];
-
 /* Negative results encode a cell two steps beyond a blocked candidate. */
 s32 SceneGrid_ScanRows(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
 {
