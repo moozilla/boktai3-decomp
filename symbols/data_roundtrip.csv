@@ -17,7 +17,8 @@ start,end,what,tool,level
 0824FCA4,0824FCBC,callbacks_0824FCA4,datafmt/callback_array,exact
 0824FE28,0824FE34,callbacks_0824FE28,datafmt/callback_array,exact
 0824FFA8,0824FFDC,callbacks_0824FFA8,datafmt/callback_array,exact
-08250674,08263E98,voicegroup,m4a,exact
+0824FFDC,082502B4,m4a_tables,datafmt/m4a_tables,exact
+082502B4,08263E98,voicegroup,m4a,exact
 08263E98,082641EC,keysplit tables,m4a,exact
 082641EC,082643EC,wave sample,m4a,exact
 082643EC,0826456C,player table,m4a,exact
@@ -99,6 +100,7 @@ start,end,what,tool,level
 08610980,08610B50,player_animation_variants,datafmt/player_animations,exact
 08610B70,08610E24,callbacks_08610B70,datafmt/callback_array,exact
 08610E2C,08610E78,callbacks_08610E2C,datafmt/callback_array,exact
+08610E98,08611BA8,map_menu,datafmt/map_menu,exact
 08611BF0,08611D1C,callbacks_08611BF0,datafmt/callback_array,exact
 08611DAC,08611EB8,callbacks_08611DAC,datafmt/callback_array,exact
 08611F40,08611F74,callbacks_08611F40,datafmt/callback_array,exact

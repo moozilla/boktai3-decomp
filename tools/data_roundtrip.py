@@ -502,7 +502,7 @@ def player_table(raw):
     return b"".join(struct.pack("<IIBBH", *[p[k] for k in PLAYER]) for p in d)
 
 
-VOICES = (0x08250674, 0x08263E98)    # every voicegroup, 12-byte voices back to back
+VOICES = (0x082502B4, 0x08263E98)    # every voicegroup, 12-byte voices back to back
 KEYSPLITS = (0x08263E98, 0x082641EC)
 WAVES = (0x082641EC, 0x082643EC)     # 32 programmable waves, 16 bytes each
 PLAYERS = (0x082643EC, 0x0826456C)   # 32 music players

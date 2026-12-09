@@ -4,13 +4,14 @@ start,end,kind,unit,identified,evidence
 0824E6E6,0824E6F8,tables,Actor marker fragment animations,18,actor_marker_table: data/actor_marker/fragment_animations.csv
 0824E6F8,0824E818,tables,Code rodata between marker tables,0,"the C files' .rodata in link order; located, not decoded"
 0824E818,0824E8A8,tables,Actor marker fragment offsets,144,actor_marker_table: data/actor_marker/fragment_offsets.csv
-0824E8A8,08250674,tables,Code rodata after marker tables,992,"the C files' .rodata in link order; callback tables in data/code_callbacks, the rest located, not decoded"
-08250674,082641EC,sound,Voicegroups,80760,"6659 voices (81 walked voicegroups and the unreferenced ones), 9 keysplit tables (tools/m4a.py, tools/data_roundtrip.py)"
+0824E8A8,0824FFDC,tables,Code rodata after marker tables,992,"the C files' .rodata in link order; callback tables in data/code_callbacks, the rest located, not decoded"
+0824FFDC,082502B4,tables,MP2K library tables,728,"m4a_tables: gMPlayJumpTableTemplate .. gXcmdTable (pret src/m4a_tables.c)"
+082502B4,082641EC,sound,Voicegroups,81720,"6739 voices (81 walked voicegroups and the unreferenced ones), 9 keysplit tables (tools/m4a.py, tools/data_roundtrip.py)"
 082641EC,0857D8D8,sound,Samples and song table,3249896,"32 programmable waves, the 32-entry player table, 417 PCM samples (2 unreferenced) and the 1483-entry song table; the zero word after the song table is not explained"
 0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
 08602CA0,08603300,tables,Pointer tables before the registry,0,"located (ROM_MAP pointer tables)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
-08604998,086136F0,tables,Dispatch tables,52880,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
+08604998,086136F0,tables,Dispatch tables,56224,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
 086136F0,086137AE,tables,Sound test music menu,190,Ordered song numbers with signed terminator
 086137AE,08613BC4,tables,Sound test effects menu,1046,Ordered song numbers with signed terminator
 08613BC4,08613CF2,tables,Sound test voices menu,302,Ordered song numbers with signed terminator
