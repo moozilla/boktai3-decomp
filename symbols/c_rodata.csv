@@ -200,3 +200,4 @@ start,end,unit
 0824F770,0824F77C,src/bosses/hresvelgr/HresvelgrMotion_Create.c
 0824F798,0824F7A4,src/bosses/vanargand/ActorEffect_UpdateFadeFrame.c
 0824F7E8,0824F878,src/ui/world_map.c
+0824F878,0824F928,src/ui/town/town_map.c
