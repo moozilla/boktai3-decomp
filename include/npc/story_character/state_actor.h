@@ -230,14 +230,6 @@ static inline void SceneActorState_EnterAction(struct StateActor *actor,
 
 u32 Trigger_ConsumePending(void *receiver, u32 count);
 
-/* Select a command state: restart the command timer and mark the command entered. */
-static inline void StateActor_SetCommandState(struct StateActor *p, u8 state)
-{
-    p->state = state;
-    p->timer = 0;
-    p->enterCommand = 1;
-}
-
 /* On entry select the next state, then consume a message once done. */
 #define STATE_COMMAND_WAIT(name, next)                                                             \
     void name(void *ctx, struct StateActor *p)                                                     \
@@ -300,7 +292,10 @@ static inline void StateActor_SetCommandState(struct StateActor *p, u8 state)
             p->nextState = next;                                                                   \
         }                                                                                          \
         if (p->done != 0) {                                                                        \
-            StateActor_SetCommandState(p, 1);                                                      \
+            u32 o = 1;                                                                             \
+            p->state = o;                                                                          \
+            p->timer = 0;                                                                          \
+            p->enterCommand = o;                                                                   \
             Trigger_ConsumePending(p->receiver, 1);                                                \
         }                                                                                          \
     }
