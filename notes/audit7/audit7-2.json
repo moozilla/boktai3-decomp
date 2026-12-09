@@ -1,0 +1,315 @@
+{
+ "bank0070-vanargand-drain": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_GetCollisionData",
+   "PositionedEffect_EmitParticles",
+   "SceneParticle_CreateParticles"
+  ],
+  "reason": "Play from bank checkpoint 0070 against Vanargand: boss HP 8004 down to 6431 by shots, then at 2777-2950 the player is held at [1471,781,1405] while life falls 336, 280, 56 and the boss HP rises 6487 to 6711 (the drain heals it), then released at 3111. Credited: the capture chain (Vanargand_UpdateEntryTransition, Vanargand_UpdateTargetFlagTransition, Vanargand_UpdateCaptureSetup, VanargandCombat_UpdatePlayerCapture, Vanargand_UpdatePlayerDrain move the player and drain life), SceneActors_SetHealth (the boss HP rise), and the homing shot (TimedEffect_BeginPhase26, TimedEffect_UpdateHoming with Collider_GetManager steer the B-button shots that take the boss HP down). Withheld: Player_GetCollisionData (palette source for the capture animation), SceneParticle_CreateParticles and PositionedEffect_EmitParticles (particles). Less certain: the homing shot; a stub would change which shots hit, but no sample isolates it.",
+  "blob": "0f3cae348536f7dd8f071b41447f16c4cc4752de",
+  "soleCredits": 12
+ },
+ "link-score-panel-session": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkMenu_DrawRandomizedFourDigitNumber",
+   "LinkScorePanel_HideSprites",
+   "LinkScorePanel_SetNumber",
+   "LinkScorePanel_UpdateRollingNumber"
+  ],
+  "reason": "Staged procedures 6339 and 6342 open the score panel on a link session (saveMenu 1, sessionState 1 at 1401); by 1650 after an A press its update has moved to the wait-for-session handler and acknowledgeActive is 1. Credited: SaveMenu_UpdateScoreReveal and LinkScorePanel_UpdateNumberReveal (the skip countdown that gates the move to the transfer), SaveMenu_UpdateScoreTransfer (A with nothing remaining sets the wait handler), LinkScorePanel_OnWaitSessionReady and LinkSession_RequestHandshakeStart (acknowledgeActive 1). Withheld: LinkScorePanel_SetNumber, LinkMenu_DrawRandomizedFourDigitNumber, LinkScorePanel_UpdateRollingNumber (digit glyphs, sound and random draws no sample reads), LinkScorePanel_HideSprites (sprite flags).",
+  "blob": "83fa70125e79333200c0378c7ad51e1efd694ccf",
+  "soleCredits": 9
+ },
+ "pile-trap-4572-solar-pile": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Play from checkpoint 0039 in scene 4572: the pile trap is placed (state 1 at 1958), used (state 3 at 2030) and recovered (state 2 at 2116), with try results [0,1,1] and the duration counting 960, 959, ... 874. Every sole function writes one of those: PileTrap_UpdatePlacementAction and PileTrap_TryPlace (placement and state 1), PileTrap_UpdateSolarPileRecovery and PileTrap_TryActivate (state 3), Player_OnRecoveryActionEnd and PileTrap_BeginRecovery (state 2), PileTrap_DecrementDuration (the duration steps). Nothing withheld.",
+  "blob": "20906350b3145512bd52e857954d89e82cf9997a",
+  "soleCredits": 7
+ },
+ "pilot-axe-3998-fight": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Play from checkpoint 0029: a long input movie fights the 3998 Axe with the sword, HP 900 at 31827 to -24 at 33331. The four sole functions are the Axe's attack cycle (SceneActorControl_UpdateControl35Phase installs Axe_UpdateTargetWindup, which leads to Axe_UpdateTargetLunge's motion toward the player, and Axe_UpdateRecoverTimer2 returns it to state 0). The movie's inputs were found by lookahead against this exact trajectory, so a stub that keeps the Axe from winding up, lunging or recovering moves it out of the sword's path and changes the HP the movie reaches. Nothing withheld; the claim rests on the inputs depending on the Axe's position rather than on a sample of the attack itself.",
+  "blob": "0ff63b31b4d35d66348b9613c4256c93e3552d2a",
+  "soleCredits": 4
+ },
+ "pilot-dark-castle-dual-armor-break": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorPalette_FadeWhite",
+   "Armor_StartSlowWhiteFade"
+  ],
+  "reason": "Play from checkpoint 0062: sword hits take the Dual Armor to HP 2256 by 1999 and defeat it by 4345 (boss absent) with player life 351. Credited: Armor_UpdateWhiteFadeSequence and SceneCombatActor_ResetAttackMode (the plating break below half health: resets attack and defense, which sets how many hits the defeat takes), ActorController_UpdateLayeredAnimationTransition and DirectionalActor_UpdateSequence (action handlers whose actionReady/actionPhase 0xFF the behavior waits on; a stub stalls the armor before its defeat). Withheld: Armor_StartSlowWhiteFade and ActorPalette_FadeWhite (palette fade with no finish callback; the sequence waits on its own timer).",
+  "blob": "8a2b28131d7d014afeef7767c124cb2c209569af",
+  "soleCredits": 6
+ },
+ "pilot-hresvelgr-dark-fang": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorAction_WaitThenChangeBehavior",
+   "ActorReaction_BeginCollisionPhase",
+   "HresvelgrState_Hold37",
+   "Hresvelgr_UpdateFlaggedMotionBurst"
+  ],
+  "reason": "Play from bank checkpoint 0023: Black Django's Dark Fang takes Hresvelgr from HP 1019 to defeated (absent) and story 82 to 83 by 2571. Credited: Hresvelgr_BeginDamageReaction (routes each hit to a reaction, and the final one to the defeat sequence a stub would never start). Withheld: ActorReaction_BeginCollisionPhase, Hresvelgr_UpdateFlaggedMotionBurst, HresvelgrState_Hold37 and ActorAction_WaitThenChangeBehavior (reaction animation, flags, motion and the return to the saved phase between hits; no sample sits inside a reaction, boss position is not sampled, and the two end samples do not show that a stalled reaction would block the defeat). Doubtful: a stalled reaction might stop later damage; not established without a trace.",
+  "blob": "9a80b67aeccf495f5c2cbb4362ab6f321157f615",
+  "soleCredits": 5
+ },
+ "pilot-nidhoggr-deck-flyby": {
+  "verdict": "pass",
+  "notShown": [
+   "Nidhoggr_CreateDistanceLimitedEffect",
+   "Nidhoggr_SelectRandomPart22AlternateAnimation",
+   "Nidhoggr_UpdateDistanceLimitedEffect",
+   "Nidhoggr_UpdateOneShotAnimation15",
+   "Nidhoggr_UpdateOneShotAnimation18",
+   "Nidhoggr_UpdateOneShotAnimation19",
+   "Nidhoggr_UpdateOneShotAnimation1A",
+   "Nidhoggr_UpdateOneShotAnimation1B",
+   "Nidhoggr_UpdateOneShotAnimation2F",
+   "Nidhoggr_UpdateOneShotAnimation30",
+   "Nidhoggr_UpdateOneShotAnimation31",
+   "Nidhoggr_UpdateOneShotAnimation32",
+   "Nidhoggr_UpdateOneShotAnimation33",
+   "Nidhoggr_UpdateOneShotAnimation34",
+   "Nidhoggr_UpdateOneShotAnimation35",
+   "Nidhoggr_UpdateOneShotAnimation36",
+   "Nidhoggr_UpdateOneShotAnimation37",
+   "Nidhoggr_UpdateOneShotAnimation39",
+   "Nidhoggr_UpdateOneShotAnimation3A",
+   "Nidhoggr_UpdatePartAnimation1C",
+   "Nidhoggr_UpdatePartAnimation1D",
+   "Nidhoggr_UpdatePartAnimation21",
+   "Nidhoggr_UpdatePartAnimation25",
+   "SceneAnimation_UpdateSlotAnimation23"
+  ],
+  "reason": "Play from checkpoint 0045: boss HP 2535 at tick 3475, then the deck form absent and scene 4915 at 9261 with life 320, so the bridge-visit behaviors that move the boss through its passes and departure (Nidhoggr_UpdateFastReturn, Nidhoggr_UpdateEffectAttack: a stub never leaves state 0 and stalls the behavior chain) are shown. Withheld: the 20 one-shot part animation steppers (they set rowDoneFlag for Nidhoggr_UpdatePartSequences, a visual per-part defeat sequence; no sample reads part animation state or shows the departure waiting on it), the distance-limited effect create/update (a projectile effect that never hits: life stays 320), and the random part-22 alternate animation pick (cosmetic part state).",
+  "blob": "fc2eb6da1d579d5df59912b591dd15ebb6b22b39",
+  "soleCredits": 26
+ },
+ "pilot-password-accepted-new-game": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Play from checkpoint 0086 entering a Boktai 2 password at the title: by 2447 the carried-over flag values08a is 1 and the player name word changes to the decoded name, then the game reaches scene 6554. All six sole functions are on the accept path: EncodedRecord_ReadBits and Crc_ComputeCcitt16 (a wrong checksum rejects the password), EncodedRecord_DecodeAlternateFields (decodes the name), NameEntry_DecodeAndValidate and Password_ValidateNameGlyphs (accept or reject), Password_ApplyDecoded (writes the name and values). Nothing withheld.",
+  "blob": "bb0bd4c80c09960d2c129aa07f712ebb007eb0a9",
+  "soleCredits": 6
+ },
+ "pilot-pause-map-options-accessories": {
+  "verdict": "pass",
+  "notShown": [
+   "GameState_UnequipConsumableSlot",
+   "MapMenu_SelectDirection",
+   "MapScreen_RefreshAreaDisplay",
+   "MenuSelection_ProcessOptionInput",
+   "MenuSelection_RefreshOptionText",
+   "PauseMenu_UpdateConfigChoice",
+   "SelectionPanel_WaitConfirmDelay",
+   "StatusOptions_MapSelectionMask",
+   "StatusOptions_SaveOptions"
+  ],
+  "reason": "Play from checkpoint 0042 through the pause map, options and accessory pages; the only sampled change is the accessory slot pair slots01 (0x000D0001 to 0x0001000D) at 3279, which shows the accessory equip. None of its sole functions write what is sampled: the map page (MapScreen_RefreshAreaDisplay, MapMenu_SelectDirection) is display and page state; the options page (MenuSelection_ProcessOptionInput, MenuSelection_RefreshOptionText, PauseMenu_UpdateConfigChoice, SelectionPanel_WaitConfirmDelay, StatusOptions_SaveOptions, StatusOptions_MapSelectionMask) writes option values in the game state that the accessory-slot observer does not read; GameState_UnequipConsumableSlot clears consumable party slots, not the sampled accessory slots. All nine withheld; the accessory functions stay credited.",
+  "blob": "12e1601e759c502b488959c9b7f2defab313e896",
+  "soleCredits": 9
+ },
+ "pilot-white-forest-tarot-card": {
+  "verdict": "pass",
+  "notShown": [
+   "Hud_DrawStatusMetersAndCounts",
+   "MenuTransition_UpdateTimedMessage",
+   "PauseMenu_OnItemUseDelayUpdate",
+   "SceneHud_IncreaseStatBonus"
+  ],
+  "reason": "Play from checkpoint 0032: the bag slot 8 holds card 32 after the 4076 chest (6571) and is empty (-1) by 7075 after using it from the pause menu. Credited: MenuTransition_BeginSelectedWidget (starts the use motion and installs the next handler) and SceneMenuPanel_FinishMotionDelay (PauseMenu_ApplyItemSlot empties the slot). Withheld: SceneHud_IncreaseStatBonus (the card's stat bonus; stat bonuses are not sampled by the bag observer), Hud_DrawStatusMetersAndCounts (HUD drawing), PauseMenu_OnItemUseDelayUpdate and MenuTransition_UpdateTimedMessage (palette blend and the message after the slot is already empty).",
+  "blob": "4bc6f0822d11dba2eba64e9a6ebdb742de4db26a",
+  "soleCredits": 6
+ },
+ "pilot-white-forest-vorn-dark-fang": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneActorReaction_BeginReactionSound",
+   "Vorn_HasActiveResponse",
+   "Vorn_ResumeReactionRoute"
+  ],
+  "reason": "Play from checkpoint 0034: Dark Fang bites take the 4043 Vorn from HP 240 to -38 (grab and release), player life 280. Credited: SceneActorReaction_SetMotionMode (the grab: holds the Vorn in control 0x1F and state 3 so the bites land). Withheld: SceneActorReaction_BeginReactionSound (reaction animation and sound), Vorn_ResumeReactionRoute and Vorn_HasActiveResponse (the release back to its route after the bites; the end HP does not depend on it and position is not sampled).",
+  "blob": "816ddc98d79a3b0d604af082d2327e3a626fb56f",
+  "soleCredits": 4
+ },
+ "reachability-count-threshold-transition": {
+  "verdict": "pass",
+  "notShown": [
+   "BackgroundFlash_BeginAlternating",
+   "BackgroundFlash_UpdateAlternating"
+  ],
+  "reason": "Play from checkpoint 0026 into the Count's room: story 86 to 87 to 88, player life 200 to 39, the Count (id 96) moving between sampled positions, then a new Count actor (id 144) at 9208. Credited: Count_QueueDefaultCommand (sets flashPhase, which SceneActorState_SelectReactionPhase turns into phase 14), SceneActorAnimation_UpdateFlashAlternating (that phase's action; it sets actionFinished, which the next behavior step waits on), SceneActorState_AdvanceToState02 (consumes the pending trigger the scene script waits on). Withheld: BackgroundFlash_BeginAlternating and BackgroundFlash_UpdateAlternating (background layer flashing and effects).",
+  "blob": "4e4c5fda7ad7943c81cb772c27ef466ad1e41e10",
+  "soleCredits": 5
+ },
+ "reachability-nidhoggr-duel-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "NidhoggrDuel_UpdateDeathAction",
+   "ProjectedDisplay_SetHeight"
+  ],
+  "reason": "Play from checkpoint 0046 in the Nidhoggr duel (scene 4915): player life 320, 305, 0 (a death at 3681), then 240, 180, 146 after the retry while the duel boss HP goes 1198 to 817. Credited: NidhoggrDuel_UpdateElevatedGridAttack (stages the grid pattern spawn and the orb expansion that hit the player) and the orb state handlers NidhoggrDuelOrb_BeginExpansion, NidhoggrDuelOrb_UpdateExpanding, NidhoggrDuelOrb_UpdateContracting (radius and angle of the contact orbs that take life). Withheld: ProjectedDisplay_SetHeight (display height only), NidhoggrDuel_UpdateDeathAction (an idle-wait action whose effect no sample isolates; the boss neither dies nor visibly changes because of it).",
+  "blob": "2a78fed0e5a6af980bd64a6955aa3675d07a3f6b",
+  "soleCredits": 6
+ },
+ "staged-bat-flock-commands": {
+  "verdict": "pass",
+  "notShown": [
+   "BatFlockBat_Deactivate",
+   "BatFlockBat_SetFacingAnim",
+   "BatFlockBat_UpdateAnimation"
+  ],
+  "reason": "Staged on both: a flock created, then four group commands (launch, straight advance, convergence, actor chase), sampled as flock timer/palette/origin and one bat's state and position. The bat's state sequence 2, 7, 8, 4 and its positions after each command follow the state handlers: Launch to ApproachTarget to Wander (state 2, positions at 1609-1699), AdvanceStraight to HomeToTarget back to 2 (new positions at 1789-1879), ConvergeOnTarget to 8 (positions at 1969-2059), ChasePlayer to AdvanceWithOffset (state 4, positions at 2149-2320); each Start* command sets origin, timer and states a stub would leave unchanged. Withheld: BatFlockBat_SetFacingAnim and BatFlockBat_UpdateAnimation (sprite sequence and sprite position copy only), BatFlockBat_Deactivate (state 8 handler that only hides the sprite and shadow; state and position are already fixed).",
+  "blob": "19962c7aa27b2b867a0efd1f3071a130bc8ea9aa",
+  "soleCredits": 15
+ },
+ "staged-effect-object-destroys": {
+  "verdict": "pass",
+  "notShown": [
+   "CallbackPool_Destroy",
+   "ClockEvents_Destroy",
+   "NumericOverlay_Destroy",
+   "PaletteFrames_Destroy",
+   "PoisonHand_Destroy",
+   "SceneMessageSprite_Destroy",
+   "ShadowRegistry_UnlinkEntry"
+  ],
+  "reason": "Staged on both: one block creates eight effect objects (presence flags 1 at 2200), a scene change at 2499 destroys them (all 0 in scene 5931). Credited only where the destroy callback itself clears what the observer reads: ScrollingBackground_Destroy (gScrollingBackgrounds[layer] = 0) and ShadowRegistry_OnDestroy (gShadowRegistry = 0). Withheld: ClockEvents_Destroy and PaletteFrames_Destroy (empty, return 0), NumericOverlay_Destroy (numericOverlay is 0 in every sample, so clearing it changes nothing sampled), ShadowRegistry_UnlinkEntry (the loop takes next first and the head is cleared after), CallbackPool_Destroy (runs the pool's entry destroy callbacks; the effectQueue flag drops with the task, not through these writes), SceneMessageSprite_Destroy and PoisonHand_Destroy (sprite removal only).",
+  "blob": "6aa1d278133507fe8ae93682aad83f9ea3040146",
+  "soleCredits": 9
+ },
+ "staged-game-state-setters": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Staged on both: one block reads a game-state word into a script local, calls a setter, and stores the changed bits. Results: 0x40000000 for the world-map flag (bit 30 of unk5BC), 0x40000000 for weapon discovery (flags72C), 0x8000 for item discovery 47 (flags724 bit 15), 1 from the selected state slot query, and the 1 bit cleared by the area-flag clear (word 0x5C0). Each of the five sole functions produces one of those values; a stub leaves the bit unchanged (difference 0) or returns 0. Nothing withheld.",
+  "blob": "c70f0f766c7f859d1c1accd9287b2c06437945e5",
+  "soleCredits": 5
+ },
+ "staged-menu-script-prompt": {
+  "verdict": "pass",
+  "notShown": [
+   "ScriptPrompt_Destroy",
+   "ScriptPrompt_DrawFooterText",
+   "ScriptPrompt_Initialize",
+   "ScriptPrompt_ResetDisplay",
+   "ScriptPrompt_SetFromScript",
+   "ScriptPrompt_Update",
+   "ScriptPrompt_UpdateSelection"
+  ],
+  "reason": "Staged on both: a block sets the prompt settings and creates the script prompt (scriptPrompt 1 at 1520), and a scene change at 1579 removes it (0 at 1780). The observer samples only the prompt task's presence. Credited: ScriptPrompt_Create (creates the task the flag reads). Withheld: ScriptPrompt_SetFromScript (settings no sample reads), ScriptPrompt_Initialize (backgrounds, palette and widgets; a do-nothing stub returning 0 keeps the task), ScriptPrompt_Update (no input reaches it; state and result unsampled), ScriptPrompt_Destroy (sprite removal; the flag drops with the task), ScriptPrompt_ResetDisplay, ScriptPrompt_DrawFooterText, ScriptPrompt_UpdateSelection (text and sprite flags).",
+  "blob": "39c786504ec1e1f8a12401aa2613d5907c5ed9b0",
+  "soleCredits": 8
+ },
+ "staged-otenko-controller": {
+  "verdict": "pass",
+  "notShown": [
+   "TutorialOtenkoPalette_BeginFade",
+   "TutorialOtenkoPalette_UpdateFadeAndNotify",
+   "TutorialOtenko_BeginScriptedAnimationPhaseNine",
+   "TutorialOtenko_InitPaletteEffectPose",
+   "TutorialOtenko_SetSpritePriorityFromScript",
+   "TutorialOtenko_UpdateBlinkBurstDisappearance",
+   "TutorialOtenko_UpdateFadeAnimation",
+   "TutorialOtenko_UpdateRotatingAnimation5",
+   "TutorialOtenko_UpdateRotatingAnimation9"
+  ],
+  "reason": "Staged on both: thirteen runblock calls into the Otenko controller's script commands, sampled as modePhase (phase<<4|mode), oldMode, facing and targetX. Each command's setter shows in the next sample: SetFacingAndIdle (2, facing 3), PhaseFour (67), PhaseEight (131), CurveToPosition (162, targetX 100), CurveToRest (130), FadeAnimation (178), PositionedEffect (226), RadialBurst (242, oldMode 2), Hide (114), and HideAndResetChildren (33); MoveTowardTarget sets facing 4 at 1774. Withheld: palette fade start/update and UpdateFadeAnimation (palette only), InitPaletteEffectPose (sprite state 12, priority), BlinkBurstDisappearance (blink and particles), SetSpritePriorityFromScript (priority not sampled), the two rotating-animation updaters (sprite animation; modePhase holds while they run), and BeginScriptedAnimationPhaseNine (mode 3 phase 9 = 147 never appears; its call returns without a sampled change).",
+  "blob": "52402f60fee033f18e8819957fc284ad44f84045",
+  "soleCredits": 20
+ },
+ "staged-otenko-motion-phases": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Staged on both: four entry-animation commands and one notifying command on the Otenko controller, sampled as modePhase (phase<<4|mode). Each update's completion step shows: UpdateAppearanceAnimation 18 to 2 (SetPhase 0 when done), UpdateCompactEntryAnimation 34 to 19 (SetState 3,1), UpdateProjectedEntryAnimation 50 to 130 (SetPhase 8), UpdateShadowedRestAnimation 82 to 2, UpdateNotifyingAnimation 194 to 210 (its completion handle runs the script that moves to phase 13). Nothing withheld; the last one is the least direct (the phase change comes through the called script).",
+  "blob": "d5d58a6627a38c9a9f248c2c3a2687a0788164b5",
+  "soleCredits": 5
+ },
+ "staged-pooled-actor": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorPool_UnlinkObject",
+   "Actor_OnColliderContact",
+   "Actor_OnControllerDestroy",
+   "Actor_ShowDamageNumber",
+   "Actor_StartDamageFlash",
+   "MotionPool_Destroy"
+  ],
+  "reason": "Staged on both: a pooled actor created at 2199 (health 1000 at [1764,3206]), shot four times (health 881, 762, 643), then a scene change at 2499 tears the pool down (all fields 0 in scene 5931). Credited: Actor_OnHitboxContact, Actor_CapturePendingHit and Actor_SubtractHealth (the health steps), ActorPool_DestroyCallback (clears gActorPoolManager, which the observer reads as 0 afterwards). Withheld: ActorPool_UnlinkObject (the destroy loop takes the next link before unlinking and the manager is cleared anyway), Actor_ShowDamageNumber and Actor_StartDamageFlash (HUD and palette), Actor_OnColliderContact (empty), Actor_OnControllerDestroy and MotionPool_Destroy (drawable and motion-slot cleanup no sample reads).",
+  "blob": "8fc5713cba1ed9924ac7f203be878369e980df0d",
+  "soleCredits": 10
+ },
+ "staged-reference-queries": {
+  "verdict": "pass",
+  "notShown": [
+   "PileDriver_WriteScriptStatus",
+   "SceneLifecycle_DisablePlayTimeCounter",
+   "Script_ConsumeOptionalKeywordValue",
+   "Terrain_GetFloorKindFromScript"
+  ],
+  "reason": "Staged on both: two blocks of script queries that write results into script locals. Changed: result0 256 (a stored 0), result3 256, result4 259, result5 12403923, result6 286, result7 67127880. Credited: SaveData_WritePlayFramesToScript (the play-frame count), StrikeTrap_ScriptGetActiveCount (writes its reference, 0 to 256), Terrain_GetCellWordFromScript (a nonzero cell result). Withheld: PileDriver_WriteScriptStatus (no pile driver in this room: it writes nothing and its locals stay 0), Script_ConsumeOptionalKeywordValue (only skips an argument), SceneLifecycle_DisablePlayTimeCounter (clears a flag no sample reads), Terrain_GetFloorKindFromScript (its slot holds a stored 0, which a stub returning 0 also gives). Doubtful: which of the two terrain queries stores the 0 is inferred from call order, not decoded.",
+  "blob": "52ea38bbf7a8f935c9e7b5150c8fe43cd5452314",
+  "soleCredits": 7
+ },
+ "staged-registry-skeleton-variants": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Staged on both: script blocks drive two skeleton variants in scene 4695 (and later three actors in 4683), sampled per actor as control, behavior, status and position. The attack sequence shows on a1: control 39 at 4975 (SceneActorApproach_RunTimedAction installs Skeleton_UpdateAttackWindup, 0x27), then 41 at 5006 with a1Z 2555 to 2355 (Skeleton_UpdateAttackWindup hands to SceneActorReaction_TickForwardBurst, 0x28, whose motion and the following Skeleton_TickDecayingLunge move it). All four sole functions are on that path. Nothing withheld.",
+  "blob": "dcdd5d5b8ebb0a1aea2dcf13f63d90dba3e9d56d",
+  "soleCredits": 4
+ },
+ "staged-save-queries": {
+  "verdict": "pass",
+  "notShown": [
+   "ForgingBook_HasDiscoveredAllItems",
+   "SaveData_GetUnusedStatus"
+  ],
+  "reason": "Staged on both: one block stores seven script query results in script locals (observer staged-results-v1); 0x100 marks a stored value. Values: 2, 0, 27, 1, 0, 0, 0. A query whose true answer is 0 is not shown, since a stub returning 0 stores the same. Credited: GameState_HasEquipmentFromScript and GameState_HasEquipment (2 for equipment 1), GameState_CountCollectedConsumableTypes with Inventory_GetConsumableObtainedFlag (27), SaveData_IsHeaderValid (1). Withheld: SaveData_GetUnusedStatus (returns 0 by definition) and ForgingBook_HasDiscoveredAllItems (its answer here is 0; every 0 result is indistinguishable from a stub).",
+  "blob": "5128ffa365b45260eec85c4a7b5fe8be17b7473a",
+  "soleCredits": 7
+ },
+ "staged-scene-stimulus": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Staged on both: five blocks drive the scene stimulus and exclusion-region list. SceneStimulus_AddFromScript posts a stimulus (x 1714, id 7 at 1550), SceneStimulus_AddExclusionRegionsFromScript fills slots 14 and 15 (42618, 42617 at 1590) through SceneStimulus_FindExclusionRegionSlot (whose negative free-slot return is what makes the add happen), SceneStimulus_RemoveExclusionRegionsFromScript clears slot 15 at 1630, SceneStimulus_ClearExclusionRegions clears slot 14 at 1670. Nothing withheld.",
+  "blob": "302ac7b2d3c6e555ba06eeebff0103591d647860",
+  "soleCredits": 5
+ },
+ "staged-sound-camera-commands": {
+  "verdict": "pass",
+  "notShown": [
+   "Camera_ClearSwayCounter",
+   "Palette_ClearGrayscale",
+   "Palette_RefreshObjectBanks",
+   "Sound_FadeInChannel12",
+   "Sound_FadeInChannel12FromScript",
+   "Sound_PauseChannel12FromScript",
+   "Sound_ResumePersistentSongsFromScript",
+   "Sound_SetPlayer10VolumeFromScript"
+  ],
+  "reason": "Staged on both: nine runblock script calls, sampled as sound player 10/12 state, grayscale, solar control flag and camera fields. Shown: grayscale 30 and solarControl 1 after the first block (Palette_SetGrayscaleDurationFromScript, Solar_EnableControlFlag), solarControl 0 at 1550 (Solar_DisableControlFlag), player 10 fade fields 4/3/FADE_IN at 1640 (Sound_FadeInChannel10FromScript, m4aMPlayFadeIn), camera target 28736 mode 3 (Camera_TrackActorFromScript, Camera_TrackActor) and mode 4 timer 30 (Camera_PanToActorFromScript, Camera_PanToActor). Withheld: Palette_ClearGrayscale and Palette_RefreshObjectBanks (grayscale was counting down one per tick, 11 at 1539, and reaches 0 by 1550 on its own; the bank refresh is palette only), the channel-12 fade-in and pause commands (song12 is 0, so they do nothing sampled), Sound_SetPlayer10VolumeFromScript (volX10 stays 64), Sound_ResumePersistentSongsFromScript (no sampled change after its block), Camera_ClearSwayCounter (cameraBounds already 0).",
+  "blob": "126afe115e74301dbe2f4f5c9b4b00543373fa56",
+  "soleCredits": 17
+ },
+ "staged/DB8D": {
+  "verdict": "pass",
+  "notShown": [
+   "ChildGroup_AdvanceLaunchCycle",
+   "ChildGroup_LaunchNextInactiveMember",
+   "ChildGroup_ShowDamageNumber",
+   "ChildGroup_UpdateAlternatingCallbacks",
+   "ColorPulse_ApplyContact",
+   "Ivy_UpdateDefeatBurst",
+   "Ivy_WaitForColorRelease",
+   "PhaseObject_BeginEntryMotion",
+   "PhaseObject_ConvergeEntries"
+  ],
+  "reason": "Staged Sword task (testbench scenario, staged on both; control without the stage lacks it): present from 1690, position [0,0,0] then [502,732,1647] at 2358. The only sampled effect is the task position. Credited: the landing-to-scatter chain that writes it (ChildGroup_UpdateLandingState arms the scatter, PhaseObject_QueueScatterAfterActions starts it, PhaseObject_UpdateEntryScatter teleports position to the target plus 350 in y, which the 732 reflects). Withheld (no sample reads their writes, or the order after the teleport cannot be told from one sample): Ivy_WaitForColorRelease, PhaseObject_BeginEntryMotion, PhaseObject_ConvergeEntries, ChildGroup_UpdateAlternatingCallbacks, ChildGroup_AdvanceLaunchCycle, ChildGroup_LaunchNextInactiveMember (child orbit members, entry presentation and attack selection), ChildGroup_ShowDamageNumber (HUD), ColorPulse_ApplyContact (contact damage and palette; player life not sampled), Ivy_UpdateDefeatBurst (burst effects and experience; the task stays present with dead 0). Doubtful: one end sample cannot order the teleport against the later attack updates.",
+  "blob": null,
+  "soleCredits": 12
+ }
+}
