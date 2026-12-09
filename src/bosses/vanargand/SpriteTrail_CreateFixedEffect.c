@@ -15,7 +15,7 @@ s32 SpriteTrail_CreateFixedEffect(struct SpriteTrailPool *pool, struct TrailVect
     s32 index, i;
     struct SpriteTrail *p = MotionEffectPool_FindFreeEntry(pool, &index);
     s32 y;
-    register struct TrailVector *position;
+    struct TrailVector *position;
     struct DisplaySequenceSprite *head, *tail, *sprite;
     struct TrailVector *history;
     register struct TrailVector *saved;
