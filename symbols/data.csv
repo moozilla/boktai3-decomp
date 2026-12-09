@@ -422,8 +422,6 @@ addr,name,size,kind,confidence,source,notes
 0824F28C,gNidhoggrDistanceEffectPhaseFrames,6,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Six frame thresholds for the distance-limited effect phases
 0824F2AC,gBossAttackColliderBounds,8,table,high,BossAttack_ActivateCollider.c,"Timed collider bounds {0x2000,0x2000,0x2000} activated by BossAttack_ActivateCollider"
 0824F2B4,gBossAttackColliderOffset,8,table,high,BossAttack_ActivateCollider.c,Zero timed collider offset activated by BossAttack_ActivateCollider
-0824F2BC,gSceneAnimationTimedColliderBounds,8,table,high,SceneAnimation_InitTimedCollider.c,"Timed collider bounds {0x200,0x100,0x200}"
-0824F2C4,gSceneAnimationTimedColliderOffset,8,table,high,SceneAnimation_InitTimedCollider.c,"Timed collider offset {0xC00,0x180,0xB80}"
 0824F2CC,gNidhoggrOwnedSeekingBodyColliderBounds,8,table,high,effect_pool.c,"Body collider bounds {96,128,96} of the owned seeking effect"
 0824F2D4,gNidhoggrOwnedSeekingAttackColliderBounds,8,table,high,effect_pool.c,"Attack collider bounds {48,128,48} of the owned seeking effect"
 0824F2DC,gNidhoggrOwnedSeekingColliderOffset,8,table,high,effect_pool.c,"Collider offset {0,-128,0} shared by both owned seeking colliders"
