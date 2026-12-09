@@ -233,8 +233,10 @@ def main():
 
     units = [(str(p.relative_to(ROOT)), True) for p in game_sources()]
     overlays = source_patches(args.source_patches, {name for name, _ in units}) if args.source_patches else {}
-    doubles = {int(m, 16) for p in game_sources()
-               for m in re.findall(r'extern const double gUnk_([0-9A-F]{8})\[\]', p.read_text())}
+    # Named tables (atanhi, PIo2, ...) resolve through symbols/data.csv like any extern.
+    doubles = {address_map[m] if m in address_map else int(m[5:], 16)
+               for p in game_sources()
+               for m in re.findall(r'extern const double (\w+)\[\]', p.read_text())}
     listed = {int(m, 16) for m in re.findall(r'\{0x([0-9A-F]{8}), \d+\}', (ROOT / 'port/game/game.c').read_text())}
     if doubles != listed:
         sys.exit('ROM double tables changed; update rom_doubles in port/game/game.c: '

@@ -109,7 +109,11 @@ export async function record(recipePath, { write, wasm, log: print = console.log
     const rom = fs.existsSync(path.join(out, 'solar.bin')) ? fs.readFileSync(path.join(out, 'solar.bin')) : Buffer.alloc(0);
     const sensor = compareSensor(port, rom, o.frames);
     const stats = session.solarStats();
-    const followed = !!stats && !stats.ahead && !stats.stalled && !stats.overrun && !stats.nestMissed;
+    // Followed to the end, as the ledger checks it (measure.mjs): a port that stops short of the
+    // schedule's last syncs took another path after the final poll (reachability-carmilla-paradise-
+    // scene: the ROM's RTC sync pauses the measurement there, on a lag VBlank the port lacks).
+    const followed = !!stats && !stats.ahead && !stats.stalled && !stats.overrun && !stats.nestMissed &&
+      stats.syncs === schedule.syncs.length;
     const done = status?.[1] === 'complete';
     const { levelPolls: _l, ...summary } = sensor;
     summary.syncDiffers = firstSyncDifference(functions, log.functions);
