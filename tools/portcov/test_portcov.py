@@ -627,6 +627,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(recipe['movie']['keyRuns'], [[0, 4], [1, 5]])
         with self.assertRaisesRegex(ValueError, 'ends before tick 6'):
             rebuild.movie_prefix(recipe, 6)
+        # An expected projection outcome checks the closing poll, which the cut moves.
+        expected = {**recipe, 'movie': {**recipe['movie'], 'expectedOutcome': [{'tick': 2, 'story': 1}]}}
+        self.assertNotIn('expectedOutcome', rebuild.movie_prefix(expected, 3)['movie'])
 
     def test_stage_commands_use_the_documented_order_and_shape(self):
         call = {'afterTick': 3, 'op': 'callproc', 'procedure': 1}

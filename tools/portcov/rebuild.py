@@ -457,6 +457,9 @@ def movie_prefix(recipe, tick):
             prefix.pop('stageWitness', None)
     if frame_count != sum(n for _, n in movie['keyRuns']):
         prefix.pop('outcome', None)
+        # An expected projection outcome must check the closing poll, which a cut moves:
+        # the prefix compares the projection alone.
+        prefix.pop('expectedOutcome', None)
         if 'solarIrqs' in movie:
             # The ROM runs only this part; the committed schedule continues past it.
             prefix['solarPrefix'] = True
