@@ -92,8 +92,8 @@ void SpinningApproach_UpdateOwnerRelativeSegment(SpinningApproach *motion)
         u8 finished;
         finished = motion->done = 1;
         motion->rotation = 128;
-        motion->byte11E = finished;
-        motion->byte11F = finished;
+        motion->active = finished;
+        motion->action = finished;
         motion->flags119 |= finished;
     }
 }
