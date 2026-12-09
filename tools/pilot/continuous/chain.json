@@ -3796,6 +3796,102 @@
       "verifiedFrom": "power-on",
       "coverage": 4785,
       "at": "2026-12-09T11:57:11.150Z"
+    },
+    {
+      "id": "earth-armor",
+      "title": "Ancient Tree: the Earth Armor in 3466 with Dark Trance",
+      "params": {
+        "fight": 9000,
+        "heal": 0
+      },
+      "policy": {
+        "healingItems": 0,
+        "lifeGainEvents": {
+          "drain": 1
+        },
+        "lifeGainLife": {
+          "drain": 91
+        }
+      },
+      "startFrame": 378860,
+      "endFrame": 379512,
+      "startPoll": 378832,
+      "endPoll": 379484,
+      "from": {
+        "scene": 3466,
+        "story": 74,
+        "life": 89
+      },
+      "to": {
+        "scene": 3466,
+        "story": 75,
+        "life": 180,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 562,
+        "strikes": 2,
+        "connected": 2,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3466,
+            0,
+            562
+          ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 379113,
+            "lastFrame": 379113,
+            "scene": 3466,
+            "from": 89,
+            "to": 180,
+            "class": "drain",
+            "routines": [
+              "Player_UpdateGrabMotion"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "drain": {
+            "events": 1,
+            "life": 91
+          }
+        },
+        "itemUses": [],
+        "fights": [
+          {
+            "name": "Earth Armor",
+            "maxLife": 180,
+            "frames": 498,
+            "damage": 0,
+            "attackAreaFrames": 0,
+            "completed": true
+          }
+        ],
+        "roomDetail": [
+          {
+            "scene": 3466,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 562,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 1,
+      "verifySeconds": 1,
+      "verifiedFrom": {
+        "poll": 378832,
+        "port": true
+      },
+      "coverage": 4788,
+      "at": "2026-12-09T12:05:35.621Z"
     }
   ],
   "fullChecks": [
