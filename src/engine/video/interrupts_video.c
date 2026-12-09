@@ -8,7 +8,7 @@
 
 /* Install interrupt handlers and clear video, sprite and palette memory. */
 
-extern u8 gInterruptsDefaultHandlers[];
+extern void (*const gInterruptsDefaultHandlers[13])(void);
 
 void IntrMain(void);
 
