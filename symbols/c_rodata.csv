@@ -284,3 +284,4 @@ start,end,unit
 08611C34,08611C5C,src/ui/widgets/selection_panel/scene_dialog.c
 08611C5C,08611C6C,src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c
 08611C6C,08611CA8,src/bosses/sabata/Sabata_SelectCombatAction.c
+08611CA8,08611CB8,src/bosses/sabata/Sabata_RunVariantCallback.c
