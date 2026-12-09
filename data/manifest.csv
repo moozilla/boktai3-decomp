@@ -28,7 +28,6 @@ res_tCB05,08BDDE08,08D530DC,resource_archive,build/res/tCB05/index.txt,"Resource
 res_t9B1B,08D530DC,08D5A85C,resource_archive,build/res/t9B1B/index.txt,"Resource archive t9B1B (ROM-derived entries, extracted on demand; entries may change size)"
 callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
 callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
-callbacks_086049E0,086049E0,086049F4,callback_array,data/code_callbacks/086049E0_light_fixtures.csv,"Thumb callback table (5 entries) read by light_fixtures, interaction_prompts, strike_traps"
 callbacks_08604A54,08604A54,08604A60,callback_array,data/code_callbacks/08604A54_homing_effect.csv,"Thumb callback table (3 entries) read by homing_effect"
 callbacks_08604A78,08604A78,08604AB4,callback_array,data/code_callbacks/08604A78_homing_effect.csv,"Thumb callback table (15 entries) read by homing_effect"
 callbacks_08604B48,08604B48,08604B6C,callback_array,data/code_callbacks/08604B48_bat_flock.csv,"Thumb callback table (9 entries) read by bat_flock, animated_hazard, breakable_barrier"

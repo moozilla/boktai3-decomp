@@ -291,9 +291,6 @@ addr,name,size,kind,confidence,source,notes
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
 086032A8,__fdlib_version,4,table,high,disasm,fdlibm library version enum (fdlibm name)
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
-086049CE,gLightFixtureKeyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
-086049DA,gLightFixturePaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
-086049E0,gLightFixtureStateCallbacks,,table,high,light_fixtures.c,Callbacks indexed by light fixture state
 08604A18,gHomingEffectSpawnAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] spawn sequence ids
 08604A30,gHomingEffectImpactAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] impact sequence ids
 08604A54,gHomingEffectHitCallbacks,,table,high,homing_effect.c,Callback per homing effect type run on a hit
