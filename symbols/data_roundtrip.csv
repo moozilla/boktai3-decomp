@@ -10,7 +10,7 @@ start,end,what,tool,level
 0824DF00,0824DF14,C .rodata,c,exact
 0824DF28,0824DFA4,C .rodata,c,exact
 0824E0D8,0824E114,C .rodata,c,exact
-0824E20C,0824E218,C .rodata,c,exact
+0824E20C,0824E23C,C .rodata,c,exact
 0824E274,0824E318,C .rodata,c,exact
 0824E6A4,0824E920,C .rodata,c,exact
 0824E920,0824EB60,armor_animation_keyframes,datafmt/struct_table,exact
@@ -51,9 +51,7 @@ start,end,what,tool,level
 08604A54,08604A60,callbacks_08604A54,datafmt/callback_array,exact
 08604A78,08604AB4,callbacks_08604A78,datafmt/callback_array,exact
 08604AB4,08604B90,C .rodata,c,exact
-08604C30,08604C58,C .rodata,c,exact
-08604C58,08604C64,callbacks_08604C58,datafmt/callback_array,exact
-08604C64,08604D84,C .rodata,c,exact
+08604C30,08604D84,C .rodata,c,exact
 08604E44,08604F08,callbacks_08604E44,datafmt/callback_array,exact
 08604F08,08605058,C .rodata,c,exact
 08605058,086053D4,scene_actor_animations,datafmt/struct_table,exact
