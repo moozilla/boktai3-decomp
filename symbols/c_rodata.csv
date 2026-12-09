@@ -312,3 +312,4 @@ start,end,unit
 086136F0,08613CF4,src/ui/title/sound_test.c
 08613DCC,08613DF8,src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c
 08613DF8,08613DFC,src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c
+08613DFC,08613E00,src/bosses/vanargand/VanargandHead_DispatchSecondaryModeCallback.c
