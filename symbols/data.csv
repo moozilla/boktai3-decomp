@@ -275,3 +275,53 @@ addr,name,size,kind,confidence,source,notes
 086109F4,gActorVariantValuesKind1,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 1
 08610A68,gActorVariantValuesKind2,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 2
 08610ADC,gActorVariantValuesKind3,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 3
+08610B50,gPlayerInputDirections,20,table,low,Player_GetInputDirection,Facing angle per D-pad direction index
+08610B70,gPlayerActionMovementHandlers,9C,table,low,Player_UpdateActionModeMovement,Player movement callbacks indexed by tetherMode (action mode)
+08610C0C,gPlayerInteractionMovementHandlers,9C,table,low,Player_UpdateInteractionMovement,Player movement callbacks indexed by tetherMode (interaction)
+08610CA8,gPlayerInteractionHandlers,70,table,low,Player_UpdateInteractionCallbacks,Player interaction callbacks indexed by mode
+08610D18,gPlayerAltInteractionHandlers,70,table,low,Player_UpdateAlternateInteractionCallbacks,Alternate player interaction callbacks indexed by mode
+08610D88,gPlayerLinkMovementHandlers,9C,table,low,Player_UpdateLinkModeMovement,Player movement callbacks indexed by tetherMode (link mode)
+08610E24,gPlayerScriptSlotValues,8,table,low,Player_SetSlotValueFromScript,Value per script stat slot
+08610E2C,gPlayerAttackParticleHandlers,18,table,low,PlayerAttackEffect_UpdateParticles,Attack particle callbacks indexed by element
+08610E44,gGameOverLetterHandlers,20,table,low,GameOver_UpdateLetterAnimation,Game over letter animation callbacks indexed by state
+08610E64,gGameOverCloseHandlers,14,table,low,GameOver_OnUpdate,Game over close callbacks indexed by closeState
+08610E78,gHudConditionalPalette,20,table,low,Hud_LoadConditionalPaletteRows,Sixteen-color palette row loaded conditionally by the HUD
+08611B80,gMapMenuLocationIcons,28,table,low,MapMenu_DrawLocationIcons,"World map location icons: flag, position and size"
+08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
+08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
+08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
+08611BF0,gPauseMenuItemActionHandlers,44,table,low,PauseMenu_ApplyItemSlot,Item use callbacks indexed by the action definition kind
+08611C34,gSceneDialogVariantHandlers,28,table,low,SceneDialog_ConfigureVariantSlot,Scene dialog callbacks indexed by mode
+08611C5C,gSabataSubtypeHandlers,10,table,low,SceneActors_DispatchSubtypeHandler,Sabata callbacks indexed by variant
+08611C6C,gSabataCombatActions,3C,table,low,Sabata_SelectCombatAction,Sabata combat action callbacks indexed by choice
+08611CA8,gSabataVariantHandlers,10,table,low,Sabata_RunVariantCallback,Sabata callbacks indexed by variant
+08611CB8,gSabataGuardedPhaseHandlers,4,table,low,Sabata_RunGuardedPhaseCallback,Sabata guarded callbacks indexed by actionIndex
+08611CBC,gSabataPhaseEntryHandlers,4,table,low,Sabata_RunPhaseEntryCallback,Sabata phase entry callbacks indexed by phase
+08611CC0,gSabataPhaseExitHandlers,4,table,low,Sabata_RunPhaseExitCallback,Sabata phase exit callbacks indexed by phase
+08611CC4,gSabataResetPhaseHandlers,C,table,low,Sabata_ResetAndRunPhaseCallback,Sabata callbacks run after a phase reset
+08611CD0,gSabataStateDispatch,44,table,low,Sabata_InitStateDispatch,Sabata state handler per dispatch index
+08611D14,gSceneEffectPoolCallbacks,8,table,low,SceneEffectPool_Update,Armor scene effect pool callbacks
+08611D1C,gNidhoggrBurstSequences,8,table,low,Nidhoggr_CreateBurstEffects,Animation sequence per burst effect index
+08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
+08611D44,gHresvelgrBehaviorSequenceA,18,table,low,Hresvelgr_SelectNextBehavior,Behavior sequence used by the first selection branch
+08611D5C,gHresvelgrBehaviorSequenceB,20,table,low,Hresvelgr_SelectNextBehavior,Behavior sequence used by the second selection branch
+08611D7C,gHresvelgrBehaviorSequenceC,10,table,low,Hresvelgr_SelectNextBehavior,Behavior sequence used by the third selection branch
+08611D8C,gHresvelgrBehaviorSequenceD,20,table,low,Hresvelgr_SelectNextBehavior,Behavior sequence used by the fourth selection branch
+08611DAC,gHresvelgrPrimaryBehaviorHandlers,30,table,low,Hresvelgr_UpdatePrimaryBehavior,Hresvelgr callbacks indexed by behavior (primary)
+08611DDC,gHresvelgrSecondaryBehaviorHandlers,18,table,low,Hresvelgr_UpdateSecondaryBehavior,Hresvelgr callbacks indexed by behavior (secondary)
+08611DF4,gHresvelgrTriggerBehaviorHandlers,10,table,low,Hresvelgr_UpdateTriggerBehavior,Hresvelgr callbacks indexed by actionPhase (trigger)
+08611E04,gHresvelgrActiveModeHandlers,4,table,low,Hresvelgr_UpdateActiveMode,Hresvelgr callbacks indexed by actionIndex (active)
+08611E08,gHresvelgrSecondaryModeHandlers,4,table,low,Hresvelgr_UpdateSecondaryMode,Hresvelgr callbacks indexed by actionIndex (secondary)
+08611E0C,gHresvelgrTriggerModeHandlers,4,table,low,Hresvelgr_UpdateTriggerMode,Hresvelgr callbacks indexed by actionIndex (trigger)
+08611E10,gHresvelgrBehaviorModeHandlers,C,table,low,Hresvelgr_UpdateBehaviorMode,Hresvelgr callbacks indexed by actionMode
+08611E1C,gHresvelgrReactionHandlers,9C,table,low,Hresvelgr_ApplyRequestedAction,Hresvelgr reaction callbacks indexed by the requested animation
+08611EB8,gHresvelgrEffectVariantValues,40,table,low,EffectVariant_SetProperties,Value per effect variant index
+08611EF8,gHresvelgrEffectVariantKinds,40,table,low,EffectVariant_SetProperties,Property kind per effect variant index (switched on)
+08611F38,gHresvelgrMotionSequences,8,table,low,HresvelgrMotion_Create,Animation sequence per motion entry type
+08611F40,gHresvelgrMotionHandlers,8,table,low,Hresvelgr_UpdateEffects,Motion entry callbacks indexed by mode
+08611F48,gVanargandPrimaryStateHandlers,2C,table,low,Vanargand_DispatchPrimaryState,Vanargand callbacks indexed by actionPhase (primary)
+08611F74,gVanargandPairTransitions,28,table,low,VanargandPair_UpdatePairConditions,Pair transition rows of three bytes
+08611F9C,gVanargandSecondaryStateHandlers,4C,table,low,Vanargand_DispatchSecondaryState,Vanargand callbacks indexed by actionPhase (secondary)
+08611FE8,gVanargandSecondaryPhaseHandlers,1C,table,low,Vanargand_RunSecondaryPhaseCallback,Vanargand secondary phase callbacks indexed by actionPhase
+08612004,gVanargandInterruptibleModeHandlers,4,table,low,Vanargand_RunInterruptibleModeCallback,Vanargand interruptible callbacks indexed by actionIndex
+08612008,gVanargandSecondaryModeHandlers,8,table,low,Vanargand_RunSecondaryModeCallback,Vanargand secondary mode callbacks indexed by actionIndex

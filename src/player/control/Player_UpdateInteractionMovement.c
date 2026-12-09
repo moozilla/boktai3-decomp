@@ -19,7 +19,7 @@ void Player_AddControlFlags(struct Player *, u16);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-extern void *const gUnk_08610C0C[];
+extern void *const gPlayerInteractionMovementHandlers[];
 extern const s16 gUnk_086149C4[];
 union ProbePosition {
     struct SceneVec point;
@@ -90,7 +90,7 @@ void Player_UpdateInteractionMovement(struct Player *p)
             Player_UpdateCameraInput(p, p->tetherMode);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gUnk_08610C0C[p->tetherMode]);
+            Callback_InvokeActor(p, gPlayerInteractionMovementHandlers[p->tetherMode]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             else
@@ -137,7 +137,7 @@ void Player_UpdateInteractionMovement(struct Player *p)
             }
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gUnk_08610C0C[p->tetherMode]);
+            Callback_InvokeActor(p, gPlayerInteractionMovementHandlers[p->tetherMode]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:

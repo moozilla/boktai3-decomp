@@ -155,7 +155,7 @@ void PauseMenu_ClearItemSlot(struct SceneHudState *state, u32 value)
 
 // confidence=low: applies the selected storage item effects and clears its menu slot.
 
-extern void *const gUnk_08611BF0[];
+extern void *const gPauseMenuItemActionHandlers[];
 
 s32 Inventory_GetQuantityByStorage(u32, u32);
 
@@ -204,7 +204,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
                    item == 23 || item == 24)
             b <<= 1;
     }
-    sub_08249244(p, a, b, gUnk_08611BF0[gUnk_08E61280[item].actionKind]);
+    sub_08249244(p, a, b, gPauseMenuItemActionHandlers[gUnk_08E61280[item].actionKind]);
     if (item == 9) {
         Inventory_ClearItemOverrideFlag(slot);
         if (Inventory_GetQuantityByStorage(0, slot) == 9)

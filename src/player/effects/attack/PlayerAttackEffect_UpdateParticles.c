@@ -4,7 +4,7 @@
 // confidence=low: updates attack particles and advances their animation or lifetime.
 #include "scene/collision/contact_swarm.h"
 #include "player/effects/player_attack_particles.h"
-extern void (*const gUnk_08610E2C[])(u8 *);
+extern void (*const gPlayerAttackParticleHandlers[])(u8 *);
 extern const s16 gUnk_086149C4[];
 static inline s32 Divide4096(s32 x)
 {
@@ -108,7 +108,7 @@ void PlayerAttackEffect_UpdateParticles(struct AttackParticleEffect *p)
     struct ContactPosition *motion;
     struct DisplaySequenceSprite *sprite;
     u32 one;
-    Callback_InvokeActor(p, gUnk_08610E2C[p->element]);
+    Callback_InvokeActor(p, gPlayerAttackParticleHandlers[p->element]);
     p->previous = p->current;
     p->current = 0;
     i = 0;

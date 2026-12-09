@@ -258,7 +258,7 @@ void Player_SetSlotValueFromScript(void)
         if (Script_SeekToKeyword('t'))
             value = Script_GetValue();
         else
-            value = gUnk_08610E24[slot];
+            value = gPlayerScriptSlotValues[slot];
         if (gPlayers[0])
             Player_StartStatusTimer(gPlayers[0], slot, value);
         else

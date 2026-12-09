@@ -1,6 +1,6 @@
 #include "global.h"
 
-extern u32 gUnk_08611CC4[];
+extern u32 gSabataResetPhaseHandlers[];
 struct A {
     u8 f[0xa1];
     u8 a;
@@ -12,5 +12,5 @@ void Callback_InvokeActor(void *, u32);
 void Sabata_ResetAndRunPhaseCallback(struct A *p)
 {
     p->a = 0;
-    Callback_InvokeActor(p, gUnk_08611CC4[p->i]);
+    Callback_InvokeActor(p, gSabataResetPhaseHandlers[p->i]);
 }
