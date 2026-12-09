@@ -581,7 +581,6 @@ addr,name,size,kind,confidence,source,notes
 08603238,__kernel_tan_T,70,table,high,libm_k_tan.c,fdlibm k_tan.c polynomial coefficients T[]
 086032A8,__fdlib_version,24,table,high,disasm,fdlibm library version enum (fdlibm name); double constants follow
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
-086049B4,gPuzzleBlockTypeCallbacks,,table,high,puzzle_blocks.c,Callback per puzzle block type run in mode 3 (null for none)
 086049CE,gLightFixtureKeyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
 086049DA,gLightFixturePaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
 086049E0,gLightFixtureStateCallbacks,,table,high,light_fixtures.c,Callbacks indexed by light fixture state

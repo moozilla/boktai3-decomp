@@ -143,3 +143,4 @@ start,end,unit
 0824FCA4,0824FCBC,src/ui/dialogue/text_sequence.c
 0824FE28,0824FE34,src/effects/projectiles/projectile/scene_projectile_config.c
 0860499C,086049AC,src/effects/palette/palette_controller.c
+086049B4,086049C8,src/objects/puzzle_blocks.c
