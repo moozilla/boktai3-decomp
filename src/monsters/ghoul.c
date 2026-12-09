@@ -254,11 +254,31 @@ void Ghoul_ResumeDelayedChase(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gGhoulAltBehaviorHandlers[];
+static const u8 sSourceFileBokucomC[] = {
+    0x62, 0x6F, 0x6B, 0x75, 0x63, 0x6F, 0x6D, 0x2E, 0x63, 0,    0,    0,    0x2E, 0x2E, 0x2F, 0x73,
+    0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,
+    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69,
+    0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E,
+    0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x14, 0xB7, 3,    4,    0x2E, 0x2E, 0x2F, 0x73,
+    0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,
+    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69,
+    0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E,
+    0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65,
+    0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73,
+    0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,
+    0x76, 0x6F, 0x6E, 0x61, 0x63, 0x74, 0x2E, 0x63, 0,    0,    0,    0,    0x76, 0x6F, 0x6E, 0x66,
+    0x69, 0x6E, 0x64, 0x2E, 0x63, 0,    0,    0,    0x76, 0x6F, 0x6E, 0x74, 0x68, 0x6B, 0x2E, 0x63,
+    0,    0,    0,    0,    0x76, 0x6F, 0x6E, 0x63, 0x6F, 0x6D, 0x2E, 0x63, 0,    0,    0,    0,
+    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69,
+    0x6E, 0x2E, 0x68, 0};
+static void *sGhoulAltBehaviorHandlers[] = {
+    Ghoul_UpdateScriptedAction,
+    Ghoul_ResumeDelayedChase,
+};
 
 void Ghoul_SetBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gGhoulAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sGhoulAltBehaviorHandlers;
 }
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
@@ -365,11 +385,44 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
+static void *sGhoulActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    SceneActorReaction_UpdateRouteReturn,
+    Ghoul_UpdateProbeApproach,
+    SceneActorControl_RestartOrAdvance,
+    Ghoul_WaitForRouteResult,
+};
 
 void Ghoul_SetActionHandlers(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gGhoulActionHandlers;
+    actor->base.callbacks284 = sGhoulActionHandlers;
 }
 
 void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *);
@@ -407,11 +460,13 @@ void Ghoul_UpdateAimedDiscControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulBehaviorHandlers[];
+static void *sGhoulBehaviorHandlers[] = {
+    Ghoul_UpdateAimedDiscControl,
+};
 
 void Ghoul_SetSpecialHandlers(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gGhoulBehaviorHandlers;
+    actor->base.behaviorCallbacks = sGhoulBehaviorHandlers;
 }
 
 void Ghoul_EnterIdleControl(struct ChaseActor *actor)
@@ -548,8 +603,6 @@ void SceneActorMovement_ResolveRoutePosition(void *);
 
 // confidence=low: resets the ghoul route timers, positions, and response state before stepping animation.
 
-extern const u8 gSourceFileBokucomC[];
-
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
 void Ghoul_ResetRouteState(struct ChaseActor *actor)
@@ -562,7 +615,7 @@ void Ghoul_ResetRouteState(struct ChaseActor *actor)
     Memory_Clear(actor->group.destination, 8);
     Memory_Clear(&context->discTargets[1], 8);
     Memory_Clear(&context->discTargets[0], 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileBokucomC, 0x92);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, sSourceFileBokucomC, 0x92);
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
@@ -1002,11 +1055,27 @@ void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulReactionHandlers[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void *sGhoulReactionHandlers[] = {
+    SceneActorControl_AdvancePhase,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+    Ghoul_UpdateSpecialActionControl,
+    Ghoul_UpdateAnimationElevenControl,
+    Ghoul_UpdateAttackControl,
+};
 
 void Ghoul_SetBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gGhoulReactionHandlers;
+    actor->base.callbacks29C = sGhoulReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(void *);
