@@ -115,6 +115,7 @@ void SpriteEffect_UpdateFallingShard(struct SpriteEffectPool *manager, struct Sp
         Collider_Refresh(&effect->collider);
     }
 }
+static u8 sSpriteEffectBlinkPeriods[] = {8, 4, 2, 1};
 
 void SpriteEffect_UpdateBlinkAndExpire(struct SpriteEffectPool *owner, struct SpriteEffect *effect)
 {
@@ -126,7 +127,7 @@ void SpriteEffect_UpdateBlinkAndExpire(struct SpriteEffectPool *owner, struct Sp
         rate = 1;
     else
         rate = 0;
-    if (Mod(effect->timer, gSpriteEffectBlinkPeriods[rate]) == 0) {
+    if (Mod(effect->timer, sSpriteEffectBlinkPeriods[rate]) == 0) {
         if (p->flags & 1)
             p->flags &= ~1;
         else
@@ -235,6 +236,11 @@ s32 SpriteEffect_SpawnWithMotion(struct SpriteEffectSource *source,
     SpriteEffect_InitCollider(effect, damage, knockback, element, extra);
     return effect->slot;
 }
+static void *sSpriteEffectPoolHandlers[] = {
+    SceneSpriteBurst_Shutdown,
+    SpriteEffect_UpdateFallingShard,
+    SpriteEffect_UpdateBlinkAndExpire,
+};
 
 s32 SpriteEffectPool_Update(struct SpriteEffectPool *pool)
 {
@@ -244,7 +250,7 @@ s32 SpriteEffectPool_Update(struct SpriteEffectPool *pool)
         for (i = 0; i < 8; i++) {
             if (IsUsed(pool, i)) {
                 struct SpriteEffect *s = (void *)(i * sizeof(*slots) + (u32)slots);
-                sub_08249240(pool, s, gSpriteEffectPoolHandlers[s->active]);
+                sub_08249240(pool, s, sSpriteEffectPoolHandlers[s->active]);
             }
         }
     }
@@ -315,7 +321,8 @@ s32 SpriteEffectSet_UpdateAnimState(struct SceneActor14 *actor)
             Sound_PlaySong(0x1A8);
         if (actor->state == 1 && actor->counter > 0) {
             animation = manager->animation;
-            Anim_SetKeyframes(actor, animation, gSpriteEffectKeyframes[actor->base + actor->state], 2, 0);
+            Anim_SetKeyframes(actor, animation, gSpriteEffectKeyframes[actor->base + actor->state],
+                              2, 0);
             Anim_Step(actor, animation);
             return 0;
         }
