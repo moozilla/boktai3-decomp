@@ -214,11 +214,14 @@ export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, mo
   for (;;) {
     const left = budget - (p.frame - start);
     if (!p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
-    // Nothing to guard against yet: walk one chunk unguarded and look again
-    // (3452's trap shots start about 50 frames after Django's arrival).
+    // Nothing to guard against yet: walk unguarded until an enemy or a hazard
+    // appears (3452's trap shots start about 50 frames after Django's
+    // arrival), then guard. One walk, not chunks: a restarted walk loses the
+    // navigator's blocked-step detection and its input search (3498's step
+    // from (11,10) to (12,10) stalled for 3,600 frames in 12-frame chunks).
     if (!foes(p).length && !p.observe().hazards?.length) {
-      let n = 0;
-      const r = yield* move(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
+      const r = yield* move(box, { ...options, frames: left,
+        stopIf: () => options.stopIf?.() || foes(p).length > 0 || p.observe().hazards?.length > 0 });
       if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
       continue;
     }
@@ -728,7 +731,8 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         traps.delete(cross.cell);
       }
     }
-    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
+    // WALK_TRACE=scene: log the navigator's plans and steps there (diagnosis).
+    const walkOptions = () => ({ frames: 2400, ...(process.env.WALK_TRACE === String(scene) && { trace: e => log({ walk: e }) }), allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
       ...(traps.size ? { avoidCells: traps } : {}) });
     // Dangers with no enemy near: the trial was hurt by something the enemy
     // list does not hold (a popbud's or pollen flower's shots: no enemy

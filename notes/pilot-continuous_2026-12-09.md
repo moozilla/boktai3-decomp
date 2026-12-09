@@ -27,8 +27,18 @@ life accounting stored with each segment, any damage traced or declared.
   the chunked walk had spent 3483's one try mid-push), and `VIA=scene:box` names an exit
   (3489's fewest-hops CD23 lands in 3665 at entrance 9, which has no path to CD23). Runs:
   `VIA=3489:CD22` ping-ponged 3489/3498; adding `3498:CD23,3504:CD24`, 3498's CD23 walk ran
-  out of frames after the room was cleared (0 damage). A probe that cleared 3498 first
-  (clearRoom, 1,240 frames, 0 damage) then walked CD23 in 288 frames.
+  out of frames after the room was cleared (0 damage). Cause: `guardedNavigate`'s unguarded
+  walk ran in 12-frame chunks, and each restart lost the navigator's blocked-step detection
+  (3498's step (11,10) -> (12,10) stalled 3,600 frames). Now one walk that stops when an enemy
+  or hazard appears; with it 3498 -> 3504 crosses (k13 run, 0 damage).
+* **Blocker for 79: 3504's CD24 has no path.** 3504 grid from entrance 8 (CD22, cell 14,5):
+  Django stands on level 1; CD24 (cell 5,11) sits on a level 3 shelf (row 11, cells 5-8) with
+  level 2 between. The room has two `HitSwitch_UpdateStatic` switches, 3 hits each, at
+  (2944, 256, 2944) and (1920, 512, 3200); they probably raise the steps. Next: hit both with
+  the Earth lens as `earth-switches.mjs` does in 3413 (`p.lib.hitAt`, quickChange to lens 5),
+  then retry CD24. The alternative through 3489 CD23 lands in 3665 entrance 9 (cell 12,6),
+  from which only CD25 plans (and failed out of frames at its door cell, 9 damage from three
+  slimes and an Ivy); CD22 and CD23 have no path there.
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
