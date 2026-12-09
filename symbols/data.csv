@@ -361,3 +361,28 @@ addr,name,size,kind,confidence,source,notes
 0824FE44,MuspellHead_HitSparkVelocity,8,table,low,MuspellHead_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
 0824FE4C,Statue_HitSparkVelocity,8,table,low,Statue_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
 0824FE54,AxeArmor_HitSparkVelocity,8,table,low,AxeArmor_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE5C,AxeArmor_SpawnOffsets,20,table,high,AxeArmor_InitializeFromScript.c,Initializer of struct SpawnOffsets copied by AxeArmor_InitializeFromScript
+0824FE7C,VulcanCannon_HitSparkVelocity,8,table,low,VulcanCannon_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE84,GarmrStatue_HitSparkVelocity,8,table,low,GarmrStatue_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE8C,WindCannon_HitSparkVelocity,8,table,low,WindCannon_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE94,DragonPuppy_HitSparkVelocity,8,table,low,DragonPuppy_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FE9C,Screamer_HitSparkVelocity,8,table,low,Screamer_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FEA4,PoisonHand_HitSparkVelocity,8,table,low,PoisonHand_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FEAC,PlasmaCannon_HitSparkVelocity,8,table,low,PlasmaCannon_ApplyHitReaction.c,"Vector {32,32,32} used as spark velocity by the hit reaction"
+0824FEB4,CollectionMenu_Sequences,78,table,high,CollectionMenu_InitGraphics.c,"u32 sequence id per collection entry, copied by CollectionMenu_InitGraphics"
+0824FF2C,CollectionMenu_Palettes,6C,table,high,CollectionMenu_InitGraphics.c,"u32 palette per collection entry, copied by CollectionMenu_InitGraphics"
+0824FF98,ForgingBook_FrameTable,10,table,high,ForgingBook_Update.c,"Initializer of struct FrameTable {0x5E,0x72,0x5E,-1} copied by ForgingBook_Update"
+0824FFA8,Interrupts_DefaultHandlers,,table,high,interrupts_video.c,Thirteen interrupt handler pointers copied to RAM by InterruptsAndVideo_Initialize
+08602CA0,ScreenOrbit_Callbacks,,table,high,EffectQuad_UpdateEntries.c,Initializer of struct ScreenOrbitCallbacks (three callbacks) copied by EffectQuad_UpdateEntries
+08602CD0,llsf_struct,2C,table,high,librfu_rfu.c,librfu link-layer serial frame parameters (librfu name)
+08602CFC,str_checkMbootLL,C,table,high,librfu_rfu.c,"""RFU-MBOOT"": librfu multiboot check string (librfu name)"
+08602D08,Sio32ConnectionData,24,table,high,librfu_rfu.c,"""NINTENDOSio32ID_030820"": librfu SIO32 id handshake string (librfu name)"
+08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
+08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
+08602D98,atanhi,20,table,high,libm_s_atan.c,fdlibm s_atan.c atan(0.5..inf) high parts (fdlibm name)
+08602DB8,atanlo,20,table,high,libm_s_atan.c,fdlibm s_atan.c atan low parts (fdlibm name)
+08602DD8,aT,68,table,high,libm_s_atan.c,fdlibm s_atan.c polynomial coefficients (fdlibm name)
+08602E40,Libm_NameAcos,8,table,high,libm_w_acos.c,"""acos"": exception name set by the acos wrapper"
+08602E48,Libm_NameAsin,8,table,high,libm_w_asin.c,"""asin"": exception name set by the asin wrapper"
+08602E50,Libm_NameFmod,F8,table,high,libm_w_fmod.c,"""fmod"": exception name set by the fmod wrapper; libm constants follow"
+08602F48,__ieee754_fmod_Zero,10,table,high,libm_e_fmod.c,"fdlibm e_fmod.c Zero[] = {0.0, -0.0}"
