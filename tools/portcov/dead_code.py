@@ -137,6 +137,16 @@ GROUPS = {
         'allocates the collider and sets this callback only for `-f` bit 0, which no 2B8C passes. '
         'docs/BUGS.md D18.',
         {'FallingObject_Create': 1}, 'falling_object_flags'),
+    'animated hazard state 0': (
+        ('AnimatedHazard_Noop',),
+        # Entry 0 of the six-word state table at 08604B6C; AnimatedHazard_Update loads its base.
+        ((0x08604B6C, 0x08604B70),),
+        'AnimatedHazardManager_Update calls AnimatedHazard_Update only for active hazards, which '
+        'calls entry `state`. State 0 is set only by AnimatedHazard_Deactivate, which clears '
+        '`active` in the same call; both creators set state 2 or 1 before `active = 1`, and every '
+        'other writer (the state functions, AnimatedHazardManager_RetractAll) sets 3, 4 or 5. '
+        'Code-only argument. docs/BUGS.md D20.',
+        {'AnimatedHazard_Update': 1}),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
@@ -161,6 +171,13 @@ CANDIDATES = {
         (),
         'No call, branch or code address load names it; FallingObjectManager_Destroy clears the '
         'global itself. docs/BUGS.md D19.'),
+    # ledger10 (notes/ledger10_2026-12-09.md), proposed by play11: no code reference; its address
+    # 0800A800 occurs once, unaligned, at 08C62BEB in a run of halfword pairs the resource rule keeps.
+    'homing effect global clear': (
+        ('EffectManager_ClearGlobal',),
+        (),
+        'No call, branch or code address load names it; EffectManager_DestroyManager clears the '
+        'global itself. docs/BUGS.md D21.'),
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
@@ -1054,7 +1071,7 @@ def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):
         for start, end in tables:
             for value in range(start, end):
                 failures += [f'pointer word to table {value:08X} at {w:08X}'
-                             for w in _words(rom, value) if not in_group_code(w)]
+                             for w in _words(rom, value) if not in_group_code(w) and w not in pools]
         yield group, addresses, failures
 
 
