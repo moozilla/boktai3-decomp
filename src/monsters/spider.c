@@ -853,14 +853,14 @@ void Spider_TickActionTimer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605EE0[];
+extern void *gSpiderActionHandlers[];
 
-extern void *gUnk_08605F24[];
+extern void *gSpiderCallbacks294[];
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605EE0;
-    actor->base.callbacks294 = gUnk_08605F24;
+    actor->base.callbacks284 = gSpiderActionHandlers;
+    actor->base.callbacks294 = gSpiderCallbacks294;
 }
 
 struct Z {
@@ -1558,7 +1558,7 @@ void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
     q->point = (void *)(points + q->pointIndex);
 }
 
-extern const u16 gUnk_08605F30[];
+extern const u16 gSpiderAnimationEvents[];
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s)
 {
@@ -1566,7 +1566,7 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s)
         &((struct SceneActorAnimationSequenceDrawable *)s->base.drawable)->sequence;
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(s, 0x10000);
-        return gUnk_08605F30[sequence->index & 1];
+        return gSpiderAnimationEvents[sequence->index & 1];
     }
     return 0;
 }
@@ -1729,7 +1729,7 @@ u32 Spider_OnSecondaryUpdate(void *);
 
 s32 Spider_Destroy(struct ChaseActor *actor);
 
-extern const u8 gUnk_08605F34[];
+extern const u8 gSpiderScriptCommands[];
 
 static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *arg0)
 {
@@ -1748,7 +1748,7 @@ static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *arg
 static inline void Spider_InstallContact(struct ChaseActor *actor,
                                          struct SceneActorChaseGroup *group)
 {
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_08605F34);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gSpiderScriptCommands);
     group->common.gate.control = SceneActorReaction_ResumeEntryTarget;
     if (MonsterInit_GetPaletteOffset(actor) == 0)
         MonsterInit_WriteContactPredicate(&actor->base.contactQuery.predicate,

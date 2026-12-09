@@ -1,5 +1,5 @@
 #include "global.h"
-extern const u32 gUnk_08605F80[];
+extern const u32 gCentipedeVariantValues[];
 struct Q {
     u8 filler[8];
     u16 h8;
@@ -20,7 +20,7 @@ u32 Centipede_OnResolveVariantValue(struct R *s)
     if (q->hE == 0) {
         u32 c = 0x10000;
         s->flags |= c;
-        return gUnk_08605F80[q->h8 & 3];
+        return gCentipedeVariantValues[q->h8 & 3];
     }
     return 0;
 }

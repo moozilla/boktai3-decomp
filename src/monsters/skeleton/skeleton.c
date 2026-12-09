@@ -182,7 +182,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_086060B4;
+    actor->base.callbacks284 = gSkeletonActionHandlers;
 }
 
 s32 Skeleton_Update(struct Skeleton *actor)
@@ -288,7 +288,7 @@ static inline void SkeletonInit_ReadWidgetRelativePalette(struct DisplayKeyframe
 static inline void SkeletonInit_InstallContactDefaults(struct ChaseActor *instance)
 {
     instance->base.onContact = Skeleton_ReactToContact;
-    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gUnk_086060FC);
+    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gSkeletonScriptCommands);
     instance->base.sinkCallback = SceneActorReaction_SinkThenDefeat;
 }
 

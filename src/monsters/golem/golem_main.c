@@ -367,7 +367,7 @@ u8 Golem_InvokeEnabledBehavior(struct ChaseActor *actor)
     return r;
 }
 
-extern u16 gUnk_08606120[];
+extern u16 gGolemAnimationCodes[];
 
 u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 {
@@ -378,9 +378,9 @@ u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (sequence->index <= 7)
-            return gUnk_08606120[sequence->index];
+            return gGolemAnimationCodes[sequence->index];
         if ((u16)(sequence->index - 8) <= 7)
-            return gUnk_08606120[wrapped->index - 8];
+            return gGolemAnimationCodes[wrapped->index - 8];
     }
     return 0;
 }
@@ -1359,7 +1359,7 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
 
 /* SceneActorReaction_SlideBack: on entry plays sequence 8 facing the context direction (+0x691); slides along the dominant axis of that direction at the context speed (+0x682), decaying it by 0x10 per frame, and flags completion (+0x2B0) 12 frames after it stops (provisional name) */
 
-extern const u16 gUnk_08606130[];
+extern const u16 gGolemMirrorFlags[];
 
 void SceneActorReaction_SlideBack(struct ChaseActor *actor)
 {
@@ -1396,7 +1396,7 @@ void SceneActorReaction_SlideBack(struct ChaseActor *actor)
         variantReload = &directionVariant;
         {
             u32 mirrorValue = *mirrorPointer;
-            flags = gUnk_08606130[mirrorValue];
+            flags = gGolemMirrorFlags[mirrorValue];
             selection = 8;
             variant = *variantReload;
             flags |= mirrorValue;

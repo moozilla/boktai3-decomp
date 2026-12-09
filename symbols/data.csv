@@ -140,3 +140,48 @@ addr,name,size,kind,confidence,source,notes
 08605E78,gLunScriptCommands,1C,table,low,Lun_InstallRoutes,Lun actor script command handlers
 08605E94,gCrowActionHandlers,14,table,low,Crow_InitActionTable,Crow action callback table
 08605EA8,gCrowTimedActionDelays,10,table,low,Crow_GetTimedAction,"Delay per crow timed action (4, 6, 8, 10)"
+08605EB8,gCrowBehaviorHandlers,C,table,low,Crow_SetBehaviorTable,Crow behavior callback table
+08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers
+08605EE0,gSpiderActionHandlers,44,table,low,Spider_SetBehaviorTables,Spider action callback table (callbacks284)
+08605F24,gSpiderCallbacks294,C,table,low,Spider_SetBehaviorTables,Spider callback table stored at actor offset 0x294
+08605F30,gSpiderAnimationEvents,4,table,low,Spider_GetAnimationEvent,Animation event per sequence index parity
+08605F34,gSpiderScriptCommands,1C,table,low,Spider_InstallContact,Spider actor extra script command handlers (command table data pointer)
+08605F50,gCentipedeBodyActionHandlers,30,table,low,CentipedeBody_InitBehaviorTable,Centipede body action callback table
+08605F80,gCentipedeVariantValues,10,table,low,Centipede_OnResolveVariantValue,Value per centipede variant (low two bits)
+08605F90,gCentipedeBehaviorHandlers,4,table,low,Centipede_InitStateHandlers,Centipede behavior callback table
+08605F94,gVornAltBehaviorHandlers,8,table,low,Vorn_InitSpecialActionTable,Vorn alternate behavior callback table
+08605F9C,gVornActionHandlers,64,table,low,Vorn_InitAttackActionTable,Vorn action callback table
+08606000,gVornBehaviorHandlers,4,table,low,Vorn_InitReactionActionTable,Vorn behavior callback table
+08606004,gVornAnimationEvents,C,table,low,Vorn_GetAnimationEvent,Animation event per frame index
+08606010,gVornReactionHandlers,28,table,low,Vorn_InitActionTable,Vorn reaction callback table (callbacks29C)
+08606038,gVornScriptCommands,20,table,low,Vorn_Init,Vorn actor extra script command handlers (command table data pointer)
+08606058,gSceneActorReactionDefaultTileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for the default reaction
+08606078,gSceneActorReactionCategory7TileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for category 7 actors
+08606098,gSkeletonAltBehaviorHandlers,8,table,low,Skeleton_SetAttackControlTable,Skeleton alternate behavior callback table
+086060A0,gSkeletonBehaviorHandlers,14,table,low,Skeleton_SetReactionControlTable,Skeleton behavior callback table
+086060B4,gSkeletonActionHandlers,48,table,low,Skeleton_SetMovementControlPreset,Skeleton action callback table
+086060FC,gSkeletonScriptCommands,24,table,low,SkeletonInit_InstallContactDefaults,Skeleton actor extra script command handlers (adds commands 6-8)
+08606120,gGolemAnimationCodes,10,table,low,Skeleton_LookupAnimationEntry,Animation code per sequence index
+08606130,gGolemMirrorFlags,4,table,low,Golem_MirrorFlags,"Sprite flip flags per mirror value (0, 0x4)"
+08606134,gGolemAltBehaviorHandlers,8,table,low,Golem_InitActionHandlers,Golem alternate behavior callback table
+0860613C,gGolemBehaviorHandlers,28,table,low,Golem_InitSpecialActionHandlers,Golem behavior callback table
+08606164,gMummyAltBehaviorHandlers,8,table,low,Mummy_InitActionHandlers,Mummy alternate behavior callback table
+0860616C,gMummyActionHandlers,4C,table,low,Mummy_SetControlPreset,Mummy action callback table
+086061B8,gMummyAnimationStepOffsets,8,table,low,Mummy_GetAnimationStepOffset,Step offset per animation mode
+086061C0,gMummyEffectPatternArguments,4,table,low,Mummy_UpdateTemporaryFlagTimer,Effect pattern argument per emitter index
+086061C4,gMummyEffectFourOffsetsX,8,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the four-emitter pattern
+086061CC,gMummyEffectFourOffsetsZ,8,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the four-emitter pattern
+086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
+086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
+086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
+086061E4,gDogItemDropFrames,20,table,low,Dog_UpdateItemDrop,Frame per alternate flag and sequence index
+08606204,gDogAltBehaviorHandlers,8,table,low,Dog_SetPrimaryBehaviorPreset,Dog alternate behavior callback table
+0860620C,gDogBehaviorHandlers,8,table,low,Dog_SetSecondaryBehaviorPreset,Dog behavior callback table
+08606214,gDogActionHandlers,50,table,low,Dog_SetControlPreset,Dog action callback table
+08606264,gMimicActionHandlers,48,table,low,Mimic_InitBehaviorTable,Mimic action callback table
+086062AC,gMimicAltBehaviorHandlers,4,table,low,Mimic_InitActionTable,Mimic alternate behavior callback table
+086062B0,gOctopusCaptureOffsets,50,table,low,Octopus_UpdateCaptureAttack,Captured target offset per flip and animation index
+08606300,gOctopusThrowOffsets,20,table,low,Octopus_ThrowCapturedTarget,Thrown target offset per flip and index
+08606320,gOctopusBehaviorHandlers,18,table,low,Octopus_InitControlPresets,Octopus behavior callback table
+08606338,gOctopusActionHandlers,14,table,low,Octopus_InitControlPresets,Octopus action callback table
+0860634C,gOctopusCallbacks294,10,table,low,Octopus_InitControlPresets,Octopus callback table stored at actor offset 0x294

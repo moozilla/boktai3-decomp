@@ -955,13 +955,9 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
         Callback_InvokeActor(actor, group->fallback);
 }
 
-#define gSceneActorReactionCategory7TileParameters gUnk_08606078
+extern const u16 gSceneActorReactionCategory7TileParameters[2][8];
 
-#define gSceneActorReactionDefaultTileParameters gUnk_08606058
-
-extern const u16 gUnk_08606078[2][8];
-
-extern const u16 gUnk_08606058[2][8];
+extern const u16 gSceneActorReactionDefaultTileParameters[2][8];
 
 u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor)
 {
@@ -1000,7 +996,6 @@ s32 SceneActorTerrain_FindOpenNeighborDirection(struct ChaseActor *actor, s32 an
     }
     return -1;
 }
-
 
 static inline s32 NextValue(void)
 {

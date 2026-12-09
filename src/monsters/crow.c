@@ -1263,11 +1263,11 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     }
 }
 
-extern u8 gUnk_08605EB8[];
+extern u8 gCrowBehaviorHandlers[];
 
 void Crow_SetBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605EB8;
+    actor->base.behaviorCallbacks = gCrowBehaviorHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -1347,7 +1347,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_08605EC4[];
+extern SceneActorCommandHandler const gCrowScriptCommands[];
 
 extern SceneActorCommandHandler const gUnk_086108B0[];
 
@@ -1440,7 +1440,7 @@ static inline void Crow_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Crow_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_08605EC4);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gCrowScriptCommands);
     actor->base.routeReset = Crow_ResetGroundState;
     actor->base.reactionGate = Crow_BeginReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,

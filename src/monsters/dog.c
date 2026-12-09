@@ -300,7 +300,7 @@ void Dog_OnClearActivityFlag(struct ChaseActor *actor)
 
 extern const s16 gUnk_086149C4[];
 
-extern const u16 gUnk_086061E4[][8];
+extern const u16 gDogItemDropFrames[][8];
 
 void SpriteEffectController_Create(void *, const void *, s32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, s32, s32, s32, s32, s32, s32);
@@ -356,7 +356,7 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
                 }
             }
         }
-        return gUnk_086061E4[alternate][sequence->index & 7];
+        return gDogItemDropFrames[alternate][sequence->index & 7];
     }
     return 0;
 }
@@ -2097,11 +2097,11 @@ void Dog_UpdateDelayedPursuit(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08606204[];
+extern void *gDogAltBehaviorHandlers[];
 
 void Dog_SetPrimaryBehaviorPreset(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08606204;
+    actor->base.alternateBehaviorCallbacks = gDogAltBehaviorHandlers;
 }
 
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor);
@@ -2203,11 +2203,11 @@ void Dog_UpdateTrailAttack(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_0860620C[];
+extern void *gDogBehaviorHandlers[];
 
 void Dog_SetSecondaryBehaviorPreset(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_0860620C;
+    actor->base.behaviorCallbacks = gDogBehaviorHandlers;
 }
 
 // confidence=low: tracks player zero and switches from the chase animation to a bite in range.
@@ -2438,11 +2438,11 @@ void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern void *gUnk_08606214[];
+extern void *gDogActionHandlers[];
 
 void Dog_SetControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08606214;
+    actor->base.callbacks284 = gDogActionHandlers;
 }
 
 s32 Dog_PrepareFrame(void *p);

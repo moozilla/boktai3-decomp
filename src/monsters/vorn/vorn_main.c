@@ -109,11 +109,11 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u32 gUnk_08605F94[];
+extern const u32 gVornAltBehaviorHandlers[];
 
 void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08605F94;
+    actor->base.alternateBehaviorCallbacks = (void **)gVornAltBehaviorHandlers;
 }
 
 // confidence=low: repeats delayed animations before dispatching a context script.
@@ -493,11 +493,11 @@ void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u32 gUnk_08605F9C[];
+extern const u32 gVornActionHandlers[];
 
 void Vorn_InitAttackActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08605F9C;
+    actor->base.callbacks284 = (void **)gVornActionHandlers;
 }
 
 void SceneActor_UpdateTargetedAttack(struct ChaseActor *);
@@ -528,11 +528,11 @@ void SceneActorPhase_UpdateCooldown(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u32 gUnk_08606000[];
+extern const u32 gVornBehaviorHandlers[];
 
 void Vorn_InitReactionActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = (void **)gUnk_08606000;
+    actor->base.behaviorCallbacks = (void **)gVornBehaviorHandlers;
 }
 
 void Vorn_UpdateScriptedAnimation(struct ChaseActor *);
@@ -1316,7 +1316,7 @@ void Vorn_InitActorProfile(struct ChaseActor *p)
     p->base.profileId = SceneActorProfiles_FindOrAdd(0x19, 0);
 }
 
-extern const u16 gUnk_08606004[];
+extern const u16 gVornAnimationEvents[];
 
 u16 Vorn_GetAnimationEvent(void *object)
 {
@@ -1329,7 +1329,7 @@ u16 Vorn_GetAnimationEvent(void *object)
     } else {
         u32 m = 0x10000;
         actor->statusFlags |= m;
-        r = gUnk_08606004[anim->frameIndex];
+        r = gVornAnimationEvents[anim->frameIndex];
     }
     return r;
 }
@@ -2509,11 +2509,11 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
     }
 }
 
-extern const u32 gUnk_08606010[];
+extern const u32 gVornReactionHandlers[];
 
 void Vorn_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = (void **)gUnk_08606010;
+    actor->base.callbacks29C = (void **)gVornReactionHandlers;
 }
 
 s32 Vorn_UpdateBehavior(void *);
@@ -2590,7 +2590,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor);
 
 void SceneActorPlacement_ResetStateThree(void);
 
-extern const u8 gUnk_08606038[];
+extern const u8 gVornScriptCommands[];
 
 static inline void VornInit_BeginBehavior(struct ChaseActor *actor, u32 behavior)
 {
@@ -2856,7 +2856,7 @@ s32 Vorn_Init(void *object)
     MonsterInit_SetRouteReset(actor, SceneActor_ResetContextAnimation);
     MonsterInit_SetReactionGate(actor, Vorn_SelectReactionControl);
     MonsterInit_SetContactCallback(actor, Vorn_SelectHitRecovery);
-    VornInit_SetReactionTable(actor, gUnk_08606038);
+    VornInit_SetReactionTable(actor, gVornScriptCommands);
     group->contactControl = Vorn_UpdateKnockbackRecovery;
     group->animationEndControl = SceneActorReaction_ResumeOrRunScript;
     group->responseCallback = Vorn_OnAnimationCleanup;
