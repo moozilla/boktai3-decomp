@@ -35,7 +35,6 @@ start,end,unit
 086058C8,086058D0,src/ui/modifier_menu/ModifierMenu_UpdateDescription.c
 08605C18,08605C20,src/scene/actor/registry/SceneActorRegistry_AdvanceInactiveActors.c
 08605C20,08605C28,src/scene/actor/behavior/SceneActorBehavior_TickDrawableBlink.c
-08610814,0861081C,src/scene/actor/placement/SceneActorRoute_AdvanceActorPoint.c
 0861404C,08614054,src/ui/books/forging_book/CollectionBook_GetPageEntryCount.c
 0861410C,08614114,src/engine/video/anim_sprite.c
 086149BC,086149C4,src/engine/video/anim/Sprite_BlinkUntilExpired.c
@@ -262,7 +261,7 @@ start,end,unit
 086107B4,086107C8,src/effects/sun_discs/EffectPool_UpdateSlots.c
 086107C8,086107D8,src/effects/bursts/linked_effect/ActorEffect_UpdatePool.c
 086107D8,086107E8,src/effects/projectiles/pursuing_actor.c
-0861081C,086108B0,src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c
+08610814,086108B0,src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c
 086108F8,08610918,src/player/core/player_core.c
 08610940,08610964,src/player/appearance/player_visuals.c
 08610980,08610B50,src/player/movement/ActorVariant_GetTableValue.c

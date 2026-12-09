@@ -34,4 +34,6 @@ struct SceneActorRouteContext {
     u8 unknown62C[0x68];
     struct ContactPosition destination;
 };
+/* Route mode -> kind, read by SceneActorRoute_AdvanceActorPoint (scene_actor_behavior .data). */
+extern u8 gSceneActorRouteModeKinds[];
 #endif
