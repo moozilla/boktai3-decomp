@@ -134,3 +134,4 @@ start,end,unit
 086140CC,086140EC,src/engine/video/background_layers.c
 0861418C,086141BC,src/script/script_virtual_machine.c
 0824EF10,0824EFDC,src/monsters/armor/ActorController_UpdateAnimation.c
+0824F014,0824F0CC,src/monsters/armor/armor_behavior.c

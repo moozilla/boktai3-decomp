@@ -403,11 +403,17 @@ void Armor_UpdateAction48Completion(struct ArmorActionController *p)
     }
 }
 
-extern const u32 gArmorBehaviorCallbacks[];
+static const u32 sArmorBehaviorCallbacks[] = {
+    0x81852E9, 0x81852E9, 0x818549D, 0x81854DD, 0x8185561, 0x81856D9, 0x8185701, 0x81857E1,
+    0x818591D, 0x8185859, 0x81859A5, 0x81859E9, 0x8185AA9, 0x8185AE5, 0x8185B25, 0x8185B5D,
+    0x8185B95, 0x8185BCD, 0x8185D7D, 0x81854AD, 0x81854CD, 0x8185A11, 0x818561D, 0x8185E31,
+    0x8185F39, 0x8185F45, 0x8185F51, 0x818639D, 0x81863D1, 0x818646D, 0x8186489, 0x81864C5,
+    0x8186405, 0x81854BD, 0x8186439, 0x8186569, 0x8186619, 0x81869D9, 0x8185F61, 0x81869E5,
+    0x8185DE1, 0x81869F1, 0x8186AE5, 0x8186B35, 0x8186BB1, 0x8186BBD};
 
 void Armor_DispatchBehaviorUpdate(struct S *p)
 {
-    Callback_InvokeActor(p, gArmorBehaviorCallbacks[p->b3c]);
+    Callback_InvokeActor(p, sArmorBehaviorCallbacks[p->b3c]);
     switch (p->b3c) {
         case 0x20:
         case 0x1b:

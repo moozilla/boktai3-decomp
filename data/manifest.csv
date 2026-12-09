@@ -36,7 +36,7 @@ res_t98F5,08A2D944,08BDDE08,resource_archive,build/res/t98F5/index.txt,"Resource
 res_tCB05,08BDDE08,08D530DC,resource_archive,build/res/tCB05/index.txt,"Resource archive tCB05 (ROM-derived entries, extracted on demand; entries may change size)"
 res_t9B1B,08D530DC,08D5A85C,resource_archive,build/res/t9B1B/index.txt,"Resource archive t9B1B (ROM-derived entries, extracted on demand; entries may change size)"
 callbacks_0824DF8C,0824DF8C,0824DF98,callback_array,data/code_callbacks/0824DF8C_roaming_object.csv,"Thumb callback table (3 entries) read by roaming_object"
-callbacks_0824F014,0824F014,0824F10C,callback_array,data/code_callbacks/0824F014_armor_behavior.csv,"Thumb callback table (62 entries) read by armor_behavior, Armor_DispatchTypeUpdate"
+callbacks_0824F0CC,0824F0CC,0824F10C,callback_array,data/code_callbacks/0824F0CC_armor_behavior.csv,"Thumb callback table (16 entries) read by armor_behavior, Armor_DispatchTypeUpdate"
 callbacks_0824F158,0824F158,0824F174,callback_array,data/code_callbacks/0824F158_armor_update_part.csv,"Thumb callback table (7 entries) read by Armor_UpdatePart"
 callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
 callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
