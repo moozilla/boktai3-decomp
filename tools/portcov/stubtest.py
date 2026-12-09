@@ -300,7 +300,21 @@ def observer_of(recipe_id):
     return rebuild.CONFORMANCE[field] if field else None
 
 
+_observe_locks = {}
+
+
 def observe(recipe_id, stub=None, timeout=None):
+    """observe_once, with the unstubbed baseline run once per recipe however many pairs
+    ask for it at the same time (they would share its output folder)."""
+    if stub is not None:
+        return observe_once(recipe_id, stub, timeout)
+    with _recipes_lock:
+        lock = _observe_locks.setdefault(recipe_id, threading.Lock())
+    with lock:
+        return observe_once(recipe_id, None, timeout)
+
+
+def observe_once(recipe_id, stub=None, timeout=None):
     """Run the recipe's `*V1` observer (tools/portcov/conformance/) on the stub build, stub
     armed through stub_preload.mjs. 'pass', 'failed: REASON' or 'timeout'. The ROM side is
     cached (romcache.mjs); the unstubbed result is kept per stub build."""
