@@ -225,3 +225,4 @@ start,end,unit
 086055E4,086056D0,src/ui/dialogue/text_interpreter/Text_DecodeGlyphEscape.c
 086056D8,086056EC,src/ui/dialogue/dialogue_transition.c
 08605770,08605780,src/link/wireless/status_menu.c
+08605780,086057A0,src/link/wireless/packet_exchange/WirelessPeerMenu_Update.c

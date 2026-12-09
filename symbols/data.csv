@@ -50,7 +50,6 @@ addr,name,size,kind,confidence,source,notes
 086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
 086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
 086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation
-08605780,gWirelessPeerMenuStateHandlers,20,table,low,WirelessPeerMenu_Update,Wireless peer menu callbacks indexed by state
 086057A0,gWirelessTradeMenuStateHandlers,3C,table,low,WirelessTradeMenu_Update,Wireless trade menu callbacks indexed by state
 086057DC,gWirelessGameItemStateHandlers,20,table,low,WirelessGameItems_Update,Wireless game item callbacks indexed by item state
 086057FC,gWirelessGameDisplayStateHandlers,18,table,low,WirelessGameDisplay_Update,Wireless game display callbacks indexed by state
