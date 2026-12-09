@@ -152,3 +152,4 @@ start,end,unit
 08605B6C,08605B78,src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c
 08605B78,08605B84,src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c
 08605C28,08605C3C,src/scene/actor/control/SceneActorControl_SetDefaultPreset.c
+08606098,086060A0,src/monsters/skeleton/skeleton_rise.c

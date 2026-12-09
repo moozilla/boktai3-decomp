@@ -68,7 +68,7 @@ callbacks_08605EE0,08605EE0,08605F30,callback_array,data/code_callbacks/08605EE0
 callbacks_08605F50,08605F50,08605F80,callback_array,data/code_callbacks/08605F50_centipede_body_init_behavior_table.csv,"Thumb callback table (12 entries) read by CentipedeBody_InitBehaviorTable"
 callbacks_08605F90,08605F90,08606004,callback_array,data/code_callbacks/08605F90_centipede_init_state_handlers.csv,"Thumb callback table (29 entries) read by Centipede_InitStateHandlers, vorn_main"
 callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010_vorn_main.csv,"Thumb callback table (10 entries) read by vorn_main"
-callbacks_08606098,08606098,086060FC,callback_array,data/code_callbacks/08606098_skeleton_rise.csv,"Thumb callback table (25 entries) read by skeleton_rise, scene_actor_approach, skeleton"
+callbacks_086060A0,086060A0,086060FC,callback_array,data/code_callbacks/086060A0_skeleton_rise.csv,"Thumb callback table (23 entries) read by skeleton_rise, scene_actor_approach, skeleton"
 callbacks_08606134,08606134,086061B8,callback_array,data/code_callbacks/08606134_golem_2.csv,"Thumb callback table (33 entries) read by golem_2, golem_main_2, mummy_entry"
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
 callbacks_08606204,08606204,086062B0,callback_array,data/code_callbacks/08606204_dog.csv,"Thumb callback table (43 entries) read by dog, mimic"
