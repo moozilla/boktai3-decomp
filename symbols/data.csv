@@ -103,8 +103,6 @@ addr,name,size,kind,confidence,source,notes
 086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
 086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
 086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
-08606264,gMimicActionHandlers,48,table,low,Mimic_InitBehaviorTable,Mimic action callback table
-086062AC,gMimicAltBehaviorHandlers,4,table,low,Mimic_InitActionTable,Mimic alternate behavior callback table
 086062B0,gOctopusCaptureOffsets,50,table,low,Octopus_UpdateCaptureAttack,Captured target offset per flip and animation index
 08606300,gOctopusThrowOffsets,20,table,low,Octopus_ThrowCapturedTarget,Thrown target offset per flip and index
 08606320,gOctopusBehaviorHandlers,18,table,low,Octopus_InitControlPresets,Octopus behavior callback table

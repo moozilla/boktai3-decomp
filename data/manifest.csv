@@ -64,7 +64,6 @@ callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010
 callbacks_086060B4,086060B4,086060FC,callback_array,data/code_callbacks/086060B4_skeleton_rise.csv,"Thumb callback table (18 entries) read by skeleton_rise, scene_actor_approach, skeleton"
 callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164_golem_2.csv,"Thumb callback table (21 entries) read by golem_2, golem_main_2, mummy_entry"
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
-callbacks_08606264,08606264,086062B0,callback_array,data/code_callbacks/08606264_dog.csv,"Thumb callback table (19 entries) read by dog, mimic"
 callbacks_08606320,08606320,0860635C,callback_array,data/code_callbacks/08606320_octopus.csv,"Thumb callback table (15 entries) read by octopus"
 callbacks_086063D4,086063D4,08606400,callback_array,data/code_callbacks/086063D4_ivy.csv,"Thumb callback table (11 entries) read by ivy"
 callbacks_08606434,08606434,08606458,callback_array,data/code_callbacks/08606434_ivy_child.csv,"Thumb callback table (9 entries) read by ivy_child, Sword_UpdateComponents, axe"
