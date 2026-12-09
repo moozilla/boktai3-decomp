@@ -1,8 +1,39 @@
 #include "global.h"
-static u32 sSabataStateDispatch[] = {0,         0x817D5E5, 0x817D7AD, 0x817DA1D, 0x817E6E1,
-                                     0x817EA71, 0x817EB35, 0x817EBB5, 0x817EF6D, 0x817DDC9,
-                                     0x817DF75, 0x817E379, 0x817E041, 0x817E5B1, 0x817F331,
-                                     0x817F0AD, 0x817F21D};
+void ActorAnimation_UpdateDirectional(void *);
+void Sabata_UpdateRepeatedShot(void *);
+void Sabata_UpdatePursuitSpin(void *, s32 elapsed);
+void Sabata_UpdateLungeApproach(void *);
+void Sabata_UpdateTimedAnimation(void *, s32 tick);
+void Sabata_UpdateTimedResponse(void *, s32 tick);
+void Sabata_UpdateSummonSpinSequence(void *);
+void Sabata_UpdateDelayedFinish(void *);
+void Sabata_UpdateImpactSlide(void *);
+void ActorEffect_UpdateTimedSequence(void *);
+void Sabata_UpdateHitJitter(void *);
+void Sabata_UpdateKnockbackLanding(void *, s32 elapsed);
+void Sabata_UpdateRemovalSequence(void *);
+void Sabata_UpdateTurnToAlternateDirection(void *);
+void Sabata_UpdateChargePaletteSequence(void *);
+void Sabata_UpdateSongStopTransition(void *);
+static void *sSabataStateDispatch[] = {
+    NULL,
+    ActorAnimation_UpdateDirectional,
+    Sabata_UpdateRepeatedShot,
+    Sabata_UpdatePursuitSpin,
+    Sabata_UpdateLungeApproach,
+    Sabata_UpdateTimedAnimation,
+    Sabata_UpdateTimedResponse,
+    Sabata_UpdateSummonSpinSequence,
+    Sabata_UpdateDelayedFinish,
+    Sabata_UpdateImpactSlide,
+    ActorEffect_UpdateTimedSequence,
+    Sabata_UpdateHitJitter,
+    Sabata_UpdateKnockbackLanding,
+    Sabata_UpdateRemovalSequence,
+    Sabata_UpdateTurnToAlternateDirection,
+    Sabata_UpdateChargePaletteSequence,
+    Sabata_UpdateSongStopTransition,
+};
 struct T {
     u8 p0[0x90];
     u32 w90;
@@ -16,14 +47,14 @@ struct T {
     u8 p4[0xb1 - 0xac];
     u8 bb1;
     u8 p5[0x100 - 0xb2];
-    u32 w100;
+    void *w100;
 };
 u32 Sabata_InitStateDispatch(struct T *p)
 {
     if ((u8)(p->baa - 1) > 0x10)
         return 0;
     {
-        u32 v = sSabataStateDispatch[p->baa];
+        void *v = sSabataStateDispatch[p->baa];
         p->bab = p->baa;
         p->w100 = v;
         p->w90 = 0;
