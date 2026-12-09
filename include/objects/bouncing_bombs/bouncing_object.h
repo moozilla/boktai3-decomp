@@ -100,7 +100,6 @@ static inline u32 BouncingBomb_StepSequence(struct BouncingObject *object,
     }
     return ended;
 }
-extern const u8 gBouncingObjectBlinkDelays[4];
 typedef void (*BouncingObjectCallback)(struct BouncingPool *, struct BouncingObject *);
 extern BouncingObjectCallback const gBouncingObjectStateCallbacks[3];
 extern u32 gPlayerSlotStatus[4];

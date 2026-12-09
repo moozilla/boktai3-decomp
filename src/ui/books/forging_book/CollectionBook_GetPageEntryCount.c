@@ -1,8 +1,8 @@
 #include "global.h"
 #include "ui/books/collection_book.h"
-extern const u32 gCollectionBookPageEntryCounts[];
+static const u32 sCollectionBookPageEntryCounts[] = {0xA, 0x1};
 
 u32 CollectionBook_GetPageEntryCount(u32 page)
 {
-    return gCollectionBookPageEntryCounts[page];
+    return sCollectionBookPageEntryCounts[page];
 }

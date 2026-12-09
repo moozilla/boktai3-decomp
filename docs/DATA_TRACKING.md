@@ -165,6 +165,25 @@ names `TextState_ProcessTag` compares, small constant arrays) can move into the 
 units that use them, as `const` arrays in C, and be checked like code. This is
 exactly what objdiff calls a unit's `.rodata`.
 
+**How a unit owns its `.rodata` (2026-12-09).** List the range in
+`symbols/c_rodata.csv` (`start,end,unit`) and define the data in the unit as ordinary C
+(a `const` array, or a local initializer such as `s32 t[40] = {...}`, which agbcc
+places in `.rodata`). `tools/symbolize.py` wraps the range in `@ c_rodata` markers in
+`gen/data.s` (the pure-asm `asm/rom.s` build keeps the bytes); `tools/build.py` drops
+the block, assembles the data between owned ranges as small `.rodata` objects and
+links code, then every listed unit's and piece's `.rodata` in ROM order, then the data
+region. `tools/check.py UNIT` links the unit's `.rodata` at the listed address and
+prints a second verdict (`.rodata: MATCH`; up to three bytes of zero tail padding in
+the range are accepted). A unit's owned ranges must be contiguous; they need not follow
+code order (the 0860xxxx tables sit after the songs). Each `.rodata` input starts at
+its ROM address's alignment. The shift test's gap is a `.rodata` object at the start
+of the data region, so C-owned ranges shift with the rest. String literals work:
+agbcc emits a function's literals in order of use, each 4-aligned. A literal two units
+share in the ROM (one copy) means they were one source file: merge them first
+(`tools/merge_unit.py`). `build.py` aliases `NAME__addr` to functions only, so file-static data in two units does not collide. Other units' `.rodata` (the library units
+that emit a literal there today) is still not linked. `tools/data_roundtrip.py` credits
+the listed ranges (tool `c`).
+
 ## 3. Current numbers
 
 From `python3 tools/progress.py` / `python3 tools/romdata.py` (ROM-free, in
@@ -240,7 +259,9 @@ changing a codec, then regenerate PROGRESS.
 | `map` | 287 `MP` maps (252 LZ77) | JSON layers (unblocked grids), metatiles (tile, flips, bank) + PNG own tiles |
 | `terrain` | 528 `HP` entries (LZ77) | JSON grid cells, boxes, paths, nav meshes |
 | `sprite` | 46 `CB05` packages | JSON frames, animations, parts, keys + PNG tile sheet |
-| `m4a` | 415 PCM and 16 wave samples, 81 voicegroups, the song table | WAV + JSON header; JSON voices (pret field names); CSV song table |
+| `m4a` | 417 PCM samples (2 no voice uses) with their `.align 2` padding, 32 wave samples, all 6,659 voices (every voicegroup), 9 keysplit tables, the 32-entry player table, the song table | WAV + JSON header; JSON voices (pret field names); JSON key-to-voice lists; JSON players; CSV song table |
+| `tables` | `TilemapPanel_Initialize`'s two layouts (screen pages, `TerrainColumn` cells, tiles), the 104 monster book display entries | JSON grids with named bit fields; PNG tiles; JSON `PaletteDisplayEntry` rows |
+| `datafmt/m4a_songs` | song headers and the 5,525 track streams | MPlayDef-style text (`build/sound/songs.s`), emitted by the build (2026-12-09) |
 
 ### Categories and units
 

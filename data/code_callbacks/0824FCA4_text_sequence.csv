@@ -1,0 +1,7 @@
+index,callback,name
+0,081D70DD,TextSequence_UpdateFadeIn
+1,081D71A1,TextSequence_UpdateHold
+2,081D71CD,TextSequence_UpdateFadeOut
+3,081D7241,TextSequence_UpdateHiddenWait
+4,081D7291,TextSequence_OnDestroy
+5,00000000,

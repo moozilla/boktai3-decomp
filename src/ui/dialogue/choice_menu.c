@@ -195,8 +195,6 @@ void ChoiceMenu_PrintText(struct ChoiceMenu *s)
     MessageWindow_ShowMessage(s->stringBase);
 }
 
-extern const u8 gChoiceMenuTagAlter[], gChoiceMenuTagExtend[], gChoiceMenuTagVar[], gChoiceMenuTagAlterEnd[];
-
 s32 Text_ComparePrefix(const u8 *, const u8 *, s32);
 
 s32 Text_ParseDecimal(const u8 *, s32);
@@ -212,7 +210,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
     u8 *cursor = text;
     s32 width;
     if (*text != '/') {
-        if (!Text_ComparePrefix(text, gChoiceMenuTagAlter, 5)) {
+        if (!Text_ComparePrefix(text, "ALTER", 5)) {
             {
                 s32 found = 0, length = 0;
                 while (*cursor != '>') {
@@ -237,7 +235,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->choices[p->count].y = (p->top << 3) + (p->rows << 4);
             p->choices[p->count].row = p->rows;
             p->width = 0;
-        } else if (!Text_ComparePrefix(text, gChoiceMenuTagExtend, 6)) {
+        } else if (!Text_ComparePrefix(text, "EXTEND", 6)) {
             s32 value;
             {
                 s32 found = 0, length = 0;
@@ -262,7 +260,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->width += width;
             p->textX += width;
             cursor = Text_FindChar(cursor, '>');
-        } else if (!Text_ComparePrefix(text, gChoiceMenuTagVar, 3)) {
+        } else if (!Text_ComparePrefix(text, "VAR", 3)) {
             s32 value;
             {
                 s32 found = 0, length = 0;
@@ -291,7 +289,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             text = Text_FindChar(text, '>');
             return text;
         }
-    } else if (!Text_ComparePrefix(text, gChoiceMenuTagAlterEnd, 6)) {
+    } else if (!Text_ComparePrefix(text, "/ALTER", 6)) {
         cursor = Text_FindChar(text, '>');
         if (p->explicitWidth)
             p->choices[p->count].width = p->explicitWidth;

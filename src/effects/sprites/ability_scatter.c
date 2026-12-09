@@ -26,26 +26,26 @@ void SpriteEffect_HideWithScatterBurst(struct BurstEntry *actor)
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
-                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
-                                      0);
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0,
+                                      0, 0, 0, SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME,
+                                      0, 0, 1, 0);
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
-                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
-                                      0);
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0,
+                                      0, 0, 0, SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME,
+                                      0, 0, 1, 0);
         pos = actor->position;
         pos.x += ((RAND() & 15) - 7) << 12;
         pos.z += ((RAND() & 15) - 7) << 12;
-        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0, 0, 0, 0,
-                                      SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME, 0, 0, 1,
-                                      0);
+        SpriteEffect_CreateAtPosition(&pos, 0, 0, SCATTER_TRAIL_GRAPHICS, SCATTER_TRAIL_SEQUENCE, 0,
+                                      0, 0, 0, SCATTER_TRAIL_PALETTE_BANK, SCATTER_TRAIL_LIFETIME,
+                                      0, 0, 1, 0);
         Sound_PlaySong(0x195);
     }
 }
 
-extern const u8 gAbilityScatterTimers[];
+static const u8 sAbilityScatterTimers[] = {0, 8, 4, 2};
 
 void Collider_SetFixedPositionWithYOffset(void *, struct BurstPos *, s32);
 
@@ -73,7 +73,7 @@ void AbilityScatter_TickActive(struct BurstEntry *p)
             goto skip;
         Anim_SetSequence(&p->anim, p->data, 7, (u8)p->value, 0);
         p->value ^= 1;
-        p->timer = gAbilityScatterTimers[level];
+        p->timer = sAbilityScatterTimers[level];
     }
 skip: {
     struct BurstPos *pos = &p->position;

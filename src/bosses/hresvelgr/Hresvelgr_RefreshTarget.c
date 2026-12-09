@@ -5,7 +5,7 @@
 struct HresvelgrAngles {
     s32 a[2];
 };
-extern const struct HresvelgrAngles gHresvelgrTargetAngles;
+static const struct HresvelgrAngles sTargetAngles = {{0x80, 0xC0}};
 extern const s16 gSineTable[];
 u16 Sqrt(u32);
 static inline void Polar(struct SceneVec *out, s32 angle, s32 radius)
@@ -28,7 +28,7 @@ static inline void Subtract(struct SceneVec *a, struct SceneVec *b)
 }
 s32 Hresvelgr_RefreshTarget(struct HresvelgrTravelActor *p)
 {
-    struct HresvelgrAngles angles = gHresvelgrTargetAngles;
+    struct HresvelgrAngles angles = sTargetAngles;
     struct SceneVec v;
     struct HresvelgrTravelActor *obj = p;
     struct SceneVec *o;

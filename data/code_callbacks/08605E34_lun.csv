@@ -1,0 +1,6 @@
+index,callback,name
+0,0809C2D9,Lun_ChooseMovementDestination
+1,0809C175,Lun_DecayRouteMotion
+2,0809BE99,Lun_FollowRoute
+3,0809C631,Lun_UpdateLaunchedReaction
+4,0809C4D9,Lun_UpdateTimedRecovery

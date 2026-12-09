@@ -12,7 +12,7 @@ struct SceneEffectOwner {
     u8 unk00[0x38];
     u32 activeEffects;
 };
-extern const u8 gSceneEffectBlinkPeriods[];
+static const u8 sSceneEffectBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 
 void SceneEffect_UpdateBlink(struct SceneEffectOwner *owner, struct SceneEffectBlink *effect)
@@ -25,7 +25,7 @@ void SceneEffect_UpdateBlink(struct SceneEffectOwner *owner, struct SceneEffectB
         rate = 1;
     else
         rate = 0;
-    if (Mod(effect->timer, gSceneEffectBlinkPeriods[rate]) == 0) {
+    if (Mod(effect->timer, sSceneEffectBlinkPeriods[rate]) == 0) {
         if (p->flags & 1)
             p->flags &= ~1;
         else

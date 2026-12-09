@@ -175,8 +175,9 @@ def build_c(src, obj):
     # After each function label add a plain (non-Thumb) alias NAME__addr: data
     # that points at the function's even address references it (an ABS32
     # relocation against a Thumb function symbol would set bit 0).
+    data = set(re.findall(r"^\t\.type\s+(\w+),object", asm.stdout, re.M))
     text = re.sub(r"^(\w+):\n", lambda m: f"{m.group(1)}:\n\t.global {m.group(1)}__addr\n{m.group(1)}__addr:\n"
-                  if not m.group(1).startswith(".") else m.group(0), asm.stdout, flags=re.M)
+                  if m.group(1) not in data else m.group(0), asm.stdout, flags=re.M)
     open(s_path, "w").write(inline_macros(text) + "\t.text\n\t.align\t2, 0\n")
     sh(AS + ["-o", obj, s_path])
     stamp(os.path.join(ROOT, obj), key)
@@ -234,6 +235,34 @@ def link_elf(elf):
         os.replace(linked, destination)
 
 
+def globals_of(text):
+    labels = re.findall(r"^(\w+):", text, re.M) + re.findall(r"^\t\.set (\w+),", text, re.M)
+    return "".join(f"\t.global {l}\n" for l in labels)
+
+
+def split_c_rodata(data):
+    """Cut gen/data.s at its `@ c_rodata START END UNIT` blocks (symbols/c_rodata.csv).
+    Returns ([(unit, its ROM start, ROM start of the asm before it, that asm)], the
+    rest after the last block, and that rest's ROM start); the blocks themselves are dropped: the unit's own .rodata replaces them."""
+    pieces, cur, unit, end = [], [], None, DATA_START
+    for ln in data.split("\n"):
+        m = re.match(r"@ c_rodata ([0-9A-F]{8}) ([0-9A-F]{8}) (\S+)$", ln)
+        if m:
+            pieces.append((m.group(3), int(m.group(1), 16), end, "\n".join(cur)))
+            cur, unit, end = [], m.group(3), int(m.group(2), 16)
+            continue
+        if ln == "@ c_rodata end":
+            unit = None
+            continue
+        if unit is None:
+            cur.append(ln)
+    return pieces, "\n".join(cur), end
+
+
+def align_of(addr):
+    return 4 if addr % 4 == 0 else 2 if addr % 2 == 0 else 1
+
+
 def main():
     wait_for_cloud_setup()
     ap = argparse.ArgumentParser()
@@ -260,14 +289,42 @@ def main():
     # data region: all labels global so code can reference them
     data_g = os.path.join(ROOT, "build", "asm", "data_g.s")
     data = open(os.path.join(ROOT, "gen", "data.s")).read()
-    labels = re.findall(r"^(\w+):", data, re.M) + re.findall(r"^\t\.set (\w+),", data, re.M)
+    pieces, data, data_start = split_c_rodata(data)
     hdr = '\t.include "asm/macros.inc"\n\t.syntax unified\n\t.text\n'
-    shift = "\t.ifdef SHIFT\n\t.space SHIFT\n\t.endif\n"
-    new = hdr + "".join(f"\t.global {l}\n" for l in labels) + shift + data
+    # The shift test's gap opens the data region, before the first .rodata.
+    shift_s = "build/asm/rodata_shift.s"
+    shift_o = "build/asm/rodata_shift.o" if not a.shift else f"build/asm/rodata_shift_{a.shift}.o"
+    body = "\t.section .rodata\n\t.ifdef SHIFT\n\t.space SHIFT\n\t.endif\n"
+    if not os.path.exists(os.path.join(ROOT, shift_s)) or open(os.path.join(ROOT, shift_s)).read() != body:
+        open(os.path.join(ROOT, shift_s), "w").write(body)
+    build_asm(shift_s, shift_o, defsym=f"SHIFT={a.shift}" if a.shift else None)
+    rodata = [(shift_o, 1)]  # (object, alignment of its ROM address) in ROM order
+    owners = set()
+    for k, (unit, start, text_start, text) in enumerate(pieces):
+        obj = os.path.join("build", unit[:-2] + ".o")
+        if obj not in objs:
+            sys.exit(f"symbols/c_rodata.csv: {unit} is not a unit of this build")
+        if text.strip() and obj in owners:
+            sys.exit(f"symbols/c_rodata.csv: {unit}'s .rodata ranges are not contiguous")
+        if text.strip():
+            src = os.path.join("build", "asm", f"rodata_{k:03d}.s")
+            body = ('\t.include "asm/macros.inc"\n\t.syntax unified\n' + globals_of(text) +
+                    "\t.section .rodata\n" + text + "\n")
+            if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
+                open(os.path.join(ROOT, src), "w").write(body)
+            build_asm(src, src[:-2] + ".o")
+            rodata.append((src[:-2] + ".o", align_of(text_start)))
+        if obj not in owners:
+            owners.add(obj)
+            rodata.append((obj, align_of(start)))
+    # The link script names each .rodata input in ROM order, so the asm pieces
+    # can simply follow the code objects.
+    objs += [o for o, _ in rodata if o not in objs]
+    new = hdr + globals_of(data) + data
     if not os.path.exists(data_g) or open(data_g).read() != new:
         open(data_g, "w").write(new)
-    dobj = "build/asm/data_g.o" if not a.shift else "build/asm/data_shift.o"
-    build_asm("build/asm/data_g.s", dobj, defsym=f"SHIFT={a.shift}" if a.shift else None)
+    dobj = "build/asm/data_g.o"
+    build_asm("build/asm/data_g.s", dobj)
     objs.append(dobj)
 
     # RAM symbols used by C (gUnk_02XXXXXX / gUnk_03XXXXXX style names)
@@ -280,8 +337,15 @@ def main():
     # ld repeatedly walk the input list (over ten thousand objects here).
     # A single section wildcard preserves that same input order without the
     # repeated file matching; all other sections keep the existing policy.
+    # Code, then the C units' .rodata in ROM order (with the asm pieces between
+    # them), then the data region. Only listed objects contribute .rodata.
+    # A C unit's .rodata starts at its ROM address's alignment (the bytes before
+    # it are the previous unit's tail padding).
+    text = ("*(EXCLUDE_FILE(*data_g.o) .text) " +
+            " ".join((f". = ALIGN({n}); " if n > 1 else "") + f"{o}(.rodata)" for o, n in rodata) +
+            f" . = ALIGN({align_of(data_start)}); {dobj}(.text)")
     ld = ["INPUT(", *objs, ")", "SECTIONS {", "  . = 0x08000000;",
-          "  .text : { *(.text) }", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
+          f"  .text : {{ {text} }}", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
     ld += [f"{name} = 0x{addr};" for name, addr in sorted(syms)]
     ld += [f"{name} = 0x{addr:08X};" for name, addr in sorted(ram_symbols().items())]
     ld += open(os.path.join(ROOT, "build", "c_labels.ld")).read().splitlines()

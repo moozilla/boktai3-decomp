@@ -1,0 +1,13 @@
+index,callback,name
+0,081D8581,ProjectileTask_StartDefaultTimedAnimation
+1,081D85BD,ProjectileTask_StartAlternateTimedAnimation
+2,081D8FC9,Projectile_InitAlternatingExpiry
+3,081D9471,ProjectileTask_StartImpactAnimation
+4,081D8B99,ProjectileTask_StartTimedImpact
+5,081D927D,Projectile_InitSecondaryExpiry
+6,081D9025,TimedEffect_BeginPhase26
+7,081D88D9,SpriteSequence_BeginStageAnimation
+8,081D85F9,ProjectileTask_StartDirectionalAnimation
+9,081D92B9,Projectile_InitArcFlight
+10,081D8F8D,ProjectileTask_StartType4TimedAnimation
+11,081D9CDD,Projectile_InitResetDelay

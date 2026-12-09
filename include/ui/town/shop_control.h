@@ -132,5 +132,4 @@ void Shop_BeginSaleConfirmation(struct ShopControlView *);
 void Shop_BeginReposition(struct ShopControlView *);
 void Shop_BeginRemovalConfirmation(struct ShopControlView *);
 void SceneInputPanel_HighlightMode(struct SceneInputPanel *, u16 *);
-extern const u8 gShopModeMenuModes[];
 #endif

@@ -1,0 +1,16 @@
+index,callback,name
+0,00000000,
+1,080164B9,PaletteLevels_Increase
+2,0801655D,PaletteLevels_Decrease
+3,08016945,FloatingEffect_Bob
+4,08016991,FloatingEffect_Wait
+5,08016A0D,FloatingEffect_ShrinkAway
+6,08016AA1,FloatingEffect_RiseAndSettle
+7,08016991,FloatingEffect_Wait
+8,08016B79,FloatingEffect_RiseAndShrink
+9,08016C05,FloatingItemEffect_UpdateFlight
+10,08017A6D,Weather_UpdateStormTrigger
+11,08017BB9,Weather_WaitForStorm
+12,08017BED,Weather_StormOnset
+13,08017C8D,Weather_ActiveStorm
+14,08017E7D,Weather_StormEnd

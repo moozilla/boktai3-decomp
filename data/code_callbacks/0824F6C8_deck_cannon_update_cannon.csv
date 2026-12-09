@@ -1,0 +1,5 @@
+index,callback,name
+0,08199B05,SceneEffect_UpdatePulsePalette
+1,08199B85,CallbackSlot_BeginPaletteTransition
+2,08199BD9,CallbackSlot_UpdateRecoilKick
+3,08199C21,CallbackSlot_RestorePosition

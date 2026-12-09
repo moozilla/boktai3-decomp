@@ -2,7 +2,8 @@
 #include "monsters/garmr_statue.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-extern const struct ContactPosition gGarmrStatueHitSparkSpread;
+/* Per-axis spread of the sparks a hit throws. */
+static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -46,7 +47,7 @@ void GarmrStatue_ApplyHitReaction(struct ContactCollider *source, struct Contact
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gGarmrStatueHitSparkSpread;
+                frame.velocity = sSparkSpread;
                 frame.position = target->sprite.display.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);
