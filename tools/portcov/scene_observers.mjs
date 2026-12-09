@@ -12,6 +12,7 @@ const PILE_DRIVER = 0x020004a4;
 const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B shots
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
+const BIKE_MARKER_POOL = 0x020004d8; // gCompactSpritePool (PositionLinkedSprite_EnsureManager): charge marker
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
@@ -118,6 +119,19 @@ export const sceneObservers = {
     scene,
     ...[13, 14, 15, 16].map((y) => ({ name: `statTile${y}`, chain: [0x03004cbc, 2 * (32 * y + 8)], bytes: 2,
       read: 'readUInt16LE' })),
+  ],
+  // The first scene-actor registry entry (gSceneActorRegistryNode, EWRAM 0x020004AC; node +4 is
+  // the actor) and the player's life: the entry's behavior index (+0x2AA, behavior2AA, indexes
+  // behaviorCallbacks), position x and z (body.position, +0x5C and +0x60) and health (+0x9C).
+  // In the 3998 Axe room the Axe is the only entry: behavior 0 is the fade-out attack, 1 the
+  // wait for its relocation (ActorGroup_ResetActivePhase), 3 the pursuit it resets to.
+  'registry-actor-phase-v1': [
+    scene,
+    { name: 'playerLife', base: PLAYER0, offset: 0x424, bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorBehavior', chain: [0x020004ac, 4, 0x2aa], bytes: 1, read: 'readUInt8' },
+    { name: 'actorX', chain: [0x020004ac, 4, 0x5c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorZ', chain: [0x020004ac, 4, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorHealth', chain: [0x020004ac, 4, 0x9c], bytes: 2, read: 'readUInt16LE' },
   ],
   // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
   // when a sale credits the balance and a discard clears the slot, each at the end of the item's
@@ -469,6 +483,34 @@ export const sceneObservers = {
     { name: 'entry1Flags', chain: [BIKE_SPREAD_POOL, 0x154], bytes: 4, read: 'readUInt32LE' },
     { name: 'frame', chain: [BIKE_SPREAD_POOL, 0x1d0], bytes: 4, read: 'readUInt32LE' },
   ],
+  // A charged B shot and same-key Mines on the Coffin Bike. The charge marker (gCompactSpritePool,
+  // PositionLinkedSprite entry 0 at +0x18: sprite flags +0x1c, bit 0 hidden), which
+  // ChargeMarker_TickHold shows after 60 frames of B (ActorMarker_ShowSlot) and hides when B is
+  // released and the shot fires (ActorMarker_HideSlot); the shot pool's slot 0 callback; the
+  // rider's value (shots and Mines spend it); the Mine pool's frame counter (+0x528) and its
+  // first four entries (+0x18 + 0xd8 n: active +0xca, key +0xcc, the pool frame low byte << 8 |
+  // the rider's direction). Two Mines dropped 256 frames apart share a key, and
+  // SceneProcParticles_TestCapacity counts them as one group (CallbackPool_MarkNextOfKind).
+  'coffin-bike-charge-mine-v1': [
+    scene,
+    { name: 'riderValue', at: 0x0200af74, bytes: 2, read: 'readInt16LE' },
+    { name: 'marker0Flags', chain: [BIKE_MARKER_POOL, 0x18 + 0x1c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Callback', chain: [BIKE_SHOT_POOL, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'mineFrame', chain: [BIKE_MINE_POOL, 0x528], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1, 2, 3].flatMap(n => [
+      { name: `mine${n}Active`, chain: [BIKE_MINE_POOL, 0x18 + 0xd8 * n + 0xca], bytes: 1, read: 'readUInt8' },
+      { name: `mine${n}Key`, chain: [BIKE_MINE_POOL, 0x18 + 0xd8 * n + 0xcc], bytes: 2, read: 'readUInt16LE' },
+    ]),
+  ],
+  // The first scene actor (SceneActorManager 0x02000480 +0x1c): its command state +4, animation
+  // nextState +5, done +7, enterCommand +8, enter +9 and flags +0xe (StoryCharacter_StartAnimStep
+  // sets 0x1000; MessageActor_WaitForState5D clears enterCommand and requests state 0x5d).
+  'scene-character-command-v1': [
+    scene,
+    ...[['state', 4], ['nextState', 5], ['done', 7], ['enterCommand', 8], ['enter', 9]].map(([name, off]) =>
+      ({ name, chain: [0x02000480, 0x1c, off], bytes: 1, read: 'readUInt8' })),
+    { name: 'flags', chain: [0x02000480, 0x1c, 0xe], bytes: 2, read: 'readUInt16LE' },
+  ],
   // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
   // ScreenPhase_DampenMotion when a bike shot reaches the head.
   'vanargand-head-hit-v1': [
@@ -503,6 +545,20 @@ export const sceneObservers = {
     { name: 'mote0Timer', chain: [PARTICLE_MANAGER, 0x734], bytes: 2, read: 'readUInt16LE' },
     { name: 'mote0Active', chain: [PARTICLE_MANAGER, 0x738], bytes: 4, read: 'readUInt32LE' },
     { name: 'mote7Active', chain: [PARTICLE_MANAGER, 0x720 + 7 * 0x1c + 0x18], bytes: 4, read: 'readUInt32LE' },
+  ],
+  // ProjectileEffect pool slots 0 and 1 (slot = pool + 0x18 + 0xd8 n): callback +0, active
+  // +0xcf, and what the type's sprite init loads: the graphics header word +0x44, its palette
+  // bank +0x4a, the sprite's first word +0x60 and the script handle `data` +0x9c.
+  'projectile-effect-sprite-v1': [
+    scene,
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Active`, chain: [BIKE_SHOT_POOL, at + 0xcf], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Graphics`, chain: [BIKE_SHOT_POOL, at + 0x44], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}PaletteIndex`, chain: [BIKE_SHOT_POOL, at + 0x4a], bytes: 2, read: 'readUInt16LE' },
+      { name: `${slot}Sprite`, chain: [BIKE_SHOT_POOL, at + 0x60], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Data`, chain: [BIKE_SHOT_POOL, at + 0x9c], bytes: 4, read: 'readUInt32LE' },
+    ]),
   ],
   // Staged-on-both recipes (tools/portcov/stage_recipe.py): each synthesized block stores
   // what its command returned, or what a follow-up query of the changed state returned,
