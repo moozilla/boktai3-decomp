@@ -157,6 +157,18 @@
    "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0023 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Hresvelgr HP 1019 at 2234 and 1016 at 3218 with player life 145 throughout, so the change is the player's swing after the earth hits, between the two samples. With the hit and damage path doing nothing HP stays 1019. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
+  "pilot-hresvelgr-first-gust": {
+   "blob": "c013618452abdc756a0b0114d0c0edf6a6da0254",
+   "content": "6ed95b670d74696aeb9d93d93ccbb44646f0d4700d2cc06eab546df0924b7683",
+   "notShown": [
+    "Hresvelgr_PlayNearestPointTravel",
+    "Hresvelgr_ReleaseEffect",
+    "OffsetActor_UpdateExtendedAnimationSequence",
+    "Path_SnapToNearestPoint"
+   ],
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld.",
+   "verdict": "pass"
+  },
   "pilot-nidhoggr-deck-second-phase": {
    "blob": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
    "content": "7886c770321ee81a3baa30363e3b98de5bd270a2a50b3e7b29340ae17c24a728",
@@ -179,6 +191,29 @@
    "blob": "bbefb6a63040da37885a6f51e2507cef7ea42373",
    "content": "2de6bb2c4dfcaa248fab33c0d94b36eef07f9c46a9c7b45efc6dabf7cef283a3",
    "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0033 (no solarBaseline; keys, time and the solar sensor (64 from poll 1283) only, no memory writes). Under portcov-v3 the boss sample reads Sabata HP 1612 at 1632 and 1312 at 3863 with player life 280 throughout: the sunlit passes between the samples. A damage path that did nothing leaves 1612. The old blob's intermediate sample (1562) is gone. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
+  },
+  "pilot-sealed-prison-solar-station": {
+   "blob": "ea5095aec6dd9c79334b17ee9fad9a9ea86a5ccb",
+   "content": "d2f4a0b5815b40ec2ee7a2cb890e352c0400863b3bceb3bd669326e52b68f5d6",
+   "notShown": [
+    "Camera_ConsumePendingMessage",
+    "Camera_SetMessageCompletionMode",
+    "Hud_SetGaugeDisplayFlagFromScript",
+    "MessageWindow_UpdateFastPlayback",
+    "Otenko_CommandFromScript",
+    "Otenko_StopFromScript",
+    "Otenko_UpdateAnimation15",
+    "Otenko_UpdateStopped",
+    "Player_BeginResourceStationInteraction",
+    "Player_UpdateHeldInteraction",
+    "PuzzleBlock_TryPushNeighbor",
+    "PuzzleBlock_TryPushNeighborByIndex",
+    "ResourceStation_TransferStoredResource",
+    "SceneMessages_ConsumeSignal",
+    "ScriptActor_SetFacingFromScript"
+   ],
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. The outcome is honest about what it shows (the recipe note says so): cameraOffsetActive goes 0 to 1 while R is held at the wall, which is Player_BeginDirectionalCameraOffset (called from Player_UpdateCameraInput). The Solar Station hold transfers nothing (energy full at 150, wallet 500 throughout), the crate pushes and the Otenko/message/script calls change no sampled field. Every other function this recipe alone credits is withheld.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
@@ -386,6 +421,15 @@
     "EnemyAttackParticle_DestroyPool"
    ],
    "reason": "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld.",
+   "verdict": "pass"
+  },
+  "reachability-solarsmith-second-status": {
+   "blob": "b8fc62e267a99cc22f6ff071064770c7a57e5678",
+   "content": "4186260c4833cab3ab0cc61579d5e01787a0eff24cc92213c9c7c39996ccb2c8",
+   "notShown": [
+    "Player_RollSecondWeaponHitStatusLow"
+   ],
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. forgeCount 16 to 17 by ordinary forge play shows the forging. The one function this recipe alone credits, Player_RollSecondWeaponHitStatusLow, is a weapon-hit callback that returns 0x80000 on a 10 percent roll; no sample reads a status flag or the random state, so an always-0 stub passes. Withheld.",
    "verdict": "pass"
   },
   "reachability-trinity-piledriver": {

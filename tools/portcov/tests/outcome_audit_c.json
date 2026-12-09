@@ -276,7 +276,54 @@
   "reachability-vorn-hidden-recovery": "d5af82b90fe763b05e028f130500b1749ac872a4",
   "reachability-weapon-shop-transactions": "dc0415f5ee85dd33441bccbf2e92e0e0e6694409",
   "result-minigame-opening": "fef9e82901d51d6feb353de63f67aa671c76ebab",
-  "t77-erased-opening": "6c50f25b55e3c4f7be347962720371c975fe9f4e"
+  "t77-erased-opening": "6c50f25b55e3c4f7be347962720371c975fe9f4e",
+  "pilot-sealed-prison-solar-station": "ea5095aec6dd9c79334b17ee9fad9a9ea86a5ccb",
+  "pilot-hresvelgr-first-gust": "c013618452abdc756a0b0114d0c0edf6a6da0254",
+  "reachability-solarsmith-second-status": "b8fc62e267a99cc22f6ff071064770c7a57e5678"
  },
- "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict."
+ "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
+ "pilot-sealed-prison-solar-station": [
+  "pass",
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. The outcome is honest about what it shows (the recipe note says so): cameraOffsetActive goes 0 to 1 while R is held at the wall, which is Player_BeginDirectionalCameraOffset (called from Player_UpdateCameraInput). The Solar Station hold transfers nothing (energy full at 150, wallet 500 throughout), the crate pushes and the Otenko/message/script calls change no sampled field. Every other function this recipe alone credits is withheld.",
+  {
+   "notShown": [
+    "Camera_ConsumePendingMessage",
+    "Camera_SetMessageCompletionMode",
+    "Hud_SetGaugeDisplayFlagFromScript",
+    "MessageWindow_UpdateFastPlayback",
+    "Otenko_CommandFromScript",
+    "Otenko_StopFromScript",
+    "Otenko_UpdateAnimation15",
+    "Otenko_UpdateStopped",
+    "Player_BeginResourceStationInteraction",
+    "Player_UpdateHeldInteraction",
+    "PuzzleBlock_TryPushNeighbor",
+    "PuzzleBlock_TryPushNeighborByIndex",
+    "ResourceStation_TransferStoredResource",
+    "SceneMessages_ConsumeSignal",
+    "ScriptActor_SetFacingFromScript"
+   ]
+  }
+ ],
+ "pilot-hresvelgr-first-gust": [
+  "pass",
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld.",
+  {
+   "notShown": [
+    "Hresvelgr_PlayNearestPointTravel",
+    "Hresvelgr_ReleaseEffect",
+    "OffsetActor_UpdateExtendedAnimationSequence",
+    "Path_SnapToNearestPoint"
+   ]
+  }
+ ],
+ "reachability-solarsmith-second-status": [
+  "pass",
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. forgeCount 16 to 17 by ordinary forge play shows the forging. The one function this recipe alone credits, Player_RollSecondWeaponHitStatusLow, is a weapon-hit callback that returns 0x80000 on a 10 percent roll; no sample reads a status flag or the random state, so an always-0 stub passes. Withheld.",
+  {
+   "notShown": [
+    "Player_RollSecondWeaponHitStatusLow"
+   ]
+  }
+ ]
 }
