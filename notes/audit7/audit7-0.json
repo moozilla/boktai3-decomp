@@ -1,0 +1,1440 @@
+{
+ "auto/ancient-tree-inventory-glyph-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Named checks in Ancient Tree 3569: the HUD update callback changes and the inventory page (1), page input and cursor (32) appear by 1750, after the player opens the page by input. A real change caused by play.",
+  "blob": "4ad102b673b7705a7bbbc85be12306ba393fcd15"
+ },
+ "auto/armor-5524-fast-locomotion": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. armorLocomotionV1 in 5524: walk, turns, strafe and run phases with the armor's position and facing moving between each phase's endpoints (for example z 1920 to 2727 walking). The armor's own movement by play is shown.",
+  "blob": "938c92695ba6c0042cc3629196bf563c4126f274"
+ },
+ "auto/axe-landing-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1625 gives the Axe scene body (52478) a position (1408, 495, 1408) at 5295; before and in the control without the command it has none. Caused by the command; the claim is the placement only.",
+  "blob": "ae334eb2e7ca0899da05f4f0181335f9a4ebb22d"
+ },
+ "auto/b29": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Battery-continue movie of 95,704 polls from the title to scene 1928, story 97, player life 220. The 2026-12-06 audit's controls (no input, load only) both fail to reach the closing state, so the story progress is caused by play.",
+  "blob": "f6aaf859f60f73cac1aaf7a574d0ba2d5a11613a"
+ },
+ "auto/b37": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Long play movie from the title to scene 2569, story 97 by poll 135,899; the 2026-12-06 audit's no-input and load-only controls do not reach it. Caused by play.",
+  "blob": "a558092a4be593de6c84a7acf86f9e1b18de236a"
+ },
+ "auto/b40-dark-trance-sunlight-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_AccumulateAction",
+   "Player_EmitPeriodicEffect",
+   "SceneActor_SpawnModeParticles"
+  ],
+  "reason": "Named checks in White Forest 3865 (story 95) on a solar-baseline battery: player life 220, 219, 212 and a position change between 5700 and 5907, by play. The play is shown. The three sole functions accumulate an action counter and, every 100, spawn spark particles and count the emission; no sample reads the counter, the emission count or a particle. Withheld.",
+  "blob": "cd00114b6aeb6c9ba0b0b3c8061caaca95c9d27c"
+ },
+ "auto/b44": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Named checks: White Forest 3949 to 3955 through the sliding door by poll 212,210 with the player placed at (640, 512, 1670). A scene change by play.",
+  "blob": "c0956ac81d1e14a8cb5df5508213992aa20480c7"
+ },
+ "auto/bank0000-otenko-tutorial-return": {
+  "verdict": "pass",
+  "notShown": [
+   "TutorialOtenko_BeginAnimationPhaseSeven",
+   "TutorialOtenko_UpdateRotatingAnimation8"
+  ],
+  "reason": "expectedOutcome only: scene 0 at 1333, scene 1480 (story 1, no actors) at 1492, and the same at 7360. Reaching 1480 by input is a real state change, so the recipe stands for the shared title and tutorial functions. Its two sole functions are tutorial-Otenko animation steps (TutorialOtenko_SetState(3, 7); an animation sequence, shadow, bob and sprite step); no sample reads the Otenko controller, an animation or a sprite, and nothing changes between 1492 and 7360, so a stub of either leaves every sample as it is. Both withheld.",
+  "blob": "442e3c280bbba9ce419230ec96b616c921b85194"
+ },
+ "auto/bank0002-otenko-lesson": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. expectedOutcome in Sealed Prison 2698 (story 2): the player moves z 2314 to 1086 and Otenko's scene actor appears at (880, 256, 638) by 6480. Movement and the lesson's actor appearing are shown; story does not change, so the lesson's completion itself is not.",
+  "blob": "a266381aa75bc9fbe381f7b484636352fa9c473e"
+ },
+ "auto/bank0002-skeleton-finish": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Story 2 to 14, scene 2698 to 2744, a room skeleton at health -10 (removed) and player life 50 to 51 by play. Clear change.",
+  "blob": "5f77f12fac71e85be13b436cc95874f9f36576aa"
+ },
+ "auto/bank0004-armor-dialog": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Scene 2799 to 2803 at story 23 and the player moved to (1408, 256, 3206) by 2586. A scene change by play; the dialog itself is not sampled.",
+  "blob": "b64a750ade3f338d97a0042f3a5f0941c214605d"
+ },
+ "auto/bank0007-accessory-purchase": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneItemValue_GetConsumableBaseValue",
+   "Shop_BeginConsumableCatalogMove",
+   "Shop_ClassifyConsumableAction",
+   "Shop_RefreshConsumableValue"
+  ],
+  "reason": "expectedOutcome from checkpoint 0007: scene 2553 to 2052 (player and two scene actors placed), 2053 and back to 2052 with the player moved, story 30 throughout; the route into the shop and out is shown. Despite its name the recipe samples no balance, bag or accessory slot, so the purchase itself is not shown. The four sole functions are the consumable shop's value display, catalog move animation, base-value lookup and buy/sell classification; none of their effects is sampled. All withheld (a balance or bag sample, as in reachability-accessory-shop-transactions, would credit the classification and value).",
+  "blob": "8afde915a592f5052be6fd6caedc6c0a83cb29fd"
+ },
+ "auto/bank0015-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue from the title 1430 to scene 3107, story 58, life 145. The 2026-12-06 audit's no-input control does not reach it. Same pattern for all the bankNNNN-continue recipes in this slice.",
+  "blob": "aa7307b362cf3d0fb7c36242b53cf328f0ddaaa9"
+ },
+ "auto/bank0023-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 3588, story 82, life 145; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "43b00ed4519f90432b17278da333a0fcc99f6685"
+ },
+ "auto/bank0025-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 6211, story 84, life 220; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "2b6963a1fe1f496f86ec1108087b955613bdca58"
+ },
+ "auto/bank0030-axe-door": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 4006 to 3998 at story 101, life 240 to 236, the player moved: a scene change and damage by play.",
+  "blob": "247912640ad7b1fdb75cb824f1f709f468032bcf"
+ },
+ "auto/bank0034-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 4025, story 114, life 280; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "d89b99caa9518cab6ce3b0a6a268e05891475a73"
+ },
+ "auto/bank0042-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 4729, story 131, life 280; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "5f98b97f92379e073afe150c690a025dfd20275a"
+ },
+ "auto/bank0044-nidhoggr-deck": {
+  "verdict": "pass",
+  "notShown": [
+   "Nidhoggr_DestroyCutscene"
+  ],
+  "reason": "Long play from checkpoint 0044: story 139 to 143 by play, the cutscene boss (type 136293748) present at 7282 and gone with the scene change at 7288, the Nidhoggr boss with part HP at 9428 and player life 309 to 79 by 10755. That shows the play. The sole function Nidhoggr_DestroyCutscene is the cutscene task's destroy callback (unregister a message receiver, then Nidhoggr_Destroy). The task leaves the actor list because the scene changes, whatever its destroy callback does; no sample reads the receiver list or the freed resources. Withheld.",
+  "blob": "1306864c0768b73fded0a3d0b51f8b733e26a550"
+ },
+ "auto/bank0045-cannon-hit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Nidhoggr HP 6609 to 6318 and part 1's HP 291 to 0 by 1936 after a deck cannon hit; boss position changes too. Clear change by play.",
+  "blob": "4b4a67db84cc3e6d5c5878e8be66d26cf4bf8a96"
+ },
+ "auto/bank0045-nidhoggr-phase-two-hit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Nidhoggr HP 6609 to 4572, part HPs change, player life 320 to 102 by 3558. Clear change by play.",
+  "blob": "01f9239f9d10e068807acd4a0f0e9962c39bd9f3"
+ },
+ "auto/bank0047-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 4587, story 146, life 340; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "0cbf42e801f6d761e9e22e58f88e91bada7beb39"
+ },
+ "auto/bank0055-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 5354, story 158, life 262; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "39f555bffc34163ba10d6da1d1ed3492d1a8401b"
+ },
+ "auto/bank0064-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 5948, story 169, life 410; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "cc0a022b337662d7647369e4ba3cf33e5e50f9bf"
+ },
+ "auto/bank0064-ratatosk-strike": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 5948 to 5965, story 169 to 170, Ratatosk present at HP 3921 and player life 410 to 372 by 5524. Clear change by play.",
+  "blob": "bc2690145d9c3de3d62385c9bcbd6b8d83051d4a"
+ },
+ "auto/bank0070-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 6165, story 187, life 460; the 2026-12-06 audit's no-input control does not reach it. Same closing state as bank0074-continue.",
+  "blob": "848d1a29bba09485c7969fa3d392753009faac79"
+ },
+ "auto/bank0071-vanargand-departure": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. In 6322 (story 189) the Vanargand boss record appears (id 40 at 8246), is gone at 9000, and reappears as id 80 at 11,115 at HP 1000; the positions are far off the arena (a cutscene placement). Something happens, but it is a cutscene sequence and no control shows that the input causes it. Doubtful as play; acceptable as the departure cutscene's own progress.",
+  "blob": "673113b6876fb2f8f3b533b04155b8b9bbe0eb98"
+ },
+ "auto/bank0074-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue to 6165, story 187, life 460; the 2026-12-06 audit's no-input control does not reach it. Identical closing state to bank0070-continue (same room), so it adds little.",
+  "blob": "b6e22a374f676d5a4d7ae14ae477452706caeff2"
+ },
+ "auto/bank0085-results-confirm": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 6612 to 6623, story 192 to 193 by 7803: the results are confirmed and the story advances. Clear change by play.",
+  "blob": "69ba7684e2d667958eaf315b9504ad08232d2a81"
+ },
+ "auto/best-ending-otenko-departure": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. best-ending-otenko-v1: scene 6612 to 6616, entrance 58 to 57, story 192 to 193 and ending flags 0 to 2. Clear change.",
+  "blob": "e144a85650abd4eb26e96d6b3c625e2909ef9dbf"
+ },
+ "auto/bike-shop-solar-city-loop": {
+  "verdict": "pass",
+  "notShown": [
+   "Modifier_ScaleKindFourStat"
+  ],
+  "reason": "expectedOutcome reaches scenes 2201, 6269, 6353 and 6351 by input from checkpoint 0000 (story 64 throughout); a menu route, enough for the shared scene functions. The sole function Modifier_ScaleKindFourStat returns ScaleModifierAmount(modifier, value) for one stat kind; its value is never sampled (no stat, price or HUD field is in the outcome), so a stub returning the input or 0 changes no sample. Withheld.",
+  "blob": "12ab48c1f32c85c5050b8e884f28f25f9187354e"
+ },
+ "auto/bronze-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1628 places the Bronze Armor's scene body (49027) at (1408, 256, 1024); before and without the command it has no position. Caused by the command.",
+  "blob": "f590d9177e1cda1d3dbaca2450767c258bb2e1d2"
+ },
+ "auto/cloud-armor-defeat": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. portcov-v3: the Cloud Armor goes from HP 1920 to absent (defeated) by 4102 with player life 380 to 260. Clear defeat by play.",
+  "blob": "2585a3a0d360225d82f3215c12332bd82641b62a"
+ },
+ "auto/count-3247-bat-curtains": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. countCurtainsV1 in 3247: four curtains change at 6789, 7066, 7566 and 8313 with the guard count 4, 3, 2, 1, 0 and the slide fades; each step is a sampled change by play.",
+  "blob": "87fa2139ee449cdb99d328046e886ffff15985b4"
+ },
+ "auto/course-selection-panel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 6357 takes 6595 to 2209 by 1746; without it the game stays in 6595. The 2026-12-06 audit's controls agree.",
+  "blob": "a722acd9054a7c7762e5ca4f96a10db16a8ef073"
+ },
+ "auto/dark-generator-control-panel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1003 moves the player to (2176, 0, 1152) in 3091 by 1838; without it the player is at (1168, 256, 2166). Caused by the command.",
+  "blob": "e7790e31f3a32aab3c8fc15e7ac0215447222feb"
+ },
+ "auto/dark-loans-generator-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1003 places scene body 62955 at (2176, 256, 1152) in 4217; before and without it has no position.",
+  "blob": "338d942f98d2d348bd2cf69625bfd9f82aa3bde2"
+ },
+ "auto/dual-armor-charge-exchange": {
+  "verdict": "pass",
+  "notShown": [
+   "VulcanCannon_FireProjectile",
+   "VulcanCannon_HasClearShot",
+   "VulcanCannon_UpdateFiringBurst"
+  ],
+  "reason": "portcov-v3 boss outcome in scene 5846: the dual armor's HP 2256 to 1306 and player life 334 to 208 by play; the fight is shown. The three sole functions are the room's Vulcan cannon (line-of-sight test, burst timing, projectile spawn). Life also falls 217 to 208 between 4063 and 4171 while the boss HP holds, but nothing in the samples says whether a cannon shot or the armor did it, and no sample reads a projectile or the cannon's state. Withheld as not established (doubtful: a trace showing a cannon projectile hitting the player would credit FireProjectile and UpdateFiringBurst).",
+  "blob": "2b33e46df6c9b20dd9f22a7f13539d7cea4535da"
+ },
+ "auto/earth-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1630 places the Earth Armor body (44573) at (2176, 512, 2176); none without the command.",
+  "blob": "65c129c564ff78d8d051ffa837a1ddf93e3f89bd"
+ },
+ "auto/flame-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1634 places the Flame Armor body (42887) at (1664, 512, 1920); none without the command.",
+  "blob": "a2fa39090eec2a21ad03f9173e6f6afe12082a59"
+ },
+ "auto/frost-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1636 places the Frost Armor body (39557) at (1792, 256, 1280); none without the command.",
+  "blob": "85a4e4789ea7e4b7d4fc51196334c01aa711ba36"
+ },
+ "auto/hresvelgr-arena-exit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 3591 takes 3588 to 3583 with the player at (2944, 512, 2694) by 1748; without it the game stays in 3588. Caused by the command.",
+  "blob": "9c8dbe046abb6fc7b42ea5c46a88fb8545299dfe"
+ },
+ "auto/hresvelgr-lift-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. hresvelgr-lift-arrival-v1: 3569 entrance 10 to 3588 entrance 47, story 80 to 82. Clear change by play.",
+  "blob": "44ac3ff418f67984368720de409d7c59435e9482"
+ },
+ "auto/hresvelgr-trinity-warning": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. hresvelgr-trinity-warning-v1: Trinity hits 0, 1, 1, 2 and the warning 0, 64, 0 between 2248 and 4208. Changes by play.",
+  "blob": "5010d1093253e407caf0c3f276b43f221620f3a3"
+ },
+ "auto/lane9-data-cancel": {
+  "verdict": "pass",
+  "notShown": [
+   "MessagePanel_HideTextWindow",
+   "MessagePanel_OnDestroy"
+  ],
+  "reason": "expectedOutcome from checkpoint 0086: title 1430, file menu 6595 (story 192, life 460), the message panel scene 1451 at 1740, then scene 1447 at 2062. The panel's cancel path is MessagePanel_BeginDismiss (screen fade, then after 60 frames MessagePanel_OnExitState), which calls MessagePanel_RunExitScript (clears the BG maps and calls the panel's exit script); the change to 1447 is that exit, so a stub of any of the three leaves the scene at 1451. Credited. Withheld: MessagePanel_HideTextWindow (clears the text window) and MessagePanel_OnDestroy (resumes solar measurement, clears gClockSynced, hides the window): no sample reads them.",
+  "blob": "3997211f83f6fa8ce38e9282095bc264987ab860"
+ },
+ "auto/lane9-first-boot-settings": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Erased battery: the title 1430 to the settings scene 1470 by 1540; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "99eefab8b0d898f5500dd5ac5ad0e69b2544017d"
+ },
+ "auto/lane9-rfu-cancel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Title to 1486, story 1 to 194 (the save loaded) by 2599; the 2026-12-06 audit's no-input control does not reach it.",
+  "blob": "1cc903394b01923fc1ca084d675ed610ce95031d"
+ },
+ "auto/lane9-solar-minimum-staged": {
+  "verdict": "pass",
+  "notShown": [
+   "Actor_UpdateKindTwentyPairEntryFour",
+   "SceneCharacter_StartTimedState1A",
+   "Solar_GetLevelLowerBound"
+  ],
+  "reason": "expectedOutcome: 32,905 polls of play from checkpoint 0009, story 32 to 42, scenes 2961 to 3043 by play, then staged procedures 3047 and 3066 move the game to scene 3056 with life 40 (control 3043, life 108 per notes/reviewed-outcomes-auto_2026-12-06.md). The play and the staged step are shown. Sole functions: Solar_GetLevelLowerBound is the table read Solar_ApplyIntensityModifiers uses to raise the sensor value to level 2 when the solar-minimum flag (GameState 0x610) is set; no sample reads the solar level, intensity or energy, so its value is not shown (the recipe is named for it but does not sample it). The two NPC animation state functions (a story character's pair animation entry 4 and the timed state 0x1A command) are not read by any sample; whether a stub would stall a cutscene that the scene change waits on cannot be told without a trace. All three withheld.",
+  "blob": "8f9ac4b33088eebad01d2f3adf114b7dbccce1ab"
+ },
+ "auto/lifeless-town-piledriver-sprite": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 6182 creates the pile driver sprite at (1920, 512, 1920) in 6201; none before or without. Caused by the command.",
+  "blob": "460a7edcf99857eb8f0b2770e204431aaf704dd7"
+ },
+ "auto/link-connection-panel-disconnected": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 6343 sets the fade levels to (4, 4) by 1404; without it they are (3, 64). The 2026-12-06 audit's controls agree. A thin (fade-only) witness of the panel.",
+  "blob": "95d35d340b28c7dcd54a962c7558feb3dc6127f6"
+ },
+ "auto/link-record-panel-exit": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkRecordPanel_Destroy",
+   "LinkRecordPanel_RemoveWidgets"
+  ],
+  "reason": "link-panels-v1: procedures 6339 and 6345 open the link record panel (present at 1401 with session state 1); at 1737 the panel is gone, the session state is 3 and the session menu event is 1. LinkRecordPanel_UpdateExit fades, then after 16 frames calls LinkSession_SetMenuRequest(1) and kills the task; a stub leaves the panel present and the event 0. Credited. Withheld: LinkRecordPanel_Destroy and LinkRecordPanel_RemoveWidgets (remove widgets and preview animations, clear gPanelSequence): the panel's task count drops whatever its destroy callback does, and nothing sampled reads what they clear.",
+  "blob": "0f0926fa01a2ae307331071c814303ff3fbad567"
+ },
+ "auto/link-session-record-menu": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkLobbyPanel_OnTaskDestroy",
+   "LinkLobbyPanel_RemoveSprites"
+  ],
+  "reason": "expectedOutcome: procedures 6339 and 6347 at 1400, then the record menu closes and the game moves 6595 to 1447 by 1714 (against 6595 without the commands, per notes/outcome-fixes_2026-12-06.md, which also cut the recipe at 1716). The staged step is shown. The two sole functions are the lobby panel's destroy callback and the sprite removal it calls; the exit transition to 1447 is started by LinkPanel_Close / LinkSession_NotifyMenuClosed, not by them, and nothing sampled reads the sprites, text windows or gActiveRecordMenu they clear. Withheld.",
+  "blob": "ebc408f97cc6f8e014f7464389073ce3ddd93561"
+ },
+ "auto/lost-paradise-move-sequence": {
+  "verdict": "pass",
+  "notShown": [
+   "WarpCircle_RequestRetraction"
+  ],
+  "reason": "stageWitness: procedure 5962 at 1400 moves scene 6165 to 6079 and life 460 to 362 by the close at 1806, against 6165/460 without it. The staged step is shown. The sole function WarpCircle_RequestRetraction only switches the warp circle's update to RetractToIdle (an animation); no sample reads the warp circle and the scene change does not wait on it in the C. Withheld.",
+  "blob": "8aea3cd8ab69e174600f5fb9af2cd14224531dda"
+ },
+ "auto/nidhoggr-4906-middle-cannon": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. nidhoggrCannonV1: a cannon fired at 1745 collides at 1776 and hits part 7 at 1777; Nidhoggr's life 6609 to 6318. Clear change by play.",
+  "blob": "df0bb5a4f06b28a31527e50499db4abbdf83439c"
+ },
+ "auto/nidhoggr-approach-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Named checks in 4906: player life 320 to 274 between 1841 and 1863 after approaching Nidhoggr. Damage by play.",
+  "blob": "3db4327b30e66b17f1fe91a60b8c18e774b502b6"
+ },
+ "auto/nidhoggr-duel-exchange-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "ImpactFragment_Spawn",
+   "ImpactFragment_Update",
+   "NidhoggrDuelBurst_RandomParticleFrame",
+   "SpritePool_SetFrame",
+   "SpritePool_SetPalette"
+  ],
+  "reason": "Named checks in the live Nidhoggr duel (scene 4915, story 144): player life 305, 245, 211 and a position change by play; the exchange of hits is shown. All five sole functions are presentation: sprite-pool frame and palette setters, impact fragment spawn and motion, and a random particle frame (29 to 31). No sample reads a sprite or particle. One caveat: NidhoggrDuelBurst_RandomParticleFrame draws from the game RNG, so a stub that skipped the draw could shift later random choices; that is not the function's effect being shown, and it is not established that a later sampled value depends on it. All withheld.",
+  "blob": "7e4a7281c5a284cb99ceca916bdb25285001d06b"
+ },
+ "auto/nidhoggr-gun-selection-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Item slot 0 to 8, player energy 250 to 230 (a shot fired) and life 320 to 228 by 2443. Clear change by play.",
+  "blob": "05f8afaea92eebf6c786579d51b84cf999ff8868"
+ },
+ "auto/nidhoggr-ship-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 4910 sets the stored energy pair (73, 6609) to (6609, 6609); without it stays (73, 6609). Caused by the command.",
+  "blob": "ef836bc4b57cccbb2ba5e4162988b769f54db389"
+ },
+ "auto/octopus-4855-missed-grab": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. octopusCaptureV1 in 4855: attack (1585-1625) and recovery (1626-1644) phases with the octopus's z 3224 to 2564 and no capture request. Changes by the octopus's own AI under play.",
+  "blob": "05abaefb8ad36dee58aa02961ac86d8137164ea6"
+ },
+ "auto/options-tutorial-otenko-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1482 places Otenko's body (35499) at (60, 140, 0) in 1480 by 1800; none before or without.",
+  "blob": "fb82612cef498b0463cb475d50a440d955b3b355"
+ },
+ "auto/password-menu-navigation-open": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-menus-v1: procedure 1454 opens the password menu (0 to 1) and Right moves its selection 0 to 1 by 1714. Both caused by the command and input.",
+  "blob": "2f289aad3c180f5e94c1130cc32d3f107aebc98d"
+ },
+ "auto/pilot-ancient-tree-coffin": {
+  "verdict": "pass",
+  "notShown": [
+   "MovingPlatform_MoveAttachedTether",
+   "MovingPlatform_UpdateTetherFollowFlags",
+   "TetherActor_AddStatusFlags",
+   "TetherActor_RemoveStatusFlags",
+   "TetherActor_SetPosition",
+   "TetherActor_UpdateWanderingState"
+  ],
+  "reason": "expectedOutcome from checkpoint 0024: scene 3472 to 3641, story 84, player life 220 to 204 and a closing position, by play. The room change is shown. The six sole functions move or flag the tethered coffin (status flag set/clear, position set, wandering state, moving-platform follow flags and carrying the tether on a platform). No sample reads the coffin (the tether actor is not in the projection's sampled fields here) and nothing in the C makes the room change depend on its position or flags. All withheld.",
+  "blob": "24b1f1317ba8e4a388fa00fd3a65f54ea566d46c"
+ },
+ "auto/pilot-bike-exchange-weather-items": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneHud_LaunchActionIcon"
+  ],
+  "reason": "weather-items-v1 in scene 2201: carried slot 0 goes 4, 29, -1, 28, -1 and the rain forecast 0 to 1 (agreeing with the re-review 7 sample on the recipe as a whole). The segment (tools/pilot/segments/bike-exchange-weather-items.mjs) says the Sunny Clog (29, used before 4596) launches the bouncing action icon and the timed result panel. PauseMenu_OnCharacterSelectionUpdate stores the stopped icon's result from SceneHud_UpdateBouncingActionIcon in actionTransferBonus, which PauseMenu_ApplyCharacterSelection turns into the forecast (0: sun flag 0x610; otherwise rain flag 0x612); SceneMenuPanel_ShowTimedResult then returns the menu to the selection fade. A stub of the bounce (wrong or no result), of the selection update (never advances) or of the result panel (the menu stalls before the later swap that brings 28 to slot 0 at 5018) changes a sampled value: credited. Withheld: SceneHud_LaunchActionIcon (sets the icon's random start velocity; a stub changes where the icon lands, but whether that changes the 0/nonzero result is not established).",
+  "blob": "bd320467369006f78fa7a0b6e6199ed4ccf4eef8"
+ },
+ "auto/pilot-dark-castle-cloud-armor-break": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. portcov-v3: the Cloud Armor from HP 1920 to absent by 3868 at unchanged player life; scene 5378 to 5524. Clear defeat by play.",
+  "blob": "adb588c3a31f17e7ef2d35692942b578576de6c6"
+ },
+ "auto/pilot-ghost-3911-fight": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. portcov-v3: the 3911 Ghost (type 23) from HP 94 to absent by 6824. Clear defeat by play.",
+  "blob": "d1bfe0e74d6d70a1326786cbfd8b1816d790962a"
+ },
+ "auto/pilot-hresvelgr-defeat": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Hresvelgr HP 1019 to 0 and story 82 to 83 by 11,931. Clear defeat by play.",
+  "blob": "aa6651d8aeae373472d6ff697f037d87ce2ac123"
+ },
+ "auto/pilot-hresvelgr-north-gust": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Hresvelgr HP 569 to 419 between 6968 and 8205 at unchanged player life. Change by play.",
+  "blob": "44fae4386c30018638111a5f90d3b290ef481c6e"
+ },
+ "auto/pilot-hresvelgr-south-rim": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Hresvelgr HP 719 to 569 between 5427 and 6932. Change by play.",
+  "blob": "4ab28a59657885fbf29a41947c06e7b93efdfae5"
+ },
+ "auto/pilot-lifeless-town-iron-armor": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Iron Armor HP 544 to absent, story 43 to 45, player life 140 to 160 by 6494. Clear defeat by play.",
+  "blob": "d56546887cde534f0889eb872dfef3829f50e43e"
+ },
+ "auto/pilot-nidhoggr-deck-cannons": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Nidhoggr HP 6609 to 5154 by 1969 at full player life; the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "69f87867a5a20818e7cc3c0b57e4046b35321f58"
+ },
+ "auto/pilot-nidhoggr-duel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 4915 to 4859, story 144 to 145 by 1675; the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "a98d16d4fbcdd75ffeaacac275882a6ac6e960bd"
+ },
+ "auto/pilot-pause-dark-loan-borrow": {
+  "verdict": "pass",
+  "notShown": [
+   "MenuSequence_BeginAnimation6",
+   "MenuSequence_SlideAnimationLeft"
+  ],
+  "reason": "dark-loan-v1 in scene 4729: loan balance and total 0 to 18 and energy 221 to 223. DarkLoan_ConfirmPreview, with a nonzero adjustment, calls the panel's confirm script (no C in dark_loan.c writes the loan fields; the script does), so a stub leaves the balance at 0: credited. Withheld: MenuSequence_BeginAnimation6 and MenuSequence_SlideAnimationLeft, the B-cancel animation of the pause selection menu (hide sprites, slide the account animation, fade the page after 150 frames); no sample reads them, and whether the cancel had to complete before the loan was taken cannot be told from the two samples.",
+  "blob": "d1d8575606e9e27616b917a6179694f2ed18980b"
+ },
+ "auto/pilot-pause-swords-loan-card": {
+  "verdict": "pass",
+  "notShown": [
+   "Hud_UpdateInventoryDiscardAnimation",
+   "Inventory_SortValuables",
+   "Inventory_SwapValuableSlots",
+   "PaletteLevels_ConfigureFromScript",
+   "PaletteLevels_Increase",
+   "SceneHud_InitEquipmentTransfer",
+   "SceneHud_TickEquipmentFeedback"
+  ],
+  "reason": "san-miguel-storage-equipment-v1 at the start and the close: sword slots 3,19 to 6,255 and the equipped slot 1 to 5. The segment (tools/pilot/segments/pause-swords-loan-card.mjs) gives the order: valuables sort and swap, valuable 39's retry panel (Dark Loan display, then the first choice confirmed, whose completion script restores the room's entry state and undoes the valuables swap), then the sword page sort, swap of the first two and discard of the second. The numbers check: swords 3,19,11,9,14,6 sorted give 3,6,9,11,14,19 (equipped 19 moves from slot 1 to 5), the swap gives 6,3, the discard leaves 6,255; without the sort the end would be 19,255. Credited because a stub changes the closing slots: MotionSequence_BeginResetPrompt and Hud_UpdateInventorySortConfirmation (the sort), PauseInventory_BeginItemSwapSelection, PauseInventory_UpdateItemSwapSelection, SceneHud_TickEquipmentSwap, Hud_UpdateInventorySwapAnimation (calls Inventory_SwapEquipmentEntries), PauseInventory_BeginItemDiscardSelection, PauseInventory_UpdateItemDiscardSelection, MotionSequence_ResolveAlternateSelection (calls Inventory_RemoveEquipmentEntry), and the retry panel's exit chain SelectionMenu_ApplyConfirmedReward, MenuSequence_BeginAccountExit, MenuSequence_CallCompletionScript, Hud_UpdateSecondPostScriptWait (each stub leaves the menu callback stuck before the sword page, so no sword operation happens). Withheld: the valuables sort and swap (undone by the retry and not sampled), the palette level fade (PaletteLevels_*; presentation), SceneHud_InitEquipmentTransfer (icon motion), and Hud_UpdateInventoryDiscardAnimation / SceneHud_TickEquipmentFeedback (they run after the entry is removed; a stall there changes no sampled slot).",
+  "blob": "e9be1427c0aa0f0d618f27c699c8dcf3831a85a9"
+ },
+ "auto/pilot-pirate-pile-driver-generators": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Named checks in 6248: story 146 to 147 and the player moved (1920, 538) to (2212, 1830) by 2344. Change by play.",
+  "blob": "7fe94eb8c6066679c31d2a5b33fd30a59c0baf4e"
+ },
+ "auto/pilot-ratatosk-dark-fang": {
+  "verdict": "pass",
+  "notShown": [
+   "Ratatosk_BeginDirectionalReaction",
+   "Ratatosk_UpdateDirectionalRecovery",
+   "Ratatosk_UpdateRestartState17",
+   "Ratatosk_UpdateTimedState16"
+  ],
+  "reason": "portcov-v3 and expectedOutcome: Ratatosk HP 3296 at 1542, absent at 4230 with scene 5965 to 6195 and story 170 to 172, by Dark Fang play from checkpoint 0065. Ratatosk_ApplyDamageReaction is Ratatosk's damage callback: kind 1 starts the defeat sequence (Ratatosk_UpdateDefeatSequence), which removes the boss and advances the story; a stub leaves him present at 0 HP and the story at 170. Credited. Withheld: the bite and grab reactions (states 16 and 17: facing, animation, flags 12, actionFinished after 20 frames). HP is taken by the caller, not by these, and the defeat comes through kind 1 whatever the reaction states did, so it is not established that a stub changes the closing sample.",
+  "blob": "c2438146010f084c123de1aae06e5f3f334b6741"
+ },
+ "auto/pilot-sabata-dark-fang": {
+  "verdict": "pass",
+  "notShown": [
+   "Sabata_UpdateFlaggedRecovery",
+   "Sabata_UpdateHitJitter",
+   "SceneActorState_WaitForFlagClear"
+  ],
+  "reason": "portcov-v3: Sabata HP 1612 to 805 by two Dark Fang bite sequences with player life 280 throughout. SabataPosition_BeginReaction is Sabata's damage callback, and for kind 0 it adds the damage to `vitality`, which is the field the projection samples as the boss HP (SabataActorState +0x94, commonBoss offset 0x94); a stub leaves HP at 1612. Credited. Withheld: the hit jitter (random sprite offset and flags), the flagged recovery animation and the flag-clear wait; no sample reads them and the HP change does not depend on them in the C.",
+  "blob": "10019d8696efc18525dba3c5a581b0c0e1a859be"
+ },
+ "auto/pilot-sabata-orb-volleys": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Sabata HP 402 to 148, player life 280 to 260 by 6684; the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "1e253618bfb3220f7c25ff103e4e690d74b2f6fc"
+ },
+ "auto/pilot-san-miguel-storage-discard": {
+  "verdict": "pass",
+  "notShown": [
+   "MenuPanel_SwapConsumableSlots",
+   "SceneInput_MoveUp",
+   "Storage_BeginConsumableSpecialMove",
+   "Storage_BeginEquipmentSpecialMove",
+   "Storage_BeginItemSpecialMove",
+   "Storage_BeginSelectedItemTransition",
+   "Storage_RefreshConsumableSlots",
+   "Storage_ShowConsumableDescription"
+  ],
+  "reason": "san-miguel-storage-equipment-v1 in the storage house (2537): sword slot 0 goes 3 to 255 with slot 1 (26) and the equipped slot unchanged. The segment (tools/pilot/segments/san-miguel-storage-discard.mjs) does four operations in order: discard a card from the +0x160 table, swap two cards, discard an item, then discard the first sword. Only the last is sampled. Credited: Storage_UpdateCategoryConfirmation (the Yes that starts each removal), Storage_CompleteCategoryRemoval (calls Inventory_RemoveEquipmentEntry for the sword) and Storage_UpdateBrowseIntro (returns to browsing after each removal; a stub stalls the screen before the sword discard). Withheld: the three Storage_Begin*SpecialMove animations and Storage_BeginSelectedItemTransition that dispatches them (icon motion; as for Shop_BeginConsumableSpecialMove in re-review 7, a removal completes off an idle pair transition), MenuPanel_SwapConsumableSlots (the card table is not sampled), SceneInput_MoveUp (cursor in the card swap), Storage_RefreshConsumableSlots and Storage_ShowConsumableDescription (display).",
+  "blob": "5807fd01162239f1c630b9c2dfd2b13814725580"
+ },
+ "auto/pilot-sealed-prison-bronze-armor": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Bronze Armor HP 360 to absent, story 23 to 24 by 4588. Clear defeat by play.",
+  "blob": "f7605daf3899d573e959f2ec14f696357c9b3765"
+ },
+ "auto/pilot-vanargand-defeat": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneryMotion_UpdateAbsoluteSines",
+   "Vanargand_NudgeScreenPositionWithA",
+   "Vanargand_NudgeWorldPositionWithA"
+  ],
+  "reason": "portcov-v3: Vanargand HP 7316 at 1250 to -94 at 20500, then scene 6165 to 6160 at 20542 with player life 460 throughout, by 20,559 polls of play from checkpoint 0070 (sword, then Dark Trance bites). As for the boss fights the re-review 7 sample accepted (ratatosk-defeat), a fight played to defeat credits the boss's combat logic: its mode and pair-attack updates, damage callback (Vanargand_OnDamage), part states and projectile creation decide where and when hits land and the defeat sequence (Vanargand_RunDefeatSequence) gives the scene change, so stubs change the HP path or the closing scene. Withheld: the two Vanargand_Nudge*PositionWithA functions (a debug nudge of a position copy while A and a direction are held on pad 0; what they move and whether any sampled value depends on it is not established) and SceneryMotion_UpdateAbsoluteSines (a visual orbit offset). Caveat: three samples over 19,000 polls is thin; the credit for the many pair-attack states rests on the whole-fight argument, not on a sample tied to each.",
+  "blob": "46df5f871c8100a49c7b0e47c1b31cfd7f84daba"
+ },
+ "auto/pilot-vanargand-head-chase-quit": {
+  "verdict": "pass",
+  "notShown": [
+   "GameOver_UpdateExitDelay"
+  ],
+  "reason": "portcov-v3 and expectedOutcome: scene 6322, story 189 at both samples, the chase head absent at 1787 and present with HP 1000 at 8781. The segment lets the head destroy the coffin bike, declines the dark loan's continue and ends on the last input poll, after which the game stops polling. The head appearing shows the chase start. The sole function GameOver_UpdateExitDelay (counts 90 frames, then sets the game over panel's animation state 8) runs after the decline; no sample reads the game over panel and the last poll comes before or regardless of it. Withheld.",
+  "blob": "0d61a259644f815b9ba1c332237e956ecc560687"
+ },
+ "auto/pilot-vorn-3984-fight": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. The 3984 Vorn (type 25) from HP 224 to -4 by 19,468. Defeat by play.",
+  "blob": "10e4c80dbe7ed6776e76e931afc4702672dd9b1a"
+ },
+ "auto/pilot-white-forest-frost-lens": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Vorn and Dog at HP -61 / 0 (removed) by 15,790, player life 162 to 144; rereview7 also found it holds.",
+  "blob": "93ba956ae101b75b41b5ea8484ad5d6cba94337e"
+ },
+ "auto/pilot-white-forest-ice-plate": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 3938 to 3955 at story 98 by 14,117; the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "815b458ca975af77f8cab6e105999a1f730d1dd2"
+ },
+ "auto/pilot-white-forest-traveling-merchant": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "consumable-bag-v1 with the cartridge clock at 21:00 from checkpoint 0032: bag slots 8/9 go (12, 13) at 1013, (-1, 13) after the energy item is used at 3371, and (24, 13) after the purchase at 5202, in merchant room 4142. The sole function Shop_CreateTravelingMerchant creates the shop controller task (presentation 3, category 1) that sells item 24; a stub returns no shop and the bag keeps -1. Credited; nothing withheld.",
+  "blob": "97bd9583da5cd032bf849791b4bd4af3f68f7f20"
+ },
+ "auto/pilot-worst-ending-finale": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 6323 to 6595, story 189 to 191 by 6863. Clear story progress.",
+  "blob": "3d778e4afa4f2fd71ba5a71f86e9fe760e19568a"
+ },
+ "auto/pirate-island-eastern-decks-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "DirectionalProjectile_AllocateSlot",
+   "DirectionalProjectile_AllocateSprite",
+   "DirectionalProjectile_DestroyPool",
+   "DirectionalProjectile_EnsurePool",
+   "DirectionalProjectile_InitPool",
+   "MovingSprite_Create",
+   "SceneActorApproach_CaptureTargetAndRunAction",
+   "Skeleton_BeginHomingBurst",
+   "Skeleton_TryBeginArmedAttack",
+   "Skeleton_UpdateHomingBurst",
+   "TimedSpritePool_UpdateActive",
+   "TimedSprite_InitCollider",
+   "TimedSprite_UpdateBallisticFlight"
+  ],
+  "reason": "Named checks: scenes 4711, 4679, 4683, 4695 and 4704 by play across the Pirate Island ropes and decks (story 131), player life 280 to 273 to 248 and a closing position. The route is shown. The 13 sole functions are the skeletons' armed attack and homing burst and the projectile pools they use. Life falls twice (7 and 25) while the player crosses the decks, which is consistent with being hit by these projectiles, but no sample names the source of either hit (other enemies on the decks can also hit), no sample reads a skeleton or a projectile, and the recipe's commit (52b1100b75) does not say. All withheld as not established; a check that ties a life change to a skeleton projectile would credit them.",
+  "blob": "403c61420d5cf9b867a2993cacb468e96692d8aa"
+ },
+ "auto/pirate-island-poison-hand-setup": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Procedures 4621 and 4623 at 1400; the Poison Hand room actor (type 9) appears at (1664, 256, 1920) with HP 336 by 1403. The 2026-12-06 audit's B2 (load without commands) fails, so it is caused by the commands.",
+  "blob": "e402b96d14c3d707c7d378b7f906e60cf5f912a6"
+ },
+ "auto/pirate-island-ship-wheel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 4922 lifts the player from y 256 to 768 in 4915; without it the player stays at 256.",
+  "blob": "2050df1796685916c54aad3c6c2359be710dd3d6"
+ },
+ "auto/ratatosk-arena-opening-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 5948 to 5965, story 169 to 170, player life 410 to 372 by 5348. Clear change by play.",
+  "blob": "1a055e3621cc28c443fa648f685def68304bee18"
+ },
+ "auto/ratatosk-dream-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1687 sets the stored energy pair 1000 to 2000 in 6554; without it stays 1000.",
+  "blob": "fd1a8eaf0f04f51cac703c08663270f8d9983ec1"
+ },
+ "auto/ratatosk-pile-driver": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkEffect_UpdateEndpoints",
+   "LinkEffect_UpdateSecondOrb",
+   "PileDriver_TickHandleActionA",
+   "SceneBurstEmitter_RequestCleanup",
+   "SceneBurstEmitter_SetState",
+   "SceneBurstEmitter_TransitionIfComplete",
+   "SunOrb_SetEffectTimings"
+  ],
+  "reason": "ratatosk-pile-driver-v1 over 21,552 polls of play: the pile driver's phase 8, 10, 14, active generators 4 to 2, darkness 4000 to 0 and sun level 0 to 10, story 172 in 6195. The pile driver run is shown. The seven sole functions are the link effect between the player and a target (endpoint positions, a second sun orb with its collision timings, the effect's state and phase helpers) and the pile driver's scheduled cleanup of that effect. None writes the pile driver phase, the generator count, the darkness or the sun level, and no sample reads the orbs. SunOrb_SetEffectTimings only fills the second orb's collision parameters; whether that orb hits anything sampled is not established. All withheld.",
+  "blob": "457b5f23f388bb3e83e7b0207bfc16ff22011c2b"
+ },
+ "auto/reachability-bronze-armor-facing-action": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Bronze Armor absent to present at HP 224 in 2803, player life 98 to 88 by 4608. Change by play; the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "bccc0ebaf2b9084b514c407dba30f4141b4a776a"
+ },
+ "auto/reachability-monster-book-chain-wobble-blink": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Title to 2293, story 175 by 3122; the 2026-12-06 audit's no-input and load-only controls do not reach it. The closing state is a scene arrival; the chain wobble and blink of the name are not sampled.",
+  "blob": "af4698ba134b194594796b00f3781f8a49307925"
+ },
+ "auto/reachability-nidhoggr-phase-two": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Nidhoggr from absent to HP 5154 with part HPs changed, player life 320 to 274; rereview7 also found it holds.",
+  "blob": "aaac5f648c4389d90bbc200a2fae02873be9c407"
+ },
+ "auto/reachability-otenko-sensor-time": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Title to 1480 (story 1) by 3913; the no-input control does not reach it (2026-12-06 audit). Only the scene change is sampled.",
+  "blob": "45b934d804daf922de0c20c2a2ca3c1a78a960fd"
+ },
+ "auto/reachability-sabata-projectile-alternate": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Sabata's HP stays 1612 but player life 280 to 102 by 3648: Sabata's projectiles hit the player. Change by play; the 2026-12-06 audit's controls do not reach it.",
+  "blob": "c929ea645aad3d5301be486edc74b34282ed15e9"
+ },
+ "auto/reachability-solarsmith-first-status": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_RollFirstWeaponHitStatusLow"
+  ],
+  "reason": "san-miguel-forge-v1: the forge count goes 16 to 17 with the press counts, scenes 2126/2128; the forging is shown. The sole function Player_RollFirstWeaponHitStatusLow is a 10 percent roll returning status bit 0x40000 or 0; no sample reads a status, so a stub returning 0 changes nothing sampled (the same finding as re-review 7 for the second-status twin). It draws from the status random sequence, but no sampled value is shown to depend on that. Withheld.",
+  "blob": "077d0957c7311e88bc4fbd642e9058ad113d924e"
+ },
+ "auto/reachability-solarsmith-second-status": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_RollSecondWeaponHitStatusLow"
+  ],
+  "reason": "Same outcome as the first-status twin (forge count 16 to 17). Player_RollSecondWeaponHitStatusLow is the second weapon's 10 percent status roll; no status is sampled. Withheld, agreeing with re-review 7.",
+  "blob": "b8fc62e267a99cc22f6ff071064770c7a57e5678"
+ },
+ "auto/reachability-storage-sword-deposit": {
+  "verdict": "pass",
+  "notShown": [
+   "Projectile_InitAlternatingExpiry",
+   "Storage_SortSelectedCategory",
+   "TimedEffect_TestDuration"
+  ],
+  "reason": "san-miguel-storage-equipment-v1 from checkpoint 0017: the storage screen opens (2537 to 2538) and stored slot 0 goes 255 to 2, the deposit, with the carried slots (0, 1) and equipped slot unchanged. Sole functions: Storage_SortSelectedCategory (dispatches a sort of the current category); the sampled carried slots are already in order and the stored category holds one sword, so a sort changes nothing sampled whichever category it ran on. Projectile_InitAlternatingExpiry and TimedEffect_TestDuration set up and time an effect projectile's flicker and lifetime; not sampled. All withheld.",
+  "blob": "4e299f608c06c28e376147f1b75efba2462aa245"
+ },
+ "auto/reachability-vanargand-head-sprite-trail": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. The Vanargand head appears (absent to HP 1000) in 6322 by 7403; the 2026-12-06 audit's no-input and load-only controls do not reach it. The sprite trail itself is not sampled.",
+  "blob": "5352c86723f09eba88accb1478373de6cff1387a"
+ },
+ "auto/result-minigame-transformation": {
+  "verdict": "pass",
+  "notShown": [
+   "TransformMarker_ClearVector"
+  ],
+  "reason": "stageWitness: procedure 2123 opens the Result Menu [1, 11, 2] by the close at 5417, against none without it; the staged step is shown. The sole function TransformMarker_ClearVector zeroes two modifier vectors in an equipment value entry; no sample reads them. Withheld.",
+  "blob": "f9111ca5b333d6e2dc487608a86eae36ae77f6c6"
+ },
+ "auto/san-miguel-first-house-visit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. san-miguel-first-house-visit-v1: cutscene step 0 to 15, scene 2537 to 2542 and back, entrance 7 to 50 to 62. Changes by play.",
+  "blob": "21e522e9be250f3ce7d7d9da1b02c4650dfe2b20"
+ },
+ "auto/san-miguel-kuro-conversation": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. san-miguel-kuro-v1: the has-spoken flags 0 to 32 by 2536 at house mode 2. A change by play.",
+  "blob": "571f084fdbeab10d83dd9f2186b31bedecf9bed2"
+ },
+ "auto/san-miguel-monster-book-transitions": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. san-miguel-monster-book-v1: entrance 7 to 47 in 2293 by 3593. A change by play.",
+  "blob": "8e43593aa29f74a0fd219c17afaa2c20a662620a"
+ },
+ "auto/san-miguel-violet-warehouse": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 2490 takes 2537 to 2538 by 2700; without it stays 2537.",
+  "blob": "bb59b58820e43c2cc629c045900de9048f0912e2"
+ },
+ "auto/sealed-prison-otenko-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 1676 places Otenko's body (40190) at (896, 256, 1980); none before or without.",
+  "blob": "59b263556d506ebdaf2cd7ca33d9d03f8649ffe7"
+ },
+ "auto/smith-forge-result-menu": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 2123 opens the Result Menu (2, 2, 9) in 2128 by 3142; none without.",
+  "blob": "b3877d4739c274bec870db4a10581002e67cae60"
+ },
+ "auto/sound-test-menu": {
+  "verdict": "pass",
+  "notShown": [
+   "SoundTest_Destroy",
+   "SoundTest_SelectNext",
+   "SoundTest_StopSelection"
+  ],
+  "reason": "stageWitness: procedure 1452 opens the sound test, with fade levels [2, 2] at the close against [64, 64] without it; the staged screen is shown. Sole functions: stop the playing track (indicators and a song stop), step to the next track index (and redraw), and the destroy callback (removes sprites, disables the display mode). No sample reads the selection, the indices, the songs or the sprites, and the fade levels do not depend on them. All withheld.",
+  "blob": "e4df75ba4037f418819ff4b8a3b24625801ddd0a"
+ },
+ "auto/staged-absent-object-commands": {
+  "verdict": "pass",
+  "notShown": [
+   "TriggerManager_DestroyAllOfType",
+   "TriggerManager_DestroyAllOfTypeFromScript",
+   "Trigger_MoveDropsByItem",
+   "Trigger_MoveDropsByItemFromScript"
+  ],
+  "reason": "staged-results-v1 (tools/portcov/stage_specs.py 'absent-object-commands'): one block in bank 0063's quiet room stores 0x100 + each command's result. Results 0, 1, 4, 5, 6 and 7 go 0 to 255 (the -1 not-found answer, here the managers are absent) for TerrainModifiers_Activate/Deactivate and their FromScript wrappers, ShadowRegistry_Remove/SetEntryMode/SetEntryPosition and their wrappers, and PuzzleBlock_DestroyObjectsByScriptId; a stub returning 0 gives 256, so each is credited (for its absent-manager path only; nothing here shows the found path). Withheld: the four trigger functions, whose results the block deliberately does not store (they fall off their end, the UBFIX case), so no sample shows them.",
+  "blob": "743b34e997bbe7022bc2214b20c152ed3575f88b"
+ },
+ "auto/staged-armor-t11-knight": {
+  "verdict": "pass",
+  "notShown": [
+   "Armor_OnPartStateSound"
+  ],
+  "reason": "expectedOutcome: a staged Knight armor (boss type 0x8000000B) appears at 2200 and, under the recorded input, moves from (1792, 1280) through several positions while its HP goes 2880 to 2840 to 2721. Armor_UpdateModeAttackDecision is the armor's per-frame decision (cooldowns, collision, attack choice); a stub stops its approach and attacks, which the position and HP samples show. Credited. Armor_OnPartStateSound only plays a sound: withheld.",
+  "blob": "865e19133b7b35739f2ef8f7d34424599d6daa4a"
+ },
+ "auto/staged-armor-t7-flame": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. A staged Flame Armor appears at 2200, moves (1664, 1920) to (2160, 3519) by 2589 and its HP goes 1634, 1515, 1396, 1158 under the recorded input. Movement and damage shown.",
+  "blob": "de3e84efe9820451c7ed9b81a6694b70ee133a43"
+ },
+ "auto/staged-cell-and-map-markers": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-map-markers-v1: one poll after the block, hideSpecialMarkers 0 to 1 (MapScreen_SuppressSpecialMarkers) and the three references hold 1408, 0, 128, cell 5's center x and z and its height (Script_TeleportToCell: 5 mod width * 256 + 128 = 1408). A stub of either leaves its sampled value at 0. Both credited.",
+  "blob": "0ca219161e21a934c148d6909a2fa70ab76a8120"
+ },
+ "auto/staged-defeat-muspell-head": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-combat-defeats-v1: kills 0 to 1 and the Muspell head's health to -118 by 2432 after the staged spawn; rereview7 also found it holds.",
+  "blob": "769b9372523fc9c88cbb04ab54de60b0308bd3ac"
+ },
+ "auto/staged-defeat-statue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-combat-defeats-v1: kills 0 to 1, kills574 8 to 9 and the statue flag 0 to 1 by 2432. Defeat shown.",
+  "blob": "89acc94b2083cf2192aafc1489d2347c07b29952"
+ },
+ "auto/staged-effect-schedule-remove": {
+  "verdict": "pass",
+  "notShown": [
+   "AnimatedBodyPool_Destroy",
+   "SceneEffectSchedule_Destroy"
+  ],
+  "reason": "staged-panels-v1: the schedule's occupied mask goes 0 to 1 after the add and 1 to 0 after the remove-by-id at 1580 (SceneEffectSchedule_RemoveFromScript, which finds the entry with SceneEffectSchedule_FindById; a stub of either leaves the mask at 1). Credited. Withheld: SceneEffectSchedule_Destroy (clears the global pointer) and AnimatedBodyPool_Destroy (removes sprites and bodies, clears its pointer): the observer counts the tasks by destroy callback, and the scene restart at 1760 removes both tasks whatever their destroy callbacks do.",
+  "blob": "d8c3e7e6049ccb895cfef5e96184b6aaff836af0"
+ },
+ "auto/staged-fight-ooze": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-field-combat-v1: the ooze appears at 2200 at (1764, 3206) and every later sample through 2518 is identical (no movement, no kill, no loot). Only the spawn is shown; the fight the name promises is not.",
+  "blob": "d2813b280d78a76bc7e68b7d92aedbc7e24786ca"
+ },
+ "auto/staged-hud-commands": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-hud-v1, each command checked a poll later: previousPage -1 to 0 (Hud_SaveModeFromScript / Hud_SaveMode), panelIndex 0 to 2 (Hud_SetPanelIndexFromScript), secondaryInput 1 to 0 (Hud_SetField13F1FromScript), previousPage 0 to -1 (Hud_RestoreModeFromScript / Hud_RestoreMode clears it after restoring). Each stub leaves its field unchanged. All six credited.",
+  "blob": "8b7ce8cbc35baed127321b107c17aa9bbcb4341b"
+ },
+ "auto/staged-message-window-setters": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageWindow_SetArgumentFromScript",
+   "MessageWindow_SetChoicesFromScript",
+   "MessageWindow_SetStringFromPc"
+  ],
+  "reason": "staged-message-window-v1: bounds (1, 13, 28, 6) to (1, 2, 20, 4) after MessageWindow_SetBoundsFromScript; page advance delay 0 to 8 with result0 256 (MessageWindow_SetPageAdvanceDelay and its FromScript wrapper); result1 255, the -1 MessageWindow_SetPaletteFromScript returns (a stub returning 0 gives 256). Credited. Withheld: MessageWindow_SetArgumentFromScript and MessageWindow_SetStringFromPc (their results are not stored and the string argument they set is not sampled) and MessageWindow_SetChoicesFromScript (result3 256 is its return 0, which a do-nothing stub also gives; the choices are not sampled).",
+  "blob": "11db94f878cc8fc11a8700f57affd6b4edfc35cb"
+ },
+ "auto/staged-npc-kuro-states": {
+  "verdict": "pass",
+  "notShown": [
+   "Kuro_BlendPalette",
+   "Kuro_OscillatePaletteBlend",
+   "Kuro_UpdateArcMove",
+   "Kuro_UpdateWalkToTarget"
+  ],
+  "reason": "staged-scene-npc-v1 on the newest actor (Kuro, created by the first block) after each command. Command-state handlers set the animation state the samples read: Kuro_UpdateMode18 (state 18, animation 15 then 18 once Kuro_UpdateState15Animation finishes), Mode19 (16 then 18 after Kuro_UpdateState16Animation), Mode22 (19; a restart handler that returns to state 1 once Kuro_UpdateJumpToTarget finishes, seen at 1850), Mode23 (20), Mode24 (21), Mode25 (22, back to state 1 by 2149 after Kuro_UpdateAnimationSequence finishes). A stub of any of these changes the sampled state or animation. Credited: the six mode handlers, State15/State16 animations, JumpToTarget and AnimationSequence. Withheld: Kuro_UpdateArcMove (position and an unsampled finish; state 23 holds until the next command), Kuro_OscillatePaletteBlend and Kuro_BlendPalette (palette only), Kuro_UpdateWalkToTarget (the walk command's state 2 never appears in a sample, so its effect is not shown).",
+  "blob": "faffa1cf013486328549f7b837c82c32fd25f814"
+ },
+ "auto/staged-npc-otenko-projected": {
+  "verdict": "pass",
+  "notShown": [
+   "Otenko_UpdateProjectedIdle"
+  ],
+  "reason": "staged-scene-npc-v1 after ordinary play to the ending's Coffin Bike scene: command 1 to the projected Otenko moves it from state 36 / animation 33 to state 35 / animation 32 by 2750. Otenko_UpdateState32 sets that next animation state (0x20); a stub leaves 33. Credited. Otenko_UpdateProjectedIdle is the animation handler: the callback word that changes is installed by the dispatcher, not by it, and the done flag it clears on entry was already cleared by the command handler, so a stub changes no sampled value (the projection position it moves is not sampled). Withheld.",
+  "blob": "8fdc2519b1ee315472475ed0f4f6a269c1fbb465"
+ },
+ "auto/staged-npc-story-restarts": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageActor_StartState0F",
+   "MessageActor_WaitForState5E",
+   "StoryCharacter_SimpleStep",
+   "StoryCharacter_UpdateTargetTurn"
+  ],
+  "reason": "staged-scene-npc-v1 follows only the newest actor (the kind-27 character placed at 2119). The restart command SceneCharacter_CommandFromScript (-i 8) on it moves the head from state 59 / animation 57 to state 78 / animation 74 at 2420: credited (a stub leaves 59/57). The other sole functions run on characters placed earlier (the kind-28 SimpleStep and kind-29 UpdateTargetTurn restarts) or set animation states 0x5E and 0x0F that no sample shows; the restarts' stored results are all 0, which a stub also returns. Withheld.",
+  "blob": "06f0bf2d6a031db0e8f8678ce6dbedd839967fbf"
+ },
+ "auto/staged-npc-story-states": {
+  "verdict": "pass",
+  "notShown": [
+   "Actor_BeginKindFifteenEntryNine",
+   "Actor_UpdateKindFiveEntryEight",
+   "Actor_UpdateKindFourEntryTen",
+   "Actor_UpdateKindNineteenEntryFour",
+   "Actor_UpdateKindNineteenEntrySeven",
+   "SceneCharacter_FaceSceneTarget",
+   "SceneCharacter_StartSlowAnimationSeven",
+   "SceneCharacter_UpdateAnimationFiveSixFive",
+   "SceneCharacter_UpdateAnimationSeven",
+   "SceneCharacter_UpdateContinuousBlink",
+   "StoryCharacter_ApproachTargetPose",
+   "StoryCharacter_RunPaletteFlashSequence",
+   "StoryCharacter_UpdateHoverBob",
+   "StoryCharacter_UpdateKind29AttackEffect",
+   "StoryCharacter_UpdateRiseToTerrain",
+   "SunOrb_CreatePlayerTargeted"
+  ],
+  "reason": "staged-scene-npc-v1 on a placed story character, 24 commands 60 polls apart, each checked 1 and 30 polls later. Command-state handlers (STATE_COMMAND_* in message_actor_08612344.c) set the animation state each sample reads 30 polls later: 0x10, 0x11, 0x17, 0x19, 0x1D, 0x26, 0x2B, 0x2E, 0x2F, 0x43-0x49, 0x4F, 0x50, 0x51, 0x5A all appear, and the restart handlers 0x22 and 0x27 are shown by the character being back in state 1 / animation 2 at the samples after the first two commands (inferred: those are the only commands whose states never appear, and both handlers ran in this recipe; a stubbed restart handler leaves the command state); a stub of any leaves a different state or animation. Credited: those 22. Animation handlers are shown only through the done flag, since the callback word is installed by the dispatcher and the command handler already clears done: credited where the sample reads done = 1 (Actor_UpdateKindFourEntryFive, StoryCharacter_StartKind5Animation6Then7, StoryCharacter_StartAnimation23State, UpdateAnimation24State, StartAnimation25State, UpdateAnimation26State, StoryCharacter_SpawnRaisedEffect). Withheld: the animation handlers whose samples read done = 0 (a stub gives the same), the two never seen as the sampled handler (KindFourEntryTen, KindFiveEntryEight), and SunOrb_CreatePlayerTargeted (the orb is not sampled).",
+  "blob": "fa804ad965a07c53a90e2ff70897e5f127b2c14c"
+ },
+ "auto/staged-otenko-interaction": {
+  "verdict": "fail",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-otenko-v1: all three samples (1520, 1549, 1580) are identical (mode phase 17, facing 0, result0 0), so the block's call (0xA3AA, void) changes no sampled value. The input variant staged-otenko-interaction-input is the one that can show TutorialOtenko_TryInteraction; this one shows nothing.",
+  "blob": "905957be157294fb451e90dca017f27393553152"
+ },
+ "auto/staged-peer-panel": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-peer-panel-v1: the peer panel 0 to 1 at 1520 and its timer counts 0 to 120 by 1640 (state stays 0). Creation and the per-frame timer are shown.",
+  "blob": "de7bc3c6b47298a9577b63970b017919d6882b20"
+ },
+ "auto/staged-pop-in-sprite": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-pop-in-sprite-v1: after Show at 1579 the update callback goes SpriteController_UpdateStopped to SpriteController_AnimateGrowing with flags 3 to 2 and scale 44, 57, 64 at 3, 7 and 10 polls (Fixed8_Interpolate 38 to 64 over 8), then PopInSprite_UpdateVisibleIdle with its timer 10 to 30; after Hide at 1639 SpriteController_AnimateShrinking with scale 58, 45 and back to stopped with flags 3 and scale 38. PopInSprite_Show/Hide, StartAppearing/StartDisappearing, AnimateGrowing/Shrinking and UpdateVisibleIdle each write a sampled callback, flag, scale or timer. All seven credited.",
+  "blob": "a4a93c76f2d4cc2484197ef19d9edbedb35a34bd"
+ },
+ "auto/staged-registry-bat": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneActorControl_ConsumeLiftFlag"
+  ],
+  "reason": "staged-room-actors-v1 on the Bat of bank 0019. Between 2090 and 2150 (restore defaults and the class handler) its position jumps from (1678, 1648) to (1624, 3303) and its control 12 to 1. SceneActorControl_RestoreMotion writes the stored position back into the body; a stub leaves the position where it was. Credited. SceneActorControl_ConsumeLiftFlag acts only while the lift flag is set (tracking flag 8, motion flag 0x100, terrain state 3); no sample shows that the flag was set or its effect. Withheld.",
+  "blob": "df136c027da5e67af9828819102d36304c34c315"
+ },
+ "auto/staged-registry-ghoul": {
+  "verdict": "pass",
+  "notShown": [
+   "Ghoul_ResetRouteState"
+  ],
+  "reason": "staged-room-actors-v1 on the Ghoul of room 3141. After the target reset (msg 5) the Ghoul is at control 13 with health 1 (6180), then health 110 and control 0 (6301): Ghoul_UpdateHiddenRecovery sets control 13 (Bat_RestoreSavedState) after 26 frames, and Bat_RestoreSavedState restores the saved behavior, status and health 110. After the defeat at 6870 the control goes 17 to 16 and the position to (0, 0): Ghoul_UpdateDyingState hands control to the death animation; a stub holds control 17. Credited: those three. Withheld: Ghoul_ResetRouteState (clears route and disc fields and re-resolves the route position; the position is unchanged across the restore, so a stub is not shown to differ).",
+  "blob": "36b71a635be931099b52f6bb628827b3df4f8684"
+ },
+ "auto/staged-registry-mummies": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-room-actors-v1 over 13 blocks: the mummies' health 120 to 0, control 1 to 16 and behavior/status changes by 2971. Changes shown.",
+  "blob": "73d7ce35f15240db77b8d0d319ad89322235c68f"
+ },
+ "auto/staged-registry-skeletons": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-room-actors-v1 over 17 blocks: the skeletons' health 199/190 to 1, control 0 to 57, behavior and positions change by 4411. Changes shown.",
+  "blob": "510df55c82a7b66b266fa914437bce20e48f4fa8"
+ },
+ "auto/staged-registry-vorn": {
+  "verdict": "pass",
+  "notShown": [
+   "RepeatedEffect_TickLowerState",
+   "RepeatedEffect_TickLowerTransition",
+   "SceneActor_ResetContextAnimation"
+  ],
+  "reason": "staged-room-actors-v1 on the Vorn of room 4095: after msg 3 at 4145 Vorn is at control 13 with health 1, then health 248 and control 1 at 4175 (and again 4325 to 4446). Vorn_UpdateHiddenRecovery sets control 13 (Vorn_RestoreSavedState) and Vorn_RestoreSavedState restores health 248 and the saved fields; stubs leave control or health. Credited. Withheld: SceneActor_ResetContextAnimation (context and route reset; no sampled value is shown to depend on it) and the two RepeatedEffect tick functions (an effect sprite's frames and balance, not sampled).",
+  "blob": "770e43d32064f2c5a94ddf725f3b500fd7d47dea"
+ },
+ "auto/staged-save-request": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-results-v1: the save request flag read before and after the command, 256 then 257 (0 then 1). SaveData_RequestSave sets it through Save_SetRequest; a stub leaves 256. Credited.",
+  "blob": "3c5ed86d7120718508a0341ff0dda02817e13744"
+ },
+ "auto/staged-script-records": {
+  "verdict": "pass",
+  "notShown": [
+   "Inventory_SetEntryFromScript"
+  ],
+  "reason": "staged-results-v1: result0 255 (TetherActor_GetSavedKind returns -1 from GameState +0x5AA), result1 0xE01 (the bits of the challenge best time GameState_RecordChallengeScoreFromScript changed), result2 1 (the rank bit GameState_RecordChallengeRankFromScript changed), result4 256 (LinkPanel_GetValueFromScript wrote 0 over the preset 7; a stub leaves 263). Credited. Inventory_SetEntryFromScript returns 0 here (no equipment id 1), which a stub also returns, and writes nothing: withheld.",
+  "blob": "38a810cd2df470232f27c4f4a6aded0efd22a8e8"
+ },
+ "auto/staged-story-character-bd3d": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-route-npc-v1: the head goes from none to state 2 / animation 3 with an update callback and a position, and the route manager's hour 0 to 12 by 2492. Creation shown; later route steps are not.",
+  "blob": "e74979b361bf82bcb00a5089ed6c6abc8f8c98c3"
+ },
+ "auto/story-actor-3254-dialogue-advance": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. storyActorDialogueV1 in 3254: wait, animation 14 mode 2 to 0, acknowledgement at 1401 and text 6028 with its window at 1437. A dialogue advance by input.",
+  "blob": "3266a52bc403b530db925d953a0ae41156a393b3"
+ },
+ "auto/t77-sealed-prison-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Erased battery: the opening dream 6551 (story 1) to Sealed Prison 2698, story 2, life 50 with the player placed by 16,320. Clear progress by play.",
+  "blob": "457f4e1a34c5ce9c2c025c65360ddcb0ee13b17f"
+ },
+ "auto/time-result-dismiss": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-panels-v1: procedure 1214 opens the time result panel; A in its input state starts the fade-out. TimeResult_BeginFadeOut sets the panel state to TimeResult_UpdateFadeOut (the sampled state is 0x081C616D, UpdateFadeOut, at 1660), and TimeResult_UpdateFadeOut counts the timer that reads 32 at 1692. A stub of either changes those samples. Both credited.",
+  "blob": "81b0ed9eaa26cd71ea415036d32aa8088bbc367a"
+ },
+ "auto/trinity-before-count-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. 6211 to 6231, story 86 to 87 by 5180. Clear progress by play.",
+  "blob": "9ee1952d26aa5c7e5e1f050a90661a14f5471fcf"
+ },
+ "auto/v29": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. The same play as b29 (scene 1928, story 97 at 95,734); the 2026-12-06 audit's no-input and load-only controls do not reach it.",
+  "blob": "59726fc1962d93a4d7f0ce3482c21261ada341c7"
+ },
+ "auto/vanargand-arena-exit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 6171 takes 6165 to 6160 by 1460; without it stays 6165.",
+  "blob": "47e32284e2deeeb487add5fb8f3b2544f3ae87d7"
+ },
+ "auto/vanargand-exit-carmilla-dialogue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. stageWitness: procedure 6171 takes 6165 to 6172 with the player at (2328, 256, 1447) by 3240; without it stays 6165.",
+  "blob": "7218bd807aaddd7bd1f30b99a4e06a9c0654a991"
+ },
+ "auto/vanargand-head-ending-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "Otenko_PlayAttachmentEffect"
+  ],
+  "reason": "Named checks from checkpoint 0084: scene 6323 with story 189 to 191 by 4100, then scene 6587 with life 460 and a position at 4169; the story step is shown. The sole function Otenko_PlayAttachmentEffect selects an attachment effect descriptor and a sound for Otenko; no sample reads an attachment or a sound, and the story steps do not wait on it in the C. Withheld.",
+  "blob": "dfc7be440fa91790ccf6dd27d8e04aa8a8582ec5"
+ },
+ "auto/vanargand-paradise-exchange-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Named checks: 6138 to 6165, story 184 to 187, player life 460 to 436 by 9751. Clear progress by play.",
+  "blob": "882798484a61099b467c982e1ea0ef15312fac5f"
+ },
+ "auto/white-forest-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. Continue from the title to 4006, story 101, life 240 by 1841. The continue input causes it.",
+  "blob": "465772481512c95f23b854dfece52b858cd87592"
+ },
+ "auto/wireless-result-panel": {
+  "verdict": "pass",
+  "notShown": [
+   "WirelessGame_BeginResults"
+  ],
+  "reason": "stageWitness: procedure 1657 moves story 192 to 194 within three polls, against 192 without it. The sole function WirelessGame_BeginResults puts the wireless exchange (if one exists) into its results panel state; no sample reads the wireless menu, and the story value is set by the procedure, not by this function. Withheld.",
+  "blob": "0bda998e638cb781905a52dd15aacce7cb788fe9"
+ },
+ "staged/0314": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SolarCalibration_Update / SolarCalibration_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/0AC7": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-room-v1 (acts): room actor type 9 appears at 1690 with HP 80 and by 2358 its HP is -61 and its position moved [734, 512, 1920] to [1191, 512, 1983], under the staged sword input (the staged variant drops the forced defeat). Movement and damage by play.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/12C4": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates CircleWindow_Update / CircleWindow_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/162E": {
+  "verdict": "pass",
+  "notShown": [
+   "Countdown_Destroy",
+   "Hud_UpdateCountdownDisplay",
+   "Player_UpdateAttachmentCue"
+  ],
+  "reason": "staged-task-v1 (tools/testbench/staged_outcomes.json): the countdown task is absent at 1689, present at 1690 with Countdown_Tick/Countdown_Destroy, dead at 1720 and gone at 1721. The 30-poll life is the default interval 30 that Countdown_InitializeFromScript sets with remaining raised to 1, and Countdown_Tick's decrement and Task_Kill; a stub of either changes the death poll, and CountdownFromScript creation is shown by the task appearing. Withheld: Countdown_Destroy (returns 0), Hud_UpdateCountdownDisplay (HUD gauge fields, not sampled) and Player_UpdateAttachmentCue (the player's tether cue after the countdown ends; it runs at the close and no sample reads player tether state, song or attachment). Note: staged/ scenarios have no recipe path, so rebuild.py cannot apply a verdict to them (rebuild.py line 1435); this verdict is a record only.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/1909": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SceneMessageSprite_Update / SceneMessageSprite_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/2388": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates WorldMap_OnUpdate / WorldMap_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/286F": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SceneActorManager_Update / SceneActorManager_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/2B8C": {
+  "verdict": "pass",
+  "notShown": [
+   "FadingParticleGroup_Spawn",
+   "FadingParticleGroup_Update",
+   "FadingParticleManager_Create",
+   "FadingParticleManager_Destroy",
+   "FadingParticleManager_Initialize",
+   "FadingParticleManager_Update",
+   "FallingObject_UpdateLanding"
+  ],
+  "reason": "staged-task-v1: the FallingObjectManager task appears at 1690 and is gone at 1712 (only `present` changes). That shows the manager's own update and existence, which are not sole here. The sole functions are the landing state of one falling object and the fading-particle effect it spawns. The particle manager is a separate task that the outcome does not watch, and the landing state's effects (animation, particle spawn, frame cycling, a later state change after 30 frames) are not read by any sample; whether a stubbed landing would change the manager's disappearance at 1712 cannot be told from the samples (the landing timeout of 30 frames is longer than the 22 polls the manager lives). All seven withheld. Record only (staged/ scenario; see staged/162E).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/2FA5": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates FloorTrap_TickManager / TilePool_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/3C9F": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates SelectionPanel_Update / SelectionPanel_OnDestroy at 1690 and the task removes itself by 2330 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/3D91": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates DungeonScenery_Update / DungeonProp_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/3F74": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates TownMap_OnUpdate / TownMap_OnDestroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/4383": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ImpactBurstManager_Update / ImpactBurstManager_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/4759": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SavedPositionMarker_Tick / SavedPositionMarker_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/4D4D": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates PaletteSet_Update / PaletteSet_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/52BF": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates CollectionMenu_Update / CollectionMenu_OnTaskDestroy at 1690 and the task removes itself by 2313 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/5734": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates BreakableBarriers_Update / BreakableBarriers_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/6913": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-room-v1 (acts): a type-1 room actor appears at (734, 512, 1920) at 1690 and by 2063 its position is (17, 0, 17) with HP 80 unchanged: the actor moved (to a parked position near the origin, likely its own hide or despawn), by its own code under the staged input. A real change, though what it means is not established.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/71BA": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates PassageBarrier_Tick / PassageBarrier_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/73FE": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ShadowRegistry_OnUpdate / ShadowRegistry_OnDestroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/7BBC": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates TileAnimation_Update / TileAnimation_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/7CA2": {
+  "verdict": "pass",
+  "notShown": [
+   "ForgingBook_OnTaskDestroy",
+   "ForgingBook_ReleaseBackgrounds",
+   "ForgingBook_RemoveDisplayObjects"
+  ],
+  "reason": "staged-task-v1: the Forging Book task appears at 1690, is marked dead at 2312 and is gone at 2313. All three sole functions are the destroy path (OnTaskDestroy and the background and display-object release it calls). The task system removes the task whatever the destroy callback does, and no sample reads backgrounds or display objects, so a stub changes no sample. All withheld. Record only (staged/ scenario).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/82B7": {
+  "verdict": "pass",
+  "notShown": [
+   "BlendTransition_Destroy"
+  ],
+  "reason": "staged-task-v1: the blend transition task appears at 1690, is dead at 1751 and gone at 1752. BlendTransition_Update kills the task when time reaches duration, and BlendTransition_InitializeFromScript reads the mode, initial values, deltas and duration from the script; a stub of either changes the death poll (never, or at once). BlendTransition_Create is shown by the task appearing. BlendTransition_Destroy returns 0: withheld. The blend registers themselves are not sampled. Record only (staged/ scenario).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/8EA3": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged room (existence): the block creates room actor type 3531520 between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/9053": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ScrollingBackground_Update / ScrollingBackground_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/9284": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates an unnamed task (update 0x08037B21, destroy 0x08037B6D) between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/9531": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ChoiceMenu_Update / ChoiceMenu_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/975E": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates PlayStats_Update / PlayStats_OnTaskDestroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/99CA": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates OrbitingParticles_Update / OrbitingParticles_Destroy at 1690 and the task removes itself by 1770 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/9E8D": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-room-v1 (acts): room actor type 19 appears at 1690 with HP 80 and by 2328 its HP is -61 and its position moved [734, 512, 1920] to [632, 777, 1615], under the staged sword input (the staged variant drops the forced defeat). Movement and damage by play.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/A628": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (acts): OrbitBackground_Tick task created at 1690 and its position moves x 934 to 1078 by 2350: the per-frame update is shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/ACE3": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ClockEvents_Update / ClockEvents_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/AF33": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates WirelessTradeMenu_Update / WirelessTradeMenu_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/B426": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageWindow_GetRemainingTextWidth",
+   "ScanlinePresentation_Destroy",
+   "ScanlinePresentation_UpdateNoise",
+   "TextState_MeasureTextColumns"
+  ],
+  "reason": "staged-task-v1: the scanline presentation task appears at 1690, is dead at 2014 and gone at 2015, 324 polls: delay 0x40, fade-in 0x40, hold, fade-out 0x40 as ScanlinePresentation_Initialize sets them. ScanlinePresentation_Update's state machine and UpdateFadeIn/UpdateFadeOut (FadeOut calls Task_Kill when the phase reaches 0) set that death poll, so stubs change it; Create is shown by the task appearing. Withheld: UpdateNoise (fills scanline offset rows, never sampled), Destroy (frees layers and stops the transfer after the task is already dead), and the two text measurement helpers (message layout, not sampled). Record only (staged/ scenario).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/B87B": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates Presentation_Update / Presentation_Destroy at 1690 and the task removes itself by 2142 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/BD3D": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged room (existence): the block creates room actor type 14691840 between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/C281": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates MoveSequence_Update / MoveSequence_Destroy at 1690 and the task removes itself by 2093 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/C438": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ProximityIcon_Update / ProximityIcon_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/C946": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates BestiaryDisplay_UpdateEntry / BestiaryDisplay_OnTaskDestroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/CF58": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): the block creates StageIconDisplay_Tick / StageIconDisplay_Destroy at 1690 and the task removes itself by 1962 (present 0) with no forced defeat in the staged variant. Creation and the update path that ends the task are shown.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/D3A9": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SceneAudioEvent_Tick / SceneAudioEvent_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/D972": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates Count_Update / Count_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/DA0E": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates SceneTask_DispatchUnlessPaused / Ooze_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/DFDC": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneActorRegistry_CountLiving",
+   "Vorn_RunPendingScript"
+  ],
+  "reason": "staged-room-v1: a Vorn (registry type 25) appears at 1690 at (734, 512, 1920) and is at (222, 0, 368) at 2372 with 95 position changes. SceneActorReaction_UpdateFacingAttack is the solo-attack control: Vorn stands still and faces the player, then at frame 61 starts its pursuit route; a stub never leaves the attack state, freezing the position, and since the last position change is at 2372 the attack must have ended before it, so a stub changes the closing position. Credited. Withheld: SceneActorRegistry_CountLiving (the solo gate is `> 1`; a stub returning 0 passes it the same way as the true count 1) and Vorn_RunPendingScript (calls a pending script at frame 14 whose effect no sample reads). Record only (staged/ scenario).",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/E043": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ? / Armor_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/E435": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ScanlineWave_Update / ScanlineWave_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/E9D3": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates DarkLoan_OnUpdate / DarkLoan_OnDestroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/F083": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates VulcanCannon_UpdateDamageState / VulcanCannon_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/F246": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (destroyed): LinkPanel task created at 1690 and gone at 1692. It removes itself two polls later (without a link session it closes at once), so creation and its own exit are shown; nothing between.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/F426": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates Statue_UpdateDamageState / Statue_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/F6D3": {
+  "verdict": "weak",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged task (existence): the block creates ScriptValues_TickRotation / BackgroundAnimation_Destroy between 1689 (absent) and 1690 (present); nothing sampled changes afterwards, so only the creation is shown, not the update or destroy callbacks.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ },
+ "staged/FE92": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Credits nothing alone. staged-task-v1 (acts): the Poison Hand task is created at 1690 and its HP goes 120 to -21 by 2300 under the staged sword input (the staged variant drops the forced defeat). Damage by play.",
+  "blob": "0cfca9a671f110c63f3ac63678e2374f7d9a0242",
+  "blobOf": "tools/testbench/staged_outcomes.json"
+ }
+}
