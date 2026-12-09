@@ -1254,11 +1254,11 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u8 gMummyAltBehaviorHandlers[];
+extern void *gMummyAltBehaviorHandlers[];
 
 void Mummy_InitActionHandlers(struct ChaseActor *s)
 {
-    s->base.alternateBehaviorCallbacks = (void **)gMummyAltBehaviorHandlers;
+    s->base.alternateBehaviorCallbacks = gMummyAltBehaviorHandlers;
 }
 
 // confidence=low: waits for a timer, then replaces response slot 0 and restarts the behavior.
@@ -1517,11 +1517,11 @@ void Mummy_UpdatePlayerRouteTransition(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u8 gMummyActionHandlers[];
+extern void *gMummyActionHandlers[];
 
 void Mummy_SetControlPreset(struct ChaseActor *s)
 {
-    s->base.callbacks284 = (void **)gMummyActionHandlers;
+    s->base.callbacks284 = gMummyActionHandlers;
 }
 
 // confidence=low: animation checkpoint emits aimed shots with rising speed and falling strength.
@@ -3202,11 +3202,11 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
     }
 }
 
-extern const u8 gMummyBehaviorHandlers[];
+extern void *gMummyBehaviorHandlers[];
 
 void Mummy_SetBehaviorTable(struct ChaseActor *s)
 {
-    s->base.behaviorCallbacks = (void **)gMummyBehaviorHandlers;
+    s->base.behaviorCallbacks = gMummyBehaviorHandlers;
 }
 
 s32 Mummy_UpdateBehavior(void *);

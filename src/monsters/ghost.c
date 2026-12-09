@@ -931,7 +931,7 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
         route->routeSpeed += 2;
 }
 
-extern u8 gGhostActionHandlers[];
+extern void *gGhostActionHandlers[];
 
 void Ghost_InitMotionPreset(struct ChaseActor *actor)
 {
@@ -2098,7 +2098,7 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern u8 gGhostAltBehaviorHandlers[];
+extern void *gGhostAltBehaviorHandlers[];
 
 void Ghost_InitReactionTable(struct ChaseActor *actor)
 {
@@ -2148,7 +2148,7 @@ void Ghost_UpdateTriggerControl(struct ChaseActor *actor)
     }
 }
 
-extern u8 gGhostReactionHandlers[];
+extern void *gGhostReactionHandlers[];
 
 void Ghost_InitEffectTable(struct ChaseActor *actor)
 {

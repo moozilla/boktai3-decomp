@@ -87,7 +87,7 @@ void SceneActorBehavior_CallActionScript(u8 *);
 void *SceneActorContacts_FindObjectById(u16);
 u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p);
 void Mimic_BeginTargetResponse(struct ChaseActor *obj);
-extern const u8 gMimicAltBehaviorHandlers[];
+extern void *gMimicAltBehaviorHandlers[];
 void SceneActorControl_DispatchControl(void *);
 s32 Mimic_UpdateReactionState(struct ChaseActor *actor);
 void SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *);
