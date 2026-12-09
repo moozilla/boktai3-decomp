@@ -133,3 +133,4 @@ start,end,unit
 08614054,0861407C,src/ui/books/forging_book/CollectionBook_InitSprites.c
 086140CC,086140EC,src/engine/video/background_layers.c
 0861418C,086141BC,src/script/script_virtual_machine.c
+0824EF10,0824EFDC,src/monsters/armor/ActorController_UpdateAnimation.c

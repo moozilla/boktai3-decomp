@@ -449,7 +449,6 @@ addr,name,size,kind,confidence,source,notes
 0824EEE0,gActorControllerTimedMotionAnimations,10,table,high,actor_controller_motion.c,Four struct ArmorAnimationRequest per facing quadrant (timed motion)
 0824EEF0,gActorControllerStopAnimations,10,table,high,ActorController_CompleteMotionTransition.c,Four struct ArmorAnimationRequest per facing quadrant (motion transition complete)
 0824EF00,gActorControllerArmorTransitionAnimations,10,table,high,ActorController_UpdateArmorAnimationTransition.c,Four struct ArmorAnimationRequest per facing quadrant (armor animation transition)
-0824EF10,gActorControllerActionCallbacks,,table,high,ActorController_UpdateAnimation.c,"Thumb callbacks indexed by the armor actor action, invoked by ActorController_UpdateAnimation"
 0824EFDC,gArmorPairedProjectileOffsets,28,table,high,armor_actions.c,"Five struct ContactPosition spawn offsets, read from direction+i for the paired projectiles"
 0824F014,gArmorBehaviorCallbacks,,table,high,armor_behavior.c,"Thumb callbacks indexed by the armor behavior state, invoked by Armor_DispatchBehaviorUpdate"
 0824F0CC,gArmorTypeUpdateCallbacks,,table,high,Armor_DispatchTypeUpdate.c,"Thumb callbacks indexed by armor kind, invoked by Armor_DispatchTypeUpdate"
