@@ -1,4 +1,5 @@
 #include "bosses/sabata/sabata_reactions.h"
+#include "engine/word_flags.h"
 
 static inline u16 RandomSample(void)
 {
@@ -38,7 +39,6 @@ static inline s32 ScaleMovement(s32 value)
 void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
 {
     struct SabataActorState *actor = eventActor;
-    u32 one;
     if (eventActor->changed) {
         eventActor->changed = 0;
         SceneActors_StartDirectionalAnimation(eventActor, &eventActor->graphics,
@@ -54,8 +54,7 @@ void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
                 eventActor->body.motion.z =
                     ScaleMovement(gSineTable[angle] * actor->hitParameter);
                 actor->hitParameter = (actor->hitParameter * 3) >> 3;
-                one = 1;
-                eventActor->flags |= one;
+                WordFlags_Set(1, &eventActor->flags);
             } else {
                 eventActor->hitParameter = 0;
                 SceneActors_StartDirectionalAnimation(eventActor, &eventActor->graphics,
