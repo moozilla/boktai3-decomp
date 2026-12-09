@@ -3383,7 +3383,24 @@
         "port": true
       },
       "coverage": 4713,
-      "at": "2026-12-07T16:31:15.227Z"
+      "at": "2026-12-07T16:31:15.227Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch (lane pilot-l probe trace18; not committed): every life drop in 3386 and 3413 with the colliders touching Django",
+        "hits": [
+          {
+            "frame": 348219,
+            "scene": 3386,
+            "damage": 9,
+            "cause": "Ghoul_OnAttackCollision (power 7), ghoul at (2944,2111) on Django (2912,2210)"
+          },
+          {
+            "frame": 348603,
+            "scene": 3386,
+            "damage": 9,
+            "cause": "Ghoul_OnAttackCollision (power 7), ghoul at (2933,2205) on Django (2920,2323)"
+          }
+        ]
+      }
     },
     {
       "id": "story-71",
@@ -3516,7 +3533,24 @@
         "port": true
       },
       "coverage": 4754,
-      "at": "2026-12-07T16:38:57.825Z"
+      "at": "2026-12-07T16:38:57.825Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch (lane pilot-l probe trace18; not committed): every life drop in 3386 and 3413 with the colliders touching Django",
+        "hits": [
+          {
+            "frame": 369570,
+            "scene": 3413,
+            "damage": 9,
+            "cause": "TimedSpriteEffect_OnColliderContact (power 9): a trap shooter shot on the z 2176 lane at y 992; Django at (2976,768,2163)"
+          },
+          {
+            "frame": 369631,
+            "scene": 3413,
+            "damage": 9,
+            "cause": "the same lane, the next shot 61 frames later; Django at (2947,768,2093)"
+          }
+        ]
+      }
     },
     {
       "id": "story-74",
