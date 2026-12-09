@@ -1,5 +1,6 @@
 #include "global.h"
 #include "link/wireless/wireless_knockback_actor.h"
+#include "scene/actor/actor_stats.h"
 
 /* tentative: applies knockback velocity away from attacker and stun timer */
 
@@ -76,10 +77,7 @@ void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Ms
         } else {
             obj->value = msg->value;
             obj->type = msg->type;
-            {
-                u8 one = 1;
-                obj->flags |= one;
-            }
+            ActorStats_SetDamageFlags(1, &obj->flags);
             l.self.x = obj->posX + obj->offX;
             l.self.y = obj->posY + obj->offY;
             l.self.z = obj->posZ + obj->offZ;
