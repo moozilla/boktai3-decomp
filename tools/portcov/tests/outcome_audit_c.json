@@ -435,7 +435,12 @@
   "vanargand-head-ending-outcome": "dfc7be440fa91790ccf6dd27d8e04aa8a8582ec5",
   "vanargand-interlude-approach": "085af383ac1f9f305fdb31c608c03d017592cfd0",
   "white-forest-axe-defeat": "93f510813ddcbc7cb6f9601809a314cf896813ec",
-  "wireless-result-panel": "0bda998e638cb781905a52dd15aacce7cb788fe9"
+  "wireless-result-panel": "0bda998e638cb781905a52dd15aacce7cb788fe9",
+  "pilot-full-bag-chest-refused": "166811b1542b498bfa378abaa984b91cc3d5e384",
+  "pilot-white-forest-candle-out": "9df9cd27be340af6d933cb277aab4034de500d79",
+  "pilot-dark-castle-destruction-demo": "975ddeceebb8d936af60ccba46c476512d277078",
+  "pilot-sealed-prison-crystal-particles": "ef13d4813a4219fa17143cf2b65f2e8d40809e66",
+  "pilot-ratatosk-second-orb-transfer": "787ba0cd91dc57f9c6c4bf95337bb16d335b80b2"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3687,5 +3692,18 @@
  "pilot-white-forest-candle-out": [
   "pass",
   "Re-review 10 2026-12-09 (wk-rereview10): bank 0032, 4217 CD22, 4192 CD24, 4205 CD23 to 4212; a Flame shot lights the candlestick (state 1 to 3 to 2), a Frost shot in state 2 enters LightFixture_Activate (state 4) and it returns to state 1. Observer light-fixture-state-v1 reads the first slot of gPooledInteractableManager (active, state, entered, flash, counter; offsets checked against struct PooledInteractable). Shown by stub: LightFixture_Activate (state at 2415). The pilot rule that counts a shot changing a fixture state as connected only scores the take; it does not affect credit. Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured."
+ ],
+ "pilot-sealed-prison-crystal-particles": [
+  "pass",
+  "Ledger 10 2026-12-09 (wk-ledger10): bank 0004 on the unchanged battery, button input only. Three sword hits on the strike crystal (proc 2801, StrikeCrystal_Create) each spawn two type-1 life particles; held A (charge pose, status bit 0x80) draws the first pair in (state 2, EffectParticle_UpdateHomingWide, life 98 to 100), the second pair is left until its timers run out (state 3, EffectParticle_UpdateDissipating, slot freed), the third pair closes in slot 0. Observer homing-effect-v1 offsets checked against the port types (EffectManager.effects +0x28, Effect 0x148 with active +0, count +1, particles +8 of 0x50, state +0). Partial ledger: ROM match through 2882; sole credit exactly the two targets. Stubs re-measured on the stub build of this branch: UpdateHomingWide shown (projection@1991), UpdateDissipating shown (outcome:active0@2813). The pilot `pickup` class and segment `policy` are fair: the pickup is the demonstrated mechanism, capped at one event of 10 life, and the take score never enters ledger credit."
+ ],
+ "pilot-ratatosk-second-orb-transfer": [
+  "pass",
+  "Ledger 10 2026-12-09 (wk-ledger10): bank 0065 on the unchanged battery, the ratatosk-sun-orb opening, then no strikes: Ratatosk summons his orb into slot 0 and the placement raises a second one in slot 1 (selectedTarget 1); Django walks into it, the transfer starts (transferDelay 89, armed) and ends (interruptLock 69). Observer ratatosk-orb-transfer-v1 offsets checked against struct Ratatosk (+0xE4C, +0xE4E, +0xE7E, +0xE80, +0xE82). Partial ledger: ROM match through 3382. Stubs re-measured: Ratatosk_GetSelectedTargetIndex and Player_ResetPositionState shown (projection and outcome-poll@3273), Player_ResetModePosition shown (projection@3362), Ratatosk_FindActiveTargetNearestReference shown by the first-argument stub (projection@3362; the zero stub shows nothing). Not shown: Player_UpdateScaleTransition (entered 110 times, no sample changes).",
+  {
+   "notShown": [
+    "Player_UpdateScaleTransition"
+   ]
+  }
  ]
 }

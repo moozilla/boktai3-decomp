@@ -1036,8 +1036,8 @@
    "verdict": "pass"
   },
   "pilot-dark-castle-destruction-demo": {
-   "blob": null,
-   "content": null,
+   "blob": "975ddeceebb8d936af60ccba46c476512d277078",
+   "content": "4f8e1761fa57c1deef28b85e178b39270c2e225e95cb9b49957d6f6ceab88f10",
    "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0054, Earth Armor defeated with the sword lookahead, CD23 to 5099, three sword hits on the DungeonProp run proc 4974 (command 3E1F three times), 5070 cutscene, back to 5099 at story 157. Observer terrain-modifiers-v1 reads the first three ids of gTerrainModifierManager's list (head +0x18, next +0x20). Shown by stub: TerrainModifiers_DestroyFromScript and TerrainModifiers_DestroyById (modifier0 at 4042). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
    "verdict": "pass"
   },
@@ -1061,8 +1061,8 @@
    "verdict": "pass"
   },
   "pilot-full-bag-chest-refused": {
-   "blob": null,
-   "content": null,
+   "blob": "166811b1542b498bfa378abaa984b91cc3d5e384",
+   "content": "9da68663d4aced05947ba6f4209211e0131625dd143fc3031377c7cb2788f3a5",
    "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
    "verdict": "pass"
   },
@@ -1347,6 +1347,15 @@
    "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0065 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Ratatosk HP 3296 at 1906 and 2681 at 2230 with player life 372 throughout: the orbit counters between the samples (the first sample is already after the first volley, so this recipe shows its own segment). A damage path that did nothing leaves 3296. The ledger lists no function this recipe alone credits.",
    "verdict": "pass"
   },
+  "pilot-ratatosk-second-orb-transfer": {
+   "blob": "787ba0cd91dc57f9c6c4bf95337bb16d335b80b2",
+   "content": "73c5bec70a704d3ec87d9f8b810e270b8702c1f8f62c53d0118e82fbe140270b",
+   "notShown": [
+    "Player_UpdateScaleTransition"
+   ],
+   "reason": "Ledger 10 2026-12-09 (wk-ledger10): bank 0065 on the unchanged battery, the ratatosk-sun-orb opening, then no strikes: Ratatosk summons his orb into slot 0 and the placement raises a second one in slot 1 (selectedTarget 1); Django walks into it, the transfer starts (transferDelay 89, armed) and ends (interruptLock 69). Observer ratatosk-orb-transfer-v1 offsets checked against struct Ratatosk (+0xE4C, +0xE4E, +0xE7E, +0xE80, +0xE82). Partial ledger: ROM match through 3382. Stubs re-measured: Ratatosk_GetSelectedTargetIndex and Player_ResetPositionState shown (projection and outcome-poll@3273), Player_ResetModePosition shown (projection@3362), Ratatosk_FindActiveTargetNearestReference shown by the first-argument stub (projection@3362; the zero stub shows nothing). Not shown: Player_UpdateScaleTransition (entered 110 times, no sample changes).",
+   "verdict": "pass"
+  },
   "pilot-sabata-dark-fang": {
    "blob": "10019d8696efc18525dba3c5a581b0c0e1a859be",
    "content": "59cd9672e7f10c838e290fe5c9f41336dc89a8643d71636968f79dd7f779f9b8",
@@ -1426,6 +1435,12 @@
     "Screamer_WaitForPlayerApproach"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-sealed-prison-crystal-particles": {
+   "blob": "ef13d4813a4219fa17143cf2b65f2e8d40809e66",
+   "content": "05993ed3c8c2d58fda56ba8a43511a84d1364bd00d011bdbc5eb9a3dc19e233e",
+   "reason": "Ledger 10 2026-12-09 (wk-ledger10): bank 0004 on the unchanged battery, button input only. Three sword hits on the strike crystal (proc 2801, StrikeCrystal_Create) each spawn two type-1 life particles; held A (charge pose, status bit 0x80) draws the first pair in (state 2, EffectParticle_UpdateHomingWide, life 98 to 100), the second pair is left until its timers run out (state 3, EffectParticle_UpdateDissipating, slot freed), the third pair closes in slot 0. Observer homing-effect-v1 offsets checked against the port types (EffectManager.effects +0x28, Effect 0x148 with active +0, count +1, particles +8 of 0x50, state +0). Partial ledger: ROM match through 2882; sole credit exactly the two targets. Stubs re-measured on the stub build of this branch: UpdateHomingWide shown (projection@1991), UpdateDissipating shown (outcome:active0@2813). The pilot `pickup` class and segment `policy` are fair: the pickup is the demonstrated mechanism, capped at one event of 10 life, and the take score never enters ledger credit.",
    "verdict": "pass"
   },
   "pilot-sealed-prison-solar-station": {
@@ -1935,8 +1950,8 @@
    "verdict": "weak"
   },
   "pilot-white-forest-candle-out": {
-   "blob": null,
-   "content": null,
+   "blob": "9df9cd27be340af6d933cb277aab4034de500d79",
+   "content": "34c89d42225bddca246db63e13ca5e9b316200d728b5bb8b9710b144de498334",
    "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0032, 4217 CD22, 4192 CD24, 4205 CD23 to 4212; a Flame shot lights the candlestick (state 1 to 3 to 2), a Frost shot in state 2 enters LightFixture_Activate (state 4) and it returns to state 1. Observer light-fixture-state-v1 reads the first slot of gPooledInteractableManager (active, state, entered, flash, counter; offsets checked against struct PooledInteractable). Shown by stub: LightFixture_Activate (state at 2415). The pilot rule that counts a shot changing a fixture state as connected only scores the take; it does not affect credit. Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
    "verdict": "pass"
   },
