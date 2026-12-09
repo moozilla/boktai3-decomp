@@ -19,7 +19,7 @@ void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *actor)
         u16 flags = SceneActorContact_MotionFlags(actor, 0x10);
         if (flags) {
             SceneActorTerrain_EnterState(actor, 0, 0, 8);
-            SceneActorControl_Begin(actor, group->routeChoiceControl, 0x13, 0);
+            SceneActorControl_Begin(actor, group->routeChoiceControl, 0x13);
         } else {
             if (actor->base.behaviorFlags & 0x10)
                 SceneActorTerrain_EnterState(actor, 0, 0, 7);

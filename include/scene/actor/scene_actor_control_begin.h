@@ -3,22 +3,20 @@
 
 #include "monsters/chase_actor.h"
 
-/* Installs a control with the zero the caller already holds in a register: the route and
-   contact phases pass a value known to be zero rather than a literal. */
-static inline void SceneActorControl_Begin(struct ChaseActor *actor, void *control, u32 kind,
-                                           u32 zero)
+/* Installs a control: the actor runs CONTROL as phase KIND from its next update. */
+static inline void SceneActorControl_Begin(struct ChaseActor *actor, void *control, u32 kind)
 {
     actor->base.field2B2 = 1;
-    actor->base.stepDone = zero;
+    actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = control;
-    actor->base.field2C8 = zero;
+    actor->base.field2C8 = 0;
     {
         u32 *flags = &actor->base.pendingControlFlags;
         s32 mask = ~1;
         *flags &= mask;
     }
-    actor->base.pendingControl = zero;
+    actor->base.pendingControl = 0;
 }
 
 #endif
