@@ -181,3 +181,10 @@ s32 ImpactParticleGroup_SpawnRadial(s32 count, s32 options, struct ContactPositi
     return SpawnInline(count, options, position, angle, angleRange, speed, speedRange, vertical,
                        verticalRange, lifetime, lifetimeMask);
 }
+
+/* Tile offset of each particle type within its graphics (.data); entry 0x27 is the shadow. */
+u32 gImpactParticleTiles[40] = {
+    0,    0,    8,    9,    0xF,  0xC,  0xD,  0xE,  0x10, 0x1C, 0x13, 0x14, 0x15, 0x16,
+    0x17, 0x18, 0x19, 0x1A, 0x12, 0x11, 0x1B, 0,    1,    2,    3,    4,    5,    6,
+    7,    8,    9,    0xA,  0xB,  0xC,  0xD,  0xE,  0xF,  5,    0x12, 0xA,
+};

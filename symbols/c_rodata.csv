@@ -430,3 +430,4 @@ start,end,unit
 0824DEAC,0824DEB8,src/objects/pile_driver/pile_driver_rig_sprites.c
 0824F72C,0824F74C,src/bosses/hresvelgr/hresvelgr_burst_phases.c
 0824FDD0,0824FDF0,src/bosses/ratatosk/ratatosk_player_offsets.c
+08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
