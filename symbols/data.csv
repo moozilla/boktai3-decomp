@@ -134,7 +134,6 @@ addr,name,size,kind,confidence,source,notes
 08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
 08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
 08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
-08611CC0,gSabataPhaseExitHandlers,4,table,low,Sabata_RunPhaseExitCallback,Sabata phase exit callbacks indexed by phase
 08611CC4,gSabataResetPhaseHandlers,C,table,low,Sabata_ResetAndRunPhaseCallback,Sabata callbacks run after a phase reset
 08611CD0,gSabataStateDispatch,44,table,low,Sabata_InitStateDispatch,Sabata state handler per dispatch index
 08611D14,gSceneEffectPoolCallbacks,8,table,low,SceneEffectPool_Update,Armor scene effect pool callbacks
