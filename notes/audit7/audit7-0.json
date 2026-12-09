@@ -1,4 +1,14 @@
 {
+ "auto/b40-dark-trance-sunlight-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_AccumulateAction",
+   "Player_EmitPeriodicEffect",
+   "SceneActor_SpawnModeParticles"
+  ],
+  "reason": "Named checks in White Forest 3865 (story 95) on a solar-baseline battery: player life 220, 219, 212 and a position change between 5700 and 5907, by play. The play is shown. The three sole functions accumulate an action counter and, every 100, spawn spark particles and count the emission; no sample reads the counter, the emission count or a particle. Withheld.",
+  "blob": "cd00114b6aeb6c9ba0b0b3c8061caaca95c9d27c"
+ },
  "auto/bank0000-otenko-tutorial-return": {
   "verdict": "pass",
   "notShown": [
@@ -7,6 +17,17 @@
   ],
   "reason": "expectedOutcome only: scene 0 at 1333, scene 1480 (story 1, no actors) at 1492, and the same at 7360. Reaching 1480 by input is a real state change, so the recipe stands for the shared title and tutorial functions. Its two sole functions are tutorial-Otenko animation steps (TutorialOtenko_SetState(3, 7); an animation sequence, shadow, bob and sprite step); no sample reads the Otenko controller, an animation or a sprite, and nothing changes between 1492 and 7360, so a stub of either leaves every sample as it is. Both withheld.",
   "blob": "442e3c280bbba9ce419230ec96b616c921b85194"
+ },
+ "auto/bank0007-accessory-purchase": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneItemValue_GetConsumableBaseValue",
+   "Shop_BeginConsumableCatalogMove",
+   "Shop_ClassifyConsumableAction",
+   "Shop_RefreshConsumableValue"
+  ],
+  "reason": "expectedOutcome from checkpoint 0007: scene 2553 to 2052 (player and two scene actors placed), 2053 and back to 2052 with the player moved, story 30 throughout; the route into the shop and out is shown. Despite its name the recipe samples no balance, bag or accessory slot, so the purchase itself is not shown. The four sole functions are the consumable shop's value display, catalog move animation, base-value lookup and buy/sell classification; none of their effects is sampled. All withheld (a balance or bag sample, as in reachability-accessory-shop-transactions, would credit the classification and value).",
+  "blob": "8afde915a592f5052be6fd6caedc6c0a83cb29fd"
  },
  "auto/bank0044-nidhoggr-deck": {
   "verdict": "pass",
@@ -52,6 +73,24 @@
   ],
   "reason": "expectedOutcome: 32,905 polls of play from checkpoint 0009, story 32 to 42, scenes 2961 to 3043 by play, then staged procedures 3047 and 3066 move the game to scene 3056 with life 40 (control 3043, life 108 per notes/reviewed-outcomes-auto_2026-12-06.md). The play and the staged step are shown. Sole functions: Solar_GetLevelLowerBound is the table read Solar_ApplyIntensityModifiers uses to raise the sensor value to level 2 when the solar-minimum flag (GameState 0x610) is set; no sample reads the solar level, intensity or energy, so its value is not shown (the recipe is named for it but does not sample it). The two NPC animation state functions (a story character's pair animation entry 4 and the timed state 0x1A command) are not read by any sample; whether a stub would stall a cutscene that the scene change waits on cannot be told without a trace. All three withheld.",
   "blob": "8f9ac4b33088eebad01d2f3adf114b7dbccce1ab"
+ },
+ "auto/link-record-panel-exit": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkRecordPanel_Destroy",
+   "LinkRecordPanel_RemoveWidgets"
+  ],
+  "reason": "link-panels-v1: procedures 6339 and 6345 open the link record panel (present at 1401 with session state 1); at 1737 the panel is gone, the session state is 3 and the session menu event is 1. LinkRecordPanel_UpdateExit fades, then after 16 frames calls LinkSession_SetMenuRequest(1) and kills the task; a stub leaves the panel present and the event 0. Credited. Withheld: LinkRecordPanel_Destroy and LinkRecordPanel_RemoveWidgets (remove widgets and preview animations, clear gPanelSequence): the panel's task count drops whatever its destroy callback does, and nothing sampled reads what they clear.",
+  "blob": "0f0926fa01a2ae307331071c814303ff3fbad567"
+ },
+ "auto/link-session-record-menu": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkLobbyPanel_OnTaskDestroy",
+   "LinkLobbyPanel_RemoveSprites"
+  ],
+  "reason": "expectedOutcome: procedures 6339 and 6347 at 1400, then the record menu closes and the game moves 6595 to 1447 by 1714 (against 6595 without the commands, per notes/outcome-fixes_2026-12-06.md, which also cut the recipe at 1716). The staged step is shown. The two sole functions are the lobby panel's destroy callback and the sprite removal it calls; the exit transition to 1447 is started by LinkPanel_Close / LinkSession_NotifyMenuClosed, not by them, and nothing sampled reads the sprites, text windows or gActiveRecordMenu they clear. Withheld.",
+  "blob": "ebc408f97cc6f8e014f7464389073ce3ddd93561"
  },
  "auto/lost-paradise-move-sequence": {
   "verdict": "pass",
@@ -196,6 +235,20 @@
   ],
   "reason": "Named checks: scenes 4711, 4679, 4683, 4695 and 4704 by play across the Pirate Island ropes and decks (story 131), player life 280 to 273 to 248 and a closing position. The route is shown. The 13 sole functions are the skeletons' armed attack and homing burst and the projectile pools they use. Life falls twice (7 and 25) while the player crosses the decks, which is consistent with being hit by these projectiles, but no sample names the source of either hit (other enemies on the decks can also hit), no sample reads a skeleton or a projectile, and the recipe's commit (52b1100b75) does not say. All withheld as not established; a check that ties a life change to a skeleton projectile would credit them.",
   "blob": "403c61420d5cf9b867a2993cacb468e96692d8aa"
+ },
+ "auto/ratatosk-pile-driver": {
+  "verdict": "pass",
+  "notShown": [
+   "LinkEffect_UpdateEndpoints",
+   "LinkEffect_UpdateSecondOrb",
+   "PileDriver_TickHandleActionA",
+   "SceneBurstEmitter_RequestCleanup",
+   "SceneBurstEmitter_SetState",
+   "SceneBurstEmitter_TransitionIfComplete",
+   "SunOrb_SetEffectTimings"
+  ],
+  "reason": "ratatosk-pile-driver-v1 over 21,552 polls of play: the pile driver's phase 8, 10, 14, active generators 4 to 2, darkness 4000 to 0 and sun level 0 to 10, story 172 in 6195. The pile driver run is shown. The seven sole functions are the link effect between the player and a target (endpoint positions, a second sun orb with its collision timings, the effect's state and phase helpers) and the pile driver's scheduled cleanup of that effect. None writes the pile driver phase, the generator count, the darkness or the sun level, and no sample reads the orbs. SunOrb_SetEffectTimings only fills the second orb's collision parameters; whether that orb hits anything sampled is not established. All withheld.",
+  "blob": "457b5f23f388bb3e83e7b0207bfc16ff22011c2b"
  },
  "auto/reachability-solarsmith-first-status": {
   "verdict": "pass",
