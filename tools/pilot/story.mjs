@@ -364,7 +364,7 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 240) : [];
 };
 
-export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50 } = {}) {
+export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50, via = {} } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0, lastScene = null;
   const arrivals = new Map(), entryOf = new Map();
@@ -658,6 +658,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const toKey = doorsToward(p, keyGoal.scene, { failed });
       if (toKey.length) doors = toKey;
     }
+    // `via` (scene -> door box): the segment names the door out of a room
+    // whose fewest-hops door leads to an entrance with no way on (3489's CD23
+    // lands in 3665 at entrance 9, which has no path to its CD23), as long as
+    // that door is live and has not failed.
+    const named = via[scene] && liveDoors(p).find(d => d.box === via[scene] && !failed.has(`${scene}:${d.box}`));
+    if (named) doors = [{ ...named, hops: null }, ...doors.filter(d => d.box !== named.box)];
     const door = doors.find(d => !thisVisit.has(d.box));
     if (!door) { log({ stop: 'no door', scene }); return false; }
     log({ door: door.box, to: door.scene, hops: door.hops, options: doors.map(d => d.box + ">" + d.scene) });
