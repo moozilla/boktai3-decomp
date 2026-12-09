@@ -86,5 +86,6 @@
   - Storing through a pointer local keeps the base+offset form, so plain `|=` matches with no
     helper.
   - Shared operations recovered from repeated sequences remove several warnings at once:
-    SelectFirstCollider, SelectAttackCollider, SelectPairedAttackColliders, TakeQueued and
-    Motion0818_SetAction.
+    SelectFirstCollider, SelectAttackCollider and Motion0818_SetAction. A shared operation whose only
+    job is to carry a constant that never varies (SetFlags(&motion, 1), TakeFlags(part, 1)) was
+    judged a dodge and reverted.
