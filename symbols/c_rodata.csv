@@ -318,3 +318,4 @@ start,end,unit
 08613EA8,08613F04,src/bosses/ratatosk/Ratatosk_UpdateScriptedState.c
 08613F34,08613F48,src/bosses/ratatosk/Ratatosk_UpdateInactiveState.c
 08613F48,08613F4C,src/bosses/ratatosk/Ratatosk_UpdateCombatMode.c
+08613F4C,08613F50,src/bosses/ratatosk/Ratatosk_UpdateInactiveMode.c
