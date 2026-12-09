@@ -46,7 +46,7 @@ static inline u8 reset(u8 *p)
 }
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 void AnimData_SelectPaletteBank(void *, u32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Sound_PlaySongChecked(u32);
 void Armor_UpdatePartFlash(struct FlashPart *p)
 {

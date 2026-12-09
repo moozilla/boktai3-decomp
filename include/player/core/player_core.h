@@ -34,7 +34,7 @@ static inline void Player_SetPositionResetDuration(struct Player *player, u16 du
 }
 void PlayerAction_RefreshModifiers(void *);
 void Collider_SetBodyProperties(void *, u16, u32, u32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void ParticleSprite_Initialize(void *, void *, s32);
 void Effect_SetOrigin(void *, s32, s32);

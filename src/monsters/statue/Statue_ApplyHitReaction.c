@@ -13,7 +13,7 @@ void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Statue_ApplyHitReaction(struct ContactCollider *source, struct ContactCollider *hit,
                              struct Statue *statue)
 {

@@ -16,7 +16,7 @@ void DamageNumberDisplay_Show(void *, u32, s32, void *, const struct ContactPack
 
 void SceneActors_AddHealthCost(u32);
 
-void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(const void *, u32, const void *, u32, u32, u32, u32, u32);
 
 static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 

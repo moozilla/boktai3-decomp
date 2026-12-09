@@ -4,7 +4,7 @@ struct SparkParticleSource {
     u8 unknown[0x94];
     u8 position[8];
 };
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void SparkParticleSource_Emit(struct SparkParticleSource *source)
 {
     struct PackedContactVector extent;

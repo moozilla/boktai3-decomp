@@ -63,7 +63,7 @@ struct EnvironmentState {
 extern struct EnvironmentState *gGameState;
 s32 Hresvelgr_GetEnvironmentalLevel(void *);
 void Hresvelgr_EmitRandomMotionBurst(void *);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void HresvelgrMotion_CreateWithDelta(void *, void *, s32, s32);
 void Sound_PlaySong(s32);

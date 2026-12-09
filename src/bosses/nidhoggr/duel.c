@@ -27,7 +27,7 @@ int sub_08249350(int, int);
 
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 
-void SparkParticle_Spawn(void *, int, void *, int, int, int, int, int);
+void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, int);
 
 void NidhoggrDuelOrb_BeginExpansion(void *);
 

@@ -11,7 +11,7 @@ s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
 void Ratatosk_UpdateDefeatSequence(void);
 void Ratatosk_UpdateKnockbackRecovery(void);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Sound_PlaySongChecked(u32);
 static inline u32 randomTable(u32 table, u32 *index, u32 fullMask)
 {

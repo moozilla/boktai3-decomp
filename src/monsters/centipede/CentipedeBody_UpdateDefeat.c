@@ -65,7 +65,7 @@ void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
 void ActorTrail_RemoveAllSegments(void *);
 void Centipede_SpawnSparkBurst(void *);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 static inline u32 Random4(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;

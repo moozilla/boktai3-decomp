@@ -2,7 +2,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "bosses/count/scene_graphics_actor.h"
-void SparkParticle_Spawn(void *, int, void *, int, int, int, int, int);
+void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, int);
 void SceneActors_SpawnDestructionParticles(struct SceneGraphicsActor *actor)
 {
     struct PackedContactVector size;

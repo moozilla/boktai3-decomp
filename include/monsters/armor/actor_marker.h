@@ -23,7 +23,7 @@ struct ActorMarkerFragmentOffset {
 extern const struct ActorMarkerFragmentOffset gActorMarkerFragmentOffsets[18];
 s32 Mod(s32, s32);
 s32 Math_Atan2(s32, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void ActorMarker_InitFacingSprite(struct SceneCombatActor *);
 void ActorMarker_InitBouncingParticles(struct SceneCombatActor *);
 void Sound_PlaySongChecked(u32);

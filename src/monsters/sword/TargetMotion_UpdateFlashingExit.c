@@ -1,7 +1,7 @@
 #include "monsters/sword/sword_task.h"
 
 void Sound_PlaySong(u32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);
 
 static inline void TargetMotion_SetFlag(struct SwordComponent *component, u8 flag)

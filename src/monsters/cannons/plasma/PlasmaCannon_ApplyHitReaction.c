@@ -9,7 +9,7 @@
 static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 void Sound_PlaySong(u32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 
 void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
                                    struct ContactCollider *input,

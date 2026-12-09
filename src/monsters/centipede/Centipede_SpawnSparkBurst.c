@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "scene/collision/packed_contact_vector.h"
 // confidence=low: spawns six spark particles around the actor and plays a sound.
-void SparkParticle_Spawn(u8 *, u32, void *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(const u8 *, u32, const void *, u32, u32, u32, u32, u32);
 void Sound_PlaySong(u32);
 static inline u32 rnd(u8 *tbl, s32 *idx)
 {
