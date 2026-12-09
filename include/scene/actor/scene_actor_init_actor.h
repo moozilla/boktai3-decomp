@@ -238,9 +238,8 @@ static inline void MonsterInit_SetMotionControl(struct ChaseActor *actor, void *
 static inline void MonsterInit_ClearMotion(void *object)
 {
     struct ChaseActor *actor = object;
-    u32 zero = 0;
     MonsterInit_SetMotionControl(actor, 0, 0);
-    actor->base.pendingControlFlags = zero;
+    actor->base.pendingControlFlags = 0;
 }
 static inline void MonsterInit_SetControl(struct ChaseActor *actor, void *callback, u32 behavior)
 {

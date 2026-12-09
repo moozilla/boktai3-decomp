@@ -4,29 +4,22 @@
 
 void SceneActorControl_ReflectTerrainProbe(struct ChaseActor *actor)
 {
-    s16 *motionZ;
     struct ContactPosition target;
-    {
-        struct ContactPosition *p = &target;
-        struct ContactPosition *position = &actor->base.body.position;
-        struct ContactPosition *offset = &actor->base.secondaryMotion;
-        s32 cell, height;
-        p->x = offset->x + position->x;
-        p->y = offset->y + position->y;
-        p->z = offset->z + position->z;
-        cell = SceneActorTerrain_GetCellIndex(&target);
-        height = SceneActorTerrain_GetHeight(cell, &target);
-        if (actor->base.groundHeight < height) {
-            s32 zero;
-            s16 *x = &actor->base.secondaryMotion;
-            s32 value = -*x;
-            zero = 0;
-            *x = value;
-            motionZ = &actor->base.secondaryMotion.z;
-            value = -(*motionZ);
-            *motionZ = value;
-            actor->base.body.motion.x = zero;
-            actor->base.body.motion.z = zero;
-        }
+    struct ContactPosition *p = &target;
+    struct ContactPosition *position = &actor->base.body.position;
+    struct ContactPosition *offset = &actor->base.secondaryMotion;
+    s32 cell, height;
+    p->x = offset->x + position->x;
+    p->y = offset->y + position->y;
+    p->z = offset->z + position->z;
+    cell = SceneActorTerrain_GetCellIndex(&target);
+    height = SceneActorTerrain_GetHeight(cell, &target);
+    if (actor->base.groundHeight < height) {
+        s32 value = -actor->base.secondaryMotion.x;
+        actor->base.secondaryMotion.x = value;
+        value = -actor->base.secondaryMotion.z;
+        actor->base.secondaryMotion.z = value;
+        actor->base.body.motion.x = 0;
+        actor->base.body.motion.z = 0;
     }
 }

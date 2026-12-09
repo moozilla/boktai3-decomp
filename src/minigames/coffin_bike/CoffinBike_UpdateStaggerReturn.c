@@ -22,6 +22,12 @@ void Actor_UpdateShadowSpriteParts(struct CoffinBikeMotion *, void *);
 void CoffinBike_UpdateStaggerRecoil(void *);
 
 void ActorParticles_UpdateEmitter(void *, void *, u32);
+static inline void SetState(struct CoffinBike *p, void (*callback)(void *))
+{
+    p->active = 1;
+    p->update = callback;
+    p->timer = 0;
+}
 // Stagger animation plays until recoil completes, then restores stagger motion.
 void CoffinBike_UpdateStaggerReturn(struct CoffinBike *p)
 {
@@ -101,14 +107,7 @@ void CoffinBike_UpdateStaggerReturn(struct CoffinBike *p)
     ActorParticles_UpdateEmitter(self, &self->emitter, self->style.initialWord);
     if (complete == 1) {
         Trigger_ConsumePending(&p->queue, 1);
-        {
-            void (*callback)(void *) = CoffinBike_UpdateStaggerRecoil;
-            u8 *active = &p->active;
-            u32 zero = 0;
-            *active = complete;
-            p->update = callback;
-            p->timer = zero;
-        }
+        SetState(p, CoffinBike_UpdateStaggerRecoil);
     } else
         p->timer++;
 }
