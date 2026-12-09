@@ -91,9 +91,9 @@ static inline void ChangeCapturePhase(struct PairedSceneHalf *half, u32 phase, u
     *entered = 1;
 }
 static inline void SetCaptureAnimation(struct PairedSceneHalf *half, void *resource, u32 index,
-                                       u32 sequenceFlags)
+                                       u32 zero)
 {
-    Anim_SetSequence(&half->graphics.sequence, resource, index, (u8)half->mode, sequenceFlags);
+    Anim_SetSequence(&half->graphics.sequence, resource, index, (u8)half->mode, zero);
 }
 static inline void initVector(struct MotionTrackVector *v, s32 x, s32 y, s32 z)
 {
