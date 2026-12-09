@@ -5,22 +5,6 @@ static void (*sPlayStatsScreenHandlers[])(struct PlayStatsScreen *) = {
     PlayStats_UpdateResults,
 };
 
-static const u8 sPlayStatsLabelPlayTime[] = {0x50, 0x4C, 0x41, 0x59, 0x20, 0x54,
-                                             0x49, 0x4D, 0x45, 0,    0,    0};
-static const u8 sPlayStatsLabelEnergy[] = {0x45, 0x4E, 0x45, 0x52, 0x47, 0x59, 0, 0};
-static const u8 sPlayStatsLabelPlaySide[] = {0x50, 0x4C, 0x41, 0x59, 0x20, 0x53,
-                                             0x49, 0x44, 0x45, 0,    0,    0};
-static const u8 sPlayStatsLabelPlayStyle[] = {0x50, 0x4C, 0x41, 0x59, 0x20, 0x53,
-                                              0x54, 0x59, 0x4C, 0x45, 0,    0};
-
-static const u8 sPlayStatsSideWhite[] = {0x57, 0x48, 0x49, 0x54, 0x45, 0, 0, 0};
-static const u8 sPlayStatsSideBlack[] = {0x42, 0x4C, 0x41, 0x43, 0x4B, 0, 0, 0};
-static const u8 sPlayStatsSideRed[] = {0x20, 0x20, 0x52, 0x45, 0x44, 0, 0, 0};
-static const u8 sPlayStatsStyleSword[] = {0x20, 0x20, 0x20, 0x53, 0x57, 0x4F,
-                                          0x52, 0x44, 0,    0,    0,    0};
-static const u8 sPlayStatsStyleGun[] = {0x20, 0x20, 0x20, 0x20, 0x20, 0x47, 0x55, 0x4E, 0, 0, 0, 0};
-static const u8 sPlayStatsStyleNone[] = {0x4E, 0x4F, 0x20, 0x53, 0x54, 0x59, 0x4C, 0x45, 0};
-
 void Menu_EraseRect(u32, u32, u32, u32);
 
 void Menu_DrawText(u32, u32, const u8 *);
@@ -77,13 +61,13 @@ void PlayStats_HideEntryAnimations(struct PlayStatsScreen *screen)
 void PlayStats_DrawLabels(struct PlayStatsScreen *screen)
 {
     Menu_EraseRect(2, 4, 10, 1);
-    Menu_DrawText(2, 4, sPlayStatsLabelPlayTime);
+    Menu_DrawText(2, 4, "PLAY TIME");
     Menu_EraseRect(2, 7, 10, 1);
-    Menu_DrawText(2, 7, sPlayStatsLabelEnergy);
+    Menu_DrawText(2, 7, "ENERGY");
     Menu_EraseRect(2, 10, 10, 1);
-    Menu_DrawText(2, 10, sPlayStatsLabelPlaySide);
+    Menu_DrawText(2, 10, "PLAY SIDE");
     Menu_EraseRect(2, 13, 10, 1);
-    Menu_DrawText(2, 13, sPlayStatsLabelPlayStyle);
+    Menu_DrawText(2, 13, "PLAY STYLE");
 }
 
 static inline u32 PlayStats_TakeFlag(struct PlayStatsScreen *task, u32 mask)
@@ -244,14 +228,14 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 v = gGameState->unk660;
                 switch (v) {
                     case 0:
-                        Menu_DrawText(0x17, 0xa, sPlayStatsSideWhite);
+                        Menu_DrawText(0x17, 0xa, "WHITE");
                         break;
                     case 1:
-                        Menu_DrawText(0x17, 0xa, sPlayStatsSideBlack);
+                        Menu_DrawText(0x17, 0xa, "BLACK");
                         break;
                     case 2:
                     default:
-                        Menu_DrawText(0x17, 0xa, sPlayStatsSideRed);
+                        Menu_DrawText(0x17, 0xa, "  RED");
                         break;
                 }
                 Sound_PlaySong(0x167);
@@ -266,14 +250,14 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 v = (*game)->unk662;
                 switch (v) {
                     case 0:
-                        Menu_DrawText(0x14, 0xd, sPlayStatsStyleSword);
+                        Menu_DrawText(0x14, 0xd, "   SWORD");
                         break;
                     case 4:
-                        Menu_DrawText(0x14, 0xd, sPlayStatsStyleGun);
+                        Menu_DrawText(0x14, 0xd, "     GUN");
                         break;
                     case 5:
                     default:
-                        Menu_DrawText(0x14, 0xd, sPlayStatsStyleNone);
+                        Menu_DrawText(0x14, 0xd, "NO STYLE");
                         break;
                 }
                 Sound_PlaySong(0x167);
