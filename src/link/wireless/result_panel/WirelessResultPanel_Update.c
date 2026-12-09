@@ -15,7 +15,7 @@ struct ResultMenu {
     void *onClose, *resource;
     int windows[4];
 };
-extern void *gUnk_08605814[];
+extern void *gWirelessResultPanelStateHandlers[];
 void Sound_PauseChannel10(int);
 void Sound_PlaySong(int);
 void sub_08249238(void *);
@@ -33,6 +33,6 @@ int WirelessResultPanel_Update(struct ResultMenu *p)
             TextWindow_Destroy(p->windows[i]);
         Task_Kill(p);
     } else
-        Callback_InvokeActor(p, gUnk_08605814[p->state]);
+        Callback_InvokeActor(p, gWirelessResultPanelStateHandlers[p->state]);
     return 0;
 }

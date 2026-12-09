@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 
 /* Tentative role: periodically spawn an inward-moving effect in a four-slot ring. */
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);
 
 static inline s32 random_value(void)
@@ -31,8 +31,8 @@ void Player_EmitConvergingParticle(struct Player *p, struct SceneVec *position)
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 128 + 256;
-        e->offsetX = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        e->offsetZ = scale(radius * gUnk_086149C4[angle]);
+        e->offsetX = scale(radius * gSineTable[(angle + 64) & 255]);
+        e->offsetZ = scale(radius * gSineTable[angle]);
         draw->position = *position;
         draw->position.x += (u16)e->offsetX;
         draw->position.z += (u16)e->offsetZ;

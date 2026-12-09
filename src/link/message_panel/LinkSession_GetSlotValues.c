@@ -1,23 +1,23 @@
 #include "global.h"
-extern const u8 gUnk_08606544[], gUnk_08606548[];
+extern const u8 gLinkSessionSlotValuesA[], gLinkSessionSlotValuesB[];
 void LinkSession_GetSlotValues(s32 selected, s32 *a, s32 *b, s32 *c, s32 *d)
 {
-    *a = gUnk_08606544[0];
-    *b = gUnk_08606544[1];
-    *c = gUnk_08606544[2];
-    *d = gUnk_08606544[3];
+    *a = gLinkSessionSlotValuesA[0];
+    *b = gLinkSessionSlotValuesA[1];
+    *c = gLinkSessionSlotValuesA[2];
+    *d = gLinkSessionSlotValuesA[3];
     switch (selected) {
         case 2:
-            *a = gUnk_08606548[0];
+            *a = gLinkSessionSlotValuesB[0];
             break;
         case 0:
-            *b = gUnk_08606548[1];
+            *b = gLinkSessionSlotValuesB[1];
             break;
         case 1:
-            *c = gUnk_08606548[2];
+            *c = gLinkSessionSlotValuesB[2];
             break;
         case 3:
-            *d = gUnk_08606548[3];
+            *d = gLinkSessionSlotValuesB[3];
             break;
     }
 }

@@ -19,7 +19,7 @@ struct FanCannon {
 struct ParticleParameters {
     u32 data[14];
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 void EnemyAttackParticle_InitParameters(void *);
 void EnemyAttackParticle_SetGraphicsParameters(void *, u32, u32, s32);
@@ -49,10 +49,10 @@ static inline s32 WindCannon_Scale(s32 value)
 static inline void WindCannon_Polar(struct SceneVec *out, u8 angle, s32 radius)
 {
     s16 cosine, sine;
-    cosine = gUnk_086149C4[(angle + 64) & 255];
+    cosine = gSineTable[(angle + 64) & 255];
     out->x = WindCannon_Scale(radius * cosine);
     out->y = 0;
-    sine = gUnk_086149C4[angle];
+    sine = gSineTable[angle];
     out->z = WindCannon_Scale(sine * radius);
 }
 

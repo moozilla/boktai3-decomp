@@ -20,7 +20,8 @@ Levels:
 
 Codecs (tool column): datafmt (text bank, actor registry, archive containers),
 palette (92B3 palettes, the 9B1B pool), font (A635), tileset (the CEEF library),
-map (C091 MP maps), sprite (CB05 packages), m4a (PCM and wave samples,
+map (C091 MP maps), sprite (CB05 packages, the 98F5 large sprites), animation
+(922E anm sequences), m4a (PCM and wave samples,
 voicegroups, the song table). Unknown fields stay as raw named numbers in the
 JSON, as in data/ (docs/DATA.md); a block whose bytes fall outside every known
 section (nonzero gaps) is not counted.
@@ -239,6 +240,102 @@ def sprite_package(raw):
     return bytes(L.b)
 
 
+OBJ_SIZES = {0: [(8, 8), (16, 16), (32, 32), (64, 64)],   # GBA OBJ (width, height) by shape, size
+             1: [(16, 8), (32, 8), (32, 16), (64, 32)],
+             2: [(8, 16), (8, 32), (16, 32), (32, 64)]}
+
+
+def large_sprites(raw):
+    """The 98F5 large sprite resource (tools/assets/bigsprites.py): JSON with one
+    record per sprite, its frames and each frame's OBJ parts, and one indexed
+    PNG per sprite (a row per frame, the frame's parts side by side, each part
+    a w x h image). Every offset and count is derived on re-encoding: records,
+    frames, parts and tiles are stored in order without gaps."""
+    h0, count, h8, pix, fra, par = struct.unpack_from("<6I", raw)
+    nframes = (par - fra) // 12
+    recs = [struct.unpack_from("<IBBBBI", raw, 0x18 + 12 * i) for i in range(count)]
+    sprites, sheets = [], []
+    for i, (name, w, h, cx, cy, fo) in enumerate(recs):
+        fend = recs[i + 1][5] if i + 1 < count else 12 * nframes
+        frames, rows = [], []
+        for o in range(fo, fend, 12):
+            nparts, ntiles, palette, po, pt = struct.unpack_from("<BBHII", raw, fra + o)
+            parts, imgs, t = [], [], 0
+            for k in range(nparts):
+                attr, flags, x, y = struct.unpack_from("<BBbb", raw, par + pt + 4 * k)
+                pw, ph = OBJ_SIZES[attr & 3][attr >> 2 & 3]
+                n = pw * ph // 64
+                imgs.append(tiles_to_pixels(raw[pix + po + 32 * t:], 1, pw // 8, ph // 8, 1))
+                t += n
+                parts.append({"shape": attr & 3, "size": attr >> 2 & 3, "attr_high": attr >> 4,
+                              "flags": flags, "x": x, "y": y})
+            if t != ntiles:
+                raise ValueError(f"frame at {o:X}: {ntiles} tiles, parts use {t}")
+            frames.append({"palette": palette, "parts": parts})
+            rows.append(imgs)
+        sprites.append({"name": f"{name:04X}" if name < 0x10000 else f"{name:08X}", "width": w, "height": h,
+                        "center": [cx, cy], "frames": frames})
+        sw = max([sum(m.shape[1] for m in r) for r in rows] + [8])
+        sheet = np.zeros((max(8, sum(max([m.shape[0] for m in r] + [8]) for r in rows)), sw), np.uint8)
+        y = 0
+        for r in rows:
+            x = 0
+            for m in r:
+                sheet[y:y + m.shape[0], x:x + m.shape[1]] = m
+                x += m.shape[1]
+            y += max([m.shape[0] for m in r] + [8])
+        sheets.append(png_roundtrip(sheet))
+    end = par + 4 * sum(len(f["parts"]) for s in sprites for f in s["frames"])
+    d = via_json({"header": [h0, h8], "padding": len(raw) - end, "sprites": sprites})
+    # re-encode from the JSON and the sheets
+    recs, frames, parts, tiles = [], [], [], []
+    for s, sheet in zip(d["sprites"], sheets):
+        recs.append(struct.pack("<IBBBBI", int(s["name"], 16), s["width"], s["height"], *s["center"],
+                                12 * len(frames)))
+        y = 0
+        for f in s["frames"]:
+            x, rh, ft = 0, 8, []
+            for p in f["parts"]:
+                pw, ph = OBJ_SIZES[p["shape"]][p["size"]]
+                ft.append(pixels_to_tiles(sheet[y:y + ph, x:x + pw], 1, pw // 8, ph // 8, 1))
+                x, rh = x + pw, max(rh, ph)
+            y += rh
+            ft = b"".join(ft)
+            frames.append(struct.pack("<BBHII", len(f["parts"]), len(ft) // 32, f["palette"],
+                                      sum(map(len, tiles)), 4 * len(parts)))
+            tiles.append(ft)
+            parts += [struct.pack("<BBbb", p["shape"] | p["size"] << 2 | p["attr_high"] << 4, p["flags"], p["x"], p["y"])
+                      for p in f["parts"]]
+    pix = 0x18 + 12 * len(recs)
+    fra = pix + sum(map(len, tiles))
+    par = fra + 12 * len(frames)
+    return (struct.pack("<6I", d["header"][0], len(recs), d["header"][1], pix, fra, par) + b"".join(recs)
+            + b"".join(tiles) + b"".join(frames) + b"".join(parts) + bytes(d["padding"]))
+
+
+def animation_script(raw):
+    """An anm (922E) entry: sequences of u16 keys. JSON per sequence: the
+    record's two bytes (low nibble flags, high nibble and second byte counts
+    whose meaning is open) and its keys as frame (key >> 6) and duration (low
+    six bits). Offsets and the key total are derived; the entry ends in four
+    zero bytes, padded to a word."""
+    n, nk = struct.unpack_from("<HH", raw)
+    recs = [struct.unpack_from("<BBH", raw, 4 + 4 * i) for i in range(n)]
+    offs = [o for *_, o in recs] + [(recs[0][2] if n else 4 + 4 * n) + 2 * nk]
+    seqs = [{"flags": b0 & 15, "group": b0 >> 4, "count": b1,
+             "keys": [{"frame": k >> 6, "duration": k & 63}
+                      for k in struct.unpack_from(f"<{(offs[i + 1] - offs[i]) // 2}H", raw, offs[i])]}
+            for i, (b0, b1, _) in enumerate(recs)]
+    d = via_json({"sequences": seqs})
+    head, keys = [], []
+    at = 4 + 4 * len(d["sequences"])
+    for s in d["sequences"]:
+        head.append(struct.pack("<BBH", s["flags"] | s["group"] << 4, s["count"], at + 2 * len(keys)))
+        keys += [k["frame"] << 6 | k["duration"] for k in s["keys"]]
+    out = struct.pack("<HH", len(d["sequences"]), len(keys)) + b"".join(head) + struct.pack(f"<{len(keys)}H", *keys)
+    return out + bytes(4 + -len(out) % 4)
+
+
 def hp_terrain(b):
     """HP terrain (decompressed, from "HP"): grid, boxes, paths, nav meshes (tools/assets/hp.py)."""
     if b[:4] != b"HP\0\0":
@@ -419,7 +516,8 @@ def check_datafmt(rom, R):
 def check_archives(rom, R):
     """Container headers from the entry list, then each entry by its kind."""
     entry_codecs = {"t92B3": (palette_92B3, "palette"), "t9B1B": (palette_pool, "palette"),
-                    "fnt": (font, "font"), "ptn": (tileset_library, "tileset"), "tCB05": (sprite_package, "sprite")}
+                    "fnt": (font, "font"), "ptn": (tileset_library, "tileset"), "tCB05": (sprite_package, "sprite"),
+                    "t98F5": (large_sprites, "sprite"), "anm": (animation_script, "animation")}
     for label, _, base, ents in archive.archives(rom):
         o = base - ROM_BASE
         count, ho, oo, do = struct.unpack_from("<4I", rom, o)

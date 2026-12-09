@@ -31,18 +31,18 @@ struct T {
     u8 h[0xB32 - 0xB16];
     u16 fl;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Armor_SetPlanarVelocity(struct T *p, s32 ang, s32 m)
 {
     s32 v, w, r1, r2;
     p->fl |= 0x40;
-    v = gUnk_086149C4[(ang + 0x40) & 0xff] * m;
+    v = gSineTable[(ang + 0x40) & 0xff] * m;
     if (v >= 0)
         r1 = v >> 12;
     else
         r1 = -((-v) >> 12);
     p->a = r1;
-    w = gUnk_086149C4[ang & 0xff] * m;
+    w = gSineTable[ang & 0xff] * m;
     if (w >= 0)
         r2 = w >> 12;
     else

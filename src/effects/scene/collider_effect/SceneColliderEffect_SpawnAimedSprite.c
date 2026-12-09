@@ -45,7 +45,7 @@ struct ColliderEffectPool {
     u8 graphics[0x1C];
     void *sequence;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct ColliderEffectPool *SceneColliderEffect_EnsurePool(void);
 struct ColliderEffect *SceneColliderEffect_AllocateSprite(struct ColliderEffectPool *);
 void ActorCollider_Init(struct ColliderEffect *, u32, u32, u32);
@@ -102,8 +102,8 @@ void SceneColliderEffect_SpawnAimedSprite(struct EffectTransform *from, struct E
         out->y = to->y - own->y;
         out->z = to->z - own->z;
         effect->direction = Math_Atan2(out->x, out->z);
-        effect->velocityX = TruncateShift(gUnk_086149C4[(effect->direction + 64) & 255] * 20, 12);
-        effect->velocityZ = TruncateShift(gUnk_086149C4[effect->direction] * 20, 12);
+        effect->velocityX = TruncateShift(gSineTable[(effect->direction + 64) & 255] * 20, 12);
+        effect->velocityZ = TruncateShift(gSineTable[effect->direction] * 20, 12);
         timeX = 0;
         timeZ = 0;
         if (effect->velocityX != 0)

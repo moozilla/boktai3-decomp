@@ -1,6 +1,6 @@
 #include "global.h"
 #include "engine/math/scene_vec.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 scale(s32 product)
 {
@@ -9,7 +9,7 @@ static inline s32 scale(s32 product)
 
 void SceneVec_OffsetPolar(struct SceneVec *out, const struct SceneVec *in, s32 angle, s32 distance)
 {
-    out->x = in->x + scale(gUnk_086149C4[(angle + 64) & 255] * distance);
+    out->x = in->x + scale(gSineTable[(angle + 64) & 255] * distance);
     out->y = in->y;
-    out->z = in->z + scale(gUnk_086149C4[angle & 255] * distance);
+    out->z = in->z + scale(gSineTable[angle & 255] * distance);
 }

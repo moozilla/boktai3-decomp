@@ -195,7 +195,7 @@ void ChoiceMenu_PrintText(struct ChoiceMenu *s)
     MessageWindow_ShowMessage(s->stringBase);
 }
 
-extern const u8 gUnk_0824DB0C[], gUnk_0824DB14[], gUnk_0824DB1C[], gUnk_0824DB20[];
+extern const u8 ChoiceMenu_TagAlter[], ChoiceMenu_TagExtend[], ChoiceMenu_TagVar[], ChoiceMenu_TagAlterEnd[];
 
 s32 Text_ComparePrefix(const u8 *, const u8 *, s32);
 
@@ -212,7 +212,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
     u8 *cursor = text;
     s32 width;
     if (*text != '/') {
-        if (!Text_ComparePrefix(text, gUnk_0824DB0C, 5)) {
+        if (!Text_ComparePrefix(text, ChoiceMenu_TagAlter, 5)) {
             {
                 s32 found = 0, length = 0;
                 while (*cursor != '>') {
@@ -237,7 +237,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->choices[p->count].y = (p->top << 3) + (p->rows << 4);
             p->choices[p->count].row = p->rows;
             p->width = 0;
-        } else if (!Text_ComparePrefix(text, gUnk_0824DB14, 6)) {
+        } else if (!Text_ComparePrefix(text, ChoiceMenu_TagExtend, 6)) {
             s32 value;
             {
                 s32 found = 0, length = 0;
@@ -262,7 +262,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->width += width;
             p->textX += width;
             cursor = Text_FindChar(cursor, '>');
-        } else if (!Text_ComparePrefix(text, gUnk_0824DB1C, 3)) {
+        } else if (!Text_ComparePrefix(text, ChoiceMenu_TagVar, 3)) {
             s32 value;
             {
                 s32 found = 0, length = 0;
@@ -291,7 +291,7 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             text = Text_FindChar(text, '>');
             return text;
         }
-    } else if (!Text_ComparePrefix(text, gUnk_0824DB20, 6)) {
+    } else if (!Text_ComparePrefix(text, ChoiceMenu_TagAlterEnd, 6)) {
         cursor = Text_FindChar(text, '>');
         if (p->explicitWidth)
             p->choices[p->count].width = p->explicitWidth;

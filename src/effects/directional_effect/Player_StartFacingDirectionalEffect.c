@@ -30,12 +30,12 @@ void Player_StartFacingDirectionalEffect(struct Player *player, u32 mode,
 
     sprite->position = *position;
     sprite->position.axis.height += lift;
-    sprite->position.axis.x += SpiralBurst_ScaleOffset(radius * gUnk_086149C4[(angle + 64) & 255]);
-    sprite->position.axis.depth += SpiralBurst_ScaleOffset(radius * gUnk_086149C4[angle & 255]);
+    sprite->position.axis.x += SpiralBurst_ScaleOffset(radius * gSineTable[(angle + 64) & 255]);
+    sprite->position.axis.depth += SpiralBurst_ScaleOffset(radius * gSineTable[angle & 255]);
     player->directionalEffect[0].velocityX =
-        SpiralBurst_ScaleOffset(10 * gUnk_086149C4[(angle + 64) & 255]);
+        SpiralBurst_ScaleOffset(10 * gSineTable[(angle + 64) & 255]);
     player->directionalEffect[0].velocityY =
-        SpiralBurst_ScaleOffset(10 * gUnk_086149C4[angle & 255]);
+        SpiralBurst_ScaleOffset(10 * gSineTable[angle & 255]);
     DirectionalEffect_DecodeAnimationMode(mode, &variant, &group);
     Anim_SetSequence(&player->directionalEffect[0].animation,
                      player->directionalEffect[0].sequenceResource, 1, (u8)variant, (u8)group);

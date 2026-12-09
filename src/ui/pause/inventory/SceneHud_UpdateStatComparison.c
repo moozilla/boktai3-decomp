@@ -8,7 +8,7 @@
 struct StatTransferProfile {
     u8 data[16];
 };
-extern const struct StatTransferProfile gUnk_08E60F80[];
+extern const struct StatTransferProfile gConsumableDefinitions[];
 void MenuDisplay_UpdateActionPrompt(void *, int);
 int SceneInput_NavigateGridKeys(void *, int);
 void SceneHud_GetActionIconPosition(void *, int);
@@ -62,7 +62,7 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
             GameState_UnequipConsumableSlot(slot);
             Sound_PlaySong(0xDD);
             Player_RefreshEquipmentWithOptions(
-                p->actionOwner, &gUnk_08E60F80[p->comparisonProfiles[gGameState->party[0]]], none);
+                p->actionOwner, &gConsumableDefinitions[p->comparisonProfiles[gGameState->party[0]]], none);
             MenuDisplay_SnapshotValues(p);
             MenuDisplay_DrawStatComparison(p, 10, 6);
             PauseInventory_RefreshConsumableIcons(p);

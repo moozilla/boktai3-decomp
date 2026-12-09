@@ -3,7 +3,7 @@
 #include "effects/particles/particle_group.h"
 #include "engine/ram.h"
 // confidence=medium: fills a particle group with randomized polar velocities.
-extern u32 gUnk_08604B90[];
+extern u32 ImpactParticle_Tiles[];
 static inline int CellIndex(struct ContactPosition *p)
 {
     int x = p->x >> 8, z = p->z >> 8;
@@ -34,9 +34,9 @@ static inline void Direction(struct ContactPosition *cursor, s32 baseDirection, 
 {
     struct ContactPosition *out = cursor;
     s32 angle = baseDirection + offset;
-    out->x = FixedMultiply(gUnk_086149C4[(angle + 64) & 255], speed);
+    out->x = FixedMultiply(gSineTable[(angle + 64) & 255], speed);
     out->y = 0;
-    out->z = FixedMultiply(gUnk_086149C4[angle & 255], speed);
+    out->z = FixedMultiply(gSineTable[angle & 255], speed);
 }
 static inline s32 ReadScalar(const s32 *value)
 {
@@ -128,9 +128,9 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
                             Direction(vector, baseDirection, offset, magnitude);
                         } else {
                             struct ContactPosition *out = vector;
-                            out->x = FixedMultiply(gUnk_086149C4[(angle + 64) & 255], magnitude);
+                            out->x = FixedMultiply(gSineTable[(angle + 64) & 255], magnitude);
                             out->y = 0;
-                            out->z = FixedMultiply(*((s16 *)(((u8 *)gUnk_086149C4) + angleOffset)),
+                            out->z = FixedMultiply(*((s16 *)(((u8 *)gSineTable) + angleOffset)),
                                                    magnitude);
                         }
                     }
@@ -146,7 +146,7 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
                     particle->flags &= ~1;
                     particle->position = *position;
                     particle->palette = palette;
-                    particle->tile = resource->tileBase + gUnk_08604B90[options];
+                    particle->tile = resource->tileBase + ImpactParticle_Tiles[options];
                     particle->priority = group->priority;
                     Effect_EnsureLinked(sprite, 0);
                     vector = (void *)((u8 *)vector + sizeof(*particle));

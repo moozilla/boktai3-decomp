@@ -51,7 +51,7 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
                 const s16 *table;
                 ActorAttachment_StepOrbitPart(&parts[i], &slot->sequences[i],
                                               ActorAttachment_GetPartResource(slot, manager));
-                table = gUnk_086149C4;
+                table = gSineTable;
                 phase = slot->phase[i];
                 circle.x = (table[(phase + 64) & 255] * 896) >> 16;
                 circle.y = (table[phase] * 70 << 4) >> 16;

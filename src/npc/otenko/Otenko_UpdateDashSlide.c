@@ -2,7 +2,7 @@
 #include "ui/hud/scene_indicator.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void Otenko_UpdateDashSlide(void *ctx, struct OtenkoActor *npc)
 {
@@ -18,9 +18,9 @@ void Otenko_UpdateDashSlide(void *ctx, struct OtenkoActor *npc)
             struct ContactPosition *velocity = &npc->body.motion;
             u8 angle = npc->targetAngle;
             s32 speed = npc->speed;
-            velocity->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 64) & 255], 12);
+            velocity->x = Math_ShiftTowardZero(speed * gSineTable[(angle + 64) & 255], 12);
             velocity->y = 0;
-            velocity->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle], 12);
+            velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
             npc->speed = (u32)npc->speed * 3 / 4;
         }
     }

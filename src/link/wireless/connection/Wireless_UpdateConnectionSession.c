@@ -7,7 +7,7 @@ void RfuManager_Update(int);
 void WirelessController_UpdatePeerRosterSend(struct Engine *);
 void WirelessController_PollPeerRosterSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
-extern void *gUnk_086056EC[];
+extern void *gWirelessSessionOperationHandlers[];
 int Wireless_UpdateConnectionSession(struct Engine *argument)
 {
     struct Engine *p = argument;
@@ -34,5 +34,5 @@ int Wireless_UpdateConnectionSession(struct Engine *argument)
     }
     WirelessController_UpdatePeerRosterSend(p);
     WirelessController_PollPeerRosterSend(p);
-    Callback_InvokeActor(p, gUnk_086056EC[p->operation]);
+    Callback_InvokeActor(p, gWirelessSessionOperationHandlers[p->operation]);
 }

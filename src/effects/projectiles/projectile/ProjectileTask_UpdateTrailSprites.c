@@ -20,9 +20,9 @@ void ProjectileTask_UpdateTrailSprites(struct TimedEffectManager *manager,
                 s32 angle = (direction + offset) & 255;
                 manager->effects[i].sprite.position = source->sprite.position;
                 manager->effects[i].sprite.position.x +=
-                    SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
+                    SceneVec_TruncateComponent(gSineTable[(angle + 64) & 255] * radius);
                 manager->effects[i].sprite.position.z +=
-                    SceneVec_TruncateComponent(gUnk_086149C4[angle & 255] * radius);
+                    SceneVec_TruncateComponent(gSineTable[angle & 255] * radius);
             }
         }
     }

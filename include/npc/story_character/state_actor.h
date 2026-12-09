@@ -5,8 +5,8 @@
 #include "scene/actor/scene_actor_components.h"
 #include "scene/collision/contact_position.h"
 
-/* Actors driven by a per-kind state table (gUnk_086121C4, gUnk_08612344,
- * gUnk_086124D4, ...). Each table's first 16 states are shared handlers
+/* Actors driven by a per-kind state table (gSceneCharacterStateEntries, gSceneCharacterCommandStates,
+ * gOtenkoModeHandlers, ...). Each table's first 16 states are shared handlers
  * (0x0802FD60-0x08030658); the rest belong to the kind. A kind's dispatcher
  * calls table[p->state](ctx, p) each frame.
  *

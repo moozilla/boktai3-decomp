@@ -68,7 +68,7 @@ struct Obj {
     u8 angle;
     s8 spin;
 };
-extern void (*const gUnk_0824F158[])(struct Obj *);
+extern void (*const Armor_PartStateCallbacks[])(struct Obj *);
 void Armor_UpdatePartColliders(struct Obj *);
 void Armor_UpdatePart(struct Obj *p)
 {
@@ -76,7 +76,7 @@ void Armor_UpdatePart(struct Obj *p)
     if (!(p->flags119 & mask)) {
         if (p->countdown)
             p->countdown--;
-        gUnk_0824F158[p->state](p);
+        Armor_PartStateCallbacks[p->state](p);
         if (p->callback)
             p->callback(p);
         Armor_UpdatePartColliders(p);

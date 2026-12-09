@@ -3,7 +3,7 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gUnk_086064C4;
+extern const struct ContactPosition gMovingPlatformTetherBounds;
 s32 TetherActor_TestStatusFlags(u32);
 void TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_SetPosition(struct ContactPosition *);
@@ -29,16 +29,16 @@ void MovingPlatform_ConstrainTether(struct NamedObject *object)
     if (MovingPlatform_IsMapCellOccupied(cell) && tether.y == object->body.position.y)
         return;
     Difference(&delta, &object->body.position, &tether);
-    if (delta.x > gUnk_086064C4.x || delta.x < -gUnk_086064C4.x || delta.y > gUnk_086064C4.y ||
-        delta.y < -gUnk_086064C4.y || delta.z > gUnk_086064C4.z || delta.z < -gUnk_086064C4.z) {
-        if (delta.x > gUnk_086064C4.x)
-            delta.x = gUnk_086064C4.x;
-        else if (delta.x < -gUnk_086064C4.x)
-            delta.x = -gUnk_086064C4.x;
-        if (delta.z > gUnk_086064C4.z)
-            delta.z = gUnk_086064C4.z;
-        else if (delta.z < -gUnk_086064C4.z)
-            delta.z = -gUnk_086064C4.z;
+    if (delta.x > gMovingPlatformTetherBounds.x || delta.x < -gMovingPlatformTetherBounds.x || delta.y > gMovingPlatformTetherBounds.y ||
+        delta.y < -gMovingPlatformTetherBounds.y || delta.z > gMovingPlatformTetherBounds.z || delta.z < -gMovingPlatformTetherBounds.z) {
+        if (delta.x > gMovingPlatformTetherBounds.x)
+            delta.x = gMovingPlatformTetherBounds.x;
+        else if (delta.x < -gMovingPlatformTetherBounds.x)
+            delta.x = -gMovingPlatformTetherBounds.x;
+        if (delta.z > gMovingPlatformTetherBounds.z)
+            delta.z = gMovingPlatformTetherBounds.z;
+        else if (delta.z < -gMovingPlatformTetherBounds.z)
+            delta.z = -gMovingPlatformTetherBounds.z;
         tether.x = object->body.position.x + delta.x;
         tether.y = object->body.position.y;
         tether.z = object->body.position.z + delta.z;

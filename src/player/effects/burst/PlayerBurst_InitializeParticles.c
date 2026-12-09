@@ -26,7 +26,7 @@ struct PlayerBurstTask {
     void *sheet;
     struct BurstRecord particles[16];
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void *AnimData_FindEntry(u32);
 void ParticleSprite_Initialize(void *, void *, s32);
 void Effect_SetOrigin(void *, s32, s32);
@@ -79,14 +79,14 @@ void PlayerBurst_InitializeParticles(struct PlayerBurstTask *p)
         data->speed = (ParticleRandom_ReadSample(randomTable) & 31) + 8;
         {
             s32 radius = data->radius;
-            cosineTable = gUnk_086149C4;
+            cosineTable = gSineTable;
             radius = Truncate(radius * cosineTable[(data->angle + 64) & 255]);
             data->position.x = p->owner->position.x + radius;
         }
         data->position.y = p->owner->position.y;
         {
             s32 radius = data->radius;
-            sineTable = gUnk_086149C4;
+            sineTable = gSineTable;
             radius = Truncate(radius * sineTable[data->angle]);
             data->position.z = p->owner->position.z + radius;
         }
@@ -108,7 +108,7 @@ void PlayerBurst_InitializeParticles(struct PlayerBurstTask *p)
         phase += 16;
         data = (struct BurstData *)((u8 *)data + sizeof(*particle));
         particle++;
-        cosineTable = gUnk_086149C4;
-        sineTable = gUnk_086149C4;
+        cosineTable = gSineTable;
+        sineTable = gSineTable;
     }
 }

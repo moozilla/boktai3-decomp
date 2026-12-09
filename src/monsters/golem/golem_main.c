@@ -242,11 +242,11 @@ void Skeleton_TryTriggerAction(void *object)
     SceneActorRoute_CommitReachableDestination(actor);
 }
 
-extern const u8 gUnk_0824E274[];
+extern const u8 SourceFile_GolemcomC[];
 
 void Golem_ResetIdleControl(struct ChaseActor *actor)
 {
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gUnk_0824E274, 0x22F);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, SourceFile_GolemcomC, 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
     Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
@@ -367,7 +367,7 @@ u8 Golem_InvokeEnabledBehavior(struct ChaseActor *actor)
     return r;
 }
 
-extern u16 gUnk_08606120[];
+extern u16 gGolemAnimationCodes[];
 
 u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 {
@@ -378,9 +378,9 @@ u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (sequence->index <= 7)
-            return gUnk_08606120[sequence->index];
+            return gGolemAnimationCodes[sequence->index];
         if ((u16)(sequence->index - 8) <= 7)
-            return gUnk_08606120[wrapped->index - 8];
+            return gGolemAnimationCodes[wrapped->index - 8];
     }
     return 0;
 }
@@ -1076,9 +1076,9 @@ void Golem_UpdateChargeRecovery(struct ChaseActor *actor)
             return;
         }
         step.x = (context->charge.speed *
-                  gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF]) >>
+                  gSineTable[(context->charge.motionDirection + 0x40) & 0xFF]) >>
                  16;
-        step.z = (context->charge.speed * gUnk_086149C4[context->charge.motionDirection]) >> 16;
+        step.z = (context->charge.speed * gSineTable[context->charge.motionDirection]) >> 16;
         candidate.position = actor->base.body.position;
         candidate.packed.x += step.x;
         candidate.packed.z += step.z;
@@ -1167,10 +1167,10 @@ void Golem_UpdateChargeWindup(struct ChaseActor *actor, u32 frame)
         u32 origin, savedOrigin, direction, count;
         PARTICLE_RANDOM_CAPTURE_ORIGIN(origin);
         direction = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0xFF;
-        velocity.x = Scale8(gUnk_086149C4[(direction + 0x40) & 0xFF]);
+        velocity.x = Scale8(gSineTable[(direction + 0x40) & 0xFF]);
         velocity.y = 0;
         PARTICLE_RANDOM_SAVE_ORIGIN(savedOrigin, origin);
-        velocity.z = Scale8(gUnk_086149C4[(direction + 0x40) & 0xFF]);
+        velocity.z = Scale8(gSineTable[(direction + 0x40) & 0xFF]);
         size.x = 48;
         size.y = 0;
         size.z = 48;
@@ -1220,8 +1220,8 @@ void Golem_UpdateSlideImpact(struct ChaseActor *actor, u32 frame)
     SceneActorChase_SetMotionFlags(actor, 0x100);
     SceneActorChase_SetActorFlags(actor, 0x2000);
     actor->base.body.motion.x +=
-        (context->pushSpeed * gUnk_086149C4[(body->direction + 64) & 255]) >> 16;
-    actor->base.body.motion.z += (context->pushSpeed * gUnk_086149C4[body->direction]) >> 16;
+        (context->pushSpeed * gSineTable[(body->direction + 64) & 255]) >> 16;
+    actor->base.body.motion.z += (context->pushSpeed * gSineTable[body->direction]) >> 16;
     if ((frame & 3) == 0) {
         struct ContactPosition velocity, spread;
         velocity.x = -body->motion.x;
@@ -1311,10 +1311,10 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
         }
         actor->base.body.motion.x +=
             (context->charge.speed *
-             gUnk_086149C4[(context->charge.routeDirection + 0x40) & 0xFF]) >>
+             gSineTable[(context->charge.routeDirection + 0x40) & 0xFF]) >>
             16;
         actor->base.body.motion.z +=
-            (context->charge.speed * gUnk_086149C4[context->charge.routeDirection]) >> 16;
+            (context->charge.speed * gSineTable[context->charge.routeDirection]) >> 16;
     } else if (context->charge.phase == 1) {
         struct ContactPosition delta;
         Chase_Delta(&delta, &motion->position, &context->charge.stopPosition);
@@ -1359,7 +1359,7 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
 
 /* SceneActorReaction_SlideBack: on entry plays sequence 8 facing the context direction (+0x691); slides along the dominant axis of that direction at the context speed (+0x682), decaying it by 0x10 per frame, and flags completion (+0x2B0) 12 frames after it stops (provisional name) */
 
-extern const u16 gUnk_08606130[];
+extern const u16 gGolemMirrorFlags[];
 
 void SceneActorReaction_SlideBack(struct ChaseActor *actor)
 {
@@ -1396,7 +1396,7 @@ void SceneActorReaction_SlideBack(struct ChaseActor *actor)
         variantReload = &directionVariant;
         {
             u32 mirrorValue = *mirrorPointer;
-            flags = gUnk_08606130[mirrorValue];
+            flags = gGolemMirrorFlags[mirrorValue];
             selection = 8;
             variant = *variantReload;
             flags |= mirrorValue;
@@ -1456,9 +1456,9 @@ void SceneActorReaction_SlideBack(struct ChaseActor *actor)
     }
     Golem_SetMotionFlags(actor, 0x100);
     SceneActorChase_SetActorFlags(actor, 0x2000);
-    dx = Chase_Scale16(gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF] *
+    dx = Chase_Scale16(gSineTable[(context->charge.motionDirection + 0x40) & 0xFF] *
                        context->charge.speed);
-    dz = Chase_Scale16(gUnk_086149C4[context->charge.motionDirection] * context->charge.speed);
+    dz = Chase_Scale16(gSineTable[context->charge.motionDirection] * context->charge.speed);
     if (((dx < 0) ? (-dx) : (dx)) < ((dz < 0) ? (-dz) : (dz))) {
         body->motion.z = dz;
     } else {

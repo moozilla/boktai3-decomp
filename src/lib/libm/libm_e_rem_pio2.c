@@ -8,12 +8,8 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-extern const __int32_t gUnk_08602F58[];
-#define two_over_pi gUnk_08602F58
-
-extern const __int32_t gUnk_08603060[];
-#define npio2_hw gUnk_08603060
-
+extern const __int32_t two_over_pi[];
+extern const __int32_t npio2_hw[];
 #define zero (0.00000000000000000000e+00)
 #define half (5.00000000000000000000e-01)
 #define two24 (1.67772160000000000000e+07)

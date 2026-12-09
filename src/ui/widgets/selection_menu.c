@@ -116,7 +116,7 @@ void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, 
 {
     int index = Inventory_GetConsumableId(item);
     if (index >= 0) {
-        struct SelectionMenuItem *entry = &gUnk_08E60F80[index];
+        struct SelectionMenuItem *entry = &gConsumableDefinitions[index];
         Anim_LoadKeyframe(q, &p->iconResource, (u16)(entry->graphic + 0x121), 0);
         q->flags &= ~1;
     } else
@@ -176,7 +176,7 @@ void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
     int index = Inventory_GetConsumableId(p->selectedSlot);
     if (index >= 0) {
-        Presentation_ShowItemDescription(&gUnk_08E60F80[index], p->itemMessages);
+        Presentation_ShowItemDescription(&gConsumableDefinitions[index], p->itemMessages);
         AnimSprite_Show(&p->highlight);
         Anim_LoadKeyframe(&p->highlight, &p->iconResource, 0x18a, 0);
     } else {
@@ -560,7 +560,7 @@ void SelectionMenu_ActorAvailability(struct SelectionMenu *p)
         u8 *actor = Inventory_GetEquipmentEntry(i);
         if (*actor != 255) {
             int id = *actor;
-            struct SelectionMenuActor *data = &gUnk_08E6092C[id];
+            struct SelectionMenuActor *data = &gEquipmentDefinitions[id];
             if (id != 46 && data->restrictions[0] == 0xffffffff &&
                 (data->restrictions[1] & 0xffffff) == 0xffffff)
                 p->availableSlots &= ~(1 << i);
@@ -576,7 +576,7 @@ void SelectionMenu_ItemAvailability(struct SelectionMenu *p)
         int index = Inventory_GetConsumableId(i);
         if (index < 0) {
             p->availableSlots &= ~(1 << i);
-        } else if (!gUnk_08E60F80[index].available) {
+        } else if (!gConsumableDefinitions[index].available) {
             p->availableSlots &= ~(1 << i);
         } else if (GameState_IsConsumableSlotEquipped(i)) {
             p->availableSlots &= ~(1 << i);
@@ -791,7 +791,7 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
         p->cursors[2].flags &= ~1;
         MessageWindow_SetBounds(0, 16, 30, 2);
         MessageWindow_SetMessageTable(p->promptMessages);
-        actor = &gUnk_08E6092C[p->result[0]];
+        actor = &gEquipmentDefinitions[p->result[0]];
         if (gGameState->level >= actor->level || Inventory_HasItem(0x29))
             MessageWindow_ShowMessage(1);
         else

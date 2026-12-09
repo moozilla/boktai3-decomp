@@ -41,7 +41,7 @@ static inline u8 FragmentEffectPool_IsOccupied(struct FragmentEffectPool *pool, 
     return FALSE;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 /* Point on the orbit circle for a 20.12 fixed-point angle (0x100000 is a full turn). */
 static inline void FragmentEffect_ComputeOffset(struct ContactPosition *out, u32 heading,
@@ -50,9 +50,9 @@ static inline void FragmentEffect_ComputeOffset(struct ContactPosition *out, u32
     u32 angle = heading >> 12;
     s32 scale = radius * 128;
 
-    out->x = SpiralBurst_ScaleOffset(scale * gUnk_086149C4[(angle + 64) & 255]);
+    out->x = SpiralBurst_ScaleOffset(scale * gSineTable[(angle + 64) & 255]);
     out->y = 0;
-    out->z = SpiralBurst_ScaleOffset(scale * gUnk_086149C4[angle & 255]);
+    out->z = SpiralBurst_ScaleOffset(scale * gSineTable[angle & 255]);
 }
 
 static inline void FragmentEffect_AddPositions(struct ContactPosition *out,

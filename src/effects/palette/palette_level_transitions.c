@@ -48,11 +48,11 @@ void PaletteLevels_Decrease(struct PaletteLevels *p)
         p->state = 0;
 }
 
-extern s32 (*gUnk_08604C58[])(struct PaletteLevels *);
+extern s32 (*PaletteLevels_StateCallbacks[])(struct PaletteLevels *);
 
 s32 PaletteLevels_Update(struct PaletteLevels *p)
 {
-    s32 (*f)(struct PaletteLevels *) = gUnk_08604C58[p->state];
+    s32 (*f)(struct PaletteLevels *) = PaletteLevels_StateCallbacks[p->state];
     if (f)
         f(p);
 }

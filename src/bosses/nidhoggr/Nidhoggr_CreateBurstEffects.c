@@ -36,8 +36,8 @@ void AnimData_SelectPaletteBank(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
 void ExplosionEffect_Create(void *, u32, u32, u32, u32);
-extern const u8 gUnk_08611D1C[];
-extern const struct ContactPosition gUnk_0824F214[];
+extern const u8 gNidhoggrBurstSequences[];
+extern const struct ContactPosition Nidhoggr_BurstEffectMotions[];
 
 void Nidhoggr_CreateBurstEffects(struct NidhoggrPool *pool, struct ContactPosition *position)
 {
@@ -51,9 +51,9 @@ void Nidhoggr_CreateBurstEffects(struct NidhoggrPool *pool, struct ContactPositi
         AnimData_Load(slot->animationData, 0xc7ed);
         AnimData_SelectPaletteBank(slot->animationData, 0x1a6);
         Sprite_Init(&slot->sprite, slot->animationData, 0);
-        Anim_RestartSequence(&slot->sequence, pool->sequenceResource, gUnk_08611D1C[i], 0, 0);
+        Anim_RestartSequence(&slot->sequence, pool->sequenceResource, gNidhoggrBurstSequences[i], 0, 0);
         output = &slot->sprite.position;
-        motion = &gUnk_0824F214[i];
+        motion = &Nidhoggr_BurstEffectMotions[i];
         output->x = position->x + motion->x;
         output->y = position->y + motion->y;
         output->z = position->z + motion->z;

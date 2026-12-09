@@ -16,7 +16,7 @@ struct RecordEntry {
     u8 b, bList[3];
     u8 h, hValue, fieldE, fieldF;
 };
-extern const struct Record gUnk_08E6092C[];
+extern const struct Record gEquipmentDefinitions[];
 s32 Inventory_AddEquipmentFromRecord(struct Record *record);
 struct RecordEntry *Inventory_GetEquipmentEntry(s32);
 /* Script: copies record -w of 08E6092C into a new entry (Inventory_GetEquipmentEntry):
@@ -29,7 +29,7 @@ s32 RecordEntry_AddFromScript(void)
     s32 h, i, slot;
     if (!Script_SeekToKeyword('w'))
         return 0;
-    record = gUnk_08E6092C[Script_GetValue()];
+    record = gEquipmentDefinitions[Script_GetValue()];
     if ((slot = Inventory_AddEquipmentFromRecord(&record)) < 0)
         return 0;
     entry = Inventory_GetEquipmentEntry(slot);

@@ -1,7 +1,7 @@
 #include "monsters/ivy/phase_object.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 void PhaseObject_EndApproachPause(struct PhaseObject *);
 void PhaseObject_ApproachTarget(struct PhaseObject *p)
@@ -15,8 +15,8 @@ void PhaseObject_ApproachTarget(struct PhaseObject *p)
     p->delta.y = p->goal.y - p->position.y;
     p->delta.z = p->goal.z - p->position.z;
     p->targetAngle = Math_Atan2(p->delta.x, p->delta.z);
-    vx = gUnk_086149C4[(p->targetAngle + 0x40) & 0xff];
-    vz = gUnk_086149C4[p->targetAngle];
+    vx = gSineTable[(p->targetAngle + 0x40) & 0xff];
+    vz = gSineTable[p->targetAngle];
     p->offsetX = Math_ShiftTowardZero(vx, 10);
     p->offsetZ = Math_ShiftTowardZero(vz, 10);
     p->position.x += p->offsetX;

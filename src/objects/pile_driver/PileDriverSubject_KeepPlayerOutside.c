@@ -6,8 +6,8 @@ void PileDriverSubject_KeepPlayerOutside(struct PileDriverSubject *subject)
     if ((x >= 0 ? x : -x) <= 127 && (z >= 0 ? z : -z) <= 127 && x * x + z * z <= 0x3FFF) {
         s32 angle = Math_Atan2(x, z);
         PILE_DRIVER_PLAYER->position.x =
-            ((gUnk_086149C4[(angle + 64) & 255] * 65) >> 11) + subject->home.x;
+            ((gSineTable[(angle + 64) & 255] * 65) >> 11) + subject->home.x;
         PILE_DRIVER_PLAYER->position.z =
-            ((gUnk_086149C4[angle & 255] * 65) >> 11) + subject->home.z;
+            ((gSineTable[angle & 255] * 65) >> 11) + subject->home.z;
     }
 }

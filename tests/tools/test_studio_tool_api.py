@@ -38,8 +38,8 @@ class ToolAPITests(unittest.TestCase):
 
     @unittest.skipUnless(runner.ROM.is_file(), "Local ROM unavailable")
     def test_solar_bounds_are_read_from_the_rom(self):
-        lower = tool_api.read_solar_table("gUnk_08E8798A")
-        upper = tool_api.read_solar_table("gUnk_08E87974")
+        lower = tool_api.read_solar_table("gSolarLevelLowerBounds")
+        upper = tool_api.read_solar_table("gSolarLevelUpperBounds")
         self.assertEqual(upper["entries"][5], {"address": "08E8797E", "bars": 5, "value": 49})
         self.assertEqual(lower["entries"][5]["value"], 35)
         self.assertEqual(upper["rom_sha256"], lower["rom_sha256"])

@@ -5,7 +5,7 @@
 #include "engine/engine_pause.h"
 typedef void (*SpriteEffectStateCallback)(struct SpriteEffectControllerPool *,
                                           struct SpriteEffectController *);
-extern SpriteEffectStateCallback gUnk_08605B84[];
+extern SpriteEffectStateCallback gSpriteEffectControllerStateHandlers[];
 void SpriteEffectController_QueueColliders(struct SpriteEffectControllerPool *);
 static inline u8 IsUsed(struct SpriteEffectControllerPool *p, u32 index)
 {
@@ -28,7 +28,7 @@ s32 SpriteEffectController_UpdatePool(struct SpriteEffectControllerPool *input)
         SpriteEffectController_QueueColliders(p);
         {
             s32 i = 0;
-            SpriteEffectStateCallback *table = gUnk_08605B84;
+            SpriteEffectStateCallback *table = gSpriteEffectControllerStateHandlers;
             for (; i < 24; i++) {
                 if (IsUsed(p, i))
                     table[slots[i].state](p, &slots[i]);

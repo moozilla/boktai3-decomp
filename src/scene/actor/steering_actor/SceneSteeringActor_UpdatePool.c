@@ -1,6 +1,6 @@
 #include "scene/motion/scene_steering_actor.h"
 typedef void (*SteeringStateCallback)(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
-extern SteeringStateCallback gUnk_08605B98[];
+extern SteeringStateCallback gSceneSteeringActorStateHandlers[];
 static inline u8 Used(struct SceneSteeringActorPool *pool, u32 bit)
 {
     if (pool->used & bit)
@@ -14,7 +14,7 @@ s32 SceneSteeringActor_UpdatePool(struct SceneSteeringActorPool *pool)
     if (pool->used) {
         for (i = 0; i < 8; i++) {
             if (Used(pool, 1U << i))
-                gUnk_08605B98[slots[i].state](pool, &slots[i]);
+                gSceneSteeringActorStateHandlers[slots[i].state](pool, &slots[i]);
         }
     }
     return 0;

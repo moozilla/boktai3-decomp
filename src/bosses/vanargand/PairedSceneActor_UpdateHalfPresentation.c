@@ -1,7 +1,7 @@
 #include "bosses/vanargand/paired_scene_actor.h"
 #include "engine/engine_globals.h"
 // confidence=low: updates each half's visible position, colliders and completion transition.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Collider_SetPosition(void *, void *, s32);
 void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);
@@ -77,9 +77,9 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
         u32 mask = 255;
         struct ContactPosition *offset = &jitter;
         direction &= mask;
-        offset->x = shift12(gUnk_086149C4[(direction + 64) & 255] * amplitude);
+        offset->x = shift12(gSineTable[(direction + 64) & 255] * amplitude);
         offset->y = 0;
-        offset->z = shift12(gUnk_086149C4[direction] * amplitude);
+        offset->z = shift12(gSineTable[direction] * amplitude);
         {
             struct ContactPosition *dst = &half->sprite.position;
             struct ContactPosition *first = &jitter;

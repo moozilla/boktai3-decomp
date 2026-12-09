@@ -15,7 +15,7 @@ void SoundDelay_Update(struct ParticleEmitter *p)
     }
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void ProjectileMote_CreateWithFlag(void *, s32, void *, s32, s32, s32, s32);
 
@@ -32,7 +32,7 @@ static inline u32 BallisticSpriteEffect_StepAnimation(struct ContactSwarmSprite 
 
 static inline u32 RandomValue(void)
 {
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 // Tentative: update the initial drift and particle trail of a ballistic sprite.
@@ -46,8 +46,8 @@ void BallisticSpriteEffect_UpdateLaunch(struct ParticleEmitter *p)
         p->entered = 0;
         Sound_PlaySong(0x1b4);
     }
-    p->position.x += p->velocity.x + gUnk_086149C4[p->phase] * (p->timer >> 3);
-    p->position.y += p->velocity.y - gUnk_086149C4[p->phase] * (p->timer >> 1);
+    p->position.x += p->velocity.x + gSineTable[p->phase] * (p->timer >> 3);
+    p->position.y += p->velocity.y - gSineTable[p->phase] * (p->timer >> 1);
     p->position.z += p->velocity.z;
     p->phase++;
     p->timer++;

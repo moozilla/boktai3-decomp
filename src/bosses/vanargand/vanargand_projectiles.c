@@ -135,7 +135,7 @@ void VanargandProjectile_UpdatePositionTrail(struct VanargandProjectile *effect)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void AddOffset(struct ContactPosition *p, struct ContactPosition *v)
 {
@@ -224,9 +224,9 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
     write = &delta;
     direction = effect->direction;
     speed = effect->speed;
-    write->x = VanargandProjectile_Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = VanargandProjectile_Scale(gSineTable[(direction + 64) & 255] * speed);
     write->y = 0;
-    write->z = VanargandProjectile_Scale(gUnk_086149C4[direction] * speed);
+    write->z = VanargandProjectile_Scale(gSineTable[direction] * speed);
     position = &effect->position;
     first = &delta;
     effect->position.x += first->x;
@@ -279,12 +279,12 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
         (*(&cc))->contactFlags = 1;
     }
     Vec16_Lerp(&effect->position, &effect->origin, effect->target, effect->timer, 5);
-    scale = gUnk_086149C4[(effect->timer << 2) & 255] * 3 >> 5;
+    scale = gSineTable[(effect->timer << 2) & 255] * 3 >> 5;
     write = &delta;
     direction = effect->direction;
-    write->x = VanargandProjectile_Scale(scale * gUnk_086149C4[(direction + 64) & 255]);
+    write->x = VanargandProjectile_Scale(scale * gSineTable[(direction + 64) & 255]);
     write->y = 0;
-    write->z = VanargandProjectile_Scale(scale * gUnk_086149C4[direction]);
+    write->z = VanargandProjectile_Scale(scale * gSineTable[direction]);
     position = &effect->position;
     first = &delta;
     effect->position.x += first->x;
@@ -354,7 +354,7 @@ void VanargandProjectile_UpdateExpiry(void *owner, struct VanargandProjectile *e
         effect->timer++;
 }
 
-extern void *gUnk_08612144[];
+extern void *gVanargandProjectileStateHandlers[];
 
 void sub_08249244(void *, void *, s32, void *);
 
@@ -366,7 +366,7 @@ s32 VanargandProjectilePool_Update(struct VanargandProjectilePool *pool)
         slot = pool->slots;
         for (i = 0; i <= 7; i++, slot++) {
             if (pool->activeMask & (1 << i))
-                sub_08249244(pool, slot, i, gUnk_08612144[slot->state]);
+                sub_08249244(pool, slot, i, gVanargandProjectileStateHandlers[slot->state]);
         }
     }
     return 0;
@@ -412,7 +412,7 @@ void *VanargandProjectilePool_Create(s32 attack)
     return pool;
 }
 
-extern const struct VanargandProjectileProperties gUnk_08612114[];
+extern const struct VanargandProjectileProperties gVanargandProjectileProperties[];
 
 s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
                                struct ContactPosition *position, struct ContactPosition *target,
@@ -464,10 +464,10 @@ initializeSprite:
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    property = gUnk_08612114[projectile->type].reaction;
+    property = gVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    Collider_SetBodyProperties(body, 0, gUnk_08612114[projectile->type].reaction,
-                               gUnk_08612114[projectile->type].damageScale);
+    Collider_SetBodyProperties(body, 0, gVanargandProjectileProperties[projectile->type].reaction,
+                               gVanargandProjectileProperties[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
     return 0;
 }
@@ -526,10 +526,10 @@ initialize_trail: {
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    property = gUnk_08612114[projectile->type].reaction;
+    property = gVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    Collider_SetBodyProperties(body, 0, gUnk_08612114[projectile->type].reaction,
-                               gUnk_08612114[projectile->type].damageScale);
+    Collider_SetBodyProperties(body, 0, gVanargandProjectileProperties[projectile->type].reaction,
+                               gVanargandProjectileProperties[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
     return 0;
 }

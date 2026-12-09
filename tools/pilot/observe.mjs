@@ -118,7 +118,7 @@ export function enemies(g) {
         id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
       const a = g.at(id, 'struct Ratatosk');
       if (a.health <= 0 || (a.flags & 2)) continue;
-      const phaseTable = g.addr('gUnk_08613F04');
+      const phaseTable = g.addr('gRatatoskAttackHandlers');
       const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
         g.u32(phaseTable + a.actionPhase * 4);
       out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.health,

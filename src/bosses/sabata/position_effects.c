@@ -52,8 +52,8 @@ void SceneActors_UpdateConvergingParticles(struct SabataActorState *actor)
                 particle->active = 0;
             } else {
                 s32 angle = Math_Atan2(particle->dx, particle->dy);
-                particle->dx -= scale(particle->speed * gUnk_086149C4[(angle + 64) & 255]);
-                particle->dy -= scale(particle->speed * gUnk_086149C4[angle & 255]);
+                particle->dx -= scale(particle->speed * gSineTable[(angle + 64) & 255]);
+                particle->dy -= scale(particle->speed * gSineTable[angle & 255]);
                 draw->position.x = actor->offsetPoint.x + particle->dx;
                 draw->position.y = actor->offsetPoint.z + particle->dy;
                 if (++particle->ticks == 4)
@@ -87,8 +87,8 @@ void SceneActors_SpawnConvergingParticle(struct SabataActorState *actor,
         SpriteDrawable_SelectTileFrame(particle, actor->convergingParticles.graphics, 4);
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radius = (u16)ParticleRandom_ReadDirectSample(gRandomTable) % 128 + 256;
-        particle->dx = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        particle->dy = scale(radius * gUnk_086149C4[angle]);
+        particle->dx = scale(radius * gSineTable[(angle + 64) & 255]);
+        particle->dy = scale(radius * gSineTable[angle]);
         draw->position = *pos;
         draw->position.x += particle->dx;
         draw->position.y += particle->dy;

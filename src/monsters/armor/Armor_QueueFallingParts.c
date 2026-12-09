@@ -1,7 +1,7 @@
 #include "monsters/armor/armor_part_queue.h"
 #include "system/game_state/game_state.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 /* Convert the sine-table product to an integer, rounding toward zero. */
@@ -26,8 +26,8 @@ void Armor_QueueFallingParts(void *arg0)
     z = gGameState->positionZ - group->position.z;
     y = gGameState->positionY + 2688;
     angle = Math_Atan2(x, z);
-    stepX = ArmorLaunch_Scale(gUnk_086149C4[(angle + 64) & 255] * 224);
-    stepZ = ArmorLaunch_Scale(gUnk_086149C4[angle & 255] * 224);
+    stepX = ArmorLaunch_Scale(gSineTable[(angle + 64) & 255] * 224);
+    stepZ = ArmorLaunch_Scale(gSineTable[angle & 255] * 224);
     x = gGameState->positionX;
     z = gGameState->positionZ;
     if (group->count > 1) {

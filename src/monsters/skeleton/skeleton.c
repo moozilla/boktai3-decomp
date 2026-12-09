@@ -182,7 +182,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_086060B4;
+    actor->base.callbacks284 = gSkeletonActionHandlers;
 }
 
 s32 Skeleton_Update(struct Skeleton *actor)
@@ -288,7 +288,7 @@ static inline void SkeletonInit_ReadWidgetRelativePalette(struct DisplayKeyframe
 static inline void SkeletonInit_InstallContactDefaults(struct ChaseActor *instance)
 {
     instance->base.onContact = Skeleton_ReactToContact;
-    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gUnk_086060FC);
+    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gSkeletonScriptCommands);
     instance->base.sinkCallback = SceneActorReaction_SinkThenDefeat;
 }
 
@@ -473,8 +473,8 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
             dx = 0;
         state->direction68E = Math_Atan2(dx, dz);
         actor->base.body.motion.x +=
-            (gUnk_086149C4[(state->direction68E + 0x40) & 0xFF] * speed) >> 16;
-        actor->base.body.motion.z += (gUnk_086149C4[state->direction68E] * speed) >> 16;
+            (gSineTable[(state->direction68E + 0x40) & 0xFF] * speed) >> 16;
+        actor->base.body.motion.z += (gSineTable[state->direction68E] * speed) >> 16;
         return 1;
     }
     if (dx || dz) {
@@ -498,8 +498,8 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
             state->direction68E = angle;
             return 1;
         }
-        actor->base.body.motion.x += (gUnk_086149C4[(angle + 0x40) & 0xFF] * speed) >> 16;
-        actor->base.body.motion.z += (gUnk_086149C4[angle] * speed) >> 16;
+        actor->base.body.motion.x += (gSineTable[(angle + 0x40) & 0xFF] * speed) >> 16;
+        actor->base.body.motion.z += (gSineTable[angle] * speed) >> 16;
         actor->base.body.direction = angle;
         state->direction68E = angle;
     }

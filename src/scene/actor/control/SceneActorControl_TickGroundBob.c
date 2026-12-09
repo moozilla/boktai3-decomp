@@ -2,7 +2,7 @@
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline u8 Test(u32 value, u32 mask)
 {
     if (value & mask)
@@ -35,7 +35,7 @@ void SceneActorControl_TickGroundBob(struct ChaseActor *actor)
                 actor->base.body.position.y = actor->base.groundHeight;
                 return;
             }
-            actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->phase], 9);
+            actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[state->phase], 9);
             if (state->phase <= 63) {
                 state->phase++;
             }
@@ -58,7 +58,7 @@ void SceneActorControl_TickGroundBob(struct ChaseActor *actor)
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     {
         struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->phase], 5);
+        drawable->position.y -= Math_ShiftTowardZero(gSineTable[state->phase], 5);
     }
     if (state->phase > 64) {
         state->phase = 0;

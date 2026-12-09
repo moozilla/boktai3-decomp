@@ -2,15 +2,15 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/actor/scene_actor_reaction.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SceneActorControl_UpdateShadowReturn(struct ChaseActor *);
 void SceneActorControl_RestartPositionCurve(struct ChaseActor *);
 
 static inline void SetPolarMotion(struct ContactPosition *m, u32 angle, s32 radius)
 {
-    m->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * radius, 12);
+    m->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * radius, 12);
     m->y = 0;
-    m->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
+    m->z = Math_ShiftTowardZero(gSineTable[angle] * radius, 12);
 }
 
 void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)

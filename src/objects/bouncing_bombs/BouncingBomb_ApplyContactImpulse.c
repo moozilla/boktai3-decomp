@@ -8,9 +8,9 @@ static inline s32 Truncate(s32 product)
 }
 static inline void Vector(struct ContactPosition *result, s32 angle, s32 magnitude)
 {
-    result->x = Truncate(gUnk_086149C4[(angle + 64) & 255] * magnitude);
+    result->x = Truncate(gSineTable[(angle + 64) & 255] * magnitude);
     result->y = 0;
-    result->z = Truncate(gUnk_086149C4[angle & 255] * magnitude);
+    result->z = Truncate(gSineTable[angle & 255] * magnitude);
 }
 void BouncingBomb_ApplyContactImpulse(struct BouncingContact *a, struct BouncingContact *b,
                                       struct BouncingObject *object)

@@ -261,7 +261,7 @@ s32 FloatingEffectManager_Update(struct LinkedWidgetSet *manager)
 
         if (manager->active & (1 << i)) {
             if (effect->state <= FLOATING_EFFECT_FLY)
-                gUnk_08604C64[effect->state](manager, effect, i);
+                FloatingEffect_StateCallbacks[effect->state](manager, effect, i);
         }
     }
 }

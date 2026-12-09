@@ -2,7 +2,7 @@
 #include "effects/particles/enemy_particle.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/ram.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void EnemyAttackParticle_CreatePool(void);
 struct EnemyParticle *EnemyAttackParticle_FindFreeSlot(struct EnemyParticlePool *, s32 *);
 void Memory_Copy(void *, const void *, s32);
@@ -16,9 +16,9 @@ static inline void ComputeVelocity(struct ContactPosition *velocity,
     s32 angle = params->angle;
     s32 speed = params->speed;
 
-    velocity->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 0x40) & 0xff], 12);
+    velocity->x = Math_ShiftTowardZero(speed * gSineTable[(angle + 0x40) & 0xff], 12);
     velocity->y = 0;
-    velocity->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle & 0xff], 12);
+    velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle & 0xff], 12);
 }
 
 s32 EnemyAttackParticle_Emit(struct EnemyParticleParams *params, struct ContactPosition *position)

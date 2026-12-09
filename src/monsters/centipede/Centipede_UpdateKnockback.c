@@ -2,7 +2,7 @@
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_SelectWanderRoute(void *);
 static inline s32 Scale(s32 x)
@@ -22,9 +22,9 @@ void Centipede_UpdateKnockback(struct ChaseActor *actor)
         direction = &actor->base.body.direction;
         velocity = &actor->base.secondaryMotion;
         angle = *direction;
-        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * factor);
+        velocity->x = Scale(gSineTable[(angle + 64) & 255] * factor);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[angle] * factor);
+        velocity->z = Scale(gSineTable[angle] * factor);
         actor->base.secondaryMotion.y = 0;
         actor->base.field2E8 = 2;
     }

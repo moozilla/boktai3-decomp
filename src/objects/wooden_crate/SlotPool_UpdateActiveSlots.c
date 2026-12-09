@@ -1,12 +1,12 @@
 #include "global.h"
 #include "objects/wooden_crate/wooden_crate.h"
 
-extern void *gUnk_0860649C[];
+extern void *gWoodenCrateStateHandlers[];
 
 static inline void WoodenCrate_Dispatch(struct WoodenCrateManager *manager,
                                         struct WoodenCrate *slot)
 {
-    sub_08249240(manager, slot, gUnk_0860649C[slot->state]);
+    sub_08249240(manager, slot, gWoodenCrateStateHandlers[slot->state]);
 }
 s32 SlotPool_UpdateActiveSlots(struct WoodenCrateManager *manager)
 {

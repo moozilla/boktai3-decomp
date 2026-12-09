@@ -7,7 +7,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "engine/word_flags.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline u8 Reaction_IsBlockedFlags(struct ChaseActor *actor, u32 flags)
 {
     if (!actor)
@@ -106,9 +106,9 @@ u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                 struct ContactPosition *motion = &actor->base.secondaryMotion;
                 u8 direction = *dir;
                 motion->x =
-                    Math_ShiftTowardZero(gUnk_086149C4[(direction + 64) & 255] * amplitude, 12);
+                    Math_ShiftTowardZero(gSineTable[(direction + 64) & 255] * amplitude, 12);
                 motion->y = 0;
-                motion->z = Math_ShiftTowardZero(gUnk_086149C4[direction] * amplitude, 12);
+                motion->z = Math_ShiftTowardZero(gSineTable[direction] * amplitude, 12);
             }
             actor->base.secondaryMotion.y = 4;
             Chase_SetState(actor, 3, 0, 0);

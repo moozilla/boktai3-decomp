@@ -237,7 +237,7 @@ void Actor_DispatchStateHandler(struct PooledActor *actor)
     Actor_PrepareStateUpdate(actor);
     tick = actor->stateTicks;
     actor->stateTicks = tick + 1;
-    gUnk_0860504C[actor->state](actor, tick);
+    gPooledActorStateHandlers[actor->state](actor, tick);
 }
 
 void Actor_OnTrackingAction(struct PooledActor *actor, u32 tick)
@@ -288,7 +288,7 @@ s32 Actor_TryStartPendingAction(struct PooledActor *actor)
 {
     if (!actor->pendingAction)
         return 0;
-    ActorController_SetAction(actor, gUnk_08605050[actor->pendingAction], actor->pendingAction);
+    ActorController_SetAction(actor, gPooledActorPendingActionHandlers[actor->pendingAction], actor->pendingAction);
     return 1;
 }
 

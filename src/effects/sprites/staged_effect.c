@@ -220,12 +220,12 @@ void StagedEffect_ReleaseScript(struct StagedEffect *effect)
     effect->frame++;
 }
 
-extern void (*const gUnk_08605A58[])(struct StagedEffect *);
+extern void (*const gStagedEffectStateHandlers[])(struct StagedEffect *);
 
 s32 StagedEffect_Tick(struct StagedEffect *effect)
 {
     s32 i;
-    gUnk_08605A58[effect->state](effect);
+    gStagedEffectStateHandlers[effect->state](effect);
     if (effect->state != STAGED_EFFECT_WAIT_FOR_SCRIPT) {
         for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];

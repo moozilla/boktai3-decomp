@@ -12,10 +12,10 @@ void RadialBurstEffect_UpdateBurstParticle(struct RadialBurstParticle *particle)
     } else if (particle->timer > 11) {
         particle->drawable.position.x =
             particle->orbitOrigin->x +
-            SpiralBurst_ScaleOffset(gUnk_086149C4[(particle->angle + 0x40) & 0xFF] * 10);
+            SpiralBurst_ScaleOffset(gSineTable[(particle->angle + 0x40) & 0xFF] * 10);
         particle->drawable.position.y = particle->orbitOrigin->y;
         particle->drawable.position.z =
-            particle->orbitOrigin->z + SpiralBurst_ScaleOffset(gUnk_086149C4[particle->angle] * 10);
+            particle->orbitOrigin->z + SpiralBurst_ScaleOffset(gSineTable[particle->angle] * 10);
     } else {
         s32 remaining = 12 - particle->timer;
         s32 divisor = remaining + 1;
@@ -25,10 +25,10 @@ void RadialBurstEffect_UpdateBurstParticle(struct RadialBurstParticle *particle)
         particle->drawable.position.x =
             particle->orbitOrigin->x +
             SpiralBurst_ScaleOffset(particle->orbitRadius *
-                                    gUnk_086149C4[(particle->angle + 0x40) & 0xFF]);
+                                    gSineTable[(particle->angle + 0x40) & 0xFF]);
         particle->drawable.position.y = particle->orbitOrigin->y;
         particle->drawable.position.z =
             particle->orbitOrigin->z +
-            SpiralBurst_ScaleOffset(particle->orbitRadius * gUnk_086149C4[particle->angle]);
+            SpiralBurst_ScaleOffset(particle->orbitRadius * gSineTable[particle->angle]);
     }
 }

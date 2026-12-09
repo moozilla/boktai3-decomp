@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // Same as the walk handler but speed 8 and tagged animation 3
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 int Math_Atan2(int, int);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, int, int, int, int);
@@ -42,11 +42,11 @@ void Kuro_UpdateRunToTarget(void *unused, struct SceneActor *actor)
         struct ContactPosition *velocity = &actor->body.motion;
         int angle = *facing;
         int speed = 8;
-        s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
+        s32 product = speed * gSineTable[(angle + 64) & 255];
         u8 *savedFacing = facing;
         velocity->x = Math_ShiftTowardZero(product, 12);
         velocity->y = 0;
-        velocity->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle], 12);
+        velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
         actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
         value = actor->direction;
         *savedFacing = value;

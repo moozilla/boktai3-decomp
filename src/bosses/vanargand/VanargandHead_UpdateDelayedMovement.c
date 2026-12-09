@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 
 void VanargandHead_UpdateDelayedMovement(struct DepartureActor *input, s32 time)
@@ -13,7 +13,7 @@ void VanargandHead_UpdateDelayedMovement(struct DepartureActor *input, s32 time)
     if (time > 120)
         completed = SceneMover_StepPastScreenX(input, actor->targetX, 0x6000);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    sample = gEffectRandomSamples[gEffectRandomTableIndex];
     actor->jitter = sample & 1;
     ActorDisplay_UpdateScreenAnchor(input);
     ActorDisplay_UpdateForegroundSprite(input);

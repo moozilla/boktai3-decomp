@@ -50,9 +50,9 @@ void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
             if (eventActor->hitParameter) {
                 u32 angle = eventActor->direction;
                 eventActor->body.motion.x =
-                    ScaleMovement(gUnk_086149C4[(angle + 64) & 255] * eventActor->hitParameter);
+                    ScaleMovement(gSineTable[(angle + 64) & 255] * eventActor->hitParameter);
                 eventActor->body.motion.z =
-                    ScaleMovement(gUnk_086149C4[angle] * actor->hitParameter);
+                    ScaleMovement(gSineTable[angle] * actor->hitParameter);
                 actor->hitParameter = (actor->hitParameter * 3) >> 3;
                 one = 1;
                 eventActor->flags |= one;
@@ -181,10 +181,10 @@ static inline int TerrainHeight(struct ContactPosition *position)
 
 static inline void SetVelocity(struct ContactPosition *velocity, u32 angle, s32 speed)
 {
-    s32 x = ScaleCoordinate(gUnk_086149C4[(angle + 64) & 255] * speed);
+    s32 x = ScaleCoordinate(gSineTable[(angle + 64) & 255] * speed);
     velocity->x = x;
     velocity->y = 0;
-    velocity->z = ScaleCoordinate(gUnk_086149C4[angle & 255] * speed);
+    velocity->z = ScaleCoordinate(gSineTable[angle & 255] * speed);
 }
 
 static inline void Sabata_SetPalette(struct SabataActorState *eventActor, u32 mode, u32 shift)
@@ -205,8 +205,8 @@ static inline void AddPosition(struct ContactPosition *out, struct SceneActorBod
 
 static inline void SetHorizontalVelocity(struct SabataActorState *eventActor, u32 angle, s32 speed)
 {
-    eventActor->body.motion.x = ScaleCoordinate(gUnk_086149C4[(angle + 64) & 255] * speed);
-    eventActor->body.motion.z = ScaleCoordinate(gUnk_086149C4[angle & 255] * speed);
+    eventActor->body.motion.x = ScaleCoordinate(gSineTable[(angle + 64) & 255] * speed);
+    eventActor->body.motion.z = ScaleCoordinate(gSineTable[angle & 255] * speed);
 }
 
 static inline void FinishLunge(struct SabataActorState *eventActor, void *callback, u8 phase)

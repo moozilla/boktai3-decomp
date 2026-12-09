@@ -132,8 +132,8 @@ static inline void SceneryMotion_ProjectCrossedPair(struct OrbitVector *v,
 s32 SceneryMotion_UpdateCrossedSines(struct OrbitMotion *motion)
 {
     struct OrbitWavePair pair;
-    pair.x = scale12(motion->radius * gUnk_086149C4[motion->timer & 255]);
-    pair.y = scale12(motion->radius2 * gUnk_086149C4[(motion->timer * 2) & 255]);
+    pair.x = scale12(motion->radius * gSineTable[motion->timer & 255]);
+    pair.y = scale12(motion->radius2 * gSineTable[(motion->timer * 2) & 255]);
     SceneryMotion_ProjectCrossedPair(&motion->offset, &pair);
     add(motion->position, &motion->offset, &motion->base);
     if (((u32)(++motion->timer)) > 512) {
@@ -146,11 +146,11 @@ s32 SceneryMotion_UpdateCrossedSines(struct OrbitMotion *motion)
 void SceneryMotion_UpdateAbsoluteSines(struct OrbitMotion *motion)
 {
     motion->offset.x = absolute(scale12(
-        motion->radius * gUnk_086149C4[(motion->angle + motion->speed * motion->timer) & 255]));
+        motion->radius * gSineTable[(motion->angle + motion->speed * motion->timer) & 255]));
     motion->offset.y = absolute(scale12(
-        motion->radius2 * gUnk_086149C4[(motion->angle + motion->speed * motion->timer) & 255]));
+        motion->radius2 * gSineTable[(motion->angle + motion->speed * motion->timer) & 255]));
     motion->offset.z = absolute(scale12(
-        motion->radius3 * gUnk_086149C4[(motion->angle + motion->speed * motion->timer) & 255]));
+        motion->radius3 * gSineTable[(motion->angle + motion->speed * motion->timer) & 255]));
 }
 
 s32 SceneryMotion_InterpolatePosition(struct OrbitMotion *motion)
@@ -232,12 +232,12 @@ s32 SceneryMotion_CalculateArcCenter(struct OrbitVector *out, struct OrbitVector
     if (direction < 0)
         angle = (256 - angle) & 255;
     out->x =
-        scale12(gUnk_086149C4[(angle + 64) & 255] * delta.x - gUnk_086149C4[angle & 255] * delta.z);
+        scale12(gSineTable[(angle + 64) & 255] * delta.x - gSineTable[angle & 255] * delta.z);
     out->z =
-        scale12(gUnk_086149C4[angle & 255] * delta.x + gUnk_086149C4[(angle + 64) & 255] * delta.z);
+        scale12(gSineTable[angle & 255] * delta.x + gSineTable[(angle + 64) & 255] * delta.z);
     out->y = 0;
     radius = Sqrt(distanceSquared) / 2;
-    radius = (radius << 12) / gUnk_086149C4[(angle + 64) & 255];
+    radius = (radius << 12) / gSineTable[(angle + 64) & 255];
     normalize(out, radius);
     add(out, start, out);
     return radius;

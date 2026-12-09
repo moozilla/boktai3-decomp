@@ -1,9 +1,8 @@
-#define gSceneHudActionDefinitions gUnk_08E61280
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "ui/pause/inventory_grid.h"
 #include "ui/town/shop_item_values.h"
-extern const struct SceneValueItemDefinition gUnk_08E61280[];
+extern const struct SceneValueItemDefinition gItemActionDefinitions[];
 void Sound_PlaySong(u32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 void MenuTransition_BeginSelectedWidget(void *);
@@ -29,7 +28,7 @@ void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void SceneHud_DispatchSelectedAction(struct SceneHudState *p)
 {
     int index = Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection);
-    switch (gUnk_08E61280[index].actionKind) {
+    switch (gItemActionDefinitions[index].actionKind) {
         case 1:
         case 2:
         case 3:
@@ -47,13 +46,13 @@ void SceneHud_DispatchSelectedAction(struct SceneHudState *p)
                 Sound_PlaySong(0x182);
             goto apply;
         case 8:
-            if (gUnk_08E61280[index].effectValueA == 2)
+            if (gItemActionDefinitions[index].effectValueA == 2)
                 SceneHud_LaunchActionIcon(p);
             else
-                PauseMenu_BeginCharacterItemUse(p, gUnk_08E61280[index].effectValueA);
+                PauseMenu_BeginCharacterItemUse(p, gItemActionDefinitions[index].effectValueA);
             break;
         case 10:
-            PauseMenu_BeginVitalRatioExchange(p, gUnk_08E61280[index].effectValueA);
+            PauseMenu_BeginVitalRatioExchange(p, gItemActionDefinitions[index].effectValueA);
             break;
         case 11:
             PauseDisplay_BeginRandomTransition(p);

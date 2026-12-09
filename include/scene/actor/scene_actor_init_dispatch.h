@@ -3,14 +3,14 @@
 
 #include "scene/actor/scene_actor_init_actor.h"
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 void SceneActorReaction_SinkAndRemove(struct ChaseActor *, s32);
 
 static inline void MonsterInit_InitializeCallbackDefaults(struct ChaseActor *actor,
                                                           void *targetQuery, void *damage,
                                                           void *contact)
 {
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_086108B0);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;

@@ -12,7 +12,7 @@ struct Actor {
     u8 pad38C[0x39c - 0x38c];
     struct Vec target;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 static inline s32 Scale(s32 x)
 {
@@ -20,9 +20,9 @@ static inline s32 Scale(s32 x)
 }
 static inline void SetVelocity(struct Vec *v, u32 angle, s32 speed)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * speed);
+    v->z = Scale(gSineTable[angle & 255] * speed);
 }
 s32 Hresvelgr_UpdateTravel(struct Actor *a)
 {

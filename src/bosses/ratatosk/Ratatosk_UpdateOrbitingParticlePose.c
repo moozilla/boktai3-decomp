@@ -4,17 +4,17 @@
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline s32 trunc12(s32 v)
 {
     return v >= 0 ? v >> 12 : -((-v) >> 12);
 }
 static inline void polar(s32 angle, s32 radius, struct ContactPosition *v)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 static inline void sum(struct ContactPosition *d, struct ContactPosition *a,
                        struct ContactPosition *b)

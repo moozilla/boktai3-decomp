@@ -22,13 +22,13 @@ void SceneSteeringActor_CreateBobbingActor(const struct ContactPosition *positio
                                            s32 direction, s32 steeringTimer, s32 turnStep,
                                            s32 steeringDelay, s32 speed, s32 speedLimit, s32 a,
                                            s32 b, s32 c, s32 d);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void GetOffset(struct ContactPosition *position, u32 angle, s32 distance, u32 mask)
 {
-    position->x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & mask] * distance);
+    position->x = VanargandProjectile_Scale(gSineTable[(angle + 64) & mask] * distance);
     position->y = 0;
-    position->z = VanargandProjectile_Scale(gUnk_086149C4[angle & mask] * distance);
+    position->z = VanargandProjectile_Scale(gSineTable[angle & mask] * distance);
 }
 
 static inline s32 FormationRandomValue(void)

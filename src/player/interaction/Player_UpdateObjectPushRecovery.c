@@ -3,7 +3,7 @@
 #include "player/player.h"
 
 // confidence=low: continuation of the neighboring object-push action.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void ActorSequence_Begin(void *, s32, s32);
@@ -27,8 +27,8 @@ void Player_UpdateObjectPushRecovery(struct Player *p)
     switch (p->tetherPhase) {
         case 0: {
             s32 angle = ((p->coordinateAxis + 5) & 7) << 5;
-            p->velocityX = Scale(gUnk_086149C4[(angle + 0x40) & 255] * 4);
-            p->velocityZ = Scale(gUnk_086149C4[angle] * 4);
+            p->velocityX = Scale(gSineTable[(angle + 0x40) & 255] * 4);
+            p->velocityZ = Scale(gSineTable[angle] * 4);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 6), 0x40, 1);
             if (++p->tetherFrame > 63)
                 ActorSequence_Begin(p, 5, 1);

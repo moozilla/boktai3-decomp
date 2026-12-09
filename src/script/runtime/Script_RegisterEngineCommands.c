@@ -5,7 +5,7 @@ struct CommandSet {
     u32 count;
     const void *entries;
 };
-extern const u8 gUnk_08E8791C[];
+extern const u8 gScriptEngineCommands[];
 void Script_InitEngineCommandHook(void);
 void Script_ClearCommandTables(void);
 u32 Script_RegisterCommandTable(struct CommandSet *);
@@ -15,6 +15,6 @@ u32 Script_RegisterEngineCommands(void)
     Script_ClearCommandTables();
     gCommandSet.next = 0;
     gCommandSet.count = 8;
-    gCommandSet.entries = gUnk_08E8791C;
+    gCommandSet.entries = gScriptEngineCommands;
     return Script_RegisterCommandTable(&gCommandSet);
 }
