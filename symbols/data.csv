@@ -123,7 +123,6 @@ addr,name,size,kind,confidence,source,notes
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
 0860654C,gSelectionPanelMaxColumns,4,table,low,SelectionPanel_HandleInput,"Maximum column per panel layout (5, 4)"
-086106C0,gActorSpriteDepthOffsets,4,table,low,Actor_SetSpriteDepthOffsets,Depth offset per sprite part
 086106C8,gActionGroupCallbacks,C,table,low,ActionGroup_RunSelectedCallbacks,Action group entry callbacks indexed by kind
 086106D4,gSpriteGroupEntryUpdates,C,table,low,SpriteGroup_UpdateEntries,Sprite group entry callbacks
 086106E0,gSpriteEffectBlinkPeriods,4,table,low,SpriteEffect_UpdateBlinkAndExpire,Blink frame period per rate
