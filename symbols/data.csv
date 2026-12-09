@@ -61,7 +61,6 @@ addr,name,size,kind,confidence,source,notes
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605B5C,gSceneParticlePoolStateHandlers,C,table,low,SceneParticlePool_Update,Particle pool slot callbacks indexed by state
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
-08605B84,gSpriteEffectControllerStateHandlers,14,table,low,SpriteEffectController_UpdatePool,Sprite effect callbacks indexed by state
 08605B98,gSceneSteeringActorStateHandlers,18,table,low,SceneSteeringActor_UpdatePool,Steering actor callbacks indexed by state
 08605BB0,gRouteSpriteStateHandlers,18,table,low,RouteSpritePool_Tick,Route sprite callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
