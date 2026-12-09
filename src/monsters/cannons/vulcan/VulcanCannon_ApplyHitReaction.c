@@ -2,7 +2,8 @@
 #include "monsters/cannons/vulcan_cannon_worker.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-extern const struct ContactPosition gUnk_0824FE7C;
+/* Velocity of the sparks a hit throws. */
+static const struct ContactPosition sSparkVelocity = {0x20, 0x20, 0x20};
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -47,7 +48,7 @@ void VulcanCannon_ApplyHitReaction(struct ContactCollider *source, struct Contac
                 u32 value;
                 u16 sample;
                 u32 x;
-                frame.velocity = gUnk_0824FE7C;
+                frame.velocity = sSparkVelocity;
                 frame.position = *src;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

@@ -6,7 +6,8 @@
 struct Vec {
     u16 x, y, z, pad;
 };
-extern const struct Vec gUnk_0824FEA4;
+/* Velocity of the sparks a hit throws. */
+static const struct Vec sSparkVelocity = {0x20, 0x20, 0x20};
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -51,7 +52,7 @@ void PoisonHand_ApplyHitReaction(struct ContactCollider *source, struct ContactC
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gUnk_0824FEA4;
+                frame.velocity = sSparkVelocity;
                 frame.position = *(struct Vec *)&hand->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

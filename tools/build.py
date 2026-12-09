@@ -175,8 +175,9 @@ def build_c(src, obj):
     # After each function label add a plain (non-Thumb) alias NAME__addr: data
     # that points at the function's even address references it (an ABS32
     # relocation against a Thumb function symbol would set bit 0).
+    data = set(re.findall(r"^\t\.type\s+(\w+),object", asm.stdout, re.M))
     text = re.sub(r"^(\w+):\n", lambda m: f"{m.group(1)}:\n\t.global {m.group(1)}__addr\n{m.group(1)}__addr:\n"
-                  if not m.group(1).startswith(".") else m.group(0), asm.stdout, flags=re.M)
+                  if m.group(1) not in data else m.group(0), asm.stdout, flags=re.M)
     open(s_path, "w").write(inline_macros(text) + "\t.text\n\t.align\t2, 0\n")
     sh(AS + ["-o", obj, s_path])
     stamp(os.path.join(ROOT, obj), key)
