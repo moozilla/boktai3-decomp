@@ -33,7 +33,19 @@ void Hud_InitSelectionBounds(u32, u32);
 void Hud_SetUpdateCallback(void *, void (*)(struct SceneHudState *));
 void MenuDisplay_UpdateHighlightPalette(void *);
 void SceneHud_FadeOutPage(void *);
-extern void *gSceneDialogVariantHandlers[];
+void MapScreen_InitAreaView(struct SceneHudState *);
+void PauseInventory_InitEquipmentPage(struct SceneHudState *);
+void PauseInventory_InitItemPage(struct SceneHudState *);
+void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *);
+void Hud_InitInventoryMenu(struct SceneHudState *);
+void PauseInventory_InitConsumablePage(u8 *);
+static void *sSceneDialogVariantHandlers[] = {
+    MapScreen_InitAreaView,      PauseInventory_InitEquipmentPage,
+    PauseInventory_InitItemPage, PauseInventory_InitEquipmentSelectionPage,
+    Hud_InitInventoryMenu,       PauseInventory_InitConsumablePage,
+    Hud_InitStatusMenu,          Hud_InitConfigMenu,
+    PauseMenu_InitSleepTab,      PauseMenu_EnterPrompt,
+};
 void PauseMenu_InitSleepTab(struct SceneHudState *menu)
 {
     PauseMenu_CloseTextWindows(menu);
@@ -175,7 +187,7 @@ void PauseMenu_EnterPrompt(struct SceneHudState *menu)
 
 void SceneDialog_ConfigureVariantSlot(struct SceneHudState *menu)
 {
-    Callback_InvokeActor(menu, gSceneDialogVariantHandlers[menu->mode]);
+    Callback_InvokeActor(menu, sSceneDialogVariantHandlers[menu->mode]);
     Hud_DrawSelectedClock(menu);
     PauseMenu_SetSpritePosition(menu, 3, menu->mode * 8, 0);
     PauseMenu_ClearSpriteFlags(menu, 3, 1);

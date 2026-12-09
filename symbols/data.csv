@@ -134,7 +134,6 @@ addr,name,size,kind,confidence,source,notes
 08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
 08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
 08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
-08611C34,gSceneDialogVariantHandlers,28,table,low,SceneDialog_ConfigureVariantSlot,Scene dialog callbacks indexed by mode
 08611C5C,gSabataSubtypeHandlers,10,table,low,SceneActors_DispatchSubtypeHandler,Sabata callbacks indexed by variant
 08611C6C,gSabataCombatActions,3C,table,low,Sabata_SelectCombatAction,Sabata combat action callbacks indexed by choice
 08611CA8,gSabataVariantHandlers,10,table,low,Sabata_RunVariantCallback,Sabata callbacks indexed by variant
