@@ -1,7 +1,10 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/engine.h"
 
-static u32 sVanargandHeadSecondaryModeHandlers[] = {0x81F01B5};
+void VanargandHead_DispatchPhaseCallback(struct DepartureActor *actor);
+static void *sVanargandHeadSecondaryModeHandlers[] = {
+    VanargandHead_DispatchPhaseCallback,
+};
 
 void VanargandHead_DispatchSecondaryModeCallback(struct DepartureActor *actor)
 {
