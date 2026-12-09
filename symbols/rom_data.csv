@@ -5,9 +5,9 @@ start,end,kind,unit,identified,evidence
 0824E6F8,0824E818,tables,Code rodata between marker tables,0,"the C files' .rodata in link order; located, not decoded"
 0824E818,0824E8A8,tables,Actor marker fragment offsets,144,actor_marker_table: data/actor_marker/fragment_offsets.csv
 0824E8A8,08250674,tables,Code rodata after marker tables,0,"the C files' .rodata in link order; located, not decoded"
-08250674,082641EC,sound,Voicegroups,65988,"81 voicegroups (tools/m4a.py); keysplit tables and player table not walked"
-082641EC,0857D8D8,sound,Samples and song table,3241985,"415 PCM samples and the 1483-entry song table (tools/studio/sound.py)"
-0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams (tools/m4a.py walk)"
+08250674,082641EC,sound,Voicegroups,80760,"6659 voices (81 walked voicegroups and the unreferenced ones), 9 keysplit tables (tools/m4a.py, tools/data_roundtrip.py)"
+082641EC,0857D8D8,sound,Samples and song table,3249896,"32 programmable waves, the 32-entry player table, 417 PCM samples (2 unreferenced) and the 1483-entry song table; the zero word after the song table is not explained"
+0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
 08602CA0,08603300,tables,Pointer tables before the registry,0,"located (ROM_MAP pointer tables)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
 08604998,086136F0,tables,Dispatch tables,0,"Thumb function-pointer tables (actor/state dispatch); located"

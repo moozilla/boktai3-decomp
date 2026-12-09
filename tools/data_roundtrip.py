@@ -21,7 +21,8 @@ Levels:
 Codecs (tool column): datafmt (text bank, actor registry, archive containers),
 palette (92B3 palettes, the 9B1B pool), font (A635), tileset (the CEEF library),
 map (C091 MP maps), sprite (CB05 packages), m4a (PCM and wave samples,
-voicegroups, the song table). Unknown fields stay as raw named numbers in the
+voicegroups, keysplit tables, the player table, the song table); song headers
+and track streams are the datafmt m4a_songs range. Unknown fields stay as raw named numbers in the
 JSON, as in data/ (docs/DATA.md); a block whose bytes fall outside every known
 section (nonzero gaps) is not counted.
 """
@@ -484,19 +485,68 @@ def struct_size(b):
     return max(ends)
 
 
+def keysplit_tables(raw):
+    """Keysplit tables (key -> voice index in the keysplit voicegroup), stored
+    back to back; a table starts where the index drops back."""
+    starts = [0] + [i for i in range(1, len(raw)) if raw[i] < raw[i - 1]] + [len(raw)]
+    d = via_json({"tables": [{"voice_by_key": list(raw[a:b])} for a, b in zip(starts, starts[1:])]})
+    return b"".join(bytes(t["voice_by_key"]) for t in d["tables"])
+
+
+PLAYER = ("info", "tracks", "num_tracks", "unknown", "usage")
+
+
+def player_table(raw):
+    """gMPlayTable: {MusicPlayerInfo *, MusicPlayerTrack *, u8 count, u8, u16} per player."""
+    d = via_json([dict(zip(PLAYER, struct.unpack_from("<IIBBH", raw, 12 * i))) for i in range(len(raw) // 12)])
+    return b"".join(struct.pack("<IIBBH", *[p[k] for k in PLAYER]) for p in d)
+
+
+VOICES = (0x08250674, 0x08263E98)    # every voicegroup, 12-byte voices back to back
+KEYSPLITS = (0x08263E98, 0x082641EC)
+WAVES = (0x082641EC, 0x082643EC)     # 32 programmable waves, 16 bytes each
+PLAYERS = (0x082643EC, 0x0826456C)   # 32 music players
+
+
+def pcm_header(rom, a, limit):
+    """End of a plausible PCM sample at a (header + size + 1 bytes), or None."""
+    if a + 16 > limit:
+        return None
+    typ, status, freq, loop, size = struct.unpack_from("<HHIII", rom, a - ROM_BASE)
+    end = a + 16 + size + 1
+    ok = typ in (0, 1) and status in (0, 0x4000) and freq and loop <= size and end <= limit
+    return end if ok else None
+
+
 def check_sound(rom, R):
     w = m4a.walk(rom)
-    for a, e in sorted(w.samples.items()):
+    samples = dict(w.samples)
+    # samples no voice names, between walked ones: a chain of headers filling the gap
+    known = sorted(samples.items())
+    for (_, e), (b, _) in zip(known, known[1:]):
+        a = (e + 3) & ~3
+        while a < b and not any(rom[e - ROM_BASE:a - ROM_BASE]):
+            end = pcm_header(rom, a, b)
+            if end is None:
+                break
+            samples[a] = end
+            e, a = end, (end + 3) & ~3
+    for a, e in sorted(samples.items()):
         raw = rom[a - ROM_BASE:e - ROM_BASE]
         if e - a > 16:
-            R.check(a, raw, pcm_sample, "sample", "m4a")
-        else:
+            # the zero bytes up to the next word are the sample's .align 2
+            pad = (-e) % 4
+            if pad and not any(rom[e - ROM_BASE:e + pad - ROM_BASE]) and not any(e <= x < e + pad for x in (e, e + 1, e + 2) if x in samples):
+                raw = rom[a - ROM_BASE:e + pad - ROM_BASE]
+            R.check(a, raw, lambda r, n=e - a: padded(pcm_sample(r[:n]), len(r)), "sample", "m4a")
+        elif not WAVES[0] <= a < WAVES[1]:
             R.check(a, raw, wave_sample, "wave sample", "m4a")
-    vgs = sorted(w.voicegroups)
-    for i, a in enumerate(vgs):
-        end = min(vgs[i + 1] if i + 1 < len(vgs) else a + 128 * 12, a + 128 * 12)
-        n = (end - a) // 12 * 12
-        R.check(a, rom[a - ROM_BASE:a - ROM_BASE + n], voicegroup, "voicegroup", "m4a")
+    for a in range(*WAVES, 16):
+        R.check(a, rom[a - ROM_BASE:a + 16 - ROM_BASE], wave_sample, "wave sample", "m4a")
+    R.check(VOICES[0], rom[VOICES[0] - ROM_BASE:VOICES[1] - ROM_BASE], voicegroup, "voicegroup", "m4a")
+    R.check(KEYSPLITS[0], rom[KEYSPLITS[0] - ROM_BASE:KEYSPLITS[1] - ROM_BASE], keysplit_tables,
+            "keysplit tables", "m4a")
+    R.check(PLAYERS[0], rom[PLAYERS[0] - ROM_BASE:PLAYERS[1] - ROM_BASE], player_table, "player table", "m4a")
     t = m4a.SONG_TABLE
     R.check(t, rom[t - ROM_BASE:t - ROM_BASE + 8 * len(w.songs)], song_table, "song table", "m4a")
 

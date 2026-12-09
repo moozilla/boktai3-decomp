@@ -2,6 +2,7 @@ name,start,end,format,file,description
 actor_marker_fragment_frames,0824E6D4,0824E6E6,actor_marker_table,data/actor_marker/fragment_frames.csv,Actor marker fragment frames (two facing groups of nine)
 actor_marker_fragment_animations,0824E6E6,0824E6F8,actor_marker_table,data/actor_marker/fragment_animations.csv,Actor marker fragment animations (two marker-kind groups of nine)
 actor_marker_fragment_offsets,0824E818,0824E8A8,actor_marker_table,data/actor_marker/fragment_offsets.csv,Actor marker fragment offsets (two facing groups of nine XYZ records)
+m4a_songs,0857D8D8,08602CA0,m4a_songs,build/sound/songs.s,"MP2K song headers and track streams as MPlayDef-style text (ROM-derived source, extracted on demand)"
 actor_registry,08603300,08604998,keyed_callbacks,data/actor_registry.csv,Script command table: string-hash key to the native routine `chara`/`command` call (722 entries + sentinel; tasks, state setters and system commands as well as actors)
 bouncing_object_callbacks,08605B6C,08605B78,callback_array,build/bouncing_object_callbacks.csv,Bouncing object state callbacks (3 entries)
 bat_script_commands,08605C74,08605C94,callback_array,data/actor_commands/bat.csv,Bat actor script command handlers (8 entries)
