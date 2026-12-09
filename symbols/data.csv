@@ -273,7 +273,6 @@ addr,name,size,kind,confidence,source,notes
 08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
-08613DA8,gVanargandHeadMotionHandlers,24,table,low,VanargandHead_UpdateMotionPhase,Vanargand head motion callbacks indexed by statePhase
 08613DCC,gVanargandHeadPhaseHandlers,2C,table,low,VanargandHead_DispatchPhaseCallback,Vanargand head callbacks indexed by statePhase
 08613DF8,gVanargandHeadPrimaryModeHandlers,4,table,low,VanargandHead_DispatchPrimaryModeCallback,Vanargand head primary mode callbacks
 08613DFC,gVanargandHeadSecondaryModeHandlers,4,table,low,VanargandHead_DispatchSecondaryModeCallback,Vanargand head secondary mode callbacks
