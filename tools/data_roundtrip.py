@@ -518,6 +518,62 @@ def pcm_header(rom, a, limit):
     return end if ok else None
 
 
+# ---------- code tables (docs/DATA_TRACKING.md "Tables") ----------
+
+def screen_pages(raw):
+    """BG screen entries in pages of 20 rows x 4 (TileRows_CopyPackedRows)."""
+    pages = [[[dict(zip(("tile", "hflip", "vflip", "palette"), (e & 0x3FF, e >> 10 & 1, e >> 11 & 1, e >> 12)))
+               for e in struct.unpack_from("<4H", raw, 160 * p + 8 * r)] for r in range(20)]
+             for p in range(len(raw) // 160)]
+    d = via_json(pages)
+    return b"".join(struct.pack("<4H", *[c["tile"] | c["hflip"] << 10 | c["vflip"] << 11 | c["palette"] << 12 for c in row])
+                    for page in d for row in page)
+
+
+def terrain_columns(raw):
+    """struct TerrainColumn { u16 cells[80]; }: 20 rows x 4 cells of height byte,
+    shape (0x0F00, Terrain_GetCellShape) and flags (0xF000, Terrain_GetCellFlags)."""
+    cols = [[[dict(zip(("height", "shape", "flags"), (c & 0xFF, c >> 8 & 15, c >> 12)))
+              for c in struct.unpack_from("<4H", raw, 160 * p + 8 * r)] for r in range(20)]
+            for p in range(len(raw) // 160)]
+    d = via_json(cols)
+    return b"".join(struct.pack("<4H", *[c["height"] | c["shape"] << 8 | c["flags"] << 12 for c in row])
+                    for col in d for row in col)
+
+
+DISPLAY = ("id", "frames", "kind", "unknown_6", "direction", "palette", "direction_index", "flags",
+           "unknown_10", "offset_x", "offset_y", "unknown_1a")
+DISPLAY_FMT = "<HHHHIHBB8sbb10s"
+
+
+def palette_displays(raw):
+    """struct PaletteDisplayEntry (monster book, PaletteTransition_StartDisplay), 36 bytes."""
+    rows = []
+    for i in range(len(raw) // 36):
+        v = list(struct.unpack_from(DISPLAY_FMT, raw, 36 * i))
+        v[8], v[11] = list(v[8]), list(v[11])
+        rows.append(dict(zip(DISPLAY, v)))
+    d = via_json(rows)
+    return b"".join(struct.pack(DISPLAY_FMT, *[bytes(r[k]) if isinstance(r[k], list) else r[k] for k in DISPLAY])
+                    for r in d)
+
+
+# TilemapPanel_Initialize's two layouts: (screen pages, terrain columns, tiles, tile count)
+SCENE_LAYOUTS = [(0x08606550, 0x08607DB0, 0x0860B2D0, 0x188), (0x08609610, 0x0860A470, 0x0860E3D0, 0x117)]
+PALETTE_DISPLAYS = (0x086126E0, 104)
+
+
+def check_tables(rom, R):
+    for pages, columns, tiles, ntiles in SCENE_LAYOUTS:
+        n = columns - pages
+        R.check(pages, rom[pages - ROM_BASE:pages + n - ROM_BASE], screen_pages, "scene screen pages", "tables")
+        R.check(columns, rom[columns - ROM_BASE:columns + n - ROM_BASE], terrain_columns, "terrain columns", "tables")
+        R.check(tiles, rom[tiles - ROM_BASE:tiles + 32 * ntiles - ROM_BASE],
+                lambda r, n=ntiles: tiles_roundtrip(r, n), "scene tiles", "tables")
+    a, n = PALETTE_DISPLAYS
+    R.check(a, rom[a - ROM_BASE:a + 36 * n - ROM_BASE], palette_displays, "monster book displays", "tables")
+
+
 def check_sound(rom, R):
     w = m4a.walk(rom)
     samples = dict(w.samples)
@@ -570,6 +626,7 @@ def main():
     check_datafmt(rom, R)
     check_archives(rom, R)
     check_sound(rom, R)
+    check_tables(rom, R)
     rows = merged(R.rows)
     by = {}
     for s, e, what, tool, level in rows:

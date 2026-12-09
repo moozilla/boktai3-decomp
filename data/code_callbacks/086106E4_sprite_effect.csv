@@ -1,0 +1,4 @@
+index,callback,name
+0,08121F7D,SceneSpriteBurst_Shutdown
+1,08122069,SpriteEffect_UpdateFallingShard
+2,0812224D,SpriteEffect_UpdateBlinkAndExpire

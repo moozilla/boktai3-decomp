@@ -1,0 +1,12 @@
+index,callback,name
+0,08127A35,DirectionalProjectile_NoOpState
+1,08127C25,TimedSprite_UpdateBallisticFlight
+2,08127AC1,TimedSprite_UpdateBlinkAnimation
+3,08128265,FragmentBurst_NoOpState
+4,08128555,FragmentBurst_UpdateImpactAnimation
+5,08128269,FragmentBurst_UpdateRadialAnimation
+6,081284E1,SpriteGroup_Release
+7,08128B49,FeatherEffectPool_NoOpState
+8,08128B9D,FeatherEffectPool_UpdateOpeningAnimation
+9,081292D5,FeatherEffectPool_UpdateScatterAnimation
+10,08129445,FadingSprite_UpdateExpiry

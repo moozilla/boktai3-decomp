@@ -1,0 +1,10 @@
+index,callback,name
+0,080F469D,Ivy_OnUpdateIdle
+1,080F46A1,Ivy_UpdateActions
+2,080F636D,Sword_HandleUnusedComponentState
+3,080F6371,Sword_UpdateComponentControl
+4,080FA671,SceneActorControl_UpdatePausePhase
+5,080FA215,SceneActorControl_ApplyDampedMotion
+6,080F9FB9,Axe_UpdatePursuit
+7,080FA32D,Axe_UpdateHealthPacedMotion
+8,080FA541,Axe_UpdateCollapsePhase

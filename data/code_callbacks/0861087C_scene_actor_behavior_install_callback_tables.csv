@@ -1,0 +1,14 @@
+index,callback,name
+0,08130AB5,SceneActorState_InvokeBehaviorCallback
+1,0813042D,SceneActorControl_EnterTimedState
+2,08130491,SceneActorControl_AdvancePhaseIfFlagged
+3,081304C9,SceneActorControl_HideOffscreen
+4,08130AD9,SceneActorState_DispatchTable29CState
+5,081305D1,SceneActorControl_AdvancePhase
+6,081305F9,SceneActorControl_BeginIdleControl
+7,0813067D,SceneActorControl_UpdateSavedControlPhase
+8,08130715,SceneActorControl_UpdateTriggerApproach
+9,08130885,SceneActorControl_UpdateTriggerPhase
+10,08130995,SceneActorControl_UpdateCallbackTrigger
+11,08130B21,SceneActorState_OnIdle
+12,08130B25,SceneActor_RunControlAndFallback

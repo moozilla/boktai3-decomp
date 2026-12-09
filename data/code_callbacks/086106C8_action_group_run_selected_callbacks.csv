@@ -1,0 +1,7 @@
+index,callback,name
+0,08121455,SceneColliderEffect_ResetState
+1,08121505,SceneColliderEffect_UpdateFallingSprite
+2,081214E1,SceneColliderEffect_UpdateCollider
+3,08121B99,SpriteEffectSet_ResetState
+4,08121B9D,ContactSequenceSlot_StepPlayback
+5,08121CD5,SpriteGroup_RemoveEntry

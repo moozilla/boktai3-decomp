@@ -1,0 +1,5 @@
+index,callback,name
+0,08002C91,Palette_BrightnessIdle
+1,08002CB1,Palette_BrightnessFadeIn
+2,08002CD9,Palette_BrightnessHold
+3,08002D3D,Palette_BrightnessFadeOut

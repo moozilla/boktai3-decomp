@@ -241,6 +241,7 @@ changing a codec, then regenerate PROGRESS.
 | `terrain` | 528 `HP` entries (LZ77) | JSON grid cells, boxes, paths, nav meshes |
 | `sprite` | 46 `CB05` packages | JSON frames, animations, parts, keys + PNG tile sheet |
 | `m4a` | 417 PCM samples (2 no voice uses) with their `.align 2` padding, 32 wave samples, all 6,659 voices (every voicegroup), 9 keysplit tables, the 32-entry player table, the song table | WAV + JSON header; JSON voices (pret field names); JSON key-to-voice lists; JSON players; CSV song table |
+| `tables` | `TilemapPanel_Initialize`'s two layouts (screen pages, `TerrainColumn` cells, tiles), the 104 monster book display entries | JSON grids with named bit fields; PNG tiles; JSON `PaletteDisplayEntry` rows |
 | `datafmt/m4a_songs` | song headers and the 5,525 track streams | MPlayDef-style text (`build/sound/songs.s`), emitted by the build (2026-12-09) |
 
 ### Categories and units

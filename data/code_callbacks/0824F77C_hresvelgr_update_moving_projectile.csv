@@ -1,0 +1,4 @@
+index,callback,name
+0,081A4F79,Hresvelgr_ResetMotionState
+1,081A4FE9,Hresvelgr_UpdateFallingMotion
+2,081A5101,TimedEffect_UpdateShutdown
