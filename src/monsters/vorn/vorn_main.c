@@ -77,16 +77,14 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
 void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    u32 zero;
     SceneActorControl_TakeStateEntry(actor);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    zero = (u8)SceneActorReaction_BeginContactResponse(actor);
-    if (zero)
+    if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if (!((s32)actor->base.counter2AC <= 60)) {
+    if ((s32)actor->base.counter2AC > 60) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorChase_SetState(actor, 3, 1, zero);
+        SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
@@ -198,7 +196,8 @@ void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
             }
             {
                 u32 m = 2;
-                context->flags6D4 = (*(&m)) | context->flags6D4;
+                m |= context->flags6D4;
+                context->flags6D4 = m;
             }
             return;
         }
@@ -1826,7 +1825,6 @@ inline static s32 RandomByte_TrySoloAction(void)
 void SceneActor_TrySoloAction(struct Vorn *p)
 {
     struct Vorn *q = p;
-    u8 zero;
     s32 t1;
     u32 mask;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)p))
@@ -1843,7 +1841,7 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         return;
     if (SceneActorRegistry_CountLiving() > 1)
         return;
-    if ((zero = q->timer68D) != 0)
+    if (q->timer68D)
         q->timer68D--;
     else {
         q->timer68D = 0xF0;
@@ -2805,7 +2803,7 @@ s32 Vorn_Init(void *object)
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &vorn->chase.group;
     struct SceneActorBody *body = &vorn->chase.base.body;
-    u32 zero;
+    u32 zero; // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     struct ContactPosition tmp;
     u32 flag;
     s32 mode;
