@@ -1,6 +1,19 @@
 #include "scene/motion/scene_steering_actor.h"
 typedef void (*SteeringStateCallback)(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
-extern SteeringStateCallback gSceneSteeringActorStateHandlers[];
+void SceneSteeringActor_NoOp(void);
+void SceneSteeringActor_Appear(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
+void SceneSteeringActor_AppearIdle(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
+void SceneSteeringActor_BobInPlace(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
+void SceneSteeringActor_FlyTowardTarget(void *, struct SceneSteeringActor *);
+void SceneSteeringActor_DestroySlot(struct SceneSteeringActorPool *, struct SceneSteeringActor *);
+static void (*sSceneSteeringActorStateHandlers[])() = {
+    SceneSteeringActor_NoOp,
+    SceneSteeringActor_Appear,
+    SceneSteeringActor_AppearIdle,
+    SceneSteeringActor_BobInPlace,
+    SceneSteeringActor_FlyTowardTarget,
+    SceneSteeringActor_DestroySlot,
+};
 static inline u8 Used(struct SceneSteeringActorPool *pool, u32 bit)
 {
     if (pool->used & bit)
@@ -14,7 +27,7 @@ s32 SceneSteeringActor_UpdatePool(struct SceneSteeringActorPool *pool)
     if (pool->used) {
         for (i = 0; i < 8; i++) {
             if (Used(pool, 1U << i))
-                gSceneSteeringActorStateHandlers[slots[i].state](pool, &slots[i]);
+                sSceneSteeringActorStateHandlers[slots[i].state](pool, &slots[i]);
         }
     }
     return 0;

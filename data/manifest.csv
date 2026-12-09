@@ -36,7 +36,6 @@ callbacks_086056EC,086056EC,08605770,callback_array,data/code_callbacks/086056EC
 callbacks_086057DC,086057DC,08605814,callback_array,data/code_callbacks/086057DC_dialogue_transition.csv,"Thumb callback table (14 entries) read by dialogue_transition, Wireless_UpdateChildNiSession, Wireless_UpdateChildUniSession, , WirelessResultPanel_InitBackground, status_menu, W, WirelessPeerMenu_Update, WirelessTradeMenu_Update, wireless_game_items_and_display, WirelessResultPanel_Destroy, WirelessResultPanel_Update"
 callbacks_086059A4,086059A4,086059B4,callback_array,data/code_callbacks/086059A4_duel_minions.csv,"Thumb callback table (4 entries) read by duel_minions, duel_orbs"
 callbacks_086059D4,086059D4,086059DC,callback_array,data/code_callbacks/086059D4_damage_number_display.csv,"Thumb callback table (2 entries) read by damage_number_display, BackgroundFlash_Update"
-callbacks_08605B98,08605B98,08605BB0,callback_array,data/code_callbacks/08605B98_spark_explosion_update_pool.csv,"Thumb callback table (6 entries) read by SparkExplosion_UpdatePool, SpriteEffectController_UpdatePool, SceneSteeringActor_UpdatePool, RouteSpritePool_Tick"
 callbacks_08605C94,08605C94,08605CE8,callback_array,data/code_callbacks/08605C94_ghoul.csv,"Thumb callback table (21 entries) read by ghoul"
 callbacks_08605CF0,08605CF0,08605D14,callback_array,data/code_callbacks/08605CF0_ghoul.csv,"Thumb callback table (9 entries) read by ghoul, slime"
 callbacks_08605D64,08605D64,08605D68,callback_array,data/code_callbacks/08605D64_bee.csv,"Thumb callback table (1 entries) read by bee"
