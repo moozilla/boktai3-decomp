@@ -339,3 +339,4 @@ start,end,unit
 0824F28C,0824F292,src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c
 0824FD50,0824FDBC,src/ui/title/game_start.c
 08604C30,08604C42,src/effects/particles/impact_fragments/ImpactFragmentGroup_SpawnRadial.c
+08602D2C,08602D44,src/lib/eeprom/Eeprom_SetCapacity.c
