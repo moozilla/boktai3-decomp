@@ -386,3 +386,10 @@ addr,name,size,kind,confidence,source,notes
 08602E48,Libm_NameAsin,8,table,high,libm_w_asin.c,"""asin"": exception name set by the asin wrapper"
 08602E50,Libm_NameFmod,F8,table,high,libm_w_fmod.c,"""fmod"": exception name set by the fmod wrapper; libm constants follow"
 08602F48,__ieee754_fmod_Zero,10,table,high,libm_e_fmod.c,"fdlibm e_fmod.c Zero[] = {0.0, -0.0}"
+08602F58,two_over_pi,108,table,high,libm_e_rem_pio2.c,fdlibm e_rem_pio2.c 24-bit chunks of 2/pi (fdlibm name)
+08603060,npio2_hw,118,table,high,libm_e_rem_pio2.c,fdlibm e_rem_pio2.c high words of n*pi/2 (fdlibm name)
+08603178,init_jk,10,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c initial term counts per precision (fdlibm name)
+08603188,PIo2,B0,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c pi/2 split into 24-bit pieces (fdlibm name)
+08603238,__kernel_tan_T,70,table,high,libm_k_tan.c,fdlibm k_tan.c polynomial coefficients T[]
+086032A8,__fdlib_version,24,table,high,disasm,fdlibm library version enum (fdlibm name); double constants follow
+08603300,Script_ActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
