@@ -5,42 +5,21 @@ void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Armor_StartPaletteRestoreDelay(void *);
 void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *actor)
 {
-    u8 *s = &actor->actionPhase;
-    u32 st = *s;
-    switch (st) {
-        case 0: {
-            u32 four = 4;
-            u32 zero;
-            u16 *c4;
-            st = ((actor->heading + 0x60) >> 6) & 3;
-            Armor_SetAnimationFromStart(actor, &gActorLayeredMidRestoreAnimations[st]);
-            c4 = (u16 *)(((void *)actor) + 0xc4);
-            zero = 0;
-            *c4 = 0x10;
-            (*s)++;
-            actor->actionReady = zero;
-            *(u16 *)(((void *)actor) + 0xb32) |= 2;
-            ((struct ContactCollider *)(((void *)actor) + 0x238))->flags &= ~four;
-            ((struct ContactCollider *)(((void *)actor) + 0x1e4))->flags &= ~four;
-            ((struct ContactCollider *)(((void *)actor) + 0x28c))->flags &= ~four;
-            {
-                u16 f = ((struct ContactCollider *)(((void *)actor) + 0x190))->flags;
-                f |= four;
-                ((struct ContactCollider *)(((void *)actor) + 0x190))->flags = f;
-            }
-            {
-                struct ActorControllerMotion *render = (void *)(((void *)actor) + 0x180);
-                u32 one = 1;
-                render->flags &= ~one;
-            }
-            *(u16 *)(s - 14) &= ~0x20;
+    switch (actor->actionPhase) {
+        case 0:
+            Armor_SetAnimationFromStart(
+                actor, &gActorLayeredMidRestoreAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            actor->animationDuration = 0x10;
+            actor->actionPhase++;
+            actor->actionReady = 0;
+            actor->flags |= SCENE_COMBAT_ACTOR_GUARDING;
+            SceneCombatActor_SelectFirstColliderNoStrafe(actor);
             Armor_StartPaletteRestoreDelay(actor);
             break;
-        }
         case 1:
             if (actor->animationComplete) {
-                *s = 0xff;
-                actor->actionReady = st;
+                actor->actionPhase = 0xff;
+                actor->actionReady = 1;
             }
             break;
     }
