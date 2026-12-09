@@ -336,3 +336,4 @@ start,end,unit
 0824EEC0,0824EED0,src/monsters/armor/ActorController_FinishDelayedTransition.c
 0824EED0,0824EEF0,src/monsters/armor/actor_controller_motion.c
 0824EEF0,0824EF00,src/monsters/armor/ActorController_CompleteMotionTransition.c
+0824F28C,0824F292,src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c
