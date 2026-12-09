@@ -124,15 +124,30 @@ static inline void Hresvelgr_SetActionAnimation(struct HresvelgrTravelActor *act
     actor->requestedAnimation = animation;
 }
 
-/* SceneActorState_StartAction on this type. */
-static inline void Hresvelgr_StartAction(struct HresvelgrTravelActor *actor, u32 mode, u32 index,
-                                         u32 phase)
+/* Select an action (mode, index, phase) without restarting it. */
+static inline void Hresvelgr_SetAction(struct HresvelgrTravelActor *actor, u32 mode, u32 index,
+                                       u32 phase)
 {
     actor->actionMode = mode;
     actor->actionIndex = index;
     actor->actionPhase = phase;
+}
+
+/* SceneActorState_StartAction on this type. */
+static inline void Hresvelgr_StartAction(struct HresvelgrTravelActor *actor, u32 mode, u32 index,
+                                         u32 phase)
+{
+    Hresvelgr_SetAction(actor, mode, index, phase);
     actor->actionTimer = 0;
     actor->actionEnter = 1;
+}
+
+/* Install a reaction callback and its state without restarting it. */
+static inline void Hresvelgr_SetReaction(struct HresvelgrTravelActor *actor,
+                                         void (*callback)(void *), int state)
+{
+    actor->currentAnimation = state;
+    actor->actionCallback = callback;
 }
 
 /* SceneActorState_EnterAction on this type: hand the actor to a reaction callback
@@ -141,8 +156,7 @@ static inline void Hresvelgr_StartAction(struct HresvelgrTravelActor *actor, u32
 static inline void Hresvelgr_StartReaction(struct HresvelgrTravelActor *actor,
                                            void (*callback)(void *), int state)
 {
-    actor->currentAnimation = state;
-    actor->actionCallback = callback;
+    Hresvelgr_SetReaction(actor, callback, state);
     actor->tick = 0;
     actor->changed = 1;
     actor->phase = 0;

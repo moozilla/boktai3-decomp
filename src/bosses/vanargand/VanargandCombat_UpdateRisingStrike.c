@@ -123,9 +123,8 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
             entered = p->actionEntered;
             enter = &p->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
-                SetVector(&rise, 0, 512, zero);
+                p->actionEntered = 0;
+                SetVector(&rise, 0, 512, 0);
                 AddOffset(&rise, (void *)&p->offset, &rise);
                 MotionTrack_Initialize(&p->motion, &p->offset, &rise, 0, 4);
             }
@@ -158,12 +157,11 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
             entered = p->actionEntered;
             enter = &p->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
+                p->actionEntered = 0;
                 targetPosition = &target;
                 target = *(struct MotionTrackVector *)&p->offset;
                 targetPosition->y = -p->origin->y;
-                SetVector(&speed, 0, 64, zero);
+                SetVector(&speed, 0, 64, 0);
                 MotionTrack_Initialize(&p->motion, &p->offset, targetPosition, &speed, 1);
             }
             MotionTrack_Update(&p->motion);

@@ -209,6 +209,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
             PauseMenu_ClearItemSlot(p, slot);
         return;
     }
+    // concession-ok(duplicate-branches): the ROM keeps the test for items 10 and 11 and two separate PauseMenu_ClearItemSlot calls, so the original handled those items in their own arm that ends the same way
     if ((u32)(item - 10) <= 1) {
         PauseMenu_ClearItemSlot(p, slot);
     } else {

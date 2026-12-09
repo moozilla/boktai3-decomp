@@ -18,20 +18,15 @@ static inline s32 RandomValue(void)
 void Sabata_UpdateTimedAttackChoice(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
-    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         stateData->movementTarget = stateData->nearbyPosition;
-        phase = 5;
-        actor->state = phase;
+        Sabata_SetState(actor, 5);
         stateData->animationPhase = 0;
     }
     if (actor->timer == 30) {
         stateData->animationState = 3;
-        {
-            u32 phase = 4;
-            actor->state = phase;
-        }
+        Sabata_SetState(actor, 4);
     } else if (ActorMovement_CanReachTarget(stateData))
         Sabata_BeginCombatPhase(actor, 1);
     else if (Sabata_GetAttackActivity(actor))
@@ -42,10 +37,7 @@ void Sabata_UpdateTimedAttackChoice(struct SabataActorState *actor)
         Sabata_RequestRestart(actor);
     } else if (actor->pending) {
         stateData->animationState = 3;
-        {
-            u32 phase = 4;
-            actor->state = phase;
-        }
+        Sabata_SetState(actor, 4);
     }
     actor->timer++;
 }
@@ -54,8 +46,7 @@ void Sabata_WaitBeforeRestart(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 phase = 5;
-        actor->state = phase;
+        Sabata_SetState(actor, 5);
     }
     stateData->decisionTimeout = 600;
     if (actor->timer > 30) {
@@ -89,8 +80,7 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
     else
         result = ActorEffect_StepTurn(&input->actor, input->actor.timer, 30, 30, 0);
     if (result) {
-        u32 phase = 6;
-        input->actor.state = phase;
+        Sabata_SetState(&input->actor, 6);
     }
     input->actor.timer++;
 }
@@ -98,15 +88,13 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
 void Sabata_FollowHazardPath(struct SabataActorState *actor)
 {
     struct SabataActorState *path = actor;
-    u32 state;
     if (SabataState_TakeEntryTrigger(actor)) {
         path->animationState = 3;
         path->animationIndex = (RandomValue() >> 8) & 3;
         path->animationDetail = Mod(RandomValue(), 5);
         Path_GetPointPositionById(&path->movementTarget, path->animationIndex,
                                   path->animationDetail);
-        state = 4;
-        actor->state = state;
+        Sabata_SetState(actor, 4);
         path->attackFlags |= 2;
     }
     if (Sabata_GetAttackActivity(actor))
@@ -122,16 +110,10 @@ void Sabata_FollowHazardPath(struct SabataActorState *actor)
             Path_GetPointPositionById(&path->movementTarget, path->animationIndex,
                                       path->animationDetail);
             path->animationState = 3;
-            {
-                u32 state = 4;
-                actor->state = state;
-            }
+            Sabata_SetState(actor, 4);
         } else {
             path->animationState = 3;
-            {
-                u32 state = 4;
-                actor->state = state;
-            }
+            Sabata_SetState(actor, 4);
         }
     }
 }
@@ -140,8 +122,7 @@ void Sabata_WaitForAttackActivity(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 phase = 8;
-        actor->state = phase;
+        Sabata_SetState(actor, 8);
     }
     if (Sabata_GetAttackActivity(actor)) {
         Sabata_BeginCombatPhase(actor, 2);
@@ -155,8 +136,7 @@ void Sabata_WaitForAttackActivity(struct SabataActorState *actor)
 void SceneActorState_UpdateAnimationRequest(struct SabataActorState *actor)
 {
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 state = 7;
-        actor->state = state;
+        Sabata_SetState(actor, 7);
     }
     if (actor->pending == 1) {
         actor->state = 1;
@@ -169,8 +149,7 @@ void Sabata_WaitForPendingAttackEvent(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 phase = 2;
-        actor->state = phase;
+        Sabata_SetState(actor, 2);
     } else if (actor->pending == 1) {
         if (stateData->transitionBlocked)
             Sabata_BeginCombatPhase(actor, 1);
@@ -184,20 +163,15 @@ void Sabata_WaitForPendingAttackEvent(struct SabataActorState *actor)
 void Sabata_UpdateAttackThreshold(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
-    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
-        phase = 4;
-        actor->state = phase;
+        Sabata_SetState(actor, 4);
     } else if (actor->timer < 60 && actor->threshold > 0x10000) {
         if (actor->pending == 1) {
             stateData->animationState = 3;
             ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
-            {
-                u32 phase = 4;
-                actor->state = phase;
-            }
+            Sabata_SetState(actor, 4);
         }
     } else if (actor->controlPhase == 3) {
         if (actor->pending == 1) {
@@ -208,10 +182,7 @@ void Sabata_UpdateAttackThreshold(struct SabataActorState *actor)
             stateData->animationState = 0;
         else
             stateData->animationState = 1;
-        {
-            u32 phase = 3;
-            actor->state = phase;
-        }
+        Sabata_SetState(actor, 3);
     }
     if (Sabata_GetAttackActivity(actor) == 2)
         Sabata_BeginCombatPhase(actor, 2);
@@ -228,19 +199,13 @@ void Sabata_WaitForVariantTrigger(struct SabataActorState *actor)
     u32 mask;
     u32 flags;
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 state = 0xc;
-        actor->state = state;
+        Sabata_SetState(actor, 0xc);
     }
     mask = 1;
     flags = actor->flags & mask;
     if (flags == 0) {
-        u32 variant = 0xe;
-        actor->active = flags;
-        actor->phase = flags;
-        actor->variant = variant;
-        actor->timer = flags;
-        actor->triggered = 1;
-        actor->state = 1;
+        Sabata_TriggerVariant(actor, 0, 0, 0xe);
+        Sabata_SetState(actor, 1);
     } else
         actor->timer++;
 }
@@ -249,8 +214,7 @@ void SabataState_UpdateTrigger(struct SabataActorState *actor)
 {
     struct SabataActorState *actorData = actor;
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 state = 9;
-        actor->state = state;
+        Sabata_SetState(actor, 9);
         ActorExtension_ResetState(actorData);
         actorData->hitParameter = 0x70;
     }
@@ -263,8 +227,7 @@ void SabataState_UpdateTrigger(struct SabataActorState *actor)
 void SabataState_UpdateConditionalTrigger(struct SabataActorState *actor)
 {
     if (SabataState_TakeEntryTrigger(actor)) {
-        u32 state = 10;
-        actor->state = state;
+        Sabata_SetState(actor, 10);
     }
     if (Sabata_GetAttackActivity(actor)) {
         Sabata_BeginCombatPhase(actor, 2);

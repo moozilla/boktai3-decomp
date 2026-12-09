@@ -77,16 +77,14 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
 void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    u32 zero;
     SceneActorControl_TakeStateEntry(actor);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    zero = (u8)SceneActorReaction_BeginContactResponse(actor);
-    if (zero)
+    if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if (!((s32)actor->base.counter2AC <= 60)) {
+    if ((s32)actor->base.counter2AC > 60) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorChase_SetState(actor, 3, 1, zero);
+        SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
@@ -1779,6 +1777,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
             return 0;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetBehavior(actor, 0x15);
+        // concession-ok(duplicate-branches): the ROM keeps the far-target and in-range arms as two full copies, so the original wrote a separate arm per distance band whose code coincides
     } else if (actor->base.tracking.distance > body->maximumDistance) {
         old = actor->base.body.direction;
         actor->base.body.direction =
@@ -1824,7 +1823,6 @@ inline static s32 RandomByte_TrySoloAction(void)
 void SceneActor_TrySoloAction(struct Vorn *p)
 {
     struct Vorn *q = p;
-    u8 zero;
     s32 t1;
     u32 mask;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)p))
@@ -1841,7 +1839,7 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         return;
     if (SceneActorRegistry_CountLiving() > 1)
         return;
-    if ((zero = q->timer68D) != 0)
+    if (q->timer68D)
         q->timer68D--;
     else {
         q->timer68D = 0xF0;
@@ -2264,7 +2262,6 @@ void SceneActorTarget_ResetContactResponse(void *);
 u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
 {
     struct SceneActorContactTracking *motion;
-    u16 zero;
     void *work;
     void **nodeSlot;
     struct SceneActorContactNode *contact;
@@ -2280,10 +2277,9 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     {
         u16 flags;
         SCENE_ACTOR_CONTACT_READ_MOTION_FIELD(flags, SceneActorContact_MotionField(actor));
-        zero = flags & 0x100;
+        if (flags & 0x100)
+            return 0;
     }
-    if (zero)
-        return 0;
     nodeSlot = &actor->group.contactNode;
     if (!actor->base.tracking.limit)
         return 0;
@@ -2293,7 +2289,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x1000, &work)) {
         SceneActorContacts_ReleaseNode(*nodeSlot);
         SceneActorChase_ClearBits(work, 0x1000);
-        *nodeSlot = (void *)zero;
+        *nodeSlot = NULL;
     }
     target = contact->object;
     motion->tracking.target = &target->target;
@@ -2803,6 +2799,7 @@ s32 Vorn_Init(void *object)
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &vorn->chase.group;
     struct SceneActorBody *body = &vorn->chase.base.body;
+    /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
     struct ContactPosition tmp;
     u32 flag;

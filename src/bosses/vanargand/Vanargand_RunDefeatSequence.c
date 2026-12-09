@@ -38,11 +38,7 @@ static inline void startPulse(struct VanargandPairAttack *p, u16 a, u16 b)
     p->paletteFrame = 0;
 }
 
-static inline void setShake(struct VanargandPairAttack *p, u16 a, u16 b)
-{
-    p->attackParameter5B8 = a;
-    p->attackParameter5BA = b;
-}
+
 
 static inline void advance(struct VanargandPairAttack *p, u8 phase)
 {
@@ -78,7 +74,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
                 setOrigin(&origin, 0x140, 0x400, 0x140);
                 MotionTrack_Initialize(&self->track, &p->position, &origin, 0, 4);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 2);
-                setShake(self, 8, 3);
+                Vanargand_SetOscillation(self, 8, 3);
             }
             p->timer++;
             MotionTrack_Update(&self->track);
@@ -149,12 +145,10 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
                 SceneActors_StartUnmirroredAnimation(p, animation, animation + 0x60, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x100);
                 startPulse(self, 1, 8);
-                setShake(self, 1, 2);
+                Vanargand_SetOscillation(self, 1, 2);
             }
             if (++p->timer > 0xFF) {
-                u32 zero = 0;
-                self->attackParameter5B8 = 0;
-                self->attackParameter5BA = zero;
+                Vanargand_SetOscillation(self, 0, 0);
                 advance(p, 8);
                 Bestiary_UnlockEntry(0x42);
                 Bestiary_UnlockEntry(0x43);

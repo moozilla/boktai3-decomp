@@ -71,6 +71,7 @@ int MessageWindow_Initialize(void *arg0, void *arg1)
     ((struct QueuedMessageView *)field)->value = 0xFFFF;
     field = MessageWindow_ClearTextCompletion;
     MessageWindow_SetPlayback(window, field);
+    // concession-ok(duplicate-branches): the ROM at 08031B44 still reads displayMode before the one ScriptProc_Start call, so the original tested the mode here; it chose a per-mode window animation whose IDs coincide
     switch (window->displayMode) {
         case 0:
             resource = ScriptProc_Start(0xCB05, 0x530D);
