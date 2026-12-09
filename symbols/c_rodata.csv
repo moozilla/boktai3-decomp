@@ -314,3 +314,4 @@ start,end,unit
 08613DF8,08613DFC,src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c
 08613DFC,08613E00,src/bosses/vanargand/VanargandHead_DispatchSecondaryModeCallback.c
 08613E00,08613E08,src/bosses/vanargand/VanargandHead_DispatchUpdateCallback.c
+08613E08,08613E14,src/bosses/vanargand/SpriteGroup_UpdateSlots.c
