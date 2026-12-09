@@ -576,6 +576,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/rereview5_2026-12-07.md](../notes/rereview5_2026-12-07.md) | Re-review 5, 2026-12-07: reachability-coffin-bike-mine | *#tooling #process* | 2 |
 | [notes/rereview6_2026-12-07.md](../notes/rereview6_2026-12-07.md) | Re-review 6, 2026-12-07: notShown passes and eeprom-save | *#hardware #process* | 2 |
 | [notes/rereview7_2026-12-09.md](../notes/rereview7_2026-12-09.md) | Re-review 7, 2026-12-09: recipes changed by recorded timing, and a sample audit | *#tooling #process* | 8 |
+| [notes/rereview8_2026-12-09.md](../notes/rereview8_2026-12-09.md) | Re-review 8, 2026-12-09: the diff9 recipes, four withheld functions, and one lint rewrite | #port #coverage #review | 9 |
 | [notes/rereview_2026-12-07.md](../notes/rereview_2026-12-07.md) | Re-review of nine needs-re-review recipes, 2026-12-07 | #port #coverage #audit | 5 |
 | [notes/research-handoff-2026-10-23.md](../notes/research-handoff-2026-10-23.md) | Research handoff: making matching cheaper (2026-10-23) | *#matching #process* | 7 |
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |
