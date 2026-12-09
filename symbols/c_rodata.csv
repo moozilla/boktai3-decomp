@@ -229,3 +229,4 @@ start,end,unit
 086057A0,086057DC,src/link/wireless/trade_menu/WirelessTradeMenu_Update.c
 08605814,0860582C,src/link/wireless/result_panel/WirelessResultPanel_Update.c
 0860582C,0860585C,src/link/wireless/battle/ScenePool_InitActorAppearance.c
+086058B4,086058C8,src/link/wireless/battle/ScenePool_StateEmitBursts.c
