@@ -241,6 +241,155 @@
   "reason": "stageWitness: procedure 1452 opens the sound test, with fade levels [2, 2] at the close against [64, 64] without it; the staged screen is shown. Sole functions: stop the playing track (indicators and a song stop), step to the next track index (and redraw), and the destroy callback (removes sprites, disables the display mode). No sample reads the selection, the indices, the songs or the sprites, and the fade levels do not depend on them. All withheld.",
   "blob": "e4df75ba4037f418819ff4b8a3b24625801ddd0a"
  },
+ "auto/staged-absent-object-commands": {
+  "verdict": "pass",
+  "notShown": [
+   "TriggerManager_DestroyAllOfType",
+   "TriggerManager_DestroyAllOfTypeFromScript",
+   "Trigger_MoveDropsByItem",
+   "Trigger_MoveDropsByItemFromScript"
+  ],
+  "reason": "staged-results-v1 (tools/portcov/stage_specs.py 'absent-object-commands'): one block in bank 0063's quiet room stores 0x100 + each command's result. Results 0, 1, 4, 5, 6 and 7 go 0 to 255 (the -1 not-found answer, here the managers are absent) for TerrainModifiers_Activate/Deactivate and their FromScript wrappers, ShadowRegistry_Remove/SetEntryMode/SetEntryPosition and their wrappers, and PuzzleBlock_DestroyObjectsByScriptId; a stub returning 0 gives 256, so each is credited (for its absent-manager path only; nothing here shows the found path). Withheld: the four trigger functions, whose results the block deliberately does not store (they fall off their end, the UBFIX case), so no sample shows them.",
+  "blob": "743b34e997bbe7022bc2214b20c152ed3575f88b"
+ },
+ "auto/staged-armor-t11-knight": {
+  "verdict": "pass",
+  "notShown": [
+   "Armor_OnPartStateSound"
+  ],
+  "reason": "expectedOutcome: a staged Knight armor (boss type 0x8000000B) appears at 2200 and, under the recorded input, moves from (1792, 1280) through several positions while its HP goes 2880 to 2840 to 2721. Armor_UpdateModeAttackDecision is the armor's per-frame decision (cooldowns, collision, attack choice); a stub stops its approach and attacks, which the position and HP samples show. Credited. Armor_OnPartStateSound only plays a sound: withheld.",
+  "blob": "865e19133b7b35739f2ef8f7d34424599d6daa4a"
+ },
+ "auto/staged-cell-and-map-markers": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-map-markers-v1: one poll after the block, hideSpecialMarkers 0 to 1 (MapScreen_SuppressSpecialMarkers) and the three references hold 1408, 0, 128, cell 5's center x and z and its height (Script_TeleportToCell: 5 mod width * 256 + 128 = 1408). A stub of either leaves its sampled value at 0. Both credited.",
+  "blob": "0ca219161e21a934c148d6909a2fa70ab76a8120"
+ },
+ "auto/staged-effect-schedule-remove": {
+  "verdict": "pass",
+  "notShown": [
+   "AnimatedBodyPool_Destroy",
+   "SceneEffectSchedule_Destroy"
+  ],
+  "reason": "staged-panels-v1: the schedule's occupied mask goes 0 to 1 after the add and 1 to 0 after the remove-by-id at 1580 (SceneEffectSchedule_RemoveFromScript, which finds the entry with SceneEffectSchedule_FindById; a stub of either leaves the mask at 1). Credited. Withheld: SceneEffectSchedule_Destroy (clears the global pointer) and AnimatedBodyPool_Destroy (removes sprites and bodies, clears its pointer): the observer counts the tasks by destroy callback, and the scene restart at 1760 removes both tasks whatever their destroy callbacks do.",
+  "blob": "d8c3e7e6049ccb895cfef5e96184b6aaff836af0"
+ },
+ "auto/staged-hud-commands": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-hud-v1, each command checked a poll later: previousPage -1 to 0 (Hud_SaveModeFromScript / Hud_SaveMode), panelIndex 0 to 2 (Hud_SetPanelIndexFromScript), secondaryInput 1 to 0 (Hud_SetField13F1FromScript), previousPage 0 to -1 (Hud_RestoreModeFromScript / Hud_RestoreMode clears it after restoring). Each stub leaves its field unchanged. All six credited.",
+  "blob": "8b7ce8cbc35baed127321b107c17aa9bbcb4341b"
+ },
+ "auto/staged-message-window-setters": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageWindow_SetArgumentFromScript",
+   "MessageWindow_SetChoicesFromScript",
+   "MessageWindow_SetStringFromPc"
+  ],
+  "reason": "staged-message-window-v1: bounds (1, 13, 28, 6) to (1, 2, 20, 4) after MessageWindow_SetBoundsFromScript; page advance delay 0 to 8 with result0 256 (MessageWindow_SetPageAdvanceDelay and its FromScript wrapper); result1 255, the -1 MessageWindow_SetPaletteFromScript returns (a stub returning 0 gives 256). Credited. Withheld: MessageWindow_SetArgumentFromScript and MessageWindow_SetStringFromPc (their results are not stored and the string argument they set is not sampled) and MessageWindow_SetChoicesFromScript (result3 256 is its return 0, which a do-nothing stub also gives; the choices are not sampled).",
+  "blob": "11db94f878cc8fc11a8700f57affd6b4edfc35cb"
+ },
+ "auto/staged-npc-kuro-states": {
+  "verdict": "pass",
+  "notShown": [
+   "Kuro_BlendPalette",
+   "Kuro_OscillatePaletteBlend",
+   "Kuro_UpdateArcMove",
+   "Kuro_UpdateWalkToTarget"
+  ],
+  "reason": "staged-scene-npc-v1 on the newest actor (Kuro, created by the first block) after each command. Command-state handlers set the animation state the samples read: Kuro_UpdateMode18 (state 18, animation 15 then 18 once Kuro_UpdateState15Animation finishes), Mode19 (16 then 18 after Kuro_UpdateState16Animation), Mode22 (19; a restart handler that returns to state 1 once Kuro_UpdateJumpToTarget finishes, seen at 1850), Mode23 (20), Mode24 (21), Mode25 (22, back to state 1 by 2149 after Kuro_UpdateAnimationSequence finishes). A stub of any of these changes the sampled state or animation. Credited: the six mode handlers, State15/State16 animations, JumpToTarget and AnimationSequence. Withheld: Kuro_UpdateArcMove (position and an unsampled finish; state 23 holds until the next command), Kuro_OscillatePaletteBlend and Kuro_BlendPalette (palette only), Kuro_UpdateWalkToTarget (the walk command's state 2 never appears in a sample, so its effect is not shown).",
+  "blob": "faffa1cf013486328549f7b837c82c32fd25f814"
+ },
+ "auto/staged-npc-otenko-projected": {
+  "verdict": "pass",
+  "notShown": [
+   "Otenko_UpdateProjectedIdle"
+  ],
+  "reason": "staged-scene-npc-v1 after ordinary play to the ending's Coffin Bike scene: command 1 to the projected Otenko moves it from state 36 / animation 33 to state 35 / animation 32 by 2750. Otenko_UpdateState32 sets that next animation state (0x20); a stub leaves 33. Credited. Otenko_UpdateProjectedIdle is the animation handler: the callback word that changes is installed by the dispatcher, not by it, and the done flag it clears on entry was already cleared by the command handler, so a stub changes no sampled value (the projection position it moves is not sampled). Withheld.",
+  "blob": "8fdc2519b1ee315472475ed0f4f6a269c1fbb465"
+ },
+ "auto/staged-npc-story-restarts": {
+  "verdict": "pass",
+  "notShown": [
+   "MessageActor_StartState0F",
+   "MessageActor_WaitForState5E",
+   "StoryCharacter_SimpleStep",
+   "StoryCharacter_UpdateTargetTurn"
+  ],
+  "reason": "staged-scene-npc-v1 follows only the newest actor (the kind-27 character placed at 2119). The restart command SceneCharacter_CommandFromScript (-i 8) on it moves the head from state 59 / animation 57 to state 78 / animation 74 at 2420: credited (a stub leaves 59/57). The other sole functions run on characters placed earlier (the kind-28 SimpleStep and kind-29 UpdateTargetTurn restarts) or set animation states 0x5E and 0x0F that no sample shows; the restarts' stored results are all 0, which a stub also returns. Withheld.",
+  "blob": "06f0bf2d6a031db0e8f8678ce6dbedd839967fbf"
+ },
+ "auto/staged-npc-story-states": {
+  "verdict": "pass",
+  "notShown": [
+   "Actor_BeginKindFifteenEntryNine",
+   "Actor_UpdateKindFiveEntryEight",
+   "Actor_UpdateKindFourEntryTen",
+   "Actor_UpdateKindNineteenEntryFour",
+   "Actor_UpdateKindNineteenEntrySeven",
+   "SceneCharacter_FaceSceneTarget",
+   "SceneCharacter_StartSlowAnimationSeven",
+   "SceneCharacter_UpdateAnimationFiveSixFive",
+   "SceneCharacter_UpdateAnimationSeven",
+   "SceneCharacter_UpdateContinuousBlink",
+   "StoryCharacter_ApproachTargetPose",
+   "StoryCharacter_RunPaletteFlashSequence",
+   "StoryCharacter_UpdateHoverBob",
+   "StoryCharacter_UpdateKind29AttackEffect",
+   "StoryCharacter_UpdateRiseToTerrain",
+   "SunOrb_CreatePlayerTargeted"
+  ],
+  "reason": "staged-scene-npc-v1 on a placed story character, 24 commands 60 polls apart, each checked 1 and 30 polls later. Command-state handlers (STATE_COMMAND_* in message_actor_08612344.c) set the animation state each sample reads 30 polls later: 0x10, 0x11, 0x17, 0x19, 0x1D, 0x26, 0x2B, 0x2E, 0x2F, 0x43-0x49, 0x4F, 0x50, 0x51, 0x5A all appear, and the restart handlers 0x22 and 0x27 are shown by the character being back in state 1 / animation 2 at the samples after the first two commands (inferred: those are the only commands whose states never appear, and both handlers ran in this recipe; a stubbed restart handler leaves the command state); a stub of any leaves a different state or animation. Credited: those 22. Animation handlers are shown only through the done flag, since the callback word is installed by the dispatcher and the command handler already clears done: credited where the sample reads done = 1 (Actor_UpdateKindFourEntryFive, StoryCharacter_StartKind5Animation6Then7, StoryCharacter_StartAnimation23State, UpdateAnimation24State, StartAnimation25State, UpdateAnimation26State, StoryCharacter_SpawnRaisedEffect). Withheld: the animation handlers whose samples read done = 0 (a stub gives the same), the two never seen as the sampled handler (KindFourEntryTen, KindFiveEntryEight), and SunOrb_CreatePlayerTargeted (the orb is not sampled).",
+  "blob": "fa804ad965a07c53a90e2ff70897e5f127b2c14c"
+ },
+ "auto/staged-pop-in-sprite": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-pop-in-sprite-v1: after Show at 1579 the update callback goes SpriteController_UpdateStopped to SpriteController_AnimateGrowing with flags 3 to 2 and scale 44, 57, 64 at 3, 7 and 10 polls (Fixed8_Interpolate 38 to 64 over 8), then PopInSprite_UpdateVisibleIdle with its timer 10 to 30; after Hide at 1639 SpriteController_AnimateShrinking with scale 58, 45 and back to stopped with flags 3 and scale 38. PopInSprite_Show/Hide, StartAppearing/StartDisappearing, AnimateGrowing/Shrinking and UpdateVisibleIdle each write a sampled callback, flag, scale or timer. All seven credited.",
+  "blob": "a4a93c76f2d4cc2484197ef19d9edbedb35a34bd"
+ },
+ "auto/staged-registry-bat": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneActorControl_ConsumeLiftFlag"
+  ],
+  "reason": "staged-room-actors-v1 on the Bat of bank 0019. Between 2090 and 2150 (restore defaults and the class handler) its position jumps from (1678, 1648) to (1624, 3303) and its control 12 to 1. SceneActorControl_RestoreMotion writes the stored position back into the body; a stub leaves the position where it was. Credited. SceneActorControl_ConsumeLiftFlag acts only while the lift flag is set (tracking flag 8, motion flag 0x100, terrain state 3); no sample shows that the flag was set or its effect. Withheld.",
+  "blob": "df136c027da5e67af9828819102d36304c34c315"
+ },
+ "auto/staged-registry-ghoul": {
+  "verdict": "pass",
+  "notShown": [
+   "Ghoul_ResetRouteState"
+  ],
+  "reason": "staged-room-actors-v1 on the Ghoul of room 3141. After the target reset (msg 5) the Ghoul is at control 13 with health 1 (6180), then health 110 and control 0 (6301): Ghoul_UpdateHiddenRecovery sets control 13 (Bat_RestoreSavedState) after 26 frames, and Bat_RestoreSavedState restores the saved behavior, status and health 110. After the defeat at 6870 the control goes 17 to 16 and the position to (0, 0): Ghoul_UpdateDyingState hands control to the death animation; a stub holds control 17. Credited: those three. Withheld: Ghoul_ResetRouteState (clears route and disc fields and re-resolves the route position; the position is unchanged across the restore, so a stub is not shown to differ).",
+  "blob": "36b71a635be931099b52f6bb628827b3df4f8684"
+ },
+ "auto/staged-registry-vorn": {
+  "verdict": "pass",
+  "notShown": [
+   "RepeatedEffect_TickLowerState",
+   "RepeatedEffect_TickLowerTransition",
+   "SceneActor_ResetContextAnimation"
+  ],
+  "reason": "staged-room-actors-v1 on the Vorn of room 4095: after msg 3 at 4145 Vorn is at control 13 with health 1, then health 248 and control 1 at 4175 (and again 4325 to 4446). Vorn_UpdateHiddenRecovery sets control 13 (Vorn_RestoreSavedState) and Vorn_RestoreSavedState restores health 248 and the saved fields; stubs leave control or health. Credited. Withheld: SceneActor_ResetContextAnimation (context and route reset; no sampled value is shown to depend on it) and the two RepeatedEffect tick functions (an effect sprite's frames and balance, not sampled).",
+  "blob": "770e43d32064f2c5a94ddf725f3b500fd7d47dea"
+ },
+ "auto/staged-save-request": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-results-v1: the save request flag read before and after the command, 256 then 257 (0 then 1). SaveData_RequestSave sets it through Save_SetRequest; a stub leaves 256. Credited.",
+  "blob": "3c5ed86d7120718508a0341ff0dda02817e13744"
+ },
+ "auto/staged-script-records": {
+  "verdict": "pass",
+  "notShown": [
+   "Inventory_SetEntryFromScript"
+  ],
+  "reason": "staged-results-v1: result0 255 (TetherActor_GetSavedKind returns -1 from GameState +0x5AA), result1 0xE01 (the bits of the challenge best time GameState_RecordChallengeScoreFromScript changed), result2 1 (the rank bit GameState_RecordChallengeRankFromScript changed), result4 256 (LinkPanel_GetValueFromScript wrote 0 over the preset 7; a stub leaves 263). Credited. Inventory_SetEntryFromScript returns 0 here (no equipment id 1), which a stub also returns, and writes nothing: withheld.",
+  "blob": "38a810cd2df470232f27c4f4a6aded0efd22a8e8"
+ },
  "auto/time-result-dismiss": {
   "verdict": "pass",
   "notShown": [],
