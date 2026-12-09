@@ -27,8 +27,7 @@ start,end,what,tool,level
 0824F9C8,0824FBF8,C .rodata,c,exact
 0824FC1C,0824FC80,C .rodata,c,exact
 0824FCA4,0824FDD0,C .rodata,c,exact
-0824FDF0,0824FFDC,C .rodata,c,exact
-0824FFDC,082502B4,m4a_tables,datafmt/m4a_tables,exact
+0824FDF0,082502B4,C .rodata,c,exact
 082502B4,08263E98,voicegroup,m4a,exact
 08263E98,082641EC,keysplit tables,m4a,exact
 082641EC,082643EC,wave sample,m4a,exact
@@ -41,9 +40,7 @@ start,end,what,tool,level
 086032AC,086032CC,C .rodata,c,exact
 08603300,08604998,actor_registry,datafmt/keyed_callbacks,exact
 0860499C,08604B90,C .rodata,c,exact
-08604C30,08604D84,C .rodata,c,exact
-08604E44,08604F08,callbacks_08604E44,datafmt/callback_array,exact
-08604F08,0860588C,C .rodata,c,exact
+08604C30,0860588C,C .rodata,c,exact
 086058B4,086058E8,C .rodata,c,exact
 086058EC,08605A80,C .rodata,c,exact
 08605A88,086064B4,C .rodata,c,exact
@@ -62,8 +59,7 @@ start,end,what,tool,level
 086126D6,086126E0,C .rodata,c,exact
 086126E0,08613580,monster book displays,tables,exact
 08613580,086140EC,C .rodata,c,exact
-0861410C,08614184,C .rodata,c,exact
-0861418C,086141BC,C .rodata,c,exact
+0861410C,086141BC,C .rodata,c,exact
 086141BC,086149BC,effect_random_samples,datafmt/math_lookup,exact
 086149BC,086149C4,C .rodata,c,exact
 086149C4,08614C44,math_sine,datafmt/math_lookup,exact
