@@ -2,57 +2,61 @@
 
 ## Hand-off
 
-- Branch: `claude/wk-nat2-monsters-a` (pushed, no PR).
+- Branch: `claude/wk-nat2-monsters-a` (pushed, no PR). origin/main is merged in, including
+  PR 1175's table renames.
 - Slice: the first 35 `src/monsters/` rows of the target list (armor, axe, bat_restore, centipede).
   The queue is done.
-- Outcomes: 24 fixed, 2 excused, 9 residue. Residue rows are in
+- Outcomes after the reviewer's verdict: 9 fixed, 2 excused, 24 residue. Residue rows are in
   `notes/review/residue/nat2-monsters-a.tsv`.
-- Every changed unit checks exact (26 units), and so do the 76 units that include a changed
-  header. The linter shows 0 errors on the changed files.
-- Warning counts on the 31 changed files, merge base to HEAD:
+- The 14 functions the reviewer called dodges are reverted to their parked `one` locals:
+  - every `ActorControllerMotion_SetFlags(&motion, 1)` site (the helper is gone);
+  - the seven `reset()` copies that had gone through `ArmorLaunchPart_TakeFlags(part, 1)`;
+  - `ActorController_SelectPairedAttackColliders`.
 
-  | Warning | Merge base | HEAD | Change |
-  |---|---|---|---|
-  | const-local | 47 | 5 | -42 |
-  | duplicate-branches | 2 | 0 | -2 |
-  | literal-local | 42 | 39 | -3 |
-  | literal-param | 76 | 70 | -6 |
+  The real-field rewrites from the same commits are kept.
+- Two more files no longer add a literal-param:
+  - ActorController_UpdateAnimation keeps its parked `four`.
+  - The break-apart reaction mask keeps its local.
+- Checks:
+  - All 22 changed files and the 48 units that compile them, or a changed header, check exact.
+  - The linter shows 0 errors.
+  - No file has more warnings of any kind than on origin/main.
+- Warning counts on the 22 changed files, origin/main to HEAD:
 
-  Group B went down; it did not rise.
-- Next step: attack the "constant first" residue class as a whole (see "Classes" below). Do it
-  either with one shared form or with a scope/matchsearch study of when agbcc keeps a constant in a
-  register born ahead of the address.
-- Review item: a reviewer should look at the direct single-constant calls of
-  `ActorControllerMotion_SetFlags(&motion, 1)`. These are in Armor_InitFromScript,
-  Armor_UpdateDefeatSequence and ActorController_UpdateTimedMotion, and the helper sits in
-  `include/monsters/armor/scene_combat_colliders.h`. Under the "no constant-carrying inline" rule
-  they are borderline. The helper is a real shared operation: it is also used inside
-  SelectFirstCollider, SelectAttackCollider and SelectPairedAttackColliders. Each direct call
-  still counts +1 literal-param, inside the -6 net above.
+  | Warning | origin/main | HEAD |
+  |---|---|---|
+  | const-local | 27 | 11 |
+  | duplicate-branches | 2 | 0 |
+  | literal-local | 39 | 37 |
+  | literal-param | 75 | 60 |
+- Next step: attack the "constant first" residue class as a whole (see "Classes" below). It now
+  covers most rows, including the motion bit 0 and `reset()`'s mask. Look for C in which agbcc
+  itself keeps a constant in a register ahead of the field load. A setter or local that carries a
+  constant does not count.
 
 ## Tally
 
 | # | Function | Kind | Outcome |
 |---|---|---|---|
-| 1 | ActorController_UpdateAnimation | const-local | fixed |
+| 1 | ActorController_UpdateAnimation | const-local | residue (the pause test uses Engine_PauseBits; `four` is still parked) |
 | 2 | ActorController_UpdateBounceParticle | const-local | fixed |
-| 3 | ActorController_UpdateBreakApartTransition | const-local | fixed (rewrite on real fields, `actor->anim`) |
+| 3 | ActorController_UpdateBreakApartTransition | const-local | residue (the real-field rewrite is kept; reviewer dodge reverted) |
 | 4 | SetLayers | const-local | fixed (inline removed) |
 | 5 | ActorController_UpdateLayeredMidWithRestoreDelay | const-local | fixed |
 | 6 | finish (Armor_AcceleratePartReturnTurn) | const-local | fixed |
-| 7 | Armor_InitFromScript | const-local | fixed |
-| 8, 9, 12-15, 20 | reset (7 copies) | const-local | fixed (shared `ArmorLaunchPart_TakeQueued`) |
+| 7 | Armor_InitFromScript | const-local | residue (the motion field typing is kept; dodge reverted) |
+| 8, 9, 12-15, 20 | reset (7 copies) | const-local | residue (dodge reverted) |
 | 10 | Armor_InitParts | const-local | residue |
 | 11 | Armor_RetractPartStretch | const-local | fixed |
 | 16 | Armor_UpdateAlignedStrikeDecision | const-local | residue |
 | 17 | Armor_UpdateBehaviorAfterContact | duplicate-branches | excused (the ROM keeps both arms) |
-| 18 | Armor_UpdateDefeatSequence | const-local | fixed |
+| 18 | Armor_UpdateDefeatSequence | const-local | residue (the real-field rewrite is kept; dodge reverted) |
 | 19 | Armor_UpdatePartFlash | const-local | residue |
 | 21 | Armor_UpdatePartRebound | const-local | residue |
 | 22 | Armor_UpdatePartWaveXReturn | const-local | fixed |
 | 23 | Armor_UpdatePartWaveZReturn | const-local | fixed |
-| 24 | ActorController_UpdateTimedMotion | const-local | fixed |
-| 25-27 | three actor_controller_transitions functions | const-local | fixed (`ActorController_SelectPairedAttackColliders`) |
+| 24 | ActorController_UpdateTimedMotion | const-local | residue (dodge reverted) |
+| 25-27 | three actor_controller_transitions functions | const-local | residue (dodge reverted) |
 | 28 | Axe_ClearForcedMovement | const-local | residue (1 insn) |
 | 29 | Axe_FireAttack | duplicate-branches | excused (the ROM tests 0x1000 and keeps both copies) |
 | 30 | Axe_InitAttackCooldowns | const-local | residue (1 insn) |
