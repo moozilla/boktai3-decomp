@@ -355,3 +355,5 @@ start,end,unit
 08603220,086032A0,src/lib/libm/libm_k_tan.c
 086032A0,086032A8,src/lib/libm/libm_s_floor.c
 086032AC,086032CC,src/lib/libm/libm_s_scalbn.c
+08602CD0,08602D08,src/lib/rfu/librfu_rfu.c
+08602D08,08602D20,src/lib/rfu/librfu_sio32id.c

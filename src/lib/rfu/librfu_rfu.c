@@ -80,13 +80,21 @@ void rfu_STC_NI_initSlot_asRecvDataEntity(u8, struct NIComm *);
 void rfu_STC_NI_initSlot_asRecvControllData(u8, struct NIComm *);
 
 
-extern const struct LLSFStruct llsf_struct[2];
+static const struct LLSFStruct llsf_struct[2] = {
+    {
+        2, 14, 0, 10, 9, 5, 7, 2,
+        0, 15, 1, 3, 3, 0x1f
+    }, {
+        3, 22, 18, 14, 13, 9, 11, 3,
+        15, 15, 1, 3, 3, 0x7f
+    }
+};
 
 #define xstr(s) str(s)
 #define str(s) #s
-extern const char version_string[];
+const char version_string[] = "RFU_V" xstr(LIBRFU_VERSION);
 
-extern const char str_checkMbootLL[];
+static const char str_checkMbootLL[] = "RFU-MBOOT";
 
 #define COPY(src, dst, iterator, size) do {         \
     const u16 *_src = (const u16 *)(src);           \

@@ -8,8 +8,8 @@ void Sio32IDInit(void);
 s32 Sio32IDMain(void);
 
 
-extern const u16 Sio32ConnectionData[4]; // NINTENDO
-extern const char Sio32IDLib_Var[];
+static const u16 Sio32ConnectionData[] = { 0x494e, 0x544e, 0x4e45, 0x4f44 }; // NINTENDO
+static const char Sio32IDLib_Var[] = "Sio32ID_030820";
 
 s32 AgbRFU_checkID(u8 maxTries)
 {

@@ -318,9 +318,6 @@ addr,name,size,kind,confidence,source,notes
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
 0824FFA8,gInterruptsDefaultHandlers,,table,high,interrupts_video.c,Thirteen interrupt handler pointers copied to RAM by InterruptsAndVideo_Initialize
 08602CA0,gScreenOrbitCallbacks,,table,high,EffectQuad_UpdateEntries.c,Initializer of struct ScreenOrbitCallbacks (three callbacks) copied by EffectQuad_UpdateEntries
-08602CD0,llsf_struct,2C,table,high,librfu_rfu.c,librfu link-layer serial frame parameters (librfu name)
-08602CFC,str_checkMbootLL,C,table,high,librfu_rfu.c,"""RFU-MBOOT"": librfu multiboot check string (librfu name)"
-08602D08,Sio32ConnectionData,24,table,high,librfu_rfu.c,"""NINTENDOSio32ID_030820"": librfu SIO32 id handshake string (librfu name)"
 08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
 086032A8,__fdlib_version,4,table,high,disasm,fdlibm library version enum (fdlibm name)
