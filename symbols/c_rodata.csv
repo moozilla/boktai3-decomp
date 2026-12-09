@@ -165,3 +165,4 @@ start,end,unit
 08611BF0,08611C34,src/ui/pause/menu/pause_menu_actions.c
 08611DAC,08611DDC,src/bosses/hresvelgr/Hresvelgr_UpdatePrimaryBehavior.c
 08611F40,08611F48,src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c
+08611F9C,08611FE8,src/bosses/vanargand/Vanargand_DispatchSecondaryState.c
