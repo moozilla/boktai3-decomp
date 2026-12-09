@@ -172,3 +172,4 @@ start,end,unit
 0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
 0824DEC0,0824DEE0,src/ui/hud/hud_tilemaps.c
+0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
