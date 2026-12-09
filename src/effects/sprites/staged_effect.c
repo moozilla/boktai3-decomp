@@ -93,15 +93,11 @@ s32 StagedEffect_CheckScriptCompletion(struct StagedEffect *effect)
 void StagedEffect_WaitForScript(struct StagedEffect *effect)
 {
     if (StagedEffect_CheckScriptCompletion(effect)) {
-        u16 *state = &effect->state;
         s32 i;
+
         for (i = 1; i < 5; i++)
             effect->sprites[i].flags &= ~1;
-        {
-            u32 zero = 0;
-            *state = STAGED_EFFECT_CONTRACT_SPREAD;
-            effect->frame = zero;
-        }
+        StagedEffect_SetState(effect, STAGED_EFFECT_CONTRACT_SPREAD);
         Sound_PlaySong(0x1C6);
     }
 }
