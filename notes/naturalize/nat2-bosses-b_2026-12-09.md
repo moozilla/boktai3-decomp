@@ -6,9 +6,14 @@ Branch `claude/wk-nat2-bosses-b`. The slice is the second half of the `include/b
 `src/bosses/` rows of `done.py --list-target`: 43 rows, from SetVelocity (sabata/attacks.c) to
 VanargandProjectile_OnContact.
 
-- Fixed: 21. Excused: 2. Residue: 20 rows in `notes/review/residue/nat2-bosses-b.tsv`. Two of
+- Fixed: 20. Excused: 2. Residue: 21 rows in `notes/review/residue/nat2-bosses-b.tsv`. Two of
   those rows are partial fixes: VanargandCombat_UpdatePlayerCapture and
   Vanargand_UpdatePartEmergence.
+- Reviewer (natreview-a) called one dodge: SetCaptureAnimation's `zero` parameter renamed to
+  `sequenceFlags` while both callers pass 0. The rename is reverted, and the row is back in the
+  residue TSV with that reason. The branch has origin/main merged in (PR 1175 table renames, no
+  conflicts). All sabata (54) and vanargand (306) units match. No changed file has a warning
+  kind above origin/main.
 - Over the files this branch touched:
   - const-local: 32 to 4.
   - register-local: 10 to 0.
@@ -58,10 +63,9 @@ definitions), so a header copy cannot see `gSceneCamera->x`.
 
 ## Tally
 
-Fixed (21):
+Fixed (20):
 - FinishLunge
 - ActorSoundPhase_StartAnimation15
-- SetCaptureAnimation
 - SetAnimation (VanargandCombat_UpdatePlayerCapture unit)
 - Vanargand_RunDefeatSequence
 - Vanargand_UpdateTimedAnimationAttack
