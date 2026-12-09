@@ -1,6 +1,12 @@
 {
  "_about": "The committed register of reviewer judgments (tools/portcov/tests/outcome_judged.json).",
  "judged": {
+  "accessory-shop-sale-and-discard": {
+   "blob": "091608a63621cc2cec1e6468b285125c44ff7b55",
+   "content": "12ec2c9db66a11eba3dde33bfdd28d902099bb1dd35c42eba334b612fefd7640",
+   "reason": "Re-review 8 2026-12-09 (wk-rereview8): same input as reachability-accessory-shop-transactions; new observer shop-bank-consumable-v1 (balance and consumable slot 0). Balance 5874 at 2425, 5924 at 2430; slot 0 11 at 2765, -1 at 2771, 1 after the close (sorted). Stubs: Shop_BeginConsumableSpecialMove emptied puts the sale at 2419 (5924 at 2425); Shop_BeginConsumableRemoveMove emptied puts the discard at 2760 (-1 at 2765). Both shown by the same rule as item-shop-sale-move (the move is the gate before the sale or discard).",
+   "verdict": "pass"
+  },
   "axe-room-intro-transition": {
    "blob": "0bb043276bb5426346916e95205795c0219d18c8",
    "content": "223b15f754ef09eabcba8bf5673d55ecdf964f57520daf8eb13b35f1b0c0cfc9",
@@ -20,6 +26,12 @@
    "blob": "f57b1fd58e27e1535a2dae13199d79651f250856",
    "content": "b87b0afb16dcf67fd1f4bdcc217be264b353fa7a6a53c7fd777db534f9069c0f",
    "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedure 6624 on both engines gives scene 6551 / story 1 against 6595 / 192 in the no-procedure control. No newly credited functions.",
+   "verdict": "pass"
+  },
+  "item-shop-sale-move": {
+   "blob": "8d1385f69c70cbfd3706aa7283b534140e06cafc",
+   "content": "09b295d15340e64a88f053a309e6bcb2a5a8d770210461a6371722053720b4df",
+   "reason": "Re-review 8 2026-12-09 (wk-rereview8): same input as reachability-item-shop-transactions (only the sample list changed: a sample at 2282 added, 2530 dropped). Balance 5974 at 2282 and 5999 at 2288 (ROM). Stub: Shop_BeginItemSpecialMove emptied makes the sale land at poll 2277 instead of 2288 (5999 at 2282). The 12-frame pair transition this function starts is the gate Shop_TickSaleTransition waits on before crediting, so the timing of the sale is its game-logic effect and counts as shown; the sprite path, frames and sound are not shown.",
    "verdict": "pass"
   },
   "lane9-bike-local": {
@@ -145,6 +157,12 @@
    "reason": "Re-review 3 2026-12-07 (wk-rereview3): pause-sleep-v2. SelectionPanel_ProcessChoice: callback is WaitThenSleep at 2114, and ProcessChoice (choice 1) is its only setter. SelectionPanel_WaitThenSleep: delay counts to 119 at 2114, then at 2115 the callback goes back to BeginSleepPrompt, the delay resets and the cooldown is 30. Power_EnterSleep: gSleepResumePending is 0 at 2114, 1 at 2115, 0 at 2116 (SceneLifecycle_UpdateTask consumes it). The other writers do not fit: no save read or write at 2115, and SunClock_TickFrame sets it once per game minute, which needs 3600 frames after Clock_SyncFromRtc (fixed RTC 12:00:00, seconds 0); the whole recipe is about 2,160 frames. An empty Power_EnterSleep leaves 0 at 2115. Not shown: forced blank, KEYCNT and the BIOS Stop, all undone before it returns.",
    "verdict": "pass"
   },
+  "modifier-menu-unavailable-stat": {
+   "blob": "3f7e9f3923483e182bdb8d8696a55cc8abd53be0",
+   "content": "e295094d936e22f3f1940639f742861c51a5e38c7b4ca6c911d62cbe1ccef787",
+   "reason": "Re-review 8 2026-12-09 (wk-rereview8): bank0000-modifier-exit cut at poll 3850 (keyRuns identical up to the cut; the full movie returns to the field and fails the load-only control). Ending inside the menu is a legitimate close: the claim is a menu state reached only by input, the control never opens the menu, and nothing is poked. BG2 column 8 rows 13-16: 17/18 on an owned modifier, 16/16 at 3809, 16 x4 at 3828 and 3850. Stub: ModifierMenu_DrawUnavailableStat emptied leaves 17/18 at 3809 and 1 x4 at 3828/3850. Shown. The rest of the movie is already credited elsewhere (ledger: every other function it enters is `play`).",
+   "verdict": "pass"
+  },
   "monster-book-bestiary": {
    "blob": "b75abc0fcaedcd74279db10f08feb23c275b627e",
    "content": "b13c5c5ea78a99e4442d61e5c1f6efe24beefa8f731bcfd6f2a25c31b2a068d0",
@@ -167,6 +185,12 @@
     "Path_SnapToNearestPoint"
    ],
    "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld.",
+   "verdict": "pass"
+  },
+  "pilot-item-shop-sort": {
+   "blob": "ad8bad58521b8870b7a24666a0713862bbfd1033",
+   "content": "324237135a9398fe5fe5cf609e4bfca86a675964e353928d1ec63b28ccca82de",
+   "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-deck-second-phase": {
@@ -253,11 +277,9 @@
     }
    ],
    "notShown": [
-    "ProjectileEffect_InitUnsequencedSprite",
-    "ProjectileMote_LoadResources",
-    "SpriteEffect_RemoveWithBurst"
+    "ProjectileEffect_InitUnsequencedSprite"
    ],
-   "reason": "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-fairy-tail-v1, per re-review 2. Shown: ScreenPhase_DampenMotion, EffectActor_BeginHorizontalMotion, ProjectileEffect_InitColliderWithDepth, _OnColliderImpact (as the installed callback), _UpdateAcceleratingTrail, ProjectileMote_CreateWithFlag/_CreateBatch/_AllocateEntry/_UpdateAnimatedMotion/_ReleaseEntry, EffectPool_CreateManager/_InitManager/_UpdateEntries. Not shown: ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and sequence loads, no checked effect), and SpriteEffect_RemoveWithBurst (only the callback hand-over and the slot going inactive are sampled, which a removal without the burst also gives; withheld whole since the burst is its distinguishing half).",
+   "reason": "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-fairy-tail-v1, per re-review 2. Shown: ScreenPhase_DampenMotion, EffectActor_BeginHorizontalMotion, ProjectileEffect_InitColliderWithDepth, _OnColliderImpact (as the installed callback), _UpdateAcceleratingTrail, ProjectileMote_CreateWithFlag/_CreateBatch/_AllocateEntry/_UpdateAnimatedMotion/_ReleaseEntry, EffectPool_CreateManager/_InitManager/_UpdateEntries. Not shown: ProjectileEffect_InitUnsequencedSprite and ProjectileMote_LoadResources (graphics and sequence loads, no checked effect), and SpriteEffect_RemoveWithBurst (only the callback hand-over and the slot going inactive are sampled, which a removal without the burst also gives; withheld whole since the burst is its distinguishing half). Re-review 8 2026-12-09 (wk-rereview8): lifted after stub runs on the port: SpriteEffect_RemoveWithBurst emptied keeps slot0Callback 0x081136B1 and slot0Active 1 from 6991 and changes the contact and slot fields at 7336 (the burst itself is still not sampled); ProjectileMote_LoadResources emptied leaves mote 0 active (state 1, timer counting) and mote 7 active at 6998-7336 where the stock motes are released. ProjectileEffect_InitUnsequencedSprite stays withheld.",
    "verdict": "pass"
   },
   "reachability-coffin-bike-mine": {
@@ -390,11 +412,10 @@
    "blob": "a60135c03381e54a1837b9860dc2824ebba9489b",
    "content": "75794adeca121d1b01252de9e4a06102914f3b92a6f3f300b367c3587cdb5fb1",
    "notShown": [
-    "PlayerClone_OnBodyColliderContact",
     "PlayerClone_OnPassiveColliderContact",
     "Ratatosk_GetSelectedTargetIndex"
    ],
-   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 177 and player life 410 to 2 by ordinary play; the point selectors named in notes/port-reachability-sample_2026-12-01.md drive the retreat. Not shown: PlayerClone_OnPassiveColliderContact (empty), PlayerClone_OnBodyColliderContact (sets the clone hit fields and a palette timer; no clone state is sampled), Ratatosk_GetSelectedTargetIndex (gates the player transfer into a sun orb; no sample shows a transfer or the player position).",
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 177 and player life 410 to 2 by ordinary play; the point selectors named in notes/port-reachability-sample_2026-12-01.md drive the retreat. Not shown: PlayerClone_OnPassiveColliderContact (empty), PlayerClone_OnBodyColliderContact (sets the clone hit fields and a palette timer; no clone state is sampled), Ratatosk_GetSelectedTargetIndex (gates the player transfer into a sun orb; no sample shows a transfer or the player position). Re-review 8 2026-12-09 (wk-rereview8): PlayerClone_OnBodyColliderContact lifted after a stub run on the port: emptied, the clone hit at 8144 (life 221 -> 184) never lands and the reviewed samples become playerLife 131 at 8588 and 76 at 10015 (ROM 69 and 2). The other two stay withheld.",
    "verdict": "pass"
   },
   "reachability-screamer-defeat": {
@@ -417,10 +438,7 @@
      "reason": "Re-review 3 2026-12-07 (wk-rereview3): screamer-defeat-v2. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4, the same task followed from node 2 to node 3 when the particle pool task is prepended at 3188) gets update 0x0820C985 at 3188 with the kill counters, and at 3189 its body collider bit 2 appears (0x5009 -> 0x500D) and sprite bit 0 is set and stays set to 3396; no other Screamer code sets the body bit, and the hit flash that toggles the sprite bit stops once f1E0 is set at the defeat. EnemyAttackParticle_DestroyPool is not shown well enough: gEnemyParticlePool goes 0x020114E4 -> 0 at the room exit (it is the only writer of 0), but the particle mask is 0 from 3216, so its slot-release loop never releases anything; a DestroyPool that skipped or broke the release and only cleared the pointer gives identical samples. Needs a room exit while particles are live."
     }
    ],
-   "notShown": [
-    "EnemyAttackParticle_DestroyPool"
-   ],
-   "reason": "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld.",
+   "reason": "Re-review 6 2026-12-07 (wk-rereview6): screamer-defeat-v2, per re-review 3. Screamer_HideAndDisableColliders is shown: the killed Screamer (task 0x0200E5D4) gets its body collider bit 2 at 3189 (0x5009 -> 0x500D) and sprite bit 0 set to 3396, which no other Screamer code sets. EnemyAttackParticle_DestroyPool is not shown: the particle mask is already 0 from 3216, so its slot-release loop releases nothing and a DestroyPool with a missing loop gives the same samples. Pass for the shown function; DestroyPool withheld. Re-review 8 2026-12-09 (wk-rereview8): EnemyAttackParticle_DestroyPool lifted after a stub run on the port: emptied (return 0), particlePool stays 0x020114E4 at 3397 and 3574 (0 on the stock port and the ROM). Only the pool-pointer clear is shown; the slot-release loop releases nothing here.",
    "verdict": "pass"
   },
   "reachability-solarsmith-second-status": {
