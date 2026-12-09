@@ -15,16 +15,11 @@ void FollowingSpriteEffect_SetStateCallback(struct FollowingEffect *effect,
 
 void FollowingSpriteEffect_OnStop(struct FollowingEffect *effect)
 {
-    u8 *entered = &effect->entered;
-    if (*entered != 0) {
-        u8 *active;
-        u32 zero;
+    if (effect->entered) {
         effect->sprite.flags |= 1;
-        active = &effect->active;
-        zero = 0;
-        *active = zero;
+        effect->active = 0;
         effect->update = 0;
-        *entered = zero;
+        effect->entered = 0;
     }
 }
 
