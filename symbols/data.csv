@@ -414,9 +414,6 @@ addr,name,size,kind,confidence,source,notes
 0824EEE0,gActorControllerTimedMotionAnimations,10,table,high,actor_controller_motion.c,Four struct ArmorAnimationRequest per facing quadrant (timed motion)
 0824EEF0,gActorControllerStopAnimations,10,table,high,ActorController_CompleteMotionTransition.c,Four struct ArmorAnimationRequest per facing quadrant (motion transition complete)
 0824EF00,gActorControllerArmorTransitionAnimations,10,table,high,ActorController_UpdateArmorAnimationTransition.c,Four struct ArmorAnimationRequest per facing quadrant (armor animation transition)
-0824F10C,gArmorColliderOffset,8,table,high,Armor_InitCombatColliders.c,"Collider offset vector {-24,230,-24} shared by the armor combat colliders"
-0824F114,gArmorColliderBounds,8,table,high,Armor_InitCombatColliders.c,"Collider bounds vector {112,150,112} for the armor body colliders"
-0824F11C,gArmorExtendedColliderBounds,34,table,high,Armor_InitCombatColliders.c,"Collider bounds vector {224,150,224} for the extended collider; a source path string follows"
 0824F174,gArmorPartColliderBounds,8,table,high,Armor_InitParts.c,"Collider bounds vector {100,100,100} for armor part colliders"
 0824F17C,gArmorPartColliderOffset,8,table,high,Armor_InitParts.c,Zero collider offset vector for armor part colliders
 0824F18C,gNidhoggrThreePointBurstOffsets,18,table,high,Nidhoggr_CreateThreePointBurst.c,Three offset records for the three-point burst

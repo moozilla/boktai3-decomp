@@ -184,3 +184,4 @@ start,end,unit
 0824EF00,0824EF10,src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c
 0824EFDC,0824F004,src/monsters/armor/armor_actions.c
 0824F0CC,0824F10C,src/monsters/armor/Armor_DispatchTypeUpdate.c
+0824F10C,0824F124,src/monsters/armor/Armor_InitCombatColliders.c
