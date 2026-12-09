@@ -816,6 +816,16 @@ void PileDriver_SubmitPlayerMidpoint(struct PileDriver *panel)
     position.z = ((player->position.z + panel->origin.z) << 15) >> 16;
     Camera_SetPosition(&position);
 }
+static void (*sPileDriverEffectStateHandlers[])(struct PileDriver *) = {
+    PileDriver_WaitInitialTether,       PileDriver_AdvanceTetherAcquisition,
+    PileDriver_WaitSettledSubjects,     PileDriver_WaitTetherOrActiveSubject,
+    PileDriver_UpdateActiveSubjects,    PileDriver_AdvancePlayerArrival,
+    PileDriver_AdvanceSubjectDeparture, PileDriver_AdvanceArrivalRamp,
+    PileDriver_WaitTransitionGate,      PileDriver_WaitTetherDirectedState,
+    PileDriver_WaitRigRelease,          PileDriver_WaitRigIdle,
+    PileDriver_WaitTetherReturn,        PileDriver_AdvanceTetherReturn,
+    PileDriver_HoldInteraction,
+};
 
 s32 PileDriver_TickLifecycle(struct PileDriver *parent)
 {
@@ -831,7 +841,7 @@ s32 PileDriver_TickLifecycle(struct PileDriver *parent)
         PileDriver_NoOpAction(parent);
         PileDriver_CallPendingScript(parent, 8);
     }
-    gPileDriverEffectStateHandlers[parent->effectState](parent);
+    sPileDriverEffectStateHandlers[parent->effectState](parent);
     if (parent->initialMode == 0)
         PileDriver_UpdatePaletteState(parent);
     else {
