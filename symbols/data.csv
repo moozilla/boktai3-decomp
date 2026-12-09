@@ -25,3 +25,18 @@ addr,name,size,kind,confidence,source,notes
 08605B68,gBouncingObjectBlinkDelays,4,table,high,disasm,Four frame delays used by the active bouncing object blink sequence
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
 08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
+0824DAFC,TerrainOverlay_DefaultModelName,10,table,high,terrain_overlay.c,"""mask_test_00"": model name hashed when the overlay script gives no m keyword"
+0824DB0C,ChoiceMenu_TagAlter,8,table,high,choice_menu.c,"""ALTER"": choice-menu text tag compared over 5 bytes"
+0824DB14,ChoiceMenu_TagExtend,8,table,high,choice_menu.c,"""EXTEND"": choice-menu text tag compared over 6 bytes"
+0824DB1C,ChoiceMenu_TagVar,4,table,high,choice_menu.c,"""VAR"": choice-menu text tag compared over 3 bytes"
+0824DB20,ChoiceMenu_TagAlterEnd,8,table,high,choice_menu.c,"""/ALTER"": closing choice-menu text tag compared over 6 bytes"
+0824DB28,Transformation_UpgradeSlotOrder,5,table,low,Transformation_ComputeResultEquipment.c,"Five indices into a transformation definition next-form table, tried in order when computing the result equipment"
+0824DB2D,ResultGame_TargetWidthByDifficulty,B,table,high,ResultGame_ScoreAlignment.c,"Byte per difficulty: alignment target width (shifted left 5), also selects the display layout"
+0824DB38,ResultGame_PlayerVelocityByLevel,2C,table,high,result_tutorial.c,Eleven 32-bit starting marker velocities indexed by level
+0824DB64,ResultGame_AccelerationDelayByLevel,B,table,high,result_tutorial.c,"Eleven frame delays before the marker slows, indexed by level"
+0824DB6F,ResultGame_DecelerationByLevel,1,table,low,result_tutorial.c,Byte per level subtracted from the marker velocity (label covers one byte; indexed past it)
+0824DB7A,ResultGame_TargetRangeByDifficulty,E,table,high,ResultGame_TrackTarget.c,"Seven {min,max} byte pairs (shifted left 5) for the tracked target, indexed by difficulty"
+0824DB8A,ResultGame_TargetSpeedByDifficulty,,table,high,result_tutorial.c,Byte per difficulty: tracked target speed
+0824DB94,ResultGame_PressStepByLevel,2C,table,high,result_tutorial.c,"Eleven 32-bit marker position steps per timed press, indexed by level"
+0824DBC0,ResultTutorial_Steps,14,table,high,result_tutorial.c,"Result tutorial script: struct ResultTutorialStep {prompt, wait, hide, run}"
+0824DC78,Count_BodyPositionOffset,8,table,low,Count_InitFromScript.c,"Four halfwords {0, 0x2C0, 0, 0}: sprite body offset passed to SceneBody_SetPositionOffset"
