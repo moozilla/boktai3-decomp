@@ -213,3 +213,4 @@ start,end,unit
 08613F04,08613F34,src/bosses/ratatosk/Ratatosk_UpdateAttackSelection.c
 0824FE34,0824FE44,src/effects/orbits/orbit_effect/OrbitEffect_FireVolley.c
 0824FE5C,0824FE7C,src/monsters/axe_armor/AxeArmor_InitializeFromScript.c
+0824FEB4,0824FF98,src/ui/books/collection/CollectionMenu_InitGraphics.c
