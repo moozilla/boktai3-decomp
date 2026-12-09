@@ -9,7 +9,9 @@ life accounting stored with each segment, any damage traced or declared.
 
 ## Hand-off (current)
 
-* **Head:** 386,239 frames from New Game, story 78, scene 3651, life 170 of 190.
+* **Head:** 430,210 frames from New Game, story 80, scene 3532 (red key taken), life 166 of 190.
+* **Full replay from power-on after merging main** (PR 1184) through 386,239: every poll
+  matched, 378 s; the port builds (`port/build_game.py`, link OK).
 * **Full replay from power-on** through 383,177 (story 77): every poll matched, 366 s,
   chained ROM state the same (chain.json fullChecks).
 * **Story 78 kept** (`doors-cd23-cd23-cd23-78`, `DOORS=CD23,CD23,CD23 GOAL=78 doors.mjs`):
@@ -31,14 +33,32 @@ life accounting stored with each segment, any damage traced or declared.
   walk ran in 12-frame chunks, and each restart lost the navigator's blocked-step detection
   (3498's step (11,10) -> (12,10) stalled 3,600 frames). Now one walk that stops when an enemy
   or hazard appears; with it 3498 -> 3504 crosses (k13 run, 0 damage).
-* **Blocker for 79: 3504's CD24 has no path.** 3504 grid from entrance 8 (CD22, cell 14,5):
-  Django stands on level 1; CD24 (cell 5,11) sits on a level 3 shelf (row 11, cells 5-8) with
-  level 2 between. The room has two `HitSwitch_UpdateStatic` switches, 3 hits each, at
-  (2944, 256, 2944) and (1920, 512, 3200); they probably raise the steps. Next: hit both with
-  the Earth lens as `earth-switches.mjs` does in 3413 (`p.lib.hitAt`, quickChange to lens 5),
-  then retry CD24. The alternative through 3489 CD23 lands in 3665 entrance 9 (cell 12,6),
-  from which only CD25 plans (and failed out of frames at its door cell, 9 damage from three
-  slimes and an Ivy); CD22 and CD23 have no path there.
+* **3504's hit switches kept** (`switches-3504`, 386,239 -> 408,031, 0 damage, verified from
+  power-on because it changes the sensor). Hitting both raises a step at (11,11) so CD24
+  (to 3665) has a path. How:
+  * Energy: the gun holds 12 indoors, one switch's worth (a shot costs 3; a sword cut with
+    the Earth lens counts 0 hits). No Solar Fruit in the bags; 3504 has no sunlit cell.
+  * 3510 (3504 CD23, hint 1662 "Solar Floors") charges: sensor set to sun on the way in,
+    12 -> 60 in about 500 frames.
+  * 3510 pulls Django toward a pit at (12,9): a DirectionalForce
+    (`Player_ApplyDirectionalForce`, `gPlayerDirectionLatch` 0, magnitude 11-13, one of eight
+    directions re-rolled now and then). Walking straight out fell short and into the pit, a
+    game over (dry runs). The segment holds (11,6) and walks out only while the pull points
+    north (direction 32/64/96 from `gPlayerBackgroundMode`).
+  * 3504's row 12 carries a trap shot (9 a hit); `hitAt` got `notFrom` (cells not to stand
+    in), fed by `projectileLaneCells()` sampled every frame. Bees come down near the second
+    switch: the segment stops and clears them (`clearRoom`).
+* **Story 79 kept** (`GOAL=79 VIA=3504:CD24,3665:CD23,3670:CD24 beat.mjs`): 408,031 ->
+  410,696, 3504 -> 3665 (entrance 7) -> 3670 -> 3522. 4 damage in 3665 with an Ivy 22-110
+  units off (room budget 22; cause not traced).
+* **Story 80 kept** (`GOAL=80 LIGHT=3522,3675 VIA=3522:CD23,3675:CD23 beat.mjs`): 410,696 ->
+  430,210, 0 damage, 7 of 7 strikes connected. The beat's scene is 3532 (the red key), so
+  `advance` lit candles only there; `LIGHT` adds scenes on the way (3522's two, 3675's five,
+  Flame lens). The first keep try was rejected at 0/7 strikes connected: the pilot had no
+  hook for candles. A shot now connects when `LightFixture_OnHit` moves the slot's state.
+* **Next:** story 82 (3569's CD42 lift to 3583; on the way 3538's pedestal blocks and
+  3569's hit switch, Earth lens, 54 energy in the gun), then Hresvelgr in 3588
+  (`tactics/hresvelgr.mjs`, Autopilot notes "Blocker: Hresvelgr"). `GOAL=82 beat.mjs` running.
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
@@ -46,6 +66,10 @@ life accounting stored with each segment, any damage traced or declared.
   | `earth-armor` (new `tools/pilot/continuous/earth-armor.mjs`, `DRAIN_EVENTS=1 DRAIN_LIFE=91`) | 378,860 -> 379,512 | 3466, story 75 | 0 | one Dark Fang drain, +91 (89 -> 180), declared | checkpoint |
   | `story-76` | 379,512 -> 382,045 | 3466 -> 3583 -> 3472 | 0 | none (max life 180 -> 190: a level-up's points) | checkpoint |
   | `story-77` | 382,045 -> 383,177 | 3472 -> 3634 | 0 | none | checkpoint |
+  | `doors-cd23-cd23-cd23-78` | 383,177 -> 386,239 | 3634 -> 3478 -> 3641 -> 3645 -> 3651 | 10 (3478, Lun contact status effect, traced) | none | checkpoint |
+  | `switches-3504` | 386,239 -> 408,031 | 3651 -> 3483 -> 3489 -> 3498 -> 3504 -> 3510 -> 3504 | 0 | none | from power-on |
+  | `story-79-via-...` | 408,031 -> 410,696 | 3504 -> 3665 -> 3670 -> 3522 | 4 (3665) | none | checkpoint |
+  | `story-80-via-...-light-3522-3675` | 410,696 -> 430,210 | 3522 -> 3670 -> 3522 -> 3675 -> 3682 -> 3532 | 0 | none | checkpoint |
 * **Earth Armor (836 HP), how:** arrive with the trance gauge full (it is), transform, bite.
   The first keep try used `transformWhenSafe` and was rejected (attack area 90/702 frames,
   8 damage): the armor's ground wave (action 6, a power-7 collider about 340 units out, 90

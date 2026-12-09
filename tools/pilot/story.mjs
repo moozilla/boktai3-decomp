@@ -292,12 +292,12 @@ export function* equipSword(p, kind) {
 }
 
 // Cells Django has stood near (per scene), and the open cell farthest from them.
-function mark(p, walked, scene) {
+export function mark(p, walked, scene) {
   if (!walked.has(scene)) walked.set(scene, new Set());
   const at = p.position && p.lib.cellOf(p.position.x, p.position.z);
   if (at) walked.get(scene).add(at.join(','));
 }
-function unwalked(p, cells = new Set()) {
+export function unwalked(p, cells = new Set()) {
   const grid = p.lib.grid();
   if (!grid || !p.position) return null;
   const here = p.lib.cellOf(p.position.x, p.position.z);
@@ -321,7 +321,7 @@ export const inSun = p => Boolean((p.$.gPlayers[0]?.statusFlags ?? 0) & 0x30);
 export const SHOT_ENERGY = 30;
 // Sensor thresholds (tools/autopilot/lib/solar.js): bright sun, and the
 // harness default (no sun).
-const BRIGHT_LUX = 64, SHADE_LUX = 232;
+export const BRIGHT_LUX = 64, SHADE_LUX = 232;
 export function* lightBreakable(p, b, lens, { log = () => {} } = {}) {
   const scene = p.scene;
   // In shade the gun cannot charge: report the need, shoot nothing.
@@ -367,7 +367,7 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 240) : [];
 };
 
-export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50, via = {} } = {}) {
+export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50, via = {}, light = [] } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0, lastScene = null;
   const arrivals = new Map(), entryOf = new Map();
@@ -536,7 +536,9 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         continue;
       }
     }
-    if (beat?.scene === scene) {
+    // `light`: scenes on the way whose candles open a door (3522's CD23 and
+    // 3675's on the way to 3532's key), handled as in the beat's own scene.
+    if (beat?.scene === scene || light.includes(scene)) {
       // A scripted Breakable (a candlestick) answers only the attack flag its
       // state needs: light it with an owned lens; without one, explore.
       const candle = !needEnergy && p.lib.breakables().filter(b => b.script && b.script !== 0x35c)
