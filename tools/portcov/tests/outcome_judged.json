@@ -963,20 +963,35 @@
   "pilot-axe-fade-attack-cycle": {
    "blob": "c321427d58abc9a0d4e26d1ffb47357f41f2e646",
    "content": "2a99aa6cbd48fbb1b456f0fa6fc21444f6197f68dbaacc37ca1ffe53aebf5932",
-   "reason": "Added 2026-12-09 by PR 1190 (play9); not yet read by a reviewer, so it earns no credit until judged.",
-   "verdict": "pending"
+   "reason": "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function ActorGroup_ResetActivePhase: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_UpdateFadeOutPhase and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured.",
+   "verdict": "pass"
   },
   "pilot-coffin-bike-charge-and-mine-keys": {
    "blob": "23a2b29a821d5e1e7feaa56ae4357ea08b477748",
    "content": "6a40394f59f715c77029884734b3a8d9f71e0a4182a3bf88c60d73c75d1cc401",
-   "reason": "Added 2026-12-09 by PR 1190 (play9); not yet read by a reviewer, so it earns no credit until judged.",
-   "verdict": "pending"
+   "notShown": [
+    "ProjectileEffect_InitThresholdSprite",
+    "ScreenMote_ApproachTarget",
+    "ScreenMote_SpawnBatch",
+    "ScreenMote_UpdateManager",
+    "SpriteParticle_AllocateSlot",
+    "SpriteParticle_GetOrCreateManager",
+    "SpriteParticle_InitManager",
+    "SpriteParticle_LoadAnimationData",
+    "SpriteParticle_ReleaseSlot",
+    "SpriteParticle_SpawnSingleFrameBatch"
+   ],
+   "reason": "Re-review 9 2026-12-09 (wk-rereview9): reachability-coffin-bike-mine cut after the customization menu (input identical to the cut), then B held 80 frames and four A Mines. Observer coffin-bike-charge-mine-v1 reads the marker sprite flags, shot callback, Mine pool entries and the rider value. Shown by stub: ChargeMarker_TickHold and ActorMarker_ShowSlot (marker0Flags at 4117), ActorMarker_HideSlot (marker0Flags at 4128), ActorEmitter_TryEmitLow (riderValue at 4128), CallbackPool_MarkNextOfKind (riderValue at 4507). Not shown: the particle and mote support functions; SpriteParticle_AllocateSlot only stalls under the mode-2 stub (its first argument returned as a slot pointer traps) while returning 0 changes nothing, so the stall is the stub crashing, not evidence. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured.",
+   "verdict": "pass"
   },
   "pilot-coffin-bike-fairy-tail-shot-sprite": {
    "blob": "d61de0fb12cfa9fac064171af8fa2f6c0135f432",
    "content": "585f1fed56349605f8906051f22a135b825d2c522e08db299fe2cec54e9a692e",
-   "reason": "Added 2026-12-09 by PR 1190 (play9); not yet read by a reviewer, so it earns no credit until judged.",
-   "verdict": "pending"
+   "notShown": [
+    "ProjectileMote_LoadResources"
+   ],
+   "reason": "Re-review 9 2026-12-09 (wk-rereview9): reachability-coffin-bike-fairy-tail cut at the first Fairy Tail pair (input identical to the cut, then the current run key held 7 frames). Observer projectile-effect-sprite-v1 reads ProjectileEffect slots 0 and 1. Port and ROM agree through 6983 on main as merged. Shown: ProjectileEffect_InitUnsequencedSprite (slot0PaletteIndex at 6975). Not shown: ProjectileMote_LoadResources (stub changes nothing).",
+   "verdict": "pass"
   },
   "pilot-continuous": {
    "blob": "89bec742c18a466815d1fffc95a038dd3972705f",
@@ -1167,8 +1182,8 @@
   "pilot-paradise-arrival-story-character": {
    "blob": "37a784d6ae1f4907e633053e743d30e94c3b8620",
    "content": "a493ca198332bb304eee7b52f945abeafd9d69c69e50af1d35cb6719f8c79679",
-   "reason": "Added 2026-12-09 by PR 1190 (play9); not yet read by a reviewer, so it earns no credit until judged.",
-   "verdict": "pending"
+   "reason": "Re-review 9 2026-12-09 (wk-rereview9): bank 0067 Continue, d-pad on the world map to entry 7, A; Paradise (6079). Observer scene-character-command-v1 reads the first scene actor command bytes and flags. Shown by stub: MessageActor_WaitForState5D (nextState at 2259), StoryCharacter_StartAnimStep (flags at 2259). WorldMap_ProcessConfirm is not sole; its stub changes the scene (projection at poll 1831). Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured.",
+   "verdict": "pass"
   },
   "pilot-pause-items-escape": {
    "blob": "bb31bf44c236db293681aaf28fa94cd5149ac552",
