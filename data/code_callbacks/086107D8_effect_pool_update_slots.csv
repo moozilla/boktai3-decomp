@@ -1,0 +1,16 @@
+index,callback,name
+0,0812B919,PursuingActor_NoOp
+1,0812B91D,PursuingActor_AdvanceChase
+2,0812BADD,PursuingActor_UpdateRecoil
+3,0812BCE1,PursuingActor_UpdateRetirement
+4,0812C4E5,FragmentEffect_NoOp
+5,0812C4E9,FragmentEffect_GrowToFullSize
+6,0812C69D,FragmentEffect_UpdateOrbit
+7,0812C8E1,FragmentEffect_ShrinkAndRemove
+8,0812D17D,LargeFragmentEffect_RunIdleHook
+9,0812D181,SceneSlot_UpdateTimedPulse
+10,0812D1D9,LargeFragmentEffect_UpdateAnimation
+11,0812D34D,SceneSlot_Remove
+12,0812D66D,ScriptedColliderPool_RunIdleHook
+13,0812D705,LinearMote_UpdateMotion
+14,0812D759,LinearMote_Remove
