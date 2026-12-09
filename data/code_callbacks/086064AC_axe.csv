@@ -1,0 +1,3 @@
+index,callback,name
+0,08100389,FloorSwitch_InitHooks
+1,0810056D,FloorSwitch_UpdateOccupancy

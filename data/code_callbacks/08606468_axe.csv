@@ -12,9 +12,3 @@ index,callback,name
 10,080FDE99,Axe_FollowAcceleratingRoute
 11,080FE2ED,Axe_UpdatePlayerDestinationPhase
 12,080FE3B1,Axe_UpdateRouteDestinationPhase
-13,080FFDD1,WoodenCrate_UpdateIdleState
-14,080FFE45,WoodenCrate_Update
-15,080FFC25,WoodenCrate_UpdateToggleAnimation
-16,080FFF75,WoodenCrate_UpdateInactiveState
-17,08100389,FloorSwitch_InitHooks
-18,0810056D,FloorSwitch_UpdateOccupancy

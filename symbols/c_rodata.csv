@@ -252,3 +252,4 @@ start,end,unit
 08606134,0860613C,src/monsters/golem/golem_2.c
 0860613C,08606164,src/monsters/golem/golem_main_2.c
 08606264,086062B0,src/monsters/mimic.c
+0860649C,086064AC,src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c
