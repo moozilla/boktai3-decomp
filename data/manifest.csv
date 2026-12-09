@@ -5,7 +5,6 @@ bee_script_commands,08605DB8,08605DD4,callback_array,data/actor_commands/bee.csv
 crow_script_commands,08605EC4,08605EE0,callback_array,data/actor_commands/crow.csv,Crow actor script command handlers (7 entries)
 spider_script_commands,08605F34,08605F50,callback_array,data/actor_commands/spider.csv,Spider actor script command handlers (7 entries)
 vorn_script_commands,08606038,08606058,callback_array,data/actor_commands/vorn.csv,Vorn actor script command handlers (8 entries)
-ivy_script_commands,08606400,0860641C,callback_array,data/actor_commands/ivy.csv,Ivy actor script command handlers (7 entries)
 actor_default_commands,086108B0,086108C8,callback_array,data/actor_commands/default.csv,Default actor script command handlers (6 entries)
 text_bank,08D6B1E4,08DD6B96,text_bank,build/text/bank.tsv,"Script text: gcx section words, entry table + strings and blobs (ROM-derived source, extracted on demand; strings may change length)"
 effect_random_samples,086141BC,086149BC,math_lookup,build/effect_random_samples.csv,Fixed effect random sample bank
@@ -39,7 +38,6 @@ callbacks_08605F94,08605F94,08606004,callback_array,data/code_callbacks/08605F94
 callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010_vorn_main.csv,"Thumb callback table (10 entries) read by vorn_main"
 callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164_golem_2.csv,"Thumb callback table (21 entries) read by golem_2, golem_main_2, mummy_entry"
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
-callbacks_086063D4,086063D4,08606400,callback_array,data/code_callbacks/086063D4_ivy.csv,"Thumb callback table (11 entries) read by ivy"
 callbacks_08606444,08606444,08606458,callback_array,data/code_callbacks/08606444_ivy_child.csv,"Thumb callback table (5 entries) read by ivy_child, Sword_UpdateComponents, axe"
 callbacks_08606468,08606468,0860649C,callback_array,data/code_callbacks/08606468_axe.csv,"Thumb callback table (13 entries) read by axe, SlotPool_UpdateActiveSlots, SpriteSlots_UpdateActive"
 callbacks_086107A0,086107A0,086107B0,callback_array,data/code_callbacks/086107A0_timed_sprite_pool_update_active.csv,"Thumb callback table (4 entries) read by TimedSpritePool_UpdateActive, SpritePool4_UpdateActive, FeatherEffectPool_NoOpState, FeatherEffectPool_UpdateTask"
@@ -55,4 +53,3 @@ armor_collider_bounds,0824ED0C,0824ED4C,struct_table,data/tables/armor_collider_
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
 nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])
 scene_grid_kinds,08605BC8,08605C18,struct_table,data/tables/scene_grid_kinds.csv,"SceneGrid cell kinds, eight columns per row (s8 [10][8])"
-ivy_capture_offsets,08606384,086063D4,struct_table,data/tables/ivy_capture_offsets.csv,Ivy capture offsets by facing (struct IvyOffset [2][5])

@@ -70,11 +70,6 @@ addr,name,size,kind,confidence,source,notes
 086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
 086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
 086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
-08606384,gIvyGrabOffsets,50,table,low,Ivy_UpdateGrabAttack,Grabbed target offset per flip and animation index
-086063D4,gIvyBehaviorHandlers,10,table,low,Ivy_InitControlPresets,Ivy behavior callback table
-086063E4,gIvyActionHandlers,10,table,low,Ivy_InitControlPresets,Ivy action callback table
-086063F4,gIvyCallbacks294,C,table,low,Ivy_InitControlPresets,Ivy callback table stored at actor offset 0x294
-08606400,gIvyScriptCommands,1C,table,low,IvyInit_InstallRoutes,Ivy actor extra script command handlers (command table data pointer)
 08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
 08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
 08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table

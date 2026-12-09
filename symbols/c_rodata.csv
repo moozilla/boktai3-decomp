@@ -400,3 +400,4 @@ start,end,unit
 08605E34,08605E94,src/monsters/lun.c
 086060B4,08606120,src/monsters/skeleton/skeleton.c
 086062B0,08606384,src/monsters/octopus.c
+08606384,0860641C,src/monsters/ivy/ivy.c
