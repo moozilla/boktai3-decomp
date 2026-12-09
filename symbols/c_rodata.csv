@@ -236,3 +236,4 @@ start,end,unit
 08605960,08605974,src/effects/sprites/projected_display.c
 086059B4,086059C0,src/bosses/nidhoggr/duel_orbs.c
 086059DC,086059F0,src/effects/screen/background_flash/BackgroundFlash_Update.c
+08605A58,08605A78,src/effects/sprites/staged_effect.c

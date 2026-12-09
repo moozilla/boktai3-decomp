@@ -58,7 +58,6 @@ addr,name,size,kind,confidence,source,notes
 08605974,gNidhoggrDuelMinionAppearFrames,8,table,low,NidhoggrDuelMinion_UpdateAppearing,Appearing sequence frame per minion variant parity
 086059A4,gNidhoggrDuelMinionStateHandlers,10,table,low,NidhoggrDuelMinion_Update,Minion callbacks indexed by state
 086059D4,gDamageNumberPhaseHandlers,8,table,low,DamageNumberDisplay_Update,Damage number group callbacks indexed by phase
-08605A58,gStagedEffectStateHandlers,20,table,low,StagedEffect_Tick,Staged effect callbacks indexed by state
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605ABC,gPileDriverEffectStateHandlers,3C,table,low,PileDriver_TickLifecycle,Pile driver callbacks indexed by effectState
 08605AF8,gPileDriverSubjectStateHandlers,20,table,low,PileDriverSubject_SetState,Pile driver subject update callbacks indexed by state
