@@ -64,7 +64,6 @@ addr,name,size,kind,confidence,source,notes
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
 086058B4,gScenePoolSpeedBoundsBurst,14,table,low,ScenePool_StateEmitBursts,Speed pulse bounds for the burst-emitting state
 086058E8,gModifierMenuCategoryCounts,4,table,low,ModifierMenu_HandleSelectionInput,Number of selectable categories per modifier menu mode
-086058EC,gModifierMenuStateHandlers,10,table,low,ModifierMenu_UpdateTask,Modifier menu callbacks indexed by state
 086058FC,gContactActorPoolStateHandlers,24,table,low,ContactActorPool_Update,Contact actor callbacks indexed by slot state
 08605920,gCountBatsStateHandlers,14,table,low,CountBats_Update,Count bat swarm callbacks indexed by slot state
 08605934,gEncodedRecordWeightOpenTag,C,table,high,EncodedRecord_FormatRows,"The string ""<WEIGHT>"" written before wide glyphs"

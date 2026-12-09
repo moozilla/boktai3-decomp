@@ -145,3 +145,4 @@ start,end,unit
 0860499C,086049AC,src/effects/palette/palette_controller.c
 086049B4,086049C8,src/objects/puzzle_blocks.c
 0860585C,0860588C,src/link/wireless/battle/ScenePool_UpdateOccupiedActor.c
+086058EC,086058FC,src/ui/modifier_menu/ModifierMenu_UpdateTask.c
