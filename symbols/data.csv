@@ -246,3 +246,26 @@ addr,name,size,kind,confidence,source,notes
 0824F354,SceneAnimation_SequenceSevenEffectOffset,8,table,low,SceneAnimation_UpdateSlotSequenceSevenEffect.c,Effect offset vector for slot sequence seven
 0824F35C,SceneAnimation_SequenceNineEffectOffset,8,table,low,SceneAnimation_UpdateSlotSequenceNineEffect.c,Effect offset vector for slot sequence nine
 0824F364,Nidhoggr_PartStateCallbacks,4,table,high,large_scene_animation_controller.c,Callbacks keyed by Nidhoggr part state (entry 0 is null)
+0824F478,Nidhoggr_TerrainCellPositions,10,table,high,large_scene_animation_controller.c,Two 8.8 position vectors whose cells Nidhoggr_RegisterTerrainCells registers
+0824F488,Nidhoggr_SparkVelocity,8,table,low,large_scene_animation_controller.c,"Vector {32,32,32} passed to SparkParticle_Spawn by Nidhoggr_EmitSparks"
+0824F490,Nidhoggr_InitialSlotStates,1C,table,high,large_scene_animation_controller.c,"Initial slot state per animation slot, set by Nidhoggr_InitParts"
+0824F4AC,Nidhoggr_ZeroVector,8,table,high,large_scene_animation_controller.c,Zero vector copied by Nidhoggr_InitParts
+0824F4B4,Nidhoggr_SegmentColliderOffset,8,table,low,large_scene_animation_controller.c,Collider offset of the body segment colliders
+0824F4BC,Nidhoggr_SegmentColliderBounds,8,table,low,large_scene_animation_controller.c,"Collider bounds {96,128,96} of the body segment colliders"
+0824F4C4,Nidhoggr_Part0ColliderOffset,8,table,low,large_scene_animation_controller.c,Initial offset of collider 0
+0824F4CC,Nidhoggr_Part0ColliderBounds,8,table,low,large_scene_animation_controller.c,"Initial bounds {96,128,96} of collider 0"
+0824F4D4,Nidhoggr_Part1ColliderOffset,8,table,low,large_scene_animation_controller.c,Initial offset of collider 1
+0824F4DC,Nidhoggr_Part1ColliderBounds,8,table,low,large_scene_animation_controller.c,"Initial bounds {48,128,48} of collider 1"
+0824F4E4,Nidhoggr_SuspendedObjectPosition,8,table,high,large_scene_animation_controller.c,Initial position of the suspended object sprite
+0824F4EC,Nidhoggr_SuspendedColliderBounds,8,table,high,large_scene_animation_controller.c,Collider bounds of the suspended object
+0824F4F4,Nidhoggr_SuspendedColliderOffset,8,table,high,large_scene_animation_controller.c,Collider offset of the suspended object
+0824F4FC,Nidhoggr_SuspendedBurstPosition,8,table,high,large_scene_animation_controller.c,Position passed to Nidhoggr_CreateThreePointBurst by the suspended object
+0824F504,Nidhoggr_SuspendedShakeOffsets,40,table,high,large_scene_animation_controller.c,Eight struct ContactPosition offsets keyed by suspendedTimer & 7
+0824F544,Nidhoggr_FirstRangesPart1Offset,8,table,low,large_scene_animation_controller.c,Collider 1 offset restored by Nidhoggr_RestoreFirstPartRanges
+0824F54C,Nidhoggr_FirstRangesPart1Bounds,8,table,low,large_scene_animation_controller.c,Collider 1 bounds restored by Nidhoggr_RestoreFirstPartRanges
+0824F554,Nidhoggr_FirstRangesPart0Offset,8,table,low,large_scene_animation_controller.c,Collider 0 offset restored by Nidhoggr_RestoreFirstPartRanges
+0824F55C,Nidhoggr_FirstRangesPart0Bounds,8,table,low,large_scene_animation_controller.c,Collider 0 bounds restored by Nidhoggr_RestoreFirstPartRanges
+0824F564,Nidhoggr_SecondRangesPart0Offset,8,table,low,large_scene_animation_controller.c,Collider 0 offset restored by Nidhoggr_RestoreSecondPartRanges
+0824F56C,Nidhoggr_SecondRangesPart0Bounds,8,table,low,large_scene_animation_controller.c,Collider 0 bounds restored by Nidhoggr_RestoreSecondPartRanges
+0824F574,Nidhoggr_SecondRangesPart1Offset,8,table,low,large_scene_animation_controller.c,Collider 1 offset restored by Nidhoggr_RestoreSecondPartRanges
+0824F57C,Nidhoggr_SecondRangesPart1Bounds,8,table,low,large_scene_animation_controller.c,Collider 1 bounds restored by Nidhoggr_RestoreSecondPartRanges
