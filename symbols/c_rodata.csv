@@ -60,7 +60,6 @@ start,end,unit
 0824E8F8,0824E90C,src/monsters/armor/actor_palette.c
 0824E90C,0824E920,src/monsters/armor/actor_palette.c
 0824EB60,0824EB74,src/monsters/armor/armor_motion.c
-0824ED4C,0824ED54,src/monsters/armor/actor_controller_transitions.c
 0824F004,0824F014,src/monsters/armor/armor_actions.c
 0824FA00,0824FA18,src/ui/results/time_result.c
 0824FC50,0824FC5D,src/ui/books/monster_book/PaletteTransition_LoadSource.c
@@ -418,8 +417,7 @@ start,end,unit
 08606164,086061B8,src/monsters/mummy/mummy_entry.c
 086061C4,086061E4,src/monsters/mummy/mummy_entry.c
 08606078,08606098,src/monsters/skeleton/skeleton_main.c
-0824EBE4,0824ED4C,src/monsters/armor/actor_controller_transitions.c
-0824ED54,0824ED68,src/monsters/armor/actor_controller_transitions.c
+0824EBE4,0824EDD8,src/monsters/armor/actor_controller_transitions.c
 0824E920,0824EB60,src/monsters/armor/armor_motion.c
 0824EB74,0824EBE4,src/monsters/armor/armor_motion.c
 08605058,086055D4,src/npc/manager/scene_actor_lifecycle.c

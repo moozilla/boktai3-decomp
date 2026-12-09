@@ -387,6 +387,8 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
             break;
     }
 }
+const struct ArmorAnimationRequest gActorControllerFadeTransitionFollowAnimations[4] = {
+    {0x14, 0, 1}, {0x17, 0, 1}, {0x17, 1, 1}, {0x14, 1, 1}};
 
 void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -412,6 +414,10 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
             break;
     }
 }
+const struct ArmorAnimationRequest gActorControllerSoundedTransitionAnimations[4] = {
+    {0x13}, {0x16}, {0x16, 1}, {0x13, 1}};
+const struct ArmorAnimationRequest gActorControllerSoundedTransitionFollowAnimations[4] = {
+    {0x14, 0, 1}, {0x17, 0, 1}, {0x17, 1, 1}, {0x14, 1, 1}};
 
 void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -434,6 +440,8 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             break;
     }
 }
+const struct ArmorAnimationRequest gActorControllerPaletteTransitionAnimations[4] = {
+    {0x15}, {0x18}, {0x18, 1}, {0x15, 1}};
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -464,6 +472,10 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
             break;
     }
 }
+const struct ArmorAnimationRequest gActorControllerLayeredTransitionAnimations[4] = {
+    {0x13}, {0x16}, {0x16, 1}, {0x13, 1}};
+const struct ArmorAnimationRequest gActorControllerLayeredTransitionFollowAnimations[4] = {
+    {0x14, 0, 1}, {0x17, 0, 1}, {0x17, 1, 1}, {0x14, 1, 1}};
 
 void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
 {
@@ -483,3 +495,5 @@ void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
             break;
     }
 }
+const struct ArmorAnimationRequest gDirectionalActorSequenceAnimations[4] = {
+    {0x15}, {0x18}, {0x18, 1}, {0x15, 1}};
