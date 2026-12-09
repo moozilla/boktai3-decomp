@@ -9,8 +9,7 @@ life accounting stored with each segment, any damage traced or declared.
 
 ## Hand-off (current)
 
-* **Head:** 408,031 frames from New Game, story 78, scene 3504 (both hit switches done), life
-  170 of 190.
+* **Head:** 410,696 frames from New Game, story 79, scene 3522, life 166 of 190.
 * **Full replay from power-on after merging main** (PR 1184) through 386,239: every poll
   matched, 378 s; the port builds (`port/build_game.py`, link OK).
 * **Full replay from power-on** through 383,177 (story 77): every poll matched, 366 s,
@@ -49,8 +48,10 @@ life accounting stored with each segment, any damage traced or declared.
   * 3504's row 12 carries a trap shot (9 a hit); `hitAt` got `notFrom` (cells not to stand
     in), fed by `projectileLaneCells()` sampled every frame. Bees come down near the second
     switch: the segment stops and clears them (`clearRoom`).
-* **Next:** `GOAL=79 VIA=3504:CD24,3665:CD23,3670:CD24 beat.mjs` (3504 -> 3665 entrance 7 ->
-  3670 -> 3522, where cutscene 197 sets 79).
+* **Story 79 kept** (`GOAL=79 VIA=3504:CD24,3665:CD23,3670:CD24 beat.mjs`): 408,031 ->
+  410,696, 3504 -> 3665 (entrance 7) -> 3670 -> 3522. 4 damage in 3665 with an Ivy 22-110
+  units off (room budget 22; cause not traced).
+* **Next:** story 80 (bank 0022, "Before Hresvelgr", scene 3569): `GOAL=80 beat.mjs` running.
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
@@ -60,6 +61,7 @@ life accounting stored with each segment, any damage traced or declared.
   | `story-77` | 382,045 -> 383,177 | 3472 -> 3634 | 0 | none | checkpoint |
   | `doors-cd23-cd23-cd23-78` | 383,177 -> 386,239 | 3634 -> 3478 -> 3641 -> 3645 -> 3651 | 10 (3478, Lun contact status effect, traced) | none | checkpoint |
   | `switches-3504` | 386,239 -> 408,031 | 3651 -> 3483 -> 3489 -> 3498 -> 3504 -> 3510 -> 3504 | 0 | none | from power-on |
+  | `story-79-via-...` | 408,031 -> 410,696 | 3504 -> 3665 -> 3670 -> 3522 | 4 (3665) | none | checkpoint |
 * **Earth Armor (836 HP), how:** arrive with the trance gauge full (it is), transform, bite.
   The first keep try used `transformWhenSafe` and was rejected (attack area 90/702 frames,
   8 damage): the armor's ground wave (action 6, a power-7 collider about 340 units out, 90
