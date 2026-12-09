@@ -1,39 +1,20 @@
 #include "global.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "monsters/armor/spinning_approach_chain.h"
 
-struct ArmorPart {
-    u8 pad0[9];
-    s8 stretchY;
-    u8 padA[0x119 - 0xA];
-    u8 flags119;
-    u8 pad11A[4];
-    u8 byte11E;
-    u8 byte11F;
-    u8 pad120[0x1DA - 0x120];
-    s8 direction;
-    u8 pad1DB[4];
-    u8 stretchDeltaY;
-};
-void Armor_RetractPartStretch(struct ArmorPart *p)
+void Armor_RetractPartStretch(struct Motion0818Object *p)
 {
     s32 stretch = p->stretchY;
     if (stretch > 64) {
-        stretch += (s8)p->stretchDeltaY;
+        stretch += p->stretchDeltaY;
         if (stretch < 64)
             stretch = 64;
     }
     p->stretchY = stretch;
     if (stretch == 64) {
-        u32 random;
-        u8 one;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        random = *(gRandomTable + gRandomIndex);
-        one = 1;
-        random &= 1;
-        p->direction = random ? 1 : -1;
-        p->byte11E = 1;
-        p->byte11F = 1;
-        p->flags119 |= one;
+        p->turnDirection = (*(gRandomTable + gRandomIndex) % 2) ? 1 : -1;
+        Motion0818_SetAction(p, 1, 1);
     }
 }
