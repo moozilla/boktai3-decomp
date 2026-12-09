@@ -405,11 +405,51 @@ void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u32 gVornActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
+static void (*sVornActionHandlers[])(struct ChaseActor *) = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    SceneActorReaction_UpdateRouteReturn,
+    Vorn_UpdateDescriptorPursuit,
+    Vorn_SelectPursuitAfterAction,
+    Vorn_UpdateAnimationRetries,
+    Vorn_RestoreRouteMovement,
+    Vorn_UpdateRouteApproach,
+    SceneActorControl_WaitForRouteResult,
+    Vorn_UpdateProbeApproach,
+    SceneActorPhase_UpdateConditionalMotion,
+    SceneActorPhase_BeginTimedMotion,
+    Vorn_UpdateActionCompletion,
+};
 
 void Vorn_InitAttackActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gVornActionHandlers;
+    actor->base.callbacks284 = (void **)sVornActionHandlers;
 }
 
 void SceneActor_UpdateTargetedAttack(struct ChaseActor *);
@@ -440,11 +480,13 @@ void SceneActorPhase_UpdateCooldown(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u32 gVornBehaviorHandlers[];
+static void (*sVornBehaviorHandlers[])(struct ChaseActor *) = {
+    SceneActorPhase_UpdateCooldown,
+};
 
 void Vorn_InitReactionActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = (void **)gVornBehaviorHandlers;
+    actor->base.behaviorCallbacks = (void **)sVornBehaviorHandlers;
 }
 
 void Vorn_UpdateScriptedAnimation(struct ChaseActor *);

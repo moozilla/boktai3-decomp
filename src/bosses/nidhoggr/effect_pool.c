@@ -32,9 +32,18 @@ void ScaledShadow_Disable(void *);
 
 extern const u16 gEffectRandomSamples[];
 
-extern const struct ContactPosition gNidhoggrOwnedSeekingAttackColliderBounds, gNidhoggrOwnedSeekingBodyColliderBounds;
+extern const struct ContactPosition gNidhoggrOwnedSeekingAttackColliderBounds,
+    gNidhoggrOwnedSeekingBodyColliderBounds;
 
+/* The reader sees these through non-const declarations, as in the ROM: with const ones
+ * agbcc reuses the loaded words across its calls. The const definitions after it draw
+ * agbcc's "const declaration follows non-const" warning; a conforming compiler rejects
+ * the pair, so UBFIX declares them const. */
+#ifdef UBFIX
+extern const struct ContactPosition gNidhoggrOwnedSeekingColliderOffset;
+#else
 extern struct ContactPosition gNidhoggrOwnedSeekingColliderOffset;
+#endif
 
 static inline s32 RandomValue(void)
 {
@@ -215,3 +224,8 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     ScaledShadow_InitializeDefaultSmall(effect->shadow, position);
     Sound_PlaySongChecked(0x1b9);
 }
+
+/* Defined after their reader (see the declarations above). */
+const struct ContactPosition gNidhoggrOwnedSeekingBodyColliderBounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrOwnedSeekingAttackColliderBounds = {48, 128, 48};
+const struct ContactPosition gNidhoggrOwnedSeekingColliderOffset = {0, -128, 0};

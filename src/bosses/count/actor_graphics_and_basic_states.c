@@ -431,7 +431,10 @@ void SceneActors_SpawnSparkBurst(void *owner, s32 big)
     SparkParticle_Spawn(&pos, 5, &size, angle, count, speed, 0, 2);
 }
 typedef struct PackedContactVector BurstVec;
-extern const BurstVec gSceneActorBurstOffsets[8];
+static BurstVec sSceneActorBurstOffsets[8] = {
+    {-64, 450, 64, 0}, {64, 450, -64, 0}, {-80, 350, 80, 0}, {80, 350, -80, 0},
+    {-48, 200, 48, 0}, {48, 200, -48, 0}, {-54, 50, 54, 0},  {54, 50, -54, 0},
+};
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 void ImpactBurst_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
@@ -463,9 +466,9 @@ void SceneActors_SpawnRadialBurst(BurstVec *p)
     center.y += 0xc8;
     for (i = 0; i < 8; i++) {
         void *data = gRandomTable;
-        pos.x = (s16)(p->x + gSceneActorBurstOffsets[i].x - 16) + (BurstRandom(data) & 0x1f);
-        pos.y = (s16)(p->y + gSceneActorBurstOffsets[i].y - 16) + (BurstRandom(data) & 0x1f);
-        pos.z = (s16)(p->z + gSceneActorBurstOffsets[i].z - 16) + (BurstRandom(data) & 0x1f);
+        pos.x = (s16)(p->x + sSceneActorBurstOffsets[i].x - 16) + (BurstRandom(data) & 0x1f);
+        pos.y = (s16)(p->y + sSceneActorBurstOffsets[i].y - 16) + (BurstRandom(data) & 0x1f);
+        pos.z = (s16)(p->z + sSceneActorBurstOffsets[i].z - 16) + (BurstRandom(data) & 0x1f);
         data = &pos;
         ImpactBurst_EmitBurst(data, 1, 0, 0x40, 0xc, 0xc, 4, 4);
         vel.x = pos.x - center.x;
@@ -573,7 +576,18 @@ void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl)
     if (actor->graphics.stepTableCol > 7)
         actor->graphics.stepTableCol = 0;
 }
-extern const u8 gSceneActorStepTableKind0[], gSceneActorStepTableKind1[], gSceneActorStepTableKind2[], gSceneActorStepTableKind3[];
+static u8 sSceneActorStepTableKind0[] = {
+    0, 0, 2, 2, 1, 0, 1, 4, 1, 1, 4, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 4, 1, 0, 0, 2, 2, 1, 1, 4, 0,
+};
+static u8 sSceneActorStepTableKind1[] = {
+    0, 0, 2, 2, 1, 0, 1, 3, 1, 1, 3, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 3, 1, 0, 0, 2, 2, 1, 1, 3, 0,
+};
+static u8 sSceneActorStepTableKind2[] = {
+    0, 0, 2, 2, 1, 0, 1, 4, 1, 1, 4, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 4, 1, 0, 0, 2, 2, 1, 1, 4, 0,
+};
+static u8 sSceneActorStepTableKind3[] = {
+    0, 2, 2, 6, 1, 2, 2, 5, 2, 6, 2, 5, 2, 6, 2, 0, 2, 5, 2, 2, 6, 0, 2, 1, 6, 2, 5, 0, 2, 2, 1, 2,
+};
 
 void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
 
@@ -581,16 +595,16 @@ int SceneActorState_StepTableByKind(struct StateActor *p)
 {
     switch (((struct SceneGraphicsActor *)p)->graphics.stepTableKind) {
         case 0:
-            SceneActorState_StepTableByte(p, gSceneActorStepTableKind0);
+            SceneActorState_StepTableByte(p, sSceneActorStepTableKind0);
             return 1;
         case 1:
-            SceneActorState_StepTableByte(p, gSceneActorStepTableKind1);
+            SceneActorState_StepTableByte(p, sSceneActorStepTableKind1);
             return 1;
         case 2:
-            SceneActorState_StepTableByte(p, gSceneActorStepTableKind2);
+            SceneActorState_StepTableByte(p, sSceneActorStepTableKind2);
             return 1;
         case 3:
-            SceneActorState_StepTableByte(p, gSceneActorStepTableKind3);
+            SceneActorState_StepTableByte(p, sSceneActorStepTableKind3);
             return 1;
     }
     return 0;
@@ -1068,11 +1082,34 @@ void SceneActorState_PlayAnimation39AndConsumeTrigger(struct StateActor *p)
         p->actionTimer++;
 }
 
-extern const u32 gSceneActorPhaseHandlers[];
+static void (*sSceneActorPhaseHandlers[])(struct StateActor *) = {
+    SceneActorState_AdvanceToState1A,
+    SceneActorState_AdvanceToState01,
+    SceneActorState_AdvanceToState02,
+    SceneActorState_Acknowledge,
+    SceneActorState_AdvanceToState1B,
+    SceneActorState_AdvanceToState1C,
+    SceneActorState_Resume,
+    SceneActorState_AdvanceToState1E,
+    SceneActorState_AdvanceToState23,
+    SceneActorState_AdvanceToState24,
+    SceneActorState_AdvanceToState06,
+    SceneActorState_AdvanceToState20,
+    SceneActorState_AdvanceToState21,
+    SceneActorState_Hold,
+    SceneActorState_PlayAnimation17AndConsumeTrigger,
+    SceneActorState_PlayAnimation19AndConsumeTrigger,
+    SceneActorState_PlayAnimation14ThenAdvance,
+    SceneActorState_PlayAnimation15AndConsumeTrigger,
+    SceneActorState_ResumeAfterAction,
+    SceneActorState_PlayAnimation31AndConsumeTrigger,
+    SceneActorState_PlayAnimation37ThenResume,
+    SceneActorState_PlayAnimation39AndConsumeTrigger,
+};
 
 void SceneActorState_DispatchPhaseHandler(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gSceneActorPhaseHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sSceneActorPhaseHandlers[p->actionPhase]);
 }
 
 int SceneActorState_TryStartDeathOrFlaggedAction(struct StateActor *p)
@@ -1502,53 +1539,87 @@ void SceneActorState_UpdatePassiveAction(struct StateActor *p)
     p->actionTimer++;
 }
 
-extern const u32 gSceneActorPrimaryActionHandlers[];
+/* The handlers take a StateActor or the SceneGraphicsActor around it. */
+static void (*sSceneActorPrimaryActionHandlers[])() = {
+    SceneActorState_WaitForDelayedAction,
+    SceneActorState_UpdateVariantActionPlayback,
+    SceneActorState_PlayAnimation5ThenAdvance,
+    SceneActorState_ScanForPlayerAhead,
+    SceneActorState_PlayAnimation7ThenRecover,
+    SceneActorState_PlayAnimation8ThenRecover,
+    SceneActorState_WaitThenCheckEscape,
+    SceneActorState_PlayAnimation10ThenRecover,
+    SceneActorState_PlayAnimation11ThenRecover,
+    SceneActorState_PlayVariantAnimation12ThenRecover,
+    SceneActorState_PlayVariantAnimation13ThenRecover,
+    SceneActorState_StartContactPool,
+    SceneActorState_HoldAnimation15,
+    SceneActorState_UpdateLongRecovery,
+    SceneActorState_UpdateVariantRecovery,
+    SceneActorState_UpdateAction20Recovery,
+    SceneActorState_UpdateAction21Recovery,
+};
 
 void SceneActorState_DispatchPrimaryAction(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gSceneActorPrimaryActionHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sSceneActorPrimaryActionHandlers[p->actionPhase]);
 }
 
-extern const u32 gSceneActorSecondaryActionHandlers[];
+static void (*sSceneActorSecondaryActionHandlers[])() = {
+    SceneActorState_UpdateAction22,
+    SceneActorState_UpdateShortRecovery,
+    SceneActorState_WaitForFlagRelease,
+    SceneActorState_UpdatePassiveAction,
+};
 
 void SceneActorState_DispatchSecondaryAction(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gSceneActorSecondaryActionHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sSceneActorSecondaryActionHandlers[p->actionPhase]);
 }
 
 extern u32 gPlayerSlotStatus[4];
 
-extern const u32 gSceneActorActiveActionUpdates[];
+static void (*sSceneActorActiveActionUpdates[])(struct StateActor *) = {
+    SceneActorState_DispatchPrimaryAction,
+};
 
 void SceneActorState_UpdateActiveActions(struct StateActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (SceneActorState_TryStartDeathOrFlaggedAction(p) == 0) {
-            Callback_InvokeActor(p, gSceneActorActiveActionUpdates[p->actionIndex]);
+            Callback_InvokeActor(p, sSceneActorActiveActionUpdates[p->actionIndex]);
         }
     }
 }
 
-extern const u32 gSceneActorSecondaryActionUpdates[];
+static void (*sSceneActorSecondaryActionUpdates[])(struct StateActor *) = {
+    SceneActorState_DispatchSecondaryAction,
+};
 
 void SceneActorState_UpdateSecondaryActions(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gSceneActorSecondaryActionUpdates[p->actionIndex]);
+    Callback_InvokeActor(p, sSceneActorSecondaryActionUpdates[p->actionIndex]);
 }
 
-extern const u32 gSceneActorPassiveActionUpdates[];
+static void (*sSceneActorPassiveActionUpdates[])(struct StateActor *) = {
+    SceneActorState_DispatchPhaseHandler,
+};
 
 void SceneActorState_UpdatePassiveActions(struct StateActor *p)
 {
-    Callback_InvokeActor(p, gSceneActorPassiveActionUpdates[p->actionIndex]);
+    Callback_InvokeActor(p, sSceneActorPassiveActionUpdates[p->actionIndex]);
 }
 
-extern u32 gSceneActorControllerModeUpdates[];
+static void (*sSceneActorControllerModeUpdates[])(struct StateActor *) = {
+    SceneActorState_UpdateActiveActions,
+    SceneActorState_UpdateSecondaryActions,
+    SceneActorState_UpdatePassiveActions,
+};
 
 void SceneActorState_UpdateActionController(struct StateActor *p)
 {
     p->unkA1 = 0;
-    Callback_InvokeActor(p, gSceneActorControllerModeUpdates[p->actionMode]);
+    Callback_InvokeActor(p, sSceneActorControllerModeUpdates[p->actionMode]);
 }
 
 void SceneActorAnimation_UpdateDirectionalCallback(struct StateActor *p)

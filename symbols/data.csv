@@ -18,48 +18,13 @@ addr,name,size,kind,confidence,source,notes
 086149C4,gSineTable,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gSineTableFrom96,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
-08604D84,gSceneActorBurstOffsets,40,table,low,SceneActors_SpawnRadialBurst,Eight XYZ offsets around the actor for the radial impact burst
-08604DC4,gSceneActorStepTableKind0,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 0: four rows of eight byte values
-08604DE4,gSceneActorStepTableKind1,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 1: four rows of eight byte values
-08604E04,gSceneActorStepTableKind2,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 2: four rows of eight byte values
-08604E24,gSceneActorStepTableKind3,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 3: four rows of eight byte values
-08604E44,gSceneActorPhaseHandlers,58,table,low,SceneActorState_DispatchPhaseHandler,Callbacks indexed by actionPhase
-08604E9C,gSceneActorPrimaryActionHandlers,44,table,low,SceneActorState_DispatchPrimaryAction,Primary action callbacks indexed by actionPhase
-08604EE0,gSceneActorSecondaryActionHandlers,10,table,low,SceneActorState_DispatchSecondaryAction,Secondary action callbacks indexed by actionPhase
-08604EF0,gSceneActorActiveActionUpdates,4,table,low,SceneActorState_UpdateActiveActions,Active action update callbacks indexed by actionIndex
-08604EF4,gSceneActorSecondaryActionUpdates,4,table,low,SceneActorState_UpdateSecondaryActions,Secondary action update callbacks indexed by actionIndex
-08604EF8,gSceneActorPassiveActionUpdates,4,table,low,SceneActorState_UpdatePassiveActions,Passive action update callbacks indexed by actionIndex
-08604EFC,gSceneActorControllerModeUpdates,C,table,low,SceneActorState_UpdateActionController,Action controller callbacks indexed by actionMode
-086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
-086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
 086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation
 0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
 086058E8,gModifierMenuCategoryCounts,4,table,low,ModifierMenu_HandleSelectionInput,Number of selectable categories per modifier menu mode
-08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
-08605C94,gGhoulAltBehaviorHandlers,8,table,low,Ghoul_SetBehaviorHandlers,Ghoul alternate behavior callback table
-08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
-08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
-08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
-08605F94,gVornAltBehaviorHandlers,8,table,low,Vorn_InitSpecialActionTable,Vorn alternate behavior callback table
-08605F9C,gVornActionHandlers,64,table,low,Vorn_InitAttackActionTable,Vorn action callback table
-08606000,gVornBehaviorHandlers,4,table,low,Vorn_InitReactionActionTable,Vorn behavior callback table
-08606010,gVornReactionHandlers,28,table,low,Vorn_InitActionTable,Vorn reaction callback table (callbacks29C)
-08606038,gVornScriptCommands,20,table,low,Vorn_Init,Vorn actor extra script command handlers (command table data pointer)
-08606078,gSceneActorReactionCategory7TileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for category 7 actors
 08606130,gGolemMirrorFlags,4,table,low,Golem_MirrorFlags,"Sprite flip flags per mirror value (0, 0x4)"
-08606164,gMummyAltBehaviorHandlers,8,table,low,Mummy_InitActionHandlers,Mummy alternate behavior callback table
-0860616C,gMummyActionHandlers,4C,table,low,Mummy_SetControlPreset,Mummy action callback table
-086061C4,gMummyEffectFourOffsetsX,8,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the four-emitter pattern
-086061CC,gMummyEffectFourOffsetsZ,8,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the four-emitter pattern
-086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
-086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
-086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
-08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
-08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
-08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table
 086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
@@ -73,10 +38,6 @@ addr,name,size,kind,confidence,source,notes
 086106F0,gSpriteEffectKeyframes,14,table,low,SpriteEffectSet_UpdateAnimState,Keyframe per sprite effect animation state
 086107A0,gFeatherEffectStateHandlers,10,table,low,FeatherEffectPool_UpdateTask,Feather effect callbacks indexed by state (state 0 is a no-op)
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
-08611B80,gMapMenuLocationIcons,28,table,low,MapMenu_DrawLocationIcons,"World map location icons: flag, position and size"
-08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
-08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
-08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
 08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
 08611D44,gHresvelgrHealthyBehaviors,18,table,medium,Hresvelgr_SelectNextBehavior,Six u32 behaviors cycled at or above half health (phase 0) by Hresvelgr_SelectNextBehavior
 08612154,gSolarRootFlashPalettes,8,table,low,SolarRoot_UpdateManager,"Palette bank index per solar root flash step (0xD6, 0x192)"
@@ -86,7 +47,6 @@ addr,name,size,kind,confidence,source,notes
 086126CC,gPaletteTransitionChainOffsets,A,table,low,PaletteTransition_InitializeChainDisplays,Five XY byte offsets of the monster book chain displays
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
 086140EC,gObjShapeSizes,20,table,low,ObjShape_InitTables,OBJ width (low byte) and height (high byte) per shape and size
-08614184,gScriptMainBlockArguments,8,table,low,Script_RunMainBlock,Zeroed utility arguments passed to main and procedure blocks
 08614D4C,gScalarApproachProfileCoefficients,20,table,low,ScalarApproach_ProfileCoefficient,Coefficient per scalar approach profile
 08614D6C,gScriptArchiveTable,60,table,low,ScriptProc_Start,Script archive entries searched by ScriptProc_Start
 08E5FA6C,gWeaponCueRecords,EC0,table,low,Player_SelectActionCue,64-byte weapon combo and equipment effect records
@@ -130,11 +90,6 @@ addr,name,size,kind,confidence,source,notes
 0824DEB8,gSceneHudMeterStartByCount,8,table,high,SceneInputPanel_SetMeterGlyph.c,"Eight bytes: first highlighted cell of the centered meter, indexed by count-1"
 0824DEC0,gSceneHudMeterFilledTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for a filled centered-meter cell
 0824DED0,gSceneHudMeterEmptyTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for an empty centered-meter cell
-0824DEE0,gSceneInputPanelHeadingAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 heading animation ids indexed by panel mode
-0824DEEA,gSceneInputPanelIndicatorAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 indicator animation ids indexed by panel mode
-0824DEF4,gSceneInputPanelModeAnimations,C,table,high,SceneInputPanel_InitWidgets.c,Five u16 mode-label animation ids indexed by panel mode
-0824DF14,gSceneInputPanelPaletteBanks,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 palette banks indexed by panel mode
-0824DF1E,gSceneInputPanelSequences,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 sequence ids indexed by panel mode
 0824E114,gSourceFileEneexC,14,table,high,SceneActorTarget_UpdateTrackedContact.c,"""eneex.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E128,gSourceFileEneactC,34,table,high,SceneActorReaction_RestoreAlternateAfterDelay.c,"""eneact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E15C,gSourceFileBokucomC,B0,table,high,ghoul.c,"""bokucom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (ghoul)"
@@ -144,30 +99,6 @@ addr,name,size,kind,confidence,source,notes
 0824E6B4,gActorMarkerFacingSpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the facing marker sprite (plus facing direction)
 0824E6C4,gActorOverlaySpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: overlay sprite frame
 0824E920,gArmorActorKeyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
-0824EB74,gArmorScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
-0824EB7C,gSceneActorSpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create
-0824EB84,gArmorFacingAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest, one per facing quadrant"
-0824EB94,gArmorWalkAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest walk animations, one per facing quadrant"
-0824EBA4,gArmorRunAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest run animations, one per facing quadrant"
-0824EBB4,gArmorStrafeAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest strafe animations, one per direction"
-0824EBC4,gArmorPositiveTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest positive-turn animations
-0824EBD4,gArmorNegativeTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest negative-turn animations
-0824EBE4,gActorControllerResetMotionAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the reset-motion transition
-0824EBF4,gActorControllerAttackAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the attack-collider update
-0824EC04,gActorControllerAttackWindupColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant (attack windup phase)
-0824EC24,gActorControllerAttackWindupColliderBounds,20,table,high,actor_controller_transitions.c,Four collider bounds vectors per facing quadrant (attack windup phase)
-0824EC44,gActorControllerAttackSwingColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant (attack swing phase)
-0824EC64,gActorControllerAttackSwingColliderBounds,20,table,high,actor_controller_transitions.c,Four collider bounds vectors per facing quadrant (attack swing phase)
-0824EC84,gActorControllerMovingAttackAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the moving attack
-0824EC94,gActorControllerMovingAttackColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant for the moving attack
-0824ECB4,gActorControllerMovingAttackColliderBounds,8,table,high,actor_controller_transitions.c,"Collider bounds vector {150,150,150} for the moving attack"
-0824ECBC,gActorControllerMovingAttackBurstSpread,8,table,low,actor_controller_transitions.c,Vector passed to SceneParticleBurst_CreateWithPause by the moving attack
-0824ECC4,gActorControllerHeavyAttackAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest that starts the heavy attack
-0824ECC8,gActorControllerHeavyAttackFollowAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the second heavy attack phase
-0824ECCC,gActorControllerHeavyAttackColliderOffsets,40,table,high,actor_controller_transitions.c,Eight collider offset vectors indexed by heavy attack frame (a spin)
-0824ED0C,gActorControllerHeavyAttackColliderBounds,40,table,high,actor_controller_transitions.c,Eight collider bounds vectors indexed by heavy attack frame
-0824ED54,gActorControllerFixedTransitionAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the fixed animation transition
-0824ED58,gActorControllerFadeTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, first phase)"
 0824ED68,gActorControllerFadeTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, second phase)"
 0824ED78,gActorControllerSoundedTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, first phase)"
 0824ED88,gActorControllerSoundedTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, second phase)"
@@ -227,11 +158,15 @@ addr,name,size,kind,confidence,source,notes
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
 086032A8,__fdlib_version,4,table,high,disasm,fdlibm library version enum (fdlibm name)
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
-08604A18,gHomingEffectSpawnAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] spawn sequence ids
-08604A30,gHomingEffectImpactAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] impact sequence ids
-08604A54,gHomingEffectHitCallbacks,,table,high,homing_effect.c,Callback per homing effect type run on a hit
-08604A60,gHomingEffectHitSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played on a hit
-08604A6C,gHomingEffectLaunchSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played at launch
-08604A78,gHomingEffectParticleCallbacks,,table,high,homing_effect.c,EffectParticleUpdate [type][particle state]
 08604B3C,gStatusScreenDefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
 08604B90,gImpactParticleTiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
+0824FFDC,gMPlayJumpTableTemplate,90,table,high,pokeemerald m4a_tables.c,"36 MPlayFunc: the command handlers MPlayJumpTableCopy copies to gMPlayJumpTable"
+0825006C,gScaleTable,B4,table,high,pokeemerald m4a_tables.c,"u8: note scale index and octave shift"
+08250120,gFreqTable,30,table,high,pokeemerald m4a_tables.c,"u32: frequency per semitone"
+08250150,gPcmSamplesPerVBlankTable,18,table,high,pokeemerald m4a_tables.c,"u16: PCM samples per vblank by mixing rate"
+08250168,gCgbScaleTable,84,table,high,pokeemerald m4a_tables.c,"u8: CGB note scale"
+082501EC,gCgbFreqTable,18,table,high,pokeemerald m4a_tables.c,"s16: CGB frequency per semitone"
+08250204,gNoiseTable,3C,table,high,pokeemerald m4a_tables.c,"u8: CGB noise channel settings"
+08250240,gCgb3Vol,10,table,high,pokeemerald m4a_tables.c,"u8: CGB channel 3 volume codes"
+08250250,gClockTable,31,table,high,pokeemerald m4a_tables.c,"u8: wait lengths of the MP2K wait commands"
+08250284,gXcmdTable,30,table,high,pokeemerald m4a_tables.c,"12 XcmdFunc: the extended command handlers"

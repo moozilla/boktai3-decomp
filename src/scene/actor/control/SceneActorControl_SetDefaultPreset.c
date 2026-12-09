@@ -1,7 +1,16 @@
 #include "scene/actor/scene_actor_control_motion.h"
-static u8 sSceneActorControlDefaultActions[] = {
-    0x89, 0x31, 8, 8, 0x19, 0x31, 8, 8, 0, 0, 0, 0, 0x25, 0x32, 8, 8, 0x55, 0x33, 8, 8};
+void SceneActorControl_UpdatePersistentPhase(struct ChaseActor *);
+void SceneActorControl_BeginSavedHeadingPhase(struct ChaseActor *);
+void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *);
+void SceneActorControl_TickRandomMotion(struct ChaseActor *);
+static void *sSceneActorControlDefaultActions[] = {
+    SceneActorControl_UpdatePersistentPhase,
+    SceneActorControl_BeginSavedHeadingPhase,
+    NULL,
+    SceneActorControl_UpdateShadowReturnPhase,
+    SceneActorControl_TickRandomMotion,
+};
 void SceneActorControl_SetDefaultPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)sSceneActorControlDefaultActions;
+    actor->base.callbacks284 = sSceneActorControlDefaultActions;
 }

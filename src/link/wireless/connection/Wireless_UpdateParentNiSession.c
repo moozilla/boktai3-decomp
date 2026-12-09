@@ -8,7 +8,6 @@ void RfuManager_SendData(int);
 void Wireless_TryStartParentNiSend(struct Engine *);
 void Wireless_PollParentNiSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
-extern void *gWirelessSessionOperationHandlers[];
 void Wireless_UpdateParentNiSession(struct Engine *argument)
 {
     struct Engine *p = argument;

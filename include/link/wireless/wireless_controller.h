@@ -76,6 +76,9 @@ typedef struct Engine {
     void *gameNameScript;
 } WirelessController;
 
+/* The session operation handlers, indexed by WirelessController.operation. */
+extern void *gWirelessSessionOperationHandlers[];
+
 u32 WirelessController_SetLocalInput(WirelessController *, u32 input);
 
 static inline void WirelessController_SetOperation(WirelessController *controller, u16 operation)

@@ -176,6 +176,5 @@ int hw_mp2k_mix(struct SoundInfo *sound, int16_t *stereo, size_t frames, uint32_
 void hw_m4a_attach(Hw *hw, struct SoundInfo *sound);
 void hw_psg_render(Hw *hw, int16_t *stereo, size_t frames, uint32_t sample_rate, int add);
 void SoundMain(void); /* SDK replacement: sequencer + envelopes + mixer */
-void SoundMainBTM(void);
 
 #endif

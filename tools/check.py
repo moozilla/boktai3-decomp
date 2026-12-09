@@ -92,13 +92,16 @@ def link_object(obj, elf, *, syms=None, address=None, ram=None, rodata_at=None):
             undefined.append(p[1])
         elif len(p) == 3 and p[1] in "Tt" and not p[2].endswith("__addr") and not p[2].startswith("."):
             defined.append((int(p[0], 16), p[2]))
-    if not defined:
+    if not defined and not rodata_at:
         sys.exit("no functions defined in " + obj)
     defined.sort()
     if syms is None:
         syms = elf_symbols()
-    first = defined[0][1]
-    if address is not None:
+    first = defined[0][1] if defined else None
+    if not defined:
+        # A data-only unit (symbols/c_rodata.csv): no code to place.
+        addr = min(rodata_at.values())
+    elif address is not None:
         addr = address
     elif first not in syms:
         m = re.search(r"_([0-9A-F]{8})$", first)
@@ -107,7 +110,8 @@ def link_object(obj, elf, *, syms=None, address=None, ram=None, rodata_at=None):
         addr = int(m.group(1), 16)
     else:
         addr = syms[first][0] & ~1
-    addr -= defined[0][0]
+    if defined:
+        addr -= defined[0][0]
 
     stub = ["\t.syntax unified"]
     missing = []
@@ -367,6 +371,9 @@ def print_verdict(defined, addr, size, matched):
 
 def run(a, src, work):
     obj, addr, defined, mine = linked_bytes(src, work)
+    if not defined:
+        print(f"{src}: data only (no functions)")
+        sys.exit(0 if rodata_verdict(src, work) else 1)
     rom = load_rom(verify=False)
     if a.nonmatching and a.target_size is None:
         a.target_size = draft_extent(src, defined)

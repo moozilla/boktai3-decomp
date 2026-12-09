@@ -7,7 +7,6 @@ void RfuManager_Update(int);
 void WirelessController_UpdatePeerRosterSend(struct Engine *);
 void WirelessController_PollPeerRosterSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
-extern void *gWirelessSessionOperationHandlers[];
 int Wireless_UpdateInactiveConnectionSession(struct Engine *p)
 {
     if (p->managerReady) {

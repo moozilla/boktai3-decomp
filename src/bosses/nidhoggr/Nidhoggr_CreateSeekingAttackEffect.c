@@ -2,8 +2,17 @@
 #include "player/player_slot_status.h"
 #include "engine/engine_pause.h"
 
-extern const struct ContactPosition gNidhoggrSeekingAttackColliderBounds, gNidhoggrSeekingBodyColliderBounds;
+extern const struct ContactPosition gNidhoggrSeekingAttackColliderBounds,
+    gNidhoggrSeekingBodyColliderBounds;
+/* The reader sees these through non-const declarations, as in the ROM: with const ones
+ * agbcc reuses the loaded words across its calls. The const definitions after it draw
+ * agbcc's "const declaration follows non-const" warning; a conforming compiler rejects
+ * the pair, so UBFIX declares them const. */
+#ifdef UBFIX
+extern const struct ContactPosition gNidhoggrSeekingColliderOffset;
+#else
 extern struct ContactPosition gNidhoggrSeekingColliderOffset;
+#endif
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateSeekingAttackEffect(void *);
@@ -68,3 +77,8 @@ void Nidhoggr_CreateSeekingAttackEffect(struct NidhoggrEffectPool *pool,
     ScaledShadow_InitializeDefaultSmall(effect->shadow, position);
     Sound_PlaySongChecked(0x1b9);
 }
+
+/* Defined after their reader (see the declarations above). */
+const struct ContactPosition gNidhoggrSeekingBodyColliderBounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrSeekingAttackColliderBounds = {48, 128, 48};
+const struct ContactPosition gNidhoggrSeekingColliderOffset = {0, -128, 0};
