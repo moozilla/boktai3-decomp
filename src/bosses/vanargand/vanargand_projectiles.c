@@ -16,9 +16,11 @@ VanargandProjectilePool_FindFreeSlot(struct VanargandProjectilePool *pool, s32 *
 void VanargandProjectile_OnContact(struct ContactCollider *actor, void *context,
                                    struct VanargandProjectile *reaction)
 {
+    u32 one;
     reaction->direction = actor->direction;
     Collision_CalculateDamageResponse(actor, context);
-    if (actor->statRewardFlags & 1) {
+    one = 1;
+    if (actor->statRewardFlags & one) {
         Sound_PlaySong(0x592);
         reaction->state = 1;
         reaction->entered = 1;
