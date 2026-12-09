@@ -322,3 +322,4 @@ start,end,unit
 08613F50,08613F54,src/bosses/ratatosk/Ratatosk_UpdateScriptedMode.c
 08613F54,08613F60,src/bosses/ratatosk/Ratatosk_UpdateBehavior.c
 08613F60,08613F6C,src/bosses/ratatosk/SceneParticles_SpawnAtPosition.c
+08614019,0861404C,src/ui/books/forging_book/ForgingBook_InitializeFromScript.c
