@@ -6,11 +6,8 @@ extern struct GameState *gGameState;
 
 /* tentative: 4-state charge attack with fade, collider arm and camera shake */
 
-extern u32 gActorControllerChargeAttackAnimations[];
-extern u32 gActorControllerChargeAttackFollowAnimations[];
 extern const struct ContactPosition gActorControllerChargeAttackColliderOffset;
 extern const struct ContactPosition gActorControllerChargeAttackColliderBounds;
-extern u32 gActorControllerChargeAttackEndAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
 void Armor_StartFastWhiteFade(void *);

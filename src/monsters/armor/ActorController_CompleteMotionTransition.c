@@ -1,7 +1,6 @@
 // Names describe observed behavior; the action interpretation is tentative.
 #include "monsters/armor/scene_combat_colliders.h"
 
-extern u32 gActorControllerStopAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void ActorPalette_DisableCallbacks(u8 *);
 

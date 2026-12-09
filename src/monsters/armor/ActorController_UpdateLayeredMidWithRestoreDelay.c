@@ -1,5 +1,4 @@
 #include "monsters/armor/scene_combat_colliders.h"
-extern const u32 gActorControllerLayeredMidRestoreAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Armor_StartPaletteRestoreDelay(void *);
 void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *actor)

@@ -2,7 +2,6 @@
 
 /* tentative: 4-state armor defeat sequence with particle bursts */
 
-extern const u32 gArmorDefeatAnimations[];
 void Sound_PlaySongChecked(u32);
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Armor_SpawnRandomDirectionalParticle(u8 *);

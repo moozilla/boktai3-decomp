@@ -1,5 +1,4 @@
 #include "monsters/armor/scene_combat_colliders.h"
-extern const u32 gActorControllerLayeredEndAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void ActorController_UpdateLayeredEnd(struct SceneCombatActor *actor)
 {

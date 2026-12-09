@@ -3,7 +3,6 @@
 
 /* tentative: faces a direction, sets a fixed-speed motion vector, nudges toward the cell centre and spawns a particle burst */
 
-extern u32 gArmorActorFixedSpeedMotionAnimations[];
 extern const struct ContactPosition gArmorActorFixedSpeedMotionBurstSpread;
 
 void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)

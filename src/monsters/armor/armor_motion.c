@@ -18,12 +18,6 @@ struct ArmorActor {
     u8 variant;
 };
 
-struct ArmorAnimationRequest {
-    u16 index;
-    u8 flag;
-    u8 mode;
-};
-
 extern const u8 gArmorActorKindKeyframeVariant[];
 
 extern const u16 gArmorActorKeyframes[][2][36];

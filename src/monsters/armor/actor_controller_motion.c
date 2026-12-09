@@ -1,7 +1,5 @@
 #include "monsters/armor/actor_controller.h"
 
-extern u32 gActorControllerRetreatAnimations[];
-
 u32 ActorController_SetAnimation(struct SceneCombatActor *, const void *, u32);
 
 void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
@@ -25,8 +23,6 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
             break;
     }
 }
-
-extern u32 gActorControllerTimedMotionAnimations[];
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {

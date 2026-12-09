@@ -1,5 +1,4 @@
 #include "monsters/armor/scene_combat_actor.h"
-extern const u32 gActorControllerBounceAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void SceneCombatActor_SpawnBouncingParticle(void *);
 void ActorController_UpdateBounceParticle(struct SceneCombatActor *actor)

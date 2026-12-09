@@ -1,5 +1,4 @@
 #include "monsters/armor/scene_combat_colliders.h"
-extern const u32 gActorControllerLayeredMidAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32);
 void ActorController_UpdateLayeredMid(struct SceneCombatActor *actor)

@@ -16,8 +16,6 @@ void ActorController_UpdateNegativeTurnSpeed32(struct SceneCombatActor *actor)
     Armor_UpdateNegativeTurn(actor, 0x20);
 }
 
-extern const u32 gActorControllerResetMotionAnimations[];
-
 /* Tentative reset-motion transition; the optional argument sets speed to 120. */
 
 void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor, s32 setSpeed)
@@ -52,8 +50,6 @@ void ActorController_UpdateFastMotionReset(struct SceneCombatActor *actor)
 {
     ActorController_UpdateResetMotionTransition(actor, 1);
 }
-
-extern const u32 gActorControllerAttackAnimations[];
 
 extern const struct ContactPosition gActorControllerAttackWindupColliderOffsets[], gActorControllerAttackWindupColliderBounds[], gActorControllerAttackSwingColliderOffsets[],
     gActorControllerAttackSwingColliderBounds[];
@@ -118,8 +114,6 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
         }
     }
 }
-
-extern const u32 gActorControllerMovingAttackAnimations[];
 
 extern const struct ContactPosition gActorControllerMovingAttackColliderBounds, gActorControllerMovingAttackColliderOffsets[];
 
@@ -225,8 +219,6 @@ void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
     actor->flags &= ~0x20;
 }
 
-extern const u32 gActorControllerHeavyAttackAnimation[], gActorControllerHeavyAttackFollowAnimation[];
-
 extern const struct ContactPosition gActorControllerHeavyAttackColliderBounds[], gActorControllerHeavyAttackColliderOffsets[];
 
 extern const u8 gActorControllerHeavyAttackColliderDirections[];
@@ -253,7 +245,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, gActorControllerHeavyAttackAnimation);
+            Armor_SetAnimationFromStart(actor, &gActorControllerHeavyAttackAnimation);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
@@ -267,7 +259,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
         case 1:
             if (actor->animationComplete) {
                 struct ContactCollider *collider;
-                Armor_SetAnimationFromStart(actor, gActorControllerHeavyAttackFollowAnimation);
+                Armor_SetAnimationFromStart(actor, &gActorControllerHeavyAttackFollowAnimation);
                 actor->actionPhase++;
                 actor->actionReady = 1;
                 ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
@@ -310,15 +302,13 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
     }
 }
 
-extern const u32 gActorControllerFixedTransitionAnimation[];
-
 void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *actor)
 {
     struct ActorControllerMotion *render;
     u32 one;
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, gActorControllerFixedTransitionAnimation);
+            Armor_SetAnimationFromStart(actor, &gActorControllerFixedTransitionAnimation);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
@@ -336,10 +326,6 @@ void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *act
             break;
     }
 }
-
-extern u32 gActorControllerFadeTransitionAnimations[];
-
-extern u32 gActorControllerFadeTransitionFollowAnimations[];
 
 void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -371,10 +357,6 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
     }
 }
 
-extern u32 gActorControllerSoundedTransitionAnimations[];
-
-extern u32 gActorControllerSoundedTransitionFollowAnimations[];
-
 void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
@@ -398,8 +380,6 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
     }
 }
 
-extern u32 gActorControllerPaletteTransitionAnimations[];
-
 void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
@@ -420,10 +400,6 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             break;
     }
 }
-
-extern const u32 gActorControllerLayeredTransitionAnimations[];
-
-extern const u32 gActorControllerLayeredTransitionFollowAnimations[];
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -451,8 +427,6 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
             break;
     }
 }
-
-extern const u32 gDirectionalActorSequenceAnimations[];
 
 void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
 {

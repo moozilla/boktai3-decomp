@@ -5,8 +5,6 @@ extern struct GameState *gGameState;
 
 /* tentative: 4-state break-apart sequence with particles and camera shake */
 
-extern u32 gActorControllerBreakApartAnimations[];
-extern u32 gActorControllerBreakApartFollowAnimations[];
 extern struct ContactPosition gActorControllerBreakApartColliderOffset;
 extern struct ContactPosition gActorControllerBreakApartColliderBounds;
 

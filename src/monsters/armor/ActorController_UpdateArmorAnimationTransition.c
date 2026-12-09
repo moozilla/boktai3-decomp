@@ -2,7 +2,6 @@
 
 /* tentative: state machine on 0xB40 starting armor animation, playing songs by armor type */
 
-extern u32 gActorControllerArmorTransitionAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
 void Armor_InitPaletteBanks(void *p);
