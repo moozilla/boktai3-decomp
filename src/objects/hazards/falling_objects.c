@@ -445,6 +445,17 @@ void FallingObject_UpdateFinish(struct FallingObject *object)
         object->remove = 1;
     }
 }
+static FallingObjectState sFallingObjectStateCallbacks[][4] = {
+    {FallingObject_UpdateFalling, FallingObject_UpdateLanding, FallingObject_UpdateWaiting,
+     FallingObject_UpdateFinish},
+    {FallingObject_UpdateFalling, FallingObject_UpdateShatter, FallingObject_UpdateShatter,
+     FallingObject_UpdateShatter},
+    {FallingObject_UpdateFalling, FallingObject_UpdateBounceAway, FallingObject_UpdateBounceAway,
+     FallingObject_UpdateBounceAway},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL}};
 
 s32 FallingObjectManager_Update(struct FallingObjectManager *manager)
 {
@@ -459,7 +470,7 @@ s32 FallingObjectManager_Update(struct FallingObjectManager *manager)
             p->animationDone =
                 PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&p->sprite, &p->anim);
         p->sprite.position = p->position;
-        gFallingObjectStateCallbacks[p->type][p->state](p);
+        sFallingObjectStateCallbacks[p->type][p->state](p);
     }
     return 0;
 }

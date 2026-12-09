@@ -497,7 +497,6 @@ addr,name,size,kind,confidence,source,notes
 08604A60,gHomingEffectHitSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played on a hit
 08604A6C,gHomingEffectLaunchSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played at launch
 08604A78,gHomingEffectParticleCallbacks,,table,high,homing_effect.c,EffectParticleUpdate [type][particle state]
-08604ACC,gFallingObjectStateCallbacks,,table,high,falling_objects.c,FallingObjectState [type][state]
 08604B3C,gStatusScreenDefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
 08604B48,gBatFlockPieceStateCallbacks,,table,high,bat_flock.c,Callbacks indexed by bat flock piece state
 08604B6C,gAnimatedHazardStateCallbacks,,table,high,animated_hazard.c,Callbacks indexed by animated hazard state

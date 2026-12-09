@@ -86,7 +86,6 @@ static inline void FallingObject_SetState(struct FallingObject *object, u32 stat
 enum { FALLING_BREAKABLE_ATTACK_FLAGS = 0x200004 };
 
 typedef void (*FallingObjectState)(struct FallingObject *);
-extern FallingObjectState gFallingObjectStateCallbacks[][4]; // [type][state]
 
 void FallingObject_ClearEffect(void *object); // release the attached effect
 u32 FallingObject_Destroy(struct FallingObject *object);
