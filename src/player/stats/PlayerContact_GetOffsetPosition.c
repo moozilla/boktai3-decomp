@@ -27,6 +27,7 @@ void PlayerContact_GetOffsetPosition(s32 slot, struct SceneVec *out)
     angle = ((p->facing + 5) & 7) * 32;
     x = gSineTable[(angle + 64) & 255];
     z = gSineTable[angle & 255];
+    // concession-ok(duplicate-branches): the ROM at 08159308 tests the side byte and keeps both arms (08159312 and 08159342) instruction for instruction, so the original had separate per-side offsets that compute the same
     if (p->side) {
         pos.x += Scale(x);
         pos.z += Scale(z);

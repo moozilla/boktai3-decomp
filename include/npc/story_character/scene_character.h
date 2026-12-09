@@ -53,4 +53,24 @@ struct SceneNpc {
 
 typedef char SceneNpcScriptViewSizeCheck[sizeof(struct SceneNpc) == 0x2E8 ? 1 : -1];
 
+/* Select a command state: restart the stage and the command timer and mark the command entered. */
+static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
+{
+    npc->stage = 0;
+    npc->stageEntered = 0;
+    npc->state = state;
+    npc->timer = 0;
+    npc->commandEntered = 1;
+}
+
+/* Install the per-frame state callback and restart its animation sequence. */
+static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
+{
+    npc->prevState = state;
+    npc->stateCallback = update;
+    npc->stateFrame = 0;
+    npc->animationEntered = 1;
+    npc->animationPhase = 0;
+}
+
 #endif

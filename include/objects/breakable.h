@@ -50,10 +50,10 @@ struct PooledInteractableManager {
 
 /* 0x02000034 */
 extern struct PooledInteractableManager *gPooledInteractableManager;
-extern u16 LightFixture_Resources[];
-extern u16 LightFixture_Keyframes[][2];
-extern u16 LightFixture_PaletteBanks[];
-extern void (*LightFixture_StateCallbacks[])(struct PooledInteractableManager *, struct PooledInteractable *);
+extern u16 gLightFixtureResources[];
+extern u16 gLightFixtureKeyframes[][2];
+extern u16 gLightFixturePaletteBanks[];
+extern void (*gLightFixtureStateCallbacks[])(struct PooledInteractableManager *, struct PooledInteractable *);
 
 static inline u8 sameRegion(s32 region)
 {

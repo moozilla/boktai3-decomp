@@ -20,29 +20,25 @@ void Sound_PlaySong(u32);
 void PauseInventory_UpdateItemDiscardSelection(struct SceneHudState *p)
 {
     u8 *input = p->actionInput;
-    u32 keys;
-    u32 two;
     if (SceneInput_NavigateGridKeys(input, 0xF0)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowEquipmentDetails(p);
         MenuDisplay_UpdateActionPrompt(p, 2);
     }
-    keys = gPadState[1];
-    if (keys & 1) {
-        s32 assigned;
+    if (gPadState[1] & 1) {
         Hud_SaveGridSelection(input);
         if (Inventory_GetEquipmentId(p->actionSelection) == 0xFF ||
             !Inventory_CanAssignEquipment(p->actionSelection) ||
-            (assigned = Inventory_IsEquipmentAssigned(p->actionSelection)) != 0) {
+            Inventory_IsEquipmentAssigned(p->actionSelection)) {
             Sound_PlaySong(0x192);
         } else {
             PauseMenu_AddSpriteFlags(p, 0x3B, 1);
             PauseMenu_OpenPrompt(p->optionUpperEScript, 2, 1);
             PauseMenu_SetConfirmationIndicator(p, 0);
-            MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, assigned);
+            MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             Hud_SetInteractionCallback(p, MotionSequence_ResolveAlternateSelection, 1);
         }
-    } else if ((two = 2, two &= keys)) {
+    } else if (gPadState[1] & 2) {
         SceneHud_BeginEquipmentSelection(p);
         Sound_PlaySong(0xDE);
     }

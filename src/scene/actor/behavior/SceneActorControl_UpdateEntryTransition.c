@@ -17,7 +17,7 @@ void SceneActorControl_UpdateEntryTransition(struct ChaseActor *actor)
                 SceneActorBehavior_WriteSelector(12, &actor->base.behavior2AA);
                 actor->base.counter2AC = 0;
                 actor->base.field2B1 = 1;
-                SceneActorControl_Begin(actor, group->gate.control, 26, 0);
+                SceneActorControl_Begin(actor, group->gate.control, 26);
             } else {
                 ++actor->base.counter2AC;
             }

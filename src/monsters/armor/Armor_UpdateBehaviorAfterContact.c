@@ -229,6 +229,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 p->acc = 0;
                 p->timer = 0;
                 p->h1126 = 0;
+                // concession-ok(duplicate-branches): the ROM at 0818B780 still tests keys bit 0 and stores 2 in each arm, so the original had separate held/released arms (as in case 4) whose values coincide
             } else if (p->keys & 1) {
                 p->state = 2;
             } else {

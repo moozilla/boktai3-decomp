@@ -11,8 +11,8 @@
 struct ReactionIds {
     u32 ids[2];
 };
-extern const struct ReactionIds Hresvelgr_AdjacentBurstSequences;
-extern const struct ReactionIds Hresvelgr_AdjacentRandomBurstAngles;
+extern const struct ReactionIds gHresvelgrAdjacentBurstSequences;
+extern const struct ReactionIds gHresvelgrAdjacentRandomBurstAngles;
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 void DirectionBurst_Emit(const void *, u32, u32, u32);
@@ -31,8 +31,8 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
     struct SceneVec pos;
     struct HresvelgrTravelActor *self;
     u8 side;
-    ids = Hresvelgr_AdjacentBurstSequences;
-    angles = Hresvelgr_AdjacentRandomBurstAngles;
+    ids = gHresvelgrAdjacentBurstSequences;
+    angles = gHresvelgrAdjacentRandomBurstAngles;
     self = actor;
     if (actor->changed) {
         actor->changed = 0;

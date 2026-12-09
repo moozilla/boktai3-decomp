@@ -8702,6 +8702,15 @@ def is_snippet(base_lines, text, func, canonical_names=None):
     return bool(re.search(r"^#include", base, re.M)) and not re.search(r"^#include", text, re.M)
 
 
+def try_row(mark, counts, name, change):
+    """One `try` result row. Rows are sorted best first, so the variant is named at the front (its
+    file's base name, or the knob): with the full path only at the end of a long line, a reader who
+    cut the line short took the first row for the first variant given and landed the wrong one."""
+    short = name if change == "knob" else os.path.basename(name)
+    tail = "" if change == "knob" else f"  [{change}]  {name}"
+    return f"  {mark:6} {short:18} {counts:44}{tail}".rstrip()
+
+
 def cmd_try(src, func, variants, env):
     """Score each variant (a whole-file .c, or one KNOB=V) through the fork server, best first."""
     import progress
@@ -8782,7 +8791,7 @@ def cmd_try(src, func, variants, env):
             counts = f"{counts}, shape {info.get('shape', '?')}"
         else:
             counts = f"{counts} {func}"  # a MATCH row names what matched, even when the header is cut off
-        print(f"  {mark:6} {counts:44} {name}" + ("" if change == "knob" else f"  [{change}]"))
+        print(try_row(mark, counts, name, change))
     best = rows[0] if rows else None
     if any(r[0] and base_total and (total(r[4]) or base_total) < base_total and key(r[0], r[4]) >= base_k
            for r in rows if r[0] is not None):

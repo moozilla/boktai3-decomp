@@ -37,7 +37,7 @@ struct LinkedWidgetSet *FloatingEffectManager_GetOrCreate(void);
 s32 FloatingItemEffect_Spawn(s32, s32, s32, s32, struct ContactPosition *, struct ContactPosition *,
                              s32, u32);
 void ScanlineWave_Reset(void);
-extern void (*FloatingEffect_StateCallbacks[])(struct LinkedWidgetSet *, struct FloatingEffect *, s32);
+extern void (*gFloatingEffectStateCallbacks[])(struct LinkedWidgetSet *, struct FloatingEffect *, s32);
 u32 Selection_GetDisplayFrame(u32);
 s32 Inventory_IsKeyItemId(u32);
 s32 AnimSprite_InitLinked(void *, void *, u16, u32, u8, u8, u8, const void *);

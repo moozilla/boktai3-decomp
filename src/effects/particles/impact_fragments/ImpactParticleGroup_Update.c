@@ -2,7 +2,7 @@
 #include "effects/particles/particle_group.h"
 #include "engine/engine.h"
 
-extern u32 ImpactParticle_Tiles[];
+extern u32 gImpactParticleTiles[];
 void ImpactParticleGroup_Update(struct ParticleGroupManager *manager, struct ParticleGroup *group)
 {
     s32 alive = 0;
@@ -25,7 +25,7 @@ void ImpactParticleGroup_Update(struct ParticleGroupManager *manager, struct Par
             particle->height += particle->velocity.y;
             particle->velocity.y--;
             particle->position.y = particle->height;
-            particle->tile = graphics->tileBase + ImpactParticle_Tiles[group->type];
+            particle->tile = graphics->tileBase + gImpactParticleTiles[group->type];
             particle->priority = group->priority;
             if (particle->timer++ >= particle->lifetime) {
                 particle->active = 0;

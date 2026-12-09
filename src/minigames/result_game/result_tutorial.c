@@ -167,22 +167,22 @@ int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial)
     return 0;
 }
 
-extern int ResultGame_PlayerVelocityByLevel[];
+extern int gResultGamePlayerVelocityByLevel[];
 
-extern u8 ResultGame_AccelerationDelayByLevel[], ResultGame_DecelerationByLevel[];
+extern u8 gResultGameAccelerationDelayByLevel[], gResultGameDecelerationByLevel[];
 
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
 {
     if (input) {
-        tutorial->playerVelocity = ResultGame_PlayerVelocityByLevel[4];
+        tutorial->playerVelocity = gResultGamePlayerVelocityByLevel[4];
     } else if (tutorial->playerVelocity > 0) {
         tutorial->playerVelocity = 0;
         tutorial->accelerationDelay = 0;
-    } else if (tutorial->accelerationDelay < ResultGame_AccelerationDelayByLevel[4]) {
+    } else if (tutorial->accelerationDelay < gResultGameAccelerationDelayByLevel[4]) {
         tutorial->playerVelocity = 0;
         ++tutorial->accelerationDelay;
     } else {
-        tutorial->playerVelocity -= ResultGame_DecelerationByLevel[4];
+        tutorial->playerVelocity -= gResultGameDecelerationByLevel[4];
         if (tutorial->playerVelocity < -22)
             tutorial->playerVelocity = -22;
     }
@@ -259,11 +259,11 @@ int ResultTutorial_LowerMarker(struct ResultMenu *tutorial)
     return 0;
 }
 
-extern u8 ResultGame_TargetSpeedByDifficulty[];
+extern u8 gResultGameTargetSpeedByDifficulty[];
 
 int ResultTutorial_DemonstrateTracking(struct ResultMenu *tutorial)
 {
-    int speed = ResultGame_TargetSpeedByDifficulty[tutorial->difficulty];
+    int speed = gResultGameTargetSpeedByDifficulty[tutorial->difficulty];
     switch (tutorial->phase) {
         case 0:
             ++tutorial->phase;
@@ -398,9 +398,9 @@ void ResultTutorial_Press(struct ResultMenu *tutorial, int pressed)
     }
 }
 
-extern int ResultGame_PressStepByLevel[];
+extern int gResultGamePressStepByLevel[];
 
-extern u8 ResultGame_TargetWidthByDifficulty[];
+extern u8 gResultGameTargetWidthByDifficulty[];
 
 int ResultTutorial_DemonstrateEarlyPress(struct ResultMenu *tutorial)
 {
@@ -422,8 +422,8 @@ int ResultTutorial_DemonstrateEarlyPress(struct ResultMenu *tutorial)
             break;
         case 2: {
             int width;
-            tutorial->playerPosition -= ResultGame_PressStepByLevel[4];
-            width = ResultGame_TargetWidthByDifficulty[tutorial->difficulty] << 5;
+            tutorial->playerPosition -= gResultGamePressStepByLevel[4];
+            width = gResultGameTargetWidthByDifficulty[tutorial->difficulty] << 5;
             if (tutorial->playerPosition - tutorial->targetPosition < width + 512)
                 ResultTutorial_Press(tutorial, 1);
             if (tutorial->playerPosition <= 0) {
@@ -456,8 +456,8 @@ int ResultTutorial_DemonstrateLatePress(struct ResultMenu *tutorial)
             break;
         case 2: {
             int width;
-            tutorial->playerPosition -= ResultGame_PressStepByLevel[4];
-            width = ResultGame_TargetWidthByDifficulty[tutorial->difficulty] << 5;
+            tutorial->playerPosition -= gResultGamePressStepByLevel[4];
+            width = gResultGameTargetWidthByDifficulty[tutorial->difficulty] << 5;
             if (tutorial->playerPosition - tutorial->targetPosition < width - 256)
                 ResultTutorial_Press(tutorial, 1);
             if (tutorial->playerPosition <= 0) {
@@ -491,7 +491,7 @@ int ResultTutorial_DemonstrateAccuratePress(struct ResultMenu *tutorial)
             break;
 
         case 2:
-            tutorial->playerPosition -= ResultGame_PressStepByLevel[4];
+            tutorial->playerPosition -= gResultGamePressStepByLevel[4];
             if (tutorial->playerPosition - tutorial->targetPosition <= 95)
                 ResultTutorial_Press(tutorial, 1);
             if (tutorial->playerPosition <= 0) {
@@ -675,15 +675,15 @@ void ResultTutorial_Open(struct ResultMenu *tutorial)
     }
 }
 
-extern struct ResultTutorialStep ResultTutorial_Steps[];
+extern struct ResultTutorialStep gResultTutorialSteps[];
 
 void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
 {
     int index = tutorial->step >> 2;
     switch (tutorial->step & 3) {
         case 0:
-            if (ResultTutorial_Steps[index].prompt >= 0) {
-                tutorial->prompt = ResultTutorial_Steps[index].prompt;
+            if (gResultTutorialSteps[index].prompt >= 0) {
+                tutorial->prompt = gResultTutorialSteps[index].prompt;
                 if (ResultTutorial_ShowPrompt(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
@@ -693,7 +693,7 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 1:
-            if (ResultTutorial_Steps[index].wait) {
+            if (gResultTutorialSteps[index].wait) {
                 if (gPadState[1] & 1) {
                     ++tutorial->step;
                     Sound_PlaySong(0x107);
@@ -703,7 +703,7 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 2:
-            if (ResultTutorial_Steps[index].hide) {
+            if (gResultTutorialSteps[index].hide) {
                 if (ResultTutorial_HidePrompt(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
@@ -713,8 +713,8 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 3:
-            if (ResultTutorial_Steps[index].run) {
-                if (ResultTutorial_Steps[index].run(tutorial)) {
+            if (gResultTutorialSteps[index].run) {
+                if (gResultTutorialSteps[index].run(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
                     Sound_StopSong(0x3ed);

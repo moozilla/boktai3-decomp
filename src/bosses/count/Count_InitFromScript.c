@@ -2,12 +2,13 @@
 #include "player/player.h"
 #include "engine/video/render.h"
 #include "scene/collision/contact_sample_vector_layout.h"
+#include "scene/collision/contact_position.h"
 // Initializer called by Count_Create: reads Count script keywords, sets health, tuning, palettes, shadow, background flash, bats, contact pool and camer
 
 /* confidence=low: Initialize the Count actor from script options and create its visual and contact objects. */
 
 extern void *gGameState;
-static const u8 sCountBodyPositionOffset[] = {0x0, 0x0, 0xC0, 0x2, 0x0, 0x0, 0x0, 0x0};
+static const struct ContactPosition sBodyPositionOffset = {0, 0x2C0, 0};
 void *ScriptProc_Start(u32, u32);
 void ResourceHeader_Relocate(void *, void *);
 u32 Script_SeekToKeyword(u32);
@@ -288,7 +289,7 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
     }
 
     SceneActors_Initialize(base, id, actorType, &pos, facing);
-    SceneBody_SetPositionOffset(base->sprite, sCountBodyPositionOffset);
+    SceneBody_SetPositionOffset(base->sprite, &sBodyPositionOffset);
     AnimSprite_InitLinked(s->base.animation, &s->base.resource, 0, 0, 2, 0, 60, &pos);
 
     SceneActors_StartUnmirroredAnimation(base, s->base.animation, &s->base.resource, 5, 1, 0);

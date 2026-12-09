@@ -31,11 +31,11 @@ struct Engine {
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
+static inline void setOperation(struct Engine *p, u16 op)
 {
-    p->flag = zero;
+    p->flag = 0;
     p->operation = op;
-    p->ticks = zero;
+    p->ticks = 0;
     p->pending = 1;
 }
 int WirelessController_ConsumePeerRefreshRequest(struct Engine *);
@@ -72,7 +72,7 @@ int Wireless_UpdatePeerHandshake(struct Engine *p)
     }
     if (p->bits && !(p->mask & 0x168) && p->bits == gRfuLinkStatus->connSlotFlag &&
         WirelessController_ConsumeAdvanceRequest(p)) {
-        setOperation(p, WIRELESS_OP_WAIT_PARENT_TRANSFER, 0);
+        setOperation(p, WIRELESS_OP_WAIT_PARENT_TRANSFER);
         return 0;
     }
 }

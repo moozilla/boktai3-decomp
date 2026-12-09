@@ -4,7 +4,7 @@
 struct RatatoskPlayerOffsets {
     struct SceneVec points[4];
 };
-extern const struct RatatoskPlayerOffsets Ratatosk_PlayerOffsets;
+extern const struct RatatoskPlayerOffsets gRatatoskPlayerOffsets;
 struct SceneVec *Player_GetEffectivePosition(s32);
 struct SceneVec *Ratatosk_GetPosition(void);
 
@@ -19,7 +19,7 @@ static inline void AddPosition(struct SceneVec *out, const struct SceneVec *a,
 void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *unused, struct SceneVec *out)
 {
     s32 selected = -1;
-    struct RatatoskPlayerOffsets offsets = Ratatosk_PlayerOffsets;
+    struct RatatoskPlayerOffsets offsets = gRatatoskPlayerOffsets;
     struct SceneVec candidate;
     struct SceneVec result;
     s32 maximum = 0;

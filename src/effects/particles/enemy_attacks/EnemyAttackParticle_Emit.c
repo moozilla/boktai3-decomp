@@ -52,6 +52,7 @@ s32 EnemyAttackParticle_Emit(struct EnemyParticleParams *params, struct ContactP
         if (particle->params.mode == 0) {
             Anim_SetSequence(&particle->animation, (void *)particle->scriptProc,
                              (u16)particle->params.sequence, 0, 0);
+            // concession-ok(duplicate-branches): the ROM at 0820D7BC tests mode 4 and keeps two copies of the four-direction Anim_SetSequence call; the original had a separate arm for mode 4 whose facing coincides with the default's
         } else if (particle->params.mode == 4) {
             u32 direction = (((u16)particle->params.angle + 0x60) >> 6) & 3;
 

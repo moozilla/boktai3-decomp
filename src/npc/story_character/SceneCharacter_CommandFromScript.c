@@ -49,8 +49,6 @@ s32 SceneCharacter_CommandFromScript(void)
     s32 tag = 0;
     s32 sound = 0x34;
     struct SceneNpc *npc;
-    u8 mode;
-    void (*updates[2])(void);
     struct SceneActorBody *body;
     s32 speed;
     if (!gSceneActorListManager ||
@@ -80,80 +78,30 @@ s32 SceneCharacter_CommandFromScript(void)
         body->positionOffset.z = 0;
     }
     switch (Script_GetKeywordValue('i', 0)) {
-        case 0: {
-            u8 one = 1;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = one;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updates[1] = Actor_OnIdleUpdate;
-            npc->prevState = 2;
-            npc->stateCallback = updates[1];
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-        }
-            npc->animationPhase = 0;
+        case 0:
+            SceneNpc_SetCommandState(npc, 1);
+            SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             break;
         case 1:
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = 0;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updates[1] = Actor_OnHiddenIdleUpdate;
-            npc->prevState = 1;
-            npc->stateCallback = updates[1];
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            SceneNpc_SetCommandState(npc, 0);
+            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
             DisplayAnimation_SetFlags(&npc->display.kind, 1);
             Actor_DisableShadow(npc);
             break;
-        case 2: {
-            void (*fn)(void);
+        case 2:
             npc->controlled = 1;
             if (npc->routeId >= 0) {
-                mode = SceneCharacter_GetPathNodeState(npc);
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                fn = Actor_OnIdleUpdate;
-                npc->prevState = 2;
-                npc->stateCallback = fn;
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, SceneCharacter_GetPathNodeState(npc));
+                SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             } else {
-                mode = 6;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = 6;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                fn = Actor_OnConfiguredAnimationUpdate;
-                npc->prevState = 7;
-                npc->stateCallback = fn;
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 6);
+                SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             }
-        }
+            /* No break: the original falls into case 4, which overwrites the state just
+             * chosen (see docs/BUGS.md; SceneCharacter_PlaceFromScript breaks here). */
         case 4:
-            mode = 6;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = 6;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updates[0] = Actor_OnConfiguredAnimationUpdate;
-            npc->prevState = 7;
-            npc->stateCallback = updates[0];
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            SceneNpc_SetCommandState(npc, 6);
+            SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
         case 6:
             if (npc->kind == 0x1D) {
@@ -166,46 +114,16 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.y = speed;
                     body->positionOffset.z = 0;
                 }
-                mode = 0x62;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[1] = StoryCharacter_UpdateTargetTurn;
-                npc->prevState = 0x5E;
-                npc->stateCallback = updates[1];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 0x62);
+                SceneNpc_EnterUpdate(npc, StoryCharacter_UpdateTargetTurn, 0x5E);
             } else {
-                mode = 6;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[0] = Actor_OnConfiguredAnimationUpdate;
-                npc->prevState = 7;
-                npc->stateCallback = updates[0];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 6);
+                SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             }
             break;
         case 5:
-            mode = 0x12;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = mode;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updates[0] = StoryCharacter_SimpleStep;
-            npc->prevState = 0xF;
-            npc->stateCallback = updates[0];
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            SceneNpc_SetCommandState(npc, 0x12);
+            SceneNpc_EnterUpdate(npc, StoryCharacter_SimpleStep, 0xF);
             break;
         case 7:
             if (npc->kind == 0x1D) {
@@ -218,60 +136,20 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.y = speed;
                     body->positionOffset.z = 0;
                 }
-                mode = 0x61;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[1] = StoryCharacter_StartAnimStep;
-                npc->prevState = 0x5D;
-                npc->stateCallback = updates[1];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 0x61);
+                SceneNpc_EnterUpdate(npc, StoryCharacter_StartAnimStep, 0x5D);
             } else {
-                mode = 0x12;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[0] = StoryCharacter_SimpleStep;
-                npc->prevState = 0xF;
-                npc->stateCallback = updates[0];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 0x12);
+                SceneNpc_EnterUpdate(npc, StoryCharacter_SimpleStep, 0xF);
             }
             break;
         case 8:
             if (npc->kind == 5) {
-                mode = 0x2A;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[0] = StoryCharacter_StartKind5Animation9AndAttach;
-                npc->prevState = 0x28;
-                npc->stateCallback = updates[0];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 0x2A);
+                SceneNpc_EnterUpdate(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
             } else if (npc->kind == 0x1B) {
-                mode = 0x4E;
-                npc->stage = 0;
-                npc->stageEntered = 0;
-                npc->state = mode;
-                npc->timer = 0;
-                npc->commandEntered = 1;
-                updates[0] = StoryCharacter_StartAndMaybeFinishAnim;
-                npc->prevState = 0x4A;
-                npc->stateCallback = updates[0];
-                npc->stateFrame = 0;
-                npc->animationEntered = 1;
-                npc->animationPhase = 0;
+                SceneNpc_SetCommandState(npc, 0x4E);
+                SceneNpc_EnterUpdate(npc, StoryCharacter_StartAndMaybeFinishAnim, 0x4A);
             }
             break;
     }

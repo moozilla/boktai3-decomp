@@ -3,10 +3,10 @@
 
 extern void (*const gPlayStatsScreenHandlers[])(struct PlayStatsScreen *);
 
-extern const u8 PlayStats_LabelPlayTime[], PlayStats_LabelEnergy[], PlayStats_LabelPlaySide[], PlayStats_LabelPlayStyle[];
+extern const u8 gPlayStatsLabelPlayTime[], gPlayStatsLabelEnergy[], gPlayStatsLabelPlaySide[], gPlayStatsLabelPlayStyle[];
 
-extern const u8 PlayStats_SideWhite[], PlayStats_SideBlack[], PlayStats_SideRed[], PlayStats_StyleSword[], PlayStats_StyleGun[],
-    PlayStats_StyleNone[];
+extern const u8 gPlayStatsSideWhite[], gPlayStatsSideBlack[], gPlayStatsSideRed[], gPlayStatsStyleSword[], gPlayStatsStyleGun[],
+    gPlayStatsStyleNone[];
 
 void Menu_EraseRect(u32, u32, u32, u32);
 
@@ -64,13 +64,13 @@ void PlayStats_HideEntryAnimations(struct PlayStatsScreen *screen)
 void PlayStats_DrawLabels(struct PlayStatsScreen *screen)
 {
     Menu_EraseRect(2, 4, 10, 1);
-    Menu_DrawText(2, 4, PlayStats_LabelPlayTime);
+    Menu_DrawText(2, 4, gPlayStatsLabelPlayTime);
     Menu_EraseRect(2, 7, 10, 1);
-    Menu_DrawText(2, 7, PlayStats_LabelEnergy);
+    Menu_DrawText(2, 7, gPlayStatsLabelEnergy);
     Menu_EraseRect(2, 10, 10, 1);
-    Menu_DrawText(2, 10, PlayStats_LabelPlaySide);
+    Menu_DrawText(2, 10, gPlayStatsLabelPlaySide);
     Menu_EraseRect(2, 13, 10, 1);
-    Menu_DrawText(2, 13, PlayStats_LabelPlayStyle);
+    Menu_DrawText(2, 13, gPlayStatsLabelPlayStyle);
 }
 
 static inline u32 PlayStats_TakeFlag(struct PlayStatsScreen *task, u32 mask)
@@ -231,14 +231,14 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 v = gGameState->unk660;
                 switch (v) {
                     case 0:
-                        Menu_DrawText(0x17, 0xa, PlayStats_SideWhite);
+                        Menu_DrawText(0x17, 0xa, gPlayStatsSideWhite);
                         break;
                     case 1:
-                        Menu_DrawText(0x17, 0xa, PlayStats_SideBlack);
+                        Menu_DrawText(0x17, 0xa, gPlayStatsSideBlack);
                         break;
                     case 2:
                     default:
-                        Menu_DrawText(0x17, 0xa, PlayStats_SideRed);
+                        Menu_DrawText(0x17, 0xa, gPlayStatsSideRed);
                         break;
                 }
                 Sound_PlaySong(0x167);
@@ -253,14 +253,14 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 v = (*game)->unk662;
                 switch (v) {
                     case 0:
-                        Menu_DrawText(0x14, 0xd, PlayStats_StyleSword);
+                        Menu_DrawText(0x14, 0xd, gPlayStatsStyleSword);
                         break;
                     case 4:
-                        Menu_DrawText(0x14, 0xd, PlayStats_StyleGun);
+                        Menu_DrawText(0x14, 0xd, gPlayStatsStyleGun);
                         break;
                     case 5:
                     default:
-                        Menu_DrawText(0x14, 0xd, PlayStats_StyleNone);
+                        Menu_DrawText(0x14, 0xd, gPlayStatsStyleNone);
                         break;
                 }
                 Sound_PlaySong(0x167);
@@ -315,7 +315,7 @@ u32 PlayStats_Update(struct PlayStatsScreen *screen)
     return 0;
 }
 
-extern const u8 PlayStats_WidgetPositions[8];
+extern const u8 gPlayStatsWidgetPositions[8];
 
 void *memcpy(void *, const void *, u32);
 
@@ -350,7 +350,7 @@ void PlayStats_InitializeWidgets(struct PlayStatsScreen *screen)
     int i;
     struct AnimSprite *animSprite;
 
-    memcpy(data, PlayStats_WidgetPositions, 8);
+    memcpy(data, gPlayStatsWidgetPositions, 8);
     dims.y = 0x38;
     dims.z = 0;
 

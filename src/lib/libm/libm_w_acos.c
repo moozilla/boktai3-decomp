@@ -7,7 +7,7 @@
 // COMPILER: old_agbcc
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
-extern const char Libm_NameAcos[];
+extern const char gLibmNameAcos[];
 
 extern int *__errno (void);
 extern const char * const _sys_errlist[];
@@ -20,7 +20,7 @@ extern int _sys_nerr;
  if(__fdlib_version == __fdlibm_ieee || isnan(x)) return z;
  if(fabs(x)>1.0) {
      exc.type = 1;
-     exc.name = (char *)Libm_NameAcos;
+     exc.name = (char *)gLibmNameAcos;
      exc.err = 0;
      exc.arg1 = exc.arg2 = x;
      exc.retval = 0.0;

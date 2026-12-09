@@ -11,7 +11,7 @@ struct Message {
     u32 unused : 16;
     void *values;
 };
-extern const s32 gTitleDisplaySongs[];
+extern const s32 gTitleSeasonalSongs[];
 s32 TimeDisplay_GetCurrentMonth(void);
 s32 TimeDisplay_GetLightPhaseGroup(void);
 void Sound_PlaySong(s32);
@@ -43,7 +43,7 @@ void TitleDisplay_Update(struct Display *p)
             case 2:
             case 3:
             case 4: {
-                const s32 *table = gTitleDisplaySongs;
+                const s32 *table = gTitleSeasonalSongs;
                 s32 phase = TimeDisplay_GetLightPhaseGroup() * 4;
                 table += 2;
                 Sound_PlaySong(*(const s32 *)((const u8 *)table + phase));
@@ -51,7 +51,7 @@ void TitleDisplay_Update(struct Display *p)
             case 5:
             case 6:
             case 7: {
-                const s32 *table = gTitleDisplaySongs;
+                const s32 *table = gTitleSeasonalSongs;
                 s32 phase = TimeDisplay_GetLightPhaseGroup() * 4;
                 table += 4;
                 Sound_PlaySong(*(const s32 *)((const u8 *)table + phase));
@@ -59,7 +59,7 @@ void TitleDisplay_Update(struct Display *p)
             case 8:
             case 9:
             case 10: {
-                const s32 *table = gTitleDisplaySongs;
+                const s32 *table = gTitleSeasonalSongs;
                 s32 phase = TimeDisplay_GetLightPhaseGroup() * 4;
                 table += 6;
                 Sound_PlaySong(*(const s32 *)((const u8 *)table + phase));
@@ -67,7 +67,7 @@ void TitleDisplay_Update(struct Display *p)
             case 0:
             case 1:
             case 11: {
-                const s32 *table = gTitleDisplaySongs;
+                const s32 *table = gTitleSeasonalSongs;
                 s32 phase = TimeDisplay_GetLightPhaseGroup() * 4;
                 table += 8;
                 Sound_PlaySong(*(const s32 *)((const u8 *)table + phase));

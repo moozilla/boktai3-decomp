@@ -1038,7 +1038,7 @@ void PuzzleBlock_UpdateObjectFlash(struct SceneObject *p)
     }
 }
 
-extern void (*const PuzzleBlock_TypeCallbacks[])(struct SceneObject *);
+extern void (*const gPuzzleBlockTypeCallbacks[])(struct SceneObject *);
 
 void Obj_StepPosition(void *);
 
@@ -1063,8 +1063,8 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
         if (!p->active)
             continue;
         if (p->mode) {
-            if (p->mode == 3 && PuzzleBlock_TypeCallbacks[p->type])
-                PuzzleBlock_TypeCallbacks[p->type](p);
+            if (p->mode == 3 && gPuzzleBlockTypeCallbacks[p->type])
+                gPuzzleBlockTypeCallbacks[p->type](p);
             if (p->script) {
                 values[0] = p->body.id;
                 values[1] = p->type;

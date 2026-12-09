@@ -1,0 +1,113 @@
+branch	function	claimed	verdict	commits	reason
+nat2-bosses-a	Vanargand_ChangeAction	fixed	dodge	7fd6ac7a94	new phase parameter is 0 at both call sites; the zero local moved into an argument
+nat2-bosses-a	Vanargand_RequestAction	fixed	dodge	6bb53ab086	forwards the same always-0 phase parameter (calling ChangeAction is fine, the phase argument is the dodge)
+nat2-bosses-a	ContactActorPool_Initialize	fixed	natural	3cdcba2b74	cursor union gone; plain pool pointer and indexed loops
+nat2-bosses-a	CountBats_SpawnPairedAdvance	fixed	natural	2db7fea2b4	plain TRUE/FALSE field stores
+nat2-bosses-a	CountBats_SpawnPairedAdvanceCount	fixed	natural	da9027740c	plain TRUE/FALSE field stores
+nat2-bosses-a	HresvelgrState_Restart	fixed	natural	585306cf96	SetAction/SetReaction are the select halves of StartAction/StartReaction, which have about 20 call sites with varying arguments
+nat2-bosses-a	NidhoggrDuel_StartActionMode	fixed	dodge	c91ed3f24a	parameter renamed zero->index; all 25 call sites pass 0
+nat2-bosses-a	NidhoggrDuelOrb_BeginExpansion	fixed	natural	1240277a43	EnterState has 3 call sites with states 0, 1 and 2
+nat2-bosses-a	Nidhoggr_ApplyPartDamage	fixed	natural	2002737030	rename only, but quarter/half/threeQuarters were computed thresholds (linter false positive), not constants
+nat2-bosses-a	Nidhoggr_ReceivePartContact	fixed	natural	2002737030	same false positive as ApplyPartDamage; rename only
+nat2-bosses-a	Nidhoggr_InitParts	fixed	natural	6278aa34d0	rename only; the local caches the address of a shared zero-offset vector (needed: inlining the global breaks the match), ordinary C, not a constant
+nat2-bosses-a	ActorMotion_UpdateTimedPaletteAnimation	fixed	natural	291b9913eb	Ratatosk_SetPaletteEffect has 6 sites in 3 units with varying args and mirrors Count's SceneActorGraphics_SetEffect
+nat2-bosses-a	ActorResource_GetFixedId	excused	excuse-valid	2e839f2d6d	ROM 081F2CD8 loads the variant byte and drops it
+nat2-bosses-a	SceneParticles_SpawnAtPosition	fixed	natural	c0c8f787f4	velocity through its struct; zero locals gone
+nat2-bosses-a	action (SabataPosition_FindTrackedPointInBounds.c)	fixed	natural	fb914233de	unused helper deleted
+nat2-bosses-a	Sabata_DispatchCommands	fixed	natural	78032c21ad	Sabata_QueueAction has 4 sites with varying action and choice
+nat2-bosses-a	SelectAction (Sabata_SelectCombatAction.c)	fixed	natural	c93bf33446	same signature as Sabata_QueueAction (whose args vary); known-zero locals are now literal 0s
+nat2-bosses-a	Sabata_UpdatePresentation	excused	excuse-valid	2f4201dc16	ROM 0817FBBC-BE keeps cmp/beq and two arms computing the same argument
+nat2-bosses-a	SetProjectileOrigin	fixed	natural	429607bb13	fills a ContactPosition; +0xE6 moved to the caller
+nat2-bosses-b	FinishLunge	fixed	natural	bf7c602693,972dd73ed5	now uses Sabata_SetControl, which is shared with BeginReaction (phases 0xb and 1)
+nat2-bosses-b	ActorSoundPhase_StartAnimation15	fixed	natural	7ecf211d9c	Vanargand_SetOscillation has 5 sites in 3 units with varying args and replaces the existing setShake
+nat2-bosses-b	SetCaptureAnimation	fixed	dodge	caabd9e583	parameter renamed zero->sequenceFlags; both call sites pass 0
+nat2-bosses-b	SetAnimation (VanargandCombat_UpdatePlayerCapture.c)	fixed	natural	eec20c6f2b	register keyword dropped
+nat2-bosses-b	VanargandCombat_UpdatePlayerCapture	partial	natural	eec20c6f2b	four register keywords dropped
+nat2-bosses-b	Vanargand_RunDefeatSequence	fixed	natural	ab8fea6c1c	setShake and zero pair replaced by the shared SetOscillation
+nat2-bosses-b	Vanargand_UpdateTimedAnimationAttack	fixed	natural	a978a0f4ed	shared SetOscillation(1, 5)
+nat2-bosses-b	Vanargand_UpdatePartGroundStrike	fixed	natural	9236895557	register keywords dropped
+nat2-bosses-b	Vanargand_UpdatePartSidestep	fixed	natural	e4f9d537ac	existing PairedSceneHalf_BeginActionPhase (about 50 sites)
+nat2-bosses-b	Vanargand_UpdatePartEmergence	partial	natural	e4f9d537ac	existing PairedSceneHalf_BeginActionPhase
+nat2-bosses-b	Vanargand_UpdatePartOffsetStrike	fixed	natural	df87b68dcd	clears actionEntered through the field; literal 0
+nat2-bosses-b	Vanargand_UpdatePartPairedStrike	fixed	natural	ad1fa4179a	clears actionEntered through the field; literal 0
+nat2-bosses-b	Vanargand_UpdatePartImpact	fixed	natural	ad1fa4179a	clears actionEntered through the field; literal 0
+nat2-bosses-b	Vanargand_UpdatePartVerticalOscillation	fixed	natural	ad1fa4179a	clears actionEntered through the field; literal 0
+nat2-bosses-b	VanargandCombat_UpdateFlankingStrike	fixed	natural	5dc6d7c754	clears actionEntered through the field; literal 0
+nat2-bosses-b	VanargandCombat_UpdateGuardedApproach	fixed	natural	dd9a229c27	clears actionEntered through the field; literal 0
+nat2-bosses-b	VanargandCombat_UpdatePlayerApproach	fixed	natural	5710f105fb	clears actionEntered through the field; literal 0
+nat2-bosses-b	VanargandCombat_UpdateRisingStrike	fixed	natural	b7a2d4942d	clears actionEntered through the field; literal 0
+nat2-bosses-b	PairedSceneActor_UpdatePlayerCapture	fixed	natural	15fa3b7846	clears actionEntered through the field; literal 0 (SetCaptureAnimation reviewed separately)
+nat2-bosses-b	SpriteTrail_CreateFixedEffect	partial	natural	7ee34fa9d0	register keyword dropped
+nat2-bosses-b	VanargandHead_DispatchPendingCommands	excused	excuse-valid	cea478bcf0	ROM has three CpuSet copies of the transition (0x344/0x3D8/0x468) behind the args tests
+nat2-bosses-b	Vanargand_Init	excused	excuse-valid	6d4da5dd87	dead arms come from the shared bank-loader switch (Vanargand_LoadStagePalette); a private duplicate of it is called here with the constant 0x82
+nat2-bosses-b	SabataPosition_BeginReaction	fixed	natural	12553830c8	shared Sabata_TriggerVariant/SetControl/SetState with varying args
+nat2-bosses-b	ActorEffect_StepTurn	fixed(group B)	natural	7af85d5b83	Sabata_SetState: one-field setter with about 20 sites and varying states (accepted under the call-count rule; borderline)
+nat2-bosses-b	SabataState_BeginDepletedState	fixed(group B)	natural	7af85d5b83	shared SetState/TriggerVariant
+nat2-bosses-b	SabataState_UpdateDepletedState	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_UpdateTimedAttackChoice	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_WaitBeforeRestart	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_UpdateTurningAttackChoice	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_FollowHazardPath	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_WaitForAttackActivity	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	SceneActorState_UpdateAnimationRequest	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_WaitForPendingAttackEvent	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_UpdateAttackThreshold	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	Sabata_WaitForVariantTrigger	fixed(group B)	natural	7af85d5b83	TriggerVariant(0,0,0xe) replaces the known-zero flags local
+nat2-bosses-b	SabataState_UpdateTrigger	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-bosses-b	SabataState_UpdateConditionalTrigger	fixed(group B)	natural	7af85d5b83	shared SetState
+nat2-monsters-a	ActorController_UpdateAnimation	fixed	natural	592c9bdb71	existing Engine_PauseBits/PlayerSlot_ReadStatus helpers (about 100 uses)
+nat2-monsters-a	ActorController_UpdateBounceParticle	fixed	natural	5d1dd2e304	raw offsets replaced by SelectFirstColliderNoStrafe (2 sites) over the existing SelectFirstCollider
+nat2-monsters-a	ActorController_UpdateBreakApartTransition	fixed	dodge	32471e9d97	case 0's u32 one became ActorControllerMotion_SetFlags(&motion, 1), a new setter that is passed 1 at all 6 sites (+1 literal-param); the field rewrite itself is good
+nat2-monsters-a	SetLayers (ActorController_UpdateBreakApartTransition.c)	fixed	natural	32471e9d97	the four local is gone; the sequence is now SelectAttackCollider with the named disable bit
+nat2-monsters-a	ActorController_UpdateLayeredMidWithRestoreDelay	fixed	natural	a8b7bae0f7	real fields and the existing collider-select sequence
+nat2-monsters-a	finish (Armor_AcceleratePartReturnTurn)	fixed	natural	58c8a6edfe	Motion0818_SetAction mirrors the existing ArmorLaunchState_SetAction (same part fields; args vary there)
+nat2-monsters-a	Armor_InitFromScript	fixed	dodge	045f3d5df6	u32 one became ActorControllerMotion_SetFlags(&motion, 1) (+1 literal-param)
+nat2-monsters-a	Armor_InitPartDescent	fixed	dodge	3e600e649c	reset() is now TakeQueued, but its one/~1 locals became ArmorLaunchPart_TakeFlags(part, 1): a single-caller inline with a constant mask (+1 literal-param)
+nat2-monsters-a	Armor_InitPartStretch	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_StartPartApproachMotion	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_StartPartOrbitMotion	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_StartPartReturnMotion	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_StartPartSpinMotion	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_UpdatePartFlash	fixed	dodge	3e600e649c	same TakeFlags(part, 1) constant carrier
+nat2-monsters-a	Armor_RetractPartStretch	fixed	natural	b4d68289b9	typed on Motion0818Object; shared SetAction
+nat2-monsters-a	Armor_UpdateBehaviorAfterContact	excused	excuse-valid	5236a3435a	ROM 0818B780 tests keys bit 0 and keeps two arms
+nat2-monsters-a	Armor_UpdateDefeatSequence	fixed	dodge	1ba4a9a781	u32 one became ActorControllerMotion_SetFlags(&motion, 1) (+1 literal-param); the field rewrite itself is good
+nat2-monsters-a	Armor_UpdatePartWaveXReturn	fixed	natural	58c8a6edfe	shared SetAction
+nat2-monsters-a	Armor_UpdatePartWaveZReturn	fixed	natural	58c8a6edfe	shared SetAction
+nat2-monsters-a	ActorController_UpdateTimedMotion	fixed	dodge	dc0f91d75e	u32 one became ActorControllerMotion_SetFlags(&motion, 1) (+1 literal-param)
+nat2-monsters-a	ActorController_UpdateHeavyAttackCollider	fixed	dodge	57fd2c7e4e	the composite SelectPairedAttackColliders (4 sites) is real, but the one local moved into its SetFlags(&motion, 1) (+1 literal-param in actor_controller.h)
+nat2-monsters-a	ActorController_UpdateFixedAnimationTransition	fixed	dodge	57fd2c7e4e	as HeavyAttackCollider
+nat2-monsters-a	ActorController_UpdateLayeredAnimationTransition	fixed	dodge	57fd2c7e4e	as HeavyAttackCollider
+nat2-monsters-a	Axe_FireAttack	excused	excuse-valid	beacc6121b	ROM tests 0x1000 at 080FCF56; two three-call copies follow
+nat2-monsters-a	SpriteGroup_InitAnimatedSprites	fixed	natural	dab2dc26ac	plain for loop over trail[i]
+nat2-monsters-a	Centipede_ApplyPendingRadialVelocity	fixed	natural	b5bcedae7f	stores through a struct ContactPosition pointer; literal 0
+nat2-monsters-b	ActorTrail_RestoreSavedState	fixed	dodge	561f4729ad	one=1 renamed: health=1; actor->base.health=health is the same steering local
+nat2-monsters-b	SceneActor_ConfigureSecondaryProfileEntry	fixed	dodge	8d6e14ee6e	new ProfileEntry_Set has 2 sites in one function; index (1) and flags (0) are constant and carry the zero
+nat2-monsters-b	Ghost_BeginContactReaction	fixed	dodge	57106a2991	new Ghost_SlowPlayer has 1 call site; it exists to pass the constant 3
+nat2-monsters-b	SceneActorControl_ResetTargetFlags	fixed	natural	159ae1220e	existing ClearMotionFlagComponent; literal 0
+nat2-monsters-b	RouteActor_ReflectAtRaisedTerrain	fixed	natural	159ae1220e	negated x/z locals, literal zeros
+nat2-monsters-b	SceneActor_BeginReactionAnimation	fixed	natural	a10a3763fe	typed drawable mode byte
+nat2-monsters-b	Octopus_ReleaseCapturedTarget	fixed	natural	a10a3763fe	existing SceneActorDamage_Flash
+nat2-monsters-b	SceneActorTarget_ResolvePendingObjectSkeleton	fixed	dodge	7e99b3a76e	*(&mask) became mask |= flags; flags = mask: still a constant-first literal local
+nat2-monsters-b	Vorn_QueueDelayedResponse	fixed	natural	d775d94978	direct call results and a literal 0
+nat2-monsters-b	Vorn_UpdateDescriptorPursuit	fixed	dodge	d775d94978	*(&m) became m |= flags6D4; flags6D4 = m: the same respelling as ResolvePendingObjectSkeleton (revert this hunk only)
+nat2-monsters-b	SceneActor_TrySoloAction	fixed	natural	d775d94978	if (timer) timer--
+nat2-monsters-b	Vorn_UpdateContactResponse	fixed	natural	1eec716de8	direct flag test, NULL slot clear
+nat2-monsters-b	Centipede_Init	excused	excuse-valid	c9fb8df5a2,9834805061	ROM stores 0 to sp+0x10 as the CpuSet fill source for both clears (one fill word)
+nat2-monsters-b	Skeleton_Init	excused	excuse-valid	df26221915,9834805061	same shared fill-word evidence
+nat2-monsters-b	Vorn_Init	excused	excuse-valid	d775d94978,9834805061	same shared fill-word evidence
+nat2-monsters-b	Slime_UpdateRandomWait	excused	excuse-valid	d665342ac0	the profile-animation routine (force 0x10 / playback flag arms) appears in about 10 other units; called here with constant flags
+nat2-monsters-b	Vorn_SelectRetreatRoute	excused	excuse-valid	cd9d064040	ROM is 1684 bytes, consistent with two full arm copies
+nat2-ui	MessageWindow_Initialize	excused	excuse-valid	650b512e98	ROM 08031B44 ldrb displayMode then discards it
+nat2-ui	MeterDisplay_InitializeWidgets	fixed	natural	a238cb6cb0	plain indexed loop, literal zeros
+nat2-ui	LevelAdvanceDisplay_StartParticle	fixed	dodge	f87d9d0497	*(&index) moved into LevelAdvance_NextIndex(&index), which takes the address of the same local inside an inline
+nat2-ui	PauseInventory_UpdateItemDiscardSelection	fixed	natural	5e8fd65f57	pad read twice; known-zero local replaced by literal 0
+nat2-ui	PauseInventory_ComputeConsumableStatDeltas	fixed	natural	d148977f3a	SceneHudState fields, plain loops
+nat2-ui	PauseInventory_GetConsumableCursorPosition	fixed	natural	3d724920b9	ContactPosition setter (x,y,z) (borderline: z is always 0, but it is the natural signature of a vector setter)
+nat2-ui	PauseInventory_GetItemCursorPosition	fixed	natural	3d724920b9	as GetConsumableCursorPosition
+nat2-ui	PauseInventory_InitItemPage	fixed	natural	c0f8aba575	rewritten on SceneHudState with literal args
+nat2-ui	PauseInventory_UpdateConsumableOptionSelection	fixed	natural	472025daf5	pad read twice
+nat2-ui	SceneHud_OpenStatComparison	fixed	natural	178b3ce0a6	plain clear loop
+nat2-ui	SceneHud_UpdateStatComparison	fixed	natural	59ba259e00	plain clear loop, literal -1
+nat2-ui	PauseMenu_ApplyItemSlot	excused	excuse-valid	dcf25d3fdc	ROM keeps the item-10 test (0x1A2) and two ClearItemSlot calls (0x1AC, 0x1B6)
+nat2-ui	SoundTest_Initialize	fixed	natural	3f2f1a2ed9	SDK CpuFill32 replaces the hand-written zero fill word

@@ -9,7 +9,7 @@ s32 Callback_InvokeActor(void *, void *);
 void SceneActorTarget_UpdateStandingWait(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorControl_Begin(actor, actor->base.onStanding, 0, 0);
+        SceneActorControl_Begin(actor, actor->base.onStanding, 0);
     }
     if (!(u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
         if ((s32)actor->base.counter2AC > 59)

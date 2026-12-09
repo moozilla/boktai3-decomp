@@ -122,16 +122,12 @@ void Memory_FillWords(u32 *p, u32 v, s32 n)
 void Memory_Clear(void *data, s32 bytes)
 {
     u8 *ptr = data;
-    s32 aligned;
-    u32 zero;
     while (bytes > 0 && ((u32)ptr & 3)) {
         *ptr++ = 0;
         bytes--;
     }
-    zero = 0;
-    aligned = bytes & ~3;
-    CpuSet(&zero, ptr, ((aligned / 4) & 0x1FFFFF) | 0x05000000);
-    ptr += aligned;
+    CpuFill32(0, ptr, bytes & ~3);
+    ptr += bytes & ~3;
     bytes &= 3;
     while (bytes > 0) {
         *ptr = 0;

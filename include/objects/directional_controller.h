@@ -47,7 +47,7 @@ struct DirectionalManager {
 
 /* 0x02000038 */
 extern struct DirectionalManager *gDirectionalManager;
-extern void *InteractionPrompt_StateCallbacks[];
+extern void *gInteractionPromptStateCallbacks[];
 
 /* Engine helpers. */
 s32 Script_GetKeywordValue(u32, s32);

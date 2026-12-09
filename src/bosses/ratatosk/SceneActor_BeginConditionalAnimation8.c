@@ -2,17 +2,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Sound_PlaySong(u32);
-static inline void setTimedMode(struct Ratatosk *p, s32 duration, u8 mode, u8 value)
-{
-    p->blendBank = duration;
-    p->blendMode = mode;
-    p->blendShift = value;
-    if (p->blendMode == 2) {
-        u32 value = 32;
-        p->blendStep = value;
-    } else if (p->blendMode == 1)
-        p->blendStep = 0;
-}
 void SceneActor_BeginConditionalAnimation8(struct Ratatosk *p)
 {
     if (p->actionChanged) {
@@ -22,7 +11,7 @@ void SceneActor_BeginConditionalAnimation8(struct Ratatosk *p)
         SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 8, 1, 3, 4);
         if (p->paletteToggle) {
             SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 8, 1, 3, 4);
-            setTimedMode(p, 500, 4, 5);
+            Ratatosk_SetPaletteEffect(p, 4, 500, 5);
         } else {
             SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 8, 0, 3, 4);
         }

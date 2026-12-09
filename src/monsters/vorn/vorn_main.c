@@ -40,7 +40,7 @@
 #include "objects/hazards/falling_objects.h"
 #include "monsters/ghoul_disc.h"
 
-extern const u8 SourceFile_VonfindC[];
+extern const u8 gSourceFileVonfindC[];
 
 void SceneActorReaction_PlayAnimationBUntilComplete(void);
 
@@ -66,7 +66,7 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
             actor->base.motionFlags = flag;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
-        Vorn_SelectRecoveryAction(actor, SourceFile_VonfindC, 0x27);
+        Vorn_SelectRecoveryAction(actor, gSourceFileVonfindC, 0x27);
     } else {
         actor->base.counter2AC++;
     }
@@ -77,16 +77,14 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
 void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    u32 zero;
     SceneActorControl_TakeStateEntry(actor);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    zero = (u8)SceneActorReaction_BeginContactResponse(actor);
-    if (zero)
+    if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if (!((s32)actor->base.counter2AC <= 60)) {
+    if ((s32)actor->base.counter2AC > 60) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorChase_SetState(actor, 3, 1, zero);
+        SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
@@ -118,7 +116,7 @@ void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 
 // confidence=low: repeats delayed animations before dispatching a context script.
 
-extern const u8 SourceFile_VonthkC[];
+extern const u8 gSourceFileVonthkC[];
 
 struct Vorn;
 
@@ -158,7 +156,7 @@ void Vorn_UpdateAnimationRetries(struct ChaseActor *actor)
             u16 *flags = &current->flags6D4;
             s32 mask = ~3;
             *flags &= mask;
-            Vorn_BeginResponsePursuit(actor, 1, SourceFile_VonthkC, 0x41);
+            Vorn_BeginResponsePursuit(actor, 1, gSourceFileVonthkC, 0x41);
         }
     } else
         actor->base.counter2AC++;
@@ -488,7 +486,7 @@ void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
         struct SceneActorChaseTracking *tracking = &actor->base.tracking;
         u8 m = 8;
         tracking->flags |= m;
-        Vorn_SelectRecoveryAction((void *)actor, SourceFile_VonthkC, 0x19b);
+        Vorn_SelectRecoveryAction((void *)actor, gSourceFileVonthkC, 0x19b);
     } else
         ++actor->base.counter2AC;
 }
@@ -1048,7 +1046,7 @@ void Vorn_SelectRecoveryAction(struct Vorn *actor, const u8 *unusedTable, u32 un
         Vorn_BeginPursuitRoute(actor, 1);
 }
 
-extern const u8 SourceFile_VoncomC[];
+extern const u8 gSourceFileVoncomC[];
 
 u8 SceneActor_DispatchContextAction(struct Vorn *, u32);
 
@@ -1101,7 +1099,7 @@ void Vorn_SelectReactionControl(struct ChaseActor *actor)
     value &= *flags;
     *flags = value;
     if (ShouldReact(context, value)) {
-        Vorn_BeginResponsePursuit(actor, 1, SourceFile_VoncomC, 0x279);
+        Vorn_BeginResponsePursuit(actor, 1, gSourceFileVoncomC, 0x279);
         MarkReactionMotion((void *)&actor->base.tracking.target);
         {
             u32 mask = 0x80;
@@ -1189,7 +1187,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     struct SceneActorRegistryRoute *point;
     Chase_ClearBits((void *)(actor->chase.base.context + 0x6d4), 8);
     if (NeedsResponse(actor->chase.base.context)) {
-        Vorn_BeginResponsePursuit(actor, 1, SourceFile_VoncomC, 0x29a);
+        Vorn_BeginResponsePursuit(actor, 1, gSourceFileVoncomC, 0x29a);
         return;
     }
     if (SceneActorContact_MotionFlags(&actor->chase, 0x100))
@@ -1293,7 +1291,7 @@ void SceneActor_ResetContextAnimation(struct Vorn *p)
     Memory_Clear(p->chase.group.destination, 8);
     Memory_Clear(&q->vector6E0, 8);
     Memory_Clear(&q->vector6D8, 8);
-    SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, SourceFile_VoncomC, 0x2F8);
+    SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, gSourceFileVoncomC, 0x2F8);
     SceneActorMovement_ResolveRoutePosition(p);
     SceneActorAnimation_SelectDirectionalEntry((void *)p, 0);
     {
@@ -1770,7 +1768,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
     body->field6D0 = 60;
     SceneActorChase_ClearActorFlags(actor, 0x10);
     Vorn_AdjustContextFlags(body, 0x10, 0x40);
-    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_VoncomC, 0x486);
+    SceneActorReaction_ResetResponseState(&group->saved, gSourceFileVoncomC, 0x486);
     body->retreatRequests++;
     if (actor->base.tracking.distance < body->minimumDistance) {
         old = actor->base.body.direction;
@@ -1779,6 +1777,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
             return 0;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetBehavior(actor, 0x15);
+        // concession-ok(duplicate-branches): the ROM keeps the far-target and in-range arms as two full copies, so the original wrote a separate arm per distance band whose code coincides
     } else if (actor->base.tracking.distance > body->maximumDistance) {
         old = actor->base.body.direction;
         actor->base.body.direction =
@@ -1824,7 +1823,6 @@ inline static s32 RandomByte_TrySoloAction(void)
 void SceneActor_TrySoloAction(struct Vorn *p)
 {
     struct Vorn *q = p;
-    u8 zero;
     s32 t1;
     u32 mask;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)p))
@@ -1841,7 +1839,7 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         return;
     if (SceneActorRegistry_CountLiving() > 1)
         return;
-    if ((zero = q->timer68D) != 0)
+    if (q->timer68D)
         q->timer68D--;
     else {
         q->timer68D = 0xF0;
@@ -2225,7 +2223,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
             q->field69E = 0;
             SetFlags(2, &q->flags6D4);
         }
-        Vorn_BeginResponsePursuit(p, reset, SourceFile_VoncomC, 0x60B);
+        Vorn_BeginResponsePursuit(p, reset, gSourceFileVoncomC, 0x60B);
         return 1;
     }
     mask = 4;
@@ -2242,7 +2240,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
         if (reset == 1)
             q->field6D0 = 0;
         if (SceneActor_IsFacingNearbyTarget(p)) {
-            Vorn_SelectRecoveryAction(p, SourceFile_VoncomC, 0x61F);
+            Vorn_SelectRecoveryAction(p, gSourceFileVoncomC, 0x61F);
             return 1;
         }
         Vorn_SelectRetreatRoute(&p->chase, reset);
@@ -2264,7 +2262,6 @@ void SceneActorTarget_ResetContactResponse(void *);
 u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
 {
     struct SceneActorContactTracking *motion;
-    u16 zero;
     void *work;
     void **nodeSlot;
     struct SceneActorContactNode *contact;
@@ -2280,10 +2277,9 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     {
         u16 flags;
         SCENE_ACTOR_CONTACT_READ_MOTION_FIELD(flags, SceneActorContact_MotionField(actor));
-        zero = flags & 0x100;
+        if (flags & 0x100)
+            return 0;
     }
-    if (zero)
-        return 0;
     nodeSlot = &actor->group.contactNode;
     if (!actor->base.tracking.limit)
         return 0;
@@ -2293,7 +2289,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x1000, &work)) {
         SceneActorContacts_ReleaseNode(*nodeSlot);
         SceneActorChase_ClearBits(work, 0x1000);
-        *nodeSlot = (void *)zero;
+        *nodeSlot = NULL;
     }
     target = contact->object;
     motion->tracking.target = &target->target;
@@ -2314,7 +2310,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
         return 0;
     *actionFlags |= 0x80;
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x100);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, SourceFile_VoncomC, 0x689);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileVoncomC, 0x689);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x400);
@@ -2803,6 +2799,7 @@ s32 Vorn_Init(void *object)
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &vorn->chase.group;
     struct SceneActorBody *body = &vorn->chase.base.body;
+    /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
     struct ContactPosition tmp;
     u32 flag;

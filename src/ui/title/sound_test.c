@@ -316,10 +316,9 @@ void SoundTest_Destroy(struct SoundTest *p)
     Anim_Remove(&p->background);
 }
 
-static inline void ClearPosition(u32 *value, void *dest)
+static inline void ClearPosition(struct ContactPosition *pos)
 {
-    *value = 0;
-    CpuSet(value, dest, 0x05000002);
+    CpuFill32(0, pos, sizeof(*pos));
 }
 
 // Load sound-test assets and initialize its category playbackIndicators, counters and palette.
@@ -327,11 +326,10 @@ static inline void ClearPosition(u32 *value, void *dest)
 s32 SoundTest_Initialize(struct SoundTest *p)
 {
     struct ContactPosition pos;
-    u32 zero;
     void *asset;
     void *background;
     s32 option, i;
-    ClearPosition(&zero, &pos);
+    ClearPosition(&pos);
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);

@@ -65,6 +65,14 @@ struct ActorControllerVelocity {
     s16 x, y, z;
 };
 
+/* The first members of struct AnimSprite, as the combat actor embeds it at 0xB4. */
+struct SceneCombatAnimHead {
+    u16 glyphKind, stamp;
+    u8 active, unknown5;
+    u16 value6;
+    u32 flags; /* bit 0 hides the sprite */
+};
+
 /* One actor owns two loose particles, a facing marker, and nine fragments. */
 /* SceneCombatActor.flags bit set while the actor guards (tentative). */
 #define SCENE_COMBAT_ACTOR_GUARDING 2
@@ -73,7 +81,11 @@ struct SceneCombatActor {
     u8 unknown0[0x18];
     struct ActorControllerNavigation navigation;
     struct ActorControllerVelocity velocity;
-    u8 unknown58[0x68];
+    u8 unknown58[0x5C];
+    /* 0xB4: an embedded AnimSprite (engine/video/anim_sprite.h); the members from
+     * animationFrame through palette are its elapsed, durationScale, frameIndex, status,
+     * position, paletteBank and palette. */
+    struct SceneCombatAnimHead anim;
     u16 animationFrame;
     u8 unknownC2[2];
     u16 animationDuration;
@@ -118,6 +130,44 @@ void SceneParticle_UpdateBounce(struct BouncingSceneParticle *);
 void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *);
 void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
-extern const u8 SceneCombatActor_BouncingParticleFrames[], ActorMarker_FacingSpriteFrames[], ActorOverlay_SpriteFrames[];
-extern const u8 ActorMarker_FragmentFrames[], ActorMarker_FragmentAnimations[][9];
+extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[], gActorOverlaySpriteFrames[];
+extern const u8 gActorMarkerFragmentFrames[], gActorMarkerFragmentAnimations[][9];
+/* Animation request: keyframe index into gArmorActorKeyframes, a flag and a mode byte. Directional
+ * tables hold four, one per facing quadrant ((heading + 0x60) >> 6 & 3). */
+struct ArmorAnimationRequest {
+    u16 index;
+    u8 flag;
+    u8 mode;
+};
+extern const struct ArmorAnimationRequest gActorControllerResetMotionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerAttackAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerMovingAttackAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerFadeTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerFadeTransitionFollowAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerSoundedTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerSoundedTransitionFollowAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerPaletteTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredTransitionFollowAnimations[4];
+extern const struct ArmorAnimationRequest gDirectionalActorSequenceAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredMidAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredEndAnimations[4];
+extern const struct ArmorAnimationRequest gArmorActorFixedSpeedMotionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredMidNoSoundAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerLayeredMidRestoreAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerBounceAnimations[4];
+extern const struct ArmorAnimationRequest gArmorDefeatAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerBreakApartAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerBreakApartFollowAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerChargeAttackAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerChargeAttackFollowAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerChargeAttackEndAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerDelayedTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerRetreatAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerTimedMotionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerStopAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerArmorTransitionAnimations[4];
+extern const struct ArmorAnimationRequest gActorControllerHeavyAttackAnimation;
+extern const struct ArmorAnimationRequest gActorControllerHeavyAttackFollowAnimation;
+extern const struct ArmorAnimationRequest gActorControllerFixedTransitionAnimation;
 #endif

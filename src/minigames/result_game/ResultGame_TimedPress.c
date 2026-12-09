@@ -1,6 +1,6 @@
 #include "minigames/result_game/result_tutorial.h"
 #include "player/player.h"
-extern int ResultGame_PressStepByLevel[];
+extern int gResultGamePressStepByLevel[];
 void ResultGame_ShowTargetMarker(void *);
 void ResultGame_SetPressVisibility(void *);
 void PlayerCue_BeginModeSeven(void *, int);
@@ -51,7 +51,7 @@ void ResultGame_TimedPress(struct ResultMenu *p)
             }
             break;
         case 4:
-            p->playerPosition -= ResultGame_PressStepByLevel[p->level];
+            p->playerPosition -= gResultGamePressStepByLevel[p->level];
             ResultGame_HandlePress(p);
             if (p->playerPosition <= 0) {
                 if ((s8)p->pressState == RESULT_PRESS_READY) {

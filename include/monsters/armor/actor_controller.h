@@ -1,6 +1,7 @@
 #ifndef GUARD_ACTOR_CONTROLLER_H
 #define GUARD_ACTOR_CONTROLLER_H
 #include "monsters/armor/scene_combat_actor.h"
+#include "monsters/armor/scene_combat_colliders.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 s32 DirectionalActor_TryBeginState(struct SceneCombatActor *, u32);
@@ -34,26 +35,16 @@ static inline void ActorController_SetColliderFlags(struct ContactCollider *coll
     collider->flags |= flags;
 }
 
-/* Collider zero is the attack collider. These profiles leave it inactive. */
-static inline void ActorController_SelectDefenseColliders(struct SceneCombatActor *actor)
-{
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[2], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[0], 4);
-}
-
 static inline void ActorController_SelectPairedColliders(struct SceneCombatActor *actor)
 {
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[0], 4);
-}
+    struct ContactCollider *collider;
 
-static inline void ActorController_ClearMotionFlags(struct ActorControllerMotion *motion, u32 flags)
-{
-    motion->flags &= ~flags;
+    collider = &actor->colliderGroup.colliders[2];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
+    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
+    collider = &actor->colliderGroup.colliders[0];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
 }
 
 static inline s32 ActorController_TruncateMotion(s32 value)

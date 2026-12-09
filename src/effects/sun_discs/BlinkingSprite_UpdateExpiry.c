@@ -40,16 +40,13 @@ s32 BlinkingSprite_UpdateExpiry(struct BlinkingSpritePool *pool, struct Blinking
         }
     }
     if (sprite->blinkAge > 90) {
-        u32 one, flags;
         SparkParticleSource_Emit(sprite);
-        flags = copy->flags;
-        one = 1;
-        copy->flags = flags | one;
-        pool->used &= ~(one << sprite->slot);
+        copy->flags |= 1;
+        pool->used &= ~(1 << sprite->slot);
         Sprite_Remove(sprite);
         sprite->active = 0;
         if (!pool->used) {
-            pool->stopping = one;
+            pool->stopping = 1;
             Task_Kill(pool);
         }
         return 1;

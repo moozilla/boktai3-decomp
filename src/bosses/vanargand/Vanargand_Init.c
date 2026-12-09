@@ -239,6 +239,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             Vanargand_StartReaction(self, 29, Vanargand_OnAlternateStopState);
             p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
             selection.bank = 0x82;
+            // concession-ok(dead-code): the bank loader is the same switch Vanargand_LoadStagePalette expands with a variable bank (0x6F/0x7F, case 1 above); this call names bank 0x82, so its other arms cannot run here
             ApplyPaletteSelection(p, p, &selection);
             SetPosition(&self->position, 0x33B, 0x100, 0x33B);
             p->mode = 1;

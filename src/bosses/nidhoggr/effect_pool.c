@@ -32,9 +32,9 @@ void ScaledShadow_Disable(void *);
 
 extern const u16 gEffectRandomSamples[];
 
-extern const struct ContactPosition Nidhoggr_OwnedSeekingAttackColliderBounds, Nidhoggr_OwnedSeekingBodyColliderBounds;
+extern const struct ContactPosition gNidhoggrOwnedSeekingAttackColliderBounds, gNidhoggrOwnedSeekingBodyColliderBounds;
 
-extern struct ContactPosition Nidhoggr_OwnedSeekingColliderOffset;
+extern struct ContactPosition gNidhoggrOwnedSeekingColliderOffset;
 
 static inline s32 RandomValue(void)
 {
@@ -195,16 +195,16 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     position->z = anchor->z + offset->z;
     effect->owner = owner;
     attack = &effect->attackCollider;
-    attack->bounds = Nidhoggr_OwnedSeekingAttackColliderBounds;
-    attack->offset = Nidhoggr_OwnedSeekingColliderOffset;
+    attack->bounds = gNidhoggrOwnedSeekingAttackColliderBounds;
+    attack->offset = gNidhoggrOwnedSeekingColliderOffset;
     attackFlag = 4;
 
     attack->flags |= 4;
     Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
     Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
     body = &effect->bodyCollider;
-    body->bounds = Nidhoggr_OwnedSeekingBodyColliderBounds;
-    body->offset = Nidhoggr_OwnedSeekingColliderOffset;
+    body->bounds = gNidhoggrOwnedSeekingBodyColliderBounds;
+    body->offset = gNidhoggrOwnedSeekingColliderOffset;
     body->flags &= ~attackFlag;
     bodyFlags = 0x1008;
 

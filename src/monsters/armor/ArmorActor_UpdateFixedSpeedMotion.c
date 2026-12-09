@@ -3,20 +3,18 @@
 
 /* tentative: faces a direction, sets a fixed-speed motion vector, nudges toward the cell centre and spawns a particle burst */
 
-extern u32 ArmorActor_FixedSpeedMotionAnimations[];
-extern const struct ContactPosition ArmorActor_FixedSpeedMotionBurstSpread;
+extern const struct ContactPosition gArmorActorFixedSpeedMotionBurstSpread;
 
 void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
 {
     u8 *s = &p->actionPhase;
 
     if (p->actionPhase == 0) {
-        Armor_SetAnimationFromStart(p, &ArmorActor_FixedSpeedMotionAnimations[((p->heading + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gArmorActorFixedSpeedMotionAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase = 0xFF;
         p->actionReady = 1;
         p->flags |= 2;
-        ActorController_SelectDefenseColliders(p);
-        ActorController_ClearMotionFlags(&p->colliderGroup.motion, 1);
+        SceneCombatActor_SelectFirstCollider(p);
         *(u16 *)(s - 14) &= ~0x20;
     }
     if ((p->actionCounter & 0x1F) == 0) {
@@ -37,7 +35,7 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
             else if (distance < -16)
                 p->velocity.z = -3;
         }
-        SceneParticleBurst_CreateWithPause(&p->navigation.referencePosition, 0, &ArmorActor_FixedSpeedMotionBurstSpread, 8,
+        SceneParticleBurst_CreateWithPause(&p->navigation.referencePosition, 0, &gArmorActorFixedSpeedMotionBurstSpread, 8,
                                            3, 0);
     } else {
         p->flags &= ~0x20;

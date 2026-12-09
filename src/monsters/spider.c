@@ -1729,7 +1729,7 @@ u32 Spider_OnSecondaryUpdate(void *);
 
 s32 Spider_Destroy(struct ChaseActor *actor);
 
-extern const u8 gSpiderScriptCommands[];
+extern SceneActorCommandHandler const gSpiderScriptCommands[];
 
 static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *arg0)
 {

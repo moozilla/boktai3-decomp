@@ -811,6 +811,19 @@ nothing happens.
 * **Reachable.** Yes. **Potential.** Low: a coffin dragged north or south from a home on the
   x = z diagonal could be left indefinitely without crawling home; elsewhere it starts early.
 
+### L8. `SceneCharacter_CommandFromScript` (081CE6DC): behavior 2 falls into behavior 4
+
+* **Code.** The script's `i` keyword picks the starting state. Case 2 marks the character
+  controlled and selects either the path node's state (idle update, state 2) or state 6 (configured
+  animation, state 7), but has no `break`, so case 4 runs next and selects state 6 / 7 again.
+  Its sibling `SceneCharacter_PlaceFromScript` has the same case with the `break`. The matched C
+  keeps the fall-through (comment in the source).
+* **GBA (inferred).** A character created by command with `-i 2` and a route never starts on its
+  path node's state; it plays its configured animation instead. Not yet measured on screen.
+* **Trigger.** A script that creates a story character by command with `-i 2`; which shipped
+  scripts do this is not checked.
+* **Reachable.** Unknown. **Potential.** Low.
+
 ## Checked, not bugs
 
 * `Time_CalculateModifiedJulianDate` (08229468) and the wireless trade menu

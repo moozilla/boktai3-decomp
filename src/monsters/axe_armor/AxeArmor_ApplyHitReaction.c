@@ -1,8 +1,8 @@
 #include "monsters/axe_armor/axe_armor.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-/* Velocity of the sparks a hit throws. */
-static const struct ContactPosition sSparkVelocity = {0x20, 0x20, 0x20};
+/* Per-axis spread of the sparks a hit throws. */
+static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -51,7 +51,7 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = sSparkVelocity;
+                frame.velocity = sSparkSpread;
                 frame.position = target->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(gRandomIndex, 0x3ff);
