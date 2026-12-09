@@ -357,6 +357,37 @@ export const sceneObservers = {
     { name: 'accepted', base: MODE_MENU, offset: 0x20c, bytes: 4, read: 'readUInt32LE' },
   ],
   // The sixteen consumable bag slots (GameState +0xA0, s16 item ids, -1 empty) as eight words.
+  // The first trigger in gTriggerManager's list (0x02000030; head +0x28) and the bag's last
+  // slot: its opener slot (+4, 0xff for none), started (+9), flags (+6) and timer (+0x18).
+  // A chest opened with a full bag (pilot full-bag-chest-refused) counts its timer to 32 in
+  // Trigger_UpdateLockedPause, restarts it for Trigger_UpdateLockedRecovery, which then
+  // releases the opener (actor -1).
+  'chest-open-refused-v1': [
+    scene,
+    { name: 'bagSlot15', offset: 0xbe, bytes: 2, read: 'readInt16LE' },
+    { name: 'actor', chain: [0x02000030, 0x28, 4], bytes: 1, read: 'readUInt8' },
+    { name: 'flags', chain: [0x02000030, 0x28, 6], bytes: 1, read: 'readUInt8' },
+    { name: 'started', chain: [0x02000030, 0x28, 9], bytes: 1, read: 'readUInt8' },
+    { name: 'timer', chain: [0x02000030, 0x28, 0x18], bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The first light fixture (gPooledInteractableManager 0x02000034, slots +0x1c): active +0,
+  // state +2 (1 unlit, 2 lit, 3 LightFixture_React, 4 LightFixture_Activate), entered +4,
+  // flash +5 and the per-state counter +0xc (pilot white-forest-candle-out).
+  'light-fixture-state-v1': [
+    scene,
+    ...[['active', 0], ['state', 2], ['entered', 4], ['flash', 5]].map(([name, off]) =>
+      ({ name, chain: [0x02000034, 0x1c, off], bytes: 1, read: 'readUInt8' })),
+    { name: 'counter', chain: [0x02000034, 0x1c, 0xc], bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The first three terrain modifiers of gTerrainModifierManager (0x02000028; list head +0x18,
+  // next +0x20, id +0): the ids TerrainModifiers_DestroyById unlinks (pilot
+  // dark-castle-destruction-demo); 0 past the end of the list.
+  'terrain-modifiers-v1': [
+    scene,
+    { name: 'modifier0', chain: [0x02000028, 0x18, 0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'modifier1', chain: [0x02000028, 0x18, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'modifier2', chain: [0x02000028, 0x18, 0x20, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
