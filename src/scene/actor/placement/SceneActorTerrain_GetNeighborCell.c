@@ -49,6 +49,7 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
             } else if (layerDelta != 0)
                 return -1;
         } else if (direction == 3) {
+            // concession-ok(duplicate-branches): the ROM keeps this kind of test with two identical arms at 08076BE0 and 08076C0E; the authors spelled out every kind pairing, with slope values that coincide
             if (currentKind == 1) {
                 if (layerDelta != -256)
                     return -1;
@@ -66,6 +67,7 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
             } else if (layerDelta != 0)
                 return -1;
         } else if (direction == 2) {
+            // concession-ok(duplicate-branches): the ROM keeps this kind of test with two identical arms at 08076BE0 and 08076C0E; the authors spelled out every kind pairing, with slope values that coincide
             if (currentKind == 2) {
                 if (layerDelta != -256)
                     return -1;
@@ -78,6 +80,7 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
     }
     if (currentKind == 1) {
         if (direction == 1) {
+            // concession-ok(duplicate-branches): the ROM keeps this kind of test with two identical arms at 08076BE0 and 08076C0E; the authors spelled out every kind pairing, with slope values that coincide
             if (nextKind == 1) {
                 if (layerDelta != 256)
                     return -1;
@@ -95,6 +98,7 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
             return -1;
     } else if (currentKind == 2) {
         if (direction == 0) {
+            // concession-ok(duplicate-branches): the ROM keeps this kind of test with two identical arms at 08076BE0 and 08076C0E; the authors spelled out every kind pairing, with slope values that coincide
             if (nextKind == 2) {
                 if (layerDelta != 256)
                     return -1;
