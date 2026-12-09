@@ -412,3 +412,5 @@ start,end,unit
 086107A0,086107B0,src/effects/feathers/FeatherEffectPool_UpdateTask.c
 08610E98,08611BF0,src/ui/pause/map/map_area_view.c
 086056EC,08605770,src/link/wireless/connection/Wireless_UpdateConnectionSession.c
+08605C94,08605CE8,src/monsters/ghoul.c
+08605CF0,08605D14,src/monsters/ghoul.c
