@@ -429,3 +429,4 @@ start,end,unit
 08605058,086055D4,src/npc/manager/scene_actor_lifecycle.c
 08605BC8,08605C18,src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c
 08604D84,08604F08,src/bosses/count/actor_graphics_and_basic_states.c
+0824FFDC,082502B4,src/lib/m4a/m4a_tables.c

@@ -166,3 +166,13 @@ addr,name,size,kind,confidence,source,notes
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
 08604B3C,gStatusScreenDefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
 08604B90,gImpactParticleTiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
+0824FFDC,gMPlayJumpTableTemplate,90,table,high,pokeemerald m4a_tables.c,"36 MPlayFunc: the command handlers MPlayJumpTableCopy copies to gMPlayJumpTable"
+0825006C,gScaleTable,B4,table,high,pokeemerald m4a_tables.c,"u8: note scale index and octave shift"
+08250120,gFreqTable,30,table,high,pokeemerald m4a_tables.c,"u32: frequency per semitone"
+08250150,gPcmSamplesPerVBlankTable,18,table,high,pokeemerald m4a_tables.c,"u16: PCM samples per vblank by mixing rate"
+08250168,gCgbScaleTable,84,table,high,pokeemerald m4a_tables.c,"u8: CGB note scale"
+082501EC,gCgbFreqTable,18,table,high,pokeemerald m4a_tables.c,"s16: CGB frequency per semitone"
+08250204,gNoiseTable,3C,table,high,pokeemerald m4a_tables.c,"u8: CGB noise channel settings"
+08250240,gCgb3Vol,10,table,high,pokeemerald m4a_tables.c,"u8: CGB channel 3 volume codes"
+08250250,gClockTable,31,table,high,pokeemerald m4a_tables.c,"u8: wait lengths of the MP2K wait commands"
+08250284,gXcmdTable,30,table,high,pokeemerald m4a_tables.c,"12 XcmdFunc: the extended command handlers"

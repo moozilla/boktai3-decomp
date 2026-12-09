@@ -341,8 +341,22 @@ def main():
         pos = end
     data += emit_bytes(rom, pos, len(rom) + ROM_BASE, accepted, sym, data_labels)
     open(os.path.join(ROOT, "gen", "data.s"), "w").write("\n".join(data) + "\n")
+    # A Thumb function the disassembler emits as data (inside the SoundMainRAM ROM copy,
+    # an IWRAM overlay) still needs the Thumb bit when C takes its address
+    # (m4a_tables.c's gMPlayJumpTableTemplate): mark its label .thumb_func.
+    # A branch target the disassembler labeled _XXXXXXXX gets the name as a second label.
+    with open(os.path.join(ROOT, "symbols", "functions.csv"), newline="") as f:
+        thumb_at = {int(r["addr"], 16): r["name"] for r in csv.DictReader(f)
+                    if r["mode"] == "thumb" and r["name"] not in THUMB_FUNCS}
+    thumb_names = set(thumb_at.values())
     final = []
     for ln in out:
+        m = LABEL_RE.match(ln)
+        name = thumb_at.get(int(m.group(2), 16)) if m and m.group(1) == "_" else None
+        if name and ln == f"_{m.group(2)}:":
+            final += ["\t.thumb_func", f"{name}:"]
+        elif ln.endswith(":") and ln[:-1] in thumb_names:
+            final.append("\t.thumb_func")
         final.append(ln)
         m = FUNC_RE.match(ln)
         if m and m.group(1) in ALIASES:

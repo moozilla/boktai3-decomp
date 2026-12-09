@@ -10,14 +10,6 @@ gMPlayJumpTable = 0x03006490;   /* 36 x MPlayFunc, 0x90 bytes */
 gNumMusicPlayers = 0x20;        /* NUM_MUSIC_PLAYERS */
 
 /* ROM data (use labels so the data stays movable) */
-gScaleTable = gUnk_0825006C;
-gFreqTable = gUnk_08250120;
-gPcmSamplesPerVBlankTable = gUnk_08250150;
-gCgbScaleTable = gUnk_08250168;
-gCgbFreqTable = gUnk_082501EC;
-gNoiseTable = gUnk_08250204;
-gCgb3Vol = gUnk_08250240;
-gXcmdTable = gUnk_08250284;
 gMPlayTable = gUnk_082643EC;
 
 /* libgcc/AGB SDK helpers emitted by the compiler */
