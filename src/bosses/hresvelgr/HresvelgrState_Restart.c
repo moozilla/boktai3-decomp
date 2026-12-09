@@ -9,17 +9,8 @@ void HresvelgrState_Restart(struct HresvelgrTravelActor *actor)
         DEBUG_PRINT();
     }
     if (actor->finished) {
-        u8 phase = self->savedPhase;
-        u32 zero = 0;
-        u8 animation;
-        void *callback;
-        actor->actionMode = 0;
-        actor->actionIndex = zero;
-        actor->actionPhase = phase;
-        animation = self->savedAnimation;
-        callback = self->savedCallback;
-        actor->currentAnimation = animation;
-        actor->actionCallback = callback;
+        Hresvelgr_SetAction(actor, 0, 0, self->savedPhase);
+        Hresvelgr_SetReaction(actor, self->savedCallback, self->savedAnimation);
         actor->behaviorFlags |= 1;
     }
 }

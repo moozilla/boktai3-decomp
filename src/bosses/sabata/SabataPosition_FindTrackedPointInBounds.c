@@ -391,9 +391,8 @@ static inline u8 chk_08023CA0(struct S_08023CA0 *p)
 
 extern const u32 gSceneActorPhaseHandlers[];
 
-/* Raw offsets throughout: the state()/action() helpers each write several
- * adjacent fields together (callback+state+timer+changed+reset+pending, or
- * active+actionReset+action+actionTimer+entered); going through
+/* Raw offsets throughout: the state() helper writes several adjacent fields
+ * together (callback+state+timer+changed+reset+pending); going through
  * struct StateActor's named fields for those clusters breaks the match
  * (see SceneActorState_Resume). */
 
@@ -438,15 +437,6 @@ static inline u8 chk_08023D78(struct Common *p)
         return 1;
     }
     return 0;
-}
-
-static inline void action(struct Common *p, int one, int id, int zero)
-{
-    p->active = one;
-    p->actionReset = zero;
-    p->action = id;
-    p->actionTimer = zero;
-    p->entered = one;
 }
 
 /* Raw offsets: the ending phase/elapsed/enter_08023E24 triplet write breaks the match

@@ -1,5 +1,12 @@
 #include "bosses/nidhoggr/nidhoggr_duel_orb.h"
 
+static inline void NidhoggrDuelOrb_EnterState(struct OrbitContactActor *actor, u32 state)
+{
+    actor->state = state;
+    actor->stateFlag = 1;
+    actor->stateFrame = 0;
+}
+
 void NidhoggrDuelOrb_UpdateInactive(struct OrbitContactActor *actor)
 {
     if (actor->stateFlag) {
@@ -19,9 +26,7 @@ void NidhoggrDuelOrb_UpdateExpanding(struct OrbitContactActor *actor)
     if (Mod(actor->stateFrame, 20) == 8)
         Sound_PlaySongChecked(0x3BC);
     if (actor->stateFrame > 59) {
-        actor->state = 2;
-        actor->stateFlag = 1;
-        actor->stateFrame = 0;
+        NidhoggrDuelOrb_EnterState(actor, 2);
     }
     ++actor->stateFrame;
 }
@@ -35,9 +40,7 @@ void NidhoggrDuelOrb_UpdateContracting(struct OrbitContactActor *actor)
     if (Mod(actor->stateFrame, 20) == 8)
         Sound_PlaySongChecked(0x3BC);
     if (actor->stateFrame > 59) {
-        actor->state = 0;
-        actor->stateFlag = 1;
-        actor->stateFrame = 0;
+        NidhoggrDuelOrb_EnterState(actor, 0);
     }
     ++actor->stateFrame;
 }
@@ -138,10 +141,7 @@ struct OrbitContactActor *NidhoggrDuelOrb_Create(const struct ContactPosition *c
 
 void NidhoggrDuelOrb_BeginExpansion(struct OrbitContactActor *actor)
 {
-    u32 one = 1;
-    actor->state = 1;
-    actor->stateFlag = one;
-    actor->stateFrame = 0;
+    NidhoggrDuelOrb_EnterState(actor, 1);
     actor->angle = 192;
     actor->radius = 0;
 }

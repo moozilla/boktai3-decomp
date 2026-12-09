@@ -20,17 +20,12 @@ static inline s32 ScaleQ12(int x)
     return -(-x >> 12);
 }
 
-static inline void SetProjectileOrigin(s16 *pos, s32 x, s32 y, s32 z)
+static inline void SetProjectileOrigin(struct ContactPosition *pos, s32 x, s32 y, s32 z)
 {
-    s32 zero;
-    s16 *dst;
-    y += 0xE6;
-    zero = 0;
-    dst = pos;
-    dst[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    pos[3] = zero;
+    pos->x = x;
+    pos->y = y;
+    pos->z = z;
+    pos->pad = 0;
 }
 
 static inline u8 ProjectileDirection(struct SabataAttackActor *actor)
@@ -57,7 +52,7 @@ void ActorEffect_InitializeOffset(struct SabataAttackActor *actor)
                                0x28);
     Projectile_SetCollisionSize(&actor->projectileParameters, 0x40, 0x64, 0x40);
     Projectile_SetCollisionMask(&actor->projectileParameters, 0x10);
-    SetProjectileOrigin((s16 *)&pos, volume->position[0], volume->position[1], volume->position[2]);
+    SetProjectileOrigin(&pos, volume->position[0], volume->position[1] + 0xE6, volume->position[2]);
     angle = ProjectileDirection(volume);
     x = gSineTable[(angle + 0x40) & 0xFF];
     z = gSineTable[angle & 0xFF];

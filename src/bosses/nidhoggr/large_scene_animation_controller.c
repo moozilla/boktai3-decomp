@@ -956,7 +956,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     u32 slotState = 0;
     s32 dmg;
     s32 total;
-    s32 quarter, half, threeQuarters;
+    s32 stage3Limit, stage2Limit, stage1Limit;
 
     t = input;
     Collision_CalculateDamageResponse(src, c);
@@ -970,9 +970,9 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
 
     total = t->groupHp[0] + t->groupHp[1];
     if (part <= 1) {
-        quarter = t->optionY >> 2;
-        half = t->optionY >> 1;
-        threeQuarters = (t->optionY * 3) >> 2;
+        stage3Limit = t->optionY >> 2;
+        stage2Limit = t->optionY >> 1;
+        stage1Limit = (t->optionY * 3) >> 2;
         slot = part;
         if (t->groupHp[slot] <= 0)
             return;
@@ -1021,17 +1021,17 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             Sound_PlaySongChecked(0x1BB);
             Nidhoggr_CreateBurstEffects(&t->effectPool, &c->x);
         }
-        if (t->groupHp[slot] > threeQuarters) {
+        if (t->groupHp[slot] > stage1Limit) {
             if (GetGroupStages(t)[slot])
                 GetGroupStages(t)[slot] = 0;
             return;
         }
-        if (t->groupHp[slot] > half) {
+        if (t->groupHp[slot] > stage2Limit) {
             if (GetGroupStages(t)[slot] != 1)
                 GetGroupStages(t)[slot] = 1;
             return;
         }
-        if (t->groupHp[slot] > quarter) {
+        if (t->groupHp[slot] > stage3Limit) {
             if (GetGroupStages(t)[slot] != 2)
                 GetGroupStages(t)[slot] = 2;
             return;
@@ -1141,12 +1141,12 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     slot = (u32)collider - (u32)&p->colliders[0];
     slot /= sizeof(p->colliders[0]);
     if (slot <= 1) {
-        s32 quarter, half, threeQuarters;
+        s32 stage3Limit, stage2Limit, stage1Limit;
         u8 *stage;
         u32 next;
-        quarter = p->optionY >> 2;
-        half = p->optionY >> 1;
-        threeQuarters = (p->optionY * 3) >> 2;
+        stage3Limit = p->optionY >> 2;
+        stage2Limit = p->optionY >> 1;
+        stage1Limit = (p->optionY * 3) >> 2;
         part = slot;
         if (p->groupHp[slot] <= 0)
             return 0;
@@ -1181,17 +1181,17 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
             else
                 p->flags[2] |= 4;
         }
-        if (p->groupHp[part] > threeQuarters) {
+        if (p->groupHp[part] > stage1Limit) {
             if (*(stage = GetGroupStages(p) + part)) {
                 next = 0;
                 goto setStage;
             }
-        } else if (p->groupHp[part] > half) {
+        } else if (p->groupHp[part] > stage2Limit) {
             if (*(stage = GetGroupStages(p) + part) != 1) {
                 next = 1;
                 goto setStage;
             }
-        } else if (p->groupHp[part] > quarter) {
+        } else if (p->groupHp[part] > stage3Limit) {
             if (*(stage = GetGroupStages(p) + part) != 2) {
                 next = 2;
                 goto setStage;
@@ -1306,7 +1306,7 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
-    void *zeroVector;
+    void *noOffset;
     u32 extent;
     u32 bodyOffset;
     u32 attackOffset;
@@ -1318,16 +1318,16 @@ void Nidhoggr_InitParts(void *arg0)
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
-    zeroVector = Nidhoggr_ZeroVector;
+    noOffset = Nidhoggr_ZeroVector;
     extent = 16;
     for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
-        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, noOffset);
         SceneAnimation_SetSlotState(t, i, Nidhoggr_InitialSlotStates[i]);
         t->rowBlink[i] = 0;
-        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                      zeroVector);
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, noOffset,
+                      noOffset);
         collider = &t->colliders[i];
-        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, noOffset, noOffset);
         Collider_Refresh(collider);
         TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
         Nidhoggr_AddTargetFlags(&target->flags, 1);
