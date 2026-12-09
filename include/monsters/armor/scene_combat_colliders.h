@@ -16,11 +16,6 @@ static inline void ActorControllerMotion_ClearFlags(struct ActorControllerMotion
     motion->flags &= mask;
 }
 
-static inline void ActorControllerMotion_SetFlags(struct ActorControllerMotion *motion, u32 bits)
-{
-    motion->flags |= bits;
-}
-
 /* Collider zero is the attack collider. These profiles leave it inactive: colliders one to
  * three lose the disable bit (collider flag 4) and collider zero gets it. */
 static inline void ActorController_SelectDefenseColliders(struct SceneCombatActor *actor)
@@ -54,6 +49,7 @@ static inline void SceneCombatActor_SelectFirstColliderNoStrafe(struct SceneComb
 static inline void SceneCombatActor_SelectAttackCollider(struct SceneCombatActor *actor)
 {
     struct ContactCollider *collider;
+    struct ActorControllerMotion *motion;
 
     collider = &actor->colliderGroup.colliders[2];
     collider->flags |= CONTACT_COLLIDER_DISABLED;
@@ -62,7 +58,8 @@ static inline void SceneCombatActor_SelectAttackCollider(struct SceneCombatActor
     collider = &actor->colliderGroup.colliders[3];
     collider->flags |= CONTACT_COLLIDER_DISABLED;
     ContactCollider_ClearFlags(&actor->colliderGroup.colliders[0], CONTACT_COLLIDER_DISABLED);
-    ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
+    motion = &actor->colliderGroup.motion;
+    motion->flags |= 1;
     actor->flags &= ~0x20;
 }
 
