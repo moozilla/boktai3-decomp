@@ -6,10 +6,10 @@ Branch `claude/wk-nat2-bosses-a` (pushed, no PR). The slice is the first 42 boss
 `done.py --list-target`, from Vanargand_ChangeAction to SetProjectileOrigin. Every row was
 attempted.
 
-- **Fixed (14):** the rows' group-A warnings are gone, every touched unit passes `check.py`, and
+- **Fixed (13):** the rows' group-A warnings are gone, every touched unit passes `check.py`, and
   group B did not rise.
 - **Excused (2):** each is a duplicate-branches case where the ROM keeps the test.
-- **Residue (26 rows, 24 TSV lines):** `notes/review/residue/nat2-bosses-a.tsv`. The emitBurst row covers 3 files.
+- **Residue (27 rows, 25 TSV lines):** `notes/review/residue/nat2-bosses-a.tsv`. The emitBurst row covers 3 files.
 
 Row 43 (SetVelocity in attacks.c) was left to the second-half worker.
 
@@ -52,10 +52,10 @@ single-member union.
 | 33 | SceneParticles_SpawnAtPosition | fixed |
 | 34 | action (SabataPosition_FindTrackedPointInBounds.c) | fixed: unused helper removed |
 | 35 | Sabata_ApplyPendingDamage | residue |
-| 36 | Sabata_DispatchCommands | fixed: Sabata_QueueAction in sabata_attack_state.h |
+| 36 | Sabata_DispatchCommands | fixed: Sabata_QueueAction(actor, action, choice) in sabata_attack_state.h; action and choice vary per command |
 | 37 | Sabata_InitFromScript | residue |
 | 38 | Sabata_SelectCombatAction | residue (the end-of-function zero) |
-| 39 | SelectAction | fixed: (action, subaction, choice) parameters with literal zeros |
+| 39 | SelectAction | residue (always-0 parameters reverted, same shape as the reviewer's dodges) |
 | 40 | Sabata_SpawnImpactDebris | residue |
 | 41 | Sabata_UpdatePresentation | excused |
 | 42 | SetProjectileOrigin | fixed |
@@ -68,7 +68,6 @@ so a constant the ROM materializes early is often an inline parameter:
 - HresvelgrState_Restart
 - the duel orb
 - Sabata_DispatchCommands
-- SelectAction
 
 It is natural when the helper is a real field setter shared by several sites (action / subaction /
 choice / timer / queued), not a constant moved into a one-off argument. The reviewer rejected the
