@@ -405,3 +405,5 @@ start,end,unit
 08605D88,08605DD4,src/monsters/bee.c
 08605E94,08605EA8,src/monsters/crow.c
 08605EB8,08605EE0,src/monsters/crow.c
+08605EE0,08605F30,src/monsters/spider.c
+08605F34,08605F50,src/monsters/spider.c

@@ -46,9 +46,6 @@ addr,name,size,kind,confidence,source,notes
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
 08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
-08605EE0,gSpiderActionHandlers,44,table,low,Spider_SetBehaviorTables,Spider action callback table (callbacks284)
-08605F24,gSpiderCallbacks294,C,table,low,Spider_SetBehaviorTables,Spider callback table stored at actor offset 0x294
-08605F34,gSpiderScriptCommands,1C,table,low,Spider_InstallContact,Spider actor extra script command handlers (command table data pointer)
 08605F94,gVornAltBehaviorHandlers,8,table,low,Vorn_InitSpecialActionTable,Vorn alternate behavior callback table
 08605F9C,gVornActionHandlers,64,table,low,Vorn_InitAttackActionTable,Vorn action callback table
 08606000,gVornBehaviorHandlers,4,table,low,Vorn_InitReactionActionTable,Vorn behavior callback table
