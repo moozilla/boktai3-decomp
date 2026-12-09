@@ -1004,6 +1004,77 @@
   "reason": "Play to the Trinity wall: story 97 to 98 and scene 3931 to 3938 with life 184 unchanged. Shown: the cutscene steps the story step waits on: Trinity's approach and animation states (StoryCharacter_UpdateTargetApproach, StoryCharacter_UpdateAnimation11State, StoryCharacter_UpdateAnimation21State) and the message actor's wait-for-completion states (MessageActor_OnState37WaitForCompletion, OnState38WaitForCompletion, WaitForState41). Stricter than re-review 7, which let the whole recipe stand on the story step: not shown (16) are the cutscene sparkle particles (11 CutsceneSparkle functions including the empty OnUpdateHook, and ParticlePool_FindFreeEntry; doubtful only if the script waits on the sparkle task), the pause menu's equip-slot toggles (SolarFruit_ToggleEquipSlot, GameState_ToggleUnlockEquipSlot, SceneHud_UpdateActionGridInput; equipment is not sampled) and the Skeleton's approach range and entry recovery (no Skeleton or life change sampled).",
   "blob": "724a770fbaa7a2aa943245b1d51cb3ac693d4dd3"
  },
+ "pirate-island-guarded-skeleton-outcome": {
+  "verdict": "pass",
+  "notShown": [
+   "Crow_ApproachPlayerThenRecoil",
+   "Crow_BeginReaction",
+   "Crow_Create",
+   "Crow_Destroy",
+   "Crow_GetDirectionalFrameAndFlip",
+   "Crow_HopWithinHomeCell",
+   "Crow_Init",
+   "Crow_InitActionTable",
+   "Crow_InitColliders",
+   "Crow_InitPlayerTarget",
+   "Crow_InitProfile",
+   "Crow_OnAttackContact",
+   "Crow_OnIdleAnimation",
+   "Crow_PlayAnimationCue",
+   "Crow_ReadSpawnScript",
+   "Crow_ReturnToGround",
+   "Crow_SetBehaviorTable",
+   "Crow_StopAtRaisedTerrain",
+   "Crow_TryActivatePlayerProximityResponse",
+   "Crow_Update",
+   "Crow_UpdateAnimationSequence",
+   "Crow_UpdateDirectionalPose",
+   "Crow_UpdateGroundHeight",
+   "Crow_UpdatePeriodicAnimation",
+   "Crow_UpdatePostAction",
+   "Crow_UpdatePreAction",
+   "Crow_UpdateReturnAnimation",
+   "Crow_UpdateWanderTimer",
+   "DirectionalForce_Destroy",
+   "DisplayTrack_HideFromScript",
+   "PaletteSet_BlendOverlayColors",
+   "PaletteSet_BlendSourceColors",
+   "PaletteSet_Create",
+   "PaletteSet_GetSlotForId",
+   "PaletteSet_Initialize",
+   "PaletteSet_Update",
+   "Palette_GetBrightness",
+   "Palette_GetTransitionLevel",
+   "PassageBarrier_Destroy",
+   "ResourceLookup_FindValue",
+   "SceneIndicator_CreateFromScript",
+   "SceneIndicator_Destroy",
+   "SceneIndicator_Initialize",
+   "SceneIndicator_Update",
+   "SceneIndicators_Create",
+   "SceneIndicators_Destroy",
+   "SceneIndicators_FindFreeSlot",
+   "SceneIndicators_GetInstance",
+   "SceneIndicators_Initialize",
+   "SceneIndicators_Update",
+   "SceneRangeWatch_Destroy",
+   "SlotPool_UpdateActiveSlots",
+   "Weather_ClearEffects",
+   "Weather_Destroy",
+   "WoodenCrate_AllocateSlot",
+   "WoodenCrate_CheckTrigger",
+   "WoodenCrate_CreateFromScript",
+   "WoodenCrate_GetOrCreateManager",
+   "WoodenCrate_HasFlags",
+   "WoodenCrate_InitCollider",
+   "WoodenCrate_InitManager",
+   "WoodenCrate_Update",
+   "WoodenCrate_UpdatePaletteTimers",
+   "WoodenCrate_UpdateShake"
+  ],
+  "reason": "Trading hits with the guarded Skeleton on the east deck: player life 273 to 223 to 198 and the player's z position 1932 to 2733 to 2770 on the walkway. Shown: Skeleton_TryBeginGuardedAttack (the attacks behind the sampled life losses), and, doubtfully, the deck mechanics the sampled positions pass through: the directional force that pushes the player (DirectionalForce_CreateFromScript, InitializeFromScript, Tick), the passage barriers that gate the walkway (PassageBarrier_CreateFromScript, InitializeFromScript, Tick, UpdatePassageBarrier, TestPassage, TestPlayerCell, TestPlayerHeight) and the terrain changes (TerrainModifiers_Change, ChangeFromScript, Terrain_GetHigherNeighborMask). Not shown (64): 34 Crow functions (no crow sampled; the life losses are the Skeleton's), the wooden crates (11), scene indicators (11), palette sets and lookups (8), weather teardown, DisplayTrack_HideFromScript and the teardown of the force, barrier and range watch.",
+  "blob": "3a8cc0aa8bad788798f59fe5eae208b685381fc8"
+ },
  "pirate-island-scene-message": {
   "verdict": "pass",
   "notShown": [
@@ -1016,6 +1087,35 @@
   ],
   "reason": "stageWitness: procedure 4334 at 1400 leaves the player at [3155,512,1419] at 1403 instead of [3140,512,1408]. The six functions it alone credits are the ship wheel's falling scene sprite (SceneMessageSprite_Create, FallingSceneSprite_Initialize, the hidden state, its message processing and update), which has no collider and draws only; it does not move the player within three polls. The position difference comes from the procedure's own commands. Pass; all six withheld.",
   "blob": "8e2aaa2ce04802d3e0dd486fcd38f70cc32cb9ee"
+ },
+ "pirate-island-sword": {
+  "verdict": "pass",
+  "notShown": [
+   "Armor_UpdateOrbitingColliders",
+   "ColorPulse_AlignTargetHeading",
+   "ColorPulse_FadeRed",
+   "ColorPulse_FinishRedFade",
+   "ColorPulse_PrepareTargetDash",
+   "Ivy_InitBobbing",
+   "Ivy_InitColorTransition",
+   "Ivy_InitPaletteBuffers",
+   "Ivy_SetSegmentProperties",
+   "Ivy_UpdateBobbing",
+   "Ivy_UpdateGroundHeight",
+   "Ivy_UpdateRedBrightening",
+   "Ivy_WaitForPrimaryActionCompletion",
+   "PhaseObject_TickEntryReset",
+   "SceneActor_LowerColorRedPeak",
+   "SceneActor_RampColorRed",
+   "SceneActor_RampColorRedHigh",
+   "Sword_HandleUnusedComponentState",
+   "Sword_InitAttackComponents",
+   "Sword_UpdateBodyPaletteRestore",
+   "Sword_UpdateComponents",
+   "Sword_UpdateDamage"
+  ],
+  "reason": "staged-sword-v1: procedure 4648 creates the Sword (health 1406 at 1401) whose update field changes from ChildGroup_WaitForTrailingMembers (0x080F3B31) to ChildGroup_UpdateTrailingMembers (1433) to ChildGroup_UpdateTimedOscillation (1734). Shown: Sword_Create, Sword_InitializeFromScript and Sword_InitTask (the task and health), Sword_UpdateTask, Ivy_UpdateActions and Ivy_DispatchState (run the update), the three ChildGroup states and ChildGroup_ReadScriptParameters (their timing). Not shown (22): the color ramps and pulses, bobbing, ground height, palette buffers and segment properties, the dash preparation (no position sampled), the orbiting colliders, Ivy_WaitForPrimaryActionCompletion, PhaseObject_TickEntryReset, Sword_UpdateComponents, Sword_UpdateDamage (health never changes), Sword_UpdateBodyPaletteRestore, Sword_InitAttackComponents (the sampled attack update stays 0) and the empty Sword_HandleUnusedComponentState.",
+  "blob": "bb8e6e5a9af0faf9a96f79b1ee5b811a72e4729a"
  },
  "ratatosk-first-hit": {
   "verdict": "pass",
@@ -1032,5 +1132,232 @@
   "notShown": [],
   "reason": "stageWitness: procedure 6433 at 1400 shows the stage icon [11, 0] by 1428, absent without it. StageIconDisplay_CreateFromScript and StageIconDisplay_InitFromScript create it and set the sampled icon values.",
   "blob": "1d9edf8ba4f807f365bd2564cb7c74147630f51d"
+ },
+ "reachability-monster-book-palette": {
+  "verdict": "pass",
+  "notShown": [
+   "BestiaryDisplay_OnTaskDestroy",
+   "DisplayEntry_SetAnim",
+   "MonsterBook_Destroy",
+   "MonsterBook_RemoveActiveAnimation",
+   "PaletteTransition_BlendBankColors",
+   "PaletteTransition_BlendSelectedBanks",
+   "PaletteTransition_CopyBanks",
+   "PaletteTransition_LoadSource",
+   "PaletteTransition_ResetBuffers",
+   "PaletteTransition_SetAlternateVariantParameters",
+   "PaletteTransition_SetVariantParameters",
+   "PaletteTransition_UpdateFade",
+   "PaletteTransition_UpdateOutIn",
+   "Palette_BlendColor",
+   "SceneDisplay_GetAlternateDescriptor",
+   "SceneDisplay_SwitchToAlternateDescriptor"
+  ],
+  "reason": "Play into the Monster Book: scenes 2553, 2293, 2294 and back to 2293, with positions in each; story and life unchanged. The 16 functions it alone credits are the book's palette transitions (PaletteTransition_LoadSource, CopyBanks, ResetBuffers, the blend helpers, the variant parameters, UpdateOutIn, UpdateFade, Palette_BlendColor), the display's alternate descriptor and animation (SceneDisplay_GetAlternateDescriptor, SwitchToAlternateDescriptor, DisplayEntry_SetAnim) and its teardown (BestiaryDisplay_OnTaskDestroy, MonsterBook_RemoveActiveAnimation, MonsterBook_Destroy). No palette, display or book state is sampled; the scene changes are script- and input-driven. Pass for the navigation; all 16 withheld. Doubtful only if the page change waits for UpdateOutIn to finish.",
+  "blob": "331b8b146c3df39e7208c8d037e3f53369497ca7"
+ },
+ "reachability-octopus-capture": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3 outcome: the Octopus appears (absent at 1309, HP 266 at 1399) and by 2717 the player's life has fallen 320 to 127 in its grip. Its one sole credit, SceneActorReaction_WaitForAdjacentTarget, is the Octopus's wait for the player to come adjacent before it grabs; a stub never starts the capture, so the sampled life loss would not happen.",
+  "blob": "06809278b50608964c24e34f06a1c3a90cec5591"
+ },
+ "reachability-pause-status-night": {
+  "verdict": "pass",
+  "notShown": [
+   "Hud_DrawClockLabelA",
+   "Hud_DrawSunClockTimeA"
+  ],
+  "reason": "accessory-slots-v1 samples the accessory slots changing through transactions (1399, 2500, 3244). The two functions it alone credits, Hud_DrawSunClockTimeA and Hud_DrawClockLabelA, draw the night clock on the pause status page (the recipe note says so); drawing is not sampled. Pass for the transactions; both withheld.",
+  "blob": "9c8ce38dc0556ba4f78b4f1e481cea4c270e61ea"
+ },
+ "reachability-sabata-summon-sequence": {
+  "verdict": "pass",
+  "notShown": [
+   "SabataFrost_SpawnParticle",
+   "SabataFrost_StartEmission",
+   "SabataFrost_Step",
+   "SabataFrost_UpdateParticle"
+  ],
+  "reason": "Sabata fight by play: boss HP 1612 to 1221 to 831 to 402, player life 280 to 107 to 55 to 115. Shown: the frost trap's proximity volume (ProximityVolume_SetPosition arms it, ProximityVolume_ContainsPlayer steers it after the player until it creates a damaging hazard: part of the sampled life losses) and SceneSteeringActor_RequestDeparture (the summoned steering actor's collider callback that sends it away after contact; a stub leaves it to hit again). Not shown: the four SabataFrost particle functions.",
+  "blob": "232d6201cec5fe7738987b5aa88b450b9812ccfc"
+ },
+ "reachability-solarsmith-flame-modifier": {
+  "verdict": "pass",
+  "notShown": [
+   "PlayerAttackEffect_EmitPaletteFiveTrail",
+   "Player_OnWeaponHitApplyFlame"
+  ],
+  "reason": "san-miguel-forge-v1: forgeCount 16 to 17 by forge play (close presses 70 to 0). Its two sole credits are not shown: Player_OnWeaponHitApplyFlame is a weapon-hit callback that applies a flame status (no status sampled) and PlayerAttackEffect_EmitPaletteFiveTrail draws the attack trail. Same reasoning as re-review 7's Player_RollSecondWeaponHitStatusLow. Pass for the forging; both withheld.",
+  "blob": "1f7257deca1c96530699385e1bf1c5cdb8353dff"
+ },
+ "reachability-solarsmith-sol-modifier": {
+  "verdict": "pass",
+  "notShown": [
+   "ChallengeMenu_Destroy",
+   "ChallengeMenu_DrawOptions",
+   "ChallengeMenu_EnableBackground",
+   "ChallengeMenu_InitAnimations",
+   "ChallengeMenu_InitBackgrounds",
+   "ChallengeMenu_InitializeKeyframes",
+   "ChallengeMenu_LoadPalette",
+   "ChallengeMenu_SetGroupIcon",
+   "ChallengeMenu_SetStoredRank",
+   "ChallengeMenu_UpdateDescription",
+   "ChallengeMenu_UpdateWidgets",
+   "PlayerAttackEffect_EmitPaletteZeroTrail",
+   "Player_OnWeaponHitApplySol",
+   "Video_GetWrappedBackgroundMapEntry"
+  ],
+  "reason": "san-miguel-forge-v1: forgeCount 16 to 17 by forge play, then the scene changes from 2128 to 3865 by 9814. Shown: the challenge menu whose selection script leaves town (ChallengeMenu_CreateFromScript, ScriptOpen, Update, HandleInput, UpdateSelection, DispatchSelection, SetState, ConsumeStateEntry and the fade-in/out states that time it). Not shown (14): its drawing, widgets, backgrounds, palette, icons, keyframes, animations, description and teardown, ChallengeMenu_SetStoredRank (a stored rank nothing samples), the Sol weapon-hit status callback and attack trail, and Video_GetWrappedBackgroundMapEntry.",
+  "blob": "2756c2df2506c3ec416ee69cc1f18c5e99997db2"
+ },
+ "reachability-vanargand-dark-grab": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3 outcome: Vanargand's HP 8004 to 7832 and the player's life 460 to 384 at 1733. Its sole credit, Vanargand_OnPartTrigger, is the part collider's callback that stores the incoming damage (less the part's defense) as pendingDamage; the sampled boss HP loss comes from it.",
+  "blob": "935a10b0586c8b7815b1d69546000611e5fe0d7d"
+ },
+ "reachability-vanargand-part-contact": {
+  "verdict": "pass",
+  "notShown": [
+   "AnimatedParticle_PriorityFromFlags",
+   "ImpactBurstManager_Create",
+   "ImpactBurstManager_Initialize",
+   "ImpactBurstManager_Update",
+   "ImpactBurst_Create",
+   "ImpactBurst_EmitBurst",
+   "SpritePool_CreateSingleton",
+   "Sprite_CopyRenderState",
+   "TemporarySpritePool_Update",
+   "TransientSpritePool_FindFreeSlot",
+   "TransientSpritePool_Init",
+   "TransientSprite_Spawn",
+   "VanargandCombat_OnColliderEventNoOp",
+   "Vanargand_EmitPartTrail"
+  ],
+  "reason": "portcov-v3 outcome: Vanargand's HP 8004 to 7832 at 1732, then the player's life 460 to 384 at 1790. Shown: Vanargand_UpdatePartGroundStrike (the part's ground strike that hits the player), VanargandCombat_InitializeContact (sets up the contact collider that deals it), PairedSceneActor_GetActiveMask and ScalarApproach_StepHalf (used in the strike's targeting and motion). Not shown (14): impact-burst particles (6), transient and temporary sprite pools (5), Sprite_CopyRenderState, Vanargand_EmitPartTrail and the empty VanargandCombat_OnColliderEventNoOp.",
+  "blob": "b8301c32210fe407ebfe85c1fa6fa769a3bdf99c"
+ },
+ "sabata-dream-vanargand-timeout": {
+  "verdict": "pass",
+  "notShown": [
+   "Player_OnChargeMotionExit",
+   "Player_UpdateChargeMotion",
+   "Player_UpdateSelectedSpinAttack",
+   "ScreenPalette_UpdateTransition",
+   "VanargandProjectile_UpdateExpiry",
+   "Vanargand_AdvanceEffectStageOne",
+   "Vanargand_AdvanceEffectStageThree",
+   "Vanargand_BlendPaletteBanks",
+   "Vanargand_CreateTransientEffect",
+   "Vanargand_DestroyTransientEffect",
+   "Vanargand_InitTransientEffect",
+   "Vanargand_ProjectEffectOffset",
+   "Vanargand_UpdatePaletteTransition",
+   "Vanargand_UpdateTransientEffect"
+  ],
+  "reason": "portcov-v3 outcome in the dream: Vanargand's HP goes 1000 to 30000 (the timeout form), the player's life 170 to 168 to 150 and back to 170, and at 10312 the boss is the next form (HP 2000). Shown: the timed exit and reset that end the timeout stage (VanargandPair_UpdateTimedExit, Player_RequestTimedReset), and the charge attack that takes the sampled life (Vanargand_StartActionSequence, Vanargand_UpdateChargeSequence, Vanargand_TestProjectedHorizontalRange, Vanargand_GetTargetLateralDistance). Not shown (14): the player's charge and spin attack (the boss's HP never moves from 30000, so they change nothing sampled; Player_OnChargeMotionExit is empty), the palette and screen transitions, the effect stages and transient effects, and projectile expiry.",
+  "blob": "7a513abaf2791ef95728c50c0ca8ad0dbf70eff8"
+ },
+ "san-miguel-kuro-pile-parts": {
+  "verdict": "pass",
+  "notShown": [
+   "Equipment_AssignUniqueSlot",
+   "GameState_AddEquipment",
+   "GameState_AddEquipmentFromScript",
+   "Hud_RefreshEquipmentDisplay",
+   "Inventory_RemoveItem",
+   "Inventory_RemoveItemFromScript"
+  ],
+  "reason": "san-miguel-kuro-return-v1 samples the cutscene step (0, 1, 4, 7, 0) and valuable slot 2 (48 to -1) as Kuro takes the pile parts. Shown: Inventory_RemoveValuable (empties the sampled slot) and the player's diagonal stand cue the cutscene waits on (PlayerCue_StandDiagonalB, PlayerCue_UpdateStandDiagonalB, ScriptActor_StandDiagonalBFromScript; doubtful). Not shown: the item removal and equipment grant (Inventory_RemoveItem, RemoveItemFromScript, GameState_AddEquipment, AddEquipmentFromScript, Equipment_AssignUniqueSlot; no item or equipment slot is sampled) and the HUD equipment refresh.",
+  "blob": "52ba98f34ac56f3f9ea65f92447d1537d346da49"
+ },
+ "san-miguel-weapon-shop-transactions": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "san-miguel-weapon-shop-v1 samples equipment slots 0, 5, 6 and the shop balance: slots 0 and 5 swap (3/6 to 6/3 at 2589), a purchase into slot 6 (balance 4137 to 4037), a sale (4117), then slot 0 emptied (3545). The four sole credits are the equipment-move steps: Shop_ClassifyEquipmentMove decides swap or remove, Shop_FindEquippedSlot finds the slot, Shop_BeginEquipmentSwapPair and Shop_BeginEquipmentRemoveMove start the pair transitions whose completion applies the swap and the removal the samples show.",
+  "blob": "6b3ac93e16e59cd4262dd9a6184f14c98f9cd1fe"
+ },
+ "solar-bank-deposit": {
+  "verdict": "pass",
+  "notShown": [
+   "ScriptKeyframe_AddFromScript",
+   "ScriptKeyframe_CreateManagerFromScript",
+   "ScriptKeyframe_DestroyManager",
+   "ScriptKeyframe_FindFromScript",
+   "ScriptKeyframe_HideFromScript",
+   "ScriptKeyframe_InitManager",
+   "ScriptKeyframe_SetMirrorFromScript",
+   "ScriptKeyframe_TickManager",
+   "ScriptKeyframe_UpdateEntry",
+   "SolarBank_InitWidgets",
+   "SolarBank_OnDestroy",
+   "SolarBank_RefreshAmountDigits",
+   "SpriteMenu_HideAll",
+   "SpriteMenu_InitBackground",
+   "SpriteMenu_InitText",
+   "SpriteMenu_LoadPalette",
+   "SpriteMenu_UpdateTimedFade"
+  ],
+  "reason": "solar-bank-v1: wallet 960 to 956 and bank 4137 to 4141 at 2248 (a deposit of 4), then the scene 2147 to 2146 after the bank closes. Shown: the Solar Bank's task and state machine (SolarBank_Create, Init, OnUpdate, SetState, BeginOpening, UpdateOpening, BeginSelection, UpdateSelection, BeginAmountEntry, UpdateTransferInput: the transfer itself) and its close (BeginClosing, UpdateExitDelay) that the scene change follows. Not shown (17): the script keyframe pool (9; scripted sprite animation in the bank scene), the amount digits, widgets, text, background, palette, fades, hiding and teardown.",
+  "blob": "ca6427670e91ad4ef01e75b15c5448440d62e278"
+ },
+ "sound-test-previous-play": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-sound-test-v1: procedure 1452 opens the sound test; Left wraps the first category's index from 0 to 93 (1690) and A records it as the last played (1740). SoundTest_SelectPrevious sets the sampled firstIndex 93 and SoundTest_PlaySelection sets lastFirstIndex; stubbing either changes a sample.",
+  "blob": "70b5702cb61093002f11a8a1290454a86f06fded"
+ },
+ "staged-absent-object-commands-b": {
+  "verdict": "pass",
+  "notShown": [
+   "WindCannonManager_Create",
+   "WindCannonManager_Init",
+   "WindCannonManager_InitSlot",
+   "WindCannonManager_Update"
+  ],
+  "reason": "staged-results-v1: a script block of five commands run in a scene without their objects; the recorded results go from 0 to 256, 256, 255, 255, 255. Shown: the command handlers whose return values are the results (InteractionPrompt_ScriptMove, Weather_Start, SlidingDoors_ScriptRaise, SlidingDoors_ScriptLower, WindCannonSlot_ResetFromScript); each returns -1, 0 or a found flag on the absent path, so a stub changes a result. Doubtful: the result encoding (256 versus 255) is not documented in the recipe, and InteractionPrompt_ScriptMove and Weather_Start fall off the end on their present paths. Not shown: the wind-cannon manager that WindCannonSlot_ResetFromScript creates as a side effect when it is absent (Create, Init, Update and the empty InitSlot); nothing samples it and the command still returns -1.",
+  "blob": "f71e13b9c410f418a89d1a914ec3a92bb174f4f1"
+ },
+ "staged-armor-t13-dual": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Three script blocks spawn the dual Armor (type 13, HP 2400) and set its mode; with fight inputs its position moves from [1792,256,1280] to [1678,256,3100] and on, and its HP falls to 1955. Armor_UpdateSecondaryBehaviorByFlag picks the behavior and Armor_UpdateAlignedChargeWithDistantStrike is the charge that carries the sampled positions; a stub of either freezes the Armor in place.",
+  "blob": "67500f48a7e415ea2818c7b4fbb899b02d6e0336"
+ },
+ "staged-armor-t9-frost": {
+  "verdict": "pass",
+  "notShown": [
+   "DirectionalForce_SetThresholdFromScript",
+   "DirectionalForce_Stop",
+   "DirectionalForce_StopFromScript"
+  ],
+  "reason": "The frost Armor (type 9, HP 1350) is spawned by script; it moves from [1792,256,1280] to [1206,256,2191] and around, and its HP falls to 1192. Shown: Armor_UpdateFacingDecision and Armor_UpdateScriptedAttack, the behavior behind the sampled positions. Not shown: the room's directional force being stopped and its threshold set from script (they act on the player, who is not sampled).",
+  "blob": "3bf06ecfdc5b14b79be03b3ebe83b13df80cd734"
+ },
+ "staged-defeat-dragon-puppy": {
+  "verdict": "pass",
+  "notShown": [
+   "DragonPuppy_UpdateAttackWindup"
+  ],
+  "reason": "staged-combat-defeats-v1: the spawned Dragon Puppy (health 120) is killed by 2259 (health -118); kills 0 to 1 and kills538 1202 to 1203. DragonPuppy_HandleDefeat records the defeat in the sampled kill counters. Not shown: DragonPuppy_UpdateAttackWindup (its attack windup; the player's life is not sampled).",
+  "blob": "f4180f959145ca7b76b68ad5a60c2ad52fe78ee5"
+ },
+ "staged-defeat-plasma-cannon": {
+  "verdict": "pass",
+  "notShown": [
+   "PlasmaCannon_UpdateDefeatEffect"
+  ],
+  "reason": "staged-combat-defeats-v1: the Plasma Cannon (health 120) is killed by 2259; kills 0 to 1, kills538 1202 to 1203 and kills576 9 to 10. PlasmaCannon_RecordDefeat writes those counters. Not shown: PlasmaCannon_UpdateDefeatEffect (the defeat effect).",
+  "blob": "edad38793e3c83cd11fa353c34c76cf10e4dc8f5"
+ },
+ "staged-defeat-vulcan-cannon": {
+  "verdict": "pass",
+  "notShown": [
+   "VulcanCannon_UpdateDefeatEffects"
+  ],
+  "reason": "staged-combat-defeats-v1: the Vulcan Cannon is killed by 2259; kills 0 to 1 and kills538 1202 to 1203. Shown: VulcanCannon_RecordDefeat (the counters) and VulcanCannon_ApplyHitReaction (stores the hit's damage on the cannon; without it the cannon is never defeated). Not shown: VulcanCannon_UpdateDefeatEffects.",
+  "blob": "fff50b06138874514387fd92b6ab7e050182a3b8"
  }
 }
