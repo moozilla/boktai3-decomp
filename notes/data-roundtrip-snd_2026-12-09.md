@@ -3,7 +3,7 @@
 ## Hand-off
 
 Branch `claude/wk-data-snd`. DONE.md section 4, "ROM data without scripts that
-round-trips": **79.77% -> 85.03%** (10,226,925 / 12,027,666 bytes, `tools/progress.py`).
+round-trips": **79.77% -> 85.03%** on this lane alone; **99.82%** after merging main with the graphics lane (see below).
 Sound is done (3,877,352 / 3,877,356 bytes; 4 bytes residue). Code tables went from
 6.9% to 86.0% (67,419 / 78,412); 10,993 bytes are residue (below). Graphics were not
 touched (another lane).
@@ -35,12 +35,30 @@ half order. Each: `check.py` code and `.rodata` MATCH, no new linter warnings;
 `nice -n 19 make -j4` ends `build/boktai3.gba: OK`; `make shifttest` exit 0 (35
 screens `same`). Percentage after this: 85.03% (10,227,038 / 12,027,666).
 
-Next step: continue down the list (unmatched table objects by unit, smallest first).
-Limits found: a unit's owned ranges must be contiguous, and owned ranges must follow
-code order. Vanargand_UpdateSingleHalfAction's 0824F790 comes after the next
-function's 0824F788, so the two functions belong to one translation unit; merge such
-units first. Most remaining small objects are strings in `TextState_ProcessTag` and
-`choice_menu.c` (string literals; agbcc's literal layout still to be tried).
+**After merging main (PR 1175), commit 38c71e2d57 and later.** Main's names for the
+owned ranges (`*_HitSparkVelocity`, `Shop_ModeMenuModes`, ...) were dropped from
+`symbols/data.csv`: the unit's static defines them. Then 36 more units, 56 owned
+ranges in all, 849 bytes in `symbols/c_rodata.csv`; tables 86.5% (67,788 / 78,412).
+Data without scripts: **99.82%** (12,006,374 / 12,027,666; `tools/romdata.py`, graphics
+lane's encoders included). The C-owned ranges now include the 0860xxxx-0861xxxx tables
+(`.rodata` no longer has to follow code order), and `choice_menu.c` compares against
+`"ALTER"`, `"EXTEND"`, `"VAR"`, `"/ALTER"` string literals, which agbcc lays out byte for
+byte. Each commit: `check.py` code and `.rodata` MATCH, linter warnings unchanged,
+`make -j4` OK, `make shifttest` exit 0 (35 screens `same`; the shifted ELF shows the
+C-owned tables moved by 0x10000).
+
+Not done: `TextState_ProcessTag`'s 57 tag and speaker strings match as literals in
+`check.py` (`.rodata: MATCH`, 479 of 480 bytes plus pad), but `TextState_MeasureStringLine`
+reads the same `"VAR"`, so ProcessTag..MeasureStringLine (13 files) were one source
+file. `tools/merge_unit.py` merges them, but the files use two struct views of one
+object (`struct TextState` in `text_state.h` vs `struct MessagePlaybackState` in
+`message_window.h`) with conflicting prototypes; unify those first. Also left:
+`actor_particles.c`'s `gActorSpriteDepthOffsets` (a static const lets agbcc fold the
+constant indices, so the original was not visible as const there), `sprite_effect.c`
+(declared in a header with a second name), and the larger objects.
+
+Next step: unify the two text-state structs and merge the text interpreter, then keep
+going down the list (`own.py`-style: scalar arrays first, then structs).
 
 ## What round-trips now, by kind (bytes moved to matched)
 

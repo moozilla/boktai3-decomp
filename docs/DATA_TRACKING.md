@@ -173,8 +173,14 @@ places in `.rodata`). `tools/symbolize.py` wraps the range in `@ c_rodata` marke
 the block, assembles the data between owned ranges as small `.rodata` objects and
 links code, then every listed unit's and piece's `.rodata` in ROM order, then the data
 region. `tools/check.py UNIT` links the unit's `.rodata` at the listed address and
-prints a second verdict (`.rodata: MATCH`). A unit's owned ranges must be contiguous and
-units must own `.rodata` in their code order. `build.py` aliases `NAME__addr` to functions only, so file-static data in two units does not collide. Other units' `.rodata` (the library units
+prints a second verdict (`.rodata: MATCH`; up to three bytes of zero tail padding in
+the range are accepted). A unit's owned ranges must be contiguous; they need not follow
+code order (the 0860xxxx tables sit after the songs). Each `.rodata` input starts at
+its ROM address's alignment. The shift test's gap is a `.rodata` object at the start
+of the data region, so C-owned ranges shift with the rest. String literals work:
+agbcc emits a function's literals in order of use, each 4-aligned. A literal two units
+share in the ROM (one copy) means they were one source file: merge them first
+(`tools/merge_unit.py`). `build.py` aliases `NAME__addr` to functions only, so file-static data in two units does not collide. Other units' `.rodata` (the library units
 that emit a literal there today) is still not linked. `tools/data_roundtrip.py` credits
 the listed ranges (tool `c`).
 
