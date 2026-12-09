@@ -289,3 +289,4 @@ start,end,unit
 08611CBC,08611CC0,src/bosses/sabata/Sabata_RunPhaseEntryCallback.c
 08611CC0,08611CC4,src/bosses/sabata/Sabata_RunPhaseExitCallback.c
 08611CC4,08611CD0,src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c
+08611CD0,08611D14,src/bosses/sabata/Sabata_InitStateDispatch.c
