@@ -119,7 +119,6 @@ addr,name,size,kind,confidence,source,notes
 08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
 08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
 08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table
-086064AC,gFloorSwitchStateHandlers,8,table,low,SpriteSlots_UpdateActive,Floor switch callbacks indexed by its state field
 086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
