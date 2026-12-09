@@ -211,11 +211,7 @@ static inline void SetHorizontalVelocity(struct SabataActorState *eventActor, u3
 
 static inline void FinishLunge(struct SabataActorState *eventActor, void *callback, u8 phase)
 {
-    eventActor->controlPhase = phase;
-    eventActor->stateCallback = callback;
-    eventActor->stateTicks = 0;
-    eventActor->changed = 1;
-    Sabata_EnterSequenceStep(eventActor, 0);
+    Sabata_SetControl(eventActor, callback, phase);
     eventActor->pending = 1;
 }
 
