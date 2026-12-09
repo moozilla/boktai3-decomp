@@ -37,10 +37,14 @@ static inline void ActorController_SetColliderFlags(struct ContactCollider *coll
 
 static inline void ActorController_SelectPairedColliders(struct SceneCombatActor *actor)
 {
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[0], 4);
+    struct ContactCollider *collider;
+
+    collider = &actor->colliderGroup.colliders[2];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
+    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
+    collider = &actor->colliderGroup.colliders[0];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
 }
 
 static inline void ActorController_ClearMotionFlags(struct ActorControllerMotion *motion, u32 flags)
