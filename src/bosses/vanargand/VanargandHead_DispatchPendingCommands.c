@@ -80,6 +80,7 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                 case 16:
                     if (command->args[0] == 0) {
                         TRANSITION_PALETTE_BANKS(actor, 3, 2, fadeFrom);
+                        // concession-ok(duplicate-branches): the ROM keeps the args[1] test and a full copy of the transition in each arm (70 instructions twice), so the original wrote separate per-argument fades whose banks coincide
                     } else if (command->args[1] == 0) {
                         TRANSITION_PALETTE_BANKS(actor, 502, 501, fadeTo);
                     } else {
