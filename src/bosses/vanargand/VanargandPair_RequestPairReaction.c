@@ -2,7 +2,8 @@
 u32 Vanargand_IsEitherComponentFlag40Set(void *);
 s32 VanargandPair_RequestPairReaction(struct VanargandPairAttack *panel)
 {
-    if (VanargandPairAttack_TestFlags(panel, 2)) {
+    u32 two = 2;
+    if (panel->flags & two) {
         Vanargand_StartAction(panel, 1, 0, 6);
         return 1;
     }
