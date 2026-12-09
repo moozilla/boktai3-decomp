@@ -85,6 +85,59 @@ exports.proximityEmitterCells = () => {
   return cells;
 };
 
+// Projectile lanes: a pooled shot (ProjectilePool_Update, src/effects/
+// projectiles/projectile_pool) moves by its slot's velocity every frame and
+// is released only where the floor rises to its height, so a trap shooter's
+// shots fly the same line over and over. 3452 (and 3413) have two lanes, x 2432
+// at y 736 and z 2176 at y 992, each crossed by a shot every 61 frames (power 9);
+// walking along one is a hit per period. Returns the open cells on the line of
+// every moving damaging shot whose floor is within reach of the shot's height
+// (Django on level 3 under a y-992 shot was hit in 3413; 480 below was not).
+exports.projectileLaneCells = () => {
+  const cells = new Set();
+  for (const lane of exports.projectileLanes()) for (const k of lane.cells) cells.add(k);
+  return cells;
+};
+
+// The lanes themselves: { axis, at, y, cells }. axis 'x': shots fly along z on
+// the line x = at; axis 'z': along x on z = at (diagonal shots: axis null).
+// A cell is 256 wide and a lane runs through its middle, so Django can walk a
+// lane cell clear of the shots on either side of the line (world.js laneAim).
+exports.projectileLanes = () => {
+  const lanes = [];
+  const grid = exports.grid?.();
+  if (!grid) return lanes;
+  const update = g.addr('ProjectilePool_Update') & ~1;
+  for (let list = 0; list < 14; list++) {
+    for (let t = $.gTaskLists[list].head, n = 0; t && n < 512; t = t.next, n++) {
+      if ((t.flags & 1) || (t.update & ~1) !== update) continue;
+      const pool = g.at(t.$addr, 'struct TimedProjectilePool');
+      for (let i = 0; i < 16; i++) {
+        if (!(pool.mask & (1 << i))) continue;
+        const s = pool.slots[i];
+        const { x: vx, z: vz } = s.velocity;
+        if ((!vx && !vz) || s.params.power <= 0) continue;
+        const { x, y, z } = s.sprite.position;
+        const axis = !vx ? 'x' : !vz ? 'z' : null, at = axis === 'x' ? x : axis === 'z' ? z : null;
+        if (axis && lanes.some(l => l.axis === axis && l.at === at && l.y === y)) continue;
+        const cells = new Set();
+        const len = Math.hypot(vx, vz), ux = vx / len * 64, uz = vz / len * 64;
+        for (const dir of [1, -1]) {
+          for (let k = 0; ; k++) {
+            const cx = Math.floor((x + dir * k * ux) / 256), cz = Math.floor((z + dir * k * uz) / 256);
+            const c = grid.at(cx, cz);
+            if (!c) break;
+            const rise = y - c.level * 256;
+            if (c.open && rise >= 0 && rise < 320) cells.add(`${cx},${cz}`);
+          }
+        }
+        lanes.push({ axis, at, y, cells });
+      }
+    }
+  }
+  return lanes;
+};
+
 // SceneIndicator_CreateFromScript (src/ui/hud/scene_indicator.c): terrain
 // spikes with a damage collider, refreshed while visible. Mode 0 cycles on
 // times[], mode 1 rises after the player steps on its tile, mode 2 follows

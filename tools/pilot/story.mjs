@@ -213,7 +213,18 @@ export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, mo
   const budget = options.frames ?? 2400, start = p.frame, scene = p.scene;
   for (;;) {
     const left = budget - (p.frame - start);
-    if (!foes(p).length || !p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
+    if (!p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
+    // Nothing to guard against yet: walk unguarded until an enemy or a hazard
+    // appears (3452's trap shots start about 50 frames after Django's
+    // arrival), then guard. One walk, not chunks: a restarted walk loses the
+    // navigator's blocked-step detection and its input search (3498's step
+    // from (11,10) to (12,10) stalled for 3,600 frames in 12-frame chunks).
+    if (!foes(p).length && !p.observe().hazards?.length) {
+      const r = yield* move(box, { ...options, frames: left,
+        stopIf: () => options.stopIf?.() || foes(p).length > 0 || p.observe().hazards?.length > 0 });
+      if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
+      continue;
+    }
     p.checkpoint('walk-guard');
     const before = roomDamage(p);
     // The trial stops at the door: a trial that crosses a transition would
@@ -224,11 +235,36 @@ export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, mo
     yield* move(box, { ...options, frames: span, stopIf: () => p.scene !== scene || !p.position || p.frame - t0 >= span });
     const hurt = roomDamage(p) - before;
     p.rewind('walk-guard');
-    if (hurt > 0) return { reached: false, reason: 'danger' };
+    if (hurt > 0) {
+      // A hit with no enemy near (a trap shooter's lane: a shot every 61
+      // frames in 3452) is a matter of timing: trial standing `d` frames
+      // first, then the same walk, and take the first delay that costs
+      // nothing. With an enemy near, stop for the fight as before.
+      const wait = close(p, 400).length ? null : yield* safeDelay(p, box, options, move, span, scene);
+      if (wait === null) return { reached: false, reason: 'danger' };
+      yield* p.wait(wait);
+    }
     let n = 0;
     const r = yield* move(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
     if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
   }
+}
+
+// The shortest stand (8..64 frames) after which `span` frames of the walk
+// take no damage, by trial and rewind; null when none does.
+function* safeDelay(p, box, options, move, span, scene) {
+  for (let d = 8; d <= 64; d += 8) {
+    p.checkpoint('walk-delay');
+    const before = roomDamage(p);
+    yield* p.wait(d);
+    const t0 = p.frame;
+    if (roomDamage(p) === before && p.scene === scene)
+      yield* move(box, { ...options, frames: span, stopIf: () => p.scene !== scene || !p.position || p.frame - t0 >= span });
+    const hurt = roomDamage(p) - before;
+    p.rewind('walk-delay');
+    if (!hurt) return d;
+  }
+  return null;
 }
 
 // Items the stage places now (conditions hold) that are not in the bags yet.
@@ -331,7 +367,7 @@ export const close = (p, range) => {
   return at ? foes(p).filter(e => Math.hypot(e.x - at.x, e.z - at.z) < range && Math.abs((e.y ?? at.y) - at.y) < 240) : [];
 };
 
-export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50 } = {}) {
+export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2400, clear = false, near = 200, idleRooms = 40, talk = true, heal = false, horizon = 50, via = {} } = {}) {
   const failed = new Set(), visited = new Set(), tried = new Set(), walked = new Map(), sweeps = new Map();
   let storyAt = p.story, idle = 0, lastScene = null;
   const arrivals = new Map(), entryOf = new Map();
@@ -625,6 +661,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       const toKey = doorsToward(p, keyGoal.scene, { failed });
       if (toKey.length) doors = toKey;
     }
+    // `via` (scene -> door box): the segment names the door out of a room
+    // whose fewest-hops door leads to an entrance with no way on (3489's CD23
+    // lands in 3665 at entrance 9, which has no path to its CD23), as long as
+    // that door is live and has not failed.
+    const named = via[scene] && liveDoors(p).find(d => d.box === via[scene] && !failed.has(`${scene}:${d.box}`));
+    if (named) doors = [{ ...named, hops: null }, ...doors.filter(d => d.box !== named.box)];
     const door = doors.find(d => !thisVisit.has(d.box));
     if (!door) { log({ stop: 'no door', scene }); return false; }
     log({ door: door.box, to: door.scene, hops: door.hops, options: doors.map(d => d.box + ">" + d.scene) });
@@ -689,7 +731,8 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
         traps.delete(cross.cell);
       }
     }
-    const walkOptions = () => ({ frames: 2400, allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
+    // WALK_TRACE=scene: log the navigator's plans and steps there (diagnosis).
+    const walkOptions = () => ({ frames: 2400, ...(process.env.WALK_TRACE === String(scene) && { trace: e => log({ walk: e }) }), allowPush: failed.has(`${scene}:${door.box}:push`), allowBreak: failed.has(`${scene}:${door.box}:push`),
       ...(traps.size ? { avoidCells: traps } : {}) });
     // Dangers with no enemy near: the trial was hurt by something the enemy
     // list does not hold (a popbud's or pollen flower's shots: no enemy
@@ -780,9 +823,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       room--;
       continue;
     }
-    if (!r.reached && p.scene === scene && foes(p).length && !failed.has(`${scene}:clear`)) {
+    if (!r.reached && p.scene === scene && r.reason !== 'no path' && foes(p).length && !failed.has(`${scene}:clear`)) {
       // A door that stays shut while the room has enemies (a trap room):
-      // clear the room, then try the doors again.
+      // clear the room, then try the doors again. Not for 'no path': the
+      // walk's planner does not count enemies as walls, so clearing cannot
+      // open a path (3457's CD25 from entrance 7: 4,800 frames on a bat
+      // out of reach).
       failed.add(`${scene}:clear`);
       const ok = yield* clearRoom(p, { frames: 2 * fightFrames, horizon });
       log({ doorShut: door.box, cleared: ok, left: foes(p).length, life: p.life });

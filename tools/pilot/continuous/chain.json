@@ -3383,7 +3383,24 @@
         "port": true
       },
       "coverage": 4713,
-      "at": "2026-12-07T16:31:15.227Z"
+      "at": "2026-12-07T16:31:15.227Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch (lane pilot-l probe trace18; not committed): every life drop in 3386 and 3413 with the colliders touching Django",
+        "hits": [
+          {
+            "frame": 348219,
+            "scene": 3386,
+            "damage": 9,
+            "cause": "Ghoul_OnAttackCollision (power 7), ghoul at (2944,2111) on Django (2912,2210)"
+          },
+          {
+            "frame": 348603,
+            "scene": 3386,
+            "damage": 9,
+            "cause": "Ghoul_OnAttackCollision (power 7), ghoul at (2933,2205) on Django (2920,2323)"
+          }
+        ]
+      }
     },
     {
       "id": "story-71",
@@ -3516,7 +3533,24 @@
         "port": true
       },
       "coverage": 4754,
-      "at": "2026-12-07T16:38:57.825Z"
+      "at": "2026-12-07T16:38:57.825Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch (lane pilot-l probe trace18; not committed): every life drop in 3386 and 3413 with the colliders touching Django",
+        "hits": [
+          {
+            "frame": 369570,
+            "scene": 3413,
+            "damage": 9,
+            "cause": "TimedSpriteEffect_OnColliderContact (power 9): a trap shooter shot on the z 2176 lane at y 992; Django at (2976,768,2163)"
+          },
+          {
+            "frame": 369631,
+            "scene": 3413,
+            "damage": 9,
+            "cause": "the same lane, the next shot 61 frames later; Django at (2947,768,2093)"
+          }
+        ]
+      }
     },
     {
       "id": "story-74",
@@ -3594,6 +3628,576 @@
       },
       "coverage": 4772,
       "at": "2026-12-07T17:11:43.677Z"
+    },
+    {
+      "id": "story-74-scene-3466",
+      "title": "Story 74 in scene 3466",
+      "params": {
+        "goal": 74,
+        "scene": 3466,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 374446,
+      "endFrame": 378860,
+      "startPoll": 374418,
+      "endPoll": 378832,
+      "from": {
+        "scene": 3457,
+        "story": 74,
+        "life": 93
+      },
+      "to": {
+        "scene": 3466,
+        "story": 74,
+        "life": 89,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 4292,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 4,
+        "attackAreaFrames": 39,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3457,
+            0,
+            368
+          ],
+          [
+            3441,
+            0,
+            138
+          ],
+          [
+            3457,
+            0,
+            467
+          ],
+          [
+            3446,
+            0,
+            138
+          ],
+          [
+            3457,
+            0,
+            498
+          ],
+          [
+            3446,
+            0,
+            351
+          ],
+          [
+            3452,
+            4,
+            1233
+          ],
+          [
+            3457,
+            0,
+            354
+          ],
+          [
+            3466,
+            0,
+            745
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3457,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 368,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3441,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 138,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3457,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 467,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3446,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 138,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3457,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 498,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3446,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 351,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3452,
+            "maxLife": 180,
+            "damage": 4,
+            "frames": 1233,
+            "attackAreaFrames": 38
+          },
+          {
+            "scene": 3457,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 354,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3466,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 745,
+            "attackAreaFrames": 1
+          }
+        ],
+        "flaggedDamage": [
+          {
+            "frame": 377416,
+            "scene": 3452,
+            "damage": 4,
+            "causes": [
+              {
+                "actor": "Slime",
+                "attack": "Slime_ApplyBodyHit"
+              }
+            ]
+          }
+        ]
+      },
+      "playSeconds": 150,
+      "verifySeconds": 364,
+      "verifiedFrom": "power-on",
+      "coverage": 4785,
+      "at": "2026-12-09T11:57:11.150Z"
+    },
+    {
+      "id": "earth-armor",
+      "title": "Ancient Tree: the Earth Armor in 3466 with Dark Trance",
+      "params": {
+        "fight": 9000,
+        "heal": 0
+      },
+      "policy": {
+        "healingItems": 0,
+        "lifeGainEvents": {
+          "drain": 1
+        },
+        "lifeGainLife": {
+          "drain": 91
+        }
+      },
+      "startFrame": 378860,
+      "endFrame": 379512,
+      "startPoll": 378832,
+      "endPoll": 379484,
+      "from": {
+        "scene": 3466,
+        "story": 74,
+        "life": 89
+      },
+      "to": {
+        "scene": 3466,
+        "story": 75,
+        "life": 180,
+        "maxLife": 180
+      },
+      "score": {
+        "frames": 562,
+        "strikes": 2,
+        "connected": 2,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3466,
+            0,
+            562
+          ]
+        ],
+        "lifeGains": [
+          {
+            "frame": 379113,
+            "lastFrame": 379113,
+            "scene": 3466,
+            "from": 89,
+            "to": 180,
+            "class": "drain",
+            "routines": [
+              "Player_UpdateGrabMotion"
+            ]
+          }
+        ],
+        "lifeGainsByClass": {
+          "drain": {
+            "events": 1,
+            "life": 91
+          }
+        },
+        "itemUses": [],
+        "fights": [
+          {
+            "name": "Earth Armor",
+            "maxLife": 180,
+            "frames": 498,
+            "damage": 0,
+            "attackAreaFrames": 0,
+            "completed": true
+          }
+        ],
+        "roomDetail": [
+          {
+            "scene": 3466,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 562,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 1,
+      "verifySeconds": 1,
+      "verifiedFrom": {
+        "poll": 378832,
+        "port": true
+      },
+      "coverage": 4788,
+      "at": "2026-12-09T12:05:35.621Z"
+    },
+    {
+      "id": "story-76",
+      "title": "Story 76",
+      "params": {
+        "goal": 76,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 379512,
+      "endFrame": 382045,
+      "startPoll": 379484,
+      "endPoll": 382017,
+      "from": {
+        "scene": 3466,
+        "story": 75,
+        "life": 180
+      },
+      "to": {
+        "scene": 3472,
+        "story": 76,
+        "life": 180,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 2435,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3466,
+            0,
+            698
+          ],
+          [
+            3583,
+            0,
+            1535
+          ],
+          [
+            3472,
+            0,
+            202
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3466,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 698,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3583,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 1535,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3472,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 202,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 10,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 379484,
+        "port": true
+      },
+      "coverage": 4834,
+      "at": "2026-12-09T12:06:00.851Z"
+    },
+    {
+      "id": "story-77",
+      "title": "Story 77",
+      "params": {
+        "goal": 77,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 382045,
+      "endFrame": 383177,
+      "startPoll": 382017,
+      "endPoll": 383149,
+      "from": {
+        "scene": 3472,
+        "story": 76,
+        "life": 180
+      },
+      "to": {
+        "scene": 3634,
+        "story": 77,
+        "life": 180,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 1038,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3472,
+            0,
+            263
+          ],
+          [
+            3634,
+            0,
+            775
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3472,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 263,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3634,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 775,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 9,
+      "verifySeconds": 1,
+      "verifiedFrom": {
+        "poll": 382017,
+        "port": true
+      },
+      "coverage": 4876,
+      "at": "2026-12-09T12:06:23.549Z"
+    },
+    {
+      "id": "doors-cd23-cd23-cd23-78",
+      "title": "Through CD23, CD23, CD23 (story 78)",
+      "params": {
+        "doors": "CD23,CD23,CD23",
+        "goal": 78
+      },
+      "startFrame": 383177,
+      "endFrame": 386239,
+      "startPoll": 383149,
+      "endPoll": 386211,
+      "from": {
+        "scene": 3634,
+        "story": 77,
+        "life": 180
+      },
+      "to": {
+        "scene": 3651,
+        "story": 78,
+        "life": 170,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 2956,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 10,
+        "attackAreaFrames": 1,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3634,
+            0,
+            229
+          ],
+          [
+            3478,
+            10,
+            1287
+          ],
+          [
+            3641,
+            0,
+            277
+          ],
+          [
+            3645,
+            0,
+            436
+          ],
+          [
+            3651,
+            0,
+            727
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3634,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 229,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3478,
+            "maxLife": 190,
+            "damage": 10,
+            "frames": 1287,
+            "attackAreaFrames": 1
+          },
+          {
+            "scene": 3641,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 277,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3645,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 436,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3651,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 727,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 73,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 383149,
+        "port": true
+      },
+      "coverage": 4907,
+      "at": "2026-12-09T12:28:25.079Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch in 3478 (lane pilot-l probe trace18, not committed)",
+        "hits": [
+          {
+            "frame": 384583,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384623,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384663,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384703,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384743,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          }
+        ]
+      }
     }
   ],
   "fullChecks": [
@@ -3686,6 +4290,14 @@
       "seconds": 378,
       "at": "2026-12-07T17:08:37.067Z",
       "chainedRomState": "none"
+    },
+    {
+      "poll": 383149,
+      "frame": 383177,
+      "match": true,
+      "seconds": 366,
+      "at": "2026-12-09T12:12:40.744Z",
+      "chainedRomState": "same"
     }
   ]
 }
