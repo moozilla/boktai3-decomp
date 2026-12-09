@@ -4,17 +4,23 @@ start,end,what,tool,level
 0824DB0C,0824DB2D,C .rodata,c,exact
 0824DC78,0824DE60,C .rodata,c,exact
 0824DE9C,0824DEAC,C .rodata,c,exact
-0824DF38,0824DF3C,C .rodata,c,exact
+0824DF00,0824DF14,C .rodata,c,exact
+0824DF28,0824DF3C,C .rodata,c,exact
+0824DF6C,0824DF8C,C .rodata,c,exact
 0824DF8C,0824DF98,callbacks_0824DF8C,datafmt/callback_array,exact
 0824E6D4,0824E6E6,actor_marker_fragment_frames,datafmt/actor_marker_table,exact
 0824E6E6,0824E6F8,actor_marker_fragment_animations,datafmt/actor_marker_table,exact
 0824E6F8,0824E768,actor_marker_spark_offsets,datafmt/struct_table,exact
 0824E778,0824E818,actor_marker_indexed_offsets,datafmt/struct_table,exact
 0824E818,0824E8A8,actor_marker_fragment_offsets,datafmt/actor_marker_table,exact
+0824E8F8,0824E920,C .rodata,c,exact
 0824E920,0824EB60,armor_animation_keyframes,datafmt/struct_table,exact
+0824EB60,0824EB74,C .rodata,c,exact
 0824ECCC,0824ED0C,armor_collider_offsets,datafmt/struct_table,exact
 0824ED0C,0824ED4C,armor_collider_bounds,datafmt/struct_table,exact
+0824ED4C,0824ED54,C .rodata,c,exact
 0824EF10,0824EFDC,callbacks_0824EF10,datafmt/callback_array,exact
+0824F004,0824F014,C .rodata,c,exact
 0824F014,0824F10C,callbacks_0824F014,datafmt/callback_array,exact
 0824F150,0824F158,C .rodata,c,exact
 0824F158,0824F174,callbacks_0824F158,datafmt/callback_array,exact
@@ -35,8 +41,10 @@ start,end,what,tool,level
 0824F7E0,0824F7E8,callbacks_0824F7E0,datafmt/callback_array,exact
 0824F7E8,0824F878,world_map_cursor,datafmt/struct_table,exact
 0824F878,0824F928,town_map_cursor,datafmt/struct_table,exact
-0824FA18,0824FBF8,C .rodata,c,exact
+0824FA00,0824FBF8,C .rodata,c,exact
+0824FC50,0824FC6C,C .rodata,c,exact
 0824FCA4,0824FCBC,callbacks_0824FCA4,datafmt/callback_array,exact
+0824FCBC,0824FCCC,C .rodata,c,exact
 0824FCCC,0824FD2C,date_menu_positions,datafmt/struct_table,exact
 0824FDC8,0824FDD0,C .rodata,c,exact
 0824FDF0,0824FDF8,C .rodata,c,exact

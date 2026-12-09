@@ -32,7 +32,6 @@ struct SceneInputHighlight {
 void SceneInputPanel_ResetHighlights(struct SceneInputPanel *, struct SceneInputHighlight *);
 extern const u16 gSceneInputPanelIndicatorAnimations[], gSceneInputPanelModeAnimations[], gSceneInputPanelPaletteBanks[], gSceneInputPanelSequences[],
     gSceneInputPanelHeadingAnimations[];
-extern const u32 gSceneInputPanelGraphicsResources[];
 void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
 void SceneInputPanel_InitWidgets(struct SceneInputPanel *, s32);
 void SceneInputPanel_InitBackground(struct SceneInputPanel *, s32, u32);

@@ -55,3 +55,17 @@ start,end,unit
 0824F35C,0824F364,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceNineEffect.c
 0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
 0824DC80,0824DE60,src/ui/dialogue/text_interpreter/text_playback.c
+0824DF00,0824DF14,src/ui/town/shop/SceneInputPanel_InitWidgets.c
+0824DF28,0824DF38,src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c
+0824DF6C,0824DF7C,src/ui/town/shop/Shop_BuildUnlockedItemCatalog.c
+0824DF7C,0824DF8C,src/ui/town/shop/Shop_BuildConsumableCatalog.c
+0824E8F8,0824E90C,src/monsters/armor/actor_palette.c
+0824E90C,0824E920,src/monsters/armor/actor_palette.c
+0824EB60,0824EB74,src/monsters/armor/armor_motion.c
+0824ED4C,0824ED54,src/monsters/armor/actor_controller_transitions.c
+0824F004,0824F014,src/monsters/armor/armor_actions.c
+0824FA00,0824FA18,src/ui/results/time_result.c
+0824FC50,0824FC5D,src/ui/books/monster_book/PaletteTransition_LoadSource.c
+0824FC5D,0824FC6C,src/ui/books/monster_book/PaletteTransition_LoadSource.c
+0824FCBC,0824FCC4,src/ui/title/name_entry.c
+0824FCC4,0824FCCC,src/ui/title/name_entry.c

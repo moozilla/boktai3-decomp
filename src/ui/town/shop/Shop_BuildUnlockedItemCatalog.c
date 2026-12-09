@@ -1,5 +1,6 @@
 #include "ui/town/shop_catalog.h"
-extern const s8 gShopItemCatalogKinds[];
+static const s8 sShopItemCatalogKinds[] = {1, 13, 20, 19, 22, 25, 26, -1,
+                                           3, 6,  15, 17, 16, 23, 24, 18};
 void Shop_BuildUnlockedItemCatalog(struct ShopScriptCatalog *p)
 {
     s32 page;
@@ -8,7 +9,7 @@ void Shop_BuildUnlockedItemCatalog(struct ShopScriptCatalog *p)
     p->pageCount = 2;
     for (page = 0; page < p->pageCount; page++) {
         for (i = 0; i < 8; i++) {
-            s32 kind = gShopItemCatalogKinds[page * 8 + i];
+            s32 kind = sShopItemCatalogKinds[page * 8 + i];
             u32 enabled;
             ((u8 *)p->catalog)[page * 8 + i] = -1;
             if (kind >= 0) {
