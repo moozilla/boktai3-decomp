@@ -33,16 +33,11 @@ void PauseInventory_ReturnToConsumableActions(void *);
 void SceneHud_UpdateStatComparison(struct SceneHudState *p)
 {
     s16 differences[3];
-    s16 *end;
-    s32 zero = 0;
     s32 i;
-    s32 none;
     u32 slot;
-    end = &differences[2];
-    do {
-        *end-- = zero;
-    } while ((s32)end >= (s32)differences);
-    none = -1;
+
+    for (i = 0; i < 3; i++)
+        differences[i] = 0;
     MenuDisplay_UpdateActionPrompt(p, 3);
     if (SceneInput_NavigateGridKeys(p->actionInput, 240)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
@@ -56,13 +51,13 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
         InventoryPanel_DrawStatComparison(p, 0, 0, 1, 0, differences[2]);
     } else if (gPadState[1] & 1) {
         slot = p->actionCursor;
-        if (Inventory_GetConsumableId(slot) == none) {
+        if (Inventory_GetConsumableId(slot) == -1) {
             Sound_PlaySong(0x192);
         } else if (GameState_IsConsumableSlotEquipped(slot)) {
             GameState_UnequipConsumableSlot(slot);
             Sound_PlaySong(0xDD);
             Player_RefreshEquipmentWithOptions(
-                p->actionOwner, &gUnk_08E60F80[p->comparisonProfiles[gGameState->party[0]]], none);
+                p->actionOwner, &gUnk_08E60F80[p->comparisonProfiles[gGameState->party[0]]], -1);
             MenuDisplay_SnapshotValues(p);
             MenuDisplay_DrawStatComparison(p, 10, 6);
             PauseInventory_RefreshConsumableIcons(p);
