@@ -14,7 +14,8 @@ struct PaletteTransition {
     u8 pad_a0[0x3A0 - 0x54 - sizeof(struct PaletteTransitionObject)];
     struct PaletteTransitionBanks banks;
 };
-extern u32 gMonsterBookPaletteResources[];
+static const u32 sMonsterBookPaletteResources[] = {
+    0x0, 0xCB7F, 0xCB7F, 0x0, 0xCB7F, 0xCB7F, 0x0, 0xCB8F, 0xCB8F, 0xCB8F, 0xCB7F, 0x0, 0x0};
 static const u8 sMonsterBookPaletteBanks[] = {3, 3, 0, 6, 9, 6, 9, 9, 0, 6, 0, 6, 0};
 static const u8 sMonsterBookAccentPaletteBanks[] = {0xC, 0xC, 0xC, 0xC, 0xC, 0xC, 0xC, 0xF,
                                                     0xC, 0xC, 0xC, 0xC, 0xC, 0x0, 0x0};
@@ -45,7 +46,7 @@ void PaletteTransition_LoadSource(struct PaletteTransition *p, s32 id)
             break;
     }
     index = id - 0x34;
-    resource = gMonsterBookPaletteResources[index];
+    resource = sMonsterBookPaletteResources[index];
     if (resource) {
         src = (u16 *)((u8 *)ScriptProc_Start(0x92B3, resource) + 0x14);
         color = resource | 0xF000;

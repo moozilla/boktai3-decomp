@@ -69,3 +69,16 @@ start,end,unit
 0824FC5D,0824FC6C,src/ui/books/monster_book/PaletteTransition_LoadSource.c
 0824FCBC,0824FCC4,src/ui/title/name_entry.c
 0824FCC4,0824FCCC,src/ui/title/name_entry.c
+0824DAFC,0824DB0C,src/scene/terrain/terrain_overlay.c
+0824DF3C,0824DF6C,src/ui/town/shop/Shop_BuildUnlockedEquipmentCatalog.c
+0824F490,0824F4AC,src/bosses/nidhoggr/large_scene_animation_controller.c
+0824F4AC,0824F4B4,src/bosses/nidhoggr/large_scene_animation_controller.c
+0824FC1C,0824FC50,src/ui/books/monster_book/PaletteTransition_LoadSource.c
+0824FD2C,0824FD34,src/ui/title/password_menu.c
+0824FDBC,0824FDC8,src/ui/title/game_start.c
+086049C8,086049CE,src/objects/light_fixtures.c
+08604A48,08604A54,src/effects/orbits/homing_effect.c
+08604ABC,08604ACC,src/objects/hazards/falling_objects.c
+086058D0,086058E8,src/ui/modifier_menu/ModifierMenu_ClampSourceId.c
+0860594C,08605960,src/effects/sprites/projected_display.c
+0860597C,086059A4,src/bosses/nidhoggr/duel_minions.c

@@ -68,17 +68,14 @@ addr,name,size,kind,confidence,source,notes
 0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
 086058B4,gScenePoolSpeedBoundsBurst,14,table,low,ScenePool_StateEmitBursts,Speed pulse bounds for the burst-emitting state
-086058D0,gModifierMenuSourceCounts,18,table,low,ModifierMenu_ClampSourceId,Number of source ids per modifier category
 086058E8,gModifierMenuCategoryCounts,4,table,low,ModifierMenu_HandleSelectionInput,Number of selectable categories per modifier menu mode
 086058EC,gModifierMenuStateHandlers,10,table,low,ModifierMenu_UpdateTask,Modifier menu callbacks indexed by state
 086058FC,gContactActorPoolStateHandlers,24,table,low,ContactActorPool_Update,Contact actor callbacks indexed by slot state
 08605920,gCountBatsStateHandlers,14,table,low,CountBats_Update,Count bat swarm callbacks indexed by slot state
 08605934,gEncodedRecordWeightOpenTag,C,table,high,EncodedRecord_FormatRows,"The string ""<WEIGHT>"" written before wide glyphs"
 08605940,gEncodedRecordWeightCloseTag,C,table,high,EncodedRecord_FormatRows,"The string ""</WEIGHT>"" written after wide glyphs"
-0860594C,gProjectedDisplayDepthOffsets,14,table,low,ProjectedDisplay_PositionEntry,Z offset added per projected display entry index
 08605960,gProjectedDisplayFrames,14,table,low,ProjectedDisplay_InitializeEntries,Keyframe per projected display entry index
 08605974,gNidhoggrDuelMinionAppearFrames,8,table,low,NidhoggrDuelMinion_UpdateAppearing,Appearing sequence frame per minion variant parity
-0860597C,gNidhoggrDuelMinionTiles,28,table,low,NidhoggrDuelMinion_Update,Tile number per minion sequence index
 086059A4,gNidhoggrDuelMinionStateHandlers,10,table,low,NidhoggrDuelMinion_Update,Minion callbacks indexed by state
 086059B4,gNidhoggrDuelOrbStateHandlers,C,table,low,NidhoggrDuelOrb_Update,Orb callbacks indexed by state
 086059C0,gDamageNumberCenterOffsets,14,table,low,DamageNumberDisplay_RenderDigits,X centering offset per damage number digit count
@@ -402,7 +399,6 @@ addr,name,size,kind,confidence,source,notes
 08E87B0C,gPlayerLinkActionPhaseHandlers,6C,table,low,Player_UpdateActionPhase,Linked player callbacks per action phase
 08E87B78,gPaletteSetSlotLookup,2DC,table,low,PaletteSet_GetSlotForId,182 id to palette slot lookup entries
 08E88140,_impure_ptr,4,table,high,__errno,"newlib reentrancy pointer; points at impure_data, whose first field is errno"
-0824DAFC,gTerrainOverlayDefaultModelName,10,table,high,terrain_overlay.c,"""mask_test_00"": model name hashed when the overlay script gives no m keyword"
 0824DB2D,gResultGameTargetWidthByDifficulty,B,table,high,ResultGame_ScoreAlignment.c,"Byte per difficulty: alignment target width (shifted left 5), also selects the display layout"
 0824DB38,gResultGamePlayerVelocityByLevel,2C,table,high,result_tutorial.c,Eleven 32-bit starting marker velocities indexed by level
 0824DB64,gResultGameAccelerationDelayByLevel,B,table,high,result_tutorial.c,"Eleven frame delays before the marker slows, indexed by level"
@@ -426,7 +422,6 @@ addr,name,size,kind,confidence,source,notes
 0824DEF4,gSceneInputPanelModeAnimations,C,table,high,SceneInputPanel_InitWidgets.c,Five u16 mode-label animation ids indexed by panel mode
 0824DF14,gSceneInputPanelPaletteBanks,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 palette banks indexed by panel mode
 0824DF1E,gSceneInputPanelSequences,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 sequence ids indexed by panel mode
-0824DF3C,gShopEquipmentCatalogKinds,8,table,high,Shop_BuildUnlockedEquipmentCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (equipment catalog)"
 0824DF8C,gRoamingObjectStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per roaming object state
 0824DF98,gRoamingObjectBStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per second roaming object variant state
 0824E0D8,gSourceFileEneexinH,3C,table,high,SceneActorRegistry_RestoreActorDefaults.c,"""eneexin.h"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; five copies follow"
@@ -545,8 +540,6 @@ addr,name,size,kind,confidence,source,notes
 0824F364,gNidhoggrPartStateCallbacks,4,table,high,large_scene_animation_controller.c,Callbacks keyed by Nidhoggr part state (entry 0 is null)
 0824F478,gNidhoggrTerrainCellPositions,10,table,high,large_scene_animation_controller.c,Two 8.8 position vectors whose cells Nidhoggr_RegisterTerrainCells registers
 0824F488,gNidhoggrSparkSpread,8,table,medium,large_scene_animation_controller.c,"Vector {32,32,32}: per-axis spread passed to SparkParticle_Spawn by Nidhoggr_EmitSparks"
-0824F490,gNidhoggrInitialSlotStates,1C,table,high,large_scene_animation_controller.c,"Initial slot state per animation slot, set by Nidhoggr_InitParts"
-0824F4AC,gNidhoggrZeroVector,8,table,high,large_scene_animation_controller.c,Zero vector copied by Nidhoggr_InitParts
 0824F4B4,gNidhoggrSegmentColliderOffset,8,table,low,large_scene_animation_controller.c,Collider offset of the body segment colliders
 0824F4BC,gNidhoggrSegmentColliderBounds,8,table,low,large_scene_animation_controller.c,"Collider bounds {96,128,96} of the body segment colliders"
 0824F4C4,gNidhoggrPart0ColliderOffset,8,table,low,large_scene_animation_controller.c,Initial offset of collider 0
@@ -623,17 +616,14 @@ addr,name,size,kind,confidence,source,notes
 0824F9C8,gChallengeMenuGroupIconPositions,14,table,high,challenge_menu.c,struct ChallengeMenuPositions copied by ChallengeMenu_SetGroupIcon
 0824F9DC,gChallengeMenuGroupIconKeyframes,14,table,high,challenge_menu.c,"struct ChallengeMenuPositions of keyframes {14,16,18,20,22}"
 0824F9F0,gChallengeMenuFrames,10,table,high,challenge_menu.c,Initializer of struct ChallengeMenuFrames
-0824FC1C,gMonsterBookPaletteResources,34,table,high,PaletteTransition_LoadSource.c,"u32 palette script resource per entry (zero for none), read by PaletteTransition_LoadSource"
 0824FC6C,gBestiaryDisplayEntryIds,38,table,high,BestiaryDisplay_CreateEntryAnimations.c,Initializer of struct EntryIds copied by BestiaryDisplay_CreateEntryAnimations
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
 0824FCCC,gDateMenuDigitPositions,60,table,high,date_menu.c,Digit widget positions copied by DateMenu_InitializeDigitWidgets
-0824FD2C,gPasswordMenuKeyboardColumns,8,table,high,password_menu.c,Eight byte keyboard cursor columns (0xFF unused)
 0824FD34,gPasswordMenuKeyboardRows,8,table,high,password_menu.c,Eight byte keyboard cursor rows (0xFF unused)
 0824FD3C,gPasswordMenuSelectionRects,8,table,high,password_menu.c,"Eight bytes copied by PasswordMenu_RedrawSelection (two x,y pairs)"
 0824FD44,gPasswordMenuEntryColumns,C,table,high,password_menu.c,Twelve byte entry cursor x positions copied by PasswordMenu_UpdateEntryCursor
 0824FD50,gGameStartSaveInfoSequences,C,table,high,game_start.c,Initializer of struct GameStartSeqs copied by GameStart_DrawSaveInfo
 0824FD5C,gGameStartTitleTiles,60,table,high,game_start.c,Title tile indices copied by GameStart_DrawSaveInfo
-0824FDBC,gGameStartSaveInfoMisc,C,table,low,game_start.c,Twelve bytes copied by GameStart_DrawSaveInfo for the time and level sprites
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
 0824FDF8,gRatatoskAttackChoicesA,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {3,5,-1} copied by Ratatosk_UpdateAttackSelection"
 0824FE08,gRatatoskAttackChoicesB,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {4,7,-1} copied by Ratatosk_UpdateAttackSelection"
@@ -667,7 +657,6 @@ addr,name,size,kind,confidence,source,notes
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
 0860499C,gPaletteModeCallbacks,,table,high,palette_controller.c,"Four Thumb callbacks indexed by palette controller mode, invoked by Palette_ApplyFrame"
 086049B4,gPuzzleBlockTypeCallbacks,,table,high,puzzle_blocks.c,Callback per puzzle block type run in mode 3 (null for none)
-086049C8,gLightFixtureResources,6,table,high,light_fixtures.c,Three u16 resource hashes loaded per light fixture kind
 086049CE,gLightFixtureKeyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
 086049DA,gLightFixturePaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
 086049E0,gLightFixtureStateCallbacks,,table,high,light_fixtures.c,Callbacks indexed by light fixture state
@@ -675,12 +664,10 @@ addr,name,size,kind,confidence,source,notes
 08604A00,gStrikeTrapStateCallbacks,,table,high,strike_traps.c,Callbacks [paused][mode] for strike traps
 08604A18,gHomingEffectSpawnAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] spawn sequence ids
 08604A30,gHomingEffectImpactAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] impact sequence ids
-08604A48,gHomingEffectLifetimes,C,table,high,homing_effect.c,u32 lifetime per homing effect type
 08604A54,gHomingEffectHitCallbacks,,table,high,homing_effect.c,Callback per homing effect type run on a hit
 08604A60,gHomingEffectHitSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played on a hit
 08604A6C,gHomingEffectLaunchSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played at launch
 08604A78,gHomingEffectParticleCallbacks,,table,high,homing_effect.c,EffectParticleUpdate [type][particle state]
-08604ABC,gFallingObjectResources,10,table,high,falling_objects.c,u16 resource hash per falling object type
 08604ACC,gFallingObjectStateCallbacks,,table,high,falling_objects.c,FallingObjectState [type][state]
 08604B3C,gStatusScreenDefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
 08604B48,gBatFlockPieceStateCallbacks,,table,high,bat_flock.c,Callbacks indexed by bat flock piece state
