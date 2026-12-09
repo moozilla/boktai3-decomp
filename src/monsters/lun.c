@@ -1184,21 +1184,14 @@ void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
 
 void SceneActorControl_ResetTargetFlags(struct ChaseActor *actor)
 {
-    struct ChaseActor *s = actor;
-    struct Lun *context = s->base.context;
-    u16 *hp = &s->base.motionFlags;
-    u32 hm = 0xFFFFFEFF;
-    struct SceneActorChaseTracking *t;
-    u32 bm;
-    u16 zero;
-    u16 hv;
-    hv = *hp & hm;
-    zero = 0;
-    *hp = hv;
-    t = &s->base.tracking;
-    bm = ~8;
-    t->flags &= bm;
-    context->routeDelay = zero;
+    struct Lun *context = actor->base.context;
+    struct SceneActorChaseTracking *tracking;
+    u32 mask;
+    SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
+    tracking = &actor->base.tracking;
+    mask = ~8;
+    tracking->flags &= mask;
+    context->routeDelay = 0;
 }
 
 #define RouteCursor_SelectRandomPoint Lun_SelectRandomRouteEntry
@@ -1290,15 +1283,13 @@ void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
         p->z = offset->z + position->z;
         height = Height(SceneActorTerrain_GetCellIndex(&target), &target);
         if (actor->base.groundHeight < height) {
-            s32 zero;
-            s16 *x = &actor->base.secondaryMotion.x;
-            s32 value = -*x;
-            zero = 0;
-            *x = value;
-            value = -actor->base.secondaryMotion.z;
-            actor->base.secondaryMotion.z = value;
+            s32 x = -actor->base.secondaryMotion.x;
+            s32 z;
+            actor->base.secondaryMotion.x = x;
+            z = -actor->base.secondaryMotion.z;
+            actor->base.secondaryMotion.z = z;
             actor->base.body.motion.x = 0;
-            actor->base.body.motion.z = zero;
+            actor->base.body.motion.z = 0;
         }
     }
 }
