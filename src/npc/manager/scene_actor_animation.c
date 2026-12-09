@@ -187,6 +187,7 @@ int Actor_SetMirroredEightWayAnimation(struct SceneActor *actor, int a, int b, i
 int Actor_SetFrontBackAnimation(struct SceneActor *actor, int a, int b, int stride, int c, int d)
 {
     int direction, flip;
+    // concession-ok(duplicate-branches): like its four-way and eight-way siblings, the original tests the drawable kind here; this variant's two arms are the same, and the ROM still loads the kind for the test.
     if (actor->drawable.common.kind == 1) {
         direction = actor->facing8 == 4 ? stride : 0;
         flip = actor->facing8 > 4;

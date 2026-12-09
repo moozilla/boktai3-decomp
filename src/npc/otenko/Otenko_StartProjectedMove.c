@@ -15,7 +15,7 @@ void Otenko_StartProjectedMove(struct OtenkoActor *npc, struct Msg081D010C *m)
 {
     struct ContactPosition *t;
     struct OtenkoEffectState *effect = &npc->effect;
-    s32 zero, k;
+    s32 k;
     void (*cb)(void);
     npc->savedPosition = *(const struct ContactPosition *)npc->display.position;
     npc->savedPosition.y = Math_ShiftTowardZero(npc->projection.height, 12);
@@ -34,7 +34,6 @@ void Otenko_StartProjectedMove(struct OtenkoActor *npc, struct Msg081D010C *m)
         npc->targetAngle = Math_Atan2(t->x - p->x, t->z - p->z);
     }
     k = 0x24;
-    zero = 0;
     npc->stage = 0;
     npc->stageEntered = 0;
     npc->state = k;
@@ -45,5 +44,5 @@ void Otenko_StartProjectedMove(struct OtenkoActor *npc, struct Msg081D010C *m)
     npc->stateCallback = cb;
     npc->stateFrame = 0;
     npc->animationEntered = 1;
-    npc->animationPhase = zero;
+    npc->animationPhase = 0;
 }

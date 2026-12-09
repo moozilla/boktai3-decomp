@@ -24,6 +24,24 @@ struct SceneNpc {
     void (*callbacks[6])(void);
 };
 
+static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
+{
+    npc->field2 = 0;
+    npc->field3 = 0;
+    npc->state = state;
+    npc->timer = 0;
+    npc->enterCommand = 1;
+}
+
+static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
+{
+    npc->prevState = state;
+    npc->update = update;
+    npc->stateFrame = 0;
+    npc->enter = 1;
+    npc->phase = 0;
+}
+
 static inline void setHandler(void (*fn)(void), void (**slot)(void))
 {
     *slot = fn;
@@ -98,37 +116,15 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
     Actor_InitResources(manager, npc, model, 0);
     Actor_LinkToManager(manager, npc);
     switch (Script_GetKeywordValue('i', 0)) {
-        case 0: {
-            u32 ten;
-            void (*fn)(void);
+        case 0:
             npc->parameter21C = 0x400;
             npc->parameter220 = 0x1000;
-            ten = 0xA;
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->state = 0xA;
-            npc->timer = 0;
-            npc->enterCommand = 1;
-            fn = Actor_UpdateTargetFacing;
-            npc->prevState = ten;
-            npc->update = fn;
-            npc->stateFrame = 0;
-            npc->enter = 1;
-            npc->phase = 0;
-        } break;
-        case 1: {
-            void (*fn)(void);
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->state = 0;
-            npc->timer = 0;
-            npc->enterCommand = 1;
-            fn = Actor_OnHiddenIdleUpdate;
-            npc->prevState = 1;
-            npc->update = fn;
-            npc->stateFrame = 0;
-            npc->enter = 1;
-            npc->phase = 0;
-        } break;
+            SceneNpc_SetCommandState(npc, 0xA);
+            SceneNpc_EnterUpdate(npc, Actor_UpdateTargetFacing, 0xA);
+            break;
+        case 1:
+            SceneNpc_SetCommandState(npc, 0);
+            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
+            break;
     }
 }

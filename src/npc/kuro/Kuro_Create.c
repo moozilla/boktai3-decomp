@@ -58,6 +58,25 @@ struct SceneNpc {
     void *update;
     void *callbacks[6];
 };
+
+static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
+{
+    npc->field2 = 0;
+    npc->field3 = 0;
+    npc->mode = state;
+    npc->field14 = 0;
+    npc->field8 = 1;
+}
+
+static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
+{
+    npc->state = state;
+    npc->update = update;
+    npc->field10 = 0;
+    npc->field9 = 1;
+    npc->field18 = 0;
+}
+
 struct SceneNpc *Actor_Allocate(s32 name, s32 variant);
 s32 Actor_InitMotion(struct SceneNpc *, s32 name, struct PackedContactVector *, s32 angle);
 s32 Actor_InitDrawable(struct SceneNpc *, s32 kind, s32 a, s32 b, s32 c);
@@ -102,8 +121,6 @@ void Kuro_Create(u32 tag)
     // The model id as one local for both calls; with the literal in each call
     // agbcc kept it in sb (found by tools/translate.py).
     s32 model = 0xE00E;
-    void (*updates[2])(void);
-    u8 mode;
     void *manager = gSceneActorListManager;
     s32 name;
     s32 variant;
@@ -160,95 +177,33 @@ void Kuro_Create(u32 tag)
     Actor_LinkToManager(manager, npc);
     Actor_InitBehaviorFromScript(manager, npc);
     switch (Script_GetKeywordValue('i', 0)) {
-        case 0: {
-            u8 one = 1;
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->mode = one;
-            npc->field14 = 0;
-            npc->field8 = 1;
-            updates[1] = Kuro_EnterIdleFacing;
-            npc->state = 2;
-            npc->update = updates[1];
-            npc->field10 = 0;
-            npc->field9 = 1;
-        }
-            npc->field18 = 0;
+        case 0:
+            SceneNpc_SetCommandState(npc, 1);
+            SceneNpc_EnterUpdate(npc, Kuro_EnterIdleFacing, 2);
             break;
         case 1:
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->mode = 0;
-            npc->field14 = 0;
-            npc->field8 = 1;
-            updates[1] = Actor_OnHiddenIdleUpdate;
-            npc->state = 1;
-            npc->update = updates[1];
-            npc->field10 = 0;
-            npc->field9 = 1;
-            npc->field18 = 0;
+            SceneNpc_SetCommandState(npc, 0);
+            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
             DisplayAnimation_SetFlags(npc->blockD4, 1);
             Actor_DisableShadow(npc);
             break;
-        case 2: {
-            void (*fn)(void);
+        case 2:
             npc->field21B = 1;
             if ((s8)npc->block168[0x8B] >= 0) {
-                mode = SceneCharacter_GetPathNodeState(npc);
-                npc->field2 = 0;
-                npc->field3 = 0;
-                npc->mode = mode;
-                npc->field14 = 0;
-                npc->field8 = 1;
-                fn = Actor_OnIdleUpdate;
-                npc->state = 2;
-                npc->update = fn;
-                npc->field10 = 0;
-                npc->field9 = 1;
-                npc->field18 = 0;
+                SceneNpc_SetCommandState(npc, SceneCharacter_GetPathNodeState(npc));
+                SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             } else {
-                mode = 6;
-                npc->field2 = 0;
-                npc->field3 = 0;
-                npc->mode = 6;
-                npc->field14 = 0;
-                npc->field8 = 1;
-                fn = Actor_OnConfiguredAnimationUpdate;
-                npc->state = 7;
-                npc->update = fn;
-                npc->field10 = 0;
-                npc->field9 = 1;
-                npc->field18 = 0;
+                SceneNpc_SetCommandState(npc, 6);
+                SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             }
             break;
-        }
         case 8:
-            mode = 0x15;
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->mode = 0x15;
-            npc->field14 = 0;
-            npc->field8 = 1;
-            updates[0] = Kuro_UpdateState17AnimationA;
-            npc->state = 0x12;
-            npc->update = updates[0];
-            npc->field10 = 0;
-            npc->field9 = 1;
-            npc->field18 = 0;
+            SceneNpc_SetCommandState(npc, 0x15);
+            SceneNpc_EnterUpdate(npc, Kuro_UpdateState17AnimationA, 0x12);
             break;
         case 4:
-            mode = 6;
-            npc->field2 = 0;
-            npc->field3 = 0;
-            npc->mode = mode;
-            npc->field14 = 0;
-            npc->field8 = 1;
-            updates[0] = Actor_OnConfiguredAnimationUpdate;
-            npc->state = 7;
-            npc->update = updates[0];
-            npc->field10 = 0;
-            npc->field9 = 1;
-            npc->field18 = 0;
+            SceneNpc_SetCommandState(npc, 6);
+            SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
     }
 }
