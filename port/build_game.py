@@ -174,6 +174,9 @@ def main():
     mode.add_argument('--wild-scan', action='store_true',
                       help='record game loads and stores through BIOS, unmapped or misaligned addresses '
                            '(port/game/wild.c, build/port/game-wild/)')
+    mode.add_argument('--stub', action='store_true',
+                      help='mutation-test build: any one hooked function can be replaced at run time by a stub '
+                           'that returns at once (port/game/stub.c, tools/portcov/stubtest.py, build/port/game-stub/)')
     mode.add_argument('--blocks', action='store_true',
                       help='record addressable LLVM blocks (build/port/game/game-blocks.wasm)')
     ap.add_argument('--source-patches', type=Path, metavar='DIR',
@@ -189,6 +192,10 @@ def main():
         OUT = ROOT / 'build/port/game-wild'
         PORT_UNITS['port/game/wild.c'] = False
         EXPORTS.extend(['port_wild_sites', 'port_wild_hits'])
+    elif args.stub:
+        OUT = ROOT / 'build/port/game-stub'
+        PORT_UNITS['port/game/stub.c'] = False
+        EXPORTS.extend(['port_stub_arm', 'port_stub_hits'])
     elif args.record:
         OUT = ROOT / 'build/port/game-rec'
         PORT_UNITS['tools/recorder/rec_rt.c'] = False
@@ -387,7 +394,8 @@ def main():
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
         if name.startswith(('src/', 'port/')) and name not in {'port/game/hooks.c', 'port/game/icall.c'}:
-            text = add_hooks(text, addresses, owner, name, original_units, trace_entries, name in overlays)
+            text = add_hooks(text, addresses, owner, name, original_units, trace_entries, name in overlays,
+                             stub=args.stub and name.startswith('src/'))
             if args.blocks and name.startswith('src/') and name not in overlays:
                 text, ranges, block_count = block_coverage.instrument(text, addresses, owner, name, block_count)
                 block_ranges.extend(ranges)
@@ -557,13 +565,58 @@ _HOOK_ARG = {'ptr': 'ptrtoint ptr {v} to i32', 'i8': 'zext i8 {v} to i32', 'i16'
              'double': 'fptosi double {v} to i32'}
 
 
-def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patched):
+_STUB_ZERO = {'ptr': 'null', 'float': '0.0', 'double': '0.0'}
+
+
+def stub_wrapper(line, symbol, address, params):
+    """The stub build's entry for one hooked function (port/game/stub.c).
+
+    The original body is renamed `SYMBOL.__stub_orig` (internal) and SYMBOL becomes a
+    wrapper with the same signature. Unarmed, it calls the body; armed for this address
+    (port_stub_arm), it returns at once: mode 1 returns zero, mode 2 the first argument
+    when its type is the return type, else 1 (integers) or zero. Inlined copies keep the
+    test, since the wrapper is what callers and the code table name. Returns the renamed
+    define line and the wrapper, or None for a variadic function (it cannot forward)."""
+    if params and params[-1].strip() == '...':
+        return None
+    prefix = line.split('@', 1)[0]
+    words = prefix.split()
+    ret = words[-1]
+    head = prefix.replace(' hidden ', ' ').replace(' dso_local ', ' ')
+    renamed = head.replace('define ', 'define internal ', 1) + line[len(prefix):].replace(
+        f'@{symbol}(', f'@{symbol}.__stub_orig(', 1)
+    # The wrapper takes no attribute group: the body's may say noreturn.
+    signature = re.sub(r'\)[^()]*\{$', ') {', line)
+    call_attrs = ' '.join(w for w in words[1:-1] if w in ('zeroext', 'signext', 'noundef'))
+    args = ', '.join(params)
+    call = f'call {call_attrs + " " if call_attrs else ""}{ret} @{symbol}.__stub_orig({args})'
+    body = [signature,
+            f'  %__stub_mode = call i32 @port_stub_enter(i32 {address})',
+            '  %__stub_on = icmp ne i32 %__stub_mode, 0',
+            '  br i1 %__stub_on, label %__stub, label %__run',
+            '__run:']
+    if ret == 'void':
+        body += [f'  {call}', '  ret void', '__stub:', '  ret void', '}']
+    else:
+        zero = _STUB_ZERO.get(ret, '0')
+        first = params[0].split() if params else []
+        alt = first[-1] if first and first[0] == ret else ('1' if ret.startswith('i') else zero)
+        body += [f'  %__stub_result = {call}', f'  ret {ret} %__stub_result', '__stub:',
+                 '  %__stub_two = icmp eq i32 %__stub_mode, 2',
+                 f'  %__stub_value = select i1 %__stub_two, {ret} {alt}, {ret} {zero}',
+                 f'  ret {ret} %__stub_value', '}']
+    return renamed, '\n'.join(body)
+
+
+def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patched, stub=False):
     """port_hook_enter(address, r0..r3) at entry, port_hook_exit(address, r0)
-    before every return, in each function with a GBA address (port/game/hooks.c)."""
+    before every return, in each function with a GBA address (port/game/hooks.c).
+    With `stub`, each such function also gets a run-time stub switch (stub_wrapper)."""
     out = []
     current = None
     n = 0
     has_replacements = False
+    wrappers = []
 
     def as_i32(kind, value):
         nonlocal n
@@ -584,6 +637,11 @@ def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patch
                 symbol = m[1]
                 word = addresses[symbol]
                 current = word & ~1
+                if stub:
+                    wrapped = stub_wrapper(line, symbol, current, abi.split_top(m[2]) if m[2].strip() else [])
+                    if wrapped:
+                        out[-1] = wrapped[0]
+                        wrappers.append(wrapped[1])
                 original = original_units.get(current) == unit and not patched
                 # Coverage IDs are distinct from the addresses used for the debugger.
                 # Some shims and original C definitions share a debugger address.
@@ -616,6 +674,9 @@ def add_hooks(text, addresses, owner, unit, original_units, trace_entries, patch
         out.append(line)
     if has_replacements:
         out.append('declare void @port_hook_enter_replacement(i32, i32, i32, i32, i32, i32)')
+    if wrappers:
+        out.extend(wrappers)
+        out.append('declare i32 @port_stub_enter(i32)')
     return ('\n'.join(out) + '\ndeclare void @port_hook_enter(i32, i32, i32, i32, i32)\n'
             'declare void @port_hook_exit(i32, i32)\n')
 
