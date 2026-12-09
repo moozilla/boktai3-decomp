@@ -5,6 +5,7 @@ start,end,what,tool,level
 0824E6D4,0824E6E6,actor_marker_fragment_frames,datafmt/actor_marker_table,exact
 0824E6E6,0824E6F8,actor_marker_fragment_animations,datafmt/actor_marker_table,exact
 0824E818,0824E8A8,actor_marker_fragment_offsets,datafmt/actor_marker_table,exact
+0824E920,0824EB60,armor_animation_keyframes,datafmt/struct_table,exact
 0824EF10,0824EFDC,callbacks_0824EF10,datafmt/callback_array,exact
 0824F014,0824F10C,callbacks_0824F014,datafmt/callback_array,exact
 0824F158,0824F174,callbacks_0824F158,datafmt/callback_array,exact
@@ -14,6 +15,11 @@ start,end,what,tool,level
 0824F6C8,0824F6D8,callbacks_0824F6C8,datafmt/callback_array,exact
 0824F77C,0824F788,callbacks_0824F77C,datafmt/callback_array,exact
 0824F7E0,0824F7E8,callbacks_0824F7E0,datafmt/callback_array,exact
+0824F7E8,0824F878,world_map_cursor,datafmt/struct_table,exact
+0824F878,0824F928,town_map_cursor,datafmt/struct_table,exact
+0824FA18,0824FAB8,story_character_models,datafmt/struct_table,exact
+0824FAB8,0824FB58,story_character_palettes,datafmt/struct_table,exact
+0824FB58,0824FBF8,story_character_variants,datafmt/struct_table,exact
 0824FCA4,0824FCBC,callbacks_0824FCA4,datafmt/callback_array,exact
 0824FE28,0824FE34,callbacks_0824FE28,datafmt/callback_array,exact
 0824FFA8,0824FFDC,callbacks_0824FFA8,datafmt/callback_array,exact
@@ -35,6 +41,9 @@ start,end,what,tool,level
 08604B48,08604B90,callbacks_08604B48,datafmt/callback_array,exact
 08604C58,08604C94,callbacks_08604C58,datafmt/callback_array,exact
 08604E44,08605058,callbacks_08604E44,datafmt/callback_array,exact
+086053D4,086054D4,scene_actor_resources,datafmt/struct_table,exact
+086054D4,086055D4,scene_actor_footsteps,datafmt/struct_table,exact
+086055E4,086056D0,glyph_escapes,datafmt/struct_table,exact
 086056D8,0860582C,callbacks_086056D8,datafmt/callback_array,exact
 0860585C,0860588C,callbacks_0860585C,datafmt/callback_array,exact
 086058EC,08605934,callbacks_086058EC,datafmt/callback_array,exact
