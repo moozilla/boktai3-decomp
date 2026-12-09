@@ -1,5 +1,6 @@
 #include "objects/solar_roots/solar_root.h"
-extern u32 gSolarRootFlashPalettes[];
+/* Palette bank entries the roots flash between. */
+u32 gSolarRootFlashPalettes[] = {0xD6, 0x192};
 
 s32 SolarRoot_UpdateManager(struct SolarRootManager *manager)
 {

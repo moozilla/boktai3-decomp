@@ -436,3 +436,4 @@ start,end,unit
 086064B4,086064C4,src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c
 086064C4,086064CC,src/objects/moving_platforms/MovingPlatform_ConstrainTether.c
 08611D24,08611D44,src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c
+08612154,0861215C,src/objects/solar_roots/SolarRoot_UpdateManager.c
