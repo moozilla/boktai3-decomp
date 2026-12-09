@@ -292,13 +292,13 @@ def returns_value(function):
 _returns = None
 
 
-def test_pair(recipe_id, function):
+def test_pair(recipe_id, function, timeout_factor=1.5):
     base = replay(recipe_id)
     if not base.get('complete'):
         return {'recipe': recipe_id, 'function': function, 'verdict': 'error', 'changed': [],
                 'reason': f'baseline incomplete: {base.get("fault")}'}
     address = address_of(function)
-    timeout = max(60, int(1.5 * base.get('wall', base.get('elapsed', 60)) + 30))
+    timeout = max(60, int(timeout_factor * base.get('wall', base.get('elapsed', 60)) + 30))
     variants = {}
     zero = compare(base, replay(recipe_id, (address, 1), timeout))
     variants['zero'] = zero
@@ -431,6 +431,8 @@ def main():
     many.add_argument('--only', metavar='REGEX', help='recipes matching this')
     many.add_argument('--withheld-only', action='store_true')
     many.add_argument('--fresh', action='store_true', help='measure pairs already in results.tsv again')
+    many.add_argument('--retry-timeouts', type=float, metavar='FACTOR',
+                      help='measure the pairs that timed out again, allowing FACTOR times the baseline\'s time')
     sub.add_parser('pairs')
     report = sub.add_parser('summary', help='write the disagreement report from results.tsv')
     report.add_argument('--out', type=Path, default=ROOT / 'notes/stubtest_2026-12-09.md')
@@ -456,6 +458,8 @@ def main():
         parser.error('at most 4 jobs (machine load rules)')
     rows = {} if args.fresh else load_results()
     todo = [p for p in pairs if (p[0], p[1]) not in rows]
+    if args.retry_timeouts:
+        todo = [p for p in pairs if rows.get((p[0], p[1]), {}).get('changed', '').startswith('stop: timeout')]
     if args.only:
         todo = [p for p in todo if re.search(args.only, p[0])]
     if args.withheld_only:
@@ -472,7 +476,7 @@ def main():
             return row_of({'recipe': recipe, 'function': function, 'verdict': 'error',
                            'reason': 'recipe not in the recipe table'}, call, source)
         try:
-            return row_of(test_pair(recipe, function), call, source)
+            return row_of(test_pair(recipe, function, args.retry_timeouts or 1.5), call, source)
         except Exception as error:  # noqa: BLE001 - recorded per pair
             return row_of({'recipe': recipe, 'function': function, 'verdict': 'error',
                            'reason': str(error)[:200]}, call, source)
