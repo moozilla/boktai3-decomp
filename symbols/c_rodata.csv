@@ -273,3 +273,4 @@ start,end,unit
 086107C8,086107D8,src/effects/bursts/linked_effect/ActorEffect_UpdatePool.c
 086107D8,086107E8,src/effects/projectiles/pursuing_actor.c
 0861081C,086108B0,src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c
+086108F8,08610918,src/player/core/player_core.c
