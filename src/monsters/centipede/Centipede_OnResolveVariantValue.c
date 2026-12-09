@@ -1,5 +1,5 @@
 #include "global.h"
-static const u32 sCentipedeVariantValues[] = {0x1C, 0x1F, 0x26, 0x30};
+static u32 sCentipedeVariantValues[] = {0x1C, 0x1F, 0x26, 0x30};
 struct Q {
     u8 filler[8];
     u16 h8;

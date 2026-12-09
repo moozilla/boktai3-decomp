@@ -3,7 +3,16 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
-extern void *gSceneParticleBurstStateHandlers[];
+void SceneActorControl_ReturnImmediately(void);
+void SceneParticleBurst_UpdateSlot(struct SceneParticleBurstPool *,
+                                   struct SceneParticleBurstSlot *);
+void SceneParticleBurst_ReleaseSlot(struct SceneParticleBurstPool *,
+                                    struct SceneParticleBurstSlot *);
+static void *sSceneParticleBurstStateHandlers[] = {
+    SceneActorControl_ReturnImmediately,
+    SceneParticleBurst_UpdateSlot,
+    SceneParticleBurst_ReleaseSlot,
+};
 static inline u8 IsUsed(struct SceneParticleBurstPool *p, u32 index)
 {
     if (p->used & (1U << index))
@@ -25,7 +34,7 @@ s32 SceneParticleBurst_Update(struct SceneParticleBurstPool *pool)
                      ((gEngineFlags & 0x800) && (gEnginePauseFlags & 7))) &&
                     (slot->flags & 1))
                     continue;
-                sub_08249240(pool, current, gSceneParticleBurstStateHandlers[current->state]);
+                sub_08249240(pool, current, sSceneParticleBurstStateHandlers[current->state]);
             }
         }
     }

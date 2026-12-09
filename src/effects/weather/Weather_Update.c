@@ -3,14 +3,22 @@
 #include "engine/ram.h"
 #include "system/game_state/game_state.h"
 
-extern s32 (*const gWeatherPhaseCallbacks[])(struct WeatherState *);
+s32 Weather_UpdateStormTrigger(struct WeatherState *);
+int Weather_WaitForStorm(struct WeatherState *);
+int Weather_StormOnset(struct WeatherState *);
+int Weather_ActiveStorm(struct WeatherState *);
+s32 Weather_StormEnd(struct WeatherState *);
+static s32 (*sWeatherPhaseCallbacks[])(struct WeatherState *) = {
+    Weather_UpdateStormTrigger, Weather_WaitForStorm, Weather_StormOnset,
+    Weather_ActiveStorm,        Weather_StormEnd,
+};
 
 void Weather_UpdateTilemapScroll(struct WeatherState *);
 void WeatherParticles_Update(struct WeatherState *);
 
 s32 Weather_Update(struct WeatherState *weather)
 {
-    s32 (*update)(struct WeatherState *) = gWeatherPhaseCallbacks[weather->phase];
+    s32 (*update)(struct WeatherState *) = sWeatherPhaseCallbacks[weather->phase];
 
     if (update)
         update(weather);

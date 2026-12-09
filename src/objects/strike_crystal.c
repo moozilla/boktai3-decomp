@@ -1,6 +1,6 @@
 #include "objects/strike_crystal.h"
 #include "engine/word_flags.h"
-static const u16 sStrikeCrystalPhaseDurations[] = {0x6F, 0x3, 0x3, 0x3};
+static u16 sStrikeCrystalPhaseDurations[] = {0x6F, 0x3, 0x3, 0x3};
 
 void StrikeCrystal_ReceiveHit(struct ContactCollider *attack, struct ContactCollider *unused,
                               struct StrikeCrystal *object)

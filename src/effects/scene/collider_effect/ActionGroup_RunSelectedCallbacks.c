@@ -9,7 +9,17 @@ struct ActionGroup {
     u32 selected;
     struct ActionGroupEntry entries[4];
 };
-extern void *const gActionGroupCallbacks[];
+void SceneColliderEffect_ResetState(void);
+struct SceneColliderEffect;
+struct SceneColliderEffectPool;
+void SceneColliderEffect_UpdateFallingSprite(struct SceneColliderEffectPool *,
+                                             struct SceneColliderEffect *);
+void SceneColliderEffect_UpdateCollider(u32, struct SceneColliderEffect *);
+static void *sActionGroupCallbacks[] = {
+    SceneColliderEffect_ResetState,
+    SceneColliderEffect_UpdateFallingSprite,
+    SceneColliderEffect_UpdateCollider,
+};
 s32 sub_08249240(void *, void *, void *);
 static inline u8 ActionGroup_IsSelected(struct ActionGroup *group, s32 index)
 {
@@ -25,7 +35,7 @@ s32 ActionGroup_RunSelectedCallbacks(struct ActionGroup *group)
         if (ActionGroup_IsSelected(group, i)) {
             struct ActionGroupEntry *entry =
                 (struct ActionGroupEntry *)(i * sizeof(*entries) + (u32)entries);
-            sub_08249240(group, entry, gActionGroupCallbacks[entry->kind]);
+            sub_08249240(group, entry, sActionGroupCallbacks[entry->kind]);
         }
     }
     return 0;

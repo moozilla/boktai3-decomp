@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/ram.h"
 #include "ui/dialogue/text_state.h"
-static const s16 sTextVoiceGlyphSongs[] = {261, 262};
+static s16 sTextVoiceGlyphSongs[] = {261, 262};
 void Sound_PlaySong(int);
 void TextState_PlayGlyphSound(struct MessagePlaybackState *state, int glyph)
 {

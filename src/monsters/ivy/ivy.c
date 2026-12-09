@@ -1808,7 +1808,7 @@ u32 ColorPulse_UnpackColor(struct PhaseObject *p)
     p->blue = (p->color >> 10) & 0x1F;
 }
 
-static const s32 sArmorPrimaryColliderOffsets[] = {-200, -60, 40};
+static s32 sArmorPrimaryColliderOffsets[] = {-200, -60, 40};
 
 // scope shape 2 (differences once low registers are set aside)
 
@@ -1832,7 +1832,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
 
 extern const s16 gSineTable[];
 
-static const s32 sArmorOrbitColliderRadii[] = {40, 120, 180};
+static s32 sArmorOrbitColliderRadii[] = {40, 120, 180};
 
 s32 Collider_Refresh(void *);
 

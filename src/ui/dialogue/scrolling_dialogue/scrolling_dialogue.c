@@ -1,7 +1,7 @@
 #include "ui/dialogue/scrolling_dialogue.h"
 #include "engine/input.h"
 #include "gba/io_reg.h"
-static const u8 sScrollingDialogueEmptyScript[] = {0x20, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+static u8 sScrollingDialogueEmptyScript[] = {0x20, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 
 void ScrollingDialogue_ClearTextArea(struct ScrollingDialogue *dialogue)
 {

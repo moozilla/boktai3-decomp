@@ -543,7 +543,10 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
     }
 }
 
-extern void *gGolemAltBehaviorHandlers[];
+static void *sGolemAltBehaviorHandlers[] = {
+    Golem_UpdateScriptedAction,
+    Golem_ResumeDelayedRoute,
+};
 
 void Camera_RequestShake(u32);
 
@@ -555,7 +558,7 @@ void Golem_UpdateAttackProperties(void *);
 
 void Golem_InitActionHandlers(struct Golem *actor)
 {
-    actor->chase.base.alternateBehaviorCallbacks = gGolemAltBehaviorHandlers;
+    actor->chase.base.alternateBehaviorCallbacks = sGolemAltBehaviorHandlers;
 }
 
 s32 Golem_TickFacingQuadrant(struct Golem *a)

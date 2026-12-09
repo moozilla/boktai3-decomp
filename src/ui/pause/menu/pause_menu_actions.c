@@ -128,10 +128,12 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
             return 1;
         case 4:
             for (i = 0; i < 2; i++) {
-                if (p->scriptStatus[i] && ((s32)gItemActionDefinitions[action].effectValueA >> i & 1))
+                if (p->scriptStatus[i] &&
+                    ((s32)gItemActionDefinitions[action].effectValueA >> i & 1))
                     return 1;
             }
-            if (GetTimedCounter(p->timedEventSlot) > 0 && (gItemActionDefinitions[action].effectValueA & 8))
+            if (GetTimedCounter(p->timedEventSlot) > 0 &&
+                (gItemActionDefinitions[action].effectValueA & 8))
                 return 1;
             break;
         case 5:
@@ -153,7 +155,32 @@ void PauseMenu_ClearItemSlot(struct SceneHudState *state, u32 value)
 
 // confidence=low: applies the selected storage item effects and clears its menu slot.
 
-extern void *const gPauseMenuItemActionHandlers[];
+void Inventory_RestoreLifePercentTimed(struct SceneHudState *, s32, s32);
+void SceneHud_ApplyStatBPercent(struct SceneHudState *, s32, s32);
+void PlayerStatusPanel_ResetScriptCounters(struct SceneHudState *, s32);
+void SceneHud_IncreaseStatBonus(struct SceneHudState *, s32, s32);
+void SceneHud_ApplyTimedSceneMode(struct SceneHudState *, s32, s32);
+void Inventory_BeginItemEffect(struct SceneHudState *, u32, u32);
+void Inventory_RestoreLifePercent(struct SceneHudState *, s32);
+static void *sPauseMenuItemActionHandlers[] = {
+    NULL,
+    Inventory_RestoreLifePercentTimed,
+    SceneHud_ApplyStatBPercent,
+    PlayerStatusPanel_ResetScriptCounters,
+    SceneHud_IncreaseStatBonus,
+    SceneHud_ApplyTimedSceneMode,
+    Inventory_BeginItemEffect,
+    PauseMenu_RequestEffectMode,
+    PauseMenu_ApplyCharacterSelection,
+    PauseMenu_RequestRecoveryRefresh,
+    PlayerStatusPanel_RestoreStats,
+    NULL,
+    PauseMenu_RequestSecondaryEffectMode,
+    PauseMenu_ClearItemSlotValues,
+    PauseMenu_ClearEquippedItemState,
+    NULL,
+    Inventory_RestoreLifePercent,
+};
 
 s32 Inventory_GetQuantityByStorage(u32, u32);
 
@@ -202,7 +229,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
                    item == 23 || item == 24)
             b <<= 1;
     }
-    sub_08249244(p, a, b, gPauseMenuItemActionHandlers[gItemActionDefinitions[item].actionKind]);
+    sub_08249244(p, a, b, sPauseMenuItemActionHandlers[gItemActionDefinitions[item].actionKind]);
     if (item == 9) {
         Inventory_ClearItemOverrideFlag(slot);
         if (Inventory_GetQuantityByStorage(0, slot) == 9)

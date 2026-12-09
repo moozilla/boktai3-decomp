@@ -1436,7 +1436,7 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-static const u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
+static u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
                                              0x5A, 0x3C, 0x5A, 0x32, 0x3C};
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
@@ -1474,7 +1474,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     }
 }
 
-static const u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
+static u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
                                              0xA, 0x1E, 0xA,  0x0,  0x0, 0x0};
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
@@ -2759,7 +2759,26 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     }
 }
 
-extern void (*const gTetherActorStateHandlers[])(struct TetherActor *);
+static void (*sTetherActorStateHandlers[])(struct TetherActor *) = {
+    TetherActor_UpdateIdleState,
+    TetherActor_UpdateFollowingState,
+    TetherActor_UpdateRecoveryState,
+    TetherActor_UpdateRoamingState,
+    TetherActor_UpdateWanderingState,
+    TetherActor_UpdateAuxiliaryTransition,
+    TetherActor_UpdateDescendingState,
+    TetherActor_UpdateRapidDescendingState,
+    TetherActor_UpdateBounceReturn,
+    TetherActor_UpdateDisplayDeparture,
+    TetherActor_UpdateDisplayReturn,
+    TetherActor_UpdateKindNineRecoil,
+    TetherActor_UpdatePassiveState,
+    TetherActor_UpdateSpecialEntryState,
+    TetherActor_UpdateSpecialEntryTransition,
+    TetherActor_UpdateDirectedEntryTransition,
+    TetherActor_UpdateDirectedState,
+    TetherActor_UpdateReverseDirectedState,
+};
 
 s32 TetherActor_Tick(struct TetherActor *actor)
 {
@@ -2786,7 +2805,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     actor->shakeZ = 0;
     actor->moving = 0;
     state = TetherActor_SelectNextState(actor);
-    Callback_InvokeActor(actor, gTetherActorStateHandlers[state]);
+    Callback_InvokeActor(actor, sTetherActorStateHandlers[state]);
     TetherActor_AdjustSlopeMovement(actor);
     TetherActor_UpdateWorldPosition(actor);
     TetherActor_UpdateChargeAndCooldown(actor);

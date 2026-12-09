@@ -5,6 +5,13 @@ static inline u8 SparkExplosion_IsOccupied(struct BurstEmitterPool *pool, s32 in
         return TRUE;
     return FALSE;
 }
+void SparkExplosion_StateIdle(struct BurstEmitterPool *, struct BurstEmitter *);
+void (*gSparkExplosionStateHandlers[])(struct BurstEmitterPool *, struct BurstEmitter *) = {
+    SparkExplosion_StateIdle,
+    SparkExplosion_TickActive,
+    SparkExplosion_ReleaseSlot,
+};
+
 s32 SparkExplosion_UpdatePool(struct BurstEmitterPool *pool)
 {
     s32 i;

@@ -4,7 +4,7 @@
 struct EntryIds {
     s32 id[5];
 };
-extern const struct EntryIds gBestiaryDisplayEntryIds;
+static const struct EntryIds sBestiaryDisplayEntryIds = {{1, 0, 2, 3, 4}};
 void Dir_Decompose(s32, u8 *, u8 *, u32);
 s32 DisplayAnimation_InitializeKeyframes(void *, u32, u32, void *);
 s32 DisplayAnimation_InitializeSequence(void *, u32, u32, u32, void *);
@@ -14,7 +14,7 @@ void DisplayAnimation_SetPriority(void *, s32);
 
 void BestiaryDisplay_CreateEntryAnimations(struct BestiaryDisplay *p)
 {
-    struct EntryIds ids = gBestiaryDisplayEntryIds;
+    struct EntryIds ids = sBestiaryDisplayEntryIds;
     struct BestiaryAnimation *animations = p->animations;
     const struct BestiaryDisplayConfig *config = &gBestiaryDisplayConfigs[p->entry];
     s32 i;

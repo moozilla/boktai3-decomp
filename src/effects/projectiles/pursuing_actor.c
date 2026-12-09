@@ -331,6 +331,12 @@ static inline u8 Used(struct PursuingActorManager *pool, u32 bit)
         return 1;
     return 0;
 }
+static void *sPursuingActorHandlers[] = {
+    PursuingActor_NoOp,
+    PursuingActor_AdvanceChase,
+    PursuingActor_UpdateRecoil,
+    PursuingActor_UpdateRetirement,
+};
 
 s32 PursuingActor_UpdateManager(struct PursuingActorManager *pool)
 {
@@ -340,7 +346,7 @@ s32 PursuingActor_UpdateManager(struct PursuingActorManager *pool)
         for (i = 0; i < 8; i++) {
             struct PursuingActor *actor = &actors[i];
             if (Used(pool, 1 << i))
-                sub_08249240(pool, actor, gPursuingActorHandlers[actor->active]);
+                sub_08249240(pool, actor, sPursuingActorHandlers[actor->active]);
         }
     }
     return 0;

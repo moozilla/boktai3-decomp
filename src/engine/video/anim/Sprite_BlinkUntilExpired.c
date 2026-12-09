@@ -1,5 +1,5 @@
 #include "global.h"
-static const s16 sDisplayBlinkPeriods[] = {8, 4, 2, 0};
+static s16 sDisplayBlinkPeriods[] = {8, 4, 2, 0};
 s32 Mod(s32, s32);
 s32 Sprite_BlinkUntilExpired(u32 *flags, s32 age, s32 slowLimit, s32 fastLimit)
 {

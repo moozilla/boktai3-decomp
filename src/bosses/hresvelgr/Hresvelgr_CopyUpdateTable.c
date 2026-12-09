@@ -2,8 +2,8 @@
 struct T {
     u32 a, b, c;
 };
-extern const struct T gHresvelgrUpdateTableInit;
+static const struct T sHresvelgrUpdateTableInit = {0xC, 6, 4};
 void Hresvelgr_CopyUpdateTable(void)
 {
-    struct T t = gHresvelgrUpdateTableInit;
+    struct T t = sHresvelgrUpdateTableInit;
 }

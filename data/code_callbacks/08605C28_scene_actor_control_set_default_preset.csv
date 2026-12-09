@@ -1,6 +1,0 @@
-index,callback,name
-0,08083189,SceneActorControl_UpdatePersistentPhase
-1,08083119,SceneActorControl_BeginSavedHeadingPhase
-2,00000000,
-3,08083225,SceneActorControl_UpdateShadowReturnPhase
-4,08083355,SceneActorControl_TickRandomMotion

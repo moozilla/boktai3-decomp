@@ -145,9 +145,8 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
         tetherInRange = 1;
         self->triggerFlags |= 0x100;
     }
-    while ((actor = (void *)SceneActorQuery_FindNextInBox(&self->position,
-                                         (const struct ContactPosition *)&radius, &cursor)) !=
-           NULL) {
+    while ((actor = (void *)SceneActorQuery_FindNextInBox(
+                &self->position, (const struct ContactPosition *)&radius, &cursor)) != NULL) {
         if ((u8)(actor->base.controlKind - 0x16) <= 1)
             continue;
         {
@@ -285,8 +284,8 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
         return;
     }
     found = 0;
-    if (SceneActorQuery_FindNextInBox(&trigger->position,
-                     (const struct ContactPosition *)&radius, &found)) {
+    if (SceneActorQuery_FindNextInBox(&trigger->position, (const struct ContactPosition *)&radius,
+                                      &found)) {
         trigger->state = 2;
         trigger->frame = 0;
     }
@@ -675,7 +674,12 @@ void FloorTrap_SetStateFromScript(void)
 
 extern u32 gPlayerSlotStatus[4];
 
-extern void *gFloorTrapStateHandlers[];
+static void *sFloorTrapStateHandlers[] = {
+    FloorTrapPool_UpdateIdleState, FloorTrap_TickIdle,
+    FloorTrap_TickDelay,           FloorTrap_StepHold,
+    FloorTrap_StepPress,           FloorTrap_StepActivation,
+    FloorTrap_StepRelease,         FloorTrapPool_RunPendingScripts,
+};
 
 s32 Callback_InvokeActor(void *, void *);
 
@@ -703,7 +707,7 @@ s32 FloorTrap_TickManager(struct TileTriggerManager *manager)
         if (Used(&manager->used, i)) {
             struct TileTrigger *tile = tiles[i];
             if (!(tile->triggerFlags & 0x200))
-                Callback_InvokeActor(tile, gFloorTrapStateHandlers[tile->state]);
+                Callback_InvokeActor(tile, sFloorTrapStateHandlers[tile->state]);
         }
     }
     return 0;

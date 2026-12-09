@@ -1,4 +1,6 @@
 #include "monsters/armor/actor_controller.h"
+static const struct ArmorAnimationRequest sActorControllerRetreatAnimations[4] = {
+    {2}, {3}, {3, 1}, {2, 1}};
 
 u32 ActorController_SetAnimation(struct SceneCombatActor *, const void *, u32);
 
@@ -6,8 +8,8 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            ActorController_SetAnimation(actor, &gActorControllerRetreatAnimations[((actor->heading + 0x60) >> 6) & 3],
-                                         2);
+            ActorController_SetAnimation(
+                actor, &sActorControllerRetreatAnimations[((actor->heading + 0x60) >> 6) & 3], 2);
             actor->actionPhase++;
             actor->actionReady = 0;
             actor->animationDuration = 12;
@@ -23,6 +25,8 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
             break;
     }
 }
+static const struct ArmorAnimationRequest sActorControllerTimedMotionAnimations[4] = {
+    {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
@@ -30,7 +34,8 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
     u32 one;
     switch (actor->actionPhase) {
         case 0: {
-            Armor_SetAnimationFromStart(actor, &gActorControllerTimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &sActorControllerTimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);

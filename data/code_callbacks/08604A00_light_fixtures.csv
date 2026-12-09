@@ -1,0 +1,7 @@
+index,callback,name
+0,08009F55,StrikeTrap_UpdateIdleAnimationPaused
+1,0800A16D,StrikeTrap_UpdateHitDelayAnimation
+2,0800A199,StrikeTrap_UpdateHitAnimation
+3,08009F71,StrikeTrap_UpdateIdleAnimation
+4,0800A16D,StrikeTrap_UpdateHitDelayAnimation
+5,0800A199,StrikeTrap_UpdateHitAnimation

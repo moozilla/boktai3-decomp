@@ -1,8 +1,0 @@
-index,callback,name
-0,0818DFF9,Armor_InitPartStretch
-1,0818E171,Armor_StartPartOrbitMotion
-2,0818E1BD,Armor_StartPartSpinMotion
-3,0818E201,Armor_StartPartReturnMotion
-4,0818E245,Armor_StartPartApproachMotion
-5,0818E289,Armor_UpdatePartFlash
-6,0818E3F5,Armor_InitPartDescent

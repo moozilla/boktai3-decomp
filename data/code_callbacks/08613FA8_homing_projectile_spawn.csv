@@ -1,4 +1,0 @@
-index,callback,name
-0,081FF455,HomingProjectile_UpdateDefaultState
-1,081FF93D,HomingProjectile_UpdateDefaultBehavior
-2,082003BD,PlayerClone_UpdateBehavior

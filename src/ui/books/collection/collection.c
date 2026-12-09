@@ -1,7 +1,7 @@
 #include "ui/books/collection.h"
 #include "system/game_state/game_state.h"
 #include "engine/video/render.h"
-static const u32 sCollectionPageEntryCounts[] = {0xA, 0xA, 0x7};
+static u32 sCollectionPageEntryCounts[] = {0xA, 0xA, 0x7};
 
 u32 Collection_GetPageEntryCount(u32 i)
 {

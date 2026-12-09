@@ -228,7 +228,7 @@ int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)
 /* Actor_PlayFootstepSound: plays a step sound when the animation hits one of two marked frames */
 
 /* Two step sounds per surface, indexed by the resource entry's sound. */
-static const u16 sSceneActorFootstepSongs[][2] = {{0xC9, 0xCA}, {0x25B, 0x25C}, {0x25B, 0x25C}};
+static u16 sSceneActorFootstepSongs[][2] = {{0xC9, 0xCA}, {0x25B, 0x25C}, {0x25B, 0x25C}};
 
 void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
 {

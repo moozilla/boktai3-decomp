@@ -612,7 +612,7 @@ void Bee_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Bee_OnAttackCollision, 0, p);
 }
 
-static const u32 sBeeMovementAnimationCodes[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
+static u32 sBeeMovementAnimationCodes[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
 
 static inline s32 Bee_QuantizeCurveTime(s32 value)
 {

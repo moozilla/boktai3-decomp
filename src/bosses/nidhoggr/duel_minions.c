@@ -228,7 +228,7 @@ static inline s32 scaleOffset(s32 value)
     return -((-value) >> 12);
 }
 
-static const u32 sNidhoggrDuelMinionTiles[] = {0x160, 0x161, 0x162, 0x162, 0x162,
+static u32 sNidhoggrDuelMinionTiles[] = {0x160, 0x161, 0x162, 0x162, 0x162,
                                                0x162, 0x162, 0x162, 0x161, 0x165};
 
 void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,

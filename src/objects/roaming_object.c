@@ -4,11 +4,15 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-extern const struct RoamingStateTable gRoamingObjectStateCallbacks;
+void RoamingObject_SteerWander(struct RoamingObject *owner);
+void RoamingObject_FlashPalette(struct RoamingObject *owner);
+void RoamingObject_ApplyImpulse(struct RoamingObject *owner);
+static const struct RoamingStateTable sRoamingObjectStateCallbacks = {
+    {RoamingObject_SteerWander, RoamingObject_FlashPalette, RoamingObject_ApplyImpulse}};
 
 void RoamingObject_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = gRoamingObjectStateCallbacks;
+    struct RoamingStateTable table = sRoamingObjectStateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];
@@ -206,11 +210,15 @@ struct RoamingObject *RoamingObject_Create(u32 id, u32 argument)
     return owner;
 }
 
-extern const struct RoamingStateTable gRoamingObjectBStateCallbacks;
+void RoamingObjectB_SteerWander(struct RoamingObject *owner);
+void RoamingObjectB_FlashPalette(struct RoamingObject *owner);
+void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner);
+static const struct RoamingStateTable sRoamingObjectBStateCallbacks = {
+    {RoamingObjectB_SteerWander, RoamingObjectB_FlashPalette, RoamingObjectB_ApplyImpulse}};
 
 void RoamingObjectB_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = gRoamingObjectBStateCallbacks;
+    struct RoamingStateTable table = sRoamingObjectBStateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];

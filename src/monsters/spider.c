@@ -1558,7 +1558,7 @@ void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
     q->point = (void *)(points + q->pointIndex);
 }
 
-static const u16 sSpiderAnimationEvents[] = {0x1E6, 0x1E6};
+static u16 sSpiderAnimationEvents[] = {0x1E6, 0x1E6};
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s)
 {

@@ -122,6 +122,8 @@ void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *effect)
     effect->sprite.flags |= 1;
     Sprite_UnlinkFromList(&effect->sprite, 0);
 }
+const u8 gSceneCombatActorBouncingParticleFrames[] = {
+    0x1F, 0x1F, 0x1F, 0x21, 0x21, 0x21, 0x1F, 0x21, 0x21, 0x21, 0x21, 0x1F, 0x1F, 0x21, 0x21, 0x21};
 
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *actor)
 {
@@ -153,6 +155,8 @@ void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *actor)
             break;
     }
 }
+const u8 gActorMarkerFacingSpriteFrames[] = {0x18, 0x18, 0x17, 0x1A, 0x19, 0x1A, 0x17, 0x1A,
+                                             0x19, 0x1A, 0x1A, 0x17, 0x19, 0x1A, 0x17, 0x1A};
 
 void ActorMarker_InitFacingSprite(struct SceneCombatActor *actor)
 {
@@ -184,6 +188,8 @@ void ActorMarker_InitFacingSprite(struct SceneCombatActor *actor)
             break;
     }
 }
+const u8 gActorOverlaySpriteFrames[] = {0x24, 0x24, 0,    0x23, 0x25, 0x23, 0, 0x23,
+                                        0x25, 0x23, 0x1A, 0,    0x25, 0x23, 0, 0x23};
 
 void ActorOverlay_InitSprite(struct SceneCombatActor *actor)
 {
@@ -201,6 +207,10 @@ static inline void SetParticleFrame(struct BouncingParticleSprite *sprite, u32 f
 {
     sprite->frame = frame;
 }
+const u8 gActorMarkerFragmentFrames[] = {1,   2,   3,   4,   5,   6,   7,    8,    9,
+                                         0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x12};
+const u8 gActorMarkerFragmentAnimations[][9] = {{0, 0, 0, 0, 0, 0, 0, 0, 0},
+                                                {0, 1, 1, 0, 0, 1, 1, 0, 0}};
 
 void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
 {

@@ -574,10 +574,12 @@ void Player_InitTimedEffect(struct Player *player)
     player->visualEffects748[0].active = 0;
     player->visualEffects748[0].ticks = 0;
 }
+static struct DirectionalEffectFrame sPlayerDirectionalEffectFrames[] = {
+    {0x4A}, {0x4B}, {0x4C}, {0x4B, 0, 1}, {0x4A, 0, 1}, {0x4B, 1, 1}, {0x4C, 1}, {0x4B, 1}};
 
 void Player_SetDirectionalEffectFrame(struct PlayerEffectSprite *sprite, void *graphics, u32 frame)
 {
-    const struct DirectionalEffectFrame *t = &gPlayerDirectionalEffectFrames[frame & 7];
+    const struct DirectionalEffectFrame *t = &sPlayerDirectionalEffectFrames[frame & 7];
     SpriteDrawable_SelectTileFrame(sprite, graphics, t->frame);
     if (t->flipX == 1)
         sprite->flags |= 4;

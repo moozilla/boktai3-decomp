@@ -3,7 +3,7 @@
 
 #include "scene/motion/scene_actor_chase_reaction.h"
 
-extern const u16 gGolemMirrorFlags[];
+extern u16 gGolemMirrorFlags[];
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 

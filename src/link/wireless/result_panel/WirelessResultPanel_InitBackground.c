@@ -43,7 +43,6 @@ void TextWindow_Destroy(int);
 void Sound_PlaySong(int);
 int Wireless_GetStatus(void);
 int Callback_InvokeActor(void *, void *);
-extern void *gWirelessStatusMenuStateHandlers[];
 void Anim_Remove(void *);
 void WirelessResultPanel_InitBackground(struct LinkMenu *p, int layer)
 {

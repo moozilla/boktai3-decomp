@@ -1312,7 +1312,7 @@ void Vorn_InitActorProfile(struct ChaseActor *p)
     p->base.profileId = SceneActorProfiles_FindOrAdd(0x19, 0);
 }
 
-static const u16 sVornAnimationEvents[] = {0x150, 0x150, 0x1E0, 0xB4, 0x1E0, 0x1E0};
+static u16 sVornAnimationEvents[] = {0x150, 0x150, 0x1E0, 0xB4, 0x1E0, 0x1E0};
 
 u16 Vorn_GetAnimationEvent(void *object)
 {

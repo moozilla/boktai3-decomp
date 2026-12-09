@@ -1,4 +1,7 @@
 #include "monsters/armor/scene_combat_colliders.h"
+static const struct ArmorAnimationRequest sActorControllerLayeredMidNoSoundAnimations[4] = {
+    {0x1C}, {0x21}, {0x21, 1}, {0x1C, 1}};
+
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void ActorController_UpdateLayeredMidNoSound(struct SceneCombatActor *actor)
 {
@@ -7,7 +10,8 @@ void ActorController_UpdateLayeredMidNoSound(struct SceneCombatActor *actor)
     switch (st) {
         case 0:
             Armor_SetAnimationFromStart(
-                actor, &gActorControllerLayeredMidNoSoundAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                actor,
+                &sActorControllerLayeredMidNoSoundAnimations[((actor->heading + 0x60) >> 6) & 3]);
             (*s)++;
             actor->actionReady = st;
             {

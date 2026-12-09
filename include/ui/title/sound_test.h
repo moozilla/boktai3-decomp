@@ -48,7 +48,6 @@ void SoundTest_ConfigureFromScript(void);
 void *SoundTest_Create(void);
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
-extern const s16 gSoundTestMusicSongs[], gSoundTestEffectSongs[], gSoundTestVoiceSongs[];
 void Menu_EraseRect(s32, s32, s32, s32);
 void Menu_DrawText(s32, s32, const u8 *);
 u32 Sound_IsSongPlaying(s32);

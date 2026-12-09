@@ -15,7 +15,6 @@ struct DialogueTransition {
     u16 fadeIn[64], fadeOut[64], x[64], y[64], width[64], height[64];
 };
 
-extern void *gDialogueTransitionStateHandlers[];
 int Div(int, int);
 void Script_SetPc(u32);
 void DialogueTransition_ApplyEntryBounds(struct DialogueTransition *transition);

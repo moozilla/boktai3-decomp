@@ -580,7 +580,7 @@ void Ghoul_BindProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(4, 0);
 }
 
-static const u16 sGhoulAnimationCodes[] = {0x150, 0x150, 0x0, 0xB4};
+static u16 sGhoulAnimationCodes[] = {0x150, 0x150, 0x0, 0xB4};
 
 u32 Bat_LookupAnimationEntry(void *object)
 {

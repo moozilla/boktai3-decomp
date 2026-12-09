@@ -17,7 +17,9 @@ void DateMenu_HideAnimations(struct DateMenu *p)
     p->widgets[0].flags |= 1;
 }
 
-extern const struct ContactPosition gDateMenuDigitPositions[12];
+static const struct ContactPosition sDateMenuDigitPositions[12] = {
+    {48, 64},  {56, 64},  {64, 64}, {72, 64}, {112, 64}, {120, 64},
+    {160, 64}, {168, 64}, {80, 96}, {88, 96}, {128, 96}, {136, 96}};
 
 s32 AnimSprite_InitLinked(u8 *, void *, u16, u32, u8, u8, u8, const struct ContactPosition *);
 
@@ -25,7 +27,7 @@ void DateMenu_InitializeDigitWidgets(struct DateMenu *menu)
 {
     struct ContactPosition pos[12];
     s32 i;
-    memcpy(pos, gDateMenuDigitPositions, sizeof(pos));
+    memcpy(pos, sDateMenuDigitPositions, sizeof(pos));
     for (i = 0; i < 12; i++) {
         AnimSprite_InitLinked((u8 *)&menu->digits[i], menu->widgets[0].resource, 0, 0x30, 0, 0, 0,
                               &pos[i]);

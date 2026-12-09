@@ -174,8 +174,22 @@ the block, assembles the data between owned ranges as small `.rodata` objects an
 links code, then every listed unit's and piece's `.rodata` in ROM order, then the data
 region. `tools/check.py UNIT` links the unit's `.rodata` at the listed address and
 prints a second verdict (`.rodata: MATCH`; up to three bytes of zero tail padding in
-the range are accepted). A unit's owned ranges must be contiguous; they need not follow
-code order (the 0860xxxx tables sit after the songs). Each `.rodata` input starts at
+the range are accepted). A unit's owned ranges must be contiguous per section.
+
+**The tables from `08603300` on are the C files' `.data`.** After the `.rodata` of every
+object, the libraries (libm) and the sound data comes a second run of tables that again
+follows code order object by object (the actor registry at `08603300`, then
+`gPaletteModeCallbacks` of `palette_controller.c`, ...). These are the objects'
+initialized non-const data, which the original link left in ROM and the game reads in
+place. Three facts agree: no table there is a local initializer's template (those are
+`.rodata`); headers the decompilation wrote early declare them without `const`
+(`gLightFixtureKeyframes`, `gActorControllerActionCallbacks`); and a `static const` copy
+lets agbcc fold constant-index reads that the original code performs
+(`gActorSpriteDepthOffsets`), which it cannot do for non-const data. So a unit's range from
+`build.DATA_SECTION_START` (`08603300`) on is its `.data`: define the table without the
+top-level `const` (`static void (*sHandlers[])(...)`, `static u16 sTimes[]`), and
+`build.py` / `check.py` link the unit's `.data` there (`.data: MATCH`). A unit can own
+one `.rodata` range and one `.data` range. Each `.rodata` input starts at
 its ROM address's alignment. The shift test's gap is a `.rodata` object at the start
 of the data region, so C-owned ranges shift with the rest. String literals work:
 agbcc emits a function's literals in order of use, each 4-aligned. A literal two units

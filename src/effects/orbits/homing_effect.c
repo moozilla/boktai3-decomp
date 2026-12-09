@@ -192,7 +192,7 @@ void *EffectManager_Create(void *a, u32 unused)
 
 s32 Mod(s32, s32);
 void Effect_EnsureLinked(void *, u32);
-static const u32 sHomingEffectLifetimes[] = {0xA, 0xA, 0x78};
+static u32 sHomingEffectLifetimes[] = {0xA, 0xA, 0x78};
 extern struct EffectAnimId gHomingEffectSpawnAnimations[][3];
 
 static inline u32 spawnRandom(const u16 *table)

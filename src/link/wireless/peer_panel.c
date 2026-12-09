@@ -13,6 +13,8 @@ void WirelessPeerMenu_InitBackground(struct WirelessPeerMenu *menu, int layer)
     palette = ScriptProc_Start(0x92B3, 0x26BB);
     CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }
+const struct WirelessPeerStyle gWirelessPeerPanelStyles[] = {
+    {22842, 0, 0, 0, 0x30, 0x20, {0, 0, 0}}, {22842, 1, 0x19, 0, 0xA0, 0x20, {0, 0, 0}}};
 
 int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
                            int kind)
@@ -23,8 +25,8 @@ int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPa
 
     resource = ScriptProc_Start(0x922E, 0x4BBF);
     AnimData_Load(panel->graphics, gWirelessPeerPanelStyles[kind].resource);
-    AnimData_SelectPaletteBank(panel->graphics,
-                               gWirelessPeerPanelStyles[kind].paletteBank + WIRELESS_PEER_PALETTE_BASE);
+    AnimData_SelectPaletteBank(panel->graphics, gWirelessPeerPanelStyles[kind].paletteBank +
+                                                    WIRELESS_PEER_PALETTE_BASE);
     Sprite_Init(&panel->sprite, panel->graphics,
                 gWirelessPeerPanelStyles[kind].priority | WIRELESS_PEER_SPRITE_FLAGS);
     Anim_RestartSequence(&animation, resource, gWirelessPeerPanelStyles[kind].animation, 0, 0);
@@ -271,7 +273,8 @@ void WirelessPeerMenu_UpdateSearchRestartNotice(struct WirelessPeerMenu *menu)
 {
     if (menu->entered != 0) {
         menu->entered = 0;
-        TextWindow_Refresh(menu->windows[WIRELESS_PEER_NOTICE_WINDOW], WIRELESS_PEER_SEARCH_RESTART_TEXT);
+        TextWindow_Refresh(menu->windows[WIRELESS_PEER_NOTICE_WINDOW],
+                           WIRELESS_PEER_SEARCH_RESTART_TEXT);
         Sound_PlaySong(WIRELESS_PEER_NOTICE_SOUND);
     }
     menu->timer++;
@@ -281,7 +284,8 @@ void WirelessPeerMenu_UpdateResetAfterErrorNotice(struct WirelessPeerMenu *menu)
 {
     if (menu->entered != 0) {
         menu->entered = 0;
-        TextWindow_Refresh(menu->windows[WIRELESS_PEER_NOTICE_WINDOW], WIRELESS_PEER_RESET_AFTER_ERROR_TEXT);
+        TextWindow_Refresh(menu->windows[WIRELESS_PEER_NOTICE_WINDOW],
+                           WIRELESS_PEER_RESET_AFTER_ERROR_TEXT);
         Sound_PlaySong(WIRELESS_PEER_NOTICE_SOUND);
     }
     menu->timer++;

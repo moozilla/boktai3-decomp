@@ -30,7 +30,13 @@ void sub_08219624(void);
 
 void *memcpy(void *, const void *, u32);
 
-extern const struct MenuCursorEntry gTownMapCursorEntries[11];
+static const struct MenuCursorEntry sTownMapCursorEntries[11] = {
+    {148, 112, {135, 100, 156, 124, 0xA, 1}}, {122, 128, {114, 118, 133, 160, 0, 2}},
+    {100, 128, {92, 92, 108, 128, 1, 3}},     {76, 120, {70, 92, 90, 122, 2, 4}},
+    {40, 104, {32, 82, 55, 104, 3, 5}},       {48, 72, {14, 36, 52, 72, 4, 6}},
+    {72, 72, {60, 50, 86, 72, 5, 7}},         {180, 72, {156, 38, 188, 72, 6, 8}},
+    {220, 72, {196, 36, 230, 76, 7, 9}},      {204, 108, {189, 80, 210, 110, 8, 0xA}},
+    {180, 108, {160, 80, 188, 110, 9}}};
 
 static inline u32 TestFlags(struct MenuCursor *cursor, u32 mask)
 {
@@ -245,7 +251,7 @@ void TownMap_OnDestroy(struct RegistryChoiceMenu *menu)
 void TownMap_CreateSelectionCursor(struct RegistryChoiceMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[11];
-    memcpy(entries, gTownMapCursorEntries, sizeof(entries));
+    memcpy(entries, sTownMapCursorEntries, sizeof(entries));
     menu->cursor = MenuCursor_Create(1, selection, 11, entries);
 }
 

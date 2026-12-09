@@ -3,7 +3,12 @@
 #include "engine/ram.h"
 #include "objects/floor_switch/floor_switch_layout.h"
 
-extern void *gFloorSwitchStateHandlers[];
+void FloorSwitch_InitHooks(void);
+void FloorSwitch_UpdateOccupancy(struct FloorSwitch *);
+static void *sFloorSwitchStateHandlers[] = {
+    FloorSwitch_InitHooks,
+    FloorSwitch_UpdateOccupancy,
+};
 u8 FloorSwitch_UpdateRegionVisibility(struct FloorSwitch *);
 s32 Callback_InvokeActor(void *, void *);
 
@@ -25,7 +30,7 @@ u32 SpriteSlots_UpdateActive(struct FloorSwitchManager *manager)
         struct FloorSwitch *floorSwitch = &switches[i];
         if (SpriteSlots_IsActive(&manager->used, i)) {
             if (FloorSwitch_UpdateRegionVisibility(floorSwitch))
-                Callback_InvokeActor(floorSwitch, gFloorSwitchStateHandlers[floorSwitch->field86]);
+                Callback_InvokeActor(floorSwitch, sFloorSwitchStateHandlers[floorSwitch->field86]);
         }
     }
     return 0;

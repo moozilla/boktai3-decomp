@@ -242,11 +242,15 @@ void Skeleton_TryTriggerAction(void *object)
     SceneActorRoute_CommitReachableDestination(actor);
 }
 
-extern const u8 gSourceFileGolemcomC[];
+static const u8 sSourceFileGolemcomC[] = {
+    0x67, 0x6F, 0x6C, 0x65, 0x6D, 0x63, 0x6F, 0x6D, 0x2E, 0x63, 0,    0,    0x2E,
+    0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65,
+    0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74,
+    0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0};
 
 void Golem_ResetIdleControl(struct ChaseActor *actor)
 {
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gSourceFileGolemcomC, 0x22F);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, sSourceFileGolemcomC, 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
     Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
@@ -367,7 +371,7 @@ u8 Golem_InvokeEnabledBehavior(struct ChaseActor *actor)
     return r;
 }
 
-static const u16 sGolemAnimationCodes[] = {0x12C, 0x132, 0x0, 0x168, 0x12C, 0x132, 0x0, 0x168};
+static u16 sGolemAnimationCodes[] = {0x12C, 0x132, 0x0, 0x168, 0x12C, 0x132, 0x0, 0x168};
 
 u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 {
@@ -1358,7 +1362,7 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
 
 /* SceneActorReaction_SlideBack: on entry plays sequence 8 facing the context direction (+0x691); slides along the dominant axis of that direction at the context speed (+0x682), decaying it by 0x10 per frame, and flags completion (+0x2B0) 12 frames after it stops (provisional name) */
 
-extern const u16 gGolemMirrorFlags[];
+u16 gGolemMirrorFlags[] = {0, 4};
 
 void SceneActorReaction_SlideBack(struct ChaseActor *actor)
 {

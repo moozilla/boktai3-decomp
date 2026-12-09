@@ -3,6 +3,3 @@ index,callback,name
 1,08045F49,NidhoggrDuelMinion_UpdateAppearing
 2,080460C9,NidhoggrDuelMinion_UpdateActive
 3,080461D1,NidhoggrDuelMinion_UpdateDying
-4,08046881,NidhoggrDuelOrb_UpdateInactive
-5,080468A9,NidhoggrDuelOrb_UpdateExpanding
-6,08046901,NidhoggrDuelOrb_UpdateContracting

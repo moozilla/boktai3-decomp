@@ -3,7 +3,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "objects/bouncing_bombs/bouncing_object.h"
-static const u8 sBouncingObjectBlinkDelays[] = {0, 8, 4, 2};
+static u8 sBouncingObjectBlinkDelays[] = {0, 8, 4, 2};
 
 void Sound_PlaySong(u32 song);
 

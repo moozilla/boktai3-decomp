@@ -51,7 +51,6 @@ struct RouteSpritePool {
     struct RouteSpriteActor slots[4];
 };
 typedef void (*RouteSpriteStateCallback)(struct RouteSpritePool *, struct RouteSpriteActor *);
-extern RouteSpriteStateCallback gRouteSpriteStateHandlers[];
 /* 0x02000198 */
 extern struct RouteSpritePool *gRouteSpritePool;
 struct RouteSpriteActor *RouteSpritePool_AllocateSlot(struct RouteSpritePool *);

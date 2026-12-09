@@ -956,7 +956,7 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
 
 extern const u16 gSceneActorReactionCategory7TileParameters[2][8];
 
-static const u16 sSceneActorReactionDefaultTileParameters[2][8] = {
+static u16 sSceneActorReactionDefaultTileParameters[2][8] = {
     {0x190, 0x190, 0x0, 0x104, 0x17C, 0x154, 0x0, 0x17C},
     {0x1E0, 0x1E0, 0x0, 0x138, 0x1F8, 0x198, 0x0, 0x1C8}};
 

@@ -1,6 +1,6 @@
 #include "global.h"
-static const u32 sHresvelgrEffectVariantValues[] = {2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0, 1};
-static const s32 sHresvelgrEffectVariantKinds[] = {1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 1, 1};
+static u32 sHresvelgrEffectVariantValues[] = {2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0, 1};
+static s32 sHresvelgrEffectVariantKinds[] = {1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 1, 1};
 struct EffectVariant {
     u32 flags;
     u8 unknown4[2];

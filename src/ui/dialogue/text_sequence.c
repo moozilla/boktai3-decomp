@@ -66,6 +66,9 @@ void TextSequence_OnDestroy(struct TextSequence *p)
 {
     BestiaryDisplay_Hide(p->display);
 }
+const struct TextSequenceCallbacks gTextSequenceCallbacks = {
+    {TextSequence_UpdateFadeIn, TextSequence_UpdateHold, TextSequence_UpdateFadeOut,
+     TextSequence_UpdateHiddenWait, TextSequence_OnDestroy, NULL}};
 
 s32 TextSequence_Update(struct TextSequence *p)
 {

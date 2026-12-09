@@ -33,7 +33,6 @@ int TextWindow_Create(int, int, int, int);
 void TextWindow_StartPlayback(int);
 void TextWindow_Destroy(int);
 int Wireless_GetStatus(void);
-extern void *gWirelessStatusMenuStateHandlers[];
 void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);
 void SpriteOam_QueueProjectedSprites(void);
 void Sprite_RenderScaledList(void);

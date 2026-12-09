@@ -8,11 +8,35 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-extern const double atanhi[];
-extern const double atanlo[];
-extern const double aT[];
- #define one (1.0)
-#define huge (1.0e300)
+static const double atanhi[] = {
+          0.4636476090008061, /* 0x3FDDAC67, 0x0561BB4F */
+          0.7853981633974483, /* 0x3FE921FB, 0x54442D18 */
+           0.982793723247329, /* 0x3FEF730B, 0xD281F69B */
+          1.5707963267948966, /* 0x3FF921FB, 0x54442D18 */
+};
+
+static const double atanlo[] = {
+      2.2698777452961687e-17, /* 0x3C7A2B7F, 0x222F65E2 */
+       3.061616997868383e-17, /* 0x3C81A626, 0x33145C07 */
+      1.3903311031230998e-17, /* 0x3C700788, 0x7AF0CBBD */
+       6.123233995736766e-17, /* 0x3C91A626, 0x33145C07 */
+};
+
+static const double aT[] = {
+          0.3333333333333293, /* 0x3FD55555, 0x5555550D */
+        -0.19999999999876483, /* 0xBFC99999, 0x9998EBC4 */
+         0.14285714272503466, /* 0x3FC24924, 0x920083FF */
+        -0.11111110405462356, /* 0xBFBC71C6, 0xFE231671 */
+         0.09090887133436507, /* 0x3FB745CD, 0xC54C206E */
+         -0.0769187620504483, /* 0xBFB3B0F2, 0xAF749A6D */
+         0.06661073137387531, /* 0x3FB10D66, 0xA0D03D51 */
+       -0.058335701337905735, /* 0xBFADDE2D, 0x52DEFD9A */
+        0.049768779946159324, /* 0x3FA97B4B, 0x24760DEB */
+       -0.036531572744216916, /* 0xBFA2B444, 0x2C6A6C2F */
+        0.016285820115365782, /* 0x3F90AD3A, 0xE322DA11 */
+};
+
+static const double one = 1.0, huge = 1.0e300;
 
  double atan(double x)
 {

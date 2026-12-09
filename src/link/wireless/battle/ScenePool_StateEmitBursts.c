@@ -1,7 +1,8 @@
 #include "link/wireless/scene_pool.h"
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *,
                                 const struct ScenePoolSpeedBounds *);
-extern const struct ScenePoolSpeedBounds gScenePoolSpeedBoundsBurst[];
+static struct ScenePoolSpeedBounds sScenePoolSpeedBoundsBurst[] = {
+    {1433600, 491520, 286720, 614400, -286720}};
 s32 Player_GetHorizontalVelocity(s32);
 void ProjectileEffect_CreateFromProfile(struct ScenePoolVec32 *, s32, struct ScenePoolVec32 *,
                                         void *, s32, s32, s32, s32);
@@ -14,7 +15,7 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
     u32 steer;
     if (entry->stateEntered)
         entry->stateEntered = 0;
-    ScenePool_UpdateSpeedPulse(actor, entry, gScenePoolSpeedBoundsBurst);
+    ScenePool_UpdateSpeedPulse(actor, entry, sScenePoolSpeedBoundsBurst);
     fire = 0;
     steer = 0;
     switch (entry->kind) {

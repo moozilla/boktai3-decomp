@@ -8,8 +8,9 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-#define one (1.0)
-#define tiny (1.0e-300)
+static const double
+one = 1.0,
+tiny = 1.0e-300;
 
  double __ieee754_sqrt(double x)
 {

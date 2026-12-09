@@ -20,7 +20,9 @@ struct Behaviors {
     void *callback[3];
 };
 
-extern const struct Behaviors gProjectileBehaviors;
+static const struct Behaviors sProjectileBehaviors = {{SceneProjectile_UpdatePulse,
+                                                       SceneProjectile_EmitPeriodicParticle,
+                                                       SceneProjectile_UpdateHomingRotation}};
 
 void Memory_Copy(void *, const void *, s32);
 
@@ -39,7 +41,7 @@ void Sound_PlaySong(u32);
 s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
                                struct OrbitEffectPosition *position)
 {
-    struct Behaviors behaviors = gProjectileBehaviors;
+    struct Behaviors behaviors = sProjectileBehaviors;
     struct SceneProjectilePool *pool = gSceneProjectilePool;
     struct SceneProjectile *projectile;
     s32 slot;
