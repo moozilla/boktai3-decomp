@@ -19,18 +19,18 @@ Without concessions: **99.624%**. With concessions (register pins, asm barriers 
 | `dead-code` | 9 (+3 excused) |
 | `proved-zero` | 14 |
 | `stmt-expr` | 1 |
-| `const-local` | 255 (+17 excused) |
-| `literal-local` | 1,646 (+33 excused) |
+| `const-local` | 228 (+17 excused) |
+| `literal-local` | 1,644 (+33 excused) |
 | `addr-deref` | 8 |
 | `subtract-negative` | 1 |
-| `duplicate-branches` | 5 (+19 excused) |
+| `duplicate-branches` | 3 (+21 excused) |
 | `local-union` | 52 (+2 excused) |
-| `literal-param` | 2,876 (+204 excused) |
-| total | 4,867 |
+| `literal-param` | 2,861 (+204 excused) |
+| total | 4,821 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **4,777**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **4,733**.
 
-Source files with no warning: **4,902** of 6,041.
+Source files with no warning: **4,910** of 6,041.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
