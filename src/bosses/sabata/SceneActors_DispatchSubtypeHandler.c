@@ -1,7 +1,16 @@
 #include "global.h"
 #include "bosses/sabata/sabata_actor_state.h"
-static u32 sSabataSubtypeHandlers[] = {0x817B3ED, 0x817B4B5, 0x817B505, 0x817B555};
-void Callback_InvokeActor(void *, u32);
+void ActorEffect_UpdateIdleScript(void *);
+void SceneActors_UpdateTransitionToState14(void *);
+void SceneActors_UpdateTransitionToState15(void *);
+void SceneActors_UpdateTransitionToState16(void *);
+static void *sSabataSubtypeHandlers[] = {
+    ActorEffect_UpdateIdleScript,
+    SceneActors_UpdateTransitionToState14,
+    SceneActors_UpdateTransitionToState15,
+    SceneActors_UpdateTransitionToState16,
+};
+s32 Callback_InvokeActor(void *, void *);
 void SceneActors_DispatchSubtypeHandler(struct SabataActorState *p)
 {
     Callback_InvokeActor(p, sSabataSubtypeHandlers[p->variant]);
