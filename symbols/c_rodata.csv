@@ -396,3 +396,6 @@ start,end,unit
 0824E15C,0824E250,src/monsters/ghoul.c
 08605C94,08605CE8,src/monsters/ghoul.c
 08605CF0,08605D14,src/monsters/ghoul.c
+0824E318,0824E6A4,src/monsters/axe/axe.c
+08606444,08606458,src/monsters/axe/axe.c
+08606468,0860649C,src/monsters/axe/axe.c
