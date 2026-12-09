@@ -152,7 +152,6 @@ addr,name,size,kind,confidence,source,notes
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
 08613E14,gRatatoskReactionHandlers,94,table,low,Ratatosk_InitRequestedState,Ratatosk reaction callbacks indexed by action animation
-08613F34,gRatatoskInactiveStateHandlers,14,table,low,Ratatosk_UpdateInactiveState,Ratatosk inactive callbacks indexed by actionPhase
 08613F48,gRatatoskCombatModeHandlers,4,table,low,Ratatosk_UpdateCombatMode,Ratatosk combat mode callbacks indexed by actionIndex
 08613F4C,gRatatoskInactiveModeHandlers,4,table,low,Ratatosk_UpdateInactiveMode,Ratatosk inactive mode callbacks indexed by actionIndex
 08613F50,gRatatoskScriptedModeHandlers,4,table,low,Ratatosk_UpdateScriptedMode,Ratatosk scripted mode callbacks indexed by actionIndex

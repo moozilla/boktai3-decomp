@@ -1,0 +1,17 @@
+index,callback,name
+0,081F92C9,Ratatosk_UpdateAttackSelection
+1,081F9B39,Ratatosk_UpdateInactiveState
+2,081F797D,Ratatosk_UpdateScriptedState
+3,081F9B55,Ratatosk_UpdateCombatMode
+4,081F9B91,Ratatosk_UpdateInactiveMode
+5,081F9BAD,Ratatosk_UpdateScriptedMode
+6,081FB809,SlotMotion_UpdateNone
+7,081FB80D,RatatoskParticle_UpdateFall
+8,081FB829,RatatoskParticle_ReturnZero
+9,081FBE2D,Ratatosk_OnAnimatedParticleUpdate
+10,081FBE31,Ratatosk_UpdateParticleFallAndWander
+11,081FD7B1,OrbitEffect_UpdateExpansion
+12,081FD7ED,OrbitEffect_FireVolley
+13,081FDAAD,OrbitEffect_UpdateContraction
+14,081FDAF5,RisingActor_AdvanceHeight
+15,081FDB41,RisingActor_LowerHeight
