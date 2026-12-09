@@ -19,10 +19,28 @@ At integration:
   are now plain bytes (see "Pointer facts").
 * Verified on this branch (2026-12-09 ~03:00): `nice -n 19 make -j4` ends `build/boktai3.gba: OK`; `make shifttest` (shift 0x10000: new-game intro, save boot, save menus and field incl. the pause map) all screens `same`. Re-run both after merging with the graphics lane.
 
-Next step for a successor: the table residue is the C files' small `.rodata`
-objects. They want the route DATA_TRACKING.md 2.3 describes (each unit's `const`
-data in its C file, the link script placing `.rodata` per object in ROM order),
-not more one-off CSVs.
+**C units own their `.rodata` (started after 03:00).** The route DATA_TRACKING.md 2.3
+describes now works: `symbols/c_rodata.csv` lists ranges a C unit defines;
+`tools/symbolize.py` marks them in `gen/data.s`, `tools/build.py` drops them, assembles
+the data between owned ranges as `.rodata` pieces and links code, then the C units' and
+pieces' `.rodata` in ROM order, then the data region (`build/link.ld`). `tools/check.py
+UNIT` links the unit's `.rodata` at its address and prints `.rodata: MATCH`; a
+deliberate one-byte change prints MISMATCH and exits 1. `build.py` now gives `NAME__addr`
+aliases to functions only (file-static data collided). 19 units moved, 593 bytes
+(480 were already credited through CSVs, which were removed; 113 bytes new): the three
+SceneCharacter model/palette/variant tables, Shop_TickModeMenu's mode order,
+Transformation_ComputeResultEquipment's upgrade slots, eleven hit-reaction spark
+velocities, Hresvelgr_RefreshTarget's angles, Vanargand_UpdateSweepingProjectileAttack's
+half order. Each: `check.py` code and `.rodata` MATCH, no new linter warnings;
+`nice -n 19 make -j4` ends `build/boktai3.gba: OK`; `make shifttest` exit 0 (35
+screens `same`). Percentage after this: 85.03% (10,227,038 / 12,027,666).
+
+Next step: continue down the list (unmatched table objects by unit, smallest first).
+Limits found: a unit's owned ranges must be contiguous, and owned ranges must follow
+code order. Vanargand_UpdateSingleHalfAction's 0824F790 comes after the next
+function's 0824F788, so the two functions belong to one translation unit; merge such
+units first. Most remaining small objects are strings in `TextState_ProcessTag` and
+`choice_menu.c` (string literals; agbcc's literal layout still to be tried).
 
 ## What round-trips now, by kind (bytes moved to matched)
 

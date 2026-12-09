@@ -174,7 +174,7 @@ the block, assembles the data between owned ranges as small `.rodata` objects an
 links code, then every listed unit's and piece's `.rodata` in ROM order, then the data
 region. `tools/check.py UNIT` links the unit's `.rodata` at the listed address and
 prints a second verdict (`.rodata: MATCH`). A unit's owned ranges must be contiguous and
-units must own `.rodata` in their code order. Other units' `.rodata` (the library units
+units must own `.rodata` in their code order. `build.py` aliases `NAME__addr` to functions only, so file-static data in two units does not collide. Other units' `.rodata` (the library units
 that emit a literal there today) is still not linked. `tools/data_roundtrip.py` credits
 the listed ranges (tool `c`).
 
