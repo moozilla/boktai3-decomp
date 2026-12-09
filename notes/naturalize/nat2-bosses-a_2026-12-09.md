@@ -6,10 +6,10 @@ Branch `claude/wk-nat2-bosses-a` (pushed, no PR). The slice is the first 42 boss
 `done.py --list-target`, from Vanargand_ChangeAction to SetProjectileOrigin. Every row was
 attempted.
 
-- **Fixed (17):** the rows' group-A warnings are gone, every touched unit passes `check.py`, and
+- **Fixed (14):** the rows' group-A warnings are gone, every touched unit passes `check.py`, and
   group B did not rise.
 - **Excused (2):** each is a duplicate-branches case where the ROM keeps the test.
-- **Residue (23 rows, 21 TSV lines):** `notes/review/residue/nat2-bosses-a.tsv`. The emitBurst row covers 3 files.
+- **Residue (26 rows, 24 TSV lines):** `notes/review/residue/nat2-bosses-a.tsv`. The emitBurst row covers 3 files.
 
 Row 43 (SetVelocity in attacks.c) was left to the second-half worker.
 
@@ -21,9 +21,9 @@ single-member union.
 
 | # | function | outcome |
 |---|---|---|
-| 1 | Vanargand_ChangeAction | fixed: the phase is a parameter |
+| 1 | Vanargand_ChangeAction | residue (reviewer dodge, reverted) |
 | 2 | Vanargand_FinishImpact | residue |
-| 3 | Vanargand_RequestAction | fixed |
+| 3 | Vanargand_RequestAction | residue (reviewer dodge, reverted) |
 | 4 | ContactActorPool_Initialize | fixed |
 | 5 | ContactActor_UpdateRetreat | residue (draft in notes/naturalize/drafts) |
 | 6 | nextRandomFrom | residue |
@@ -40,7 +40,7 @@ single-member union.
 | 17 | Hresvelgr_UpdateBoundaryBarrage | residue |
 | 19 | Hresvelgr_UpdateMotionPhase | residue |
 | 21 | Nidhoggr_CreateDistanceLimitedEffect | residue |
-| 22 | NidhoggrDuel_StartActionMode | fixed: the zero parameter is the index |
+| 22 | NidhoggrDuel_StartActionMode | residue (reviewer dodge, reverted) |
 | 23 | NidhoggrDuel_UpdateCollidersAndPalette | residue |
 | 24 | NidhoggrDuelOrb_BeginExpansion | fixed: NidhoggrDuelOrb_EnterState |
 | 25-27 | Nidhoggr_ApplyPartDamage, Nidhoggr_InitParts, Nidhoggr_ReceivePartContact | fixed: renamed the computed stage thresholds and the table pointer |
@@ -66,14 +66,14 @@ The lever was inline parameters. Arguments are evaluated into pseudos at the inl
 so a constant the ROM materializes early is often an inline parameter:
 
 - HresvelgrState_Restart
-- Vanargand_ChangeAction
-- NidhoggrDuel_StartActionMode
 - the duel orb
 - Sabata_DispatchCommands
 - SelectAction
 
 It is natural when the helper is a real field setter shared by several sites (action / subaction /
-choice / timer / queued), not a constant moved into a one-off argument.
+choice / timer / queued), not a constant moved into a one-off argument. The reviewer rejected the
+Vanargand phase parameter and the NidhoggrDuel index rename: those carried a constant that
+never varies, so they were reverted.
 
 ## Residue classes
 

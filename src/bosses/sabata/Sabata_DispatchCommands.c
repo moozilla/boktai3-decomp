@@ -14,17 +14,17 @@ void Sabata_DispatchCommands(struct SabataAttackActor *p)
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->opcode) {
                 case 1:
-                    Sabata_QueueAction(p, 0, 0, 0);
+                    Sabata_QueueAction(p, 0, 0);
                     break;
                 case 5:
                     p->alternateDirection = (command->mode + 5) << 5;
-                    Sabata_QueueAction(p, 2, 0, 1);
+                    Sabata_QueueAction(p, 2, 1);
                     break;
                 case 27:
-                    Sabata_QueueAction(p, 2, 0, 2);
+                    Sabata_QueueAction(p, 2, 2);
                     break;
                 case 28:
-                    Sabata_QueueAction(p, 2, 0, 3);
+                    Sabata_QueueAction(p, 2, 3);
                     break;
             }
             i++;
