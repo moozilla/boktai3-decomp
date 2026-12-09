@@ -297,3 +297,4 @@ start,end,unit
 08611E10,08611E1C,src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c
 08611F48,08611F74,src/bosses/vanargand/Vanargand_DispatchPrimaryState.c
 08611FE8,08612004,src/bosses/vanargand/Vanargand_RunSecondaryPhaseCallback.c
+08612004,08612008,src/bosses/vanargand/Vanargand_RunInterruptibleModeCallback.c

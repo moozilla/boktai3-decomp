@@ -140,7 +140,6 @@ addr,name,size,kind,confidence,source,notes
 08611E04,gHresvelgrActiveModeHandlers,4,table,low,Hresvelgr_UpdateActiveMode,Hresvelgr callbacks indexed by actionIndex (active)
 08611E08,gHresvelgrSecondaryModeHandlers,4,table,low,Hresvelgr_UpdateSecondaryMode,Hresvelgr callbacks indexed by actionIndex (secondary)
 08611E1C,gHresvelgrReactionHandlers,9C,table,low,Hresvelgr_ApplyRequestedAction,Hresvelgr reaction callbacks indexed by the requested animation
-08612004,gVanargandInterruptibleModeHandlers,4,table,low,Vanargand_RunInterruptibleModeCallback,Vanargand interruptible callbacks indexed by actionIndex
 08612008,gVanargandSecondaryModeHandlers,8,table,low,Vanargand_RunSecondaryModeCallback,Vanargand secondary mode callbacks indexed by actionIndex
 08612010,gVanargandSharedModeHandlers,4,table,low,Vanargand_RunSharedModeCallback,Vanargand shared callbacks indexed by actionIndex
 08612014,gVanargandModeHandlers,C,table,low,Vanargand_RunModeCallback,Vanargand callbacks indexed by actionMode
