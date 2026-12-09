@@ -115,7 +115,7 @@ start,end,unit
 08611EF8,08611F38,src/bosses/hresvelgr/EffectVariant_SetProperties.c
 08611F38,08611F40,src/bosses/hresvelgr/HresvelgrMotion_Create.c
 08611F74,08611F9C,src/bosses/vanargand/VanargandPair_UpdatePairConditions.c
-086126D6,086126E0,src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c
+086126CC,086126E0,src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c
 08613580,086135B8,src/ui/books/monster_book/bestiary.c
 08613684,086136A8,src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c
 08613D80,08613DA8,src/ui/title/TitleDisplay_Update.c

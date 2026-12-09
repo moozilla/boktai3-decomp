@@ -16,7 +16,7 @@ struct WaveChain {
     u8 pad3A0[0x9EC - 0x3A0];
     s16 x, y, z;
 };
-extern const s8 gPaletteTransitionChainOffsets[];
+extern s8 gPaletteTransitionChainOffsets[][2];
 extern const s16 gSineTable[];
 static inline s32 Shift5(s32 v)
 {
@@ -36,9 +36,17 @@ void PaletteTransition_UpdateChainWave(struct WaveChain *p)
     part = p->parts;
     for (i = 0; i < 6; i++) {
         s32 x = p->x;
-        s32 dx = gPaletteTransitionChainOffsets[i * 2];
+#ifdef UBFIX
+        /* Six parts, five offsets: on the GBA the sixth part reads the zero halfword that
+         * follows the table (docs/BUGS.md N14). */
+        s32 dx = i < 5 ? gPaletteTransitionChainOffsets[i][0] : 0;
         s32 y = p->y;
-        s32 dy = gPaletteTransitionChainOffsets[i * 2 + 1];
+        s32 dy = i < 5 ? gPaletteTransitionChainOffsets[i][1] : 0;
+#else
+        s32 dx = gPaletteTransitionChainOffsets[i][0];
+        s32 y = p->y;
+        s32 dy = gPaletteTransitionChainOffsets[i][1];
+#endif
         s32 z = p->z;
         struct WavePosition *position = part->position;
         s32 angle;
