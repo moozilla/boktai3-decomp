@@ -341,3 +341,5 @@ start,end,unit
 08604C30,08604C42,src/effects/particles/impact_fragments/ImpactFragmentGroup_SpawnRadial.c
 08602D2C,08602D44,src/lib/eeprom/Eeprom_SetCapacity.c
 08602D98,08602E40,src/lib/libm/libm_s_atan.c
+08602E40,08602E48,src/lib/libm/libm_w_acos.c
+08602E48,08602E50,src/lib/libm/libm_w_asin.c
