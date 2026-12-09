@@ -380,3 +380,4 @@ start,end,unit
 08613F6C,08613F88,src/bosses/ratatosk/Ratatosk_SpawnAnimatedParticle.c
 0824F174,0824F184,src/monsters/armor/Armor_InitParts.c
 0824F6D8,0824F6E8,src/objects/deck_cannons/DeckCannon_InitCannon.c
+0824FFA8,0824FFDC,src/engine/video/interrupts_video.c

@@ -286,7 +286,6 @@ addr,name,size,kind,confidence,source,notes
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
-0824FFA8,gInterruptsDefaultHandlers,,table,high,interrupts_video.c,Thirteen interrupt handler pointers copied to RAM by InterruptsAndVideo_Initialize
 08602CA0,gScreenOrbitCallbacks,,table,high,EffectQuad_UpdateEntries.c,Initializer of struct ScreenOrbitCallbacks (three callbacks) copied by EffectQuad_UpdateEntries
 08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
