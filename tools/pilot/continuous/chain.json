@@ -4162,7 +4162,42 @@
         "port": true
       },
       "coverage": 4907,
-      "at": "2026-12-09T12:28:25.079Z"
+      "at": "2026-12-09T12:28:25.079Z",
+      "damageTrace": {
+        "how": "traced 2026-12-09 by a port replay of the kept movie from power-on with a per-frame life watch in 3478 (lane pilot-l probe trace18, not committed)",
+        "hits": [
+          {
+            "frame": 384583,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384623,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384663,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384703,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          },
+          {
+            "frame": 384743,
+            "scene": 3478,
+            "damage": 2,
+            "cause": "a status effect, not a collider: five 2-point drops 40 frames apart with no collider touching Django and five Luns hovering 70-80 units off at y 777; Lun_HandlePlayerContact queues Player_QueueStatusEffect (movement modifier with terrainDamageTimer) on contact"
+          }
+        ]
+      }
     }
   ],
   "fullChecks": [
