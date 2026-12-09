@@ -1,6 +1,7 @@
 #ifndef GUARD_ACTOR_CONTROLLER_H
 #define GUARD_ACTOR_CONTROLLER_H
 #include "monsters/armor/scene_combat_actor.h"
+#include "monsters/armor/scene_combat_colliders.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 s32 DirectionalActor_TryBeginState(struct SceneCombatActor *, u32);
@@ -32,15 +33,6 @@ static inline void ActorController_ClearColliderFlags(struct ContactCollider *co
 static inline void ActorController_SetColliderFlags(struct ContactCollider *collider, u32 flags)
 {
     collider->flags |= flags;
-}
-
-/* Collider zero is the attack collider. These profiles leave it inactive. */
-static inline void ActorController_SelectDefenseColliders(struct SceneCombatActor *actor)
-{
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[2], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
-    ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
-    ActorController_SetColliderFlags(&actor->colliderGroup.colliders[0], 4);
 }
 
 static inline void ActorController_SelectPairedColliders(struct SceneCombatActor *actor)

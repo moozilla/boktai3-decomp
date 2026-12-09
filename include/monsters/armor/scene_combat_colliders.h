@@ -16,15 +16,26 @@ static inline void ActorControllerMotion_ClearFlags(struct ActorControllerMotion
     motion->flags &= mask;
 }
 
-/* Make the first collider of the group the active one: the other three get the disable bit
- * (collider flag 4) and the first loses it, and the group's motion stops (bit 0). The walk and
- * layered animations of the combat actor start this way. */
+static inline void ActorControllerMotion_SetFlags(struct ActorControllerMotion *motion, u32 bits)
+{
+    motion->flags |= bits;
+}
+
+/* Collider zero is the attack collider. These profiles leave it inactive: colliders one to
+ * three lose the disable bit (collider flag 4) and collider zero gets it. */
+static inline void ActorController_SelectDefenseColliders(struct SceneCombatActor *actor)
+{
+    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[2], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_SetFlags(&actor->colliderGroup.colliders[0], CONTACT_COLLIDER_DISABLED);
+}
+
+/* The defense colliders, and the group's motion stops (bit 0). The walk and layered
+ * animations of the combat actor start this way. */
 static inline void SceneCombatActor_SelectFirstCollider(struct SceneCombatActor *actor)
 {
-    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[2], 4);
-    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[1], 4);
-    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[3], 4);
-    ContactCollider_SetFlags(&actor->colliderGroup.colliders[0], 4);
+    ActorController_SelectDefenseColliders(actor);
     ActorControllerMotion_ClearFlags(&actor->colliderGroup.motion, 1);
 }
 
@@ -32,6 +43,18 @@ static inline void SceneCombatActor_SelectFirstCollider(struct SceneCombatActor 
 static inline void SceneCombatActor_SelectFirstColliderNoStrafe(struct SceneCombatActor *actor)
 {
     SceneCombatActor_SelectFirstCollider(actor);
+    actor->flags &= ~0x20;
+}
+
+/* The reverse: only collider zero (the attack collider) stays in contact tests, the group's
+ * motion bit 0 is set and strafe mode ends. The break-apart transition switches to it. */
+static inline void SceneCombatActor_SelectAttackCollider(struct SceneCombatActor *actor)
+{
+    ContactCollider_SetFlags(&actor->colliderGroup.colliders[2], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_SetFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_SetFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
+    ContactCollider_ClearFlags(&actor->colliderGroup.colliders[0], CONTACT_COLLIDER_DISABLED);
+    ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
     actor->flags &= ~0x20;
 }
 

@@ -65,6 +65,14 @@ struct ActorControllerVelocity {
     s16 x, y, z;
 };
 
+/* The first members of struct AnimSprite, as the combat actor embeds it at 0xB4. */
+struct SceneCombatAnimHead {
+    u16 glyphKind, stamp;
+    u8 active, unknown5;
+    u16 value6;
+    u32 flags; /* bit 0 hides the sprite */
+};
+
 /* One actor owns two loose particles, a facing marker, and nine fragments. */
 /* SceneCombatActor.flags bit set while the actor guards (tentative). */
 #define SCENE_COMBAT_ACTOR_GUARDING 2
@@ -73,7 +81,11 @@ struct SceneCombatActor {
     u8 unknown0[0x18];
     struct ActorControllerNavigation navigation;
     struct ActorControllerVelocity velocity;
-    u8 unknown58[0x68];
+    u8 unknown58[0x5C];
+    /* 0xB4: an embedded AnimSprite (engine/video/anim_sprite.h); the members from
+     * animationFrame through palette are its elapsed, durationScale, frameIndex, status,
+     * position, paletteBank and palette. */
+    struct SceneCombatAnimHead anim;
     u16 animationFrame;
     u8 unknownC2[2];
     u16 animationDuration;
