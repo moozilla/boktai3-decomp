@@ -267,3 +267,4 @@ start,end,unit
 08610734,08610740,src/effects/particles/spread_shot.c
 0861074C,08610758,src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c
 08610758,08610770,src/effects/particles/trap_and_spell_effects/scene_status_indicator.c
+08610770,08610780,src/effects/projectiles/sprite_projectile/StateSlotPool_Update.c
