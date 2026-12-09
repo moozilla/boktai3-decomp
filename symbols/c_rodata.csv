@@ -221,3 +221,4 @@ start,end,unit
 08604B6C,08604B84,src/objects/hazards/animated_hazard.c
 08604B84,08604B90,src/objects/bat_curtain/breakable_barrier.c
 08604C80,08604C94,src/effects/weather/Weather_Update.c
+08604CC4,08604D24,src/objects/sliding_doors/SlidingDoors_UpdatePoseB.c

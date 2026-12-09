@@ -24,7 +24,6 @@ addr,name,size,kind,confidence,source,notes
 08613BC4,gSoundTestVoiceSongs,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
 08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
-08604CC4,gSlidingDoorsPoseBPriorities,60,table,low,SlidingDoors_UpdatePoseB,Sprite priority per door direction (8) and pose (3) for pose handler B
 08604D84,gSceneActorBurstOffsets,40,table,low,SceneActors_SpawnRadialBurst,Eight XYZ offsets around the actor for the radial impact burst
 08604DC4,gSceneActorStepTableKind0,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 0: four rows of eight byte values
 08604DE4,gSceneActorStepTableKind1,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 1: four rows of eight byte values
