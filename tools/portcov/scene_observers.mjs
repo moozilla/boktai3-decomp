@@ -379,6 +379,15 @@ export const sceneObservers = {
       ({ name, chain: [0x02000034, 0x1c, off], bytes: 1, read: 'readUInt8' })),
     { name: 'counter', chain: [0x02000034, 0x1c, 0xc], bytes: 4, read: 'readUInt32LE' },
   ],
+  // The first three terrain modifiers of gTerrainModifierManager (0x02000028; list head +0x18,
+  // next +0x20, id +0): the ids TerrainModifiers_DestroyById unlinks (pilot
+  // dark-castle-destruction-demo); 0 past the end of the list.
+  'terrain-modifiers-v1': [
+    scene,
+    { name: 'modifier0', chain: [0x02000028, 0x18, 0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'modifier1', chain: [0x02000028, 0x18, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'modifier2', chain: [0x02000028, 0x18, 0x20, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
