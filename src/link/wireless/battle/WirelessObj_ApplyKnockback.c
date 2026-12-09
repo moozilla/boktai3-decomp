@@ -23,7 +23,7 @@ struct Msg {
     u8 speed;
 };
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 static inline s32 scaleMotion(s32 value)
@@ -50,9 +50,9 @@ static inline bool32 isKind(s32 kind, s32 want)
 
 static inline void polar(struct Vec3s *v, s32 angle, s32 speed)
 {
-    v->x = scaleMotion(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->x = scaleMotion(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
-    v->z = scaleMotion(gUnk_086149C4[angle & 255] * speed);
+    v->z = scaleMotion(gSineTable[angle & 255] * speed);
 }
 void SceneMotion_PlayKindSound(struct Msg *);
 void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Msg *msgArg)

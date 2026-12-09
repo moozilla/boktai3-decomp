@@ -16,8 +16,8 @@ struct WaveChain {
     u8 pad3A0[0x9EC - 0x3A0];
     s16 x, y, z;
 };
-extern const s8 gUnk_086126CC[];
-extern const s16 gUnk_086149C4[];
+extern const s8 gPaletteTransitionChainOffsets[];
+extern const s16 gSineTable[];
 static inline s32 Shift5(s32 v)
 {
     return v >= 0 ? v >> 5 : -((-v) >> 5);
@@ -36,9 +36,9 @@ void PaletteTransition_UpdateChainWave(struct WaveChain *p)
     part = p->parts;
     for (i = 0; i < 6; i++) {
         s32 x = p->x;
-        s32 dx = gUnk_086126CC[i * 2];
+        s32 dx = gPaletteTransitionChainOffsets[i * 2];
         s32 y = p->y;
-        s32 dy = gUnk_086126CC[i * 2 + 1];
+        s32 dy = gPaletteTransitionChainOffsets[i * 2 + 1];
         s32 z = p->z;
         struct WavePosition *position = part->position;
         s32 angle;
@@ -48,7 +48,7 @@ void PaletteTransition_UpdateChainWave(struct WaveChain *p)
         position->y = y;
         position->z = z;
         angle = Shift5(p->phase) + i * 32;
-        part->position->x += Shift13((8 - i) * gUnk_086149C4[angle & 255]);
+        part->position->x += Shift13((8 - i) * gSineTable[angle & 255]);
         part++;
     }
 }

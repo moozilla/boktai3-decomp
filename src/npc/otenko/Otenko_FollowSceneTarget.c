@@ -16,13 +16,13 @@ struct Context {
     struct ContactPosition *position;
     struct FollowTarget *target;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 static inline void Polar(struct ContactPosition *out, s32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 64) & 255], 12);
+    out->x = Math_ShiftTowardZero(speed * gSineTable[(angle + 64) & 255], 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle], 12);
+    out->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
 }
 static inline void Face(struct OtenkoActor *npc, s32 angle)
 {

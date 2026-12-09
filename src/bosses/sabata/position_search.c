@@ -29,10 +29,10 @@ void ActorMovement_FindQuarterTurnPoint(struct SabataActorState *actor, struct C
     struct ContactPosition *coordinates = &point;
     for (; quarterTurn < 4; quarterTurn++) {
         u32 angle = (start + (quarterTurn << 6)) & mask;
-        s32 x = SabataPosition_ScaleOffset(gUnk_086149C4[(angle + 64) & mask] * 128);
+        s32 x = SabataPosition_ScaleOffset(gSineTable[(angle + 64) & mask] * 128);
         coordinates->x = x;
         coordinates->y = 0;
-        coordinates->z = SabataPosition_ScaleOffset(speed * (gUnk_086149C4[angle & mask]));
+        coordinates->z = SabataPosition_ScaleOffset(speed * (gSineTable[angle & mask]));
         coordinates->x += center->x;
         coordinates->y += center->y;
         coordinates->z += center->z;

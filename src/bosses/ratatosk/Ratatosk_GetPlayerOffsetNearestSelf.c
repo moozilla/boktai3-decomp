@@ -1,12 +1,10 @@
-#define gUnk_0824FDD0 gUnk_0824FDD0
-// Checker ELF predates promotion of these two names.
 #include "global.h"
 #include "engine/math/scene_vec.h"
 
 struct RatatoskPlayerOffsets {
     struct SceneVec points[4];
 };
-extern const struct RatatoskPlayerOffsets gUnk_0824FDD0;
+extern const struct RatatoskPlayerOffsets Ratatosk_PlayerOffsets;
 struct SceneVec *Player_GetEffectivePosition(s32);
 struct SceneVec *Ratatosk_GetPosition(void);
 
@@ -21,7 +19,7 @@ static inline void AddPosition(struct SceneVec *out, const struct SceneVec *a,
 void Ratatosk_GetPlayerOffsetNearestSelf(void *unused, struct SceneVec *out)
 {
     s32 selected = -1;
-    struct RatatoskPlayerOffsets offsets = gUnk_0824FDD0;
+    struct RatatoskPlayerOffsets offsets = Ratatosk_PlayerOffsets;
     struct SceneVec candidate;
     struct SceneVec result;
     u32 minimum = -1;

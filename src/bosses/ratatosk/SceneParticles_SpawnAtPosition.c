@@ -3,8 +3,8 @@
 #include "scene/collision/contact_swarm.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern void *const gUnk_08613F60[];
-extern const s16 gUnk_086149C4[];
+extern void *const gRatatoskParticleHandlers[];
+extern const s16 gSineTable[];
 struct ParticlePool *Ratatosk_CreateParticlePool(void);
 struct Particle *Ratatosk_FindFreeParticle(struct ParticlePool *, s32 *);
 void Ratatosk_SetParticleUpdateCallback(void *, void *);
@@ -30,7 +30,7 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     e = Ratatosk_FindFreeParticle(pool, &slot);
     if (!e)
         return -1;
-    Ratatosk_SetParticleUpdateCallback(config, gUnk_08613F60[config->kind]);
+    Ratatosk_SetParticleUpdateCallback(config, gRatatoskParticleHandlers[config->kind]);
     Memory_Copy(&e->config, config, sizeof(e->config));
     e->age = 0;
     e->fallDistance = 0;
@@ -38,9 +38,9 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     vel = &e->velocity;
     angle = config->angle;
     speed = config->mode;
-    vel->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    vel->x = Scale(gSineTable[(angle + 64) & 255] * speed);
     vel->y = 0;
-    vel->z = Scale(gUnk_086149C4[angle & 255] * speed);
+    vel->z = Scale(gSineTable[angle & 255] * speed);
     e->sprite.position = *position;
     if (e->config.kind != 2)
         Anim_SetSequence(&e->sequence, pool->sequenceResource, 4, 0, 0);

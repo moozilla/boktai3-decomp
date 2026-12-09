@@ -17,20 +17,20 @@ void Actor_ClampMovementSpeed(struct ActorStats *actor)
         actor->movementOffset = 0x20000;
 }
 
-extern s8 gUnk_086106C0[];
+extern s8 gActorSpriteDepthOffsets[];
 
 void Actor_SetSpriteDepthOffsets(struct CharacterPreviewModel *model, s32 d)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        model->view.parts[i].z = gUnk_086106C0[i] + d;
-    model->view.parts[3].z = gUnk_086106C0[3] + d;
-    model->view.parts[4].z = gUnk_086106C0[3] + d;
+        model->view.parts[i].z = gActorSpriteDepthOffsets[i] + d;
+    model->view.parts[3].z = gActorSpriteDepthOffsets[3] + d;
+    model->view.parts[4].z = gActorSpriteDepthOffsets[3] + d;
 }
 
 /* tentative: positions sprite parts, easing two toward terrain clearance */
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 s32 Terrain_GetCellClearance(s16 *);
 
@@ -39,7 +39,7 @@ void Anim_SetFrameDurationScale(void *, u32);
 static inline int Rand(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 void Actor_UpdateShadowSpriteParts(struct ActorStats *actor, struct CharacterPreviewModel *model)
@@ -111,7 +111,7 @@ u32 ActorEffect_SpawnAtActorPos();
 static inline u32 ActorParticles_NextRandom(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 /* Tentative: emit paired particles when the actor reports an impact. */
@@ -141,7 +141,7 @@ u32 ActorParticles_CreateAtOffset();
 static inline u16 NextOffsetRandom(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 void ActorParticles_EmitOffsetBurst(void *actor)

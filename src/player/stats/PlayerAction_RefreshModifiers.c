@@ -3,7 +3,7 @@
 struct PlayerActionRecord {
     u32 words[8];
 };
-extern const struct PlayerActionRecord gUnk_08E6092C[];
+extern const struct PlayerActionRecord gEquipmentDefinitions[];
 void Player_SetResistance(struct Player *, s32, u8);
 void ActionRecord_CopyFromEntry(struct PlayerActionEntry *, struct PlayerActionRecord *);
 void Player_BuildActionModifiers(struct Player *, struct PlayerStatModifierContext *,
@@ -58,7 +58,7 @@ void PlayerAction_RefreshModifiers(struct Player *p)
     if (p->actionMode != 6)
         ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &record);
     else
-        record = gUnk_08E6092C[47];
+        record = gEquipmentDefinitions[47];
     Player_BuildActionModifiers(p, &p->statModifierContext, &record);
     PlayerAction_RefreshFlagState(p, &p->equipmentState, -1);
 }

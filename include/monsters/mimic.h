@@ -61,7 +61,7 @@ s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPositio
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-extern void *gUnk_08606264[];
+extern void *gMimicActionHandlers[];
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
 u32 SceneActor_GetDirectionFlags(s32 direction);
 s32 Div(s32, s32);
@@ -69,7 +69,7 @@ s32 Mod(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 u8 Mimic_TryTargetRoute(struct ChaseActor *actor);
 u8 Mimic_TryPursuitRoute(struct Mimic *mimic);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor);
 s32 ActorAttachment_IsUnavailable(void *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
@@ -87,7 +87,7 @@ void SceneActorBehavior_CallActionScript(u8 *);
 void *SceneActorContacts_FindObjectById(u16);
 u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p);
 void Mimic_BeginTargetResponse(struct ChaseActor *obj);
-extern const u8 gUnk_086062AC[];
+extern const u8 gMimicAltBehaviorHandlers[];
 void SceneActorControl_DispatchControl(void *);
 s32 Mimic_UpdateReactionState(struct ChaseActor *actor);
 void SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *);

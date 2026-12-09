@@ -65,7 +65,7 @@ void RouteSpriteActor_TickWandering(struct RouteSpritePool *pool, struct RouteSp
         }
     }
     actor->frames++;
-    sprite->position.y = actor->savedPosition.y + Truncate8(gUnk_086149C4[(u8)actor->angle]);
+    sprite->position.y = actor->savedPosition.y + Truncate8(gSineTable[(u8)actor->angle]);
     actor->savedPosition.x = sprite->position.x;
     actor->savedPosition.z = sprite->position.z;
     actor->angle += 6;

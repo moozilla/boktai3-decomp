@@ -40,7 +40,7 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
         read.mask = 3;
         speed = (sample & read.mask) + 4;
 
-        projection.sine = gUnk_086149C4;
+        projection.sine = gSineTable;
         planar->x = SpiralBurst_ScaleOffset(projection.sine[(heading + 64) & 255] * speed);
         planar->y = 0;
         planar->z = SpiralBurst_ScaleOffset(projection.sine[heading] * speed);

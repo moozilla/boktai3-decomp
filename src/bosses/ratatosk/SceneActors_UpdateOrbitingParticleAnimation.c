@@ -1,7 +1,7 @@
 #include "scene/collision/contact_position.h"
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
 void SlotMotion_Initialize(u8 *);
@@ -19,10 +19,10 @@ static inline void add(struct ContactPosition *a, struct ContactPosition *b)
 }
 static inline void polar(s32 angle, s32 radius, struct ContactPosition *v)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
 void SceneActors_UpdateOrbitingParticleAnimation(struct Ratatosk *p)

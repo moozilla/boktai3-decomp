@@ -1,6 +1,6 @@
 #include "global.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 static inline s32 Scale(s32 x)
@@ -42,17 +42,17 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *a)
     }
     y = y >= 0 ? y >> 4 : -(-y >> 4);
     Normalize(&delta);
-    x = Scale(v->x * gUnk_086149C4[68] - v->z * gUnk_086149C4[4]);
+    x = Scale(v->x * gSineTable[68] - v->z * gSineTable[4]);
     yy = v->y;
-    z = Scale(v->x * gUnk_086149C4[4] + v->z * gUnk_086149C4[68]);
+    z = Scale(v->x * gSineTable[4] + v->z * gSineTable[68]);
     q = &left;
     q->x = x;
     q->y = yy;
     q->z = z;
     {
-        s32 x = Scale(v->x * gUnk_086149C4[68] + v->z * gUnk_086149C4[4]);
+        s32 x = Scale(v->x * gSineTable[68] + v->z * gSineTable[4]);
         s32 yy = v->y;
-        s32 z = Scale(-v->x * gUnk_086149C4[4] + v->z * gUnk_086149C4[68]);
+        s32 z = Scale(-v->x * gSineTable[4] + v->z * gSineTable[68]);
         struct SceneVec *q = &right;
         q->x = x;
         q->y = yy;

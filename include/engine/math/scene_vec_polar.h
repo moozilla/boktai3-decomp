@@ -3,7 +3,7 @@
 
 #include "engine/math/scene_vec.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 SceneVec_TruncateComponent(s32 value)
 {
@@ -12,9 +12,9 @@ static inline s32 SceneVec_TruncateComponent(s32 value)
 
 static inline void SceneVec_SetPolarXZ(struct SceneVec *out, s32 angle, s32 radius)
 {
-    out->x = SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->x = SceneVec_TruncateComponent(gSineTable[(angle + 64) & 255] * radius);
     out->y = 0;
-    out->z = SceneVec_TruncateComponent(gUnk_086149C4[angle & 255] * radius);
+    out->z = SceneVec_TruncateComponent(gSineTable[angle & 255] * radius);
 }
 
 #endif

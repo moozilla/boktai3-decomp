@@ -1,6 +1,6 @@
 #include "effects/projectiles/timed_sprite.h"
 #include "engine/ram.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct TimedSpritePool *DirectionalProjectile_EnsurePool(void);
 struct TimedSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *);
 void TimedSprite_InitCollider(struct TimedSprite *, u32, u32, u32, u32);
@@ -48,8 +48,8 @@ void MovingSprite_Create(struct ContactPosition *position, u32 angle, u32 damage
     SelectDirection(&slot->angle, &row, &flip);
     Anim_SetSequence(&slot->sequence, pool->sequenceData, 0x12, row, flip);
     sprite->position = *position;
-    slot->velocity.x = Scale(gUnk_086149C4[(slot->angle + 0x40) & 0xff] * speed);
-    slot->velocity.z = Scale(gUnk_086149C4[slot->angle] * speed);
+    slot->velocity.x = Scale(gSineTable[(slot->angle + 0x40) & 0xff] * speed);
+    slot->velocity.z = Scale(gSineTable[slot->angle] * speed);
     slot->velocity.y = 10;
     sprite->flags |= 1;
     sprite->priority = 1;

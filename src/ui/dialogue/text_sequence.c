@@ -69,7 +69,7 @@ void TextSequence_OnDestroy(struct TextSequence *p)
 
 s32 TextSequence_Update(struct TextSequence *p)
 {
-    struct TextSequenceCallbacks callbacks = gUnk_0824FCA4;
+    struct TextSequenceCallbacks callbacks = TextSequence_Callbacks;
     if (p->stepIndex <= p->lastStep) {
         struct TextSequenceStep *step = &p->steps[p->stepIndex];
         void *callback = callbacks.phase[p->phase];

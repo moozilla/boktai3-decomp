@@ -9,10 +9,10 @@ static inline s32 trunc12(s32 x)
 }
 static inline void polar(struct ContactPosition *v, u32 angle, s32 speed)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * speed);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle] * speed);
+    v->z = trunc12(gSineTable[angle] * speed);
 }
 void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32 tick)
 {

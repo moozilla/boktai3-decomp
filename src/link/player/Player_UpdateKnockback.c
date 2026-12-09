@@ -3,7 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "player/player.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Truncate12(s32 v)
 {
@@ -46,8 +46,8 @@ void Player_UpdateKnockback(struct Player *p)
                 p->terrainRecoveryCounter = 300;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40);
             angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX = -Truncate12(gUnk_086149C4[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gUnk_086149C4[angle] * p->directionFrame);
+            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
             if (p->tetherFrame > 3) {
                 if (p->terrainRecoveryCounter >= p->tetherFrame << 3)
@@ -65,8 +65,8 @@ void Player_UpdateKnockback(struct Player *p)
         }
         case 2: {
             u32 angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX = -Truncate12(gUnk_086149C4[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gUnk_086149C4[angle] * p->directionFrame);
+            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2C),
                                          0x40)) {
                 p->directionFrame = 0;

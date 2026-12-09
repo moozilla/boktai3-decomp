@@ -7,16 +7,16 @@
 #include "player/player.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *, struct EnemyParticle *, s32);
 
 static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyParticleParams *params)
 {
     s32 angle = params->angle;
     s32 magnitude = params->speed;
-    v->x = Math_ShiftTowardZero(magnitude * gUnk_086149C4[(angle + 0x40) & 0xff], 12);
+    v->x = Math_ShiftTowardZero(magnitude * gSineTable[(angle + 0x40) & 0xff], 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(magnitude * gUnk_086149C4[angle & 0xff], 12);
+    v->z = Math_ShiftTowardZero(magnitude * gSineTable[angle & 0xff], 12);
 }
 s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
 {

@@ -27,7 +27,7 @@ static inline u8 *properties(struct SceneVec *position)
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 u32 Player_TestTetherTarget(void *, void *);
 void TetherActor_SetInteractionTarget(void *, u32);
@@ -71,8 +71,8 @@ void Player_ConstrainTetherTarget(struct Player *actor, s32 dx, s32 dz, s32 radi
     if (x * x + z * z > radius * radius) {
         s32 angle = Math_Atan2(x, z);
         struct PackedVec candidate;
-        candidate.x = actor->position.x + scale(gUnk_086149C4[(angle + 64) & 255] * radius) + ox;
-        candidate.z = actor->position.z + scale(gUnk_086149C4[angle & 255] * radius) + oz;
+        candidate.x = actor->position.x + scale(gSineTable[(angle + 64) & 255] * radius) + ox;
+        candidate.z = actor->position.z + scale(gSineTable[angle & 255] * radius) + oz;
         candidate.x = (target->x * 3 + candidate.x) >> 2;
         candidate.z = (target->z * 3 + candidate.z) >> 2;
         if (!Player_TestTetherTarget(actor, &candidate)) {

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 struct StretchBody {
     u8 pad0[0x5AC];
@@ -67,9 +67,9 @@ void Armor_InitPartStretch(struct StretchPart *p)
         s32 choice;
         p->id10A = parent->value;
         p->angle = parent->base + Div(256, parent->count) * p->index118;
-        p->x = parent->x + Div(gUnk_086149C4[(p->angle + 64) & 255] * 200, 4096);
+        p->x = parent->x + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
         p->y = parent->y + 220;
-        p->z = parent->z + Div(gUnk_086149C4[p->angle] * 200, 4096);
+        p->z = parent->z + Div(gSineTable[p->angle] * 200, 4096);
         p->flags &= ~1;
         p->rotation = 128;
         p->byte8 = 127;

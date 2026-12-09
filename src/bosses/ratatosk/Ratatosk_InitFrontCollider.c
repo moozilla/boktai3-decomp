@@ -1,9 +1,8 @@
 #include "scene/collision/packed_contact_vector.h"
 #include "effects/particles/particle_emission_vector_layout.h"
-#define gSineTable gUnk_086149C4
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);

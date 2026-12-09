@@ -54,11 +54,11 @@ static inline s32 Death_CellBlocks(struct Pos16 *position)
 static inline void Death_SetVelocity(struct ContactPosition *vector, s32 angle, s32 speed)
 {
     {
-        s32 x = sub_08027214_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * speed);
+        s32 x = sub_08027214_Scale(gSineTable[(angle + 0x40) & 0xff] * speed);
         vector->x = x;
         vector->y = 0;
     }
-    vector->z = sub_08027214_Scale(gUnk_086149C4[angle & 0xff] * speed);
+    vector->z = sub_08027214_Scale(gSineTable[angle & 0xff] * speed);
 }
 
 static inline u32 Death_GetMode(struct SceneGraphicsActor *actor)

@@ -27,7 +27,7 @@ frame via the shared setter. Manager update/destruction return zero.
 Kind zero is static. Its completed cell kind is 1 or 2 according to sprite
 flag 4, and its height is truncated world Y/256 plus one. Other kinds use cell
 kind zero and truncated world Y/256. The bobbing idle variant has amplitude
-12 from `gUnk_086149C4`, period from the script, and signed truncation toward
+12 from `gSineTable`, period from the script, and signed truncation toward
 zero after scaling. Once complete, it moves down by two toward world Y minus
 16 while `gUnk_02000580+0x28A` equals its terrain index, playing sound 691 on
 the first downward step; otherwise it moves back toward world Y.

@@ -128,7 +128,7 @@ struct Packed {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
 
-extern const u8 gUnk_08604DC4[], gUnk_08604DE4[], gUnk_08604E04[], gUnk_08604E24[];
+extern const u8 gSceneActorStepTableKind0[], gSceneActorStepTableKind1[], gSceneActorStepTableKind2[], gSceneActorStepTableKind3[];
 
 void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
 
@@ -389,7 +389,7 @@ static inline u8 chk_08023CA0(struct S_08023CA0 *p)
     return 0;
 }
 
-extern const u32 gUnk_08604E44[];
+extern const u32 gSceneActorPhaseHandlers[];
 
 /* Raw offsets throughout: the state() helper writes several adjacent fields
  * together (callback+state+timer+changed+reset+pending); going through
@@ -963,19 +963,19 @@ struct S_08024BEC {
     u32 c4;
 };
 
-extern const u32 gUnk_08604E9C[];
+extern const u32 gSceneActorPrimaryActionHandlers[];
 
-extern const u32 gUnk_08604EE0[];
+extern const u32 gSceneActorSecondaryActionHandlers[];
 
 extern u32 gPlayerSlotStatus[4];
 
-extern const u32 gUnk_08604EF0[];
+extern const u32 gSceneActorActiveActionUpdates[];
 
-extern const u32 gUnk_08604EF4[];
+extern const u32 gSceneActorSecondaryActionUpdates[];
 
-extern const u32 gUnk_08604EF8[];
+extern const u32 gSceneActorPassiveActionUpdates[];
 
-extern u32 gUnk_08604EFC[];
+extern u32 gSceneActorControllerModeUpdates[];
 
 typedef struct ActorAnimation_08024CE0 {
     u8 pad0[0x51];

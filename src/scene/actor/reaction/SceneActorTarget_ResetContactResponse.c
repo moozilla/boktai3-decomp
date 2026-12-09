@@ -1,7 +1,7 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "scene/actor/scene_actor_reset.h"
 void SceneActorAttachment_ReplaceResponseSlot(struct RoomActor *, u32, u32, u32);
-extern const u8 gUnk_0824E114[];
+extern const u8 SourceFile_EneexC[];
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void SceneActorControl_OnIdle(u8 *);
 #include "scene/collision/scene_actor_contact_list.h"
@@ -47,7 +47,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
         control->field14 = zero;
         control->timer = zero;
     }
-    SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E114, 0x60D);
+    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_EneexC, 0x60D);
     {
         void *control = SceneActorControl_OnIdle;
         u32 kind = 16;

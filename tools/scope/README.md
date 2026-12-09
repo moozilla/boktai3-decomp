@@ -1317,7 +1317,7 @@ Each was read from the compiler source and confirmed on a live draft.
    incremented register. Matched this way: TetherActor_SetEntry (`base + actor->kind` in each
    arm), UpdateInteractionCooldown, UpdateSecondaryLock, UpdateDisplayDeparture,
    UpdateDisplayReturn, UpdateDescendingState, UpdateRapidDescendingState. A related case: a
-   pinned `table` local for `gUnk_086149C4[...]` swaps r2/r3 with the angle. Indexing the
+   pinned `table` local for `gSineTable[...]` swaps r2/r3 with the angle. Indexing the
    global directly, with only the angle in a local, matched UpdateKindNineRecoil and both
    UpdateDirectedMovement functions.
 

@@ -5,7 +5,7 @@
 
 struct SpriteEffectController;
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct SpriteEffectController *SpriteEffectController_Create(const struct ContactPosition *,
                                                              const struct ContactPosition *, s32,
@@ -19,8 +19,8 @@ static inline s32 SpriteEffect_ScaleFixed(s32 v)
 
 static inline void SpriteEffect_SetPolarVelocity(struct ContactPosition *vel, s32 angle, s32 speed)
 {
-    vel->x = SpriteEffect_ScaleFixed(gUnk_086149C4[angle + 0x40] * speed);
-    vel->y = SpriteEffect_ScaleFixed(gUnk_086149C4[angle] * speed);
+    vel->x = SpriteEffect_ScaleFixed(gSineTable[angle + 0x40] * speed);
+    vel->y = SpriteEffect_ScaleFixed(gSineTable[angle] * speed);
     vel->z = 0;
 }
 

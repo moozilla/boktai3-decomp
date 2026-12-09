@@ -7,9 +7,9 @@ struct EquipmentInfo {
     u8 unk2;
     u8 pad[29];
 };
-extern struct EquipmentInfo gUnk_08E6092C[];
+extern struct EquipmentInfo gEquipmentDefinitions[];
 
 u8 Inventory_GetEquipmentRequiredLevel(u32 slot)
 {
-    return gUnk_08E6092C[Inventory_GetEquipmentId(slot)].unk2;
+    return gEquipmentDefinitions[Inventory_GetEquipmentId(slot)].unk2;
 }

@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
 static inline s32 Truncate(s32 v)
 {
@@ -40,11 +40,11 @@ void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *position)
     }
     v = &velocity;
     speed = magnitude - 16;
-    product = gUnk_086149C4[(angle + 64) & mask] * speed;
+    product = gSineTable[(angle + 64) & mask] * speed;
     savedOrigin = origin;
     v->x = Truncate(product);
     v->y = 0;
-    product = gUnk_086149C4[angle] * speed;
+    product = gSineTable[angle] * speed;
     v->z = Truncate(product);
     velocity.y =
         (ParticleRandom_ReadRelativeSample(savedOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 63) - 48;

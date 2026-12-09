@@ -11,7 +11,7 @@ struct FlickerParticlePool {
     u8 unk_80[0x168 - 0x80];
     struct FlickerParticle particles[8];
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void FlickerParticle_UpdateSecondaryMotion(struct FlickerParticle *);
 
 #define FLICKER_CAPTURE_LOOKUP(out_, value_)                                                       \
@@ -37,7 +37,7 @@ void FlickerParticle_StartSecondaryBurst(struct FlickerParticlePool *s)
     const u16 *table;
 
     FLICKER_CAPTURE_LOOKUP(randomMask, 1023);
-    FLICKER_CAPTURE_LOOKUP(sine, gUnk_086149C4);
+    FLICKER_CAPTURE_LOOKUP(sine, gSineTable);
     cursor = s;
     offset = 0;
     table = gRandomTable;

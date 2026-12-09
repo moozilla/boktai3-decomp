@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/books/forging_book.h"
-extern const u8 gUnk_08613FE8[], gUnk_08614019[];
+extern const u8 gForgingBookEntriesA[], gForgingBookEntriesB[];
 void ForgingBook_InitBackgrounds(struct ForgingBook *);
 void ForgingBook_InitSprites(struct ForgingBook *);
 s32 ForgingBook_RefreshCategory(struct ForgingBook *);
@@ -23,9 +23,9 @@ s32 ForgingBook_InitializeFromScript(struct ForgingBook *book)
     book->unknownBE6 = 5;
     book->unknownBE7 = 1;
     for (i = 0; i <= 0x30; i++)
-        book->entries[i] = gUnk_08613FE8[i];
+        book->entries[i] = gForgingBookEntriesA[i];
     for (j = 0, i = 0x31; i <= 0x60; i++, j++)
-        book->entries[i] = gUnk_08614019[j];
+        book->entries[i] = gForgingBookEntriesB[j];
     ForgingBook_InitBackgrounds(book);
     ForgingBook_InitSprites(book);
     if (!Script_SeekToKeyword('n') || !(book->nameScript = Script_GetTextSourcePc()))

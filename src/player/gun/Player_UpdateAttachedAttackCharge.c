@@ -3,7 +3,7 @@
 #include "scene/collision/contact_actor.h"
 #include "effects/bat_flock.h"
 #include "player/player_slot_status.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 u32 Player_ConsumeStateEntry(void *);
 s32 ActorVariant_GetTableValue(u32, s32);
@@ -142,8 +142,8 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gUnk_086149C4[(ang + 64) & 255] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gUnk_086149C4[ang]);
+                p->velocityX = -scale(gSineTable[(ang + 64) & 255] * n);
+                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
             } else if (++p->tetherFrame > 4)
                 Player_SetActionPhase(p, 6);

@@ -76,8 +76,8 @@ void SceneActorTarget_FleeAlongRoute(struct ChaseActor *actor)
     t = (struct ChaseTarget *)actor->base.tracking.target;
     angle = Math_Atan2(t->position.x - actor->base.body.position.x,
                        t->position.z - actor->base.body.position.z);
-    dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    dir.z = (gUnk_086149C4[angle] * 10) >> 12;
+    dir.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    dir.z = (gSineTable[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData(route->data);
     found = 0;
     for (i = 0; i < (*route->data); i++) {

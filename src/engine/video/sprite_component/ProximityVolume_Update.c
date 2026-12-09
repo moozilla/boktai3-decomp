@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
 #include "engine/video/proximity_volume.h"
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 void NavMesh_UpdateProbe(void *, void *);
 u32 ProximityVolume_ContainsPlayer(struct ProximityVolume *);
 s32 Math_Atan2(s32, s32);
@@ -27,8 +27,8 @@ void ProximityVolume_Update(struct ProximityVolume *p)
                 moved = 1;
             } else {
                 s32 a = Math_Atan2(dx, dz) & 0xe0;
-                p->position.x += scaleOffset(gUnk_086149C4[(a + 0x40) & 0xff] * 8);
-                p->position.z += scaleOffset(gUnk_086149C4[a] * 8);
+                p->position.x += scaleOffset(gSineTable[(a + 0x40) & 0xff] * 8);
+                p->position.z += scaleOffset(gSineTable[a] * 8);
             }
         }
         if (moved == 1) {

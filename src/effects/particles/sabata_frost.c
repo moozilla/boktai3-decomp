@@ -24,7 +24,7 @@ void SceneNpc_SetSpecialModeFromScript(void)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(s32 n)
 {
@@ -60,9 +60,9 @@ void SabataFrost_SpawnParticle(struct SabataFrost *emitter)
         velocity = &slot->velocity;
         angle &= mask;
         speed = sample + 1;
-        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+        velocity->x = Scale(gSineTable[(angle + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[angle] * speed);
+        velocity->z = Scale(gSineTable[angle] * speed);
         slot->velocity.y = (((s32)ParticleRandom_ReadRelativeSample(
                                  sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) >>
                              4) &

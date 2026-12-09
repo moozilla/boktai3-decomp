@@ -2,11 +2,11 @@
 #include "engine/engine_globals.h"
 #include "engine/video/render.h"
 
-extern const u32 gUnk_08614114[];
+extern const u32 gTaskListsInit[];
 
 void TaskSystem_InitLists(void)
 {
-    DmaCopy32(3, gUnk_08614114, gTaskLists, sizeof(gTaskLists));
+    DmaCopy32(3, gTaskListsInit, gTaskLists, sizeof(gTaskLists));
 }
 
 void Task_LinkToPriorityList(struct RuntimeTask *task)

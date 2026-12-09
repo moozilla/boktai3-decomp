@@ -27,8 +27,8 @@ struct PaletteTransition {
 struct Position {
     s16 x, y, z;
 };
-extern const s8 gUnk_086126CC[][2];
-extern const u16 gUnk_086126D6[];
+extern const s8 gPaletteTransitionChainOffsets[][2];
+extern const u16 gPaletteTransitionChainEntries[];
 s32 DisplayAnimation_InitializeSequence(void *, u32, u32, u32, void *);
 void DisplayAnimation_ClearFlags(void *, u32);
 void DisplayAnimation_SelectPaletteBank(void *, u32);
@@ -54,7 +54,7 @@ void PaletteTransition_InitializeChainDisplays(struct PaletteTransition *p)
     entry = p->entry;
     animation = p->animations;
     for (i = 0; i < 5; i++) {
-        Position_Set(&position, p->x + gUnk_086126CC[i][0], p->y + gUnk_086126CC[i][1], p->z);
+        Position_Set(&position, p->x + gPaletteTransitionChainOffsets[i][0], p->y + gPaletteTransitionChainOffsets[i][1], p->z);
         if (DisplayAnimation_InitializeSequence(animation, entry->id, entry->frames, 16, &position) <
             0)
             return;
@@ -64,9 +64,9 @@ void PaletteTransition_InitializeChainDisplays(struct PaletteTransition *p)
         DisplayAnimation_SetPriority(animation, 2);
         Dir_Decompose(entry->directionIndex, &p->dirX, &p->dirY, p->direction);
         if (i == 0)
-            DisplayAnimation_SetEntry(animation, gUnk_086126D6[i], p->dirX, p->dirY, 2, 0, 5);
+            DisplayAnimation_SetEntry(animation, gPaletteTransitionChainEntries[i], p->dirX, p->dirY, 2, 0, 5);
         else
-            DisplayAnimation_SetEntry(animation, gUnk_086126D6[i], 1, 0, 2, 0, 5);
+            DisplayAnimation_SetEntry(animation, gPaletteTransitionChainEntries[i], 1, 0, 2, 0, 5);
         DisplayAnimation_UpdatePlayback(animation);
         animation++;
     }

@@ -114,7 +114,7 @@ void LootDepositCallbackPool_InitializeCollider(struct CallbackPoolEntry *entry,
     Collider_Refresh(collider);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32);
@@ -136,9 +136,9 @@ static inline u16 Rand(void)
 
 static inline void Polar(s32 angle, struct ContactPosition *v, s32 radius)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: removal caller emits five directional debris particles.

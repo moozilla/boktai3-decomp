@@ -3,7 +3,7 @@
 void *Actor_FindResourceData(int type, int variant)
 {
     int i = 0;
-    const struct SceneActorResourceEntry *entry = gUnk_086053D4;
+    const struct SceneActorResourceEntry *entry = gSceneActorResourceTable;
     for (; i < 32; entry++, i++)
         if (entry->type == type && entry->variant == variant)
             return entry->payload.data;
@@ -14,7 +14,7 @@ const struct SceneActorResourceEntry *Actor_FindResourceEntry(int type, int vari
 {
     int i;
     for (i = 0; i < 32; i++) {
-        const struct SceneActorResourceEntry *entry = &gUnk_086054D4[i];
+        const struct SceneActorResourceEntry *entry = &gSceneActorResourceTableAlt[i];
         if (entry->type == type && entry->variant == variant)
             return entry;
     }

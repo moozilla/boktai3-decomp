@@ -16,7 +16,7 @@ struct PaletteTransition {
     u8 dirX;
     u8 dirY;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 int DisplayAnimation_SetEntry(void *, int, int, int, int, int, int);
 int DisplayAnimation_UpdatePlayback(void *);
 static inline s32 shift5(s32 value)
@@ -43,7 +43,7 @@ void PaletteTransition_UpdateWobble(struct PaletteTransition *p)
     }
     p->phase += 0x20;
     angle = shift5(p->phase) + 0x80;
-    delta = shift13(gUnk_086149C4[angle & 0xff] * 8);
+    delta = shift13(gSineTable[angle & 0xff] * 8);
     p->anim[1].sprite[1] = p->base + delta;
     p->anim[0].sprite[1] = p->anim[1].sprite[1];
 }

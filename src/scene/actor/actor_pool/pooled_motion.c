@@ -36,7 +36,7 @@ void MotionPool_HideSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s
     pool->activeMask &= ~(1 << index);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void MotionPool_HideSlot(struct MotionPool *, struct MotionPoolSlot *, s32);
 
@@ -69,9 +69,9 @@ s32 MotionPool_Update(struct MotionPool *pool)
                     struct ContactPosition *output = velocity;
                     s32 direction = params->direction;
                     s32 speed = params->speed;
-                    output->x = scaleMotion(gUnk_086149C4[(direction + 64) & 255] * speed);
+                    output->x = scaleMotion(gSineTable[(direction + 64) & 255] * speed);
                     output->y = 0;
-                    output->z = scaleMotion(gUnk_086149C4[direction & 255] * speed);
+                    output->z = scaleMotion(gSineTable[direction & 255] * speed);
                 }
             }
             position = &sprite->position;
@@ -177,9 +177,9 @@ s32 MotionPool_Spawn(const struct MotionPoolParams *params, const struct Contact
     velocity = &slot->velocity;
     direction = params->direction;
     speed = params->speed;
-    velocity->x = scaleMotion(gUnk_086149C4[(direction + 64) & 255] * speed);
+    velocity->x = scaleMotion(gSineTable[(direction + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = scaleMotion(gUnk_086149C4[direction & 255] * speed);
+    velocity->z = scaleMotion(gSineTable[direction & 255] * speed);
     collider = &slot->collider;
     Collider_SetAttackProperties(collider, params->resourceId, params->cost, params->contactMode,
                                  params->contactFlags, params->option);

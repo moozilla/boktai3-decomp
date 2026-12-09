@@ -7,14 +7,14 @@ struct EquipmentInfo {
     u16 unk6;
     u8 pad[24];
 };
-extern struct EquipmentInfo gUnk_08E6092C[];
+extern struct EquipmentInfo gEquipmentDefinitions[];
 
 s32 Inventory_CountUnassignedGroupedEquipment(void)
 {
     s32 count = 0;
     s32 i;
     for (i = 0; i <= 15; i++) {
-        if (gUnk_08E6092C[Inventory_GetEquipmentId(i)].unk6 != 0 &&
+        if (gEquipmentDefinitions[Inventory_GetEquipmentId(i)].unk6 != 0 &&
             !Inventory_IsEquipmentAssigned(i))
             count++;
     }

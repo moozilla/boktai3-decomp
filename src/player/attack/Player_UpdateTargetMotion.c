@@ -25,7 +25,7 @@ static inline struct SceneVec *MotionTarget_GetPosition(struct MotionTarget *tar
     return &target->body->position;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 #define TGT_POS() ((s16 *)MotionTarget_GetPosition(gPlayerMotionTarget))
 
@@ -66,11 +66,11 @@ static inline s32 PlayerMotion_Scale12(s32 v)
 
 static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle, s32 magnitude)
 {
-    s32 rawX = gUnk_086149C4[(angle + 64) & 255] * magnitude;
+    s32 rawX = gSineTable[(angle + 64) & 255] * magnitude;
     s32 x = PlayerMotion_Scale12(rawX);
     out->x = x;
     out->y = 0;
-    out->z = PlayerMotion_Scale12(gUnk_086149C4[angle & 255] * magnitude);
+    out->z = PlayerMotion_Scale12(gSineTable[angle & 255] * magnitude);
 }
 
 static inline void PlayerMotion_AddPosition(struct SceneVec *out, const struct SceneVec *a,
@@ -248,10 +248,10 @@ void Player_UpdateTargetMotion(struct Player *p)
                         r1 = raw - 16;
                     }
                     {
-                        s32 x = PlayerMotion_Scale12(gUnk_086149C4[(r0 + 0x40) & 0xFF] * r1);
+                        s32 x = PlayerMotion_Scale12(gSineTable[(r0 + 0x40) & 0xFF] * r1);
                         velocity->x = x;
                         velocity->y = 0;
-                        velocity->z = PlayerMotion_Scale12(gUnk_086149C4[r0] * r1);
+                        velocity->z = PlayerMotion_Scale12(gSineTable[r0] * r1);
                     }
                 }
                 {
@@ -265,11 +265,11 @@ void Player_UpdateTargetMotion(struct Player *p)
                 }
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gUnk_086149C4[(ang + 0x40) & 0xFF] * p->cueSpeed);
+                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * p->cueSpeed);
                 {
                     u16 speed = p->cueSpeed;
                     p->secondaryAnimation.position.z +=
-                        PlayerMotion_Scale12(gUnk_086149C4[ang & 0xFF] * speed);
+                        PlayerMotion_Scale12(gSineTable[ang & 0xFF] * speed);
                 }
                 p->facing = (((ang + 0x20) & 0xFF) >> 6) * 2 + 3 & 7;
                 if (Div(p->movementDuration, 2) < p->tetherFrame) {
@@ -314,9 +314,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                     Player_SetFacingFromAngle(p, ang);
                     p->secondaryAnimation.position.x =
                         TGT_POS()[0] +
-                        PlayerMotion_Scale12(gUnk_086149C4[(ang + 0x40) & 0xFF] * 0x32);
+                        PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
                     p->secondaryAnimation.position.z =
-                        TGT_POS()[2] + PlayerMotion_Scale12(gUnk_086149C4[ang & 0xFF] * 0x32);
+                        TGT_POS()[2] + PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 0x32);
                 }
                 gPlayerChainStrikeQueued = 0;
             }
@@ -334,12 +334,12 @@ void Player_UpdateTargetMotion(struct Player *p)
                     r1 = raw - 16;
                 }
                 {
-                    s32 rawX = gUnk_086149C4[(r0 + 0x40) & 0xFF] * r1;
+                    s32 rawX = gSineTable[(r0 + 0x40) & 0xFF] * r1;
                     sampleOrigin = randomOrigin;
                     velocity->x = PlayerMotion_Scale12(rawX);
                 }
                 velocity->y = 0;
-                velocity->z = PlayerMotion_Scale12(gUnk_086149C4[r0] * r1);
+                velocity->z = PlayerMotion_Scale12(gSineTable[r0] * r1);
                 vel2.value.y = (ParticleRandom_ReadRelativeSample(sampleOrigin,
                                                                   (const u16 *)RANDOM_TABLE_ADDR) &
                                 0x3F) *
@@ -431,9 +431,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gUnk_086149C4[(ang + 0x40) & 0xFF] * 20);
+                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 20);
                 p->secondaryAnimation.position.z +=
-                    PlayerMotion_Scale12(gUnk_086149C4[ang & 0xFF] * 20);
+                    PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 20);
                 p->tetherFrame++;
                 if (p->tetherFrame > 0x59)
                     Player_SetActionPhase(p, 7);
@@ -467,9 +467,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gUnk_086149C4[(ang + 0x40) & 0xFF] * 0x32);
+                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
                 p->secondaryAnimation.position.z +=
-                    PlayerMotion_Scale12(gUnk_086149C4[ang & 0xFF] * 0x32);
+                    PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 0x32);
                 p->tetherFrame++;
                 if (p->tetherFrame > 0x59)
                     Player_SetActionPhase(p, 7);

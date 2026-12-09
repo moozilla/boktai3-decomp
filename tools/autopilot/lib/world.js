@@ -576,7 +576,7 @@ exports.bags = () => {
   const gs = g.u32(g.types.globals.gGameState.addr);
   const read = (off, n, stride, size) => { const out = []; for (let i = 0; i < n; i++) { const v = size === 2 ? g.u16(gs + off + i * stride) : g.u8(gs + off + i * stride); if (v !== (size === 2 ? 0xffff : 0xff)) out.push(v); } return out; };
   // gun lenses +0x828 (u16 lens id = the gun's element mode, SolarFruit_GetInventorySlot),
-  // gun frames +0x4C0 (index + 1 into gUnk_08E60F4C, 0 empty: GameState_GetUnlockEntry)
+  // gun frames +0x4C0 (index + 1 into gSpecialAttackEntries, 0 empty: GameState_GetUnlockEntry)
   const frames = []; for (let i = 0; i < 16; i++) { const v = g.u16(gs + 0x4c0 + i * 2); if (v) frames.push(v - 1); }
   return { items: read(0xa0, 16, 2, 2), valuables: read(0x838, 16, 2, 2),
     accessories: read(0x160, 16, 2, 2), swords: read(0x1c0, 8, 16, 1),

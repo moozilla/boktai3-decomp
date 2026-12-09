@@ -1,7 +1,7 @@
 #include "monsters/sword/sword_task.h"
 #include "global.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Sword_UpdateWaveAttack(struct SwordComponent *);
 void Sword_UpdateThrustAttack(struct SwordComponent *);
@@ -12,11 +12,11 @@ void ActorPhase_OrbitParent(struct SwordComponent *p)
     p->orbitAngle += p->orbitDirection;
     if (p->timer > 0) {
         p->sprite.position.x += Div(parent->sprite.position.x +
-                                        Div(gUnk_086149C4[(p->orbitAngle + 64) & 255] * 200, 4096) -
+                                        Div(gSineTable[(p->orbitAngle + 64) & 255] * 200, 4096) -
                                         p->sprite.position.x,
                                     p->timer);
         p->sprite.position.z +=
-            Div(parent->sprite.position.z + Div(gUnk_086149C4[p->orbitAngle] * 200, 4096) -
+            Div(parent->sprite.position.z + Div(gSineTable[p->orbitAngle] * 200, 4096) -
                     p->sprite.position.z,
                 p->timer);
     }

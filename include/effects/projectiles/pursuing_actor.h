@@ -56,7 +56,7 @@ struct PursuingActorManager {
 struct ActorColliderExtent {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern void *gUnk_086107D8[];
+extern void *gPursuingActorHandlers[];
 s32 Mod(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);

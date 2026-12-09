@@ -1,8 +1,7 @@
 #include "monsters/chase_actor.h"
 #include "global.h"
 #include "monsters/centipede/centipede_segment_animation.h"
-#define gTrailSineTable gUnk_086149C4
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct TrailOscillator {
     u8 unknown0[0xE9];
     u8 flags;
@@ -48,12 +47,12 @@ void ActorTrail_ApplyAngularOffsets(struct ChaseActor *actor, s32 magnitude, s32
         if (isActive(&trail->segments[i]) && !isHidden(&trail->segments[i])) {
             if (mode == 0) {
                 trail->segments[i].offsetY +=
-                    fixedMultiply(gTrailSineTable[trail->segments[i].angle], magnitude);
+                    fixedMultiply(gSineTable[trail->segments[i].angle], magnitude);
             } else {
                 trail->segments[i].offsetX += fixedMultiply(
-                    gTrailSineTable[(trail->segments[i].angle + 0x40) & 0xFF], magnitude);
+                    gSineTable[(trail->segments[i].angle + 0x40) & 0xFF], magnitude);
                 trail->segments[i].offsetZ +=
-                    fixedMultiply(gTrailSineTable[trail->segments[i].angle], magnitude);
+                    fixedMultiply(gSineTable[trail->segments[i].angle], magnitude);
             }
             trail->segments[i].angle += angleStep;
         }

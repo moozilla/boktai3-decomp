@@ -1,13 +1,13 @@
 #include "monsters/sword/sword_task.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void IvyChild_UpdateAfterBob(struct SwordComponent *);
 void Sword_UpdateDepthWaveReturn(struct SwordComponent *component)
 {
     s32 wave;
     component->sprite.attribute += component->rotationStep;
-    wave = (gUnk_086149C4[(256 - component->timer) & 255] >> 3) * component->orbitDirection;
+    wave = (gSineTable[(256 - component->timer) & 255] >> 3) * component->orbitDirection;
     component->sprite.position.x =
         component->origin.x + Div(component->delta.x * component->timer, 128);
     component->sprite.position.y =

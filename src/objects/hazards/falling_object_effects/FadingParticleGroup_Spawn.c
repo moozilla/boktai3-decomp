@@ -4,7 +4,7 @@
 #include "engine/math/monster_particle_random.h"
 
 #include "objects/hazards/fading_particle_group.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void *FadingParticleManager_Create(u32, u32);
 s32 Mod(s32, s32);
 void Effect_EnsureLinked(void *, u32);
@@ -21,7 +21,7 @@ s32 FadingParticleGroup_Spawn(u32 count, struct ContactPosition *position, s32 l
     s32 i, j;
     u32 *rng;
     const u16 *table;
-    const s16 *sine = gUnk_086149C4;
+    const s16 *sine = gSineTable;
     if (gFadingParticleManager == NULL && FadingParticleManager_Create(0, 0) == NULL)
         return -1;
     for (i = 0; i < 6; i++) {
@@ -64,7 +64,7 @@ s32 FadingParticleGroup_Spawn(u32 count, struct ContactPosition *position, s32 l
                         a = angle;
                     else
                         a = angle + Mod(FadingParticles_NextRandom(rng, table), angleRange);
-                    sine = gUnk_086149C4;
+                    sine = gSineTable;
 
                     p->motion.velocity.x = sine[(a + 64) & 255];
                     p->motion.velocity.z = sine[a & 255];

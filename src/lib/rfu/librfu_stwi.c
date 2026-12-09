@@ -1,9 +1,6 @@
 /* Adapted from pret/pokeemerald 731ad5bfd6e6f265508d0efcca0ba42f9dcf5881, LIBRFU_VERSION 1024.
  * Reconstructed SDK source retains upstream licensing status; see THIRD_PARTY.md and docs/RFU.md. */
 // CFLAGS: -O2 -mthumb-interwork
-#define llsf_struct gUnk_08602CD0
-#define str_checkMbootLL gUnk_08602CFC
-#define Sio32ConnectionData gUnk_08602D08
 #include "lib/rfu/rfu_compat.h"
 
 void STWI_intr_timer(void);

@@ -11,7 +11,7 @@ struct EffectPool {
     struct EffectPoolSlot slots[12];
     u32 suspended;
 };
-extern void *gUnk_086107B4[];
+extern void *gSunDiscEffectHandlers[];
 s32 sub_08249240(void *, void *, void *);
 static inline u8 EffectPool_IsUsed(u32 *used, u32 mask)
 {
@@ -27,7 +27,7 @@ s32 EffectPool_UpdateSlots(struct EffectPool *pool)
     if (!pool->suspended) {
         void **callbacks;
         i = 0;
-        callbacks = gUnk_086107B4;
+        callbacks = gSunDiscEffectHandlers;
         state = &pool->slots[0].state;
         slot = pool->slots;
         do {

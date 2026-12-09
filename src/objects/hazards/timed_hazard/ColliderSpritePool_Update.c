@@ -3,7 +3,7 @@
 #include "objects/hazards/timed_hazard.h"
 #include "player/cutscene/player_cue_sequence.h"
 
-extern void *const gUnk_08E879CC[];
+extern void *const gColliderSpriteStateHandlers[];
 s32 Callback_InvokeActor(void *, void *);
 
 s32 ColliderSpritePool_Update(struct TimedHazardPool *pool)
@@ -18,7 +18,7 @@ s32 ColliderSpritePool_Update(struct TimedHazardPool *pool)
         p->animationDone =
             PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&p->sprite, &p->anim);
         p->sprite.position = p->position;
-        Callback_InvokeActor(p, gUnk_08E879CC[p->state]);
+        Callback_InvokeActor(p, gColliderSpriteStateHandlers[p->state]);
     }
     return 0;
 }

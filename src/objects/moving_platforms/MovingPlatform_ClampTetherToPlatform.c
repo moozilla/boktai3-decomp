@@ -3,7 +3,7 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gUnk_086064B4;
+extern const struct ContactPosition gMovingPlatformContactBounds;
 s32 TetherActor_TestStatusFlags(u32);
 void TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_SetPosition(struct ContactPosition *);
@@ -33,16 +33,16 @@ void MovingPlatform_ClampTetherToPlatform(struct NamedObject *object)
     if (tether.y == ((*SceneActorTerrain_GetCell(cell) & 15) << 8) && !(Attributes(cell) & 0x40))
         return;
     Difference(&delta, &object->body.position, &tether);
-    if (delta.x > gUnk_086064B4.x || delta.x < -gUnk_086064B4.x || delta.y > gUnk_086064B4.y ||
-        delta.y < -gUnk_086064B4.y || delta.z > gUnk_086064B4.z || delta.z < -gUnk_086064B4.z) {
-        if (delta.x > gUnk_086064B4.x)
-            delta.x = gUnk_086064B4.x;
-        else if (delta.x < -gUnk_086064B4.x)
-            delta.x = -gUnk_086064B4.x;
-        if (delta.z > gUnk_086064B4.z)
-            delta.z = gUnk_086064B4.z;
-        else if (delta.z < -gUnk_086064B4.z)
-            delta.z = -gUnk_086064B4.z;
+    if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x || delta.y > gMovingPlatformContactBounds.y ||
+        delta.y < -gMovingPlatformContactBounds.y || delta.z > gMovingPlatformContactBounds.z || delta.z < -gMovingPlatformContactBounds.z) {
+        if (delta.x > gMovingPlatformContactBounds.x)
+            delta.x = gMovingPlatformContactBounds.x;
+        else if (delta.x < -gMovingPlatformContactBounds.x)
+            delta.x = -gMovingPlatformContactBounds.x;
+        if (delta.z > gMovingPlatformContactBounds.z)
+            delta.z = gMovingPlatformContactBounds.z;
+        else if (delta.z < -gMovingPlatformContactBounds.z)
+            delta.z = -gMovingPlatformContactBounds.z;
         tether.x = object->body.position.x + delta.x;
         tether.y = object->body.position.y;
         tether.z = object->body.position.z + delta.z;

@@ -3,7 +3,7 @@
 #include "engine/math/math_shift.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
 {
@@ -53,7 +53,7 @@ void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
     }
     SceneActor_SetFlags(p, 0x400);
     ((struct ContactPosition *)p->drawable.sequence.position)->y +=
-        0x80 + (Math_ShiftTowardZero(gUnk_086149C4[(ticks << 2) & 0xFF] << 4, 12));
+        0x80 + (Math_ShiftTowardZero(gSineTable[(ticks << 2) & 0xFF] << 4, 12));
     if (ticks & 0x10)
         SceneActor_SetFlags(p, 0x100);
 }
