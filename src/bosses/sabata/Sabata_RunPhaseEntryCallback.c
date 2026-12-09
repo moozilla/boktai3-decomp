@@ -1,8 +1,8 @@
 #include "global.h"
 #include "bosses/sabata/sabata_actor_state.h"
-extern const u32 gSabataPhaseEntryHandlers[];
+static u32 sSabataPhaseEntryHandlers[] = {0x817D531};
 void Callback_InvokeActor(void *, u32);
 void Sabata_RunPhaseEntryCallback(struct SabataActorState *p)
 {
-    Callback_InvokeActor(p, gSabataPhaseEntryHandlers[p->phase]);
+    Callback_InvokeActor(p, sSabataPhaseEntryHandlers[p->phase]);
 }
