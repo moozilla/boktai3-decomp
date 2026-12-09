@@ -398,6 +398,16 @@ export const sceneObservers = {
       .map(([name, off]) => ({ name: name.startsWith('state') ? name : name + i,
         chain: [0x02000040, 0x28 + 0x148 * i + off], bytes: 1, read: 'readUInt8' }))),
   ],
+  // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
+  // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
+  // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
+  // Ratatosk_UpdateSunOrbPlayerTransfer (pilot ratatosk-second-orb-transfer).
+  'ratatosk-orb-transfer-v1': [
+    scene,
+    ...[['selectedPoint', 0xe4c], ['selectedTarget', 0xe4e], ['transferDelay', 0xe7e],
+      ['interruptLock', 0xe80], ['transferArmed', 0xe82]].map(([name, off]) =>
+      ({ name, chain: [0x020000c8, off], bytes: 2, read: 'readInt16LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
