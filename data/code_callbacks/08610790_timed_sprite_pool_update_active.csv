@@ -1,0 +1,9 @@
+index,callback,name
+0,08128265,FragmentBurst_NoOpState
+1,08128555,FragmentBurst_UpdateImpactAnimation
+2,08128269,FragmentBurst_UpdateRadialAnimation
+3,081284E1,SpriteGroup_Release
+4,08128B49,FeatherEffectPool_NoOpState
+5,08128B9D,FeatherEffectPool_UpdateOpeningAnimation
+6,081292D5,FeatherEffectPool_UpdateScatterAnimation
+7,08129445,FadingSprite_UpdateExpiry

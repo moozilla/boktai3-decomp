@@ -186,7 +186,6 @@ addr,name,size,kind,confidence,source,notes
 08610758,gSceneStatusIndicatorHandlers,C,table,low,SceneStatusIndicator_UpdateManager,Status indicator callbacks indexed by the active flag
 08610764,gEffectPoolUpdateCallbacks,C,table,low,EffectPool_UpdateActive,Burst spark pool callbacks indexed by state
 08610770,gStateSlotPoolHandlers,10,table,low,StateSlotPool_Update,Sprite projectile slot callbacks indexed by state
-08610784,gTimedSpriteStateHandlers,C,table,low,TimedSpritePool_UpdateActive,Timed sprite callbacks indexed by state
 08610790,gFragmentBurstStateHandlers,10,table,low,SpritePool4_UpdateActive,Fragment burst callbacks indexed by state
 086107A0,gFeatherEffectStateHandlers,10,table,low,FeatherEffectPool_UpdateTask,Feather effect callbacks indexed by state (state 0 is a no-op)
 086107B4,gSunDiscEffectHandlers,14,table,low,EffectPool_UpdateSlots,Sun disc effect slot callbacks indexed by state
