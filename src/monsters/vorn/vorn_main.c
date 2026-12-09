@@ -2265,7 +2265,6 @@ void SceneActorTarget_ResetContactResponse(void *);
 u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
 {
     struct SceneActorContactTracking *motion;
-    u16 zero;
     void *work;
     void **nodeSlot;
     struct SceneActorContactNode *contact;
@@ -2281,10 +2280,9 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     {
         u16 flags;
         SCENE_ACTOR_CONTACT_READ_MOTION_FIELD(flags, SceneActorContact_MotionField(actor));
-        zero = flags & 0x100;
+        if (flags & 0x100)
+            return 0;
     }
-    if (zero)
-        return 0;
     nodeSlot = &actor->group.contactNode;
     if (!actor->base.tracking.limit)
         return 0;
@@ -2294,7 +2292,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x1000, &work)) {
         SceneActorContacts_ReleaseNode(*nodeSlot);
         SceneActorChase_ClearBits(work, 0x1000);
-        *nodeSlot = (void *)zero;
+        *nodeSlot = NULL;
     }
     target = contact->object;
     motion->tracking.target = &target->target;
