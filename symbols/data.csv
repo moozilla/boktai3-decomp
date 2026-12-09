@@ -18,7 +18,6 @@ addr,name,size,kind,confidence,source,notes
 086149C4,gSineTable,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gSineTableFrom96,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
-08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
 08604D84,gSceneActorBurstOffsets,40,table,low,SceneActors_SpawnRadialBurst,Eight XYZ offsets around the actor for the radial impact burst
 08604DC4,gSceneActorStepTableKind0,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 0: four rows of eight byte values
 08604DE4,gSceneActorStepTableKind1,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 1: four rows of eight byte values
@@ -51,10 +50,6 @@ addr,name,size,kind,confidence,source,notes
 08605D88,gBeeBehaviorHandlers,14,table,low,Bee_InitBehaviorHandlers,Bee behavior callback table
 08605D9C,gBeeReactionHandlers,1C,table,low,Bee_InitReactionHandlers,Bee reaction callback table
 08605DB8,gBeeScriptCommands,1C,table,high,Bee_InstallRoutes,Bee actor script command handlers (7 entries; data/manifest.csv bee_script_commands)
-08605E34,gLunActionHandlers,14,table,low,Lun_InitMotionPreset,Lun action callback table
-08605E68,gLunBehaviorHandlers,8,table,low,Lun_InitSecondaryActionTable,Lun behavior callback table
-08605E70,gLunAltBehaviorHandlers,8,table,low,Lun_InitReactionTable,Lun alternate behavior callback table
-08605E78,gLunScriptCommands,1C,table,low,Lun_InstallRoutes,Lun actor script command handlers
 08605E94,gCrowActionHandlers,14,table,low,Crow_InitActionTable,Crow action callback table
 08605EB8,gCrowBehaviorHandlers,C,table,low,Crow_SetBehaviorTable,Crow behavior callback table
 08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers
