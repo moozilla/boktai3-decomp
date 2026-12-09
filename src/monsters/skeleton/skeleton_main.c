@@ -2887,7 +2887,11 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             SceneActorChase_SetControl(actor, group->common.gate.control, 26);
             Skeleton_ReturnToBehavior(actor, 12);
-            OrFlags(&group->common.gate.flags, 4);
+            {
+                u16 *f = &group->common.gate.flags;
+                u16 four = 4;
+                *f |= four;
+            }
             actor->base.field2C2 = 32;
         } else {
             SceneActor_FacePositionXZ(&actor->base.body.id,
