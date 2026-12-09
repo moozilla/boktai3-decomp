@@ -25,10 +25,13 @@ static inline void ActorControllerMotion_SetFlags(struct ActorControllerMotion *
  * three lose the disable bit (collider flag 4) and collider zero gets it. */
 static inline void ActorController_SelectDefenseColliders(struct SceneCombatActor *actor)
 {
+    struct ContactCollider *attack;
+
     ContactCollider_ClearFlags(&actor->colliderGroup.colliders[2], CONTACT_COLLIDER_DISABLED);
     ContactCollider_ClearFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
     ContactCollider_ClearFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
-    ContactCollider_SetFlags(&actor->colliderGroup.colliders[0], CONTACT_COLLIDER_DISABLED);
+    attack = &actor->colliderGroup.colliders[0];
+    attack->flags |= CONTACT_COLLIDER_DISABLED;
 }
 
 /* The defense colliders, and the group's motion stops (bit 0). The walk and layered
@@ -50,9 +53,14 @@ static inline void SceneCombatActor_SelectFirstColliderNoStrafe(struct SceneComb
  * motion bit 0 is set and strafe mode ends. The break-apart transition switches to it. */
 static inline void SceneCombatActor_SelectAttackCollider(struct SceneCombatActor *actor)
 {
-    ContactCollider_SetFlags(&actor->colliderGroup.colliders[2], CONTACT_COLLIDER_DISABLED);
-    ContactCollider_SetFlags(&actor->colliderGroup.colliders[1], CONTACT_COLLIDER_DISABLED);
-    ContactCollider_SetFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
+    struct ContactCollider *collider;
+
+    collider = &actor->colliderGroup.colliders[2];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    collider = &actor->colliderGroup.colliders[1];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    collider = &actor->colliderGroup.colliders[3];
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
     ContactCollider_ClearFlags(&actor->colliderGroup.colliders[0], CONTACT_COLLIDER_DISABLED);
     ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
     actor->flags &= ~0x20;
