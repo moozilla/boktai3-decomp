@@ -195,8 +195,8 @@ int ScrollingDialogue_Init(struct ScrollingDialogue *dialogue)
     dialogue->column = 0;
     TextState_Init(text, 0, 18, 2, 2);
     text->pauseOnTags = 0;
-    dialogue->script = gUnk_086056D0;
-    text->pc = gUnk_086056D0;
+    dialogue->script = gScrollingDialogueEmptyScript;
+    text->pc = gScrollingDialogueEmptyScript;
     ScrollingDialogue_ResetPlayback(dialogue, 0);
     text->spacing = 0;
     text->skip = 1;
@@ -235,7 +235,7 @@ int ScrollingDialogue_SetScript(const u8 *script)
 
 u32 ScrollingDialogue_ClearScript(void)
 {
-    return ScrollingDialogue_SetScript(gUnk_086056D0);
+    return ScrollingDialogue_SetScript(gScrollingDialogueEmptyScript);
 }
 
 int ScrollingDialogue_SetNumberArgument(int index, int value)

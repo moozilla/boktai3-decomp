@@ -42,3 +42,26 @@ addr,name,size,kind,confidence,source,notes
 08604EF8,gSceneActorPassiveActionUpdates,4,table,low,SceneActorState_UpdatePassiveActions,Passive action update callbacks indexed by actionIndex
 08604EFC,gSceneActorControllerModeUpdates,C,table,low,SceneActorState_UpdateActionController,Action controller callbacks indexed by actionMode
 08604F08,gSceneActorEnterActionHandlers,A0,table,low,SceneActors_TryApplyRequestedState,Action entry callbacks indexed by the requested action animation
+08604FA8,gNidhoggrDuelRequestedStateHandlers,48,table,low,NidhoggrDuel_ApplyRequestedState,State entry callbacks indexed by the requested state
+08604FF0,gNidhoggrDuelSpecialAnimationHandlers,24,table,low,NidhoggrDuel_DispatchSpecialAnimation,Special animation callbacks indexed by action
+08605014,gNidhoggrDuelNormalActionHandlers,10,table,low,NidhoggrDuel_DispatchNormalAction,Normal action callbacks indexed by action
+08605024,gNidhoggrDuelReactionActionHandlers,10,table,low,NidhoggrDuel_DispatchReactionAction,Reaction action callbacks indexed by action
+08605034,gNidhoggrDuelNormalActionUpdates,4,table,low,NidhoggrDuel_UpdateNormalActions,Normal action update callbacks indexed by actionReset
+08605038,gNidhoggrDuelReactionActionUpdates,4,table,low,NidhoggrDuel_UpdateReactionActions,Reaction action update callbacks indexed by actionReset
+0860503C,gNidhoggrDuelSpecialActionUpdates,4,table,low,NidhoggrDuel_UpdateSpecialActions,Special action update callbacks indexed by actionReset
+08605040,gNidhoggrDuelControllerUpdates,C,table,low,NidhoggrDuel_UpdateActionController,Action controller callbacks indexed by the active mode
+0860504C,gPooledActorStateHandlers,4,table,low,Actor_DispatchStateHandler,Pooled actor state callbacks indexed by state
+08605050,gPooledActorPendingActionHandlers,8,table,low,Actor_TryStartPendingAction,Action entry callbacks indexed by pendingAction
+086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
+086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
+086055D4,gSceneActorFootstepSongs,C,table,low,Actor_PlayFootstepSound,Pairs of footstep song numbers indexed by the resource entry sound kind
+086055E0,gTextVoiceGlyphSongs,4,table,low,TextState_PlayGlyphSound,Glyph blip song number per text voice
+086055E4,gTextGlyphEscapes,EC,table,low,Text_DecodeGlyphEscape,Glyph escape key/value pairs ended by a zero key
+086056D0,gScrollingDialogueEmptyScript,8,table,low,ScrollingDialogue_Init,Empty scrolling dialogue script (a space then end)
+086056D8,gDialogueTransitionStateHandlers,14,table,low,DialogueTransition_OnTaskUpdate,Dialogue transition task callbacks indexed by state
+086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation
+08605770,gWirelessStatusMenuStateHandlers,10,table,low,WirelessStatusMenu_Update,Wireless status menu callbacks indexed by state
+08605780,gWirelessPeerMenuStateHandlers,20,table,low,WirelessPeerMenu_Update,Wireless peer menu callbacks indexed by state
+086057A0,gWirelessTradeMenuStateHandlers,3C,table,low,WirelessTradeMenu_Update,Wireless trade menu callbacks indexed by state
+086057DC,gWirelessGameItemStateHandlers,20,table,low,WirelessGameItems_Update,Wireless game item callbacks indexed by item state
+086057FC,gWirelessGameDisplayStateHandlers,18,table,low,WirelessGameDisplay_Update,Wireless game display callbacks indexed by state

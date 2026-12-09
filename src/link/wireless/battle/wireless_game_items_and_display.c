@@ -695,7 +695,7 @@ void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p)
     }
 }
 
-extern void *gUnk_086057DC[];
+extern void *gWirelessGameItemStateHandlers[];
 
 int Wireless_GetStatus(void);
 
@@ -707,7 +707,7 @@ int WirelessGameItems_Update(struct WirelessGameItems *owner)
         struct WirelessGameItem *item = owner->items;
         int i;
         for (i = 0; i < 16; i++, item++)
-            sub_08249244(owner, item, i, gUnk_086057DC[item->state]);
+            sub_08249244(owner, item, i, gWirelessGameItemStateHandlers[item->state]);
         WirelessGameItems_PublishPendingEffects(owner);
     }
     return 0;
@@ -1058,12 +1058,12 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p)
         p->timer++;
 }
 
-extern void (*gUnk_086057FC[])(struct WirelessGameDisplay *);
+extern void (*gWirelessGameDisplayStateHandlers[])(struct WirelessGameDisplay *);
 
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p)
 {
     if (!Wireless_GetStatus())
-        gUnk_086057FC[p->state](p);
+        gWirelessGameDisplayStateHandlers[p->state](p);
     return 0;
 }
 
