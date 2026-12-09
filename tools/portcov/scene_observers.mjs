@@ -546,6 +546,20 @@ export const sceneObservers = {
     { name: 'mote0Active', chain: [PARTICLE_MANAGER, 0x738], bytes: 4, read: 'readUInt32LE' },
     { name: 'mote7Active', chain: [PARTICLE_MANAGER, 0x720 + 7 * 0x1c + 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
+  // ProjectileEffect pool slots 0 and 1 (slot = pool + 0x18 + 0xd8 n): callback +0, active
+  // +0xcf, and what the type's sprite init loads: the graphics header word +0x44, its palette
+  // bank +0x4a, the sprite's first word +0x60 and the script handle `data` +0x9c.
+  'projectile-effect-sprite-v1': [
+    scene,
+    ...[['slot0', 0x18], ['slot1', 0xf0]].flatMap(([slot, at]) => [
+      { name: `${slot}Callback`, chain: [BIKE_SHOT_POOL, at], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Active`, chain: [BIKE_SHOT_POOL, at + 0xcf], bytes: 1, read: 'readUInt8' },
+      { name: `${slot}Graphics`, chain: [BIKE_SHOT_POOL, at + 0x44], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}PaletteIndex`, chain: [BIKE_SHOT_POOL, at + 0x4a], bytes: 2, read: 'readUInt16LE' },
+      { name: `${slot}Sprite`, chain: [BIKE_SHOT_POOL, at + 0x60], bytes: 4, read: 'readUInt32LE' },
+      { name: `${slot}Data`, chain: [BIKE_SHOT_POOL, at + 0x9c], bytes: 4, read: 'readUInt32LE' },
+    ]),
+  ],
   // Staged-on-both recipes (tools/portcov/stage_recipe.py): each synthesized block stores
   // what its command returned, or what a follow-up query of the changed state returned,
   // in one of eight words at the top of the script locals (r700[0x3e0 + 4n]:t9), which no
