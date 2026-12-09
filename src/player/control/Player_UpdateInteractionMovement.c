@@ -19,7 +19,73 @@ void Player_AddControlFlags(struct Player *, u16);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-extern void *const gPlayerInteractionMovementHandlers[];
+void Player_BeginVariantAction(struct Player *);
+void Player_UpdateMovement(struct Player *);
+void Player_UpdateBriefAction(struct Player *);
+void Player_UpdateSelectedSpinAttack(struct Player *);
+void Player_UpdateObjectPush(struct Player *);
+void Player_UpdateObjectPushRecovery(struct Player *);
+void Player_UpdateTetherMovement(struct Player *);
+void Player_UpdateUnflaggedResourceRecovery(struct Player *);
+void Player_UpdateHeldInteraction(struct Player *);
+void Player_UpdateEnergyBurst(struct Player *);
+void Player_UpdateChargeMotion(struct Player *);
+void Player_ResetIdleMotion(struct Player *);
+void Player_UpdateMovementFacing(struct Player *);
+void Player_UpdateFallPose(struct Player *);
+void Player_UpdateInterpolatedMotion(struct Player *);
+void Player_UpdateScaleTransition(struct Player *);
+void PlayerCue_UpdateCameraDeparture(struct Player *);
+void Player_UpdateCountdownAnimation(struct Player *);
+void Player_UpdateTerrainRecoil(struct Player *);
+void Player_UpdateContactKnockdown(struct Player *);
+void Player_UpdateDefeatSlide(struct Player *);
+void Player_UpdateDefeatRecoil(struct Player *);
+void Player_UpdateDeathSequence(struct Player *);
+void Player_UpdateTimedScreenTransition(struct Player *);
+void Player_UpdateTimedCuePhase(struct Player *);
+void Player_UpdateAttachmentCue(struct Player *);
+static void (*sPlayerInteractionMovementHandlers[])(struct Player *) = {
+    Player_BeginVariantAction,
+    Player_UpdateMovement,
+    Player_UpdateBriefAction,
+    Player_UpdateSelectedSpinAttack,
+    Player_UpdateObjectPush,
+    Player_UpdateObjectPushRecovery,
+    Player_UpdateTetherMovement,
+    Player_UpdateUnflaggedResourceRecovery,
+    Player_UpdateHeldInteraction,
+    Player_UpdateEnergyBurst,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateChargeMotion,
+    Player_ResetIdleMotion,
+    Player_UpdateMovementFacing,
+    Player_UpdateFallPose,
+    Player_UpdateInterpolatedMotion,
+    Player_UpdateScaleTransition,
+    PlayerCue_UpdateCameraDeparture,
+    Player_UpdateCountdownAnimation,
+    Player_UpdateTerrainRecoil,
+    Player_UpdateContactKnockdown,
+    Player_UpdateDefeatSlide,
+    Player_UpdateDefeatRecoil,
+    Player_UpdateDeathSequence,
+    Player_UpdateTimedScreenTransition,
+    Player_UpdateTimedCuePhase,
+    Player_UpdateAttachmentCue,
+    NULL,
+    NULL,
+};
 extern const s16 gSineTable[];
 union ProbePosition {
     struct SceneVec point;
@@ -90,7 +156,7 @@ void Player_UpdateInteractionMovement(struct Player *p)
             Player_UpdateCameraInput(p, p->tetherMode);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gPlayerInteractionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerInteractionMovementHandlers[p->tetherMode]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             else
@@ -137,7 +203,7 @@ void Player_UpdateInteractionMovement(struct Player *p)
             }
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gPlayerInteractionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerInteractionMovementHandlers[p->tetherMode]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:
