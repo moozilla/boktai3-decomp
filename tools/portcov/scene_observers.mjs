@@ -110,6 +110,14 @@ export const sceneObservers = {
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
+  // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
+  // when a sale credits the balance and a discard clears the slot, each at the end of the item's
+  // 12-frame move to the counter or the bin (SceneInput_BeginPairTransition).
+  'shop-bank-consumable-v1': [
+    scene,
+    { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
+    { name: 'consumable0', offset: 0x160, bytes: 2, read: 'readInt16LE' },
+  ],
   // The Solar Station and the wall look-out (pilot sealed-prison-solar-station): the wallet
   // a station draws from (ResourceStation_TransferStoredResource), the player's energy, and
   // the camera offset Player_BeginDirectionalCameraOffset raises while R is held at a wall.
