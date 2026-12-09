@@ -6,7 +6,7 @@
 struct Vec {
     u16 x, y, z, pad;
 };
-extern const struct Vec gScreamerHitSparkVelocity;
+extern const struct Vec gScreamerHitSparkSpread;
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -52,7 +52,7 @@ void Screamer_ApplyHitReaction(struct ContactCollider *source, struct ContactCol
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gScreamerHitSparkVelocity;
+                frame.velocity = gScreamerHitSparkSpread;
                 frame.position = *(struct Vec *)&screamer->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

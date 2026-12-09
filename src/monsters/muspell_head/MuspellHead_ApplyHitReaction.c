@@ -8,7 +8,7 @@
 
 /* Names and field interpretations are tentative. */
 
-extern const struct SceneVec gMuspellHeadHitSparkVelocity;
+extern const struct SceneVec gMuspellHeadHitSparkSpread;
 void Collision_CalculateDamageResponse(void *attacker, void *defender);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -52,7 +52,7 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gMuspellHeadHitSparkVelocity;
+                frame.velocity = gMuspellHeadHitSparkSpread;
                 frame.position = *(struct SceneVec *)&head->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

@@ -6,7 +6,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 /* Per-update handler for the player in link-play kinds one, two and eight (tentative). */
-extern u32 gPlayerLinkKindHandlers[];
+extern u32 gPlayerLinkFullChargeMovementHandlers[];
 extern const s16 gSineTable[];
 void Player_AccumulateActionCharge(struct Player *, u32);
 void Player_PushInputDirectionHistory(struct Player *);
@@ -51,7 +51,7 @@ void Player_UpdateLinkKind(struct Player *p)
             Player_PushInputDirectionHistory(p);
             idx = Player_SelectInputMode(p);
             Player_ProcessCameraDriftInput(p, idx);
-            Callback_InvokeActor(p, (void *)gPlayerLinkKindHandlers[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkFullChargeMovementHandlers[idx]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             Player_ApplySecondaryActionFlags(p);
@@ -102,7 +102,7 @@ void Player_UpdateLinkKind(struct Player *p)
                 if (special != 0)
                     idx = 0x20;
             }
-            Callback_InvokeActor(p, (void *)gPlayerLinkKindHandlers[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkFullChargeMovementHandlers[idx]);
             Player_ApplySecondaryActionFlags(p);
             break;
         case 2:

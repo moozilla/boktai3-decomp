@@ -9,11 +9,11 @@ struct ActorMarkerEffectPosition {
 
 extern const u16 gActorMarkerRingEffectOffsets[][4];
 
-extern u8 gActorMarkerRingSparkVelocity[];
+extern u8 gActorMarkerRingSparkSpread[];
 
 extern const u16 gActorMarkerIndexedEffectOffsets[][10][4];
 
-extern u8 gActorMarkerIndexedSparkVelocity[];
+extern u8 gActorMarkerIndexedSparkSpread[];
 
 struct ActorMarkerFragmentOffset {
     s16 x, y, z, pad;

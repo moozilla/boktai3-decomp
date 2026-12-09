@@ -1827,7 +1827,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
 
 extern const s16 gSineTable[];
 
-extern const s32 gArmorOrbitColliderOffsets[];
+extern const s32 gArmorOrbitColliderRadii[];
 
 s32 Collider_Refresh(void *);
 
@@ -1842,7 +1842,7 @@ void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
     actor->orbitAngle = 28 - actor->rotation;
     slot = Mod(actor->frame, 3);
     cosine = gSineTable[(actor->orbitAngle + 64) & 255];
-    table = gArmorOrbitColliderOffsets;
+    table = gArmorOrbitColliderRadii;
     radius = table + slot;
     position.x = ((cosine * *radius) >> 12) + actor->position.x;
     position.y = actor->target->position.y + 220;
