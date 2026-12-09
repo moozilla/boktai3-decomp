@@ -2,7 +2,12 @@
  "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce.",
  "axe-room-intro-transition": [
   "pass",
-  "Staged Axe fade-out sequence ends in scene 1479 with the player gone; credits the Axe fade-out functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: ActorGroup_ResetActivePhase (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
+  {
+   "notShown": [
+    "ActorGroup_ResetActivePhase"
+   ]
+  }
  ],
  "b35": [
   "pass",
@@ -10,11 +15,11 @@
  ],
  "encoded-record-message-menu": [
   "pass",
-  "Staged menu procedure: scene 6551 with story 1 against 6595/192 without it. No newly credited functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedure 6624 on both engines gives scene 6551 / story 1 against 6595 / 192 in the no-procedure control. No newly credited functions."
  ],
  "lane9-bike-local": [
   "pass",
-  "Menu input reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary menu input from checkpoint 0086 reaches scene 6339, the link panel the credited LinkPanel/LinkSession functions build."
  ],
  "lane9-clock-doll-full-moon": [
   "weak",
@@ -38,11 +43,11 @@
  ],
  "lane9-first-boot-empty-slots": [
   "weak",
-  "Erased EEPROM: file screen with story -1 after input. No newly credited functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Erased EEPROM: file screen (scene 1470) with story -1 after input. Shows the screen is reached, not the effect of the empty-slot functions. No newly credited functions."
  ],
  "lane9-flame-shutter": [
   "pass",
-  "Story 32 to 38 and a room change by play."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Story 32 to 38 and a room change by ordinary play."
  ],
  "lane9-gun-equipment-sort": [
   "pass",
@@ -50,7 +55,7 @@
  ],
  "lane9-link-local": [
   "pass",
-  "Menu input reaches link scene 1486, built by the credited ModeMenu functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary menu input reaches link scene 1486, built by the credited ModeMenu functions."
  ],
  "lane9-link-unlock-fresh-save": [
   "fail",
@@ -66,7 +71,7 @@
  ],
  "monster-book-bestiary": [
   "pass",
-  "Staged procedure opens scene 2293 (6595 without it). No newly credited functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedure 2294 opens scene 2293 against 6595 in the control. No newly credited functions."
  ],
  "pilot-hresvelgr-central-root": [
   "pass",
@@ -94,7 +99,13 @@
  ],
  "reachability-accessory-shop-transactions": [
   "pass",
-  "Shop balance at game+0x7b0 goes 5974, 5874, 5924 through transactions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance at game+0x7b0 goes 5974, 5874 (buy), 5924 (sell). The +50 sale is the category-2 path (Shop_BeginConsumableSpecialMove is reached only there), whose value is SceneItemValue_CalculateConsumable (base 100 * 50 / 100), so that function is shown. Not shown: Shop_BeginConsumableSpecialMove and Shop_BeginConsumableRemoveMove (they start a 12-frame sprite move, hide the slot widget and play a sound; Shop_TickSaleTransition credits the sale when SceneInput_TickPairTransition ends, which a stale finished pair also does one frame later, and the discard changes no sampled field).",
+  {
+   "notShown": [
+    "Shop_BeginConsumableRemoveMove",
+    "Shop_BeginConsumableSpecialMove"
+   ]
+  }
  ],
  "reachability-coffin-bike-fairy-tail": [
   "pass",
@@ -135,23 +146,39 @@
  ],
  "reachability-dark-castle-purification-orb": [
   "pass",
-  "Story 170 to 172 and life changes in the Ratatosk fight."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Story 170 to 172 and life changes in the Ratatosk fight by ordinary play. Not shown: Ratatosk_OnFrontCollision (writes unknownCC0 = 1, which no code reads; Ratatosk_UpdateCollidersAndPalette only clears it), SpriteProjectile_OnContact (empty; only that it is called could be shown).",
+  {
+   "notShown": [
+    "Ratatosk_OnFrontCollision",
+    "SpriteProjectile_OnContact"
+   ]
+  }
  ],
  "reachability-flame-armor-contact": [
   "pass",
-  "Armor HP 1482 to 1335, player life 280 to 256."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Armor HP 1482 to 1335, player life 280 to 256 by ordinary play."
  ],
  "reachability-hresvelgr-collider-contact": [
   "pass",
-  "Hresvelgr HP and player life change."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Hresvelgr HP and player life change by ordinary play (hp 1019 to 1011, life 220 to 215). Not shown: Collider_IgnoreCallback (empty; only that it is called could be shown, per re-review 2).",
+  {
+   "notShown": [
+    "Collider_IgnoreCallback"
+   ]
+  }
  ],
  "reachability-item-shop-transactions": [
   "pass",
-  "Shop balance 5974, 5999, 5899."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5999 (item sale), 5899 (buy). The +25 sale is SceneItemValue_CalculateItem (condition-scaled half of the base value), so that function is shown. Not shown: Shop_BeginItemSpecialMove (sprite move, widget hide and sound; the sale completes the same way when the pair transition is stale).",
+  {
+   "notShown": [
+    "Shop_BeginItemSpecialMove"
+   ]
+  }
  ],
  "reachability-nidhoggr-cannon-contact": [
   "pass",
-  "Nidhoggr HP 6609 to 6318 with part HP."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Nidhoggr HP 6609 to 6318 with part HP by ordinary play."
  ],
  "reachability-pause-accessory-transactions": [
   "pass",
@@ -159,11 +186,18 @@
  ],
  "reachability-ratatosk-first-threshold": [
   "pass",
-  "Ratatosk HP 4040 to 2731, player life 410 to 61."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 2731, player life 410 to 61 by ordinary play."
  ],
  "reachability-ratatosk-sun-orb": [
   "pass",
-  "Ratatosk HP to 177."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 177 and player life 410 to 2 by ordinary play; the point selectors named in notes/port-reachability-sample_2026-12-01.md drive the retreat. Not shown: PlayerClone_OnPassiveColliderContact (empty), PlayerClone_OnBodyColliderContact (sets the clone hit fields and a palette timer; no clone state is sampled), Ratatosk_GetSelectedTargetIndex (gates the player transfer into a sun orb; no sample shows a transfer or the player position).",
+  {
+   "notShown": [
+    "PlayerClone_OnBodyColliderContact",
+    "PlayerClone_OnPassiveColliderContact",
+    "Ratatosk_GetSelectedTargetIndex"
+   ]
+  }
  ],
  "reachability-screamer-defeat": [
   "pass",
@@ -176,67 +210,73 @@
  ],
  "reachability-trinity-piledriver": [
   "pass",
-  "Story 86 to 87 and a scene change."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Story 86 to 87 and a scene change by ordinary play."
  ],
  "reachability-vorn-hidden-recovery": [
   "pass",
-  "Vorn HP 248 to 1 and back to 248; credits Vorn_UpdateHiddenRecovery."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Vorn HP 248 to 1 and back to 248 by ordinary play; the recovery is Vorn_UpdateHiddenRecovery."
  ],
  "reachability-weapon-shop-transactions": [
   "pass",
-  "Shop balance 5974 to 5854 through transactions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginExitConfirmation and Shop_TickResetConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way).",
+  {
+   "notShown": [
+    "Shop_BeginExitConfirmation",
+    "Shop_TickResetConfirmation"
+   ]
+  }
  ],
  "result-minigame-opening": [
   "pass",
-  "Staged Result Menu [1, 11, 42] against none without it. No newly credited functions."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedure 2123 gives Result Menu [1, 11, 42] against none in the control. No newly credited functions."
  ],
  "t77-erased-opening": [
   "pass",
-  "New game from erased EEPROM to story 2 and a new room."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. New game from erased EEPROM to story 2 and a new room by ordinary input."
  ],
  "_blobs": {
-  "axe-room-intro-transition": "40e908fc8364094bc51904f595dec1fa33b16b66",
+  "axe-room-intro-transition": "0bb043276bb5426346916e95205795c0219d18c8",
   "b35": "c80fc2e0b670fb958217d8074c7e70f2fa0f38c4",
-  "encoded-record-message-menu": "6855f02e565326d526e46c4927ab84bbc6baf3e3",
-  "lane9-bike-local": "46924b7acd8015aee545fa457066155146d97281",
+  "encoded-record-message-menu": "f57b1fd58e27e1535a2dae13199d79651f250856",
+  "lane9-bike-local": "7524ea7207f6243aa8eb866585e67129b185d1db",
   "lane9-clock-doll-full-moon": "a532d9ee42a9e412ae335aa75d75b4e11fd941ac",
   "lane9-clock-doll-monday": "f436c444b8700c633516baa3776b0d79bf22ac24",
   "lane9-clock-doll-other-moon": "db2c71e70f864df0f4e361e46ca7ea1198da0ab8",
   "lane9-clock-doll-sunday": "1b961df3d421ea3f9cacf91313430d3b8d0b65b0",
   "lane9-eeprom-save": "62a3a2b316b08e338ecd46561659a7de900d684e",
-  "lane9-first-boot-empty-slots": "0fe9e3e022dcb508982fcefc41914568164bc2ea",
-  "lane9-flame-shutter": "7ef3f3f583eb37117bc61bb9dae039a931609dae",
+  "lane9-first-boot-empty-slots": "d9525fd20b84b792a747b477306db38284d87ef8",
+  "lane9-flame-shutter": "df08761c23f93282b349ace22492841563c82e22",
   "lane9-gun-equipment-sort": "1f5e56b08991f91ad5e5cef72bee14fa32a98d0c",
-  "lane9-link-local": "365fe8b5cc8077b53f76872d123ac73adf9cfa66",
+  "lane9-link-local": "979675696122d9550799d875132867293a19d96b",
   "lane9-link-unlock-fresh-save": "0be238d8e0c17f688d8216a8161238806af35451",
   "lane9-link-unlock-input": "4d225fcf8db6144b16b985101bcd706ec2848d0b",
   "lane9-stop-return": "e12c735edc6b28dafa6d255b91c369f300b621d6",
-  "monster-book-bestiary": "ae0725c632240070ad400a840c973c72a4ce26a6",
+  "monster-book-bestiary": "b75abc0fcaedcd74279db10f08feb23c275b627e",
   "pilot-hresvelgr-central-root": "eb7d6d05a1ca1af26957eadae15231f54f134343",
   "pilot-nidhoggr-deck-second-phase": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
   "pilot-ratatosk-first-volley": "20666270b9878480b185ae543bbd6a53fab4c9fc",
   "pilot-ratatosk-orbit-counter": "c345ca797c1a85060a56a6e52a1485d25963a295",
   "pilot-sabata-return-to-sun": "bbefb6a63040da37885a6f51e2507cef7ea42373",
   "pilot-white-forest-bomber": "6696328278f1cffd267444ce5f4d07f555e1a7b3",
-  "reachability-accessory-shop-transactions": "7636a280b7bcf69f38b607b5b5265d8120e14058",
+  "reachability-accessory-shop-transactions": "34fbd6ed426eb7a783a01feb43d5e22163c9904a",
   "reachability-coffin-bike-fairy-tail": "7d710f5f90c8c857e78baba8b2935817b5ceeb11",
   "reachability-coffin-bike-mine": "4f536dd67203216a35559d77fbe2b499744aa323",
   "reachability-coffin-bike-sidewinder": "8defac3a20ae0030edc836af6965ce3230dcf9b9",
   "reachability-coffin-bike-spread": "f6fed3520b63c387cd3f53fc5dad5942028feb2f",
-  "reachability-dark-castle-purification-orb": "3e7344167b50eb03beaebce649db0becb241e5ca",
-  "reachability-flame-armor-contact": "fa715467ff6be8bfba081169faf1be8cf5787c9e",
-  "reachability-hresvelgr-collider-contact": "7578d9fa741d5d9fe95682a54e239f7f5b47bb0c",
-  "reachability-item-shop-transactions": "583c9ed8b299a480abcbb96cbcff2bd50a188d06",
-  "reachability-nidhoggr-cannon-contact": "692c7223c3d7a59bfd3b4551695b41fb474f4972",
+  "reachability-dark-castle-purification-orb": "96c68a025cd496f2a57e371b3cfd39161c3892a4",
+  "reachability-flame-armor-contact": "f0772ed6c380ce9cea694b6ecd2eb74d902d0209",
+  "reachability-hresvelgr-collider-contact": "d94e0f2f0802a79a9319947edf12fd44649297ee",
+  "reachability-item-shop-transactions": "17086bb8e61bd5fbd99767666d6fc68b201a1266",
+  "reachability-nidhoggr-cannon-contact": "db385434c38f148043d710a69858cebfe06a975a",
   "reachability-pause-accessory-transactions": "1e47345a4f4026e6f200c0e4a966136356520909",
-  "reachability-ratatosk-first-threshold": "0533ac09a2aca0f5e79eb832d771659e07aa9404",
-  "reachability-ratatosk-sun-orb": "f7d4ef7abe927f2f86cff3533a4aaed3da7f26d4",
+  "reachability-ratatosk-first-threshold": "c1d466193c407151d5c3e319bf7ae5310ad2a4b0",
+  "reachability-ratatosk-sun-orb": "a60135c03381e54a1837b9860dc2824ebba9489b",
   "reachability-screamer-defeat": "6925f92c8abe2731392ecccf76d61d4466bf463e",
-  "reachability-trinity-piledriver": "9c7b4117f142458566907b47f006c2a8afd8687b",
-  "reachability-vorn-hidden-recovery": "3ffcf19c39a0adce1e102c3b6107c27e5fc33363",
-  "reachability-weapon-shop-transactions": "78c55b24bbea4fbc7a0d6d621d661bbb6d683caf",
-  "result-minigame-opening": "61e9803fc28eba5d37195eb465817b9db1651d10",
-  "t77-erased-opening": "9e25fa2db36b81618438c8a7deb7ede53fe83d7b"
+  "reachability-trinity-piledriver": "5ea945bfaaf9accd5b09775dd0142f1e9a8f4257",
+  "reachability-vorn-hidden-recovery": "d5af82b90fe763b05e028f130500b1749ac872a4",
+  "reachability-weapon-shop-transactions": "dc0415f5ee85dd33441bccbf2e92e0e0e6694409",
+  "result-minigame-opening": "fef9e82901d51d6feb353de63f67aa671c76ebab",
+  "t77-erased-opening": "6c50f25b55e3c4f7be347962720371c975fe9f4e"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict."
 }
