@@ -525,7 +525,6 @@ addr,name,size,kind,confidence,source,notes
 0824F754,gHresvelgrUpdateTableInit,C,table,low,Hresvelgr_CopyUpdateTable.c,"Three words {12,6,4} copied (and discarded) by Hresvelgr_CopyUpdateTable"
 0824F760,gHresvelgrEffectPoolEntryTypes,10,table,high,HresvelgrEffectPool_UpdateEntry.c,"Four effect types {8,4,2,12} copied by HresvelgrEffectPool_UpdateEntry and indexed at random"
 0824F770,gHresvelgrMotionCounts,C,table,high,HresvelgrMotion_Create.c,"Initializer of struct MotionCounts {8,8,2} copied by HresvelgrMotion_Create"
-0824F77C,gHresvelgrFallingHandlers,,table,high,Hresvelgr_UpdateMovingProjectile.c,Initializer of struct HresvelgrFallingHandlers (three callbacks) copied by Hresvelgr_UpdateMovingProjectile
 0824F798,gActorEffectFadeFrames,C,table,high,ActorEffect_UpdateFadeFrame.c,"Initializer of struct FadeFrames {7,6,8} copied by ActorEffect_UpdateFadeFrame"
 0824F7A4,gSceneryStateSongs,3C,table,high,scenery.c,"Fifteen u32 song ids indexed by scenery object state, copied by memcpy"
 0824F7E0,gDungeonSceneryScriptCallbacks,,table,high,scenery.c,Initializer of struct SceneScriptCallbacks (two callbacks) copied by DungeonScenery_Update
