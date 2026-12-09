@@ -1,0 +1,35 @@
+function	kind	the compiler decision that blocks it	what was tried
+BatFlockBat_Wander	grouping-loop	global-alloc priority: the table pseudo (REG_EQUIV, halved) must outrank the hoisted 1023 mask (needs 8 refs, plain C gives 4-6); the loop weighting the four empty loops supply	plain local; gRandomTable direct; offset local; PARTICLE_RANDOM_DRAW / READ_SAMPLE macros in the arms (6-7 refs; all three through READ_SAMPLE gets the allocation but turns the u8 <= 127 test into a sign test); *(const u8 *)&table[i]; third draw through table (keeps table in r5)
+BatFlockBats_StartActorChase	local-union	loop.c hoists a plain gRandomTable load out of the loop; the ROM reloads the table inside the loop but keeps &gRandomIndex and 1023 hoisted	plain table local in the body; randomValue() twice; gRandomTable[gRandomIndex] written out
+BatFlockBats_StartConvergence	local-union	same in-loop table load as StartActorChase; plain forms shift every callee-saved register (sb/sl/r8 assignment)	table local in the body; randomValue()
+LinkedEffect_SetVariant	local-union	the sine table must be loaded once per pass and not hoisted (the ROM reuses its register for the 15 mask); a plain local is hoisted by loop.c, a plain array access is loaded twice (cse does not cross the scale branch)	plain indexed velocity (ADDRESSOF puts it in registers); pointer to velocity; sine local in the body
+RadialBurstEffect_StartBurst	local-union	reload: the ROM keeps the table in r3 for both draws and reloads 1023; plain C keeps 1023 and rematerializes the table (spill rotation)	NextRandom twice; table local + explicit draws; ParticleRandom_ReadDirectSample(table)
+SpiralBurst_InitParticles	local-union	the table copy (r5 then r6) and every callee-saved register shift with a plain table local	table local + ParticleRandom_ReadDirectSample, indexed particles with a motion pointer
+FlickerParticle_StartSecondaryBurst	local-union	loop.c hoist choice: the ROM has 1023, sine and table in sl/sb/r8 with 255 in the loop; plain forms hoist 255 and leave the table to be rematerialized	indexed particles (lines up apart from hoists); NextRandom(table, 1023); explicit draws; file inline without the mask; sine local (worse)
+HealthRestoreEffect_Init	const-local	the zero kept in r5 for effect->timer is set between the y and depth lines of the projection; with the plain inline cse finds it at the x line, 6 insns later	DamageNumber_ProjectPosition + literal 0 (only that insn moves); result variable
+RisingActor_AdvanceHeight	local-union	the zero gets r4 in the ROM; a plain literal is a local-alloc pseudo and takes r0 (everything else matches, including the shared volley/collider address)	plain fields; result variable returned
+SceneParticleBurst_Update	addr-deref	gcse shares &pool->used between the early test and the loop; the ROM recomputes it in the loop	plain test; early return
+ImpactFragmentGroup_SpawnRadial	proved-zero	not attempted beyond reading (large function, 40 compiles in pass 1)	-
+SabataFrost_Initialize	const-local	the hoisted 1 must be set before the pointer setup and the loop's zero must reach the stores after the loop; plain literals put the 1 after the preheader and rematerialize the zero	natural rewrite (far); keep pointers, literal 0/1 (3 insns off)
+EnemyAttackParticle_UpdatePool	local-union	not attempted (190 compiles in pass 1)	-
+SparkParticle_Spawn	local-union	not attempted	-
+ProjectileTask_BeginImpactAnimation	const-local	plain p->flags |= K loads the field before the constant; the ROM sets the constant first (the order an inline parameter or a bitfield store gives); a helper argument is barred	plain |=; flags = K | flags; pointer to flags; bitfield view (constant first but byte access)
+ProjectileTask_OnAlternateTimedAnimation	const-local	same flag-order decision as BeginImpactAnimation	same
+ProjectileTask_OnDefaultTimedAnimation	const-local	same flag-order decision	same
+ProjectileTask_UpdateExpandingImpact	const-local	same flag-order decision (two sites)	same
+ProjectileTask_UpdateTimedSprite	const-local	same flag-order decision	same
+Projectile_UpdateSecondaryExpiry	const-local	same flag-order decision	same
+Projectile_UpdateTimedRemoval	const-local	same flag-order decision	same
+TimedEffect_UpdateHoming	const-local	same flag-order decision at four sites; the local-union not attempted	plain |= at the sites (by the sibling result)
+Projectile_UpdateResetDelay	const-local	same flag-order decision	plain |=
+ProjectilePool_SteerTowardTarget	const-local	same flag-order decision	plain |=
+SpriteProjectile_Create	local-union	global-alloc: the constant 1 (REG_EQUIV, halved priority) takes r4 before the random origin; the union shares one pseudo between the sequence pointer and 1, which gives r5	literal 1 and &p->sequence; sequenceState pointer local
+SceneEffectRing_Update	const-local	the zero for every later store is created between the y and depth lines of the projection (as in HealthRestoreEffect_Init); literals rematerialize it	literal zeros
+SceneEffect_InitializeEmitterOptions	const-local	the zero is hoisted by loop.c and lands after the pointer setup; the ROM sets it before	indexed loops (separate givs); pointer-walk loops (2 insns off)
+SpriteNotice_Create	const-local	the zero for arguments 3 and 5 is set before the first argument in the ROM; plain literals evaluate it after the first two arguments	literal arguments (1 insn off)
+SceneTransition_BeginFirstScroll	const-local	the zero must be computed with x and y before the first store (the ROM copies the array pointer after it)	literal zeros and a counter i (1 insn off); vector-set inline helper (pointer copy missing)
+SceneTransition_BeginOffsetMove	const-local	same as BeginFirstScroll	literal zeros (1 insn off); s16 initializers; vector-set inline in three spellings
+SceneTransition_BeginVectorTween	const-local	same as BeginFirstScroll	literal zeros (1 insn off)
+Presentation_InitializeBackground	const-local	the 1 for Bg_SetupLayers is held in r6 from before the gDispCntShadow update; literals load it at the call	natural rewrite with literals (far; the ids are also preloaded)
+Presentation_UpdateDropShakeBlink	local-union	the destination pointer needs r3: the union pseudo also holds the blink mask, whose conflicts rule out r2; a plain pointer local takes r2	plain field stores (address folded from x's); pointer local + literal mask (r2 instead of r3, 6 insns)
+SpriteParticle_AllocateSlot	const-local	the hoisted 1 is placed after the pointer setup; the ROM sets it first	indexed; pointer walk; for/continue; keep pointers with literal 1 (5 insns off)
