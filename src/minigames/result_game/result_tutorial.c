@@ -675,15 +675,38 @@ void ResultTutorial_Open(struct ResultMenu *tutorial)
     }
 }
 
-extern struct ResultTutorialStep gResultTutorialSteps[];
+static const struct ResultTutorialStep sResultTutorialSteps[] = {
+    {-1, 1, 0, NULL},
+    {1, 1, 0, NULL},
+    {2, 1, 1, ResultTutorial_SlideMarkerIn},
+    {-1, 0, 0, ResultTutorial_BlinkPlayer},
+    {3, 1, 1, ResultTutorial_BlinkTarget},
+    {4, 1, 1, ResultTutorial_DemonstrateMovement},
+    {5, 1, 1, ResultTutorial_RaiseMarker},
+    {6, 1, 1, ResultTutorial_LowerMarker},
+    {7, 1, 1, ResultTutorial_DemonstrateTracking},
+    {8, 1, 1, ResultTutorial_SlideMarkerOut},
+    {9, 1, 1, ResultTutorial_InitializePressDemo},
+    {-1, 0, 0, ResultTutorial_BlinkPressMarker},
+    {10, 1, 1, ResultTutorial_DemonstrateLatePress},
+    {-1, 0, 0, ResultTutorial_DemonstrateEarlyPress},
+    {11, 1, 1, ResultTutorial_BlinkScore},
+    {12, 1, 1, ResultTutorial_DemonstrateAccuratePress},
+    {-1, 0, 0, ResultTutorial_DemonstrateAccuratePress},
+    {-1, 0, 0, ResultTutorial_DemonstrateAccuratePress},
+    {13, 1, 1, ResultTutorial_BlinkTimer},
+    {14, 1, 0, NULL},
+    {15, 1, 1, ResultTutorial_BlinkLevel},
+    {16, 1, 1, ResultTutorial_AnimateLevel},
+    {-1, 0, 0, ResultTutorial_Close}};
 
 void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
 {
     int index = tutorial->step >> 2;
     switch (tutorial->step & 3) {
         case 0:
-            if (gResultTutorialSteps[index].prompt >= 0) {
-                tutorial->prompt = gResultTutorialSteps[index].prompt;
+            if (sResultTutorialSteps[index].prompt >= 0) {
+                tutorial->prompt = sResultTutorialSteps[index].prompt;
                 if (ResultTutorial_ShowPrompt(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
@@ -693,7 +716,7 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 1:
-            if (gResultTutorialSteps[index].wait) {
+            if (sResultTutorialSteps[index].wait) {
                 if (gPadState[1] & 1) {
                     ++tutorial->step;
                     Sound_PlaySong(0x107);
@@ -703,7 +726,7 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 2:
-            if (gResultTutorialSteps[index].hide) {
+            if (sResultTutorialSteps[index].hide) {
                 if (ResultTutorial_HidePrompt(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
@@ -713,8 +736,8 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             ++tutorial->step;
             tutorial->phase = 0;
         case 3:
-            if (gResultTutorialSteps[index].run) {
-                if (gResultTutorialSteps[index].run(tutorial)) {
+            if (sResultTutorialSteps[index].run) {
+                if (sResultTutorialSteps[index].run(tutorial)) {
                     ++tutorial->step;
                     tutorial->phase = 0;
                     Sound_StopSong(0x3ed);

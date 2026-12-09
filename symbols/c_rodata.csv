@@ -408,3 +408,4 @@ start,end,unit
 08605EE0,08605F30,src/monsters/spider.c
 08605F34,08605F50,src/monsters/spider.c
 08613CF4,08613D80,src/ui/title/tutorial_otenko.c
+0824DBC0,0824DC78,src/minigames/result_game/result_tutorial.c
