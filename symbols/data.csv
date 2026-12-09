@@ -136,9 +136,6 @@ addr,name,size,kind,confidence,source,notes
 08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
 08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
 08611D44,gHresvelgrHealthyBehaviors,18,table,medium,Hresvelgr_SelectNextBehavior,Six u32 behaviors cycled at or above half health (phase 0) by Hresvelgr_SelectNextBehavior
-08611D5C,gHresvelgrWoundedBehaviors,20,table,medium,Hresvelgr_SelectNextBehavior,Eight u32 behaviors cycled below half health (phase 1) by Hresvelgr_SelectNextBehavior
-08611D7C,gHresvelgrHealthyContactBehaviors,10,table,medium,Hresvelgr_SelectNextBehavior,"Four u32 behaviors run once after contact at or above half health (phase 2), then back to the healthy cycle"
-08611D8C,gHresvelgrWoundedContactBehaviors,20,table,medium,Hresvelgr_SelectNextBehavior,"Eight u32 behaviors run once after contact below half health (phase 3), then back to the wounded cycle"
 08611DDC,gHresvelgrSecondaryBehaviorHandlers,18,table,low,Hresvelgr_UpdateSecondaryBehavior,Hresvelgr callbacks indexed by behavior (secondary)
 08611DF4,gHresvelgrTriggerBehaviorHandlers,10,table,low,Hresvelgr_UpdateTriggerBehavior,Hresvelgr callbacks indexed by actionPhase (trigger)
 08611E04,gHresvelgrActiveModeHandlers,4,table,low,Hresvelgr_UpdateActiveMode,Hresvelgr callbacks indexed by actionIndex (active)
