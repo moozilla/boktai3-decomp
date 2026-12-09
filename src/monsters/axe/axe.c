@@ -1140,11 +1140,17 @@ void SceneActorControl_UpdatePausePhase(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gAxeActionHandlers[];
+static void *sAxeActionHandlers[] = {
+    SceneActorControl_UpdatePausePhase,
+    SceneActorControl_ApplyDampedMotion,
+    Axe_UpdatePursuit,
+    Axe_UpdateHealthPacedMotion,
+    Axe_UpdateCollapsePhase,
+};
 
 void Axe_InitMotionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gAxeActionHandlers;
+    actor->base.callbacks284 = sAxeActionHandlers;
 }
 
 void SceneActorControl_UpdateHoverHeight(struct ChaseActor *actor)
@@ -3178,11 +3184,23 @@ void Axe_FollowAcceleratingRoute(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gAxeBehaviorHandlers[];
+static void *sAxeBehaviorHandlers[] = {
+    Axe_UpdateFadeOutPhase,
+    ActorGroup_ResetActivePhase,
+    ActorGroup_BeginMotionPhase,
+    Axe_UpdateRecoverTimer,
+    SceneActorControl_UpdateControl35Phase,
+    Axe_UpdateRecoverTimer2,
+    ActorGroup_BeginExtendedMotion,
+    SceneActorControl_EndExtendedPhase,
+    SceneActorControl_UpdateControl2APhase,
+    Axe_FollowDeceleratingRoute,
+    Axe_FollowAcceleratingRoute,
+};
 
 void Axe_InitActionCallbacks(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gAxeBehaviorHandlers;
+    actor->base.behaviorCallbacks = sAxeBehaviorHandlers;
 }
 
 void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame);
@@ -3264,11 +3282,14 @@ void Axe_UpdateRouteDestinationPhase(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gAxeAltBehaviorHandlers[];
+static void *sAxeAltBehaviorHandlers[] = {
+    Axe_UpdatePlayerDestinationPhase,
+    Axe_UpdateRouteDestinationPhase,
+};
 
 void Axe_InitEventCallbacks(struct ChaseActor *p)
 {
-    p->base.alternateBehaviorCallbacks = gAxeAltBehaviorHandlers;
+    p->base.alternateBehaviorCallbacks = sAxeAltBehaviorHandlers;
 }
 
 s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)

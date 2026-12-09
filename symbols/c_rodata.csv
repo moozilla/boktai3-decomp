@@ -417,3 +417,5 @@ start,end,unit
 08605F94,08605F9C,src/monsters/vorn/vorn_find.c
 08605F9C,08606004,src/monsters/vorn/vorn_think.c
 08606010,08606058,src/monsters/vorn/vorn_common.c
+08606444,08606458,src/monsters/axe/axe.c
+08606468,0860649C,src/monsters/axe/axe.c
