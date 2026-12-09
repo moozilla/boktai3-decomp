@@ -354,7 +354,14 @@ void VanargandProjectile_UpdateExpiry(void *owner, struct VanargandProjectile *e
         effect->timer++;
 }
 
-extern void *gVanargandProjectileStateHandlers[];
+static struct VanargandProjectileProperties sVanargandProjectileProperties[] = {
+    {1, 2}, {2, 1}, {2097156, 8}, {4194312, 4}, {524304, 32}, {32800, 16}};
+static void *sVanargandProjectileStateHandlers[] = {
+    VanargandProjectile_UpdateHomingFlight,
+    VanargandProjectile_UpdateApproachLaunch,
+    VanargandProjectile_UpdateRadialExpiry,
+    VanargandProjectile_UpdateExpiry,
+};
 
 void sub_08249244(void *, void *, s32, void *);
 
@@ -366,7 +373,7 @@ s32 VanargandProjectilePool_Update(struct VanargandProjectilePool *pool)
         slot = pool->slots;
         for (i = 0; i <= 7; i++, slot++) {
             if (pool->activeMask & (1 << i))
-                sub_08249244(pool, slot, i, gVanargandProjectileStateHandlers[slot->state]);
+                sub_08249244(pool, slot, i, sVanargandProjectileStateHandlers[slot->state]);
         }
     }
     return 0;
@@ -411,8 +418,6 @@ void *VanargandProjectilePool_Create(s32 attack)
     }
     return pool;
 }
-
-extern const struct VanargandProjectileProperties gVanargandProjectileProperties[];
 
 s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
                                struct ContactPosition *position, struct ContactPosition *target,
@@ -464,10 +469,10 @@ initializeSprite:
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    property = gVanargandProjectileProperties[projectile->type].reaction;
+    property = sVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    Collider_SetBodyProperties(body, 0, gVanargandProjectileProperties[projectile->type].reaction,
-                               gVanargandProjectileProperties[projectile->type].damageScale);
+    Collider_SetBodyProperties(body, 0, sVanargandProjectileProperties[projectile->type].reaction,
+                               sVanargandProjectileProperties[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
     return 0;
 }
@@ -526,10 +531,10 @@ initialize_trail: {
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    property = gVanargandProjectileProperties[projectile->type].reaction;
+    property = sVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    Collider_SetBodyProperties(body, 0, gVanargandProjectileProperties[projectile->type].reaction,
-                               gVanargandProjectileProperties[projectile->type].damageScale);
+    Collider_SetBodyProperties(body, 0, sVanargandProjectileProperties[projectile->type].reaction,
+                               sVanargandProjectileProperties[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
     return 0;
 }

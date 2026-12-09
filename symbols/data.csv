@@ -141,8 +141,6 @@ addr,name,size,kind,confidence,source,notes
 08611E08,gHresvelgrSecondaryModeHandlers,4,table,low,Hresvelgr_UpdateSecondaryMode,Hresvelgr callbacks indexed by actionIndex (secondary)
 08611E1C,gHresvelgrReactionHandlers,9C,table,low,Hresvelgr_ApplyRequestedAction,Hresvelgr reaction callbacks indexed by the requested animation
 086120A0,gPairedSceneHalfStateCallbacks,74,table,low,Vanargand_UpdatePartFadeOut,Vanargand part (paired scene half) callbacks indexed by state
-08612114,gVanargandProjectileProperties,30,table,low,VanargandProjectile_Create,Collider reaction and damage scale per projectile type
-08612144,gVanargandProjectileStateHandlers,10,table,low,VanargandProjectilePool_Update,Vanargand projectile callbacks indexed by state
 08612154,gSolarRootFlashPalettes,8,table,low,SolarRoot_UpdateManager,"Palette bank index per solar root flash step (0xD6, 0x192)"
 08612160,gTimeResultStateHandlers,2C,table,low,Actor_DispatchPrimaryState,Time result actor callbacks indexed by state
 0861218C,gStoryCharacterStateEntries,38,table,low,StoryCharacter_EnterPendingState,Story character state entry callbacks indexed by nextState
