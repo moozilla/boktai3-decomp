@@ -4,12 +4,3 @@ index,callback,name
 2,08008C85,LightFixture_Idle
 3,08008CF1,LightFixture_React
 4,08008D65,LightFixture_Activate
-5,08009735,InteractionPrompt_CheckApproach
-6,080097E1,InteractionPrompt_CheckInput
-7,080098CD,InteractionPrompt_CheckRemaining
-8,08009F55,StrikeTrap_UpdateIdleAnimationPaused
-9,0800A16D,StrikeTrap_UpdateHitDelayAnimation
-10,0800A199,StrikeTrap_UpdateHitAnimation
-11,08009F71,StrikeTrap_UpdateIdleAnimation
-12,0800A16D,StrikeTrap_UpdateHitDelayAnimation
-13,0800A199,StrikeTrap_UpdateHitAnimation

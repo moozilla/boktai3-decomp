@@ -490,7 +490,6 @@ addr,name,size,kind,confidence,source,notes
 086049CE,gLightFixtureKeyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
 086049DA,gLightFixturePaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
 086049E0,gLightFixtureStateCallbacks,,table,high,light_fixtures.c,Callbacks indexed by light fixture state
-086049F4,gInteractionPromptStateCallbacks,,table,high,interaction_prompts.c,Callbacks indexed by interaction prompt state
 08604A00,gStrikeTrapStateCallbacks,,table,high,strike_traps.c,Callbacks [paused][mode] for strike traps
 08604A18,gHomingEffectSpawnAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] spawn sequence ids
 08604A30,gHomingEffectImpactAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] impact sequence ids

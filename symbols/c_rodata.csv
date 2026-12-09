@@ -215,3 +215,4 @@ start,end,unit
 0824FE5C,0824FE7C,src/monsters/axe_armor/AxeArmor_InitializeFromScript.c
 0824FEB4,0824FF98,src/ui/books/collection/CollectionMenu_InitGraphics.c
 0824FF98,0824FFA8,src/ui/books/forging_book/ForgingBook_Update.c
+086049F4,08604A00,src/objects/interaction_prompts.c
