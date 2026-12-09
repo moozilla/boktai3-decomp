@@ -139,10 +139,6 @@ struct ArmorAnimationRequest {
     u8 flag;
     u8 mode;
 };
-extern const struct ArmorAnimationRequest gActorControllerResetMotionAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerAttackAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerMovingAttackAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerFadeTransitionAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerFadeTransitionFollowAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerSoundedTransitionAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerSoundedTransitionFollowAnimations[4];
@@ -152,7 +148,4 @@ extern const struct ArmorAnimationRequest gActorControllerLayeredTransitionFollo
 extern const struct ArmorAnimationRequest gDirectionalActorSequenceAnimations[4];
 extern const struct ArmorAnimationRequest gArmorDefeatAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerArmorTransitionAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerHeavyAttackAnimation;
-extern const struct ArmorAnimationRequest gActorControllerHeavyAttackFollowAnimation;
-extern const struct ArmorAnimationRequest gActorControllerFixedTransitionAnimation;
 #endif

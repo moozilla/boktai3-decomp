@@ -422,3 +422,5 @@ start,end,unit
 08606164,086061B8,src/monsters/mummy/mummy_entry.c
 086061C4,086061E4,src/monsters/mummy/mummy_entry.c
 08606078,08606098,src/monsters/skeleton/skeleton_main.c
+0824EBE4,0824ED4C,src/monsters/armor/actor_controller_transitions.c
+0824ED54,0824ED68,src/monsters/armor/actor_controller_transitions.c
