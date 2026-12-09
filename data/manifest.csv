@@ -40,7 +40,6 @@ callbacks_0824F0CC,0824F0CC,0824F10C,callback_array,data/code_callbacks/0824F0CC
 callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
 callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
 callbacks_0824FFA8,0824FFA8,0824FFDC,callback_array,data/code_callbacks/0824FFA8_interrupts_video.csv,"Thumb callback table (13 entries) read by interrupts_video"
-callbacks_0860499C,0860499C,086049AC,callback_array,data/code_callbacks/0860499C_palette_controller.csv,"Thumb callback table (4 entries) read by palette_controller"
 callbacks_086049B4,086049B4,086049C8,callback_array,data/code_callbacks/086049B4_puzzle_blocks.csv,"Thumb callback table (5 entries) read by puzzle_blocks"
 callbacks_086049E0,086049E0,08604A18,callback_array,data/code_callbacks/086049E0_light_fixtures.csv,"Thumb callback table (14 entries) read by light_fixtures, interaction_prompts, strike_traps"
 callbacks_08604A54,08604A54,08604A60,callback_array,data/code_callbacks/08604A54_homing_effect.csv,"Thumb callback table (3 entries) read by homing_effect"
