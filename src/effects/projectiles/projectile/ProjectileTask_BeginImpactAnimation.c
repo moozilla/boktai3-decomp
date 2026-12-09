@@ -1,4 +1,5 @@
 #include "effects/projectiles/projectile_task.h"
+#include "engine/word_flags.h"
 void ProjectileTask_OnDefaultDirectionalAnimation(void *);
 void ProjectileTask_OnType7DirectionalAnimation(void *);
 void ProjectileTask_OnType8DirectionalAnimation(void *);
@@ -61,9 +62,6 @@ s32 ProjectileTask_BeginImpactAnimation(struct Task4E01Projectile *p)
         default:
             break;
     }
-    {
-        u8 one = 1;
-        p->flags |= one;
-    }
+    WordFlags_Set(1, &p->flags);
     return 0;
 }
