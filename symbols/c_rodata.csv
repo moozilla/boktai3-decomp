@@ -294,3 +294,4 @@ start,end,unit
 08611D5C,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
 08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
 08611E0C,08611E10,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c
+08611E10,08611E1C,src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c

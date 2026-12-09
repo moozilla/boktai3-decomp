@@ -139,7 +139,6 @@ addr,name,size,kind,confidence,source,notes
 08611DF4,gHresvelgrTriggerBehaviorHandlers,10,table,low,Hresvelgr_UpdateTriggerBehavior,Hresvelgr callbacks indexed by actionPhase (trigger)
 08611E04,gHresvelgrActiveModeHandlers,4,table,low,Hresvelgr_UpdateActiveMode,Hresvelgr callbacks indexed by actionIndex (active)
 08611E08,gHresvelgrSecondaryModeHandlers,4,table,low,Hresvelgr_UpdateSecondaryMode,Hresvelgr callbacks indexed by actionIndex (secondary)
-08611E10,gHresvelgrBehaviorModeHandlers,C,table,low,Hresvelgr_UpdateBehaviorMode,Hresvelgr callbacks indexed by actionMode
 08611E1C,gHresvelgrReactionHandlers,9C,table,low,Hresvelgr_ApplyRequestedAction,Hresvelgr reaction callbacks indexed by the requested animation
 08611F48,gVanargandPrimaryStateHandlers,2C,table,low,Vanargand_DispatchPrimaryState,Vanargand callbacks indexed by actionPhase (primary)
 08611FE8,gVanargandSecondaryPhaseHandlers,1C,table,low,Vanargand_RunSecondaryPhaseCallback,Vanargand secondary phase callbacks indexed by actionPhase
