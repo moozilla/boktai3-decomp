@@ -136,9 +136,6 @@ addr,name,size,kind,confidence,source,notes
 086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
 086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
 086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
-08606204,gDogAltBehaviorHandlers,8,table,low,Dog_SetPrimaryBehaviorPreset,Dog alternate behavior callback table
-0860620C,gDogBehaviorHandlers,8,table,low,Dog_SetSecondaryBehaviorPreset,Dog behavior callback table
-08606214,gDogActionHandlers,50,table,low,Dog_SetControlPreset,Dog action callback table
 08606264,gMimicActionHandlers,48,table,low,Mimic_InitBehaviorTable,Mimic action callback table
 086062AC,gMimicAltBehaviorHandlers,4,table,low,Mimic_InitActionTable,Mimic alternate behavior callback table
 086062B0,gOctopusCaptureOffsets,50,table,low,Octopus_UpdateCaptureAttack,Captured target offset per flip and animation index
@@ -355,7 +352,6 @@ addr,name,size,kind,confidence,source,notes
 0824E224,gSourceFileVonthkC,C,table,high,vorn_main.c,"""vonthk.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
 0824E230,gSourceFileVoncomC,20,table,high,vorn_main.c,"""voncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
 0824E250,gSourceFileSkeletoncomC,24,table,high,skeleton_main.c,"""skeletoncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
-0824E2A8,gSourceFileDogcomC,70,table,high,dog.c,"""dogcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E318,gSourceFileAxcomC,38C,table,high,axe.c,"""axcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; more header names follow"
 0824E6A4,gSceneCombatActorBouncingParticleFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the loose bouncing particle (plus facing direction)
 0824E6B4,gActorMarkerFacingSpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the facing marker sprite (plus facing direction)

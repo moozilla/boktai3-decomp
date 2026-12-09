@@ -176,3 +176,5 @@ start,end,unit
 0824E20C,0824E218,src/monsters/vorn/vorn.c
 0824E274,0824E2A8,src/monsters/golem/golem_main.c
 08606130,08606134,src/monsters/golem/golem_main.c
+0824E2A8,0824E318,src/monsters/dog.c
+08606204,08606264,src/monsters/dog.c
