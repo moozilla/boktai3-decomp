@@ -1546,7 +1546,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 
 static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 {

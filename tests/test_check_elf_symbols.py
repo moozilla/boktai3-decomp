@@ -24,6 +24,11 @@ class ElfSymbolsTests(unittest.TestCase):
                 "08000200,Actor_Create,thumb\n"
                 "08000300,ArmRoutine,arm\n"
             )
+            (root / "symbols/data.csv").write_text(
+                "addr,name,size,kind,confidence,source,notes\n"
+                "02000000,gStaleName,4,,,,\n"
+                "08600000,gNewTable,8,,,,\n"
+            )
             elf_table = (
                 "  1: 08000101 32 FUNC GLOBAL DEFAULT 1 Actor_Create\n"
                 "  2: 08000301 16 FUNC GLOBAL DEFAULT 1 ArmRoutine\n"
@@ -37,4 +42,6 @@ class ElfSymbolsTests(unittest.TestCase):
                     "ArmRoutine": (0x08000300, "FUNC"),
                     "gCurrentActor": (0x02000000, "OBJECT"),
                     "Overlay_Create": (0x08000101, "FUNC"),
+                    "gStaleName": (0x02000000, "NOTYPE"),
+                    "gNewTable": (0x08600000, "NOTYPE"),
                 })

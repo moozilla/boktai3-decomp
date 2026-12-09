@@ -4,7 +4,7 @@ s32 ScenePool_SelectStateAtPositionLimit(struct ScenePoolEntry *);
 s32 ScenePool_ResumeAfterIdle(void *, struct ScenePoolEntry *);
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *,
                                 const struct ScenePoolSpeedBounds *);
-extern const struct ScenePoolSpeedBounds gScenePoolSpeedBoundsSlow[];
+extern struct ScenePoolSpeedBounds gScenePoolSpeedBoundsSlow[];
 s32 ScenePool_StateTrackAdaptive(void *manager, struct ScenePoolActor *actor,
                                  struct ScenePoolEntry *entry)
 {

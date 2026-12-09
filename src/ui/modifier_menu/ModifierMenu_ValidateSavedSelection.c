@@ -10,7 +10,7 @@ s32 ModifierMenu_ClampSourceId(u32, s32);
 s32 StateFlags_GetCategoryBit(s32, s32);
 s32 GameFlag_FindFirstSetIndex(s32, s32);
 s32 ScriptRecord_FindByteModifier(struct ModifierCapacityInfo *, s32);
-extern const u8 gModifierMenuCategoryCounts[];
+extern u8 gModifierMenuCategoryCounts[];
 void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
 {
     struct ModifierCapacityInfo info;
@@ -54,3 +54,6 @@ void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
     if (!StateFlags_GetCategoryBit(5, gGameState->unk81A))
         gGameState->unk81A = GameFlag_FindFirstSetIndex(5, gModifierMenuCategoryCounts[2] * 6);
 }
+
+/* Number of categories in each menu mode (.data). */
+u8 gModifierMenuCategoryCounts[] = {4, 4, 2, 0};

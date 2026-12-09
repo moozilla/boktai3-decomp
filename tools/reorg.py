@@ -336,6 +336,16 @@ def header_destination(old, recorded, folders, owners, rules):
     raise ValueError(f"{old}: {reason}; add a placement in {HEADER_DIRS}")
 
 
+def data_only_units():
+    """Units symbols/c_rodata.csv lists: a unit there may define data and no function."""
+    path = ROOT / "symbols" / "c_rodata.csv"
+    if not path.exists():
+        return set()
+    rows = (line.split(",") for line in path.read_text().splitlines()
+            if line and not line.startswith("#") and not line.startswith("start,"))
+    return {row[2].strip() for row in rows if len(row) >= 3}
+
+
 def plan_files(recorded, rename, manifest):
     names = symbol_names(ROOT)
     plans = {record.start: record.planned_basename for record in source_placements(ROOT)
@@ -347,9 +357,15 @@ def plan_files(recorded, rename, manifest):
             raise ValueError(f"{old}: placement aliases have conflicting capitalization")
     moves = {}
     owners = defaultdict(set)
+    data_only = data_only_units()
     for path in source_paths(ROOT):
         old = path.relative_to(ROOT)
         addresses = manifest.by_file.get(old.as_posix(), ())
+        if not addresses and old.as_posix() in data_only:
+            # A data-only unit (symbols/c_rodata.csv) has no function to place it by; it stays.
+            moves[old] = old
+            owners[old.stem].add(Path("include", *old.parent.parts[1:3]))
+            continue
         if not addresses:
             raise ValueError(f"{old}: no external function with a known ROM address")
         first = min(addresses)

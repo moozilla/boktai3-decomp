@@ -1,6 +1,6 @@
 #include "scene/actor/modifier_list.h"
 #include "engine/input.h"
-extern const u8 gModifierMenuCategoryCounts[];
+extern u8 gModifierMenuCategoryCounts[];
 void Sound_PlaySong(u32);
 u32 StateFlags_GetCategoryBit(s32, s32);
 s32 Input_UpdateKeyRepeat(u32, u8 *, u32, s32, s32);

@@ -1,9 +1,15 @@
 // node --test tools/pilot/room.test.mjs  (needs build/assets/stages.json and the ROM's GCL)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { root } from '../autopilot/lib/rom.mjs';
 import { roomInfo, latchSwitches, trapCells } from './room.mjs';
 
-test('3141: the weight switch latches its shutter on a tap', () => {
+// A fresh worktree has no extracted assets; skip rather than fail there.
+const skip = !['baserom.gba', 'build/assets/stages.json'].every(f => fs.existsSync(path.join(root, f)));
+
+test('3141: the weight switch latches its shutter on a tap', { skip }, () => {
   const r = roomInfo(3141, 48);
   assert.equal(r.next.value, 49);
   assert.equal(r.next.scene, 3148);
@@ -19,18 +25,18 @@ test('3141: the weight switch latches its shutter on a tap', () => {
   assert.ok(r.story_values.some(v => v.sets === 48));
 });
 
-test('3043: two switches that must be pressed together', () => {
+test('3043: two switches that must be pressed together', { skip }, () => {
   const r = roomInfo(3043, 42);
   assert.equal(r.switches.length, 2);
   assert.ok(r.switches.every(s => s.together && !s.latch));
 });
 
-test('3141 after story 49: the shutter is placed open', () => {
+test('3141 after story 49: the shutter is placed open', { skip }, () => {
   const r = roomInfo(3141, 49);
   assert.equal(r.shutters.find(s => s.active).placed, 'open');
 });
 
-test('3199: every switch press drops a falling object on its own square', () => {
+test('3199: every switch press drops a falling object on its own square', { skip }, () => {
   const r = roomInfo(3199, 52);
   assert.equal(r.switches.length, 6);
   for (const s of r.switches) {

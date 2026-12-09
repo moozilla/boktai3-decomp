@@ -48,7 +48,6 @@ start,end,unit
 086056D0,086056D8,src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c
 08610E24,08610E2C,src/player/cutscene/player_script_stats.c
 0824DEA4,0824DEAC,src/objects/pile_driver/PileDriver_TickHandlePosition.c
-0824F73C,0824F744,src/bosses/hresvelgr/Hresvelgr_UpdateRandomBurstPhase.c
 0824F150,0824F158,src/monsters/armor/Armor_InitPartDescent.c
 0824F2E4,0824F60C,src/bosses/nidhoggr/large_scene_animation_controller.c
 0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
@@ -60,7 +59,6 @@ start,end,unit
 0824E8F8,0824E90C,src/monsters/armor/actor_palette.c
 0824E90C,0824E920,src/monsters/armor/actor_palette.c
 0824EB60,0824EB74,src/monsters/armor/armor_motion.c
-0824ED4C,0824ED54,src/monsters/armor/actor_controller_transitions.c
 0824F004,0824F014,src/monsters/armor/armor_actions.c
 0824FA00,0824FA18,src/ui/results/time_result.c
 0824FC50,0824FC5D,src/ui/books/monster_book/PaletteTransition_LoadSource.c
@@ -167,7 +165,7 @@ start,end,unit
 08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c
 0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
-0824DEC0,0824DEE0,src/ui/hud/hud_tilemaps.c
+0824DEB8,0824DEE0,src/ui/hud/hud_tilemaps.c
 0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
 0824E20C,0824E218,src/monsters/vorn/vorn.c
 0824E274,0824E2A8,src/monsters/golem/golem_main.c
@@ -190,7 +188,6 @@ start,end,unit
 0824F29C,0824F2AC,src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c
 0824F2BC,0824F2CC,src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c
 0824F700,0824F724,src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c
-0824F744,0824F74C,src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c
 0824F754,0824F760,src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c
 0824F760,0824F770,src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c
 0824F770,0824F77C,src/bosses/hresvelgr/HresvelgrMotion_Create.c
@@ -418,8 +415,7 @@ start,end,unit
 08606164,086061B8,src/monsters/mummy/mummy_entry.c
 086061C4,086061E4,src/monsters/mummy/mummy_entry.c
 08606078,08606098,src/monsters/skeleton/skeleton_main.c
-0824EBE4,0824ED4C,src/monsters/armor/actor_controller_transitions.c
-0824ED54,0824ED68,src/monsters/armor/actor_controller_transitions.c
+0824EBE4,0824EDD8,src/monsters/armor/actor_controller_transitions.c
 0824E920,0824EB60,src/monsters/armor/armor_motion.c
 0824EB74,0824EBE4,src/monsters/armor/armor_motion.c
 08605058,086055D4,src/npc/manager/scene_actor_lifecycle.c
@@ -428,3 +424,12 @@ start,end,unit
 0824FFDC,082502B4,src/lib/m4a/m4a_tables.c
 0824F274,0824F28C,src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c
 0824F2CC,0824F2E4,src/bosses/nidhoggr/effect_pool.c
+086108B0,086108C8,src/scene/actor/placement/scene_actor_base_commands.c
+08614D6C,08614DCC,src/script/script_archive_directory.c
+0824DE60,0824DE64,src/link/wireless/connection/wireless_search.c
+0824DEAC,0824DEB8,src/objects/pile_driver/pile_driver_rig_sprites.c
+0824F72C,0824F74C,src/bosses/hresvelgr/hresvelgr_burst_phases.c
+0824FDD0,0824FDF0,src/bosses/ratatosk/ratatosk_player_offsets.c
+08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
+0860588C,086058B4,src/link/wireless/battle/ScenePool_StateLaunchShortArc.c
+086058E8,086058EC,src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c

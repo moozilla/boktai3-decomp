@@ -1,7 +1,7 @@
 #include "link/wireless/scene_pool.h"
 void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *,
                                 const struct ScenePoolSpeedBounds *);
-extern const struct ScenePoolSpeedBounds gScenePoolSpeedBoundsSlow[];
+extern struct ScenePoolSpeedBounds gScenePoolSpeedBoundsSlow[];
 void Player_GetWorldPosition(s32, struct ScenePoolVec32 *);
 s32 Player_GetHorizontalVelocity(s32);
 s32 Terrain_GetHeightAtFixedPosition(struct ScenePoolVec32 *);

@@ -1,6 +1,6 @@
 #include "scene/actor/modifier_list.h"
 #include "engine/input.h"
-extern const u8 gModifierMenuCategoryCounts[];
+extern u8 gModifierMenuCategoryCounts[];
 void TextWindow_StopPlayback(s32);
 void Sound_PlaySong(u32);
 void ModifierMenu_HandleChangedInput(struct ModifierMenu *menu)

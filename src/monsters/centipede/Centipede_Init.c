@@ -23,7 +23,7 @@ void SceneActorBehavior_InitializeShadow(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 struct TentacleActor {
     struct ChaseActor base;
     u8 unknown624[0x2AC];

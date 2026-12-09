@@ -589,6 +589,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/rewrites_2026-12-06.md](../notes/rewrites_2026-12-06.md) | Whole-function rewrites (2026-12-06, branch `claude/wk-rewrite1`) |  | 18 |
 | [notes/rodata2_2026-12-09.md](../notes/rodata2_2026-12-09.md) | Unit-owned rodata, lane rodata2 (2026-12-09) |  | 13 |
 | [notes/rodata3_2026-12-09.md](../notes/rodata3_2026-12-09.md) | Unit-owned rodata, lane rodata3 (2026-12-09) | *#tooling* | 4 |
+| [notes/rodata4_2026-12-09.md](../notes/rodata4_2026-12-09.md) | Unit-owned rodata, lane rodata4 (2026-12-09) | *#tooling* | 6 |
 | [notes/room-actor-layout_2026-11-15.md](../notes/room-actor-layout_2026-11-15.md) | The registry actor base: merged layout (2026-11-15) | #object-model #structs #actors #registry #enemies | 10 |
 | [notes/root-batch6.md](../notes/root-batch6.md) | Main-thread batch 6 evidence | *#scene #hardware #tooling* | 2 |
 | [notes/round1-luna-a.md](../notes/round1-luna-a.md) | Luna A production round |  | 2 |

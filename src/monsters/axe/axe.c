@@ -3445,7 +3445,7 @@ void *Heap_Alloc(s32 size); /* first-fit allocation from gHeapHead; NULL on fail
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-extern const u8 gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 
 s32 Anim_Step(void *, void *);
 

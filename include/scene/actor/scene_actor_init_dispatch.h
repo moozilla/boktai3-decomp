@@ -3,7 +3,7 @@
 
 #include "scene/actor/scene_actor_init_actor.h"
 
-extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 void SceneActorReaction_SinkAndRemove(struct ChaseActor *, s32);
 
 static inline void MonsterInit_InitializeCallbackDefaults(struct ChaseActor *actor,

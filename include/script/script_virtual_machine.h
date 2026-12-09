@@ -87,10 +87,14 @@ extern struct ScriptVm gScriptVm;
 s32 Script_FindResourceKey(u32 key, u16 *keys, s32 context, s32 lo, s32 hi);
 u8 *Script_LookupResource(u8 *base, u32 unused, u16 key, u16 context);
 
+/* One resource archive of the directory ScriptProc_Start searches: the key is the
+ * archive's type hash, the entries are sorted by key. */
 struct ScriptArchiveEntry {
-    u32 key, value;
+    u32 key;
+    u8 *archive;
 };
-u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *table, s32 lo, s32 hi);
+extern struct ScriptArchiveEntry gScriptArchiveTable[];
+u8 *Script_LookupArchive(u32 key, struct ScriptArchiveEntry *table, s32 lo, s32 hi);
 
 /* ---- Operand and packet decoding ---------------------------------------- */
 
