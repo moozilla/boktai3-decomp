@@ -110,6 +110,15 @@ export const sceneObservers = {
     { name: 'wallet', offset: 0x77c, bytes: 4, read: 'readInt32LE' },
     { name: 'bank', offset: 0x7b0, bytes: 2, read: 'readInt16LE' },
   ],
+  // The modifier menu's stat preview column on BG 2 (gBgRecords[2].map, 0x03004CBC; the menu's
+  // layer is 16 wide, rows of 32 entries): the first tile of rows 13-16 at column 8, where
+  // ModifierMenu_DrawStatComparison writes digits and ModifierMenu_DrawUnavailableStat the blank
+  // tile 0x10 for a modifier the player does not own.
+  'modifier-stat-tiles-v1': [
+    scene,
+    ...[13, 14, 15, 16].map((y) => ({ name: `statTile${y}`, chain: [0x03004cbc, 2 * (32 * y + 8)], bytes: 2,
+      read: 'readUInt16LE' })),
+  ],
   // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
   // when a sale credits the balance and a discard clears the slot, each at the end of the item's
   // 12-frame move to the counter or the bin (SceneInput_BeginPairTransition).
