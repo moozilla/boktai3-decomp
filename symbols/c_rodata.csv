@@ -166,11 +166,11 @@ start,end,unit
 0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
 0824DEB8,0824DEE0,src/ui/hud/hud_tilemaps.c
-0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
+0824E0D8,0824E0E4,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
 0824E20C,0824E218,src/monsters/vorn/vorn.c
-0824E274,0824E2A8,src/monsters/golem/golem_main.c
+0824E274,0824E280,src/monsters/golem/golem_main.c
 08606130,08606134,src/monsters/golem/golem_main.c
-0824E2A8,0824E318,src/monsters/dog.c
+0824E2A8,0824E2B4,src/monsters/dog.c
 08606204,08606264,src/monsters/dog.c
 0824E6A4,0824E6F8,src/monsters/armor/scene_combat_actor.c
 0824E8A8,0824E8F8,src/monsters/armor/actor_palette.c
