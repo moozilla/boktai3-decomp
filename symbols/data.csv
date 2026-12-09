@@ -328,7 +328,6 @@ addr,name,size,kind,confidence,source,notes
 0824DB38,gResultGamePlayerVelocityByLevel,2C,table,high,result_tutorial.c,Eleven 32-bit starting marker velocities indexed by level
 0824DB64,gResultGameAccelerationDelayByLevel,B,table,high,result_tutorial.c,"Eleven frame delays before the marker slows, indexed by level"
 0824DB6F,gResultGameDecelerationByLevel,1,table,low,result_tutorial.c,Byte per level subtracted from the marker velocity (label covers one byte; indexed past it)
-0824DB7A,gResultGameTargetRangeByDifficulty,E,table,high,ResultGame_TrackTarget.c,"Seven {min,max} byte pairs (shifted left 5) for the tracked target, indexed by difficulty"
 0824DB8A,gResultGameTargetSpeedByDifficulty,,table,high,result_tutorial.c,Byte per difficulty: tracked target speed
 0824DB94,gResultGamePressStepByLevel,2C,table,high,result_tutorial.c,"Eleven 32-bit marker position steps per timed press, indexed by level"
 0824DBC0,gResultTutorialSteps,14,table,high,result_tutorial.c,"Result tutorial script: struct ResultTutorialStep {prompt, wait, hide, run}"
