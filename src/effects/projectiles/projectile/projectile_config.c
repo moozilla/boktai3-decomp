@@ -3,7 +3,7 @@
 
 // confidence=low: allocates a timed-effect entry for the projectile configuration.
 
-extern void (*const gUnk_086136A8[])(void);
+extern void (*const gProjectileUpdateHandlers[])(void);
 
 s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4E01Params *config,
                                 const struct ContactPosition *position)
@@ -18,7 +18,7 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     entry = TimedEffect_FindFreeEntry(manager, &index);
     if (!entry)
         return -1;
-    Projectile_SetUpdateCallback(config, gUnk_086136A8[config->type]);
+    Projectile_SetUpdateCallback(config, gProjectileUpdateHandlers[config->type]);
     Projectile_InitFromType(config);
     entry->lifetime = 6;
     entry->runtime.elapsed = 0;

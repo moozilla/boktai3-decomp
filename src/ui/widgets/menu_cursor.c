@@ -130,7 +130,7 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
 void MenuCursor_TickShake(struct MenuCursor *cursor)
 {
     struct ContactPosition *position = &cursor->sprite.position;
-    s32 value = gUnk_086149C4[((cursor->timer << 7) + 0x40) & 0xFF] * 4;
+    s32 value = gSineTable[((cursor->timer << 7) + 0x40) & 0xFF] * 4;
     s32 offset;
     if (value >= 0)
         offset = value >> 13;

@@ -1,7 +1,7 @@
 #include "engine/video/anim_sprite.h"
 #include "bosses/ratatosk/ratatosk.h"
 #include "engine/video/render.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 extern u32 gPlayerSlotStatus[4];
 void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
@@ -18,9 +18,9 @@ static inline s32 scale(s32 v)
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale(gSineTable[angle & 255] * radius);
 }
 static inline void clearFlags(struct Ratatosk *a, u32 mask)
 {

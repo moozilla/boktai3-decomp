@@ -482,7 +482,7 @@ void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
     p->counter++;
 }
 
-extern u16 gUnk_086141BC[];
+extern u16 gEffectRandomSamples[];
 
 void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
 {
@@ -494,7 +494,7 @@ void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        random = gUnk_086141BC[gEffectRandomTableIndex];
+        random = gEffectRandomSamples[gEffectRandomTableIndex];
         if (random <= 32767)
             Sound_PlaySongChecked(1356);
     }
@@ -727,14 +727,14 @@ void NidhoggrDuel_RunStateIfUnpaused(u32 a)
         SceneActors_RunStateCallback(a);
 }
 
-extern void (*const gUnk_08604FA8[])(void *);
+extern void (*const gNidhoggrDuelRequestedStateHandlers[])(void *);
 
 u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 {
     void (*callback)(void *);
     if (p->requested == 0 || p->requested > 18)
         return 0;
-    callback = gUnk_08604FA8[p->requested];
+    callback = gNidhoggrDuelRequestedStateHandlers[p->requested];
     p->state = p->requested;
     p->callback = callback;
     p->timer = 0;
@@ -1048,11 +1048,11 @@ void NidhoggrDuel_UpdateAnimationSeventeen(struct GridAttackActor *p)
         p->actionTimer++;
 }
 
-extern const u32 gUnk_08604FF0[];
+extern const u32 gNidhoggrDuelSpecialAnimationHandlers[];
 
 void NidhoggrDuel_DispatchSpecialAnimation(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gUnk_08604FF0[p->action]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelSpecialAnimationHandlers[p->action]);
 }
 
 int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p)
@@ -1172,51 +1172,51 @@ void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p)
     p->actionTimer++;
 }
 
-extern const u32 gUnk_08605014[];
+extern const u32 gNidhoggrDuelNormalActionHandlers[];
 
 void NidhoggrDuel_DispatchNormalAction(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gUnk_08605014[p->action]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelNormalActionHandlers[p->action]);
 }
 
-extern const u32 gUnk_08605024[];
+extern const u32 gNidhoggrDuelReactionActionHandlers[];
 
 void NidhoggrDuel_DispatchReactionAction(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gUnk_08605024[p->action]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelReactionActionHandlers[p->action]);
 }
 
-extern const u32 gUnk_08605034[];
+extern const u32 gNidhoggrDuelNormalActionUpdates[];
 
 void NidhoggrDuel_UpdateNormalActions(struct GridAttackActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (NidhoggrDuel_TryStartDamageReaction(p) == 0) {
-            Callback_InvokeActor(p, (void *)gUnk_08605034[p->actionReset]);
+            Callback_InvokeActor(p, (void *)gNidhoggrDuelNormalActionUpdates[p->actionReset]);
         }
     }
 }
 
-extern const u32 gUnk_08605038[];
+extern const u32 gNidhoggrDuelReactionActionUpdates[];
 
 void NidhoggrDuel_UpdateReactionActions(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gUnk_08605038[p->actionReset]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelReactionActionUpdates[p->actionReset]);
 }
 
-extern const u32 gUnk_0860503C[];
+extern const u32 gNidhoggrDuelSpecialActionUpdates[];
 
 void NidhoggrDuel_UpdateSpecialActions(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gUnk_0860503C[p->actionReset]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelSpecialActionUpdates[p->actionReset]);
 }
 
-extern u32 gUnk_08605040[];
+extern u32 gNidhoggrDuelControllerUpdates[];
 
 void NidhoggrDuel_UpdateActionController(struct GridAttackActor *p)
 {
     p->controllerReset = 0;
-    Callback_InvokeActor(p, (void *)gUnk_08605040[p->active]);
+    Callback_InvokeActor(p, (void *)gNidhoggrDuelControllerUpdates[p->active]);
 }
 
 void SceneActors_UpdateTargetMetrics(void *);
@@ -1244,18 +1244,18 @@ void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
     p->shadowPosition = p->drawable.position;
     if (NidhoggrDuel_TestFlags(owner, 0x20000)) {
         p->drawable.position.x +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[(p->shakeAngle + 64) & 255] * (p->shake << 2));
+            NidhoggrDuel_Truncate12(gSineTable[(p->shakeAngle + 64) & 255] * (p->shake << 2));
         p->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[p->shakeAngle] * (p->shake << 2));
+            NidhoggrDuel_Truncate12(gSineTable[p->shakeAngle] * (p->shake << 2));
     }
     if (p->reactionCooldown) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
         p->drawable.position.x +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[(angle + 64) & 255] * (p->reactionCooldown << 2));
+            NidhoggrDuel_Truncate12(gSineTable[(angle + 64) & 255] * (p->reactionCooldown << 2));
         p->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[angle & 255] * (p->reactionCooldown << 2));
+            NidhoggrDuel_Truncate12(gSineTable[angle & 255] * (p->reactionCooldown << 2));
         p->reactionCooldown--;
     }
     SceneActors_UpdateTargetMetrics(owner);

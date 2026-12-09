@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u32 Player_IsStatusBit3ActionActive(u32 x);
 void Sound_PlaySong(u32);
 s32 Player_SelectLockedTurnDirection(struct Player *);
@@ -24,8 +24,8 @@ void Player_UpdateLockedMovement(struct Player *p)
                 p->lockedFacing = Player_SelectLockedTurnDirection(p);
                 angle = ((p->lockedFacing + 5) & 7) * 32;
                 p->lockedVelocity.x =
-                    VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * 10);
-                p->lockedVelocity.z = VanargandProjectile_Scale(gUnk_086149C4[angle] * 10);
+                    VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * 10);
+                p->lockedVelocity.z = VanargandProjectile_Scale(gSineTable[angle] * 10);
             }
         } else if (!p->lockedSoundPlayed) {
             if (p->lockedSoundTimer) {
@@ -42,15 +42,15 @@ void Player_UpdateLockedMovement(struct Player *p)
             p->movementVelocityLocked = 1;
             p->lockedFacing = p->facing;
             angle = ((p->lockedFacing + 5) & 7) * 32;
-            p->lockedVelocity.x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * 10);
-            p->lockedVelocity.z = VanargandProjectile_Scale(gUnk_086149C4[angle] * 10);
+            p->lockedVelocity.x = VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * 10);
+            p->lockedVelocity.z = VanargandProjectile_Scale(gSineTable[angle] * 10);
         } else if (p->tetherMode == 3 && p->tetherPhase == 5 && p->contactMagnitude) {
             u32 angle;
             p->movementVelocityLocked = 1;
             p->lockedFacing = (p->facing + 4) & 7;
             angle = ((p->lockedFacing + 5) & 7) * 32;
-            p->lockedVelocity.x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * 10);
-            p->lockedVelocity.z = VanargandProjectile_Scale(gUnk_086149C4[angle] * 10);
+            p->lockedVelocity.x = VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * 10);
+            p->lockedVelocity.z = VanargandProjectile_Scale(gSineTable[angle] * 10);
         }
     }
 }

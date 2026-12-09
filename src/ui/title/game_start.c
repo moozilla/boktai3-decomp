@@ -63,8 +63,8 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
     s32 i;
     const u8 *s;
 
-    seqs = gUnk_0824FD50;
-    memcpy(titleTiles, gUnk_0824FD5C, sizeof(titleTiles));
+    seqs = GameStart_SaveInfoSequences;
+    memcpy(titleTiles, GameStart_TitleTiles, sizeof(titleTiles));
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     if ((s16)gGameState->flag86E != 0) {
@@ -76,7 +76,7 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
         struct AnimSpriteResource *res;
         struct AnimSprite *minuteOnes, *minuteTens, *colon, *levelOnes, *hourOnes;
 
-        memcpy(misc, gUnk_0824FDBC, sizeof(misc));
+        memcpy(misc, GameStart_SaveInfoMisc, sizeof(misc));
         s = PlayerName_GetBuffer();
         Menu_EraseRect(8, 7, 12, 2);
         Menu_DrawText(8, 7, s);

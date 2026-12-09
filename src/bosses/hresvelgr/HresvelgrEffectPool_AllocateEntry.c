@@ -29,7 +29,7 @@ struct Entry {
     u8 pad166[2];
     void *trails[4];
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct Pool {
     u8 unknown0[0x34];
@@ -46,9 +46,9 @@ static inline s32 scale(s32 n)
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale(gSineTable[angle & 255] * radius);
 }
 void HresvelgrEffectPool_AllocateEntry(struct ContactPosition *position, s32 angle, s32 speed,
                                        s32 interval)

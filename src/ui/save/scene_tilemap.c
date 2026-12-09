@@ -292,14 +292,14 @@ s32 TilemapPanel_Initialize(struct TilemapPanel *panel)
     choice = Script_GetKeywordValue('c', 0);
     switch (choice) {
         case 0:
-            Bg_SetTileUpload(2, gUnk_0860B2D0, 0, 0x188);
-            Terrain_SetColumnDefinitions(gUnk_08607DB0);
-            panel->tileData = (const u16 *)gUnk_08606550;
+            Bg_SetTileUpload(2, gTilemapPanelTilesA, 0, 0x188);
+            Terrain_SetColumnDefinitions(gTilemapPanelColumnsA);
+            panel->tileData = (const u16 *)gTilemapPanelTileDataA;
             break;
         case 1:
-            Bg_SetTileUpload(2, gUnk_0860E3D0, 0, 0x117);
-            Terrain_SetColumnDefinitions(gUnk_0860A470);
-            panel->tileData = (const u16 *)gUnk_08609610;
+            Bg_SetTileUpload(2, gTilemapPanelTilesB, 0, 0x117);
+            Terrain_SetColumnDefinitions(gTilemapPanelColumnsB);
+            panel->tileData = (const u16 *)gTilemapPanelTileDataB;
             break;
     }
     Bg_SetPriority(2, 3);

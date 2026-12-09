@@ -5,7 +5,7 @@
 struct Vector {
     s16 x, y, z, pad;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Vanargand_SetPendingCue(void *, u16);
 u8 Callback_InvokeActor(void *, void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
@@ -46,10 +46,10 @@ static inline u8 IsComplete(struct VanargandPairAttack *p)
 }
 static inline void SetPolar(struct Vector *v, s32 angle, s32 radius)
 {
-    s32 x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
 void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)

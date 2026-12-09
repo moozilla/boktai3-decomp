@@ -1,6 +1,6 @@
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_control_helpers.h"
-extern const u32 gUnk_08605C3C[8];
+extern const u32 gSceneActorControlTravelProfiles[8];
 
 u32 SceneActorControl_GetTravelProfile(struct ChaseActor *actor)
 {
@@ -14,7 +14,7 @@ u32 SceneActorControl_GetTravelProfile(struct ChaseActor *actor)
     {
         u32 mask = 8;
         if (SceneActorControl_TestFlags(state->flags3D4, mask))
-            return gUnk_08605C3C[index] + 6;
-        return gUnk_08605C3C[index];
+            return gSceneActorControlTravelProfiles[index] + 6;
+        return gSceneActorControlTravelProfiles[index];
     }
 }

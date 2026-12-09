@@ -17,7 +17,7 @@ void SceneActors_AddHealthCost(u32);
 
 void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
 
-extern const u8 gUnk_0824DE9C[];
+extern const u8 ContactActor_SparkVelocity[];
 
 void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct ContactCollider *other,
                                      struct ContactActor *owner)
@@ -63,7 +63,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
             u32 angle;
             gRandomIndex = (gRandomIndex + 1) & 1023;
             angle = *(u8 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2);
-            SparkParticle_Spawn(&owner->position, 1, gUnk_0824DE9C, angle, 3, 8, 2, 2);
+            SparkParticle_Spawn(&owner->position, 1, ContactActor_SparkVelocity, angle, 3, 8, 2, 2);
         }
     }
 }
@@ -211,7 +211,7 @@ void ContactActor_UpdateDisplay(struct ContactActor *owner)
         owner->position.y -= 4;
     else
         owner->position.y = owner->targetHeight;
-    sprite->position.y += SceneActor_ChargeComponent(gUnk_086149C4[owner->bobPhase] * 32);
+    sprite->position.y += SceneActor_ChargeComponent(gSineTable[owner->bobPhase] * 32);
     owner->bobPhase += 4;
 }
 
@@ -232,9 +232,9 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     write = &delta;
     direction = slot->direction;
     speed = rawSpeed * 2;
-    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
     write->y = 0;
-    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     position = &slot->position;
     read = &delta;
     position->x += read->x;

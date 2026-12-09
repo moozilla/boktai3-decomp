@@ -209,4 +209,4 @@ printf '%s\n' '{"id":1,"tool":"open_c","arguments":{"pc":"08159518"}}' |
 | `find_writers` | `run`, `trial`, a watched `field`, and optional inclusive `first` and `last` frames. Returns observed CPU writers by PC, up to 32, with values, counts, exact compiler evidence when available, and links back to sampled frames. |
 | `probe_values` | `run`, `trial`, a probed `function`, `register` from 0 through 15, and optional `first` and `last` frames. Returns the frequency of the register values on entry in that half-open interval. |
 | `open_c` | `pc` is an eight-digit hex address, optionally prefixed with `0x`. Returns the containing function, matching C body when present, and its Studio Code link. |
-| `read_solar_table` | `symbol` is `gUnk_08E87974` (upper bounds) or `gUnk_08E8798A` (lower bounds). Returns the original ROM words and the function that reads them. |
+| `read_solar_table` | `symbol` is `gSolarLevelUpperBounds` (upper bounds) or `gSolarLevelLowerBounds` (lower bounds). Returns the original ROM words and the function that reads them. |

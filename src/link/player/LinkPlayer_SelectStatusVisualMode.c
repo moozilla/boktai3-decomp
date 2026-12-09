@@ -2,7 +2,7 @@
 #include "player/player.h"
 // Maps the active movement modifier to a visual mode and flashes the saved mode for 64 frames after it ends
 
-extern const u8 gUnk_08E879D4[];
+extern const u8 gLinkPlayerStatusThresholds[];
 s32 LinkPlayer_GetElapsedActionTicks(struct Player *);
 void LinkPlayer_EmitStatusParticles(struct Player *);
 
@@ -11,7 +11,7 @@ s32 LinkPlayer_SelectStatusVisualMode(struct Player *p, s32 mode)
     s32 result = mode;
 
     if (p->movementModifierActive != 0) {
-        if (LinkPlayer_GetElapsedActionTicks(p) >= gUnk_08E879D4[p->movementModifierKind - 1]) {
+        if (LinkPlayer_GetElapsedActionTicks(p) >= gLinkPlayerStatusThresholds[p->movementModifierKind - 1]) {
             LinkPlayer_EmitStatusParticles(p);
             p->savedEffectTick = p->facingChangeEffects;
         }

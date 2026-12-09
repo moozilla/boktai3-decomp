@@ -136,12 +136,12 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     }
 cameraDone:
     if (test(flags, 0x400000)) {
-        s32 scale = SceneVec_TruncateComponent(gUnk_086149C4[p2->swayAngle] << 7) + 64;
+        s32 scale = SceneVec_TruncateComponent(gSineTable[p2->swayAngle] << 7) + 64;
         actor->animation.position.y += (actor->verticalSway * scale) / 16;
         if (actor->verticalSway <= 15)
             actor->verticalSway++;
     } else if (actor->verticalSway) {
-        s32 scale = SceneVec_TruncateComponent(gUnk_086149C4[p2->swayAngle] << 7) + 64;
+        s32 scale = SceneVec_TruncateComponent(gSineTable[p2->swayAngle] << 7) + 64;
         actor->animation.position.y += (actor->verticalSway * scale) / 16;
         actor->verticalSway--;
     }

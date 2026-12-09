@@ -4,7 +4,7 @@
 /* tentative: drifts an offset along an 8-way heading and sets facing from it */
 
 s32 Math_Atan2(s32, s32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void LinkPlayer_ClampCameraOffsets(struct Player *);
 
@@ -33,8 +33,8 @@ void ActorMotion_ApplyHeadingDrift(struct Player *p)
     }
     if ((s16)p->directionHistory[0] != -1) {
         u32 a = (((s16)p->directionHistory[0] + 1) & 7) * 32;
-        p->cameraOffsetX -= scale(gUnk_086149C4[(a + 64) & 255] * 30);
-        p->cameraOffsetZ -= scale(gUnk_086149C4[a] * 30);
+        p->cameraOffsetX -= scale(gSineTable[(a + 64) & 255] * 30);
+        p->cameraOffsetZ -= scale(gSineTable[a] * 30);
         LinkPlayer_ClampCameraOffsets(p);
     }
     if ((p->cameraOffsetX != 0 || p->cameraOffsetZ != 0) && p->cameraInputProcessed) {

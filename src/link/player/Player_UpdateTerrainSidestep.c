@@ -11,7 +11,7 @@ void Player_PlayLocalSong(s32, u32);
 s32 Player_IsFlaggedWithGlobalModifier08(u32);
 void Player_EmitPositionEffect(void *, void *, u32, u32, void *, u32, u32);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {
@@ -65,15 +65,15 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                 direction = (p->coordinateAxis + delta) & 7;
                 direction = (direction + 1) & 7;
                 pt = *(struct ContactPosition *)&p->position;
-                pt.x -= Scale(gUnk_086149C4[(direction * 32 + 64) & 255] * 50);
-                pt.z -= Scale(gUnk_086149C4[(direction * 32) & 255] * 50);
+                pt.x -= Scale(gSineTable[(direction * 32 + 64) & 255] * 50);
+                pt.z -= Scale(gSineTable[(direction * 32) & 255] * 50);
                 index = Terrain_GetCellIndex(&pt);
                 height = Terrain_SampleHeight(&pt);
                 if (height > p->position.y - 128 && height < p->position.y + 128 &&
                     !Player_IsFlaggedWithGlobalModifier08(cellProps(index)->flags)) {
-                    pt.x -= Scale(gUnk_086149C4[((((p->coordinateAxis + 1) & 7) * 32) + 64) & 255] *
+                    pt.x -= Scale(gSineTable[((((p->coordinateAxis + 1) & 7) * 32) + 64) & 255] *
                                   50);
-                    pt.z -= Scale(gUnk_086149C4[((p->coordinateAxis + 1) & 7) * 32] * 50);
+                    pt.z -= Scale(gSineTable[((p->coordinateAxis + 1) & 7) * 32] * 50);
                     if ((s32)Terrain_SampleHeight(&pt) >= height + 200) {
                         u32 flags = cellProps(Terrain_GetCellIndex(&pt))->flags;
                         if (!(flags & 4)) {
@@ -86,8 +86,8 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                                     speed = 6;
                             }
                             p->velocityX =
-                                -Scale(gUnk_086149C4[(direction * 32 + 64) & 255] * speed);
-                            p->velocityZ = -Scale(gUnk_086149C4[(direction * 32) & 255] * speed);
+                                -Scale(gSineTable[(direction * 32 + 64) & 255] * speed);
+                            p->velocityZ = -Scale(gSineTable[(direction * 32) & 255] * speed);
                         }
                     }
                 }
@@ -122,8 +122,8 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                     struct ContactPosition probe;
                     probe = *(struct ContactPosition *)&p->position;
                     probe.x -= Scale(
-                        gUnk_086149C4[((((p->coordinateAxis + 1) & 7) << 5) + 64) & 255] * 50);
-                    probe.z -= Scale(gUnk_086149C4[((p->coordinateAxis + 1) & 7) << 5] * 50);
+                        gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 64) & 255] * 50);
+                    probe.z -= Scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
                 }
                 Player_EmitPositionEffect(p, &p->position, 256, 1, &effect, 0, 236);
                 Player_SetTetherMode(p, 4, 1);

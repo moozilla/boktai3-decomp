@@ -44,7 +44,7 @@ void LinkSession_UpdateParticipantScores(struct SessionScores *session)
     }
 }
 s32 Div(s32, s32);
-extern const s8 gUnk_086108C8[];
+extern const s8 gLinkSessionRankingAwards[];
 void LinkSession_UpdateRankingAwards(struct SessionScores *session)
 {
     s32 order[4], values[4], groupSizes[4], ranks[4];
@@ -93,7 +93,7 @@ void LinkSession_UpdateRankingAwards(struct SessionScores *session)
         s32 rank = ranks[i];
         s32 award = session->rankBonus[rank];
         s32 amount =
-            Div(session->awardScale * gUnk_086108C8[rank + session->participantCount * 4], 20);
+            Div(session->awardScale * gLinkSessionRankingAwards[rank + session->participantCount * 4], 20);
         if (amount >= 0)
             amount >>= 6;
         else

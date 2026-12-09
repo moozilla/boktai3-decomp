@@ -6,11 +6,11 @@ void AreaEffect_SetBounds(struct AreaEffectEntry *entry, s32 kind,
     u32 x;
     u32 z;
     if (rotated) {
-        xRadius = gUnk_08605A78[kind];
-        zRadius = gUnk_08605A80[kind];
+        xRadius = gAreaEffectRadiiA[kind];
+        zRadius = gAreaEffectRadiiB[kind];
     } else {
-        xRadius = gUnk_08605A80[kind];
-        zRadius = gUnk_08605A78[kind];
+        xRadius = gAreaEffectRadiiB[kind];
+        zRadius = gAreaEffectRadiiA[kind];
     }
     x = (u16)position->x;
     entry->xMin = x - xRadius;

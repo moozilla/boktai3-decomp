@@ -1,6 +1,6 @@
 #include "scene/actor/modifier_list.h"
 #include "engine/input.h"
-extern const u8 gUnk_086058E8[];
+extern const u8 gModifierMenuCategoryCounts[];
 void TextWindow_StopPlayback(s32);
 void Sound_PlaySong(u32);
 void ModifierMenu_HandleChangedInput(struct ModifierMenu *menu)
@@ -9,7 +9,7 @@ void ModifierMenu_HandleChangedInput(struct ModifierMenu *menu)
         TextWindow_StopPlayback(menu->windowIds[MODIFIER_WINDOW_DETAIL]);
         menu->state = 0;
         menu->stateFrame = 0;
-        if (menu->choice.cursor.category >= gUnk_086058E8[menu->mode])
+        if (menu->choice.cursor.category >= gModifierMenuCategoryCounts[menu->mode])
             menu->choice.cursor.category = 0;
         menu->dirtyFlags = -1;
         Sound_PlaySong(0xdd);

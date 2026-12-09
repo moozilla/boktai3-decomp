@@ -20,8 +20,8 @@ static inline s32 scale(s32 v)
 static inline void reverseMotion(struct Player *p, u16 *magnitude)
 {
     s32 angle = ((p->facing + 5) & 7) << 5;
-    p->velocityX = -scale(gUnk_086149C4[(angle + 64) & 255] * *magnitude);
-    p->velocityZ = -scale(gUnk_086149C4[angle] * p->directionFrame);
+    p->velocityX = -scale(gSineTable[(angle + 64) & 255] * *magnitude);
+    p->velocityZ = -scale(gSineTable[angle] * p->directionFrame);
 }
 
 void RecoilPuff_Spawn(void *);

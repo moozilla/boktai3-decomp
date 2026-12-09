@@ -3,7 +3,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
-extern void *gUnk_08605B50[];
+extern void *gSceneParticleBurstStateHandlers[];
 static inline u8 IsUsed(struct SceneParticleBurstPool *p, u32 index)
 {
     if (p->used & (1U << index))
@@ -25,7 +25,7 @@ s32 SceneParticleBurst_Update(struct SceneParticleBurstPool *pool)
                      ((gEngineFlags & 0x800) && (gEnginePauseFlags & 7))) &&
                     (slot->flags & 1))
                     continue;
-                sub_08249240(pool, current, gUnk_08605B50[current->state]);
+                sub_08249240(pool, current, gSceneParticleBurstStateHandlers[current->state]);
             }
         }
     }

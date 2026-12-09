@@ -251,7 +251,7 @@ void Sprite_SetAnimDataIfPresent(struct DisplaySequenceSprite *sprite, const u8 
         sprite->resource = resource;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 ObjGfx_AllocateTileSlot(const void *src, s32 size);
 
@@ -360,8 +360,8 @@ void Sprite_QueueFramePieces(struct DisplaySequenceSprite *p, s32 x, s32 y, s32 
         else
             attr |= 0x100;
         attr |= Sprite_AllocateAffine(p->attribute, sx, sy) << 25;
-        sinv = gUnk_086149C4[-p->attribute & 0xFF];
-        cosv = gUnk_086149C4[(-p->attribute + 0x40) & 0xFF];
+        sinv = gSineTable[-p->attribute & 0xFF];
+        cosv = gSineTable[(-p->attribute + 0x40) & 0xFF];
     }
     res = (struct SpriteRenderResource *)p->resource;
     anim = (struct SpriteRenderAnimationState *)&p->frame;
@@ -965,7 +965,7 @@ void SpriteOam_FinalizeQueue(void)
     for (i = 0; i < gAffineRequestCount; entry += 4, matrix++, i++) {
         s32 angle = matrix->angle;
         s32 sine, cosine;
-        base = (void *)gUnk_086149C4;
+        base = (void *)gSineTable;
         sine = ((s16 *)base)[angle] * 4;
         cosine = ((s16 *)base)[(angle + 64) & 255] * 4;
         if (!matrix->scaleX) {

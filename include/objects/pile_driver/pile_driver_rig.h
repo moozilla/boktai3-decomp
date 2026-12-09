@@ -29,7 +29,7 @@ void PileDriverRig_ShowSprites(struct PileDriverRig *);
 void PileDriverRig_InitMovement(struct PileDriverRig *);
 u32 PileDriverRig_GetActiveCount(struct PileDriverRig *);
 void PileDriverSubject_SetState(struct PileDriverSubject *, u32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 
 /* The rig sprites' sequence step: as PlayerCue_StepSequence, but the zero-delay test masks the

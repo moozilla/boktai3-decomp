@@ -21,14 +21,14 @@ struct Obj {
     u8 pad1DB[2];
     u8 byte1DD;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Armor_UpdatePartWaveXReturn(struct Obj *);
 void Armor_UpdatePartTravelXWave(struct Obj *p)
 {
     s32 wave;
     p->rotation += p->byte1DD;
-    wave = (gUnk_086149C4[(u8)p->timer] >> 3) * p->multiplier;
+    wave = (gSineTable[(u8)p->timer] >> 3) * p->multiplier;
     p->x = p->startX + Div(p->dx * p->timer, 128) + wave;
     p->y = p->startY + Div(p->dy * p->timer, 128);
     p->z = p->startZ + Div(p->dz * p->timer, 128);

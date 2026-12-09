@@ -1,6 +1,6 @@
 #include "scene/actor/modifier_list.h"
 #include "engine/input.h"
-extern const u8 gUnk_086058E8[];
+extern const u8 gModifierMenuCategoryCounts[];
 void Sound_PlaySong(u32);
 u32 StateFlags_GetCategoryBit(s32, s32);
 s32 Input_UpdateKeyRepeat(u32, u8 *, u32, s32, s32);
@@ -35,7 +35,7 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menu)
         change = ModifierMenu_ReadRepeatPair(&menu->modeRepeat, 0x20, 0x10);
     if (change) {
         s32 category = menu->choice.cursor.category + change;
-        s32 count = gUnk_086058E8[menu->mode];
+        s32 count = gModifierMenuCategoryCounts[menu->mode];
         if (category >= count)
             category = 0;
         else if (category < 0)
@@ -76,13 +76,13 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menu)
         if (menu->changed != 0) {
             menu->state = 2;
             menu->stateFrame = 0;
-            if (menu->choice.cursor.category >= gUnk_086058E8[menu->mode])
+            if (menu->choice.cursor.category >= gModifierMenuCategoryCounts[menu->mode])
                 menu->choice.cursor.category = 0;
             menu->changed = 0;
         } else {
             menu->state = 0;
             menu->stateFrame = 0;
-            if (menu->choice.cursor.category >= gUnk_086058E8[menu->mode])
+            if (menu->choice.cursor.category >= gModifierMenuCategoryCounts[menu->mode])
                 menu->choice.cursor.category = 0;
         }
         menu->dirtyFlags = -1;

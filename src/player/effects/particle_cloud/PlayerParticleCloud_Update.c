@@ -6,8 +6,8 @@
 #include "system/game_state/game_state.h"
 // Task update set by PlayerParticleCloud_Create: places the cloud anchor by mode relative to the player; animates and dispatches each of 40 particles; k
 
-extern const u16 gUnk_086126C8[];
-extern void (*const gUnk_086126BC[])(struct CloudTask *, struct CloudParticle *);
+extern const u16 gPlayerParticleCloudFrameDurations[];
+extern void (*const gPlayerParticleCloudHandlers[])(struct CloudTask *, struct CloudParticle *);
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
 u32 PlayerParticleCloud_Update(struct CloudTask *task)
@@ -59,14 +59,14 @@ u32 PlayerParticleCloud_Update(struct CloudTask *task)
     particle = task->particles;
     for (i = 0; i < 40; i++, particle++) {
         if (particle->kind) {
-            if (++particle->timer >= gUnk_086126C8[particle->frame]) {
+            if (++particle->timer >= gPlayerParticleCloudFrameDurations[particle->frame]) {
                 particle->timer = 0;
                 if (++particle->frame > 1)
                     particle->frame = 0;
                 SpriteDrawable_SelectTileFrame(&particle->sprite, task->sheet,
                                                task->frameBase + particle->frame);
             }
-            gUnk_086126BC[particle->kind](task, particle);
+            gPlayerParticleCloudHandlers[particle->kind](task, particle);
         }
     }
     if (task->stop)

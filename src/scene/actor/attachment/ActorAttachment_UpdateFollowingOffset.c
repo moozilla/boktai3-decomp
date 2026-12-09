@@ -1,5 +1,5 @@
 #include "scene/actor/actor_attachment_manager.h"
-extern void *const gUnk_08605B18[];
+extern void *const gActorAttachmentFollowHandlers[];
 void Effect_SetOrigin(struct ActorAttachmentPartSprite *, s32, s32);
 void ActorAttachment_UpdateFollowingOffset(struct ActorAttachmentSlotView *slot)
 {
@@ -27,5 +27,5 @@ void ActorAttachment_UpdateFollowingOffset(struct ActorAttachmentSlotView *slot)
             }
         }
     }
-    Callback_InvokeActor(slot, gUnk_08605B18[slot->resourceKind]);
+    Callback_InvokeActor(slot, gActorAttachmentFollowHandlers[slot->resourceKind]);
 }

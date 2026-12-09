@@ -8,12 +8,8 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-extern const int gUnk_08603178[];
-#define init_jk gUnk_08603178
-
-extern const double gUnk_08603188[];
-#define PIo2 gUnk_08603188
-
+extern const int init_jk[];
+extern const double PIo2[];
 #define zero (0.0)
 #define one (1.0)
 #define two24 (1.67772160000000000000e+07)

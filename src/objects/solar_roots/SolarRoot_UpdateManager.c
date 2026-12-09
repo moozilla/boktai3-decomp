@@ -1,5 +1,5 @@
 #include "objects/solar_roots/solar_root.h"
-extern u32 gUnk_08612154[];
+extern u32 gSolarRootFlashPalettes[];
 
 s32 SolarRoot_UpdateManager(struct SolarRootManager *manager)
 {
@@ -12,7 +12,7 @@ s32 SolarRoot_UpdateManager(struct SolarRootManager *manager)
             if (entry->flashTimer != 0) {
                 entry->flashTimer--;
                 if (entry->flashTimer != 0) {
-                    entry->animation.paletteIndex = gUnk_08612154[entry->flashIndex];
+                    entry->animation.paletteIndex = gSolarRootFlashPalettes[entry->flashIndex];
                     entry->animation.palette = manager->palettes[entry->flashIndex];
                 } else {
                     AnimData_SelectPaletteBank(&entry->animation, 0xd5);

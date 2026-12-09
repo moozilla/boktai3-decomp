@@ -6,8 +6,8 @@
 #include "engine/engine_globals.h"
 #include "scene/actor/scene_actor_components.h"
 
-extern const u16 gUnk_086141BC[];
-extern const s16 gUnk_086149C4[];
+extern const u16 gEffectRandomSamples[];
+extern const s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void SceneActors_StartAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);
@@ -16,7 +16,7 @@ s32 Math_Atan2(s32, s32);
 static inline u32 randomA(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 static inline s32 trunc12(s32 v)
 {
@@ -24,10 +24,10 @@ static inline s32 trunc12(s32 v)
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: defeat role inferred from event flag 0x51 and persistent counters.

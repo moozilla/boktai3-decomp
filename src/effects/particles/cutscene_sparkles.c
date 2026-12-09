@@ -72,8 +72,8 @@ struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *emitte
 
 static inline void circle(s32 angle, struct ContactPosition *p, s32 radius)
 {
-    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
-    p->y = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
+    p->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * radius, 12);
+    p->y = Math_ShiftTowardZero(gSineTable[angle] * radius, 12);
     p->z = 0;
 }
 
@@ -88,9 +88,9 @@ static inline void unproject(struct ContactPosition *p, struct ContactPosition *
 
 static inline void polar(struct ContactPosition *p, s32 angle, s32 speed)
 {
-    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    p->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     p->y = 0;
-    p->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    p->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 void CutsceneSparkle_EmitParticle(struct SparkleEmitter *emitter)

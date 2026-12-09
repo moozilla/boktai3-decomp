@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "engine/video/sprite_pool.h"
 
-extern u16 gUnk_08604C54[];
+extern u16 ImpactBurst_Resources[];
 s32 ImpactBurstManager_Initialize(struct AnimatedParticleManager *manager)
 {
     s32 i;
@@ -12,7 +12,7 @@ s32 ImpactBurstManager_Initialize(struct AnimatedParticleManager *manager)
 
     gAnimatedParticleManager = manager;
     for (i = 0; i < 2; i++)
-        manager->resources[i] = ScriptProc_Start(0x922e, gUnk_08604C54[i]);
+        manager->resources[i] = ScriptProc_Start(0x922e, ImpactBurst_Resources[i]);
     zero.x = 0;
     zero.y = 0;
     zero.z = 0;

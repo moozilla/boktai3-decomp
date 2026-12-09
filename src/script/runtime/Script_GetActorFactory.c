@@ -1,9 +1,9 @@
 #include "script/actor_registry.h"
-extern const u32 gUnk_08603300[];
+extern const u32 Script_ActorRegistry[];
 
 u32 Script_SearchActorRegistry(u32, u32, u32, u32);
 
 u32 Script_GetActorFactory(u32 a)
 {
-    return Script_SearchActorRegistry(a, (u32)gUnk_08603300, 0, gScriptActorRegistryCount);
+    return Script_SearchActorRegistry(a, (u32)Script_ActorRegistry, 0, gScriptActorRegistryCount);
 }

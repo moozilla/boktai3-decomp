@@ -47,8 +47,8 @@ void SceneSteeringActor_FlyTowardTarget(void *unused, struct SceneSteeringActor 
     dist2 = delta.x * delta.x + delta.z * delta.z;
     SceneSteeringActor_TurnTowardTarget(p);
 
-    p->velocity.x = Sub0806C3A0_Truncate(p->speed * gUnk_086149C4[((p->direction + 0x40) & 255)]);
-    p->velocity.z = Sub0806C3A0_Truncate(p->speed * gUnk_086149C4[p->direction]);
+    p->velocity.x = Sub0806C3A0_Truncate(p->speed * gSineTable[((p->direction + 0x40) & 255)]);
+    p->velocity.z = Sub0806C3A0_Truncate(p->speed * gSineTable[p->direction]);
 
     AddPosition(&delta, &p->velocity, &p->position);
     cell = SceneActorTerrain_GetCellIndex(&delta);

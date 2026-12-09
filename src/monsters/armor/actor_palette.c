@@ -45,11 +45,11 @@ void ActorPalette_LoadScriptBanks(struct SceneCombatActor *actor)
     Palette_CopyBank(destination, bank);
 }
 
-extern const u32 gUnk_0824E8A8[];
+extern const u32 Armor_KindPaletteScripts[];
 
-extern const u8 gUnk_0824E8F8[];
+extern const u8 Armor_KindPaletteBanks[];
 
-extern const u8 gUnk_0824E90C[];
+extern const u8 Armor_KindAccentPaletteBanks[];
 
 void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
 {
@@ -61,16 +61,16 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
 
     if (actor->flags & 0x200)
         index += 4;
-    if (gUnk_0824E8A8[index] != 0) {
-        struct ActorPaletteSource *asset = ScriptProc_Start(ARMOR_KIND_PALETTE_SCRIPT, gUnk_0824E8A8[index]);
+    if (Armor_KindPaletteScripts[index] != 0) {
+        struct ActorPaletteSource *asset = ScriptProc_Start(ARMOR_KIND_PALETTE_SCRIPT, Armor_KindPaletteScripts[index]);
         source = asset->kindBanks;
-        tag = 0xf000 | gUnk_0824E8A8[index];
+        tag = 0xf000 | Armor_KindPaletteScripts[index];
     } else {
         source = gPaletteBankData + 0x41e0;
         tag = 0xf20f;
     }
-    bank = gUnk_0824E8F8[index];
-    otherBank = gUnk_0824E90C[index];
+    bank = Armor_KindPaletteBanks[index];
+    otherBank = Armor_KindAccentPaletteBanks[index];
     if (actor->kind == 5) {
         controller->bank = 6;
         controller->otherBank = 0xc;

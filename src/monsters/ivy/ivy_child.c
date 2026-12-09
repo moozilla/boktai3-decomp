@@ -79,7 +79,7 @@ struct IvyBurstPrefix {
     s32 scriptArgument0, scriptArgument1;
 };
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void TargetMotion_UpdateFlashingExit(void);
 
@@ -216,11 +216,11 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
                 break;
         }
 
-        position.x = (Ivy_ScaleOffset(offset.x * gUnk_086149C4[(actor->direction + 64) & 255]) +
-                      Ivy_ScaleOffset(offset.z * gUnk_086149C4[actor->direction])) +
+        position.x = (Ivy_ScaleOffset(offset.x * gSineTable[(actor->direction + 64) & 255]) +
+                      Ivy_ScaleOffset(offset.z * gSineTable[actor->direction])) +
                      position.x;
-        position.z = (Ivy_ScaleOffset(-(offset.x * gUnk_086149C4[actor->direction])) +
-                      Ivy_ScaleOffset(offset.z * gUnk_086149C4[(actor->direction + 64) & 255])) +
+        position.z = (Ivy_ScaleOffset(-(offset.x * gSineTable[actor->direction])) +
+                      Ivy_ScaleOffset(offset.z * gSineTable[(actor->direction + 64) & 255])) +
                      position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
         if (!actor->bursts) {
@@ -272,13 +272,13 @@ void Ivy_UpdateActions(struct PhaseObject *p)
     }
 }
 
-extern void (*gUnk_08606434[])(void);
+extern void (*gIvyChildStateHandlers[])(void);
 
 void Ivy_DispatchState(struct IvyBurstPrefix *actor)
 {
     u32 m = 0x10;
     if ((actor->control.flags & m) == 0)
-        Callback_InvokeActor(actor, gUnk_08606434[actor->control.state]);
+        Callback_InvokeActor(actor, gIvyChildStateHandlers[actor->control.state]);
 }
 
 void Ivy_OnChildDestroy(void)
@@ -472,8 +472,8 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
         child->fieldA6 = 1;
         child->field52 = 1;
         child->force = source->force;
-        child->velocityX = gUnk_086149C4[(child->direction + 0x40) & 0xFF] >> 7;
-        child->velocityZ = gUnk_086149C4[child->direction] >> 7;
+        child->velocityX = gSineTable[(child->direction + 0x40) & 0xFF] >> 7;
+        child->velocityZ = gSineTable[child->direction] >> 7;
         Sound_PlaySong(0x170);
     } else {
         if (target->damage != 0)

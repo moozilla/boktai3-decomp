@@ -1,15 +1,14 @@
-#define gActorStopAnimations gUnk_0824EEF0
 // Names describe observed behavior; the action interpretation is tentative.
 #include "monsters/armor/scene_combat_colliders.h"
 
-extern u32 gUnk_0824EEF0[];
+extern u32 ActorController_StopAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void ActorPalette_DisableCallbacks(u8 *);
 
 void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
 {
     if (actor->actionPhase == 0) {
-        Armor_SetAnimationFromStart(actor, &gUnk_0824EEF0[((actor->heading + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(actor, &ActorController_StopAnimations[((actor->heading + 0x60) >> 6) & 3]);
         actor->actionPhase = 255;
         actor->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(actor);

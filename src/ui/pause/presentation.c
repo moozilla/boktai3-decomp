@@ -63,7 +63,7 @@ void ScrollingDialogue_SetStringArgument(u32, const void *);
 
 void Presentation_ApplyGraphicSettings(struct SceneValueEquipment *req, const void *script)
 {
-    const struct PresentationEquipmentDefinition *row = &gUnk_08E6092C[req->kind];
+    const struct PresentationEquipmentDefinition *row = &gEquipmentDefinitions[req->kind];
     u8 *base = (u8 *)Script_ParseStringRef(script);
     u8 *strings = base + 0x31;
     s32 i;
@@ -312,7 +312,7 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
                 Anim_LoadKeyframe(&owner->categoryWidgets[i + 10], &owner->motionResource, (u16)id,
                                   1);
                 PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
-                if (gGameState->level >= gUnk_08E6092C[id].requiredLevel)
+                if (gGameState->level >= gEquipmentDefinitions[id].requiredLevel)
                     PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 else
                     PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x374);
@@ -350,7 +350,7 @@ u32 SceneHud_GetEquipmentActionFlags(void *unused, s32 slot)
         return 0;
     id = Inventory_GetEquipmentId(slot);
     available = 1;
-    initialTable = gUnk_08E6092C;
+    initialTable = gEquipmentDefinitions;
     initialOffset = id * sizeof(*initialTable);
     if (((const struct PresentationEquipmentDefinition *)((const u8 *)initialTable + initialOffset))
             ->group == 0) {

@@ -2,7 +2,7 @@
 #include "monsters/sword/sword_task.h"
 #include "player/player.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Sword_UpdateLungeSpinup(struct SwordComponent *);
 
@@ -24,10 +24,10 @@ void Sword_InitSpinningLunge(struct SwordComponent *component)
     component->origin.y = component->sprite.position.y;
     component->origin.z = component->sprite.position.z;
     component->destination.x = component->sprite.position.x +
-                               Div(800 * gUnk_086149C4[(component->angle + 64) & 255], 4096);
+                               Div(800 * gSineTable[(component->angle + 64) & 255], 4096);
     component->destination.y = parent->target->position.y + 220;
     component->destination.z =
-        component->sprite.position.z + Div(800 * gUnk_086149C4[component->angle], 4096);
+        component->sprite.position.z + Div(800 * gSineTable[component->angle], 4096);
     component->delta.x = component->destination.x - component->origin.x;
     component->delta.y = component->destination.y - component->origin.y;
     component->delta.z = component->destination.z - component->origin.z;

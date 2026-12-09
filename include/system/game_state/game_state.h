@@ -57,7 +57,7 @@ struct GameState {
             struct SceneValueEquipment equipmentEntries[48];
         } itemRecords;
     } itemStorage;
-    s16 table4C0[16];  /* (guess) indexes gUnk_08E60F48 */
+    s16 table4C0[16];  /* (guess) indexes gSpecialAttackTable */
     u32 unk4E0;
     s32 unk4E4;
     s32 unk4E8;

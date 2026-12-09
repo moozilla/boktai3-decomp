@@ -26,9 +26,9 @@ static inline s32 distanceSq(const struct ContactPosition *a, const struct Conta
 }
 static inline void polarOffset(struct ContactPosition *write, u32 angle, u32 radius)
 {
-    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
+    write->x = SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * radius);
     write->y = 0;
-    write->z = SceneActor_ChargeComponent(gUnk_086149C4[angle] * radius);
+    write->z = SceneActor_ChargeComponent(gSineTable[angle] * radius);
 }
 static inline void addPosition(struct ContactPosition *out, const struct ContactPosition *base,
                                const struct ContactPosition *delta)

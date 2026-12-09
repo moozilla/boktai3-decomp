@@ -19,9 +19,9 @@ void RadialBurstEffect_UpdateRisingParticle(struct RadialBurstParticle *particle
     particle->angle += particle->angularSpeed;
     particle->drawable.position.x =
         particle->vector.origin.x +
-        SpiralBurst_ScaleOffset(particle->radius * gUnk_086149C4[(particle->angle + 64) & 255]);
+        SpiralBurst_ScaleOffset(particle->radius * gSineTable[(particle->angle + 64) & 255]);
     particle->drawable.position.z =
         particle->vector.origin.z +
-        SpiralBurst_ScaleOffset(particle->radius * gUnk_086149C4[particle->angle]);
+        SpiralBurst_ScaleOffset(particle->radius * gSineTable[particle->angle]);
     particle->drawable.position.y += particle->speed;
 }

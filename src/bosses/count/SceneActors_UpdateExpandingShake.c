@@ -30,9 +30,9 @@ void SceneActors_UpdateExpandingShake(struct StateActor *p, int time)
         velocity = &body->motion;
         angle = direction << 6;
         speed = time << 3;
-        velocity->x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
+        velocity->x = SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[angle] * speed);
+        velocity->z = SceneActor_ChargeComponent(gSineTable[angle] * speed);
         if (time > 31)
             p->actionFinished = 1;
     }

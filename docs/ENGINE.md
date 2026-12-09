@@ -496,7 +496,7 @@ field with a confidence. Confirmed or strongly suggested areas:
 * `+0x52` `selected`, `+0x58` `party[4]`, `+0x68` `inventory[16]`
   (`-1` = empty), `+0x88` `slots88[12]`, `+0xA0` and `+0x100` 48-entry tables,
   `+0x160` 432-entry table (`-1` = empty), `+0x4C0` 16-entry table indexing
-  `gUnk_08E60F48`.
+  `gSpecialAttackTable`.
 * `+0x4F0` `date`, `+0x4F4` `hour`, `+0x4F8` `minute`, `+0x4FC` `second`: the RTC time at the last check
   *(guess; section 13)*.
 * `+0x538`, `+0x562`, `+0x566`, `+0x56A`, `+0x56C`, `+0x574`, `+0x576`,
@@ -549,7 +549,7 @@ Two sources:
 
 ### Sine and angle tables
 
-* `gUnk_086149C4`: a sine table in ROM (`s16`), used by the scrolling background's orbit mode
+* `gSineTable`: a sine table in ROM (`s16`), used by the scrolling background's orbit mode
   (`include/effects/screen/background_controller.h`) *(guess: full cycle indexed by an angle)*.
 * `Math_Atan2(x, y)` returns an angle in 1/256 of a turn from a table
   (0 = +x, 0x40 = +y; `(0,0)` returns 0).

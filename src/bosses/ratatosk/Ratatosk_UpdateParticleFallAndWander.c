@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk_particle.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 Mod(s32, s32);
 
 /* Tentative: accelerates a falling particle and randomizes its planar motion. */
@@ -22,10 +22,10 @@ s32 Ratatosk_UpdateParticleFallAndWander(struct RatatoskParticle *particle, s32 
             params->speed = 0;
         if (params->speed <= 1) {
             gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-            sample = gUnk_086141BC[gEffectRandomTableIndex];
+            sample = gEffectRandomSamples[gEffectRandomTableIndex];
             params->speed = sample & 3;
             gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-            params->angle = gUnk_086141BC[gEffectRandomTableIndex];
+            params->angle = gEffectRandomSamples[gEffectRandomTableIndex];
         }
     }
     return 0;

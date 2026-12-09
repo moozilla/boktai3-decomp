@@ -617,8 +617,8 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
         s32 speed = gPlayerBackgroundState * (s16)p->speedScale;
         s32 angle = (gPlayerBackgroundMode + 160) & 255;
         s32 x, y;
-        p->accumulatedX += gUnk_086149C4[(angle + 64) & 255] * speed;
-        p->accumulatedY += gUnk_086149C4[angle & 255] * speed;
+        p->accumulatedX += gSineTable[(angle + 64) & 255] * speed;
+        p->accumulatedY += gSineTable[angle & 255] * speed;
         x = fixedToInt(p->accumulatedX);
         y = fixedToInt(p->accumulatedY);
         if (x > width)

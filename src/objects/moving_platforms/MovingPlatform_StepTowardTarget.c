@@ -31,8 +31,8 @@ u32 MovingPlatform_StepTowardTarget(struct SceneActorBody *body,
         s32 x, z;
 
         body->direction = angle;
-        x = SceneVec_TruncateComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
-        z = SceneVec_TruncateComponent(gUnk_086149C4[angle] * speed);
+        x = SceneVec_TruncateComponent(gSineTable[(angle + 64) & 255] * speed);
+        z = SceneVec_TruncateComponent(gSineTable[angle] * speed);
         body->position.x += x;
         body->position.z += z;
         step->x = x;

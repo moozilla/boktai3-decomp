@@ -13,7 +13,7 @@ void *ActorAttachment_UpdateFromDescriptor(void *, void *, u8, u32, u32, u32, u3
 void PlayerCue_EnterStandUpdate(void *);
 void PlayerCue_CompleteAction(void *);
 void Player_UpdateFacingSide(void *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 scale(s32 v)
 {
@@ -55,9 +55,9 @@ void Player_UpdateDefeatRecoil(struct Player *p)
         case 1:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40, 1);
             angle = ((p->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 64) & 255] * p->directionFrame;
+            value = gSineTable[(angle + 64) & 255] * p->directionFrame;
             p->velocityX = -scale(value);
-            value = gUnk_086149C4[angle] * p->directionFrame;
+            value = gSineTable[angle] * p->directionFrame;
             p->velocityZ = -scale(value);
             p->directionFrame = (p->directionFrame * 3) >> 2;
             if (p->terrainRecoveryCounter > 14)
@@ -72,9 +72,9 @@ void Player_UpdateDefeatRecoil(struct Player *p)
             break;
         case 2:
             angle = ((p->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 64) & 255] * p->directionFrame;
+            value = gSineTable[(angle + 64) & 255] * p->directionFrame;
             p->velocityX = -scale(value);
-            value = gUnk_086149C4[angle] * p->directionFrame;
+            value = gSineTable[angle] * p->directionFrame;
             p->velocityZ = -scale(value);
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2C), 0x40, 1)) {
                 p->directionFrame = 0;

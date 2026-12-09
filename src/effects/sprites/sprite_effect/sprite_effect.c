@@ -126,7 +126,7 @@ void SpriteEffect_UpdateBlinkAndExpire(struct SpriteEffectPool *owner, struct Sp
         rate = 1;
     else
         rate = 0;
-    if (Mod(effect->timer, gUnk_086106E0[rate]) == 0) {
+    if (Mod(effect->timer, gSpriteEffectBlinkPeriods[rate]) == 0) {
         if (p->flags & 1)
             p->flags &= ~1;
         else
@@ -244,7 +244,7 @@ s32 SpriteEffectPool_Update(struct SpriteEffectPool *pool)
         for (i = 0; i < 8; i++) {
             if (IsUsed(pool, i)) {
                 struct SpriteEffect *s = (void *)(i * sizeof(*slots) + (u32)slots);
-                sub_08249240(pool, s, gUnk_086106E4[s->active]);
+                sub_08249240(pool, s, gSpriteEffectPoolHandlers[s->active]);
             }
         }
     }
@@ -308,14 +308,14 @@ s32 SpriteEffectSet_UpdateAnimState(struct SceneActor14 *actor)
 
     if (actor->animationFlags & 1) {
         if (actor->state == -1 && actor->frame > actor->frameLimit) {
-            Anim_SetKeyframes(actor, manager->animation, gUnk_086106F0[0x12], 2, 0);
+            Anim_SetKeyframes(actor, manager->animation, gSpriteEffectKeyframes[0x12], 2, 0);
             return 0;
         }
         if (actor->state == 0 && !(gEngineFlags & 0x800))
             Sound_PlaySong(0x1A8);
         if (actor->state == 1 && actor->counter > 0) {
             animation = manager->animation;
-            Anim_SetKeyframes(actor, animation, gUnk_086106F0[actor->base + actor->state], 2, 0);
+            Anim_SetKeyframes(actor, animation, gSpriteEffectKeyframes[actor->base + actor->state], 2, 0);
             Anim_Step(actor, animation);
             return 0;
         }
@@ -334,7 +334,7 @@ s32 SpriteEffectSet_UpdateAnimState(struct SceneActor14 *actor)
             return 1;
         }
         animation = manager->animation;
-        Anim_SetKeyframes(actor, animation, gUnk_086106F0[idx], 2, 0);
+        Anim_SetKeyframes(actor, animation, gSpriteEffectKeyframes[idx], 2, 0);
         Anim_Step(actor, animation);
     } else {
         Anim_Step(actor, manager->animation);

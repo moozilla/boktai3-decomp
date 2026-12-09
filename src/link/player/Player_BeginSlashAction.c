@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u32 Player_GetConfiguredActionPower(struct Player *);
 u32 Player_CollectCallbackFlags(struct Player *);
 void Player_ConsumeActionResource(struct Player *);
@@ -23,9 +23,9 @@ void Player_BeginSlashAction(struct Player *p)
     q->contactOrigin.y += 0x96;
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     q->contactDestination.x =
-        q->contactOrigin.x + scale(gUnk_086149C4[(q->contactHeading + 64) & 255] * 0xCC);
+        q->contactOrigin.x + scale(gSineTable[(q->contactHeading + 64) & 255] * 0xCC);
     q->contactDestination.y = q->contactOrigin.y;
-    q->contactDestination.z = q->contactOrigin.z + scale(gUnk_086149C4[q->contactHeading] * 0xCC);
+    q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * 0xCC);
     power = Player_GetConfiguredActionPower(p);
     flags = Player_CollectCallbackFlags(p);
     if (p->actionMode == 1)

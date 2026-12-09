@@ -31,6 +31,6 @@ struct SelectionMenuActor {
     u8 unknown0[2], level, unknown3[21];
     u32 restrictions[2];
 };
-extern struct SelectionMenuItem gUnk_08E60F80[];
-extern struct SelectionMenuActor gUnk_08E6092C[];
+extern struct SelectionMenuItem gConsumableDefinitions[];
+extern struct SelectionMenuActor gEquipmentDefinitions[];
 #endif

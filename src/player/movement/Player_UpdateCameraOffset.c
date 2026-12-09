@@ -3,7 +3,7 @@
 #include "engine/video/render.h"
 #include "player/player.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_ClampCameraOffsets(struct Player *);
 void Player_UpdateFacingSide(struct Player *);
 u16 Math_Atan2(s32, s32);
@@ -25,8 +25,8 @@ void Player_UpdateCameraOffset(struct Player *p)
     }
     if ((s16)p->directionHistory[0] != -1) {
         u32 direction = (((s16)p->directionHistory[0] + 1) & 7) * 32;
-        p->cameraOffsetX -= Scale(gUnk_086149C4[(direction + 64) & 255] * 30);
-        p->cameraOffsetZ -= Scale(gUnk_086149C4[direction] * 30);
+        p->cameraOffsetX -= Scale(gSineTable[(direction + 64) & 255] * 30);
+        p->cameraOffsetZ -= Scale(gSineTable[direction] * 30);
         p->cameraOffsetUpdateState = 0;
         Player_ClampCameraOffsets(p);
     }

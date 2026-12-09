@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void VanargandParticle_CreateManager(void);
 struct VanargandParticle *VanargandParticle_FindFreeSlot(struct VanargandParticlePool *, s32 *);
 void VanargandParticle_SetUpdateCallback(struct VanargandParticleParams *,
@@ -41,9 +41,9 @@ s32 VanargandParticle_Emit(struct VanargandParticleParams *params, struct Contac
     heading = &particle->heading;
     direction = params->direction;
     speed = params->speed;
-    heading->x = Truncate(speed * gUnk_086149C4[(direction + 0x40) & 0xff]);
+    heading->x = Truncate(speed * gSineTable[(direction + 0x40) & 0xff]);
     heading->y = 0;
-    heading->z = Truncate(speed * gUnk_086149C4[direction & 0xff]);
+    heading->z = Truncate(speed * gSineTable[direction & 0xff]);
     particle->sprite.position = *position;
     particle->x = position->x << 12;
     particle->y = position->y << 12;

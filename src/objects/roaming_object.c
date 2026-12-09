@@ -4,11 +4,11 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-extern const struct RoamingStateTable gUnk_0824DF8C;
+extern const struct RoamingStateTable RoamingObject_StateCallbacks;
 
 void RoamingObject_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = gUnk_0824DF8C;
+    struct RoamingStateTable table = RoamingObject_StateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];
@@ -75,9 +75,9 @@ void RoamingObject_ApplyImpulse(struct RoamingObject *owner)
     owner->animation = 2;
     if (owner->impulse) {
         owner->body.motion.x += VanargandProjectile_Scale(
-            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+            owner->impulse * gSineTable[(owner->body.direction + 64) & 255]);
         owner->body.motion.z +=
-            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
+            VanargandProjectile_Scale(owner->impulse * gSineTable[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;
@@ -206,11 +206,11 @@ struct RoamingObject *RoamingObject_Create(u32 id, u32 argument)
     return owner;
 }
 
-extern const struct RoamingStateTable gUnk_0824DF98;
+extern const struct RoamingStateTable RoamingObjectB_StateCallbacks;
 
 void RoamingObjectB_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = gUnk_0824DF98;
+    struct RoamingStateTable table = RoamingObjectB_StateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];
@@ -277,9 +277,9 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
     owner->animation = 2;
     if (owner->impulse) {
         owner->body.motion.x += VanargandProjectile_Scale(
-            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+            owner->impulse * gSineTable[(owner->body.direction + 64) & 255]);
         owner->body.motion.z +=
-            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
+            VanargandProjectile_Scale(owner->impulse * gSineTable[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;

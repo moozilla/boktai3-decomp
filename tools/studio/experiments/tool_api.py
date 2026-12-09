@@ -125,8 +125,8 @@ def open_c(pc):
 
 
 SOLAR_TABLE = {
-    "gUnk_08E87974": (0x08E87974, "0822C290", "Inclusive upper intensity bounds"),
-    "gUnk_08E8798A": (0x08E8798A, "0822C2A0", "Inclusive lower intensity bounds"),
+    "gSolarLevelUpperBounds": (0x08E87974, "0822C290", "Inclusive upper intensity bounds"),
+    "gSolarLevelLowerBounds": (0x08E8798A, "0822C2A0", "Inclusive lower intensity bounds"),
 }
 
 

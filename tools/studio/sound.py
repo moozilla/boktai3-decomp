@@ -15,7 +15,7 @@ Where a song is used:
   procedures (as Browse places objects);
 * code: functions that pass a constant song number to Sound_PlaySong,
   Sound_PlaySongChecked, the m4aSongNumStart family or the wrappers above;
-* the sound test's three lists (gUnk_086136F0, 086137AE, 08613BC4).
+* the sound test's three lists (gSoundTestMusicSongs, gSoundTestEffectSongs, gSoundTestVoiceSongs).
 
 Song groups are the game's music players (the song table's ms field): player
 10 is the 12-track BGM player; the others are effect players with 1-8 tracks.

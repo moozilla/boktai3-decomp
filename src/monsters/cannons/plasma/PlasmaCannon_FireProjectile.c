@@ -3,7 +3,6 @@
 // foundry draft (worker best 84.1%); what differs is mostly register allocation and instruction order
 
 #define Projectile_Spawn Projectile_SpawnFromConfig
-#define gSineTable       gUnk_086149C4
 struct OrangeSpinePosition {
     s16 x, y, z, pad;
 } __attribute__((aligned(4)));
@@ -19,7 +18,7 @@ struct OrangeSpine {
     u8 unk138[2];
     s16 speed;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, u32, u32, u32);

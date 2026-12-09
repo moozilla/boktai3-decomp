@@ -80,9 +80,9 @@ static inline u32 RandomFrom(const u16 *table, u32 wrap, u32 bits)
 }
 static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 #define BURST(kind)                                                                                \
     do {                                                                                           \

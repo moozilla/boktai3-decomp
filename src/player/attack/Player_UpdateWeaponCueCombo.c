@@ -35,7 +35,7 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
     const struct WeaponCuePhase *phase;
     s32 forced = 0;
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &info);
-    record = &gUnk_08E5FA6C[info.cueIndex];
+    record = &gWeaponCueRecords[info.cueIndex];
     Player_AddControlFlags(p, 0x100);
     switch (p->tetherPhase) {
         case 0: {
