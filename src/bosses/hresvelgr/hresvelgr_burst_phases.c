@@ -206,6 +206,9 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
 
 static const struct ReactionIds sHresvelgrAdjacentRandomBurstAngles = {{0xC0, 0}};
 
+/* A fifth pair no code reads (0824F74C). Not padding: its second word is 2. */
+const struct ReactionIds gHresvelgrUnreadBurstPair = {{0, 2}};
+
 void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 {
     struct ReactionIds ids;

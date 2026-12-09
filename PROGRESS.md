@@ -30,7 +30,7 @@ Without concessions: **99.624%**. With concessions (register pins, asm barriers 
 
 Steering debt (parked constant uses and unresolved inline constant arguments): **4,723**.
 
-Source files with no warning: **4,858** of 5,980.
+Source files with no warning: **4,854** of 5,972.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
@@ -57,9 +57,9 @@ RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): 
 
 ## ROM data
 
-**ROM data matched: 93.70%** (12,014,935 / 12,822,088 bytes, scripts included; decomp.dev's data measure). A byte is matched when a project tool decodes it to an editable form and re-encodes it byte-exact, verified by `tools/data_roundtrip.py` (`symbols/data_roundtrip.csv`; [docs/DATA_TRACKING.md](docs/DATA_TRACKING.md)).
+**ROM data matched: 93.71%** (12,014,963 / 12,822,088 bytes, scripts included; decomp.dev's data measure). A byte is matched when a project tool decodes it to an editable form and re-encodes it byte-exact, verified by `tools/data_roundtrip.py` (`symbols/data_roundtrip.csv`; [docs/DATA_TRACKING.md](docs/DATA_TRACKING.md)).
 
-Data without scripts: **99.89%** matched (12,014,935 / 12,027,666 bytes); format identified (a decoder exists, not a match): 99.8%. LZ77 blocks matched by content: 1,680,000 bytes, of which tools/lz77.py recompresses 1,680,000 byte-exact (100.0%). Named data symbols: 165.
+Data without scripts: **99.89%** matched (12,014,963 / 12,027,666 bytes); format identified (a decoder exists, not a match): 99.8%. LZ77 blocks matched by content: 1,680,000 bytes, of which tools/lz77.py recompresses 1,680,000 byte-exact (100.0%). Named data symbols: 163.
 
 | ROM data | Bytes | Matched | Identified | |
 |---|---:|---:|---:|---|

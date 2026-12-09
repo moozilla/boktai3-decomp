@@ -732,7 +732,7 @@ list" (data check `terrain_render_mode`). Source: `notes/play10_2026-12-09.md`,
 flags have bit 2. Its only caller is `PuzzleBlock_CreateFromScript` (`command E02A`), whose flags
 are `-f` (plus bit 4 for `-M`); the script image passes 0, 1 and 32. **Verified** by group "puzzle
 block flash" (data check `puzzle_block_flags`; `proc_1677 27 1060 ...` passes 1060 as a
-coordinate, not procedure 1060, and is listed in `REVIEWED_NUMBERS`).
+coordinate, not procedure 1060, and is listed in the reviewed numbers of `tools/portcov/dead_code.py`).
 
 ### D16. `PuzzleBlock_PlayObjectSplashEffect` (08004A34): entry 1 of the per-type effect table never runs
 
@@ -756,7 +756,7 @@ type is set only at creation. **Verified** (code-only argument, by reading the m
 caller is `FallingObject_CreateFromScript` (`command 2B8C`); the script image passes `-f` 2 or 0.
 (The callback would also subtract damage only for a hit with flag 8, doubled; it never runs.)
 **Verified** by group "falling object hit collider" (data check `falling_object_flags`;
-`cmd E7CA i: 1232` is a song id, listed in `REVIEWED_NUMBERS`).
+`cmd E7CA i: 1232` is a song id, listed in the reviewed numbers of `tools/portcov/dead_code.py`).
 
 ### D19. `FallingObjectManager_ClearGlobal` (0800CBA0): nothing calls it
 

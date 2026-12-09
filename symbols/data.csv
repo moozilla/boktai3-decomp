@@ -87,8 +87,6 @@ addr,name,size,kind,confidence,source,notes
 0824DEB8,gSceneHudMeterStartByCount,8,table,high,SceneInputPanel_SetMeterGlyph.c,"Eight bytes: first highlighted cell of the centered meter, indexed by count-1"
 0824DEC0,gSceneHudMeterFilledTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for a filled centered-meter cell
 0824DED0,gSceneHudMeterEmptyTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for an empty centered-meter cell
-0824E114,gSourceFileEneexC,14,table,high,SceneActorTarget_UpdateTrackedContact.c,"""eneex.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
-0824E128,gSourceFileEneactC,34,table,high,SceneActorReaction_RestoreAlternateAfterDelay.c,"""eneact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E15C,gSourceFileBokucomC,B0,table,high,ghoul.c,"""bokucom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (ghoul)"
 0824E250,gSourceFileSkeletoncomC,24,table,high,skeleton_main.c,"""skeletoncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E318,gSourceFileAxcomC,38C,table,high,axe.c,"""axcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; more header names follow"

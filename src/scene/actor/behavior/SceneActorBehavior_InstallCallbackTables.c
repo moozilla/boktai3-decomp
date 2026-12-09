@@ -1,5 +1,9 @@
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
+#include "scene/motion/scene_actor_route.h"
+/* Route mode -> kind. Its .data lies between linear_motes.c's and the callback tables below,
+   so a file between those two defines it; its one reader, far earlier, uses it as an extern. */
+u8 gSceneActorRouteModeKinds[] = {0, 1, 2, 3, 4, 0, 0, 0};
 void SceneActorState_InvokePrimaryPhaseCallback(struct ChaseActor *);
 void SceneActorState_InvokeSecondaryPhaseCallback(struct ChaseActor *);
 void SceneActor_DispatchActivePhase(struct ChaseActor *);
