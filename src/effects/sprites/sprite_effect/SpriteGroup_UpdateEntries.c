@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effects/sprites/sprite_particle_pool.h"
 
 struct SpriteGroupEntry {
     u8 pad[10];
@@ -10,7 +11,14 @@ struct SpriteGroup {
     u32 used;
     struct SpriteGroupEntry entries[8];
 };
-extern void *gSpriteGroupEntryUpdates[];
+void SpriteEffectSet_ResetState(void);
+void ContactSequenceSlot_StepPlayback(struct SpriteParticlePool *, struct SpriteParticleSlot *);
+void SpriteGroup_RemoveEntry(struct SpriteGroup *, struct SpriteGroupEntry *);
+static void *sSpriteGroupEntryUpdates[] = {
+    SpriteEffectSet_ResetState,
+    ContactSequenceSlot_StepPlayback,
+    SpriteGroup_RemoveEntry,
+};
 s32 sub_08249240(void *, void *, void *);
 static inline u8 Occupied(u32 *used, u32 mask)
 {
@@ -35,7 +43,7 @@ s32 SpriteGroup_UpdateEntries(struct SpriteGroup *input)
     i = 0;
     used = SlotMask(pool);
     slot = pool->entries;
-    table = gSpriteGroupEntryUpdates;
+    table = sSpriteGroupEntryUpdates;
     for (; i < 8; slot++, i++) {
         if (Occupied(used, 1 << i))
             sub_08249240(pool, slot, table[slot->state]);

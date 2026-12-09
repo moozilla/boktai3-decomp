@@ -68,7 +68,6 @@ callbacks_08606320,08606320,0860635C,callback_array,data/code_callbacks/08606320
 callbacks_086063D4,086063D4,08606400,callback_array,data/code_callbacks/086063D4_ivy.csv,"Thumb callback table (11 entries) read by ivy"
 callbacks_08606434,08606434,08606458,callback_array,data/code_callbacks/08606434_ivy_child.csv,"Thumb callback table (9 entries) read by ivy_child, Sword_UpdateComponents, axe"
 callbacks_08606468,08606468,0860649C,callback_array,data/code_callbacks/08606468_axe.csv,"Thumb callback table (13 entries) read by axe, SlotPool_UpdateActiveSlots, SpriteSlots_UpdateActive"
-callbacks_086106D4,086106D4,086106E0,callback_array,data/code_callbacks/086106D4_action_group_run_selected_callbacks.csv,"Thumb callback table (3 entries) read by ActionGroup_RunSelectedCallbacks, SpriteGroup_UpdateEntries"
 callbacks_086106E4,086106E4,086106F0,callback_array,data/code_callbacks/086106E4_sprite_effect.csv,"Thumb callback table (3 entries) read by sprite_effect"
 callbacks_08610734,08610734,08610780,callback_array,data/code_callbacks/08610734_sprite_notice.csv,"Thumb callback table (19 entries) read by sprite_notice, spread_shot, debris_motes, ScriptedParticle_UpdatePool, scene_status_indicator, StateSlotPool_Update"
 callbacks_08610790,08610790,086107B0,callback_array,data/code_callbacks/08610790_timed_sprite_pool_update_active.csv,"Thumb callback table (8 entries) read by TimedSpritePool_UpdateActive, SpritePool4_UpdateActive, FeatherEffectPool_NoOpState, FeatherEffectPool_UpdateTask"
