@@ -178,3 +178,4 @@ start,end,unit
 08606130,08606134,src/monsters/golem/golem_main.c
 0824E2A8,0824E318,src/monsters/dog.c
 08606204,08606264,src/monsters/dog.c
+0824E6A4,0824E6F8,src/monsters/armor/scene_combat_actor.c
