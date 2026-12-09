@@ -185,7 +185,7 @@ s32 Centipede_Init(void *object)
 {
     struct TentacleActor *tentacle = object;
     struct ChaseActor *actor = &tentacle->base;
-    u32 zero;
+    u32 zero; // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     struct ContactPosition tmp;
     u32 flag;
     tentacle->flags = 0;
