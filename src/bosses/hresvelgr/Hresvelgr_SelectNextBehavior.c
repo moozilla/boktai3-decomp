@@ -1,9 +1,9 @@
 #include "global.h"
 #include "bosses/hresvelgr/offset_actor_layout.h"
+u32 gHresvelgrHealthyBehaviors[6] = {0, 2, 7, 3, 1, 2};
 static u32 sHresvelgrWoundedBehaviors[8] = {0, 8, 7, 9, 0, 1, 4, 1};
 static u32 sHresvelgrHealthyContactBehaviors[4] = {1, 7, 6, 8};
 static u32 sHresvelgrWoundedContactBehaviors[8] = {0xB, 1, 7, 0xA, 0, 5, 1, 6};
-extern const u32 gHresvelgrHealthyBehaviors[6];
 // confidence=low: advances behavior tables on completed actions, with health and contact transitions.
 void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
 {

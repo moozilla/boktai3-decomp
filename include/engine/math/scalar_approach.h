@@ -3,6 +3,8 @@
 #include "global.h"
 /* Period-256 angles; the +128 tie remains positive. */
 extern const s16 gScalarApproachProfileCoefficients[];
+/* Blend factor per profile step: 256 / (step + 1), rounded; step 0 does not blend. */
+extern s16 gScalarApproachFactors[];
 /* Callers only clamp the upper bound: a negative profile index reads the ROM before the table. */
 static inline s32 ScalarApproach_ProfileCoefficient(s32 profile)
 {

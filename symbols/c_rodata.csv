@@ -283,7 +283,7 @@ start,end,unit
 08611CC4,08611CD0,src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c
 08611CD0,08611D14,src/bosses/sabata/Sabata_InitStateDispatch.c
 08611D14,08611D1C,src/monsters/armor/SceneEffectPool_Update.c
-08611D5C,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
+08611D44,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
 08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
 08611E0C,08611E10,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c
 08611E10,08611E1C,src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c
@@ -435,3 +435,4 @@ start,end,unit
 086058E8,086058EC,src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c
 086064B4,086064C4,src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c
 086064C4,086064CC,src/objects/moving_platforms/MovingPlatform_ConstrainTether.c
+08611D24,08611D44,src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c
