@@ -17,7 +17,6 @@ res_tCB05,08BDDE08,08D530DC,resource_archive,build/res/tCB05/index.txt,"Resource
 res_t9B1B,08D530DC,08D5A85C,resource_archive,build/res/t9B1B/index.txt,"Resource archive t9B1B (ROM-derived entries, extracted on demand; entries may change size)"
 callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
 callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
-callbacks_08604E44,08604E44,08604F08,callback_array,data/code_callbacks/08604E44_actor_graphics_and_basic_states.csv,"Thumb callback table (49 entries) read by actor_graphics_and_basic_states, SabataPosition_FindTrackedPointInBounds, SceneActors_TryApplyRequestedState, duel, pooled_actor_controller"
 m4a_tables,0824FFDC,082502B4,m4a_tables,build/sound/m4a_tables.json,"MP2K library tables (pret src/m4a_tables.c): player jump table, scale and frequency tables, CGB tables, clock table, xcmd table (ROM-derived, extracted on demand)"
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
 nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])

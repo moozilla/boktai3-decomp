@@ -18,18 +18,6 @@ addr,name,size,kind,confidence,source,notes
 086149C4,gSineTable,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gSineTableFrom96,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
-08604D84,gSceneActorBurstOffsets,40,table,low,SceneActors_SpawnRadialBurst,Eight XYZ offsets around the actor for the radial impact burst
-08604DC4,gSceneActorStepTableKind0,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 0: four rows of eight byte values
-08604DE4,gSceneActorStepTableKind1,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 1: four rows of eight byte values
-08604E04,gSceneActorStepTableKind2,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 2: four rows of eight byte values
-08604E24,gSceneActorStepTableKind3,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 3: four rows of eight byte values
-08604E44,gSceneActorPhaseHandlers,58,table,low,SceneActorState_DispatchPhaseHandler,Callbacks indexed by actionPhase
-08604E9C,gSceneActorPrimaryActionHandlers,44,table,low,SceneActorState_DispatchPrimaryAction,Primary action callbacks indexed by actionPhase
-08604EE0,gSceneActorSecondaryActionHandlers,10,table,low,SceneActorState_DispatchSecondaryAction,Secondary action callbacks indexed by actionPhase
-08604EF0,gSceneActorActiveActionUpdates,4,table,low,SceneActorState_UpdateActiveActions,Active action update callbacks indexed by actionIndex
-08604EF4,gSceneActorSecondaryActionUpdates,4,table,low,SceneActorState_UpdateSecondaryActions,Secondary action update callbacks indexed by actionIndex
-08604EF8,gSceneActorPassiveActionUpdates,4,table,low,SceneActorState_UpdatePassiveActions,Passive action update callbacks indexed by actionIndex
-08604EFC,gSceneActorControllerModeUpdates,C,table,low,SceneActorState_UpdateActionController,Action controller callbacks indexed by actionMode
 086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation
 0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
