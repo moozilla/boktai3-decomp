@@ -87,7 +87,7 @@ start,end,unit
 086059C0,086059DC,src/ui/hud/damage_numbers/damage_number_display.c
 086059F0,08605A04,src/objects/coffin/tether_actor.c
 08605A04,08605A10,src/objects/coffin/tether_actor.c
-08605A78,08605A80,src/scene/areas/AreaEffect_SetBounds.c
+08605A78,08605A88,src/scene/areas/AreaEffect_SetBounds.c
 08605A88,08605A94,src/objects/pile_driver/PileDriver_InitBackground.c
 08605C3C,08605C5C,src/scene/actor/control/SceneActorControl_GetTravelProfile.c
 08605CE8,08605CF0,src/monsters/ghoul.c
