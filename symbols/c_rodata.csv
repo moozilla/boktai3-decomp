@@ -442,3 +442,5 @@ start,end,unit
 08614D4C,08614D6C,src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c
 0860654C,08606550,src/ui/widgets/selection_panel/selection_panel.c
 08606550,086106B0,src/ui/save/scene_tilemap.c
+0824E114,0824E11C,src/scene/actor/reaction/enemy_ex.c
+0824E128,0824E134,src/scene/actor/reaction/enemy_action.c
