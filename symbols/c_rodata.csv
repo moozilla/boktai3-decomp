@@ -361,3 +361,4 @@ start,end,unit
 0824F2AC,0824F2BC,src/bosses/nidhoggr/BossAttack_ActivateCollider.c
 0824F6E8,0824F6F8,src/objects/deck_cannons/DeckCannon_InitProjectile.c
 08604A00,08604A18,src/objects/strike_traps.c
+08606434,0860643C,src/monsters/ivy/ivy_child.c
