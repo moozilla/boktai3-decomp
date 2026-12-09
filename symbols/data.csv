@@ -393,3 +393,34 @@ addr,name,size,kind,confidence,source,notes
 08603238,__kernel_tan_T,70,table,high,libm_k_tan.c,fdlibm k_tan.c polynomial coefficients T[]
 086032A8,__fdlib_version,24,table,high,disasm,fdlibm library version enum (fdlibm name); double constants follow
 08603300,Script_ActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
+0860499C,Palette_ModeCallbacks,,table,high,palette_controller.c,"Four Thumb callbacks indexed by palette controller mode, invoked by Palette_ApplyFrame"
+086049AC,PuzzleBlock_PushDirections,8,table,high,puzzle_blocks.c,"Eight byte directions indexed by neighbor index, passed to PuzzleBlock_TryPushNeighbor"
+086049B4,PuzzleBlock_TypeCallbacks,,table,high,puzzle_blocks.c,Callback per puzzle block type run in mode 3 (null for none)
+086049C8,LightFixture_Resources,6,table,high,light_fixtures.c,Three u16 resource hashes loaded per light fixture kind
+086049CE,LightFixture_Keyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
+086049DA,LightFixture_PaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
+086049E0,LightFixture_StateCallbacks,,table,high,light_fixtures.c,Callbacks indexed by light fixture state
+086049F4,InteractionPrompt_StateCallbacks,,table,high,interaction_prompts.c,Callbacks indexed by interaction prompt state
+08604A00,StrikeTrap_StateCallbacks,,table,high,strike_traps.c,Callbacks [paused][mode] for strike traps
+08604A18,HomingEffect_SpawnAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] spawn sequence ids
+08604A30,HomingEffect_ImpactAnimations,18,table,high,homing_effect.c,struct EffectAnimId [mode][type] impact sequence ids
+08604A48,HomingEffect_Lifetimes,C,table,high,homing_effect.c,u32 lifetime per homing effect type
+08604A54,HomingEffect_HitCallbacks,,table,high,homing_effect.c,Callback per homing effect type run on a hit
+08604A60,HomingEffect_HitSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played on a hit
+08604A6C,HomingEffect_LaunchSongs,C,table,high,homing_effect.c,u32 song id per homing effect type played at launch
+08604A78,HomingEffect_ParticleCallbacks,,table,high,homing_effect.c,EffectParticleUpdate [type][particle state]
+08604AB4,StrikeCrystal_PhaseDurations,8,table,high,strike_crystal.c,u16 frame count per strike crystal phase
+08604ABC,FallingObject_Resources,10,table,high,falling_objects.c,u16 resource hash per falling object type
+08604ACC,FallingObject_StateCallbacks,,table,high,falling_objects.c,FallingObjectState [type][state]
+08604B3C,StatusScreen_DefaultPhaseTimes,C,table,high,status_screen_fade.c,Six u16 default phase durations (script keyword t overrides)
+08604B48,BatFlock_PieceStateCallbacks,,table,high,bat_flock.c,Callbacks indexed by bat flock piece state
+08604B6C,AnimatedHazard_StateCallbacks,,table,high,animated_hazard.c,Callbacks indexed by animated hazard state
+08604B84,BreakableBarrier_StateCallbacks,,table,high,breakable_barrier.c,Callbacks indexed by breakable barrier state
+08604B90,ImpactParticle_Tiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
+08604C30,ImpactFragment_FramesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,Frame per impact fragment group type
+08604C42,ImpactFragment_ResourcesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,u16 animation resource hash per impact fragment group type
+08604C54,ImpactBurst_Resources,4,table,high,ImpactBurstManager_Initialize.c,Two u16 resource hashes started by ImpactBurstManager_Initialize
+08604C58,PaletteLevels_StateCallbacks,4,table,high,palette_level_transitions.c,Callbacks indexed by palette level transition state (entry 0 null)
+08604C64,FloatingEffect_StateCallbacks,,table,high,floating_item_effect.c,Callbacks indexed by floating item effect state
+08604C80,Weather_PhaseCallbacks,,table,high,Weather_Update.c,Callbacks indexed by weather phase
+08604C94,SlidingDoors_PriorityByPose,30,table,high,SlidingDoors_UpdatePoseA.c,u32 sprite priority [dir][pose]

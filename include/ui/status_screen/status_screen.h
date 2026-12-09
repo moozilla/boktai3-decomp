@@ -33,7 +33,7 @@ struct StatusScreen {
     s16 amplitude;    // noise amplitude, 0..256
     u16 delta;        // amplitude change per frame (may wrap negative)
     u16 top, bottom;  // scanline range the noise applies to
-    u16 times[6];     // phase durations (keyword 't'), see gUnk_08604B3C for defaults
+    u16 times[6];     // phase durations (keyword 't'), see StatusScreen_DefaultPhaseTimes for defaults
     u16 start, end;   // palette entries (per bank) the fade affects
     u16 blend;        // color the fade blends with
     u16 fade;         // fade progress, 0..256
@@ -95,7 +95,7 @@ int StatusScreen_Update(struct StatusScreen *);
 int StatusScreen_Destroy(struct StatusScreen *);
 int StatusScreen_Initialize(struct StatusScreen *, u16 id);
 
-extern const u16 gUnk_08604B3C[]; // default phase durations
+extern const u16 StatusScreen_DefaultPhaseTimes[]; // default phase durations
 void Bg_SetPriority(u32, s32);
 void Bg_SetupLayer(u32, u32, void *, s32, s32, s32, s32, void *);
 void *Video_GetBackgroundMap(u32);

@@ -719,7 +719,7 @@ int BatFlock_Update(struct GroupObjects *m)
         }
         p = m->pieces;
         for (i = 0; i < 16; i++, p++) {
-            gUnk_08604B48[p->state](m, p, i);
+            BatFlock_PieceStateCallbacks[p->state](m, p, i);
             BatFlockBat_UpdateAnimation(p);
         }
         m->timer++;
