@@ -1,5 +1,4 @@
 #include "scene/actor/scene_actor_reset.h"
-#include "engine/word_flags.h"
 #include "scene/motion/scene_actor_route.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "npc/manager/scene_actor_animation.h"
@@ -76,8 +75,12 @@ void SceneActorPlacement_ResumeResetControl(struct RoomActor *actor)
 void SceneActorPlacement_ShowActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
-        if (!Flags_MaskedWord(1, &s->behaviorFlags) && (s->behaviorFlags & 2)) {
-            s->behaviorFlags &= ~2;
+        u32 zero = 1;
+        u32 *field = &s->behaviorFlags;
+        u32 flags = *field;
+        zero &= flags;
+        if (!zero && (flags & 2)) {
+            *field = flags & ~2;
             if (s->shadow[0])
                 ActorShadow_Enable(s->shadow);
             ClearCollider(&s->colliderA);
@@ -89,8 +92,13 @@ void SceneActorPlacement_ShowActor(struct RoomActor *s)
 
 void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *actor)
 {
+    u32 one;
+    u32 flags;
     if (!SceneActorPlacement_IsUnavailable((struct RoomActor *)actor)) {
-        if (!Flags_MaskedWord(1, &actor->base.behaviorFlags) && (actor->base.behaviorFlags & 2)) {
+        one = 1;
+        flags = actor->base.behaviorFlags;
+        one &= flags;
+        if (!one && (flags & 2)) {
             SceneActorRegistry_RestoreActorDefaults(actor);
             actor->base.colliderA.responseValue = 0;
         }
