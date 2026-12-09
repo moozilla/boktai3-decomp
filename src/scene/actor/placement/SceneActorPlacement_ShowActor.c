@@ -12,11 +12,11 @@ void ActorShadow_Enable(void *);
 void SceneActorPlacement_ShowActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
-        u32 zero = 1;
+        u32 active = 1;
         u32 *field = &s->behaviorFlags;
         u32 flags = *field;
-        zero &= flags;
-        if (!zero && (flags & 2)) {
+        active &= flags;
+        if (!active && (flags & 2)) {
             *field = flags & ~2;
             if (s->shadow[0])
                 ActorShadow_Enable(s->shadow);
