@@ -207,3 +207,5 @@ start,end,unit
 0824F9C8,0824FA00,src/ui/results/challenge_menu.c
 0824FC6C,0824FC80,src/ui/books/monster_book/BestiaryDisplay_CreateEntryAnimations.c
 0824FCCC,0824FD2C,src/ui/title/date_menu.c
+0824FD34,0824FD50,src/ui/title/password_menu.c
+086136D8,086136F0,src/ui/title/password_menu.c

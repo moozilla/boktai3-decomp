@@ -47,6 +47,7 @@ void PasswordMenu_JoinTextRows(struct PasswordRows *text, u8 *out)
     }
     *out = 0;
 }
+static const u8 sPasswordMenuKeyboardRows[] = {0, 0x10, 0x20, 0x30, 0x40, 0x50, 0xFF, 0xFF};
 
 /* PasswordMenu_UpdateKeyboardCursor: NameEntry_UpdateCursor variant for a 60-cell keyboard (two 5x6 blocks) plus five buttons */
 
@@ -57,7 +58,7 @@ void PasswordMenu_UpdateKeyboardCursor(struct PasswordMenu *p)
     s16 col, row;
 
     memcpy(columns, sPasswordMenuKeyboardColumns, 8);
-    memcpy(rows, gPasswordMenuKeyboardRows, 8);
+    memcpy(rows, sPasswordMenuKeyboardRows, 8);
     p->widgets[1].sprite.flags &= ~1;
     p->widgets[5].sprite.flags |= 1;
     if (p->selection < 60) {
@@ -375,13 +376,14 @@ void PasswordMenu_BuildLabels(struct PasswordMenu *p)
     Menu_DrawText(2, 5, p->text.rows[2]);
     Menu_DrawText(0x10, 5, p->text.rows[3]);
 }
+static const u8 sPasswordMenuSelectionRects[] = {2, 3, 0x10, 3, 2, 5, 0x10, 5};
 
 void PasswordMenu_RedrawSelection(struct PasswordMenu *p, s32 n)
 {
     u8 tbl[4][2];
     s32 d, x, y;
     const u8 *text;
-    memcpy(tbl, gPasswordMenuSelectionRects, 8);
+    memcpy(tbl, sPasswordMenuSelectionRects, 8);
     d = Div(n, 6);
     x = (n - d * 6) * 2 + tbl[d][0];
     y = tbl[d][1];
@@ -390,12 +392,14 @@ void PasswordMenu_RedrawSelection(struct PasswordMenu *p, s32 n)
     Menu_EraseRect(x, y, 2, 2);
     Menu_DrawText(x, y, text);
 }
+static const u8 sPasswordMenuEntryColumns[] = {0,    0x10, 0x20, 0x30, 0x40, 0x50,
+                                               0x70, 0x80, 0x90, 0xA0, 0xB0, 0xC0};
 
 void PasswordMenu_UpdateEntryCursor(struct PasswordMenu *p)
 {
     u8 tbl[12];
     s32 i;
-    memcpy(tbl, gPasswordMenuEntryColumns, 12);
+    memcpy(tbl, sPasswordMenuEntryColumns, 12);
     i = p->position;
     if (i <= 11) {
         p->widgets[2].sprite.position.x = tbl[i];
@@ -710,6 +714,9 @@ s32 PasswordDisplay_Destroy(struct PasswordDisplay *p)
 {
     Anim_Remove(&p->animSprite);
 }
+static u8 sPasswordWeightOpenTag[] = {0x3C, 0x57, 0x45, 0x49, 0x47, 0x48, 0x54, 0x3E, 0, 0, 0, 0};
+static u8 sPasswordWeightCloseTag[] = {0x3C, 0x2F, 0x57, 0x45, 0x49, 0x47,
+                                       0x48, 0x54, 0x3E, 0,    0,    0};
 
 s32 PasswordDisplay_Initialize(struct PasswordDisplay *p)
 {
@@ -727,13 +734,13 @@ s32 PasswordDisplay_Initialize(struct PasswordDisplay *p)
             code = *src++ << 1;
             if (code > 0x59) {
                 for (j = 0; j < 8; j++)
-                    *out++ = gPasswordWeightOpenTag[j];
+                    *out++ = sPasswordWeightOpenTag[j];
             }
             *out++ = gScriptMessageParameters.text[code];
             *out++ = gScriptMessageParameters.text[code + 1];
             if (code > 0x59) {
                 for (j = 0; j < 9; j++)
-                    *out++ = gPasswordWeightCloseTag[j];
+                    *out++ = sPasswordWeightCloseTag[j];
             }
         }
         *out = 0;

@@ -264,8 +264,6 @@ addr,name,size,kind,confidence,source,notes
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
 086135B8,gBestiaryCategoryEntryCounts,38,table,low,Bestiary_GetCategoryEntryCount,Bestiary entry count per category
 086135F0,gBestiaryGroupEntryCounts,94,table,low,Bestiary_GetGroupEntryCount,Bestiary entry count per group
-086136D8,gPasswordWeightOpenTag,C,table,high,PasswordDisplay_Initialize,"The string ""<WEIGHT>"" written before wide glyphs"
-086136E4,gPasswordWeightCloseTag,C,table,high,PasswordDisplay_Initialize,"The string ""</WEIGHT>"" written after wide glyphs"
 08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
@@ -466,9 +464,6 @@ addr,name,size,kind,confidence,source,notes
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
-0824FD34,gPasswordMenuKeyboardRows,8,table,high,password_menu.c,Eight byte keyboard cursor rows (0xFF unused)
-0824FD3C,gPasswordMenuSelectionRects,8,table,high,password_menu.c,"Eight bytes copied by PasswordMenu_RedrawSelection (two x,y pairs)"
-0824FD44,gPasswordMenuEntryColumns,C,table,high,password_menu.c,Twelve byte entry cursor x positions copied by PasswordMenu_UpdateEntryCursor
 0824FD50,gGameStartSaveInfoSequences,C,table,high,game_start.c,Initializer of struct GameStartSeqs copied by GameStart_DrawSaveInfo
 0824FD5C,gGameStartTitleTiles,60,table,high,game_start.c,Title tile indices copied by GameStart_DrawSaveInfo
 0824FDD0,gRatatoskPlayerOffsets,20,table,high,Ratatosk_GetPlayerOffsetFarthestFromSelf.c,Initializer of struct RatatoskPlayerOffsets (four candidate offsets around the player)
