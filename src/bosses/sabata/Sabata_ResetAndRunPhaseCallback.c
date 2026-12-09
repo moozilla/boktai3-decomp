@@ -1,13 +1,20 @@
 #include "global.h"
 
-static u32 sSabataResetPhaseHandlers[] = {0x817D54D, 0x817D589, 0x817D5A5};
+void Sabata_RunGuardedPhaseCallback(void *);
+void Sabata_RunPhaseEntryCallback(void *);
+void Sabata_RunPhaseExitCallback(void *);
+static void *sSabataResetPhaseHandlers[] = {
+    Sabata_RunGuardedPhaseCallback,
+    Sabata_RunPhaseEntryCallback,
+    Sabata_RunPhaseExitCallback,
+};
 struct A {
     u8 f[0xa1];
     u8 a;
     u8 g[0xa];
     u8 i;
 };
-void Callback_InvokeActor(void *, u32);
+s32 Callback_InvokeActor(void *, void *);
 
 void Sabata_ResetAndRunPhaseCallback(struct A *p)
 {
