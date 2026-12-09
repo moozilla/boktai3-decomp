@@ -55,7 +55,6 @@ addr,name,size,kind,confidence,source,notes
 0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
 086058E8,gModifierMenuCategoryCounts,4,table,low,ModifierMenu_HandleSelectionInput,Number of selectable categories per modifier menu mode
-08605920,gCountBatsStateHandlers,14,table,low,CountBats_Update,Count bat swarm callbacks indexed by slot state
 08605934,gEncodedRecordWeightOpenTag,C,table,high,EncodedRecord_FormatRows,"The string ""<WEIGHT>"" written before wide glyphs"
 08605940,gEncodedRecordWeightCloseTag,C,table,high,EncodedRecord_FormatRows,"The string ""</WEIGHT>"" written after wide glyphs"
 08605960,gProjectedDisplayFrames,14,table,low,ProjectedDisplay_InitializeEntries,Keyframe per projected display entry index
