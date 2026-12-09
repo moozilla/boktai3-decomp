@@ -1,4 +1,5 @@
 #include "ui/town/shop_item_values.h"
+#include "minigames/result_game/result_menu.h"
 
 void TransformMarker_CopyVector(struct SceneValueEquipment *entry,
                                 const struct SceneValueEquipmentDefinition *definition)

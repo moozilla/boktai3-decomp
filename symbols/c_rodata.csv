@@ -5,7 +5,7 @@ start,end,unit
 0824FAB8,0824FB58,src/npc/story_character/SceneCharacter_GetPaletteIndex.c
 0824FB58,0824FBF8,src/npc/story_character/SceneCharacter_GetResourceVariant.c
 0824DF38,0824DF3C,src/ui/town/shop/Shop_TickModeMenu.c
-0824DB28,0824DB2D,src/minigames/result_game/Transformation_ComputeResultEquipment.c
+0824DB28,0824DBC0,src/minigames/result_game/result_menu.c
 0824FEA4,0824FEAC,src/monsters/poison_hand/PoisonHand_ApplyHitReaction.c
 0824FEAC,0824FEB4,src/monsters/cannons/plasma/PlasmaCannon_ApplyHitReaction.c
 0824FE7C,0824FE84,src/monsters/cannons/vulcan/VulcanCannon_ApplyHitReaction.c
@@ -163,7 +163,6 @@ start,end,unit
 086136A8,086136D8,src/effects/projectiles/projectile/projectile_config.c
 08613DA8,08613DCC,src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c
 08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c
-0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
 0824DEB8,0824DEE0,src/ui/hud/hud_tilemaps.c
 0824E0D8,0824E0E4,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
