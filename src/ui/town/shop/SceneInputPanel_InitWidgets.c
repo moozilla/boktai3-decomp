@@ -1,5 +1,6 @@
 #include "ui/widgets/scene_input_panel.h"
 #include "engine/video/display_sequence_step.h"
+static const u32 sSceneInputPanelGraphicsResources[] = {0x593A, 0x593A, 0x593A, 0x593A, 0x593A};
 
 void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
 {
@@ -25,12 +26,13 @@ void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
     position.y = 0;
     position.z = 0;
     priority = playback.priority;
-    AnimSprite_InitLinked(&panel->indicator, &panel->widgetResource, gSceneInputPanelIndicatorAnimations[mode], 0x30,
-                          priority, priority, 60, &position);
+    AnimSprite_InitLinked(&panel->indicator, &panel->widgetResource,
+                          gSceneInputPanelIndicatorAnimations[mode], 0x30, priority, priority, 60,
+                          &position);
 
     sequenceResource = ScriptProc_Start(0x922E, 0x4BBF);
     graphics = panel->drawable.graphics;
-    AnimData_Load(graphics, gSceneInputPanelGraphicsResources[mode]);
+    AnimData_Load(graphics, sSceneInputPanelGraphicsResources[mode]);
     AnimData_SelectPaletteBank(graphics, gSceneInputPanelPaletteBanks[mode]);
     Sprite_Init(&panel->drawable, graphics, 0x30);
     Anim_RestartSequence(&sequence, sequenceResource, gSceneInputPanelSequences[mode], 0, 0);
@@ -39,8 +41,8 @@ void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
     panel->drawable.position.x = 8;
     panel->drawable.position.y = 80;
 
-    AnimSprite_InitLinked(&panel->mode, &panel->widgetResource, gSceneInputPanelModeAnimations[mode], 0x30, 0, 0, 60,
-                          &position);
+    AnimSprite_InitLinked(&panel->mode, &panel->widgetResource,
+                          gSceneInputPanelModeAnimations[mode], 0x30, 0, 0, 60, &position);
     AnimSprite_InitLinked(&panel->valueA, &panel->widgetResource, 0x41, 0x31, 0, 0, 60, &position);
     position.x = 8;
     AnimSprite_InitLinked(&panel->valueB, &panel->widgetResource, 0x42, 0x31, 0, 0, 60, &position);
@@ -87,8 +89,8 @@ void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
                           &position);
     position.x = 0;
     position.y = 0;
-    AnimSprite_InitLinked(&panel->heading, &panel->widgetResource, gSceneInputPanelHeadingAnimations[mode], 0x30, 0, 0,
-                          60, &position);
+    AnimSprite_InitLinked(&panel->heading, &panel->widgetResource,
+                          gSceneInputPanelHeadingAnimations[mode], 0x30, 0, 0, 60, &position);
     position.x = 8;
     position.y = 0;
     AnimSprite_InitLinked(&panel->valueLabel, &panel->widgetResource, 0x40, 0x30, 0, 0, 60,

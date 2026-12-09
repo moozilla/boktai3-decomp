@@ -61,9 +61,9 @@ void TextEntry_DrawName(const void *src)
 
 /* NameEntry_UpdateCursor: positions the keyboard cursor sprite for the selected key (80 character cells in two 5x8 blocks, then the page/case/back/end buttons) */
 
-extern const u8 gNameEntryCursorColumns[];
+static const u8 sNameEntryCursorColumns[] = {0x0, 0x10, 0x20, 0x30, 0x40, 0xFF, 0xFF, 0xFF};
 
-extern const u8 gNameEntryCursorRows[];
+static const u8 sNameEntryCursorRows[] = {0x0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70};
 
 s32 Mod(s32, s32);
 
@@ -75,8 +75,8 @@ void NameEntry_UpdateCursor(struct NameEntryTask *p)
     u8 rows[8];
     s32 col, row;
 
-    memcpy(columns, gNameEntryCursorColumns, 8);
-    memcpy(rows, gNameEntryCursorRows, 8);
+    memcpy(columns, sNameEntryCursorColumns, 8);
+    memcpy(rows, sNameEntryCursorRows, 8);
     p->widgets[1].flags &= ~1;
     p->widgets[2].flags |= 1;
     p->widgets[5].flags |= 1;

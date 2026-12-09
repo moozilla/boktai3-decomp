@@ -7,9 +7,9 @@ void *Heap_Alloc(int);
 void Memory_Clear(void *, int);
 void Heap_Free(void *);
 void TextWindow_BlankRect(int, int, int, int);
-void TextState_Init(struct TextState *, int, int, int, int);
-void TextState_SetBounds(struct TextState *, int, int, int, int);
-void TextState_Reset(struct TextState *);
+void TextState_Init(struct MessagePlaybackState *, int, int, int, int);
+void TextState_SetBounds(struct MessagePlaybackState *, int, int, int, int);
+void TextState_Reset(struct MessagePlaybackState *);
 int Script_ParseStringRef(const void *);
 const u8 *Text_LookupString(int);
 void TextWindow_OnIdle(struct WindowManager *, struct TextWindow *);
@@ -20,6 +20,6 @@ int TextWindowManager_AllocateWindowId(struct WindowManager *);
 const u8 *TextWindow_ResolveString(struct TextWindow *, int);
 void TextWindow_OnIdle(struct WindowManager *p, struct TextWindow *w)
 {
-    struct TextState *t = &w->text;
-    t->fresh = 0;
+    struct MessagePlaybackState *t = &w->text;
+    t->complete = 0;
 }

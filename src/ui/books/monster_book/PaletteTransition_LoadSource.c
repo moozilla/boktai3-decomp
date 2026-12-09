@@ -15,8 +15,9 @@ struct PaletteTransition {
     struct PaletteTransitionBanks banks;
 };
 extern u32 gMonsterBookPaletteResources[];
-extern u8 gMonsterBookPaletteBanks[];
-extern u8 gMonsterBookAccentPaletteBanks[];
+static const u8 sMonsterBookPaletteBanks[] = {3, 3, 0, 6, 9, 6, 9, 9, 0, 6, 0, 6, 0};
+static const u8 sMonsterBookAccentPaletteBanks[] = {0xC, 0xC, 0xC, 0xC, 0xC, 0xC, 0xC, 0xF,
+                                                    0xC, 0xC, 0xC, 0xC, 0xC, 0x0, 0x0};
 void PaletteTransition_CopyBanks(struct PaletteTransitionBanks *, u16 *, u32, u32);
 // confidence=low: picks the palette source for id (0x64-0x67 remap to 0x36-0x39), fills the banks
 // and points the object at the destination palette.
@@ -52,8 +53,8 @@ void PaletteTransition_LoadSource(struct PaletteTransition *p, s32 id)
         src = (u16 *)(gPaletteBankData + 0x41E0);
         color = 0xF20F;
     }
-    bank = gMonsterBookPaletteBanks[index];
-    extra = gMonsterBookAccentPaletteBanks[index];
+    bank = sMonsterBookPaletteBanks[index];
+    extra = sMonsterBookAccentPaletteBanks[index];
     if (id == 0x3B) {
         banks->firstBank = 6;
         banks->extraBank = 12;

@@ -9,7 +9,7 @@ struct TextWindow *TextWindow_Find(int);
 int TextWindow_SetText(int id, const u8 *string)
 {
     struct TextWindow *window = TextWindow_Find(id);
-    struct TextState *text;
+    struct MessagePlaybackState *text;
 
     if (!window)
         return -1;
@@ -17,7 +17,7 @@ int TextWindow_SetText(int id, const u8 *string)
     window->script = 0;
     window->symbol = 0;
     text->pc = string;
-    text->entered = 0;
-    text->style = 0;
+    text->characterTimer = 0;
+    text->stream = 0;
     return 0;
 }

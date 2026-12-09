@@ -5,7 +5,7 @@
 /* TextWindow_GetStringWidth: Measures an indexed substitution string including expanded numbers and wide characters */
 
 struct TextWindow *TextWindow_Find(int);
-int TextState_MeasureStringLine(struct TextState *, int);
+int TextState_MeasureStringLine(struct MessagePlaybackState *, int);
 
 int TextWindow_GetStringWidth(int id, int index)
 {

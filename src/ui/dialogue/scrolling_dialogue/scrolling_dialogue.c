@@ -199,7 +199,7 @@ int ScrollingDialogue_Init(struct ScrollingDialogue *dialogue)
     dialogue->script = sScrollingDialogueEmptyScript;
     text->pc = sScrollingDialogueEmptyScript;
     ScrollingDialogue_ResetPlayback(dialogue, 0);
-    text->spacing = 0;
+    text->voice = 0;
     text->skip = 1;
     dialogue->ticks = 0;
     gDialogueScrollOffset = 0;

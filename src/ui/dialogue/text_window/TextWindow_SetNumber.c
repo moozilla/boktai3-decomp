@@ -5,7 +5,7 @@
 /* TextWindow_SetNumber: Stores a value in the embedded interpreter numeric substitution array */
 
 struct TextWindow *TextWindow_Find(int);
-u32 TextState_SetNumber(struct TextState *, int, int);
+u32 TextState_SetNumber(struct MessagePlaybackState *, int, int);
 
 int TextWindow_SetNumber(int id, int index, int number)
 {

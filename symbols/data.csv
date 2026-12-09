@@ -411,63 +411,6 @@ addr,name,size,kind,confidence,source,notes
 0824DB8A,gResultGameTargetSpeedByDifficulty,,table,high,result_tutorial.c,Byte per difficulty: tracked target speed
 0824DB94,gResultGamePressStepByLevel,2C,table,high,result_tutorial.c,"Eleven 32-bit marker position steps per timed press, indexed by level"
 0824DBC0,gResultTutorialSteps,14,table,high,result_tutorial.c,"Result tutorial script: struct ResultTutorialStep {prompt, wait, hide, run}"
-0824DC80,gTextStateTagWeight,8,table,high,TextState_ProcessTag.c,"""WEIGHT"": text tag matched by TextState_ProcessTag"
-0824DC88,gTextStateTagNonsel,8,table,high,TextState_ProcessTag.c,"""NONSEL"": text tag matched by TextState_ProcessTag"
-0824DC90,gTextStateTagUvmoji,8,table,high,TextState_ProcessTag.c,"""UVMOJI"": text tag matched by TextState_ProcessTag"
-0824DC98,gTextStateTagWait,8,table,high,TextState_ProcessTag.c,"""WAIT"": text tag matched by TextState_ProcessTag"
-0824DCA0,gTextStateTagProc,8,table,high,TextState_ProcessTag.c,"""PROC"": text tag matched by TextState_ProcessTag"
-0824DCA8,gTextStateTagName,8,table,high,TextState_ProcessTag.c,"""NAME"": text tag matched by TextState_ProcessTag"
-0824DCB0,gTextStateTagBike,8,table,high,TextState_ProcessTag.c,"""BIKE"": text tag matched by TextState_ProcessTag"
-0824DCB8,gTextStateTagLabel,8,table,high,TextState_ProcessTag.c,"""LABEL"": text tag matched by TextState_ProcessTag"
-0824DCC0,gTextStateSpeakerNone,8,table,high,TextState_ProcessTag.c,"""NONE"": speaker name matched by TextState_ProcessTag"
-0824DCC8,gTextStateSpeakerRDjango,C,table,high,TextState_ProcessTag.c,"""R_DJANGO"": speaker name matched by TextState_ProcessTag"
-0824DCD4,gTextStateSpeakerBDjango,C,table,high,TextState_ProcessTag.c,"""B_DJANGO"": speaker name matched by TextState_ProcessTag"
-0824DCE0,gTextStateSpeakerWDjango,C,table,high,TextState_ProcessTag.c,"""W_DJANGO"": speaker name matched by TextState_ProcessTag"
-0824DCEC,gTextStateSpeakerOtenko,8,table,high,TextState_ProcessTag.c,"""OTENKO"": speaker name matched by TextState_ProcessTag"
-0824DCF4,gTextStateSpeakerSabataB,C,table,high,TextState_ProcessTag.c,"""SABATA_B"": speaker name matched by TextState_ProcessTag"
-0824DD00,gTextStateSpeakerSabata,8,table,high,TextState_ProcessTag.c,"""SABATA"": speaker name matched by TextState_ProcessTag"
-0824DD08,gTextStateSpeakerSmith,8,table,high,TextState_ProcessTag.c,"""SMITH"": speaker name matched by TextState_ProcessTag"
-0824DD10,gTextStateSpeakerRita,8,table,high,TextState_ProcessTag.c,"""RITA"": speaker name matched by TextState_ProcessTag"
-0824DD18,gTextStateSpeakerZaji,8,table,high,TextState_ProcessTag.c,"""ZAJI"": speaker name matched by TextState_ProcessTag"
-0824DD20,gTextStateSpeakerSumire,8,table,high,TextState_ProcessTag.c,"""SUMIRE"": speaker name matched by TextState_ProcessTag"
-0824DD28,gTextStateSpeakerKuro,8,table,high,TextState_ProcessTag.c,"""KURO"": speaker name matched by TextState_ProcessTag"
-0824DD30,gTextStateSpeakerKid,4,table,high,TextState_ProcessTag.c,"""KID"": speaker name matched by TextState_ProcessTag"
-0824DD34,gTextStateSpeakerShaian,8,table,high,TextState_ProcessTag.c,"""SHAIAN"": speaker name matched by TextState_ProcessTag"
-0824DD3C,gTextStateSpeakerLady,8,table,high,TextState_ProcessTag.c,"""LADY"": speaker name matched by TextState_ProcessTag"
-0824DD44,gTextStateSpeakerCoffin,8,table,high,TextState_ProcessTag.c,"""COFFIN"": speaker name matched by TextState_ProcessTag"
-0824DD4C,gTextStateSpeakerClock,8,table,high,TextState_ProcessTag.c,"""CLOCK"": speaker name matched by TextState_ProcessTag"
-0824DD54,gTextStateSpeakerPeople1,8,table,high,TextState_ProcessTag.c,"""PEOPLE1"": speaker name matched by TextState_ProcessTag"
-0824DD5C,gTextStateSpeakerPeople2,8,table,high,TextState_ProcessTag.c,"""PEOPLE2"": speaker name matched by TextState_ProcessTag"
-0824DD64,gTextStateSpeakerPeople3,8,table,high,TextState_ProcessTag.c,"""PEOPLE3"": speaker name matched by TextState_ProcessTag"
-0824DD6C,gTextStateSpeakerHakusyaku,C,table,high,TextState_ProcessTag.c,"""HAKUSYAKU"": speaker name matched by TextState_ProcessTag"
-0824DD78,gTextStateSpeakerFres,8,table,high,TextState_ProcessTag.c,"""FRES"": speaker name matched by TextState_ProcessTag"
-0824DD80,gTextStateSpeakerNeez,8,table,high,TextState_ProcessTag.c,"""NEEZ"": speaker name matched by TextState_ProcessTag"
-0824DD88,gTextStateSpeakerRata,8,table,high,TextState_ProcessTag.c,"""RATA"": speaker name matched by TextState_ProcessTag"
-0824DD90,gTextStateSpeakerKarmira,8,table,high,TextState_ProcessTag.c,"""KARMIRA"": speaker name matched by TextState_ProcessTag"
-0824DD98,gTextStateSpeakerCoach,8,table,high,TextState_ProcessTag.c,"""COACH"": speaker name matched by TextState_ProcessTag"
-0824DDA0,gTextStateSpeakerRockman,8,table,high,TextState_ProcessTag.c,"""ROCKMAN"": speaker name matched by TextState_ProcessTag"
-0824DDA8,gTextStateSpeakerTrinity,8,table,high,TextState_ProcessTag.c,"""TRINITY"": speaker name matched by TextState_ProcessTag"
-0824DDB0,gTextStateSpeakerHatena,8,table,high,TextState_ProcessTag.c,"""HATENA"": speaker name matched by TextState_ProcessTag"
-0824DDB8,gTextStateNameGarigarikun,C,table,high,TextState_ProcessTag.c,"""GARIGARIKUN"": name argument matched by TextState_ProcessTag"
-0824DDC4,gTextStateNameFutari,8,table,high,TextState_ProcessTag.c,"""FUTARI"": name argument matched by TextState_ProcessTag"
-0824DDCC,gTextStateSpeakerPlayer,8,table,high,TextState_ProcessTag.c,"""PLAYER"": speaker name matched by TextState_ProcessTag"
-0824DDD4,gTextStateTagFaceoff,8,table,high,TextState_ProcessTag.c,"""FACEOFF"": text tag matched by TextState_ProcessTag"
-0824DDDC,gTextStateTagLock,8,table,high,TextState_ProcessTag.c,"""LOCK"": text tag matched by TextState_ProcessTag"
-0824DDE4,gTextStateTagExtend,8,table,high,TextState_ProcessTag.c,"""EXTEND"": text tag matched by TextState_ProcessTag"
-0824DDEC,gTextStateTagSound,8,table,high,TextState_ProcessTag.c,"""SOUND"": text tag matched by TextState_ProcessTag"
-0824DDF4,gTextStateTagVar,4,table,high,TextState_ProcessTag.c,"""VAR"": text tag matched by TextState_ProcessTag"
-0824DDF8,gTextStateTagMojise,8,table,high,TextState_ProcessTag.c,"""MOJISE"": text tag matched by TextState_ProcessTag"
-0824DE00,gTextStateTextSoundSystem,10,table,high,TextState_ProcessTag.c,"""MOJISE_SYSTEM"": MOJISE sound-set name matched by TextState_ProcessTag"
-0824DE10,gTextStateTextSoundTalk,C,table,high,TextState_ProcessTag.c,"""MOJISE_TALK"": MOJISE sound-set name matched by TextState_ProcessTag"
-0824DE1C,gTextStateTagEnd,4,table,high,TextState_ProcessTag.c,"""END"": text tag matched by TextState_ProcessTag"
-0824DE20,gTextStateTagParen,8,table,high,TextState_ProcessTag.c,"""PAREN"": text tag matched by TextState_ProcessTag"
-0824DE28,gTextStateTagAlter,8,table,high,TextState_ProcessTag.c,"""ALTER"": text tag matched by TextState_ProcessTag"
-0824DE30,gTextStateTagWeightEnd,8,table,high,TextState_ProcessTag.c,"""/WEIGHT"": text tag matched by TextState_ProcessTag"
-0824DE38,gTextStateTagNonselEnd,8,table,high,TextState_ProcessTag.c,"""/NONSEL"": text tag matched by TextState_ProcessTag"
-0824DE40,gTextStateTagUvmojiEnd,8,table,high,TextState_ProcessTag.c,"""/UVMOJI"": text tag matched by TextState_ProcessTag"
-0824DE48,gTextStateTagLabelEnd,8,table,high,TextState_ProcessTag.c,"""/LABEL"": text tag matched by TextState_ProcessTag"
-0824DE50,gTextStateTagParenEnd,8,table,high,TextState_ProcessTag.c,"""/PAREN"": text tag matched by TextState_ProcessTag"
-0824DE58,gTextStateTagAlterEnd,8,table,high,TextState_ProcessTag.c,"""/ALTER"": text tag matched by TextState_ProcessTag"
 0824DE60,gWirelessAcceptedSerialNos,4,table,medium,Wireless_StartParentSearch.c,"u16 list {0x2B, 0xFFFF}: serial numbers accepted when connecting (librfu LMAN acceptable_serialNo_list), passed to RfuManager_StartConnect"
 0824DE64,gWirelessPeerPanelStyles,18,table,high,peer_panel.c,"struct WirelessPeerStyle per panel kind: resource, palette bank, priority, animation, x, y"
 0824DE7C,gWirelessGameItemAnimationByFrame,10,table,high,wireless_game_items_and_display.c,"Eight u16 animation ids indexed by item frame (index&3, +4 for the second player)"
@@ -481,13 +424,9 @@ addr,name,size,kind,confidence,source,notes
 0824DEE0,gSceneInputPanelHeadingAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 heading animation ids indexed by panel mode
 0824DEEA,gSceneInputPanelIndicatorAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 indicator animation ids indexed by panel mode
 0824DEF4,gSceneInputPanelModeAnimations,C,table,high,SceneInputPanel_InitWidgets.c,Five u16 mode-label animation ids indexed by panel mode
-0824DF00,gSceneInputPanelGraphicsResources,14,table,high,SceneInputPanel_InitWidgets.c,Five u32 graphics resource ids indexed by panel mode
 0824DF14,gSceneInputPanelPaletteBanks,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 palette banks indexed by panel mode
 0824DF1E,gSceneInputPanelSequences,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 sequence ids indexed by panel mode
-0824DF28,gSceneInputPanelMeterGlyphs,10,table,high,SceneInputPanel_SetMeterGlyph.c,Eight u16 glyph ids indexed by meter value
 0824DF3C,gShopEquipmentCatalogKinds,8,table,high,Shop_BuildUnlockedEquipmentCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (equipment catalog)"
-0824DF6C,gShopItemCatalogKinds,10,table,high,Shop_BuildUnlockedItemCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (unlocked item catalog)"
-0824DF7C,gShopConsumableCatalogKinds,10,table,high,Shop_BuildConsumableCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (consumable catalog)"
 0824DF8C,gRoamingObjectStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per roaming object state
 0824DF98,gRoamingObjectBStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per second roaming object variant state
 0824E0D8,gSourceFileEneexinH,3C,table,high,SceneActorRegistry_RestoreActorDefaults.c,"""eneexin.h"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; five copies follow"
@@ -510,10 +449,7 @@ addr,name,size,kind,confidence,source,notes
 0824E770,gActorMarkerIndexedSparkSpread,8,table,medium,actor_marker.c,"Vector {50,50,50}: per-axis spread passed to SparkParticle_Spawn by the indexed effect"
 0824E778,gActorMarkerIndexedEffectOffsets,A0,table,high,actor_marker.c,"Groups of ten {x,y,z,pad} u16 offsets for the indexed marker effect"
 0824E8A8,gArmorKindPaletteScripts,50,table,high,actor_palette.c,u32 palette script argument per armor kind; zero means none
-0824E8F8,gArmorKindPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: first palette bank bound
-0824E90C,gArmorKindAccentPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: second palette bank bound
 0824E920,gArmorActorKeyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
-0824EB60,gArmorActorKindKeyframeVariant,14,table,high,armor_motion.c,Byte per armor kind (+4 when flag 0x200): row of gArmorActorKeyframes
 0824EB74,gArmorScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
 0824EB7C,gSceneActorSpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create
 0824EB84,gArmorFacingAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest, one per facing quadrant"
@@ -536,7 +472,6 @@ addr,name,size,kind,confidence,source,notes
 0824ECC8,gActorControllerHeavyAttackFollowAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the second heavy attack phase
 0824ECCC,gActorControllerHeavyAttackColliderOffsets,40,table,high,actor_controller_transitions.c,Eight collider offset vectors indexed by heavy attack frame (a spin)
 0824ED0C,gActorControllerHeavyAttackColliderBounds,40,table,high,actor_controller_transitions.c,Eight collider bounds vectors indexed by heavy attack frame
-0824ED4C,gActorControllerHeavyAttackColliderDirections,8,table,high,actor_controller_transitions.c,Eight byte angles indexed by heavy attack frame
 0824ED54,gActorControllerFixedTransitionAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the fixed animation transition
 0824ED58,gActorControllerFadeTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, first phase)"
 0824ED68,gActorControllerFadeTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, second phase)"
@@ -570,7 +505,6 @@ addr,name,size,kind,confidence,source,notes
 0824EF00,gActorControllerArmorTransitionAnimations,10,table,high,ActorController_UpdateArmorAnimationTransition.c,Four struct ArmorAnimationRequest per facing quadrant (armor animation transition)
 0824EF10,gActorControllerActionCallbacks,,table,high,ActorController_UpdateAnimation.c,"Thumb callbacks indexed by the armor actor action, invoked by ActorController_UpdateAnimation"
 0824EFDC,gArmorPairedProjectileOffsets,28,table,high,armor_actions.c,"Five struct ContactPosition spawn offsets, read from direction+i for the paired projectiles"
-0824F004,gArmorBestiaryEntryByVariant,10,table,high,armor_actions.c,Byte per armor variant: bestiary entry unlocked on defeat
 0824F014,gArmorBehaviorCallbacks,,table,high,armor_behavior.c,"Thumb callbacks indexed by the armor behavior state, invoked by Armor_DispatchBehaviorUpdate"
 0824F0CC,gArmorTypeUpdateCallbacks,,table,high,Armor_DispatchTypeUpdate.c,"Thumb callbacks indexed by armor kind, invoked by Armor_DispatchTypeUpdate"
 0824F10C,gArmorColliderOffset,8,table,high,Armor_InitCombatColliders.c,"Collider offset vector {-24,230,-24} shared by the armor combat colliders"
@@ -689,14 +623,9 @@ addr,name,size,kind,confidence,source,notes
 0824F9C8,gChallengeMenuGroupIconPositions,14,table,high,challenge_menu.c,struct ChallengeMenuPositions copied by ChallengeMenu_SetGroupIcon
 0824F9DC,gChallengeMenuGroupIconKeyframes,14,table,high,challenge_menu.c,"struct ChallengeMenuPositions of keyframes {14,16,18,20,22}"
 0824F9F0,gChallengeMenuFrames,10,table,high,challenge_menu.c,Initializer of struct ChallengeMenuFrames
-0824FA00,gTimeResultDigitPositions,18,table,high,time_result.c,Twelve u16 digit x positions copied by TimeResult_SetElapsedDigits
 0824FC1C,gMonsterBookPaletteResources,34,table,high,PaletteTransition_LoadSource.c,"u32 palette script resource per entry (zero for none), read by PaletteTransition_LoadSource"
-0824FC50,gMonsterBookPaletteBanks,D,table,high,PaletteTransition_LoadSource.c,"Byte palette bank per entry, read by PaletteTransition_LoadSource"
-0824FC5D,gMonsterBookAccentPaletteBanks,F,table,high,PaletteTransition_LoadSource.c,"Byte second palette bank per entry, read by PaletteTransition_LoadSource"
 0824FC6C,gBestiaryDisplayEntryIds,38,table,high,BestiaryDisplay_CreateEntryAnimations.c,Initializer of struct EntryIds copied by BestiaryDisplay_CreateEntryAnimations
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
-0824FCBC,gNameEntryCursorColumns,8,table,high,name_entry.c,"Eight byte cursor column x positions (0xFF unused), copied by NameEntry_UpdateCursor"
-0824FCC4,gNameEntryCursorRows,8,table,high,name_entry.c,"Eight byte cursor row y positions, copied by NameEntry_UpdateCursor"
 0824FCCC,gDateMenuDigitPositions,60,table,high,date_menu.c,Digit widget positions copied by DateMenu_InitializeDigitWidgets
 0824FD2C,gPasswordMenuKeyboardColumns,8,table,high,password_menu.c,Eight byte keyboard cursor columns (0xFF unused)
 0824FD34,gPasswordMenuKeyboardRows,8,table,high,password_menu.c,Eight byte keyboard cursor rows (0xFF unused)

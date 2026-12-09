@@ -51,7 +51,7 @@ int MessageWindow_Initialize(void *arg0, void *arg1)
     if (MessageWindow_LoadPalette(window, Script_GetKeywordValue('c', 0x519C)) < 0)
         return -1;
     MessageWindow_ApplyPalette(window);
-    state->spacing = 0;
+    state->voice = 0;
     window->unknown185 = 0;
     window->messageIndex = Script_GetKeywordValue('i', 0);
     window->inputDelay = 3;

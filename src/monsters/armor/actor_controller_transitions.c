@@ -22,7 +22,8 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerResetMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &gActorControllerResetMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Armor_StartFullPaletteRestoreDelay(actor);
@@ -50,7 +51,8 @@ void ActorController_UpdateFastMotionReset(struct SceneCombatActor *actor)
     ActorController_UpdateResetMotionTransition(actor, 1);
 }
 
-extern const struct ContactPosition gActorControllerAttackWindupColliderOffsets[], gActorControllerAttackWindupColliderBounds[], gActorControllerAttackSwingColliderOffsets[],
+extern const struct ContactPosition gActorControllerAttackWindupColliderOffsets[],
+    gActorControllerAttackWindupColliderBounds[], gActorControllerAttackSwingColliderOffsets[],
     gActorControllerAttackSwingColliderBounds[];
 
 void Collider_SetAttackPowerAndForce(void *, s32, s32);
@@ -65,7 +67,8 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &gActorControllerAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
@@ -113,7 +116,8 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
     }
 }
 
-extern const struct ContactPosition gActorControllerMovingAttackColliderBounds, gActorControllerMovingAttackColliderOffsets[];
+extern const struct ContactPosition gActorControllerMovingAttackColliderBounds,
+    gActorControllerMovingAttackColliderOffsets[];
 
 extern const struct ContactPosition gActorControllerMovingAttackBurstSpread;
 
@@ -128,7 +132,8 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerMovingAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &gActorControllerMovingAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xb9);
@@ -171,7 +176,8 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                 dest[1] = right->y + offset->y;
                 dest[2] = right->z + offset->z;
             }
-            SceneParticleBurst_CreateWithPause(&out.position, 0, &gActorControllerMovingAttackBurstSpread, 15, 1, 0);
+            SceneParticleBurst_CreateWithPause(&out.position, 0,
+                                               &gActorControllerMovingAttackBurstSpread, 15, 1, 0);
             if (actor->animationFrame == 0)
                 Sound_PlaySongChecked(0xba);
             break;
@@ -216,9 +222,11 @@ void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
     actor->flags &= ~0x20;
 }
 
-extern const struct ContactPosition gActorControllerHeavyAttackColliderBounds[], gActorControllerHeavyAttackColliderOffsets[];
+extern const struct ContactPosition gActorControllerHeavyAttackColliderBounds[],
+    gActorControllerHeavyAttackColliderOffsets[];
 
-extern const u8 gActorControllerHeavyAttackColliderDirections[];
+static const u8 sActorControllerHeavyAttackColliderDirections[] = {0x40, 0x60, 0x80, 0xA0,
+                                                                   0xC0, 0xE0, 0x0,  0x20};
 
 extern const struct ContactPosition gActorControllerAttackWindupColliderOffsets[];
 
@@ -294,7 +302,8 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
         struct ContactCollider *collider = &actor->colliderGroup.colliders[0];
         collider->bounds = *(gActorControllerHeavyAttackColliderBounds + frame);
         collider->offset = *(gActorControllerHeavyAttackColliderOffsets + frame);
-        actor->colliderGroup.colliders[0].direction = gActorControllerHeavyAttackColliderDirections[frame];
+        actor->colliderGroup.colliders[0].direction =
+            sActorControllerHeavyAttackColliderDirections[frame];
         if (frame == 3 && actor->animationFrame == 0)
             Sound_PlaySongChecked(0xbe);
     }
@@ -329,7 +338,9 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerFadeTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor,
+                &gActorControllerFadeTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
@@ -338,8 +349,10 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
             break;
         case 1:
             if (actor->animationComplete) {
-                Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerFadeTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                Armor_SetAnimationFromStart(
+                    actor,
+                    &gActorControllerFadeTransitionFollowAnimations[((actor->heading + 0x60) >> 6) &
+                                                                    3]);
                 actor->actionPhase++;
                 actor->actionCounter = 0;
                 Armor_StartFastWhiteFade(actor);
@@ -358,7 +371,9 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerSoundedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor,
+                &gActorControllerSoundedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
@@ -368,7 +383,8 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerSoundedTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                                            &gActorControllerSoundedTransitionFollowAnimations
+                                                [((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
             }
@@ -380,7 +396,9 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerPaletteTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor,
+                &gActorControllerPaletteTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
@@ -402,7 +420,9 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
     u32 one;
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerLayeredTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor,
+                &gActorControllerLayeredTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xc1);
@@ -415,7 +435,8 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerLayeredTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                                            &gActorControllerLayeredTransitionFollowAnimations
+                                                [((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase = 0xff;
                 actor->actionReady = 1;
             }
@@ -427,7 +448,8 @@ void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gDirectionalActorSequenceAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &gDirectionalActorSequenceAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Armor_StartPaletteTransition(actor);

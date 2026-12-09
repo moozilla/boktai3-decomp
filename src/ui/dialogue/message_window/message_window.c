@@ -407,7 +407,7 @@ int MessageWindow_OpenFromScript(void)
         return -1;
     MessageWindow_ApplyPalette(window);
     window->messageIndex = Script_GetKeywordValue('i', window->messageIndex);
-    state->spacing = Script_GetKeywordValue('m', state->spacing);
+    state->voice = Script_GetKeywordValue('m', state->voice);
     state->characterDelay = Script_GetKeywordValue('w', (s16)gGameState->unk12);
     if (Script_SeekToKeyword('d')) {
         window->autoAdvance = Script_GetValue();

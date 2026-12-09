@@ -1,6 +1,8 @@
 #include "ui/results/challenge_result.h"
 #include "gba/io_reg.h"
 #include "engine/math/monster_particle_random.h"
+static const u16 sTimeResultDigitPositions[12] = {0x38, 0x0, 0x30, 0x0, 0x20, 0x0,
+                                                  0x18, 0x0, 0x8,  0x0, 0x0,  0x0};
 
 void TimeResult_SetState(struct ChallengeTimeResult *result,
                          void (*v)(struct ChallengeTimeResult *))
@@ -167,7 +169,7 @@ void TimeResult_SetElapsedDigits(struct ChallengeTimeResult *result)
     s32 seconds;
     s32 i;
 
-    memcpy(positions, gTimeResultDigitPositions, sizeof(positions));
+    memcpy(positions, sTimeResultDigitPositions, sizeof(positions));
     hours = Div(result->elapsedFrames, 216000);
     minutes = Div(result->elapsedFrames, 3600) - hours * 60;
     seconds = Div(result->elapsedFrames, 60) - hours * 3600 - minutes * 60;
