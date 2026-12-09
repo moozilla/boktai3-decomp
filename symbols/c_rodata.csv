@@ -282,3 +282,4 @@ start,end,unit
 08610D88,08610E24,src/player/control/Player_UpdateLinkModeMovement.c
 08610E44,08610E78,src/ui/game_over/game_over.c
 08611C34,08611C5C,src/ui/widgets/selection_panel/scene_dialog.c
+08611C5C,08611C6C,src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c
