@@ -30,15 +30,19 @@ extern u32 gUnk_0824EEE0[];
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
+    struct ActorControllerMotion *motion;
+    u32 one;
     switch (actor->actionPhase) {
-        case 0:
+        case 0: {
             Armor_SetAnimationFromStart(actor, &gUnk_0824EEE0[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
-            ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
+            motion = &actor->colliderGroup.motion;
+            one = 1;
+            motion->flags |= one;
             actor->flags |= 0x20;
-            break;
+        } break;
         case 1:
             if (actor->actionCounter > 9) {
                 actor->actionPhase = 0xFF;
