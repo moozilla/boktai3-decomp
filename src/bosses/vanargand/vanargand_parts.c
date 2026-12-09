@@ -1022,7 +1022,7 @@ void Vanargand_UpdatePartRecovery(struct VanargandAttackPair *boss, struct Paire
             mask = ~0x100;
             *flags &= mask;
         }
-        Vanargand_ChangeAction(p, 22);
+        Vanargand_ChangeAction(p, 22, 0);
     }
 }
 
