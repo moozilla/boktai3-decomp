@@ -3,7 +3,42 @@
 #include "player/player_status_flags.h"
 #include "system/game_state/game_state.h"
 
-extern void *gPlayerInteractionHandlers[];
+void PlayerCue_UpdateSetupSequence(struct Player *);
+void Player_UpdateWaveringMovement(struct Player *);
+void Player_UpdateSpiralDisorientation(struct Player *);
+void Player_UpdateTimedMovementRecovery(struct Player *);
+void Player_UpdateDirectionRecovery(struct Player *);
+void Player_UpdateDecayingRecoil(struct Player *);
+static void (*sPlayerInteractionHandlers[])(struct Player *) = {
+    PlayerCue_UpdateSetupSequence,
+    Player_UpdateWaveringMovement,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateSpiralDisorientation,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateTimedMovementRecovery,
+    Player_UpdateDirectionRecovery,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateDecayingRecoil,
+    NULL,
+    NULL,
+};
 void Player_AccumulateAction(struct Player *, s32);
 bool32 Player_CanUseSceneFeature(struct Player *);
 void Player_UpdateTimedScriptEvent(struct Player *);
@@ -34,7 +69,7 @@ void Player_UpdateInteractionCallbacks(struct Player *p)
             Player_UpdateDirectionHistory(p);
             mode = Player_SelectInteractionMode(p);
             Player_UpdateCameraInput(p, mode);
-            Callback_InvokeActor(p, gPlayerInteractionHandlers[mode]);
+            Callback_InvokeActor(p, sPlayerInteractionHandlers[mode]);
             if (p->movementVelocityLocked)
                 PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             Player_ApplyDirectionalForce(p);

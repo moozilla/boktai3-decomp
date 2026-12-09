@@ -277,3 +277,4 @@ start,end,unit
 08610940,08610964,src/player/appearance/player_visuals.c
 08610980,08610B50,src/player/movement/ActorVariant_GetTableValue.c
 08610C0C,08610CA8,src/player/control/Player_UpdateInteractionMovement.c
+08610CA8,08610D18,src/player/control/Player_UpdateInteractionCallbacks.c

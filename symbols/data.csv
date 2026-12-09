@@ -130,7 +130,6 @@ addr,name,size,kind,confidence,source,notes
 086107F8,gLargeFragmentStateHandlers,10,table,low,FragmentSpritePool_UpdateTask,Large fragment sprite callbacks indexed by state
 08610808,gLinearMoteStateHandlers,C,table,low,ParticleEffectPool_Update,Linear mote callbacks indexed by state
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
-08610CA8,gPlayerInteractionHandlers,70,table,low,Player_UpdateInteractionCallbacks,Player interaction callbacks indexed by mode
 08610D18,gPlayerAltInteractionHandlers,70,table,low,Player_UpdateAlternateInteractionCallbacks,Alternate player interaction callbacks indexed by mode
 08610D88,gPlayerLinkMovementHandlers,9C,table,low,Player_UpdateLinkModeMovement,Player movement callbacks indexed by tetherMode (link mode)
 08610E44,gGameOverLetterHandlers,20,table,low,GameOver_UpdateLetterAnimation,Game over letter animation callbacks indexed by state
