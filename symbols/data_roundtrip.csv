@@ -2,28 +2,33 @@
 # tool decodes to an editable form and re-encodes byte-exact (docs/DATA_TRACKING.md)
 start,end,what,tool,level
 0824DAFC,0824DB2D,C .rodata,c,exact
+0824DB7A,0824DB8A,C .rodata,c,exact
 0824DC78,0824DE60,C .rodata,c,exact
+0824DE64,0824DE7C,C .rodata,c,exact
 0824DE9C,0824DEAC,C .rodata,c,exact
+0824DEC0,0824DEE0,C .rodata,c,exact
 0824DF00,0824DF14,C .rodata,c,exact
 0824DF28,0824DF8C,C .rodata,c,exact
 0824DF8C,0824DF98,callbacks_0824DF8C,datafmt/callback_array,exact
-0824E6D4,0824E6E6,actor_marker_fragment_frames,datafmt/actor_marker_table,exact
-0824E6E6,0824E6F8,actor_marker_fragment_animations,datafmt/actor_marker_table,exact
+0824E0D8,0824E114,C .rodata,c,exact
+0824E20C,0824E218,C .rodata,c,exact
+0824E274,0824E318,C .rodata,c,exact
+0824E6A4,0824E6F8,C .rodata,c,exact
 0824E6F8,0824E768,actor_marker_spark_offsets,datafmt/struct_table,exact
 0824E778,0824E818,actor_marker_indexed_offsets,datafmt/struct_table,exact
 0824E818,0824E8A8,actor_marker_fragment_offsets,datafmt/actor_marker_table,exact
-0824E8F8,0824E920,C .rodata,c,exact
+0824E8A8,0824E920,C .rodata,c,exact
 0824E920,0824EB60,armor_animation_keyframes,datafmt/struct_table,exact
 0824EB60,0824EB74,C .rodata,c,exact
 0824ECCC,0824ED0C,armor_collider_offsets,datafmt/struct_table,exact
 0824ED0C,0824ED4C,armor_collider_bounds,datafmt/struct_table,exact
 0824ED4C,0824ED54,C .rodata,c,exact
-0824EF10,0824EFDC,C .rodata,c,exact
-0824F004,0824F0CC,C .rodata,c,exact
-0824F0CC,0824F10C,callbacks_0824F0CC,datafmt/callback_array,exact
+0824EE40,0824EE50,C .rodata,c,exact
+0824EF00,0824F124,C .rodata,c,exact
 0824F150,0824F174,C .rodata,c,exact
-0824F184,0824F18C,C .rodata,c,exact
-0824F292,0824F29C,C .rodata,c,exact
+0824F184,0824F274,C .rodata,c,exact
+0824F292,0824F2AC,C .rodata,c,exact
+0824F2BC,0824F2CC,C .rodata,c,exact
 0824F2E4,0824F324,nidhoggr_row_offsets,datafmt/struct_table,exact
 0824F34C,0824F364,C .rodata,c,exact
 0824F364,0824F478,callbacks_0824F364,datafmt/callback_array,exact
@@ -31,25 +36,14 @@ start,end,what,tool,level
 0824F504,0824F544,nidhoggr_positions,datafmt/struct_table,exact
 0824F5C0,0824F60C,callbacks_0824F5C0,datafmt/callback_array,exact
 0824F60C,0824F6D8,C .rodata,c,exact
-0824F6F8,0824F700,C .rodata,c,exact
-0824F724,0824F72C,C .rodata,c,exact
-0824F73C,0824F744,C .rodata,c,exact
-0824F77C,0824F798,C .rodata,c,exact
-0824F7A4,0824F7E8,C .rodata,c,exact
-0824F7E8,0824F878,world_map_cursor,datafmt/struct_table,exact
-0824F878,0824F928,town_map_cursor,datafmt/struct_table,exact
-0824FA00,0824FBF8,C .rodata,c,exact
-0824FC1C,0824FC6C,C .rodata,c,exact
-0824FCA4,0824FCCC,C .rodata,c,exact
-0824FCCC,0824FD2C,date_menu_positions,datafmt/struct_table,exact
-0824FD2C,0824FD34,C .rodata,c,exact
+0824F6F8,0824F72C,C .rodata,c,exact
+0824F73C,0824F74C,C .rodata,c,exact
+0824F754,0824F9A1,C .rodata,c,exact
+0824F9C8,0824FBF8,C .rodata,c,exact
+0824FC1C,0824FC80,C .rodata,c,exact
+0824FCA4,0824FD50,C .rodata,c,exact
 0824FDBC,0824FDD0,C .rodata,c,exact
-0824FDF0,0824FDF8,C .rodata,c,exact
-0824FE28,0824FE34,C .rodata,c,exact
-0824FE44,0824FE5C,C .rodata,c,exact
-0824FE7C,0824FEB4,C .rodata,c,exact
-0824FEB4,0824FF2C,collection_menu_sequences,datafmt/struct_table,exact
-0824FF2C,0824FF98,collection_menu_palettes,datafmt/struct_table,exact
+0824FDF0,0824FFA8,C .rodata,c,exact
 0824FFA8,0824FFDC,callbacks_0824FFA8,datafmt/callback_array,exact
 0824FFDC,082502B4,m4a_tables,datafmt/m4a_tables,exact
 082502B4,08263E98,voicegroup,m4a,exact
@@ -61,51 +55,46 @@ start,end,what,tool,level
 0857D8D8,08602CA0,m4a_songs,datafmt/m4a_songs,exact
 08603300,08604998,actor_registry,datafmt/keyed_callbacks,exact
 0860499C,086049CE,C .rodata,c,exact
-086049E0,08604A18,callbacks_086049E0,datafmt/callback_array,exact
+086049E0,086049F4,callbacks_086049E0,datafmt/callback_array,exact
+086049F4,08604A00,C .rodata,c,exact
+08604A00,08604A18,callbacks_08604A00,datafmt/callback_array,exact
 08604A48,08604A54,C .rodata,c,exact
 08604A54,08604A60,callbacks_08604A54,datafmt/callback_array,exact
 08604A78,08604AB4,callbacks_08604A78,datafmt/callback_array,exact
-08604AB4,08604ACC,C .rodata,c,exact
-08604ACC,08604B3C,callbacks_08604ACC,datafmt/callback_array,exact
-08604B48,08604B90,callbacks_08604B48,datafmt/callback_array,exact
+08604AB4,08604B48,C .rodata,c,exact
+08604B48,08604B6C,callbacks_08604B48,datafmt/callback_array,exact
+08604B6C,08604B90,C .rodata,c,exact
 08604C42,08604C58,C .rodata,c,exact
-08604C58,08604C94,callbacks_08604C58,datafmt/callback_array,exact
-08604C94,08604CC4,C .rodata,c,exact
-08604D24,08604D84,C .rodata,c,exact
+08604C58,08604C80,callbacks_08604C58,datafmt/callback_array,exact
+08604C80,08604D84,C .rodata,c,exact
 08604E44,08605058,callbacks_08604E44,datafmt/callback_array,exact
 08605058,086053D4,scene_actor_animations,datafmt/struct_table,exact
 086053D4,086054D4,scene_actor_resources,datafmt/struct_table,exact
 086054D4,086055D4,scene_actor_footsteps,datafmt/struct_table,exact
-086055D4,086055E4,C .rodata,c,exact
-086055E4,086056D0,glyph_escapes,datafmt/struct_table,exact
-086056D0,086056D8,C .rodata,c,exact
-086056D8,0860582C,callbacks_086056D8,datafmt/callback_array,exact
-0860585C,0860588C,C .rodata,c,exact
-086058C8,086058E8,C .rodata,c,exact
-086058EC,086058FC,C .rodata,c,exact
-086058FC,08605934,callbacks_086058FC,datafmt/callback_array,exact
-0860594C,08605960,C .rodata,c,exact
+086055D4,086056EC,C .rodata,c,exact
+086056EC,08605770,callbacks_086056EC,datafmt/callback_array,exact
+08605770,086057DC,C .rodata,c,exact
+086057DC,08605814,callbacks_086057DC,datafmt/callback_array,exact
+08605814,0860588C,C .rodata,c,exact
+086058B4,086058E8,C .rodata,c,exact
+086058EC,08605974,C .rodata,c,exact
 0860597C,086059A4,C .rodata,c,exact
-086059A4,086059C0,callbacks_086059A4,datafmt/callback_array,exact
-086059C0,086059D4,C .rodata,c,exact
-086059D4,086059F0,callbacks_086059D4,datafmt/callback_array,exact
-086059F0,08605A58,C .rodata,c,exact
-08605A58,08605A78,callbacks_08605A58,datafmt/callback_array,exact
-08605A78,08605A80,C .rodata,c,exact
-08605A88,08605ABC,C .rodata,c,exact
-08605ABC,08605B40,callbacks_08605ABC,datafmt/callback_array,exact
-08605B40,08605B50,C .rodata,c,exact
-08605B50,08605B68,callbacks_08605B50,datafmt/callback_array,exact
-08605B68,08605B84,C .rodata,c,exact
-08605B84,08605BC8,callbacks_08605B84,datafmt/callback_array,exact
+086059A4,086059B4,callbacks_086059A4,datafmt/callback_array,exact
+086059B4,086059D4,C .rodata,c,exact
+086059D4,086059DC,callbacks_086059D4,datafmt/callback_array,exact
+086059DC,08605A80,C .rodata,c,exact
+08605A88,08605B5C,C .rodata,c,exact
+08605B5C,08605B68,callbacks_08605B5C,datafmt/callback_array,exact
+08605B68,08605B98,C .rodata,c,exact
+08605B98,08605BB0,callbacks_08605B98,datafmt/callback_array,exact
+08605BB0,08605BC8,C .rodata,c,exact
 08605BC8,08605C18,scene_grid_kinds,datafmt/struct_table,exact
-08605C18,08605C5C,C .rodata,c,exact
-08605C5C,08605C74,callbacks_08605C5C,datafmt/callback_array,exact
+08605C18,08605C74,C .rodata,c,exact
 08605C74,08605C94,bat_script_commands,datafmt/callback_array,exact
 08605C94,08605CE8,callbacks_08605C94,datafmt/callback_array,exact
 08605CE8,08605CF0,C .rodata,c,exact
-08605CF0,08605D58,callbacks_08605CF0,datafmt/callback_array,exact
-08605D58,08605D64,C .rodata,c,exact
+08605CF0,08605D14,callbacks_08605CF0,datafmt/callback_array,exact
+08605D14,08605D64,C .rodata,c,exact
 08605D64,08605D68,callbacks_08605D64,datafmt/callback_array,exact
 08605D68,08605D88,C .rodata,c,exact
 08605D88,08605DB8,callbacks_08605D88,datafmt/callback_array,exact
@@ -123,22 +112,20 @@ start,end,what,tool,level
 08605EE0,08605F30,callbacks_08605EE0,datafmt/callback_array,exact
 08605F30,08605F34,C .rodata,c,exact
 08605F34,08605F50,spider_script_commands,datafmt/callback_array,exact
-08605F50,08605F80,callbacks_08605F50,datafmt/callback_array,exact
-08605F80,08605F90,C .rodata,c,exact
-08605F90,08606004,callbacks_08605F90,datafmt/callback_array,exact
+08605F50,08605F94,C .rodata,c,exact
+08605F94,08606004,callbacks_08605F94,datafmt/callback_array,exact
 08606004,08606010,C .rodata,c,exact
 08606010,08606038,callbacks_08606010,datafmt/callback_array,exact
 08606038,08606058,vorn_script_commands,datafmt/callback_array,exact
 08606058,08606078,C .rodata,c,exact
-08606098,086060A0,C .rodata,c,exact
-086060A0,086060FC,callbacks_086060A0,datafmt/callback_array,exact
+08606098,086060B4,C .rodata,c,exact
+086060B4,086060FC,callbacks_086060B4,datafmt/callback_array,exact
 086060FC,08606120,skeleton_script_commands,datafmt/callback_array,exact
-08606120,08606130,C .rodata,c,exact
-08606134,086061B8,callbacks_08606134,datafmt/callback_array,exact
+08606120,08606164,C .rodata,c,exact
+08606164,086061B8,callbacks_08606164,datafmt/callback_array,exact
 086061B8,086061C4,C .rodata,c,exact
 086061DC,086061E4,callbacks_086061DC,datafmt/callback_array,exact
-086061E4,08606204,C .rodata,c,exact
-08606204,086062B0,callbacks_08606204,datafmt/callback_array,exact
+086061E4,086062B0,C .rodata,c,exact
 086062B0,08606300,octopus_capture_offsets,datafmt/struct_table,exact
 08606320,0860635C,callbacks_08606320,datafmt/callback_array,exact
 0860635C,08606384,octopus_script_commands,datafmt/callback_array,exact
@@ -148,70 +135,54 @@ start,end,what,tool,level
 0860641C,08606434,C .rodata,c,exact
 08606434,08606458,callbacks_08606434,datafmt/callback_array,exact
 08606458,08606468,C .rodata,c,exact
-08606468,086064B4,callbacks_08606468,datafmt/callback_array,exact
-086064CC,086064E8,C .rodata,c,exact
-086064E8,08606544,callbacks_086064E8,datafmt/callback_array,exact
-08606544,08606548,C .rodata,c,exact
+08606468,0860649C,callbacks_08606468,datafmt/callback_array,exact
+0860649C,086064B4,C .rodata,c,exact
+086064CC,0860654C,C .rodata,c,exact
 08606550,08607DB0,scene screen pages,tables,exact
 08607DB0,08609610,terrain columns,tables,exact
 08609610,0860A470,scene screen pages,tables,exact
 0860A470,0860B2D0,terrain columns,tables,exact
 0860B2D0,086106B0,scene tiles,tables,exact
-086106B0,086106C0,C .rodata,c,exact
-086106C4,086106C8,C .rodata,c,exact
-086106C8,086106E0,callbacks_086106C8,datafmt/callback_array,exact
-086106E4,086106F0,callbacks_086106E4,datafmt/callback_array,exact
-08610704,08610734,C .rodata,c,exact
-08610734,08610780,callbacks_08610734,datafmt/callback_array,exact
-08610780,08610790,C .rodata,c,exact
-08610790,086107B0,callbacks_08610790,datafmt/callback_array,exact
-086107B0,086107B4,C .rodata,c,exact
-086107B4,08610814,callbacks_086107B4,datafmt/callback_array,exact
-08610814,0861081C,C .rodata,c,exact
-0861081C,08610874,callbacks_0861081C,datafmt/callback_array,exact
-0861087C,086108B0,callbacks_0861087C,datafmt/callback_array,exact
+086106B0,086106F0,C .rodata,c,exact
+08610704,08610740,C .rodata,c,exact
+08610740,0861074C,callbacks_08610740,datafmt/callback_array,exact
+0861074C,086107A0,C .rodata,c,exact
+086107A0,086107B0,callbacks_086107A0,datafmt/callback_array,exact
+086107B0,086107E8,C .rodata,c,exact
+086107E8,08610814,callbacks_086107E8,datafmt/callback_array,exact
+08610814,086108B0,C .rodata,c,exact
 086108B0,086108C8,actor_default_commands,datafmt/callback_array,exact
-086108C8,086108F8,C .rodata,c,exact
-08610918,08610940,C .rodata,c,exact
-08610964,08610980,C .rodata,c,exact
-08610980,08610B50,player_animation_variants,datafmt/player_animations,exact
-08610B50,08610C0C,C .rodata,c,exact
-08610C0C,08610E24,callbacks_08610C0C,datafmt/callback_array,exact
-08610E24,08610E44,C .rodata,c,exact
-08610E44,08610E78,callbacks_08610E44,datafmt/callback_array,exact
-08610E78,08610E98,C .rodata,c,exact
+086108C8,08610E98,C .rodata,c,exact
 08610E98,08611BA8,map_menu,datafmt/map_menu,exact
-08611BF0,08611C34,C .rodata,c,exact
-08611C34,08611D1C,callbacks_08611C34,datafmt/callback_array,exact
-08611D1C,08611D24,C .rodata,c,exact
-08611DAC,08611DDC,C .rodata,c,exact
-08611DDC,08611EB8,callbacks_08611DDC,datafmt/callback_array,exact
-08611EB8,08611F48,C .rodata,c,exact
-08611F48,08611F74,callbacks_08611F48,datafmt/callback_array,exact
-08611F74,08611FE8,C .rodata,c,exact
-08611FE8,08612114,callbacks_08611FE8,datafmt/callback_array,exact
-08612144,08612154,callbacks_08612144,datafmt/callback_array,exact
-0861215C,086126C8,callbacks_0861215C,datafmt/callback_array,exact
+08611BF0,08611D24,C .rodata,c,exact
+08611D5C,08611DF4,C .rodata,c,exact
+08611DF4,08611E0C,callbacks_08611DF4,datafmt/callback_array,exact
+08611E0C,08611E1C,C .rodata,c,exact
+08611E1C,08611EB8,callbacks_08611E1C,datafmt/callback_array,exact
+08611EB8,086120A0,C .rodata,c,exact
+086120A0,08612114,callbacks_086120A0,datafmt/callback_array,exact
+08612114,08612154,C .rodata,c,exact
+0861215C,0861218C,C .rodata,c,exact
+0861218C,086121C4,callbacks_0861218C,datafmt/callback_array,exact
+086121C4,086125F0,C .rodata,c,exact
+086125F0,086126C8,callbacks_086125F0,datafmt/callback_array,exact
 086126C8,086126CC,C .rodata,c,exact
 086126D6,086126E0,C .rodata,c,exact
 086126E0,08613580,monster book displays,tables,exact
-08613580,086135B8,C .rodata,c,exact
-08613684,086136D8,C .rodata,c,exact
-086136F0,086137AE,sound_test_music,datafmt/sound_test,exact
-086137AE,08613BC4,sound_test_effects,datafmt/sound_test,exact
-08613BC4,08613CF2,sound_test_voices,datafmt/sound_test,exact
+08613580,08613CF4,C .rodata,c,exact
 08613CF4,08613D80,callbacks_08613CF4,datafmt/callback_array,exact
-08613D80,08613DCC,C .rodata,c,exact
-08613DCC,08613F88,callbacks_08613DCC,datafmt/callback_array,exact
-08613F88,08614019,C .rodata,c,exact
-0861404C,0861407C,C .rodata,c,exact
+08613D80,08613E14,C .rodata,c,exact
+08613E14,08613EA8,callbacks_08613E14,datafmt/callback_array,exact
+08613EA8,08613F6C,C .rodata,c,exact
+08613F6C,08613F88,callbacks_08613F6C,datafmt/callback_array,exact
+08613F88,0861407C,C .rodata,c,exact
 086140CC,086140EC,C .rodata,c,exact
-0861410C,08614114,C .rodata,c,exact
+0861410C,08614184,C .rodata,c,exact
 0861418C,086141BC,C .rodata,c,exact
 086141BC,086149BC,effect_random_samples,datafmt/math_lookup,exact
 086149BC,086149C4,C .rodata,c,exact
 086149C4,08614C44,math_sine,datafmt/math_lookup,exact
-08614C44,08614D45,math_atan,datafmt/math_lookup,exact
+08614C44,08614D4C,C .rodata,c,exact
 08614DCC,08614FA4,anm container,datafmt/resource_archive,exact
 08614FA4,08617084,anm,animation,exact
 08617084,08617754,map container,datafmt/resource_archive,exact
