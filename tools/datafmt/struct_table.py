@@ -29,6 +29,8 @@ TABLES = {
     0x0824FA18: (40, [("model_id", "i")], "s32 [40]: SceneCharacter_GetModelId's local table"),
     0x0824FAB8: (40, [("palette_index", "i")], "s32 [40]: SceneCharacter_GetPaletteIndex's local table"),
     0x0824FB58: (40, [("resource_variant", "i")], "s32 [40]: SceneCharacter_GetResourceVariant's local table"),
+    0x08605058: (223, [("kind", "B"), ("stride", "b"), ("animation", "H")],
+                 "struct SceneActorAnimationEntry [223]: the 32 lists scene_actor_resources' data pointers start"),
     0x086053D4: (32, [("type", "H"), ("variant", "B"), ("sound", "B"), ("data", "ptr")],
                  "struct SceneActorResourceEntry [32]: payload.data variant (scene_actor_lifecycle.c)"),
     0x086054D4: (32, [("type", "H"), ("variant", "B"), ("sound", "B"), ("footstep_0", "b"), ("footstep_1", "b"),

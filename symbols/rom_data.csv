@@ -11,7 +11,7 @@ start,end,kind,unit,identified,evidence
 0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
 08602CA0,08603300,tables,Pointer tables before the registry,0,"located (ROM_MAP pointer tables)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
-08604998,086136F0,tables,Dispatch tables,56972,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
+08604998,086136F0,tables,Dispatch tables,57864,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
 086136F0,086137AE,tables,Sound test music menu,190,Ordered song numbers with signed terminator
 086137AE,08613BC4,tables,Sound test effects menu,1046,Ordered song numbers with signed terminator
 08613BC4,08613CF2,tables,Sound test voices menu,302,Ordered song numbers with signed terminator

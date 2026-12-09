@@ -41,6 +41,7 @@ start,end,what,tool,level
 08604B48,08604B90,callbacks_08604B48,datafmt/callback_array,exact
 08604C58,08604C94,callbacks_08604C58,datafmt/callback_array,exact
 08604E44,08605058,callbacks_08604E44,datafmt/callback_array,exact
+08605058,086053D4,scene_actor_animations,datafmt/struct_table,exact
 086053D4,086054D4,scene_actor_resources,datafmt/struct_table,exact
 086054D4,086055D4,scene_actor_footsteps,datafmt/struct_table,exact
 086055E4,086056D0,glyph_escapes,datafmt/struct_table,exact

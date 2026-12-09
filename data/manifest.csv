@@ -124,3 +124,4 @@ story_character_variants,0824FB58,0824FBF8,struct_table,data/tables/story_charac
 scene_actor_resources,086053D4,086054D4,struct_table,data/tables/scene_actor_resources.csv,Scene actor resource entries with data pointers (struct SceneActorResourceEntry [32])
 scene_actor_footsteps,086054D4,086055D4,struct_table,data/tables/scene_actor_footsteps.csv,Scene actor resource entries with footstep frames (struct SceneActorResourceEntry [32])
 glyph_escapes,086055E4,086056D0,struct_table,data/tables/glyph_escapes.csv,Text glyph escape key to glyph (struct Escape [59])
+scene_actor_animations,08605058,086053D4,struct_table,data/tables/scene_actor_animations.csv,"Scene actor animation lists, back to back (struct SceneActorAnimationEntry [223]; scene_actor_resources points at each list)"
