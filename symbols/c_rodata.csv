@@ -301,3 +301,4 @@ start,end,unit
 08612008,08612010,src/bosses/vanargand/Vanargand_RunSecondaryModeCallback.c
 08612010,08612014,src/bosses/vanargand/Vanargand_RunSharedModeCallback.c
 08612014,08612020,src/bosses/vanargand/Vanargand_RunModeCallback.c
+08612020,086120A0,src/bosses/vanargand/Vanargand_ApplyRequestedMode.c
