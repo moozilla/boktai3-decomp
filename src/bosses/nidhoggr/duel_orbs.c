@@ -45,7 +45,11 @@ void NidhoggrDuelOrb_UpdateContracting(struct OrbitContactActor *actor)
     ++actor->stateFrame;
 }
 
-extern void (*const gNidhoggrDuelOrbStateHandlers[])(struct OrbitContactActor *);
+static void (*sNidhoggrDuelOrbStateHandlers[])(struct OrbitContactActor *) = {
+    NidhoggrDuelOrb_UpdateInactive,
+    NidhoggrDuelOrb_UpdateExpanding,
+    NidhoggrDuelOrb_UpdateContracting,
+};
 
 static inline s32 scaleOrbit(s32 value)
 {
@@ -58,7 +62,7 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
 {
     struct ContactPosition *destination;
     const struct ContactPosition *center;
-    gNidhoggrDuelOrbStateHandlers[actor->state](actor);
+    sNidhoggrDuelOrbStateHandlers[actor->state](actor);
     if (actor->state) {
         struct ContactSwarmSprite *sprite = &actor->sprite;
         struct ContactPosition *position = &actor->sprite.position;
