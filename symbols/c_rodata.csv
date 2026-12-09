@@ -358,3 +358,4 @@ start,end,unit
 08602CD0,08602D08,src/lib/rfu/librfu_rfu.c
 08602D08,08602D20,src/lib/rfu/librfu_sio32id.c
 0824E6F8,0824E8A8,src/monsters/armor/actor_marker.c
+0824F2AC,0824F2BC,src/bosses/nidhoggr/BossAttack_ActivateCollider.c
