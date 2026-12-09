@@ -292,12 +292,12 @@ export function* equipSword(p, kind) {
 }
 
 // Cells Django has stood near (per scene), and the open cell farthest from them.
-function mark(p, walked, scene) {
+export function mark(p, walked, scene) {
   if (!walked.has(scene)) walked.set(scene, new Set());
   const at = p.position && p.lib.cellOf(p.position.x, p.position.z);
   if (at) walked.get(scene).add(at.join(','));
 }
-function unwalked(p, cells = new Set()) {
+export function unwalked(p, cells = new Set()) {
   const grid = p.lib.grid();
   if (!grid || !p.position) return null;
   const here = p.lib.cellOf(p.position.x, p.position.z);
@@ -321,7 +321,7 @@ export const inSun = p => Boolean((p.$.gPlayers[0]?.statusFlags ?? 0) & 0x30);
 export const SHOT_ENERGY = 30;
 // Sensor thresholds (tools/autopilot/lib/solar.js): bright sun, and the
 // harness default (no sun).
-const BRIGHT_LUX = 64, SHADE_LUX = 232;
+export const BRIGHT_LUX = 64, SHADE_LUX = 232;
 export function* lightBreakable(p, b, lens, { log = () => {} } = {}) {
   const scene = p.scene;
   // In shade the gun cannot charge: report the need, shoot nothing.

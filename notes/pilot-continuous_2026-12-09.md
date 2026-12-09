@@ -10,6 +10,8 @@ life accounting stored with each segment, any damage traced or declared.
 ## Hand-off (current)
 
 * **Head:** 386,239 frames from New Game, story 78, scene 3651, life 170 of 190.
+* **Full replay from power-on after merging main** (PR 1184) through 386,239: every poll
+  matched, 378 s; the port builds (`port/build_game.py`, link OK).
 * **Full replay from power-on** through 383,177 (story 77): every poll matched, 366 s,
   chained ROM state the same (chain.json fullChecks).
 * **Story 78 kept** (`doors-cd23-cd23-cd23-78`, `DOORS=CD23,CD23,CD23 GOAL=78 doors.mjs`):
@@ -31,14 +33,25 @@ life accounting stored with each segment, any damage traced or declared.
   walk ran in 12-frame chunks, and each restart lost the navigator's blocked-step detection
   (3498's step (11,10) -> (12,10) stalled 3,600 frames). Now one walk that stops when an enemy
   or hazard appears; with it 3498 -> 3504 crosses (k13 run, 0 damage).
-* **Blocker for 79: 3504's CD24 has no path.** 3504 grid from entrance 8 (CD22, cell 14,5):
-  Django stands on level 1; CD24 (cell 5,11) sits on a level 3 shelf (row 11, cells 5-8) with
-  level 2 between. The room has two `HitSwitch_UpdateStatic` switches, 3 hits each, at
-  (2944, 256, 2944) and (1920, 512, 3200); they probably raise the steps. Next: hit both with
-  the Earth lens as `earth-switches.mjs` does in 3413 (`p.lib.hitAt`, quickChange to lens 5),
-  then retry CD24. The alternative through 3489 CD23 lands in 3665 entrance 9 (cell 12,6),
-  from which only CD25 plans (and failed out of frames at its door cell, 9 damage from three
-  slimes and an Ivy); CD22 and CD23 have no path there.
+* **Blocker for 79: 3504's two Earth-lens hit switches** (3 hits each, at (2944, 256, 2944)
+  and (1920, 512, 3200)). Hitting both does open the way: a step appears at (11,11) and
+  CD24 walks to 3665 (dry run). Found so far (`tools/pilot/continuous/switches-3504.mjs`,
+  not kept yet):
+  * Energy: the gun holds 12 indoors, one switch's worth (a shot costs 3; a sword cut with
+    the Earth lens selected counts 0 hits). No Solar Fruit in the bags (five Earth Fruits).
+    3504 has no sunlit cell (probe sweep with the sensor at sun).
+  * 3510 (3504 CD23, hint 1662 "Solar Floors") charges: with the sensor set to sun on the
+    way in, Django charges standing at the entrance (12 -> 60 in about 500 frames).
+  * But 3510 pulls Django toward a pit at (12,9): a DirectionalForce
+    (`Player_ApplyDirectionalForce`) with `gPlayerDirectionLatch` 0, magnitude 11-13, at
+    one of eight directions re-rolled now and then. Walking straight out failed 10 units
+    short of the door and then fell into the pit: a game over (three dry runs). Waiting at
+    (11,6) and walking out only while the pull points north (direction 32/64/96, from
+    `gPlayerBackgroundMode`) got out with no damage.
+  * 3504 then costs about 42 damage against a 22 budget: three 9-point hits near the first
+    switch (a hazard, probably the room's Poisoners; unexplained yet) and 6-point Bee
+    stings near the second. Next try: clear the Bees before the second switch, identify
+    the 9-point hazard and stand elsewhere.
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
