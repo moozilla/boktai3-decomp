@@ -3892,6 +3892,93 @@
       },
       "coverage": 4788,
       "at": "2026-12-09T12:05:35.621Z"
+    },
+    {
+      "id": "story-76",
+      "title": "Story 76",
+      "params": {
+        "goal": 76,
+        "scene": null,
+        "clear": false,
+        "heal": 0
+      },
+      "startFrame": 379512,
+      "endFrame": 382045,
+      "startPoll": 379484,
+      "endPoll": 382017,
+      "from": {
+        "scene": 3466,
+        "story": 75,
+        "life": 180
+      },
+      "to": {
+        "scene": 3472,
+        "story": 76,
+        "life": 180,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 2435,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 0,
+        "attackAreaFrames": 0,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3466,
+            0,
+            698
+          ],
+          [
+            3583,
+            0,
+            1535
+          ],
+          [
+            3472,
+            0,
+            202
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3466,
+            "maxLife": 180,
+            "damage": 0,
+            "frames": 698,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3583,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 1535,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3472,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 202,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 10,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 379484,
+        "port": true
+      },
+      "coverage": 4834,
+      "at": "2026-12-09T12:06:00.851Z"
     }
   ],
   "fullChecks": [
