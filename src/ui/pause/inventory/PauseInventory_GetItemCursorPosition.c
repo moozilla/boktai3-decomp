@@ -1,30 +1,30 @@
 #include "global.h"
-static inline void put(s16 *p, s32 x, s32 y)
+#include "scene/collision/contact_position.h"
+static inline void SetPosition(struct ContactPosition *position, s32 x, s32 y, s32 z)
 {
-    s32 zero = 0;
-    p[0] = x;
-    p[1] = y;
-    p[2] = zero;
-    p[3] = zero;
+    position->x = x;
+    position->y = y;
+    position->z = z;
+    position->pad = 0;
 }
-void PauseInventory_GetItemCursorPosition(s16 *out, u8 *in)
+void PauseInventory_GetItemCursorPosition(struct ContactPosition *out, u8 *in)
 {
     u32 type = in[3];
     if (type <= 15) {
         s32 x = in[1], y = in[2];
-        put(out, x * 24 + 112, y * 24 + 32);
+        SetPosition(out, x * 24 + 112, y * 24 + 32, 0);
     } else {
         if (type == 39) {
-            put(out, 216, 80);
+            SetPosition(out, 216, 80, 0);
         } else if (type == 38) {
-            put(out, 216, 56);
+            SetPosition(out, 216, 56, 0);
         } else if (type == 36 || type == 40) {
-            put(out, 216, 104);
+            SetPosition(out, 216, 104, 0);
         } else if (type == 32) {
-            put(out, 216, type);
+            SetPosition(out, 216, 32, 0);
         } else {
-            out[0] = 144;
-            out[1] = 32;
+            out->x = 144;
+            out->y = 32;
         }
     }
 }
