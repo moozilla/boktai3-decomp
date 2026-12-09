@@ -8,10 +8,11 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-#define two54 (1.80143985094819840000e+16)
-#define twom54 (5.55111512312578270212e-17)
-#define huge (1.0e+300)
-#define tiny (1.0e-300)
+static const double
+two54 = 1.80143985094819840000e+16,
+twom54 = 5.55111512312578270212e-17,
+huge = 1.0e+300,
+tiny = 1.0e-300;
 
  double scalbn (double x, int n)
 {

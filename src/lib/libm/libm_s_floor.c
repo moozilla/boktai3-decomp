@@ -8,7 +8,8 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-#define huge (1.0e300)
+static const double
+huge = 1.0e300;
 
  double floor(double x)
 {

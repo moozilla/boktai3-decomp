@@ -348,3 +348,10 @@ start,end,unit
 08602EC8,08602F40,src/lib/libm/libm_e_asin.c
 08602F40,08602F58,src/lib/libm/libm_e_fmod.c
 08602F58,08603130,src/lib/libm/libm_e_rem_pio2.c
+08603130,08603140,src/lib/libm/libm_e_sqrt.c
+08603140,08603178,src/lib/libm/libm_k_cos.c
+08603178,086031E8,src/lib/libm/libm_k_rem_pio2.c
+086031E8,08603220,src/lib/libm/libm_k_sin.c
+08603220,086032A0,src/lib/libm/libm_k_tan.c
+086032A0,086032A8,src/lib/libm/libm_s_floor.c
+086032AC,086032CC,src/lib/libm/libm_s_scalbn.c

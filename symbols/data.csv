@@ -323,10 +323,7 @@ addr,name,size,kind,confidence,source,notes
 08602D08,Sio32ConnectionData,24,table,high,librfu_rfu.c,"""NINTENDOSio32ID_030820"": librfu SIO32 id handshake string (librfu name)"
 08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
-08603178,init_jk,10,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c initial term counts per precision (fdlibm name)
-08603188,PIo2,B0,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c pi/2 split into 24-bit pieces (fdlibm name)
-08603238,__kernel_tan_T,70,table,high,libm_k_tan.c,fdlibm k_tan.c polynomial coefficients T[]
-086032A8,__fdlib_version,24,table,high,disasm,fdlibm library version enum (fdlibm name); double constants follow
+086032A8,__fdlib_version,4,table,high,disasm,fdlibm library version enum (fdlibm name)
 08603300,gScriptActorRegistry,,table,high,Script_InitActorRegistry.c,"Script actor registry: {actor kind id, factory callback} pairs ended by a zero factory"
 086049CE,gLightFixtureKeyframes,C,table,high,light_fixtures.c,"Two u16 keyframes {off,on} per light fixture kind"
 086049DA,gLightFixturePaletteBanks,6,table,high,light_fixtures.c,u16 palette bank per light fixture kind
