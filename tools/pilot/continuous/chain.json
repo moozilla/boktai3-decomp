@@ -4054,6 +4054,115 @@
       },
       "coverage": 4876,
       "at": "2026-12-09T12:06:23.549Z"
+    },
+    {
+      "id": "doors-cd23-cd23-cd23-78",
+      "title": "Through CD23, CD23, CD23 (story 78)",
+      "params": {
+        "doors": "CD23,CD23,CD23",
+        "goal": 78
+      },
+      "startFrame": 383177,
+      "endFrame": 386239,
+      "startPoll": 383149,
+      "endPoll": 386211,
+      "from": {
+        "scene": 3634,
+        "story": 77,
+        "life": 180
+      },
+      "to": {
+        "scene": 3651,
+        "story": 78,
+        "life": 170,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 2956,
+        "strikes": 0,
+        "connected": 0,
+        "damage": 10,
+        "attackAreaFrames": 1,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3634,
+            0,
+            229
+          ],
+          [
+            3478,
+            10,
+            1287
+          ],
+          [
+            3641,
+            0,
+            277
+          ],
+          [
+            3645,
+            0,
+            436
+          ],
+          [
+            3651,
+            0,
+            727
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3634,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 229,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3478,
+            "maxLife": 190,
+            "damage": 10,
+            "frames": 1287,
+            "attackAreaFrames": 1
+          },
+          {
+            "scene": 3641,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 277,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3645,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 436,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3651,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 727,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": []
+      },
+      "playSeconds": 73,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 383149,
+        "port": true
+      },
+      "coverage": 4907,
+      "at": "2026-12-09T12:28:25.079Z"
     }
   ],
   "fullChecks": [
