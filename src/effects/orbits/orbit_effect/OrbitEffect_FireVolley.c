@@ -10,7 +10,7 @@
 struct OrbitElementSprites {
     u32 id[4];
 };
-extern const struct OrbitElementSprites gOrbitEffectElementSprites;
+static const struct OrbitElementSprites sOrbitEffectElementSprites = {{5, 7, 8, 7}};
 static u32 sOrbitEffectProjectileResources[4] = {0xC, 0xD, 0x3, 0x7};
 static u32 sOrbitEffectElementOffsets[4] = {5, 5, 1, 2};
 void OrbitEffect_UpdateWideRadius(struct OrbitEffect *);
@@ -45,7 +45,7 @@ s32 OrbitEffect_FireVolley(struct OrbitEffect *effect, s32 slot)
         if (effect->frame > 29 && effect->volley.count > 0 && effect->params.kind == 2) {
             if (effect->volley.phase == 0) {
                 struct Task4E01Params params;
-                struct OrbitElementSprites sprites = gOrbitEffectElementSprites;
+                struct OrbitElementSprites sprites = sOrbitEffectElementSprites;
                 u32 element = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 3;
                 struct OrbitEffectPosition *target = Player_GetEffectivePosition(0);
                 struct OrbitEffectPosition *center = &effect->sprite.position;
