@@ -35,7 +35,7 @@ struct Motion0818Object {
     u8 pad106[4];
     s16 health; /* +10a: damage callback's remaining health */
     u8 pad10C[0xD];
-    u8 flags119, angle, pad11B[3], byte11E, byte11F;
+    u8 flags119, angle, pad11B[3], active, action; /* +11e: active, next action (as struct ArmorLaunchState) */
     u8 pad120[6];
     u16 returnTicks;  /* +126: counts updates between velocity damping steps */
     s16 paletteTimer; /* +128: hit palette restoration delay */
@@ -57,6 +57,14 @@ struct Motion0818Object {
     u8 done, pad1DC;           /* +1db: phase-dependent signed turn-step count */
     s8 byte1DD;                /* +1dd: signed spin increment */
 };
+
+/* Mark the part active with its next action, as ArmorLaunchState_SetAction does. */
+static inline void Motion0818_SetAction(struct Motion0818Object *p, u32 active, u32 action)
+{
+    p->active = active;
+    p->action = action;
+    p->flags119 |= active;
+}
 
 /* Packed temporary owner displacement used by the final motion segment. */
 struct Motion0818Displacement {
