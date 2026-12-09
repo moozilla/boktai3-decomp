@@ -759,6 +759,17 @@ void *WirelessGameItems_Create(int unused0, int unused1)
     return p;
 }
 
+static inline void WirelessGameItem_SetCount(struct WirelessGameItem *item, int amount,
+                                             int pendingFlag)
+{
+    if (amount > 10)
+        amount = 10;
+    else if (amount < 0)
+        amount = 0;
+    item->count = amount;
+    item->pendingFlag = pendingFlag;
+}
+
 int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index, int amount)
 {
     struct WirelessGameItems *owner = gWirelessGameItems;
@@ -791,38 +802,11 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
                 target->count = clear;
             }
         }
-        {
-            int zero;
-            u8 *slot;
-            if (amount > 10) {
-                amount = 10;
-                zero = 0;
-            } else {
-                if (amount < 0)
-                    amount = 0;
-                zero = 0;
-            }
-            slot = &target->count;
-            *slot = amount;
-            target->pendingFlag = 0;
-            target->state = 3;
-            target->entered = 1;
-            target->timer = zero;
-        }
+        WirelessGameItem_SetCount(target, amount, 0);
+        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_MERGING);
         FragmentBurst_ProjectToScreen(&target->start, position);
     }
     return 0;
-}
-
-static inline void WirelessGameItem_SetCount(struct WirelessGameItem *item, int amount,
-                                             int pendingFlag)
-{
-    if (amount > 10)
-        amount = 10;
-    else if (amount < 0)
-        amount = 0;
-    item->count = amount;
-    item->pendingFlag = pendingFlag;
 }
 
 int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
