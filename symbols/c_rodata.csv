@@ -250,3 +250,4 @@ start,end,unit
 08605F90,08605F94,src/monsters/centipede/Centipede_InitStateHandlers.c
 086060A0,086060B4,src/monsters/skeleton/scene_actor_approach.c
 08606134,0860613C,src/monsters/golem/golem_2.c
+0860613C,08606164,src/monsters/golem/golem_main_2.c
