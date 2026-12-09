@@ -375,8 +375,6 @@ void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const u16 gWirelessGameItemAnimationByFrame[], gWirelessGameItemColumnX[];
-
 void Vec16_Lerp(void *, void *, void *, int, int);
 
 void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
