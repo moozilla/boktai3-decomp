@@ -1,0 +1,14 @@
+index,callback,name
+0,080FD159,Axe_UpdateFadeOutPhase
+1,080FD29D,ActorGroup_ResetActivePhase
+2,080FD335,ActorGroup_BeginMotionPhase
+3,080FD48D,Axe_UpdateRecoverTimer
+4,080FD501,SceneActorControl_UpdateControl35Phase
+5,080FD65D,Axe_UpdateRecoverTimer2
+6,080FD6D1,ActorGroup_BeginExtendedMotion
+7,080FD841,SceneActorControl_EndExtendedPhase
+8,080FD8FD,SceneActorControl_UpdateControl2APhase
+9,080FDA45,Axe_FollowDeceleratingRoute
+10,080FDE99,Axe_FollowAcceleratingRoute
+11,080FE2ED,Axe_UpdatePlayerDestinationPhase
+12,080FE3B1,Axe_UpdateRouteDestinationPhase

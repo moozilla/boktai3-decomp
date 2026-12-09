@@ -49,6 +49,8 @@ callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
 callbacks_08606320,08606320,0860635C,callback_array,data/code_callbacks/08606320_octopus.csv,"Thumb callback table (15 entries) read by octopus"
 callbacks_086063D4,086063D4,08606400,callback_array,data/code_callbacks/086063D4_ivy.csv,"Thumb callback table (11 entries) read by ivy"
+callbacks_08606444,08606444,08606458,callback_array,data/code_callbacks/08606444_ivy_child.csv,"Thumb callback table (5 entries) read by ivy_child, Sword_UpdateComponents, axe"
+callbacks_08606468,08606468,0860649C,callback_array,data/code_callbacks/08606468_axe.csv,"Thumb callback table (13 entries) read by axe, SlotPool_UpdateActiveSlots, SpriteSlots_UpdateActive"
 callbacks_086107A0,086107A0,086107B0,callback_array,data/code_callbacks/086107A0_timed_sprite_pool_update_active.csv,"Thumb callback table (4 entries) read by TimedSpritePool_UpdateActive, SpritePool4_UpdateActive, FeatherEffectPool_NoOpState, FeatherEffectPool_UpdateTask"
 callbacks_08613CF4,08613CF4,08613D80,callback_array,data/code_callbacks/08613CF4_tutorial_otenko.csv,"Thumb callback table (35 entries) read by tutorial_otenko"
 m4a_tables,0824FFDC,082502B4,m4a_tables,build/sound/m4a_tables.json,"MP2K library tables (pret src/m4a_tables.c): player jump table, scale and frequency tables, CGB tables, clock table, xcmd table (ROM-derived, extracted on demand)"
