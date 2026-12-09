@@ -323,9 +323,6 @@ addr,name,size,kind,confidence,source,notes
 08602D08,Sio32ConnectionData,24,table,high,librfu_rfu.c,"""NINTENDOSio32ID_030820"": librfu SIO32 id handshake string (librfu name)"
 08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
-08602D98,atanhi,20,table,high,libm_s_atan.c,fdlibm s_atan.c atan(0.5..inf) high parts (fdlibm name)
-08602DB8,atanlo,20,table,high,libm_s_atan.c,fdlibm s_atan.c atan low parts (fdlibm name)
-08602DD8,aT,68,table,high,libm_s_atan.c,fdlibm s_atan.c polynomial coefficients (fdlibm name)
 08602E40,gLibmNameAcos,8,table,high,libm_w_acos.c,"""acos"": exception name set by the acos wrapper"
 08602E48,gLibmNameAsin,8,table,high,libm_w_asin.c,"""asin"": exception name set by the asin wrapper"
 08602E50,gLibmNameFmod,F8,table,high,libm_w_fmod.c,"""fmod"": exception name set by the fmod wrapper; libm constants follow"

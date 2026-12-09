@@ -340,3 +340,4 @@ start,end,unit
 0824FD50,0824FDBC,src/ui/title/game_start.c
 08604C30,08604C42,src/effects/particles/impact_fragments/ImpactFragmentGroup_SpawnRadial.c
 08602D2C,08602D44,src/lib/eeprom/Eeprom_SetCapacity.c
+08602D98,08602E40,src/lib/libm/libm_s_atan.c
