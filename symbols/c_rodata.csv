@@ -306,3 +306,4 @@ start,end,unit
 08612160,0861218C,src/ui/results/time_result.c
 086121C4,08612344,src/npc/story_character/SceneCharacter_OnStateChange.c
 08612344,086124D4,src/npc/story_character/message_actor_08612344.c
+086124D4,08612568,src/npc/otenko/Otenko_DispatchModeHandler.c
