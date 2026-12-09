@@ -118,6 +118,15 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(verdict['verdict'], 'shown')
         self.assertTrue(verdict['stopChanged'])
 
+    def test_early_stop_at_divergence_is_shown_with_its_kind(self):
+        # A stubbed run stops at its first differing poll (STUBTEST_BASELINE).
+        verdict = stubtest.compare(self.BASE, self.run_(hits=2, complete=False, polls=41,
+                                                        projection=['a'] * 40 + ['z'],
+                                                        diverged={'poll': 40, 'kind': 'scene', 'frameShift': None}))
+        self.assertEqual(verdict['verdict'], 'shown')
+        self.assertEqual(verdict['kind'], 'scene')
+        self.assertEqual(verdict['changed'][0], 'projection@40')
+
     def test_unentered_stub_is_reported(self):
         verdict = stubtest.compare(self.BASE, self.run_(hits=0))
         self.assertEqual(verdict['verdict'], 'not-entered')
@@ -127,6 +136,23 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(stubtest.combine(['stall', 'shown']), 'shown')
         self.assertEqual(stubtest.combine(['not-shown', 'not-shown']), 'not-shown')
         self.assertEqual(stubtest.combine(['not-entered', 'not-entered']), 'not-entered')
+
+
+class ProposalTest(unittest.TestCase):
+    def test_proposal_withholds_measured_not_shown_only(self):
+        def row(recipe, function, verdict, kind=''):
+            return {'recipe': recipe, 'function': function, 'verdict': verdict, 'kind': kind, 'changed': '',
+                    'reviewer': 'withheld'}
+        rows = {(r['recipe'], r['function']): r for r in [
+            row('auto/a', 'F', 'not-shown'), row('auto/a', 'G', 'shown', 'state'),
+            row('auto/a', 'H', 'shown', 'timing'), row('staged/162E', 'K', 'stall'),
+            row('staged/162E', 'L', 'not-shown'), row('auto/b', 'M', 'not-entered')]}
+        proposal = stubtest.proposal(rows)
+        self.assertEqual(proposal['a'], ['F'])
+        self.assertEqual(proposal['staged/162E'], ['L'])
+        self.assertEqual(proposal['_stallOrDesync'], {'a': ['H'], 'staged/162E': ['K']})
+        self.assertEqual(proposal['_notEntered'], {'b': ['M']})
+        self.assertIn('Shown only by stall or desync (policy choice) (2)', stubtest.summary(rows))
 
 
 class PairsTest(unittest.TestCase):

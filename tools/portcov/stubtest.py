@@ -52,12 +52,13 @@ STUB_WASM = STUB_GAME / 'game.wasm'
 STUB_TRACE = STUB_GAME / 'trace.json'
 WORK = ROOT / 'build/portcov/stubtest'
 RESULTS = ROOT / 'notes/stubtest/results.tsv'
-FIELDS = ['recipe', 'function', 'verdict', 'changed', 'zero', 'first_arg', 'hits', 'reviewer', 'source']
-REVIEW_BRANCHES = {
-    'origin/claude/wk-audit7-0': 'notes/audit7/audit7-0.json',
-    'origin/claude/wk-audit7-1': 'notes/audit7/audit7-1.json',
-    'origin/claude/wk-audit7-2': 'notes/audit7/audit7-2.json',
-    'origin/claude/wk-rereview7': 'tools/portcov/tests/outcome_audit_c.json',
+FIELDS = ['recipe', 'function', 'verdict', 'kind', 'changed', 'zero', 'first_arg', 'hits', 'reviewer', 'source']
+# The reviewers' readings: audit 7's three lanes and the committed register's source.
+REVIEW_FILES = {
+    'audit7-0': 'notes/audit7/audit7-0.json',
+    'audit7-1': 'notes/audit7/audit7-1.json',
+    'audit7-2': 'notes/audit7/audit7-2.json',
+    'outcome_audit_c': 'tools/portcov/tests/outcome_audit_c.json',
 }
 RANK = {'shown': 4, 'stall': 3, 'not-shown': 2, 'not-entered': 1, 'error': 0}
 
@@ -87,6 +88,8 @@ def compare(base, run):
             changed.append(f'review:{key}')
     stop_changed = (bool(run.get('complete')) != bool(base.get('complete')) or run.get('polls') != base.get('polls')
                     or run.get('frames') != base.get('frames'))
+    if run.get('diverged') and not any(c.startswith('projection@') for c in changed):
+        changed.insert(0, f'projection@{run["diverged"]["poll"]}')
     if not run.get('complete') and len(projection_b) < len(projection_a):
         # A shorter run misses its later samples; only differences before the stop count.
         changed = [c for c in changed if c.startswith(('projection@', 'outcome-poll@'))]
@@ -98,7 +101,8 @@ def compare(base, run):
         verdict = 'stall'
     else:
         verdict = 'not-shown'
-    return {'verdict': verdict, 'changed': changed, 'stopChanged': stop_changed,
+    kind = (run.get('diverged') or {}).get('kind', '') if verdict == 'shown' else ''
+    return {'verdict': verdict, 'kind': kind, 'changed': changed, 'stopChanged': stop_changed,
             'hits': run.get('hits', 0), 'polls': run.get('polls'), 'fault': run.get('fault')}
 
 
@@ -133,20 +137,14 @@ def resolve(key, known):
     return None
 
 
-def git_show(rev, path):
-    result = subprocess.run(['git', 'show', f'{rev}:{path}'], cwd=ROOT, capture_output=True, text=True)
-    return result.stdout if result.returncode == 0 else None
-
-
 def reviewer_calls():
     """{(recipe key, function): (call, source)} from the reviewers' JSON: 'withheld' for
     a notShown function. Keys are as the reviewers wrote them (resolved later)."""
     calls = {}
-    for rev, path in REVIEW_BRANCHES.items():
-        text = git_show(rev, path)
-        if text is None:
+    for label, path in REVIEW_FILES.items():
+        if not (ROOT / path).exists():
             continue
-        for key, value in json.loads(text).items():
+        for key, value in json.loads((ROOT / path).read_text()).items():
             if key.startswith('_'):
                 continue
             not_shown = []
@@ -157,7 +155,7 @@ def reviewer_calls():
                     if isinstance(part, dict):
                         not_shown = part.get('notShown') or []
             for function in not_shown:
-                calls[(key, function)] = ('withheld', rev.rsplit('/', 1)[-1])
+                calls[(key, function)] = ('withheld', label)
     return calls
 
 
@@ -238,13 +236,15 @@ def replay(recipe_id, stub=None, timeout=None):
     result = out / 'stubtest.json'
     if stub is None and result.exists():
         cached = json.loads(result.read_text())
-        if cached.get('wasm') == stub_digest():
+        if cached.get('wasm') == stub_digest() and 'frameList' in cached:
             return cached
     result.unlink(missing_ok=True)
     env = dict(os.environ)
     env.pop('PORT_STUB', None)
+    env.pop('STUBTEST_BASELINE', None)
     if stub is not None:
         env['PORT_STUB'] = f'{stub[0]:08X}:{stub[1]}'
+        env['STUBTEST_BASELINE'] = str(WORK / 'runs' / recipe_id / 'base' / 'stubtest.json')
     started = time.monotonic()
     try:
         subprocess.run(['nice', '-n', '19', 'node', str(TOOL / 'stubtest.mjs'), str(out)], cwd=ROOT, env=env,
@@ -298,17 +298,21 @@ def test_pair(recipe_id, function):
         return {'recipe': recipe_id, 'function': function, 'verdict': 'error', 'changed': [],
                 'reason': f'baseline incomplete: {base.get("fault")}'}
     address = address_of(function)
-    timeout = max(60, int(3 * base.get('wall', base.get('elapsed', 60)) + 30))
+    timeout = max(60, int(1.5 * base.get('wall', base.get('elapsed', 60)) + 30))
     variants = {}
     zero = compare(base, replay(recipe_id, (address, 1), timeout))
     variants['zero'] = zero
     if zero['verdict'] not in ('shown',) and returns_value(function):
         variants['first_arg'] = compare(base, replay(recipe_id, (address, 2), timeout))
     verdict = combine([v['verdict'] for v in variants.values()])
-    changed = next((v['changed'] for v in variants.values() if v['verdict'] == 'shown' and v['changed']), [])
+    shown = [v for v in variants.values() if v['verdict'] == 'shown']
+    changed = shown[0]['changed'] if shown else []
+    # A variant whose change is the sample itself outranks one that moved the run's timing or scene.
+    kinds = [v.get('kind', '') for v in shown]
+    kind = '' if not shown else 'state' if 'state' in kinds or '' in kinds else kinds[0]
     if verdict == 'stall':
         changed = [f'stop: {next(v for v in variants.values() if v["verdict"] == "stall").get("fault") or "polls differ"}']
-    return {'recipe': recipe_id, 'function': function, 'verdict': verdict, 'changed': changed,
+    return {'recipe': recipe_id, 'function': function, 'verdict': verdict, 'kind': kind, 'changed': changed,
             'variants': variants, 'hits': max(v['hits'] or 0 for v in variants.values())}
 
 
@@ -333,43 +337,84 @@ def write_results(rows):
 def row_of(result, call, source):
     variants = result.get('variants', {})
     return {'recipe': result['recipe'], 'function': result['function'], 'verdict': result['verdict'],
+            'kind': result.get('kind', ''),
             'changed': ';'.join(result.get('changed') or [])[:200] or result.get('reason', '')[:200],
             'zero': variants.get('zero', {}).get('verdict', ''),
             'first_arg': variants.get('first_arg', {}).get('verdict', ''),
             'hits': result.get('hits', ''), 'reviewer': call, 'source': source}
 
 
+def desync(row):
+    """Shown only through the run's progress: a stall, or a first change that came with moved
+    timing (the poll's frame differs, as when a sound or boot setup changes lag frames) or a
+    different scene. Whether that counts as showing the function is a policy choice."""
+    return row['verdict'] == 'stall' or row['verdict'] == 'shown' and row.get('kind') in ('timing', 'scene')
+
+
+def stem(recipe):
+    return recipe[len('auto/'):] if recipe.startswith('auto/') else recipe
+
+
+def proposal(rows):
+    """Per recipe stem: the functions to withhold by measurement (no stub variant changed a sample)."""
+    withhold, policy, unentered = {}, {}, {}
+    for row in sorted(rows.values(), key=lambda r: (r['recipe'], r['function'])):
+        target = (withhold if row['verdict'] == 'not-shown' else policy if desync(row)
+                  else unentered if row['verdict'] == 'not-entered' else None)
+        if target is not None:
+            target.setdefault(stem(row['recipe']), []).append(row['function'])
+    return {'_about': 'tools/portcov/stubtest.py (notes/stubtest_2026-12-09.md): per recipe stem (movie recipes '
+                      'without auto/, testbench scenarios as staged/KEY), the sole-credit functions that no stub '
+                      'variant (return zero; return the first argument or 1) changed any compared sample of on the '
+                      'port: the portcov-v3 projection at every poll, the reviewed outcome, stage-witness series, '
+                      'staged-task samples. `_stallOrDesync` lists, separately and not proposed, the functions shown '
+                      'only by a stall or by a first change with moved timing or a different scene (a policy '
+                      'choice); `_notEntered` those the stub build never entered.',
+            **withhold, '_stallOrDesync': policy, '_notEntered': unentered}
+
+
 def summary(rows):
     """Markdown: counts by reviewer call and verdict, and every disagreement both ways."""
     from collections import Counter
     rows = list(rows.values())
+    verdicts = ('shown', 'stall', 'not-shown', 'not-entered', 'error')
     lines = ['## Counts', '',
              'Reviewer call: `withheld` (in a reviewer\'s `notShown`), `credited` (a sole function of a recipe a '
-             'reviewer judged and did not withhold), blank (a sole function of a recipe no reviewer judged).', '',
-             '| Reviewer call | Pairs | shown | stall | not-shown | not-entered | error |', '|---|---:|---:|---:|---:|---:|---:|']
-    for call in ('withheld', 'credited', ''):
-        mine = [r for r in rows if r['reviewer'] == call]
+             'reviewer judged and did not withhold), `(not judged)` (a sole function of a recipe no reviewer '
+             'judged). "of shown: timing / scene" counts shown pairs whose first change came with moved timing '
+             'or a different scene (see the stall-or-desync section).', '',
+             '| Reviewer call | Pairs | shown | of shown: timing / scene | stall | not-shown | not-entered | error |',
+             '|---|---:|---:|---:|---:|---:|---:|---:|']
+    for call in ('withheld', 'credited', '', None):
+        mine = [r for r in rows if call is None or r['reviewer'] == call]
         count = Counter(r['verdict'] for r in mine)
-        lines.append(f'| {call or "(not judged)"} | {len(mine)} | ' +
-                     ' | '.join(str(count[v]) for v in ('shown', 'stall', 'not-shown', 'not-entered', 'error')) + ' |')
+        kinds = Counter(r.get('kind') for r in mine if r['verdict'] == 'shown')
+        label = 'all' if call is None else call or '(not judged)'
+        lines.append(f'| {label} | {len(mine)} | {count["shown"]} | {kinds["timing"]} / {kinds["scene"]} | ' +
+                     ' | '.join(str(count[v]) for v in verdicts[1:]) + ' |')
 
     def table(title, selected, note):
         out = ['', f'## {title} ({len(selected)})', '', note, '']
         if selected:
-            out += ['| Recipe | Function | Verdict | What changed |', '|---|---|---|---|']
-            out += [f'| `{r["recipe"]}` | `{r["function"]}` | {r["verdict"]} | {r["changed"].replace("|", "/")} |'
+            out += ['| Recipe | Function | Verdict | Kind | What changed |', '|---|---|---|---|---|']
+            out += [f'| `{r["recipe"]}` | `{r["function"]}` | {r["verdict"]} | {r.get("kind", "")} | '
+                    f'{r["changed"].replace("|", "/")} |'
                     for r in sorted(selected, key=lambda r: (r['recipe'], r['function']))]
         return out
     lines += table('Withheld by a reviewer, shown by a stub',
-                   [r for r in rows if r['reviewer'] == 'withheld' and r['verdict'] == 'shown'],
-                   'A stub of the function changed a compared sample: the reading missed an effect.')
-    lines += table('Withheld by a reviewer, shown by stall',
-                   [r for r in rows if r['reviewer'] == 'withheld' and r['verdict'] == 'stall'],
-                   'The stubbed run stopped completing with no earlier sample change: the function matters for '
-                   'progress, its own effect is not sampled.')
+                   [r for r in rows if r['reviewer'] == 'withheld' and r['verdict'] == 'shown' and not desync(r)],
+                   'A stub of the function changed a compared sample at a poll with the same timing and scene: '
+                   'the reading missed an effect. "What changed" names the first differing sample.')
     lines += table('Credited by a reviewer, not shown by any stub',
                    [r for r in rows if r['reviewer'] == 'credited' and r['verdict'] in ('not-shown', 'not-entered')],
-                   'No stub variant changed any compared sample: the reading credited an effect the samples do not show.')
+                   'No stub variant changed any compared sample: the reading credited an effect the samples do not '
+                   'show.')
+    lines += table('Shown only by stall or desync (policy choice)', [r for r in rows if desync(r)],
+                   'A stall: the stubbed run stopped completing (trap, fewer polls, timeout) with no earlier sample '
+                   'change. Kind `timing`: the first change came at or after a poll whose frame number moved (lag '
+                   'frames, as from sound or boot setup), so the movie\'s inputs land elsewhere; `scene`: the first '
+                   'changed poll is in a different scene. These functions matter for the run; whether that shows '
+                   'their effect is for the policy to decide.')
     lines += table('Errors', [r for r in rows if r['verdict'] == 'error'], 'The pair could not be measured.')
     return '\n'.join(lines) + '\n'
 
@@ -385,13 +430,19 @@ def main():
     many.add_argument('--limit', type=int)
     many.add_argument('--only', metavar='REGEX', help='recipes matching this')
     many.add_argument('--withheld-only', action='store_true')
+    many.add_argument('--fresh', action='store_true', help='measure pairs already in results.tsv again')
     sub.add_parser('pairs')
     report = sub.add_parser('summary', help='write the disagreement report from results.tsv')
     report.add_argument('--out', type=Path, default=ROOT / 'notes/stubtest_2026-12-09.md')
+    report.add_argument('--header', type=Path, help='markdown to put before the generated sections')
+    report.add_argument('--proposal', type=Path, default=ROOT / 'notes/stubtest/proposed_notshown.json')
     args = parser.parse_args()
     os.chdir(ROOT)
     if args.command == 'summary':
-        args.out.write_text(summary(load_results()))
+        rows = load_results()
+        header = args.header.read_text() if args.header else ''
+        args.out.write_text(header + summary(rows))
+        args.proposal.write_text(json.dumps(proposal(rows), indent=1) + '\n')
         return 0
     if args.command == 'pair':
         print(json.dumps(test_pair(args.recipe, args.function), indent=1))
@@ -403,7 +454,7 @@ def main():
         return 0
     if args.jobs > 4:
         parser.error('at most 4 jobs (machine load rules)')
-    rows = load_results()
+    rows = {} if args.fresh else load_results()
     todo = [p for p in pairs if (p[0], p[1]) not in rows]
     if args.only:
         todo = [p for p in todo if re.search(args.only, p[0])]
@@ -426,24 +477,20 @@ def main():
             return row_of({'recipe': recipe, 'function': function, 'verdict': 'error',
                            'reason': str(error)[:200]}, call, source)
 
-    # Group by recipe so one baseline serves its pairs; recipes run in parallel.
-    by_recipe = {}
-    for pair in todo:
-        by_recipe.setdefault(pair[0], []).append(pair)
-
-    def recipe_work(group):
-        return [work(pair) for pair in group]
-
+    # Baselines first (one per recipe, in parallel), then every pair in parallel.
     with ThreadPoolExecutor(args.jobs) as pool:
-        futures = [pool.submit(recipe_work, group) for group in by_recipe.values()]
-        for future in as_completed(futures):
-            for row in future.result():
-                with lock:
-                    rows[(row['recipe'], row['function'])] = row
-                    done += 1
-                    print(f'{done}/{len(todo)} {row["recipe"]} {row["function"]}: {row["verdict"]} {row["changed"]}',
-                          flush=True)
+        for future in as_completed([pool.submit(replay, recipe) for recipe in {p[0] for p in todo} if recipe in known]):
+            future.result()
+        for future in as_completed([pool.submit(work, pair) for pair in todo]):
+            row = future.result()
+            with lock:
+                rows[(row['recipe'], row['function'])] = row
+                done += 1
+                print(f'{done}/{len(todo)} {row["recipe"]} {row["function"]}: {row["verdict"]} {row["kind"]} '
+                      f'{row["changed"]}', flush=True)
+                if done % 20 == 0 or done == len(todo):
                     write_results(rows)
+    write_results(rows)
     return 0
 
 

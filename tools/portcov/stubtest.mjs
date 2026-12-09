@@ -15,7 +15,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { clock, lux } from '../autopilot/lib/rom.mjs';
 import { monitor } from './measure.mjs';
 import { movieOutcome } from './movie_outcome.mjs';
-import { PROJECTION, sampleSize } from './projection.mjs';
+import { MAX_SAMPLE_BYTES, PROJECTION, project, sampleSize } from './projection.mjs';
 import { root } from '../testbench/support.mjs';
 
 setFlagsFromString('--wasm-enforce-bounds-checks');
@@ -36,6 +36,41 @@ export function pollDigests(samples) {
     at += size;
   }
   return out;
+}
+
+// Per-poll watch. Unstubbed: record each poll's sample digest, frame and scene. Stubbed with
+// STUBTEST_BASELINE (the baseline's stubtest.json): note the first poll whose frame differs
+// (the run's timing moved) and stop the run at the first poll whose sample differs.
+class Diverged extends Error {}
+const baseline = process.env.STUBTEST_BASELINE ? JSON.parse(fs.readFileSync(process.env.STUBTEST_BASELINE)) : null;
+
+function watch(session) {
+  const scratch = Buffer.alloc(MAX_SAMPLE_BYTES);
+  const state = { polls: [], frames: [], scenes: [], frameShift: null, diverged: null };
+  session.g.on(session.g.addr('Input_UpdatePadStates') & ~1, () => {
+    const poll = state.polls.length;
+    const size = project(new DataView(session.memory.buffer), scratch);
+    const sample = digest(scratch.subarray(0, size));
+    const scene = size ? scratch.readUInt32LE(0) : -1;
+    state.polls.push(sample);
+    if (!baseline) {
+      state.frames.push(session.frame);
+      state.scenes.push(scene);
+      return;
+    }
+    if (state.frameShift === null && baseline.frameList?.[poll] !== undefined && baseline.frameList[poll] !== session.frame)
+      state.frameShift = poll;
+    if (state.diverged === null && baseline.projection[poll] !== undefined && baseline.projection[poll] !== sample) {
+      const kind = state.frameShift !== null ? 'timing' : baseline.scenes?.[poll] !== scene ? 'scene' : 'state';
+      state.diverged = { poll, kind, frameShift: state.frameShift };
+    }
+  });
+  return state;
+}
+
+// Thrown from the frame callback once a stubbed run has diverged: the rest cannot unshow it.
+function stopWhenDiverged(state) {
+  return () => { if (state?.diverged) throw new Diverged(`diverged at poll ${state.diverged.poll}`); };
 }
 
 function reviewSeries(observations) {
@@ -59,18 +94,22 @@ async function movie(recipe, out) {
   const witness = source.stageWitness;
   const review = witness ? { beforeTick: commands[0].afterTick, closeTick: witness.closeTick,
     before: witness.before, after: witness.after } : undefined;
-  let observer, fault;
+  let observer, fault, state;
   const session = await openSession({
     wasm: recipe.portcov.wasm, save: recipe.save, time: source.time ?? clock, runClock: source.clock === 'running',
     vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault,
     solar: source.initialSolar ?? lux, solarLog: source.solar ?? [], movie: keys,
     print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
-    onBoot: () => { observer = monitor(session, functions, keys.length, undefined, commands, outcome, review); },
+    onFrame: frame => stopWhenDiverged(state)(frame),
+    onBoot: () => {
+      observer = monitor(session, functions, keys.length, undefined, commands, outcome, review);
+      state = watch(session);
+    },
   });
   try {
     session.run(function* () {});
   } catch (error) {
-    fault = String(error.message || error).slice(0, 300);
+    if (!(error instanceof Diverged)) fault = String(error.message || error).slice(0, 300);
   }
   if (!observer) return { complete: false, fault: fault ?? 'The game did not boot', frames: 0, polls: 0, projection: [] };
   const observations = observer.observations();
@@ -84,7 +123,8 @@ async function movie(recipe, out) {
     }
   }
   return {
-    complete: !fault && session.frame === keys.length && !observations.error,
+    ...detail(state),
+    complete: !fault && !state?.diverged && session.frame === keys.length && !observations.error,
     fault: fault ?? observations.error ?? null,
     frames: session.frame, polls: observations.frames.length,
     projection: pollDigests(observations.samples),
@@ -93,6 +133,12 @@ async function movie(recipe, out) {
     outcomePolls: outcomePolls(source),
     review: reviewSeries(observations),
   };
+}
+
+function detail(state) {
+  if (!state) return {};
+  return baseline ? { diverged: state.diverged, frameShift: state.frameShift }
+    : { frameList: state.frames, scenes: state.scenes };
 }
 
 // Polls the reviewed outcome reads from the projection (portcov-v3 and expectedOutcome).
@@ -111,8 +157,14 @@ async function scenario(recipe, out) {
   const definition = typeof mod.default === 'function' ? mod.default(recipe.parameters) : mod.default;
   const functions = JSON.parse(fs.readFileSync(recipe.portcov.functions));
   const staged = Boolean(recipe.parameters?.staged);
+  let state;
   const result = await execute(definition, { out, frameLimit: 12000, wasm: recipe.portcov.wasm,
-    observe: (session, limit) => monitor(session, functions, limit, undefined, [], undefined, undefined, { tasks: staged }) });
+    onFrame: frame => stopWhenDiverged(state)(frame),
+    observe: (session, limit) => {
+      const observer = monitor(session, functions, limit, undefined, [], undefined, undefined, { tasks: staged });
+      state = watch(session);
+      return observer;
+    } });
   const observations = result.observer?.observations();
   let outcome = null;
   if (staged && observations) {
@@ -122,7 +174,8 @@ async function scenario(recipe, out) {
     outcome = expected ? (failed ? { status: 'outcome-failed', ...failed } : { status: 'pass' }) : null;
   }
   return {
-    complete: result.status === 'pass' && !observations?.error,
+    ...detail(state),
+    complete: result.status === 'pass' && !observations?.error && !state?.diverged,
     fault: result.failure?.message ?? observations?.error ?? null,
     frames: result.frames ?? null, polls: observations?.frames.length ?? 0,
     projection: observations ? pollDigests(observations.samples) : [],
