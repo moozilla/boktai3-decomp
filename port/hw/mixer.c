@@ -200,5 +200,3 @@ void SoundMain(void)
     sound->ident = ID_NUMBER;
     if (hw->host.audio && hw->audio_frames) hw->host.audio(hw->host.user, hw->audio_buffer, hw->audio_frames, hw->audio_rate);
 }
-
-void SoundMainBTM(void) { SoundMain(); }

@@ -3,7 +3,6 @@
 #include "engine/ram.h"
 void RfuManager_Update(int);
 int Callback_InvokeActor(void *, void *);
-extern void *gWirelessSessionOperationHandlers[];
 int Wireless_ExchangeChildNiPacket(WirelessController *);
 void Wireless_PollChildNiSend(WirelessController *);
 int Wireless_UpdateChildNiSession(WirelessController *p)

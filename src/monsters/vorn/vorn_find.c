@@ -106,9 +106,12 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u32 gVornAltBehaviorHandlers[];
+static void (*sVornAltBehaviorHandlers[])(struct ChaseActor *) = {
+    Vorn_UpdateScriptedAction,
+    Vorn_QueueDelayedResponse,
+};
 
 void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)gVornAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = (void **)sVornAltBehaviorHandlers;
 }

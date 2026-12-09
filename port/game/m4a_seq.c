@@ -44,8 +44,9 @@ void MPlayJumpTableCopy(MPlayFunc *table)
     for (i = 0; i < 36; i++) table[i] = src[i];
 }
 
-/* Jump-table entry 35; the C Clear64byte (m4a.c) calls it through the table. */
-void RealClear64byte(void *addr)
+/* Jump-table entry 35 (pokeemerald calls it SoundMainBTM; it clears 64 bytes). The C
+ * Clear64byte (m4a.c) calls it through the table. */
+void SoundMainBTM(void *addr)
 {
     u32 *p = addr;
     int i;

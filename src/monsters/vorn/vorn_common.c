@@ -1497,11 +1497,28 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
     }
 }
 
-extern const u32 gVornReactionHandlers[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
+    SceneActorControl_AdvancePhase,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+    NULL,
+    NULL,
+    NULL,
+    Vorn_RestoreControlAfterItemLaunch,
+};
 
 void Vorn_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = (void **)gVornReactionHandlers;
+    actor->base.callbacks29C = (void **)sVornReactionHandlers;
 }
 
 s32 Vorn_UpdateBehavior(void *);
@@ -1578,7 +1595,21 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor);
 
 void SceneActorPlacement_ResetStateThree(void);
 
-extern const u8 gVornScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct RoomActor *);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sVornScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Vorn_LatchForeignPosition,
+    Vorn_ClearForeignPosition,
+};
 
 static inline void VornInit_BeginBehavior(struct ChaseActor *actor, u32 behavior)
 {
@@ -1845,7 +1876,7 @@ s32 Vorn_Init(void *object)
     MonsterInit_SetRouteReset(actor, SceneActor_ResetContextAnimation);
     MonsterInit_SetReactionGate(actor, Vorn_SelectReactionControl);
     MonsterInit_SetContactCallback(actor, Vorn_SelectHitRecovery);
-    VornInit_SetReactionTable(actor, gVornScriptCommands);
+    VornInit_SetReactionTable(actor, sVornScriptCommands);
     group->contactControl = Vorn_UpdateKnockbackRecovery;
     group->animationEndControl = SceneActorReaction_ResumeOrRunScript;
     group->responseCallback = Vorn_OnAnimationCleanup;

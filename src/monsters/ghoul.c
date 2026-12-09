@@ -254,11 +254,14 @@ void Ghoul_ResumeDelayedChase(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gGhoulAltBehaviorHandlers[];
+static void *sGhoulAltBehaviorHandlers[] = {
+    Ghoul_UpdateScriptedAction,
+    Ghoul_ResumeDelayedChase,
+};
 
 void Ghoul_SetBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gGhoulAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sGhoulAltBehaviorHandlers;
 }
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
@@ -365,11 +368,44 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
+static void *sGhoulActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    SceneActorReaction_UpdateRouteReturn,
+    Ghoul_UpdateProbeApproach,
+    SceneActorControl_RestartOrAdvance,
+    Ghoul_WaitForRouteResult,
+};
 
 void Ghoul_SetActionHandlers(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gGhoulActionHandlers;
+    actor->base.callbacks284 = sGhoulActionHandlers;
 }
 
 void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *);
@@ -407,11 +443,13 @@ void Ghoul_UpdateAimedDiscControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulBehaviorHandlers[];
+static void *sGhoulBehaviorHandlers[] = {
+    Ghoul_UpdateAimedDiscControl,
+};
 
 void Ghoul_SetSpecialHandlers(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gGhoulBehaviorHandlers;
+    actor->base.behaviorCallbacks = sGhoulBehaviorHandlers;
 }
 
 void Ghoul_EnterIdleControl(struct ChaseActor *actor)
@@ -1002,11 +1040,27 @@ void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
     }
 }
 
-extern void *gGhoulReactionHandlers[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_BeginIdleControl(struct ChaseActor *);
+void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
+void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
+void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
+static void *sGhoulReactionHandlers[] = {
+    SceneActorControl_AdvancePhase,
+    SceneActorControl_BeginIdleControl,
+    SceneActorControl_UpdateSavedControlPhase,
+    SceneActorControl_UpdateTriggerApproach,
+    SceneActorControl_UpdateTriggerPhase,
+    SceneActorControl_UpdateCallbackTrigger,
+    Ghoul_UpdateSpecialActionControl,
+    Ghoul_UpdateAnimationElevenControl,
+    Ghoul_UpdateAttackControl,
+};
 
 void Ghoul_SetBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gGhoulReactionHandlers;
+    actor->base.callbacks29C = sGhoulReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(void *);

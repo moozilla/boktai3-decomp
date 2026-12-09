@@ -1,13 +1,228 @@
+#include "bosses/nidhoggr/nidhoggr_animation.h"
+#include "objects/scene_object_slot.h"
 #include "global.h"
 #include "engine/video/render.h"
 #include "gba/io_reg.h"
-#include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
-#include "engine/video/render.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 #include "engine/message_queue.h"
+
+const struct SceneVec gNidhoggrBodyRowOffsets[] = {
+    {2677, 256, 757},  {2677, 256, 501},   {2677, 256, 245},   {2677, 256, -10},
+    {2677, 256, -778}, {2677, 256, -1034}, {2677, 256, -1290}, {2677, 256, -1546}};
+
+const struct SceneVec gNidhoggrTailRowOffsets[] = {{2368, 256, 373}, {2368, 256, -1162}};
+
+const struct SceneVec gNidhoggrRow21Offset[] = {{-992, 256, 288}};
+
+const struct SceneVec gNidhoggrRow20Offset[] = {{-992, 256, 288}};
+
+const struct SceneVec gNidhoggrRootRowOffset[] = {{-992, 256, 288}};
+
+static const struct Pair sFiveEffectOffset = {0x00800180, 0x40};
+
+void Nidhoggr_CreateAttachedAttackEffect(void *, void *, void *, void *);
+
+void SceneAnimation_UpdateSlotSequenceFiveEffect(struct Nidhoggr *boss, int i)
+{
+    struct Pair v;
+
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 5, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        v = sFiveEffectOffset;
+        Nidhoggr_CreateAttachedAttackEffect(&boss->effectPool, &boss->rows[i].position, &v, boss);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+void SceneAnimation_UpdateSlotSequenceSixReveal(struct Nidhoggr *boss, int i)
+{
+    struct ContactCollider *collider;
+    u32 mask;
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 6, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        collider =
+            (struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8);
+        mask = ~4;
+
+        collider->flags &= mask;
+        Sound_PlaySongChecked(0x3fe);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+void SceneAnimation_UpdateSlotSequenceSixHide(struct Nidhoggr *boss, int i)
+{
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 6, 2, 6);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        Sound_PlaySongChecked(0x3ff);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+        Nidhoggr_DisablePartCollider(&boss->colliders[i]);
+        (boss->partExtra + i)->flags |= 1;
+    }
+}
+
+void AnimSprite_SelectGlyph(void *, void *, int);
+
+void SceneAnimation_SetSlotFrameTwenty(struct Nidhoggr *boss, int i)
+{
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        AnimSprite_SelectGlyph(&boss->rows[i], &boss->animHdr, 20);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+static const struct Pair sSevenEffectOffset = {0x01000140, 0xFFC0};
+
+void Nidhoggr_CreateSeekingAttackEffect(void *, void *, void *, void *);
+
+void SceneAnimation_UpdateSlotSequenceSevenEffect(struct Nidhoggr *boss, int i)
+{
+    switch (boss->rowInitFlag[i]) {
+        case 0:
+            boss->rows[i].flags &= ~1;
+            Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 7, 2, 4);
+            boss->rowInitFlag[i]++;
+            boss->rowDoneFlag[i] = 0;
+            break;
+        case 1:
+            if (boss->rowCounter[i] > 23) {
+                struct Pair v;
+
+                boss->rowInitFlag[i] = 2;
+                v = sSevenEffectOffset;
+                Nidhoggr_CreateSeekingAttackEffect(&boss->effectPool, &boss->rows[i].position, &v,
+                                                   boss);
+            }
+            break;
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+void SceneAnimation_UpdateSlotSequenceEightReveal(struct Nidhoggr *boss, int i)
+{
+    struct ContactCollider *collider;
+    u32 mask;
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 8, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        collider =
+            (struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8);
+        mask = ~4;
+
+        collider->flags &= mask;
+        Sound_PlaySongChecked(0x3fe);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+void SceneAnimation_UpdateSlotSequenceEightHide(struct Nidhoggr *boss, int i)
+{
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 8, 2, 6);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        Sound_PlaySongChecked(0x3ff);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+        Nidhoggr_DisablePartCollider(&boss->colliders[i]);
+        (boss->partExtra + i)->flags |= 1;
+    }
+}
+
+void SceneAnimation_SetSlotFrameThirtyOne(struct Nidhoggr *boss, int i)
+{
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        AnimSprite_SelectGlyph(&boss->rows[i], &boss->animHdr, 31);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+static const struct Pair sNineEffectOffset = {0x01000100, 0x40};
+
+void Nidhoggr_CreateFallingAttackEffect(void *, void *, void *, void *);
+
+void SceneAnimation_UpdateSlotSequenceNineEffect(struct Nidhoggr *boss, int i)
+{
+    struct Pair v;
+
+    if (!boss->rowInitFlag[i]) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 9, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
+        v = sNineEffectOffset;
+        Nidhoggr_CreateFallingAttackEffect(&boss->effectPool, &boss->rows[i].position, &v, boss);
+    }
+    if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
+    }
+}
+
+// Tentative interpretation: bit 0 hides the part visual; collider bit 2 disables it.
+
+void ExplosionEffect_Create(void *, u32, u32, u32, u32);
+
+static inline void AddPosition(const struct ContactPosition *offset,
+                               struct ContactPosition *position)
+{
+    position->x = position->x + offset->x;
+    position->y = position->y + offset->y;
+    position->z = position->z + offset->z;
+}
+
+void Nidhoggr_HidePartWithExplosion(struct Nidhoggr *boss, s32 index)
+{
+    struct ContactPosition effect;
+    if (boss->rowInitFlag[index] == 0) {
+        boss->rows[index].flags |= 1;
+        Nidhoggr_DisablePartCollider(&boss->colliders[index]);
+        Nidhoggr_SetPartExtraFlags(&boss->partExtra[index], 1);
+        effect.x = 0x100;
+        effect.y = 0x80;
+        effect.z = 0;
+        AddPosition(&boss->rows[index].position, &effect);
+        ExplosionEffect_Create(&effect, 0x10, 0, 0, 0);
+        boss->rowDoneFlag[index] = 1;
+        Nidhoggr_ChangeCompletedPartState(boss, index, 0);
+    }
+}
 
 void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *boss, s32 i)
 {
@@ -722,11 +937,6 @@ void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *boss, s32 i)
  * tables. confidence=low. */
 
 extern void (*const gNidhoggrPartStateCallbacks[])(struct Nidhoggr *, s32);
-extern const struct SceneVec gNidhoggrBodyRowOffsets[];
-extern const struct SceneVec gNidhoggrTailRowOffsets[];
-extern const struct SceneVec gNidhoggrRow21Offset[];
-extern const struct SceneVec gNidhoggrRow20Offset[];
-extern const struct SceneVec gNidhoggrRootRowOffset[];
 
 void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
 {
@@ -798,6 +1008,82 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
     if (*callback != 0)
         Callback_InvokeActor(callback, *callback);
 }
+
+void SceneAnimation_UpdateSlotSequenceFourReveal(struct Nidhoggr *, s32);
+void SceneAnimation_SetSlotFrameThirteen(struct Nidhoggr *, s32);
+void SceneAnimation_UpdateSlotSequenceFourHide(struct Nidhoggr *, s32);
+
+void (*const gNidhoggrPartStateCallbacks[])(struct Nidhoggr *, s32) = {
+    NULL,
+    SceneAnimation_UpdateSlotSequenceFourReveal,
+    SceneAnimation_SetSlotFrameThirteen,
+    SceneAnimation_UpdateSlotSequenceFiveEffect,
+    SceneAnimation_UpdateSlotSequenceFourHide,
+    Nidhoggr_HidePartWithExplosion,
+    SceneAnimation_UpdateSlotSequenceSixReveal,
+    SceneAnimation_SetSlotFrameTwenty,
+    SceneAnimation_UpdateSlotSequenceSevenEffect,
+    SceneAnimation_UpdateSlotSequenceSixHide,
+    Nidhoggr_HidePartWithExplosion,
+    SceneAnimation_UpdateSlotSequenceEightReveal,
+    SceneAnimation_SetSlotFrameThirtyOne,
+    SceneAnimation_UpdateSlotSequenceNineEffect,
+    SceneAnimation_UpdateSlotSequenceEightHide,
+    Nidhoggr_HidePartWithExplosion,
+    SceneAnimation_UpdateSlotAnimation10,
+    SceneAnimation_UpdateSlotAnimation11,
+    SceneAnimation_UpdateSlotAnimation0,
+    SceneAnimation_UpdateSlotAnimation2,
+    SceneAnimation_UpdateSlotAnimation1,
+    SceneAnimation_UpdateSlotAnimation3,
+    SceneAnimation_UpdateSlotAnimation12,
+    SceneAnimation_UpdateSlotAnimation13,
+    SceneAnimation_UpdateSlotAnimation14,
+    SceneAnimation_UpdateSlotAnimation15,
+    SceneAnimation_UpdateSlotAnimation16,
+    SceneAnimation_UpdateSlotAnimation17,
+    SceneAnimation_UpdateSlotAnimation18,
+    SceneAnimation_UpdateSlotAnimation19,
+    SceneAnimation_UpdateSlotAnimation20,
+    SceneAnimation_UpdateSlotAnimation21,
+    SceneAnimation_UpdateSlotAnimation22,
+    SceneAnimation_UpdateSlotAnimation23,
+    Nidhoggr_UpdateOneShotAnimation18,
+    Nidhoggr_UpdateOneShotAnimation19,
+    Nidhoggr_UpdateOneShotAnimation1A,
+    Nidhoggr_UpdateOneShotAnimation1B,
+    Nidhoggr_UpdatePartAnimation1C,
+    Nidhoggr_UpdatePartAnimation1D,
+    Nidhoggr_UpdatePartAnimation1E,
+    Nidhoggr_UpdatePartAnimation1F,
+    Nidhoggr_UpdatePartAnimation20,
+    Nidhoggr_UpdatePartAnimation21,
+    Nidhoggr_UpdatePartAnimation22,
+    Nidhoggr_UpdatePartAnimation23,
+    Nidhoggr_UpdatePartAnimation24,
+    Nidhoggr_UpdatePartAnimation25,
+    Nidhoggr_UpdatePartAnimation26,
+    Nidhoggr_UpdatePartAnimation27,
+    Nidhoggr_UpdatePartAnimation28,
+    SceneAnimation_UpdateSlotAnimation45,
+    SceneAnimation_UpdateSlotAnimation46,
+    Nidhoggr_UpdateLoopAnimation29,
+    Nidhoggr_UpdateLoopAnimation2B,
+    Nidhoggr_UpdateLoopAnimation2A,
+    Nidhoggr_UpdateLoopAnimation2C,
+    Nidhoggr_UpdateOneShotAnimation2F,
+    Nidhoggr_UpdateOneShotAnimation30,
+    Nidhoggr_UpdateOneShotAnimation31,
+    Nidhoggr_UpdateOneShotAnimation32,
+    Nidhoggr_UpdateOneShotAnimation33,
+    Nidhoggr_UpdateOneShotAnimation34,
+    Nidhoggr_UpdateOneShotAnimation35,
+    Nidhoggr_UpdateOneShotAnimation36,
+    Nidhoggr_UpdateOneShotAnimation37,
+    Nidhoggr_UpdateOneShotAnimation15,
+    Nidhoggr_UpdateOneShotAnimation39,
+    Nidhoggr_UpdateOneShotAnimation3A,
+};
 
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 
@@ -908,6 +1194,8 @@ void Nidhoggr_RegisterTerrainCells(struct Nidhoggr *t)
     }
 }
 
+const struct SceneVec gNidhoggrTerrainCellPositions[] = {{3328, 256, 2816}, {3584, 256, 2816}};
+
 void TerrainModifiers_UnregisterCell(void *);
 
 void Nidhoggr_UnregisterTerrainCells(struct Nidhoggr *p)
@@ -934,15 +1222,26 @@ void Nidhoggr_EmitSparks(struct SceneVec *pos)
     SparkParticle_Spawn(pos, 1, &gNidhoggrSparkSpread, 0x20, 3, 8, 2, 2);
 }
 
+const struct ContactPosition gNidhoggrSparkSpread = {32, 32, 32};
+
 /* Collider-contact callback for Nidhoggr's grouped and independent body parts. */
+
 /* The two grouped-health pools and their damage stages are indexed together. */
+
 void Collision_CalculateDamageResponse(void *, void *);
+
 void PlayerStats_AddContactHundredths(void *, void *, s32);
+
 s32 sub_08249420(s32, s32);
+
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
+
 void PaletteEffect_StartSpriteOverride(void *, s32, s32);
+
 void Nidhoggr_CreateBurstEffects(void *, void *);
+
 void Sound_PlaySong(u32);
+
 void Sound_PlaySongChecked(u32);
 
 static inline u8 *GetGroupStages(struct Nidhoggr *p)
@@ -1125,8 +1424,6 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
 /* Applies collider damage to Nidhoggr's two health groups or nine independent parts.
  * Damage is clamped against part and total health before displaying the hit. */
 
-void PaletteEffect_StartSpriteOverride(void *, s32, s32);
-
 s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amount)
 {
     struct Nidhoggr *p;
@@ -1280,21 +1577,40 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
 static const u8 sNidhoggrInitialSlotStates[] = {0x12, 0x14, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
                                                 0x0,  0x0,  0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
                                                 0x11, 0x10, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+
 static const u8 sNidhoggrZeroVector[] = {0, 0, 0, 0, 0, 0, 0, 0};
+
+/* The reader sees these through non-const declarations, as in the ROM: with const ones
+ * agbcc reuses the loaded words across its calls. The const definitions after it draw
+ * agbcc's "const declaration follows non-const" warning; a conforming compiler rejects
+ * the pair, so UBFIX declares them const. */
+#ifdef UBFIX
+extern const struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
+extern const struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
+extern const struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
+#else
 extern struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
 extern struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
 extern struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
+#endif
+
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, s32, const void *);
+
 void TargetRegistry_RegisterSceneActor(void *, void *, void *);
+
 void Collider_SetBodyProperties(void *, u32, u32, u32);
+
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
+
 void TimePalette_InitTransition(void *, void *, void *, void *);
+
 s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amount);
 
 static inline void Nidhoggr_MaskPartFlags(struct ContactCollider *p, u32 mask)
 {
     p->flags &= mask;
 }
+
 static inline void Nidhoggr_AddTargetFlags(u32 *p, u32 mask)
 {
     *p |= mask;
@@ -1418,6 +1734,14 @@ void Nidhoggr_InitParts(void *arg0)
     }
 }
 
+/* Defined after Nidhoggr_InitParts (see the declarations above it). */
+const struct ContactPosition gNidhoggrSegmentColliderOffset = {171, 128, 0};
+const struct ContactPosition gNidhoggrSegmentColliderBounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrPart0ColliderOffset = {2400, 384, 1152};
+const struct ContactPosition gNidhoggrPart0ColliderBounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrPart1ColliderOffset = {2720, 384, 1152};
+const struct ContactPosition gNidhoggrPart1ColliderBounds = {48, 128, 48};
+
 void Anim_Remove(void *);
 
 void Collider_Remove(void *);
@@ -1438,8 +1762,6 @@ extern const struct ContactPosition gNidhoggrSuspendedObjectPosition;
 
 extern const struct ContactPosition gNidhoggrSuspendedColliderBounds,
     gNidhoggrSuspendedColliderOffset;
-
-void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
 void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
 {
@@ -1464,6 +1786,10 @@ void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
     Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
     Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
+
+const struct ContactPosition gNidhoggrSuspendedObjectPosition = {3520, -832, 2688};
+const struct ContactPosition gNidhoggrSuspendedColliderBounds = {256, 128, 256};
+const struct ContactPosition gNidhoggrSuspendedColliderOffset = {256, 512, 256};
 
 void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
 {
@@ -1516,7 +1842,9 @@ u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
  * a separate pointer variable, which this draft did not reproduce. confidence=low. */
 
 extern const struct ContactPosition gNidhoggrSuspendedBurstPosition;
+
 extern const struct ContactPosition gNidhoggrSuspendedShakeOffsets[];
+
 void Nidhoggr_CreateThreePointBurst(const void *);
 
 void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
@@ -1587,9 +1915,15 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
     }
 }
 
+const struct ContactPosition gNidhoggrSuspendedBurstPosition = {3712, 0, 2944};
+const struct ContactPosition gNidhoggrSuspendedShakeOffsets[] = {
+    {-32, 0, 0}, {16, 0, -16}, {-16, 0, 16},  {0, 0, -32},
+    {0, 0, 32},  {32, 0, 0},   {-16, 0, -16}, {16, 0, 16}};
+
 /* Restore a completed part's body and attack colliders from the same bounds and offset.
  * The background mode selects which part's pair is copied. The active flag controls
  * the collision flags on the part tracked by each callback. */
+
 #define NIDHOGGR_LOAD_PART_RANGES(collider, boundsOut, offsetOut, boundsData, offsetData)          \
     do {                                                                                           \
         (boundsOut) = &(boundsData);                                                               \
@@ -1601,7 +1935,9 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
 extern const struct ContactPosition gNidhoggrFirstRangesPart1Offset,
     gNidhoggrFirstRangesPart1Bounds, gNidhoggrFirstRangesPart0Offset,
     gNidhoggrFirstRangesPart0Bounds;
+
 // confidence=low: restores first-part collider ranges after the completion state.
+
 void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
 {
     struct ContactCollider *collider;
@@ -1637,10 +1973,17 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     }
 }
 
+const struct ContactPosition gNidhoggrFirstRangesPart1Offset = {4032, 384, -128};
+const struct ContactPosition gNidhoggrFirstRangesPart1Bounds = {48, 128, 48};
+const struct ContactPosition gNidhoggrFirstRangesPart0Offset = {2400, 384, 1152};
+const struct ContactPosition gNidhoggrFirstRangesPart0Bounds = {96, 128, 96};
+
 extern const struct ContactPosition gNidhoggrSecondRangesPart0Offset,
     gNidhoggrSecondRangesPart0Bounds, gNidhoggrSecondRangesPart1Offset,
     gNidhoggrSecondRangesPart1Bounds;
+
 // confidence=low: restores second-part collider ranges after the completion state.
+
 void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
 {
     struct ContactCollider *collider;
@@ -1675,6 +2018,11 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
         Nidhoggr_MaskPartFlags(&p->attackColliders[1], mask);
     }
 }
+
+const struct ContactPosition gNidhoggrSecondRangesPart0Offset = {4032, 384, -448};
+const struct ContactPosition gNidhoggrSecondRangesPart0Bounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrSecondRangesPart1Offset = {2720, 384, 1152};
+const struct ContactPosition gNidhoggrSecondRangesPart1Bounds = {48, 128, 48};
 
 void Nidhoggr_StartFirstPartAction(struct Nidhoggr *p)
 {
@@ -1773,8 +2121,6 @@ void Nidhoggr_SetPart23SpecialAnimation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, 0x32);
 }
 
-void Sound_PlaySongChecked(u32);
-
 static inline s32 Random2(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -1806,6 +2152,7 @@ void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
  * 564 bytes; not attempted byte-for-byte this pass. confidence=low. */
 
 extern const u8 gNidhoggrPartAnimationDelays[];
+
 extern const u8 gNidhoggrDamageFlashAlphas[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
@@ -1901,6 +2248,9 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         }
     }
 }
+
+const u8 gNidhoggrPartAnimationDelays[] = {0, 50, 20, 5};
+const u8 gNidhoggrDamageFlashAlphas[] = {10, 16, 16, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1};
 
 void Nidhoggr_InitBobbingMotion(struct Nidhoggr *p, s32 x, s32 y)
 {
@@ -2033,6 +2383,7 @@ void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
  * row groups from the current mode, and for each stage waits for the row's animation to
  * finish (rowDoneFlag/rowCounter) before requesting the next completed-part state.
  * confidence=low. */
+
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
 {
     s32 firstGroup = 0, secondGroup = 0, singlePart = 0;
@@ -2880,6 +3231,12 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
     }
 }
 
+const struct SceneVec gNidhoggrBasePosition = {-1664, 0, 128};
+const struct ContactPosition gNidhoggrEffectAttackOffset = {4992, 384, -192};
+const struct SceneVec gNidhoggrEffectAttackPositionA = {-1536, 0, 3968};
+const struct SceneVec gNidhoggrEffectAttackPositionB = {-1536, 0, 2432};
+const struct SceneVec gNidhoggrEffectAttackPositionC = {-1568, 0, 1280};
+
 /* Tentative: disable the part colliders and retreat left before selecting the
  * offscreen pose behavior. The alternate collider range begins at slot one. */
 
@@ -3138,7 +3495,7 @@ void Nidhoggr_UpdateArrival(struct Nidhoggr *t)
     }
 }
 
-extern const u32 gNidhoggrBehaviorCallbacks[];
+extern void (*const gNidhoggrBehaviorCallbacks[])(struct Nidhoggr *);
 
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *);
 
@@ -3147,6 +3504,28 @@ void Nidhoggr_UpdateState(struct Nidhoggr *p)
     Callback_InvokeActor(p, gNidhoggrBehaviorCallbacks[p->mode]);
     Nidhoggr_UpdatePartSequences(p);
 }
+
+void (*const gNidhoggrBehaviorCallbacks[])(struct Nidhoggr *) = {
+    Nidhoggr_InitWaitingPose,
+    Nidhoggr_UpdateEntrance,
+    Nidhoggr_UpdateFirstPartPhase,
+    Nidhoggr_UpdateSecondPhaseTransition,
+    Nidhoggr_UpdateSecondPartPhase,
+    Nidhoggr_UpdateSlowReturn,
+    Nidhoggr_UpdateTimedAttackSequence,
+    Nidhoggr_UpdateRetreat,
+    Nidhoggr_UpdateEffectAttack,
+    Nidhoggr_UpdateEffectAttack,
+    Nidhoggr_UpdateEffectAttack,
+    Nidhoggr_UpdateFastReturn,
+    Nidhoggr_UpdateLeftwardRetreat,
+    Nidhoggr_InitOffscreenPose,
+    Nidhoggr_UpdateDescendingExit,
+    Nidhoggr_UpdateRightwardPass,
+    Nidhoggr_UpdateLeftwardExit,
+    Nidhoggr_UpdateDepartureTransition,
+    Nidhoggr_UpdateArrival,
+};
 
 static inline s32 Approach(s32 d)
 {

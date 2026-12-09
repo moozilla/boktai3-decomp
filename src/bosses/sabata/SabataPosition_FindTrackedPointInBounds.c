@@ -100,7 +100,8 @@ static inline s32 ReadPositionReference(u32 *entry, struct ContactPosition **out
 }
 
 // Finds the first tracked position inside the inclusive x/z bounds.
-s32 SabataPosition_FindTrackedPointInBounds(void *actor, s32 count, struct ContactPosition *min, struct ContactPosition *max)
+s32 SabataPosition_FindTrackedPointInBounds(void *actor, s32 count, struct ContactPosition *min,
+                                            struct ContactPosition *max)
 {
     u8 *bytes = actor;
     s32 i;
@@ -127,8 +128,6 @@ s32 SabataPosition_FindTrackedPointInBounds(void *actor, s32 count, struct Conta
 struct Packed {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-
-extern const u8 gSceneActorStepTableKind0[], gSceneActorStepTableKind1[], gSceneActorStepTableKind2[], gSceneActorStepTableKind3[];
 
 void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
 
@@ -388,8 +387,6 @@ static inline u8 chk_08023CA0(struct S_08023CA0 *p)
     }
     return 0;
 }
-
-extern const u32 gSceneActorPhaseHandlers[];
 
 /* Raw offsets throughout: the state() helper writes several adjacent fields
  * together (callback+state+timer+changed+reset+pending); going through
@@ -963,19 +960,7 @@ struct S_08024BEC {
     u32 c4;
 };
 
-extern const u32 gSceneActorPrimaryActionHandlers[];
-
-extern const u32 gSceneActorSecondaryActionHandlers[];
-
 extern u32 gPlayerSlotStatus[4];
-
-extern const u32 gSceneActorActiveActionUpdates[];
-
-extern const u32 gSceneActorSecondaryActionUpdates[];
-
-extern const u32 gSceneActorPassiveActionUpdates[];
-
-extern u32 gSceneActorControllerModeUpdates[];
 
 typedef struct ActorAnimation_08024CE0 {
     u8 pad0[0x51];

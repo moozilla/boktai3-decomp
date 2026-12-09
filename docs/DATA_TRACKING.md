@@ -198,6 +198,17 @@ share in the ROM (one copy) means they were one source file: merge them first
 that emit a literal there today) is still not linked. `tools/data_roundtrip.py` credits
 the listed ranges (tool `c`).
 
+A `.rodata` table whose definition changes the code it is read by was defined after its
+readers. agbcc folds a constant-index read of a const table, and reuses loaded words of a
+const object across calls, only once it has seen the definition; defined below the last
+reader (the declaration above stays `extern`), the code is unchanged, and the ROM order
+of the `.rodata` agrees (`large_scene_animation_controller.c`). A reader that needs
+the object non-const to match (struct copies of collider shapes in
+`Nidhoggr_InitParts`, `effect_pool.c`) keeps a non-const `extern`; agbcc only warns
+that the const definition follows it, and the conforming `const` declaration goes under
+`#ifdef UBFIX` for the port. A data-only unit (no functions, `src/lib/m4a/m4a_tables.c`)
+is allowed when `c_rodata.csv` lists it.
+
 ## 3. Current numbers
 
 From `python3 tools/progress.py` / `python3 tools/romdata.py` (ROM-free, in

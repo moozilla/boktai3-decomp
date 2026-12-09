@@ -309,9 +309,20 @@ def main():
                     if len(r) > 1 and re.fullmatch(r"[0-9A-Fa-f]{8}", r[0])}
     csv_name = {a: n for n, a in csv_addr.items()}
     units = []  # (first_func_idx, last_func_idx, path)
+    # A C file without functions is a unit only when it owns ROM data (symbols/c_rodata.csv,
+    # e.g. the m4a library's m4a_tables.c). It has no .text, so its place in the link
+    # order does not matter; build.py links its .rodata or .data at the listed address.
+    data_units = set()
+    c_rodata = os.path.join(ROOT, "symbols", "c_rodata.csv")
+    if os.path.exists(c_rodata):
+        with open(c_rodata, newline="") as source:
+            data_units = {r[2] for r in csv.reader(ln for ln in source if not ln.startswith("#"))
+                          if len(r) > 2 and re.fullmatch(r"[0-9A-Fa-f]{8}", r[0])}
     for path in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c"), recursive=True)):
         rel = os.path.relpath(path, ROOT)
         names = c_functions(path)
+        if not names and rel in data_units:
+            continue
         if not names:
             sys.exit(f"{rel}: no function definitions found (a file the build would silently ignore)")
         idx = []
@@ -408,6 +419,10 @@ def main():
                 aliases.append(f"{m.group(1)} = {base_name}__addr + {int(am.group(1), 16) - base_addr:#x};")
         line = end
     emit_seg(line, len(code))
+    unit_paths = {rel for _, _, rel in units}
+    for rel in sorted(data_units - unit_paths):
+        if os.path.exists(os.path.join(ROOT, rel)) and not c_functions(os.path.join(ROOT, rel)):
+            out_units.append(("c", rel))
     open(os.path.join(ROOT, "build", "c_labels.ld"), "w").write("\n".join(aliases) + "\n")
 
     with open(os.path.join(ROOT, "build", "units.txt"), "w") as f:

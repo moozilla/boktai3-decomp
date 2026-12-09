@@ -1254,11 +1254,14 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gMummyAltBehaviorHandlers[];
+static void *sMummyAltBehaviorHandlers[] = {
+    Mummy_UpdateScriptedAction,
+    Mummy_UpdateDelayedPursuit,
+};
 
 void Mummy_InitActionHandlers(struct ChaseActor *s)
 {
-    s->base.alternateBehaviorCallbacks = gMummyAltBehaviorHandlers;
+    s->base.alternateBehaviorCallbacks = sMummyAltBehaviorHandlers;
 }
 
 // confidence=low: waits for a timer, then replaces response slot 0 and restarts the behavior.
@@ -1517,11 +1520,43 @@ void Mummy_UpdatePlayerRouteTransition(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern void *gMummyActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+static void *sMummyActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    Mummy_UpdateProbeNavigation,
+    SceneActorControl_UpdateEntryTransition,
+    Mummy_ResumeDelayedRoute,
+    Mummy_WaitReplaceResponse,
+    Mummy_UpdateDescriptorPursuit,
+    SceneActor_WaitForControlCompletion,
+    Mummy_UpdatePlayerRouteTransition,
+};
 
 void Mummy_SetControlPreset(struct ChaseActor *s)
 {
-    s->base.callbacks284 = gMummyActionHandlers;
+    s->base.callbacks284 = sMummyActionHandlers;
 }
 
 // confidence=low: animation checkpoint emits aimed shots with rising speed and falling strength.
@@ -2818,10 +2853,11 @@ void Mummy_UpdateTemporaryFlagTimer(struct ChaseActor *actor)
 
 #define SceneEffect_CreateParticle ExplosionEffect_CreateDelayed
 
-extern const u16 gMummyEffectTwoOffsetsX[], gMummyEffectTwoOffsetsZ[], gMummyEffectFourOffsetsX[],
-    gMummyEffectFourOffsetsZ[];
-
 static u8 sMummyEffectPatternArguments[] = {0, 4, 8, 8};
+static u16 sMummyEffectFourOffsetsX[] = {0xFF9A, 0x66, 0, 0};
+static u16 sMummyEffectFourOffsetsZ[] = {0, 0, 0x66, 0xFF9A};
+static u16 sMummyEffectTwoOffsetsX[] = {0xFFD0, 0x30};
+static u16 sMummyEffectTwoOffsetsZ[] = {0, 0};
 
 u8 *ExplosionEffect_CreateDelayed(void *, u32, s32, s32, s32, u32);
 
@@ -2840,8 +2876,8 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
             for (i = 0; i < 2; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gMummyEffectTwoOffsetsX[i];
-                position.z += gMummyEffectTwoOffsetsZ[i];
+                position.x += sMummyEffectTwoOffsetsX[i];
+                position.z += sMummyEffectTwoOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
                                               emitter->base.attacks.second[2], 0,
                                               sMummyEffectPatternArguments[i]);
@@ -2851,8 +2887,8 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
             for (i = 0; i < 4; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gMummyEffectFourOffsetsX[i];
-                position.z += gMummyEffectFourOffsetsZ[i];
+                position.x += sMummyEffectFourOffsetsX[i];
+                position.z += sMummyEffectFourOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
                                               emitter->base.attacks.second[2], 0,
                                               sMummyEffectPatternArguments[i]);
@@ -3205,11 +3241,14 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
     }
 }
 
-extern void *gMummyBehaviorHandlers[];
+static void *sMummyBehaviorHandlers[] = {
+    Mummy_ResumePlayerPursuit,
+    Mummy_ResumeRouteAfterCheckpoint,
+};
 
 void Mummy_SetBehaviorTable(struct ChaseActor *s)
 {
-    s->base.behaviorCallbacks = gMummyBehaviorHandlers;
+    s->base.behaviorCallbacks = sMummyBehaviorHandlers;
 }
 
 s32 Mummy_UpdateBehavior(void *);

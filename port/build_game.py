@@ -48,7 +48,7 @@ PORT_UNITS = {
 # Port C functions standing in for ROM assembly without a symbol in the ELF
 # (MP2K jump-table targets, see port/game/m4a_seq.c). Thumb code words.
 PORT_CODE = {
-    'RealClear64byte': 0x0822F5ED, 'RealClearChain': 0x0822F605, 'ply_fine': 0x0822F625,
+    'SoundMainBTM': 0x0822F5ED, 'RealClearChain': 0x0822F605, 'ply_fine': 0x0822F625,
     'ply_goto': 0x0822F69D, 'ply_patt': 0x0822F6BD, 'ply_pend': 0x0822F6D9,
     'ply_rept': 0x0822F6ED, 'ply_prio': 0x0822F71D, 'ply_tempo': 0x0822F729,
     'ply_keysh': 0x0822F73D, 'ply_voice': 0x0822F751, 'ply_vol': 0x0822F781,

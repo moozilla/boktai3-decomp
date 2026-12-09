@@ -11100,8 +11100,27 @@ addr,name,mode,confidence,source,notes
 0822F174,Save_VerifyBlockAligned,thumb,low,src-alias,
 0822F1B4,umul3232H32,thumb,low,src-alias,
 0822F1C4,SoundMain,thumb,low,src-alias,
+0822F5EC,SoundMainBTM,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F604,RealClearChain,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F624,ply_fine,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
 0822F65C,MPlayJumpTableCopy,thumb,low,src-alias,
 0822F676,m4a_FilterTrackReadValue,thumb,low,coverage,MP2K: reads voicegroups 0x0825xxxx and track data 0x0858-0x0860
+0822F69C,ply_goto,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F6BC,ply_patt,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F6D8,ply_pend,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F6EC,ply_rept,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F71C,ply_prio,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F728,ply_tempo,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F73C,ply_keysh,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F750,ply_voice,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F780,ply_vol,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F794,ply_pan,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F7A8,ply_bend,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F7BC,ply_bendr,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F7D0,ply_lfodl,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F7DC,ply_modt,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F7F4,ply_tune,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
+0822F808,ply_port,thumb,high,pokeemerald m4a_1.s,"MP2K command handler, named by its slot in gMPlayJumpTableTemplate (m4a_tables.c)"
 0822FA9C,TrackStop,thumb,low,src-alias,
 0822FB18,m4a_TriggerTrackNote,thumb,low,coverage,MP2K: reads voicegroups and track data
 0822FD18,ply_endtie,thumb,low,src-alias,
