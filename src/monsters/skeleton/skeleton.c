@@ -313,6 +313,7 @@ s32 Skeleton_Init(void *object)
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &instance->chase.group;
     struct SceneActorBody *body = &instance->chase.base.body;
+    /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
     struct ContactPosition tmp;
     u32 flag;

@@ -271,6 +271,7 @@ void Slime_UpdateRandomWait(struct ChaseActor *actor)
 {
     struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
+        /* concession-ok(dead-code): the general profile-animation routine is called with no flags here, so its force and playback-flag arms go unused. */
         Slime_SelectWaitAnimation(&actor->base, 15, 0, 0);
         actor->base.field2C2 = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
         if (!actor->base.field2C2)
