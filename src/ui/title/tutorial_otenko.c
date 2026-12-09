@@ -2023,33 +2023,33 @@ void TutorialOtenko_UpdateRegionChildren(struct ActorRegionController *p)
 
 /* Tentative role: Copy the saved position and dispatch the animation phase. */
 
-extern void (*const gUnk_08613CF4[])(void *);
+extern void (*const gTutorialOtenkoMotionHandlers[])(void *);
 
 void TutorialOtenko_UpdateMotionPhase(struct ActorAnimController *p)
 {
     p->body.position.x = p->savedPosition.x;
     p->body.position.y = p->savedPosition.y;
     p->body.position.z = p->savedPosition.z;
-    gUnk_08613CF4[p->phase](p);
+    gTutorialOtenkoMotionHandlers[p->phase](p);
 }
 
-extern const u32 gUnk_08613D34[];
+extern const u32 gTutorialOtenkoAnimationHandlers[];
 
 void Callback_InvokeActor(u8 *, u32);
 
 void TutorialOtenko_DispatchAnimationPhase(struct ActorAnimController *p)
 {
-    Callback_InvokeActor((u8 *)p, gUnk_08613D34[p->phase]);
+    Callback_InvokeActor((u8 *)p, gTutorialOtenkoAnimationHandlers[p->phase]);
 }
 
 /* Tentative role: Prepare the actor and dispatch its mode. */
 
-extern void (*const gUnk_08613D70[])(void *);
+extern void (*const gTutorialOtenkoInteractionHandlers[])(void *);
 
 void TutorialOtenko_UpdateInteractionMode(struct ActorAnimController *p)
 {
     TutorialOtenko_SelectNearestInteraction(p);
-    gUnk_08613D70[p->mode](p);
+    gTutorialOtenkoInteractionHandlers[p->mode](p);
 }
 
 /* Tentative role: Check referenced resources and request actor removal for expired entries. */

@@ -16,7 +16,7 @@ void BestiaryDisplay_CreateEntryAnimations(struct BestiaryDisplay *p)
 {
     struct EntryIds ids = gUnk_0824FC6C;
     struct BestiaryAnimation *animations = p->animations;
-    const struct BestiaryDisplayConfig *config = &gUnk_086126E0[p->entry];
+    const struct BestiaryDisplayConfig *config = &gBestiaryDisplayConfigs[p->entry];
     s32 i;
     struct BestiaryAnimation *animation;
 

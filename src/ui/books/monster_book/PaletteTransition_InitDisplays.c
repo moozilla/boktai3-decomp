@@ -25,14 +25,14 @@ struct PaletteTransition {
     u8 dirX, dirY;
     u16 direction;
 };
-extern struct PaletteDisplayEntry gUnk_086126E0[];
+extern struct PaletteDisplayEntry gBestiaryDisplayConfigs[];
 void DisplayAnimation_InitializeKeyframes(void *, int, int, void *);
 void DisplayAnimation_SetPriority(void *, u32);
 void Dir_Decompose(u8, u8 *, u8 *, u32);
 void PaletteTransition_InitDisplays(struct PaletteTransition *p)
 {
     u8 *anim = p->anim;
-    struct PaletteDisplayEntry *e = &gUnk_086126E0[p->index];
+    struct PaletteDisplayEntry *e = &gBestiaryDisplayConfigs[p->index];
     s32 i;
     if (p->timer == 0) {
         s32 x = e->offsetX;

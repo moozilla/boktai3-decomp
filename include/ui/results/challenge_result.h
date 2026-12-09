@@ -30,7 +30,7 @@ extern const u16 gUnk_0824FA00[12];
 void *memcpy(void *, const void *, unsigned long);
 s32 Mod(s32, s32);
 s32 ChallengeMenu_GetRankKeyframe(u32);
-extern u32 gUnk_08612160[];
+extern u32 gTimeResultStateHandlers[];
 void TimeResult_SetState(struct ChallengeTimeResult *p, void (*v)(struct ChallengeTimeResult *));
 void TimeResult_LoadDigit(struct AnimSprite *digit, struct AnimSpriteResource *graphics,
                           u32 value);

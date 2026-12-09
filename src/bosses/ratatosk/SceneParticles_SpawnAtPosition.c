@@ -3,7 +3,7 @@
 #include "scene/collision/contact_swarm.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern void *const gUnk_08613F60[];
+extern void *const gRatatoskParticleHandlers[];
 extern const s16 gUnk_086149C4[];
 struct ParticlePool *Ratatosk_CreateParticlePool(void);
 struct Particle *Ratatosk_FindFreeParticle(struct ParticlePool *, s32 *);
@@ -33,7 +33,7 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     e = Ratatosk_FindFreeParticle(pool, &slot);
     if (!e)
         return -1;
-    Ratatosk_SetParticleUpdateCallback(config, gUnk_08613F60[config->kind]);
+    Ratatosk_SetParticleUpdateCallback(config, gRatatoskParticleHandlers[config->kind]);
     Memory_Copy(&e->config, config, sizeof(e->config));
     e->age = 0;
     e->fallDistance = 0;

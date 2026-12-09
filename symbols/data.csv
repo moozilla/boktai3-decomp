@@ -19,9 +19,9 @@ addr,name,size,kind,confidence,source,notes
 086149C4,gUnk_086149C4,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gUnk_08614A84,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
 08614C44,gUnk_08614C44,101,table,high,Math_Atan2,257 unsigned first-octant angle steps for Q8 ratios 0 through 256
-086136F0,gUnk_086136F0,BE,table,high,SoundTest_CountEntries,Sound test music menu ordered song numbers followed by -1
-086137AE,gUnk_086137AE,416,table,high,SoundTest_CountEntries,Sound test effects menu ordered song numbers followed by -1
-08613BC4,gUnk_08613BC4,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
+086136F0,gSoundTestMusicSongs,BE,table,high,SoundTest_CountEntries,Sound test music menu ordered song numbers followed by -1
+086137AE,gSoundTestEffectSongs,416,table,high,SoundTest_CountEntries,Sound test effects menu ordered song numbers followed by -1
+08613BC4,gSoundTestVoiceSongs,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
 08605B68,gBouncingObjectBlinkDelays,4,table,high,disasm,Four frame delays used by the active bouncing object blink sequence
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
 08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
@@ -325,3 +325,50 @@ addr,name,size,kind,confidence,source,notes
 08611FE8,gVanargandSecondaryPhaseHandlers,1C,table,low,Vanargand_RunSecondaryPhaseCallback,Vanargand secondary phase callbacks indexed by actionPhase
 08612004,gVanargandInterruptibleModeHandlers,4,table,low,Vanargand_RunInterruptibleModeCallback,Vanargand interruptible callbacks indexed by actionIndex
 08612008,gVanargandSecondaryModeHandlers,8,table,low,Vanargand_RunSecondaryModeCallback,Vanargand secondary mode callbacks indexed by actionIndex
+08612010,gVanargandSharedModeHandlers,4,table,low,Vanargand_RunSharedModeCallback,Vanargand shared callbacks indexed by actionIndex
+08612014,gVanargandModeHandlers,C,table,low,Vanargand_RunModeCallback,Vanargand callbacks indexed by actionMode
+08612020,gVanargandRequestedModeHandlers,80,table,low,Vanargand_ApplyRequestedMode,Vanargand entry callbacks indexed by the requested animation
+086120A0,gPairedSceneHalfStateCallbacks,74,table,low,Vanargand_UpdatePartFadeOut,Vanargand part (paired scene half) callbacks indexed by state
+08612114,gVanargandProjectileProperties,30,table,low,VanargandProjectile_Create,Collider reaction and damage scale per projectile type
+08612144,gVanargandProjectileStateHandlers,10,table,low,VanargandProjectilePool_Update,Vanargand projectile callbacks indexed by state
+08612154,gSolarRootFlashPalettes,8,table,low,SolarRoot_UpdateManager,"Palette bank index per solar root flash step (0xD6, 0x192)"
+0861215C,gPlayStatsScreenHandlers,4,table,low,PlayStats_SetState,Play statistics screen callback per screen id
+08612160,gTimeResultStateHandlers,2C,table,low,Actor_DispatchPrimaryState,Time result actor callbacks indexed by state
+0861218C,gStoryCharacterStateEntries,38,table,low,StoryCharacter_EnterPendingState,Story character state entry callbacks indexed by nextState
+086121C4,gSceneCharacterStateEntries,180,table,low,SceneCharacter_OnStateChange,Scene character state entry callbacks indexed by nextState
+08612344,gSceneCharacterCommandStates,190,table,low,SceneCharacter_DispatchCommandState,Scripted scene character callbacks indexed by state (0x0E-0x49 commands)
+086124D4,gOtenkoModeHandlers,94,table,low,Otenko_DispatchModeHandler,Otenko callbacks indexed by state
+08612568,gOtenkoStateEntries,88,table,low,Otenko_OnStateChange,Otenko state entry callbacks indexed by nextState
+086125F0,gKuroModeHandlers,6C,table,low,Kuro_DispatchMode,Kuro callbacks indexed by state
+0861265C,gKuroStateEntries,60,table,low,Kuro_EnterRequestedState,Kuro state entry callbacks indexed by nextState
+086126BC,gPlayerParticleCloudHandlers,C,table,low,PlayerParticleCloud_Update,Particle cloud callbacks indexed by particle kind
+086126C8,gPlayerParticleCloudFrameDurations,4,table,low,PlayerParticleCloud_Update,"Frame duration per particle cloud frame (2, 3)"
+086126CC,gPaletteTransitionChainOffsets,A,table,low,PaletteTransition_InitializeChainDisplays,Five XY byte offsets of the monster book chain displays
+086126D6,gPaletteTransitionChainEntries,A,table,low,PaletteTransition_InitializeChainDisplays,Display animation entry per chain display
+086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
+08613580,gBestiaryCategoryFirstEntries,38,table,low,Bestiary_GetCategoryFirstEntry,First bestiary entry per category
+086135B8,gBestiaryCategoryEntryCounts,38,table,low,Bestiary_GetCategoryEntryCount,Bestiary entry count per category
+086135F0,gBestiaryGroupEntryCounts,94,table,low,Bestiary_GetGroupEntryCount,Bestiary entry count per group
+08613684,gProjectileTrailResources,24,table,low,SpriteSequence_BeginStageAnimation,Trail sprite resource per projectile parameter
+086136A8,gProjectileUpdateHandlers,30,table,low,TimedEffect_SpawnProjectile,Projectile update callback per projectile type
+086136D8,gPasswordWeightOpenTag,C,table,high,PasswordDisplay_Initialize,"The string ""<WEIGHT>"" written before wide glyphs"
+086136E4,gPasswordWeightCloseTag,C,table,high,PasswordDisplay_Initialize,"The string ""</WEIGHT>"" written after wide glyphs"
+08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
+08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
+08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
+08613D80,gTitleDisplaySongs,28,table,low,TitleDisplay_Update,"Ten title screen values (0x2BB-0x2CB, likely song or text ids)"
+08613DA8,gVanargandHeadMotionHandlers,24,table,low,VanargandHead_UpdateMotionPhase,Vanargand head motion callbacks indexed by statePhase
+08613DCC,gVanargandHeadPhaseHandlers,2C,table,low,VanargandHead_DispatchPhaseCallback,Vanargand head callbacks indexed by statePhase
+08613DF8,gVanargandHeadPrimaryModeHandlers,4,table,low,VanargandHead_DispatchPrimaryModeCallback,Vanargand head primary mode callbacks
+08613DFC,gVanargandHeadSecondaryModeHandlers,4,table,low,VanargandHead_DispatchSecondaryModeCallback,Vanargand head secondary mode callbacks
+08613E00,gVanargandHeadUpdateHandlers,8,table,low,VanargandHead_DispatchUpdateCallback,Vanargand head callbacks indexed by state
+08613E08,gVanargandTrailStateHandlers,C,table,low,SpriteGroup_UpdateSlots,Vanargand trail sprite callbacks indexed by state
+08613E14,gRatatoskReactionHandlers,94,table,low,Ratatosk_InitRequestedState,Ratatosk reaction callbacks indexed by action animation
+08613EA8,gRatatoskScriptedStateHandlers,5C,table,low,Ratatosk_UpdateScriptedState,Ratatosk scripted callbacks indexed by actionPhase
+08613F04,gRatatoskAttackHandlers,30,table,low,Ratatosk_UpdateAttackSelection,Ratatosk attack callbacks indexed by actionPhase
+08613F34,gRatatoskInactiveStateHandlers,14,table,low,Ratatosk_UpdateInactiveState,Ratatosk inactive callbacks indexed by actionPhase
+08613F48,gRatatoskCombatModeHandlers,4,table,low,Ratatosk_UpdateCombatMode,Ratatosk combat mode callbacks indexed by actionIndex
+08613F4C,gRatatoskInactiveModeHandlers,4,table,low,Ratatosk_UpdateInactiveMode,Ratatosk inactive mode callbacks indexed by actionIndex
+08613F50,gRatatoskScriptedModeHandlers,4,table,low,Ratatosk_UpdateScriptedMode,Ratatosk scripted mode callbacks indexed by actionIndex
+08613F54,gRatatoskBehaviorHandlers,C,table,low,Ratatosk_UpdateBehavior,Ratatosk callbacks indexed by actionMode
+08613F60,gRatatoskParticleHandlers,C,table,low,SceneParticles_SpawnAtPosition,Ratatosk particle update callback per particle kind

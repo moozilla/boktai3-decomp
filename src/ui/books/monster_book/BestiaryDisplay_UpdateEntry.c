@@ -36,7 +36,7 @@ s32 BestiaryDisplay_UpdateEntry(struct BestiaryDisplay *p)
     }
     p->sprite.flags &= ~1;
     p->holdAnimation = 0;
-    config = &gUnk_086126E0[p->entry];
+    config = &gBestiaryDisplayConfigs[p->entry];
     p->config = config;
     if (p->entryChanged) {
         p->swayPhase = 0;

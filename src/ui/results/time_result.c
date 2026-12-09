@@ -277,5 +277,5 @@ STATE_COMMAND_RESTART(Actor_UpdateStateFour, 4)
 
 void Actor_DispatchPrimaryState(u32 context, struct StateActor *actor)
 {
-    sub_08249240(context, actor, gUnk_08612160[actor->state]);
+    sub_08249240(context, actor, gTimeResultStateHandlers[actor->state]);
 }

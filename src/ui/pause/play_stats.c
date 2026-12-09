@@ -1,7 +1,7 @@
 #include "ui/pause/play_stats.h"
 #include "engine/math/monster_particle_random.h"
 
-extern void (*const gUnk_0861215C[])(struct PlayStatsScreen *);
+extern void (*const gPlayStatsScreenHandlers[])(struct PlayStatsScreen *);
 
 extern const u8 gUnk_0824F934[], gUnk_0824F940[], gUnk_0824F948[], gUnk_0824F954[];
 
@@ -34,7 +34,7 @@ void PlayStats_SetState(struct PlayStatsScreen *screen, u32 screenId)
     u32 flags;
     screen->screen = screenId;
     screen->screenTimer = 0;
-    screen->callback = gUnk_0861215C[screenId];
+    screen->callback = gPlayStatsScreenHandlers[screenId];
     {
         u32 mask = 1;
         flags = screen->flags;

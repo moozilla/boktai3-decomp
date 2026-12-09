@@ -726,13 +726,13 @@ s32 PasswordDisplay_Initialize(struct PasswordDisplay *p)
             code = *src++ << 1;
             if (code > 0x59) {
                 for (j = 0; j < 8; j++)
-                    *out++ = gUnk_086136D8[j];
+                    *out++ = gPasswordWeightOpenTag[j];
             }
             *out++ = gScriptMessageParameters.text[code];
             *out++ = gScriptMessageParameters.text[code + 1];
             if (code > 0x59) {
                 for (j = 0; j < 9; j++)
-                    *out++ = gUnk_086136E4[j];
+                    *out++ = gPasswordWeightCloseTag[j];
             }
         }
         *out = 0;

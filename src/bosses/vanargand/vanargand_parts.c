@@ -1350,8 +1350,6 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
     }
 }
 
-#define gPairedSceneHalfStateCallbacks gUnk_086120A0
-
 #define gActorUpdatePaused gEnginePauseFlags
 
 extern u32 gPlayerSlotStatus[4];

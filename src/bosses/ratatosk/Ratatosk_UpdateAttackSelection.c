@@ -7,7 +7,7 @@ struct ChoiceTable {
     s32 entries[1][4];
 };
 extern const struct ChoiceTable gUnk_0824FDF8, gUnk_0824FE08, gUnk_0824FE18;
-extern void *const gUnk_08613F04[];
+extern void *const gRatatoskAttackHandlers[];
 u8 Callback_InvokeActor(void *, void *);
 struct ContactPosition *Player_GetEffectivePosition(s32);
 void Ratatosk_BeginInterruptState(void *);
@@ -55,7 +55,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
     struct Ratatosk *q = p;
     struct ChoiceTable choices;
     u32 *savedState;
-    Callback_InvokeActor(p, gUnk_08613F04[p->actionPhase]);
+    Callback_InvokeActor(p, gRatatoskAttackHandlers[p->actionPhase]);
     if (flags(p, 0x100000) && p->actionPhase == 6 && !p->interruptLock) {
         struct ContactPosition *player = Player_GetEffectivePosition(0);
         struct ContactPosition *anchor = &p->anchor;
