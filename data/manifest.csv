@@ -94,7 +94,6 @@ callbacks_08613DCC,08613DCC,08613F88,callback_array,data/code_callbacks/08613DCC
 m4a_tables,0824FFDC,082502B4,m4a_tables,build/sound/m4a_tables.json,"MP2K library tables (pret src/m4a_tables.c): player jump table, scale and frequency tables, CGB tables, clock table, xcmd table (ROM-derived, extracted on demand)"
 map_menu,08610E98,08611BA8,map_menu,data/map_menu,"Pause map areas: navigation pages, floor locations and marker lists for six areas, then two map icon tables"
 armor_animation_keyframes,0824E920,0824EB60,struct_table,data/tables/armor_animation_keyframes.csv,"Armor keyframe sets by variant, side and index (u16 [4][2][36], ActorController_SetAnimation)"
-world_map_cursor,0824F7E8,0824F878,struct_table,data/tables/world_map_cursor.csv,World map cursor entries (struct MenuCursorEntry [9])
 town_map_cursor,0824F878,0824F928,struct_table,data/tables/town_map_cursor.csv,Town map cursor entries (struct MenuCursorEntry [11])
 scene_actor_resources,086053D4,086054D4,struct_table,data/tables/scene_actor_resources.csv,Scene actor resource entries with data pointers (struct SceneActorResourceEntry [32])
 scene_actor_footsteps,086054D4,086055D4,struct_table,data/tables/scene_actor_footsteps.csv,Scene actor resource entries with footstep frames (struct SceneActorResourceEntry [32])
