@@ -5,6 +5,7 @@ typedef struct EEPROMConfig {
     u16 size, waitcnt;
     u8 address_width;
 } EEPROMConfig;
+static const char EEPROM_V124[] = "EEPROM_V124";
 const EEPROMConfig EEPROMConfig512 = {0x200, 0x40, 0x300, 6};
 const EEPROMConfig EEPROMConfig8k = {0x2000, 0x400, 0x300, 14};
 u32 Eeprom_SetCapacity(u16 x)
