@@ -197,3 +197,4 @@ start,end,unit
 0824F744,0824F74C,src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c
 0824F754,0824F760,src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c
 0824F760,0824F770,src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c
+0824F770,0824F77C,src/bosses/hresvelgr/HresvelgrMotion_Create.c
