@@ -188,11 +188,11 @@ void DungeonScenery_UpdateBurst(struct SceneScriptObject *object)
         object->counter++;
 }
 
-extern struct SceneScriptCallbacks gUnk_0824F7E0;
+extern struct SceneScriptCallbacks DungeonScenery_ScriptCallbacks;
 
 void DungeonScenery_Update(struct SceneScriptObject *task)
 {
-    struct SceneScriptCallbacks callbacks = gUnk_0824F7E0;
+    struct SceneScriptCallbacks callbacks = DungeonScenery_ScriptCallbacks;
     if (task->finished <= 1)
         Callback_InvokeActor(task, callbacks.entries[task->finished]);
 }

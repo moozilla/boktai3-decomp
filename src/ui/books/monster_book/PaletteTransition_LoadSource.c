@@ -14,8 +14,8 @@ struct PaletteTransition {
     u8 pad_a0[0x3A0 - 0x54 - sizeof(struct PaletteTransitionObject)];
     struct PaletteTransitionBanks banks;
 };
-extern u32 gUnk_0824FC1C[];
-extern u8 gUnk_0824FC50[];
+extern u32 MonsterBook_PaletteResources[];
+extern u8 MonsterBook_PaletteBanks[];
 extern u8 gUnk_0824FC5D[];
 void PaletteTransition_CopyBanks(struct PaletteTransitionBanks *, u16 *, u32, u32);
 // confidence=low: picks the palette source for id (0x64-0x67 remap to 0x36-0x39), fills the banks
@@ -44,7 +44,7 @@ void PaletteTransition_LoadSource(struct PaletteTransition *p, s32 id)
             break;
     }
     index = id - 0x34;
-    resource = gUnk_0824FC1C[index];
+    resource = MonsterBook_PaletteResources[index];
     if (resource) {
         src = (u16 *)((u8 *)ScriptProc_Start(0x92B3, resource) + 0x14);
         color = resource | 0xF000;
@@ -52,7 +52,7 @@ void PaletteTransition_LoadSource(struct PaletteTransition *p, s32 id)
         src = (u16 *)(gPaletteBankData + 0x41E0);
         color = 0xF20F;
     }
-    bank = gUnk_0824FC50[index];
+    bank = MonsterBook_PaletteBanks[index];
     extra = gUnk_0824FC5D[index];
     if (id == 0x3B) {
         banks->firstBank = 6;

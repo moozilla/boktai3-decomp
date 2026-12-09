@@ -313,3 +313,27 @@ addr,name,size,kind,confidence,source,notes
 0824F790,Vanargand_SingleHalfChoices,8,table,high,Vanargand_UpdateSingleHalfAction.c,"Pair {2,1} of choices copied by the single-half action"
 0824F798,ActorEffect_FadeFrames,C,table,high,ActorEffect_UpdateFadeFrame.c,"Initializer of struct FadeFrames {7,6,8} copied by ActorEffect_UpdateFadeFrame"
 0824F7A4,Scenery_StateSongs,3C,table,high,scenery.c,"Fifteen u32 song ids indexed by scenery object state, copied by memcpy"
+0824F7E0,DungeonScenery_ScriptCallbacks,,table,high,scenery.c,Initializer of struct SceneScriptCallbacks (two callbacks) copied by DungeonScenery_Update
+0824F7E8,WorldMap_CursorEntries,90,table,high,world_map.c,"Selection-cursor entries per world-map location, copied by WorldMap_CreateSelectionCursor"
+0824F878,TownMap_CursorEntries,B0,table,high,town_map.c,"Selection-cursor entries per town-map location, copied by TownMap_CreateSelectionCursor"
+0824F928,Storage_CategoryKeyframes,C,table,high,Storage_UpdateBrowse.c,Three u32 keyframes indexed by storage browse category
+0824F934,PlayStats_LabelPlayTime,C,table,high,play_stats.c,"""PLAY TIME"": play stats label"
+0824F940,PlayStats_LabelEnergy,8,table,high,play_stats.c,"""ENERGY"": play stats label"
+0824F948,PlayStats_LabelPlaySide,C,table,high,play_stats.c,"""PLAY SIDE"": play stats label"
+0824F954,PlayStats_LabelPlayStyle,C,table,high,play_stats.c,"""PLAY STYLE"": play stats label"
+0824F960,PlayStats_SideWhite,8,table,high,play_stats.c,"""WHITE"": play side value"
+0824F968,PlayStats_SideBlack,8,table,high,play_stats.c,"""BLACK"": play side value"
+0824F970,PlayStats_SideRed,8,table,high,play_stats.c,"""  RED"": play side value"
+0824F978,PlayStats_StyleSword,C,table,high,play_stats.c,"""   SWORD"": play style value"
+0824F984,PlayStats_StyleGun,C,table,high,play_stats.c,"""     GUN"": play style value"
+0824F990,PlayStats_StyleNone,9,table,high,play_stats.c,"""NO STYLE"": play style value"
+0824F999,PlayStats_WidgetPositions,2F,table,high,play_stats.c,Eight byte positions copied by PlayStats_InitializeWidgets
+0824F9C8,ChallengeMenu_GroupIconPositions,14,table,high,challenge_menu.c,struct ChallengeMenuPositions copied by ChallengeMenu_SetGroupIcon
+0824F9DC,ChallengeMenu_GroupIconKeyframes,14,table,high,challenge_menu.c,"struct ChallengeMenuPositions of keyframes {14,16,18,20,22}"
+0824F9F0,ChallengeMenu_Frames,10,table,high,challenge_menu.c,Initializer of struct ChallengeMenuFrames
+0824FA00,TimeResult_DigitPositions,18,table,high,time_result.c,Twelve u16 digit x positions copied by TimeResult_SetElapsedDigits
+0824FA18,SceneCharacter_ModelIds,A0,table,high,SceneCharacter_GetModelId.c,"Forty u32 model ids per story character, copied by SceneCharacter_GetModelId"
+0824FAB8,SceneCharacter_PaletteIndices,A0,table,high,SceneCharacter_GetPaletteIndex.c,"Forty u32 palette indices per story character, copied by SceneCharacter_GetPaletteIndex"
+0824FB58,SceneCharacter_ResourceVariants,C4,table,high,SceneCharacter_GetResourceVariant.c,"Forty u32 resource variants per story character, copied by SceneCharacter_GetResourceVariant"
+0824FC1C,MonsterBook_PaletteResources,34,table,high,PaletteTransition_LoadSource.c,"u32 palette script resource per entry (zero for none), read by PaletteTransition_LoadSource"
+0824FC50,MonsterBook_PaletteBanks,D,table,high,PaletteTransition_LoadSource.c,"Byte palette bank per entry, read by PaletteTransition_LoadSource"
