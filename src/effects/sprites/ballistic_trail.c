@@ -29,12 +29,9 @@ u8 BallisticTrail_IsBelowHeightLimit(struct ParticleEmitter *p)
 
 void BallisticTrail_OnStop(struct ParticleEmitter *emitter)
 {
-    u8 *entered = &emitter->entered;
-    if (*entered != 0) {
-        u8 *active = &emitter->active;
-        u32 zero = 0;
-        *active = zero;
-        *entered = zero;
+    if (emitter->entered) {
+        emitter->active = 0;
+        emitter->entered = 0;
         emitter->update = 0;
     }
 }
