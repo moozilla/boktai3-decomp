@@ -132,7 +132,7 @@ start,end,unit
 08613FE8,08614019,src/ui/books/forging_book/ForgingBook_InitializeFromScript.c
 08614054,086140CC,src/ui/books/forging_book/CollectionBook_InitSprites.c
 086140CC,086140EC,src/engine/video/background_layers.c
-0861418C,086141BC,src/script/script_virtual_machine.c
+08614184,086141BC,src/script/script_virtual_machine.c
 0824EF10,0824EFDC,src/monsters/armor/ActorController_UpdateAnimation.c
 0824F014,0824F0CC,src/monsters/armor/armor_behavior.c
 0824F158,0824F174,src/monsters/armor/Armor_UpdatePart.c

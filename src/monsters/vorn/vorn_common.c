@@ -1595,9 +1595,21 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor);
 
 void SceneActorPlacement_ResetStateThree(void);
 
-static u8 sVornScriptCommands[] = {0xB1, 0x6E, 0x13, 8,    0x81, 0x6C, 0x13, 8,    0xFD, 0x6D, 0x13,
-                                   8,    0x41, 0x6D, 0x13, 8,    0x4D, 0x6C, 0x13, 8,    0x75, 0x6C,
-                                   0x13, 8,    0xA1, 0x41, 0xB,  8,    1,    0x42, 0xB,  8};
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct RoomActor *);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+static void (*sVornScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    Vorn_LatchForeignPosition,
+    Vorn_ClearForeignPosition,
+};
 
 static inline void VornInit_BeginBehavior(struct ChaseActor *actor, u32 behavior)
 {
