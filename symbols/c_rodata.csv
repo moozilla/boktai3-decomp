@@ -374,3 +374,4 @@ start,end,unit
 086120A0,08612114,src/bosses/vanargand/vanargand_parts.c
 0861218C,086121C4,src/npc/story_character/StoryCharacter_EnterPendingState.c
 086125F0,0861265C,src/npc/kuro/Kuro_DispatchMode.c
+0861265C,086126BC,src/npc/kuro/Kuro_EnterRequestedState.c
