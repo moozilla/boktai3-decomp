@@ -85,8 +85,6 @@ addr,name,size,kind,confidence,source,notes
 0824DB94,gResultGamePressStepByLevel,2C,table,high,result_tutorial.c,"Eleven 32-bit marker position steps per timed press, indexed by level"
 0824DE60,gWirelessAcceptedSerialNos,4,table,medium,Wireless_StartParentSearch.c,"u16 list {0x2B, 0xFFFF}: serial numbers accepted when connecting (librfu LMAN acceptable_serialNo_list), passed to RfuManager_StartConnect"
 0824DE64,gWirelessPeerPanelStyles,18,table,high,peer_panel.c,"struct WirelessPeerStyle per panel kind: resource, palette bank, priority, animation, x, y"
-0824DEAC,gPileDriverRigModelName,4,table,high,PileDriverRig_InitMainSprite.c,"""ect"": model name hashed for the pile driver rig sprites"
-0824DEB0,gPileDriverRigAnimationName,8,table,high,PileDriverRig_InitMainSprite.c,"""ect_anm"": animation resource name hashed for the pile driver rig"
 0824DEB8,gSceneHudMeterStartByCount,8,table,high,SceneInputPanel_SetMeterGlyph.c,"Eight bytes: first highlighted cell of the centered meter, indexed by count-1"
 0824DEC0,gSceneHudMeterFilledTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for a filled centered-meter cell
 0824DED0,gSceneHudMeterEmptyTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for an empty centered-meter cell
