@@ -13,9 +13,9 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             actor->animationDuration = 12;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags |= 0x20;
+            /* fall through */
         case 1:
             ActorController_SetMotion(&actor->velocity, (actor->heading + 0x80) & 255, 20);
             if (actor->animationComplete) {
@@ -30,19 +30,15 @@ extern u32 gUnk_0824EEE0[];
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *motion;
-    u32 one;
     switch (actor->actionPhase) {
-        case 0: {
+        case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EEE0[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
-            motion = &actor->colliderGroup.motion;
-            one = 1;
-            motion->flags |= one;
+            ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
             actor->flags |= 0x20;
-        } break;
+            break;
         case 1:
             if (actor->actionCounter > 9) {
                 actor->actionPhase = 0xFF;
