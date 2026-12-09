@@ -3,7 +3,32 @@
 
 // confidence=low: allocates a timed-effect entry for the projectile configuration.
 
-extern void (*const gProjectileUpdateHandlers[])(void);
+void ProjectileTask_StartDefaultTimedAnimation(void);
+void ProjectileTask_StartAlternateTimedAnimation(void);
+void Projectile_InitAlternatingExpiry(void);
+void ProjectileTask_StartImpactAnimation(void);
+void ProjectileTask_StartTimedImpact(void);
+void Projectile_InitSecondaryExpiry(void);
+void TimedEffect_BeginPhase26(void);
+void SpriteSequence_BeginStageAnimation(void);
+void ProjectileTask_StartDirectionalAnimation(void);
+void Projectile_InitArcFlight(void);
+void ProjectileTask_StartType4TimedAnimation(void);
+void Projectile_InitResetDelay(void);
+static void (*const sProjectileUpdateHandlers[])(void) = {
+    ProjectileTask_StartDefaultTimedAnimation,
+    ProjectileTask_StartAlternateTimedAnimation,
+    Projectile_InitAlternatingExpiry,
+    ProjectileTask_StartImpactAnimation,
+    ProjectileTask_StartTimedImpact,
+    Projectile_InitSecondaryExpiry,
+    TimedEffect_BeginPhase26,
+    SpriteSequence_BeginStageAnimation,
+    ProjectileTask_StartDirectionalAnimation,
+    Projectile_InitArcFlight,
+    ProjectileTask_StartType4TimedAnimation,
+    Projectile_InitResetDelay,
+};
 
 s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4E01Params *config,
                                 const struct ContactPosition *position)
@@ -18,7 +43,7 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     entry = TimedEffect_FindFreeEntry(manager, &index);
     if (!entry)
         return -1;
-    Projectile_SetUpdateCallback(config, gProjectileUpdateHandlers[config->type]);
+    Projectile_SetUpdateCallback(config, sProjectileUpdateHandlers[config->type]);
     Projectile_InitFromType(config);
     entry->lifetime = 6;
     entry->runtime.elapsed = 0;

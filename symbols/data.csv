@@ -268,7 +268,6 @@ addr,name,size,kind,confidence,source,notes
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
 086135B8,gBestiaryCategoryEntryCounts,38,table,low,Bestiary_GetCategoryEntryCount,Bestiary entry count per category
 086135F0,gBestiaryGroupEntryCounts,94,table,low,Bestiary_GetGroupEntryCount,Bestiary entry count per group
-086136A8,gProjectileUpdateHandlers,30,table,low,TimedEffect_SpawnProjectile,Projectile update callback per projectile type
 086136D8,gPasswordWeightOpenTag,C,table,high,PasswordDisplay_Initialize,"The string ""<WEIGHT>"" written before wide glyphs"
 086136E4,gPasswordWeightCloseTag,C,table,high,PasswordDisplay_Initialize,"The string ""</WEIGHT>"" written after wide glyphs"
 08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
