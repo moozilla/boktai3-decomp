@@ -150,3 +150,4 @@ start,end,unit
 08605A94,08605ABC,src/objects/pile_driver/PileDriver_TickRig.c
 08605B44,08605B50,src/scene/actor/control/SceneActorControl_Update.c
 08605B6C,08605B78,src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c
+08605B78,08605B84,src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c
