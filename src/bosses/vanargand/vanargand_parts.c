@@ -426,9 +426,8 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
             entering = p->actionEntered;
             enter = &p->actionEntered;
             if (entering) {
-                u32 zero = 0;
-                *enter = 0;
-                delta = *Player_GetEffectivePosition(zero);
+                p->actionEntered = 0;
+                delta = *Player_GetEffectivePosition(0);
                 Vanargand_OffsetTarget(&delta, p->mode);
                 Vanargand_Difference(&delta, &delta, p->origin);
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 2);
