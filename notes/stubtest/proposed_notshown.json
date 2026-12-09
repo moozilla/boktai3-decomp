@@ -125,8 +125,7 @@
  ],
  "dark-loan-2391-overdue-balance": [
   "Background_LoadMapFromScript",
-  "Shop_UpdateMixedCatalogCategory",
-  "SolarBank_GetBalance"
+  "Shop_UpdateMixedCatalogCategory"
  ],
  "dark-loans-generator-result": [
   "DarkGenerator_ApplyMultiplierMode",
@@ -146,7 +145,6 @@
  "forging-2129-timing-tutorial": [
   "ResultGame_HideTargetMarker",
   "ResultGame_SetPressVisibility",
-  "ResultGame_ShowPressMarker",
   "ResultGame_ShowTargetMarker",
   "ResultMenu_CreateGraphics",
   "ResultMenu_EnqueueMarker",
@@ -382,7 +380,6 @@
   "Actor_UpdateMovementAnimationAndEffects",
   "Actor_UpdateVisibilityAndShadow",
   "Anim_ApplyDurationScales",
-  "Anim_RestartSequence",
   "Anim_SelectPaletteBank",
   "CameraFollow_ConvertDistanceScale",
   "CameraFollow_Initialize",
@@ -483,12 +480,6 @@
   "Text_CopyWithoutTags"
  ],
  "pile-trap-4572-solar-pile": [
-  "PileTrap_BeginRecovery",
-  "PileTrap_DecrementDuration",
-  "PileTrap_TryActivate",
-  "PileTrap_TryPlace",
-  "PileTrap_UpdatePlacementAction",
-  "PileTrap_UpdateSolarPileRecovery",
   "Player_OnRecoveryActionEnd"
  ],
  "pilot-ancient-tree-coffin": [
@@ -1185,11 +1176,13 @@
   "TimeDisplay_HideAnimatedObjects",
   "TimeDisplay_InitAnimatedObjects",
   "TimeDisplay_InitBackgrounds",
+  "TimeDisplay_RemoveAnimatedObjects",
   "TimeDisplay_SetSelectionKeyframe",
   "TimedEffect_InitEntry",
   "TimedEffect_InitManager",
   "TimedEffect_UpdateManager",
   "TimedPresentation_Destroy",
+  "TitleDisplay_Destroy",
   "TutorialOtenko_HideAuxiliarySprites",
   "TutorialOtenko_UpdatePairedSpriteAnimation",
   "VanargandAfterimagePool_FindFreeSlot",
@@ -2053,8 +2046,6 @@
   "GameState_SetReturnFloorFromScript",
   "Hud_PlayActionChangeCue",
   "Hud_RegisterTimer",
-  "Player_ConstrainTetherTarget",
-  "Player_TestTetherTarget",
   "ScaledShadow_Disable",
   "ScaledShadow_UpdateNoOp",
   "SceneParticleBurst_CreateWhilePaused",
@@ -2075,7 +2066,6 @@
   "TetherActor_SetEntry",
   "TetherActor_SetHeadingEntry",
   "TetherActor_SetInteractionPathFromScript",
-  "TetherActor_SetInteractionTarget",
   "TetherActor_UpdateChargeAndCooldown",
   "TetherActor_UpdateChargeDecay",
   "TetherActor_UpdateEffects",
@@ -2117,10 +2107,7 @@
  ],
  "tutorial-1480-otenko-curve": [
   "Presentation_ClearTilemap",
-  "Sprite_SetOriginStub",
-  "TutorialOtenko_DestroyController",
-  "TutorialOtenko_UpdateRotatingAnimation2",
-  "TutorialOtenko_UpdateRotatingAnimation4"
+  "Sprite_SetOriginStub"
  ],
  "vanargand-6165-sweeping-projectile": [
   "EffectGroup_Spawn",

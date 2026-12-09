@@ -111,7 +111,7 @@ auto/bike-shop-solar-city-loop	Modifier_ScaleKindFourStat	not-shown			not-shown	
 auto/dark-castle-armor-combat-palette	Armor_UpdateAlignedAttackDecision	shown	state	projection@1674	shown		2	withheld	audit7-2
 auto/dark-loan-2391-overdue-balance	Background_LoadMapFromScript	not-shown			not-shown	not-shown	35	withheld	audit7-1
 auto/dark-loan-2391-overdue-balance	Shop_UpdateMixedCatalogCategory	not-shown			not-shown	not-shown	1	credited	ledger
-auto/dark-loan-2391-overdue-balance	SolarBank_GetBalance	not-shown			not-shown	not-shown	2	withheld	audit7-1
+auto/dark-loan-2391-overdue-balance	SolarBank_GetBalance	shown	state	conformance:dark-loan AssertionError [ERR_ASSERTION]: Port and ROM loan state differs at index 2795: got [0,2391,769,180,0,0,16384], expected [0,2391,	shown	not-shown	2	withheld	audit7-1
 auto/dark-loans-generator-result	DarkGenerator_AccumulateInput	shown	state	projection@3979	shown		1093	credited	ledger
 auto/dark-loans-generator-result	DarkGenerator_ApplyMultiplierMode	not-shown			not-shown		3	credited	ledger
 auto/dark-loans-generator-result	DarkGenerator_BeginIdle	shown	state	projection@3979	shown		64	credited	ledger
@@ -139,7 +139,7 @@ auto/dual-armor-charge-exchange	VulcanCannon_HasClearShot	shown	state	projection
 auto/dual-armor-charge-exchange	VulcanCannon_UpdateFiringBurst	shown	state	projection@2165	shown		41	withheld	audit7-0
 auto/forging-2129-timing-tutorial	ResultGame_HideTargetMarker	not-shown			not-shown		31	withheld	audit7-1
 auto/forging-2129-timing-tutorial	ResultGame_SetPressVisibility	not-shown			not-shown		1	withheld	audit7-1
-auto/forging-2129-timing-tutorial	ResultGame_ShowPressMarker	not-shown			not-shown		5	withheld	audit7-1
+auto/forging-2129-timing-tutorial	ResultGame_ShowPressMarker	shown	state	conformance:forging-tutorial AssertionError [ERR_ASSERTION]: Missing or extra show	shown		5	withheld	audit7-1
 auto/forging-2129-timing-tutorial	ResultGame_ShowTargetMarker	not-shown			not-shown		69	withheld	audit7-1
 auto/forging-2129-timing-tutorial	ResultMenu_ConfigureLayers	stall		stop: timeout after 60 s	not-shown	stall	1	withheld	audit7-1
 auto/forging-2129-timing-tutorial	ResultMenu_CreateGraphics	not-shown			not-shown	not-shown	1	withheld	audit7-1
@@ -407,7 +407,7 @@ auto/nidhoggr-4915-deep-grid	Actor_UpdateInteractionCue	not-shown			not-shown		1
 auto/nidhoggr-4915-deep-grid	Actor_UpdateMovementAnimationAndEffects	not-shown			not-shown	not-shown	183	withheld	audit7-1
 auto/nidhoggr-4915-deep-grid	Actor_UpdateVisibilityAndShadow	not-shown			not-shown	not-shown	183	withheld	audit7-1
 auto/nidhoggr-4915-deep-grid	Anim_ApplyDurationScales	not-shown			not-shown		1	withheld	audit7-1
-auto/nidhoggr-4915-deep-grid	Anim_RestartSequence	not-shown			not-shown	not-shown	43	withheld	audit7-1
+auto/nidhoggr-4915-deep-grid	Anim_RestartSequence	shown	state	"conformance:nidhoggr-duel AssertionError [ERR_ASSERTION]: Port and ROM grid outcome differs at index 0: got {""pattern"":1530,""cells"":[[3,0],[4,1],[5,2]"	shown	not-shown	43	withheld	audit7-1
 auto/nidhoggr-4915-deep-grid	Anim_SelectPaletteBank	not-shown			not-shown		1	withheld	audit7-1
 auto/nidhoggr-4915-deep-grid	CameraFollow_ConvertDistanceScale	not-shown			not-shown	not-shown	1	withheld	audit7-1
 auto/nidhoggr-4915-deep-grid	CameraFollow_Initialize	not-shown			not-shown		1	withheld	audit7-1
@@ -532,12 +532,12 @@ auto/password-rejected-new-game	PasswordMenu_UpdateEntryCursor	not-shown			not-s
 auto/password-rejected-new-game	PasswordMenu_UpdateKeyboardCursor	not-shown			not-shown		4	withheld	audit7-1
 auto/password-rejected-new-game	Password_EncodeSymbols	not-shown			not-shown	not-shown	1	withheld	audit7-1
 auto/password-rejected-new-game	Text_CopyWithoutTags	not-shown			not-shown	not-shown	1	withheld	audit7-1
-auto/pile-trap-4572-solar-pile	PileTrap_BeginRecovery	not-shown			not-shown		2		ledger
-auto/pile-trap-4572-solar-pile	PileTrap_DecrementDuration	not-shown			not-shown		86		ledger
-auto/pile-trap-4572-solar-pile	PileTrap_TryActivate	not-shown			not-shown	not-shown	81		ledger
-auto/pile-trap-4572-solar-pile	PileTrap_TryPlace	not-shown			not-shown	not-shown	1		ledger
-auto/pile-trap-4572-solar-pile	PileTrap_UpdatePlacementAction	not-shown			not-shown		181		ledger
-auto/pile-trap-4572-solar-pile	PileTrap_UpdateSolarPileRecovery	not-shown			not-shown		89		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_BeginRecovery	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2117: got [0,4572,0,873], expected [0,4572,0,8	shown		2		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_DecrementDuration	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2031: got [1,4572,276,960], expected [1,4572,2	shown		86		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_TryActivate	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2031: got [1,4572,276,960], expected [1,4572,2	shown	not-shown	81		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_TryPlace	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2031: got [1,4572,263,960], expected [1,4572,2	shown	not-shown	1		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_UpdatePlacementAction	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 1959: got [0,4572,19,960], expected [0,4572,27	shown		181		ledger
+auto/pile-trap-4572-solar-pile	PileTrap_UpdateSolarPileRecovery	shown	state	conformance:pile-trap AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2031: got [1,4572,20,960], expected [1,4572,27	shown		89		ledger
 auto/pile-trap-4572-solar-pile	Player_OnRecoveryActionEnd	not-shown			not-shown		1		ledger
 auto/pilot-ancient-tree-coffin	MovingPlatform_MoveAttachedTether	not-shown			not-shown		1992	withheld	audit7-0
 auto/pilot-ancient-tree-coffin	MovingPlatform_UpdateTetherFollowFlags	shown	state	projection@2516	shown		103	withheld	audit7-0
@@ -1438,7 +1438,7 @@ auto/pilot-vanargand-first-break	TimeDisplay_GetLightPhaseGroup	not-shown			not-
 auto/pilot-vanargand-first-break	TimeDisplay_HideAnimatedObjects	not-shown			not-shown		4	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimeDisplay_InitAnimatedObjects	not-shown			not-shown		2	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimeDisplay_InitBackgrounds	not-shown			not-shown		2	withheld	audit7-1
-auto/pilot-vanargand-first-break	TimeDisplay_RemoveAnimatedObjects	shown	state	projection@1483	shown		2	withheld	audit7-1
+auto/pilot-vanargand-first-break	TimeDisplay_RemoveAnimatedObjects	not-shown			not-shown		2	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimeDisplay_SetSelectionKeyframe	not-shown			not-shown		2	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimedEffect_GetOrCreateManager	shown	state	projection@1225	shown		1	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimedEffect_InitEntry	not-shown			not-shown		12	withheld	audit7-1
@@ -1446,7 +1446,7 @@ auto/pilot-vanargand-first-break	TimedEffect_InitManager	not-shown			not-shown	n
 auto/pilot-vanargand-first-break	TimedEffect_UpdateManager	not-shown			not-shown	not-shown	273	withheld	audit7-1
 auto/pilot-vanargand-first-break	TimedPresentation_Destroy	not-shown			not-shown		2	withheld	audit7-1
 auto/pilot-vanargand-first-break	TitleDisplay_Create	shown	timing	projection@1006	shown		1	withheld	audit7-1
-auto/pilot-vanargand-first-break	TitleDisplay_Destroy	shown	state	projection@1483	shown		2	withheld	audit7-1
+auto/pilot-vanargand-first-break	TitleDisplay_Destroy	not-shown			not-shown		2	withheld	audit7-1
 auto/pilot-vanargand-first-break	TitleDisplay_Initialize	shown	timing	projection@953	shown		1	withheld	audit7-1
 auto/pilot-vanargand-first-break	TitleDisplay_SetFromScript	stall		stop: timeout after 60 s	stall		1	withheld	audit7-1
 auto/pilot-vanargand-first-break	TitleDisplay_Update	shown	timing	projection@1006	shown		394	withheld	audit7-1
@@ -2657,10 +2657,10 @@ auto/tether-ring-3107-box-edge	GameState_SetReturnFloorFromScript	not-shown			no
 auto/tether-ring-3107-box-edge	Hud_PlayActionChangeCue	not-shown			not-shown		3	withheld	audit7-1
 auto/tether-ring-3107-box-edge	Hud_RegisterTimer	not-shown			not-shown		1	withheld	audit7-1
 auto/tether-ring-3107-box-edge	Player_CalculateMovementSpeed	shown	state	projection@1505	shown		10	withheld	audit7-1
-auto/tether-ring-3107-box-edge	Player_ConstrainTetherTarget	not-shown			not-shown		45	withheld	audit7-1
+auto/tether-ring-3107-box-edge	Player_ConstrainTetherTarget	shown	state	"conformance:tether-ring AssertionError [ERR_ASSERTION]: Tether ring outcome differs at index 0: got {""tick"":1536,""axes"":[0,0],""latched"":true,""result"":"	shown		45	withheld	audit7-1
 auto/tether-ring-3107-box-edge	Player_TestNearbyInteraction	shown	state	projection@1505	shown		1	withheld	audit7-1
 auto/tether-ring-3107-box-edge	Player_TestTetherActionInput	shown	state	projection@1497	shown		1	withheld	audit7-1
-auto/tether-ring-3107-box-edge	Player_TestTetherTarget	not-shown			not-shown	not-shown	30	withheld	audit7-1
+auto/tether-ring-3107-box-edge	Player_TestTetherTarget	shown	state	"conformance:tether-ring AssertionError [ERR_ASSERTION]: Tether ring outcome differs at index 0: got {""tick"":1536,""axes"":[130,131],""latched"":false,""res"	shown	not-shown	30	withheld	audit7-1
 auto/tether-ring-3107-box-edge	ScaledShadow_Disable	not-shown			not-shown		1	withheld	audit7-1
 auto/tether-ring-3107-box-edge	ScaledShadow_UpdateNoOp	not-shown			not-shown		143	withheld	audit7-1
 auto/tether-ring-3107-box-edge	SceneParticleBurst_AllocateSlot	shown	scene	projection@1513	not-shown	shown	4	withheld	audit7-1
@@ -2685,7 +2685,7 @@ auto/tether-ring-3107-box-edge	TetherActor_SelectNextState	shown	state	projectio
 auto/tether-ring-3107-box-edge	TetherActor_SetEntry	not-shown			not-shown	not-shown	144	withheld	audit7-1
 auto/tether-ring-3107-box-edge	TetherActor_SetHeadingEntry	not-shown			not-shown	not-shown	144	withheld	audit7-1
 auto/tether-ring-3107-box-edge	TetherActor_SetInteractionPathFromScript	not-shown			not-shown		1	withheld	audit7-1
-auto/tether-ring-3107-box-edge	TetherActor_SetInteractionTarget	not-shown			not-shown		30	withheld	audit7-1
+auto/tether-ring-3107-box-edge	TetherActor_SetInteractionTarget	shown	state	"conformance:tether-ring AssertionError [ERR_ASSERTION]: Tether ring outcome differs at index 0: got {""tick"":1536,""axes"":[0,0],""latched"":true,""result"":"	shown		30	withheld	audit7-1
 auto/tether-ring-3107-box-edge	TetherActor_SetState	shown	state	projection@1497	shown		3	withheld	audit7-1
 auto/tether-ring-3107-box-edge	TetherActor_TestMatchingStatus	shown	state	projection@1505	shown		1	withheld	audit7-1
 auto/tether-ring-3107-box-edge	TetherActor_TestNearbyInteraction	shown	state	projection@1505	shown		1	withheld	audit7-1
@@ -2733,9 +2733,9 @@ auto/time-result-panel	TimeResult_ShowLabel	not-shown			not-shown	not-shown	158	
 auto/time-result-panel	TimeResult_UpdateBackground	not-shown			not-shown		158	withheld	audit7-1
 auto/tutorial-1480-otenko-curve	Presentation_ClearTilemap	not-shown			not-shown		1	withheld	audit7-1
 auto/tutorial-1480-otenko-curve	Sprite_SetOriginStub	not-shown			not-shown		17	withheld	audit7-1
-auto/tutorial-1480-otenko-curve	TutorialOtenko_DestroyController	not-shown			not-shown	not-shown	1	withheld	audit7-1
-auto/tutorial-1480-otenko-curve	TutorialOtenko_UpdateRotatingAnimation2	not-shown			not-shown		335	withheld	audit7-1
-auto/tutorial-1480-otenko-curve	TutorialOtenko_UpdateRotatingAnimation4	not-shown			not-shown		351	withheld	audit7-1
+auto/tutorial-1480-otenko-curve	TutorialOtenko_DestroyController	shown	state	conformance:tutorial-otenko AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 2243: got [0,1480,180,142,180,140,51,0],	shown	not-shown	1	withheld	audit7-1
+auto/tutorial-1480-otenko-curve	TutorialOtenko_UpdateRotatingAnimation2	shown	state	conformance:tutorial-otenko AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 1524: got [0,1480,60,140,25,102,19,0], e	shown		335	withheld	audit7-1
+auto/tutorial-1480-otenko-curve	TutorialOtenko_UpdateRotatingAnimation4	shown	state	conformance:tutorial-otenko AssertionError [ERR_ASSERTION]: Port and ROM observation differs at poll at index 1893: got [0,1480,180,140,180,140,51,0],	shown		351	withheld	audit7-1
 auto/vanargand-6165-sweeping-projectile	EffectGroup_Spawn	not-shown			not-shown	not-shown	1	withheld	audit7-1
 auto/vanargand-6165-sweeping-projectile	EffectGroup_UpdateSecondaryParts	not-shown			not-shown		3	withheld	audit7-1
 auto/vanargand-6165-sweeping-projectile	EffectPart_UpdateAnimation	not-shown			not-shown		3	withheld	audit7-1
