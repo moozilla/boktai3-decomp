@@ -131,58 +131,31 @@ void SceneActors_EmitRandomBursts(struct SabataActorState *actor)
     }
 }
 
-static inline void SabataPosition_StartReaction(struct SabataActorState *actor, int id, int zero)
-{
-    int one = 1;
-    actor->active = one;
-    actor->phase = zero;
-    actor->variant = id;
-    actor->timer = zero;
-    actor->triggered = one;
-}
-
 int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int damage)
 {
     struct SceneActorBody *body = &actor->body;
-    void (*callback)(void *);
-    u32 requestedState;
-    int rq;
     u32 mask;
     switch (kind) {
-        case 0: {
-            int state;
+        case 0:
             actor->vitality += damage;
             actor->lastDamage = damage;
             Sabata_BeginCombatPhase(actor, 2);
-            SabataPosition_StartReaction(actor, 0, 0);
-            callback = Sabata_UpdateHitJitter;
-            state = 0xb;
-            actor->controlPhase = 0xb;
-            actor->stateCallback = callback;
-            actor->stateTicks = kind;
-            actor->changed = 1;
-            actor->stateReset = 0;
-            actor->pendingAction = kind;
-            actor->state = state;
+            Sabata_TriggerVariant(actor, 1, 0, 0);
+            Sabata_SetControl(actor, Sabata_UpdateHitJitter, 0xb);
+            Sabata_SetState(actor, 0xb);
             break;
-        }
         case 2:
-            SabataPosition_StartReaction(actor, 1, 0);
-            rq = 0xc;
-            actor->state = rq;
+            Sabata_TriggerVariant(actor, 1, 0, 1);
+            Sabata_SetState(actor, 0xc);
             actor->direction = body->direction + 0x80;
             break;
-        case 1: {
-            int angle = ((struct ActorDamageSource *)actor->damageTarget)->direction;
-            u8 *dst = &actor->direction;
-            int zero = 0;
-            *dst = angle;
+        case 1:
+            actor->direction = ((struct ActorDamageSource *)actor->damageTarget)->direction;
             mask = 2;
             actor->flags |= mask;
-            SabataPosition_StartReaction(actor, 3, zero);
-            requestedState = 0xd;
-            actor->state = requestedState;
-        } break;
+            Sabata_TriggerVariant(actor, 1, 0, 3);
+            Sabata_SetState(actor, 0xd);
+            break;
     }
     return 1;
 }

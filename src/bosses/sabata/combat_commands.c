@@ -19,7 +19,6 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
     s32 step = elapsed / period;
     s32 remainder;
     u8 *direction;
-    u32 animation;
     if (elapsed < 0)
         return 0;
     remainder = sub_08249350(elapsed, period);
@@ -59,34 +58,26 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
             break;
         }
     }
-    animation = 1;
-    actor->state = animation;
+    Sabata_SetState(actor, 1);
     return 0;
 }
 
 s32 SabataState_BeginDepletedState(struct SabataActorState *actor)
 {
     s32 result;
-    u32 state;
     u32 mask;
     actor->checking = 1;
     if (actor->vitality <= 0) {
         u32 mask = 2;
         actor->flags |= mask;
-        state = 13;
-        actor->state = state;
+        Sabata_SetState(actor, 13);
     }
     actor->checking = 0;
     mask = 2;
     if (!(actor->flags & mask))
         result = 0;
     else {
-        u32 variant = 3;
-        actor->active = 1;
-        actor->phase = 0;
-        actor->variant = variant;
-        actor->timer = 0;
-        actor->triggered = 1;
+        Sabata_TriggerVariant(actor, 1, 0, 3);
         result = 1;
     }
     return result;
@@ -96,8 +87,7 @@ void SabataState_UpdateDepletedState(struct SabataActorStateOwner *owner)
 {
     struct SabataActorState *actor = &owner->actor;
     if (SabataState_TakeEntryTrigger(&owner->actor)) {
-        u32 state = 1;
-        owner->actor.state = state;
+        Sabata_SetState(&owner->actor, 1);
     }
     if (ActorMovement_CanReachTarget(actor))
         Sabata_BeginCombatPhase(&owner->actor, 1);

@@ -209,14 +209,10 @@ static inline void SetHorizontalVelocity(struct SabataActorState *eventActor, u3
     eventActor->body.motion.z = ScaleCoordinate(gSineTable[angle & 255] * speed);
 }
 
-static inline void FinishLunge(struct SabataActorState *eventActor, void *callback, u32 one)
+static inline void FinishLunge(struct SabataActorState *eventActor, void *callback, u8 phase)
 {
-    eventActor->controlPhase = one;
-    eventActor->stateCallback = callback;
-    eventActor->stateTicks = 0;
-    eventActor->changed = one;
-    Sabata_EnterSequenceStep(eventActor, 0);
-    eventActor->pending = one;
+    Sabata_SetControl(eventActor, callback, phase);
+    eventActor->pending = 1;
 }
 
 static inline int HeightInvalid(u32 difference, u32 limit)
