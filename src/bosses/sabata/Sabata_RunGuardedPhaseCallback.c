@@ -2,9 +2,12 @@
 #include "player/player_slot_status.h"
 #include "npc/story_character/state_actor.h"
 
-static u32 sSabataGuardedPhaseHandlers[] = {0x817C3F5};
+void Sabata_SelectCombatAction(void *);
+static void *sSabataGuardedPhaseHandlers[] = {
+    Sabata_SelectCombatAction,
+};
 s32 SabataState_BeginDepletedState(void *);
-void Callback_InvokeActor(void *, u32);
+s32 Callback_InvokeActor(void *, void *);
 
 void Sabata_RunGuardedPhaseCallback(struct StateActor *p)
 {
