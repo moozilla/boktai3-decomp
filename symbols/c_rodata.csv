@@ -259,3 +259,4 @@ start,end,unit
 08606510,08606530,src/objects/floor_traps.c
 08606530,08606544,src/objects/animated_tile.c
 08606548,0860654C,src/link/message_panel/LinkSession_GetSlotValues.c
+08606550,086102C1,src/ui/save/scene_tilemap.c
