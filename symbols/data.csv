@@ -96,7 +96,6 @@ addr,name,size,kind,confidence,source,notes
 086060B4,gSkeletonActionHandlers,48,table,low,Skeleton_SetMovementControlPreset,Skeleton action callback table
 086060FC,gSkeletonScriptCommands,24,table,low,SkeletonInit_InstallContactDefaults,Skeleton actor extra script command handlers (adds commands 6-8)
 08606130,gGolemMirrorFlags,4,table,low,Golem_MirrorFlags,"Sprite flip flags per mirror value (0, 0x4)"
-08606134,gGolemAltBehaviorHandlers,8,table,low,Golem_InitActionHandlers,Golem alternate behavior callback table
 0860613C,gGolemBehaviorHandlers,28,table,low,Golem_InitSpecialActionHandlers,Golem behavior callback table
 08606164,gMummyAltBehaviorHandlers,8,table,low,Mummy_InitActionHandlers,Mummy alternate behavior callback table
 0860616C,gMummyActionHandlers,4C,table,low,Mummy_SetControlPreset,Mummy action callback table
