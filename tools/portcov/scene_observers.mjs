@@ -502,6 +502,15 @@ export const sceneObservers = {
       { name: `mine${n}Key`, chain: [BIKE_MINE_POOL, 0x18 + 0xd8 * n + 0xcc], bytes: 2, read: 'readUInt16LE' },
     ]),
   ],
+  // The first scene actor (SceneActorManager 0x02000480 +0x1c): its command state +4, animation
+  // nextState +5, done +7, enterCommand +8, enter +9 and flags +0xe (StoryCharacter_StartAnimStep
+  // sets 0x1000; MessageActor_WaitForState5D clears enterCommand and requests state 0x5d).
+  'scene-character-command-v1': [
+    scene,
+    ...[['state', 4], ['nextState', 5], ['done', 7], ['enterCommand', 8], ['enter', 9]].map(([name, off]) =>
+      ({ name, chain: [0x02000480, 0x1c, off], bytes: 1, read: 'readUInt8' })),
+    { name: 'flags', chain: [0x02000480, 0x1c, 0xe], bytes: 2, read: 'readUInt16LE' },
+  ],
   // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
   // ScreenPhase_DampenMotion when a bike shot reaches the head.
   'vanargand-head-hit-v1': [
