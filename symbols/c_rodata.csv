@@ -232,3 +232,4 @@ start,end,unit
 086058B4,086058C8,src/link/wireless/battle/ScenePool_StateEmitBursts.c
 086058FC,08605920,src/bosses/count/ContactActorPool_Update.c
 08605920,08605934,src/bosses/count/CountBats_Update.c
+08605934,0860594C,src/link/encoded_records/EncodedRecord_FormatRows.c
