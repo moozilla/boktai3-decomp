@@ -1867,7 +1867,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
 
 // confidence=low: trigonometric offsets position the main and four paired part colliders.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static s32 sArmorOrbitColliderRadii[] = {40, 120, 180};
 

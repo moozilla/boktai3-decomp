@@ -7,7 +7,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "engine/word_flags.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline u8 Reaction_IsBlockedFlags(struct ChaseActor *actor, u32 flags)
 {
     if (!actor)

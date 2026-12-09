@@ -5,7 +5,7 @@ s32 PlayerClone_UpdateBehavior(struct HomingSlot *, s32);
 static HomingBehavior sHomingProjectileBehaviors[] = {HomingProjectile_UpdateDefaultState,
                                                             HomingProjectile_UpdateDefaultBehavior,
                                                             PlayerClone_UpdateBehavior};
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void HomingProjectile_CreateManager(void);
 struct HomingSlot *HomingProjectile_FindFreeSlot(struct HomingManager *, s32 *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);

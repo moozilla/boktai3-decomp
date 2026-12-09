@@ -6,7 +6,7 @@
 #include "engine/engine_globals.h"
 
 // confidence=low: computes a target-relative endpoint before accelerating the turn.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
 void ActorPhase_AccelerateTurn(struct SwordComponent *);

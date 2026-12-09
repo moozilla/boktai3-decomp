@@ -200,6 +200,8 @@ extern u8 gSpriteWidthTiles[]; /* sprite width in tiles per shape/size index (16
 extern u32 gSpriteShapeAttr[]; /* packed OAM shape/size attribute bits per index (16) */
 /* 0x03004D90 */
 extern u8 gSpriteWidthPixels[]; /* sprite width in pixels per shape/size index (16) */
+/* ROM .data 086140EC: width | height << 8 in pixels per shape/size index (16) */
+extern u16 gObjShapeSizes[];
 /* 0x03004DA0 */
 extern s32 gBgFadeLevel; /* background fade level */
 /* 0x03004DA4 */

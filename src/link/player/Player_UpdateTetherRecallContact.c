@@ -2,7 +2,7 @@
 #include "player/player.h"
 // Sweeps the attack collider 100 units ahead for five frames and returns 1 when finished
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_PlayLocalSong(u32, u32);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);

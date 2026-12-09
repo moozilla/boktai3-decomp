@@ -75,7 +75,7 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: sends the axe trail toward the player, then returns it to the actor.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void Axe_UpdateTrailColliders(struct ChaseActor *actor);
 

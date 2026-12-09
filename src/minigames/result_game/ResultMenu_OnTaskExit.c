@@ -1,6 +1,6 @@
 #include "global.h"
+#include "minigames/result_game/result_menu.h"
 
-void ResultMenu_DestroyGraphics(void *);
 
 s32 ResultMenu_OnTaskExit(void *p)
 {

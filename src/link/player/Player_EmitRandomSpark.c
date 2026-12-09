@@ -5,7 +5,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "link/player/directional_particle_vector.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void DirectionalEffect_AddParticle(void *, struct DirectionalParticleVector *,
                                    struct DirectionalParticleVector *, u32);

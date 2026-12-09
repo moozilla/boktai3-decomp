@@ -2,7 +2,7 @@
 #include "ui/hud/scene_indicator.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void Otenko_UpdateDashSlide(void *ctx, struct OtenkoActor *npc)
 {

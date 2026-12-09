@@ -5,7 +5,7 @@
 #include "gba/io_reg.h"
 #include "player/player.h"
 // confidence=low: charge phases and orbiting attack collider identify a spinning attack.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_SetTetherMode(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);

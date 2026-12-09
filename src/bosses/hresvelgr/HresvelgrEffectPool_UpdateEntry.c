@@ -28,7 +28,7 @@ struct Entry {
     u8 pad166[2];
     void *trails[4];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static const struct Types sHresvelgrEffectPoolEntryTypes = {{8, 4, 2, 0xC}};
 s32 sub_08249350(s32, s32);
 void *Player_GetEffectivePosition(s32);

@@ -1,8 +1,8 @@
 #include "global.h"
 #include "objects/dungeon_prop/orbit_motion.h"
+#include "engine/math/scalar_approach.h"
 /* Math_BlendWithTableFactor: Blends endpoints using a capped table index and returns the target for a zero table entry */
 
-extern const s16 gScalarApproachFactors[];
 
 s32 Math_BlendWithTableFactor(s32 from, s32 to, s32 t)
 {

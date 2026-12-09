@@ -11,14 +11,12 @@ from datafmt import math_lookup, to_bytes
 
 
 class MathLookups(unittest.TestCase):
-    def test_sine_source_reproduces_original_angle_convention(self):
-        start, count = 0x086149C4, 320
-        source = (ROOT / "data" / "math" / "sine.csv").read_text()
-        values = [int(4096 * math.sin(math.tau * i / 256)) for i in range(count)]
-        expected = struct.pack(f"<{count}h", *values)
-        items = math_lookup.encode(source, start, start + len(expected))
-        self.assertTrue(all(not pointer for _, _, pointer in items))
-        self.assertEqual(to_bytes(items), expected)
+    def test_sine_table_in_c_reproduces_original_angle_convention(self):
+        # Math_Atan2.c owns gSineTable (.data 086149C4) since the datafmt block went.
+        text = (ROOT / "src" / "engine" / "video" / "anim" / "Math_Atan2.c").read_text()
+        body = re.search(r"gSineTable\[320\]\s*=\s*\{(.*?)\};", text, re.S).group(1)
+        values = [int(v) for v in re.findall(r"-?\d+", body)]
+        self.assertEqual(values, [int(4096 * math.sin(math.tau * i / 256)) for i in range(320)])
 
     def test_atan_table_in_c_reproduces_original_angle_convention(self):
         # Math_Atan2.c owns the table (.rodata 08614C44) since the datafmt block went.

@@ -2123,7 +2123,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Skeleton_TruncateFixed6(s32 x)
 {

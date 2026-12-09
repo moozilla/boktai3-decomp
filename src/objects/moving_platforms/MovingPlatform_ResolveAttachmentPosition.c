@@ -1,7 +1,6 @@
 #include "objects/moving_platforms/named_object.h"
 #include "engine/math/scene_vec.h"
-extern const struct SceneVec gMovingPlatformContactBounds;
-extern const struct SceneVec gMovingPlatformAttachBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
 void MovingPlatform_ResolveAttachmentPosition(struct SceneVec *target, struct SceneVec *unused,
                                            struct NamedObject *object)
 {

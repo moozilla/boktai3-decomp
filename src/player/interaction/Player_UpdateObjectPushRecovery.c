@@ -3,7 +3,7 @@
 #include "player/player.h"
 
 // confidence=low: continuation of the neighboring object-push action.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void ActorSequence_Begin(void *, s32, s32);

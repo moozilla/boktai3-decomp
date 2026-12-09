@@ -2,7 +2,7 @@
 #include "monsters/sword/sword_task.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Sword_UpdateLungeSpinup(struct SwordComponent *);
 

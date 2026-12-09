@@ -2,7 +2,7 @@
 #include "engine/math/scene_vec_polar.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "player/player.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
 static inline s32 TruncateShift(s32 value, u32 shift)

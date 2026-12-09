@@ -5,7 +5,7 @@
 
 struct SpriteEffectController;
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct SpriteEffectController *SpriteEffectController_Create(const struct ContactPosition *,
                                                              const struct ContactPosition *, s32,

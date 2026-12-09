@@ -4,7 +4,7 @@
 #include "engine/math/monster_particle_random.h"
 
 #include "objects/hazards/fading_particle_group.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void *FadingParticleManager_Create(u32, u32);
 s32 Mod(s32, s32);
 void Effect_EnsureLinked(void *, u32);

@@ -3,7 +3,7 @@
 
 #include "engine/math/scene_vec.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 SceneVec_TruncateComponent(s32 value)
 {

@@ -2,8 +2,6 @@
 #include "engine/video/render.h"
 /* ObjShape_InitTables: Fills the sprite shape width/height tables (pixels, tiles, area) and the per-index attribute words from the shape size table */
 
-extern const u16 gObjShapeSizes[];
-
 void ObjShape_InitTables(void)
 {
     s32 i;

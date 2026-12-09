@@ -75,7 +75,7 @@ void PlayerClone_OnPassiveColliderContact(void)
 
 extern u16 gEffectRandomSamples[];
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Div(s32, s32);
 

@@ -3,7 +3,7 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gMovingPlatformContactBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
 s32 TetherActor_TestStatusFlags(u32);
 void TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_SetPosition(struct ContactPosition *);

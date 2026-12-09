@@ -1,6 +1,6 @@
 #include "monsters/centipede/centipede_body.h"
 #include "monsters/scene_route_sample.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Centipede_ApplyPendingRadialVelocity(struct TentacleBody *body)
 {
     if (body->pendingImpulse != 0x7FFFFFFF) {

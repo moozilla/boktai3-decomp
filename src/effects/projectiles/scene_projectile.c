@@ -199,7 +199,7 @@ void SceneProjectile_ReleaseSlot(struct SceneProjectilePool *pool,
     pool->used &= ~(1 << index);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Div(s32, s32);
 

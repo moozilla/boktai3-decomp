@@ -11,7 +11,7 @@ void Sound_PlaySong(u32);
 void RecoilPuff_Spawn(void *);
 void SparkParticle_Spawn(void *, s32, s32, s32, s32, s32, s32, s32);
 void Camera_RequestShake(u32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline void ApproachTerrainTarget(struct Player *p)
 {
     s32 x = p->terrainTarget->x - p->position.x;

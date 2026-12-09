@@ -7,7 +7,7 @@
 #include "scene/terrain/terrain_sampling.h"
 /* Player update using the half-rate link charge and alternate action table (tentative). */
 extern u32 gPlayerLinkHalfChargeMovementHandlers[];
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_AccumulateActionCharge(struct Player *, s32);
 void Player_PushInputDirectionHistory(struct Player *);
 s32 Player_SelectInputMode(struct Player *);

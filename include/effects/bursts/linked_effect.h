@@ -48,7 +48,7 @@ static inline void LinkedEffect_Subtract(struct ContactPosition *out,
     out->z = to->z - from->z;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 /* Horizontal vector of the given length along a 0..255 heading. */
 static inline void LinkedEffect_SetPlanarVector(struct ContactPosition *out, u8 heading, s32 length)

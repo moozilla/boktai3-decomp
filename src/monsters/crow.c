@@ -320,7 +320,7 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: hops within the stored home terrain cell.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline u32 Crow_NextHopRandom(const u16 *table)
 {

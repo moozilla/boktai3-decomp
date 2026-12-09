@@ -4,7 +4,7 @@
 #include "bosses/vanargand/vanargand_parts.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline void Vector(struct MotionTrackVector *out, s32 angle, s32 radius)
 {

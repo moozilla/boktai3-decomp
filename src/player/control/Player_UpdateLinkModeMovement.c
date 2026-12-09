@@ -93,7 +93,7 @@ static void (*sPlayerLinkMovementHandlers[])(struct Player *) = {
     NULL,
     Player_UpdateTargetMotion,
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 union ProbePosition {
     struct SceneVec point;
     struct {

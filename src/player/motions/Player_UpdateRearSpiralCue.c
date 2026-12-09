@@ -12,7 +12,7 @@ s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 // confidence=low: emits a rear-offset cue when the spiral action begins.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 Scale12(s32 value)
 {
     if (value >= 0)

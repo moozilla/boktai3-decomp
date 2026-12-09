@@ -6,7 +6,7 @@ u32 Player_ConsumeStateEntry(struct Player *);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void Player_SetActionPhase(struct Player *, s32);
 void Sound_PlaySong(u32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 // confidence=low: applies a fading impulse opposite the stored facing, then chooses recovery.
 void Player_UpdateDecayingRecoil(struct Player *p)
 {

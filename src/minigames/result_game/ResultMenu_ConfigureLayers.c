@@ -1,8 +1,7 @@
 #include "global.h"
+#include "minigames/result_game/result_menu.h"
 #include "engine/video/render.h"
-u8 *ScriptProc_Start(int, int);
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
-void BgGfx_LoadTilemapSimple(int, int, int, int, int);
 int ResultMenu_ConfigureLayers(int value, int mode)
 {
     u8 *resource = ScriptProc_Start(0xc091, 0xa597);

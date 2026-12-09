@@ -205,7 +205,7 @@ void PlayerCue_UpdateFaceSide(struct Player *player)
 
 // confidence=low: approaches the scripted planar destination and returns to the standing update.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 TruncateQ12(s32 n)
 {

@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 
 void VanargandHead_UpdateDelayedMovement(struct DepartureActor *input, s32 time)

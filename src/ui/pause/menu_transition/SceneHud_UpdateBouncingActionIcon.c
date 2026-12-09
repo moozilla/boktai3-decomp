@@ -5,7 +5,7 @@
 
 #define HUD_OFFSET(field) ((u32) & ((struct SceneHudState *)0)->field)
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 
 static inline s32 Halve(s32 value)

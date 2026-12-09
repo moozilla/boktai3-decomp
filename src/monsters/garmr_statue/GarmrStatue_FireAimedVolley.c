@@ -3,7 +3,7 @@
 #include "engine/math/scene_vec.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine_globals.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 struct SceneVec *Player_GetEffectivePosition(s32);
 void Sound_PlaySong(u32);

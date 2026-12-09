@@ -2,7 +2,7 @@
 #include "monsters/ghoul_disc.h"
 
 /* Tentative role: update four effects moving toward a common center. */
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);

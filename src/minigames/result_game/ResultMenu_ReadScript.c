@@ -1,4 +1,5 @@
 #include "global.h"
+#include "minigames/result_game/result_menu.h"
 #include "minigames/result_game/result_tutorial.h"
 int Script_GetKeywordValue(int, int);
 int Script_SeekToKeyword(int);

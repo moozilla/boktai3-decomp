@@ -22,7 +22,7 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void PlayerContact_ApplySyntheticContact(void *, s32, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 s32 Vanargand_TestProjectedHorizontalRange(void *);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct VanargandSprite {
     struct ContactSwarmSprite sprite;

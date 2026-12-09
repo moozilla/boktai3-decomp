@@ -3,7 +3,7 @@
 #include "engine/math/math_shift.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
 {

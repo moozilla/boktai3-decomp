@@ -1,7 +1,7 @@
 #include "effects/bursts/fragment_burst.h"
 #include "engine/video/display_sprite_playback.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 FragmentBurst_TruncateScale(s32 x)
 {

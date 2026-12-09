@@ -19,7 +19,7 @@ struct Map {
     u8 pad8[28];
     u16 rows[1];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Sound_PlaySong(u32 song);
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);

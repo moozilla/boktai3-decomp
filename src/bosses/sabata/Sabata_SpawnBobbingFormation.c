@@ -22,7 +22,7 @@ void SceneSteeringActor_CreateBobbingActor(const struct ContactPosition *positio
                                            s32 direction, s32 steeringTimer, s32 turnStep,
                                            s32 steeringDelay, s32 speed, s32 speedLimit, s32 a,
                                            s32 b, s32 c, s32 d);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline void GetOffset(struct ContactPosition *position, u32 angle, s32 distance, u32 mask)
 {

@@ -55,7 +55,8 @@ void Video_DrawClockAndValueOnBackground(u32);
 
 void ModifierMenu_InitSelectionSnapshot(void *, void *);
 
-extern const u8 gSelectionPanelMaxColumns[];
+/* The last column per page. */
+u8 gSelectionPanelMaxColumns[] = {5, 4};
 
 static inline u8 SelectionPanel_IsEntryUnlocked(struct SelectionPanel *panel)
 {

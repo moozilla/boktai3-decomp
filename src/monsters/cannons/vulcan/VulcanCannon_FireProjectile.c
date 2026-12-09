@@ -6,7 +6,7 @@ void ProjectileConfig_SetCollision(struct ProjectileConfig *, u32, u32, u32, u32
 void ProjectileConfig_SetMovement(struct ProjectileConfig *, u32, u32, u32, u32);
 void ProjectileConfig_SetAnimation(struct ProjectileConfig *, u32, u32, u32);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);

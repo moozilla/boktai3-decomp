@@ -1,4 +1,5 @@
 #include "minigames/result_game/result_tutorial.h"
+#include "minigames/result_game/result_menu.h"
 
 u32 ResultMenu_IsPhaseStart(struct ResultMenu *menu)
 {

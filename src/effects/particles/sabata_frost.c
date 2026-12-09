@@ -24,7 +24,7 @@ void SceneNpc_SetSpecialModeFromScript(void)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Scale(s32 n)
 {

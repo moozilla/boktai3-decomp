@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk_small_particle.h"
 #include "scene/collision/contact_swarm.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void RatatoskParticle_Remove(struct ParticlePool *, struct Particle *, s32);
 static inline s32 Scale(s32 x)
 {

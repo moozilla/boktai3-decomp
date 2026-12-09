@@ -1,7 +1,7 @@
 #include "player/effects/player_attack_particles.h"
 #include "engine/engine.h"
 #include "scene/collision/contact_position.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 static inline s32 shift12(s32 x)

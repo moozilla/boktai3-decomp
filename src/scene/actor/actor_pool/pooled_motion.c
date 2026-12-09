@@ -36,7 +36,7 @@ void MotionPool_HideSlot(struct MotionPool *pool, struct MotionPoolSlot *slot, s
     pool->activeMask &= ~(1 << index);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void MotionPool_HideSlot(struct MotionPool *, struct MotionPoolSlot *, s32);
 

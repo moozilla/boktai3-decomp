@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u32 Player_IsStatusBit3ActionActive(u32 x);
 void Sound_PlaySong(u32);
 s32 Player_SelectLockedTurnDirection(struct Player *);

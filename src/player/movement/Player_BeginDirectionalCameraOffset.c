@@ -1,7 +1,7 @@
 #include "bosses/vanargand/vanargand_projectiles.h"
 #include "global.h"
 #include "player/player.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_BeginDirectionalCameraOffset(struct Player *p)
 {
     if (p->cameraOffsetActive == 0) {

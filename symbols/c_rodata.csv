@@ -5,7 +5,7 @@ start,end,unit
 0824FAB8,0824FB58,src/npc/story_character/SceneCharacter_GetPaletteIndex.c
 0824FB58,0824FBF8,src/npc/story_character/SceneCharacter_GetResourceVariant.c
 0824DF38,0824DF3C,src/ui/town/shop/Shop_TickModeMenu.c
-0824DB28,0824DB2D,src/minigames/result_game/Transformation_ComputeResultEquipment.c
+0824DB28,0824DBC0,src/minigames/result_game/result_menu.c
 0824FEA4,0824FEAC,src/monsters/poison_hand/PoisonHand_ApplyHitReaction.c
 0824FEAC,0824FEB4,src/monsters/cannons/plasma/PlasmaCannon_ApplyHitReaction.c
 0824FE7C,0824FE84,src/monsters/cannons/vulcan/VulcanCannon_ApplyHitReaction.c
@@ -115,7 +115,7 @@ start,end,unit
 08611EF8,08611F38,src/bosses/hresvelgr/EffectVariant_SetProperties.c
 08611F38,08611F40,src/bosses/hresvelgr/HresvelgrMotion_Create.c
 08611F74,08611F9C,src/bosses/vanargand/VanargandPair_UpdatePairConditions.c
-086126D6,086126E0,src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c
+086126CC,086126E0,src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c
 08613580,086135B8,src/ui/books/monster_book/bestiary.c
 08613684,086136A8,src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c
 08613D80,08613DA8,src/ui/title/TitleDisplay_Update.c
@@ -163,14 +163,13 @@ start,end,unit
 086136A8,086136D8,src/effects/projectiles/projectile/projectile_config.c
 08613DA8,08613DCC,src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c
 08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c
-0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
 0824DEB8,0824DEE0,src/ui/hud/hud_tilemaps.c
-0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
+0824E0D8,0824E0E4,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
 0824E20C,0824E218,src/monsters/vorn/vorn.c
-0824E274,0824E2A8,src/monsters/golem/golem_main.c
+0824E274,0824E280,src/monsters/golem/golem_main.c
 08606130,08606134,src/monsters/golem/golem_main.c
-0824E2A8,0824E318,src/monsters/dog.c
+0824E2A8,0824E2B4,src/monsters/dog.c
 08606204,08606264,src/monsters/dog.c
 0824E6A4,0824E6F8,src/monsters/armor/scene_combat_actor.c
 0824E8A8,0824E8F8,src/monsters/armor/actor_palette.c
@@ -255,7 +254,7 @@ start,end,unit
 086106C0,086106C4,src/scene/actor/actor_particles.c
 086106C8,086106D4,src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c
 086106D4,086106E0,src/effects/sprites/sprite_effect/SpriteGroup_UpdateEntries.c
-086106E0,086106F0,src/effects/sprites/sprite_effect/sprite_effect.c
+086106E0,08610704,src/effects/sprites/sprite_effect/sprite_effect.c
 08610734,08610740,src/effects/particles/spread_shot.c
 0861074C,08610758,src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c
 08610758,08610770,src/effects/particles/trap_and_spell_effects/scene_status_indicator.c
@@ -283,7 +282,7 @@ start,end,unit
 08611CC4,08611CD0,src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c
 08611CD0,08611D14,src/bosses/sabata/Sabata_InitStateDispatch.c
 08611D14,08611D1C,src/monsters/armor/SceneEffectPool_Update.c
-08611D5C,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
+08611D44,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
 08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
 08611E0C,08611E10,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c
 08611E10,08611E1C,src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c
@@ -316,7 +315,7 @@ start,end,unit
 08613F60,08613F6C,src/bosses/ratatosk/SceneParticles_SpawnAtPosition.c
 08614019,0861404C,src/ui/books/forging_book/ForgingBook_InitializeFromScript.c
 08614114,08614184,src/engine/task_scheduler.c
-08614C44,08614D4C,src/engine/video/anim/Math_Atan2.c
+086149C4,08614D4C,src/engine/video/anim/Math_Atan2.c
 0824DF8C,0824DFA4,src/objects/roaming_object.c
 0824EDD8,0824EDE8,src/monsters/armor/ActorController_UpdateLayeredMid.c
 0824EDE8,0824EDF8,src/monsters/armor/ActorController_UpdateLayeredEnd.c
@@ -433,3 +432,13 @@ start,end,unit
 08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
 0860588C,086058B4,src/link/wireless/battle/ScenePool_StateLaunchShortArc.c
 086058E8,086058EC,src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c
+086064B4,086064C4,src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c
+086064C4,086064CC,src/objects/moving_platforms/MovingPlatform_ConstrainTether.c
+08611D24,08611D44,src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c
+08612154,0861215C,src/objects/solar_roots/SolarRoot_UpdateManager.c
+086126E0,08613580,src/ui/books/monster_book/BestiaryDisplay_UpdateEntry.c
+086140EC,0861410C,src/engine/video/palette/SpriteDrawable_SelectTileFrame.c
+086141BC,086149BC,src/engine/video/anim/Random_InitValueTable.c
+08614D4C,08614D6C,src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c
+0860654C,08606550,src/ui/widgets/selection_panel/selection_panel.c
+08606550,086106B0,src/ui/save/scene_tilemap.c

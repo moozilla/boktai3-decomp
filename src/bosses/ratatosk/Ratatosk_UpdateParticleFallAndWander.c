@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk_particle.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 Mod(s32, s32);
 
 /* Tentative: accelerates a falling particle and randomizes its planar motion. */

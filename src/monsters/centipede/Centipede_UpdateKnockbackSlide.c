@@ -3,7 +3,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase.h"
 #define FIELD(p, o, T) (*(T *)((u8 *)(p) + (o)))
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_SelectWanderRoute(void *);
 static inline s32 Scale(s32 x)

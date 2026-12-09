@@ -344,7 +344,7 @@ void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     ActorShadow_Disable(actor->base.shadow);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 

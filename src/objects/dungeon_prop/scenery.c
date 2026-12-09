@@ -27,7 +27,7 @@ void DungeonScenery_RunPendingScript(struct SceneScriptObject *object)
     object->pendingScript = 0;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static const s32 sSceneryStateSongs[15] = {1279, 1289, 1280, 1282, 1280, 1286, 1285, 1283,
                                            1288, 472,  1280, 1287, 1281, 1284, 1324};

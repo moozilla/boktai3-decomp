@@ -41,7 +41,7 @@ static inline u8 FragmentEffectPool_IsOccupied(struct FragmentEffectPool *pool, 
     return FALSE;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 /* Point on the orbit circle for a 20.12 fixed-point angle (0x100000 is a full turn). */
 static inline void FragmentEffect_ComputeOffset(struct ContactPosition *out, u32 heading,

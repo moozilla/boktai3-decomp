@@ -1,7 +1,7 @@
 #include "ui/save/save_menu.h"
 #include "global.h"
 #include "engine/ram.h"
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 void LinkScorePanel_SetNumber(struct SaveMenu *, s32, s32);
 static inline u32 nextRandom(void)
 {

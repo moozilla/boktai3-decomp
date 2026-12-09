@@ -168,7 +168,7 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     sprite->collider.direction = side;
 }
 
-extern const u8 gSpriteEffectKeyframes[];
+extern u8 gSpriteEffectKeyframes[];
 
 void StateSprite_InitAnimation(struct SceneScheduledEffect *sprite, s32 type, s32 direction,
                                s32 variant)

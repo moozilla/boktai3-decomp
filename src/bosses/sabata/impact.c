@@ -170,7 +170,7 @@ s32 ActorResource_ClampDecrease(struct SabataActorImpact *actor, s32 decrease)
     return decrease;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *, struct ContactPosition *, s32, s32);
 

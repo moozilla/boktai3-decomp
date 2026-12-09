@@ -132,9 +132,9 @@ void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor, u32 index)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 

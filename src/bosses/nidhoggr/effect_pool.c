@@ -30,7 +30,7 @@ void ScaledShadow_InitializeDefaultSmall(void *, void *);
 
 void ScaledShadow_Disable(void *);
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 extern const struct ContactPosition gNidhoggrOwnedSeekingAttackColliderBounds,
     gNidhoggrOwnedSeekingBodyColliderBounds;

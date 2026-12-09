@@ -1,5 +1,4 @@
 #include "engine/math/scalar_approach.h"
-extern const s16 gScalarApproachFactors[];
 /* ScalarApproach_ApplyProfileArray: Applies one indexed scalar coefficient profile to each value and target pair */
 void ScalarApproach_ApplyProfileArray(s16 *values, const s16 *targets, s32 profile, s32 count)
 {

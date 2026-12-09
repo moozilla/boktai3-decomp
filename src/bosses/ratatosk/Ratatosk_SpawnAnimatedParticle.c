@@ -16,13 +16,13 @@ static s32 (*sRatatoskAnimatedParticleHandlers[])() = {
     OrbitEffect_UpdateContraction,     RisingActor_AdvanceHeight,
     RisingActor_LowerHeight,
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Sprite_LinkToList(void *, s32);
 static inline s32 Scale(s32 x)
 {
     return x >= 0 ? x >> 12 : -((-x) >> 12);
 }
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 static inline u32 RandomSample(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;

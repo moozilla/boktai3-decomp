@@ -37,7 +37,7 @@ struct RadialBurst {
     struct RadialParticle particles[12];
 };
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void RadialBurstEffect_UpdateParticle(void *);
 

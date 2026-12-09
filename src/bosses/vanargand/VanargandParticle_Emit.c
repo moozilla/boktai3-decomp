@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void VanargandParticle_CreateManager(void);
 struct VanargandParticle *VanargandParticle_FindFreeSlot(struct VanargandParticlePool *, s32 *);
 void VanargandParticle_SetUpdateCallback(struct VanargandParticleParams *,

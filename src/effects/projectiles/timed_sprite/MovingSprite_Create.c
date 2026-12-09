@@ -1,6 +1,6 @@
 #include "effects/projectiles/timed_sprite.h"
 #include "engine/ram.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct TimedSpritePool *DirectionalProjectile_EnsurePool(void);
 struct TimedSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *);
 void TimedSprite_InitCollider(struct TimedSprite *, u32, u32, u32, u32);

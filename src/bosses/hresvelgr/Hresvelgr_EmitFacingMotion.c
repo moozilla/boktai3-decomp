@@ -19,7 +19,7 @@ struct ActorReaction {
     u8 unk130[0x32B - 0x130];
     u8 side;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void HresvelgrMotion_CreateWithDelta(struct ContactPosition *, struct ContactPosition *, s32, s32);
 static inline s32 Scale(s32 value)
 {

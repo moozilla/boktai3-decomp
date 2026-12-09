@@ -27,7 +27,7 @@ struct PaletteTransition {
 struct Position {
     s16 x, y, z;
 };
-extern const s8 gPaletteTransitionChainOffsets[][2];
+s8 gPaletteTransitionChainOffsets[5][2] = {{0, -12}, {6, -10}, {12, -2}, {8, 6}, {0, 15}};
 static u16 sPaletteTransitionChainEntries[] = {0, 2, 2, 2, 1};
 s32 DisplayAnimation_InitializeSequence(void *, u32, u32, u32, void *);
 void DisplayAnimation_ClearFlags(void *, u32);

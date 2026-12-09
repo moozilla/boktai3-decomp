@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/ram.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct XZ {
     u32 x, z;
 };

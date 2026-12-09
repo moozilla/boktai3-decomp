@@ -12,7 +12,7 @@ struct Actor {
     u8 pad38C[0x39c - 0x38c];
     struct Vec target;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 static inline s32 Scale(s32 x)
 {

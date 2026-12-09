@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 // confidence=low: called by VanargandHead_EnterIdleState.
 void VanargandHead_UpdateIdleDisplay(struct DepartureActor *input)

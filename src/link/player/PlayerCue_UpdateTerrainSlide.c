@@ -10,7 +10,7 @@ void Player_PlayLocalSong(s32, u32);
 void Camera_RequestShake(u32);
 void RecoilPuff_Spawn(void *);
 void Player_UpdateActionFacingSide(struct Player *);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 // confidence=low: a landing cue that slides toward a terrain target, then returns to idle
 static inline s32 Scale3(s32 v)
 {

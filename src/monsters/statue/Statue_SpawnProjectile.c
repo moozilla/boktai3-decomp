@@ -7,7 +7,7 @@
 // Collision arguments at 0x120-0x124 and movement argument at 0x136
 // retain neutral names until their setter contracts are better understood.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, s32, s32, s32);

@@ -1,10 +1,7 @@
 #include "global.h"
+#include "minigames/result_game/result_menu.h"
 #include "minigames/result_game/result_tutorial.h"
-int ResultMenu_ReadScript(void *);
-void ResultMenu_CreateGraphics(void *);
-void ResultMenu_SetPhase(void *, void *);
-void ResultMenu_UpdateIntro(void *);
-int ResultMenu_Initialize(struct ResultMenu *menu, void *owner)
+int ResultMenu_Initialize(struct ResultMenu *menu, void *owner, void *unused)
 {
     struct AnimSpriteResource *resource;
     menu->owner = owner;

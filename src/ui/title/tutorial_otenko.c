@@ -1305,7 +1305,7 @@ void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline void set_direction(s16 angle, u8 *directionOut, u8 *flipOut)
 {
@@ -1431,7 +1431,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s16 SetApproachDirection(s16 angle, u8 *directionOut, u8 *flipOut)
 {

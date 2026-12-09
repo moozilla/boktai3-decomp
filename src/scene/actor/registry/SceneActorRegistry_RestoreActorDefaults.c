@@ -7,11 +7,6 @@ void SceneActorPalette_ClearCompletedTransitions(void);
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void *ActorAttachment_ReleaseResource(void *, u32, u32);
 void *ActorAttachment_ReleasePartsResource(void *, u32, u32);
-static const u8 sSourceFileEneexinH[] = {
-    0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0,    0,    0x65, 0x6E, 0x65,
-    0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0,    0,    0x65, 0x6E, 0x65, 0x65, 0x78, 0x69,
-    0x6E, 0x2E, 0x68, 0,    0,    0,    0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68,
-    0,    0,    0,    0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0,    0};
 static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
 {
     if (!actor->base.object)
@@ -101,7 +96,7 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
         actor->group.field5C4 = 0;
         actor->group.field5C0 = 0;
         actor->group.field5C2 = 0;
-        SceneActorReaction_ResetResponseState(&actor->group.saved, sSourceFileEneexinH,
+        SceneActorReaction_ResetResponseState(&actor->group.saved, "eneexin.h",
                                               responseIndex);
         actor->group.turn.direction = 0;
         actor->group.turn.savedDirection = 0;

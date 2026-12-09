@@ -45,7 +45,7 @@ struct ColliderEffectPool {
     u8 graphics[0x1C];
     void *sequence;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct ColliderEffectPool *SceneColliderEffect_EnsurePool(void);
 struct ColliderEffect *SceneColliderEffect_AllocateSprite(struct ColliderEffectPool *);
 void ActorCollider_Init(struct ColliderEffect *, u32, u32, u32);

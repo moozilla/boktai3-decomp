@@ -39,7 +39,7 @@ struct Actor {
     int (*callback)(struct Actor *);
 };
 u8 *TerrainModifiers_FindCellOverride(int, int);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 int Actor_PlayAnimationEntry(struct Actor *, int, int, int, int);
 void Actor_PlayFootstepSound(struct Actor *, int);
 void DisplayAnimation_SetFlags(void *, int);

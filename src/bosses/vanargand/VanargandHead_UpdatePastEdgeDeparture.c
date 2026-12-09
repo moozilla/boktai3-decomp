@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 // Empty four-byte leaf following the past-edge departure callback
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 void VanargandHead_UpdateIdleDisplay(struct DepartureActor *);
 

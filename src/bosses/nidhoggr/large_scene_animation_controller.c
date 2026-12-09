@@ -2056,7 +2056,7 @@ void Nidhoggr_ResetPart23Animation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, 0);
 }
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
 {

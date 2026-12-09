@@ -29,7 +29,7 @@ struct Entry {
     u8 pad166[2];
     void *trails[4];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct Pool {
     u8 unknown0[0x34];

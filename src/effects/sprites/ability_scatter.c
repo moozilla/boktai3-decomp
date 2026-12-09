@@ -6,7 +6,7 @@ void AbilityScatter_SetStateCallback(struct BurstEntry *effect, void (*update)(s
     effect->entered = 1;
 }
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 void SpriteEffect_CreateAtPosition(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, u32);

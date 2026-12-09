@@ -7,7 +7,7 @@
 #include "npc/manager/scene_actor_animation.h"
 #include "scene/motion/scene_actor_chase.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);

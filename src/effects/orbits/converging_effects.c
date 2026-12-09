@@ -2,7 +2,7 @@
 #include "monsters/ghoul_disc.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 

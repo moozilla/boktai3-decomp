@@ -1,8 +1,8 @@
 #include "global.h"
 #include "objects/dungeon_prop/orbit_motion.h"
+#include "engine/math/scalar_approach.h"
 /* Math_BlendAngleWithTableFactor: Wraps the angle near its target then blends using the indexed table factor */
 
-extern const s16 gScalarApproachFactors[];
 
 static inline s32 AngleNear(s32 angle, s32 ref)
 {

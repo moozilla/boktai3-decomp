@@ -1204,7 +1204,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 // confidence=low: periodically probes a randomized heading and updates the Spider route endpoint and cooldown.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline u8 Test(struct Spider *ctx, u32 mask)
 {

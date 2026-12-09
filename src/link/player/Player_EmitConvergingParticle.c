@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 
 /* Tentative role: periodically spawn an inward-moving effect in a four-slot ring. */
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);
 
 static inline s32 random_value(void)

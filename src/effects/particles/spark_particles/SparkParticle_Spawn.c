@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 void Effect_SetPalette(void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);

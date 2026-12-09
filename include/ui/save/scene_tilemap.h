@@ -41,7 +41,8 @@ void Terrain_SetColumnLayout(void *);
 void Terrain_SetColumnDefinitions(const void *);
 void Bg_SetTileUpload(u32, const void *, u16, u16);
 
-extern const u8 gTilemapPanelTilesA[], gTilemapPanelColumnsA[], gTilemapPanelTileDataA[];
-extern const u8 gTilemapPanelTilesB[], gTilemapPanelColumnsB[], gTilemapPanelTileDataB[];
+extern u16 gTilemapPanelTileDataA[39 * 80], gTilemapPanelColumnsA[39][80];
+extern u16 gTilemapPanelTileDataB[23 * 80], gTilemapPanelColumnsB[23][80];
+extern u32 gTilemapPanelTilesA[0x188][8], gTilemapPanelTilesB[0x117][8];
 
 #endif

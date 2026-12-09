@@ -17,7 +17,7 @@ struct DirectionalParticleSource {
     u8 unknown0[0x24];
     const struct ContactPosition *position;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct DirectionalParticle *SpritePool_Allocate(void);
 void SpritePool_SetResource(void *, u32);
 void SpritePool_SetFrame(void *, u32);

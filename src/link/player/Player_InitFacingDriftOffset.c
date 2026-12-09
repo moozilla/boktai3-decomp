@@ -1,5 +1,5 @@
 #include "player/player.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 scale(s32 v)
 {

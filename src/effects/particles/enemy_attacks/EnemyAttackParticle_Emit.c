@@ -2,7 +2,7 @@
 #include "effects/particles/enemy_particle.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/ram.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void EnemyAttackParticle_CreatePool(void);
 struct EnemyParticle *EnemyAttackParticle_FindFreeSlot(struct EnemyParticlePool *, s32 *);
 void Memory_Copy(void *, const void *, s32);

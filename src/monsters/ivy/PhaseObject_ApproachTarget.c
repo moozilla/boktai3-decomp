@@ -1,7 +1,7 @@
 #include "monsters/ivy/phase_object.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 void PhaseObject_EndApproachPause(struct PhaseObject *);
 void PhaseObject_ApproachTarget(struct PhaseObject *p)

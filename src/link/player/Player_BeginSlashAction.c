@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u32 Player_GetConfiguredActionPower(struct Player *);
 u32 Player_CollectCallbackFlags(struct Player *);
 void Player_ConsumeActionResource(struct Player *);

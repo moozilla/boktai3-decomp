@@ -198,7 +198,7 @@ void Bg_SetCharacterBase(s32 bg, u32 charBase)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 /* The 8.8 reciprocal is narrowed before multiplication by the wave sample. */
 

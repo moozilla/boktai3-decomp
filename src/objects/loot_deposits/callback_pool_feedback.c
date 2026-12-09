@@ -114,7 +114,7 @@ void LootDepositCallbackPool_InitializeCollider(struct CallbackPoolEntry *entry,
     Collider_Refresh(collider);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32);
