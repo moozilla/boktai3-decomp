@@ -119,6 +119,19 @@ export const sceneObservers = {
     ...[13, 14, 15, 16].map((y) => ({ name: `statTile${y}`, chain: [0x03004cbc, 2 * (32 * y + 8)], bytes: 2,
       read: 'readUInt16LE' })),
   ],
+  // The first scene-actor registry entry (gSceneActorRegistryNode, EWRAM 0x020004AC; node +4 is
+  // the actor) and the player's life: the entry's behavior index (+0x2AA, behavior2AA, indexes
+  // behaviorCallbacks), position x and z (body.position, +0x5C and +0x60) and health (+0x9C).
+  // In the 3998 Axe room the Axe is the only entry: behavior 0 is the fade-out attack, 1 the
+  // wait for its relocation (ActorGroup_ResetActivePhase), 3 the pursuit it resets to.
+  'registry-actor-phase-v1': [
+    scene,
+    { name: 'playerLife', base: PLAYER0, offset: 0x424, bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorBehavior', chain: [0x020004ac, 4, 0x2aa], bytes: 1, read: 'readUInt8' },
+    { name: 'actorX', chain: [0x020004ac, 4, 0x5c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorZ', chain: [0x020004ac, 4, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'actorHealth', chain: [0x020004ac, 4, 0x9c], bytes: 2, read: 'readUInt16LE' },
+  ],
   // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
   // when a sale credits the balance and a discard clears the slot, each at the end of the item's
   // 12-frame move to the counter or the bin (SceneInput_BeginPairTransition).
