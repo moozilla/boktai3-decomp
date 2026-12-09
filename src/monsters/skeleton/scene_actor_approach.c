@@ -230,10 +230,16 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
     }
 }
 
-extern void *gSkeletonBehaviorHandlers[];
+static void *sSkeletonBehaviorHandlers[] = {
+    SceneActorApproach_RunCategoryAction,
+    SceneActorApproach_RunTimedAction,
+    SceneActorApproach_RunAlternateTimedAction,
+    SceneActorApproach_CaptureTargetAndRunAction,
+    Skeleton_UpdateTargetApproach,
+};
 
 void Skeleton_SetReactionControlTable(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.behaviorCallbacks = gSkeletonBehaviorHandlers;
+    actor->base.behaviorCallbacks = sSkeletonBehaviorHandlers;
 }
