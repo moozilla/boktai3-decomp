@@ -81,7 +81,7 @@ void DamageNumberGroup_AdvancePhase(struct DamageNumberGroup *group);
 s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
                                        struct DamageNumberGroup *group, u32 groupIndex);
 s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
-                                      struct DamageNumberGroup *group, s32 groupIndex);
+                                      struct DamageNumberGroup *group, u32 groupIndex);
 s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display);
 u32 DamageNumberDisplay_Destroy(struct DamageNumberDisplay *display);
 s32 DamageNumberDisplay_Initialize(struct DamageNumberDisplay *display);

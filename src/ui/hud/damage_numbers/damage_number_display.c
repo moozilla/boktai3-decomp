@@ -210,7 +210,7 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
 extern const s16 gSineTableFrom96[];
 
 s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
-                                      struct DamageNumberGroup *group, s32 groupIndex)
+                                      struct DamageNumberGroup *group, u32 groupIndex)
 {
     struct ContactPosition screen;
     struct DamageNumberGlyph *digit;
@@ -249,8 +249,11 @@ s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
 
 s32 sub_08249244(void *, void *, u32, void *);
 
-extern void (*const gDamageNumberPhaseHandlers[])(struct DamageNumberDisplay *,
-                                                  struct DamageNumberGroup *, u32);
+static s32 (*sDamageNumberPhaseHandlers[])(struct DamageNumberDisplay *, struct DamageNumberGroup *,
+                                           u32) = {
+    DamageNumberDisplay_UpdateBouncing,
+    DamageNumberDisplay_UpdateLeaving,
+};
 
 s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display)
 {
@@ -259,7 +262,7 @@ s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display)
 
     for (i = 0; i < 4; i++, group++) {
         if (DamageNumberDisplay_GetActiveBit(display, i))
-            sub_08249244(display, group, i, gDamageNumberPhaseHandlers[group->phase]);
+            sub_08249244(display, group, i, sDamageNumberPhaseHandlers[group->phase]);
     }
     return 0;
 }

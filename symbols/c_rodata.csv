@@ -88,7 +88,7 @@ start,end,unit
 08604D24,08604D54,src/objects/sliding_doors/SlidingDoors_UpdatePoseC.c
 08604D54,08604D84,src/objects/sliding_doors/SlidingDoors_CheckActorCompatibility.c
 086055D4,086055E0,src/npc/manager/scene_actor_animation.c
-086059C0,086059D4,src/ui/hud/damage_numbers/damage_number_display.c
+086059C0,086059DC,src/ui/hud/damage_numbers/damage_number_display.c
 086059F0,08605A04,src/objects/coffin/tether_actor.c
 08605A04,08605A10,src/objects/coffin/tether_actor.c
 08605A78,08605A80,src/scene/areas/AreaEffect_SetBounds.c
