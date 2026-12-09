@@ -47,18 +47,25 @@ byte. Each commit: `check.py` code and `.rodata` MATCH, linter warnings unchange
 `make -j4` OK, `make shifttest` exit 0 (35 screens `same`; the shifted ELF shows the
 C-owned tables moved by 0x10000).
 
-Not done: `TextState_ProcessTag`'s 57 tag and speaker strings match as literals in
-`check.py` (`.rodata: MATCH`, 479 of 480 bytes plus pad), but `TextState_MeasureStringLine`
-reads the same `"VAR"`, so ProcessTag..MeasureStringLine (13 files) were one source
-file. `tools/merge_unit.py` merges them, but the files use two struct views of one
-object (`struct TextState` in `text_state.h` vs `struct MessagePlaybackState` in
-`message_window.h`) with conflicting prototypes; unify those first. Also left:
-`actor_particles.c`'s `gActorSpriteDepthOffsets` (a static const lets agbcc fold the
-constant indices, so the original was not visible as const there), `sprite_effect.c`
-(declared in a header with a second name), and the larger objects.
+**Text interpreter (commit e34116cb46).** `struct TextState` is gone: `struct
+MessagePlaybackState` (now in `text_state.h`) is the one interpreter state, field 0x11
+renamed `spacing` -> `voice` (MOJISE sets it), and `TextWindow` embeds it whole; all 62
+units including those headers still match. ProcessTag..MeasureStringLine (13 files,
+sharing one `"VAR"`) are merged into `src/ui/dialogue/text_interpreter/text_playback.c`
+with its 57 strings as literals (0824DC80..0824DE60). Then 14 more scalar tables
+(commit 478644af85). Now 1,549 bytes in C-owned `.rodata`; tables 87.3%
+(68,488 / 78,412); data without scripts 99.83% (12,007,074 / 12,027,666).
 
-Next step: unify the two text-state structs and merge the text interpreter, then keep
-going down the list (`own.py`-style: scalar arrays first, then structs).
+Left: `gActorSpriteDepthOffsets` (a static const lets agbcc fold the constant
+indices), `gSpriteEffectBlinkPeriods` (declared with a second name in a header), tables
+declared in shared headers (`gSceneHudMeterFilledTiles`, input-panel animations,
+`gSceneCombatActorBouncingParticleFrames`), wireless game items (the unit stops
+compiling when its tables become static; not yet looked at), the `__FILE__` strings
+(`gSourceFileVon*C`), string-shaped tables declared as byte arrays (weight tags,
+play-stats labels: want literals), library rodata (eeprom, libm), and the larger objects.
+
+Next step: `python3 cands.py 32`-style list (scalar arrays with one using unit), then
+the struct-typed tables, then strings as literals.
 
 ## What round-trips now, by kind (bytes moved to matched)
 
