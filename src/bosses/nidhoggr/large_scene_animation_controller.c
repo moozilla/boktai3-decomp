@@ -1580,11 +1580,19 @@ static const u8 sNidhoggrInitialSlotStates[] = {0x12, 0x14, 0x0, 0x0, 0x0, 0x0, 
 
 static const u8 sNidhoggrZeroVector[] = {0, 0, 0, 0, 0, 0, 0, 0};
 
+/* The reader sees these through non-const declarations, as in the ROM: with const ones
+ * agbcc reuses the loaded words across its calls. The const definitions after it draw
+ * agbcc's "const declaration follows non-const" warning; a conforming compiler rejects
+ * the pair, so UBFIX declares them const. */
+#ifdef UBFIX
+extern const struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
+extern const struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
+extern const struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
+#else
 extern struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
-
 extern struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
-
 extern struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
+#endif
 
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, s32, const void *);
 
@@ -1726,10 +1734,7 @@ void Nidhoggr_InitParts(void *arg0)
     }
 }
 
-/* The collider shapes are .rodata, but Nidhoggr_InitParts reads them through the
- * non-const declarations above: with const ones agbcc reuses the loaded words across
- * its calls, which the ROM does not. agbcc warns that each const definition follows a
- * non-const declaration; the original source drew that warning too. */
+/* Defined after Nidhoggr_InitParts (see the declarations above it). */
 const struct ContactPosition gNidhoggrSegmentColliderOffset = {171, 128, 0};
 const struct ContactPosition gNidhoggrSegmentColliderBounds = {96, 128, 96};
 const struct ContactPosition gNidhoggrPart0ColliderOffset = {2400, 384, 1152};
