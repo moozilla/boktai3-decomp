@@ -378,3 +378,4 @@ start,end,unit
 086126BC,086126C8,src/player/effects/particle_cloud/PlayerParticleCloud_Update.c
 08613E14,08613EA8,src/bosses/ratatosk/Ratatosk_InitRequestedState.c
 08613F6C,08613F88,src/bosses/ratatosk/Ratatosk_SpawnAnimatedParticle.c
+0824F174,0824F184,src/monsters/armor/Armor_InitParts.c

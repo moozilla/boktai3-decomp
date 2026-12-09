@@ -241,8 +241,6 @@ addr,name,size,kind,confidence,source,notes
 0824EDC8,gDirectionalActorSequenceAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the directional sequence
 0824EE40,gArmorDefeatAnimations,10,table,high,Armor_UpdateDefeatSequence.c,Four struct ArmorAnimationRequest per facing quadrant (defeat sequence)
 0824EF00,gActorControllerArmorTransitionAnimations,10,table,high,ActorController_UpdateArmorAnimationTransition.c,Four struct ArmorAnimationRequest per facing quadrant (armor animation transition)
-0824F174,gArmorPartColliderBounds,8,table,high,Armor_InitParts.c,"Collider bounds vector {100,100,100} for armor part colliders"
-0824F17C,gArmorPartColliderOffset,8,table,high,Armor_InitParts.c,Zero collider offset vector for armor part colliders
 0824F274,gNidhoggrSeekingBodyColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Body collider bounds {96,128,96} of the seeking attack effect"
 0824F27C,gNidhoggrSeekingAttackColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Attack collider bounds {48,128,48} of the seeking attack effect"
 0824F284,gNidhoggrSeekingColliderOffset,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Collider offset {0,-128,0} shared by both seeking attack colliders"
