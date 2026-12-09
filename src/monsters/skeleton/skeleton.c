@@ -179,10 +179,44 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
     } else
         ++actor->chase.base.counter2AC;
 }
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
+static void *sSkeletonActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    SceneActorReaction_UpdateRouteReturn,
+    Skeleton_UpdateProbeApproach,
+    Skeleton_UpdateEntryPhase,
+    Skeleton_UpdateEntryRecoveryPhase,
+};
 
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gSkeletonActionHandlers;
+    actor->base.callbacks284 = sSkeletonActionHandlers;
 }
 
 s32 Skeleton_Update(struct Skeleton *actor)
@@ -284,11 +318,29 @@ static inline void SkeletonInit_ReadWidgetRelativePalette(struct DisplayKeyframe
 {
     widget->paletteIndex = Script_GetPc() ? Script_GetValue() + 0x12B : 0x12B;
 }
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+void SceneActorControl_RestartBehavior57(struct ChaseActor *);
+void Skeleton_BeginStationaryPursuit(struct ChaseActor *);
+void Skeleton_HandleVisibilityRequest(struct ChaseActor *, const u16 *);
+static void (*sSkeletonScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    SceneActorControl_RestartBehavior57,
+    Skeleton_BeginStationaryPursuit,
+    Skeleton_HandleVisibilityRequest,
+};
 
 static inline void SkeletonInit_InstallContactDefaults(struct ChaseActor *instance)
 {
     instance->base.onContact = Skeleton_ReactToContact;
-    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gSkeletonScriptCommands);
+    MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, sSkeletonScriptCommands);
     instance->base.sinkCallback = SceneActorReaction_SinkThenDefeat;
 }
 
@@ -559,29 +611,33 @@ void Skeleton_StepPosition(struct ContactPosition *position, s32 direction)
         case 0:
             axisPosition = position->x;
             coordinate = axisPosition;
-            coordinate = ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
-                         TERRAIN_CELL_CENTER_OFFSET;
+            coordinate =
+                ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                TERRAIN_CELL_CENTER_OFFSET;
             position->x = coordinate;
             break;
         case 1:
             axisPosition = position->z;
             coordinate = axisPosition;
-            coordinate = ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
-                         TERRAIN_CELL_CENTER_OFFSET;
+            coordinate =
+                ((coordinate + TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                TERRAIN_CELL_CENTER_OFFSET;
             position->z = coordinate;
             break;
         case 2:
             axisPosition = position->x;
             coordinate = axisPosition;
-            coordinate = ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
-                         TERRAIN_CELL_CENTER_OFFSET;
+            coordinate =
+                ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                TERRAIN_CELL_CENTER_OFFSET;
             position->x = coordinate;
             break;
         case 3:
             axisPosition = position->z;
             coordinate = axisPosition;
-            coordinate = ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
-                         TERRAIN_CELL_CENTER_OFFSET;
+            coordinate =
+                ((coordinate - TERRAIN_CELL_OFFSET_MASK) & ~(u32)TERRAIN_CELL_OFFSET_MASK) +
+                TERRAIN_CELL_CENTER_OFFSET;
             position->z = coordinate;
             break;
     }

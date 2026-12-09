@@ -398,3 +398,4 @@ start,end,unit
 086057DC,08605814,src/link/wireless/battle/wireless_game_items_and_display.c
 08605DD4,08605E34,src/monsters/ghost.c
 08605E34,08605E94,src/monsters/lun.c
+086060B4,08606120,src/monsters/skeleton/skeleton.c
