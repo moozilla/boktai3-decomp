@@ -1,11 +1,74 @@
 #include "npc/otenko/otenko_actor.h"
 
-static u32 sOtenkoStateEntries[] = {
-    0,         0x802EA09, 0x802EA4D, 0x802EA91, 0x802EBD1, 0x802EC91, 0x802EEA9,
-    0x802F0C1, 0x802F111, 0x802F299, 0x802F525, 0x802F585, 0x802F761, 0x802F92D,
-    0x81CEE51, 0x81CEF3D, 0x81CEFCD, 0x81CF265, 0x81CF399, 0x802FB69, 0x81CF579,
-    0x81CF62D, 0x81CF84D, 0x81CF8A5, 0x81CF9E9, 0x81CFB05, 0x81CFB55, 0x81CEE19,
-    0x81CF519, 0x81CF491, 0x81CF4F1, 0x81CFC45, 0x81CFCA5, 0x81CFDA5};
+void Actor_OnHiddenIdleUpdate(void *unused, void *);
+void Actor_OnIdleUpdate(void *unused, void *);
+void Actor_UpdateWalkToPosition(void *unused, void *);
+void Actor_UpdateTurnToAngle(void *unused, void *);
+void Actor_OnDescendingFadeUpdate(void *unused, void *, int ticks);
+void Actor_OnRisingFadeUpdate(void *unused, void *, int ticks);
+void Actor_OnConfiguredAnimationUpdate(void *unused, void *);
+void Actor_OnPathFollowUpdate(void *unused, void *);
+void Actor_UpdateTargetFacing(void *, void *);
+void Actor_OnTimedIdleUpdate(void *unused, void *, int ticks);
+void Actor_UpdateNavigationWalk(void *unused, void *);
+void Actor_UpdateNavigationStep(void *unused, void *);
+void SceneActorAnimation_UpdateRouteWalk(void *unused, void *);
+void Otenko_UpdateScriptedAnimation4(void *ctx, struct OtenkoActor *npc);
+void Otenko_UpdateStopped(void *unused, struct OtenkoActor *npc);
+void Otenko_FollowSceneTarget(void *, struct OtenkoActor *npc);
+void Otenko_UpdateTransitionFade(void *ctx, struct OtenkoActor *npc, s32 tick);
+void Otenko_UpdateAnimation7PaletteFade(void *ctx, struct OtenkoActor *npc, s32 tick);
+void Actor_UpdateRunToPosition(void *unused, void *);
+void Otenko_UpdateDashSlide(void *ctx, struct OtenkoActor *npc);
+void Otenko_UpdateDescendingDash(void *ctx, struct OtenkoActor *npc, s32 tick);
+void Otenko_PlayAnimation12(void *context, struct OtenkoActor *npc);
+void Otenko_UpdateParticleDisappearance(void *ctx, struct OtenkoActor *npc, s32 tick);
+void Otenko_UpdateRisingToTerrain(void *ctx, struct OtenkoActor *npc, s32 tick);
+void Otenko_PlayAnimation14Once(void *unused, struct OtenkoActor *p);
+void Otenko_UpdateTurnInPlace(void *ctx, struct OtenkoActor *npc);
+void Otenko_UpdateAnimationEight(void *context, struct OtenkoActor *npc);
+void Otenko_UpdateBlinkWithCallback(void *ctx, struct OtenkoActor *npc);
+void Otenko_UpdateBlinkPhase(void *unused, struct OtenkoActor *npc);
+void Otenko_UpdateBlinkOut(void *context, struct OtenkoActor *npc, u32 tick);
+void Otenko_UpdateProjectedVisible(void *unused, struct OtenkoActor *npc);
+void Otenko_UpdateProjectedIdle(void *unused, struct OtenkoActor *npc);
+void Otenko_UpdateProjectedMove(void *ctx, struct OtenkoActor *npc, s32 tick);
+static void *sOtenkoStateEntries[] = {
+    NULL,
+    Actor_OnHiddenIdleUpdate,
+    Actor_OnIdleUpdate,
+    Actor_UpdateWalkToPosition,
+    Actor_UpdateTurnToAngle,
+    Actor_OnDescendingFadeUpdate,
+    Actor_OnRisingFadeUpdate,
+    Actor_OnConfiguredAnimationUpdate,
+    Actor_OnPathFollowUpdate,
+    Actor_UpdateTargetFacing,
+    Actor_OnTimedIdleUpdate,
+    Actor_UpdateNavigationWalk,
+    Actor_UpdateNavigationStep,
+    SceneActorAnimation_UpdateRouteWalk,
+    Otenko_UpdateScriptedAnimation4,
+    Otenko_UpdateStopped,
+    Otenko_FollowSceneTarget,
+    Otenko_UpdateTransitionFade,
+    Otenko_UpdateAnimation7PaletteFade,
+    Actor_UpdateRunToPosition,
+    Otenko_UpdateDashSlide,
+    Otenko_UpdateDescendingDash,
+    Otenko_PlayAnimation12,
+    Otenko_UpdateParticleDisappearance,
+    Otenko_UpdateRisingToTerrain,
+    Otenko_PlayAnimation14Once,
+    Otenko_UpdateTurnInPlace,
+    Otenko_UpdateAnimationEight,
+    Otenko_UpdateBlinkWithCallback,
+    Otenko_UpdateBlinkPhase,
+    Otenko_UpdateBlinkOut,
+    Otenko_UpdateProjectedVisible,
+    Otenko_UpdateProjectedIdle,
+    Otenko_UpdateProjectedMove,
+};
 
 s32 Otenko_OnStateChange(struct OtenkoActor *p)
 {
