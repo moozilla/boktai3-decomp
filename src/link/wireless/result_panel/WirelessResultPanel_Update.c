@@ -15,7 +15,19 @@ struct ResultMenu {
     void *onClose, *resource;
     int windows[4];
 };
-extern void *gWirelessResultPanelStateHandlers[];
+struct S;
+void WirelessResultPanel_ClearStateEntry(struct S *);
+struct P;
+void WirelessResultPanel_UpdateRollingNumbers(struct P *);
+void WirelessResultPanel_UpdateOutcomeReveal(struct P *);
+void WirelessResultPanel_UpdatePointsReveal(struct P *);
+void WirelessResultPanel_UpdatePointsTransfer(struct ResultMenu *);
+void WirelessResultPanel_UpdateDismissal(struct ResultMenu *);
+static void *sWirelessResultPanelStateHandlers[] = {
+    WirelessResultPanel_ClearStateEntry,      WirelessResultPanel_UpdateRollingNumbers,
+    WirelessResultPanel_UpdateOutcomeReveal,  WirelessResultPanel_UpdatePointsReveal,
+    WirelessResultPanel_UpdatePointsTransfer, WirelessResultPanel_UpdateDismissal,
+};
 void Sound_PauseChannel10(int);
 void Sound_PlaySong(int);
 void sub_08249238(void *);
@@ -33,6 +45,6 @@ int WirelessResultPanel_Update(struct ResultMenu *p)
             TextWindow_Destroy(p->windows[i]);
         Task_Kill(p);
     } else
-        Callback_InvokeActor(p, gWirelessResultPanelStateHandlers[p->state]);
+        Callback_InvokeActor(p, sWirelessResultPanelStateHandlers[p->state]);
     return 0;
 }
