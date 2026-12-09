@@ -272,13 +272,13 @@ void Ivy_UpdateActions(struct PhaseObject *p)
     }
 }
 
-extern void (*gUnk_08606434[])(void);
+extern void (*gIvyChildStateHandlers[])(void);
 
 void Ivy_DispatchState(struct IvyBurstPrefix *actor)
 {
     u32 m = 0x10;
     if ((actor->control.flags & m) == 0)
-        Callback_InvokeActor(actor, gUnk_08606434[actor->control.state]);
+        Callback_InvokeActor(actor, gIvyChildStateHandlers[actor->control.state]);
 }
 
 void Ivy_OnChildDestroy(void)

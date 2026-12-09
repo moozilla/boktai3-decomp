@@ -185,3 +185,48 @@ addr,name,size,kind,confidence,source,notes
 08606320,gOctopusBehaviorHandlers,18,table,low,Octopus_InitControlPresets,Octopus behavior callback table
 08606338,gOctopusActionHandlers,14,table,low,Octopus_InitControlPresets,Octopus action callback table
 0860634C,gOctopusCallbacks294,10,table,low,Octopus_InitControlPresets,Octopus callback table stored at actor offset 0x294
+0860635C,gOctopusScriptCommands,28,table,low,OctopusInit_InstallRoutes,Octopus actor extra script command handlers (command table data pointer)
+08606384,gIvyGrabOffsets,50,table,low,Ivy_UpdateGrabAttack,Grabbed target offset per flip and animation index
+086063D4,gIvyBehaviorHandlers,10,table,low,Ivy_InitControlPresets,Ivy behavior callback table
+086063E4,gIvyActionHandlers,10,table,low,Ivy_InitControlPresets,Ivy action callback table
+086063F4,gIvyCallbacks294,C,table,low,Ivy_InitControlPresets,Ivy callback table stored at actor offset 0x294
+08606400,gIvyScriptCommands,1C,table,low,IvyInit_InstallRoutes,Ivy actor extra script command handlers (command table data pointer)
+0860641C,gArmorPrimaryColliderOffsets,C,table,low,Armor_PlacePrimaryCollider,"Three signed offsets placing the primary collider (-200, -60, 40)"
+08606428,gArmorOrbitColliderOffsets,C,table,low,Armor_UpdateOrbitingColliders,Three signed offsets for the orbiting colliders
+08606434,gIvyChildStateHandlers,8,table,low,Ivy_DispatchState,Ivy child callbacks indexed by control state
+0860643C,gSwordComponentHandlers,8,table,low,Sword_UpdateComponents,Sword component callbacks indexed by the active flag
+08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
+08606458,gAxeReverseFlickerPeriods,8,table,low,ActorPhase_UpdateReverseFlickerTimer,Flicker frame period per index for the reverse flicker
+08606460,gAxeFlickerPeriods,8,table,low,ActorPhase_UpdateFlicker,Flicker frame period per index
+08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
+08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table
+0860649C,gWoodenCrateStateHandlers,10,table,low,WoodenCrate_Dispatch,Wooden crate slot callbacks indexed by state
+086064AC,gFloorSwitchStateHandlers,8,table,low,SpriteSlots_UpdateActive,Floor switch callbacks indexed by its state field
+086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
+086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
+086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
+086064CC,gMovingPlatformStateHandlers,1C,table,low,MovingPlatform_UpdatePool,Moving platform callbacks indexed by state
+086064E8,gLootDepositCallbacks,14,table,low,LootDepositCallbackPool_UpdateEntries,Loot deposit entry callbacks indexed by callbackIndex
+086064FC,gIceBoulderStateHandlers,14,table,low,IceBoulderPool_UpdateActors,Ice boulder callbacks indexed by state
+08606510,gFloorTrapStateHandlers,20,table,low,FloorTrap_TickManager,Floor trap tile callbacks indexed by state
+08606530,gAnimatedTileStateHandlers,14,table,low,AnimatedTile_DispatchOccupied,Animated tile callbacks indexed by state
+08606544,gLinkSessionSlotValuesA,4,table,low,LinkSession_GetSlotValues,"Four slot values (50, 30, 10, 40) returned by LinkSession_GetSlotValues"
+08606548,gLinkSessionSlotValuesB,4,table,low,LinkSession_GetSlotValues,"Alternate four slot values (90, 60, 60, 60)"
+0860654C,gSelectionPanelMaxColumns,4,table,low,SelectionPanel_HandleInput,"Maximum column per panel layout (5, 4)"
+08606550,gTilemapPanelTileDataA,1860,table,low,TilemapPanel_Initialize,Panel tile data for keyword c = 0
+08607DB0,gTilemapPanelColumnsA,1860,table,low,TilemapPanel_Initialize,Terrain column definitions for keyword c = 0
+08609610,gTilemapPanelTileDataB,E60,table,low,TilemapPanel_Initialize,Panel tile data for keyword c = 1
+0860A470,gTilemapPanelColumnsB,E60,table,low,TilemapPanel_Initialize,Terrain column definitions for keyword c = 1
+0860B2D0,gTilemapPanelTilesA,3100,table,low,TilemapPanel_Initialize,BG2 tile graphics (0x188 tiles) for keyword c = 0
+0860E3D0,gTilemapPanelTilesB,1EF1,table,low,TilemapPanel_Initialize,BG2 tile graphics (0x117 tiles) for keyword c = 1
+086106B0,gSceneGaugeThresholds,4,table,low,SceneGauge_SelectThresholdFrame,"Descending gauge thresholds (75, 55, 45, 25) selecting a frame"
+086106B4,gProjectileMoteStateHandlers,C,table,low,EffectPool_UpdateEntries,Projectile mote callbacks indexed by control state
+086106C0,gActorSpriteDepthOffsets,4,table,low,Actor_SetSpriteDepthOffsets,Depth offset per sprite part
+086106C4,gSceneEffectBlinkPeriods,4,table,low,SceneEffect_UpdateBlink,Blink frame period per rate
+086106C8,gActionGroupCallbacks,C,table,low,ActionGroup_RunSelectedCallbacks,Action group entry callbacks indexed by kind
+086106D4,gSpriteGroupEntryUpdates,C,table,low,SpriteGroup_UpdateEntries,Sprite group entry callbacks
+086106E0,gSpriteEffectBlinkPeriods,4,table,low,SpriteEffect_UpdateBlinkAndExpire,Blink frame period per rate
+086106E4,gSpriteEffectPoolHandlers,C,table,low,SpriteEffectPool_Update,Sprite effect callbacks indexed by the active flag
+086106F0,gSpriteEffectKeyframes,14,table,low,SpriteEffectSet_UpdateAnimState,Keyframe per sprite effect animation state
+08610704,gStateSpriteStateHandlers,C,table,low,StateSpritePool_Tick,State sprite callbacks indexed by state
+08610710,gStateSpriteColliderSizeA,8,table,low,StateSprite_InitCollider,Collider size (XYZ) for a state sprite

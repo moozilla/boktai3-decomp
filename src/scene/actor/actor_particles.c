@@ -17,15 +17,15 @@ void Actor_ClampMovementSpeed(struct ActorStats *actor)
         actor->movementOffset = 0x20000;
 }
 
-extern s8 gUnk_086106C0[];
+extern s8 gActorSpriteDepthOffsets[];
 
 void Actor_SetSpriteDepthOffsets(struct CharacterPreviewModel *model, s32 d)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        model->view.parts[i].z = gUnk_086106C0[i] + d;
-    model->view.parts[3].z = gUnk_086106C0[3] + d;
-    model->view.parts[4].z = gUnk_086106C0[3] + d;
+        model->view.parts[i].z = gActorSpriteDepthOffsets[i] + d;
+    model->view.parts[3].z = gActorSpriteDepthOffsets[3] + d;
+    model->view.parts[4].z = gActorSpriteDepthOffsets[3] + d;
 }
 
 /* tentative: positions sprite parts, easing two toward terrain clearance */

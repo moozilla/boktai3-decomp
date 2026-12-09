@@ -1142,11 +1142,11 @@ void SceneActorControl_UpdatePausePhase(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gUnk_08606444[];
+extern void *gAxeActionHandlers[];
 
 void Axe_InitMotionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08606444;
+    actor->base.callbacks284 = gAxeActionHandlers;
 }
 
 #define gHoverSineTable gUnk_086149C4
@@ -2384,9 +2384,9 @@ void Axe_UpdateScreenShake(struct ChaseActor *actor)
     }
 }
 
-extern const s16 gUnk_08606458[];
+extern const s16 gAxeReverseFlickerPeriods[];
 
-extern const s16 gUnk_08606460[];
+extern const s16 gAxeFlickerPeriods[];
 
 u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high)
 {
@@ -2396,7 +2396,7 @@ u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gUnk_08606458[index]) == 0) {
+    if (Mod(timer, gAxeReverseFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -2417,7 +2417,7 @@ u8 ActorPhase_UpdateFlicker(u32 *flags, s32 timer, s32 low, s32 high)
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gUnk_08606460[index]) == 0) {
+    if (Mod(timer, gAxeFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -3213,11 +3213,11 @@ void Axe_FollowAcceleratingRoute(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gUnk_08606468[];
+extern void *gAxeBehaviorHandlers[];
 
 void Axe_InitActionCallbacks(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08606468;
+    actor->base.behaviorCallbacks = gAxeBehaviorHandlers;
 }
 
 void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame);
@@ -3299,11 +3299,11 @@ void Axe_UpdateRouteDestinationPhase(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_08606494[];
+extern void *gAxeAltBehaviorHandlers[];
 
 void Axe_InitEventCallbacks(struct ChaseActor *p)
 {
-    p->base.alternateBehaviorCallbacks = gUnk_08606494;
+    p->base.alternateBehaviorCallbacks = gAxeAltBehaviorHandlers;
 }
 
 s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)

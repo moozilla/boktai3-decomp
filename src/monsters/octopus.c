@@ -1540,7 +1540,7 @@ s32 Octopus_UpdateInteraction(void *);
 
 u32 Octopus_Destroy(struct ChaseActor *s);
 
-extern const u8 gUnk_0860635C[];
+extern const u8 gOctopusScriptCommands[];
 
 void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words) */
 
@@ -1688,7 +1688,7 @@ static inline void OctopusInit_InstallCompletionCallbacks(struct ChaseActor *arg
 static inline void OctopusInit_InstallRoutes(struct ChaseActor *actor)
 {
     actor->base.routeReset = Octopus_UpdateCaptureMotion;
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_0860635C);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gOctopusScriptCommands);
 }
 
 static inline void OctopusInit_ResetCapture(void *object)
