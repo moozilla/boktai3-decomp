@@ -1,6 +1,6 @@
 #include "global.h"
 #include "minigames/result_game/result_tutorial.h"
-extern u8 ResultGame_TargetWidthByDifficulty[];
+extern u8 gResultGameTargetWidthByDifficulty[];
 void ResultMenu_EnqueueMarker(struct ResultMenu *menu);
 void ResultGame_ScoreAlignment(struct ResultMenu *menu)
 {
@@ -9,7 +9,7 @@ void ResultGame_ScoreAlignment(struct ResultMenu *menu)
     if (delta < 0)
         delta = -delta;
     limit = menu->wideTimingWindow ? 160 : 96;
-    width = ResultGame_TargetWidthByDifficulty[menu->difficulty] << 5;
+    width = gResultGameTargetWidthByDifficulty[menu->difficulty] << 5;
     value = menu->trackingScore;
     if (delta <= limit) {
         value += 5;

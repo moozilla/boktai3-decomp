@@ -5,7 +5,7 @@
 #include "engine/video/anim_sprite.h"
 
 extern u32 gPlayerSlotStatus[4];
-extern void *ActorController_ActionCallbacks[];
+extern void *gActorControllerActionCallbacks[];
 
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
 {
@@ -14,7 +14,7 @@ void ActorController_UpdateAnimation(struct SceneCombatActor *p)
     if (!((gEngineFlags | gScenePauseFlags) & mask)) {
         u32 four = 4;
         if (!(gPlayerSlotStatus[0] & four))
-            Callback_InvokeActor(p, ActorController_ActionCallbacks[p->action]);
+            Callback_InvokeActor(p, gActorControllerActionCallbacks[p->action]);
     }
     p->animationComplete = 0;
     anim = (void *)((u8 *)p + 0xB4);

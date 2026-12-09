@@ -14,7 +14,7 @@ struct MotionPool {
 struct MotionCounts {
     u32 count[3];
 };
-extern const struct MotionCounts HresvelgrMotion_Counts;
+extern const struct MotionCounts gHresvelgrMotionCounts;
 extern const u16 gHresvelgrMotionSequences[];
 #define RANDOM_TABLE_ADDR 0x0203B400
 struct MotionEntry *Hresvelgr_FindInactiveEffect(void);
@@ -32,7 +32,7 @@ static inline s32 randomValue(void)
 struct MotionEntry *HresvelgrMotion_Create(struct ContactPosition *origin, u32 type, u32 mode,
                                        u32 lifetime)
 {
-    struct MotionCounts counts = HresvelgrMotion_Counts;
+    struct MotionCounts counts = gHresvelgrMotionCounts;
     struct MotionPool *pool = gMotionEntryManager;
     struct MotionEntry *entry;
     if (type > 3 || mode > 1 || !(entry = Hresvelgr_FindInactiveEffect()))

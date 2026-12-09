@@ -2668,7 +2668,7 @@ void TutorialOtenko_HideAuxiliarySprites(struct Display *p)
 
 /* Advance a paired four-frame display every tenth update. */
 
-extern u8 TutorialOtenko_PairedFrames[];
+extern u8 gTutorialOtenkoPairedFrames[];
 
 void memcpy(void *, const void *, u32);
 
@@ -2676,7 +2676,7 @@ void TutorialOtenko_UpdatePairedSpriteAnimation(struct Display *p)
 {
     u8 frames[4][2];
     if (Mod(++p->pairTicks, 10) == 0) {
-        memcpy(frames, TutorialOtenko_PairedFrames, 8);
+        memcpy(frames, gTutorialOtenkoPairedFrames, 8);
         if (++p->pairFrame > 3)
             p->pairFrame = 0;
         Anim_LoadKeyframe(&p->widgets[4], p->keyframes, frames[p->pairFrame][0], 0);

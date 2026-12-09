@@ -21,7 +21,7 @@ void Collider_SetBodyProperties(void *, s32, s32, s32);
 void CallbackSlot_StartWhenTimerReady(void);
 void DeckCannon_UpdateCannon(void *);
 void DeckCannon_DestroyCannon(void *);
-extern u8 DeckCannon_ColliderBounds[], DeckCannon_ColliderOffset[];
+extern u8 gDeckCannonColliderBounds[], gDeckCannonColliderOffset[];
 void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s32 flip)
 {
     struct CannonBatterySprite *sprite;
@@ -45,7 +45,7 @@ void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s
         p->sprite.flags |= 4;
     else
         p->sprite.flags &= ~4;
-    Collider_Init(p->collider, 0, 0x4101, 0, 0x10, DeckCannon_ColliderBounds, DeckCannon_ColliderOffset);
+    Collider_Init(p->collider, 0, 0x4101, 0, 0x10, gDeckCannonColliderBounds, gDeckCannonColliderOffset);
     Collider_SetPosition(p->collider, &p->position, 0);
     Collider_SetBodyProperties(p->collider, 0, 0x100, 0);
     Collider_SetCallback(p->collider, CallbackSlot_StartWhenTimerReady, p);

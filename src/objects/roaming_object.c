@@ -4,11 +4,11 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-extern const struct RoamingStateTable RoamingObject_StateCallbacks;
+extern const struct RoamingStateTable gRoamingObjectStateCallbacks;
 
 void RoamingObject_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = RoamingObject_StateCallbacks;
+    struct RoamingStateTable table = gRoamingObjectStateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];
@@ -206,11 +206,11 @@ struct RoamingObject *RoamingObject_Create(u32 id, u32 argument)
     return owner;
 }
 
-extern const struct RoamingStateTable RoamingObjectB_StateCallbacks;
+extern const struct RoamingStateTable gRoamingObjectBStateCallbacks;
 
 void RoamingObjectB_SetState(struct RoamingObject *owner, u16 state)
 {
-    struct RoamingStateTable table = RoamingObjectB_StateCallbacks;
+    struct RoamingStateTable table = gRoamingObjectBStateCallbacks;
     owner->state = state;
     owner->flashCount = 0;
     owner->update = table.entries[owner->state];

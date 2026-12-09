@@ -1,5 +1,5 @@
 #include "ui/town/shop_catalog.h"
-extern const s8 Shop_ConsumableCatalogKinds[];
+extern const s8 gShopConsumableCatalogKinds[];
 void Shop_BuildConsumableCatalog(struct ShopScriptCatalog *p)
 {
     s32 page;
@@ -8,7 +8,7 @@ void Shop_BuildConsumableCatalog(struct ShopScriptCatalog *p)
     p->pageCount = 2;
     for (page = 0; page < p->pageCount; page++) {
         for (i = 0; i < 8; i++) {
-            s32 kind = Shop_ConsumableCatalogKinds[page * 8 + i];
+            s32 kind = gShopConsumableCatalogKinds[page * 8 + i];
             p->catalog[page * 8 + i] = kind;
         }
     }

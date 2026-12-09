@@ -2,7 +2,7 @@
 
 /* tentative: state machine on 0xB40 starting armor animation, playing songs by armor type */
 
-extern u32 ActorController_ArmorTransitionAnimations[];
+extern u32 gActorControllerArmorTransitionAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
 void Armor_InitPaletteBanks(void *p);
@@ -14,7 +14,7 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
 
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &ActorController_ArmorTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerArmorTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);

@@ -3,7 +3,7 @@
 // Computes the equipment entry produced by applying a consumable to an equipment slot (element/rank upgrade table lookups, grade bump); used for preview
 extern struct SceneValueEquipmentDefinition gEquipmentDefinitions[];
 extern struct SceneValueConsumableDefinition gConsumableDefinitions[];
-extern u8 Transformation_UpgradeSlotOrder[];
+extern u8 gTransformationUpgradeSlotOrder[];
 void TransformMarker_SetTypeFromTable(struct SceneValueEquipment *entry,
                                       const struct SceneValueEquipmentDefinition *definition,
                                       u32 grade);
@@ -50,7 +50,7 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
         s32 grade;
         u32 element = item->unknownA[1];
         for (i = 0; i < 5; i++) {
-            next = definition->unknown18[Transformation_UpgradeSlotOrder[i]];
+            next = definition->unknown18[gTransformationUpgradeSlotOrder[i]];
             if (next != 0xff) {
                 candidate = &gEquipmentDefinitions[next];
                 if (candidate->unknown1 == element &&

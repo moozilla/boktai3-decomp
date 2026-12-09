@@ -6,7 +6,7 @@
 struct ChoiceTable {
     s32 entries[1][4];
 };
-extern const struct ChoiceTable Ratatosk_AttackChoicesA, Ratatosk_AttackChoicesB, Ratatosk_AttackChoicesC;
+extern const struct ChoiceTable gRatatoskAttackChoicesA, gRatatoskAttackChoicesB, gRatatoskAttackChoicesC;
 extern void *const gRatatoskAttackHandlers[];
 u8 Callback_InvokeActor(void *, void *);
 struct ContactPosition *Player_GetEffectivePosition(s32);
@@ -89,7 +89,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
         p->gate = 0;
         if (p->healthPhase == 0) {
             if (q->actionPhase == 2) {
-                choices = Ratatosk_AttackChoicesA;
+                choices = gRatatoskAttackChoicesA;
                 choose(p, q, &choices);
             } else if (q->actionPhase == 1) {
                 if (p->interval != 60)
@@ -109,7 +109,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             }
         } else if (p->healthPhase == 1) {
             if (q->actionPhase == 2) {
-                choices = Ratatosk_AttackChoicesB;
+                choices = gRatatoskAttackChoicesB;
                 choose(p, q, &choices);
             } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
                        p->hasOrb == 0) {
@@ -142,7 +142,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             }
         } else {
             if (q->actionPhase == 2) {
-                choices = Ratatosk_AttackChoicesC;
+                choices = gRatatoskAttackChoicesC;
                 choose(p, q, &choices);
             } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
                        p->hasOrb == 0) {

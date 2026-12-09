@@ -1,6 +1,6 @@
 #include "monsters/armor/actor_controller.h"
 
-extern u32 ActorController_RetreatAnimations[];
+extern u32 gActorControllerRetreatAnimations[];
 
 u32 ActorController_SetAnimation(struct SceneCombatActor *, const void *, u32);
 
@@ -8,7 +8,7 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            ActorController_SetAnimation(actor, &ActorController_RetreatAnimations[((actor->heading + 0x60) >> 6) & 3],
+            ActorController_SetAnimation(actor, &gActorControllerRetreatAnimations[((actor->heading + 0x60) >> 6) & 3],
                                          2);
             actor->actionPhase++;
             actor->actionReady = 0;
@@ -26,7 +26,7 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
     }
 }
 
-extern u32 ActorController_TimedMotionAnimations[];
+extern u32 gActorControllerTimedMotionAnimations[];
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
@@ -34,7 +34,7 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
     u32 one;
     switch (actor->actionPhase) {
         case 0: {
-            Armor_SetAnimationFromStart(actor, &ActorController_TimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerTimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);

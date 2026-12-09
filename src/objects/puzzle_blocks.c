@@ -814,13 +814,13 @@ s32 PuzzleBlock_TryPushNeighbor(const struct ContactPosition *position, s32 dire
     return 0;
 }
 
-extern const u8 PuzzleBlock_PushDirections[];
+extern const u8 gPuzzleBlockPushDirections[];
 
 /* Try pushing the neighbor in the direction named by table entry `index`. */
 
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *position, u32 index)
 {
-    return PuzzleBlock_TryPushNeighbor(position, PuzzleBlock_PushDirections[index]);
+    return PuzzleBlock_TryPushNeighbor(position, gPuzzleBlockPushDirections[index]);
 }
 
 /* Idle state: wait until health runs out, then disappear (type 1) or get removed. */
@@ -1038,7 +1038,7 @@ void PuzzleBlock_UpdateObjectFlash(struct SceneObject *p)
     }
 }
 
-extern void (*const PuzzleBlock_TypeCallbacks[])(struct SceneObject *);
+extern void (*const gPuzzleBlockTypeCallbacks[])(struct SceneObject *);
 
 void Obj_StepPosition(void *);
 
@@ -1063,8 +1063,8 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
         if (!p->active)
             continue;
         if (p->mode) {
-            if (p->mode == 3 && PuzzleBlock_TypeCallbacks[p->type])
-                PuzzleBlock_TypeCallbacks[p->type](p);
+            if (p->mode == 3 && gPuzzleBlockTypeCallbacks[p->type])
+                gPuzzleBlockTypeCallbacks[p->type](p);
             if (p->script) {
                 values[0] = p->body.id;
                 values[1] = p->type;

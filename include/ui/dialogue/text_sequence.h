@@ -18,7 +18,7 @@ struct TextSequence {
 struct TextSequenceCallbacks {
     void *phase[6];
 };
-extern const struct TextSequenceCallbacks TextSequence_Callbacks;
+extern const struct TextSequenceCallbacks gTextSequenceCallbacks;
 void BestiaryDisplay_Hide(void *);
 void BestiaryDisplay_Show(void *);
 void BestiaryDisplay_SetEntry(void *, s32);

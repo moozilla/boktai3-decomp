@@ -5,7 +5,7 @@ struct T {
 struct V {
     u16 a, b, c;
 };
-extern const struct T Nidhoggr_ThreePointBurstOffsets[];
+extern const struct T gNidhoggrThreePointBurstOffsets[];
 void SpriteParticle_SpawnBatch(struct V *, s32, s32, s32, s32);
 void Sound_PlaySongChecked(s32);
 void Nidhoggr_CreateThreePointBurst(struct V *p)
@@ -15,7 +15,7 @@ void Nidhoggr_CreateThreePointBurst(struct V *p)
 
     for (i = 0; i < 3; i++) {
         struct V *q = &v;
-        const struct T *t = &Nidhoggr_ThreePointBurstOffsets[i];
+        const struct T *t = &gNidhoggrThreePointBurstOffsets[i];
 
         q->a = p->a + t->a;
         q->b = p->b + t->b;

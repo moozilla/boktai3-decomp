@@ -5,10 +5,10 @@ extern struct GameState *gGameState;
 
 /* tentative: 4-state break-apart sequence with particles and camera shake */
 
-extern u32 ActorController_BreakApartAnimations[];
-extern u32 ActorController_BreakApartFollowAnimations[];
-extern struct ContactPosition ActorController_BreakApartColliderOffset;
-extern struct ContactPosition ActorController_BreakApartColliderBounds;
+extern u32 gActorControllerBreakApartAnimations[];
+extern u32 gActorControllerBreakApartFollowAnimations[];
+extern struct ContactPosition gActorControllerBreakApartColliderOffset;
+extern struct ContactPosition gActorControllerBreakApartColliderBounds;
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
@@ -53,7 +53,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
 
     switch (st) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &ActorController_BreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerBreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
             (*(p + 0xB40))++;
             p[0xB41] = st;
             {
@@ -66,7 +66,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
         case 1:
             if (actor->animationComplete != 0) {
                 Armor_SetAnimationFromStart(actor,
-                                            &ActorController_BreakApartFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                                            &gActorControllerBreakApartFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 {
                     u32 next = *(p + 0xB40) + 1;
                     u32 zero = 0;
@@ -113,8 +113,8 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             }
             Collider_SetAttackPowerAndForce(c, (u16)FixToInt(*(s16 *)(p + 0xB26) << 12), 100);
             c = (struct ContactCollider *)(p + 0x190);
-            c->bounds = ActorController_BreakApartColliderBounds;
-            c->offset = ActorController_BreakApartColliderOffset;
+            c->bounds = gActorControllerBreakApartColliderBounds;
+            c->offset = gActorControllerBreakApartColliderOffset;
             p[0x1D2] = Math_Atan2(gGameState->positionX - *(s16 *)(p + 0x48),
                                   gGameState->positionZ - *(s16 *)(p + 0x4C));
         }

@@ -1,5 +1,5 @@
 #include "monsters/armor/scene_combat_colliders.h"
-extern const u32 ActorController_LayeredMidRestoreAnimations[];
+extern const u32 gActorControllerLayeredMidRestoreAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Armor_StartPaletteRestoreDelay(void *);
 void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *actor)
@@ -12,7 +12,7 @@ void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *a
             u32 zero;
             u16 *c4;
             st = ((actor->heading + 0x60) >> 6) & 3;
-            Armor_SetAnimationFromStart(actor, &ActorController_LayeredMidRestoreAnimations[st]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerLayeredMidRestoreAnimations[st]);
             c4 = (u16 *)(((void *)actor) + 0xc4);
             zero = 0;
             *c4 = 0x10;

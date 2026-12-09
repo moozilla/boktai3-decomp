@@ -202,14 +202,14 @@ int StatusScreen_Initialize(struct StatusScreen *p, u16 id)
         for (i = 0; i < 6 && Script_GetPc(); i++) {
             int v = Script_GetValue();
             p->times[i] = v;
-            if ((u16)v < StatusScreen_DefaultPhaseTimes[i])
-                p->times[i] = StatusScreen_DefaultPhaseTimes[i];
+            if ((u16)v < gStatusScreenDefaultPhaseTimes[i])
+                p->times[i] = gStatusScreenDefaultPhaseTimes[i];
         }
         for (; i < 6; i++)
-            p->times[i] = StatusScreen_DefaultPhaseTimes[i];
+            p->times[i] = gStatusScreenDefaultPhaseTimes[i];
     } else
         for (i = 0; i < 6; i++)
-            p->times[i] = StatusScreen_DefaultPhaseTimes[i];
+            p->times[i] = gStatusScreenDefaultPhaseTimes[i];
     p->bg = 0;
     map = ScriptProc_Start(0xC091, p->mapId);
     if (!map)

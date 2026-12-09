@@ -25,7 +25,7 @@ void *SceneEffect_CreateEntryTask(u16, const void *);
 void SceneBurstEmitter_RequestCleanup(void *);
 void SceneOrbitHazard_Activate(void *);
 void Nidhoggr_CreateOwnedSeekingEffect(void *, const void *, const void *);
-extern const u8 PileDriver_SeekingEffectOffset[];
+extern const u8 gPileDriverSeekingEffectOffset[];
 void PileDriver_TickHazardSpawner(struct PileDriver *);
 void PileDriver_TickAngleBurst(struct PileDriver *);
 void PileDriver_TickHandlePosition(struct PileDriver *);
