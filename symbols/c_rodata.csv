@@ -230,3 +230,4 @@ start,end,unit
 08605814,0860582C,src/link/wireless/result_panel/WirelessResultPanel_Update.c
 0860582C,0860585C,src/link/wireless/battle/ScenePool_InitActorAppearance.c
 086058B4,086058C8,src/link/wireless/battle/ScenePool_StateEmitBursts.c
+086058FC,08605920,src/bosses/count/ContactActorPool_Update.c

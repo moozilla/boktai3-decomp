@@ -1,0 +1,6 @@
+index,callback,name
+0,080441CD,CountBats_UpdateIdle
+1,080441D1,CountBats_UpdateAdvance
+2,08044291,CountBats_UpdateTracking
+3,0804437D,CountBats_UpdateCharge
+4,08044481,CountBats_UpdateReaction
