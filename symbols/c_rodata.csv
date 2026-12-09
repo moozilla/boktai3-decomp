@@ -317,3 +317,4 @@ start,end,unit
 08613E08,08613E14,src/bosses/vanargand/SpriteGroup_UpdateSlots.c
 08613EA8,08613F04,src/bosses/ratatosk/Ratatosk_UpdateScriptedState.c
 08613F34,08613F48,src/bosses/ratatosk/Ratatosk_UpdateInactiveState.c
+08613F48,08613F4C,src/bosses/ratatosk/Ratatosk_UpdateCombatMode.c
