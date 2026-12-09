@@ -1,4 +1,5 @@
 import math
+import re
 import struct
 import sys
 import unittest
@@ -10,18 +11,23 @@ from datafmt import math_lookup, to_bytes
 
 
 class MathLookups(unittest.TestCase):
-    def test_sources_reproduce_original_angle_conventions(self):
-        for name, start, count, code, generate in [
-            ("sine", 0x086149C4, 320, "h", lambda i: int(4096 * math.sin(math.tau * i / 256))),
-            ("atan", 0x08614C44, 257, "B", lambda i: int(128 * math.atan(i / 256) / math.pi)),
-        ]:
-            with self.subTest(name=name):
-                source = (ROOT / "data" / "math" / (name + ".csv")).read_text()
-                values = [generate(i) for i in range(count)]
-                expected = struct.pack(f"<{count}{code}", *values)
-                items = math_lookup.encode(source, start, start + len(expected))
-                self.assertTrue(all(not pointer for _, _, pointer in items))
-                self.assertEqual(to_bytes(items), expected)
+    def test_sine_source_reproduces_original_angle_convention(self):
+        start, count = 0x086149C4, 320
+        source = (ROOT / "data" / "math" / "sine.csv").read_text()
+        values = [int(4096 * math.sin(math.tau * i / 256)) for i in range(count)]
+        expected = struct.pack(f"<{count}h", *values)
+        items = math_lookup.encode(source, start, start + len(expected))
+        self.assertTrue(all(not pointer for _, _, pointer in items))
+        self.assertEqual(to_bytes(items), expected)
+
+    def test_atan_table_in_c_reproduces_original_angle_convention(self):
+        # Math_Atan2.c owns the table (.rodata 08614C44) since the datafmt block went.
+        text = (ROOT / "src" / "engine" / "video" / "anim" / "Math_Atan2.c").read_text()
+        body = re.search(r"sAtan2Table\[\]\s*=\s*\{(.*?)\};", text, re.S).group(1)
+        values = [int(v, 0) for v in re.findall(r"0x[0-9A-Fa-f]+|\d+", body)]
+        count = 257
+        self.assertEqual(values[:count], [int(128 * math.atan(i / 256) / math.pi) for i in range(count)])
+        self.assertTrue(all(v == 0 for v in values[count:]))
 
     def test_lun_rates_roundtrip_as_unsigned_words(self):
         start = 0x08605E48
