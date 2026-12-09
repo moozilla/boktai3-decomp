@@ -40,7 +40,7 @@
 #include "objects/hazards/falling_objects.h"
 #include "monsters/ghoul_disc.h"
 
-extern const u8 gUnk_0824E218[];
+extern const u8 SourceFile_VonfindC[];
 
 void SceneActorReaction_PlayAnimationBUntilComplete(void);
 
@@ -66,7 +66,7 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
             actor->base.motionFlags = flag;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
-        Vorn_SelectRecoveryAction(actor, gUnk_0824E218, 0x27);
+        Vorn_SelectRecoveryAction(actor, SourceFile_VonfindC, 0x27);
     } else {
         actor->base.counter2AC++;
     }
@@ -118,7 +118,7 @@ void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 
 // confidence=low: repeats delayed animations before dispatching a context script.
 
-extern const u8 gUnk_0824E224[];
+extern const u8 SourceFile_VonthkC[];
 
 struct Vorn;
 
@@ -158,7 +158,7 @@ void Vorn_UpdateAnimationRetries(struct ChaseActor *actor)
             u16 *flags = &current->flags6D4;
             s32 mask = ~3;
             *flags &= mask;
-            Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E224, 0x41);
+            Vorn_BeginResponsePursuit(actor, 1, SourceFile_VonthkC, 0x41);
         }
     } else
         actor->base.counter2AC++;
@@ -488,7 +488,7 @@ void Vorn_UpdateActionCompletion(struct ChaseActor *actor)
         struct SceneActorChaseTracking *tracking = &actor->base.tracking;
         u8 m = 8;
         tracking->flags |= m;
-        Vorn_SelectRecoveryAction((void *)actor, gUnk_0824E224, 0x19b);
+        Vorn_SelectRecoveryAction((void *)actor, SourceFile_VonthkC, 0x19b);
     } else
         ++actor->base.counter2AC;
 }
@@ -1050,7 +1050,7 @@ void Vorn_SelectRecoveryAction(struct Vorn *actor, const u8 *unusedTable, u32 un
         Vorn_BeginPursuitRoute(actor, 1);
 }
 
-extern const u8 gUnk_0824E230[];
+extern const u8 SourceFile_VoncomC[];
 
 u8 SceneActor_DispatchContextAction(struct Vorn *, u32);
 
@@ -1103,7 +1103,7 @@ void Vorn_SelectReactionControl(struct ChaseActor *actor)
     value &= *flags;
     *flags = value;
     if (ShouldReact(context, value)) {
-        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E230, 0x279);
+        Vorn_BeginResponsePursuit(actor, 1, SourceFile_VoncomC, 0x279);
         MarkReactionMotion((void *)&actor->base.tracking.target);
         {
             u32 mask = 0x80;
@@ -1191,7 +1191,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     struct SceneActorRegistryRoute *point;
     Chase_ClearBits((void *)(actor->chase.base.context + 0x6d4), 8);
     if (NeedsResponse(actor->chase.base.context)) {
-        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E230, 0x29a);
+        Vorn_BeginResponsePursuit(actor, 1, SourceFile_VoncomC, 0x29a);
         return;
     }
     if (SceneActorContact_MotionFlags(&actor->chase, 0x100))
@@ -1295,7 +1295,7 @@ void SceneActor_ResetContextAnimation(struct Vorn *p)
     Memory_Clear(p->chase.group.destination, 8);
     Memory_Clear(&q->vector6E0, 8);
     Memory_Clear(&q->vector6D8, 8);
-    SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, gUnk_0824E230, 0x2F8);
+    SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, SourceFile_VoncomC, 0x2F8);
     SceneActorMovement_ResolveRoutePosition(p);
     SceneActorAnimation_SelectDirectionalEntry((void *)p, 0);
     {
@@ -1772,7 +1772,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
     body->field6D0 = 60;
     SceneActorChase_ClearActorFlags(actor, 0x10);
     Vorn_AdjustContextFlags(body, 0x10, 0x40);
-    SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E230, 0x486);
+    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_VoncomC, 0x486);
     body->retreatRequests++;
     if (actor->base.tracking.distance < body->minimumDistance) {
         old = actor->base.body.direction;
@@ -2227,7 +2227,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
             q->field69E = 0;
             SetFlags(2, &q->flags6D4);
         }
-        Vorn_BeginResponsePursuit(p, reset, gUnk_0824E230, 0x60B);
+        Vorn_BeginResponsePursuit(p, reset, SourceFile_VoncomC, 0x60B);
         return 1;
     }
     mask = 4;
@@ -2244,7 +2244,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
         if (reset == 1)
             q->field6D0 = 0;
         if (SceneActor_IsFacingNearbyTarget(p)) {
-            Vorn_SelectRecoveryAction(p, gUnk_0824E230, 0x61F);
+            Vorn_SelectRecoveryAction(p, SourceFile_VoncomC, 0x61F);
             return 1;
         }
         Vorn_SelectRetreatRoute(&p->chase, reset);
@@ -2316,7 +2316,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
         return 0;
     *actionFlags |= 0x80;
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x100);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E230, 0x689);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, SourceFile_VoncomC, 0x689);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x400);

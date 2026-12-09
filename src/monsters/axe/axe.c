@@ -1284,9 +1284,7 @@ void Axe_InitProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(actor->base.category, 0);
 }
 
-#define gHoverAnimationData gUnk_0824E318
-
-extern const u8 gUnk_0824E318[];
+extern const u8 SourceFile_AxcomC[];
 
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
@@ -1305,7 +1303,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
     Memory_Clear(actor->group.destination, 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gHoverAnimationData, 0xD4);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, SourceFile_AxcomC, 0xD4);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
 }
 

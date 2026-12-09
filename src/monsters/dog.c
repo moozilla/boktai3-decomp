@@ -150,7 +150,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
 
 // confidence=low: chooses response 0x75/0x82/0x87 from target range, heading, and action timers.
 
-extern const u8 gUnk_0824E2A8[];
+extern const u8 SourceFile_DogcomC[];
 
 static inline u8 Dog_HasAwarenessFlag(struct Dog *context, u32 mask)
 {
@@ -165,7 +165,7 @@ static inline void Response(struct ChaseActor *actor, struct SceneActorChaseGrou
 {
     Chase_SetState(actor, 0, 2, behavior);
     Chase_SetCtl(actor, (void *)SceneActorControl_OnIdle, 0x10);
-    SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E2A8, response);
+    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_DogcomC, response);
 }
 
 void Dog_SelectTargetAction(struct ChaseActor *actor)
@@ -840,7 +840,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
 {
     struct Dog *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E2A8, 0x2AA);
+    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_DogcomC, 0x2AA);
     if (context->retreatCount <= 3) {
         if (actor->base.tracking.distance < context->retreatRangeSquared ||
             !Dog_IsActionTimerExpired(actor)) {

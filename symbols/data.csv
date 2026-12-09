@@ -122,3 +122,15 @@ addr,name,size,kind,confidence,source,notes
 0824DF7C,Shop_ConsumableCatalogKinds,10,table,high,Shop_BuildConsumableCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (consumable catalog)"
 0824DF8C,RoamingObject_StateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per roaming object state
 0824DF98,RoamingObjectB_StateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per second roaming object variant state
+0824E0D8,SourceFile_EneexinH,3C,table,high,SceneActorRegistry_RestoreActorDefaults.c,"""eneexin.h"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; five copies follow"
+0824E114,SourceFile_EneexC,14,table,high,SceneActorTarget_UpdateTrackedContact.c,"""eneex.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
+0824E128,SourceFile_EneactC,34,table,high,SceneActorReaction_RestoreAlternateAfterDelay.c,"""eneact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
+0824E15C,SourceFile_BokucomC,B0,table,high,ghoul.c,"""bokucom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (ghoul)"
+0824E20C,SourceFile_VonactC,C,table,high,vorn.c,"""vonact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
+0824E218,SourceFile_VonfindC,C,table,high,vorn_main.c,"""vonfind.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
+0824E224,SourceFile_VonthkC,C,table,high,vorn_main.c,"""vonthk.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
+0824E230,SourceFile_VoncomC,20,table,high,vorn_main.c,"""voncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
+0824E250,SourceFile_SkeletoncomC,24,table,high,skeleton_main.c,"""skeletoncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
+0824E274,SourceFile_GolemcomC,34,table,high,golem_main.c,"""golemcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
+0824E2A8,SourceFile_DogcomC,70,table,high,dog.c,"""dogcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
+0824E318,SourceFile_AxcomC,38C,table,high,axe.c,"""axcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; more header names follow"

@@ -548,7 +548,7 @@ void SceneActorMovement_ResolveRoutePosition(void *);
 
 // confidence=low: resets the ghoul route timers, positions, and response state before stepping animation.
 
-extern const u8 gUnk_0824E15C[];
+extern const u8 SourceFile_BokucomC[];
 
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
@@ -562,7 +562,7 @@ void Ghoul_ResetRouteState(struct ChaseActor *actor)
     Memory_Clear(actor->group.destination, 8);
     Memory_Clear(&context->discTargets[1], 8);
     Memory_Clear(&context->discTargets[0], 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E15C, 0x92);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, SourceFile_BokucomC, 0x92);
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
