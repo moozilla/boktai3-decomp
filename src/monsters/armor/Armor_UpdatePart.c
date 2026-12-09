@@ -68,7 +68,18 @@ struct Obj {
     u8 angle;
     s8 spin;
 };
-extern void (*const gArmorPartStateCallbacks[])(struct Obj *);
+void Armor_InitPartStretch(struct Obj *);
+void Armor_StartPartOrbitMotion(struct Obj *);
+void Armor_StartPartSpinMotion(struct Obj *);
+void Armor_StartPartReturnMotion(struct Obj *);
+void Armor_StartPartApproachMotion(struct Obj *);
+void Armor_UpdatePartFlash(struct Obj *);
+void Armor_InitPartDescent(struct Obj *);
+static void (*const sArmorPartStateCallbacks[])(struct Obj *) = {
+    Armor_InitPartStretch,       Armor_StartPartOrbitMotion,    Armor_StartPartSpinMotion,
+    Armor_StartPartReturnMotion, Armor_StartPartApproachMotion, Armor_UpdatePartFlash,
+    Armor_InitPartDescent,
+};
 void Armor_UpdatePartColliders(struct Obj *);
 void Armor_UpdatePart(struct Obj *p)
 {
@@ -76,7 +87,7 @@ void Armor_UpdatePart(struct Obj *p)
     if (!(p->flags119 & mask)) {
         if (p->countdown)
             p->countdown--;
-        gArmorPartStateCallbacks[p->state](p);
+        sArmorPartStateCallbacks[p->state](p);
         if (p->callback)
             p->callback(p);
         Armor_UpdatePartColliders(p);

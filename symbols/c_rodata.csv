@@ -135,3 +135,4 @@ start,end,unit
 0861418C,086141BC,src/script/script_virtual_machine.c
 0824EF10,0824EFDC,src/monsters/armor/ActorController_UpdateAnimation.c
 0824F014,0824F0CC,src/monsters/armor/armor_behavior.c
+0824F158,0824F174,src/monsters/armor/Armor_UpdatePart.c
