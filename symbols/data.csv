@@ -12,9 +12,6 @@ addr,name,size,kind,confidence,source,notes
 08D74DDC,gScriptText,61D7B,text,high,notes.txt,"main script bank (encoding: docs/FINDINGS.md)"
 08DD6B96,gEventBytecode,,bytecode,medium,coverage,"event script bytecode (keyword VM, EUC-JP debug labels like ★★★ゲームスタート画面★★★)"
 08E8755C,gEventBytecodePtrs,,table,medium,"coverage+scan","pointer table into event bytecode (>=240 entries)"
-0824E6D4,gUnk_0824E6D4,12,table,high,src/fn/sub_08180CE0.c,Actor marker fragment frames: two facing groups of nine byte indices; legacy linker label retained
-0824E6E6,gUnk_0824E6E6,12,table,high,src/fn/sub_08180CE0.c,Actor marker fragment animations: two marker-kind groups of nine byte indices; legacy linker label retained
-0824E818,gUnk_0824E818,90,table,high,src/fn/sub_08181514.c,Actor marker fragment offsets: two facing groups of nine four-halfword records; legacy linker label retained
 086141BC,gUnk_086141BC,800,table,high,Random_InitValueTable and effect readers,Fixed ROM bank of 1024 unsigned effect samples indexed by gEffectRandomTableIndex
 086149C4,gUnk_086149C4,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gUnk_08614A84,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
@@ -134,3 +131,16 @@ addr,name,size,kind,confidence,source,notes
 0824E274,SourceFile_GolemcomC,34,table,high,golem_main.c,"""golemcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E2A8,SourceFile_DogcomC,70,table,high,dog.c,"""dogcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E318,SourceFile_AxcomC,38C,table,high,axe.c,"""axcom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState; more header names follow"
+0824E6A4,SceneCombatActor_BouncingParticleFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the loose bouncing particle (plus facing direction)
+0824E6B4,ActorMarker_FacingSpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the facing marker sprite (plus facing direction)
+0824E6C4,ActorOverlay_SpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: overlay sprite frame
+0824E6D4,ActorMarker_FragmentFrames,12,table,high,scene_combat_actor.c,Actor marker fragment frames: two facing groups of nine byte indices
+0824E6E6,ActorMarker_FragmentAnimations,12,table,high,scene_combat_actor.c,Actor marker fragment animations: two marker-kind groups of nine byte indices
+0824E6F8,ActorMarker_RingEffectOffsets,70,table,high,actor_marker.c,"Fourteen {x,y,z,pad} u16 offsets around the actor where ring effects are emitted"
+0824E768,ActorMarker_RingSparkVelocity,8,table,low,actor_marker.c,Three halfwords 0x20 plus padding: vector passed to SparkParticle_Spawn by the ring effects
+0824E770,ActorMarker_IndexedSparkVelocity,8,table,low,actor_marker.c,Three halfwords 0x32 plus padding: vector passed to SparkParticle_Spawn by the indexed effect
+0824E778,ActorMarker_IndexedEffectOffsets,A0,table,high,actor_marker.c,"Groups of ten {x,y,z,pad} u16 offsets for the indexed marker effect"
+0824E818,ActorMarker_FragmentOffsets,90,table,high,actor_marker.c,Actor marker fragment offsets: two facing groups of nine four-halfword records
+0824E8A8,Armor_KindPaletteScripts,50,table,high,actor_palette.c,u32 palette script argument per armor kind; zero means none
+0824E8F8,Armor_KindPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: first palette bank bound
+0824E90C,Armor_KindAccentPaletteBanks,14,table,high,actor_palette.c,Byte per armor kind: second palette bank bound
