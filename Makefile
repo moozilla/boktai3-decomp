@@ -19,6 +19,7 @@ SHA1    := 2651c5e6875ac60abff734510d152166d211c87c
 all: gen/code_sym.s gen/data.s
 	$(PY) tools/build.py
 	$(PY) tools/check_ram_literals.py
+	$(PY) tools/check_rom_literals.py
 
 # Modified ROM from edited sources (e.g. build/text/bank.tsv): no SHA-1 check
 mod: gen/code_sym.s gen/data.s
