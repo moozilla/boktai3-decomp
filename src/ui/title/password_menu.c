@@ -55,8 +55,8 @@ void PasswordMenu_UpdateKeyboardCursor(struct PasswordMenu *p)
     u8 rows[8];
     s16 col, row;
 
-    memcpy(columns, gUnk_0824FD2C, 8);
-    memcpy(rows, gUnk_0824FD34, 8);
+    memcpy(columns, PasswordMenu_KeyboardColumns, 8);
+    memcpy(rows, PasswordMenu_KeyboardRows, 8);
     p->widgets[1].sprite.flags &= ~1;
     p->widgets[5].sprite.flags |= 1;
     if (p->selection < 60) {
@@ -380,7 +380,7 @@ void PasswordMenu_RedrawSelection(struct PasswordMenu *p, s32 n)
     u8 tbl[4][2];
     s32 d, x, y;
     const u8 *text;
-    memcpy(tbl, gUnk_0824FD3C, 8);
+    memcpy(tbl, PasswordMenu_SelectionRects, 8);
     d = Div(n, 6);
     x = (n - d * 6) * 2 + tbl[d][0];
     y = tbl[d][1];
@@ -394,7 +394,7 @@ void PasswordMenu_UpdateEntryCursor(struct PasswordMenu *p)
 {
     u8 tbl[12];
     s32 i;
-    memcpy(tbl, gUnk_0824FD44, 12);
+    memcpy(tbl, PasswordMenu_EntryColumns, 12);
     i = p->position;
     if (i <= 11) {
         p->widgets[2].sprite.position.x = tbl[i];

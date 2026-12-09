@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 
 extern const u16 gEffectRandomSamples[];
-extern const struct ContactPosition gUnk_0824F29C, gUnk_0824F2A4;
+extern const struct ContactPosition Nidhoggr_DistanceEffectColliderBounds, Nidhoggr_DistanceEffectColliderOffset;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateDistanceLimitedEffect(void *);
@@ -57,8 +57,8 @@ void Nidhoggr_CreateDistanceLimitedEffect(struct NidhoggrEffectPool *pool,
     attack = boss->attackPower >> 3;
 
     collider = &effect->attackCollider;
-    collider->bounds = gUnk_0824F29C;
-    collider->offset = gUnk_0824F2A4;
+    collider->bounds = Nidhoggr_DistanceEffectColliderBounds;
+    collider->offset = Nidhoggr_DistanceEffectColliderOffset;
     ContactCollider_ClearFlags(collider, 4);
     Collider_SetAttackProperties(collider, attack, 0, 0x1000, 0x8000, 4);
     Collider_SetCallback(collider, 0, 0);

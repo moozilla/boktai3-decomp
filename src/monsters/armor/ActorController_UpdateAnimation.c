@@ -4,10 +4,8 @@
 #include "monsters/armor/scene_combat_actor.h"
 #include "engine/video/anim_sprite.h"
 
-#define gActorStateCallbacks gUnk_0824EF10
-
 extern u32 gPlayerSlotStatus[4];
-extern void *gUnk_0824EF10[];
+extern void *ActorController_ActionCallbacks[];
 
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
 {
@@ -16,7 +14,7 @@ void ActorController_UpdateAnimation(struct SceneCombatActor *p)
     if (!((gEngineFlags | gScenePauseFlags) & mask)) {
         u32 four = 4;
         if (!(gPlayerSlotStatus[0] & four))
-            Callback_InvokeActor(p, gUnk_0824EF10[p->action]);
+            Callback_InvokeActor(p, ActorController_ActionCallbacks[p->action]);
     }
     p->animationComplete = 0;
     anim = (void *)((u8 *)p + 0xB4);

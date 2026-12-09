@@ -3,7 +3,7 @@
 #include "lib/rfu/rfu_compat.h"
 
 int RfuManager_StartConnect(int, int, int, const u8 *);
-extern const u8 gUnk_0824DE60[];
+extern const u8 Wireless_ConnectGameIds[];
 
 int Wireless_StartChildSearch(WirelessController *p)
 {
@@ -14,7 +14,7 @@ int Wireless_StartChildSearch(WirelessController *p)
         for (i = 0; i <= 3; i++)
             rfu_setRecvBuffer(TYPE_NI, i, p->exchangeWork, 4);
     }
-    status = RfuManager_StartConnect(1, 0, 600, gUnk_0824DE60);
+    status = RfuManager_StartConnect(1, 0, 600, Wireless_ConnectGameIds);
     if (status) {
         WirelessController_SetOperation(p, WIRELESS_OP_WAIT_FOR_RESET);
         return -1;

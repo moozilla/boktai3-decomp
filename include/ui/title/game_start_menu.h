@@ -46,9 +46,9 @@ struct GameStartPos {
     u32 z;
 };
 void GameState_BackupActiveRegions(s32);
-extern const struct GameStartSeqs gUnk_0824FD50;
-extern const u8 gUnk_0824FD5C[];
-extern const u8 gUnk_0824FDBC[];
+extern const struct GameStartSeqs GameStart_SaveInfoSequences;
+extern const u8 GameStart_TitleTiles[];
+extern const u8 GameStart_SaveInfoMisc[];
 void *memcpy(void *, const void *, u32);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
 u8 *PlayerName_GetBuffer(void);

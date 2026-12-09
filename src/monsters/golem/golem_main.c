@@ -242,11 +242,11 @@ void Skeleton_TryTriggerAction(void *object)
     SceneActorRoute_CommitReachableDestination(actor);
 }
 
-extern const u8 gUnk_0824E274[];
+extern const u8 SourceFile_GolemcomC[];
 
 void Golem_ResetIdleControl(struct ChaseActor *actor)
 {
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gUnk_0824E274, 0x22F);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, SourceFile_GolemcomC, 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
     Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);

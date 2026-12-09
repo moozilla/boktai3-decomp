@@ -1,7 +1,7 @@
 #include "global.h"
 #include "objects/sliding_doors/scene_object_controller.h"
 
-extern u32 gSlidingDoorsPoseAPriorities[4][3];
+extern u32 gSlidingDoorsPoseAPriorities[][3];
 
 void SlidingDoors_UpdatePoseA(struct SceneObjSlot *slot)
 {

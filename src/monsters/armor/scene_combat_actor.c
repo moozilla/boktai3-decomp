@@ -134,7 +134,7 @@ void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *actor)
                          BouncingEffect_RemoveSprite);
     actor->looseParticles[1].bounced = 0;
     actor->looseParticles[1].floor = actor->position.values.floor;
-    frame = gUnk_0824E6A4[actor->kind];
+    frame = SceneCombatActor_BouncingParticleFrames[actor->kind];
     direction = ((actor->heading + 0x60) >> 6) & 3;
     switch (direction) {
         case 0:
@@ -165,7 +165,7 @@ void ActorMarker_InitFacingSprite(struct SceneCombatActor *actor)
                          BouncingEffect_RemoveSprite);
     actor->facingMarker.bounced = 0;
     actor->facingMarker.floor = actor->position.values.floor;
-    frame = gUnk_0824E6B4[actor->kind];
+    frame = ActorMarker_FacingSpriteFrames[actor->kind];
     direction = ((actor->heading + 0x60) >> 6) & 3;
     switch (direction) {
         case 0:
@@ -194,7 +194,7 @@ void ActorOverlay_InitSprite(struct SceneCombatActor *actor)
                          BouncingEffect_RemoveSprite);
     actor->looseParticles[0].bounced = 0;
     actor->looseParticles[0].floor = actor->position.values.floor;
-    sprite->frame = gUnk_0824E6C4[actor->kind];
+    sprite->frame = ActorOverlay_SpriteFrames[actor->kind];
 }
 
 static inline void SetParticleFrame(struct BouncingParticleSprite *sprite, u32 frame)
@@ -226,7 +226,7 @@ void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
     }
     /* Each direction selects one of the two nine-frame groups. */
     for (i = 0; i < 9; i++) {
-        u32 frame = gUnk_0824E6D4[i + side * 9];
+        u32 frame = ActorMarker_FragmentFrames[i + side * 9];
         u32 animation;
         switch (actor->kind) {
             case 0:
@@ -240,7 +240,7 @@ void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
             case 12:
             case 14:
             default:
-                animation = gUnk_0824E6E6[1][i];
+                animation = ActorMarker_FragmentAnimations[1][i];
                 break;
             case 3:
             case 5:
@@ -248,7 +248,7 @@ void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
             case 9:
             case 13:
             case 15:
-                animation = gUnk_0824E6E6[0][i];
+                animation = ActorMarker_FragmentAnimations[0][i];
                 break;
         }
         Sprite_Init(&actor->fragments[i].sprite, &actor->fragmentAnimations[animation], 0);

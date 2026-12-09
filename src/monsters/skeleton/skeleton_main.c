@@ -369,7 +369,7 @@ void Skeleton_UpdateActionCooldown(struct ChaseActor *actor)
 
 // confidence=low: restores the common Skeleton route and reaction state after snapshot recovery
 
-extern const u8 gUnk_0824E250[];
+extern const u8 SourceFile_SkeletoncomC[];
 
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
@@ -399,7 +399,7 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
     context->actionCooldown = 0;
     context->actionFlags = actor->base.saved.privateFlags;
     Memory_Clear(actor->group.destination, 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gUnk_0824E250, 0x120);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, SourceFile_SkeletoncomC, 0x120);
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
@@ -1602,7 +1602,7 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
 {
     struct Skeleton *context = Skeleton_SelectionContext(&actor->chase);
     struct SceneActorChaseGroup *group = &actor->chase.group;
-    SceneActorReaction_ResetResponseState(&group->saved, gUnk_0824E250, 0x4F5);
+    SceneActorReaction_ResetResponseState(&group->saved, SourceFile_SkeletoncomC, 0x4F5);
     Skeleton_CountDistanceSelection(context);
     if (actor->chase.base.tracking.distance < context->nearDistance) {
         if (!Skeleton_TryRetreatFromTarget(&actor->chase))

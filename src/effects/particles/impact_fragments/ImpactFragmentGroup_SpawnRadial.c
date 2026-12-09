@@ -1,7 +1,7 @@
 #include "effects/particles/fragment_group.h"
 #include "engine/math/scene_vec_polar.h"
 // confidence=low: allocates a fragment group with randomized direction and lifetime.
-extern u16 gUnk_08604C42[], gUnk_08604C30[];
+extern u16 ImpactFragment_ResourcesByType[], ImpactFragment_FramesByType[];
 s32 Mod(s32, s32);
 static inline s32 Random(const u16 *table, u32 *rng)
 {
@@ -52,7 +52,7 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
             s32 loaded;
             group->type = type;
             group->count = count;
-            loaded = AnimData_Load(animData, gUnk_08604C42[group->type]);
+            loaded = AnimData_Load(animData, ImpactFragment_ResourcesByType[group->type]);
             animation = animData;
             if (!loaded)
                 return -1;
@@ -105,7 +105,7 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
                     sprite->position.x += SceneVec_TruncateComponent(velocity->x * radius);
                     sprite->position.z += SceneVec_TruncateComponent(velocity->z * radius);
                     Sprite_Init(sprite, animation, 0x200);
-                    sprite->frame = gUnk_08604C30[group->type];
+                    sprite->frame = ImpactFragment_FramesByType[group->type];
                     if (RandomByte(table, seed) <= 128)
                         sprite->flags |= 4;
                     else

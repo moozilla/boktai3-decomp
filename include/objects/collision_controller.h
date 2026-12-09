@@ -57,7 +57,7 @@ struct CollisionOther {
 
 /* 0x0200003C */
 extern struct CollisionManager *gCollisionManager;
-extern void *gUnk_08604A00[2][3];
+extern void *StrikeTrap_StateCallbacks[2][3];
 
 void StrikeTrap_ClearGlobal(void);
 struct CollisionSlot *StrikeTrap_FindFreeSlot(struct CollisionManager *);

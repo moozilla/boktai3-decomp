@@ -105,14 +105,14 @@ void ActorMarker_EmitRingEffects(struct SceneCombatActor *actor)
             break;
     }
     i = 0;
-    offsetTable = gUnk_0824E6F8;
+    offsetTable = ActorMarker_RingEffectOffsets;
     actorPosition = actor->position.components;
     for (; i < 7; i++) {
         const u16 *offset = (const u16 *)((row * 7 + i) * sizeof(*offsetTable) + (u32)offsetTable);
         position.x = actorPosition[0] + offset[0];
         position.y = actor->position.components[1] + offset[1];
         position.z = actor->position.components[2] + offset[2];
-        SparkParticle_Spawn(&position, 1, gUnk_0824E768, actor->heading + 0x80, 3, 8, 2, 2);
+        SparkParticle_Spawn(&position, 1, ActorMarker_RingSparkVelocity, actor->heading + 0x80, 3, 8, 2, 2);
     }
 }
 
@@ -134,13 +134,13 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     }
     actorPosition = actor->position.components;
     {
-        u32 table = (u32)gUnk_0824E778;
+        u32 table = (u32)ActorMarker_IndexedEffectOffsets;
         offset = (const u16 *)(((index * 8) + (row * 80)) + table);
     }
     position.x = actorPosition[0] + offset[0];
     position.y = actor->position.components[1] + offset[1];
     position.z = actor->position.components[2] + offset[2];
-    SparkParticle_Spawn(&position, 1, gUnk_0824E770, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
+    SparkParticle_Spawn(&position, 1, ActorMarker_IndexedSparkVelocity, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
                         8, 2, 2);
 }
 
@@ -197,7 +197,7 @@ void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
     posY = &actor->position.components[1];
     posZ = &actor->position.components[2];
     posX = &actor->position.components[0];
-    table = gUnk_0824E818;
+    table = ActorMarker_FragmentOffsets;
     randomTable = gRandomTable;
     randomIndex = &gRandomIndex;
     rowStart = table + (row8 + row);
@@ -206,23 +206,23 @@ void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
         struct BouncingSceneParticle *fragment = &actor->fragments[index];
         fragment->bounced = 0;
         fragment->sprite.position.components[0] =
-            *posX + gUnk_0824E818[(rowStart + index) - table].x;
+            *posX + ActorMarker_FragmentOffsets[(rowStart + index) - table].x;
         fragment->sprite.position.components[1] =
-            *posY + gUnk_0824E818[(rowStart + index) - table].y;
+            *posY + ActorMarker_FragmentOffsets[(rowStart + index) - table].y;
         fragment->sprite.position.components[2] =
-            *posZ + gUnk_0824E818[(rowStart + index) - table].z;
+            *posZ + ActorMarker_FragmentOffsets[(rowStart + index) - table].z;
         if (fast) {
             fragment->velocity.signedComponents[0] =
-                gUnk_0824E818[(rowStart + index) - table].x >> 3;
+                ActorMarker_FragmentOffsets[(rowStart + index) - table].x >> 3;
             fragment->velocity.signedComponents[1] = NextFragmentLift(randomTable, randomIndex);
             fragment->velocity.signedComponents[2] =
-                gUnk_0824E818[(rowStart + index) - table].z >> 3;
+                ActorMarker_FragmentOffsets[(rowStart + index) - table].z >> 3;
         } else {
             fragment->velocity.signedComponents[0] =
-                gUnk_0824E818[(rowStart + index) - table].x >> 5;
+                ActorMarker_FragmentOffsets[(rowStart + index) - table].x >> 5;
             fragment->velocity.signedComponents[1] = NextFragmentLift(randomTable, randomIndex);
             fragment->velocity.signedComponents[2] =
-                gUnk_0824E818[(rowStart + index) - table].z >> 5;
+                ActorMarker_FragmentOffsets[(rowStart + index) - table].z >> 5;
         }
     }
     Sound_PlaySongChecked(0xc4);

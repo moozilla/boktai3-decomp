@@ -32,9 +32,9 @@ void ScaledShadow_Disable(void *);
 
 extern const u16 gEffectRandomSamples[];
 
-extern const struct ContactPosition gUnk_0824F2D4, gUnk_0824F2CC;
+extern const struct ContactPosition Nidhoggr_OwnedSeekingAttackColliderBounds, Nidhoggr_OwnedSeekingBodyColliderBounds;
 
-extern struct ContactPosition gUnk_0824F2DC;
+extern struct ContactPosition Nidhoggr_OwnedSeekingColliderOffset;
 
 static inline s32 RandomValue(void)
 {
@@ -195,16 +195,16 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     position->z = anchor->z + offset->z;
     effect->owner = owner;
     attack = &effect->attackCollider;
-    attack->bounds = gUnk_0824F2D4;
-    attack->offset = gUnk_0824F2DC;
+    attack->bounds = Nidhoggr_OwnedSeekingAttackColliderBounds;
+    attack->offset = Nidhoggr_OwnedSeekingColliderOffset;
     attackFlag = 4;
 
     attack->flags |= 4;
     Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
     Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
     body = &effect->bodyCollider;
-    body->bounds = gUnk_0824F2CC;
-    body->offset = gUnk_0824F2DC;
+    body->bounds = Nidhoggr_OwnedSeekingBodyColliderBounds;
+    body->offset = Nidhoggr_OwnedSeekingColliderOffset;
     body->flags &= ~attackFlag;
     bodyFlags = 0x1008;
 

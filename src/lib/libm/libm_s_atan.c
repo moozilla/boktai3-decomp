@@ -8,15 +8,9 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-extern const double gUnk_08602D98[];
-#define atanhi gUnk_08602D98
-
-extern const double gUnk_08602DB8[];
-#define atanlo gUnk_08602DB8
-
-extern const double gUnk_08602DD8[];
-#define aT gUnk_08602DD8
-
+extern const double atanhi[];
+extern const double atanlo[];
+extern const double aT[];
  #define one (1.0)
 #define huge (1.0e300)
 

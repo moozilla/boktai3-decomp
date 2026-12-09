@@ -167,7 +167,7 @@ void TimeResult_SetElapsedDigits(struct ChallengeTimeResult *result)
     s32 seconds;
     s32 i;
 
-    memcpy(positions, gUnk_0824FA00, sizeof(positions));
+    memcpy(positions, TimeResult_DigitPositions, sizeof(positions));
     hours = Div(result->elapsedFrames, 216000);
     minutes = Div(result->elapsedFrames, 3600) - hours * 60;
     seconds = Div(result->elapsedFrames, 60) - hours * 3600 - minutes * 60;

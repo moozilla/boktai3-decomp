@@ -1,4 +1,3 @@
-#define gStorageCategoryKeyframes gUnk_0824F928
 #include "global.h"
 #include "ui/widgets/scene_input.h"
 
@@ -28,7 +27,7 @@ struct StorageMenu {
 struct StorageCategoryKeyframes {
     u16 entries[3][2];
 };
-extern const struct StorageCategoryKeyframes gStorageCategoryKeyframes;
+extern const struct StorageCategoryKeyframes Storage_CategoryKeyframes;
 s32 Storage_TickCategorySelection(struct StorageMenu *);
 void Storage_RefreshCategoryWidgets(struct StorageMenu *);
 void Storage_InitSlotMapping(struct StorageMenu *, s32);
@@ -58,7 +57,7 @@ void Storage_UpdateBrowse(struct StorageMenu *p)
             category = p->categories[p->categorySelection];
             Anim_LoadKeyframe(p->categoryAnimation, p->animationData, category + 0xD3, 0);
             category = p->categories[p->categorySelection];
-            keyframes = gStorageCategoryKeyframes;
+            keyframes = Storage_CategoryKeyframes;
             if ((u32)category <= 5)
                 Anim_LoadKeyframe(p->groupAnimation, p->animationData,
                                   keyframes.entries[category >> 1][0], 0);
