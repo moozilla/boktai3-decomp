@@ -269,3 +269,25 @@ addr,name,size,kind,confidence,source,notes
 0824F56C,Nidhoggr_SecondRangesPart0Bounds,8,table,low,large_scene_animation_controller.c,Collider 0 bounds restored by Nidhoggr_RestoreSecondPartRanges
 0824F574,Nidhoggr_SecondRangesPart1Offset,8,table,low,large_scene_animation_controller.c,Collider 1 offset restored by Nidhoggr_RestoreSecondPartRanges
 0824F57C,Nidhoggr_SecondRangesPart1Bounds,8,table,low,large_scene_animation_controller.c,Collider 1 bounds restored by Nidhoggr_RestoreSecondPartRanges
+0824F584,Nidhoggr_PartAnimationDelays,4,table,low,large_scene_animation_controller.c,"Four bytes indexed by a part animation selector, copied into flags[5]/flags[6]"
+0824F588,Nidhoggr_DamageFlashAlphas,10,table,high,large_scene_animation_controller.c,Sixteen blend alpha values indexed by the damage flash countdown
+0824F598,Nidhoggr_BasePosition,8,table,high,large_scene_animation_controller.c,Base position vector restored by the effect attack and used for player depth tracking
+0824F5A0,Nidhoggr_EffectAttackOffset,8,table,high,large_scene_animation_controller.c,Offset passed to Nidhoggr_CreateDistanceLimitedEffect by the effect attack
+0824F5A8,Nidhoggr_EffectAttackPositionA,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (first choice)
+0824F5B0,Nidhoggr_EffectAttackPositionB,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (second choice)
+0824F5B8,Nidhoggr_EffectAttackPositionC,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (third choice)
+0824F5C0,Nidhoggr_BehaviorCallbacks,,table,high,large_scene_animation_controller.c,Thumb callbacks indexed by the Nidhoggr behavior mode (offset 0x7249)
+0824F60C,ShadowActor_ActionVectors,18,table,high,scene_effect.c,Three action vectors of the shadow actor
+0824F624,ShadowActor_MirroredActionVectors,18,table,high,scene_effect.c,Three mirrored action vectors of the shadow actor
+0824F63C,SceneEffect_RecoilOffset1,8,table,high,scene_effect.c,Collider offset in recoil states 5 and 6
+0824F644,SceneEffect_RecoilOffset2,8,table,high,scene_effect.c,Collider offset in recoil state 7
+0824F64C,SceneEffect_RecoilOffset3,8,table,high,scene_effect.c,Collider offset in recoil state 15 (also used by the arrival)
+0824F654,SceneEffect_RecoilOffset4,8,table,high,scene_effect.c,Collider offset in recoil state 16 (also used by the arrival)
+0824F65C,SceneEffect_RecoilOffset1Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil states 5 and 6
+0824F664,SceneEffect_RecoilOffset2Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 7
+0824F66C,SceneEffect_RecoilOffset3Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 15
+0824F674,SceneEffect_RecoilOffset4Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 16
+0824F67C,SceneEffect_StateCallbacks,,table,high,scene_effect.c,Thumb callbacks indexed by the scene effect actor state
+0824F6A0,SceneEffect_ZeroVector,8,table,high,scene_effect.c,Zero vector used as collider bounds and offset at init
+0824F6A8,SceneEffect_NormalColliderBounds,8,table,high,scene_effect.c,"Collider bounds {64,32,64} of the normal scene effect"
+0824F6B0,SceneEffect_SpecialColliderBounds,8,table,high,scene_effect.c,"Collider bounds {64,128,64} of the special scene effect"

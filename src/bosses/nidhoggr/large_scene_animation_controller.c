@@ -1786,14 +1786,14 @@ void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update, drives a death-flash effect while
- * t->flags[1] (0x724D) counts down (Blend_SetAlpha from a fade table gUnk_0824F588, toggling
+ * t->flags[1] (0x724D) counts down (Blend_SetAlpha from a fade table Nidhoggr_DamageFlashAlphas, toggling
  * bg blend bits in gDispCntShadow, and refreshing t->timedCollider at 0x5DFC), otherwise
  * sets bits in t->flags[2] (0x724E). Calls Nidhoggr_RestoreFirstPartRanges and
  * Nidhoggr_RestoreSecondPartRanges for part completion further down.
  * 564 bytes; not attempted byte-for-byte this pass. confidence=low. */
 
-extern const u8 gUnk_0824F584[];
-extern const u8 gUnk_0824F588[];
+extern const u8 Nidhoggr_PartAnimationDelays[];
+extern const u8 Nidhoggr_DamageFlashAlphas[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
 {
@@ -1803,7 +1803,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         s32 n = 0x1e - t->flags[1];
         if (n <= 0xf) {
             Or16(0x200, &gDispCntShadow);
-            Blend_SetAlpha(1, 0x10, gUnk_0824F588[n]);
+            Blend_SetAlpha(1, 0x10, Nidhoggr_DamageFlashAlphas[n]);
             Collider_Refresh(&t->timedCollider);
         } else {
             t->flags[2] |= 0x10;
@@ -1851,7 +1851,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
                     Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[0].x);
-                    t->flags[5] = gUnk_0824F584[t->flags[3]];
+                    t->flags[5] = Nidhoggr_PartAnimationDelays[t->flags[3]];
                 }
                 break;
             case 4:
@@ -1879,7 +1879,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
                     Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[1].x);
-                    t->flags[6] = gUnk_0824F584[t->flags[4]];
+                    t->flags[6] = Nidhoggr_PartAnimationDelays[t->flags[4]];
                 }
                 break;
             case 4:
@@ -1976,11 +1976,11 @@ void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
     t->pos.z = (z >> 8) + t->basePos.z;
 }
 
-extern const struct SceneVec gUnk_0824F598, gUnk_0824F5A8, gUnk_0824F5B0, gUnk_0824F5B8;
+extern const struct SceneVec Nidhoggr_BasePosition, Nidhoggr_EffectAttackPositionA, Nidhoggr_EffectAttackPositionB, Nidhoggr_EffectAttackPositionC;
 
 void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
-    s32 d = gGameState->positionZ - (t->basePos.z - gUnk_0824F598.z);
+    s32 d = gGameState->positionZ - (t->basePos.z - Nidhoggr_BasePosition.z);
     s32 target;
     if (d > 0x200)
         target = 40;
@@ -2760,7 +2760,7 @@ void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
     }
 }
 
-extern const u8 gUnk_0824F5A0[];
+extern const u8 Nidhoggr_EffectAttackOffset[];
 
 void Nidhoggr_CreateDistanceLimitedEffect(void *, void *, const void *, void *);
 
@@ -2787,7 +2787,7 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 2:
             Nidhoggr_SetBackgroundMode(t, 1);
-            t->basePos = gUnk_0824F598;
+            t->basePos = Nidhoggr_BasePosition;
             t->basePos.z += gGameState->positionZ;
             t->speed = 0;
             t->pos = t->basePos;
@@ -2817,7 +2817,7 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 5:
             if (!(t->timer & 1))
-                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gUnk_0824F5A0, t);
+                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, Nidhoggr_EffectAttackOffset, t);
             Nidhoggr_TrackPlayerDepth(t);
             Nidhoggr_UpdateWideSway(t);
             if (t->timer > 0x78) {
@@ -2839,15 +2839,15 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             Nidhoggr_SetBackgroundMode(t, 0);
             switch (t->mode) {
                 case 8:
-                    t->pos = gUnk_0824F5A8;
+                    t->pos = Nidhoggr_EffectAttackPositionA;
                     Nidhoggr_SetBehavior(t, 2);
                     break;
                 case 9:
-                    t->pos = gUnk_0824F5B0;
+                    t->pos = Nidhoggr_EffectAttackPositionB;
                     Nidhoggr_SetBehavior(t, 4);
                     break;
                 case 10:
-                    t->pos = gUnk_0824F5B8;
+                    t->pos = Nidhoggr_EffectAttackPositionC;
                     Nidhoggr_SetBehavior(t, 0xb);
                     break;
             }
@@ -3114,13 +3114,13 @@ void Nidhoggr_UpdateArrival(struct Nidhoggr *t)
     }
 }
 
-extern const u32 gUnk_0824F5C0[];
+extern const u32 Nidhoggr_BehaviorCallbacks[];
 
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *);
 
 void Nidhoggr_UpdateState(struct Nidhoggr *p)
 {
-    Callback_InvokeActor(p, gUnk_0824F5C0[p->mode]);
+    Callback_InvokeActor(p, Nidhoggr_BehaviorCallbacks[p->mode]);
     Nidhoggr_UpdatePartSequences(p);
 }
 
