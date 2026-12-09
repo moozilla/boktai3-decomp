@@ -213,7 +213,15 @@ export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, mo
   const budget = options.frames ?? 2400, start = p.frame, scene = p.scene;
   for (;;) {
     const left = budget - (p.frame - start);
-    if (!foes(p).length || !p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
+    if (!p.metrics || left <= 0) return yield* move(box, { ...options, frames: Math.max(left, 1) });
+    // Nothing to guard against yet: walk one chunk unguarded and look again
+    // (3452's trap shots start about 50 frames after Django's arrival).
+    if (!foes(p).length && !p.observe().hazards?.length) {
+      let n = 0;
+      const r = yield* move(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
+      if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
+      continue;
+    }
     p.checkpoint('walk-guard');
     const before = roomDamage(p);
     // The trial stops at the door: a trial that crosses a transition would
@@ -224,11 +232,36 @@ export function* guardedNavigate(p, box, options, { horizon = 60, chunk = 12, mo
     yield* move(box, { ...options, frames: span, stopIf: () => p.scene !== scene || !p.position || p.frame - t0 >= span });
     const hurt = roomDamage(p) - before;
     p.rewind('walk-guard');
-    if (hurt > 0) return { reached: false, reason: 'danger' };
+    if (hurt > 0) {
+      // A hit with no enemy near (a trap shooter's lane: a shot every 61
+      // frames in 3452) is a matter of timing: trial standing `d` frames
+      // first, then the same walk, and take the first delay that costs
+      // nothing. With an enemy near, stop for the fight as before.
+      const wait = close(p, 400).length ? null : yield* safeDelay(p, box, options, move, span, scene);
+      if (wait === null) return { reached: false, reason: 'danger' };
+      yield* p.wait(wait);
+    }
     let n = 0;
     const r = yield* move(box, { ...options, frames: left, stopIf: () => options.stopIf?.() || ++n > chunk });
     if (r.reached || p.scene !== scene || r.reason !== 'stopped' || options.stopIf?.()) return r;
   }
+}
+
+// The shortest stand (8..64 frames) after which `span` frames of the walk
+// take no damage, by trial and rewind; null when none does.
+function* safeDelay(p, box, options, move, span, scene) {
+  for (let d = 8; d <= 64; d += 8) {
+    p.checkpoint('walk-delay');
+    const before = roomDamage(p);
+    yield* p.wait(d);
+    const t0 = p.frame;
+    if (roomDamage(p) === before && p.scene === scene)
+      yield* move(box, { ...options, frames: span, stopIf: () => p.scene !== scene || !p.position || p.frame - t0 >= span });
+    const hurt = roomDamage(p) - before;
+    p.rewind('walk-delay');
+    if (!hurt) return d;
+  }
+  return null;
 }
 
 // Items the stage places now (conditions hold) that are not in the bags yet.
@@ -780,9 +813,12 @@ export function* advance(p, { goal, rooms = 400, log = () => {}, fightFrames = 2
       room--;
       continue;
     }
-    if (!r.reached && p.scene === scene && foes(p).length && !failed.has(`${scene}:clear`)) {
+    if (!r.reached && p.scene === scene && r.reason !== 'no path' && foes(p).length && !failed.has(`${scene}:clear`)) {
       // A door that stays shut while the room has enemies (a trap room):
-      // clear the room, then try the doors again.
+      // clear the room, then try the doors again. Not for 'no path': the
+      // walk's planner does not count enemies as walls, so clearing cannot
+      // open a path (3457's CD25 from entrance 7: 4,800 frames on a bat
+      // out of reach).
       failed.add(`${scene}:clear`);
       const ok = yield* clearRoom(p, { frames: 2 * fightFrames, horizon });
       log({ doorShut: door.box, cleared: ok, left: foes(p).length, life: p.life });

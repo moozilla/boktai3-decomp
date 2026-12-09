@@ -146,8 +146,29 @@ function simplify(path) {
 // bridges are safe. Returns { reached, reason }.
 const KEY8 = { '0,-1': 'up+right', '1,0': 'down+right', '0,1': 'down+left', '-1,0': 'up+left',
   '1,1': 'down', '-1,-1': 'up', '1,-1': 'right', '-1,1': 'left' };
+// A lane cell's walking point: LANE_SIDE units off the shots' line, on the
+// side Django is on (he crosses the line only where the path turns across it).
+// 3452's shots (8 x 32 x 8, a shot every 61 frames per lane) hit Django 51
+// units off the line; walking the middle of a lane cell against them meets
+// one every 40 frames.
+const LANE_SIDE = 80;
+function laneAim(lanes) {
+  return (cx, cz) => {
+    const p = $.gPlayers[0], key = `${cx},${cz}`;
+    let x = cx * CELL + 128, z = cz * CELL + 128;
+    for (const l of lanes) {
+      if (!l.cells.has(key)) continue;
+      if (l.axis === 'x' && (l.at >> 8) === cx) x = l.at + (p.position.x < l.at ? -LANE_SIDE : LANE_SIDE);
+      if (l.axis === 'z' && (l.at >> 8) === cz) z = l.at + (p.position.z < l.at ? -LANE_SIDE : LANE_SIDE);
+    }
+    return [x, z];
+  };
+}
+
 exports.stepTo = function* (cx, cz, opts = {}) {
-  const p = $.gPlayers[0], tx = cx * CELL + 128, tz = cz * CELL + 128, scene = exports.where().scene;
+  const p = $.gPlayers[0], scene = exports.where().scene;
+  // opts.aim: a point in the cell other than its middle (laneAim)
+  const [tx, tz] = opts.aim?.(cx, cz) ?? [cx * CELL + 128, cz * CELL + 128];
   // with opts.stopIf, one frame at a time so the caller's stop lands within a frame
   const stride = opts.stopIf ? 1 : 2;
   let best = Infinity, since = 0;
@@ -158,7 +179,10 @@ exports.stepTo = function* (cx, cz, opts = {}) {
     if (exports.where().scene !== scene) return { reached: false, reason: 'scene changed' };
     if (dist < best - 2) { best = dist; since = 0; } else if ((since += stride) > (opts.patience ?? 60)) return { reached: false, reason: `blocked ${best} away`, x: p.position.x, z: p.position.z };
     // move on each axis whose offset is big enough; small offsets are left alone
-    const sx = Math.abs(dx) > 24 ? Math.sign(dx) : 0, sz = Math.abs(dz) > 24 ? Math.sign(dz) : 0;
+    // (an aimed point off the middle needs the small offsets: a lane cell
+    // between walls leaves Django about 96 units either side of the line)
+    const slack = opts.aim ? 8 : 24;
+    const sx = Math.abs(dx) > slack ? Math.sign(dx) : 0, sz = Math.abs(dz) > slack ? Math.sign(dz) : 0;
     const key = KEY8[`${sx},${sz}`];
     if (!key) return { reached: true, x: p.position.x, z: p.position.z };
     yield g.press(key, stride);
@@ -380,6 +404,11 @@ exports.navigate = function* (target, opts = {}) {
     }
     // Pollen flowers and popbuds fire when the player comes in range: costly cells.
     for (const k of exports.proximityEmitterCells?.() ?? []) danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    // Trap shooters' lanes: cross them, do not walk along them (floor-traps.js);
+    // where the path must follow one, walk its cells beside the line.
+    const lanes = exports.projectileLanes?.() ?? [];
+    for (const lane of lanes) for (const k of lane.cells) danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    if (lanes.length) opts = { ...opts, aim: laneAim(lanes) };
     if (opts.avoidEnemies) {
       for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
       for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);
