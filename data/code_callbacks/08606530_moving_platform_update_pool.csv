@@ -1,6 +1,0 @@
-index,callback,name
-0,08108969,AnimatedTile_OnStateComplete
-1,0810874D,AnimatedTile_UpdateIdleState
-2,08108751,AnimatedTile_TickAlternateAnimation
-3,0810889D,AnimatedTilePool_UpdateDelay
-4,081088DD,AnimatedTile_TickFadeOut

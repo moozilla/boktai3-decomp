@@ -157,14 +157,17 @@ void AnimatedTile_OnStateComplete(void)
 {
 }
 
-extern void *gAnimatedTileStateHandlers[];
+static void *sAnimatedTileStateHandlers[] = {
+    AnimatedTile_OnStateComplete, AnimatedTile_UpdateIdleState, AnimatedTile_TickAlternateAnimation,
+    AnimatedTilePool_UpdateDelay, AnimatedTile_TickFadeOut,
+};
 
 s32 sub_08249240(void *, void *, void *);
 
 static inline void AnimatedTile_DispatchOccupied(struct AnimatedTileManager *manager,
                                                  struct AnimatedTile *tile)
 {
-    sub_08249240(manager, tile, gAnimatedTileStateHandlers[tile->state]);
+    sub_08249240(manager, tile, sAnimatedTileStateHandlers[tile->state]);
 }
 
 s32 CallbackSlots_DispatchActive(struct AnimatedTileManager *manager)
