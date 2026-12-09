@@ -3,12 +3,13 @@
 start,end,what,tool,level
 0824DAFC,0824DFA4,C .rodata,c,exact
 0824E0D8,0824E0E4,C .rodata,c,exact
+0824E114,0824E11C,C .rodata,c,exact
+0824E128,0824E134,C .rodata,c,exact
 0824E20C,0824E23C,C .rodata,c,exact
 0824E274,0824E280,C .rodata,c,exact
 0824E2A8,0824E2B4,C .rodata,c,exact
 0824E6A4,0824F124,C .rodata,c,exact
-0824F150,0824F74C,C .rodata,c,exact
-0824F754,0824F9A1,C .rodata,c,exact
+0824F150,0824F9A1,C .rodata,c,exact
 0824F9C8,0824FBF8,C .rodata,c,exact
 0824FC1C,0824FC80,C .rodata,c,exact
 0824FCA4,082502B4,C .rodata,c,exact
