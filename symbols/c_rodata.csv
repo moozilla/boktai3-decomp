@@ -181,3 +181,4 @@ start,end,unit
 0824E6A4,0824E6F8,src/monsters/armor/scene_combat_actor.c
 0824E8A8,0824E8F8,src/monsters/armor/actor_palette.c
 0824EE40,0824EE50,src/monsters/armor/Armor_UpdateDefeatSequence.c
+0824EF00,0824EF10,src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c
