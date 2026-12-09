@@ -109,3 +109,16 @@ addr,name,size,kind,confidence,source,notes
 0824DEB8,SceneHud_MeterStartByCount,8,table,high,SceneInputPanel_SetMeterGlyph.c,"Eight bytes: first highlighted cell of the centered meter, indexed by count-1"
 0824DEC0,SceneHud_MeterFilledTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for a filled centered-meter cell
 0824DED0,SceneHud_MeterEmptyTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for an empty centered-meter cell
+0824DEE0,SceneInputPanel_HeadingAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 heading animation ids indexed by panel mode
+0824DEEA,SceneInputPanel_IndicatorAnimations,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 indicator animation ids indexed by panel mode
+0824DEF4,SceneInputPanel_ModeAnimations,C,table,high,SceneInputPanel_InitWidgets.c,Five u16 mode-label animation ids indexed by panel mode
+0824DF00,SceneInputPanel_GraphicsResources,14,table,high,SceneInputPanel_InitWidgets.c,Five u32 graphics resource ids indexed by panel mode
+0824DF14,SceneInputPanel_PaletteBanks,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 palette banks indexed by panel mode
+0824DF1E,SceneInputPanel_Sequences,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 sequence ids indexed by panel mode
+0824DF28,SceneInputPanel_MeterGlyphs,10,table,high,SceneInputPanel_SetMeterGlyph.c,Eight u16 glyph ids indexed by meter value
+0824DF38,Shop_ModeMenuModes,4,table,high,Shop_TickModeMenu.c,Four panel modes in shop mode-menu order
+0824DF3C,Shop_EquipmentCatalogKinds,8,table,high,Shop_BuildUnlockedEquipmentCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (equipment catalog)"
+0824DF6C,Shop_ItemCatalogKinds,10,table,high,Shop_BuildUnlockedItemCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (unlocked item catalog)"
+0824DF7C,Shop_ConsumableCatalogKinds,10,table,high,Shop_BuildConsumableCatalog.c,"Signed item kinds, eight per page, -1 for an empty slot (consumable catalog)"
+0824DF8C,RoamingObject_StateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per roaming object state
+0824DF98,RoamingObjectB_StateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per second roaming object variant state
