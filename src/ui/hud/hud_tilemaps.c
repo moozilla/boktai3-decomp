@@ -44,6 +44,9 @@ void SceneHud_DrawDecimal(s32 value, s32 divisor, u32 x, u32 y, s32 style)
 {
     DrawDecimalDigits(SceneHud_GetMapCell(0, x, y), value, divisor, style);
 }
+
+/* The first highlighted cell of the centered meter, by count - 1. */
+const u8 gSceneHudMeterStartByCount[] = {4, 3, 3, 2, 2, 1, 1, 0};
 const u16 gSceneHudMeterFilledTiles[] = {0xF0C3, 0xF0C3, 0xF0C3, 0xF0C3,
                                          0xF0C3, 0xF0C3, 0xF0C3, 0xF0C5};
 const u16 gSceneHudMeterEmptyTiles[] = {0xF0C7, 0xF0C7, 0xF0C7, 0xF0C7,

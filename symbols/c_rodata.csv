@@ -167,7 +167,7 @@ start,end,unit
 08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c
 0824DB7A,0824DB8A,src/minigames/result_game/ResultGame_TrackTarget.c
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
-0824DEC0,0824DEE0,src/ui/hud/hud_tilemaps.c
+0824DEB8,0824DEE0,src/ui/hud/hud_tilemaps.c
 0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
 0824E20C,0824E218,src/monsters/vorn/vorn.c
 0824E274,0824E2A8,src/monsters/golem/golem_main.c
@@ -431,3 +431,4 @@ start,end,unit
 086108B0,086108C8,src/scene/actor/placement/scene_actor_base_commands.c
 08614D6C,08614DCC,src/script/script_archive_directory.c
 0824DE60,0824DE64,src/link/wireless/connection/wireless_search.c
+0824DEAC,0824DEB8,src/objects/pile_driver/pile_driver_rig_sprites.c
