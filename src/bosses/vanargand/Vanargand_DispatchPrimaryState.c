@@ -1,10 +1,31 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-static u32 sVanargandPrimaryStateHandlers[] = {0x81A7761, 0x81A7455, 0x81A74A5, 0x81A74F5,
-                                               0x81A75C5, 0x81A7615, 0x81A7575, 0x81A770D,
-                                               0x81A7665, 0x81A76C9, 0x81A77B1};
-void Callback_InvokeActor(void *, u32);
+void Vanargand_UpdateIdleTransition(struct VanargandPairAttack *panel);
+void Vanargand_UpdateMode26(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode27(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode2(struct VanargandPairAttack *boss);
+void Vanargand_UpdateMode16(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode13(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode28(struct VanargandPairAttack *p);
+void VanargandPair_UpdateTimedExit(struct VanargandPairAttack *panel);
+void VanargandPair_RunSelectionScript(struct VanargandPairAttack *boss);
+void Vanargand_BeginExitTransition(struct VanargandPairAttack *panel);
+void Vanargand_UpdateActiveExitTransition(struct VanargandPairAttack *panel);
+static void *sVanargandPrimaryStateHandlers[] = {
+    Vanargand_UpdateIdleTransition,
+    Vanargand_UpdateMode26,
+    Vanargand_UpdateMode27,
+    Vanargand_UpdateMode2,
+    Vanargand_UpdateMode16,
+    Vanargand_UpdateMode13,
+    Vanargand_UpdateMode28,
+    VanargandPair_UpdateTimedExit,
+    VanargandPair_RunSelectionScript,
+    Vanargand_BeginExitTransition,
+    Vanargand_UpdateActiveExitTransition,
+};
+s32 Callback_InvokeActor(void *, void *);
 
 void Vanargand_DispatchPrimaryState(struct VanargandPairAttack *boss)
 {
