@@ -900,13 +900,11 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                 context->sparkStep = 0;
                 break;
         }
-        position.x =
-            (Scale_UpdateDefeat(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
-            (Scale_UpdateDefeat(offset.z * gSineTable[drawable->attribute])) + position.x;
-        position.z =
-            (Scale_UpdateDefeat(-(offset.x * gSineTable[drawable->attribute]))) +
-            (Scale_UpdateDefeat(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
-            position.z;
+        position.x = (Scale_UpdateDefeat(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+                     (Scale_UpdateDefeat(offset.z * gSineTable[drawable->attribute])) + position.x;
+        position.z = (Scale_UpdateDefeat(-(offset.x * gSineTable[drawable->attribute]))) +
+                     (Scale_UpdateDefeat(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
+                     position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
@@ -2353,9 +2351,9 @@ void Axe_UpdateScreenShake(struct ChaseActor *actor)
     }
 }
 
-extern const s16 gAxeReverseFlickerPeriods[];
+static const s16 sAxeReverseFlickerPeriods[] = {12, 8, 4, 0};
 
-extern const s16 gAxeFlickerPeriods[];
+static const s16 sAxeFlickerPeriods[] = {4, 8, 12, 0};
 
 u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high)
 {
@@ -2365,7 +2363,7 @@ u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gAxeReverseFlickerPeriods[index]) == 0) {
+    if (Mod(timer, sAxeReverseFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -2386,7 +2384,7 @@ u8 ActorPhase_UpdateFlicker(u32 *flags, s32 timer, s32 low, s32 high)
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gAxeFlickerPeriods[index]) == 0) {
+    if (Mod(timer, sAxeFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -2584,16 +2582,14 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                 offset.z = 60;
                 break;
         }
-        position.x =
-            (Scale_UpdateTrailColliders(offset.x *
-                                        gSineTable[(entry->sprite.attribute + 64) & 255])) +
-            (Scale_UpdateTrailColliders(offset.z * gSineTable[entry->sprite.attribute])) +
-            position.x;
-        position.z =
-            Scale_UpdateTrailColliders(-(offset.x * gSineTable[entry->sprite.attribute])) +
-            Scale_UpdateTrailColliders(offset.z *
-                                       gSineTable[(entry->sprite.attribute + 64) & 255]) +
-            position.z;
+        position.x = (Scale_UpdateTrailColliders(
+                         offset.x * gSineTable[(entry->sprite.attribute + 64) & 255])) +
+                     (Scale_UpdateTrailColliders(offset.z * gSineTable[entry->sprite.attribute])) +
+                     position.x;
+        position.z = Scale_UpdateTrailColliders(-(offset.x * gSineTable[entry->sprite.attribute])) +
+                     Scale_UpdateTrailColliders(offset.z *
+                                                gSineTable[(entry->sprite.attribute + 64) & 255]) +
+                     position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
     }
@@ -2664,14 +2660,13 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
                 offset.z = 60;
                 break;
         }
-        position.x = (Scale_UpdateBodyColliders(offset.x *
-                                                gSineTable[(drawable->attribute + 64) & 255])) +
-                     (Scale_UpdateBodyColliders(offset.z * gSineTable[drawable->attribute])) +
-                     position.x;
-        position.z = (Scale_UpdateBodyColliders(-(offset.x * gSineTable[drawable->attribute]))) +
-                     (Scale_UpdateBodyColliders(offset.z *
-                                                gSineTable[(drawable->attribute + 64) & 255])) +
-                     position.z;
+        position.x =
+            (Scale_UpdateBodyColliders(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+            (Scale_UpdateBodyColliders(offset.z * gSineTable[drawable->attribute])) + position.x;
+        position.z =
+            (Scale_UpdateBodyColliders(-(offset.x * gSineTable[drawable->attribute]))) +
+            (Scale_UpdateBodyColliders(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
+            position.z;
         if (index == 0) {
             Collider_SetPosition(&actor->base.colliderA, &position, 0);
             Collider_SetPosition(attack, &position, 0);

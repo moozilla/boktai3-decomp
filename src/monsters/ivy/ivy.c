@@ -432,8 +432,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
             if (IsIdle(player) || Ivy_TicksHeld(context) > context->holdTicks) {
                 quadrant = Math_ShiftTowardZero((actor->base.body.direction + 0x20) & 0xFF, 6) << 6;
                 CellCenter(&position, actor->base.terrainCell);
-                Player_ApplyPositionRequest(player, &position, 0x40, quadrant,
-                                            0x3C, 0, 0, 0);
+                Player_ApplyPositionRequest(player, &position, 0x40, quadrant, 0x3C, 0, 0, 0);
                 ClearHeld(context);
                 SceneActorChase_SetBehavior(actor, 2);
                 SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, 0x22);
@@ -442,11 +441,10 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
             status = Ivy_GetAnimationStatus(actor);
             power = actor->base.attacks.first[1];
             flags = actor->base.attacks.flags[1];
-            Player_BeginPositionRequest(player, &position, 0, status, flip, 0, 0,
-                                        power, flags);
+            Player_BeginPositionRequest(player, &position, 0, status, flip, 0, 0, power, flags);
         } else {
-            Player_BeginPositionRequest(player, &position, 0,
-                                        Ivy_GetAnimationStatus(actor), flip, 0, 0, 0, 0);
+            Player_BeginPositionRequest(player, &position, 0, Ivy_GetAnimationStatus(actor), flip,
+                                        0, 0, 0, 0);
         }
     }
     SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x12);
@@ -1232,7 +1230,8 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor);
 
 struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *);
 
-static inline struct SceneActorBody *Ivy_BindAdjacentTarget(struct ChaseActor *actor, struct SceneActorBody *target)
+static inline struct SceneActorBody *Ivy_BindAdjacentTarget(struct ChaseActor *actor,
+                                                            struct SceneActorBody *target)
 {
     actor->base.tracking.target = (void *)target;
     return target;
@@ -1288,11 +1287,13 @@ struct SceneActorBody *Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode
             actor->base.body.direction = 0x80;
             return Ivy_BindAdjacentTarget(actor, target);
         }
-        if (actor->base.terrainCell + ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell) {
+        if (actor->base.terrainCell + ((const struct TerrainGrid *)gTerrainMap->cells)->width ==
+            cell) {
             actor->base.body.direction = 0x40;
             return Ivy_BindAdjacentTarget(actor, target);
         }
-        if (actor->base.terrainCell - ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell) {
+        if (actor->base.terrainCell - ((const struct TerrainGrid *)gTerrainMap->cells)->width ==
+            cell) {
             actor->base.body.direction = 0xC0;
             return Ivy_BindAdjacentTarget(actor, target);
         }
@@ -1303,7 +1304,9 @@ struct SceneActorBody *Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode
                     return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 1:
-                if (actor->base.terrainCell + ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell)
+                if (actor->base.terrainCell +
+                        ((const struct TerrainGrid *)gTerrainMap->cells)->width ==
+                    cell)
                     return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 2:
@@ -1311,7 +1314,9 @@ struct SceneActorBody *Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode
                     return Ivy_BindAdjacentTarget(actor, target);
                 break;
             case 3:
-                if (actor->base.terrainCell - ((const struct TerrainGrid *)gTerrainMap->cells)->width == cell)
+                if (actor->base.terrainCell -
+                        ((const struct TerrainGrid *)gTerrainMap->cells)->width ==
+                    cell)
                     return Ivy_BindAdjacentTarget(actor, target);
                 break;
         }
@@ -1803,7 +1808,7 @@ u32 ColorPulse_UnpackColor(struct PhaseObject *p)
     p->blue = (p->color >> 10) & 0x1F;
 }
 
-extern const s32 gArmorPrimaryColliderOffsets[];
+static const s32 sArmorPrimaryColliderOffsets[] = {-200, -60, 40};
 
 // scope shape 2 (differences once low registers are set aside)
 
@@ -1814,7 +1819,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
     struct ContactPackedVector position;
     s32 slot = Mod(actor->frame, 3);
     const s16 *x = &actor->position.x;
-    const s32 *table = gArmorPrimaryColliderOffsets;
+    const s32 *table = sArmorPrimaryColliderOffsets;
     const s32 *radius = table + slot;
 
     position.x = *x + *radius;
@@ -1827,7 +1832,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
 
 extern const s16 gSineTable[];
 
-extern const s32 gArmorOrbitColliderRadii[];
+static const s32 sArmorOrbitColliderRadii[] = {40, 120, 180};
 
 s32 Collider_Refresh(void *);
 
@@ -1842,7 +1847,7 @@ void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
     actor->orbitAngle = 28 - actor->rotation;
     slot = Mod(actor->frame, 3);
     cosine = gSineTable[(actor->orbitAngle + 64) & 255];
-    table = gArmorOrbitColliderRadii;
+    table = sArmorOrbitColliderRadii;
     radius = table + slot;
     position.x = ((cosine * *radius) >> 12) + actor->position.x;
     position.y = actor->target->position.y + 220;

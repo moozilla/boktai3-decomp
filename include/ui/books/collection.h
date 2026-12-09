@@ -50,7 +50,6 @@ u32 Collection_UpdateSelectedEntryText(struct CollectionMenu *p);
 void Collection_LoadPageBackground(struct CollectionMenu *p);
 s32 Collection_RefreshPage(struct CollectionMenu *s);
 u32 Collection_RefreshSelection(struct CollectionMenu *a);
-extern const u32 gCollectionPageEntryCounts[];
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 s32 TextWindow_Refresh(s32, s32);

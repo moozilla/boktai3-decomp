@@ -1436,7 +1436,8 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-extern const u16 gTetherActorKindLimits[];
+static const u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
+                                             0x5A, 0x3C, 0x5A, 0x32, 0x3C};
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
 {
@@ -1459,7 +1460,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     if (value)
         value = Script_GetValue();
     actor->kindValue = value;
-    actor->kindLimit = gTetherActorKindLimits[actor->kind];
+    actor->kindLimit = sTetherActorKindLimits[actor->kind];
     if (Script_SeekToKeyword('a'))
         TetherActor_SetState(actor, Script_GetValue());
     else
@@ -1473,7 +1474,8 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     }
 }
 
-extern const u8 gTetherActorKindSeconds[];
+static const u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
+                                             0xA, 0x1E, 0xA,  0x0,  0x0, 0x0};
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
@@ -1492,7 +1494,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         actor->interactionScriptId = Script_GetValue();
     else
         actor->interactionScriptId = 0;
-    actor->currentValue = actor->maximumValue = gTetherActorKindSeconds[actor->kind] * 120;
+    actor->currentValue = actor->maximumValue = sTetherActorKindSeconds[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
         if (actor->state == 3 || actor->state == 4)
@@ -1502,7 +1504,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         if (actor->state == 3 || actor->state == 4)
             TetherActor_SelectInteractionState(actor);
     }
-    actor->secondaryValue = actor->secondaryMaximum = gTetherActorKindSeconds[actor->kind] * 60;
+    actor->secondaryValue = actor->secondaryMaximum = sTetherActorKindSeconds[actor->kind] * 60;
     actor->recoveryDuration = 300;
     actor->recoveryTimer = 0;
 }
@@ -1571,7 +1573,8 @@ void TetherActor_InitBodyFromScript(struct TetherActor *actor)
     displayKind = actor->display.animation.kind;
     if (displayKind != 0) {
         if (displayKind == 1)
-            SceneBody_SetSprite(&actor->bodyConfig, &actor->display.animation.resource.sequence.sprite);
+            SceneBody_SetSprite(&actor->bodyConfig,
+                                &actor->display.animation.resource.sequence.sprite);
         else if (displayKind == 2)
             SceneBody_SetKeyframeDisplay(&actor->bodyConfig,
                                          &actor->display.animation.resource.keyframes.sprite);
@@ -2016,8 +2019,9 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
     s32 difference;
     const struct ContactPosition *playerPosition;
     struct ContactPosition *position;
-    attributes = cellProps(
-        SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position))->flags;
+    attributes =
+        cellProps(SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position))
+            ->flags;
     if (!(attributes & 1)) {
         playerPosition = &PlayerCue_Coordinates(gPlayers[0])->position;
         playerHeight = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(playerPosition),

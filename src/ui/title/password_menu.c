@@ -4,6 +4,7 @@
 #include "engine/video/render.h"
 #include "system/game_state/game_state.h"
 #include "link/session/session_save.h"
+static const u8 sPasswordMenuKeyboardColumns[] = {0x0, 0x10, 0x20, 0x30, 0x40, 0xFF, 0xFF, 0xFF};
 
 void PasswordMenu_SaveSelections(struct PasswordMenu *p)
 {
@@ -55,7 +56,7 @@ void PasswordMenu_UpdateKeyboardCursor(struct PasswordMenu *p)
     u8 rows[8];
     s16 col, row;
 
-    memcpy(columns, gPasswordMenuKeyboardColumns, 8);
+    memcpy(columns, sPasswordMenuKeyboardColumns, 8);
     memcpy(rows, gPasswordMenuKeyboardRows, 8);
     p->widgets[1].sprite.flags &= ~1;
     p->widgets[5].sprite.flags |= 1;

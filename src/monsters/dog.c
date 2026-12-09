@@ -300,7 +300,9 @@ void Dog_OnClearActivityFlag(struct ChaseActor *actor)
 
 extern const s16 gSineTable[];
 
-extern const u16 gDogItemDropFrames[][8];
+static const u16 sDogItemDropFrames[][8] = {
+    {0x1C2, 0x1E0, 0x1E0, 0x21C, 0x1C2, 0x1CB, 0x1CB, 0x21C},
+    {0x320, 0x500, 0x230, 0x168, 0x12C, 0x132, 0x132, 0x168}};
 
 void SpriteEffectController_Create(void *, const void *, s32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, s32, s32, s32, s32, s32, s32);
@@ -356,7 +358,7 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
                 }
             }
         }
-        return gDogItemDropFrames[alternate][sequence->index & 7];
+        return sDogItemDropFrames[alternate][sequence->index & 7];
     }
     return 0;
 }

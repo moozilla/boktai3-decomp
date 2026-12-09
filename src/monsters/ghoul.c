@@ -580,7 +580,7 @@ void Ghoul_BindProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(4, 0);
 }
 
-extern u16 gGhoulAnimationCodes[];
+static const u16 sGhoulAnimationCodes[] = {0x150, 0x150, 0x0, 0xB4};
 
 u32 Bat_LookupAnimationEntry(void *object)
 {
@@ -592,9 +592,9 @@ u32 Bat_LookupAnimationEntry(void *object)
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (sequence->index <= 3)
-            return gGhoulAnimationCodes[sequence->index];
+            return sGhoulAnimationCodes[sequence->index];
         if ((u16)(sequence->index - 10) <= 3)
-            return gGhoulAnimationCodes[currentSequence->index - 10];
+            return sGhoulAnimationCodes[currentSequence->index - 10];
     }
     return 0;
 }

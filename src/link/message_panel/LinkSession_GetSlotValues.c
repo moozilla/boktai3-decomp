@@ -1,11 +1,12 @@
 #include "global.h"
-extern const u8 gLinkSessionBaseStats[], gLinkSessionBoostedStats[];
+static const u8 sLinkSessionBaseStats[] = {0x32, 0x1E, 0xA, 0x28};
+extern const u8 gLinkSessionBoostedStats[];
 void LinkSession_GetSlotValues(s32 selected, s32 *a, s32 *b, s32 *c, s32 *d)
 {
-    *a = gLinkSessionBaseStats[0];
-    *b = gLinkSessionBaseStats[1];
-    *c = gLinkSessionBaseStats[2];
-    *d = gLinkSessionBaseStats[3];
+    *a = sLinkSessionBaseStats[0];
+    *b = sLinkSessionBaseStats[1];
+    *c = sLinkSessionBaseStats[2];
+    *d = sLinkSessionBaseStats[3];
     switch (selected) {
         case 2:
             *a = gLinkSessionBoostedStats[0];

@@ -218,7 +218,8 @@ void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
     NidhoggrDuelMinion_Deactivate(parent, actor);
 }
 
-extern void (*const gNidhoggrDuelMinionStateHandlers[])(struct ContactSequenceOwner *, struct ContactSequenceActor *);
+extern void (*const gNidhoggrDuelMinionStateHandlers[])(struct ContactSequenceOwner *,
+                                                        struct ContactSequenceActor *);
 
 static inline s32 scaleOffset(s32 value)
 {
@@ -227,7 +228,8 @@ static inline s32 scaleOffset(s32 value)
     return -((-value) >> 12);
 }
 
-extern const u32 gNidhoggrDuelMinionTiles[];
+static const u32 sNidhoggrDuelMinionTiles[] = {0x160, 0x161, 0x162, 0x162, 0x162,
+                                               0x162, 0x162, 0x162, 0x161, 0x165};
 
 void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
                                struct ContactSequenceActor *actor)
@@ -242,7 +244,7 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
         NidhoggrDuelMinion_SetFlags(actor, 1);
         --actor->cooldown;
     } else {
-        u32 tile = gNidhoggrDuelMinionTiles[actor->sequence.index];
+        u32 tile = sNidhoggrDuelMinionTiles[actor->sequence.index];
         AnimData_SelectPaletteBank(&actor->graphics, tile);
         if (tile == 0x165)
             actor->graphics.paletteData = parent->palette;

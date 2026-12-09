@@ -1,4 +1,5 @@
 #include "effects/sprites/projected_display.h"
+static const s32 sProjectedDisplayDepthOffsets[] = {20, 0, 40, 40, 40};
 
 static inline void ProjectedDisplay_Project(struct ContactPosition *out,
                                             const struct ContactPosition *position)
@@ -23,7 +24,7 @@ struct ProjectedDisplay *ProjectedDisplay_PositionEntry(struct ProjectedDisplay 
         ProjectedDisplay_Project(&entry->position, &display->world);
     else
         entry->position = display->screen;
-    entry->position.z += gProjectedDisplayDepthOffsets[index];
+    entry->position.z += sProjectedDisplayDepthOffsets[index];
 }
 
 struct ProjectedDisplay *ProjectedDisplay_PositionEntry(struct ProjectedDisplay *, s32);

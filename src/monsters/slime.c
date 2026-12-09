@@ -757,7 +757,7 @@ void Slime_InitProfile(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-extern const u16 gSlimeMovePulses[];
+static const u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
 
 // confidence=low: emits the profile's six-frame movement pulse at animation frame boundaries.
 
@@ -771,7 +771,7 @@ s32 Slime_GetAnimationMovePulse(struct ChaseActor *actor)
     else {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         result = Mod(sequence->index, 6);
-        result = gSlimeMovePulses[result];
+        result = sSlimeMovePulses[result];
     }
     return result;
 }

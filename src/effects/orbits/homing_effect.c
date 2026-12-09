@@ -50,7 +50,8 @@ s32 EffectManager_UpdateParticles(struct EffectManager *manager, struct Effect *
     for (i = 0; i < 4; i++) {
         struct EffectParticle *particle = &effect->particles[i];
 
-        gHomingEffectParticleCallbacks[effect->type][particle->state](manager, effect, i, odd, phase, context);
+        gHomingEffectParticleCallbacks[effect->type][particle->state](manager, effect, i, odd,
+                                                                      phase, context);
     }
 }
 
@@ -191,7 +192,7 @@ void *EffectManager_Create(void *a, u32 unused)
 
 s32 Mod(s32, s32);
 void Effect_EnsureLinked(void *, u32);
-extern u32 gHomingEffectLifetimes[];
+static const u32 sHomingEffectLifetimes[] = {0xA, 0xA, 0x78};
 extern struct EffectAnimId gHomingEffectSpawnAnimations[][3];
 
 static inline u32 spawnRandom(const u16 *table)
@@ -225,7 +226,7 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
         count = 4;
     if (!timerRange)
         timerRange = 1;
-    lifetime = gHomingEffectLifetimes[type];
+    lifetime = sHomingEffectLifetimes[type];
     for (i = 0; i < 6; i++) {
         effect = &manager->effects[i];
         if (effect->active)
@@ -264,8 +265,8 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
             p->sprite.position.z = pos->z;
             if (spread->z)
                 p->sprite.position.z += Mod(spawnRandom(table), spread->z);
-            Anim_SetSequence(&p->anim, manager->animation, gHomingEffectSpawnAnimations[manager->mode][type].id, 0,
-                             0);
+            Anim_SetSequence(&p->anim, manager->animation,
+                             gHomingEffectSpawnAnimations[manager->mode][type].id, 0, 0);
             p->anim.frame = phase;
             if (++phase > 2)
                 phase = 0;
@@ -353,7 +354,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
         count = 4;
     if (!timerRange)
         timerRange = 1;
-    lifetime = gHomingEffectLifetimes[type];
+    lifetime = sHomingEffectLifetimes[type];
     for (i = 0; i < 6; i++) {
         effect = &manager->effects[i];
         if (effect->active)
@@ -391,8 +392,8 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
             p->sprite.position.x = src->x;
             p->sprite.position.y = src->y;
             p->sprite.position.z = src->z;
-            Anim_SetSequence(&p->anim, manager->animation, gHomingEffectSpawnAnimations[manager->mode][type].id, 0,
-                             0);
+            Anim_SetSequence(&p->anim, manager->animation,
+                             gHomingEffectSpawnAnimations[manager->mode][type].id, 0, 0);
             p->anim.frame = phase;
             if (++phase > 2)
                 phase = 0;
@@ -591,7 +592,8 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
                 ctx->actorLower.y <= projected.y && ctx->actorUpper.y >= projected.y) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
                     gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
@@ -718,7 +720,8 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
                 ctx->lower.y <= projected.y && ctx->upper.y >= projected.y) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
                     gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
@@ -820,7 +823,8 @@ void EffectParticle_UpdateHomingWide(struct EffectManager *manager, struct Effec
                 dx * dx + dz * dz < 400) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
                     gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
@@ -915,7 +919,8 @@ void EffectParticle_UpdateHoming(struct EffectManager *manager, struct Effect *e
                 dx * dx + dz * dz < 400) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
                     gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);

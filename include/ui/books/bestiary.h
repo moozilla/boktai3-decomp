@@ -1,7 +1,7 @@
 #ifndef GUARD_BESTIARY_H
 #define GUARD_BESTIARY_H
 #include "ui/books/monster_book.h"
-extern u32 gBestiaryCategoryFirstEntries[], gBestiaryCategoryEntryCounts[], gBestiaryGroupEntryCounts[];
+extern u32 gBestiaryCategoryEntryCounts[], gBestiaryGroupEntryCounts[];
 s32 Bestiary_GetCategoryFirstEntry(u32 i);
 s32 Bestiary_GetCategoryEntryCount(u32 i);
 s32 Bestiary_GetGroupEntryCount(s32 i);

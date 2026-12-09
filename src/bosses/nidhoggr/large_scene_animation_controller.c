@@ -1277,8 +1277,10 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
 /* Initialize Nidhoggr's part animations, attack/body colliders, target records,
  * and the time-dependent palette used by part 21. */
 
-extern const u8 gNidhoggrInitialSlotStates[];
-extern u8 gNidhoggrZeroVector[];
+static const u8 sNidhoggrInitialSlotStates[] = {0x12, 0x14, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+                                                0x0,  0x0,  0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+                                                0x11, 0x10, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+static const u8 sNidhoggrZeroVector[] = {0, 0, 0, 0, 0, 0, 0, 0};
 extern struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
 extern struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
 extern struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
@@ -1320,14 +1322,13 @@ void Nidhoggr_InitParts(void *arg0)
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
-    noOffset = gNidhoggrZeroVector;
+    noOffset = sNidhoggrZeroVector;
     extent = 16;
     for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
         AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, noOffset);
-        SceneAnimation_SetSlotState(t, i, gNidhoggrInitialSlotStates[i]);
+        SceneAnimation_SetSlotState(t, i, sNidhoggrInitialSlotStates[i]);
         t->rowBlink[i] = 0;
-        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, noOffset,
-                      noOffset);
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, noOffset, noOffset);
         collider = &t->colliders[i];
         Collider_Init(collider, t->actorId, 0x4005, 0, extent, noOffset, noOffset);
         Collider_Refresh(collider);
@@ -2058,12 +2059,14 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_REVEAL_FOUR);
+                Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                  NIDHOGGR_PART_ANIM_REVEAL_FOUR);
                 t->dead[partSlot]++;
                 break;
             case 2:
                 if (t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_FIVE);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2071,7 +2074,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 6:
                 if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
                     t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_FIVE);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2096,7 +2100,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 8:
                 if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
                     t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_HIDE_FOUR);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HIDE_FOUR);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2113,13 +2118,15 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_REVEAL_SIX);
+                Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                  NIDHOGGR_PART_ANIM_REVEAL_SIX);
                 t->dead[partSlot]++;
                 break;
             case 2:
                 if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
                     t->rowDoneFlag[secondGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_EFFECT_SEVEN);
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_SEVEN);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2133,7 +2140,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 4:
                 if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
                     t->rowDoneFlag[secondGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_HIDE_SIX);
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HIDE_SIX);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2169,13 +2177,15 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
         case 3:
         case 7:
             if (t->rowDoneFlag[singlePart] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
+                Nidhoggr_ChangeCompletedPartState(t, singlePart,
+                                                  NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
                 t->dead[partSlot]++;
             }
             break;
         case 5:
             if (t->rowDoneFlag[singlePart] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
+                Nidhoggr_ChangeCompletedPartState(t, singlePart,
+                                                  NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
                 if (t->mode == 4)
                     t->dead[partSlot]++;
                 else

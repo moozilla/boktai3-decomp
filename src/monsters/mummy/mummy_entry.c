@@ -79,8 +79,8 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         }
         actor->base.stepDone = 1;
         SceneActor_FacePositionXZ(&actor->base.body.id,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.x,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.z);
+                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
         if (blocked) {
@@ -2508,7 +2508,7 @@ done:
     actor->base.hitLockTimer = 0;
 }
 
-extern const u16 gMummyAnimationStepOffsets[];
+static const u16 sMummyAnimationStepOffsets[] = {0x0, 0x78, 0x104, 0xC8};
 
 s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
 {
@@ -2523,7 +2523,7 @@ s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
             s32 k = 1;
             if (h <= 0x1f)
                 k = 2;
-            return gMummyAnimationStepOffsets[m] * k;
+            return sMummyAnimationStepOffsets[m] * k;
         }
     }
     return 0;
@@ -2818,9 +2818,10 @@ void Mummy_UpdateTemporaryFlagTimer(struct ChaseActor *actor)
 
 #define SceneEffect_CreateParticle ExplosionEffect_CreateDelayed
 
-extern const u16 gMummyEffectTwoOffsetsX[], gMummyEffectTwoOffsetsZ[], gMummyEffectFourOffsetsX[], gMummyEffectFourOffsetsZ[];
+extern const u16 gMummyEffectTwoOffsetsX[], gMummyEffectTwoOffsetsZ[], gMummyEffectFourOffsetsX[],
+    gMummyEffectFourOffsetsZ[];
 
-extern const u8 gMummyEffectPatternArguments[];
+static const u8 sMummyEffectPatternArguments[] = {0, 4, 8, 8};
 
 u8 *ExplosionEffect_CreateDelayed(void *, u32, s32, s32, s32, u32);
 
@@ -2842,7 +2843,8 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
                 position.x += gMummyEffectTwoOffsetsX[i];
                 position.z += gMummyEffectTwoOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gMummyEffectPatternArguments[i]);
+                                              emitter->base.attacks.second[2], 0,
+                                              sMummyEffectPatternArguments[i]);
             }
             break;
         case 2:
@@ -2852,7 +2854,8 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
                 position.x += gMummyEffectFourOffsetsX[i];
                 position.z += gMummyEffectFourOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gMummyEffectPatternArguments[i]);
+                                              emitter->base.attacks.second[2], 0,
+                                              sMummyEffectPatternArguments[i]);
             }
             break;
     }

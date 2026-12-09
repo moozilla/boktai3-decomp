@@ -65,7 +65,6 @@ s32 PasswordDisplay_Destroy(struct PasswordDisplay *p);
 s32 PasswordDisplay_Initialize(struct PasswordDisplay *p);
 void PasswordDisplay_SetParametersFromScript(void);
 void *PasswordDisplay_Create(void);
-extern const u8 gPasswordMenuKeyboardColumns[];
 extern const u8 gPasswordMenuKeyboardRows[];
 void memcpy(void *, const void *, u32);
 s32 Mod(s32, s32);

@@ -28,7 +28,7 @@ struct Position {
     s16 x, y, z;
 };
 extern const s8 gPaletteTransitionChainOffsets[][2];
-extern const u16 gPaletteTransitionChainEntries[];
+static const u16 sPaletteTransitionChainEntries[] = {0, 2, 2, 2, 1};
 s32 DisplayAnimation_InitializeSequence(void *, u32, u32, u32, void *);
 void DisplayAnimation_ClearFlags(void *, u32);
 void DisplayAnimation_SelectPaletteBank(void *, u32);
@@ -54,9 +54,10 @@ void PaletteTransition_InitializeChainDisplays(struct PaletteTransition *p)
     entry = p->entry;
     animation = p->animations;
     for (i = 0; i < 5; i++) {
-        Position_Set(&position, p->x + gPaletteTransitionChainOffsets[i][0], p->y + gPaletteTransitionChainOffsets[i][1], p->z);
-        if (DisplayAnimation_InitializeSequence(animation, entry->id, entry->frames, 16, &position) <
-            0)
+        Position_Set(&position, p->x + gPaletteTransitionChainOffsets[i][0],
+                     p->y + gPaletteTransitionChainOffsets[i][1], p->z);
+        if (DisplayAnimation_InitializeSequence(animation, entry->id, entry->frames, 16,
+                                                &position) < 0)
             return;
         DisplayAnimation_ClearFlags(animation, 1);
         if (!(entry->flags & 1))
@@ -64,9 +65,10 @@ void PaletteTransition_InitializeChainDisplays(struct PaletteTransition *p)
         DisplayAnimation_SetPriority(animation, 2);
         Dir_Decompose(entry->directionIndex, &p->dirX, &p->dirY, p->direction);
         if (i == 0)
-            DisplayAnimation_SetEntry(animation, gPaletteTransitionChainEntries[i], p->dirX, p->dirY, 2, 0, 5);
+            DisplayAnimation_SetEntry(animation, sPaletteTransitionChainEntries[i], p->dirX,
+                                      p->dirY, 2, 0, 5);
         else
-            DisplayAnimation_SetEntry(animation, gPaletteTransitionChainEntries[i], 1, 0, 2, 0, 5);
+            DisplayAnimation_SetEntry(animation, sPaletteTransitionChainEntries[i], 1, 0, 2, 0, 5);
         DisplayAnimation_UpdatePlayback(animation);
         animation++;
     }
