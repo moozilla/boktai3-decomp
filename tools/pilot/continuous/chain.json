@@ -4368,6 +4368,118 @@
       "verifiedFrom": "power-on",
       "coverage": 4966,
       "at": "2026-12-09T18:40:08.705Z"
+    },
+    {
+      "id": "story-79-via-3504-cd24-3665-cd23-3670-cd24",
+      "title": "Story 79",
+      "params": {
+        "goal": 79,
+        "scene": null,
+        "clear": false,
+        "heal": 0,
+        "via": "3504:CD24,3665:CD23,3670:CD24"
+      },
+      "startFrame": 408031,
+      "endFrame": 410696,
+      "startPoll": 408003,
+      "endPoll": 410668,
+      "from": {
+        "scene": 3504,
+        "story": 78,
+        "life": 170
+      },
+      "to": {
+        "scene": 3522,
+        "story": 79,
+        "life": 166,
+        "maxLife": 190
+      },
+      "score": {
+        "frames": 2563,
+        "strikes": 11,
+        "connected": 11,
+        "damage": 4,
+        "attackAreaFrames": 16,
+        "healingItems": 0,
+        "scriptedDamage": 0,
+        "rooms": [
+          [
+            3504,
+            0,
+            272
+          ],
+          [
+            3665,
+            4,
+            874
+          ],
+          [
+            3670,
+            0,
+            584
+          ],
+          [
+            3522,
+            0,
+            833
+          ]
+        ],
+        "lifeGains": [],
+        "lifeGainsByClass": {},
+        "itemUses": [],
+        "fights": [],
+        "roomDetail": [
+          {
+            "scene": 3504,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 272,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3665,
+            "maxLife": 190,
+            "damage": 4,
+            "frames": 874,
+            "attackAreaFrames": 16
+          },
+          {
+            "scene": 3670,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 584,
+            "attackAreaFrames": 0
+          },
+          {
+            "scene": 3522,
+            "maxLife": 190,
+            "damage": 0,
+            "frames": 833,
+            "attackAreaFrames": 0
+          }
+        ],
+        "flaggedDamage": [
+          {
+            "frame": 408995,
+            "scene": 3665,
+            "damage": 4,
+            "causes": [
+              {
+                "actor": "Slime",
+                "attack": "Slime_ApplyBodyHit"
+              }
+            ]
+          }
+        ]
+      },
+      "playSeconds": 37,
+      "verifySeconds": 3,
+      "verifiedFrom": {
+        "poll": 408003,
+        "port": true
+      },
+      "coverage": 4972,
+      "at": "2026-12-09T18:42:16.928Z"
     }
   ],
   "fullChecks": [
