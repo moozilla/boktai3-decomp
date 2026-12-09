@@ -45,7 +45,6 @@ addr,name,size,kind,confidence,source,notes
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
-08605C74,gBatScriptCommands,20,table,high,MonsterInit_InstallBatRoutes,Bat actor script command handlers (8 entries; data/manifest.csv bat_script_commands)
 08605C94,gGhoulAltBehaviorHandlers,8,table,low,Ghoul_SetBehaviorHandlers,Ghoul alternate behavior callback table
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table

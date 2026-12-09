@@ -1,7 +1,6 @@
 name,start,end,format,file,description
 m4a_songs,0857D8D8,08602CA0,m4a_songs,build/sound/songs.s,"MP2K song headers and track streams as MPlayDef-style text (ROM-derived source, extracted on demand)"
 actor_registry,08603300,08604998,keyed_callbacks,data/actor_registry.csv,Script command table: string-hash key to the native routine `chara`/`command` call (722 entries + sentinel; tasks, state setters and system commands as well as actors)
-bat_script_commands,08605C74,08605C94,callback_array,data/actor_commands/bat.csv,Bat actor script command handlers (8 entries)
 bee_script_commands,08605DB8,08605DD4,callback_array,data/actor_commands/bee.csv,Bee actor script command handlers (7 entries)
 ghost_script_commands,08605E14,08605E34,callback_array,data/actor_commands/ghost.csv,Ghost actor script command handlers (8 entries)
 lun_route_progress_rates,08605E48,08605E68,math_lookup,build/lun_route_progress_rates.csv,Lun route progress rates by phase
