@@ -129,8 +129,10 @@ void AnimatedHazard_AnimateRetraction(struct AnimatedHazardManager *m, struct An
         AnimatedHazard_Deactivate(m, p);
 }
 
-static u32 sAnimatedHazardStateCallbacks[] = {0x8012135, 0x8012139, 0x80121C5,
-                                              0x8012225, 0x8012381, 0x80124BD};
+static void *sAnimatedHazardStateCallbacks[] = {
+    AnimatedHazard_Noop,          AnimatedHazard_WaitForPlayer, AnimatedHazard_EmitWarning,
+    AnimatedHazard_AnimateAttack, AnimatedHazard_AnimateHold,   AnimatedHazard_AnimateRetraction,
+};
 
 void AnimatedHazard_Update(void *a, struct AnimatedHazard *p)
 {
