@@ -525,6 +525,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
 | [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 44 |
+| [notes/pilot-continuous_2026-12-09.md](../notes/pilot-continuous_2026-12-09.md) | Continuous pilot playthrough, story 74 onward (lane `claude/wk-pilot-l`) | #tooling #port #coverage #pilot #play #ancient-tree | 8 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
