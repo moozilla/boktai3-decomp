@@ -214,8 +214,6 @@ addr,name,size,kind,confidence,source,notes
 0824DEF4,gSceneInputPanelModeAnimations,C,table,high,SceneInputPanel_InitWidgets.c,Five u16 mode-label animation ids indexed by panel mode
 0824DF14,gSceneInputPanelPaletteBanks,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 palette banks indexed by panel mode
 0824DF1E,gSceneInputPanelSequences,A,table,high,SceneInputPanel_InitWidgets.c,Five u16 sequence ids indexed by panel mode
-0824DF8C,gRoamingObjectStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per roaming object state
-0824DF98,gRoamingObjectBStateCallbacks,,table,high,roaming_object.c,struct RoamingStateTable: update callback per second roaming object variant state
 0824E114,gSourceFileEneexC,14,table,high,SceneActorTarget_UpdateTrackedContact.c,"""eneex.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E128,gSourceFileEneactC,34,table,high,SceneActorReaction_RestoreAlternateAfterDelay.c,"""eneact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E15C,gSourceFileBokucomC,B0,table,high,ghoul.c,"""bokucom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (ghoul)"

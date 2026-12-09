@@ -324,3 +324,4 @@ start,end,unit
 08614019,0861404C,src/ui/books/forging_book/ForgingBook_InitializeFromScript.c
 08614114,08614184,src/engine/task_scheduler.c
 08614C44,08614D4C,src/engine/video/anim/Math_Atan2.c
+0824DF8C,0824DFA4,src/objects/roaming_object.c
