@@ -2,6 +2,7 @@
 #include "engine/engine.h"
 #include "objects/deck_cannons/cannon_battery_sprite_layout.h"
 #include "objects/deck_cannons/cannon_battery_position_layout.h"
+#include "scene/collision/contact_position.h"
 struct CannonBatteryCannon {
     void (*update)(void *);
     void (*destroy)(void *);
@@ -21,7 +22,8 @@ void Collider_SetBodyProperties(void *, s32, s32, s32);
 void CallbackSlot_StartWhenTimerReady(void);
 void DeckCannon_UpdateCannon(void *);
 void DeckCannon_DestroyCannon(void *);
-extern struct ContactPosition gDeckCannonColliderBounds, gDeckCannonColliderOffset;
+static const struct ContactPosition sDeckCannonColliderBounds = {96, 96, 96};
+static const struct ContactPosition sDeckCannonColliderOffset = {0, 128};
 void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s32 flip)
 {
     struct CannonBatterySprite *sprite;
@@ -45,7 +47,8 @@ void DeckCannon_InitCannon(struct CannonBatteryCannon *p, s32 x, s32 y, s32 z, s
         p->sprite.flags |= 4;
     else
         p->sprite.flags &= ~4;
-    Collider_Init(p->collider, 0, 0x4101, 0, 0x10, &gDeckCannonColliderBounds, &gDeckCannonColliderOffset);
+    Collider_Init(p->collider, 0, 0x4101, 0, 0x10, &sDeckCannonColliderBounds,
+                  &sDeckCannonColliderOffset);
     Collider_SetPosition(p->collider, &p->position, 0);
     Collider_SetBodyProperties(p->collider, 0, 0x100, 0);
     Collider_SetCallback(p->collider, CallbackSlot_StartWhenTimerReady, p);
