@@ -147,3 +147,4 @@ start,end,unit
 0860585C,0860588C,src/link/wireless/battle/ScenePool_UpdateOccupiedActor.c
 086058EC,086058FC,src/ui/modifier_menu/ModifierMenu_UpdateTask.c
 08605A10,08605A58,src/objects/coffin/tether_actor.c
+08605A94,08605ABC,src/objects/pile_driver/PileDriver_TickRig.c

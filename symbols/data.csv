@@ -76,7 +76,6 @@ addr,name,size,kind,confidence,source,notes
 086059DC,gBackgroundFlashStateHandlers,14,table,low,BackgroundFlash_Update,Background flash callbacks indexed by state
 08605A58,gStagedEffectStateHandlers,20,table,low,StagedEffect_Tick,Staged effect callbacks indexed by state
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
-08605A94,gPileDriverRigStateHandlers,28,table,low,PileDriver_TickRig,Pile driver rig callbacks indexed by state
 08605ABC,gPileDriverEffectStateHandlers,3C,table,low,PileDriver_TickLifecycle,Pile driver callbacks indexed by effectState
 08605AF8,gPileDriverSubjectStateHandlers,20,table,low,PileDriverSubject_SetState,Pile driver subject update callbacks indexed by state
 08605B18,gActorAttachmentFollowHandlers,1C,table,low,ActorAttachment_UpdateFollowingOffset,Attachment follow callbacks indexed by resource kind
