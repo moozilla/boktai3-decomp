@@ -1,7 +1,7 @@
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
+#include "objects/moving_platforms/moving_platform_bounds.h"
 
-extern const struct ContactPosition gMovingPlatformContactBounds;
 u32 TetherActor_CopyPosition(struct ContactPosition *);
 void TetherActor_RemoveStatusFlags(u32);
 void MovingPlatform_ClearAttachmentFlag(u32, s32);

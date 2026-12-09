@@ -3,8 +3,11 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gMovingPlatformContactBounds;
-extern const struct ContactPosition gMovingPlatformAttachBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
+
+struct SceneVec gMovingPlatformContactBounds = {128, 32, 128};
+struct SceneVec gMovingPlatformAttachBounds = {128, 32, 128};
+
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 u8 MovingPlatform_IsMapCellOccupied(s32);
 static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
