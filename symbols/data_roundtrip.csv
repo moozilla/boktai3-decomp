@@ -40,9 +40,7 @@ start,end,what,tool,level
 0860A470,0860B2D0,terrain columns,tables,exact
 0860B2D0,086106B0,scene tiles,tables,exact
 086106B0,086106F0,C .rodata,c,exact
-08610704,086108B0,C .rodata,c,exact
-086108B0,086108C8,actor_default_commands,datafmt/callback_array,exact
-086108C8,08611D24,C .rodata,c,exact
+08610704,08611D24,C .rodata,c,exact
 08611D5C,08612154,C .rodata,c,exact
 0861215C,086126CC,C .rodata,c,exact
 086126D6,086126E0,C .rodata,c,exact
@@ -53,6 +51,7 @@ start,end,what,tool,level
 086149BC,086149C4,C .rodata,c,exact
 086149C4,08614C44,math_sine,datafmt/math_lookup,exact
 08614C44,08614D4C,C .rodata,c,exact
+08614D6C,08614DCC,C .rodata,c,exact
 08614DCC,08614FA4,anm container,datafmt/resource_archive,exact
 08614FA4,08617084,anm,animation,exact
 08617084,08617754,map container,datafmt/resource_archive,exact
