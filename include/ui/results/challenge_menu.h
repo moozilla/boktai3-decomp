@@ -29,8 +29,6 @@ struct ChallengeMenuPalette {
     u32 header[5];
     u16 colors[80];
 };
-extern struct ChallengeMenuPositions gChallengeMenuGroupIconPositions, gChallengeMenuGroupIconKeyframes;
-extern const struct ChallengeMenuFrames gChallengeMenuFrames;
 void Menu_EraseRect(int, int, int, int);
 void Menu_DrawText(int, int, void *);
 void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);

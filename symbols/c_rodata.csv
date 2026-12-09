@@ -204,3 +204,4 @@ start,end,unit
 0824F928,0824F934,src/ui/town/storage/Storage_UpdateBrowse.c
 0824F934,0824F9A1,src/ui/pause/play_stats.c
 0861215C,08612160,src/ui/pause/play_stats.c
+0824F9C8,0824FA00,src/ui/results/challenge_menu.c

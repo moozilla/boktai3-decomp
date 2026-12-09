@@ -465,9 +465,6 @@ addr,name,size,kind,confidence,source,notes
 0824F6F0,gDeckCannonProjectileColliderBounds,8,table,high,DeckCannon_InitProjectile.c,"Collider bounds {16,16,16} of a deck cannon projectile"
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
-0824F9C8,gChallengeMenuGroupIconPositions,14,table,high,challenge_menu.c,struct ChallengeMenuPositions copied by ChallengeMenu_SetGroupIcon
-0824F9DC,gChallengeMenuGroupIconKeyframes,14,table,high,challenge_menu.c,"struct ChallengeMenuPositions of keyframes {14,16,18,20,22}"
-0824F9F0,gChallengeMenuFrames,10,table,high,challenge_menu.c,Initializer of struct ChallengeMenuFrames
 0824FC6C,gBestiaryDisplayEntryIds,38,table,high,BestiaryDisplay_CreateEntryAnimations.c,Initializer of struct EntryIds copied by BestiaryDisplay_CreateEntryAnimations
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
 0824FCCC,gDateMenuDigitPositions,60,table,high,date_menu.c,Digit widget positions copied by DateMenu_InitializeDigitWidgets
