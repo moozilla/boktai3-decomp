@@ -148,3 +148,4 @@ start,end,unit
 086058EC,086058FC,src/ui/modifier_menu/ModifierMenu_UpdateTask.c
 08605A10,08605A58,src/objects/coffin/tether_actor.c
 08605A94,08605ABC,src/objects/pile_driver/PileDriver_TickRig.c
+08605B44,08605B50,src/scene/actor/control/SceneActorControl_Update.c
