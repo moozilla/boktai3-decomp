@@ -104,7 +104,6 @@ armor_collider_offsets,0824ECCC,0824ED0C,struct_table,data/tables/armor_collider
 armor_collider_bounds,0824ED0C,0824ED4C,struct_table,data/tables/armor_collider_bounds.csv,Armor collider bounds by frame (struct ContactPosition [8])
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
 nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])
-date_menu_positions,0824FCCC,0824FD2C,struct_table,data/tables/date_menu_positions.csv,The date menu's local positions (struct ContactPosition [12])
 collection_menu_sequences,0824FEB4,0824FF2C,struct_table,data/tables/collection_menu_sequences.csv,CollectionMenu_InitGraphics's local sequences (u32 [30])
 collection_menu_palettes,0824FF2C,0824FF98,struct_table,data/tables/collection_menu_palettes.csv,CollectionMenu_InitGraphics's local palettes (u32 [27])
 scene_grid_kinds,08605BC8,08605C18,struct_table,data/tables/scene_grid_kinds.csv,"SceneGrid cell kinds, eight columns per row (s8 [10][8])"

@@ -466,7 +466,6 @@ addr,name,size,kind,confidence,source,notes
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
-0824FCCC,gDateMenuDigitPositions,60,table,high,date_menu.c,Digit widget positions copied by DateMenu_InitializeDigitWidgets
 0824FD34,gPasswordMenuKeyboardRows,8,table,high,password_menu.c,Eight byte keyboard cursor rows (0xFF unused)
 0824FD3C,gPasswordMenuSelectionRects,8,table,high,password_menu.c,"Eight bytes copied by PasswordMenu_RedrawSelection (two x,y pairs)"
 0824FD44,gPasswordMenuEntryColumns,C,table,high,password_menu.c,Twelve byte entry cursor x positions copied by PasswordMenu_UpdateEntryCursor
