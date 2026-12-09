@@ -59,7 +59,6 @@ addr,name,size,kind,confidence,source,notes
 086059A4,gNidhoggrDuelMinionStateHandlers,10,table,low,NidhoggrDuelMinion_Update,Minion callbacks indexed by state
 086059D4,gDamageNumberPhaseHandlers,8,table,low,DamageNumberDisplay_Update,Damage number group callbacks indexed by phase
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
-08605B34,gActorAttachmentModeHandlers,C,table,low,ActorAttachment_TickManager,Attachment callbacks indexed by the slot mode flags
 08605B50,gSceneParticleBurstStateHandlers,C,table,low,SceneParticleBurst_Update,Particle burst callbacks indexed by state
 08605B5C,gSceneParticlePoolStateHandlers,C,table,low,SceneParticlePool_Update,Particle pool slot callbacks indexed by state
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
