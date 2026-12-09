@@ -1,6 +1,7 @@
 #include "monsters/armor/scene_combat_actor.h"
 #include "scene/collision/contact_collider.h"
-extern const struct ContactPosition gArmorColliderOffset, gArmorColliderBounds, gArmorExtendedColliderBounds;
+extern const struct ContactPosition gArmorColliderOffset, gArmorColliderBounds,
+    gArmorExtendedColliderBounds;
 void Armor_InitCollider(void *, u32, void *, const void *, const void *, void *, void *);
 void Armor_InitExtendedCollider(void *, u32, s32, void *, const void *, const void *, void *,
                                 void *);
@@ -16,8 +17,8 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
     s32 value, power;
     struct ContactCollider *c;
 
-    Armor_InitCollider(&actor->colliderGroup.colliders[1], id, &actor->position, &gArmorColliderOffset,
-                       &gArmorColliderBounds, 0, 0);
+    Armor_InitCollider(&actor->colliderGroup.colliders[1], id, &actor->position,
+                       &gArmorColliderOffset, &gArmorColliderBounds, 0, 0);
     value = (s16)actor->attack << 10;
     if (value >= 0) {
         power = value >> 12;
@@ -32,11 +33,11 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
                                Armor_ReceiveColliderContact, actor);
     ContactCollider_SetFlags(&actor->colliderGroup.colliders[2], 0x100C);
     c = &actor->colliderGroup.colliders[3];
-    Armor_InitExtendedCollider(c, id, 0, &actor->position, &gArmorColliderOffset, &gArmorExtendedColliderBounds,
-                               Armor_TriggerBehavior35, actor);
+    Armor_InitExtendedCollider(c, id, 0, &actor->position, &gArmorColliderOffset,
+                               &gArmorExtendedColliderBounds, Armor_TriggerBehavior35, actor);
     c->flags |= 6;
-    Armor_InitCollider(&actor->colliderGroup.colliders[0], id, &actor->position, &gArmorColliderOffset,
-                       &gArmorColliderBounds, 0, actor);
+    Armor_InitCollider(&actor->colliderGroup.colliders[0], id, &actor->position,
+                       &gArmorColliderOffset, &gArmorColliderBounds, 0, actor);
     value = (s16)actor->attack << 11;
     if (value >= 0) {
         power = value >> 12;

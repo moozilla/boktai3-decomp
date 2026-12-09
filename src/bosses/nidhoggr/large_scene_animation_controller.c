@@ -897,10 +897,12 @@ void Nidhoggr_RegisterTerrainCells(struct Nidhoggr *t)
 {
     if (!t->terrainCellsRegistered) {
         TerrainModifiers_RegisterCell(&t->terrainCells[0],
-                                      CellIndex(gNidhoggrTerrainCellPositions[0].x >> 8, gNidhoggrTerrainCellPositions[0].z >> 8),
+                                      CellIndex(gNidhoggrTerrainCellPositions[0].x >> 8,
+                                                gNidhoggrTerrainCellPositions[0].z >> 8),
                                       0, gNidhoggrTerrainCellPositions[0].y >> 8, 0xff, 0x1000);
         TerrainModifiers_RegisterCell(&t->terrainCells[1],
-                                      CellIndex(gNidhoggrTerrainCellPositions[1].x >> 8, gNidhoggrTerrainCellPositions[1].z >> 8),
+                                      CellIndex(gNidhoggrTerrainCellPositions[1].x >> 8,
+                                                gNidhoggrTerrainCellPositions[1].z >> 8),
                                       0, gNidhoggrTerrainCellPositions[1].y >> 8, 0xff, 0x1000);
         t->terrainCellsRegistered = 1;
     }
@@ -1433,7 +1435,8 @@ void Nidhoggr_DestroyParts(struct Nidhoggr *p)
 
 extern const struct ContactPosition gNidhoggrSuspendedObjectPosition;
 
-extern const struct ContactPosition gNidhoggrSuspendedColliderBounds, gNidhoggrSuspendedColliderOffset;
+extern const struct ContactPosition gNidhoggrSuspendedColliderBounds,
+    gNidhoggrSuspendedColliderOffset;
 
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
@@ -1454,7 +1457,8 @@ void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)&gNidhoggrSuspendedColliderBounds,
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16,
+                  (void *)&gNidhoggrSuspendedColliderBounds,
                   (void *)&gNidhoggrSuspendedColliderOffset);
     Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
     Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
@@ -1593,7 +1597,9 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
         (collider)->offset = *(offsetOut);                                                         \
     } while (0)
 
-extern const struct ContactPosition gNidhoggrFirstRangesPart1Offset, gNidhoggrFirstRangesPart1Bounds, gNidhoggrFirstRangesPart0Offset, gNidhoggrFirstRangesPart0Bounds;
+extern const struct ContactPosition gNidhoggrFirstRangesPart1Offset,
+    gNidhoggrFirstRangesPart1Bounds, gNidhoggrFirstRangesPart0Offset,
+    gNidhoggrFirstRangesPart0Bounds;
 // confidence=low: restores first-part collider ranges after the completion state.
 void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
 {
@@ -1602,7 +1608,8 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     if (p->bgMode) {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x37)) {
             collider = &p->colliders[1];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart1Bounds, gNidhoggrFirstRangesPart1Offset);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart1Bounds,
+                                      gNidhoggrFirstRangesPart1Offset);
             collider = &p->attackColliders[1];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1610,7 +1617,8 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x12)) {
             collider = &p->colliders[0];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart0Bounds, gNidhoggrFirstRangesPart0Offset);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart0Bounds,
+                                      gNidhoggrFirstRangesPart0Offset);
             collider = &p->attackColliders[0];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1628,7 +1636,9 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     }
 }
 
-extern const struct ContactPosition gNidhoggrSecondRangesPart0Offset, gNidhoggrSecondRangesPart0Bounds, gNidhoggrSecondRangesPart1Offset, gNidhoggrSecondRangesPart1Bounds;
+extern const struct ContactPosition gNidhoggrSecondRangesPart0Offset,
+    gNidhoggrSecondRangesPart0Bounds, gNidhoggrSecondRangesPart1Offset,
+    gNidhoggrSecondRangesPart1Bounds;
 // confidence=low: restores second-part collider ranges after the completion state.
 void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
 {
@@ -1637,7 +1647,8 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
     if (p->bgMode) {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x35)) {
             collider = &p->colliders[0];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart0Bounds, gNidhoggrSecondRangesPart0Offset);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart0Bounds,
+                                      gNidhoggrSecondRangesPart0Offset);
             collider = &p->attackColliders[0];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1645,7 +1656,8 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x14)) {
             collider = &p->colliders[1];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart1Bounds, gNidhoggrSecondRangesPart1Offset);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart1Bounds,
+                                      gNidhoggrSecondRangesPart1Offset);
             collider = &p->attackColliders[1];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1976,7 +1988,8 @@ void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
     t->pos.z = (z >> 8) + t->basePos.z;
 }
 
-extern const struct SceneVec gNidhoggrBasePosition, gNidhoggrEffectAttackPositionA, gNidhoggrEffectAttackPositionB, gNidhoggrEffectAttackPositionC;
+extern const struct SceneVec gNidhoggrBasePosition, gNidhoggrEffectAttackPositionA,
+    gNidhoggrEffectAttackPositionB, gNidhoggrEffectAttackPositionC;
 
 void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
@@ -2817,7 +2830,8 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 5:
             if (!(t->timer & 1))
-                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, &gNidhoggrEffectAttackOffset, t);
+                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos,
+                                                     &gNidhoggrEffectAttackOffset, t);
             Nidhoggr_TrackPlayerDepth(t);
             Nidhoggr_UpdateWideSway(t);
             if (t->timer > 0x78) {
