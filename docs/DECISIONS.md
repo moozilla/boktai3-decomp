@@ -1,0 +1,38 @@
+# Provisional decisions (for the owner to review)
+
+On 2026-12-09 the owner said: use your best judgment on the open decisions for now and write
+them down for later review. Every ruling below is **provisional**. Each says what it changes
+and how to reverse it. Nothing here has been confirmed by the owner.
+
+Status values: *in force* (work proceeds on this basis), *already done* (the question was
+overtaken by work), *no action* (the ruling is to leave things as they are).
+
+## A. `docs/DONE.md` decisions 1 to 6
+
+| # | Question | Provisional ruling | Status |
+|---|---|---|---|
+| 1 | The two `volatile` reads of `gSceneLinkList`: restructure ten units, or accept | **Accept as documented permanent exceptions.** Two workers found no natural C: the blocker is a compiler alias rule for a pointer copied from the struct-return register (`tools/scope/README.md` fact 265); the closest form is 76 bytes against 72. | no action |
+| 2 | Source quality: group A to zero with a residue list and B frozen, or one more 80M-token rewrite pass | **Residue list, B frozen. No further blanket pass.** The reviewed pass on 2026-12-09 fixed about 98 of 344, excused 18, and left about 230 with a named compiler decision each (`notes/review/residue/*.tsv`). Later attempts paid less each time (the last fixed 1 of 20, and that one was a dodge). Targeted work continues only where a new idiom or tool finding covers a class. | in force |
+| 3 | Link and hardware (352 functions): out of scope, or build a two-console fixture | **Out of scope for "done".** Reported as their own class, not counted as covered. | no action |
+| 4a | Does play from a built bank battery count as ordinary play | **Counts, reported separately.** The ledger keeps three numbers: from power-on, from the continuous playthrough, and from built bank batteries only. The headline for "ordinary play" stays as it is; the bank-only share is shown beside it. | in force |
+| 4b | Does agreement under a recorded solar schedule count as agreement | **Yes**, with the two checks added on 2026-12-09 (the port must use the whole recorded schedule; a nested interrupt at the last count is counted). Timer-setup functions that scheduled replays do not exercise are not credited by them. | in force |
+| 5 | Name the 805 `gUnk_08` ROM tables, or leave out of scope | **Done** (PR 1175, with a naming review in PR 1178). | already done |
+| 6 | GCL scripts: build a compiler and match, or out of scope | **Out of scope for "done".** Scripts stay as extracted data that round-trips. | no action |
+
+## B. Decisions raised during the weekend and reset-burn runs
+
+| # | Question | Provisional ruling | Status |
+|---|---|---|---|
+| 7 | Stricter single-use-macro rule (branch `claude/wk-idiom`; errors would go from 48 to 130) | **Not adopted.** It reclassifies existing code as errors without a way to fix it. The branch stays unmerged. | no action |
+| 8 | About 45 functions match only when a mask constant is passed to a flag helper (the ROM loads the constant before the field) | **Allowed, narrowly.** A helper may be used only when all of these hold: (a) it is typed on a real struct or flag word, not `void *`; (b) at least three ROM sites on the same layout show the constant-first order; (c) it has several callers and each caller's argument is a real per-call value; (d) an independent reviewer passes each use. The `literal-param` count these add is reported on its own line so it can be seen and reversed. This goes against the standing caution that constants moved into helper arguments are not progress, so it is the ruling most worth the owner's review. Reverse by reverting the commits tagged `decision-8` in their messages. | in force, not yet applied |
+| 9 | About 35 functions use a local pointer union for the random-table idiom; no union-free C matches | **Permanent residue. No shared union header.** A shared union would be a steering device with a nicer name. The sites stay listed in the residue files. | no action |
+| 10 | Should the ~299 functions reachable only behind unused script commands be counted with the never-called | **No. They stay their own class** ("staged, behind an unused script command"), so the never-called count means what it says. | no action |
+| 11 | Port coverage: does a function count as shown when stubbing it only stalls or desyncs the replay | **Counts as shown, flagged "by stall".** A stall proves the function is needed on that path. The flagged set is listed so a stricter rule can drop it later. Boot-only functions whose outcomes also hold in the no-input control stay uncredited. | in force |
+| 12 | Port coverage: a stub that only shifts when a sampled event happens | **Counts when the function gates the event** (re-review 8: the shop move functions start a transition the sale waits for). A shift caused only by lag frames or an unrelated knock-on change does not count. | in force |
+| 13 | Reviewers' reading-only "not shown" verdicts (about 2,257 functions in `notes/audit7/`) | **Applied only where the stub test confirms them.** Reading alone withholds nothing. | in force, waits for the stub-test results |
+| 14 | Emulator clock default for recordings | **Keep the running clock as the default**; recipes that need a fixed clock say so. | no action |
+
+## How to overrule
+
+Edit the ruling in this file and tell the orchestrating session. For 8, 11, 12 and 13 the
+affected functions are listed by the tools named in each row, so a reversal is mechanical.
