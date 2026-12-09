@@ -151,8 +151,6 @@ addr,name,size,kind,confidence,source,notes
 086126BC,gPlayerParticleCloudHandlers,C,table,low,PlayerParticleCloud_Update,Particle cloud callbacks indexed by particle kind
 086126CC,gPaletteTransitionChainOffsets,A,table,low,PaletteTransition_InitializeChainDisplays,Five XY byte offsets of the monster book chain displays
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
-086135B8,gBestiaryCategoryEntryCounts,38,table,low,Bestiary_GetCategoryEntryCount,Bestiary entry count per category
-086135F0,gBestiaryGroupEntryCounts,94,table,low,Bestiary_GetGroupEntryCount,Bestiary entry count per group
 08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode

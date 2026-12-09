@@ -308,3 +308,4 @@ start,end,unit
 08612344,086124D4,src/npc/story_character/message_actor_08612344.c
 086124D4,08612568,src/npc/otenko/Otenko_DispatchModeHandler.c
 08612568,086125F0,src/npc/otenko/Otenko_OnStateChange.c
+086135B8,08613684,src/ui/books/monster_book/bestiary.c

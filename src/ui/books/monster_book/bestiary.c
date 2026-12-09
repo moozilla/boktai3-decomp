@@ -1,20 +1,27 @@
 #include "ui/books/bestiary.h"
 static u32 sBestiaryCategoryFirstEntries[] = {0x0,  0x7,  0xE,  0x14, 0x1B, 0x1C, 0x23,
-                                                    0x2A, 0x31, 0x38, 0x3F, 0x42, 0x49, 0x4D};
+                                              0x2A, 0x31, 0x38, 0x3F, 0x42, 0x49, 0x4D};
 
 s32 Bestiary_GetCategoryFirstEntry(u32 category)
 {
     return sBestiaryCategoryFirstEntries[category];
 }
+static u32 sBestiaryCategoryEntryCounts[] = {7, 7, 6, 7, 1, 7, 7, 7, 7, 7, 3, 7, 4, 6};
 
 s32 Bestiary_GetCategoryEntryCount(u32 category)
 {
-    return gBestiaryCategoryEntryCounts[category];
+    return sBestiaryCategoryEntryCounts[category];
 }
+static u32 sBestiaryGroupEntryCounts[] = {
+    0x14, 8,          0x26,       0xB,        6,    0x41472D2D, 0x5453454D, 0x2D545241,
+    0x2D, 0x504F2D2D, 0x4E4F4954, 0x20202D2D, 0x20, 0x4F532D2D, 0x2D444E55, 0x2020202D,
+    0x20, 0x4C432D2D, 0x2D4B434F, 0x2020202D, 0x20, 0x45522D2D, 0x544C5553, 0x20202D2D,
+    0x20, 0x4F4C2D2D, 0x2D2D4F47, 0x20202020, 0x20, 0x45442D2D, 0x2D2D4F4D, 0x20202020,
+    0x20, 0x5249462D, 0x53205453, 0x50555445, 0x2D};
 
 s32 Bestiary_GetGroupEntryCount(s32 group)
 {
-    return gBestiaryGroupEntryCounts[group];
+    return sBestiaryGroupEntryCounts[group];
 }
 
 s32 Bestiary_GetGroupFirstEntry(s32 group)
