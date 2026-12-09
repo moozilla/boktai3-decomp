@@ -1414,7 +1414,7 @@ s32 Ivy_UpdateInteraction(void *);
 
 u32 Ivy_Destroy(struct ChaseActor *actor);
 
-extern const u8 gIvyScriptCommands[];
+extern SceneActorCommandHandler const gIvyScriptCommands[];
 
 void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words) */
 

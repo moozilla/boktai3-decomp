@@ -2240,7 +2240,7 @@ void SceneActorPlacement_PlayResponseAndResetState(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-extern const u8 gGhostScriptCommands[];
+extern SceneActorCommandHandler const gGhostScriptCommands[];
 
 static inline u8 Ghost_GetAnimationIndex(struct ChaseActor *actor)
 {

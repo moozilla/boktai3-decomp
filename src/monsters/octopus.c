@@ -1540,7 +1540,7 @@ s32 Octopus_UpdateInteraction(void *);
 
 u32 Octopus_Destroy(struct ChaseActor *s);
 
-extern const u8 gOctopusScriptCommands[];
+extern SceneActorCommandHandler const gOctopusScriptCommands[];
 
 void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words) */
 
