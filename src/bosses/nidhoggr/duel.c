@@ -185,13 +185,13 @@ static inline void NidhoggrDuel_SetState(struct GridAttackActor *p, void (*fn)(v
     p->pending = 0;
 }
 
-static inline void NidhoggrDuel_StartActionMode(struct GridAttackActor *p, int mode, int zero,
+static inline void NidhoggrDuel_StartActionMode(struct GridAttackActor *p, int mode, int index,
                                                 int id)
 {
     p->active = mode;
-    p->actionReset = zero;
+    p->actionReset = index;
     p->action = id;
-    p->actionTimer = zero;
+    p->actionTimer = 0;
     p->entered = 1;
 }
 
