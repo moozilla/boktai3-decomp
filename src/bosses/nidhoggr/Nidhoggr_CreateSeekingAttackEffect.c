@@ -68,3 +68,10 @@ void Nidhoggr_CreateSeekingAttackEffect(struct NidhoggrEffectPool *pool,
     ScaledShadow_InitializeDefaultSmall(effect->shadow, position);
     Sound_PlaySongChecked(0x1b9);
 }
+
+/* Defined after their reader, which sees the offset through a non-const declaration
+ * (with a const one agbcc reuses the loaded words, which the ROM does not); agbcc
+ * warns that the const definition follows it, as it did for the original. */
+const struct ContactPosition gNidhoggrSeekingBodyColliderBounds = {96, 128, 96};
+const struct ContactPosition gNidhoggrSeekingAttackColliderBounds = {48, 128, 48};
+const struct ContactPosition gNidhoggrSeekingColliderOffset = {0, -128, 0};

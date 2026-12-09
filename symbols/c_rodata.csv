@@ -426,3 +426,5 @@ start,end,unit
 08605BC8,08605C18,src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c
 08604D84,08604F08,src/bosses/count/actor_graphics_and_basic_states.c
 0824FFDC,082502B4,src/lib/m4a/m4a_tables.c
+0824F274,0824F28C,src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c
+0824F2CC,0824F2E4,src/bosses/nidhoggr/effect_pool.c
