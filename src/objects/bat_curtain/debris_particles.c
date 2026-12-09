@@ -61,9 +61,9 @@ s32 Debris_Spawn(void *arg0, struct BreakableBarrier *b)
         sampleOrigin = origin;
     }
     speed = (Debris_EarlyRandom() & 7) + 8;
-    velocity->x = Debris_Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    velocity->x = Debris_Scale(gSineTable[(angle + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = Debris_Scale(gUnk_086149C4[angle & 255] * speed);
+    velocity->z = Debris_Scale(gSineTable[angle & 255] * speed);
     velocity->y = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 31) + 16;
     position = &pos;
     pos = b->sprite.position;

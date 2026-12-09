@@ -3,7 +3,7 @@
 #include "scene/collision/contact_position.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Actor_UpdateVisibilityAndShadow(u32, u8 *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
 void *SpriteEffectController_Create(const struct ContactPosition *, const struct ContactPosition *,
@@ -106,11 +106,11 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
                     velocity = &velocityStorage;
                     angle = spread + 0x60;
                     speed = magnitude + 2;
-                    product = (gUnk_086149C4[(spread + 0xa0) & 255]) * speed;
+                    product = (gSineTable[(spread + 0xa0) & 255]) * speed;
                     saved = origin;
                     velocityArgument = velocity;
                     velocity->x = Truncate(product);
-                    velocity->y = Truncate(gUnk_086149C4[angle] * speed);
+                    velocity->y = Truncate(gSineTable[angle] * speed);
                     velocity->z = 0;
                     life = (((s32)ParticleRandom_ReadRelativeSample(
                                  saved.value, (const u16 *)RANDOM_TABLE_ADDR) >>

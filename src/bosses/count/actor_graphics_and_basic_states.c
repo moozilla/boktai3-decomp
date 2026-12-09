@@ -1157,9 +1157,9 @@ static inline s32 ProbeTruncate12(s32 value)
 
 static inline void ProbeProject(struct ContactPosition *out, u8 angle, s32 distance)
 {
-    out->x = ProbeTruncate12(gUnk_086149C4[(angle + 0x40) & 0xff] * distance);
+    out->x = ProbeTruncate12(gSineTable[(angle + 0x40) & 0xff] * distance);
     out->y = 0;
-    out->z = ProbeTruncate12(gUnk_086149C4[angle] * distance);
+    out->z = ProbeTruncate12(gSineTable[angle] * distance);
 }
 
 static inline void ProbeAdd(struct ContactPosition *dst, const struct ContactPosition *src)

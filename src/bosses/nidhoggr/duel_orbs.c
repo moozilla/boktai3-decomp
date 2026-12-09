@@ -61,9 +61,9 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
         struct ContactPosition *position = &actor->sprite.position;
         u32 angle = actor->angle;
         s32 radius = actor->radius;
-        position->x = scaleOrbit(gUnk_086149C4[(angle + 64) & 255] * radius);
+        position->x = scaleOrbit(gSineTable[(angle + 64) & 255] * radius);
         position->y = 0;
-        position->z = scaleOrbit(gUnk_086149C4[angle] * radius);
+        position->z = scaleOrbit(gSineTable[angle] * radius);
         destination = &sprite->position;
         center = &actor->center;
         sprite->position.x += actor->center.x;

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "scene/collision/contact_position.h"
 #include "system/game_state/game_state.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u32 Player_ConsumeStateEntry(void *);
 void Player_SetActionPhase(void *, u8);
 void Player_StopActionSongOnExit(void *);
@@ -97,9 +97,9 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                         p, p->statModifierContext.contactTimer, &p->position);
                     pos = *(struct ContactPosition *)&p->position;
                     angle = (416 - p->statModifierContext.contactTimer) & 255;
-                    pos.x += scale(170 * gUnk_086149C4[(angle + 64) & 255]);
+                    pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
                     pos.y += 230;
-                    pos.z += scale(170 * gUnk_086149C4[angle]);
+                    pos.z += scale(170 * gSineTable[angle]);
                     collider = &p->statModifierContext.attackCollider;
                     collider->unknown3C = power;
                     Collider_SetPosition(collider, &pos, 0);

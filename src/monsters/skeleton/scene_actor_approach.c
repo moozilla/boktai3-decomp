@@ -181,8 +181,8 @@ static inline void Skeleton_ApplyApproachMotion(struct ChaseActor *actor, struct
                                                 u32 angle, s32 speed)
 {
     SceneActorTurn_ApplyActorDuration(actor);
-    actor->base.body.motion.x += Chase_Scale16(gUnk_086149C4[(angle + 0x40) & 0xFF] * speed);
-    actor->base.body.motion.z += Chase_Scale16(gUnk_086149C4[angle & 0xFF] * speed);
+    actor->base.body.motion.x += Chase_Scale16(gSineTable[(angle + 0x40) & 0xFF] * speed);
+    actor->base.body.motion.z += Chase_Scale16(gSineTable[angle & 0xFF] * speed);
     {
         u32 mask = 0x2000;
         actor->base.behaviorFlags |= mask;

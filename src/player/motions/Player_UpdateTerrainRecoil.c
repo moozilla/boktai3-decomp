@@ -14,7 +14,7 @@ void *ActorAttachment_UpdateFromDescriptor(void *, void *, u8, u32, u32, u32, u3
 void PlayerCue_EnterStandUpdate(void *);
 void PlayerCue_CompleteAction(void *);
 void Player_UpdateFacingSide(void *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 scale(s32 v)
 {
@@ -83,9 +83,9 @@ void Player_UpdateTerrainRecoil(struct Player *p)
             p->recoilEffectCount++;
         } else {
             angle = ((p->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 64) & 255] * p->directionFrame;
+            value = gSineTable[(angle + 64) & 255] * p->directionFrame;
             p->velocityX = -scale(value);
-            value = gUnk_086149C4[angle] * p->directionFrame;
+            value = gSineTable[angle] * p->directionFrame;
             p->velocityZ = -scale(value);
         }
         Camera_RequestShake(p->directionFrame);

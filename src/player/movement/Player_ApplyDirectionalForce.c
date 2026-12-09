@@ -30,8 +30,8 @@ void Player_ApplyDirectionalForce(struct Player *p)
         direction = Player_GetForceDirection(p);
     else
         direction = ((((gPlayerBackgroundMode + 0x70) & 0xFF) >> 5) + 1) << 5;
-    x = gUnk_086149C4[(direction + 64) & 255];
-    z = gUnk_086149C4[direction & 255];
+    x = gSineTable[(direction + 64) & 255];
+    z = gSineTable[direction & 255];
     p->velocityX -= VanargandProjectile_Scale(x * gPlayerBackgroundState);
     p->velocityZ -= VanargandProjectile_Scale(z * gPlayerBackgroundState);
 }

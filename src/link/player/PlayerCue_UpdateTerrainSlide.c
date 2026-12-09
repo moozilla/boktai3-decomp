@@ -10,7 +10,7 @@ void Player_PlayLocalSong(s32, u32);
 void Camera_RequestShake(u32);
 void RecoilPuff_Spawn(void *);
 void Player_UpdateActionFacingSide(struct Player *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 // confidence=low: a landing cue that slides toward a terrain target, then returns to idle
 static inline s32 Scale3(s32 v)
 {
@@ -53,8 +53,8 @@ void PlayerCue_UpdateTerrainSlide(struct Player *p)
         } else {
             u32 ang = ((p->facing + 5) & 7) << 5;
             p->velocityX =
-                -VanargandProjectile_Scale(gUnk_086149C4[(ang + 0x40) & 0xff] * p->directionFrame);
-            p->velocityZ = -VanargandProjectile_Scale(gUnk_086149C4[ang] * p->directionFrame);
+                -VanargandProjectile_Scale(gSineTable[(ang + 0x40) & 0xff] * p->directionFrame);
+            p->velocityZ = -VanargandProjectile_Scale(gSineTable[ang] * p->directionFrame);
         }
         Camera_RequestShake(p->directionFrame);
         p->directionFrame = (p->directionFrame * 3) >> 2;

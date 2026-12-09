@@ -1695,14 +1695,14 @@ void Nidhoggr_ResetPart23Animation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, 0);
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
 {
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[7];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1718,7 +1718,7 @@ void Nidhoggr_SelectRandomPart23Animation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[8];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1734,7 +1734,7 @@ void Nidhoggr_SelectRandomPart22AlternateAnimation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[7];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1747,7 +1747,7 @@ void Nidhoggr_SelectRandomPart23AlternateAnimation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[8];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1765,7 +1765,7 @@ void Sound_PlaySongChecked(u32);
 static inline s32 Random2(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
@@ -2192,7 +2192,7 @@ void Nidhoggr_ShufflePartOrder(struct Nidhoggr *p)
     const u16 *tbl;
     s32 i;
     p->shuffleCursor = 0;
-    tbl = gUnk_086141BC;
+    tbl = gEffectRandomSamples;
     for (i = 0; i < 9; i++)
         p->shuffleOrder[i] = i;
     for (i = 0; i < 9; i++) {

@@ -1,6 +1,6 @@
 #include "global.h"
 #include "player/player.h"
-extern const u8 gUnk_08E6290C[];
+extern const u8 gLinkPlayerDefaultActionState[];
 void Player_InitializeActionState(void *, const void *);
 void CellObject_Init(void *, void *);
 void Player_UpdateActionFacingSide(void *);
@@ -12,7 +12,7 @@ void Player_RestoreLinkedActionState(struct Player *p)
 {
     void *cell;
     if (p->actionMode != 6)
-        Player_InitializeActionState(p, gUnk_08E6290C);
+        Player_InitializeActionState(p, gLinkPlayerDefaultActionState);
     p->kind = 1;
     p->currentStatA = p->maximumStatA;
     p->currentStatB = p->maximumStatB;

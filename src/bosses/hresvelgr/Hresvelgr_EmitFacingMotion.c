@@ -19,7 +19,7 @@ struct ActorReaction {
     u8 unk130[0x32B - 0x130];
     u8 side;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void HresvelgrMotion_CreateWithDelta(struct ContactPosition *, struct ContactPosition *, s32, s32);
 static inline s32 Scale(s32 value)
 {
@@ -30,12 +30,12 @@ static inline s32 Scale(s32 value)
 static inline void Polar(struct ContactPosition *out, s32 inputAngle, s32 radius)
 {
     s32 angle = inputAngle;
-    out->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     out->y = 0;
     {
         u32 mask = 255;
         mask &= angle;
-        out->z = Scale(gUnk_086149C4[mask] * radius);
+        out->z = Scale(gSineTable[mask] * radius);
     }
 }
 static inline void Add(struct ContactPosition *out, struct ContactPosition *a,
@@ -57,9 +57,9 @@ u16 Sqrt(u32);
 s32 Div(s32, s32);
 static inline void MotionPolar(struct ContactPosition *out, s32 angle, s32 radius)
 {
-    out->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     out->y = 0;
-    out->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    out->z = Scale(gSineTable[angle & 255] * radius);
 }
 static inline void Difference(struct ContactPosition *out, struct ContactPosition *a,
                               struct ContactPosition *b)
@@ -110,10 +110,10 @@ void Hresvelgr_EmitFacingMotion(struct ActorReaction *input)
     angle = side + (facing << 6);
     angle += 64;
     radius -= quotient;
-    out->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     out->y = 0;
     angle &= 255;
-    out->z = Scale(*(const s16 *)((u32)gUnk_086149C4 + (angle << 1)) * radius);
+    out->z = Scale(*(const s16 *)((u32)gSineTable + (angle << 1)) * radius);
     Add(&position, &saved->position, &position);
     Polar(&velocity, input->side << 6, 128);
 

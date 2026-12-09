@@ -14,7 +14,7 @@ struct BurstActor {
     u8 unknown114[0x32B - 0x114];
     u8 side;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void HresvelgrMotion_CreateWithDelta(void *, void *, s32, s32);
 static inline s32 scale(s32 n)
 {
@@ -22,9 +22,9 @@ static inline s32 scale(s32 n)
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale(gSineTable[angle & 255] * radius);
 }
 static inline void add(struct ContactPosition *d, struct ContactPosition *a,
                        struct ContactPosition *b)

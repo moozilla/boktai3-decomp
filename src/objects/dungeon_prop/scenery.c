@@ -27,7 +27,7 @@ void DungeonScenery_RunPendingScript(struct SceneScriptObject *object)
     object->pendingScript = 0;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 extern const s32 gUnk_0824F7A4[15];
 
@@ -82,7 +82,7 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
     switch (object->state) {
         case 12:
             object->sprite.position.y +=
-                VanargandProjectile_Scale(gUnk_086149C4[(u8)object->counter] * 2);
+                VanargandProjectile_Scale(gSineTable[(u8)object->counter] * 2);
             break;
         case 14:
             if (object->fadeTimer == 0) {

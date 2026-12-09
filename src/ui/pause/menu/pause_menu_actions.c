@@ -76,9 +76,7 @@ void PauseMenu_ClearEquippedItemState(void)
     equipment->condition = 0;
 }
 
-#define gActionDefinitions gUnk_08E61280
-
-extern const struct SceneValueItemDefinition gUnk_08E61280[];
+extern const struct SceneValueItemDefinition gItemActionDefinitions[];
 
 u32 Inventory_GetUsePermissionFlag(u32);
 
@@ -130,10 +128,10 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
             return 1;
         case 4:
             for (i = 0; i < 2; i++) {
-                if (p->scriptStatus[i] && ((s32)gUnk_08E61280[action].effectValueA >> i & 1))
+                if (p->scriptStatus[i] && ((s32)gItemActionDefinitions[action].effectValueA >> i & 1))
                     return 1;
             }
-            if (GetTimedCounter(p->timedEventSlot) > 0 && (gUnk_08E61280[action].effectValueA & 8))
+            if (GetTimedCounter(p->timedEventSlot) > 0 && (gItemActionDefinitions[action].effectValueA & 8))
                 return 1;
             break;
         case 5:
@@ -192,8 +190,8 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
             return;
         }
     }
-    a = gUnk_08E61280[item].effectValueA;
-    b = gUnk_08E61280[item].effectValueB;
+    a = gItemActionDefinitions[item].effectValueA;
+    b = gItemActionDefinitions[item].effectValueB;
     if (p->actionOwner->actionMode == 6 && item == 13)
         a = -a;
     if (p->actionOwner && WordFlags_Test(&p->actionOwner->statBonusFlags, 0x20000)) {
@@ -204,7 +202,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
                    item == 23 || item == 24)
             b <<= 1;
     }
-    sub_08249244(p, a, b, gPauseMenuItemActionHandlers[gUnk_08E61280[item].actionKind]);
+    sub_08249244(p, a, b, gPauseMenuItemActionHandlers[gItemActionDefinitions[item].actionKind]);
     if (item == 9) {
         Inventory_ClearItemOverrideFlag(slot);
         if (Inventory_GetQuantityByStorage(0, slot) == 9)

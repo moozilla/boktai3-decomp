@@ -122,7 +122,7 @@ u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
             angle = 128;
         DamageNumber_ProjectRelativePosition(&screen, &group->position, camera);
         glyph->x = (u16)screen.x - i * 5 - gDamageNumberCenterOffsets[group->digitCount];
-        value = gUnk_086149C4[angle & 255] * 16;
+        value = gSineTable[angle & 255] * 16;
         if (value >= 0)
             scaledSin = value >> 12;
         else
@@ -192,7 +192,7 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
         if (angle > 96)
             angle = 96;
         glyph->x = (u16)screen.x - i * 5 - gDamageNumberCenterOffsets[group->digitCount];
-        value = gUnk_086149C4[angle & 255] * 16;
+        value = gSineTable[angle & 255] * 16;
         if (value >= 0)
             scaledSin = value >> 12;
         else
@@ -205,7 +205,7 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
     return 0;
 }
 
-extern const s16 gUnk_08614A84[];
+extern const s16 gSineTableFrom96[];
 
 s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
                                       struct DamageNumberGroup *group, s32 groupIndex)
@@ -225,7 +225,7 @@ s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
         const u32 *centers;
         const s16 *sine;
         centers = gDamageNumberCenterOffsets;
-        sine = gUnk_08614A84;
+        sine = gSineTableFrom96;
         do {
             u32 left = (u16)projected->x - index * 5;
             digit->x = left - centers[count];

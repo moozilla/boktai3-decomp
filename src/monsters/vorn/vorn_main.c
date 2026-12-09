@@ -731,8 +731,6 @@ s32 SceneActor_TryLaunchSelectedItem(struct Vorn *p)
     return 1;
 }
 
-#define gSineTable gUnk_086149C4
-
 /* Descriptive aliases and object roles are tentative (confidence: low). */
 
 static inline s32 scaled(s32 x)
@@ -749,8 +747,8 @@ void SceneActor_UpdateForwardCollider(struct ChaseActor *actor)
     union SceneActorRegistryPackedPosition bounds;
     if (!SceneActor_ActionsBlocked(actor) && actor->base.controlKind == 0x22) {
         pos.position = actor->base.body.position;
-        pos.packed.x += scaled(180 * gUnk_086149C4[(actor->base.body.direction + 64) & 255]);
-        pos.packed.z += scaled(180 * gUnk_086149C4[actor->base.body.direction]);
+        pos.packed.x += scaled(180 * gSineTable[(actor->base.body.direction + 64) & 255]);
+        pos.packed.z += scaled(180 * gSineTable[actor->base.body.direction]);
         bounds.packed.x = 64;
         bounds.packed.z = 64;
         bounds.packed.y = 100;
@@ -1415,8 +1413,8 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
     u8 found;
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
-    dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    dir.z = (gUnk_086149C4[angle] * 10) >> 12;
+    dir.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    dir.z = (gSineTable[angle] * 10) >> 12;
     entry = (void *)Path_GetPointData(route->definition);
     found = 0;
     for (i = 0; i < route->definition->pointCount; i++) {

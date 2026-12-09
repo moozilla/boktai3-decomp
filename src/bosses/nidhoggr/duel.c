@@ -482,7 +482,7 @@ void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
     p->counter++;
 }
 
-extern u16 gUnk_086141BC[];
+extern u16 gEffectRandomSamples[];
 
 void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
 {
@@ -494,7 +494,7 @@ void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        random = gUnk_086141BC[gEffectRandomTableIndex];
+        random = gEffectRandomSamples[gEffectRandomTableIndex];
         if (random <= 32767)
             Sound_PlaySongChecked(1356);
     }
@@ -1244,18 +1244,18 @@ void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
     p->shadowPosition = p->drawable.position;
     if (NidhoggrDuel_TestFlags(owner, 0x20000)) {
         p->drawable.position.x +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[(p->shakeAngle + 64) & 255] * (p->shake << 2));
+            NidhoggrDuel_Truncate12(gSineTable[(p->shakeAngle + 64) & 255] * (p->shake << 2));
         p->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[p->shakeAngle] * (p->shake << 2));
+            NidhoggrDuel_Truncate12(gSineTable[p->shakeAngle] * (p->shake << 2));
     }
     if (p->reactionCooldown) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
         p->drawable.position.x +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[(angle + 64) & 255] * (p->reactionCooldown << 2));
+            NidhoggrDuel_Truncate12(gSineTable[(angle + 64) & 255] * (p->reactionCooldown << 2));
         p->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[angle & 255] * (p->reactionCooldown << 2));
+            NidhoggrDuel_Truncate12(gSineTable[angle & 255] * (p->reactionCooldown << 2));
         p->reactionCooldown--;
     }
     SceneActors_UpdateTargetMetrics(owner);

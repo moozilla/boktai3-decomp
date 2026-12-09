@@ -344,7 +344,7 @@ struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *pool)
     return NULL;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct BurstSparkPool *BurstSpark_EnsurePool(void);
 
@@ -388,9 +388,9 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     sprite->delay = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + delay;
     sprite->stepInterval = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 1;
     velocity = &sprite->velocity;
-    velocity->x = Truncate(gUnk_086149C4[(direction + 64) & 255] * speed);
+    velocity->x = Truncate(gSineTable[(direction + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = Truncate(gUnk_086149C4[direction & 255] * speed);
+    velocity->z = Truncate(gSineTable[direction & 255] * speed);
     p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
     p->frameShift = mode;
     if (palette > 0)

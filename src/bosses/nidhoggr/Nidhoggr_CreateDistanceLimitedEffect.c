@@ -1,7 +1,7 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 extern const struct ContactPosition gUnk_0824F29C, gUnk_0824F2A4;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
@@ -50,7 +50,7 @@ void Nidhoggr_CreateDistanceLimitedEffect(struct NidhoggrEffectPool *pool,
     effect->motion.x = 0x26;
     effect->motion.y = 0;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    random = gUnk_086141BC[gEffectRandomTableIndex];
+    random = gEffectRandomSamples[gEffectRandomTableIndex];
 
     effect->motion.z = (random & 7) - 3;
     effect->referenceCoordinate = position->x;

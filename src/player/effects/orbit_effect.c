@@ -9,7 +9,7 @@ void PlayerBurst_SetStateCallback(struct PlayerOrbitEffect *effect,
     effect->phaseFrame = 0;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 TruncateOrbitOffset(s32 value)
 {
@@ -22,10 +22,10 @@ void PlayerOrbitEffect_UpdateParticle(struct PlayerOrbitEffect *effect,
     particle->motion.angle += particle->motion.angularSpeed;
     particle->position.x = effect->owner->position.x +
                            TruncateOrbitOffset(particle->motion.radius *
-                                               gUnk_086149C4[(particle->motion.angle + 64) & 0xFF]);
+                                               gSineTable[(particle->motion.angle + 64) & 0xFF]);
     particle->position.z =
         effect->owner->position.z +
-        TruncateOrbitOffset(particle->motion.radius * gUnk_086149C4[particle->motion.angle]);
+        TruncateOrbitOffset(particle->motion.radius * gSineTable[particle->motion.angle]);
     if (effect->particleFrame >= particle->motion.expandDelay) {
         if ((effect->particleFrame & 7) == 0 && particle->motion.angularSpeed > 2)
             particle->motion.angularSpeed--;
@@ -89,8 +89,8 @@ void PlayerOrbitEffect_SpawnParticle(struct PlayerOrbitEffect *effect,
         }
         particle->position.y += 128;
         SpriteDrawable_SelectTileFrame(particle, effect->resource, 4);
-        particle->motion.velocityX = TruncateOrbitOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
-        particle->motion.velocityZ = TruncateOrbitOffset(6 * gUnk_086149C4[angle & 255]);
+        particle->motion.velocityX = TruncateOrbitOffset(6 * gSineTable[(angle + 64) & 255]);
+        particle->motion.velocityZ = TruncateOrbitOffset(6 * gSineTable[angle & 255]);
         particle->motion.animationPhase = 0;
         particle->motion.state = 1;
         {

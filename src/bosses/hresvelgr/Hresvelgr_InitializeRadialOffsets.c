@@ -16,7 +16,7 @@ struct Hresvelgr {
     u8 unknown358[0x2c];
     u32 unknown384;
 };
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 static inline s32 TruncateFixed(s32 value)
 {
     return value >= 0 ? value >> 12 : -(-value >> 12);
@@ -44,8 +44,8 @@ void Hresvelgr_InitializeRadialOffsets(struct Hresvelgr *actor)
         position = (struct MotionPosition *)(i * 8 + (u32)actor);
         position = (struct MotionPosition *)((u8 *)position + 0x338);
         angle = i * 64;
-        position->x = TruncateFixed(gUnk_086149C4[(angle + 64) & 255] << 7);
+        position->x = TruncateFixed(gSineTable[(angle + 64) & 255] << 7);
         position->y = 0;
-        position->z = TruncateFixed(gUnk_086149C4[angle & 255] * radius);
+        position->z = TruncateFixed(gSineTable[angle & 255] * radius);
     }
 }

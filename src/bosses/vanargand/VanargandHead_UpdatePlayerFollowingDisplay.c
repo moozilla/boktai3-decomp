@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "effects/sprites/native_effect.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 Player_GetHorizontalVelocity(s32);
 
 static inline void GetPlayerCoords(struct ScenePoolPlayer *p, struct ScenePoolVec32 *out)
@@ -32,7 +32,7 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     distance = (player.x - actor->position.x) >> 12;
     speed = Player_GetHorizontalVelocity(actor->playerIndex);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    sample = gEffectRandomSamples[gEffectRandomTableIndex];
     actor->jitter = sample & 1;
     if (distance < 0) {
         actor->acceleration = -128;

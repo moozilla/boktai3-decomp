@@ -170,7 +170,7 @@ s32 ActorResource_ClampDecrease(struct SabataActorImpact *actor, s32 decrease)
     return decrease;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *, struct ContactPosition *, s32, s32);
 
@@ -188,12 +188,12 @@ u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
     struct ContactPosition *components = &point;
     u32 angle = *anglePtr;
     s32 speed = 256;
-    s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & 255] * 256);
+    s32 x = SabataImpact_TruncateFixed(gSineTable[(angle + 64) & 255] * 256);
     struct ContactPosition *destination;
     struct ContactPosition *origin;
     components->x = x;
     components->y = 0;
-    components->z = SabataImpact_TruncateFixed(gUnk_086149C4[angle] * speed);
+    components->z = SabataImpact_TruncateFixed(gSineTable[angle] * speed);
     destination = &point;
     origin = &actor->body.position;
     destination->x += origin->x;
@@ -231,10 +231,10 @@ void SabataImpact_FindNearbyPoint(struct SabataActorImpact *actor, struct Contac
     struct ContactPosition *center = &actor->body.position;
     for (; attempt <= 7; attempt++) {
         u32 angle = (start + (attempt << 5)) & mask;
-        s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & mask] * 256);
+        s32 x = SabataImpact_TruncateFixed(gSineTable[(angle + 64) & mask] * 256);
         components->x = x;
         components->y = 0;
-        components->z = SabataImpact_TruncateFixed((gUnk_086149C4[angle & mask]) * speed);
+        components->z = SabataImpact_TruncateFixed((gSineTable[angle & mask]) * speed);
         components->x += body->position.x;
         components->y += center->y;
         components->z += center->z;

@@ -211,7 +211,7 @@ void ContactActor_UpdateDisplay(struct ContactActor *owner)
         owner->position.y -= 4;
     else
         owner->position.y = owner->targetHeight;
-    sprite->position.y += SceneActor_ChargeComponent(gUnk_086149C4[owner->bobPhase] * 32);
+    sprite->position.y += SceneActor_ChargeComponent(gSineTable[owner->bobPhase] * 32);
     owner->bobPhase += 4;
 }
 
@@ -232,9 +232,9 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     write = &delta;
     direction = slot->direction;
     speed = rawSpeed * 2;
-    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
     write->y = 0;
-    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     position = &slot->position;
     read = &delta;
     position->x += read->x;

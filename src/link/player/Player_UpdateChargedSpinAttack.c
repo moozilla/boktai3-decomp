@@ -3,7 +3,7 @@
 #include "effects/particles/scene_particle_burst_api.h"
 #include "player/player.h"
 // confidence=low: charge phases and orbiting attack collider identify a spinning attack.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_SetTetherMode(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);
@@ -127,9 +127,9 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             DirectionalEffect_PlaceSprite(p, p->statModifierContext.contactTimer, &p->position);
             pos = PlayerCue_Coordinates(p)->position;
             angle = (0x1A0 - p->statModifierContext.contactTimer) & 255;
-            pos.x += scale(170 * gUnk_086149C4[(angle + 64) & 255]);
+            pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
             pos.y += 230;
-            pos.z += scale(170 * gUnk_086149C4[angle]);
+            pos.z += scale(170 * gSineTable[angle]);
             Collider_SetPosition(&p->statModifierContext.attackCollider, &pos, 0);
             p->statModifierContext.attackCollider.direction = angle;
             Collider_Refresh(&p->statModifierContext.attackCollider);

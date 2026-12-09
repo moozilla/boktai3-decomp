@@ -7,7 +7,7 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
@@ -40,8 +40,8 @@ static inline u8 Approach(struct ChaseActor *actor, struct CentipedeRoute *route
     if (dx || dz) {
         body->direction = Math_Atan2(dx, dz);
         body->motion.x +=
-            SceneRoute_ScaleComponent(gUnk_086149C4[(body->direction + 64) & 255] * speed);
-        body->motion.z += SceneRoute_ScaleComponent(gUnk_086149C4[body->direction] * speed);
+            SceneRoute_ScaleComponent(gSineTable[(body->direction + 64) & 255] * speed);
+        body->motion.z += SceneRoute_ScaleComponent(gSineTable[body->direction] * speed);
     }
     return 0;
 }

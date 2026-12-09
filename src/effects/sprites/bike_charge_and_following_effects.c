@@ -435,7 +435,7 @@ struct ScreenMoteState *SpriteParticle_AllocateSlot(struct ScreenMoteManager *ma
     return 0;
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 
@@ -448,7 +448,7 @@ void Effect_SetPalette(struct ScreenMoteSprite *, u32);
 static inline u32 NextRandom(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 s32 ScreenMote_SpawnBatch(union ScreenMotePosition *origin, union ScreenMotePosition *target,

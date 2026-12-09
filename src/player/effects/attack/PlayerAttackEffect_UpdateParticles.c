@@ -5,7 +5,7 @@
 #include "scene/collision/contact_swarm.h"
 #include "player/effects/player_attack_particles.h"
 extern void (*const gPlayerAttackParticleHandlers[])(u8 *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline s32 Divide4096(s32 x)
 {
     if (x >= 0)
@@ -14,9 +14,9 @@ static inline s32 Divide4096(s32 x)
 }
 static inline void CircleVector(struct ContactPosition *vector, s32 angle, s32 radius)
 {
-    vector->x = Divide4096(gUnk_086149C4[(angle + 64) & 255] * radius);
+    vector->x = Divide4096(gSineTable[(angle + 64) & 255] * radius);
     vector->y = 0;
-    vector->z = Divide4096(gUnk_086149C4[angle & 255] * radius);
+    vector->z = Divide4096(gSineTable[angle & 255] * radius);
 }
 struct SpriteRef {
     struct DisplaySequenceSprite *sprite;

@@ -154,8 +154,6 @@ void Armor_EnterFacingAnimation(struct SceneCombatActor *p)
 
 #define gArmorWalkAnimations gUnk_0824EB94
 
-#define gSineTable gUnk_086149C4
-
 // Tentative Armor family: on the first frame start the walk animation for the
 
 // current facing quadrant, then every frame drive the motion vector from the

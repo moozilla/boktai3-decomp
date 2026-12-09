@@ -7,7 +7,7 @@
 // Collision arguments at 0x120-0x124 and movement argument at 0x136
 // retain neutral names until their setter contracts are better understood.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, s32, s32, s32);
@@ -20,9 +20,9 @@ void Sound_PlaySong(u32);
 
 static inline void polar(struct ContactPosition *v, u8 angle, s32 radius)
 {
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * radius, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle] * radius, 12);
 }
 
 void Statue_SpawnProjectile(struct Statue *statue)

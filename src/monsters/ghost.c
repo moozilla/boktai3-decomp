@@ -148,7 +148,7 @@ void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *d
     SceneActorBehavior_ApplyContactReaction(source, destination, actor);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Div(s32, s32);
 
@@ -572,9 +572,9 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
 
 static inline void Ghost_MakeRouteMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 void Centipede_ResetOscillation(void *);
@@ -602,9 +602,9 @@ static inline u8 Ghost_ApproachCurvePosition(struct ChaseActor *actor,
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         *(u16 *)&motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
         *(u16 *)&motion->motion.z +=
-            Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -767,9 +767,9 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
         Ghost_EndPlayerSlowdown(actor);
         angle = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
         ZeroFill8(&context->motion);
-        actor->base.secondaryMotion.x = SceneRoute_ScaleComponent(gUnk_086149C4[angle] * 64);
+        actor->base.secondaryMotion.x = SceneRoute_ScaleComponent(gSineTable[angle] * 64);
         actor->base.secondaryMotion.z =
-            SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * 64);
+            SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * 64);
         actor->base.body.direction =
             Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z) - 128;
     }
@@ -787,9 +787,9 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
 
 static inline void Ghost_MakePolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gUnk_086149C4[angle & 255] * speed);
+    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
 }
 
 static inline u16 Ghost_NextRandom(void)
@@ -862,11 +862,11 @@ static inline void Ghost_MakeRetreatOffset(struct ContactPosition *out, u32 angl
     s32 x, z;
     s32 speed = 728;
     u32 zero;
-    x = SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * 728);
+    x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * 728);
     zero = 0;
     GHOST_WRITE_COMPONENT(out, x, x);
     GHOST_SET_VERTICAL(out, zero);
-    z = SceneRoute_ScaleComponent(gUnk_086149C4[angle & 255] * speed);
+    z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
     GHOST_WRITE_COMPONENT(out, z, z);
 }
 
@@ -1009,8 +1009,6 @@ void Ghost_RequestVisibility(struct ChaseActor *actor, const u16 *inputRequest)
     }
 }
 
-#define gSceneActorSineTable gUnk_086149C4
-
 static inline void Ghost_EaseHeight(s32 target, s16 *height)
 {
     *height += Div(target - *height, 10);
@@ -1034,7 +1032,7 @@ void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
         Ghost_EaseHeight(target, &actor->base.body.position.y);
     } else {
         target = gPlayers[0]->position.y + offset +
-                 VanargandProjectile_Scale((gUnk_086149C4[state->flightPhase] << 5));
+                 VanargandProjectile_Scale((gSineTable[state->flightPhase] << 5));
         Ghost_EaseHeight(target, &actor->base.body.position.y);
         state->flightPhase += 2;
     }
@@ -1888,9 +1886,9 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
 
 static inline void Ghost_MakeLoopMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gUnk_086149C4[angle & 255] * speed);
+    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
 }
 
 static inline u32 Ghost_FirstLoopRandom(u32 bits)

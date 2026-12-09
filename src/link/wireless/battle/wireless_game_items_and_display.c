@@ -255,7 +255,7 @@ void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item
 void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle, int radius)
 {
     int phase = angle * 4;
-    int delta = scale(gUnk_086149C4[phase & 255] * radius);
+    int delta = scale(gSineTable[phase & 255] * radius);
     position->x += delta;
     position->y += delta;
 }
@@ -550,14 +550,14 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int angle)
 {
     int k = 8;
-    drift->x = scale(gUnk_086149C4[(angle + 64) & 255] * 8);
-    drift->y = scale(gUnk_086149C4[angle & 255] * k);
+    drift->x = scale(gSineTable[(angle + 64) & 255] * 8);
+    drift->y = scale(gSineTable[angle & 255] * k);
     drift->z = 0;
 }
 

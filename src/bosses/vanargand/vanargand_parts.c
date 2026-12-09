@@ -10,7 +10,7 @@ void Vanargand_EmitPartTrail(void *);
 
 void ImpactBurst_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void Vanargand_UpdatePartTracking(struct VanargandAttackPair *boss, struct PairedSceneHalf *p)
 {
@@ -1163,7 +1163,7 @@ void Vanargand_UpdatePartBobbing(struct VanargandAttackPair *boss, struct Paired
         }
         Vanargand_StepSequence(p);
     }
-    p->offset.y = Vanargand_TruncateScale(gUnk_086149C4[frame & 255] * 128);
+    p->offset.y = Vanargand_TruncateScale(gSineTable[frame & 255] * 128);
     p->finished = 1;
 }
 

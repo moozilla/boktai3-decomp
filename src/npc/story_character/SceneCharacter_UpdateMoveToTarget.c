@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // moves the actor at its speed along its facing toward target and turns to face it until within distanceSquared then snaps to the target and sets finish
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 int Math_Atan2(int, int);
 
@@ -42,12 +42,12 @@ void SceneCharacter_UpdateMoveToTarget(void *unused, struct SceneActor *actor)
         struct ContactPosition *velocity = &actor->body.motion;
         int angle = *facing;
         int speed = actor->distance;
-        s32 product = speed * gUnk_086149C4[(angle + 64) & 255];
+        s32 product = speed * gSineTable[(angle + 64) & 255];
         u8 *savedFacing = facing;
         struct ContactPosition *savedVelocity = velocity;
         velocity->x = Math_ShiftTowardZero(product, 12);
         velocity->y = 0;
-        velocity->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle], 12);
+        velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
         actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
         value = actor->direction;
         *savedFacing = value;

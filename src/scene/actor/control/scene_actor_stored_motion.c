@@ -18,7 +18,7 @@ s32 SceneActorControl_ReturnSuccess(void)
     return 1;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -37,8 +37,8 @@ static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct SceneActor
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
+        motion->motion.z += Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -80,8 +80,8 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
             gRandomIndex = (gRandomIndex + 1) & 0x3FF;
             angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             target = *(struct ContactPosition *)&gPlayers[0]->position;
-            target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 4);
-            target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 4);
+            target.x += Math_ShiftTowardZero(gSineTable[angle], 4);
+            target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 4);
             SceneActorControl_StartPositionCurve(actor, &target);
             MotionState_ClearFlags(actor->base.context, 8);
         }
@@ -110,8 +110,8 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
             gRandomIndex = (gRandomIndex + 1) & 0x3FF;
             angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             target = *(struct ContactPosition *)&gPlayers[0]->position;
-            target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 3);
-            target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 3);
+            target.x += Math_ShiftTowardZero(gSineTable[angle], 3);
+            target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 3);
             SceneActorControl_InitPositionCurveEndpoints(actor, &target);
             SceneActorControl_AdvancePositionCurve(actor);
             MotionState_ClearFlags(body, 8);
@@ -133,8 +133,8 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
                 gRandomIndex = (gRandomIndex + 1) & 0x3FF;
                 angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
                 target = *(struct ContactPosition *)&gPlayers[0]->position;
-                target.x += Math_ShiftTowardZero(gUnk_086149C4[angle], 3);
-                target.z += Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 3);
+                target.x += Math_ShiftTowardZero(gSineTable[angle], 3);
+                target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 3);
                 SceneActorControl_InitPositionCurveEndpoints(actor, &target);
                 SceneActorControl_AdvancePositionCurve(actor);
             }

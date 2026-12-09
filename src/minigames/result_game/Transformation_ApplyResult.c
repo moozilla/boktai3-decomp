@@ -5,9 +5,9 @@
 #include "ui/town/shop_item_values.h"
 // Called by Transformation_Reveal: computes the result, rolls the modifier chance from the item rank, sets outcome and condition from the minigame score
 
-extern struct SceneValueEquipmentDefinition gUnk_08E6092C[];
-extern struct SceneValueConsumableDefinition gUnk_08E60F80[];
-extern u16 gUnk_086141BC[];
+extern struct SceneValueEquipmentDefinition gEquipmentDefinitions[];
+extern struct SceneValueConsumableDefinition gConsumableDefinitions[];
+extern u16 gEffectRandomSamples[];
 void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
                                            struct SceneValueEquipment *result);
 void TransformMarker_CopyVector(struct SceneValueEquipment *entry,
@@ -21,15 +21,15 @@ void Transformation_ApplyResult(struct ResultMenu *menu)
 {
     struct SceneValueEquipment *entry = Inventory_GetEquipmentEntry(menu->equipmentSlot);
     struct SceneValueConsumableDefinition *item =
-        &gUnk_08E60F80[Inventory_GetConsumableId(menu->consumableSlot)];
+        &gConsumableDefinitions[Inventory_GetConsumableId(menu->consumableSlot)];
     struct SceneValueEquipmentDefinition *oldDefinition, *newDefinition;
     s32 chance;
     s32 tracking, press, score;
     u32 kind;
     Transformation_ComputeResultEquipment(menu->equipmentSlot, menu->consumableSlot,
                                           &menu->transformationResult);
-    oldDefinition = &gUnk_08E6092C[entry->kind];
-    newDefinition = &gUnk_08E6092C[menu->transformationResult.kind];
+    oldDefinition = &gEquipmentDefinitions[entry->kind];
+    newDefinition = &gEquipmentDefinitions[menu->transformationResult.kind];
     menu->rankChange = newDefinition->descriptionStyleA - oldDefinition->descriptionStyleA;
     menu->gradeRaised = menu->transformationResult.grade > entry->grade;
     switch (item->unknownA[0]) {
@@ -59,7 +59,7 @@ void Transformation_ApplyResult(struct ResultMenu *menu)
     if (menu->wideTimingWindow)
         chance <<= 1;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    if (gUnk_086141BC[gEffectRandomTableIndex] < chance) {
+    if (gEffectRandomSamples[gEffectRandomTableIndex] < chance) {
         TransformMarker_CopyVector(&menu->transformationResult, newDefinition);
     } else {
         if (entry->kind != menu->transformationResult.kind)

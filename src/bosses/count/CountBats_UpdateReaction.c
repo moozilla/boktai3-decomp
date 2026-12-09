@@ -23,11 +23,11 @@ void CountBats_UpdateReaction(struct ContactSwarm *pool, struct ContactSwarmSlot
     velocity = &slot->velocity;
     direction = slot->direction;
     speed = rawSpeed * 2;
-    product = gUnk_086149C4[(direction + 64) & 255] * speed;
+    product = gSineTable[(direction + 64) & 255] * speed;
     read = velocity;
     velocity->x = SceneActor_ChargeComponent(product);
     velocity->y = 0;
-    velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    velocity->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     position = &sprite->position;
     sprite->position.x += slot->velocity.x;
     position->y += read->y;

@@ -63,7 +63,7 @@ struct NativeParticle *ProjectileMote_AllocateEntry(struct ParticleManager *mana
     return NULL;
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 
@@ -74,7 +74,7 @@ void Effect_SetOrigin(void *, s32, s32);
 static inline u16 ProjectileMote_NextRandom(u32 *seed)
 {
     *seed = (*seed + 1) & 1023;
-    return gUnk_086141BC[*seed];
+    return gEffectRandomSamples[*seed];
 }
 
 static inline u8 ProjectileMote_IsNight(void)

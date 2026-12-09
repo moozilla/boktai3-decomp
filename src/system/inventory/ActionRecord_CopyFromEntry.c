@@ -1,4 +1,3 @@
-#define gItemDescriptorDefaults gUnk_08E6092C
 #include "global.h"
 struct ItemDescriptorView {
     u8 type;
@@ -11,7 +10,7 @@ struct ItemRecord {
     u8 unk1[3];
     u32 values[3];
 };
-extern const struct ItemDescriptorView gUnk_08E6092C[];
+extern const struct ItemDescriptorView gEquipmentDefinitions[];
 void ActionRecord_CopyFromEntry(struct ItemRecord *record, struct ItemDescriptorView *data)
 {
     if (record->type == 255)
@@ -20,7 +19,7 @@ void ActionRecord_CopyFromEntry(struct ItemRecord *record, struct ItemDescriptor
         s32 i;
         struct ItemRecord *src;
         struct ItemDescriptorView *dst;
-        *data = gUnk_08E6092C[record->type];
+        *data = gEquipmentDefinitions[record->type];
         src = record;
         dst = data;
         i = 2;

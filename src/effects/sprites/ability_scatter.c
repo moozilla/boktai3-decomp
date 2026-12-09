@@ -6,14 +6,14 @@ void AbilityScatter_SetStateCallback(struct BurstEntry *effect, void (*update)(s
     effect->entered = 1;
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void SpriteEffect_CreateAtPosition(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, u32);
 
 #define RAND()                                                                                     \
     (gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023,                               \
-     gUnk_086141BC[gEffectRandomTableIndex])
+     gEffectRandomSamples[gEffectRandomTableIndex])
 
 void SpriteEffect_HideWithScatterBurst(struct BurstEntry *actor)
 {

@@ -119,9 +119,9 @@ static inline int scale(int n)
 
 static inline void polar(struct ContactPosition *v, int angle, int radius)
 {
-    v->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale(gSineTable[angle & 255] * radius);
 }
 
 #endif

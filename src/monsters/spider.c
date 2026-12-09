@@ -1172,7 +1172,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 // confidence=low: periodically probes a randomized heading and updates the Spider route endpoint and cooldown.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u8 Test(struct Spider *ctx, u32 mask)
 {
@@ -1219,9 +1219,9 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
         heading = SelectHeading(table[index], &actor->base.body.direction);
     }
     if (Mod(actor->base.counter2AC, 30) == 0 && context->wanderTimer <= 0) {
-        target.x = ((gUnk_086149C4[(heading + 64) & 255] * distance) >> 14) + body->position.x;
+        target.x = ((gSineTable[(heading + 64) & 255] * distance) >> 14) + body->position.x;
         target.y = body->position.y;
-        target.z = ((gUnk_086149C4[heading] * distance) >> 14) + body->position.z;
+        target.z = ((gSineTable[heading] * distance) >> 14) + body->position.z;
         if (!Nav_IsPositionInMesh(actor->group.route, &actor->base.body.position, &target)) {
             if (!Test(context, 16))
                 actor->base.field2C2 = 64;
@@ -1515,8 +1515,8 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
 #endif
         angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                            actor->base.tracking.target->position.z - actor->base.body.position.z);
-    dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    dir.z = (gUnk_086149C4[angle] * 10) >> 12;
+    dir.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    dir.z = (gSineTable[angle] * 10) >> 12;
     entry = Path_GetPointData(route->definition);
     found = 0;
     for (i = 0; i < route->definition->pointCount; i++) {

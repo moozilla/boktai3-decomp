@@ -1,6 +1,5 @@
 #include "scene/collision/contact_position.h"
 // Builds a projectile config in front of the puppy by facing and spawns it with sound 0x520; called by DragonPuppy_UpdateAttackTiming
-#define gSineTable gUnk_086149C4
 #include "global.h"
 
 // confidence=low: a projectile spawn shaped like Statue_SpawnProjectile (Statue_SpawnProjectile):
@@ -19,7 +18,7 @@ struct ProjectileActor {
     s16 movementArg;
 };
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, s32, s32, s32);

@@ -315,7 +315,7 @@ void Lun_UpdateDirectionalPose(struct RoomActor *actor)
 
 // Remaining differences include octant-mask lifetime, control initialization and registers.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -639,9 +639,9 @@ static inline u8 Test(u32 v, u32 m)
 
 static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 void Centipede_ResetOscillation(void *);
@@ -671,8 +671,8 @@ static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotio
     if (dx || dz) {
         body->direction = Math_Atan2(dx, dz);
         body->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(body->direction + 64) & 255] * speed, 12);
-        body->motion.z += Math_ShiftTowardZero(gUnk_086149C4[body->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(body->direction + 64) & 255] * speed, 12);
+        body->motion.z += Math_ShiftTowardZero(gSineTable[body->direction] * speed, 12);
     }
     return 0;
 }
@@ -904,9 +904,9 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
         SceneActorControl_ConsumeLiftFlagPenalty(actor);
         angle = Random() & 255;
         ZeroFill8(&state->routeMotion);
-        actor->base.secondaryMotion.x = Scale12(gUnk_086149C4[angle] * 12);
+        actor->base.secondaryMotion.x = Scale12(gSineTable[angle] * 12);
         actor->base.secondaryMotion.y = 10;
-        actor->base.secondaryMotion.z = Scale12(gUnk_086149C4[(angle + 64) & 255] * 12);
+        actor->base.secondaryMotion.z = Scale12(gSineTable[(angle + 64) & 255] * 12);
         flags = ClearFlags(&actor->base.statusFlags, ~0x100000);
     }
     SceneActorChase_SetActorFlags(actor, 0x2000);
@@ -979,7 +979,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
     else
         cap = 0x104;
     if ((s16)actor->base.heightOffset < cap) {
-        actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase], 9);
+        actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[state->hoverPhase], 9);
         if (state->hoverPhase <= 0x3f)
             state->hoverPhase++;
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
@@ -995,7 +995,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
     SetHeightFromGround(actor);
     {
         struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase] * 32, 12);
+        drawable->position.y += Math_ShiftTowardZero(gSineTable[state->hoverPhase] * 32, 12);
     }
     state->hoverPhase += 2;
 }

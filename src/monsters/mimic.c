@@ -175,9 +175,9 @@ static inline void CellCenter(struct ContactPosition *out, u32 cell)
 
 static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 0xFF] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 0xFF] * speed, 12);
 }
 
 static inline void RouteDelta(struct ContactPosition *out, struct ContactPosition *from,

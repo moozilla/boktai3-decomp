@@ -320,7 +320,7 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: hops within the stored home terrain cell.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u32 Crow_NextHopRandom(const u16 *table)
 {
@@ -339,9 +339,9 @@ static inline s32 Crow_ScaleFixed12(s32 n)
 
 static inline void Crow_MakeHopVelocity(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Crow_ScaleFixed12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = Crow_ScaleFixed12(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = Crow_ScaleFixed12(gUnk_086149C4[angle & 255] * speed);
+    out->z = Crow_ScaleFixed12(gSineTable[angle & 255] * speed);
 }
 
 static inline void Crow_AddHopPosition(struct ContactPosition *out, const struct ContactPosition *a,
@@ -441,9 +441,9 @@ static inline s32 Crow_HeadingMagnitude(s32 n)
 
 static inline void Crow_MakeSteeringVelocity(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 static inline s32 Crow_ClampTurnSpeed(s32 n, s32 min, s32 *out)
@@ -690,7 +690,7 @@ void Crow_UpdateGroundHeight(struct ChaseActor *actor)
                           15)
                          << 8;
             if ((s16)actor->base.heightOffset < height + 0x118) {
-                actor->base.heightOffset += Crow_ScaleFixed12(gUnk_086149C4[state->bobPhase] * 8);
+                actor->base.heightOffset += Crow_ScaleFixed12(gSineTable[state->bobPhase] * 8);
                 if (state->bobPhase <= 0x3F)
                     state->bobPhase++;
             }
@@ -1131,9 +1131,9 @@ static inline u8 Crow_TestFlagsValue(u32 v, u32 m)
 
 static inline void Crow_MakeRecoilVelocity(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 void Anim_SetDurationScale(void *, u32);
@@ -1170,9 +1170,9 @@ static inline u8 Crow_ApproachSavedPosition(struct ChaseActor *actor,
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         *(u16 *)&motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
         *(u16 *)&motion->motion.z +=
-            Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -1190,9 +1190,9 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
         Chase_Delta(&delta, &actor->base.body.position, saved);
         actor->base.body.direction = Math_Atan2(delta.x, delta.z);
         body->vectors[2].x = Math_ShiftTowardZero(
-            gUnk_086149C4[(actor->base.body.direction + 64) & 255] * body->distance, 12);
+            gSineTable[(actor->base.body.direction + 64) & 255] * body->distance, 12);
         body->vectors[2].z =
-            Math_ShiftTowardZero(gUnk_086149C4[actor->base.body.direction] * body->distance, 12);
+            Math_ShiftTowardZero(gSineTable[actor->base.body.direction] * body->distance, 12);
         body->vectors[2].y = 0;
         if (body->vectors[2].x)
             body->vectors[2].x = Div(delta.x, body->vectors[2].x);

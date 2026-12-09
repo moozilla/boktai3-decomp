@@ -580,8 +580,8 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     } else if (!effect->timer) {
         project(&projected, &p->sprite.position);
         {
@@ -707,8 +707,8 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     } else if (!effect->timer) {
         project(&projected, &p->sprite.position);
         {
@@ -813,8 +813,8 @@ void EffectParticle_UpdateHomingWide(struct EffectManager *manager, struct Effec
         dy = ctx->world.y - sprite->position.y + 164;
         dz = ctx->world.z - sprite->position.z;
         p->angle = Math_Atan2(dx, dz);
-        p->velocity.x = (gUnk_086149C4[(p->angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[p->angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(p->angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[p->angle] * p->speed) >> 12;
         {
             if (!(PlayerSlot_ReadStatus(0, 4)) && !effect->timer && (dy < 0 ? -dy : dy) <= 179 &&
                 dx * dx + dz * dz < 400) {
@@ -908,8 +908,8 @@ void EffectParticle_UpdateHoming(struct EffectManager *manager, struct Effect *e
         dy = ctx->world.y - sprite->position.y + 128;
         dz = ctx->world.z - sprite->position.z;
         p->angle = Math_Atan2(dx, dz);
-        p->velocity.x = (gUnk_086149C4[(p->angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[p->angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(p->angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[p->angle] * p->speed) >> 12;
         {
             if (!(PlayerSlot_ReadStatus(0, 4)) && !effect->timer && (dy < 0 ? -dy : dy) <= 129 &&
                 dx * dx + dz * dz < 400) {
@@ -1090,8 +1090,8 @@ void EffectParticle_UpdateDissipating(struct EffectManager *manager, struct Effe
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     }
     sprite->position.x = sprite->position.x + p->velocity.x;
     sprite->position.z = sprite->position.z + p->velocity.z;

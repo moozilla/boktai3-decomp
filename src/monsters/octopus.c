@@ -773,7 +773,7 @@ void Bestiary_UnlockEntry(void *);
 
 void SceneActorRegistry_SendToActorId(u8, void *, u16);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u16 Octopus_RandomSample(const u16 *table)
 {
@@ -850,8 +850,8 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     drawable->attribute += context[0x62A];
     {
         u32 angle = (0x1A0 - drawable->attribute) & 0xFF;
-        drawable->position.z -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
-        drawable->position.x -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
+        drawable->position.z -= (gSineTable[angle & 0xFF] * 33) >> 11;
+        drawable->position.x -= (gSineTable[(angle + 0x40) & 0xFF] * 33) >> 11;
     }
     {
         u8 k2 = 0x10;

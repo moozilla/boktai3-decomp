@@ -92,8 +92,8 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
                     else {
                         direction = angle + Mod(Random(table, seed), angleRange);
                     }
-                    velocity->x = gUnk_086149C4[(direction + 64) & 255];
-                    velocity->z = gUnk_086149C4[direction & 255];
+                    velocity->x = gSineTable[(direction + 64) & 255];
+                    velocity->z = gSineTable[direction & 255];
                     if (!verticalRange)
                         velocity->y = vertical;
                     else {

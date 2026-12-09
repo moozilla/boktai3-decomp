@@ -23,9 +23,9 @@ static inline bool32 RegistryActor_IsDamageKind(s32 kind, s32 want)
 
 static inline void RegistryActor_PolarOffset(struct ContactPosition *v, s32 angle, s32 speed)
 {
-    v->x = RegistryActor_ScaleVelocity(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->x = RegistryActor_ScaleVelocity(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
-    v->z = RegistryActor_ScaleVelocity(gUnk_086149C4[angle & 255] * speed);
+    v->z = RegistryActor_ScaleVelocity(gSineTable[angle & 255] * speed);
 }
 
 void Actor_ApplyKnockback(struct RegistryActor *actor, struct RegistryCollisionMessage *msg)

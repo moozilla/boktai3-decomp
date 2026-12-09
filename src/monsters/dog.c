@@ -298,7 +298,7 @@ void Dog_OnClearActivityFlag(struct ChaseActor *actor)
     *p = *p & m;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 extern const u16 gDogItemDropFrames[][8];
 
@@ -315,9 +315,9 @@ static inline void AddPosition(struct ContactPosition *out, const struct Contact
 
 static inline void SetDirectionOffset(struct ContactPosition *position, u32 angle, s32 distance)
 {
-    position->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * distance, 12);
+    position->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * distance, 12);
     position->y = 0;
-    position->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * distance, 12);
+    position->z = Math_ShiftTowardZero(gSineTable[angle] * distance, 12);
 }
 
 u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
@@ -467,11 +467,11 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *actor)
     position.position = actor->base.body.position;
     heading = Math_ShiftTowardZero((actor->base.body.direction + 32) & 255, 6) << 6;
     if (TestContext(context, 2, &flags)) {
-        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
-        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
+        position.packed.x += Math_ShiftTowardZero(gSineTable[(heading + 64) & 255] << 9, 12);
+        position.packed.z += Math_ShiftTowardZero(gSineTable[heading & 255] << 9, 12);
     } else {
-        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 7, 12);
-        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 7, 12);
+        position.packed.x += Math_ShiftTowardZero(gSineTable[(heading + 64) & 255] << 7, 12);
+        position.packed.z += Math_ShiftTowardZero(gSineTable[heading & 255] << 7, 12);
     }
     Collider_SetPosition(&context->collider, &position, 0);
     context->collider.direction = heading;
@@ -1024,11 +1024,11 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     }
     {
         s32 rawX;
-        rawX = gUnk_086149C4[(heading + 64) & 255] * speed;
+        rawX = gSineTable[(heading + 64) & 255] * speed;
         sampleOrigin = randomOrigin;
         planar->x = Math_ShiftTowardZero(rawX, 12);
         planar->y = 0;
-        planar->z = Math_ShiftTowardZero(gUnk_086149C4[heading] * speed, 12);
+        planar->z = Math_ShiftTowardZero(gSineTable[heading] * speed, 12);
     }
     vertical =
         ((ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR)) & 63) -
@@ -1613,9 +1613,9 @@ void Dog_UpdateAnimationSixteenReaction(struct ChaseActor *actor);
 
 static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 0xFF] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 0xFF] * speed, 12);
 }
 
 void Dog_LeapTowardTarget(struct ChaseActor *actor)

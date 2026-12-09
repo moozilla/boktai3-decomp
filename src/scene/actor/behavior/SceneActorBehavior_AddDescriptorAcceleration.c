@@ -14,9 +14,9 @@ u8 SceneActorBehavior_AddDescriptorAcceleration(struct RoomActor *actor,
         return 1;
     if (dx || dz) {
         heading = Math_Atan2(dx, dz);
-        step = Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] * speed, 16);
+        step = Math_ShiftTowardZero(gSineTable[(heading + 64) & 255] * speed, 16);
         actor->body.motion.x += actor->reactionStart.x + step;
-        step = Math_ShiftTowardZero(gUnk_086149C4[heading] * speed, 16);
+        step = Math_ShiftTowardZero(gSineTable[heading] * speed, 16);
         actor->body.motion.z += actor->reactionStart.z + step;
         actor->body.direction = heading;
     }

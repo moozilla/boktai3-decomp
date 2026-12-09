@@ -278,9 +278,9 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
             offset = &jitter;
             direction = *sample;
             amplitude = flash * 4;
-            offset->x = scaleOffset(gUnk_086149C4[(direction + 64) & mask] * amplitude);
+            offset->x = scaleOffset(gSineTable[(direction + 64) & mask] * amplitude);
             offset->y = 0;
-            offset->z = scaleOffset(gUnk_086149C4[direction] * amplitude);
+            offset->z = scaleOffset(gSineTable[direction] * amplitude);
             destination = &actor->sprite.position;
             first = &jitter;
             destination->x = first->x + actor->position.x;

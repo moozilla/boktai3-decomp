@@ -1534,7 +1534,7 @@ struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
                                           struct ContactPosition *target, u32 shot, u32 category,
                                           u32 strength, u32 id);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(s32 value)
 {
@@ -1614,9 +1614,9 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
     strength = body->currentTick;
     for (; i != 0; i--) {
         velocity = &delta;
-        velocity->x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
+        velocity->x = Scale(gSineTable[(direction + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[direction & 255] * speed);
+        velocity->z = Scale(gSineTable[direction & 255] * speed);
         {
             u32 shot = actor->base.attacks.first[2];
             u32 category = actor->base.attacks.second[2];

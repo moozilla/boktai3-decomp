@@ -189,7 +189,7 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
 extern const u8 gSkeletonScriptCommands[];
 s32 Skeleton_Init(void *object);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Skeleton_UpdateProbeApproach(struct Skeleton *actor);
 void Skeleton_UpdateEntryPhase(struct Skeleton *actor);
 void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor);

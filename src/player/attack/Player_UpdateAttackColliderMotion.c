@@ -3,7 +3,7 @@
 #include "scene/collision/contact_collider.h"
 
 // confidence=low: selects sweep, vertical-arc or radial reach from the active attack animation.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u32 ActorFlags_GetResponseBits(void *);
 s32 ActorFlags_SelectResponse(void *);
 s32 Player_CalculateActionStat(void *, void *, u32);
@@ -60,9 +60,9 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
                 angle &= 255;
             }
             q->contactDestination.x =
-                q->contactOrigin.x + Scale12(gUnk_086149C4[(angle + 64) & 255] * 160);
+                q->contactOrigin.x + Scale12(gSineTable[(angle + 64) & 255] * 160);
             q->contactDestination.y = q->contactOrigin.y;
-            q->contactDestination.z = q->contactOrigin.z + Scale12(gUnk_086149C4[angle] * 160);
+            q->contactDestination.z = q->contactOrigin.z + Scale12(gSineTable[angle] * 160);
             break;
         }
 
@@ -83,13 +83,13 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
             ++q->contactTimer;
             angle = (0x150 - (q->contactTimer * q->motionSpeed)) & 255;
             q->contactDestination.y =
-                q->contactOrigin.y + Scale12(gUnk_086149C4[angle & 255] * 250);
-            radius = Scale12(gUnk_086149C4[(angle + 64) & 255] * 250);
+                q->contactOrigin.y + Scale12(gSineTable[angle & 255] * 250);
+            radius = Scale12(gSineTable[(angle + 64) & 255] * 250);
             q->contactDestination.x =
                 q->contactOrigin.x +
-                Scale12(gUnk_086149C4[(q->contactHeading + 64) & 255] * radius);
+                Scale12(gSineTable[(q->contactHeading + 64) & 255] * radius);
             q->contactDestination.z =
-                q->contactOrigin.z + Scale12(radius * gUnk_086149C4[q->contactHeading]);
+                q->contactOrigin.z + Scale12(radius * gSineTable[q->contactHeading]);
             break;
         }
 
@@ -104,10 +104,10 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
                 radialRadius = (q->motionSpeed * q->contactTimer) + 0xCC;
                 q->contactDestination.x =
                     q->contactOrigin.x +
-                    Scale12(gUnk_086149C4[(q->contactHeading + 64) & 255] * radialRadius);
+                    Scale12(gSineTable[(q->contactHeading + 64) & 255] * radialRadius);
                 q->contactDestination.y = q->contactOrigin.y;
                 q->contactDestination.z =
-                    q->contactOrigin.z + Scale12(gUnk_086149C4[q->contactHeading] * radialRadius);
+                    q->contactOrigin.z + Scale12(gSineTable[q->contactHeading] * radialRadius);
             } else if (q->contactTimer < (q->swingFrames + q->holdFrames)) {
                 if (p->statModifierContext.previousAnimation != 0x72)
                     Sound_PlaySong(0x385);
@@ -115,10 +115,10 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
                 radialRadius = (q->motionSpeed * q->swingFrames) + 0xCC;
                 q->contactDestination.x =
                     q->contactOrigin.x +
-                    Scale12(gUnk_086149C4[(q->contactHeading + 64) & 255] * radialRadius);
+                    Scale12(gSineTable[(q->contactHeading + 64) & 255] * radialRadius);
                 q->contactDestination.y = q->contactOrigin.y;
                 q->contactDestination.z =
-                    q->contactOrigin.z + Scale12(gUnk_086149C4[q->contactHeading] * radialRadius);
+                    q->contactOrigin.z + Scale12(gSineTable[q->contactHeading] * radialRadius);
             }
             break;
 

@@ -77,7 +77,7 @@ typedef s32 (*EffectParticleUpdate)(struct EffectManager *, struct Effect *, s32
 
 /* 0x02000040 */
 extern struct EffectManager *gEffectManager;
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 extern u32 gPlayerSlotStatus[4];
 extern struct EffectAnimId gUnk_08604A30[][3];
 extern u32 gUnk_08604A60[];

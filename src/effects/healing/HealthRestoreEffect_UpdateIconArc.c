@@ -36,5 +36,5 @@ void HealthRestoreEffect_UpdateIconArc(struct HealthRestoreEffect *effect)
         Div(effect->targetPosition.y * effect->timer +
                 effect->startPosition.y * (16 - effect->timer),
             16) -
-        Math_ShiftTowardZero(gUnk_086149C4[Div(effect->timer << 7, 20) & 255] << 4, 12);
+        Math_ShiftTowardZero(gSineTable[Div(effect->timer << 7, 20) & 255] << 4, 12);
 }

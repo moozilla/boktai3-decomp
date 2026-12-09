@@ -16,7 +16,7 @@ void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *slot)
             sprite->position = *slot->anchor;
             y = slot->position.pad;
             if (!ActorAttachment_TestByteFlags(1, &slot->status[0])) {
-                s32 wave = gUnk_086149C4[slot->phase[0]];
+                s32 wave = gSineTable[slot->phase[0]];
                 y += wave >> 8;
             }
             sprite->position.x += slot->offset.x;

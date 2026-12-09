@@ -459,7 +459,7 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
         SceneActorChase_SetControl(actor, Slime_UpdateLaunch, 0x2B);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Shift12(s32 x)
 {
@@ -485,9 +485,9 @@ void Slime_UpdateLaunch(struct ChaseActor *actor)
         v = &actor->base.secondaryMotion;
         heading = *hp;
         speed = 0x12;
-        v->x = Shift12(gUnk_086149C4[(heading + 0x40) & 0xFF] * speed);
+        v->x = Shift12(gSineTable[(heading + 0x40) & 0xFF] * speed);
         v->y = 0;
-        v->z = Shift12(gUnk_086149C4[heading] * speed);
+        v->z = Shift12(gSineTable[heading] * speed);
         actor->base.secondaryMotion.y = 0x28;
         /* The affine renderer uses the palette bytes as signed scales. */
         d->sprite.flags |= 2;
@@ -638,8 +638,8 @@ static inline u8 Slime_ApproachWanderTarget(struct ChaseActor *actor,
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
+        motion->motion.z += Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -964,9 +964,9 @@ static inline s32 Slime_ScriptFixed12(s32 n)
 
 static inline void Slime_ScriptPolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Slime_ScriptFixed12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = Slime_ScriptFixed12(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = Slime_ScriptFixed12(gUnk_086149C4[angle] * speed);
+    out->z = Slime_ScriptFixed12(gSineTable[angle] * speed);
 }
 
 // confidence=low: invokes a pending Slime script with motion and variant arguments, then resets control.
@@ -1045,9 +1045,9 @@ static inline u16 Slime_DebrisRandom(void)
 static inline void Slime_DebrisPolarMotion(s32 angle, struct ContactPosition *v, s32 radius,
                                            u32 mask)
 {
-    v->x = Slime_DebrisFixed12(gUnk_086149C4[(angle + 64) & mask] * radius);
+    v->x = Slime_DebrisFixed12(gSineTable[(angle + 64) & mask] * radius);
     v->y = 0;
-    v->z = Slime_DebrisFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_DebrisFixed12(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: death burst of three debris particles.
@@ -1108,9 +1108,9 @@ static inline s32 Slime_TargetBurstFixed12(s32 n)
 
 static inline void Slime_TargetBurstPolarMotion(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Slime_TargetBurstFixed12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Slime_TargetBurstFixed12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Slime_TargetBurstFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_TargetBurstFixed12(gSineTable[angle & 255] * radius);
 }
 
 static inline u16 *Slime_TargetBurstPalette(struct ChaseActor *actor)
@@ -1205,9 +1205,9 @@ static inline s32 Slime_TruncateFixed12(s32 n)
 
 static inline void Slime_SetPolarMotion(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Slime_TruncateFixed12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Slime_TruncateFixed12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Slime_TruncateFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_TruncateFixed12(gSineTable[angle & 255] * radius);
 }
 
 static inline u16 *Slime_PaletteBase(struct ChaseActor *actor)

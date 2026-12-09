@@ -54,10 +54,10 @@ static inline void PolarUnitVector(struct SceneVec *out, u32 angle)
     s32 magnitude;
     angle &= 255;
     magnitude = 256;
-    value = gUnk_086149C4[(angle + 64) & 255] * magnitude;
+    value = gSineTable[(angle + 64) & 255] * magnitude;
     out->x = Math_ShiftTowardZero(value, 12);
     out->y = 0;
-    value = gUnk_086149C4[angle & 255] * magnitude;
+    value = gSineTable[angle & 255] * magnitude;
     out->z = Math_ShiftTowardZero(value, 12);
 }
 static inline void FindReleaseTarget(void *object, struct SceneVec *out)

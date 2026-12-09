@@ -1393,9 +1393,7 @@ void Player_SetWeaponInstance(struct Player *p, struct PlayerActionEntry *entry)
 
 #define Player_SetActionEntry Player_SetWeaponInstance
 
-#define gPlayerActionDescriptors gUnk_08E6092C
-
-extern const struct PlayerActionDescriptor gUnk_08E6092C[];
+extern const struct PlayerActionDescriptor gEquipmentDefinitions[];
 
 void Player_SetWeaponInstance(struct Player *, struct PlayerActionEntry *);
 
@@ -1424,7 +1422,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
             ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &descriptor);
     } else {
         p->statModifierContext.actionEntry = NULL;
-        descriptor = gUnk_08E6092C[47];
+        descriptor = gEquipmentDefinitions[47];
     }
     p->statModifierContext.actionKind = descriptor.kind;
     p->statModifierContext.statBOverrideEnabled = 0;
@@ -1442,12 +1440,10 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
         ActorSequence_Begin(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
-            p->actionDisplay, gUnk_08E6092C[p->statModifierContext.actionKind].displaySelection);
+            p->actionDisplay, gEquipmentDefinitions[p->statModifierContext.actionKind].displaySelection);
 }
 
-#define gPlayerIndexedActions gUnk_08E60F4C
-
-extern const struct PlayerIndexedAction gUnk_08E60F4C[];
+extern const struct PlayerIndexedAction gSpecialAttackEntries[];
 
 void Player_UpdateSelectedSpinAttack(void);
 
@@ -1467,9 +1463,9 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
             ClearFlag(p, i);
     }
     if (p->actionMode != 6)
-        descriptor = &gUnk_08E60F4C[index];
+        descriptor = &gSpecialAttackEntries[index];
     else
-        descriptor = &gUnk_08E60F4C[index];
+        descriptor = &gSpecialAttackEntries[index];
     p->statModifierContext.actionKind = action;
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;

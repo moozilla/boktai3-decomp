@@ -6,13 +6,13 @@ struct HresvelgrAngles {
     s32 a[2];
 };
 extern const struct HresvelgrAngles gUnk_0824F724;
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u16 Sqrt(u32);
 static inline void Polar(struct SceneVec *out, s32 angle, s32 radius)
 {
-    out->x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 255] * radius);
+    out->x = VanargandProjectile_Scale(gSineTable[(angle + 0x40) & 255] * radius);
     out->y = 0;
-    out->z = VanargandProjectile_Scale(gUnk_086149C4[angle & 255] * radius);
+    out->z = VanargandProjectile_Scale(gSineTable[angle & 255] * radius);
 }
 static inline void Add(struct SceneVec *a, struct SceneVec *b)
 {

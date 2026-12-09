@@ -2,11 +2,11 @@
 #include "engine/video/render.h"
 #include "engine/video/display_resource.h"
 
-extern const u16 gUnk_0861410C[];
+extern const u16 gBlendModeTargets[];
 
 void Blend_SetAlpha(u32 mode, u32 destinationWeight, u32 sourceWeight)
 {
-    REG_BLDCNT = gUnk_0861410C[mode] | 0x40;
+    REG_BLDCNT = gBlendModeTargets[mode] | 0x40;
     REG_BLDALPHA = (destinationWeight << 8) | sourceWeight;
     REG_BLDY = 0;
 }

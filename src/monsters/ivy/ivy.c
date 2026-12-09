@@ -603,9 +603,9 @@ static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
 
 static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
 #define FLAG_COUNTS()                                                                              \
@@ -1825,7 +1825,7 @@ void Armor_PlacePrimaryCollider(struct PhaseObject *actor)
 
 // confidence=low: trigonometric offsets position the main and four paired part colliders.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 extern const s32 gArmorOrbitColliderOffsets[];
 
@@ -1841,12 +1841,12 @@ void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
     const s32 *table;
     actor->orbitAngle = 28 - actor->rotation;
     slot = Mod(actor->frame, 3);
-    cosine = gUnk_086149C4[(actor->orbitAngle + 64) & 255];
+    cosine = gSineTable[(actor->orbitAngle + 64) & 255];
     table = gArmorOrbitColliderOffsets;
     radius = table + slot;
     position.x = ((cosine * *radius) >> 12) + actor->position.x;
     position.y = actor->target->position.y + 220;
-    position.z = ((*radius * gUnk_086149C4[actor->orbitAngle]) >> 12) + actor->position.z;
+    position.z = ((*radius * gSineTable[actor->orbitAngle]) >> 12) + actor->position.z;
     Collider_SetPosition(&actor->colliderA, &position, 0);
     Collider_SetPosition(&actor->colliderB, &position, 0);
     if (!(actor->colliderA.flags & 4))
@@ -1854,7 +1854,7 @@ void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
     for (i = 0; i <= 3; i++) {
         const s32 *loopRadius;
         u8 *angle = &actor->orbitAngle;
-        const s16 *trig = gUnk_086149C4;
+        const s16 *trig = gSineTable;
         u16 *point;
         loopRadius = &table[slot];
         point = (void *)&position;
@@ -2019,8 +2019,8 @@ void Ivy_UpdateAnchorApproach(struct PhaseObject *actor)
     actor->delta.y = actor->goal.y - actor->position.y;
     actor->delta.z = actor->goal.z - actor->position.z;
     actor->targetAngle = Math_Atan2(actor->delta.x, actor->delta.z);
-    x = gUnk_086149C4[(actor->targetAngle + 64) & 255];
-    z = gUnk_086149C4[actor->targetAngle];
+    x = gSineTable[(actor->targetAngle + 64) & 255];
+    z = gSineTable[actor->targetAngle];
     actor->offsetX = Math_ShiftTowardZero(x, 10);
     actor->offsetZ = Math_ShiftTowardZero(z, 10);
     actor->position.x += actor->offsetX + actor->driftX;

@@ -8,7 +8,7 @@ void Sound_PlaySong(u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
 void ActorSequence_Begin(struct Player *, s32, s32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline s32 scale(s32 v)
 {
     if (v >= 0)
@@ -24,8 +24,8 @@ void Player_UpdateChargedBurst(struct Player *p)
             s32 angle, power;
             pos = p->position;
             angle = ((p->facing + 5) & 7) << 5;
-            pos.x += scale(gUnk_086149C4[(angle + 64) & 255] * 150);
-            pos.z += scale(gUnk_086149C4[angle] * 150);
+            pos.x += scale(gSineTable[(angle + 64) & 255] * 150);
+            pos.z += scale(gSineTable[angle] * 150);
             power = gGameState->unk876 * 60 + 120;
             ChargedBurst_Create(&pos, 1 << p->movementRequestBlocked, power, angle, 90);
             p->actionEighteenEnabled = 1;

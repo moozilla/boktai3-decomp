@@ -503,8 +503,6 @@ void Vorn_SpawnHazard(struct ChaseActor *actor, s32 index)
     Collider_SetAttackProperties(&context->attackCollider, attack, defense, 0, flags, parameter);
 }
 
-#define gSineTable gUnk_086149C4
-
 /* Descriptive aliases and object roles are tentative (confidence: low). */
 
 static inline u32 ActorFlag(struct ChaseActor *actor, u32 input, u32 offset)
@@ -547,8 +545,8 @@ void Skeleton_UpdateFacingColliders(struct ChaseActor *actor)
     pos.position = actor->base.body.position;
     Collider_SetPosition(&context->bodyCollider, &pos, 0);
     pos.packed.x +=
-        VanargandProjectile_Scale(gUnk_086149C4[(actor->base.body.direction + 64) & 255] * 128);
-    pos.packed.z += VanargandProjectile_Scale(gUnk_086149C4[actor->base.body.direction] * 128);
+        VanargandProjectile_Scale(gSineTable[(actor->base.body.direction + 64) & 255] * 128);
+    pos.packed.z += VanargandProjectile_Scale(gSineTable[actor->base.body.direction] * 128);
     switch (((actor->base.body.direction + 16) & 255) >> 6) {
         case 0:
         case 2:
@@ -1946,9 +1944,9 @@ static inline s32 Skeleton_ScaleMotion(s32 value)
 
 static inline void Skeleton_SetPolarMotion(struct ContactPosition *motion, s32 angle, s32 speed)
 {
-    motion->x = Skeleton_ScaleMotion(gUnk_086149C4[(angle + 64) & 255] * speed);
+    motion->x = Skeleton_ScaleMotion(gSineTable[(angle + 64) & 255] * speed);
     motion->y = 0;
-    motion->z = Skeleton_ScaleMotion(gUnk_086149C4[angle & 255] * speed);
+    motion->z = Skeleton_ScaleMotion(gSineTable[angle & 255] * speed);
 }
 
 static inline struct SceneActorChaseFlags16 *Skeleton_GateFlags(struct ChaseActor *actor)
@@ -2160,7 +2158,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Skeleton_TruncateFixed6(s32 x)
 {
@@ -2179,9 +2177,9 @@ static inline s32 Skeleton_TruncateFixed12(s32 x)
 static inline void Skeleton_SetPolarMotion_ShedBones(struct ContactPosition *v, s32 direction,
                                                      s32 radius)
 {
-    v->x = Skeleton_TruncateFixed12(gUnk_086149C4[(direction + 64) & 255] * radius);
+    v->x = Skeleton_TruncateFixed12(gSineTable[(direction + 64) & 255] * radius);
     v->y = 0;
-    v->z = Skeleton_TruncateFixed12(gUnk_086149C4[direction & 255] * radius);
+    v->z = Skeleton_TruncateFixed12(gSineTable[direction & 255] * radius);
 }
 
 static inline void Skeleton_AddPosition(struct ContactPosition *position,
@@ -2276,9 +2274,9 @@ static inline s32 Truncate(s32 value)
 static inline void HeadingStep(struct ContactPosition *v, u8 *heading, s32 speed)
 {
     u32 direction = *heading;
-    v->x = Truncate(gUnk_086149C4[(direction + 0x40) & 0xFF] * speed);
+    v->x = Truncate(gSineTable[(direction + 0x40) & 0xFF] * speed);
     v->y = 0;
-    v->z = Truncate(speed * gUnk_086149C4[direction]);
+    v->z = Truncate(speed * gSineTable[direction]);
 }
 
 static inline void AddZ(s16 *dst, const struct ContactPosition *src)
@@ -2326,9 +2324,9 @@ static inline void HeadingStep_TickDecayingLunge(u8 *heading, u8 *speedp, struct
 {
     u32 direction = *heading;
     u32 speed = *speedp;
-    v->x = Truncate(gUnk_086149C4[(direction + 0x40) & 0xFF] * speed);
+    v->x = Truncate(gSineTable[(direction + 0x40) & 0xFF] * speed);
     v->y = 0;
-    v->z = Truncate(speed * gUnk_086149C4[direction]);
+    v->z = Truncate(speed * gSineTable[direction]);
 }
 
 static inline void Clear(const void *src, void *dst, u32 ctl)
@@ -2426,9 +2424,9 @@ void Sound_PlaySong(u32);
 static inline void HeadingStep_UpdateHomingBurst(struct ContactPosition *v, u32 direction,
                                                  u32 speed)
 {
-    v->x = Truncate(gUnk_086149C4[(direction + 0x40) & 0xFF] * speed);
+    v->x = Truncate(gSineTable[(direction + 0x40) & 0xFF] * speed);
     v->y = 0;
-    v->z = Truncate(speed * gUnk_086149C4[direction]);
+    v->z = Truncate(speed * gSineTable[direction]);
 }
 
 static inline void Difference(struct ContactPosition *d, struct ContactPosition *a,
@@ -2685,11 +2683,11 @@ static inline s32 Scale12(s32 n)
 static inline void Polar(struct ContactPosition *out, u8 angle, s32 speed)
 {
     s32 sample, product;
-    sample = gUnk_086149C4[(angle + 0x40) & 0xFF];
+    sample = gSineTable[(angle + 0x40) & 0xFF];
     SCALE_AXIS(product, sample, speed);
     out->x = Scale12(product);
     out->y = 0;
-    sample = gUnk_086149C4[angle];
+    sample = gSineTable[angle];
     SCALE_AXIS(product, sample, speed);
     out->z = Scale12(product);
 }

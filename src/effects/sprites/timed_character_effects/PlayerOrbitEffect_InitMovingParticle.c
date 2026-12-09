@@ -1,5 +1,5 @@
 #include "global.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void PositionedSprite_Init(void *, void *, s32, s32);
 void SpritePulseEffect_InitCollider(void *, u32, s32, s32, s32, u32);
 static inline s32 scale(s32 n)
@@ -21,9 +21,9 @@ s32 PlayerOrbitEffect_InitMovingParticle(struct MovingParticle *p, void *positio
 {
     PositionedSprite_Init(p, position, spriteType, spriteVariant);
     SpritePulseEffect_InitCollider(p, angle, c, d, e, f);
-    p->velocity.x = scale(speed * gUnk_086149C4[(angle + 64) & 255]);
+    p->velocity.x = scale(speed * gSineTable[(angle + 64) & 255]);
     p->velocity.y = 0;
-    p->velocity.z = scale(speed * gUnk_086149C4[angle & 255]);
+    p->velocity.z = scale(speed * gSineTable[angle & 255]);
     p->direction = (((u16)angle + 0x70) >> 5) & 7;
     p->phase = 0;
     return 0;

@@ -5,7 +5,7 @@
 typedef void (*ScenePoolStateFunc)(struct ScenePoolManager *, struct ScenePoolActor *,
                                    struct ScenePoolEntry *, u32);
 extern ScenePoolStateFunc gScenePoolStateHandlers[];
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *, struct ScenePoolEntry *);
 s32 Callback_InvokeActor(void *, void *);

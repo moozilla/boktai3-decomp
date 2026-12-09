@@ -708,8 +708,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     u8 *cursor;
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
-    heading.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
-    heading.z = (gUnk_086149C4[angle] * 10) >> 12;
+    heading.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
+    heading.z = (gSineTable[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData((void *)route->points);
     found = 0;
     for (pointIndex = 0; pointIndex < (route->points->count); pointIndex++) {

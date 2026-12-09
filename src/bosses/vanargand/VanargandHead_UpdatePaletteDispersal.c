@@ -3,7 +3,7 @@
 #include "effects/palette/palette_set.h"
 
 extern u16 gBgPaletteBank4[4][16];
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 void SceneDebris_Create(struct ContactPackedVector *, struct ContactPackedVector *, u32, u32, s32,
                         s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -11,7 +11,7 @@ static inline u32 RandomValue(void)
 {
     u32 index = (gEffectRandomTableIndex + 1) & 1023;
     gEffectRandomTableIndex = index;
-    return gUnk_086141BC[index];
+    return gEffectRandomSamples[index];
 }
 
 void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)

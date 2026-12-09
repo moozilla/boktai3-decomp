@@ -1,7 +1,7 @@
 #include "effects/bursts/fragment_burst.h"
 #include "engine/video/display_sprite_playback.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 FragmentBurst_TruncateScale(s32 x)
 {
@@ -10,13 +10,13 @@ static inline s32 FragmentBurst_TruncateScale(s32 x)
 
 static inline void FragmentBurst_MakeRadialOffset(struct ContactPosition *out, s32 angle, s32 scale)
 {
-    out->x = FragmentBurst_TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    out->x = FragmentBurst_TruncateScale(gSineTable[(angle + 64) & 255] * scale);
     out->y = 0;
     {
         u32 index = 255;
 
         index &= angle;
-        out->z = FragmentBurst_TruncateScale(gUnk_086149C4[index] * scale);
+        out->z = FragmentBurst_TruncateScale(gSineTable[index] * scale);
     }
 }
 

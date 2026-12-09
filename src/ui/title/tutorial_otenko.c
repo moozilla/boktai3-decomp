@@ -1305,7 +1305,7 @@ void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void set_direction(s16 angle, u8 *directionOut, u8 *flipOut)
 {
@@ -1379,7 +1379,7 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
             s32 delta = p->targetY - p->startY;
             s32 y = (u16)p->startY + Div(delta * p->timer, 32);
             s32 bend = p->bend;
-            p->obj.position.y = y + bend * (gUnk_086149C4[(p->timer * 4) & 255] >> 7);
+            p->obj.position.y = y + bend * (gSineTable[(p->timer * 4) & 255] >> 7);
         }
     }
 }
@@ -1421,7 +1421,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
         p->obj.position.x = p->startX + Div(p->deltaX * p->timer, 32);
         {
             s32 y = Div(p->deltaY * p->timer, 32);
-            s32 sine = gUnk_086149C4[(p->timer * 4) & 255];
+            s32 sine = gSineTable[(p->timer * 4) & 255];
             s32 bend = p->bend;
             s32 product = bend * 30;
             product *= sine;
@@ -1431,7 +1431,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s16 SetApproachDirection(s16 angle, u8 *directionOut, u8 *flipOut)
 {
@@ -1545,7 +1545,7 @@ void TutorialOtenko_MoveTowardTarget(struct ActorAnimController *p)
     if (dx == 0 && dz == 0)
         return;
     {
-        const s16 *sine = gUnk_086149C4;
+        const s16 *sine = gSineTable;
         s16 sinv;
         p->deltaX = Div(sine[((s16)p->heading + 64) & 255], 500);
         sinv = sine[p->heading & 255];

@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
 extern void *const gRatatoskParticleHandlers[];
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct ParticlePool *Ratatosk_CreateParticlePool(void);
 struct Particle *Ratatosk_FindFreeParticle(struct ParticlePool *, s32 *);
 void Ratatosk_SetParticleUpdateCallback(void *, void *);
@@ -41,11 +41,11 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     vel = &e->velocity.x;
     angle = config->angle;
     speed = config->mode;
-    x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    x = Scale(gSineTable[(angle + 64) & 255] * speed);
     zero = 0;
     vel[0] = x;
     vel[1] = zero;
-    z = Scale(gUnk_086149C4[angle & 255] * speed);
+    z = Scale(gSineTable[angle & 255] * speed);
     zero2 = 0;
     vel[2] = z;
     {

@@ -11,7 +11,7 @@ s32 Player_HasWeaponComboEntry(struct Player *p)
 
     if (p->actionResetCounter <= 3) {
         ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &descriptor);
-        record = &gUnk_08E5FA6C[descriptor.comboRecord];
+        record = &gWeaponCueRecords[descriptor.comboRecord];
         /* The kind byte starts the next phase of the packed record. */
         offset = p->actionResetCounter * sizeof(struct WeaponCuePhase) +
                  (sizeof(struct WeaponCueRecord) - sizeof(record->phases)) +

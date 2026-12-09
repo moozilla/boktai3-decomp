@@ -210,12 +210,12 @@ static inline s32 ScaleBend(s32 value)
 
 static inline s32 BendCosine(s32 angle, s32 bend)
 {
-    return ScaleBend(gUnk_086149C4[(angle + 0x40) & 255] * bend);
+    return ScaleBend(gSineTable[(angle + 0x40) & 255] * bend);
 }
 
 static inline s32 BendSine(s32 angle, s32 bend)
 {
-    return ScaleBend(gUnk_086149C4[angle & 255] * bend);
+    return ScaleBend(gSineTable[angle & 255] * bend);
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
@@ -264,7 +264,7 @@ u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index)
     animSprite->position.y =
         Div(motion->from.y * remaining + motion->to.y * motion->timer, motion->duration);
     if (motion->bendX || motion->bendY) {
-        s32 wave = gUnk_086149C4[Div(motion->timer * 128, motion->duration) & 255];
+        s32 wave = gSineTable[Div(motion->timer * 128, motion->duration) & 255];
         animSprite->position.x += ScaleBend(motion->bendX * wave);
         animSprite->position.y += ScaleBend(motion->bendY * wave);
     }

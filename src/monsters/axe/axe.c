@@ -75,7 +75,7 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: sends the axe trail toward the player, then returns it to the actor.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void Axe_UpdateTrailColliders(struct ChaseActor *actor);
 
@@ -97,9 +97,9 @@ static inline s32 Scale(s32 value)
 
 static inline void Velocity(struct ContactPosition *out, u8 angle, s32 speed)
 {
-    out->x = Scale(speed * gUnk_086149C4[(angle + 64) & 255]);
+    out->x = Scale(speed * gSineTable[(angle + 64) & 255]);
     out->y = 0;
-    out->z = Scale(speed * gUnk_086149C4[angle]);
+    out->z = Scale(speed * gSineTable[angle]);
 }
 
 static inline void Advance(struct ContactPosition *a, struct ContactPosition *b)
@@ -901,11 +901,11 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                 break;
         }
         position.x =
-            (Scale_UpdateDefeat(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
+            (Scale_UpdateDefeat(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+            (Scale_UpdateDefeat(offset.z * gSineTable[drawable->attribute])) + position.x;
         position.z =
-            (Scale_UpdateDefeat(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
-            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+            (Scale_UpdateDefeat(-(offset.x * gSineTable[drawable->attribute]))) +
+            (Scale_UpdateDefeat(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
             position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
     }
@@ -948,9 +948,9 @@ static inline s32 Normalize(s32 a)
 
 static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
 static inline s32 Abs(s32 x)
@@ -1149,13 +1149,11 @@ void Axe_InitMotionTable(struct ChaseActor *actor)
     actor->base.callbacks284 = gAxeActionHandlers;
 }
 
-#define gHoverSineTable gUnk_086149C4
-
 void SceneActorControl_UpdateHoverHeight(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     if (!(SceneActorChase_QueryMotionFlags(actor, 0x8000))) {
-        u32 y = (Scale(gHoverSineTable[context->hoverPhase] << 5)) + 220;
+        u32 y = (Scale(gSineTable[context->hoverPhase] << 5)) + 220;
         y += (u16)gPlayers[0]->position.y;
         actor->base.body.position.y = y;
         context->auxiliarySprite.position.y = y;
@@ -2295,10 +2293,10 @@ void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count)
     ZeroFill8(&velocity);
     offset.x = -140;
     offset.z = -140;
-    position.x = (Burst080FC094_Scale(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
-    position.z = (Burst080FC094_Scale(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
-                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+    position.x = (Burst080FC094_Scale(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+                 (Burst080FC094_Scale(offset.z * gSineTable[drawable->attribute])) + position.x;
+    position.z = (Burst080FC094_Scale(-(offset.x * gSineTable[drawable->attribute]))) +
+                 (Burst080FC094_Scale(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
                  position.z;
     SceneParticleBurst_CreateWithPause(&position, &velocity, &range, count, 2, 4);
 }
@@ -2357,10 +2355,10 @@ void Axe_SpawnSparks(struct ChaseActor *actor, struct ContactPosition *origin, s
                 context->sparkStep = 0;
                 break;
         }
-        position.x = (Scale_SpawnSparks(offset.x * gUnk_086149C4[(angle + 64) & 255])) +
-                     (Scale_SpawnSparks(offset.z * gUnk_086149C4[angle & 255])) + position.x;
-        x2 = Scale_SpawnSparks(-(offset.x * gUnk_086149C4[angle & 255]));
-        z = offset.z * gUnk_086149C4[(angle + 64) & 255];
+        position.x = (Scale_SpawnSparks(offset.x * gSineTable[(angle + 64) & 255])) +
+                     (Scale_SpawnSparks(offset.z * gSineTable[angle & 255])) + position.x;
+        x2 = Scale_SpawnSparks(-(offset.x * gSineTable[angle & 255]));
+        z = offset.z * gSineTable[(angle + 64) & 255];
         if (z >= 0)
             z >>= 12;
         else
@@ -2617,13 +2615,13 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
         }
         position.x =
             (Scale_UpdateTrailColliders(offset.x *
-                                        gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
-            (Scale_UpdateTrailColliders(offset.z * gUnk_086149C4[entry->sprite.attribute])) +
+                                        gSineTable[(entry->sprite.attribute + 64) & 255])) +
+            (Scale_UpdateTrailColliders(offset.z * gSineTable[entry->sprite.attribute])) +
             position.x;
         position.z =
-            Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute])) +
+            Scale_UpdateTrailColliders(-(offset.x * gSineTable[entry->sprite.attribute])) +
             Scale_UpdateTrailColliders(offset.z *
-                                       gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
+                                       gSineTable[(entry->sprite.attribute + 64) & 255]) +
             position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
@@ -2696,12 +2694,12 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
                 break;
         }
         position.x = (Scale_UpdateBodyColliders(offset.x *
-                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-                     (Scale_UpdateBodyColliders(offset.z * gUnk_086149C4[drawable->attribute])) +
+                                                gSineTable[(drawable->attribute + 64) & 255])) +
+                     (Scale_UpdateBodyColliders(offset.z * gSineTable[drawable->attribute])) +
                      position.x;
-        position.z = (Scale_UpdateBodyColliders(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
+        position.z = (Scale_UpdateBodyColliders(-(offset.x * gSineTable[drawable->attribute]))) +
                      (Scale_UpdateBodyColliders(offset.z *
-                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+                                                gSineTable[(drawable->attribute + 64) & 255])) +
                      position.z;
         if (index == 0) {
             Collider_SetPosition(&actor->base.colliderA, &position, 0);

@@ -344,7 +344,7 @@ void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     ActorShadow_Disable(actor->base.shadow);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -369,8 +369,8 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&body->motion);
         angle = (u8)Bee_ReturnRandom();
-        actor->base.secondaryMotion.x = Math_ShiftTowardZero(gUnk_086149C4[angle], 6);
-        actor->base.secondaryMotion.z = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 6);
+        actor->base.secondaryMotion.x = Math_ShiftTowardZero(gSineTable[angle], 6);
+        actor->base.secondaryMotion.z = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 6);
     }
     motion = &actor->base.secondaryMotion;
     if (!(motion->x * motion->x + motion->z * motion->z)) {
@@ -407,9 +407,9 @@ static inline u32 Bee_AnchorActorFlags(struct ChaseActor *actor, u32 input, u32 
 
 static inline void Bee_AnchorPolarOffset(struct ContactPosition *out, u16 angle, s32 radius)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 255] * radius, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 255] * radius, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * radius, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * radius, 12);
 }
 
 static inline void Bee_ClearAnchorMotion(u32 *zero, void *out)
@@ -566,7 +566,7 @@ void Bee_UpdateFlightHeight(struct ChaseActor *actor)
             actor->base.body.position.y = actor->base.groundHeight;
             return;
         }
-        actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 9);
+        actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[state->flightPhase], 9);
         if (state->flightPhase <= 63)
             state->flightPhase++;
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
@@ -582,7 +582,7 @@ void Bee_UpdateFlightHeight(struct ChaseActor *actor)
     }
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     drawable = actor->base.drawable;
-    drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 5);
+    drawable->position.y -= Math_ShiftTowardZero(gSineTable[state->flightPhase], 5);
     if (state->flightPhase > 64)
         state->flightPhase = 0;
     else
@@ -894,9 +894,9 @@ static inline u16 Bee_NextRandom(void)
 
 static inline void Bee_MakePolarVector(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 static inline void Bee_AddPosition(struct ContactPosition *out, const struct ContactPosition *from)
@@ -1011,8 +1011,8 @@ static inline u8 Bee_ApproachSavedPosition(struct SceneActorMotionSubject *saved
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
+        motion->motion.z += Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -1044,9 +1044,9 @@ static inline u32 Bee_PauseRandom(void)
 
 static inline void Bee_PausePolarMotion(struct ContactPosition *m, u32 angle, s32 radius)
 {
-    m->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * radius, 12);
+    m->x = Math_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * radius, 12);
     m->y = 0;
-    m->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
+    m->z = Math_ShiftTowardZero(gSineTable[angle] * radius, 12);
 }
 
 void Bee_UpdateWanderPause(struct ChaseActor *actor)
@@ -1075,9 +1075,9 @@ void Bee_UpdateWanderPause(struct ChaseActor *actor)
 
 static inline void Bee_MakeAnchorVector(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 static inline u16 Bee_NextAnchorRandom(void)

@@ -75,9 +75,9 @@ void RoamingObject_ApplyImpulse(struct RoamingObject *owner)
     owner->animation = 2;
     if (owner->impulse) {
         owner->body.motion.x += VanargandProjectile_Scale(
-            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+            owner->impulse * gSineTable[(owner->body.direction + 64) & 255]);
         owner->body.motion.z +=
-            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
+            VanargandProjectile_Scale(owner->impulse * gSineTable[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;
@@ -277,9 +277,9 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
     owner->animation = 2;
     if (owner->impulse) {
         owner->body.motion.x += VanargandProjectile_Scale(
-            owner->impulse * gUnk_086149C4[(owner->body.direction + 64) & 255]);
+            owner->impulse * gSineTable[(owner->body.direction + 64) & 255]);
         owner->body.motion.z +=
-            VanargandProjectile_Scale(owner->impulse * gUnk_086149C4[owner->body.direction]);
+            VanargandProjectile_Scale(owner->impulse * gSineTable[owner->body.direction]);
         owner->impulse = (owner->impulse * 3) >> 2;
     } else {
         owner->body.direction += 128;

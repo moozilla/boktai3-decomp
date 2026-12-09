@@ -1,7 +1,7 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 void Projectile_SetBehaviorMode(u8 *, u16);
 void Projectile_SetLaunchParameters(u8 *, u16, u32, u8, u32);
@@ -24,10 +24,10 @@ static inline void sum(struct ContactPosition *dst, struct ContactPosition *a,
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
 void SceneActors_FireTrackingProjectileSpread(struct Ratatosk *p, struct ContactPosition *position,

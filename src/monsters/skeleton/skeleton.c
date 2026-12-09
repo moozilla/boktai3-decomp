@@ -473,8 +473,8 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
             dx = 0;
         state->direction68E = Math_Atan2(dx, dz);
         actor->base.body.motion.x +=
-            (gUnk_086149C4[(state->direction68E + 0x40) & 0xFF] * speed) >> 16;
-        actor->base.body.motion.z += (gUnk_086149C4[state->direction68E] * speed) >> 16;
+            (gSineTable[(state->direction68E + 0x40) & 0xFF] * speed) >> 16;
+        actor->base.body.motion.z += (gSineTable[state->direction68E] * speed) >> 16;
         return 1;
     }
     if (dx || dz) {
@@ -498,8 +498,8 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
             state->direction68E = angle;
             return 1;
         }
-        actor->base.body.motion.x += (gUnk_086149C4[(angle + 0x40) & 0xFF] * speed) >> 16;
-        actor->base.body.motion.z += (gUnk_086149C4[angle] * speed) >> 16;
+        actor->base.body.motion.x += (gSineTable[(angle + 0x40) & 0xFF] * speed) >> 16;
+        actor->base.body.motion.z += (gSineTable[angle] * speed) >> 16;
         actor->base.body.direction = angle;
         state->direction68E = angle;
     }

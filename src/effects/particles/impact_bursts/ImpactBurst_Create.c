@@ -78,9 +78,9 @@ int ImpactBurst_Create(int count, struct ContactPosition *position,
                 sprite->flags |= DISPLAY_SPRITE_SCREEN_SPACE;
             else
                 sprite->flags &= ~DISPLAY_SPRITE_SCREEN_SPACE;
-            particle->direction.x = gUnk_086149C4[(yaw + 64) & 255];
-            particle->direction.y = gUnk_086149C4[pitch & 255];
-            particle->direction.z = gUnk_086149C4[yaw & 255];
+            particle->direction.x = gSineTable[(yaw + 64) & 255];
+            particle->direction.y = gSineTable[pitch & 255];
+            particle->direction.z = gSineTable[yaw & 255];
             particle->velocity.x = scale12(particle->direction.x, particle->horizontalScale);
             particle->velocity.y = scale12(particle->direction.y, particle->verticalScale);
             particle->velocity.z = scale12(particle->direction.z, particle->horizontalScale);

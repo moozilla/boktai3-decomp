@@ -158,16 +158,16 @@ void ScriptActor_ApplyItemFromScript(void)
 
     if (player != NULL && Script_SeekToKeyword('E')) {
         s32 itemId = Script_GetValue();
-        if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_STATUS) {
+        if (gItemActionDefinitions[itemId].actionKind == SCRIPT_ITEM_ACTION_STATUS) {
             s32 timer =
-                Script_SeekToKeyword('t') ? Script_GetValue() : gUnk_08E61280[itemId].valueB * 60;
-            player->sceneMode = gUnk_08E61280[itemId].valueA;
+                Script_SeekToKeyword('t') ? Script_GetValue() : gItemActionDefinitions[itemId].valueB * 60;
+            player->sceneMode = gItemActionDefinitions[itemId].valueA;
             player->active = timer;
             player->unk536 = itemId;
             player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
             player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
-        } else if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_HEAL) {
-            s32 amount = Div(player->maximumStatA * gUnk_08E61280[itemId].valueA, 100);
+        } else if (gItemActionDefinitions[itemId].actionKind == SCRIPT_ITEM_ACTION_HEAL) {
+            s32 amount = Div(player->maximumStatA * gItemActionDefinitions[itemId].valueA, 100);
             s32 life = player->currentStatA + amount;
             if (life > player->maximumStatA) {
                 amount = player->maximumStatA - player->currentStatA;

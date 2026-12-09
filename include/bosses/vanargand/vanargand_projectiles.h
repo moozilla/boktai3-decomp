@@ -88,9 +88,9 @@ static inline s32 VanargandProjectile_Scale(s32 value)
 
 static inline void MakeOffset(struct ContactPosition *v, u32 angle, s32 radius)
 {
-    v->x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = VanargandProjectile_Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = VanargandProjectile_Scale(gSineTable[angle & 255] * radius);
 }
 
 static inline void EffectCollision_Disable(struct ContactCollider *collider)

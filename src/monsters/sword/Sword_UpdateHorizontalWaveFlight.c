@@ -1,7 +1,7 @@
 #include "global.h"
 #include "monsters/sword/sword_task.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *);
 
@@ -10,7 +10,7 @@ void Sword_UpdateHorizontalWaveFlight(struct SwordComponent *component)
     s32 wave;
 
     component->sprite.attribute += component->rotationStep;
-    wave = (gUnk_086149C4[(u8)component->timer] >> 3) * component->orbitDirection;
+    wave = (gSineTable[(u8)component->timer] >> 3) * component->orbitDirection;
     component->sprite.position.x =
         component->origin.x + Div(component->delta.x * component->timer, 128) + wave;
     component->sprite.position.y =

@@ -15,10 +15,10 @@ addr,name,size,kind,confidence,source,notes
 0824E6D4,gUnk_0824E6D4,12,table,high,src/fn/sub_08180CE0.c,Actor marker fragment frames: two facing groups of nine byte indices; legacy linker label retained
 0824E6E6,gUnk_0824E6E6,12,table,high,src/fn/sub_08180CE0.c,Actor marker fragment animations: two marker-kind groups of nine byte indices; legacy linker label retained
 0824E818,gUnk_0824E818,90,table,high,src/fn/sub_08181514.c,Actor marker fragment offsets: two facing groups of nine four-halfword records; legacy linker label retained
-086141BC,gUnk_086141BC,800,table,high,Random_InitValueTable and effect readers,Fixed ROM bank of 1024 unsigned effect samples indexed by gEffectRandomTableIndex
-086149C4,gUnk_086149C4,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
-08614A84,gUnk_08614A84,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
-08614C44,gUnk_08614C44,101,table,high,Math_Atan2,257 unsigned first-octant angle steps for Q8 ratios 0 through 256
+086141BC,gEffectRandomSamples,800,table,high,Random_InitValueTable and effect readers,Fixed ROM bank of 1024 unsigned effect samples indexed by gEffectRandomTableIndex
+086149C4,gSineTable,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
+08614A84,gSineTableFrom96,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
+08614C44,gAtan2Table,101,table,high,Math_Atan2,257 unsigned first-octant angle steps for Q8 ratios 0 through 256
 086136F0,gSoundTestMusicSongs,BE,table,high,SoundTest_CountEntries,Sound test music menu ordered song numbers followed by -1
 086137AE,gSoundTestEffectSongs,416,table,high,SoundTest_CountEntries,Sound test effects menu ordered song numbers followed by -1
 08613BC4,gSoundTestVoiceSongs,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
@@ -372,3 +372,52 @@ addr,name,size,kind,confidence,source,notes
 08613F50,gRatatoskScriptedModeHandlers,4,table,low,Ratatosk_UpdateScriptedMode,Ratatosk scripted mode callbacks indexed by actionIndex
 08613F54,gRatatoskBehaviorHandlers,C,table,low,Ratatosk_UpdateBehavior,Ratatosk callbacks indexed by actionMode
 08613F60,gRatatoskParticleHandlers,C,table,low,SceneParticles_SpawnAtPosition,Ratatosk particle update callback per particle kind
+08613F6C,gRatatoskAnimatedParticleHandlers,1C,table,low,Ratatosk_SpawnAnimatedParticle,Ratatosk animated particle update callback per behavior
+08613F88,gOrbitEffectProjectileResources,10,table,low,OrbitEffect_FireVolley,Projectile sprite resource per element
+08613F98,gOrbitEffectElementOffsets,10,table,low,OrbitEffect_FireVolley,Per-element value added to 0x26B for the volley projectile
+08613FA8,gHomingProjectileBehaviors,C,table,low,HomingProjectile_Spawn,Homing projectile behavior callback per variant
+08613FB4,gCollectionPageEntryCounts,C,table,low,Collection_GetPageEntryCount,Entry count per collection page
+08613FC0,gForgingBookCategoryEntryCounts,28,table,low,ForgingBook_GetCategoryEntryCount,Entry count per forging book category
+08613FE8,gForgingBookEntriesA,31,table,low,ForgingBook_InitializeFromScript,Forging book entry list (49 bytes) for the first script mode
+08614019,gForgingBookEntriesB,33,table,low,ForgingBook_InitializeFromScript,Forging book entry list (51 bytes) for the second script mode
+0861404C,gCollectionBookPageEntryCounts,8,table,low,CollectionBook_GetPageEntryCount,Entry count per collection book page
+08614054,gCollectionBookFrames,28,table,low,CollectionBook_InitSprites,Sprite frame per collection book entry
+0861407C,gCollectionBookEntryIds,28,table,low,CollectionBook_InitSprites,Entry id per collection book slot
+086140A4,gCollectionBookPaletteOffsets,28,table,low,CollectionBook_InitSprites,Palette bank offset (from 0x17D) per collection book slot
+086140CC,gBgBlankTile,20,table,low,Bg_ResetDisplay,One 32-byte 4bpp tile copied to each background's character base on reset
+086140EC,gObjShapeSizes,20,table,low,ObjShape_InitTables,OBJ width (low byte) and height (high byte) per shape and size
+0861410C,gBlendModeTargets,8,table,low,Blend_SetAlpha,BLDCNT target bits per blend mode
+08614114,gTaskListsInit,70,table,low,TaskSystem_InitLists,Initial contents of gTaskLists copied at boot
+08614184,gScriptMainBlockArguments,8,table,low,Script_RunMainBlock,Zeroed utility arguments passed to main and procedure blocks
+0861418C,gScriptBuiltinCommands,30,table,medium,Script_RegisterBuiltinCommands,Six script commands: keyword hash and handler pairs
+086149BC,gDisplayBlinkPeriods,8,table,low,Sprite_BlinkUntilExpired,Blink frame period per index
+08614D4C,gScalarApproachProfileCoefficients,20,table,low,ScalarApproach_ProfileCoefficient,Coefficient per scalar approach profile
+08614D6C,gScriptArchiveTable,60,table,low,ScriptProc_Start,Script archive entries searched by ScriptProc_Start
+08E5FA6C,gWeaponCueRecords,EC0,table,low,Player_SelectActionCue,64-byte weapon combo and equipment effect records
+08E6092C,gEquipmentDefinitions,18,table,low,SceneHud_RefreshEquipmentAvailability,"32-byte equipment definitions: name, required level, graphics; entry 47 is unarmed"
+08E60944,gGameStateDefinitionEntries,5C8,table,low,GameState_GetDefinitionEntry,32-byte definition rows returned by GameState_GetDefinitionEntry
+08E60F0C,gHudAlternateEquipmentDescriptor,3C,table,low,Hud_InitAlternateLayout,Equipment descriptor for the alternate HUD layout
+08E60F48,gSpecialAttackTable,4,table,low,GameState_GetUnlockDescriptor,Special attack (gun frame) records from index 0 (0 is empty)
+08E60F4C,gSpecialAttackEntries,34,table,low,Player_GetSpecialAttackDescriptor,Special attack records from index 1 (gSpecialAttackTable + 4)
+08E60F80,gConsumableDefinitions,300,table,low,Shop_PopulateConsumableGrid,Consumable item definitions with stat transfer profiles
+08E61280,gItemActionDefinitions,370,table,low,PauseMenu_ApplyItemSlot,Item action definitions: action kind and effect values
+08E6290C,gLinkPlayerDefaultActionState,8,table,low,Player_RestoreLinkedActionState,Default action state applied when a linked player is restored
+08E8791C,gScriptEngineCommands,40,table,medium,Script_RegisterEngineCommands,Engine script commands: keyword hash and handler pairs
+08E8795C,gSunClockPaletteBlends,C,table,low,Palette_GetStateBlendIndices,From/to palette blend indices per sun clock state or phase
+08E87968,gChoiceMenuHighlightThresholds,6,table,low,ChoiceMenu_GetHighlightColor,Cumulative frame thresholds of the highlight color cycle
+08E8796E,gChoiceMenuHighlightColors,6,table,low,ChoiceMenu_GetHighlightColor,Highlight color per cycle step
+08E87974,gSolarLevelUpperBounds,16,table,medium,Solar_GetLevelUpperBound,Inclusive upper intensity bounds per solar level
+08E8798A,gSolarLevelLowerBounds,16,table,medium,Solar_GetLevelLowerBound,Inclusive lower intensity bounds per solar level
+08E879A0,gEffectGroupSequences,8,table,low,EffectGroup_Spawn,Animation sequence per effect group kind
+08E879A8,gEffectGroupPrimaryPartHandlers,C,table,low,EffectGroup_UpdatePrimaryParts,Primary part callbacks
+08E879B4,gEffectGroupSecondaryPartHandlers,C,table,low,EffectGroup_UpdateSecondaryParts,Secondary part callbacks
+08E879C0,gEffectGroupTertiaryPartHandlers,C,table,low,EffectGroup_UpdateTertiaryParts,Tertiary part callbacks
+08E879CC,gColliderSpriteStateHandlers,8,table,low,ColliderSpritePool_Update,Timed hazard collider sprite callbacks indexed by state
+08E879D4,gLinkPlayerStatusThresholds,4,table,low,LinkPlayer_SelectStatusVisualMode,Action tick threshold per movement modifier kind
+08E879D8,gLinkPlayerActionCallbacks,14,table,low,Player_InitializeActionState,Linked player action callbacks indexed by the stat B override flag
+08E879EC,gLinkPlayerAbilityCosts,24,table,low,LinkPlayer_GetAbilityCostById,Ability cost per ability id
+08E87A10,gPlayerLinkKindHandlers,80,table,low,Player_UpdateLinkKind,Linked player callbacks per link kind (full charge)
+08E87A90,gPlayerHalfChargeLinkKindHandlers,7C,table,low,Player_UpdateHalfChargeLinkKind,Linked player callbacks per link kind (half charge)
+08E87B0C,gPlayerLinkActionPhaseHandlers,6C,table,low,Player_UpdateActionPhase,Linked player callbacks per action phase
+08E87B78,gPaletteSetSlotLookup,2DC,table,low,PaletteSet_GetSlotForId,182 id to palette slot lookup entries
+08E88140,_impure_ptr,4,table,high,__errno,"newlib reentrancy pointer; points at impure_data, whose first field is errno"

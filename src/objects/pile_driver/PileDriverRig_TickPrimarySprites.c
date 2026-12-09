@@ -15,11 +15,11 @@ void PileDriverRig_TickPrimarySprites(struct PileDriverRig *rig, u32 palette)
         struct SceneRigSprite *output = sprite;
         s32 radius;
         radius =
-            scale12(absolute(gUnk_086149C4[((sprite->randomPhase & 255) + 64) & 255]) * 40) + 60;
+            scale12(absolute(gSineTable[((sprite->randomPhase & 255) + 64) & 255]) * 40) + 60;
         output->position.x =
-            rig->position.x + scale12(gUnk_086149C4[(sprite->phase + 64) & 255] * radius);
+            rig->position.x + scale12(gSineTable[(sprite->phase + 64) & 255] * radius);
         output->position.y = rig->position.y;
-        output->position.z = rig->position.z + scale12(gUnk_086149C4[sprite->phase & 255] * radius);
+        output->position.z = rig->position.z + scale12(gSineTable[sprite->phase & 255] * radius);
         if (rig->state == 2)
             sprite->randomPhase += 4;
         else
