@@ -363,3 +363,4 @@ start,end,unit
 08604A00,08604A18,src/objects/strike_traps.c
 08606434,0860643C,src/monsters/ivy/ivy_child.c
 0860643C,08606444,src/monsters/sword/Sword_UpdateComponents.c
+08610740,0861074C,src/effects/particles/debris_motes.c

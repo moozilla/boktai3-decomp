@@ -215,7 +215,11 @@ struct MovingParticleEntry *SpriteBurst_Create(const struct ContactPosition *pos
     return entry;
 }
 
-extern MovingParticleUpdate gDebrisMoteStateHandlers[];
+static void (*sDebrisMoteStateHandlers[])() = {
+    DebrisMote_NoopHook,
+    DebrisMote_Update,
+    EffectSlot_Release,
+};
 
 u32 DebrisMote_UpdatePool(struct MovingParticlePool *pool)
 {
@@ -226,7 +230,7 @@ u32 DebrisMote_UpdatePool(struct MovingParticlePool *pool)
         return 0;
     for (i = 0; i < 26; i++) {
         if (MovingParticle_IsOccupied(&pool->occupied, i))
-            gDebrisMoteStateHandlers[entries[i].state](pool, &entries[i]);
+            sDebrisMoteStateHandlers[entries[i].state](pool, &entries[i]);
     }
     return 0;
 }
