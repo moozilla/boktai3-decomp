@@ -466,7 +466,6 @@ addr,name,size,kind,confidence,source,notes
 0824F6F0,gDeckCannonProjectileColliderBounds,8,table,high,DeckCannon_InitProjectile.c,"Collider bounds {16,16,16} of a deck cannon projectile"
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
-0824F798,gActorEffectFadeFrames,C,table,high,ActorEffect_UpdateFadeFrame.c,"Initializer of struct FadeFrames {7,6,8} copied by ActorEffect_UpdateFadeFrame"
 0824F7E8,gWorldMapCursorEntries,90,table,high,world_map.c,"Selection-cursor entries per world-map location, copied by WorldMap_CreateSelectionCursor"
 0824F878,gTownMapCursorEntries,B0,table,high,town_map.c,"Selection-cursor entries per town-map location, copied by TownMap_CreateSelectionCursor"
 0824F928,gStorageCategoryKeyframes,C,table,high,Storage_UpdateBrowse.c,Three u32 keyframes indexed by storage browse category
