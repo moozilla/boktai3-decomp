@@ -216,7 +216,11 @@ struct SceneParticle *LinearMote_Create(struct SceneParticleVector *position,
     return p;
 }
 
-extern SceneParticleUpdate gLinearMoteStateHandlers[];
+static void (*sLinearMoteStateHandlers[])() = {
+    ScriptedColliderPool_RunIdleHook,
+    LinearMote_UpdateMotion,
+    LinearMote_Remove,
+};
 
 u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
 {
@@ -230,7 +234,7 @@ u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
         return 0;
     i = 0;
     occupied = SceneParticlePool_SlotMask(pool);
-    callbacks = gLinearMoteStateHandlers;
+    callbacks = sLinearMoteStateHandlers;
     state = &pool->particles[0].state;
     entry = start;
     for (; i < 26; state += sizeof(*entry), entry++, i++) {
