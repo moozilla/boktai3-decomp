@@ -1359,5 +1359,250 @@
   ],
   "reason": "staged-combat-defeats-v1: the Vulcan Cannon is killed by 2259; kills 0 to 1 and kills538 1202 to 1203. Shown: VulcanCannon_RecordDefeat (the counters) and VulcanCannon_ApplyHitReaction (stores the hit's damage on the cannon; without it the cannon is never defeated). Not shown: VulcanCannon_UpdateDefeatEffects.",
   "blob": "fff50b06138874514387fd92b6ab7e050182a3b8"
+ },
+ "staged-field-object-destroys": {
+  "verdict": "pass",
+  "notShown": [
+   "BatFlockBat_Destroy",
+   "BatFlock_Destroy",
+   "DamageController_Destroy",
+   "InteractionMarker_Destroy",
+   "InteractionMarker_TickDormant",
+   "PlasmaCannon_OnTaskDestroy",
+   "RoamingObjectB_Destroy",
+   "RoamingObjectB_SteerWander",
+   "RoamingObjectB_Tick",
+   "RoamingObject_Destroy",
+   "SavedPositionMarker_Destroy",
+   "SavedPositionMarker_TickDormant",
+   "ScenePaletteFade_BeginBlend",
+   "ScenePaletteFade_BeginHold",
+   "ScenePaletteFade_BlendPaletteBanks",
+   "ScenePaletteFade_Destroy",
+   "ScenePaletteFade_SetBackgroundOffsets",
+   "ScenePaletteFade_Update",
+   "ScenePaletteFade_UpdateBlend",
+   "ScenePaletteFade_UpdateDelay",
+   "ScenePaletteFade_UpdateHold",
+   "ShipWheel_OnDestroy",
+   "Sword_DestroyTask"
+  ],
+  "reason": "staged-tasks-v1: a script block creates eleven field objects (2200); the damage controller is gone by 2229, the two markers' heights rise to 24 and fall back to 0, and a scene change at 2559 leaves every task absent at 2638. Shown: the interaction and saved-position markers' tick, idle, interaction and proximity tests (the sampled heights) and the damage controller's update and hit accumulation (it ends itself, the 1 to 0 at 2229). Not shown (23): the destroy callbacks the recipe is named for. Task existence is the task system's own record; the scene change kills the tasks whether or not their destroy callbacks do anything, so a stub of BatFlock_Destroy, InteractionMarker_Destroy, Sword_DestroyTask and the rest changes no sample. Also withheld: the empty TickDormant states, the roaming object's wander steering (no position sampled) and the palette fade (8, one empty).",
+  "blob": "d27269cba27cc40f3bff284d43368ad4ed4305f2"
+ },
+ "staged-fight-screamer": {
+  "verdict": "pass",
+  "notShown": [
+   "Screamer_OnColliderContact"
+  ],
+  "reason": "staged-field-combat-v1: the spawned Screamer's phase cycles 0, 2, 1, 0, 1 while it screams, then it is killed (kills 0 to 1 at 2419). Screamer_UpdateScream drives the sampled phase. Not shown: the empty Screamer_OnColliderContact.",
+  "blob": "3df73d803020f40984e8f5a4ee08cec417becd28"
+ },
+ "staged-menu-destroys": {
+  "verdict": "pass",
+  "notShown": [
+   "DarkGenerator_Destroy",
+   "OptionMenu_OnDestroy",
+   "PasswordDisplay_Destroy",
+   "PasswordDisplay_SetParametersFromScript",
+   "PasswordDisplay_Update",
+   "ResultScreen_Destroy",
+   "ResultScreen_SetParametersFromScript",
+   "ResultScreen_Update",
+   "TimeResult_Destroy"
+  ],
+  "reason": "staged-menu-destroys-v1: script blocks create the time result, option menu, result screen, dark generator and password display (1520 to 1680), and a scene change at 1739 leaves them all absent at 1940. All nine sole credits withheld: six are destroy callbacks, which a stub would not change (the scene change kills the tasks regardless and existence is the task system's record), and the password display's and result screen's updates and script parameters change nothing sampled (only existence is). Pass for the task creation and removal; the function credit is not earned.",
+  "blob": "f032da098edd7f4ee1a1b11a8cd0fe800d0bbe17"
+ },
+ "staged-name-entry-cursor": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-name-entry-v1: a script block opens name entry (position 4) and Right, Down, Right, Down move the selection 0 to 5 to 6 to 11 to 12. NameEntry_MoveCursorDown and NameEntry_MoveCursorRight compute the sampled selection.",
+  "blob": "c1502168b01ec4c43b44ff60f14eccfbaaa8d38f"
+ },
+ "staged-npc-otenko-disappearance": {
+  "verdict": "pass",
+  "notShown": [
+   "PlayerParticleCloud_Destroy",
+   "PlayerParticleCloud_RequestStop"
+  ],
+  "reason": "staged-scene-npc-v1: a script command sends Otenko into state 26 (anim state 23, callback Otenko_UpdateParticleDisappearance at 1579), and at 1919 he is hidden (anim state 1, callback Actor_OnHiddenIdleUpdate). Shown: Otenko_UpdateAnimation23 (enters the sampled anim state 23 and moves on to 1 when done) and Otenko_UpdateParticleDisappearance (the sampled callback, which finishes the disappearance). Not shown: the player particle cloud's stop request and teardown.",
+  "blob": "766177e059bbb927fc835a799fe3425f691951ff"
+ },
+ "staged-npc-otenko-states": {
+  "verdict": "pass",
+  "notShown": [
+   "Otenko_ApplyDeceleratingBlink"
+  ],
+  "reason": "staged-scene-npc-v1: seven script commands step Otenko through states 19, 23, 28, 29, 27, 31 and 33; each sample shows the state, anim state (20, 25, 26, 24, 28, 30), done flag and callback (Otenko_UpdateDashSlide, PlayAnimation14Once, UpdateTurnInPlace, UpdateRisingToTerrain, UpdateBlinkWithCallback, UpdateBlinkOut). Shown: those callbacks and the anim-state entries that set the sampled anim states and done flags (Otenko_UpdateAnimation20, 24, 25, 26, 28, Otenko_EnterState30). Not shown: Otenko_ApplyDeceleratingBlink (sets a display flag; its completion would set done in state 33, which stays 0 through the last sample; doubtful).",
+  "blob": "375c2e31f3cdaf69335b474894985f7773be13df"
+ },
+ "staged-npc-story-route": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-route-npc-v1: a script block places a route NPC; it walks from [1152,1664] to [1536,1920], waits (ticks to 1713), turns back, walks to [1152,1664] and returns, with its state cycling 8, 12, 14, 15 and callbacks Actor_UpdateNavigationStep, SceneActorAnimation_UpdateRouteWalk, Actor_UpdateNavigationWalk. The sixteen sole credits are that path machinery: route walk and navigation steps, path-node action selection, the wait, turn, action, resume and phase states, and the route and path-point lookups. A stub of any stalls the sampled walk or state cycle; the phase reaction, transition and window-wait states are doubtful (state 15 appears once).",
+  "blob": "35521ca5e3be2756230461d2547d12906f5640c9"
+ },
+ "staged-numeric-overlay": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-numeric-overlay-v1: a script block creates the numeric overlay (1520), and at 1521 its label, hour and minute tiles in the background map change from 53248 to 53354, 53344 and 53347. Here the drawing is the sample: NumericOverlay_Create, Initialize, Update, RefreshDisplay, DrawClock and GetTileMapPtr write the sampled tiles.",
+  "blob": "742c20090fe6a1740ec53c0f2ac69ebfc548cbc8"
+ },
+ "staged-otenko-interaction-input": {
+  "verdict": "pass",
+  "notShown": [
+   "TutorialOtenko_BeginInteractionSoundSequence",
+   "TutorialOtenko_InitInteractionSoundDelay",
+   "TutorialOtenko_UpdateInteractionSoundDelay"
+  ],
+  "reason": "staged-otenko-v1: the tutorial Otenko is created and input moves its mode and phase 17 to 33 (old mode 1) to 19 (old mode 2). Shown: TutorialOtenko_OnInteractionChildDelay (its SetState after the delay) and TutorialOtenko_UpdateSilentProjectedEntryAnimation (sets the phase when the entry animation ends). Not shown: the interaction sound sequence (three functions that play sounds and count a delay).",
+  "blob": "c53028add0a6b705d514d7b90682c068267baca0"
+ },
+ "staged-player-cues": {
+  "verdict": "pass",
+  "notShown": [
+   "PlayerCue_UpdateAimHoldA",
+   "PlayerCue_UpdateAimHoldB"
+  ],
+  "reason": "staged-player-cue-v1: about twenty script blocks issue player cue commands; the samples show each one's effect on the player's facing (1, 4, 7, 2, ...), the cue parameter (32, 33, 34, 35, ...), the script status tests and the command results. Shown: the script handlers (ScriptActor_*FromScript, Player_TestScriptStatus, Player_SetSlotValueFromScript, ScriptActor_TestTimedEventCounter, ScriptActor_TestFlagBit20FromScript), the cue setters that write the sampled parameter and facing (PlayerCue_*), and the cue actions that run them (Player_UpdateRecoilAction, Player_UpdateFourPhaseAction, PlayerCue_UpdateFaceSide). Doubtful: with one block per cue the samples separate most of them, but some variant pairs (AimDraw and AimDrawVariant2, the AimHold variants) differ only in the parameter they store. Not shown: the empty PlayerCue_UpdateAimHoldA and PlayerCue_UpdateAimHoldB.",
+  "blob": "79b20cf5141b466be7aa2a46aff52631624d5707"
+ },
+ "staged-ratatosk-scene-commands": {
+  "verdict": "pass",
+  "notShown": [
+   "Projectile_SetTrackingTarget",
+   "Ratatosk_FireTrackingShot",
+   "Ratatosk_PlayAttachmentEffect",
+   "Ratatosk_UpdateDecayingShake",
+   "SceneActors_FireTrackingProjectileSpread",
+   "SceneActors_UpdateOrbitingParticleAnimation"
+  ],
+  "reason": "Script blocks create Ratatosk (HP 2000) and send it a series of state commands; its sampled position moves from [1664,256,2800] to [1752,256,2888], [1548,512,2984], [1548,512,3248] and back to [1600,256,2800]. Shown: the state-command handlers (SceneActor_UpdateState2, 3, 13Then29, 15, 18, 26, 27, 28AndReturn, 30AndRestart, 32, 33, 34Command, Ratatosk_UpdateTriggerState35, SceneActor_UpdateDirectionalTrigger) and the timed animation states that end them and return it to rest (SceneActor_UpdateAnimation7Timer, BeginConditionalAnimation8, UpdateAnimation15Cycle, UpdateAnimationDTimer, SceneActors_UpdateTimedDirectionalAnimation, UpdateTimedAnimationReset; doubtful one by one, since only five position changes are sampled for twenty states). Not shown: the shake, orbiting particles, attachment effect and the tracking shots and spread (no projectile or player life sampled).",
+  "blob": "df0d8cc2eb85b03287d588dc79c59cb458cafd75"
+ },
+ "staged-registry-crows": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room-actors-v1: script blocks command the room's three Crows; the samples record each Crow's control, behavior, status and position. Crow_BeginScriptedAction (the command's effect on control and behavior) and Crow_ResetGroundState (puts the Crow back on the ground state its position and behavior show) both write sampled fields.",
+  "blob": "e146ff5eb9c2a06c936a4a8127a19a471ad17489"
+ },
+ "staged-registry-luns": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room-actors-v1: script blocks command the room's three Luns, whose control (1 to 0), behavior and positions change in the samples. Lun_BeginLinkedIdleReaction and Lun_ResetMovementState write the sampled control, behavior and movement.",
+  "blob": "a9ec52d766b311748ff349ca6a67cedfb1112e3e"
+ },
+ "staged-registry-octopuses": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-room-actors-v1: script blocks send the room's three Octopuses registry commands (defeat, movement modes, reset, show); the samples record each one's health, control, behavior, status and position. The registry handlers (SceneActorRegistry_DefeatActorsFromScript, SetMovementModesFromScript, SetScriptActorMovementMode, ResetCategoryControl, ResetEligibleCategoryState, RestoreActorDefaults, RestoreScriptActorFieldAA, ResetRouteAndColliders), the target and placement resets (SceneActorTarget_ApplyResetCommand, SceneActorScript_ApplyTargetResetCommand, SceneActorPlacement_ResumeResetControl, SceneActorPlacement_ShowActor, SceneActorControl_RestoreInactiveDefaults) write those fields, and Octopus_UpdateCaptureMotion moves the body 0x20 in x and z each step (the sampled positions). Doubtful only for RestoreScriptActorFieldAA and ResetRouteAndColliders, whose fields the samples do not name.",
+  "blob": "be59dcb2f686dde1b2e1e85b5f9c9ccac9c48f52"
+ },
+ "staged-registry-slimes": {
+  "verdict": "pass",
+  "notShown": [
+   "Slime_ResetIdlePlayback"
+  ],
+  "reason": "staged-room-actors-v1: the same registry commands on the room's three Slimes change their sampled control, behavior and positions; those writes are credited to the registry handlers in other recipes. The one function this recipe alone credits, Slime_ResetIdlePlayback, clears the Slime's flags and enrage count (not sampled) and restarts its idle animation. Withheld; doubtful only if the enrage count later changes a sampled behavior.",
+  "blob": "3177e33f2400c8d7baa3be38d0d355e399dadd0e"
+ },
+ "staged-revive": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorPool_AllocObject",
+   "ActorPool_CreateManager",
+   "ActorPool_GetManager",
+   "ActorPool_InitManager",
+   "ActorPool_LinkObject",
+   "ActorPool_RefreshTargets",
+   "ActorPool_UpdateCallback",
+   "Actor_ClearPendingHit",
+   "Actor_ClearStateChanged",
+   "Actor_CreateControllerFromScript",
+   "Actor_DispatchActionCallback",
+   "Actor_DispatchStateHandler",
+   "Actor_FindTargetInFacingArc",
+   "Actor_GetPartyTarget",
+   "Actor_InitBodyCollider",
+   "Actor_InitControllerFromScript",
+   "Actor_InitEntity",
+   "Actor_InitHitSensor",
+   "Actor_InitializeControllerFromScript",
+   "Actor_OnControllerUpdate",
+   "Actor_OnDamage",
+   "Actor_OnTrackingAction",
+   "Actor_PrepareStateUpdate",
+   "Actor_RefreshTarget",
+   "Actor_SetFacingAngle",
+   "Actor_SetFacingAnimationEntry",
+   "Actor_SetHealth",
+   "Actor_SetHealthLimits",
+   "Actor_SetLifecycleCallbacks",
+   "Actor_StepFacingAngle",
+   "Actor_TryStartPendingAction",
+   "Actor_UpdateAction",
+   "Actor_UpdateCollisionAndEffectTimers",
+   "Actor_UpdateControllerCollisionAndTimers",
+   "Actor_UpdateDrawable",
+   "Actor_UpdateDrawableAndTarget",
+   "Actor_UpdateSelectedTarget",
+   "FlickerParticle_UpdateMotion",
+   "FlickerParticle_UpdateStationary",
+   "FlickerParticle_UpdateVerticalMotion",
+   "HealthRestoreEffect_InitAnimation",
+   "HealthRestoreEffect_InitParticlePool",
+   "HealthRestoreEffect_InitRisingParticle",
+   "HealthRestoreEffect_InitSparkle",
+   "HealthRestoreEffect_StartParticleBurst",
+   "HealthRestoreEffect_UpdateIconArc",
+   "HealthRestoreEffect_UpdateParticles",
+   "HealthRestoreEffect_UpdateShake",
+   "MotionPool_AdjustHeading",
+   "MotionPool_Create",
+   "MotionPool_FindFreeSlot",
+   "MotionPool_FinishOnResourceContact",
+   "MotionPool_HideSlot",
+   "MotionPool_Initialize",
+   "MotionPool_InitializeParams",
+   "MotionPool_InitializeSlot",
+   "MotionPool_SetBounds",
+   "MotionPool_SetCallback",
+   "MotionPool_SetContact",
+   "MotionPool_SetGraphics",
+   "MotionPool_SetLifetimeAndVelocity",
+   "MotionPool_SetOffset",
+   "MotionPool_SetTracking",
+   "MotionPool_Spawn",
+   "MotionPool_Update",
+   "MotionPool_UpdateUntilDeadline",
+   "PlasmaCannon_Create",
+   "PlasmaCannon_FireProjectile",
+   "PlasmaCannon_InitCollider",
+   "PlasmaCannon_InitializeFromScript",
+   "PlasmaCannon_TryFireAtPlayer",
+   "PlasmaCannon_UpdateDamageState",
+   "PlasmaCannon_UpdateRecoveryDelay"
+  ],
+  "reason": "staged-revive-v1: a script command sets life and maximum to 1 (333/410 to 1/1, then the maximum back to 410), and later the health-restore effect appears and raises life 1 to 76 to 276 to 410. Shown: ScriptActor_SetLifeEnergyFromScript (the sampled 1 and 410) and the health-restore effect's task and restoration steps (Create, Init, OnUpdate, UpdateRestoration, UpdateCompletion). Not shown (73): the effect's particles, sparkles, shake, icon arc, animation and particle pool, and the Plasma Cannon and pooled actor controller the second block creates (49 actor-pool, motion-pool and cannon functions; nothing about them is sampled).",
+  "blob": "4f33dfc057d7cf78ae54c7cd68e05c3d7b598238"
+ },
+ "staged-scene-queries": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-results-v1: one script block runs eight scene queries and the results become 256, 255, 256, 256, 255, 256, 256, 255. The nine sole credits are those query handlers and their lookups (RepeatedEffect_GetStateFromScript, OrbitBackground_QueryEnabledFromScript, HitSwitch_GetCompletionFromScript, SceneActorRegistry_TestScriptActorLiving and TestScriptActorPresent, WoodenCrate_GetFlagsFromScript, MovingPlatform_GetSelectedMemberId, FloorTrapPool_FindByName and IsReadyFromScript); each return value is a sampled result. Doubtful: the result encoding is not documented in the recipe.",
+  "blob": "d577bd52ab4f7f0cbf7d1cf8131dc1535d938083"
+ },
+ "staged-script-selector": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "staged-selector-v1: a script block creates the selector (value 17, script 3048), Down moves it to index 1 (value 34, script 3047), and A runs the selection (result0 85, then the selector is gone). ScriptSelector_CreateTask, InitializeTask, UpdateTask and MoveSelection write every sampled field.",
+  "blob": "677c049aa53b94330d48c09081569817447705da"
+ },
+ "staged-vanargand-head-modes": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Three script blocks set the Vanargand head's motion mode; its sampled position jumps from -409600 to 14360576 in x and then advances each sample. VanargandHead_SetMotionModeFromScript sets the mode that drives the sampled motion.",
+  "blob": "1e2d37a5a3833974542e2741796f4f54f29cb2b6"
  }
 }
