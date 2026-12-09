@@ -401,5 +401,31 @@ class ScriptOptionCheckTests(unittest.TestCase):
                                                            table=table)), 1)
 
 
+class GuardedTableBaseTests(unittest.TestCase):
+    """A group may hold entry 0 of a table whose base a guarded caller loads (ledger10,
+    AnimatedHazard_Noop): that caller's literal-pool word is allowed, any other word naming the
+    entry is not."""
+
+    def run_check(self, extra_word_at=None):
+        from types import SimpleNamespace as F
+        functions = {0x08000000: F(name='Caller'), 0x08000010: F(name='Dead'), 0x08000020: F(name='Next')}
+        rom = bytearray(0x60)
+        struct.pack_into('<I', rom, 0x08, 0x08000040)          # Caller's pool: the table base
+        struct.pack_into('<I', rom, 0x40, 0x08000011)          # the table: entry 0 = Dead
+        if extra_word_at is not None:
+            struct.pack_into('<I', rom, extra_word_at, 0x08000040)
+        code = {0x08000000: ['ldr r2, _08000008 @ =0x08000040']}
+        group = (('Dead',), ((0x08000040, 0x08000044),), 'test', {'Caller': 1})
+        with patch.dict(dead_code.GROUPS, clear=True):
+            [(_, _, failures)] = list(dead_code.check(functions, {}, code, bytes(rom), {'t': group}))
+        return failures
+
+    def test_the_guarded_load_of_the_base_passes(self):
+        self.assertEqual(self.run_check(), [])
+
+    def test_another_word_naming_the_entry_fails(self):
+        self.assertEqual(len(self.run_check(0x50)), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
