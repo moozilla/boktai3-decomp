@@ -57,6 +57,6 @@ struct BestiaryDisplay {
 
 typedef char BestiaryDisplaySizeCheck[sizeof(struct BestiaryDisplay) == 0xA10 ? 1 : -1];
 
-extern const struct BestiaryDisplayConfig gBestiaryDisplayConfigs[];
+extern struct BestiaryDisplayConfig gBestiaryDisplayConfigs[];
 
 #endif

@@ -437,3 +437,4 @@ start,end,unit
 086064C4,086064CC,src/objects/moving_platforms/MovingPlatform_ConstrainTether.c
 08611D24,08611D44,src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c
 08612154,0861215C,src/objects/solar_roots/SolarRoot_UpdateManager.c
+086126E0,08613580,src/ui/books/monster_book/BestiaryDisplay_UpdateEntry.c

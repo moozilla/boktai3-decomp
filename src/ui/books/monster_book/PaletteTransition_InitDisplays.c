@@ -1,18 +1,5 @@
 #include "global.h"
-struct PaletteDisplayEntry {
-    u16 id;
-    u16 frames;
-    u16 kind;
-    u8 pad6[2];
-    u32 direction;
-    u16 palette;
-    u8 directionIndex;
-    u8 flags;
-    u8 pad10[8];
-    s8 offsetX;
-    s8 offsetY;
-    u8 pad1a[10];
-};
+#include "ui/books/bestiary_display.h"
 struct PaletteTransition {
     u8 pad0[0x1c];
     u32 index;
@@ -25,18 +12,17 @@ struct PaletteTransition {
     u8 dirX, dirY;
     u16 direction;
 };
-extern struct PaletteDisplayEntry gBestiaryDisplayConfigs[];
 void DisplayAnimation_InitializeKeyframes(void *, int, int, void *);
 void DisplayAnimation_SetPriority(void *, u32);
 void Dir_Decompose(u8, u8 *, u8 *, u32);
 void PaletteTransition_InitDisplays(struct PaletteTransition *p)
 {
     u8 *anim = p->anim;
-    struct PaletteDisplayEntry *e = &gBestiaryDisplayConfigs[p->index];
+    struct BestiaryDisplayConfig *e = &gBestiaryDisplayConfigs[p->index];
     s32 i;
     if (p->timer == 0) {
-        s32 x = e->offsetX;
-        s32 y = e->offsetY;
+        s32 x = e->x;
+        s32 y = e->y;
         u16 *origin = p->origin;
 
         x += 0x40;
