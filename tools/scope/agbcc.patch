@@ -1354,7 +1354,30 @@
     yylex must look this up to detect typedefs, which get token type TYPENAME,
 --- a/gcse.c
 +++ b/gcse.c
-@@ -2318,6 +2318,10 @@
+@@ -152,7 +152,9 @@
+ #include "recog.h"
+ #include "basic-block.h"
+ #include "output.h"
+-#include "expr.h" 
++#include "expr.h"
++extern const char *alias_trace_where;
++ 
+ 
+ #include "obstack.h"
+ #define obstack_chunk_alloc gmalloc
+@@ -1246,9 +1248,11 @@
+   if (GET_CODE (dest) != MEM)
+     return;
+ 
++  alias_trace_where = "gcse (a store between a load and its reuse)";
+   if (true_dependence (dest, GET_MODE (dest), gcse_mem_operand,
+ 		       rtx_addr_varies_p))
+     gcse_mems_conflict_p = 1;
++  alias_trace_where = "?";
+ }
+ 
+ /* Return nonzero if the expression in X (a memory reference) is killed
+@@ -2318,6 +2322,10 @@
       Making it an odd number is simplest for now.
       ??? Later take some measurements.  */
    expr_hash_table_size |= 1;
@@ -1365,7 +1388,18 @@
    n = expr_hash_table_size * sizeof (struct expr *);
    expr_hash_table = (struct expr **) gmalloc (n);
  }
-@@ -4508,6 +4512,12 @@
+@@ -3554,8 +3562,10 @@
+ 	        mem = PATTERN (XEXP (list_entry, 0));
+ 	      else
+ 	        mem = SET_DEST (PATTERN (XEXP (list_entry, 0)));
++	      alias_trace_where = "gcse load kill (PRE availability)";
+ 	      if (true_dependence (mem, GET_MODE (mem), x, rtx_addr_varies_p))
+ 		{
++		  alias_trace_where = "?";
+ 		  if (set_p)
+ 		    SET_BIT (bmap[bb], indx);
+ 		  else
+@@ -4508,6 +4518,12 @@
  pre_delete ()
  {
    int i, bb, changed;
@@ -1378,7 +1412,7 @@
  
    /* Compute the expressions which are redundant and need to be replaced by
       copies from the reaching reg to the target reg.  */
-@@ -4556,7 +4566,11 @@
+@@ -4556,7 +4572,11 @@
  		     contain clobbers of scratch regs.  This may cause the
  		     insn created by validate_change to not patch any pattern
  		     and thus cause validate_change to fail.   */
@@ -1392,7 +1426,16 @@
  		    {
 --- a/cse.c
 +++ b/cse.c
-@@ -435,11 +435,28 @@
+@@ -273,6 +273,8 @@
+ /* Insn being scanned.  */
+ 
+ static rtx this_insn;
++extern const char *alias_trace_where;
++extern int alias_trace_uid;
+ 
+ /* Index by register number, gives the quantity number
+    of the register's current contents.  */
+@@ -435,11 +437,28 @@
    char in_struct;
    char is_const;
    char flag;
@@ -1421,7 +1464,7 @@
  #define NBUCKETS 31
  
  /* Compute hash code of X in mode M.  Special-case case where X is a pseudo
-@@ -834,7 +851,44 @@
+@@ -834,7 +853,44 @@
  
  /* Make reg NEW equivalent to reg OLD.
     OLD is not changing; NEW is.  */
@@ -1466,7 +1509,7 @@
  static void
  make_regs_eqv (new, old)
       register int new, old;
-@@ -854,7 +908,17 @@
+@@ -854,7 +910,17 @@
       hard regs.  Among pseudos, if NEW will live longer than any other reg
       of the same qty, and that is beyond the current basic block,
       make it the new canonical replacement for this qty.  */
@@ -1485,7 +1528,7 @@
        /* Certain fixed registers might be of the class NO_REGS.  This means
  	 that not only can they not be allocated by the compiler, but
  	 they cannot be used in substitutions or canonicalizations
-@@ -892,6 +956,8 @@
+@@ -892,6 +958,8 @@
        reg_next_eqv[lastr] = new;
        reg_prev_eqv[new] = lastr;
      }
@@ -1494,7 +1537,7 @@
  }
  
  /* Remove REG from its equivalence class.  */
-@@ -1362,6 +1428,7 @@
+@@ -1362,6 +1430,7 @@
    elt = get_element ();
    elt->exp = x;
    elt->cost = COST (x);
@@ -1502,7 +1545,35 @@
    elt->next_same_value = 0;
    elt->prev_same_value = 0;
    elt->next_same_hash = table[hash];
-@@ -6039,6 +6106,8 @@
+@@ -1679,6 +1748,8 @@
+   if (full_mode == VOIDmode)
+     full_mode = GET_MODE (x);
+ 
++  alias_trace_where = "cse invalidate (a store kills table entries it may alias)";
++  alias_trace_uid = this_insn ? INSN_UID (this_insn) : 0;
+   for (i = 0; i < NBUCKETS; i++)
+     {
+       register struct table_elt *next;
+@@ -1693,6 +1764,18 @@
+ 	    remove_from_table (p, i);
+ 	}
+     }
++  alias_trace_where = "?";
++}
++
++/* scope: the constant cse knows a register holds, for AGBCC_ALIAS_TRACE.  */
++rtx
++alias_trace_reg_value (rtx x)
++{
++  if (alias_trace_where[0] != 'c' || reg_qty == 0
++      || REGNO (x) >= (unsigned) max_reg
++      || !REGNO_QTY_VALID_P (REGNO (x)))
++    return 0;
++  return qty_const[reg_qty[REGNO (x)]];
+ }
+ 
+ /* Remove all expressions that refer to register REGNO,
+@@ -6039,6 +6122,8 @@
    register int i;
    rtx tem;
    register int n_sets = 0;
@@ -1511,7 +1582,7 @@
  
  #ifdef HAVE_cc0
    /* Records what this insn does to set CC0.  */
-@@ -6722,6 +6791,29 @@
+@@ -6722,6 +6807,29 @@
        if (dest == pc_rtx && src_const && GET_CODE (src_const) == LABEL_REF)
  	src_folded = src_const, src_folded_cost = -1;
  	  
@@ -1541,7 +1612,7 @@
        /* Terminate loop when replacement made.  This must terminate since
           the current contents will be tested and will always be valid.  */
        while (1)
-@@ -8187,6 +8279,39 @@
+@@ -8187,6 +8295,39 @@
  	        && (GET_CODE (q) != CODE_LABEL || LABEL_NUSES (q) != 0))
  	      break;
  
@@ -1581,7 +1652,7 @@
  	  /* If we ran into a BARRIER, this code is an extension of the
  	     basic block when the branch is taken.  */
  	  if (follow_jumps && q != 0 && GET_CODE (q) == BARRIER)
-@@ -8302,6 +8427,9 @@
+@@ -8302,6 +8443,9 @@
    register int i;
  
    cse_jumps_altered = 0;
@@ -1591,7 +1662,7 @@
    recorded_label_ref = 0;
    constant_pool_entries_cost = 0;
    val.path_size = 0;
-@@ -8407,6 +8535,22 @@
+@@ -8407,6 +8551,22 @@
        cse_basic_block_start = val.low_cuid;
        cse_basic_block_end = val.high_cuid;
        max_qty = val.nsets * 2;
@@ -1678,7 +1749,16 @@
      if (optimize >= 3)
 --- a/loop.c
 +++ b/loop.c
-@@ -308,6 +308,30 @@
+@@ -39,6 +39,8 @@
+ #include "rtl.h"
+ #include "obstack.h"
+ #include "expr.h"
++extern const char *alias_trace_where;
++
+ #include "insn-config.h"
+ #include "insn-flags.h"
+ #include "regs.h"
+@@ -308,6 +310,30 @@
  static void add_label_notes (rtx, rtx);
  static void move_movables (struct movable *, int, int, rtx, rtx, int);
  static int count_nonfixed_reads (rtx);
@@ -1709,7 +1789,7 @@
  static void strength_reduce (rtx, rtx, rtx, int, rtx, rtx, rtx, int, int);
  static void find_single_use_in_loop (rtx, rtx, varray_type);
  static int valid_initial_value_p (rtx, rtx, int, rtx);
-@@ -462,6 +486,8 @@
+@@ -462,6 +488,8 @@
    register int i;
  
    loop_dump_stream = dumpfile;
@@ -1718,7 +1798,7 @@
  
    init_recog_no_volatile ();
  
-@@ -809,6 +835,19 @@
+@@ -809,6 +837,19 @@
  	       && find_reg_note (p, REG_RETVAL, NULL_RTX))
  	in_libcall = 0;
  
@@ -1738,7 +1818,7 @@
        if (GET_CODE (p) == INSN
  	  && (set = single_set (p))
  	  && GET_CODE (SET_DEST (set)) == REG
-@@ -1489,6 +1528,10 @@
+@@ -1489,6 +1530,10 @@
  	      && ((m->dependencies == m1->dependencies)
  		  || rtx_equal_p (m->dependencies, m1->dependencies)))
  	    {
@@ -1749,7 +1829,7 @@
  	      m->lifetime += m1->lifetime;
  	      m->savings += m1->savings;
  	      m1->done = 1;
-@@ -1828,8 +1871,18 @@
+@@ -1828,8 +1873,18 @@
  	  /* It is also desirable to move if it can be moved at no
  	     extra cost because something else was already moved.  */
  
@@ -1769,7 +1849,15 @@
  	      || (threshold * savings * m->lifetime) >=
  		 (moved_once[regno] ? insn_count * 2 : insn_count)
  	      || (m->forces && m->forces->done
-@@ -4533,6 +4586,12 @@
+@@ -3229,6 +3284,7 @@
+       mem_list_entry = loop_store_mems;
+       while (mem_list_entry)
+ 	{
++	  alias_trace_where = "loop invariance (a store in the loop)";
+ 	  if (true_dependence (XEXP (mem_list_entry, 0), VOIDmode,
+ 			       x, rtx_varies_p))
+ 	    return 0;
+@@ -4533,6 +4589,12 @@
  	{
  	  struct induction *tv;
  
@@ -1782,7 +1870,7 @@
  	  if (v->ignore || v->same)
  	    continue;
  
-@@ -4591,8 +4650,25 @@
+@@ -4591,8 +4653,25 @@
  	     of such giv's whether or not we know they are used after the loop
  	     exit.  */
  
@@ -2343,3 +2431,180 @@
        else if (GET_CODE (insn) == NOTE && NOTE_LINE_NUMBER (insn) != NOTE_INSN_DELETED)
  	{
  	  if (kept_head == 0)
+--- a/alias.c
++++ b/alias.c
+@@ -1154,8 +1154,103 @@
+   return 0;
+ }
+ 
++/* scope: AGBCC_ALIAS_TRACE prints each true_dependence query (a read X
++   against an earlier store MEM) with the MEM flags, alias sets and the rule
++   that decided it.  Set it to 1 for every query, or to a symbol name to
++   print only queries whose read or store address mentions that symbol
++   (directly, or through a register cse knows holds it).  The caller sets
++   alias_trace_where (pass) and alias_trace_uid (the insn being scanned).  */
++const char *alias_trace_where = "?";
++int alias_trace_uid = 0;
++extern rtx alias_trace_reg_value (rtx);
++
++static int
++alias_trace_mentions (rtx x, const char *name)
++{
++  const char *fmt;
++  int i, j;
++  if (x == 0)
++    return 0;
++  if (GET_CODE (x) == SYMBOL_REF)
++    return strcmp (XSTR (x, 0), name) == 0
++	   || (XSTR (x, 0)[0] == '*' && strcmp (XSTR (x, 0) + 1, name) == 0);
++  if (GET_CODE (x) == REG)
++    {
++      rtx v = alias_trace_reg_value (x);
++      return v != 0 && v != x && alias_trace_mentions (v, name);
++    }
++  fmt = GET_RTX_FORMAT (GET_CODE (x));
++  for (i = GET_RTX_LENGTH (GET_CODE (x)) - 1; i >= 0; i--)
++    {
++      if (fmt[i] == 'e' && alias_trace_mentions (XEXP (x, i), name))
++	return 1;
++      if (fmt[i] == 'E')
++	for (j = XVECLEN (x, i) - 1; j >= 0; j--)
++	  if (alias_trace_mentions (XVECEXP (x, i, j), name))
++	    return 1;
++    }
++  return 0;
++}
++
++static int
++alias_trace_wanted (rtx mem, rtx x)
++{
++  static const char *env;
++  static int init;
++  if (!init)
++    {
++      env = getenv ("AGBCC_ALIAS_TRACE");
++      init = 1;
++    }
++  if (env == 0 || *env == 0)
++    return 0;
++  if (strcmp (env, "1") == 0)
++    return 1;
++  return alias_trace_mentions (mem, env) || alias_trace_mentions (x, env);
++}
++
++static void
++alias_trace_mem (const char *what, rtx m, int (*varies) (rtx))
++{
++  fprintf (stderr, "  %s ", what);
++  print_inline_rtx (stderr, m, 4);
++  fprintf (stderr, "\n    alias set %d%s%s%s%s, address %s\n",
++	   MEM_ALIAS_SET (m),
++	   MEM_IN_STRUCT_P (m) ? ", in-struct" : "",
++	   MEM_SCALAR_P (m) ? ", scalar" : "",
++	   MEM_VOLATILE_P (m) ? ", volatile" : "",
++	   RTX_UNCHANGING_P (m) ? ", unchanging" : "",
++	   varies == 0 ? "?" : varies (XEXP (m, 0)) ? "varies" : "fixed");
++  {
++    rtx b = find_base_term (XEXP (m, 0));
++    fprintf (stderr, "    base term ");
++    if (b)
++      print_inline_rtx (stderr, b, 4);
++    else
++      fprintf (stderr, "none");
++    fprintf (stderr, "\n");
++  }
++}
++
++static int
++alias_trace_result (int r, const char *why, rtx mem, rtx x, int (*varies) (rtx))
++{
++  if (alias_trace_wanted (mem, x))
++    {
++      fprintf (stderr, "alias: %s insn %d in %s: %s (%s)\n", alias_trace_where,
++	       alias_trace_uid, current_function_name ? current_function_name : "?",
++	       r ? "CONFLICT, the read is invalidated" : "no conflict, the read survives the store",
++	       why);
++      alias_trace_mem ("store", mem, varies);
++      alias_trace_mem ("read ", x, varies);
++    }
++  return r;
++}
++
+ /* True dependence: X is read after store in MEM takes place.  */
+ 
++static int true_dependence_1 (rtx, enum machine_mode, rtx, int (*) (rtx));
++
+ int
+ true_dependence (mem, mem_mode, x, varies)
+      rtx mem;
+@@ -1163,13 +1258,23 @@
+      rtx x;
+      int (*varies) (rtx);
+ {
++  return true_dependence_1 (mem, mem_mode, x, varies);
++}
++
++static int
++true_dependence_1 (mem, mem_mode, x, varies)
++     rtx mem;
++     enum machine_mode mem_mode;
++     rtx x;
++     int (*varies) (rtx);
++{
+   register rtx x_addr, mem_addr;
+ 
+   if (MEM_VOLATILE_P (x) && MEM_VOLATILE_P (mem))
+-    return 1;
++    return alias_trace_result (1, "both volatile", mem, x, varies);
+ 
+   if (DIFFERENT_ALIAS_SETS_P (x, mem))
+-    return 0;
++    return alias_trace_result (0, "different alias sets: each pointer or scalar type has its own set; equal types, or set 0 (char, or an access directly through a union member) conflict", mem, x, varies);
+ 
+   /* If X is an unchanging read, then it can't possibly conflict with any
+      non-unchanging store.  It may conflict with an unchanging write though,
+@@ -1179,35 +1284,37 @@
+      cases optimally, but the possible performance loss should be
+      negligible.  */
+   if (RTX_UNCHANGING_P (x) && ! RTX_UNCHANGING_P (mem))
+-    return 0;
++    return alias_trace_result (0, "unchanging read, ordinary store", mem, x, varies);
+ 
+   if (mem_mode == VOIDmode)
+     mem_mode = GET_MODE (mem);
+ 
+   if (! base_alias_check (XEXP (x, 0), XEXP (mem, 0), GET_MODE (x), mem_mode))
+-    return 0;
++    return alias_trace_result (0, "base_alias_check: the addresses have different known bases", mem, x, varies);
+ 
+   x_addr = canon_rtx (XEXP (x, 0));
+   mem_addr = canon_rtx (XEXP (mem, 0));
+ 
+   if (! memrefs_conflict_p (GET_MODE_SIZE (mem_mode), mem_addr,
+ 			    SIZE_FOR_MODE (x), x_addr, 0))
+-    return 0;
++    return alias_trace_result (0, "memrefs_conflict_p: the address ranges cannot overlap", mem, x, varies);
+ 
+   if (aliases_everything_p (x))
+-    return 1;
++    return alias_trace_result (1, "the read is QImode or an AND address", mem, x, varies);
+ 
+   /* We cannot use aliases_everyting_p to test MEM, since we must look
+      at MEM_MODE, rather than GET_MODE (MEM).  */
+   if (mem_mode == QImode || GET_CODE (mem_addr) == AND)
+-    return 1;
++    return alias_trace_result (1, "the store is QImode or an AND address", mem, x, varies);
+ 
+   /* In true_dependence we also allow BLKmode to alias anything.  Why
+      don't we do this in anti_dependence and output_dependence?  */
+   if (mem_mode == BLKmode || GET_MODE (x) == BLKmode)
+-    return 1;
++    return alias_trace_result (1, "BLKmode", mem, x, varies);
+ 
+-  return !fixed_scalar_and_varying_struct_p (mem, x, varies);
++  if (fixed_scalar_and_varying_struct_p (mem, x, varies))
++    return alias_trace_result (0, "fixed_scalar_and_varying_struct_p: one is a scalar (MEM_SCALAR_P) at a fixed address and the other an in-struct MEM at a varying address", mem, x, varies);
++  return alias_trace_result (1, "no rule separates them", mem, x, varies);
+ }
+ 
+ /* Returns non-zero if a write to X might alias a read from (or, if
