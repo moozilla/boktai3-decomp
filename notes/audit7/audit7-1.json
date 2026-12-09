@@ -657,5 +657,380 @@
   "notShown": [],
   "reason": "portcov-v3 outcome: the Earth Armor (HP 836, player life 200) comes apart, rains its parts and is gone by 3980 (player life 176). The eleven functions it alone credits are that sequence: the break-apart transition and alternate death sequence (the sampled removal), the falling parts (Armor_QueueFallingParts, InitPartDescent, UpdatePartDescent, UpdatePartRebound; the life loss) and the armor's turning, facing, fixed-speed motion and action-10 sequence leading into it.",
   "blob": "21ffb1b89814190a97f04d78e23e3d5d78137b95"
+ },
+ "pilot-dark-castle-dual-armor": {
+  "verdict": "pass",
+  "notShown": [
+   "Armor_UpdatePrimaryBehaviorByFlag",
+   "VulcanCannon_Destroy"
+  ],
+  "reason": "Play from scene 5931 to 5846 (story 168) with the player's life 351 unchanged and the position changing. Its two sole credits are not shown: Armor_UpdatePrimaryBehaviorByFlag dispatches an armor's behavior that never changes the sampled life (the outcome's point is that the life is preserved, which a do-nothing armor also gives), and VulcanCannon_Destroy is teardown. Pass for the walk through; both withheld.",
+  "blob": "1f9c788a65ce8d197e6a608dc97cdcb44f99a0db"
+ },
+ "pilot-hresvelgr-boundary-pass": {
+  "verdict": "pass",
+  "notShown": [
+   "ExplosionEffect_CreateConfigured",
+   "Hresvelgr_EmitImpactExplosions",
+   "Hresvelgr_FindFreeProjectileSlot",
+   "Hresvelgr_InitializeProjectile",
+   "Hresvelgr_ReleaseProjectile",
+   "Hresvelgr_RepelNearbyTetherActor",
+   "Hresvelgr_SetFallingAttackState",
+   "Hresvelgr_SpawnProjectile",
+   "Hresvelgr_UpdateFallingProjectile",
+   "Hresvelgr_UpdateProjectileImpact"
+  ],
+  "reason": "portcov-v3 outcome: boundary passes drop Hresvelgr from 819 to 769 HP with the player's life 145 unchanged. Shown: the boss movement that carries it through the boundary under the skylight (ActorAction_PlayDescentSequence, Hresvelgr_PlayAscentSequence, Hresvelgr_PlayDelayedReposition, Actor_SetHeadingVelocity, Hresvelgr_UpdateBoundaryBarrage as the action whose completion moves it on). Not shown: the barrage projectiles never change the sampled player life (FindFreeProjectileSlot, InitializeProjectile, ReleaseProjectile, SpawnProjectile, SetFallingAttackState, UpdateFallingProjectile, UpdateProjectileImpact), the explosions (EmitImpactExplosions, ExplosionEffect_CreateConfigured) and RepelNearbyTetherActor (the coffin is not sampled).",
+  "blob": "7b6baa62caca29717aa8634daf897f6e00004c3e"
+ },
+ "pilot-hresvelgr-first-gust": {
+  "verdict": "pass",
+  "notShown": [
+   "Hresvelgr_PlayNearestPointTravel",
+   "Hresvelgr_ReleaseEffect",
+   "OffsetActor_UpdateExtendedAnimationSequence",
+   "Path_SnapToNearestPoint"
+  ],
+  "reason": "Agreeing with re-review 7 (wk-rereview7): both samples (1244 and 2233) have the same player life 145 and boss HP 1019; only the player's position is newer. None of the four sole credits (the extended animation sequence, nearest-point travel, Path_SnapToNearestPoint, Hresvelgr_ReleaseEffect) changes a sampled value: the boss's travel and animation are not sampled. Pass for the play; all four withheld.",
+  "blob": "c013618452abdc756a0b0114d0c0edf6a6da0254"
+ },
+ "pilot-hresvelgr-skylight": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3 outcome: the skylight drops Hresvelgr from 1019 to 819 HP at unchanged player life. Shown: Hresvelgr_UpdateActionTwoRequest enters the vulnerable behavior in which the boss takes the hits; the recoil, recovery and oscillating-motion phases (Hresvelgr_UpdateRecoilBurstPhase, UpdateAdjacentRecoilBurstPhase, UpdateRecoveryPhase, UpdateOscillatingMotionBurst, ActorAction_FinishRecoveryAnimation) set the boss's velocity and finish flags that return it into position for the later hits within the 200 HP. Doubtful for the recoil phases, which follow a hit rather than cause one.",
+  "blob": "d419d3584a3f6bbd1be4ec66a841dd91f78cfd2b"
+ },
+ "pilot-item-shop-move-and-discard": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneItemValue_GetItemBaseValue",
+   "Shop_BeginItemRemoveMove",
+   "Shop_BeginItemSwapPair",
+   "Shop_ClassifyItemMove",
+   "Shop_FindEmptyItemSlot",
+   "Shop_RefreshItemValue",
+   "Shop_ShowItemDescription",
+   "Shop_TickDiscardFeedback"
+  ],
+  "reason": "san-miguel-storage-v1 samples carried slot 0 and stored slot 23: slot 0 holds item 1 at 1793 and is empty at 2987, slot 23 stays empty. Shown: the discard path that empties slot 0 (Shop_ClassifyItemAction, Shop_ConfirmItemAction, Shop_BeginRemovalConfirmation, Shop_TickDiscardConfirmation, Shop_BeginRemovalTransition, Shop_TickDiscardTransition, which calls Inventory_ClearItemSlot) and the shop and selection setup it runs in (Shop_CreateItemShop, Shop_BuildUnlockedItemCatalog, Shop_PopulateItemGrid, Shop_BeginConsumableSelection, Shop_BeginAlternateItemSelection, Shop_BeginAlternateConsumableSelection). Not shown: the move's animation and destination (Shop_BeginItemSwapPair, Shop_BeginItemRemoveMove, Shop_ClassifyItemMove, Shop_FindEmptyItemSlot; no slot it touches is sampled), the value and description displays (Shop_RefreshItemValue, SceneItemValue_GetItemBaseValue, Shop_ShowItemDescription) and Shop_TickDiscardFeedback (slides a button after the slot is cleared). Doubtful: whether the move also passed through slot 0.",
+  "blob": "ad65f7be79a13e4c1c18fd1fa1522a611e2cc240"
+ },
+ "pilot-lost-paradise-approach": {
+  "verdict": "pass",
+  "notShown": [
+   "SpriteEffectController_CreateFromScript",
+   "StoryCharacter_UpdateFacingAnimation"
+  ],
+  "reason": "Lost Paradise descent by play: scene 6138 to 6160, story 184 to 185, player life 460 unchanged, position changes. Shown: DirectionalForce_ConfigureFixed and DirectionalForce_ConfigureFixedFromScript (the fixed push on the player along the descent), the Vanargand arrival's state dispatch (Vanargand_UpdateMode26, Vanargand_DispatchPrimaryState, Vanargand_RunSharedModeCallback, Vanargand_OnPrimaryStopState) and MessageActor_WaitForState53, the cutscene steps before story 185. Not shown: SpriteEffectController_CreateFromScript (sprite effect) and StoryCharacter_UpdateFacingAnimation (animation).",
+  "blob": "b89d1ae42f75bd8c75a191ee31da3d499ea9f5ff"
+ },
+ "pilot-nidhoggr-deck-defeat": {
+  "verdict": "pass",
+  "notShown": [
+   "NidhoggrDuel_UpdateAlternateIdleState",
+   "Nidhoggr_ClearEffectPools",
+   "Nidhoggr_CreateBurstEffects",
+   "Nidhoggr_CreateThreePointBurst",
+   "Nidhoggr_Destroy",
+   "Nidhoggr_DestroyParts",
+   "Nidhoggr_DestroySuspendedObjectSprite",
+   "Nidhoggr_PlayNearbyRandomSound",
+   "Nidhoggr_SelectRandomPart22Animation",
+   "Nidhoggr_SelectRandomPart23AlternateAnimation",
+   "Nidhoggr_SelectRandomPart23Animation",
+   "Nidhoggr_StepMovingSpriteEffect",
+   "Nidhoggr_UnregisterTerrainCells"
+  ],
+  "reason": "portcov-v3 outcome: the deck form (HP 2535) falls and is gone by 5379, when the interior duel scene 4915 opens with the player's life 320 unchanged. Shown: the deck boss's sequencer that runs the fall and departure (Nidhoggr_UpdateTimedAttackSequence, UpdateLeftwardRetreat, UpdateDepartureTransition, StartFirstPartAction, StartSecondPartAction, the suspended object's descent, retraction, shake and its IsReady/IsHidden gates), its movement (Nidhoggr_TrackPlayerDepth, UpdateWideSway, ClearTargetValues, RegisterTerrainCells), the row animations whose done flags gate those steps (the SceneAnimation_UpdateSlotAnimation and Nidhoggr_UpdatePart/LoopAnimation callbacks), and NidhoggrDuel_UpdateStateThirteenAction, which consumes the trigger of the duel's opening. Not shown: teardown (Nidhoggr_Destroy, DestroyParts, DestroySuspendedObjectSprite, UnregisterTerrainCells, ClearEffectPools), particle bursts and moving sprite effects, the random sound, the random choice among animations of the same part (SelectRandomPart22/23/23Alternate) and the duel's idle state at the close. Doubtful: the looping row animations set their done flag at once, so a stub only matters if the flag was clear.",
+  "blob": "fd98fb626dcaea364f7711d8e9102e38e9f53528"
+ },
+ "pilot-nidhoggr-full-battle": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneCharacter_UpdateSlowingBlink"
+  ],
+  "reason": "Nidhoggr fight by play to story 145 and scene 4859 with life 320. SceneCharacter_SelectCommandState12 is a story-character command state in the closing sequence that the story step waits on. SceneCharacter_UpdateSlowingBlink is a sprite blink.",
+  "blob": "21eee04db5b8d72742d9bf29703d210b5b8e4bc7"
+ },
+ "pilot-pause-items-escape": {
+  "verdict": "pass",
+  "notShown": [
+   "Hud_MoveGridRight",
+   "InventoryGrid_BeginIconTransfer",
+   "InventoryGrid_BeginNumberPhaseAlternate",
+   "InventoryGrid_ShowNumber",
+   "Inventory_GetItemPackedState",
+   "Inventory_SortConsumables",
+   "Inventory_SwapConsumableSlots",
+   "MenuCursor_EnableInput",
+   "MenuCursor_Hide",
+   "MenuCursor_OnHidden",
+   "PauseDisplay_GetItemConditionFrame",
+   "PauseMenu_ApplyItemSlot",
+   "PauseMenu_BeginSpriteMotion",
+   "PauseMenu_ClearItemSlot",
+   "PauseMenu_GetPlayerStatusValue",
+   "PauseMenu_OnSortConfirmationUpdate",
+   "PauseMenu_OnSwapSelectionUpdate",
+   "PauseMenu_RequestEffectMode",
+   "PauseMenu_StartPaletteTransition",
+   "PauseMenu_SwapItemSlots",
+   "PauseMenu_UpdateSpriteMotion",
+   "SceneHud_BeginActionIconMotion",
+   "SceneHud_FinishActionSlide",
+   "SceneHud_ReturnToActionGrid",
+   "SceneHud_UpdateActionFeedback",
+   "SceneHud_UpdateActionSwap",
+   "ScriptActor_TurnMotion7FromScript",
+   "Sound_StopPlayer30Song",
+   "WorldMap_ApplyPalettePhase",
+   "WorldMap_BeginFadeIn",
+   "WorldMap_BeginSelection",
+   "WorldMap_ConfigureDisplay",
+   "WorldMap_Create",
+   "WorldMap_CreateSelectionCursor",
+   "WorldMap_InitializeAnimations",
+   "WorldMap_InitializeBackground",
+   "WorldMap_InitializeFromScript",
+   "WorldMap_OnUpdate",
+   "WorldMap_ProcessConfirm",
+   "WorldMap_SetUpdate",
+   "WorldMap_UpdateIndicators",
+   "WorldMap_UpdateOpeningDelay",
+   "WorldMap_UpdateSelection"
+  ],
+  "reason": "The outcome samples only scene 4729 (story 131, life 280) at 1087 and scene 2569 (story 131) at 2674: the pause-menu escape item takes the player out. Shown: the item-use path that starts the escape (SceneHud_UpdateActionSelection, SceneHud_DispatchSelectedAction, PauseMenu_OnItemUseSelectionUpdate, OnItemSelectionTransitionUpdate, OnItemUseConfirmationUpdate, SceneHud_ResolveActionConfirmation, PauseMenu_CanUseSelectedItem as the gate), SceneHud_ApplyTimedSceneMode (sets the player's scene mode and timer that the escape runs on) and ScriptActor_ClearSceneModeAndActivity (clears it in the escape script). Doubtful: the scene-mode reading of the escape. Not shown (43): the other items' effects (PauseMenu_ApplyItemSlot status timers and stat changes, ClearItemSlot; no life or status is sampled at the close), sorting and swapping (Inventory_SortConsumables, SwapConsumableSlots, the sort and swap confirmations, PauseMenu_SwapItemSlots, SceneHud_UpdateActionSwap), menu visuals (sprite motion, palette transition, grid moves, icon transfer, numbers, feedback, slides, cursor), the world map that opens in the new scene (15 WorldMap functions, after the sampled scene change), sound and ScriptActor_TurnMotion7FromScript.",
+  "blob": "bb31bf44c236db293681aaf28fa94cd5149ac552"
+ },
+ "pilot-pirate-flame-armor": {
+  "verdict": "pass",
+  "notShown": [
+   "ActorController_StartAlternateTurn",
+   "ActorController_StartTurn",
+   "ActorController_UpdateFixedAnimationTransition",
+   "ActorController_UpdateHeavyAttackCollider",
+   "ActorController_UpdateModeZeroMovement",
+   "ActorController_UpdateResetMotion",
+   "ActorController_UpdateResetMotionTransition",
+   "Armor_StartAction7",
+   "Armor_StartFullPaletteRestoreDelay",
+   "Armor_UpdateAction4",
+   "Armor_UpdateAction8",
+   "Armor_UpdateAlignedChargeWithRecovery",
+   "Armor_UpdateContactBoost",
+   "Armor_UpdateNegativeTurnNormal",
+   "Armor_UpdatePositiveTurnNormal",
+   "Armor_UpdateWalkNormal",
+   "Lun_Destroy",
+   "Lun_EnterIdleOrCopyCell",
+   "Lun_RenewPlayerRoute",
+   "Lun_UpdateWaitingAnimation",
+   "RouteActor_UpdatePlayerDestinationPhase",
+   "SceneActorBehavior_DispatchAlternateOrEnterState2"
+  ],
+  "reason": "The outcome's name promises Flame Armor charge and burst counters, but its two checks sample only scene 4579, story 127, player life 280 (unchanged) and the player's position (2176,3462 to 1497,1403). The 22 functions it alone credits are the Flame Armor's motion, turning, charge, heavy-attack collider, contact-boost counters and palette delay, and the Luns' route AI and teardown; no armor or Lun field is sampled and the unchanged life means no armor attack landed, so a stub of any of them changes no sampled value (the player's position is the player's own walking). Pass for the walk; all 22 withheld. A successor could re-record the outcome with the armor's contactAccumulated/mode counters the name describes.",
+  "blob": "7ac49e8f94507e12a181fcda8895466a47580d88"
+ },
+ "pilot-pirate-pile-driver-shadow": {
+  "verdict": "pass",
+  "notShown": [
+   "AreaEffect_UpdateResourceFromPlayerFlags",
+   "Camera_PanToWithoutCompletion",
+   "ConvergingEffects_EmitNearParticle",
+   "Inventory_GetAgedItemReplacement",
+   "NidhoggrEffect_Create",
+   "NidhoggrEffect_UpdateTask",
+   "Nidhoggr_CreateOwnedSeekingEffect",
+   "Nidhoggr_UpdateOwnedSeekingEffect",
+   "PileDriverRig_HideSprites",
+   "PileDriverRig_InitMainSprite",
+   "PileDriverRig_InitPrimarySprites",
+   "PileDriverRig_InitSecondarySprites",
+   "PileDriverRig_InitSprites",
+   "PileDriverRig_ShowSprites",
+   "PileDriverRig_TickPrimarySprites",
+   "PileDriverRig_TickSecondarySprites",
+   "PileDriverRig_TickSprites",
+   "PileDriverSubject_Destroy",
+   "PileDriver_CycleOverlayPalette",
+   "PileDriver_DestroyLifecycle",
+   "PileDriver_DestroyParticles",
+   "PileDriver_DrawBackgroundLayers",
+   "PileDriver_DrawOverlay",
+   "PileDriver_GetPaletteOffset",
+   "PileDriver_InitAuxiliarySprite",
+   "PileDriver_InitBackground",
+   "PileDriver_InitOverlay",
+   "PileDriver_LoadModePalette",
+   "PileDriver_SetPresentationMode",
+   "PileDriver_SubmitPlayerMidpoint",
+   "PileDriver_UnregisterReceiver",
+   "PileDriver_UpdateApproachSprite",
+   "PileDriver_UpdateBackgroundEffect",
+   "SceneCommands_SetShake",
+   "String_Hash"
+  ],
+  "reason": "The outcome samples scene 6195, story 147 and player life 340 (unchanged) at 2970 and 3614, and the player's position moving from (1730,3782) to (543,4009); the purification itself is not sampled. What the samples do show is that the pile-driver sequence ends and returns control: the player is held in the pile driver's cue motions until the rig is released, then walks to the sampled position. Credited as that sequence (doubtful, since only its end is visible): the pile driver's state steps (BeginForwardSequence, TickForwardThree/Four, TickPulseRest, Init/RunScheduledAction, TickHandlePosition, AdvancePlayerArrival, AdvanceArrivalRamp, WaitTransitionGate, WaitTetherDirectedState, WaitRigRelease, InitResourceConfiguration, InitRig, TickRig, WriteFullScriptStatus), the rig and subject logic it waits on (PileDriverRig_SetState, the Tick* states, contact, subject selection and queries, InitMovement, RandomizeMovement, InitCollider, InitPayloadVectors, TickResourceDrain) and the coffin's special entry (TetherActor_UpdateSpecialEntryTransition/State). Not shown (35): backgrounds, overlays, palettes and sprites, camera pans, particles and the Nidhoggr-pool seeking effects, teardown, the screen shake, AreaEffect_UpdateResourceFromPlayerFlags, Inventory_GetAgedItemReplacement and String_Hash.",
+  "blob": "04fbeebe4e257d82c43bd33267aa551441f52017"
+ },
+ "pilot-sabata-defeat": {
+  "verdict": "pass",
+  "notShown": [
+   "AnimatedHazardManager_Destroy",
+   "AnimatedHazard_RemoveSprite",
+   "ArmorIndicator_DestroySprite",
+   "BurstSpark_DestroyPool",
+   "DebrisMote_OnPoolDestroy",
+   "SabataFrost_Destroy",
+   "SceneActor_DestroyComponents",
+   "SceneActors_RemoveConvergingParticles",
+   "SceneSteeringActor_DestroyPool",
+   "SceneSteeringActor_RequestRemovalAll",
+   "SparkExplosion_DestroyPool",
+   "SpriteComponent_Destroy"
+  ],
+  "reason": "portcov-v3 outcome: Sabata (HP 402) is defeated and gone, and Django leaves for scene 4227 at full life 280. Shown: Sabata_UpdateRemovalSequence (the removal that makes the boss absent), SabataState_HoldAnimation13 (a state the defeat script waits through) and the kneel cue the closing script gives the player (PlayerCue_Kneel, ScriptActor_KneelFromScript) before the scene change; doubtful for the last three. Not shown (12): teardown of hazards, pools, sprite components and frost (AnimatedHazard_RemoveSprite, AnimatedHazardManager_Destroy, SparkExplosion_DestroyPool, SceneSteeringActor_DestroyPool, DebrisMote_OnPoolDestroy, BurstSpark_DestroyPool, SceneActor_DestroyComponents, ArmorIndicator_DestroySprite, SpriteComponent_Destroy, SabataFrost_Destroy), SceneSteeringActor_RequestRemovalAll and SceneActors_RemoveConvergingParticles.",
+  "blob": "20b3ba3dbd009e1c96ebfd5e0c190be6850c4059"
+ },
+ "pilot-sabata-solar-flare": {
+  "verdict": "pass",
+  "notShown": [
+   "DebrisMote_AllocateEntry",
+   "DebrisMote_Create",
+   "DebrisMote_EnsurePool",
+   "DebrisMote_InitPool",
+   "DebrisMote_Update",
+   "DebrisMote_UpdateAnimation",
+   "DebrisMote_UpdatePool",
+   "EffectSlot_Release",
+   "SpriteBurst_Create"
+  ],
+  "reason": "portcov-v3 outcome: the Solar Trance attack takes Sabata from 1312 to 805 HP at full player life. Shown: the trance form's attack motion and collider (Player_UpdateAlternateFormCue, Player_UpdateTargetMotion, Player_SelectNearestMotionTarget, Player_SetFacingFromAngle, Player_OnMotion11Exit, Player_OnTargetMotionExit, Player_OnStateOneEvent, PlayerCue_InitAttackCollider), Solar_GetLevelUpperBound (bounds the solar level the attack scales with), and Sabata's hit reaction during the attack window (CollisionReaction_RecordImpact, SabataImpact_CopyContact, SabataImpact_FindNearbyPoint, SabataState_BeginReverseAnimation; doubtful, they record and react to hits rather than deal the damage). Not shown: the debris-mote and sprite-burst particles (9).",
+  "blob": "b346796f09add152c92ddc9e1e98460fd1278543"
+ },
+ "pilot-screamer-mimic": {
+  "verdict": "pass",
+  "notShown": [
+   "SceneActorAnimation_SelectEntryFlags",
+   "SceneActorAttachment_SelectCategory10Offsets",
+   "Screamer_ApplyHitReaction",
+   "Screamer_Create",
+   "Screamer_InitColliders",
+   "Screamer_InitFromScript",
+   "Screamer_UpdateDamageParticles",
+   "Screamer_WaitForPlayerApproach"
+  ],
+  "reason": "portcov-v3 outcome: one sword combo wakes the Mimic (type 10) in scene 4776: its HP goes 570 to 204 and the player's life 280 to 252. Shown: the Mimic's creation, behavior, targeting, leap and hit/attack reactions (Mimic_Create, Mimic_Init and its tables, Mimic_UpdateBehavior, Mimic_OnUpdate, Mimic_StartHitReaction, Mimic_OnAttackContact, Mimic_OnBodyContact, SceneActor_LeapTowardTarget, the target and collision helpers, SceneActorReaction_HandleColliderContact, SceneActorContacts_FindObjectById, SceneActorBehavior_CallActionScript), which produce the sampled HP and life changes; the four dog.c controls (Dog_ResetIdleControl, Dog_UpdateLeapControl, Dog_UpdateShadowlessApproach, SceneActor_UpdateAlternateEntryPhase) have no C caller and are credited as the shared behavior-table controls the Mimic's shadowless and leap phases use (doubtful). Not shown: the six Screamer functions (a Screamer is created and reacts, but no Screamer is sampled), the category-10 attachment offsets and the animation entry flags.",
+  "blob": "0a802d80ba05b92952851010824751ed3746f056"
+ },
+ "pilot-sealed-prison-solar-station": {
+  "verdict": "pass",
+  "notShown": [
+   "Camera_ConsumePendingMessage",
+   "Camera_SetMessageCompletionMode",
+   "Hud_SetGaugeDisplayFlagFromScript",
+   "MessageWindow_UpdateFastPlayback",
+   "Otenko_CommandFromScript",
+   "Otenko_StopFromScript",
+   "Otenko_UpdateAnimation15",
+   "Otenko_UpdateStopped",
+   "Player_BeginResourceStationInteraction",
+   "Player_UpdateHeldInteraction",
+   "PuzzleBlock_TryPushNeighbor",
+   "PuzzleBlock_TryPushNeighborByIndex",
+   "ResourceStation_TransferStoredResource",
+   "SceneMessages_ConsumeSignal",
+   "ScriptActor_SetFacingFromScript"
+  ],
+  "reason": "Agreeing independently with re-review 7 (wk-rereview7): player-station-camera-v1 samples wallet 500, energy 150 and cameraOffsetActive, which goes 0 to 1 at 2294 while R is held at the wall; that is Player_BeginDirectionalCameraOffset. The Solar Station hold transfers nothing (energy already full; the recipe's own note says the station moved nothing), and the crate pushes (PuzzleBlock_TryPushNeighbor, ...ByIndex), the Otenko commands and states, the message window, scene messages, camera message mode, HUD gauge flag and script facing change no sampled field. Pass; the other 15 withheld.",
+  "blob": "ea5095aec6dd9c79334b17ee9fad9a9ea86a5ccb"
+ },
+ "pilot-white-forest-fireball": {
+  "verdict": "pass",
+  "notShown": [
+   "IceBoulderPool_DestroyActors",
+   "IceBoulderPool_OnStateNoOp",
+   "IceBoulder_AnimateRemoval",
+   "ImpactFragmentGroup_SpawnRadial",
+   "ImpactFragmentGroup_Update",
+   "ImpactFragmentManager_Create",
+   "ImpactFragmentManager_Destroy",
+   "ImpactFragmentManager_Initialize",
+   "ImpactFragmentManager_Update",
+   "PuzzleBlock_PlayObjectBreakEffect",
+   "Vorn_OnDestroy"
+  ],
+  "reason": "20,244 polls of White Forest play; the samples are scene 3984 (story 99, life 144) at 16183 and scene 3960 with life 133 and a position at 20244. Shown, as the route mechanics that reaching those sampled rooms and the life loss depend on: the puzzle blocks that drop, activate, stop and disappear (PuzzleBlock_DropObjectsAbove, ActivateTypeOneObjects, StopSelectedObject, UpdateObjectDisappearance), the item container's drop timer (Trigger_UpdateDropTimer), the ice boulders' contact damage and terrain release (IceBoulder_ApplyContactDamage, IceBoulder_UnregisterTerrain) and SceneActorReaction_BeginTargetRecovery; doubtful in detail, since no sample sits next to them. Not shown: the impact-fragment particles (6), the break effect, the boulders' removal animation and pool teardown, the empty IceBoulderPool_OnStateNoOp and Vorn_OnDestroy.",
+  "blob": "4e29898f2d185f388e1debf378886748e28d5eae"
+ },
+ "pilot-white-forest-garigari-soda": {
+  "verdict": "pass",
+  "notShown": [
+   "GarmrStatue_FireAimedVolley",
+   "InventoryGrid_BeginNumberPhase",
+   "InventoryGrid_FinishNumberPhase",
+   "InventoryGrid_UpdateNumberPhase",
+   "Inventory_RestoreLifePercent",
+   "PauseMenu_TickPaletteBlend",
+   "QuestBarrier_Destroy",
+   "QuestBarrier_EmitBreakParticles",
+   "SceneHud_ApplyStatBPercent",
+   "SpriteEffectController_LoadSpriteResources"
+  ],
+  "reason": "consumable-bag-v1 samples the sixteen consumable slots: slot 8 holds 12 at 1013, 10 after buying the GariGari Soda at the stall (4332, scene 4142), and 30 (the stick) after eating it (5008). Shown: the stall and purchase (Shop_CreateGariGariKunStall, Shop_ReadScriptCatalog, Shop_BeginItemCatalogMove), the use and return of a random item in its place (SceneHud_BeginSelectedActionTransfer, SceneHud_BeginRandomActionReturn, SceneHud_FinishRandomActionReturn, Inventory_RollIcePopStick: the sampled 30), and the route to the stall from 4217 (the quest barrier's creation, collider, tick and break request; Player_IsTurnTerrainBlocked and Player_SelectLockedTurnDirection; doubtful). Not shown: the soda's life and stat effects (Inventory_RestoreLifePercent, SceneHud_ApplyStatBPercent; no life or stat sampled), the number and palette displays, break particles, barrier teardown, sprite resources and the Garmr statue's volley (no life sampled).",
+  "blob": "ade7b6604e3b8d62bf934d5f4d5691712c026fef"
+ },
+ "pilot-white-forest-trinity-wall": {
+  "verdict": "pass",
+  "notShown": [
+   "CutsceneSparkle_CreateFromScript",
+   "CutsceneSparkle_EmitParticle",
+   "CutsceneSparkle_Initialize",
+   "CutsceneSparkle_OnTaskDestroy",
+   "CutsceneSparkle_OnTaskUpdate",
+   "CutsceneSparkle_OnUpdateHook",
+   "CutsceneSparkle_ProcessMessages",
+   "CutsceneSparkle_UpdateDraining",
+   "CutsceneSparkle_UpdateEmitting",
+   "CutsceneSparkle_UpdateParticles",
+   "GameState_ToggleUnlockEquipSlot",
+   "ParticlePool_FindFreeEntry",
+   "SceneActorApproach_UpdateRange",
+   "SceneHud_UpdateActionGridInput",
+   "Skeleton_UpdateEntryRecoveryPhase",
+   "SolarFruit_ToggleEquipSlot"
+  ],
+  "reason": "Play to the Trinity wall: story 97 to 98 and scene 3931 to 3938 with life 184 unchanged. Shown: the cutscene steps the story step waits on: Trinity's approach and animation states (StoryCharacter_UpdateTargetApproach, StoryCharacter_UpdateAnimation11State, StoryCharacter_UpdateAnimation21State) and the message actor's wait-for-completion states (MessageActor_OnState37WaitForCompletion, OnState38WaitForCompletion, WaitForState41). Stricter than re-review 7, which let the whole recipe stand on the story step: not shown (16) are the cutscene sparkle particles (11 CutsceneSparkle functions including the empty OnUpdateHook, and ParticlePool_FindFreeEntry; doubtful only if the script waits on the sparkle task), the pause menu's equip-slot toggles (SolarFruit_ToggleEquipSlot, GameState_ToggleUnlockEquipSlot, SceneHud_UpdateActionGridInput; equipment is not sampled) and the Skeleton's approach range and entry recovery (no Skeleton or life change sampled).",
+  "blob": "724a770fbaa7a2aa943245b1d51cb3ac693d4dd3"
+ },
+ "pirate-island-scene-message": {
+  "verdict": "pass",
+  "notShown": [
+   "FallingSceneSprite_Initialize",
+   "FallingSceneSprite_ProcessMessages",
+   "SceneMessageSprite_Create",
+   "SceneMessageSprite_EnterHiddenState",
+   "SceneMessageSprite_Update",
+   "SceneMessageSprite_UpdateHiddenState"
+  ],
+  "reason": "stageWitness: procedure 4334 at 1400 leaves the player at [3155,512,1419] at 1403 instead of [3140,512,1408]. The six functions it alone credits are the ship wheel's falling scene sprite (SceneMessageSprite_Create, FallingSceneSprite_Initialize, the hidden state, its message processing and update), which has no collider and draws only; it does not move the player within three polls. The position difference comes from the procedure's own commands. Pass; all six withheld.",
+  "blob": "8e2aaa2ce04802d3e0dd486fcd38f70cc32cb9ee"
+ },
+ "ratatosk-first-hit": {
+  "verdict": "pass",
+  "notShown": [
+   "Camera_RequestShake",
+   "HomingProjectile_OnSecondaryCollision",
+   "ScriptedParticle_ReleaseSlot"
+  ],
+  "reason": "portcov-v3 outcome: in the Ratatosk fight the player's life goes 372 to 342 to 312 and the boss's HP 4040 to 3921 at 1779. Player_UpdateTerrainRecoil is credited (doubtful): it is the recoil state the first hit puts the player in, and the player's own hit at 1779 (B after the recoil) depends on leaving it. Not shown: ScriptedParticle_ReleaseSlot (particle), HomingProjectile_OnSecondaryCollision (empty) and Camera_RequestShake (screen shake).",
+  "blob": "1916349dd66a08fe5f16911f6a360407ff7026c2"
+ },
+ "ratatosk-rematch-stage-icon": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 6433 at 1400 shows the stage icon [11, 0] by 1428, absent without it. StageIconDisplay_CreateFromScript and StageIconDisplay_InitFromScript create it and set the sampled icon values.",
+  "blob": "1d9edf8ba4f807f365bd2564cb7c74147630f51d"
  }
 }
