@@ -185,7 +185,8 @@ s32 Centipede_Init(void *object)
 {
     struct TentacleActor *tentacle = object;
     struct ChaseActor *actor = &tentacle->base;
-    u32 zero; // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
+    /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
+    u32 zero;
     struct ContactPosition tmp;
     u32 flag;
     tentacle->flags = 0;
