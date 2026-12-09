@@ -45,7 +45,6 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
     s32 absY;
     s32 absZ;
     u32 flag;
-    u8 *decisionPtr;
     if (actor->attackCooldown > 0)
         --actor->attackCooldown;
     if ((((actor->phase != 255) && (actor->behavior != 20)) && (actor->behavior != 2)) &&
@@ -54,8 +53,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
     ARMOR_ALIGNED_GRID(deltaX, deltaY, deltaZ, absX, absY, absZ, gGameState, actor);
     flag = actor->flags & 1;
     if (flag) {
-        decisionPtr = &actor->decision;
-        switch (*decisionPtr) {
+        switch (actor->decision) {
             case 0:
                 if (actor->behavior == 3) {
                     ActorController_SetBehavior(actor, 4);
@@ -89,42 +87,35 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
             case 1:
                 if (actor->attackCooldown <= 0) {
                     ActorController_SetBehavior(actor, 6);
-                    {
-                        u32 zero = 0;
-                        *decisionPtr = zero;
-                        actor->secondaryCooldown = zero;
-                        actor->sequenceTimer = zero;
-                    }
+                    actor->decision = 0;
+                    actor->secondaryCooldown = 0;
+                    actor->sequenceTimer = 0;
                 } else
                     goto wait;
                 break;
 
             case 2:
                 ActorController_SetBehaviorIfFinished(actor, 23);
-                {
-                    u32 zero = 0;
-                    *decisionPtr = zero;
-                    actor->secondaryCooldown = zero;
-                    actor->sequenceTimer = zero;
-                }
+                actor->decision = 0;
+                actor->secondaryCooldown = 0;
+                actor->sequenceTimer = 0;
                 break;
         }
 
     } else {
-        decisionPtr = &actor->decision;
-        switch (*decisionPtr) {
+        switch (actor->decision) {
             case 0:
                 if (absY <= 127) {
                     if (deltaX == 0) {
                         if (absZ <= 1) {
                             ActorController_SetBehavior(actor, 3);
-                            *decisionPtr = 1;
+                            actor->decision = 1;
                             break;
                         }
                     } else if (deltaZ == 0) {
                         if (absX <= 1) {
                             ActorController_SetBehavior(actor, 3);
-                            *decisionPtr = 1;
+                            actor->decision = 1;
                             break;
                         }
                     }
@@ -137,7 +128,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
                     if (deltaX == 0) {
                         if ((deltaZ < 0) && (actor->facing == 192)) {
                             ActorController_SetBehavior(actor, 22);
-                            *decisionPtr = flag;
+                            actor->decision = flag;
                             return;
                         }
                         if (actor->facing == 64) {
@@ -148,7 +139,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
                     } else if (deltaZ == 0) {
                         if ((deltaX < 0) && (actor->facing == 128)) {
                             ActorController_SetBehavior(actor, 22);
-                            *decisionPtr = flag;
+                            actor->decision = flag;
                             break;
                         }
                         if (actor->facing == 0) {
@@ -166,7 +157,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
             case 2:
                 if (actor->attackCooldown <= 0) {
                     ActorController_SetBehavior(actor, 6);
-                    *decisionPtr = flag;
+                    actor->decision = flag;
                 } else {
                 wait:
                     ActorController_SetBehaviorIfFinished(actor, 5);
@@ -175,7 +166,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
 
             case 3:
                 if (actor->behavior == 24)
-                    *decisionPtr = flag;
+                    actor->decision = flag;
                 else
                     ActorController_SetBehavior(actor, 24);
                 break;
