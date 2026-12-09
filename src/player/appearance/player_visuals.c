@@ -563,56 +563,27 @@ static inline int Player_NextStatusRandom(void)
     return *(const u16 *)(offset + (u32)gRandomTable);
 }
 
-static inline u32 Player_ReadStatusBonusBits(u32 *flags, u32 mask)
-{
-    u32 m = mask;
-    return *flags & m;
-}
-static inline void Player_StoreStatusTimer(u16 *timers, s32 offset, u32 duration)
-{
-    *(u16 *)((u8 *)timers + offset) = duration;
-}
 void Player_StartStatusTimer(struct Player *p, u32 kind, u32 duration)
 {
-    s32 offset;
     switch (kind) {
         case 0:
-            do {
-                u32 count = p->movementModifierActive;
-                offset = 0;
-                if (count && p->movementModifierKind != 3)
-                    Player_EmitQueuedEffects(p);
-                goto store;
-            } while (0);
+            if (p->movementModifierActive && p->movementModifierKind != 3)
+                Player_EmitQueuedEffects(p);
+            break;
         case 1:
-            if (p) {
-                u32 flags = Player_ReadStatusBonusBits(&p->statBonusFlags, 0x20000000);
-                offset = 2;
-                if (flags)
-                    break;
-            }
-            {
-                s32 scaled = kind * 2;
-                u16 *timers = p->scriptStatus;
-                u32 current = *(u16 *)((u8 *)timers + scaled);
-                offset = scaled;
-                if (!current) {
-                    u16 *target = &gPlayerSavedMenuOption;
-                    s32 random = Mod(Player_NextStatusRandom(), 7);
-                    s32 selection = (s8)p->catalogSavedOption + 1;
-                    selection += random;
-                    selection &= 7;
-                    *target = selection;
-                    p->catalogSavedOption = selection;
-                    Sound_PlaySong(0x138);
-                }
+            if (VisualBonusFlag(p, 0x20000000))
+                break;
+            if (!p->scriptStatus[kind]) {
+                gPlayerSavedMenuOption =
+                    ((s8)p->catalogSavedOption + (Mod(Player_NextStatusRandom(), 7) + 1)) & 7;
+                p->catalogSavedOption = gPlayerSavedMenuOption;
+                Sound_PlaySong(0x138);
             }
             break;
         default:
             return;
     }
-store:
-    Player_StoreStatusTimer(p->scriptStatus, offset, duration);
+    p->scriptStatus[kind] = duration;
 }
 
 void Player_ClearStateTimer(struct Player *p, s32 idx)
