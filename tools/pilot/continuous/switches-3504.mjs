@@ -48,23 +48,6 @@ export default {
     }
 
     log({ bags: p.lib.bags() });
-    if (process.env.SWORD) {
-      yield* p.lib.quickChange({ gun: true, lens: EARTH });
-      yield* p.lib.quickChange({ gun: false });
-      const s = open()[0];
-      log({ before: s.hits, weapon: p.lib.weapon(), element: p.status().player?.element });
-      const r = yield* p.lib.hitAt(s.x >> 8, s.z >> 8, { dist: 1, hits: 3, done: () => !open().some(o => o.id === s.id) });
-      log({ sword: r.reason, hits: open().find(o => o.id === s.id)?.hits ?? 'done', energy: p.lib.weapon().energy });
-      return false;
-    }
-    if (process.env.FRUIT) {
-      // A Solar Fruit (item 0x0D) from the pause menu refills the gun.
-      const before = p.lib.weapon().energy;
-      const r = yield* p.lib.menuSearch(() => p.lib.weapon().energy > before,
-        { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
-      log({ fruit: r.done, energy: p.lib.weapon().energy, bags: p.lib.bags().items });
-      return false;
-    }
     // Charge in 3510.
     p.setSunWhenIdle(BRIGHT_LUX);
     yield* p.navigate('CD23', { frames: 1500 });
@@ -113,13 +96,17 @@ export default {
     log({ back: back.reason, scene: p.scene, life: p.life });
     if (!(yield* untilControl(p, { log, quiet: 20 })) || p.scene !== 3504) return false;
 
+    // Lane cells of the room's trap shots, gathered every frame from here on.
+    const lanes = new Set();
+    const sample = p.onSample;
+    p.onSample = frame => { sample?.(frame); if (p.scene === 3504) for (const c of p.lib.projectileLaneCells?.() ?? []) lanes.add(c); };
     let qc = yield* p.lib.quickChange({ gun: true, lens: EARTH });
     if (!qc.done) {
       yield* p.lib.menuSearch(() => p.lib.weapon().lens === EARTH, { max: 300 });
       qc = yield* p.lib.quickChange({ gun: true, lens: EARTH });
     }
     log({ quickChange: qc.done, lens: p.lib.weapon().lens, energy: p.lib.weapon().energy });
-    for (let pass = 0; pass < 3 && open().length && p.lib.weapon().energy > 0; pass++) {
+    for (let pass = 0; pass < 5 && open().length && p.lib.weapon().energy > 0; pass++) {
       for (const s of open()) {
         if (foes(p).length) {
           // Bees come down when Django climbs toward the second switch.
@@ -129,9 +116,16 @@ export default {
         for (const dist of [2, 1, 3]) {
           const now = open().find(o => o.id === s.id);
           if (!now) break;
+          // Not from a trap shot's lane (3504's row 12 carries one: 9 a hit),
+          // and stop for Bees (they come down near the second switch).
           const r = yield* p.lib.hitAt(s.x >> 8, s.z >> 8, { dist, hits: Math.max(1, now.required - now.hits),
-            done: () => !open().some(o => o.id === s.id) });
-          log({ hit: [s.x, s.z], dist, reason: r.reason, hits: open().find(o => o.id === s.id)?.hits ?? 'done', energy: p.lib.weapon().energy, life: p.life });
+            notFrom: lanes, stopIf: () => foes(p).length > 0,
+            done: () => !open().some(o => o.id === s.id) || foes(p).length > 0 });
+          if (foes(p).length) {
+            const ok = yield* clearRoom(p, { frames: 4800, horizon: 50 });
+            log({ bees: ok, life: p.life });
+          }
+          log({ lanes: [...lanes].join(' '), hit: [s.x, s.z], dist, reason: r.reason, hits: open().find(o => o.id === s.id)?.hits ?? 'done', energy: p.lib.weapon().energy, life: p.life });
           if (p.scene !== 3504) return false;
         }
         yield* untilControl(p, { log });
