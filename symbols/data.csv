@@ -51,11 +51,6 @@ addr,name,size,kind,confidence,source,notes
 08605D88,gBeeBehaviorHandlers,14,table,low,Bee_InitBehaviorHandlers,Bee behavior callback table
 08605D9C,gBeeReactionHandlers,1C,table,low,Bee_InitReactionHandlers,Bee reaction callback table
 08605DB8,gBeeScriptCommands,1C,table,high,Bee_InstallRoutes,Bee actor script command handlers (7 entries; data/manifest.csv bee_script_commands)
-08605DD4,gGhostActionHandlers,14,table,low,Ghost_InitMotionPreset,Ghost action callback table
-08605DE8,gGhostBehaviorHandlers,C,table,low,Ghost_InitActionTable,Ghost behavior callback table
-08605DF4,gGhostAltBehaviorHandlers,8,table,low,Ghost_InitReactionTable,Ghost alternate behavior callback table
-08605DFC,gGhostReactionHandlers,18,table,low,Ghost_InitEffectTable,Ghost reaction callback table
-08605E14,gGhostScriptCommands,20,table,high,Ghost_InitializeCallbacks,Ghost actor script command handlers (8 entries; data/manifest.csv ghost_script_commands)
 08605E34,gLunActionHandlers,14,table,low,Lun_InitMotionPreset,Lun action callback table
 08605E68,gLunBehaviorHandlers,8,table,low,Lun_InitSecondaryActionTable,Lun behavior callback table
 08605E70,gLunAltBehaviorHandlers,8,table,low,Lun_InitReactionTable,Lun alternate behavior callback table
