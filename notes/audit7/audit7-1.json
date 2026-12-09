@@ -399,6 +399,42 @@
   "recipe": "staged/FE92; blob is tools/testbench/staged_outcomes.json",
   "verdict": "pass"
  },
+ "ancient-tree-trinity-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 3349 at 1418 places Trinity's scene body at [1878,512,2512] by 1436; without the procedure the body has no position. A real change made by the procedure's game code. No function has this recipe as its witness, so no function credit rests on it.",
+  "blob": "b97404269b2669b59769bafab99bc35216d79797"
+ },
+ "armor-5524-left-approach": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "armorLocomotionV1 samples an Armor's locomotion phases in scene 5524: a walk from z 1920 to 2727, turns of the facing 64 to 0 and back, a strafe to z 3007 and a run, with the player's life 380 to 365 at 2222. Real behavior sampled from play. No function has this recipe as its witness.",
+  "blob": "fe668e901cbbc12ba088b0d6a8419f716cea8a31"
+ },
+ "axe-room-white-forest": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Procedures 3996 and 3997 at 1400 and play in scene 3865 (story 95) move the player from [1664,256,3188] to [1664,0,2591] and bring in the Axe (HP 900) and a scene character with sampled positions. A real change. No function has this recipe as its witness.",
+  "blob": "1f1036c638ca12b5ab827be14598ffb9ddc9eca8"
+ },
+ "b29s": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "A 132,518-poll replay through the White Forest: story 95 to 96 to 97, scenes 3865, 3874, 3931 and 2127, life 220 to 128 and back to 220. Real story progress. No function has this recipe as its witness.",
+  "blob": "b2b96aabc7f1aa4abc3d3b07e69a3a59bd658916"
+ },
+ "b38": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "A 138,964-poll replay through the White Forest: story 95 to 97, scenes 3865, 3874, 3931 and 2569, life 220 to 108 and back. Real story progress. No function has this recipe as its witness.",
+  "blob": "fc239d994cff206192b9ebda685ee880d83ef4c2"
+ },
+ "b40-frost-axe-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "An 86,617-poll replay that opens the White Forest route with the Frost lens and fights the Axe: story 99 to 101, scenes 3984 through 3998 with sampled life and positions. Real story progress. No function has this recipe as its witness.",
+  "blob": "36b0815115e3352fcdec594078ebe9e82e679ddd"
+ },
  "bank0000-continue": {
   "blob": "a7a6659a755c7d87e482fc72a79aeded02fdbda3",
   "notShown": [
@@ -449,11 +485,23 @@
   "reason": "Play through the prison from story 2 to 9 (scenes 2698 to 2731), with the player's position and life and the room actors (two type-4 Spiders at HP 43 that move between 16606 and 16738, two type-2 actors at HP 24) sampled. Shown: the pushable crate's control object (SceneActorControl_CreateFromPosition, Initialize, EnsureSingleton, TickActive, TryActivateNearby, InitCollider and the rest) and Player_UpdateObjectPushRecovery, which the route through the prison needs; the tether parameter helpers and AreaEffect_HasEnabledTerrainValue it consults; the Spiders' wander, navigation, turn and contact behaviors behind their sampled positions; Bat_ResumeSavedTarget; SceneActorRoute_UpdateContactRecovery; Script_CallProcedureWrapper and GameState_HasUnlockFromScript (script steps on the story route). Agrees with re-review 7's \"holds\". Not shown: the crate's dust, the timed particles and the Spider's two animation selectors.",
   "verdict": "pass"
  },
+ "bank0002-skylight-shade": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Prison play from story 2 to 7 (scenes 2698 to 2712), with the player's position and life (50 to 32) and a scene character's position sampled. Real story progress. No function has this recipe as its witness.",
+  "blob": "23cec5f918eb31748dd7238574ab47d9c5a1a3ee"
+ },
  "bank0004-bronze-victory": {
   "blob": "8c48b45c2f2ab3b792140378800476b60088c170",
   "notShown": [],
   "reason": "Bronze armor fight by play: boss HP 360 to 344 to 36 to 0, boss positions change between samples, it disappears and story goes 23 to 24. The four functions it alone credits are the armor's action controller states (Armor_UpdateAction5 forces action 5, Armor_UpdateAction15 begins state 15, ActorController_UpdateLayeredMidNoSound, ActorController_UpdateFastMotionReset); they decide the boss's actions and movement, which the sampled boss positions follow.",
   "verdict": "pass"
+ },
+ "bank0007-weapon-transactions": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "San Miguel play: from scene 2553 into the weapon shop scenes 1928 and 1929 and back, with positions and the scene characters sampled. The samples show the route but no money or equipment, so the transactions the name promises are not themselves sampled; a real change of scene and position all the same. No function has this recipe as its witness.",
+  "blob": "af23578e7efe19b965cd8fad6e34bc6a9c266b83"
  },
  "bank0016-continue": {
   "blob": "0a9f6a0516c9a39ce0ff49154dd6a3a18cf8e78b",
@@ -490,6 +538,12 @@
   "reason": "41,780 polls of play: story 95 to 101 through six scenes, then the Axe fight (HP 900 to 834 to 558, player life 34 to 21). Holds as a play recipe. Its two sole credits are not shown: EffectManager_RemoveEffect removes a homing effect's particle sprites (teardown), and Vorn_OnContactEvent records a contact ID on a Vorn; no Vorn is sampled and no sampled change is attributable to that reaction.",
   "verdict": "pass"
  },
+ "bank0032-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Continue from save 0032 to scene 4217 (story 110, life 231) and a step from [1152,512,2694] to [1168,512,2678]. A real load and movement. No function has this recipe as its witness.",
+  "blob": "a4114d06015471d1f7410e608368de408889528e"
+ },
  "bank0039-flame-victory": {
   "blob": "f11e826d4f2be64f232d0158160776dffdd5ae62",
   "notShown": [
@@ -515,6 +569,12 @@
   "reason": "Octopus room by play: of three Octopuses two are removed (3088, 3932), the third goes HP 266 to 142, then grabs the player (height 762 to 782, life 320 to 143) and releases at [2176,512,1920]. The seven functions it alone credits are the Octopus's own contact, stagger, defeat and reaction states (Octopus_OnBodyContact, Octopus_UpdateStagger, Octopus_UpdateDefeat, Octopus_WaitLimitThenResetPhase, SceneActorReaction_ReturnToIdle, SceneActorReaction_BeginHiddenCollisionless, Octopus_PlayReactionAndBeginTransition); they decide the sampled removals, HP and hold sequence.",
   "verdict": "pass"
  },
+ "bank0045-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Continue from save 0045 to scene 4906 (story 143, life 320) and a step from [4352,256,2816] to [4368,256,2800]. A real load and movement. No function has this recipe as its witness.",
+  "blob": "cac7dd952b581fd2014c0be5589d545678413d26"
+ },
  "bank0046-continue": {
   "blob": "e683138c94a3c57c3840d4c9256918768c3cd235",
   "notShown": [
@@ -528,6 +588,18 @@
   "reason": "Same template as bank0000-continue: the save loads in scene 4915, story 144 at 1688; at 1841 the player is one step away (+16, -16) with life 305 and presence unchanged. The six functions it alone credits are the Nidhoggr duel's attacks, a minion's health contact and bouncing-bomb contacts running in the background; no boss, minion, bomb or player-life change is sampled. Pass for the load and the step; all six withheld.",
   "verdict": "pass"
  },
+ "bank0048-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Continue from save 0048 to scene 6248 (story 146, life 340) and a step from [1920,512,634] to [1936,512,618]. A real load and movement. No function has this recipe as its witness.",
+  "blob": "4c636f5d5d89226ed3e7ab32c773676d60778f8d"
+ },
+ "bank0059-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Continue from save 0059 to scene 5378 (story 164, life 410) and a step from [2688,512,4230] to [2704,512,4214]. A real load and movement. No function has this recipe as its witness.",
+  "blob": "49d3e48fe605ba453018c3318ef47d99d37917cb"
+ },
  "bank0064-ratatosk-door": {
   "blob": "eb71ff7b4a7287440809371945b06f7b477f52be",
   "notShown": [
@@ -538,11 +610,23 @@
   "reason": "Play through the door: scene 5948 to 5952 at 2107, then the player moves from z 3188 to 2048 by 2488 (story 169 throughout). Credited as the scene's entry cutscene that must finish before control returns: SceneActor_UpdateState1Command (consumes the trigger the script waits on), Ratatosk_UpdateScriptedState and Ratatosk_UpdateScriptedMode (dispatch the scripted Ratatosk actions). Doubtful: no sample sits inside the cutscene. Not shown: OrbitingParticles_Create and SceneCommands_CreateEffect (particle effect) and ProximityIcon_Destroy (teardown).",
   "verdict": "pass"
  },
+ "bank0065-continue": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Continue from save 0065 to scene 5965 (story 170, life 372) and a step from [2048,512,2816] to [2064,512,2800]. A real load and movement. No function has this recipe as its witness.",
+  "blob": "4ecf845eaa003970fca098051660b7f53400b48b"
+ },
  "bank0070-vanargand-advance": {
   "blob": "7c29ef9802597e9f4f8b10105b9b27dccb4cb43e",
   "notShown": [],
   "reason": "Vanargand fight by play: boss HP 8004 to 7832 at 1730, player life 460 to 384, and the boss moves from [640,768,640] to [768,512,768] by 2009. Both sole credits are shown: Vanargand_UpdateMotionReturn moves the boss along its MotionTrack back to [0x300,0x200,0x300] (the sampled final position) and sets finished; VanargandPair_UpdateActiveTransition enters that action and advances the phase when it finishes.",
   "verdict": "pass"
+ },
+ "bank0071-vanargand-head": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Play in scene 6322 (story 189): the Vanargand head appears (HP 1000 at 2500) and by 8246 has moved from x -409600 to 85329824. A real sampled change. No function has this recipe as its witness.",
+  "blob": "d347b0d70f6fbb4642bfc24231a9e50b249c3c1b"
  },
  "bank0085-dream-strike": {
   "blob": "ca8b73e9c63374e21f9ed30fc66b05b22bad47d3",
@@ -578,6 +662,36 @@
   "reason": "conformance:bestiary-motion samples the Monster Book display lifecycle (entry 13 shown at 1864, hidden at 1957, entry 65 shown at 2138) and the per-frame sprite coordinates of the Centipede chain and the Nidhoggr wobble. Shown: the navigation that selects entries 13 and 65 (MonsterBook_UpdateNavigation, MonsterBook_SetPage, MonsterBook_RefreshPage, Bestiary_SelectCategoryForEntry, the category/group first-entry and count getters, Bestiary_IsEntryUnlocked), the book's creation (MonsterBook_Create, MonsterBook_Init, MonsterBook_InitWidgets), the display lifecycle (BestiaryDisplay_Create, Initialize, SetEntry, Show, Hide, UpdateEntry) and the motion (PaletteTransition_* chain and wobble functions and Dir_Decompose, which they use for the sampled coordinates). Not shown: text and window drawing (MonsterBook_DrawEntryDetails, UpdateDescription, ClearWindows, SetupPageBackgrounds, Bg_FillTilemapRectangle, Anim_DrawDecimalDigits), the highlight pulse, and the completion badges with their helpers (Bestiary_UpdateCompletionBadges, IsGroupComplete, AreAllEntriesUnlocked, CountUnlockedGroupEntries, GetEntryGroup), none of which is sampled.",
   "verdict": "pass"
  },
+ "bronze-armor-contact": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3: contact with the Bronze Armor in scene 2803 takes the player's life 98 to 83 to 69 (the armor's HP stays 360). Real damage from play. No function has this recipe as its witness.",
+  "blob": "da31311c79c01fa89b62417ee962ccdbf694e407"
+ },
+ "cannon-battery-configuration": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 1486 at 1400 takes scene 6595 to 1447 by 1731; without it the scene stays. A real change made by the procedure's game code. No function has this recipe as its witness.",
+  "blob": "33d8fd9a628aca1d5e570d02b2bdf1f41d46a0e6"
+ },
+ "cloud-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 1632, called with arguments that include the position (1664, 2176), places the Cloud Armor's scene body at [1664,512,2176] by 1412; without it the body has no position. Doubtful as evidence of much: the sampled position is the one the recipe passes in, so it shows only that the procedure creates the body where it is told. No function has this recipe as its witness.",
+  "blob": "75b21bf0f2db2ffaed16ec0ef1a63b4b3b88981a"
+ },
+ "count-purification-completion": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 6191 at 2805 moves story 59 to 63 and starts the fade (levels 64 to 59) by 2818; without it neither changes. A real change made by the procedure's game code. No function has this recipe as its witness.",
+  "blob": "b0ab9c5ba0994e435ac1471ef9c6f5a811a72a43"
+ },
+ "credits-new-cycle": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "credits-new-cycle-v1: from the credits (scene 6595, story 192) play reaches story 193 with ending flags 2, then the new cycle: scene 6551, story 1, clear count 0 to 1. Real progress. No function has this recipe as its witness.",
+  "blob": "5566aebd54b09710b3e78e8f01ea4aefffa5b51c"
+ },
  "dark-loan-2391-overdue-balance": {
   "blob": "2459eeaed0185d511ccdd3531636b8bc04439751",
   "notShown": [
@@ -602,6 +716,18 @@
   ],
   "reason": "stageWitness: after the Dark Generator is played by input, procedure 1006 at 3977 moves the player from [896,384,1408] to [960,320,1408] by 3998; without it the player stays at [896,384,1408]. The generator code places and holds the player: DarkGenerator_BeginInteraction and DarkGenerator_ResetPlayerForInteractionPrompt write x 0x380, z 0x580 (the sampled before-position), DarkGenerator_OnStartPromptComplete and DarkGenerator_UpdateInteraction run the interaction, and Player_UpdateInputCadenceCue moves x within 0x380..0x3FF by the segment count that DarkGenerator_UpdatePlayerSegments, DarkGenerator_AccumulateInput and the multiplier/timer helpers (GetInputMultiplier, ApplyMultiplierMode, TickMultiplierTimer, UpdateSustainedInputTimer, ClearPlayerInputHistory, BeginIdle) feed; credited as producing the sampled positions, doubtful in detail. Not shown: the generator's displays (UpdateGaugeIndicator, ShowValueDisplay, ShowInputGauge, ShowInteractionDisplay), the music tempo (Sound_SetChannel10Tempo, Sound_SetChannel10TempoFromScript, m4aMPlayTempoControl) and the script keyframe object (ScriptKeyframe_SetFrameFromScript, SetTargetFromScript), which moves a keyframe sprite, not the player.",
   "verdict": "pass"
+ },
+ "dual-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 1638, called with the position (1792, 1280) among its arguments, places the Dual Armor's scene body at [1792,256,1280]; without it there is none. Doubtful as evidence of much, as for cloud-armor-placement: the position is the one passed in. No function has this recipe as its witness.",
+  "blob": "50c06e865e7547f0058d60ad575d82ea5c80b381"
+ },
+ "earth-armor-release": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 3465 at 1900 releases the Earth Armor, whose body moves to z 3887 (3810 without it) and whose contact takes the player's life 200 to 184 by 2280. A real change. No function has this recipe as its witness.",
+  "blob": "3f8b64500b39bd81ddd27fc5a59f23baaf639775"
  },
  "forging-2129-timing-tutorial": {
   "blob": "5dafe7c6bb9f789d6429ed0d04b01825fcec9d24",
@@ -632,6 +758,12 @@
   "reason": "conformance:hresvelgr-shot samples one Hresvelgr shot's collision, release and response in slot 6 at 3198 and the player/boss health from 3198 to 3201 (player 145 to 125 at 3200, boss 1019). The five functions it alone credits are not part of that: TetherActor_RequestKindNineAction, TetherActor_UpdateKindNineRecoil and TetherActor_WriteTransformToScript move the coffin tether actor (movement delta, display offset, state), PileDriver_IsPresent is a presence query, Sound_RestartPlayer30Song restarts a song. The shot's damage and response come from the collision code; no tether field is sampled. Pass for the shot contact; all five withheld.",
   "verdict": "pass"
  },
+ "hresvelgr-event-input-lock": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 12943 at 1710 locks input in the Hresvelgr room, so the player stays at [2816,512,2816] where without it the same keys move him to z 2672. A real change. No function has this recipe as its witness.",
+  "blob": "81f35e6be275f9ec420ed61bbc6402af0b054819"
+ },
  "hresvelgr-lift-opening-outcome": {
   "blob": "394a320434c8246edd31f96e406482f46c4a3107",
   "notShown": [
@@ -642,6 +774,12 @@
   ],
   "reason": "Ride the Ancient Tree lift by play: scene 3569 to 3583 to 3588, story 80 to 82, then Hresvelgr's opening hit (player life 220 to 200 at 4167). Shown: the scripted Hresvelgr actions that consume triggers the story sequence waits on (Hresvelgr_UpdateActionTwentyNineRequest, ThirtyRequest, ThirtyOneRequest, the Hresvelgr_UpdateTriggerBehavior and UpdateTriggerMode dispatchers) and the projectile and falling hazard that deal the sampled hit (Hresvelgr_CreateMovingProjectile, UpdateMovingProjectile, UpdateRisingProjectile, InitializeMotionCollider, InitializeFallingActor, UpdateFallingMotion, ResetMotionState, TimedEffect_UpdateShutdown; doubtful which one lands the hit). Not shown: teardown (HitSwitch_DestroyManager, Hresvelgr_DestroyMovingProjectile) and idle animation (Hresvelgr_UpdateRandomAnimation, Hresvelgr_BeginRestAnimation, which zero the boss's motion while resting; no boss state is sampled).",
   "verdict": "pass"
+ },
+ "iron-armor-placement": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 1629, called with the position (1664, 1280) among its arguments, places the Iron Armor's scene body at [1664,512,1280]; without it there is none. Doubtful as evidence of much: the position is the one passed in. No function has this recipe as its witness.",
+  "blob": "136f660eb67dbf617da3b6c2b53c9db5fe683944"
  },
  "lane9-eeprom-game-clear": {
   "blob": "e8c7e228d04f2ede3e3f0e604f70ae2215471907",
@@ -1031,11 +1169,29 @@
   "reason": "portcov-v3 in the Nidhoggr duel: the player's shots take the boss from 1198 to 1136 to 1074 HP, then a hit takes the player's life 320 to 305. Shown (35): the weapon change in the pause menu and the shot itself (PauseMenu_BeginEquipmentSelection through FinishEquipmentSelection, Player_SetWeaponMode, Player_BeginIndexedAction, Player_SpawnSelectedAttackProjectile, the attack attribute, element and special descriptors, Player_IsStatBBelow and SubtractStatB, the charge tiers), the projectile's setup and flight (Projectile_Spawn, InitFromType, SetTypeAndElement, SetVariant, SetEntryDirection, the kind-7 handlers), NidhoggrDuel_OnDamageCollision (the sampled HP losses), the boss's timed projectiles behind the life loss (TimedEffect_SpawnProjectile, OnContact, UpdateTerrainTurn, FindFreeEntry; doubtful) and Player_GetAttackEffectType (doubtful). Not shown (23): the HUD meters, icons and option panels, projectile trail and timed sprites, the stage animation, sound suspension and TimedEffect_RemoveFromManager.",
   "verdict": "pass"
  },
+ "nidhoggr-interior-arrival": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 4918 at 1415 sets the stored energy pair from [0,1198] to [1198,1198] by 1426 in scene 4915; without it it stays. A real change made by the procedure's game code. No function has this recipe as its witness.",
+  "blob": "36f3b0d4de0f48155e3f68001eed54ea1cb28a8b"
+ },
+ "nidhoggr-solar-gun-tail-hit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3 in the Nidhoggr fight: a hit takes the player's life 320 to 274, then the player's Solar Gun shot hits the tail part (part HP 291 to 229, boss HP 6609 to 6547). Real damage from play. No function has this recipe as its witness.",
+  "blob": "6d6a8b4274f764d1d646d7b182c29dc9c562426b"
+ },
  "octopus-grab-release": {
   "blob": "deae6b5f6bd19ff5e4c4ec0b001abc1921590de2",
   "notShown": [],
   "reason": "Octopus grab by play: the player is lifted to [2546,762,3232] with life 320 to 257, released to [2432,512,3200] (life 143) and walks on to z 2649. Its one sole credit, Player_ApplyPositionRequest, applies the position requested for the player (the grab and release placement), which the sampled positions show.",
   "verdict": "pass"
+ },
+ "otenko-best-ending-outcome": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Otenko's best-ending dialogue in scene 6612 (story 192) runs to its end and play reaches scene 6616 at story 193 by 4470. Real story progress. No function has this recipe as its witness.",
+  "blob": "5e5304518dcd13b25ac8f58c89688466042326d5"
  },
  "password-rejected-new-game": {
   "blob": "792fe68565f868d16b9faf9feaf2cc66fd488f88",
@@ -1365,6 +1521,12 @@
   ],
   "reason": "The outcome samples scene 6195, story 147 and player life 340 (unchanged) at 2970 and 3614, and the player's position moving from (1730,3782) to (543,4009); the purification itself is not sampled. What the samples do show is that the pile-driver sequence ends and returns control: the player is held in the pile driver's cue motions until the rig is released, then walks to the sampled position. Credited as that sequence (doubtful, since only its end is visible): the pile driver's state steps (BeginForwardSequence, TickForwardThree/Four, TickPulseRest, Init/RunScheduledAction, TickHandlePosition, AdvancePlayerArrival, AdvanceArrivalRamp, WaitTransitionGate, WaitTetherDirectedState, WaitRigRelease, InitResourceConfiguration, InitRig, TickRig, WriteFullScriptStatus), the rig and subject logic it waits on (PileDriverRig_SetState, the Tick* states, contact, subject selection and queries, InitMovement, RandomizeMovement, InitCollider, InitPayloadVectors, TickResourceDrain) and the coffin's special entry (TetherActor_UpdateSpecialEntryTransition/State). Not shown (35): backgrounds, overlays, palettes and sprites, camera pans, particles and the Nidhoggr-pool seeking effects, teardown, the screen shake, AreaEffect_UpdateResourceFromPlayerFlags, Inventory_GetAgedItemReplacement and String_Hash.",
   "verdict": "pass"
+ },
+ "pilot-ratatosk-full-battle": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "portcov-v3: Ratatosk (HP 4040 at 1340) is defeated and absent by 5594, with scene 5965 to 6195 and story 170 to 172 at unchanged life. Real progress. No function has this recipe as its witness.",
+  "blob": "a31f6ec49019faf446a27ce48437aabc5de640f6"
  },
  "pilot-sabata-defeat": {
   "blob": "20b3ba3dbd009e1c96ebfd5e0c190be6850c4059",
@@ -1964,6 +2126,12 @@
   "reason": "portcov-v3: in 237 polls of play the forced descent takes Vanargand from 8,004 to 7,316 HP at full life (460); the expected outcome adds the player's position. This recipe is the witness for 1,154 functions because it is the first to run the whole boot: AgbMain, interrupts and video, the heap and resource registry, the save load and continuation, the real-time clock and sunrise calculations, the solar sensor, the scene command system and every actor and object in the Vanargand room. Judged mechanically, not one by one: withheld (519) are names matching drawing, palette, sprite, background, HUD, menu, text, sound and music (m4a), effect, particle, camera and teardown patterns, empty bodies, and the unsampled menus and records (game over, options, Solar Bank, wireless and serial, dialogue and inventory panels, challenge records). The rest are credited on the ground that the game cannot reach the sampled HP change without them. Doubtful as a class: boot and save-load infrastructure is load-bearing only in the sense that a stub stops the game, and whether that counts as shown is a policy question for the owner; the pattern list also both misses some unsampled functions and catches some that matter (a menu the continue path uses, for example).",
   "blob": "3f2c4b2f235b56ef5ab3c7794bc084504914a5a0"
  },
+ "pilot-vanargand-head-chase-retry": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "18,162 polls of the head chase take scene 6322 to 6323 at story 189. A real scene change, though the only samples are the two scenes. No function has this recipe as its witness.",
+  "blob": "460ae8fe7dd3978dcad23cca04ee99c7f28bf793"
+ },
  "pilot-white-forest-fireball": {
   "blob": "4e29898f2d185f388e1debf378886748e28d5eae",
   "notShown": [
@@ -2175,6 +2343,12 @@
   "reason": "Play to the Trinity wall: story 97 to 98 and scene 3931 to 3938 with life 184 unchanged. Shown: the cutscene steps the story step waits on: Trinity's approach and animation states (StoryCharacter_UpdateTargetApproach, StoryCharacter_UpdateAnimation11State, StoryCharacter_UpdateAnimation21State) and the message actor's wait-for-completion states (MessageActor_OnState37WaitForCompletion, OnState38WaitForCompletion, WaitForState41). Stricter than re-review 7, which let the whole recipe stand on the story step: not shown (16) are the cutscene sparkle particles (11 CutsceneSparkle functions including the empty OnUpdateHook, and ParticlePool_FindFreeEntry; doubtful only if the script waits on the sparkle task), the pause menu's equip-slot toggles (SolarFruit_ToggleEquipSlot, GameState_ToggleUnlockEquipSlot, SceneHud_UpdateActionGridInput; equipment is not sampled) and the Skeleton's approach range and entry recovery (no Skeleton or life change sampled).",
   "verdict": "pass"
  },
+ "pirate-helm-skeleton": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 1509 (arguments 4952, 5, 2, 0, -3) places the helm Skeleton's scene body at [2176,512,2944] by 1426; without it there is none. The position is not among the arguments, so the procedure's own data supply it. A real change. No function has this recipe as its witness.",
+  "blob": "dbb2b4d5c62126b0de0c63197c9158a86ce14965"
+ },
  "pirate-island-guarded-skeleton-outcome": {
   "blob": "3a8cc0aa8bad788798f59fe5eae208b685381fc8",
   "notShown": [
@@ -2287,6 +2461,12 @@
   ],
   "reason": "staged-sword-v1: procedure 4648 creates the Sword (health 1406 at 1401) whose update field changes from ChildGroup_WaitForTrailingMembers (0x080F3B31) to ChildGroup_UpdateTrailingMembers (1433) to ChildGroup_UpdateTimedOscillation (1734). Shown: Sword_Create, Sword_InitializeFromScript and Sword_InitTask (the task and health), Sword_UpdateTask, Ivy_UpdateActions and Ivy_DispatchState (run the update), the three ChildGroup states and ChildGroup_ReadScriptParameters (their timing). Not shown (22): the color ramps and pulses, bobbing, ground height, palette buffers and segment properties, the dash preparation (no position sampled), the orbiting colliders, Ivy_WaitForPrimaryActionCompletion, PhaseObject_TickEntryReset, Sword_UpdateComponents, Sword_UpdateDamage (health never changes), Sword_UpdateBodyPaletteRestore, Sword_InitAttackComponents (the sampled attack update stays 0) and the empty Sword_HandleUnusedComponentState.",
   "verdict": "pass"
+ },
+ "ratatosk-dark-castle-exit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 5967 at 1450 takes the player from scene 5965 at [2048,512,2816] to scene 5952 at [2176,512,2432] by 1494; without it nothing changes. A real change made by the procedure's game code. No function has this recipe as its witness.",
+  "blob": "2cab4d23e0c26e7f08b41a4f6b481c52073d693d"
  },
  "ratatosk-first-hit": {
   "blob": "1916349dd66a08fe5f16911f6a360407ff7026c2",
@@ -2469,6 +2649,12 @@
   "reason": "portcov-v3 outcome in the dream: Vanargand's HP goes 1000 to 30000 (the timeout form), the player's life 170 to 168 to 150 and back to 170, and at 10312 the boss is the next form (HP 2000). Shown: the timed exit and reset that end the timeout stage (VanargandPair_UpdateTimedExit, Player_RequestTimedReset), and the charge attack that takes the sampled life (Vanargand_StartActionSequence, Vanargand_UpdateChargeSequence, Vanargand_TestProjectedHorizontalRange, Vanargand_GetTargetLateralDistance). Not shown (14): the player's charge and spin attack (the boss's HP never moves from 30000, so they change nothing sampled; Player_OnChargeMotionExit is empty), the palette and screen transitions, the effect stages and transient effects, and projectile expiry.",
   "verdict": "pass"
  },
+ "san-miguel-forge-result": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "san-miguel-forge-v1: forging with missed presses takes the equipment condition 1000 to 250 and the forge count 16 to 17, with close presses 70 to 21 and missed presses 0 to 138. Real play. No function has this recipe as its witness.",
+  "blob": "4c6e180895730482515192eac8131c751d6aebb1"
+ },
  "san-miguel-kuro-pile-parts": {
   "blob": "52ba98f34ac56f3f9ea65f92447d1537d346da49",
   "notShown": [
@@ -2481,6 +2667,12 @@
   ],
   "reason": "san-miguel-kuro-return-v1 samples the cutscene step (0, 1, 4, 7, 0) and valuable slot 2 (48 to -1) as Kuro takes the pile parts. Shown: Inventory_RemoveValuable (empties the sampled slot) and the player's diagonal stand cue the cutscene waits on (PlayerCue_StandDiagonalB, PlayerCue_UpdateStandDiagonalB, ScriptActor_StandDiagonalBFromScript; doubtful). Not shown: the item removal and equipment grant (Inventory_RemoveItem, RemoveItemFromScript, GameState_AddEquipment, AddEquipmentFromScript, Equipment_AssignUniqueSlot; no item or equipment slot is sampled) and the HUD equipment refresh.",
   "verdict": "pass"
+ },
+ "san-miguel-storage-equipment": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "san-miguel-storage-equipment-v1: at the storage the carried item 3 goes into storage (stored slot 0 255 to 3), then item 26 moves from carried slot 1 to 0 and the equipped slot changes 1 to 0. Real transactions. No function has this recipe as its witness.",
+  "blob": "8cbe2bb32e6aac078f02bb3944d4e973448e1e62"
  },
  "san-miguel-weapon-shop-transactions": {
   "blob": "6b3ac93e16e59cd4262dd9a6184f14c98f9cd1fe",
@@ -3046,6 +3238,12 @@
   "reason": "vanargandSweepV1: Vanargand's sweep at 1987 spawns a projectile in slot 0 (2083) that hits the player at 2146; life 384 to 349 at 2148. Shown: VanargandProjectile_CreateWithSource, VanargandProjectilePool_FindFreeSlot, VanargandProjectile_UpdateHomingFlight and VanargandProjectile_TurnTowardTarget, which bring the projectile to the player. Not shown: its trail, the effect group and parts, the empty contact and idle callbacks, and the player's queued status effect and tick delta (visual status; the life loss is the collision's).",
   "verdict": "pass"
  },
+ "vanargand-coffin-bike-start-prompt": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 6308 at 6526 shows the stage icon [0,0] by 6527; without it there is none. A real change made by the procedure's game code. No function has this recipe as its witness.",
+  "blob": "f5f604b9c571251a9a0c5b1537bcd0c468305234"
+ },
  "vanargand-exit-ending-arrival": {
   "blob": "ff8adbfedb37bb22458b7ff4d42b712f937faa45",
   "notShown": [
@@ -3053,6 +3251,12 @@
   ],
   "reason": "stageWitness: procedure 6171 at 1415 and play to 8390 take scene 6165 (story 187) to scene 6322 (story 189), which stays put without it. Shown: MessageActor_WaitForState55, the message actor's wait the ending script advances through. Not shown: SceneCharacter_UpdatePalettePulse (palette).",
   "verdict": "pass"
+ },
+ "vanargand-head-foreground": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 6313 at 1400 creates the Vanargand head's foreground (enabled, offset -58, 74) by 1412; without it there is none. A real change. No function has this recipe as its witness.",
+  "blob": "8f5374cceea991c5426b80eaf83cf1932dff4a8d"
  },
  "white-forest-axe-defeat": {
   "blob": "93f510813ddcbc7cb6f9601809a314cf896813ec",
@@ -3076,5 +3280,17 @@
   ],
   "reason": "portcov-v3 over 38,100 polls of the Axe fight: the player dies once (life 53 to 0 at 36479 with the Axe at 140 HP), continues (life 165, Axe back at 900) and wins (Axe HP -2 at 38100, life 124). Shown: Player_UpdateDefeatSlide (the defeat motion that leads to the sampled continue) and, doubtfully, the room's Dog trail attack and its timed attack collider (Dog_UpdateTrailAttack, SceneActorAnimation_RefreshTimedAttackCollider), which may account for part of the sampled life losses; the samples do not say whose hits they were. Not shown (16): the Axe's teardown (sprites, colliders, resources), the feather and debris effects (10), the trail spawns and the centipede body's attack recovery (doubtful; no centipede sampled).",
   "verdict": "pass"
+ },
+ "white-forest-trinity-release": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "stageWitness: procedure 3770 at 2990 moves story 97 to 98 in scene 3931 by 3000; without it the story stays. A real change. No function has this recipe as its witness.",
+  "blob": "22a43ad54e2a8ca3fbcef083081dd9090117a620"
+ },
+ "wireless-startup-and-exit": {
+  "verdict": "pass",
+  "notShown": [],
+  "reason": "Procedure 1652 at 1400 starts the wireless mode: story 192 to 194 at 1401 and scene 6595 to 1486 by 1709. A real change. No function has this recipe as its witness.",
+  "blob": "314fdcc075f93e538e55dcdc9817ee441a76681d"
  }
 }
