@@ -365,3 +365,4 @@ start,end,unit
 0860643C,08606444,src/monsters/sword/Sword_UpdateComponents.c
 08610740,0861074C,src/effects/particles/debris_motes.c
 086107E8,086107F8,src/effects/bursts/fragment_effect/FragmentEffect_UpdateManager.c
+086107F8,08610808,src/effects/bursts/large_fragment_effect.c

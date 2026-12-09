@@ -322,7 +322,12 @@ void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a,
     LargeFragmentEffect_InitCollider(actor, a, b, c, d, 0, 0, 0);
 }
 
-extern void (*const gLargeFragmentStateHandlers[])(void);
+static void (*sLargeFragmentStateHandlers[])() = {
+    LargeFragmentEffect_RunIdleHook,
+    SceneSlot_UpdateTimedPulse,
+    LargeFragmentEffect_UpdateAnimation,
+    SceneSlot_Remove,
+};
 
 static inline u8 test(u32 *p, u32 mask)
 {
@@ -339,7 +344,7 @@ u32 FragmentSpritePool_UpdateTask(struct LargeFragmentSlotPool *pool)
     if (pool->occupied) {
         for (i = 0; i < 8; i++) {
             if (test(&pool->occupied, 1 << i))
-                sub_08249240(pool, &slots[i], gLargeFragmentStateHandlers[slots[i].state]);
+                sub_08249240(pool, &slots[i], sLargeFragmentStateHandlers[slots[i].state]);
         }
     }
     return 0;
