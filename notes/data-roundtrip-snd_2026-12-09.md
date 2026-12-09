@@ -14,10 +14,10 @@ At integration:
   rewrites `symbols/data_roundtrip.csv` whole; the graphics lane edits the same script,
   in `check_archives`, so expect a textual merge near `main()` only), then regenerate
   PROGRESS.
-* Run `make shifttest`: the song region and 103 table ranges are now emitted from
+* `make shifttest` passed here; re-run after merge: the song region and 103 table ranges are now emitted from
   decoded sources (`data/manifest.csv`), and three words that were relocated as pointers
   are now plain bytes (see "Pointer facts").
-* `nice make` result: see the end of this note.
+* Verified on this branch (2026-12-09 ~03:00): `nice -n 19 make -j4` ends `build/boktai3.gba: OK`; `make shifttest` (shift 0x10000: new-game intro, save boot, save menus and field incl. the pause map) all screens `same`. Re-run both after merging with the graphics lane.
 
 Next step for a successor: the table residue is the C files' small `.rodata`
 objects. They want the route DATA_TRACKING.md 2.3 describes (each unit's `const`
@@ -81,3 +81,5 @@ as a pointer (data pointers 33,750 -> 33,747: the three false ones below).
 * Unit tests: `tests.tools.test_actor_command_tables`, `test_sound_test_lists`,
   `test_player_animations`, `test_actor_marker_studio`, `test_callback_array`,
   `test_math_lookup`, `test_progress`: 45 OK.
+* `nice -n 19 make -j4`: `build/boktai3.gba: OK`.
+* `nice -n 19 make shifttest`: every screenshot `same` in all three scripts.
