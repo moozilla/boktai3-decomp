@@ -28,4 +28,11 @@ static inline void SceneCombatActor_SelectFirstCollider(struct SceneCombatActor 
     ActorControllerMotion_ClearFlags(&actor->colliderGroup.motion, 1);
 }
 
+/* The same, and the actor leaves strafe mode (flags bit 0x20, which the strafe motions set). */
+static inline void SceneCombatActor_SelectFirstColliderNoStrafe(struct SceneCombatActor *actor)
+{
+    SceneCombatActor_SelectFirstCollider(actor);
+    actor->flags &= ~0x20;
+}
+
 #endif
