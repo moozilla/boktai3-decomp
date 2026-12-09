@@ -2,14 +2,14 @@
 #include "objects/sliding_doors/scene_object_controller.h"
 #include "player/player.h"
 
-extern int gUnk_08604D54[][3];
+extern int gSlidingDoorsBlockedFacings[4][3];
 
 int SlidingDoors_CheckActorCompatibility(struct SceneObjPool *pool, struct SceneObjSlot *slot)
 {
     int i = 0;
     int actor = gPlayers[0]->facing;
     for (; i < 3; i++) {
-        if (actor == gUnk_08604D54[slot->dir][i])
+        if (actor == gSlidingDoorsBlockedFacings[slot->dir][i])
             return 0;
     }
     return 1;
