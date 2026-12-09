@@ -155,3 +155,4 @@ start,end,unit
 08606098,086060A0,src/monsters/skeleton/skeleton_rise.c
 086064CC,086064E8,src/objects/moving_platforms/MovingPlatform_UpdatePool.c
 086106B4,086106C0,src/effects/particles/projectile_motes.c
+08610704,08610728,src/effects/scene/scene_scheduled_effect.c

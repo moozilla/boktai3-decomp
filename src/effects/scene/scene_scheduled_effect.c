@@ -61,7 +61,12 @@ s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
     return 0;
 }
 
-extern void *gStateSpriteStateHandlers[];
+void SpriteEffectSet_Shutdown(void);
+static void *const sStateSpriteStateHandlers[] = {
+    SpriteEffectSet_Shutdown,
+    SceneScheduledEffect_UpdateEntry,
+    SceneScheduledEffect_FinalizeEntry,
+};
 
 s32 Callback_InvokeActor(void *, void *);
 
@@ -73,7 +78,7 @@ s32 StateSpritePool_Tick(struct SceneScheduledEffectPool *pool)
         for (i = 0; i < 4; i++) {
             struct SceneScheduledEffect *slot = &slots[i];
             if (Occupied(&pool->occupied, i))
-                Callback_InvokeActor(slot, gStateSpriteStateHandlers[slot->state]);
+                Callback_InvokeActor(slot, sStateSpriteStateHandlers[slot->state]);
         }
     }
     return 0;
@@ -99,7 +104,9 @@ void SceneScheduledEffect_OnColliderContact(void)
 {
 }
 
-extern const struct ContactPosition gStateSpriteColliderSizeA, gStateSpriteColliderSizeB, gStateSpriteColliderSizeC;
+static const struct ContactPosition sStateSpriteColliderSizeA = {48, 32, 220};
+static const struct ContactPosition sStateSpriteColliderSizeB = {48, 32, 276};
+static const struct ContactPosition sStateSpriteColliderSizeC = {48, 32, 384};
 
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 
@@ -117,13 +124,13 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     if (side == 0) {
         switch (type) {
             case 0:
-                size = gStateSpriteColliderSizeA;
+                size = sStateSpriteColliderSizeA;
                 break;
             case 1:
-                size = gStateSpriteColliderSizeB;
+                size = sStateSpriteColliderSizeB;
                 break;
             case 2:
-                size = gStateSpriteColliderSizeC;
+                size = sStateSpriteColliderSizeC;
                 break;
         }
         offset.x = 0;
@@ -133,19 +140,19 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     } else {
         switch (type) {
             case 0:
-                size.x = gStateSpriteColliderSizeA.z;
-                size.y = gStateSpriteColliderSizeA.y;
-                size.z = gStateSpriteColliderSizeA.x;
+                size.x = sStateSpriteColliderSizeA.z;
+                size.y = sStateSpriteColliderSizeA.y;
+                size.z = sStateSpriteColliderSizeA.x;
                 break;
             case 1:
-                size.x = gStateSpriteColliderSizeB.z;
-                size.y = gStateSpriteColliderSizeB.y;
-                size.z = gStateSpriteColliderSizeB.x;
+                size.x = sStateSpriteColliderSizeB.z;
+                size.y = sStateSpriteColliderSizeB.y;
+                size.z = sStateSpriteColliderSizeB.x;
                 break;
             case 2:
-                size.x = gStateSpriteColliderSizeC.z;
-                size.y = gStateSpriteColliderSizeC.y;
-                size.z = gStateSpriteColliderSizeC.x;
+                size.x = sStateSpriteColliderSizeC.z;
+                size.y = sStateSpriteColliderSizeC.y;
+                size.z = sStateSpriteColliderSizeC.x;
                 break;
         }
         offset.x = size.x;
@@ -215,25 +222,25 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
         if (side == 0) {
             switch ((s32)type) {
                 case 0:
-                    body->position.z += 0x20 + gStateSpriteColliderSizeA.z;
+                    body->position.z += 0x20 + sStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.z += 0x64 + gStateSpriteColliderSizeB.z;
+                    body->position.z += 0x64 + sStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.z += 0xc8 + gStateSpriteColliderSizeC.z;
+                    body->position.z += 0xc8 + sStateSpriteColliderSizeC.z;
                     break;
             }
         } else {
             switch ((s32)type) {
                 case 0:
-                    body->position.x += 0x20 + gStateSpriteColliderSizeA.z;
+                    body->position.x += 0x20 + sStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.x += 0x64 + gStateSpriteColliderSizeB.z;
+                    body->position.x += 0x64 + sStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.x += 0xc8 + gStateSpriteColliderSizeC.z;
+                    body->position.x += 0xc8 + sStateSpriteColliderSizeC.z;
                     break;
             }
         }
