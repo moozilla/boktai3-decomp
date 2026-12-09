@@ -1,14 +1,11 @@
 #include "global.h"
+#include "link/wireless/wireless_controller.h"
 
-struct S {
-    u8 f[0x32];
-    u8 a;
-};
 void RfuManager_RequestStopMode(void);
-u32 Wireless_RequestAdapterStop(struct S *p)
+u32 Wireless_RequestAdapterStop(WirelessController *p)
 {
-    if (p->a) {
-        p->a = 0;
+    if (p->operationEntered) {
+        p->operationEntered = 0;
         RfuManager_RequestStopMode();
     }
     return 0;
