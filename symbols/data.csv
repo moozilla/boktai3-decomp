@@ -414,7 +414,6 @@ addr,name,size,kind,confidence,source,notes
 0824EEE0,gActorControllerTimedMotionAnimations,10,table,high,actor_controller_motion.c,Four struct ArmorAnimationRequest per facing quadrant (timed motion)
 0824EEF0,gActorControllerStopAnimations,10,table,high,ActorController_CompleteMotionTransition.c,Four struct ArmorAnimationRequest per facing quadrant (motion transition complete)
 0824EF00,gActorControllerArmorTransitionAnimations,10,table,high,ActorController_UpdateArmorAnimationTransition.c,Four struct ArmorAnimationRequest per facing quadrant (armor animation transition)
-0824EFDC,gArmorPairedProjectileOffsets,28,table,high,armor_actions.c,"Five struct ContactPosition spawn offsets, read from direction+i for the paired projectiles"
 0824F0CC,gArmorTypeUpdateCallbacks,,table,high,Armor_DispatchTypeUpdate.c,"Thumb callbacks indexed by armor kind, invoked by Armor_DispatchTypeUpdate"
 0824F10C,gArmorColliderOffset,8,table,high,Armor_InitCombatColliders.c,"Collider offset vector {-24,230,-24} shared by the armor combat colliders"
 0824F114,gArmorColliderBounds,8,table,high,Armor_InitCombatColliders.c,"Collider bounds vector {112,150,112} for the armor body colliders"
