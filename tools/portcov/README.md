@@ -324,3 +324,27 @@ minutes for the same corpus, with byte-identical reports.
 build/venv/bin/python -m unittest discover -s tools/portcov
 node --test tools/portcov/measure.test.mjs tools/portcov/replay.test.mjs tools/portcov/movie_outcome.test.mjs tools/portcov/romcache.test.mjs
 ```
+
+## Measure whether a recipe shows a function (stubtest)
+
+Reviewers withhold a credited function when a stub (do nothing, or a wrong return)
+would change no sampled value. `stubtest.py` measures that instead of reading it.
+`port/build_game.py --stub` builds `build/port/game-stub/game.wasm`, in which every
+hooked game function is a wrapper with a run-time switch (`port/game/stub.c`). One
+build serves every function: a stub costs one port replay, no rebuild.
+`stub_preload.mjs` arms it in any node tool from `PORT_STUB=ADDRESS:MODE`.
+
+```sh
+build/venv/bin/python port/build_game.py --stub -j4
+python3 tools/portcov/stubtest.py pair auto/reachability-item-shop-transactions SceneItemValue_CalculateItem
+python3 tools/portcov/stubtest.py run -j4     # every sole pair into notes/stubtest/results.tsv
+```
+
+The port replays the recipe unstubbed and then with the function returning zero
+(and, for a non-void function, its first argument or 1). A run is compared on the
+portcov-v3 sample at every input poll, the reviewed outcome, stage-witness series
+and the staged task's samples. `shown`: some variant changed a sample. `stall`: the
+run stopped completing with no earlier change (the function matters for progress;
+its effect is not sampled). `not-shown`: nothing changed. `not-entered`: the stub
+never ran. Targeted `*V1` conformance observers are not rerun; a recipe whose only
+reviewed outcome is one of them is judged on its projection alone.
