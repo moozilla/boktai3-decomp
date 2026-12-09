@@ -128,11 +128,7 @@ s32 CallbackPool_Destroy(struct SceneEffectQueue *pool)
 
 s32 SceneEffect_InitializeEmitterOptions(struct SceneEffectQueue *emitter)
 {
-    struct SceneEffectActor *actor;
-    struct SceneEffectRing *ring;
     s32 i;
-    u32 zero;
-    u32 stride;
     emitter->actorsUsed = 0;
     emitter->ringsUsed = 0;
     emitter->writeIndex = 0;
@@ -155,23 +151,16 @@ s32 SceneEffect_InitializeEmitterOptions(struct SceneEffectQueue *emitter)
         emitter->specialPower = Script_GetValue();
         emitter->specialElement = Script_GetValue();
     }
-    zero = 0;
-    actor = emitter->actors;
-    stride = sizeof(*actor);
-    i = 0;
-    do {
-        actor->update = zero;
-        actor->destroy = zero;
-        actor = (struct SceneEffectActor *)((u8 *)actor + stride);
-    } while (--i >= 0);
-    zero = 0;
-    ring = emitter->rings;
-    i = 3;
-    do {
-        ring->update = zero;
-        ring->destroy = zero;
-        ring++;
-    } while (--i >= 0);
+    for (i = 0; i < 1; i++) {
+        struct SceneEffectActor *actor = &emitter->actors[i];
+        actor->update = NULL;
+        actor->destroy = NULL;
+    }
+    for (i = 0; i < 4; i++) {
+        struct SceneEffectRing *ring = &emitter->rings[i];
+        ring->update = NULL;
+        ring->destroy = NULL;
+    }
     return 0;
 }
 
