@@ -180,3 +180,4 @@ start,end,unit
 08606204,08606264,src/monsters/dog.c
 0824E6A4,0824E6F8,src/monsters/armor/scene_combat_actor.c
 0824E8A8,0824E8F8,src/monsters/armor/actor_palette.c
+0824EE40,0824EE50,src/monsters/armor/Armor_UpdateDefeatSequence.c
