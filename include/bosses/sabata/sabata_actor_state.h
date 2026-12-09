@@ -93,4 +93,31 @@ typedef char SabataActorStateSizeCheck[sizeof(struct SabataActorState) == 0xC68 
 struct SabataActorStateOwner {
     struct SabataActorState actor;
 };
+
+static inline void Sabata_SetState(struct SabataActorState *actor, u32 state)
+{
+    actor->state = state;
+}
+
+/* Queue action VARIANT: its entry trigger is taken by SabataState_TakeEntryTrigger. */
+static inline void Sabata_TriggerVariant(struct SabataActorState *actor, u32 active, u32 phase,
+                                         u32 variant)
+{
+    actor->active = active;
+    actor->phase = phase;
+    actor->variant = variant;
+    actor->timer = 0;
+    actor->triggered = 1;
+}
+
+/* Hand the actor to CALLBACK at control phase PHASE, with fresh tick and sequence counters. */
+static inline void Sabata_SetControl(struct SabataActorState *actor, void *callback, u8 phase)
+{
+    actor->controlPhase = phase;
+    actor->stateCallback = callback;
+    actor->stateTicks = 0;
+    actor->changed = 1;
+    actor->stateReset = 0;
+    actor->pendingAction = 0;
+}
 #endif
