@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 void ScreenLayers_SelectRandomVariant(struct DepartureActor *actor)
 {

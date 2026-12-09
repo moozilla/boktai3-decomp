@@ -2,7 +2,9 @@
 #define GUARD_SCALAR_APPROACH_H
 #include "global.h"
 /* Period-256 angles; the +128 tie remains positive. */
-extern const s16 gScalarApproachProfileCoefficients[];
+extern s16 gScalarApproachProfileCoefficients[];
+/* The Hresvelgr code's own copy of the same factors (.data 08611D24). */
+extern s16 gScalarApproachFactors[];
 /* Callers only clamp the upper bound: a negative profile index reads the ROM before the table. */
 static inline s32 ScalarApproach_ProfileCoefficient(s32 profile)
 {

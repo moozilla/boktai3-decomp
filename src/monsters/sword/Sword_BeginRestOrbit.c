@@ -6,7 +6,7 @@
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Ivy_BeginChildPulse(struct SwordComponent *);
 

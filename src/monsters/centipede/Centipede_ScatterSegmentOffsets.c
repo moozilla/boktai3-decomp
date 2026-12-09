@@ -4,7 +4,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 // Callback set in Centipede_Init: gives active visible segments random polar offsets scaled by motion magnitude and plays a one-shot sound
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Tentacle_LengthSquared(struct ContactPosition *motion)
 {

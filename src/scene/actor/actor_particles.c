@@ -30,7 +30,7 @@ void Actor_SetSpriteDepthOffsets(struct CharacterPreviewModel *model, s32 d)
 
 /* tentative: positions sprite parts, easing two toward terrain clearance */
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 s32 Terrain_GetCellClearance(s16 *);
 

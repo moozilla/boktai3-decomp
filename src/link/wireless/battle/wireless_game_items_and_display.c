@@ -549,7 +549,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int angle)

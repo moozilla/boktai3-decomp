@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "scene/collision/contact_position.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, void *);

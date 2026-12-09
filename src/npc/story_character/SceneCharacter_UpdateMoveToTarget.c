@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // moves the actor at its speed along its facing toward target and turns to face it until within distanceSquared then snaps to the target and sets finish
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 int Math_Atan2(int, int);
 

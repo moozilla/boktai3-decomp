@@ -3,7 +3,7 @@
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sequence_sprite.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 Scale(s32 x)
 {
     return x >= 0 ? x >> 12 : -((-x) >> 12);

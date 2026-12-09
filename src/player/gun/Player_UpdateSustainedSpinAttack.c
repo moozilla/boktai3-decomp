@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "scene/collision/contact_position.h"
 #include "system/game_state/game_state.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u32 Player_ConsumeStateEntry(void *);
 void Player_SetActionPhase(void *, u8);
 void Player_StopActionSongOnExit(void *);

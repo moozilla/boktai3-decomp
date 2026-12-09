@@ -3,7 +3,7 @@
 #include "scene/collision/contact_position.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Actor_UpdateVisibilityAndShadow(u32, u8 *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
 void *SpriteEffectController_Create(const struct ContactPosition *, const struct ContactPosition *,

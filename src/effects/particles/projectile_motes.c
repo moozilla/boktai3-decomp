@@ -63,7 +63,7 @@ struct NativeParticle *ProjectileMote_AllocateEntry(struct ParticleManager *mana
     return NULL;
 }
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 

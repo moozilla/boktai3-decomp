@@ -1,4 +1,5 @@
 #include "scene/scene_value_equipment.h"
+#include "minigames/result_game/result_menu.h"
 
 void TransformMarker_ClearVector(struct SceneValueEquipment *entry)
 {

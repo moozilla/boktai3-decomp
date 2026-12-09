@@ -9,7 +9,7 @@ void PlayerBurst_SetStateCallback(struct PlayerOrbitEffect *effect,
     effect->phaseFrame = 0;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 TruncateOrbitOffset(s32 value)
 {

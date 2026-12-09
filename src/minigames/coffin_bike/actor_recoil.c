@@ -34,7 +34,7 @@ u8 ScenePool_CanAcceptControl(struct ScenePoolActor *actor)
 
 // confidence=low: body-volume callback applies knockback and records special contacts.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -136,7 +136,7 @@ void CoffinBike_ReceiveBodyContact(void *owner, struct SpatialEntry *other)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline u8 Recoil_IsIgnored(s32 type)
 {

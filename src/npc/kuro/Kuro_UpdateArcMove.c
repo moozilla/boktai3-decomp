@@ -7,7 +7,7 @@ struct KuroArcTag {
     u16 fieldC, duration;
     u16 startX, startY, startZ;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, s32, s32, s32, s32);
 

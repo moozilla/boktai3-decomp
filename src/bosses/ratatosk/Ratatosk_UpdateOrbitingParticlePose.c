@@ -4,7 +4,7 @@
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 trunc12(s32 v)
 {
     return v >= 0 ? v >> 12 : -((-v) >> 12);

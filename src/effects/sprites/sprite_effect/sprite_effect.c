@@ -242,6 +242,12 @@ static void *sSpriteEffectPoolHandlers[] = {
     SpriteEffect_UpdateBlinkAndExpire,
 };
 
+/* Animation keyframe per effect state, indexed by base + state; entry 0x12 is the
+ * keyframe of an expired effect. */
+u8 gSpriteEffectKeyframes[] = {
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0,
+};
+
 s32 SpriteEffectPool_Update(struct SpriteEffectPool *pool)
 {
     struct SpriteEffect *slots = pool->effects;

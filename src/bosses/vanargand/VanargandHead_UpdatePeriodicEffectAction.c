@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "bosses/vanargand/scene_departure_display.h"
 // confidence=low: action role inferred from movement and effect calls.
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 SceneMover_ApproachScreenX(struct DepartureActor *, s32);
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 s32 Player_GetHorizontalVelocity(void *);

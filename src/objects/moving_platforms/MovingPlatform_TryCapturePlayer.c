@@ -3,8 +3,8 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
+#include "objects/moving_platforms/moving_platform_bounds.h"
 
-extern const struct ContactPosition gMovingPlatformContactBounds;
 
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 void Player_SetPendingObject(struct Player *, void *);

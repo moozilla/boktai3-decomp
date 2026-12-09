@@ -3,7 +3,7 @@
 #include "scene/collision/contact_collider.h"
 
 // confidence=low: selects sweep, vertical-arc or radial reach from the active attack animation.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u32 ActorFlags_GetResponseBits(void *);
 s32 ActorFlags_SelectResponse(void *);
 s32 Player_CalculateActionStat(void *, void *, u32);

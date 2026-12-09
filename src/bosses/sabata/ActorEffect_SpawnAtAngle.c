@@ -2,7 +2,7 @@
 struct EffectPosition {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SpriteComponent_SetFramePosition(void *, s32, struct EffectPosition *);
 static inline s32 scale(s32 value)
 {

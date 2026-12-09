@@ -22,7 +22,7 @@
 #include "objects/warp_circle/engine_map.h"
 
 #include "engine/ram.h"
-extern const s16 gSineTable[]; /* 256-step Q12 sine plus a 64-step cosine extension */
+extern s16 gSineTable[]; /* 256-step Q12 sine plus a 64-step cosine extension */
 
 /* ---- Tasks and memory -------------------------------------------------- */
 

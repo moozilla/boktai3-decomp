@@ -103,7 +103,7 @@ static void (*sPlayerActionMovementHandlers[])(struct Player *) = {
     Player_UpdateInputCadenceCue,
     Player_UpdateTargetMotion,
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 union ProbePosition {
     struct SceneVec point;
     struct {

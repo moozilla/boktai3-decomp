@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "bosses/vanargand/scene_departure_display.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 static inline u16 DepartureBurst_NextBit(void)
 {

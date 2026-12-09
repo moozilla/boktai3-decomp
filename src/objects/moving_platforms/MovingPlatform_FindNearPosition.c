@@ -1,7 +1,7 @@
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
+#include "objects/moving_platforms/moving_platform_bounds.h"
 
-extern const struct ContactPosition gMovingPlatformContactBounds;
 
 static inline u8 IsActive(u32 *mask, s32 i)
 {

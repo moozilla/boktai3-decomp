@@ -11,7 +11,7 @@ struct FlickerParticlePool {
     u8 unk_80[0x168 - 0x80];
     struct FlickerParticle particles[8];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void FlickerParticle_UpdateSecondaryMotion(struct FlickerParticle *);
 
 #define FLICKER_CAPTURE_LOOKUP(out_, value_)                                                       \

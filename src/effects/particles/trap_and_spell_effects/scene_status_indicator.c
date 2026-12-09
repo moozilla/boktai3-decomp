@@ -348,7 +348,7 @@ struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *pool)
     return NULL;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct BurstSparkPool *BurstSpark_EnsurePool(void);
 

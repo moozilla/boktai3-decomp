@@ -4,8 +4,7 @@
 #include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gMovingPlatformContactBounds;
-extern const struct ContactPosition gMovingPlatformAttachBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
 void MovingPlatform_ClearAttachmentFlag(u32, s32);
 void MovingPlatform_UpdatePlayerFollowFlags(struct NamedObject *);
 void Player_ClearAttachmentFlags(struct Player *, u32);

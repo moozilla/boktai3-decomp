@@ -44,7 +44,7 @@ void SpatialIndex_InsertEntry(void *);
 
 // confidence=low: emits a trail while moving left; emitter identity is tentative.
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 void SpriteEffect_CreateAtPosition(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, u32);

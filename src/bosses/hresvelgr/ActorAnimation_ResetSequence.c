@@ -1,6 +1,6 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 
-extern const u32 gHresvelgrHealthyBehaviors[6];
+extern u32 gHresvelgrHealthyBehaviors[6];
 
 void ActorAnimation_ResetSequence(struct HresvelgrTravelActor *actor)
 {

@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 void ActorMotion_AdvanceTowardScreenTarget(struct DepartureActor *, s32);
 
 // confidence=low: called by VanargandHead_EnterMovementState.

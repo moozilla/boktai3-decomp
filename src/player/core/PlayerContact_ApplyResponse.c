@@ -12,7 +12,7 @@ void Player_ApplyContactResponse(struct Player *, struct ContactCollider *,
 void Player_QueueStatusEffect(struct Player *, s32);
 void Player_StartStatusTimer(struct Player *, s32, s32);
 s32 SceneParticle_CreateDefaultPriority(void *, void *, s32, s32, s32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline u32 specialState(struct Player *p, u32 mode)
 {
     u32 active, result;

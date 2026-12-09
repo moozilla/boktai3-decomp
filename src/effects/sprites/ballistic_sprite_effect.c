@@ -15,7 +15,7 @@ void SoundDelay_Update(struct ParticleEmitter *p)
     }
 }
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 void ProjectileMote_CreateWithFlag(void *, s32, void *, s32, s32, s32, s32);
 

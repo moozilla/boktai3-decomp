@@ -1,7 +1,7 @@
 #include "global.h"
 #include "monsters/armor/spinning_approach_chain.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 
 void Armor_UpdatePartWaveXReturn(struct Motion0818Object *p)

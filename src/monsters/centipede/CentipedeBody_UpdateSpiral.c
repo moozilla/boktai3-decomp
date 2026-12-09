@@ -6,7 +6,7 @@
 #include "scene/motion/scene_actor_chase.h"
 #include "scene/actor/scene_actor_control_phase.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);

@@ -26,7 +26,7 @@ struct PlayerBurstTask {
     void *sheet;
     struct BurstRecord particles[16];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void *AnimData_FindEntry(u32);
 void ParticleSprite_Initialize(void *, void *, s32);
 void Effect_SetOrigin(void *, s32, s32);

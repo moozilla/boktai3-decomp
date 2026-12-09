@@ -21,7 +21,7 @@ struct HealthRestoreEffect {
     u8 unk_00[0x8C];
     struct FlickerParticle particles[8];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void FlickerParticle_UpdateMotion(struct FlickerParticle *);
 
 static inline s32 NextRandom(const u16 *table, u32 *index, u32 mask)

@@ -3,7 +3,7 @@
 #include "engine/math/math_shift.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct RiseTag {
     u8 unknown0[6];

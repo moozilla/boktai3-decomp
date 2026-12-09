@@ -60,6 +60,7 @@ a real console.
 | N11 | `Otenko_EnterProjectedIdle` | 081D07D8 | NULL read | staged only | none |
 | N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
+| N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -328,6 +329,18 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** Staged only: shipped scripts pass the resource, and replays of seven long
   ordinary recipes decode no missing operand (`notes/port-differences-2_2026-12-06.md`
   section 3). **Potential.** None.
+
+### N14. `PaletteTransition_UpdateChainWave` (081D3C90): six chain parts, five offsets
+
+* **Code.** Places the six parts of the bestiary's chain display at
+  `gPaletteTransitionChainOffsets[i]` from the anchor, but the table (`.data` 086126CC) has five
+  `{dx, dy}` pairs, the ones `PaletteTransition_InitializeChainDisplays` uses for its five
+  animations.
+* **GBA (inferred).** Part 5 reads the next two bytes, 086126D6, the first entry of the chain's
+  animation entry table (0): offset (0, 0), the anchor itself.
+* **Trigger.** Any frame the chain wave runs. **Reachable.** Unknown: it is called through a
+  handler table (`.data` near 086126xx); not measured. **Potential.** None on the GBA. A port with another data layout reads whatever
+  follows the table; `#ifdef UBFIX` uses (0, 0).
 
 ## Calls through bad pointers
 

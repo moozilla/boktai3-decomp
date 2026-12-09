@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // Same as the walk handler but speed 8 and tagged animation 3
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 int Math_Atan2(int, int);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, int, int, int, int);

@@ -1,7 +1,7 @@
 #include "monsters/armor/armor_part_queue.h"
 #include "system/game_state/game_state.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 /* Convert the sine-table product to an integer, rounding toward zero. */

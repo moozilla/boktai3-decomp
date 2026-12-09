@@ -16,7 +16,7 @@ struct Context {
     struct ContactPosition *position;
     struct FollowTarget *target;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 static inline void Polar(struct ContactPosition *out, s32 angle, s32 speed)
 {

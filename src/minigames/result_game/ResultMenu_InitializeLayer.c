@@ -1,7 +1,6 @@
 #include "global.h"
-void *ScriptProc_Start(int, int);
+#include "minigames/result_game/result_menu.h"
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
-void BgGfx_LoadTilemapSimple(int, int, int, int, int);
 int ResultMenu_InitializeLayer(void)
 {
     void *resource = ScriptProc_Start(0xc091, 0xa597);

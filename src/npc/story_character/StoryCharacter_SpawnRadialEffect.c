@@ -4,7 +4,7 @@
 #include "npc/story_character/state_actor.h"
 #include "engine/engine.h"
 #include "engine/math/math_shift.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void *SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                     u32, u32, u32, u32, u32, s32, s32);
 // confidence=low: emits a radial effect around the actor tag's position.

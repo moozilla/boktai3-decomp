@@ -10,7 +10,7 @@ union CloudPackedPosition {
         s32 x : 16, y : 16, z : 16, pad : 16;
     } packed;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void *AnimData_FindEntry(u32);
 s32 Mod(s32, s32);
 void ParticleSprite_Initialize(void *, void *, s32);

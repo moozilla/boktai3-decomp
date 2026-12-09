@@ -1,5 +1,5 @@
 #include "npc/manager/scene_actor_lifecycle.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 shift12(s32 x)
 {
     if (x >= 0)

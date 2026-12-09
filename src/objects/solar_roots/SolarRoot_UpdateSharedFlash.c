@@ -3,7 +3,7 @@
 #include "gba/macro.h"
 #include "gba/syscall.h"
 
-extern const u32 gSolarRootFlashPalettes[];
+extern u32 gSolarRootFlashPalettes[];
 
 // Starts 32-tick palette flashes and blends their last 15 ticks.
 void SolarRoot_UpdateSharedFlash(struct SolarRootManager *manager)

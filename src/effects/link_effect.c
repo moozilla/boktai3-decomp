@@ -1,6 +1,6 @@
 #include "effects/link_effect.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 

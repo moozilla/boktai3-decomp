@@ -8,7 +8,7 @@ void DirectionalSpriteEffect_Activate(struct Player *player)
     player->directionalEffect[0].active = 1;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void DirectionalEffect_GetAnimationParams(u32, u32 *, u32 *);
 

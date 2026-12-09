@@ -6,7 +6,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Truncate12(s32 v)
 {

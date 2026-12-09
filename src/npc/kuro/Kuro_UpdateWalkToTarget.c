@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // Walks toward the target at speed 5 with tagged animation 1 and snaps to it within distance 10
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 int Math_Atan2(int, int);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, int, int, int, int);

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
-extern const struct ContactPosition gMovingPlatformTetherBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 void Player_SetPositionAndSave(struct Player *, struct SceneVec *);
 u8 MovingPlatform_IsMapCellOccupied(s32);

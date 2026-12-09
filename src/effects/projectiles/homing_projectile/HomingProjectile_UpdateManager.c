@@ -6,7 +6,7 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/engine_pause.h"
 extern u32 gPlayerSlotStatus[4];
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);
 
 static inline s32 Scale(s32 x)

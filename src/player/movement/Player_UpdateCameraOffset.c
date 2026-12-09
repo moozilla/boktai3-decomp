@@ -3,7 +3,7 @@
 #include "engine/video/render.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_ClampCameraOffsets(struct Player *);
 void Player_UpdateFacingSide(struct Player *);
 u16 Math_Atan2(s32, s32);

@@ -4,7 +4,7 @@
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
 void Armor_AcceleratePartTurn(struct Motion0818Object *);

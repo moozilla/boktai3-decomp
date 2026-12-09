@@ -1,31 +1,19 @@
 #include "engine/engine_pause_flags.h"
+#include "minigames/result_game/result_menu.h"
 #include "minigames/result_game/result_tutorial.h"
 #include "script/script_utility.h"
 
 void Blend_SetAlpha(int, int, int);
 void MessageWindow_ShowMessage(int);
-void ResultGame_ShowTargetMarker(void *);
-void ResultGame_HideTargetMarker(void *);
-void ResultGame_SetPressVisibility(void *);
-void ResultGame_ScoreAlignment(void *);
-void ResultGame_ScorePress(void *);
-void ResultGame_ShowPressMarker(void *);
 void ScreenTransition_SendCommand(int, int, int, int, int, int, int);
 void Sound_PauseChannel10(int);
 void ScrollingDialogue_RequestHide(void);
-int ResultMenu_ConfigureLayers(int, int);
-void ResultMenu_InitializeLayer(void);
 void MessageWindow_SetMessageTable(void *);
 void MessageWindow_SetBounds(int, int, int, int);
 void MessageWindow_SetPalette(int);
 void MessageWindow_SetDisplayMode(int);
-void ResultGame_InitializeDisplay(void *);
-void ResultMenu_SetPhase(void *, void *);
-void ResultMenu_UpdateDisplay(void *);
 void *Script_GetTextSourcePc(void);
-void ResultMenu_CreateGraphics(void *);
 void Sound_PlayTrackedSong(int);
-void ResultMenu_OnTaskExit(void *);
 int ResultTutorial_FadeIn(struct ResultMenu *tutorial)
 {
     int fade;
@@ -167,9 +155,7 @@ int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial)
     return 0;
 }
 
-extern int gResultGamePlayerVelocityByLevel[];
 
-extern u8 gResultGameAccelerationDelayByLevel[], gResultGameDecelerationByLevel[];
 
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
 {
@@ -259,7 +245,6 @@ int ResultTutorial_LowerMarker(struct ResultMenu *tutorial)
     return 0;
 }
 
-extern u8 gResultGameTargetSpeedByDifficulty[];
 
 int ResultTutorial_DemonstrateTracking(struct ResultMenu *tutorial)
 {
@@ -398,9 +383,7 @@ void ResultTutorial_Press(struct ResultMenu *tutorial, int pressed)
     }
 }
 
-extern int gResultGamePressStepByLevel[];
 
-extern u8 gResultGameTargetWidthByDifficulty[];
 
 int ResultTutorial_DemonstrateEarlyPress(struct ResultMenu *tutorial)
 {

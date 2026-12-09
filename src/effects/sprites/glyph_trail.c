@@ -11,7 +11,7 @@ void ActorGlyphTrail_SetState(struct ActorGlyphTrail *s, u32 v)
     s->timer = 0;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Truncate(s32 value)
 {

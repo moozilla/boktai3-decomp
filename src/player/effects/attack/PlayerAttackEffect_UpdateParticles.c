@@ -15,7 +15,7 @@ static void (*sPlayerAttackParticleHandlers[])(u8 *) = {
     PlayerAttackEffect_EmitPaletteFiveTrail,  PlayerAttackEffect_EmitPaletteTwoTrail,
     PlayerAttackEffect_EmitPaletteThreeTrail, PlayerAttackEffect_EmitPaletteFourTrail,
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 Divide4096(s32 x)
 {
     if (x >= 0)

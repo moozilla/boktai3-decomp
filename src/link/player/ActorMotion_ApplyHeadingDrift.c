@@ -4,7 +4,7 @@
 /* tentative: drifts an offset along an 8-way heading and sets facing from it */
 
 s32 Math_Atan2(s32, s32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void LinkPlayer_ClampCameraOffsets(struct Player *);
 

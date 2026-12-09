@@ -560,7 +560,7 @@ void PlayerCue_Aim(struct Player *player, s32 facing, u32 parameter)
     player->triggerAnimationCallback = Player_UpdateSixPhaseAction;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline int TruncateQ12(int x)
 {

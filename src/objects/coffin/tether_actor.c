@@ -1777,7 +1777,7 @@ void TetherActor_OnChargeContact(struct ContactCollider *collider, void *other,
     actor->contactCooldown = cooldown;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void TetherActor_UpdateSampledPosition(struct TetherActor *p)
 {

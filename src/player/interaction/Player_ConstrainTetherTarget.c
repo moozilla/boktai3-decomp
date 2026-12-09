@@ -27,7 +27,7 @@ static inline u8 *properties(struct SceneVec *position)
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 u32 Player_TestTetherTarget(void *, void *);
 void TetherActor_SetInteractionTarget(void *, u32);

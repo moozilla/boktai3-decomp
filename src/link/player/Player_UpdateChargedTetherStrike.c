@@ -4,7 +4,7 @@
 
 // confidence=low: holding input charges recoil and release advances the tether attack.
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);

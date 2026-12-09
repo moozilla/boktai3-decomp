@@ -4,7 +4,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "player/player.h"
 #include "engine/math/math_shift.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 void SceneActorControl_StartPositionCurve(struct ChaseActor *, const struct ContactPosition *);
 

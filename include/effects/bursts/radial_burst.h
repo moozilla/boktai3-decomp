@@ -55,6 +55,6 @@ struct RadialBurst {
     struct RadialBurstEmitter emitter;
 };
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 #endif

@@ -69,7 +69,7 @@ void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
     Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 80);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void PositionedEffect_InitRadialAttackColliders(struct VanargandPairAttack *actor)
 {

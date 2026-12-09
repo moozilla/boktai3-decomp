@@ -1,6 +1,6 @@
 #include "monsters/sword/sword_task.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void IvyChild_UpdateAfterBob(struct SwordComponent *);
 void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *component)

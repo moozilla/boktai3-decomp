@@ -6,7 +6,7 @@
 #include "objects/loot_deposits/callback_pool.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 // concession-ok(literal-param): arithmetic shift toward zero, a general helper (Math_ShiftTowardZero as a conditional expression) called with different counts
 static inline s32 ShiftTowardZero(s32 x, u32 bits)
 {

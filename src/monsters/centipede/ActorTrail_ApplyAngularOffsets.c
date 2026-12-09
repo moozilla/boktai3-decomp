@@ -1,7 +1,7 @@
 #include "monsters/chase_actor.h"
 #include "global.h"
 #include "monsters/centipede/centipede_segment_animation.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct TrailOscillator {
     u8 unknown0[0xE9];
     u8 flags;

@@ -4,7 +4,7 @@
 #include "scene/terrain/terrain_sampling.h"
 /* Tests whether the terrain cell just ahead of the player is low enough to step onto (tentative). */
 void Player_UpdateActionFacingSide(struct Player *);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {

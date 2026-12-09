@@ -26,7 +26,7 @@ struct HomingParticle {
     struct BestiaryHomingSprite sprite_at20;
 };
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 void Particle_UpdateHoming(struct HomingEmitter *emitter, struct HomingParticle *p)

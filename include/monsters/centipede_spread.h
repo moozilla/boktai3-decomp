@@ -4,7 +4,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "monsters/centipede/centipede_segment_animation.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 static inline u8 CentipedeSpread_Take(u8 *p)

@@ -1,9 +1,6 @@
 #include "global.h"
+#include "minigames/result_game/result_menu.h"
 #include "minigames/result_game/result_tutorial.h"
-int ResultMenu_IsPhaseStart(void *);
-void ResultMenu_SendCommand(void *, int, int, void *);
-void ResultMenu_SetPhase(void *, void *);
-void Transformation_Charge(void *);
 void ResultGame_Finish(struct ResultMenu *menu)
 {
     if (ResultMenu_IsPhaseStart(menu)) {

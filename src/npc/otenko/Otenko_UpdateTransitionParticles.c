@@ -1,7 +1,7 @@
 #include "npc/otenko/scene_npc_transition.h"
 #include "engine/math/math_shift.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(void *, void *, s32);
 
 static inline void MakeVelocity(struct ContactPosition *out, s32 angle, s32 speed)

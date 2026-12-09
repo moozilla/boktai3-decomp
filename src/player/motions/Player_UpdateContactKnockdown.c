@@ -10,7 +10,7 @@ void Player_SetActionPhase(struct Player *, u8);
 void PlayerCue_EnterStandUpdate(void *);
 void PlayerCue_CompleteAction(void *);
 void Player_UpdateFacingSide(void *);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 scale(s32 v)
 {

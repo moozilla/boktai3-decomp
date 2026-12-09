@@ -1,7 +1,7 @@
 #include "monsters/popbud/popbud_playback.h"
 #include "effects/projectiles/projectile_pool.h"
 #include "engine/math/math_shift.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, u32, u32, u32);

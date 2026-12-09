@@ -1,9 +1,5 @@
 #include "minigames/result_game/result_tutorial.h"
-void ResultGame_SetUpdateCallback(struct ResultMenu *menu, void (*callback)(struct ResultMenu *));
-void ResultGame_TrackTarget(struct ResultMenu *menu);
-int ResultMenu_IsPhaseStart(void *);
-void ResultMenu_SetPhase(void *, void *);
-void ResultGame_Finish(void *);
+#include "minigames/result_game/result_menu.h"
 
 void ResultGame_Update(struct ResultMenu *menu)
 {

@@ -207,8 +207,6 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
     return 0;
 }
 
-extern const s16 gSineTableFrom96[];
-
 s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
                                       struct DamageNumberGroup *group, u32 groupIndex)
 {
@@ -227,7 +225,7 @@ s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
         const u32 *centers;
         const s16 *sine;
         centers = sDamageNumberCenterOffsets;
-        sine = gSineTableFrom96;
+        sine = &gSineTable[96];
         do {
             u32 left = (u16)projected->x - index * 5;
             digit->x = left - centers[count];

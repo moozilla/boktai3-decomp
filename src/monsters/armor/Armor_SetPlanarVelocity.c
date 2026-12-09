@@ -31,7 +31,7 @@ struct T {
     u8 h[0xB32 - 0xB16];
     u16 fl;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Armor_SetPlanarVelocity(struct T *p, s32 ang, s32 m)
 {
     s32 v, w, r1, r2;

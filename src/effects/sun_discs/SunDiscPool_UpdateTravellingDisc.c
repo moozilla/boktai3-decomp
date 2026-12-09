@@ -8,7 +8,7 @@ void Sprite_Remove(void *);
 void Sound_PlaySong(u32);
 
 s32 Math_Atan2(s32, s32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline void SunDisc_PolarOffset(s32 angle, s32 radius, struct ContactPosition *out)
 {

@@ -1,6 +1,6 @@
 #include "objects/moving_platforms/named_object.h"
 #include "player/player.h"
-extern const struct SceneVec gMovingPlatformContactBounds;
+#include "objects/moving_platforms/moving_platform_bounds.h"
 static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
                               const struct SceneVec *a)
 {

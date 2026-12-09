@@ -17,8 +17,8 @@ struct SummonConfig {
     s16 secondaryCollider[3];
     u16 unknown1E;
 };
-extern const u16 gEffectRandomSamples[];
-extern const s16 gSineTable[];
+extern u16 gEffectRandomSamples[];
+extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, void *);

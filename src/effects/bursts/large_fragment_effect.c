@@ -121,7 +121,7 @@ struct LargeFragmentSlot *SceneSlot_Allocate(struct LargeFragmentSlotPool *pool)
     return 0;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
 

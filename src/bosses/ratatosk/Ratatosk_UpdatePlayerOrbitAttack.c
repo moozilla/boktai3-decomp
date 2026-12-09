@@ -4,7 +4,7 @@
 #include "player/player.h"
 #include "engine/ram.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct SceneVec *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
 s32 Mod(s32, s32);

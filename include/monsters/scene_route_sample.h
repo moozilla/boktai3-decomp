@@ -4,7 +4,7 @@
 #include "scene/collision/contact_position.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 SceneRoute_ScaleComponent(s32 component)
 {

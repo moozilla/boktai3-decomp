@@ -148,7 +148,7 @@ void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *d
     SceneActorBehavior_ApplyContactReaction(source, destination, actor);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Div(s32, s32);
 

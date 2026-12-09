@@ -1,6 +1,6 @@
 #include "global.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 struct ArmorBody {
     u8 pad0[0x5AC];
