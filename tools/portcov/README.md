@@ -346,5 +346,26 @@ portcov-v3 sample at every input poll, the reviewed outcome, stage-witness serie
 and the staged task's samples. `shown`: some variant changed a sample. `stall`: the
 run stopped completing with no earlier change (the function matters for progress;
 its effect is not sampled). `not-shown`: nothing changed. `not-entered`: the stub
-never ran. Targeted `*V1` conformance observers are not rerun; a recipe whose only
-reviewed outcome is one of them is judged on its projection alone.
+never ran. For a recipe with a targeted `*V1` observer, a pair the projection
+calls `not-shown` is run again through the observer (`conformance/X.mjs` under
+`node --import stub_preload.mjs`, ROM side cached): an observer failure makes it
+`shown`, a fault or timeout a `stall`. `run --pairs FILE` measures listed pairs again.
+
+## Judgments and what they withhold
+
+`tests/outcome_audit_c.json` holds one verdict per recipe stem, recorded in the
+register (`judged.py --record`, `--check`). Testbench scenarios have no recipe
+file; their verdicts are keyed by ledger ID (`staged/KEY`) and carry no blob.
+
+| Verdict | Credit |
+|---|---|
+| `pass` | Every function the recipe agrees on, except those in its `notShown` list |
+| `weak` | The same, less its `notShown` list; a weak verdict that names no function withholds all of the recipe's credit, so only functions another recipe credits keep it |
+| `fail` | None (and the same content under any name fails) |
+| `pending` | None until a reviewer reads it (a new recipe awaiting its first judgment) |
+
+Since 2026-12-09 `notShown` lists are set from the stub test (docs/DECISIONS.md
+rows 11-13): the measured not-shown functions are withheld, and a reviewer's
+reading-only withholding is not. Pairs shown only by a stall or a desync stay
+credited; they are listed in `notes/stubtest/shown_by_stall.tsv`, and
+`coverage/SUMMARY.md` counts the functions whose credit rests only on them.

@@ -18,6 +18,12 @@ from that file, would earn full credit again. The register closes both:
 What stays open: a recipe that is renamed AND edited (beyond the timing fields) is a new
 recipe with no judgment. Only a reviewer reading it catches that.
 
+Verdicts: `pass` (credit, less any `notShown` names), `weak` (credit less its `notShown`
+names; a weak verdict that names none withholds all of the recipe's credit), `fail` (no
+credit), `pending` (a recipe waiting for its first reading: no credit until it is judged).
+Testbench scenarios have no recipe file: a verdict for one is keyed by its ledger ID
+(`staged/KEY`) and has no blob, so it holds for the scenario as the testbench defines it.
+
 Usage:
   python3 tools/portcov/judged.py --check
   python3 tools/portcov/judged.py --record         # after a reviewer edits outcome_audit_c.json
@@ -37,6 +43,9 @@ READING = TOOL / 'tests' / 'outcome_audit_c.json'
 REGISTER = TOOL / 'tests' / 'outcome_judged.json'
 # Fields a re-recording rewrites without changing what the recipe plays or claims.
 TIMING_FIELDS = ('solarIrqs', 'vblanks')
+VERDICTS = ('pass', 'weak', 'fail', 'pending')
+# Verdicts that may carry a `notShown` list.
+LISTED = ('pass', 'weak')
 
 
 def blob_id(data):
@@ -60,7 +69,7 @@ def verdicts_of(reading):
 
 
 def not_shown(value):
-    """The function names a `pass` verdict withholds credit from (its `notShown` list).
+    """The function names a `pass` or `weak` verdict withholds credit from (its `notShown` list).
 
     A verdict is [verdict, reason] or [verdict, reason, {"notShown": [names]}]: the
     recipe earns credit for every function it runs except those names.
@@ -158,8 +167,10 @@ def register_errors(reading, register, stems, known=None):
             errors.append(f'judgment `{stem}` names a recipe that no longer exists; retire it (judged.py --retire)')
     for stem, value in sorted(verdicts.items()):
         names = not_shown(value)
-        if names and value[0] != 'pass':
-            errors.append(f'judgment `{stem}` has a notShown list but is `{value[0]}`; only a pass may')
+        if value[0] not in VERDICTS:
+            errors.append(f'judgment `{stem}` has unknown verdict `{value[0]}` (one of {", ".join(VERDICTS)})')
+        if names and value[0] not in LISTED:
+            errors.append(f'judgment `{stem}` has a notShown list but is `{value[0]}`; only a pass or weak may')
         if known is not None and (unknown := [name for name in names if name not in known]):
             errors.append(f'notShown list of `{stem}` names unknown functions: {", ".join(unknown)}')
     for stem in sorted(set(verdicts) - set(judged)):
@@ -197,8 +208,15 @@ def load():
     return json.loads(REGISTER.read_text())
 
 
+def scenario_ids():
+    """The ledger IDs of the testbench scenarios (`staged/KEY`, `actor/...`), which a verdict may name."""
+    listed = subprocess.run(['node', str(TOOL / 'run.mjs'), 'list'], capture_output=True, text=True, check=True)
+    return {case['id'] for case in json.loads(listed.stdout)}
+
+
 def recipe_stems():
-    return {path.stem for path in ARCHIVE.glob('*.json')}
+    """The names a judgment may hold: recipe file stems and testbench scenario IDs."""
+    return {path.stem for path in ARCHIVE.glob('*.json')} | scenario_ids()
 
 
 def main(argv=None):

@@ -731,6 +731,8 @@ def uncredited(data):
         return f'control: {controls["reason"]}'
     if reading := data.get('reading'):
         return f'outcome read as not about the credited play: {reading}'
+    if data.get('weak'):
+        return 'weak outcome naming no function (withholds the credit only it gives)'
     if data.get('review'):
         return 'needs re-review (judged recipe changed since)'
     return None
@@ -738,6 +740,8 @@ def uncredited(data):
 
 AUDIT = TOOL / 'tests' / 'outcome_audit.mjs'
 READING = TOOL / 'tests' / 'outcome_audit_c.json'
+# Pairs the stub test (stubtest.py) showed only by a stall or a desync: credited, flagged.
+STALL_FLAGS = Path('notes/stubtest/shown_by_stall.tsv')
 
 
 # Fields a re-recording rewrites without changing what the recipe plays or claims:
@@ -766,14 +770,18 @@ def judgment_state(verdict, audited, blob, judged_text, current_text):
 
     Every judgment names the recipe as the reviewer read it (`_blobs`) and holds only
     for that blob, or for a change in recorded timing alone (TIMING_FIELDS). A `fail`
-    then removes credit and a `pass` or `weak` leaves it (None). Any other change makes
+    then removes credit and a `pass` or `weak` leaves it (None; what they withhold is
+    `withheld_by`'s business). Any other change makes
     the recipe need re-review: it earns no credit until a reviewer records a judgment
     for the new blob. A `fail` without a blob fails whatever the recipe holds; a `pass`
     or `weak` without one cannot be tied to what was read and needs re-review.
+    A `pending` recipe waits for its first reading and earns nothing until then.
     A recipe nobody judged (verdict None) keeps the ordinary rule: None.
     """
     if not verdict:
         return None
+    if verdict[0] == 'pending':
+        return 'needs re-review', f'awaiting its first judgment: {verdict[1]}'
     failed = verdict[0] == 'fail'
     held = ('fail', verdict[1]) if failed else None
     if audited is None:
@@ -818,16 +826,50 @@ def judgment(recipe, verdicts=None, register=None):
 
 
 def not_shown(recipe, verdicts=None):
-    """The functions a standing `pass` judgment withholds from this recipe's credit.
+    """The functions a standing `pass` or `weak` judgment withholds from this recipe's credit.
 
-    Empty unless the reviewer's `pass` still applies to the recipe as it is (judgment
+    Empty unless the reviewer's judgment still applies to the recipe as it is (judgment
     returns None); a changed recipe needs re-review and earns nothing anyway.
     """
     verdicts = read_json(READING) if verdicts is None else verdicts
     verdict = verdicts.get(Path(recipe.get('recipe', '')).stem)
-    if not verdict or verdict[0] != 'pass' or judgment(recipe, verdicts) is not None:
+    if not verdict or verdict[0] not in judged.LISTED or judgment(recipe, verdicts) is not None:
         return []
     return judged.not_shown(verdict)
+
+
+def scenario_judgment(recipe, verdicts=None):
+    """A testbench scenario's verdict, keyed by its ledger ID (`staged/KEY`): no recipe file,
+    so no blob; it holds for the scenario as the testbench defines it."""
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    return verdicts.get(recipe['id'])
+
+
+def apply_judgment(recipe, data, verdicts=None, register=None):
+    """The measurement with the recipe's standing judgment applied.
+
+    `fail` -> `reading` (no credit); needing re-review or `pending` -> `review` (no
+    credit); `pass` or `weak` with a `notShown` list -> `notShown` (those functions earn
+    nothing from this recipe); `weak` naming none -> `weak` (the recipe earns nothing, so
+    no function keeps credit that only it gave). Movie recipes are looked up by file stem
+    (with the blob checks of `judgment`), testbench scenarios by ledger ID.
+    """
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    if 'recipe' in recipe:
+        state = judgment(recipe, verdicts, register)
+        verdict = verdicts.get(Path(recipe['recipe']).stem) if state is None else None
+    else:
+        verdict = scenario_judgment(recipe, verdicts)
+        state = judgment_state(verdict, None, None, None, None) if verdict and verdict[0] in ('fail', 'pending') else None
+    if state:
+        return {**data, ('reading' if state[0] == 'fail' else 'review'): state[1]}
+    if not verdict or verdict[0] not in judged.LISTED:
+        return data
+    if names := judged.not_shown(verdict):
+        return {**data, 'notShown': names}
+    if verdict[0] == 'weak':
+        return {**data, 'weak': verdict[1]}
+    return data
 
 
 def orphaned_judgments(stems, verdicts=None):
@@ -1144,6 +1186,29 @@ def review_block(functions, measurements, agreed, trace_entries, orphans=None):
     return lines + ['']
 
 
+def stall_flags(path=None):
+    """{recipe ID: {function names}} the stub test showed only by a stall or a desync
+    (moved timing or another scene): credited but flagged (docs/DECISIONS.md row 11)."""
+    path = STALL_FLAGS if path is None else path
+    flags = defaultdict(set)
+    if path.exists():
+        with path.open(newline='') as stream:
+            for row in csv.DictReader(stream, delimiter='\t'):
+                flags[row['recipe']].add(row['function'])
+    return dict(flags)
+
+
+def stall_credited(functions, measurements, agreed, trace_entries, flags):
+    """The credited addresses that lose credit if every flagged pair is withheld:
+    those shown only by a stall or a desync."""
+    if not flags:
+        return set()
+    strict = {name: ({**data, 'notShown': sorted(set(data.get('notShown', ())) | flags[name])}
+                     if name in flags else data) for name, data in measurements.items()}
+    _, would, *_ = calculate(functions, strict, None, trace_entries)
+    return set(agreed) - set(would)
+
+
 def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_enabled,
                   trace_entries, replacements, evidence=None, previous=None, orphans=None):
     stream = io.StringIO(newline='')
@@ -1188,6 +1253,10 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
              'preferring ordinary play.', '']
     if evidence is not None:
         lines += evidence_table(progress, entered, evidence, previous)
+    flagged = stall_credited(functions, measurements, agreed, trace_entries, stall_flags())
+    lines += [f'**Shown only by stall or desync:** {len(flagged & progress):,} credited functions of the C progress '
+              f'inventory are credited only through a pair the stub test showed by a stall or a desync '
+              f'({STALL_FLAGS}; docs/DECISIONS.md row 11: counted, flagged).', '']
     lines += ['| Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |',
               '|---|---:|---:|---:|---:|']
     for (label, old_total, old_port, old_agreed), addresses in zip(BASELINE, (symbols, progress)):
@@ -1316,8 +1385,9 @@ def main():
     all_recipes = list(recipes(bank))
     # A judgment that disappears, changes or names a missing recipe without being
     # recorded in the register stops the rebuild (tools/portcov/judged.py).
-    if errors := judged.register_errors(read_json(READING), read_json(judged.REGISTER),
-                                        {Path(r['recipe']).stem for r, _ in all_recipes if 'recipe' in r},
+    verdicts, register = read_json(READING), read_json(judged.REGISTER)
+    if errors := judged.register_errors(verdicts, register,
+                                        {Path(r['recipe']).stem if 'recipe' in r else r['id'] for r, _ in all_recipes},
                                         {f.name for f in funcs.values()}):
         parser.error('judgment register mismatch:\n  ' + '\n  '.join(errors))
     if args.only:
@@ -1432,14 +1502,7 @@ def main():
                 if data is None:
                     continue
                 for recipe in group:
-                    state = judgment(recipe) if 'recipe' in recipe else None
-                    if state:
-                        field = 'reading' if state[0] == 'fail' else 'review'
-                        measurements[recipe['id']] = {**data, field: state[1]}
-                    elif names := (not_shown(recipe) if 'recipe' in recipe else []):
-                        measurements[recipe['id']] = {**data, 'notShown': names}
-                    else:
-                        measurements[recipe['id']] = data
+                    measurements[recipe['id']] = apply_judgment(recipe, data, verdicts, register)
                 cached += len(group) if seen else len(group) - 1
                 if not seen:
                     ids = ', '.join(recipe['id'] for recipe in group)

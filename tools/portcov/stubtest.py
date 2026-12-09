@@ -292,6 +292,50 @@ def returns_value(function):
 _returns = None
 
 
+def observer_of(recipe_id):
+    """The recipe's targeted `*V1` conformance observer name, or None."""
+    sys.path.insert(0, str(TOOL))
+    import rebuild
+    field = rebuild.conformance_observer((recipe_table()[recipe_id].get('movie')) or {})
+    return rebuild.CONFORMANCE[field] if field else None
+
+
+def observe(recipe_id, stub=None, timeout=None):
+    """Run the recipe's `*V1` observer (tools/portcov/conformance/) on the stub build, stub
+    armed through stub_preload.mjs. 'pass', 'failed: REASON' or 'timeout'. The ROM side is
+    cached (romcache.mjs); the unstubbed result is kept per stub build."""
+    name = observer_of(recipe_id)
+    recipe = recipe_table()[recipe_id]
+    tag = 'base' if stub is None else f'{stub[0]:08X}-{stub[1]}'
+    out = WORK / 'runs' / recipe_id / f'conformance-{tag}'
+    out.mkdir(parents=True, exist_ok=True)
+    memo = out / 'result.json'
+    if stub is None and memo.exists():
+        cached = json.loads(memo.read_text())
+        if cached.get('wasm') == stub_digest():
+            return cached['result']
+    env = dict(os.environ)
+    env.pop('PORT_STUB', None)
+    if stub is not None:
+        env['PORT_STUB'] = f'{stub[0]:08X}:{stub[1]}'
+    log = out / 'run.log'
+    try:
+        done = subprocess.run(['nice', '-n', '19', 'node', '--import', str(TOOL / 'stub_preload.mjs'),
+                               str(TOOL / 'conformance' / f'{name}.mjs'), recipe['recipe'], str(out), str(STUB_WASM)],
+                              cwd=ROOT, env=env, timeout=timeout, stdout=log.open('w'), stderr=subprocess.STDOUT)
+        if done.returncode == 0:
+            result = 'pass'
+        else:
+            lines = log.read_text(errors='replace').splitlines()
+            reason = next((l.strip() for l in lines if 'AssertionError' in l or 'Error:' in l), 'failed')
+            result = f'failed: {reason[:160]}'
+    except subprocess.TimeoutExpired:
+        result = 'timeout'
+    if stub is None:
+        memo.write_text(json.dumps({'wasm': stub_digest(), 'result': result}) + '\n')
+    return result
+
+
 def test_pair(recipe_id, function, timeout_factor=1.5):
     base = replay(recipe_id)
     if not base.get('complete'):
@@ -305,6 +349,25 @@ def test_pair(recipe_id, function, timeout_factor=1.5):
     if zero['verdict'] not in ('shown',) and returns_value(function):
         variants['first_arg'] = compare(base, replay(recipe_id, (address, 2), timeout))
     verdict = combine([v['verdict'] for v in variants.values()])
+    if verdict == 'not-shown' and observer_of(recipe_id):
+        # The targeted observer is part of what the ledger compares: run it stubbed as well.
+        observer = observer_of(recipe_id)
+        baseline = observe(recipe_id)
+        if baseline != 'pass':
+            return {'recipe': recipe_id, 'function': function, 'verdict': 'error', 'changed': [],
+                    'reason': f'conformance baseline {observer}: {baseline}'}
+        budget = max(600, timeout * 4)
+        for label, mode in (('zero', 1), ('first_arg', 2)):
+            if label not in variants:
+                continue
+            result = observe(recipe_id, (address, mode), budget)
+            if result.startswith('failed') and not re.search(r'ended early|Port fault', result):
+                variants[label] = {**variants[label], 'verdict': 'shown', 'kind': 'state',
+                                   'changed': [f'conformance:{observer} {result[len("failed: "):]}'[:150]]}
+                break
+            if result == 'timeout' or result.startswith('failed'):
+                variants[label] = {**variants[label], 'verdict': 'stall', 'fault': f'conformance {observer}: {result}'}
+        verdict = combine([v['verdict'] for v in variants.values()])
     shown = [v for v in variants.values() if v['verdict'] == 'shown']
     changed = shown[0]['changed'] if shown else []
     # A variant whose change is the sample itself outranks one that moved the run's timing or scene.
@@ -433,6 +496,8 @@ def main():
     many.add_argument('--fresh', action='store_true', help='measure pairs already in results.tsv again')
     many.add_argument('--retry-timeouts', type=float, metavar='FACTOR',
                       help='measure the pairs that timed out again, allowing FACTOR times the baseline\'s time')
+    many.add_argument('--pairs', type=Path, metavar='TSV',
+                      help='measure exactly these (recipe, function) rows again (tab-separated, no header)')
     sub.add_parser('pairs')
     report = sub.add_parser('summary', help='write the disagreement report from results.tsv')
     report.add_argument('--out', type=Path, default=ROOT / 'notes/stubtest_2026-12-09.md')
@@ -460,6 +525,11 @@ def main():
     todo = [p for p in pairs if (p[0], p[1]) not in rows]
     if args.retry_timeouts:
         todo = [p for p in pairs if rows.get((p[0], p[1]), {}).get('changed', '').startswith('stop: timeout')]
+    if args.pairs:
+        wanted = [tuple(line.split('\t')[:2]) for line in args.pairs.read_text().splitlines() if line.strip()]
+        calls = {(p[0], p[1]): p for p in pairs}
+        todo = [calls.get(key) or (*key, rows.get(key, {}).get('reviewer', ''), rows.get(key, {}).get('source', 'rerun'))
+                for key in wanted]
     if args.only:
         todo = [p for p in todo if re.search(args.only, p[0])]
     if args.withheld_only:
