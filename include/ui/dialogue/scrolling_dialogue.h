@@ -21,7 +21,6 @@ struct ScrollingDialogue {
     const u8 *script;
 };
 
-extern const u8 gScrollingDialogueEmptyScript[];
 void BackgroundMap_ClearTextRect(int, int, int, int);
 void TextState_Init(void *, int, int, int, int);
 const u8 *TextState_GetActiveStream(void *);

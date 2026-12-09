@@ -7,7 +7,7 @@
 /* confidence=low: Initialize the Count actor from script options and create its visual and contact objects. */
 
 extern void *gGameState;
-extern const u8 Count_BodyPositionOffset[];
+static const u8 sCountBodyPositionOffset[] = {0x0, 0x0, 0xC0, 0x2, 0x0, 0x0, 0x0, 0x0};
 void *ScriptProc_Start(u32, u32);
 void ResourceHeader_Relocate(void *, void *);
 u32 Script_SeekToKeyword(u32);
@@ -288,7 +288,7 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
     }
 
     SceneActors_Initialize(base, id, actorType, &pos, facing);
-    SceneBody_SetPositionOffset(base->sprite, Count_BodyPositionOffset);
+    SceneBody_SetPositionOffset(base->sprite, sCountBodyPositionOffset);
     AnimSprite_InitLinked(s->base.animation, &s->base.resource, 0, 0, 2, 0, 60, &pos);
 
     SceneActors_StartUnmirroredAnimation(base, s->base.animation, &s->base.resource, 5, 1, 0);

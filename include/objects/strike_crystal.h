@@ -38,8 +38,6 @@ struct StrikeCrystal {
     struct SceneCollider collider;
 };
 
-extern u16 StrikeCrystal_PhaseDurations[];
-
 void StrikeCrystal_ReceiveHit(struct ContactCollider *, struct ContactCollider *, struct StrikeCrystal *);
 s32 StrikeCrystal_Update(struct StrikeCrystal *);
 u32 StrikeCrystal_Destroy(struct StrikeCrystal *);

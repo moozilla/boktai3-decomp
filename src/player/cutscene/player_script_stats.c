@@ -1,5 +1,6 @@
 #include "player/cutscene/player_script.h"
 #include "system/game_state/game_state.h"
+static const u16 sPlayerScriptSlotValues[] = {0x708, 0x708, 0x384, 0x0};
 
 s32 Script_GetActorIndex(void)
 {
@@ -159,8 +160,8 @@ void ScriptActor_ApplyItemFromScript(void)
     if (player != NULL && Script_SeekToKeyword('E')) {
         s32 itemId = Script_GetValue();
         if (gItemActionDefinitions[itemId].actionKind == SCRIPT_ITEM_ACTION_STATUS) {
-            s32 timer =
-                Script_SeekToKeyword('t') ? Script_GetValue() : gItemActionDefinitions[itemId].valueB * 60;
+            s32 timer = Script_SeekToKeyword('t') ? Script_GetValue()
+                                                  : gItemActionDefinitions[itemId].valueB * 60;
             player->sceneMode = gItemActionDefinitions[itemId].valueA;
             player->active = timer;
             player->unk536 = itemId;
@@ -258,7 +259,7 @@ void Player_SetSlotValueFromScript(void)
         if (Script_SeekToKeyword('t'))
             value = Script_GetValue();
         else
-            value = gPlayerScriptSlotValues[slot];
+            value = sPlayerScriptSlotValues[slot];
         if (gPlayers[0])
             Player_StartStatusTimer(gPlayers[0], slot, value);
         else

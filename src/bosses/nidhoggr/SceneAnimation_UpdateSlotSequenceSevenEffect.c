@@ -1,6 +1,6 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "objects/scene_object_slot.h"
-extern const struct Pair SceneAnimation_SequenceSevenEffectOffset;
+static const struct Pair sEffectOffset = {0x01000140, 0xFFC0};
 void Nidhoggr_CreateSeekingAttackEffect(void *, void *, void *, void *);
 
 void SceneAnimation_UpdateSlotSequenceSevenEffect(struct Nidhoggr *boss, int i)
@@ -17,7 +17,7 @@ void SceneAnimation_UpdateSlotSequenceSevenEffect(struct Nidhoggr *boss, int i)
                 struct Pair v;
 
                 boss->rowInitFlag[i] = 2;
-                v = SceneAnimation_SequenceSevenEffectOffset;
+                v = sEffectOffset;
                 Nidhoggr_CreateSeekingAttackEffect(&boss->effectPool, &boss->rows[i].position, &v,
                                                    boss);
             }

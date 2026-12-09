@@ -242,21 +242,21 @@ def globals_of(text):
 
 def split_c_rodata(data):
     """Cut gen/data.s at its `@ c_rodata START END UNIT` blocks (symbols/c_rodata.csv).
-    Returns ([(unit, its ROM start, asm before that unit's block)], the rest after the
-    last block); the blocks themselves are dropped: the unit's own .rodata replaces them."""
-    pieces, cur, unit = [], [], None
+    Returns ([(unit, its ROM start, ROM start of the asm before it, that asm)], the
+    rest after the last block, and that rest's ROM start); the blocks themselves are dropped: the unit's own .rodata replaces them."""
+    pieces, cur, unit, end = [], [], None, DATA_START
     for ln in data.split("\n"):
         m = re.match(r"@ c_rodata ([0-9A-F]{8}) ([0-9A-F]{8}) (\S+)$", ln)
         if m:
-            pieces.append((m.group(3), int(m.group(1), 16), "\n".join(cur)))
-            cur, unit = [], m.group(3)
+            pieces.append((m.group(3), int(m.group(1), 16), end, "\n".join(cur)))
+            cur, unit, end = [], m.group(3), int(m.group(2), 16)
             continue
         if ln == "@ c_rodata end":
             unit = None
             continue
         if unit is None:
             cur.append(ln)
-    return pieces, "\n".join(cur)
+    return pieces, "\n".join(cur), end
 
 
 def align_of(addr):
@@ -289,7 +289,7 @@ def main():
     # data region: all labels global so code can reference them
     data_g = os.path.join(ROOT, "build", "asm", "data_g.s")
     data = open(os.path.join(ROOT, "gen", "data.s")).read()
-    pieces, data = split_c_rodata(data)
+    pieces, data, data_start = split_c_rodata(data)
     hdr = '\t.include "asm/macros.inc"\n\t.syntax unified\n\t.text\n'
     # The shift test's gap opens the data region, before the first .rodata.
     shift_s = "build/asm/rodata_shift.s"
@@ -300,7 +300,7 @@ def main():
     build_asm(shift_s, shift_o, defsym=f"SHIFT={a.shift}" if a.shift else None)
     rodata = [(shift_o, 1)]  # (object, alignment of its ROM address) in ROM order
     owners = set()
-    for k, (unit, start, text) in enumerate(pieces):
+    for k, (unit, start, text_start, text) in enumerate(pieces):
         obj = os.path.join("build", unit[:-2] + ".o")
         if obj not in objs:
             sys.exit(f"symbols/c_rodata.csv: {unit} is not a unit of this build")
@@ -313,7 +313,7 @@ def main():
             if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
                 open(os.path.join(ROOT, src), "w").write(body)
             build_asm(src, src[:-2] + ".o")
-            rodata.append((src[:-2] + ".o", 1))
+            rodata.append((src[:-2] + ".o", align_of(text_start)))
         if obj not in owners:
             owners.add(obj)
             rodata.append((obj, align_of(start)))
@@ -343,7 +343,7 @@ def main():
     # it are the previous unit's tail padding).
     text = ("*(EXCLUDE_FILE(*data_g.o) .text) " +
             " ".join((f". = ALIGN({n}); " if n > 1 else "") + f"{o}(.rodata)" for o, n in rodata) +
-            f" {dobj}(.text)")
+            f" . = ALIGN({align_of(data_start)}); {dobj}(.text)")
     ld = ["INPUT(", *objs, ")", "SECTIONS {", "  . = 0x08000000;",
           f"  .text : {{ {text} }}", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
     ld += [f"{name} = 0x{addr};" for name, addr in sorted(syms)]

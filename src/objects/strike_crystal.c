@@ -1,5 +1,6 @@
 #include "objects/strike_crystal.h"
 #include "engine/word_flags.h"
+static const u16 sStrikeCrystalPhaseDurations[] = {0x6F, 0x3, 0x3, 0x3};
 
 void StrikeCrystal_ReceiveHit(struct ContactCollider *attack, struct ContactCollider *unused,
                               struct StrikeCrystal *object)
@@ -54,7 +55,7 @@ s32 StrikeCrystal_Update(struct StrikeCrystal *object)
             if (!object->flash)
                 AnimData_SelectPaletteBank(&object->resource, 486);
         }
-        if (++object->timer >= StrikeCrystal_PhaseDurations[object->phase]) {
+        if (++object->timer >= sStrikeCrystalPhaseDurations[object->phase]) {
             object->timer = 0;
             object->phase++;
             if (object->phase > 3)

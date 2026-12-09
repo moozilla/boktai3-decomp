@@ -89,10 +89,10 @@ static inline u8 reset(u8 *p)
     return 0;
 }
 #define activate(p) reset((u8 *)(p))
-extern const struct Vec Armor_PartDescentVector;
+static const struct Vec sPartDescentVector = {10, 0x70, 10};
 static inline void setVector(struct Geometry *g)
 {
-    g->vec = Armor_PartDescentVector;
+    g->vec = sPartDescentVector;
 }
 void ScaledShadow_Initialize(u8 *, u8 *, u32, u32, u32, u32, u32, u32, u32, u32, u32);
 void Armor_UpdatePartDescent(struct Obj *);
@@ -108,7 +108,7 @@ void Armor_InitPartDescent(struct Obj *p)
         p->flags4E &= ~4;
         p->geometry.param = 16;
         p->param52 = 16;
-        p->vec64 = Armor_PartDescentVector;
+        p->vec64 = sPartDescentVector;
         setVector(&p->geometry);
         ScaledShadow_Initialize((u8 *)p + 0x160, (u8 *)&p->x, 32, 32, 32, 32, 0, 0, 0, 0, 0);
         p->callback = Armor_UpdatePartDescent;
