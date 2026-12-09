@@ -19,7 +19,80 @@ void Player_AddControlFlags(struct Player *, u16);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-extern void *const gPlayerLinkMovementHandlers[];
+void Player_BeginVariantAction(struct Player *);
+void Player_UpdateMovement(struct Player *);
+void Player_UpdateStatBAction(struct Player *);
+void Player_InvokeStoredCallback(struct Player *);
+void Player_UpdateObjectPush(struct Player *);
+void Player_UpdateObjectPushRecovery(struct Player *);
+void Player_UpdateTetherMovement(struct Player *);
+void Player_UpdateFlaggedResourceRecovery(struct Player *);
+void Player_UpdateHeldInteraction(struct Player *);
+void Player_UpdateHeldEnergyBurst(struct Player *);
+void Player_UpdateFormChangeCue(struct Player *);
+void Player_UpdateAlternateFormCue(struct Player *);
+void Player_UpdateGrabMotion(struct Player *);
+void Player_UpdateSpiralRelease(struct Player *);
+void Player_UpdateSpiralAfterglow(struct Player *);
+void Player_UpdateChargedBurst(struct Player *);
+void Player_UpdateStatARestoreAction(struct Player *);
+void Player_UpdateStatBEffectAction(struct Player *);
+void PileTrap_UpdatePlacementAction(struct Player *);
+void PileTrap_UpdateSolarPileRecovery(struct Player *);
+void Player_UpdateChargeMotion(struct Player *);
+void Player_ResetIdleMotion(struct Player *);
+void Player_UpdateMovementFacing(struct Player *);
+void Player_UpdateFallPose(struct Player *);
+void Player_UpdateInterpolatedMotion(struct Player *);
+void Player_UpdateScaleTransition(struct Player *);
+void PlayerCue_UpdateCameraDeparture(struct Player *);
+void Player_UpdateCountdownAnimation(struct Player *);
+void Player_UpdateTerrainRecoil(struct Player *);
+void Player_UpdateContactKnockdown(struct Player *);
+void Player_UpdateDefeatSlide(struct Player *);
+void Player_UpdateDefeatRecoil(struct Player *);
+void Player_UpdateTargetMotion(struct Player *);
+static void (*sPlayerLinkMovementHandlers[])(struct Player *) = {
+    Player_BeginVariantAction,
+    Player_UpdateMovement,
+    Player_UpdateStatBAction,
+    Player_InvokeStoredCallback,
+    Player_UpdateObjectPush,
+    Player_UpdateObjectPushRecovery,
+    Player_UpdateTetherMovement,
+    Player_UpdateFlaggedResourceRecovery,
+    Player_UpdateHeldInteraction,
+    Player_UpdateHeldEnergyBurst,
+    Player_UpdateFormChangeCue,
+    Player_UpdateAlternateFormCue,
+    Player_UpdateGrabMotion,
+    Player_UpdateSpiralRelease,
+    Player_UpdateSpiralAfterglow,
+    NULL,
+    Player_UpdateChargedBurst,
+    Player_UpdateStatARestoreAction,
+    Player_UpdateStatBEffectAction,
+    PileTrap_UpdatePlacementAction,
+    PileTrap_UpdateSolarPileRecovery,
+    Player_UpdateChargeMotion,
+    Player_ResetIdleMotion,
+    Player_UpdateMovementFacing,
+    Player_UpdateFallPose,
+    Player_UpdateInterpolatedMotion,
+    Player_UpdateScaleTransition,
+    PlayerCue_UpdateCameraDeparture,
+    Player_UpdateCountdownAnimation,
+    Player_UpdateTerrainRecoil,
+    Player_UpdateContactKnockdown,
+    Player_UpdateDefeatSlide,
+    Player_UpdateDefeatRecoil,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateTargetMotion,
+};
 extern const s16 gSineTable[];
 union ProbePosition {
     struct SceneVec point;
@@ -87,7 +160,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             Player_UpdateCameraInput(p, p->tetherMode);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gPlayerLinkMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerLinkMovementHandlers[p->tetherMode]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             else
@@ -134,7 +207,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             }
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, gPlayerLinkMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerLinkMovementHandlers[p->tetherMode]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:

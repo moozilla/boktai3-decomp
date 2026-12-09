@@ -190,7 +190,11 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     return entry;
 }
 
-extern void *gSceneStatusIndicatorHandlers[];
+static void *sSceneStatusIndicatorHandlers[] = {
+    ScriptedParticle_RunIdleHook,
+    SceneStatusIndicator_UpdateBlink,
+    EffectPool_ReleaseSlot,
+};
 
 s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manager)
 {
@@ -201,7 +205,7 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manag
         return 0;
     for (i = 0; i < 12; i++) {
         if (SceneStatusIndicator_TestMask(&manager->allocated, i))
-            sub_08249240(manager, &entries[i], gSceneStatusIndicatorHandlers[entries[i].active]);
+            sub_08249240(manager, &entries[i], sSceneStatusIndicatorHandlers[entries[i].active]);
     }
     return 0;
 }
@@ -398,13 +402,17 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     return 0;
 }
 
-extern void *gEffectPoolUpdateCallbacks[];
+static void *sEffectPoolUpdateCallbacks[] = {
+    BlinkingEffect_RunIdleHook,
+    BouncingParticle_Update,
+    BurstSpark_ReleaseSlot,
+};
 
 s32 sub_08249240(void *, void *, void *);
 
 s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
 {
-    void **callbacks = gEffectPoolUpdateCallbacks;
+    void **callbacks = sEffectPoolUpdateCallbacks;
     struct BurstSpark *effect = pool->entries;
     u8 *state = &effect->state;
     s32 i;

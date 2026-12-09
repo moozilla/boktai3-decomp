@@ -1,6 +1,6 @@
 #include "global.h"
 
-#define Callback_Invoke           Callback_InvokeActor
+#define Callback_Invoke Callback_InvokeActor
 
 struct SceneEffectPosition {
     u32 words[2];
@@ -17,7 +17,12 @@ struct SceneEffectPool {
     u8 tick;
     u8 count;
 };
-extern void *gSceneEffectPoolCallbacks[];
+struct Obj;
+void Armor_UpdatePart(struct Obj *);
+static void (*sSceneEffectPoolCallbacks[])(struct Obj *) = {
+    NULL,
+    Armor_UpdatePart,
+};
 s32 Callback_Invoke(void *, void *);
 
 void SceneEffectPool_Update(struct SceneEffectPool *pool, struct SceneEffectPosition *position)
@@ -26,7 +31,7 @@ void SceneEffectPool_Update(struct SceneEffectPool *pool, struct SceneEffectPosi
     if (position)
         pool->position = *position;
     for (i = 0; i < pool->count; i++) {
-        void *callback = gSceneEffectPoolCallbacks[pool->entries[i].callbackIndex];
+        void *callback = sSceneEffectPoolCallbacks[pool->entries[i].callbackIndex];
         if (callback)
             Callback_Invoke(&pool->entries[i], callback);
     }

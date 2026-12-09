@@ -1,6 +1,7 @@
 #include "global.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "bosses/sabata/sabata_actor_state.h"
 // confidence=low: phase-dependent combat selection inferred from state and distance tests
 struct DecisionBytes {
     u8 transition, previousChoice, mode, index;
@@ -43,7 +44,38 @@ void AnimatedHazardManager_RetractAll(void);
 s32 Sabata_CanStartAttack(void *);
 void SceneSteeringActor_RequestRemovalAll(void);
 u8 Callback_InvokeActor(void *, void *);
-extern void *gSabataCombatActions[];
+void SabataState_UpdateDepletedState(struct SabataActorStateOwner *);
+void Sabata_WaitForPendingAttackEvent(struct SabataActorState *);
+void Sabata_UpdateAttackThreshold(struct SabataActorState *);
+void SabataState_UpdateRandomAnimation(struct SabataActorStateOwner *);
+void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *);
+void Sabata_UpdateTimedAttackChoice(struct SabataActorState *);
+void Sabata_WaitBeforeRestart(struct SabataActorState *);
+void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *);
+void Sabata_FollowHazardPath(struct SabataActorState *);
+void Sabata_WaitForAttackActivity(struct SabataActorState *);
+void SceneActorState_UpdateAnimationRequest(struct SabataActorState *);
+void SabataState_BeginReverseAnimation(struct SabataActorStateOwner *);
+void SabataState_UpdateTrigger(struct SabataActorState *);
+void SabataState_UpdateConditionalTrigger(struct SabataActorState *);
+void SabataState_UpdateRestartableAnimation(struct SabataActorStateOwner *);
+static void *sSabataCombatActions[] = {
+    SabataState_UpdateDepletedState,
+    Sabata_WaitForPendingAttackEvent,
+    Sabata_UpdateAttackThreshold,
+    SabataState_UpdateRandomAnimation,
+    SabataState_UpdateSelectedAnimation,
+    Sabata_UpdateTimedAttackChoice,
+    Sabata_WaitBeforeRestart,
+    Sabata_UpdateTurningAttackChoice,
+    Sabata_FollowHazardPath,
+    Sabata_WaitForAttackActivity,
+    SceneActorState_UpdateAnimationRequest,
+    SabataState_BeginReverseAnimation,
+    SabataState_UpdateTrigger,
+    SabataState_UpdateConditionalTrigger,
+    SabataState_UpdateRestartableAnimation,
+};
 static inline s32 RandomValue(void)
 {
     u32 offset;
@@ -526,6 +558,6 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
     q->control.bytes.transition = zero;
     if (*(u16 *)&p->action == 0) {
     callback:
-        Callback_InvokeActor(p, gSabataCombatActions[p->choice]);
+        Callback_InvokeActor(p, sSabataCombatActions[p->choice]);
     }
 }

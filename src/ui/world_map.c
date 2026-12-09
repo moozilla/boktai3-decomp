@@ -27,7 +27,12 @@ void sub_08219624(void);
 
 s32 SunClock_GetPhase(void);
 
-extern const struct MenuCursorEntry gWorldMapCursorEntries[9];
+static const struct MenuCursorEntry sWorldMapCursorEntries[9] = {
+    {44, 96, {32, 84, 58, 102, 1, 4}},     {64, 130, {54, 120, 80, 142, 5}},
+    {132, 88, {120, 78, 148, 90, 4, 3}},   {192, 64, {178, 42, 210, 76, 2, 5}},
+    {56, 64, {32, 32, 90, 80, 0, 2}},      {200, 112, {178, 102, 214, 132, 3, 1}},
+    {112, 32, {94, 8, 120, 40, 2, 3}},     {160, 24, {136, 8, 192, 24, 2, 3}},
+    {128, 136, {116, 120, 144, 156, 5, 1}}};
 
 void *memcpy(void *, const void *, u32);
 
@@ -420,7 +425,7 @@ void WorldMap_CreateSelectionCursor(struct WorldMapMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[9];
     s32 i;
-    memcpy(entries, gWorldMapCursorEntries, sizeof(entries));
+    memcpy(entries, sWorldMapCursorEntries, sizeof(entries));
     for (i = 0; i < 9; i++) {
         if (menu->availableEntries & (1 << i))
             entries[i].bounds.flags = 0;

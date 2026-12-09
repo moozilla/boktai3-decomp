@@ -12,7 +12,7 @@ struct SceneEffectOwner {
     u8 unk00[0x38];
     u32 activeEffects;
 };
-static const u8 sSceneEffectBlinkPeriods[] = {8, 4, 2, 1};
+static u8 sSceneEffectBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 
 void SceneEffect_UpdateBlink(struct SceneEffectOwner *owner, struct SceneEffectBlink *effect)

@@ -591,7 +591,11 @@ s32 SpreadShot_Create(struct ContactPosition *position, struct ContactPosition *
     return 0;
 }
 
-extern void *gSpreadShotStateHandlers[];
+static void *sSpreadShotStateHandlers[] = {
+    SpreadShot_NoopTrailHook,
+    SpreadShot_Step,
+    SpreadShot_DestroyEntry,
+};
 
 s32 PairSlotPool_Update(struct PairSlotPool *pool)
 {
@@ -601,7 +605,7 @@ s32 PairSlotPool_Update(struct PairSlotPool *pool)
     for (index = 0; index < 2; index++) {
         if (PairSlotPool_IsAllocated(pool, index)) {
             struct SpreadShot *entry = &pool->entries[index];
-            sub_08249240(pool, entry, gSpreadShotStateHandlers[entry->state]);
+            sub_08249240(pool, entry, sSpreadShotStateHandlers[entry->state]);
         }
     }
     return 0;

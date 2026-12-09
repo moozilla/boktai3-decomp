@@ -6,7 +6,17 @@
 
 /* tentative: reads the action mode from the script and installs its callback and input slot */
 
-extern void *const gPlayerActionModeUpdates[];
+void Player_UpdateActionModeMovement(struct Player *);
+void Player_UpdateInteractionMovement(struct Player *);
+static void (*sPlayerActionModeUpdates[])(struct Player *) = {
+    Player_UpdateActionModeMovement,
+    Player_UpdateActionModeMovement,
+    Player_UpdateActionModeMovement,
+    NULL,
+    NULL,
+    NULL,
+    Player_UpdateInteractionMovement,
+};
 
 void Player_UpdateLinkModeMovement(struct Player *);
 void ActorSequence_Begin(struct Player *, u32, u32);
@@ -35,7 +45,7 @@ s32 Player_InitActionMode(struct Player *p)
             gPlayerInitialSlotValues[i] = 0;
         p->updateCallback = Player_UpdateLinkModeMovement;
     } else {
-        p->updateCallback = gPlayerActionModeUpdates[p->actionMode];
+        p->updateCallback = sPlayerActionModeUpdates[p->actionMode];
     }
     p->unk45C = 1;
     ActorSequence_Begin(p, 0, 0);

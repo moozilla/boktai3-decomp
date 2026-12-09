@@ -153,11 +153,14 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
     }
 }
 
-extern void *gSceneActorControlApproachBehaviors[];
+static void *sSceneActorControlApproachBehaviors[] = {
+    SceneActorControl_WanderAroundPlayer,
+    SceneActorControl_UpdateStoredMotion,
+};
 
 void SceneActorControl_SetApproachCallbacks(struct RoomActor *actor)
 {
-    actor->behaviorCallbacks = gSceneActorControlApproachBehaviors;
+    actor->behaviorCallbacks = sSceneActorControlApproachBehaviors;
 }
 
 static inline void SetDrawableAndShadow(struct ChaseActor *actor, u32 visible)
@@ -303,11 +306,17 @@ void SceneActorControl_ConsumePendingEntry(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gSceneActorControlStoredMotionReactions[];
+void SceneActorControl_AdvancePhase(struct ChaseActor *);
+static void *sSceneActorControlStoredMotionReactions[] = {
+    SceneActorControl_AdvancePhase,
+    NULL,
+    SceneActorControl_ConsumePendingEntry,
+    SceneActorControl_UpdateWanderTarget,
+};
 
 void SceneActorControl_SetStoredMotionCallbacks(struct RoomActor *actor)
 {
-    actor->callbacks29C = gSceneActorControlStoredMotionReactions;
+    actor->callbacks29C = sSceneActorControlStoredMotionReactions;
 }
 
 void SceneActorControl_TickHiddenResponse(u8 *);

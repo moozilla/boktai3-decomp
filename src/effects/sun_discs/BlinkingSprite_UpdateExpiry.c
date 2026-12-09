@@ -13,7 +13,7 @@ struct BlinkingSpritePool {
     u8 unknown3C[0xbd0];
     u32 stopping;
 };
-static const u8 sBlinkingSpriteBlinkPeriods[] = {8, 4, 2, 1};
+static u8 sBlinkingSpriteBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 void SparkParticleSource_Emit(struct BlinkingSprite *);
 void Sprite_Remove(void *);

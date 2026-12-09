@@ -1,0 +1,8 @@
+index,callback,name
+0,081FBE2D,Ratatosk_OnAnimatedParticleUpdate
+1,081FBE31,Ratatosk_UpdateParticleFallAndWander
+2,081FD7B1,OrbitEffect_UpdateExpansion
+3,081FD7ED,OrbitEffect_FireVolley
+4,081FDAAD,OrbitEffect_UpdateContraction
+5,081FDAF5,RisingActor_AdvanceHeight
+6,081FDB41,RisingActor_LowerHeight

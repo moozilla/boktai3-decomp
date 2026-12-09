@@ -1,13 +1,19 @@
 #include "monsters/armor/actor_controller.h"
 #include "monsters/armor/scene_combat_colliders.h"
 #include "system/game_state/game_state.h"
+static const struct ArmorAnimationRequest sActorControllerChargeAttackAnimations[4] = {
+    {0x13}, {0x16}, {0x16, 1}, {0x13, 1}};
+static const struct ArmorAnimationRequest sActorControllerChargeAttackFollowAnimations[4] = {
+    {0x14, 0, 1}, {0x17, 0, 1}, {0x17, 1, 1}, {0x14, 1, 1}};
+static const struct ContactPosition sActorControllerChargeAttackColliderOffset = {0, 128};
+static const struct ContactPosition sActorControllerChargeAttackColliderBounds = {640, 128, 640};
+static const struct ArmorAnimationRequest sActorControllerChargeAttackEndAnimations[4] = {
+    {0x15}, {0x18}, {0x18, 1}, {0x15, 1}};
 
 extern struct GameState *gGameState;
 
 /* tentative: 4-state charge attack with fade, collider arm and camera shake */
 
-extern const struct ContactPosition gActorControllerChargeAttackColliderOffset;
-extern const struct ContactPosition gActorControllerChargeAttackColliderBounds;
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
 void Armor_StartFastWhiteFade(void *);
@@ -23,7 +29,8 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
     u32 mask;
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerChargeAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &sActorControllerChargeAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
@@ -36,8 +43,10 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
         case 1:
             if (actor->animationComplete) {
                 struct ContactCollider *c;
-                Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerChargeAttackFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                Armor_SetAnimationFromStart(
+                    actor,
+                    &sActorControllerChargeAttackFollowAnimations[((actor->heading + 0x60) >> 6) &
+                                                                  3]);
                 actor->actionPhase++;
                 actor->actionReady = 0;
                 actor->actionCounter = 0;
@@ -50,8 +59,8 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                     c->reactionFlags |= mask;
                 }
                 Collider_SetAttackPowerAndForce(c, 0, 0x50);
-                c->bounds = gActorControllerChargeAttackColliderBounds;
-                c->offset = gActorControllerChargeAttackColliderOffset;
+                c->bounds = sActorControllerChargeAttackColliderBounds;
+                c->offset = sActorControllerChargeAttackColliderOffset;
                 actor->colliderGroup.colliders[0].direction =
                     Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
                                gGameState->positionZ - actor->navigation.referencePosition.z);
@@ -60,8 +69,9 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
             break;
         case 2:
             if (actor->actionCounter > 7) {
-                Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerChargeAttackEndAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                Armor_SetAnimationFromStart(
+                    actor,
+                    &sActorControllerChargeAttackEndAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase++;
                 actor->actionReady = 0;
                 Armor_StartPaletteTransition(actor);

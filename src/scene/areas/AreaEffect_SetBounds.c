@@ -1,5 +1,5 @@
 #include "scene/areas/area_effect.h"
-static const u16 sAreaEffectRadiiA[] = {0x64, 0x64, 0x70, 0x70};
+static u16 sAreaEffectRadiiA[] = {0x64, 0x64, 0x70, 0x70};
 void AreaEffect_SetBounds(struct AreaEffectEntry *entry, s32 kind, struct SceneVec *position,
                           s32 rotated)
 {

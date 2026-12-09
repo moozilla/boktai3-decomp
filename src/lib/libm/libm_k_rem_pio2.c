@@ -8,12 +8,24 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-extern const int init_jk[];
-extern const double PIo2[];
-#define zero (0.0)
-#define one (1.0)
-#define two24 (1.67772160000000000000e+07)
-#define twon24 (5.96046447753906250000e-08)
+static const int init_jk[] = {
+0x000002, 0x000003, 0x000004, 0x000006,
+};
+static const double PIo2[] = {
+  1.570796251296997, /* 0x3FF921FB, 0x40000000 */
+  7.549789415861596e-08, /* 0x3E74442D, 0x00000000 */
+  5.390302529957765e-15, /* 0x3CF84698, 0x80000000 */
+  3.282003415807913e-22, /* 0x3B78CC51, 0x60000000 */
+  1.270655753080676e-29, /* 0x39F01B83, 0x80000000 */
+  1.2293330898111133e-36, /* 0x387A2520, 0x40000000 */
+  2.7337005381646456e-44, /* 0x36E38222, 0x80000000 */
+  2.1674168387780482e-51, /* 0x3569F31D, 0x00000000 */
+};
+static const double
+zero = 0.0,
+one = 1.0,
+two24 = 1.67772160000000000000e+07,
+twon24 = 5.96046447753906250000e-08;
 
  int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const __int32_t *ipio2)
 {

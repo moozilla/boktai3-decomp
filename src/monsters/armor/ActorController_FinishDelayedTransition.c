@@ -1,4 +1,6 @@
 #include "monsters/armor/scene_combat_colliders.h"
+static const struct ArmorAnimationRequest sActorControllerDelayedTransitionAnimations[4] = {
+    {0xA, 0, 1}, {0xB, 0, 1}, {0xB, 1, 1}, {0xA, 1, 1}};
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 
@@ -7,7 +9,7 @@ void ActorController_FinishDelayedTransition(struct SceneCombatActor *actor)
     if (actor->actionPhase == 0) {
         Armor_SetAnimationFromStart(
             actor,
-            &gActorControllerDelayedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            &sActorControllerDelayedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
         actor->actionPhase = 0xFF;
         actor->actionReady = 1;
         actor->animationDuration = 0x5B;

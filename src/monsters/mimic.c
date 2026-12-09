@@ -6,6 +6,7 @@
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "engine/math/movement_curve.h"
+#include "monsters/dog.h"
 
 static inline void SaveControl(struct SceneActorDelayedResponse *packet, void *control, u8 behavior)
 {
@@ -129,10 +130,42 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         actor->base.counter2AC++;
     }
 }
+void Dog_ResetIdleControl(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActor_UpdateAlternateEntryPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void Dog_UpdateLeapControl(struct ChaseActor *);
+void Dog_UpdateShadowlessApproach(struct ChaseActor *);
+void SceneActor_StartFlaggedAnimationPhase(struct Dog *);
+static void *sMimicActionHandlers[] = {
+    Dog_ResetIdleControl,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActor_UpdateAlternateEntryPhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    Mimic_UpdateHitRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Dog_UpdateLeapControl,
+    Dog_UpdateShadowlessApproach,
+    SceneActor_StartFlaggedAnimationPhase,
+};
 
 void Mimic_InitBehaviorTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gMimicActionHandlers;
+    actor->base.callbacks284 = sMimicActionHandlers;
 }
 
 s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
@@ -914,10 +947,13 @@ void Mimic_BeginActionResponse(struct ChaseActor *actor)
     } else
         actor->base.counter2AC++;
 }
+static void *sMimicAltBehaviorHandlers[] = {
+    Mimic_BeginActionResponse,
+};
 
 void Mimic_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gMimicAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sMimicAltBehaviorHandlers;
 }
 
 s32 Mimic_UpdateBehavior(struct ChaseActor *actor)

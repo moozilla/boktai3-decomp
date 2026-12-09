@@ -4,7 +4,42 @@
 
 typedef void (*ScenePoolStateFunc)(struct ScenePoolManager *, struct ScenePoolActor *,
                                    struct ScenePoolEntry *, u32);
-extern ScenePoolStateFunc gScenePoolStateHandlers[];
+void ScenePool_StateCruise(struct ScenePoolManager *, struct ScenePoolActor *,
+                           struct ScenePoolEntry *, u32);
+void ScenePool_StateTrackAdaptive(struct ScenePoolManager *, struct ScenePoolActor *,
+                                  struct ScenePoolEntry *, u32);
+void ScenePool_StateTrackFast(struct ScenePoolManager *, struct ScenePoolActor *,
+                              struct ScenePoolEntry *, u32);
+void ScenePool_StateScheduleMotion(struct ScenePoolManager *, struct ScenePoolActor *,
+                                   struct ScenePoolEntry *, u32);
+void ScenePool_StateLateralWeave(struct ScenePoolManager *, struct ScenePoolActor *,
+                                 struct ScenePoolEntry *, u32);
+void ScenePool_StateLaunchArc(struct ScenePoolManager *, struct ScenePoolActor *,
+                              struct ScenePoolEntry *, u32);
+void ScenePool_StateLaunchShortArc(struct ScenePoolManager *, struct ScenePoolActor *,
+                                   struct ScenePoolEntry *, u32);
+void ScenePool_StateEmitBursts(struct ScenePoolManager *, struct ScenePoolActor *,
+                               struct ScenePoolEntry *, u32);
+void ScenePool_StateBrakeThenAccelerate(struct ScenePoolManager *, struct ScenePoolActor *,
+                                        struct ScenePoolEntry *, u32);
+void ScenePool_StateBrake(struct ScenePoolManager *, struct ScenePoolActor *,
+                          struct ScenePoolEntry *, u32);
+void ScenePool_StatePlayRemovalEffects(struct ScenePoolManager *, struct ScenePoolActor *,
+                                       struct ScenePoolEntry *, u32);
+void ScenePool_StateDepartForward(struct ScenePoolManager *, struct ScenePoolActor *,
+                                  struct ScenePoolEntry *, u32);
+static ScenePoolStateFunc sScenePoolStateHandlers[] = {ScenePool_StateCruise,
+                                                             ScenePool_StateTrackAdaptive,
+                                                             ScenePool_StateTrackFast,
+                                                             ScenePool_StateScheduleMotion,
+                                                             ScenePool_StateLateralWeave,
+                                                             ScenePool_StateLaunchArc,
+                                                             ScenePool_StateLaunchShortArc,
+                                                             ScenePool_StateEmitBursts,
+                                                             ScenePool_StateBrakeThenAccelerate,
+                                                             ScenePool_StateBrake,
+                                                             ScenePool_StatePlayRemovalEffects,
+                                                             ScenePool_StateDepartForward};
 extern const s16 gSineTable[];
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *, struct ScenePoolEntry *);
@@ -125,7 +160,7 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *pool, struct ScenePo
         item->unknown5c = pool->playerPositions[target][2] - slot->position.z;
     }
     if (item->state <= 11)
-        gScenePoolStateHandlers[item->state](pool, slot, item, index);
+        sScenePoolStateHandlers[item->state](pool, slot, item, index);
     fieldOffset = ACTOR_OFFSET(motionLock);
     earlyFrames = (s8 *)((u8 *)actor + fieldOffset);
     if (*earlyFrames <= 0)

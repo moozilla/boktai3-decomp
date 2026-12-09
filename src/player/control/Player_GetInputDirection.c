@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 
-static const s16 sPlayerInputDirections[] = {-1, 0, 4, -1, 6,  7,  5,  -1,
+static s16 sPlayerInputDirections[] = {-1, 0, 4, -1, 6,  7,  5,  -1,
                                              2,  1, 3, -1, -1, -1, -1, -1};
 
 static inline u16 MaskKeys(u16 keys, u16 mask)

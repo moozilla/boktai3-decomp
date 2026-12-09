@@ -1,6 +1,22 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 #include "objects/pile_driver/pile_driver_schedule.h"
-extern void *gPileDriverRigStateHandlers[];
+void PileDriverRig_TickHidden(struct PileDriverRig *);
+void PileDriverRig_TickRise(struct PileDriverRig *);
+void PileDriverRig_TickHoverSelection(struct PileDriverRig *);
+void PileDriverRig_TickWandering(struct PileDriverRig *);
+void PileDriverRig_TickApproachSubject(struct PileDriverRig *);
+void PileDriverRig_TickSubjectAction(struct PileDriverRig *);
+void PileDriverRig_TickReturn(struct PileDriverRig *);
+void PileDriverRig_TickKnockback(struct PileDriverRig *);
+void PileDriverRig_TickContactPause(struct PileDriverRig *);
+void PileDriverRig_TickHideBurst(struct PileDriverRig *);
+static void (*sPileDriverRigStateHandlers[])(struct PileDriverRig *) = {
+    PileDriverRig_TickHidden,          PileDriverRig_TickRise,
+    PileDriverRig_TickHoverSelection,  PileDriverRig_TickWandering,
+    PileDriverRig_TickApproachSubject, PileDriverRig_TickSubjectAction,
+    PileDriverRig_TickReturn,          PileDriverRig_TickKnockback,
+    PileDriverRig_TickContactPause,    PileDriverRig_TickHideBurst,
+};
 void PileDriverRig_CheckContactTransition(struct PileDriverRig *);
 void PileDriverRig_TickResourceDrain(struct PileDriverRig *);
 void PileDriverRig_TickSprites(struct PileDriverRig *, u32);
@@ -9,7 +25,7 @@ void PileDriver_TickRig(struct PileDriver *parent)
     struct PileDriverRig *rig = &parent->rig;
     u32 palette;
     PileDriverRig_CheckContactTransition(rig);
-    Callback_InvokeActor(rig, gPileDriverRigStateHandlers[parent->rig.state]);
+    Callback_InvokeActor(rig, sPileDriverRigStateHandlers[parent->rig.state]);
     if (parent->rig.colliderHold) {
         u16 *flags = &parent->rig.collider.flags;
         u32 value = *flags;

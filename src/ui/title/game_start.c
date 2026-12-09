@@ -9,6 +9,15 @@
 #include "engine/ram.h"
 #include "engine/input.h"
 #include "engine/engine.h"
+static const struct GameStartSeqs sGameStartSaveInfoSequences = {{0, 4, 1}};
+static const u8 sGameStartTitleTiles[] = {
+    0x1B, 0x17, 0x14, 9,    0x1A, 1,    0xA,  0x17, 0x1F, 1,    1,    1, 1, 1, 1, 1,
+    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1, 1, 1, 1, 1,
+    0xC,  9,    0x1A, 0x13, 1,    0xA,  0x17, 0x1F, 1,    1,    1,    1, 1, 1, 1, 1,
+    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1, 1, 1, 1, 1,
+    0x1E, 9,    0x15, 0x18, 0x11, 0x1A, 0xD,  1,    0xA,  0x17, 0x1F, 1, 1, 1, 1, 1,
+    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1,    1, 1, 1, 1, 1};
+
 static const u8 sGameStartSaveInfoMisc[] = {0x80, 0x6B, 0x80, 0xAB, 0x80, 0x71,
                                             0x0,  0x0,  0x0,  0x0,  0x0,  0x0};
 
@@ -65,8 +74,8 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
     s32 i;
     const u8 *s;
 
-    seqs = gGameStartSaveInfoSequences;
-    memcpy(titleTiles, gGameStartTitleTiles, sizeof(titleTiles));
+    seqs = sGameStartSaveInfoSequences;
+    memcpy(titleTiles, sGameStartTitleTiles, sizeof(titleTiles));
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     if ((s16)gGameState->flag86E != 0) {

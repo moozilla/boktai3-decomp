@@ -2,8 +2,11 @@
 #include "engine/video/display_sprite_playback.h"
 #include "ui/books/collection.h"
 
-extern const u32 gCollectionMenuSequences[30];
-extern const u32 gCollectionMenuPalettes[27];
+static const u32 sCollectionMenuSequences[30] = {
+    0,   0x1C, 3,   4,    5,    0x1A, 0x17, 7,    8,    6,    9,    0xA,  0xB,  0xC,  0xD,
+    0xE, 0x18, 0xF, 0x10, 0x12, 0x13, 0x14, 0x15, 0x16, 0x11, 0x19, 0x1E, 0x1B, 0x1D, 0x1D};
+static const u32 sCollectionMenuPalettes[27] = {0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                                2, 0, 0, 0, 0, 0, 4, 1, 0, 0, 0, 1, 3};
 
 void *memcpy(void *, const void *, u32);
 
@@ -16,8 +19,8 @@ void CollectionMenu_InitGraphics(struct CollectionMenu *menu)
     struct ContactPosition position;
     s32 i;
 
-    memcpy(sequences, gCollectionMenuSequences, sizeof(sequences));
-    memcpy(palettes, gCollectionMenuPalettes, sizeof(palettes));
+    memcpy(sequences, sCollectionMenuSequences, sizeof(sequences));
+    memcpy(palettes, sCollectionMenuPalettes, sizeof(palettes));
     resource = ScriptProc_Start(0xcb05, 0xe2ab);
     menu->resource = *resource;
     ResourceHeader_Relocate(&menu->resource, resource);
@@ -47,7 +50,8 @@ void CollectionMenu_InitGraphics(struct CollectionMenu *menu)
         menu->entries[i].priority = 1;
         menu->sequenceResource = ScriptProc_Start(0x922e, 0x4bbf);
         Anim_SetSequence(&menu->sequence, menu->sequenceResource, (u16)sequences[i], 0, 0);
-        PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&menu->entries[i], &menu->sequence);
+        PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&menu->entries[i],
+                                    &menu->sequence);
         AnimData_SelectPaletteBank(menu->entries[i].resource, palettes[i] + 0x1f7);
         if (Mod(i, 10) == 4) {
             position.x = 0x18;

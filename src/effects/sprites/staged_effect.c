@@ -216,12 +216,16 @@ void StagedEffect_ReleaseScript(struct StagedEffect *effect)
     effect->frame++;
 }
 
-extern void (*const gStagedEffectStateHandlers[])(struct StagedEffect *);
+static void (*sStagedEffectStateHandlers[])(struct StagedEffect *) = {
+    StagedEffect_WaitForScript,     StagedEffect_ContractSpread, StagedEffect_ShakeAndReveal,
+    StagedEffect_ContractBurst,     StagedEffect_BlendAndShake,  StagedEffect_WaitBetweenShakes,
+    StagedEffect_PlayShakeSequence, StagedEffect_ReleaseScript,
+};
 
 s32 StagedEffect_Tick(struct StagedEffect *effect)
 {
     s32 i;
-    gStagedEffectStateHandlers[effect->state](effect);
+    sStagedEffectStateHandlers[effect->state](effect);
     if (effect->state != STAGED_EFFECT_WAIT_FOR_SCRIPT) {
         for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];

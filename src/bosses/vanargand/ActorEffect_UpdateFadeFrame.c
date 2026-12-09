@@ -2,7 +2,7 @@
 struct FadeFrames {
     s32 frames[3];
 };
-extern const struct FadeFrames gActorEffectFadeFrames;
+static const struct FadeFrames sActorEffectFadeFrames = {{7, 6, 8}};
 void ActorEffect_UpdateFadeFrame(struct VanargandEffect *effect)
 {
     struct VanargandEffectSprite *sprite = &effect->sprite;
@@ -11,7 +11,7 @@ void ActorEffect_UpdateFadeFrame(struct VanargandEffect *effect)
         case 0:
             elapsed = 30 - effect->lifetime;
             if (elapsed <= 14) {
-                struct FadeFrames frames = gActorEffectFadeFrames;
+                struct FadeFrames frames = sActorEffectFadeFrames;
                 sprite->frame = frames.frames[elapsed / 5];
             }
             break;

@@ -270,6 +270,9 @@ struct ChallengeTimeResult *TimeResult_Create(void)
     }
     return p;
 }
+static u32 sTimeResultStateHandlers[] = {0x802FD61, 0x81C6655, 0x81C6679, 0x81C66AD,
+                                         0x802FE51, 0x802FE8D, 0x802FEC9, 0x802FF79,
+                                         0x8030165, 0x8030229, 0x80303D1};
 
 STATE_COMMAND_GO(Actor_UpdateStateTwo, 2)
 
@@ -279,5 +282,5 @@ STATE_COMMAND_RESTART(Actor_UpdateStateFour, 4)
 
 void Actor_DispatchPrimaryState(u32 context, struct StateActor *actor)
 {
-    sub_08249240(context, actor, gTimeResultStateHandlers[actor->state]);
+    sub_08249240(context, actor, sTimeResultStateHandlers[actor->state]);
 }

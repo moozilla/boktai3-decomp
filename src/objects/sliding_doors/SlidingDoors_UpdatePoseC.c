@@ -1,7 +1,7 @@
 #include "global.h"
 #include "objects/sliding_doors/scene_object_controller.h"
 
-static const u32 sSlidingDoorsPoseCPriorities[4][3] = {{2, 2, 2}, {2, 2, 2}, {2, 2, 2}, {2, 2, 2}};
+static u32 sSlidingDoorsPoseCPriorities[4][3] = {{2, 2, 2}, {2, 2, 2}, {2, 2, 2}, {2, 2, 2}};
 
 void SlidingDoors_UpdatePoseC(struct SceneObjSlot *slot)
 {

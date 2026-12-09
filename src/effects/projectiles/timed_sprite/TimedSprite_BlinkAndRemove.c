@@ -1,5 +1,5 @@
 #include "effects/projectiles/timed_sprite.h"
-static const u8 sTimedSpriteBlinkPeriods[] = {8, 4, 2, 1};
+static u8 sTimedSpriteBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 void Sprite_Remove(void *);
 void TimedSprite_BlinkAndRemove(struct TimedSpritePool *pool, struct TimedSprite *sprite)

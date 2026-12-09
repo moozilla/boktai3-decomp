@@ -96,7 +96,11 @@ s32 SpriteNotice_Create(const struct ContactPosition *position, u32 mode)
     return 0;
 }
 
-extern void *gSpriteNoticeStateHandlers[];
+static void *sSpriteNoticeStateHandlers[] = {
+    SceneScheduledEffect_Shutdown,
+    SequencedSprite_StepAnimation,
+    SceneAnimatedEffect_ReleaseEntry,
+};
 
 s32 sub_08249240(void *, void *, void *);
 
@@ -110,7 +114,7 @@ s32 SpriteNotice_TickManager(struct SpriteNoticeManager *manager)
     for (i = 0; i < 32; i++) {
         struct SpriteNotice *slot = &slots[i];
         if (SpriteNotice_IsOccupied(&manager->occupied, i))
-            sub_08249240(manager, slot, gSpriteNoticeStateHandlers[slot->state]);
+            sub_08249240(manager, slot, sSpriteNoticeStateHandlers[slot->state]);
     }
     return 0;
 }

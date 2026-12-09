@@ -1,6 +1,6 @@
 #include "objects/breakable.h"
 #include "scene/motion/scene_actor_terrain.h"
-static const u16 sLightFixtureResources[] = {0xF099, 0xB991, 0x999B};
+static u16 sLightFixtureResources[] = {0xF099, 0xB991, 0x999B};
 /* LightFixture_NullCallback: Empty no-op function used as a placeholder/gap callback entry. */
 
 struct PooledInteractable *LightFixture_FindFreeSlot(struct PooledInteractableManager *manager)

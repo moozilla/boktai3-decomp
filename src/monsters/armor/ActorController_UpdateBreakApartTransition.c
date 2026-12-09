@@ -6,8 +6,12 @@ extern struct GameState *gGameState;
 
 /* tentative: 4-state break-apart sequence with particles and camera shake */
 
-extern struct ContactPosition gActorControllerBreakApartColliderOffset;
-extern struct ContactPosition gActorControllerBreakApartColliderBounds;
+static const struct ArmorAnimationRequest sActorControllerBreakApartAnimations[4] = {
+    {0x13}, {0x16}, {0x16, 1}, {0x13, 1}};
+static const struct ArmorAnimationRequest sActorControllerBreakApartFollowAnimations[4] = {
+    {0x14, 0, 1}, {0x17, 0, 1}, {0x17, 1, 1}, {0x14, 1, 1}};
+static const struct ContactPosition sActorControllerBreakApartColliderOffset = {0, 128};
+static const struct ContactPosition sActorControllerBreakApartColliderBounds = {640, 128, 640};
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
@@ -36,7 +40,8 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
 
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gActorControllerBreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &sActorControllerBreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             {
@@ -48,8 +53,10 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             break;
         case 1:
             if (actor->animationComplete) {
-                Armor_SetAnimationFromStart(actor,
-                                            &gActorControllerBreakApartFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                Armor_SetAnimationFromStart(
+                    actor,
+                    &sActorControllerBreakApartFollowAnimations[((actor->heading + 0x60) >> 6) &
+                                                                3]);
                 actor->actionPhase++;
                 actor->actionReady = 0;
                 actor->actionCounter = 0;
@@ -82,11 +89,10 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 attack->reactionFlags |= mask;
                 collider = attack;
             }
-            Collider_SetAttackPowerAndForce(collider,
-                                            (u16)FixToInt((s16)actor->attack << 12), 100);
+            Collider_SetAttackPowerAndForce(collider, (u16)FixToInt((s16)actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
-            collider->bounds = gActorControllerBreakApartColliderBounds;
-            collider->offset = gActorControllerBreakApartColliderOffset;
+            collider->bounds = sActorControllerBreakApartColliderBounds;
+            collider->offset = sActorControllerBreakApartColliderOffset;
             actor->colliderGroup.colliders[0].direction =
                 Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
                            gGameState->positionZ - actor->navigation.referencePosition.z);

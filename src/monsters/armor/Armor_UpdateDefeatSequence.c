@@ -18,6 +18,8 @@ static inline void ActorMarker_RefreshIfFlagged(struct SceneCombatActor *actor)
     if (actor->flags & 1)
         ActorMarker_InitOffsetPosition(actor);
 }
+const struct ArmorAnimationRequest gArmorDefeatAnimations[4] = {
+    {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
 
 void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
 {
@@ -27,7 +29,8 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
 
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gArmorDefeatAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(
+                actor, &gArmorDefeatAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             collider = &actor->colliderGroup.colliders[2];

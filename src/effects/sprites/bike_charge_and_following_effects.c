@@ -495,7 +495,11 @@ s32 SpriteParticle_SpawnAnimatedBatch(union ScreenMotePosition *origin,
     return ScreenMote_SpawnBatch(origin, target, range, count, mode, unused, flags, 0);
 }
 
-extern void *gScreenMoteStateHandlers[];
+static void *sScreenMoteStateHandlers[] = {
+    SpriteParticle_InitSystem,
+    ScreenMote_ApproachTarget,
+    SpriteParticle_ReleaseSlot,
+};
 
 s32 ScreenMote_UpdateManager(struct ScreenMoteManager *manager)
 {
@@ -511,7 +515,7 @@ s32 ScreenMote_UpdateManager(struct ScreenMoteManager *manager)
                 if (control->options & 1)
                     goto next;
             }
-            sub_08249240(manager, state, gScreenMoteStateHandlers[control->phase]);
+            sub_08249240(manager, state, sScreenMoteStateHandlers[control->phase]);
         }
     next:
         control = (void *)((u8 *)control + sizeof(*state));

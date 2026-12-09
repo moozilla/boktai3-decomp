@@ -15,7 +15,6 @@ struct ResultMenu {
     void *onClose, *resource;
     int windows[4];
 };
-extern void *gWirelessResultPanelStateHandlers[];
 void Sound_PauseChannel10(int);
 void Sound_PlaySong(int);
 void sub_08249238(void *);

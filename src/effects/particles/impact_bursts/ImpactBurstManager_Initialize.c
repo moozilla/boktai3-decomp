@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 #include "engine/video/sprite_pool.h"
 
-static const u16 sImpactBurstResources[] = {0xF62B, 0x31F4};
+static u16 sImpactBurstResources[] = {0xF62B, 0x31F4};
 s32 ImpactBurstManager_Initialize(struct AnimatedParticleManager *manager)
 {
     s32 i;

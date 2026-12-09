@@ -150,7 +150,14 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
 
 // confidence=low: chooses response 0x75/0x82/0x87 from target range, heading, and action timers.
 
-extern const u8 gSourceFileDogcomC[];
+static const u8 sSourceFileDogcomC[] = {
+    0x64, 0x6F, 0x67, 0x63, 0x6F, 0x6D, 0x2E, 0x63, 0,    0,    0,    0,    0x2E, 0x2E, 0x2F, 0x73,
+    0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,
+    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69,
+    0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E,
+    0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73, 0x79, 0x73, 0x74, 0x65,
+    0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0,    0x2E, 0x2E, 0x2F, 0x73,
+    0x79, 0x73, 0x74, 0x65, 0x6D, 0x2F, 0x65, 0x6E, 0x65, 0x65, 0x78, 0x69, 0x6E, 0x2E, 0x68, 0};
 
 static inline u8 Dog_HasAwarenessFlag(struct Dog *context, u32 mask)
 {
@@ -165,7 +172,7 @@ static inline void Response(struct ChaseActor *actor, struct SceneActorChaseGrou
 {
     Chase_SetState(actor, 0, 2, behavior);
     Chase_SetCtl(actor, (void *)SceneActorControl_OnIdle, 0x10);
-    SceneActorReaction_ResetResponseState(&group->saved, gSourceFileDogcomC, response);
+    SceneActorReaction_ResetResponseState(&group->saved, sSourceFileDogcomC, response);
 }
 
 void Dog_SelectTargetAction(struct ChaseActor *actor)
@@ -300,9 +307,8 @@ void Dog_OnClearActivityFlag(struct ChaseActor *actor)
 
 extern const s16 gSineTable[];
 
-static const u16 sDogItemDropFrames[][8] = {
-    {0x1C2, 0x1E0, 0x1E0, 0x21C, 0x1C2, 0x1CB, 0x1CB, 0x21C},
-    {0x320, 0x500, 0x230, 0x168, 0x12C, 0x132, 0x132, 0x168}};
+static u16 sDogItemDropFrames[][8] = {{0x1C2, 0x1E0, 0x1E0, 0x21C, 0x1C2, 0x1CB, 0x1CB, 0x21C},
+                                      {0x320, 0x500, 0x230, 0x168, 0x12C, 0x132, 0x132, 0x168}};
 
 void SpriteEffectController_Create(void *, const void *, s32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, s32, s32, s32, s32, s32, s32);
@@ -842,7 +848,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
 {
     struct Dog *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    SceneActorReaction_ResetResponseState(&group->saved, gSourceFileDogcomC, 0x2AA);
+    SceneActorReaction_ResetResponseState(&group->saved, sSourceFileDogcomC, 0x2AA);
     if (context->retreatCount <= 3) {
         if (actor->base.tracking.distance < context->retreatRangeSquared ||
             !Dog_IsActionTimerExpired(actor)) {
@@ -2099,11 +2105,14 @@ void Dog_UpdateDelayedPursuit(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gDogAltBehaviorHandlers[];
+static void *sDogAltBehaviorHandlers[] = {
+    Dog_UpdateScriptedAction,
+    Dog_UpdateDelayedPursuit,
+};
 
 void Dog_SetPrimaryBehaviorPreset(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gDogAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sDogAltBehaviorHandlers;
 }
 
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor);
@@ -2205,11 +2214,14 @@ void Dog_UpdateTrailAttack(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gDogBehaviorHandlers[];
+static void *sDogBehaviorHandlers[] = {
+    Dog_UpdateLeapAttack,
+    Dog_UpdateTrailAttack,
+};
 
 void Dog_SetSecondaryBehaviorPreset(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gDogBehaviorHandlers;
+    actor->base.behaviorCallbacks = sDogBehaviorHandlers;
 }
 
 // confidence=low: tracks player zero and switches from the chase animation to a bite in range.
@@ -2440,11 +2452,45 @@ void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern void *gDogActionHandlers[];
+void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+static void *sDogActionHandlers[] = {
+    SceneActorRoute_UpdateWaitPhase,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    SceneActorRoute_UpdateAdvancePhase,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    Dog_BeginDelayedRouteRecovery,
+    Dog_ChasePlayer,
+    Dog_ResumeRoute,
+    Dog_UpdateProbeApproach,
+    Dog_UpdateActionPhase,
+    Dog_UpdateEntryRecovery,
+};
 
 void Dog_SetControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gDogActionHandlers;
+    actor->base.callbacks284 = sDogActionHandlers;
 }
 
 s32 Dog_PrepareFrame(void *p);

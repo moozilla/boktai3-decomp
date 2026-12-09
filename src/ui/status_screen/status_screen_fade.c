@@ -178,6 +178,7 @@ int StatusScreen_Destroy(struct StatusScreen *p)
     gScanlineDmaMode = 0;
     gStatusScreen = 0;
 }
+u16 gStatusScreenDefaultPhaseTimes[] = {0x80, 2, 0x50, 0x60, 0x20, 0x40};
 
 int StatusScreen_Initialize(struct StatusScreen *p, u16 id)
 {

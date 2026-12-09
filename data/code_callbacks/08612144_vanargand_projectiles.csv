@@ -1,5 +1,0 @@
-index,callback,name
-0,081B6C1D,VanargandProjectile_UpdateHomingFlight
-1,081B6D21,VanargandProjectile_UpdateApproachLaunch
-2,081B6E91,VanargandProjectile_UpdateRadialExpiry
-3,081B6F69,VanargandProjectile_UpdateExpiry

@@ -3,7 +3,7 @@
 #include "engine/video/render.h"
 #include "ui/pause/scene_hud_display.h"
 
-static const u16 sHudConditionalPalette[] = {0xD01B, 0xD000, 0xD000, 0xD41B, 0xD02B, 0xD000,
+static u16 sHudConditionalPalette[] = {0xD01B, 0xD000, 0xD000, 0xD41B, 0xD02B, 0xD000,
                                              0xD000, 0xD42B, 0xD02B, 0xD000, 0xD000, 0xD42B,
                                              0xD81B, 0xD000, 0xD000, 0xDC1B};
 u16 *Hud_GetTilemapCell(s32, s32, s32);

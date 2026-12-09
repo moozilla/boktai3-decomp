@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/books/collection_book.h"
 // Loads the collection book resources and initializes background; cursor; badge; digits; marker and the 10 entry sprites
-static const u32 sCollectionBookFrames[] = {0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x8, 0x9, 0xA};
+static u32 sCollectionBookFrames[] = {0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x8, 0x9, 0xA};
 extern const u32 gCollectionBookEntryIds[];
 extern const u32 gCollectionBookPaletteOffsets[];
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, const void *);

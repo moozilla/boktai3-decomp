@@ -615,11 +615,13 @@ void Slime_UpdateActionScript(struct ChaseActor *actor)
     }
 }
 
-extern void *gSlimeAltBehaviorHandlers[];
+static void *sSlimeAltBehaviorHandlers[] = {
+    Slime_UpdateActionScript,
+};
 
 void Slime_SetSecondaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gSlimeAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = sSlimeAltBehaviorHandlers;
 }
 
 s32 Math_Atan2(s32, s32);
@@ -699,11 +701,40 @@ void Slime_RunUpdateThenWait(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gSlimeActionHandlers[];
+void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
+void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
+void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
+void SceneActorControl_UpdateRouteApproach(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
+void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
+void SceneActorControl_UpdateContactWait(struct ChaseActor *);
+void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
+void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
+void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
+static void *sSlimeActionHandlers[] = {
+    Slime_RestoreSavedTarget,
+    SceneActorRoute_UpdateTriggeredWaitPhase,
+    Slime_ApproachSavedTarget,
+    SceneActorRoute_UpdateTimedPhase,
+    NULL,
+    SceneActorRoute_UpdateContactRecovery,
+    SceneActorRoute_UpdateReturnEntry,
+    SceneActorRoute_UpdateRouteCompletion,
+    SceneActorControl_UpdateRouteApproach,
+    SceneActorReaction_UpdateRouteRecovery,
+    SceneActorRoute_UpdateDelayedEntry,
+    SceneActorControl_UpdateContactWait,
+    SceneActorReaction_UpdateContactRoute,
+    SceneActorControl_UpdateEntryTransition,
+    SceneActorReaction_UpdateRouteReturn,
+    Slime_RunUpdateThenWait,
+};
 
 void Slime_SetPrimaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gSlimeActionHandlers;
+    actor->base.callbacks284 = sSlimeActionHandlers;
 }
 
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
@@ -757,7 +788,7 @@ void Slime_InitProfile(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-static const u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
+static u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
 
 // confidence=low: emits the profile's six-frame movement pulse at animation frame boundaries.
 

@@ -13,6 +13,16 @@ static inline u32 Locked(void)
     u32 mask = 4;
     return gPlayerSlotStatus[0] & mask;
 }
+void RouteSpriteActor_TickHopToRandomPoint(struct RouteSpritePool *, struct RouteSpriteActor *);
+void RouteSpriteActor_TickWandering(struct RouteSpritePool *, struct RouteSpriteActor *);
+void RouteSpriteActor_TickPausing(struct RouteSpritePool *, struct RouteSpriteActor *);
+void RouteSpriteActor_TickEmitting(struct RouteSpritePool *, struct RouteSpriteActor *);
+void RouteSpriteActor_FinishAnimation(struct RouteSpritePool *, struct RouteSpriteActor *);
+static RouteSpriteStateCallback sRouteSpriteStateHandlers[] = {
+    RouteSpriteActor_TickInactive,  RouteSpriteActor_TickHopToRandomPoint,
+    RouteSpriteActor_TickWandering, RouteSpriteActor_TickPausing,
+    RouteSpriteActor_TickEmitting,  RouteSpriteActor_FinishAnimation};
+
 s32 RouteSpritePool_Tick(struct RouteSpritePool *pool)
 {
     struct RouteSpriteActor *start = pool->slots;
@@ -20,7 +30,7 @@ s32 RouteSpritePool_Tick(struct RouteSpritePool *pool)
         s32 i;
         for (i = 0; i < 4; i++) {
             if (Occupied(&pool->occupiedMask, i))
-                gRouteSpriteStateHandlers[start[i].state](pool, &start[i]);
+                sRouteSpriteStateHandlers[start[i].state](pool, &start[i]);
         }
     }
     return 0;

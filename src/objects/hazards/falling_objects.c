@@ -78,7 +78,7 @@ u32 FallingObject_Destroy(struct FallingObject *s)
     Heap_Free(s);
 }
 
-static const u16 sFallingObjectResources[] = {0x863A, 0x9D3F, 0x24BA, 0x0, 0x0, 0x0, 0x0, 0x0};
+static u16 sFallingObjectResources[] = {0x863A, 0x9D3F, 0x24BA, 0x0, 0x0, 0x0, 0x0, 0x0};
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
@@ -445,6 +445,17 @@ void FallingObject_UpdateFinish(struct FallingObject *object)
         object->remove = 1;
     }
 }
+static FallingObjectState sFallingObjectStateCallbacks[][4] = {
+    {FallingObject_UpdateFalling, FallingObject_UpdateLanding, FallingObject_UpdateWaiting,
+     FallingObject_UpdateFinish},
+    {FallingObject_UpdateFalling, FallingObject_UpdateShatter, FallingObject_UpdateShatter,
+     FallingObject_UpdateShatter},
+    {FallingObject_UpdateFalling, FallingObject_UpdateBounceAway, FallingObject_UpdateBounceAway,
+     FallingObject_UpdateBounceAway},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL}};
 
 s32 FallingObjectManager_Update(struct FallingObjectManager *manager)
 {
@@ -459,7 +470,7 @@ s32 FallingObjectManager_Update(struct FallingObjectManager *manager)
             p->animationDone =
                 PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&p->sprite, &p->anim);
         p->sprite.position = p->position;
-        gFallingObjectStateCallbacks[p->type][p->state](p);
+        sFallingObjectStateCallbacks[p->type][p->state](p);
     }
     return 0;
 }

@@ -1,7 +1,9 @@
 #include "global.h"
 #include "bosses/hresvelgr/offset_actor_layout.h"
-extern const u32 gHresvelgrHealthyBehaviors[6], gHresvelgrWoundedBehaviors[8],
-    gHresvelgrHealthyContactBehaviors[4], gHresvelgrWoundedContactBehaviors[8];
+static u32 sHresvelgrWoundedBehaviors[8] = {0, 8, 7, 9, 0, 1, 4, 1};
+static u32 sHresvelgrHealthyContactBehaviors[4] = {1, 7, 6, 8};
+static u32 sHresvelgrWoundedContactBehaviors[8] = {0xB, 1, 7, 0xA, 0, 5, 1, 6};
+extern const u32 gHresvelgrHealthyBehaviors[6];
 // confidence=low: advances behavior tables on completed actions, with health and contact transitions.
 void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
 {
@@ -22,13 +24,13 @@ void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
             if (q->contact) {
                 q->phase = 2;
                 q->index = 0;
-                p->behavior = gHresvelgrHealthyContactBehaviors[0];
+                p->behavior = sHresvelgrHealthyContactBehaviors[0];
                 p->behaviorTick = 0;
                 p->pending = 1;
             } else if (p->health < (p->maxHealth >> 1)) {
                 q->phase = 1;
                 q->index = 0;
-                p->behavior = gHresvelgrWoundedBehaviors[0];
+                p->behavior = sHresvelgrWoundedBehaviors[0];
                 p->behaviorTick = 0;
                 p->pending = 1;
             } else {
@@ -42,7 +44,7 @@ void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
             if (p->contact) {
                 p->phase = 3;
                 p->index = 0;
-                p->behavior = gHresvelgrWoundedContactBehaviors[0];
+                p->behavior = sHresvelgrWoundedContactBehaviors[0];
                 p->behaviorTick = 0;
                 p->pending = 1;
             } else {
@@ -51,7 +53,7 @@ void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
                 else
                     next = 0;
                 q->index = next;
-                p->behavior = gHresvelgrWoundedBehaviors[q->index];
+                p->behavior = sHresvelgrWoundedBehaviors[q->index];
                 p->behaviorTick = 0;
                 p->pending = 1;
             }
@@ -65,7 +67,7 @@ void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
                 p->pending = 1;
             } else {
                 p->index++;
-                p->behavior = gHresvelgrHealthyContactBehaviors[p->index];
+                p->behavior = sHresvelgrHealthyContactBehaviors[p->index];
                 p->behaviorTick = 0;
                 p->pending = 1;
             }
@@ -74,12 +76,12 @@ void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
             if (p->index + 1 > 7U) {
                 p->phase = 1;
                 p->index = 0;
-                p->behavior = gHresvelgrWoundedBehaviors[0];
+                p->behavior = sHresvelgrWoundedBehaviors[0];
                 p->behaviorTick = 0;
                 p->pending = 1;
             } else {
                 p->index++;
-                p->behavior = gHresvelgrWoundedContactBehaviors[p->index];
+                p->behavior = sHresvelgrWoundedContactBehaviors[p->index];
                 p->behaviorTick = 0;
                 p->pending = 1;
             }

@@ -72,7 +72,7 @@ void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
 void Effect_EnsureLinked(void *, u32);
 
-static const u32 sDamageNumberCenterOffsets[] = {0x0, 0x0, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFF7};
+static u32 sDamageNumberCenterOffsets[] = {0x0, 0x0, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFF7};
 
 u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
                                      struct DamageNumberGroup *group, u32 amount, u32 glyphBase,

@@ -8,7 +8,7 @@
 struct FrameTable {
     s32 v[4];
 };
-extern const struct FrameTable gForgingBookFrameTable;
+static const struct FrameTable sForgingBookFrameTable = {{94, 114, 94, -1}};
 
 void Sound_PlaySong(u32);
 u32 SceneGrid_IsCellBeforeLimit(s32, s32, s32);
@@ -69,8 +69,8 @@ s32 ForgingBook_Update(struct ForgingBook *book)
         }
     }
     if (categoryChanged || moved)
-        book->selectedEntry = ForgingBook_GetCategoryEntryOffset(book->category) + book->row * 6 +
-                              book->column;
+        book->selectedEntry =
+            ForgingBook_GetCategoryEntryOffset(book->category) + book->row * 6 + book->column;
     if (categoryChanged)
         ForgingBook_RefreshCategory(book);
     if (moved)
@@ -83,7 +83,7 @@ s32 ForgingBook_Update(struct ForgingBook *book)
         }
         book->fadeTimer++;
     } else {
-        struct FrameTable frames = gForgingBookFrameTable;
+        struct FrameTable frames = sForgingBookFrameTable;
         s32 done;
 
         ForgingBook_UpdateHighlightPulse(book);

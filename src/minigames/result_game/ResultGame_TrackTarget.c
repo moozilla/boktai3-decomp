@@ -1,6 +1,9 @@
 #include "minigames/result_game/result_tutorial.h"
 
-extern u8 gResultGameTargetSpeedByDifficulty[], gResultGameTargetRangeByDifficulty[][2];
+extern u8 gResultGameTargetSpeedByDifficulty[];
+static const u8 sResultGameTargetRangeByDifficulty[][2] = {{0x68, 0x80}, {0x64, 0x84}, {0x60, 0x88},
+                                                           {0x5C, 0x8C}, {0x58, 0x98}, {0x50, 0x9C},
+                                                           {0x48, 0xA0}, {0x40, 0xA4}};
 void ResultGame_HidePressMarker(void *);
 void ResultGame_ShowTargetMarker(void *);
 void ResultGame_SetTrackingVisibility(void *);
@@ -20,8 +23,8 @@ void ResultGame_TrackTarget(struct ResultMenu *p)
             p->playerVelocity = 0;
             p->accelerationDelay = 0;
             p->targetPosition = 0;
-            p->targetMinimum = gResultGameTargetRangeByDifficulty[p->difficulty][0] << 5;
-            p->targetMaximum = gResultGameTargetRangeByDifficulty[p->difficulty][1] << 5;
+            p->targetMinimum = sResultGameTargetRangeByDifficulty[p->difficulty][0] << 5;
+            p->targetMaximum = sResultGameTargetRangeByDifficulty[p->difficulty][1] << 5;
             ++p->phase;
             p->timer = 0;
             p->elapsed = 0;

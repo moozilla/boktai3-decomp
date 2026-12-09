@@ -8,10 +8,25 @@
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
 
-#define one (1.00000000000000000000e+00)
-#define pio4 (7.85398163397448278999e-01)
-#define pio4lo (3.06161699786838301793e-17)
-extern const double __kernel_tan_T[];
+static const double
+one = 1.00000000000000000000e+00,
+pio4 = 7.85398163397448278999e-01,
+pio4lo = 3.06161699786838301793e-17;
+static const double T[] = {
+  0.3333333333333341, /* 0x3FD55555, 0x55555563 */
+  0.13333333333320124, /* 0x3FC11111, 0x1110FE7A */
+  0.05396825397622605, /* 0x3FABA1BA, 0x1BB341FE */
+  0.021869488294859542, /* 0x3F9664F4, 0x8406D637 */
+  0.0088632398235993, /* 0x3F8226E3, 0xE96E8493 */
+  0.0035920791075913124, /* 0x3F6D6D22, 0xC9560328 */
+  0.0014562094543252903, /* 0x3F57DBC8, 0xFEE08315 */
+  0.0005880412408202641, /* 0x3F4344D8, 0xF2F26501 */
+  0.0002464631348184699, /* 0x3F3026F7, 0x1A8D1068 */
+  7.817944429395571e-05, /* 0x3F147E88, 0xA03792A6 */
+  7.140724913826082e-05, /* 0x3F12B80F, 0x32F0A7E9 */
+  -1.8558637485527546e-05, /* 0xBEF375CB, 0xDB605373 */
+  2.590730518636337e-05, /* 0x3EFB2A70, 0x74BF7AD4 */
+};
  double __kernel_tan(double x, double y, int iy)
 {
  double z,r,v,w,s;
@@ -34,11 +49,11 @@ extern const double __kernel_tan_T[];
  }
  z = x*x;
  w = z*z;
- r = __kernel_tan_T[1]+w*(__kernel_tan_T[3]+w*(__kernel_tan_T[5]+w*(__kernel_tan_T[7]+w*(__kernel_tan_T[9]+w*__kernel_tan_T[11]))));
- v = z*(__kernel_tan_T[2]+w*(__kernel_tan_T[4]+w*(__kernel_tan_T[6]+w*(__kernel_tan_T[8]+w*(__kernel_tan_T[10]+w*__kernel_tan_T[12])))));
+ r = T[1]+w*(T[3]+w*(T[5]+w*(T[7]+w*(T[9]+w*T[11]))));
+ v = z*(T[2]+w*(T[4]+w*(T[6]+w*(T[8]+w*(T[10]+w*T[12])))));
  s = z*x;
  r = y + z*(s*(r+v)+y);
- r += __kernel_tan_T[0]*s;
+ r += T[0]*s;
  w = x+r;
  if(ix>=0x3FE59428) {
      v = (double)iy;

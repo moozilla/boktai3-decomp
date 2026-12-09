@@ -282,22 +282,27 @@ void ChallengeMenu_LoadPalette(struct ChallengeMenu *menu)
     menu->paletteSource = resource->colors;
     CpuSet(menu->paletteSource, gBgPaletteBuffer, 0x04000028);
 }
+static const struct ChallengeMenuPositions sChallengeMenuGroupIconPositions = {
+    {{0xFFDC, 0xFF97}, {0xFF98, 0xFFC1}, {0xFF5A, 0xFFDF}, {0xFFE8, 0xFFE8}, {0xFF5B, 0xFFAE}}};
+static const struct ChallengeMenuPositions sChallengeMenuGroupIconKeyframes = {
+    {{0xE, 0}, {0x10, 0}, {0x12, 0}, {0x14, 0}, {0x16, 0}}};
 
 void ChallengeMenu_SetGroupIcon(struct ChallengeMenu *menu)
 {
     struct ChallengeMenuPositions positions;
     struct ChallengeMenuPositions keyframes;
-    memcpy(&positions, &gChallengeMenuGroupIconPositions, sizeof(positions));
-    keyframes = gChallengeMenuGroupIconKeyframes;
+    memcpy(&positions, &sChallengeMenuGroupIconPositions, sizeof(positions));
+    keyframes = sChallengeMenuGroupIconKeyframes;
     menu->widgets[4].position.x = positions.entries[menu->group][0];
     menu->widgets[4].position.y = positions.entries[menu->group][1];
     Anim_LoadKeyframe(&menu->widgets[4], &menu->resources[2], keyframes.entries[menu->group][0], 0);
     menu->widgets[4].attribute1A = 3;
 }
+static const struct ChallengeMenuFrames sChallengeMenuFrames = {{0x50, 0x55, 0x5C, 0x57}};
 
 void ChallengeMenu_InitializeKeyframes(struct ChallengeMenu *menu)
 {
-    struct ChallengeMenuFrames frames = gChallengeMenuFrames;
+    struct ChallengeMenuFrames frames = sChallengeMenuFrames;
     s32 i;
     for (i = 0; i < 4; i++)
         Anim_LoadKeyframe(&menu->widgets[i], &menu->resources[1], (u16)frames.frames[i], 0);

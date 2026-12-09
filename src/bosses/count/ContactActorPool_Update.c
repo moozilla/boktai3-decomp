@@ -2,7 +2,21 @@
 void ContactActorPool_HideSlots(struct ContactActorPool *);
 void ContactActor_UpdateDisplay(struct ContactActor *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-extern void (*const gContactActorPoolStateHandlers[])(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateAdvance(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateRoaming(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateTracking(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateRandomWalk(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateBurst(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateReaction(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateRetreat(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateAwaitHide(struct ContactActorPool *, struct ContactActor *, s32);
+void ContactActor_UpdateInactive(struct ContactActorPool *, struct ContactActor *, s32);
+static void (*sContactActorPoolStateHandlers[])(struct ContactActorPool *, struct ContactActor *,
+                                                s32) = {
+    ContactActor_UpdateAdvance,    ContactActor_UpdateRoaming,   ContactActor_UpdateTracking,
+    ContactActor_UpdateRandomWalk, ContactActor_UpdateBurst,     ContactActor_UpdateReaction,
+    ContactActor_UpdateRetreat,    ContactActor_UpdateAwaitHide, ContactActor_UpdateInactive,
+};
 u32 ContactActorPool_Update(struct ContactActorPool *pool)
 {
     if (pool->state) {
@@ -43,7 +57,7 @@ u32 ContactActorPool_Update(struct ContactActorPool *pool)
             struct ContactActor *slot = pool->slots;
             s32 index;
             for (index = 0; index < 16; index++, slot++) {
-                gContactActorPoolStateHandlers[slot->state](pool, slot, index);
+                sContactActorPoolStateHandlers[slot->state](pool, slot, index);
                 ContactActor_UpdateDisplay(slot);
                 if (slot->state == 7)
                     ready++;

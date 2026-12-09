@@ -1,6 +1,8 @@
 #include "global.h"
-extern const u8 gEncodedRecordWeightOpenTag[12];
-extern const u8 gEncodedRecordWeightCloseTag[12];
+static u8 sEncodedRecordWeightOpenTag[12] = {0x3C, 0x57, 0x45, 0x49, 0x47, 0x48,
+                                             0x54, 0x3E, 0,    0,    0,    0};
+static u8 sEncodedRecordWeightCloseTag[12] = {0x3C, 0x2F, 0x57, 0x45, 0x49, 0x47,
+                                              0x48, 0x54, 0x3E, 0,    0,    0};
 
 void EncodedRecord_FormatRows(u8 *dst, const u8 *src, const u8 *map, u32 count)
 {
@@ -17,13 +19,13 @@ void EncodedRecord_FormatRows(u8 *dst, const u8 *src, const u8 *map, u32 count)
 
             if (code > 0x59) {
                 for (j = 0; j < 8; j++)
-                    *out++ = gEncodedRecordWeightOpenTag[j];
+                    *out++ = sEncodedRecordWeightOpenTag[j];
             }
             *out++ = map[code];
             *out++ = map[code + 1];
             if (code > 0x59) {
                 for (j = 0; j < 9; j++)
-                    *out++ = gEncodedRecordWeightCloseTag[j];
+                    *out++ = sEncodedRecordWeightCloseTag[j];
             }
         }
         *out++ = 0;

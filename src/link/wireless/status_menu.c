@@ -122,6 +122,12 @@ void WirelessStatusMenu_UpdateExitState(struct WirelessStatusMenu *menu)
     }
     menu->timer++;
 }
+static void (*sWirelessStatusMenuStateHandlers[])(struct WirelessStatusMenu *) = {
+    WirelessStatusMenu_UpdateIdleState,
+    WirelessStatusMenu_UpdateDisconnectState,
+    WirelessStatusMenu_UpdateDismissibleMessageState,
+    WirelessStatusMenu_UpdateExitState,
+};
 
 int WirelessStatusMenu_Update(struct WirelessStatusMenu *menu)
 {
@@ -132,7 +138,7 @@ int WirelessStatusMenu_Update(struct WirelessStatusMenu *menu)
         else if (state == 2)
             WirelessStatusMenu_SetState(menu, 2);
     }
-    Callback_InvokeActor(menu, gWirelessStatusMenuStateHandlers[menu->state]);
+    Callback_InvokeActor(menu, sWirelessStatusMenuStateHandlers[menu->state]);
     return 0;
 }
 

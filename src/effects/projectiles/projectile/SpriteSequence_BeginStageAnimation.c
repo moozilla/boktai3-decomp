@@ -2,7 +2,7 @@
 void *ResourceRegistry_GetResource(u16);
 void ProjectileTask_SetTrailSpriteResources(void *, u32);
 void ProjectileTask_UpdateTrailImpact(void);
-static const u32 sProjectileTrailResources[] = {0x3, 0xF, 0x7, 0x9, 0xB, 0xD, 0x5, 0x3, 0x3};
+static u32 sProjectileTrailResources[] = {0x3, 0xF, 0x7, 0x9, 0xB, 0xD, 0x5, 0x3, 0x3};
 
 s32 SpriteSequence_BeginStageAnimation(struct Task4E01Projectile *p)
 {

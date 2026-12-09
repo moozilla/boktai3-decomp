@@ -147,7 +147,8 @@ struct ArmorProjectileActor {
     u8 direction;
 };
 
-extern const struct ContactPosition gArmorPairedProjectileOffsets[];
+static const struct ContactPosition sArmorPairedProjectileOffsets[] = {
+    {89, 128, -89}, {89, 128, 89}, {-89, 128, 89}, {-89, 128, -89}, {89, 128, -89}};
 
 void ActorEffect_Spawn(struct ContactPosition *, struct ContactPosition *, s32, s32, s32, s32, s32,
                        s32, s32, s32);
@@ -168,7 +169,7 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     s32 i;
     struct ContactPosition position;
     for (i = 0; i < 2; i++) {
-        const struct ContactPosition *offset = &gArmorPairedProjectileOffsets[direction + i];
+        const struct ContactPosition *offset = &sArmorPairedProjectileOffsets[direction + i];
         Armor_OffsetProjectilePosition(&position, &p->position, offset);
         ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position,
                           p->projectileParam, 20, 0x40000, 30, 20, 120, 240,

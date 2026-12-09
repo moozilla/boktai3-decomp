@@ -814,7 +814,7 @@ s32 PuzzleBlock_TryPushNeighbor(const struct ContactPosition *position, s32 dire
     return 0;
 }
 
-static const u8 sPuzzleBlockPushDirections[] = {2, 2, 3, 3, 0, 0, 1, 1};
+static u8 sPuzzleBlockPushDirections[] = {2, 2, 3, 3, 0, 0, 1, 1};
 
 /* Try pushing the neighbor in the direction named by table entry `index`. */
 
@@ -1038,7 +1038,13 @@ void PuzzleBlock_UpdateObjectFlash(struct SceneObject *p)
     }
 }
 
-extern void (*const gPuzzleBlockTypeCallbacks[])(struct SceneObject *);
+static void (*sPuzzleBlockTypeCallbacks[])(struct SceneObject *) = {
+    PuzzleBlock_PlayObjectBreakEffect,
+    PuzzleBlock_PlayObjectSplashEffect,
+    PuzzleBlock_PlayObjectImpactEffect,
+    NULL,
+    NULL,
+};
 
 void Obj_StepPosition(void *);
 
@@ -1063,8 +1069,8 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
         if (!p->active)
             continue;
         if (p->mode) {
-            if (p->mode == 3 && gPuzzleBlockTypeCallbacks[p->type])
-                gPuzzleBlockTypeCallbacks[p->type](p);
+            if (p->mode == 3 && sPuzzleBlockTypeCallbacks[p->type])
+                sPuzzleBlockTypeCallbacks[p->type](p);
             if (p->script) {
                 values[0] = p->body.id;
                 values[1] = p->type;

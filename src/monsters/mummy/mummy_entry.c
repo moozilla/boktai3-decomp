@@ -2508,7 +2508,7 @@ done:
     actor->base.hitLockTimer = 0;
 }
 
-static const u16 sMummyAnimationStepOffsets[] = {0x0, 0x78, 0x104, 0xC8};
+static u16 sMummyAnimationStepOffsets[] = {0x0, 0x78, 0x104, 0xC8};
 
 s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
 {
@@ -2821,7 +2821,7 @@ void Mummy_UpdateTemporaryFlagTimer(struct ChaseActor *actor)
 extern const u16 gMummyEffectTwoOffsetsX[], gMummyEffectTwoOffsetsZ[], gMummyEffectFourOffsetsX[],
     gMummyEffectFourOffsetsZ[];
 
-static const u8 sMummyEffectPatternArguments[] = {0, 4, 8, 8};
+static u8 sMummyEffectPatternArguments[] = {0, 4, 8, 8};
 
 u8 *ExplosionEffect_CreateDelayed(void *, u32, s32, s32, s32, u32);
 
