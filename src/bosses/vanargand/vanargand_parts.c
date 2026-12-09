@@ -1343,7 +1343,44 @@ extern u32 gPlayerSlotStatus[4];
 
 typedef void (*PairedSceneHalfStateCallback)(struct VanargandAttackPair *, struct PairedSceneHalf *,
                                              u32);
-extern PairedSceneHalfStateCallback gPairedSceneHalfStateCallbacks[];
+void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void VanargandCombat_BeginPlayerRelease(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *, struct PairedSceneHalf *);
+void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *, struct PairedSceneHalf *);
+static void (*sPairedSceneHalfStateCallbacks[])() = {
+    NULL,
+    Vanargand_UpdatePartEmergence,
+    Vanargand_UpdatePartBobbing,
+    VanargandCombat_UpdateFlankingStrike,
+    Vanargand_UpdatePartTracking,
+    Vanargand_UpdatePartPairedStrike,
+    SceneBurstActor_UpdateTimedBurst,
+    Vanargand_UpdatePartRetreat,
+    Vanargand_UpdatePartGroundStrike,
+    Vanargand_UpdatePartOffsetStrike,
+    Vanargand_UpdatePartLunge,
+    Vanargand_UpdatePartSweepingStrike,
+    Vanargand_UpdatePartImpact,
+    VanargandCombat_UpdatePlayerApproach,
+    VanargandCombat_UpdatePlayerCapture,
+    VanargandCombat_BeginPlayerRelease,
+    VanargandCombat_UpdateRisingStrike,
+    VanargandCombat_UpdateGuardedApproach,
+    PairedSceneActor_UpdatePlayerCapture,
+    Vanargand_UpdatePartRadialTravel,
+    Vanargand_UpdatePartLeap,
+    Vanargand_UpdatePartRecovery,
+    Vanargand_UpdatePartSidestep,
+    SceneParticleEmitter_EmitPeriodically,
+    Vanargand_UpdatePartFlashFade,
+    Vanargand_ReleaseRadialEffects,
+    Vanargand_EmitRadialPartEffects,
+    Vanargand_UpdatePartRevealFade,
+    Vanargand_UpdatePartFadeOut,
+};
 
 void Vanargand_ClearPartContact(struct PairedSceneHalf *);
 
@@ -1367,7 +1404,7 @@ void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *actor)
                     PairedSceneActor_ReenterHalfState(half);
                     PairedSceneActor_ApplyHalfDamage(half);
                     half->finished = 0;
-                    gPairedSceneHalfStateCallbacks[half->requestedState](actor, half,
+                    sPairedSceneHalfStateCallbacks[half->requestedState](actor, half,
                                                                          half->stateTimer);
                 }
                 PairedSceneActor_UpdateHalfPresentation(actor, half);
