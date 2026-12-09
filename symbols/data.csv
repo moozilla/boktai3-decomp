@@ -251,7 +251,6 @@ addr,name,size,kind,confidence,source,notes
 08612114,gVanargandProjectileProperties,30,table,low,VanargandProjectile_Create,Collider reaction and damage scale per projectile type
 08612144,gVanargandProjectileStateHandlers,10,table,low,VanargandProjectilePool_Update,Vanargand projectile callbacks indexed by state
 08612154,gSolarRootFlashPalettes,8,table,low,SolarRoot_UpdateManager,"Palette bank index per solar root flash step (0xD6, 0x192)"
-0861215C,gPlayStatsScreenHandlers,4,table,low,PlayStats_SetState,Play statistics screen callback per screen id
 08612160,gTimeResultStateHandlers,2C,table,low,Actor_DispatchPrimaryState,Time result actor callbacks indexed by state
 0861218C,gStoryCharacterStateEntries,38,table,low,StoryCharacter_EnterPendingState,Story character state entry callbacks indexed by nextState
 086121C4,gSceneCharacterStateEntries,180,table,low,SceneCharacter_OnStateChange,Scene character state entry callbacks indexed by nextState
@@ -466,17 +465,6 @@ addr,name,size,kind,confidence,source,notes
 0824F6F0,gDeckCannonProjectileColliderBounds,8,table,high,DeckCannon_InitProjectile.c,"Collider bounds {16,16,16} of a deck cannon projectile"
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
-0824F934,gPlayStatsLabelPlayTime,C,table,high,play_stats.c,"""PLAY TIME"": play stats label"
-0824F940,gPlayStatsLabelEnergy,8,table,high,play_stats.c,"""ENERGY"": play stats label"
-0824F948,gPlayStatsLabelPlaySide,C,table,high,play_stats.c,"""PLAY SIDE"": play stats label"
-0824F954,gPlayStatsLabelPlayStyle,C,table,high,play_stats.c,"""PLAY STYLE"": play stats label"
-0824F960,gPlayStatsSideWhite,8,table,high,play_stats.c,"""WHITE"": play side value"
-0824F968,gPlayStatsSideBlack,8,table,high,play_stats.c,"""BLACK"": play side value"
-0824F970,gPlayStatsSideRed,8,table,high,play_stats.c,"""  RED"": play side value"
-0824F978,gPlayStatsStyleSword,C,table,high,play_stats.c,"""   SWORD"": play style value"
-0824F984,gPlayStatsStyleGun,C,table,high,play_stats.c,"""     GUN"": play style value"
-0824F990,gPlayStatsStyleNone,9,table,high,play_stats.c,"""NO STYLE"": play style value"
-0824F999,gPlayStatsWidgetPositions,2F,table,high,play_stats.c,Eight byte positions copied by PlayStats_InitializeWidgets
 0824F9C8,gChallengeMenuGroupIconPositions,14,table,high,challenge_menu.c,struct ChallengeMenuPositions copied by ChallengeMenu_SetGroupIcon
 0824F9DC,gChallengeMenuGroupIconKeyframes,14,table,high,challenge_menu.c,"struct ChallengeMenuPositions of keyframes {14,16,18,20,22}"
 0824F9F0,gChallengeMenuFrames,10,table,high,challenge_menu.c,Initializer of struct ChallengeMenuFrames
