@@ -62,7 +62,6 @@ addr,name,size,kind,confidence,source,notes
 08605B5C,gSceneParticlePoolStateHandlers,C,table,low,SceneParticlePool_Update,Particle pool slot callbacks indexed by state
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
 08605B98,gSceneSteeringActorStateHandlers,18,table,low,SceneSteeringActor_UpdatePool,Steering actor callbacks indexed by state
-08605BB0,gRouteSpriteStateHandlers,18,table,low,RouteSpritePool_Tick,Route sprite callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
 08605C5C,gSceneActorControlApproachBehaviors,8,table,low,SceneActorControl_SetApproachCallbacks,Approach behavior callback table
 08605C64,gSceneActorControlStoredMotionReactions,10,table,low,SceneActorControl_SetStoredMotionCallbacks,Stored motion reaction callback table

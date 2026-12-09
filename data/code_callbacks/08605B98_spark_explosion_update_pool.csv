@@ -5,9 +5,3 @@ index,callback,name
 3,0806C205,SceneSteeringActor_BobInPlace
 4,0806C3A1,SceneSteeringActor_FlyTowardTarget
 5,0806C709,SceneSteeringActor_DestroySlot
-6,0806CFFD,RouteSpriteActor_TickInactive
-7,0806D185,RouteSpriteActor_TickHopToRandomPoint
-8,0806D741,RouteSpriteActor_TickWandering
-9,0806DB21,RouteSpriteActor_TickPausing
-10,0806DCE5,RouteSpriteActor_TickEmitting
-11,0806D001,RouteSpriteActor_FinishAnimation

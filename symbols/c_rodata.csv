@@ -243,3 +243,4 @@ start,end,unit
 08605B34,08605B40,src/scene/actor/attachment/ActorAttachment_TickManager.c
 08605B50,08605B5C,src/effects/particles/hit_effects/SceneParticleBurst_Update.c
 08605B84,08605B98,src/effects/sprites/sprite_effect_controller/SpriteEffectController_UpdatePool.c
+08605BB0,08605BC8,src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c
