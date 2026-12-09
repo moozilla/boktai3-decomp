@@ -162,6 +162,13 @@ export const sceneObservers = {
     { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
     { name: 'storedSlot23', offset: 0xce, bytes: 2, read: 'readInt16LE' },
   ],
+  // The bag's first and sixth carried slots (GameState +0xA0 + 2n): their order after a move
+  // and after the shop's sort (Inventory_SortConsumables).
+  'san-miguel-bag-order-v1': [
+    scene,
+    { name: 'carriedSlot0', offset: 0xa0, bytes: 2, read: 'readInt16LE' },
+    { name: 'carriedSlot5', offset: 0xaa, bytes: 2, read: 'readInt16LE' },
+  ],
   'san-miguel-storage-equipment-v1': [
     scene,
     { name: 'carriedSlot0', offset: 0x1c0, bytes: 1, read: 'readUInt8' },
