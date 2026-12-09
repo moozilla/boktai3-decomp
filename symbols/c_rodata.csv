@@ -141,3 +141,4 @@ start,end,unit
 0824F77C,0824F788,src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c
 0824F7A4,0824F7E8,src/objects/dungeon_prop/scenery.c
 0824FCA4,0824FCBC,src/ui/dialogue/text_sequence.c
+0824FE28,0824FE34,src/effects/projectiles/projectile/scene_projectile_config.c

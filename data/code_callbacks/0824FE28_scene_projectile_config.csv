@@ -1,4 +1,0 @@
-index,callback,name
-0,081FC6BD,SceneProjectile_UpdatePulse
-1,081FC75D,SceneProjectile_EmitPeriodicParticle
-2,081FC7D5,SceneProjectile_UpdateHomingRotation

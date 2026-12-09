@@ -555,7 +555,6 @@ addr,name,size,kind,confidence,source,notes
 0824FDF8,gRatatoskAttackChoicesA,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {3,5,-1} copied by Ratatosk_UpdateAttackSelection"
 0824FE08,gRatatoskAttackChoicesB,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {4,7,-1} copied by Ratatosk_UpdateAttackSelection"
 0824FE18,gRatatoskAttackChoicesC,10,table,high,Ratatosk_UpdateAttackSelection.c,"Attack choices {11,11,6,-1} copied by Ratatosk_UpdateAttackSelection"
-0824FE28,gProjectileBehaviors,,table,high,scene_projectile_config.c,Initializer of struct Behaviors (three callbacks) copied by Projectile_SpawnAtPosition
 0824FE34,gOrbitEffectElementSprites,10,table,high,OrbitEffect_FireVolley.c,"Initializer of struct OrbitElementSprites {5,7,8,7}"
 0824FE5C,gAxeArmorSpawnOffsets,20,table,high,AxeArmor_InitializeFromScript.c,Initializer of struct SpawnOffsets copied by AxeArmor_InitializeFromScript
 0824FEB4,gCollectionMenuSequences,78,table,high,CollectionMenu_InitGraphics.c,"u32 sequence id per collection entry, copied by CollectionMenu_InitGraphics"
