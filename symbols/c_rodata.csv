@@ -383,3 +383,4 @@ start,end,unit
 0824FFA8,0824FFDC,src/engine/video/interrupts_video.c
 086049CE,086049F4,src/objects/light_fixtures.c
 08604B48,08604B6C,src/effects/bat_flock.c
+08604C64,08604C80,src/effects/floating_item_effect.c
