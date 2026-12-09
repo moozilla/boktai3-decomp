@@ -50,9 +50,7 @@ start,end,unit
 0824DEA4,0824DEAC,src/objects/pile_driver/PileDriver_TickHandlePosition.c
 0824F73C,0824F744,src/bosses/hresvelgr/Hresvelgr_UpdateRandomBurstPhase.c
 0824F150,0824F158,src/monsters/armor/Armor_InitPartDescent.c
-0824F34C,0824F354,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFiveEffect.c
-0824F354,0824F35C,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSevenEffect.c
-0824F35C,0824F364,src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceNineEffect.c
+0824F2E4,0824F60C,src/bosses/nidhoggr/large_scene_animation_controller.c
 0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
 0824DC80,0824DE60,src/ui/dialogue/text_interpreter/text_playback.c
 0824DF00,0824DF14,src/ui/town/shop/SceneInputPanel_InitWidgets.c
@@ -71,8 +69,6 @@ start,end,unit
 0824FCC4,0824FCCC,src/ui/title/name_entry.c
 0824DAFC,0824DB0C,src/scene/terrain/terrain_overlay.c
 0824DF3C,0824DF6C,src/ui/town/shop/Shop_BuildUnlockedEquipmentCatalog.c
-0824F490,0824F4AC,src/bosses/nidhoggr/large_scene_animation_controller.c
-0824F4AC,0824F4B4,src/bosses/nidhoggr/large_scene_animation_controller.c
 0824FC1C,0824FC50,src/ui/books/monster_book/PaletteTransition_LoadSource.c
 0824FD2C,0824FD34,src/ui/title/password_menu.c
 0824FDBC,0824FDC8,src/ui/title/game_start.c

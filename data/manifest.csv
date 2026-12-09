@@ -15,7 +15,3 @@ res_tCEAA,08A2AF80,08A2D944,resource_archive,build/res/tCEAA/index.txt,"Resource
 res_t98F5,08A2D944,08BDDE08,resource_archive,build/res/t98F5/index.txt,"Resource archive t98F5 (ROM-derived entries, extracted on demand; entries may change size)"
 res_tCB05,08BDDE08,08D530DC,resource_archive,build/res/tCB05/index.txt,"Resource archive tCB05 (ROM-derived entries, extracted on demand; entries may change size)"
 res_t9B1B,08D530DC,08D5A85C,resource_archive,build/res/t9B1B/index.txt,"Resource archive t9B1B (ROM-derived entries, extracted on demand; entries may change size)"
-callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
-callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
-nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])
-nidhoggr_positions,0824F504,0824F544,struct_table,data/tables/nidhoggr_positions.csv,Nidhoggr large scene animation positions (struct ContactPosition [8])
