@@ -2023,7 +2023,7 @@ void TutorialOtenko_UpdateRegionChildren(struct ActorRegionController *p)
 
 /* Tentative role: Copy the saved position and dispatch the animation phase. */
 
-extern void (*const gTutorialOtenkoMotionHandlers[])(void *);
+extern void (*const gTutorialOtenkoMotionHandlers[])(struct ActorAnimController *);
 
 void TutorialOtenko_UpdateMotionPhase(struct ActorAnimController *p)
 {
@@ -2033,18 +2033,18 @@ void TutorialOtenko_UpdateMotionPhase(struct ActorAnimController *p)
     gTutorialOtenkoMotionHandlers[p->phase](p);
 }
 
-extern const u32 gTutorialOtenkoAnimationHandlers[];
+extern void *const gTutorialOtenkoAnimationHandlers[];
 
-void Callback_InvokeActor(u8 *, u32);
+s32 Callback_InvokeActor(void *, void *);
 
 void TutorialOtenko_DispatchAnimationPhase(struct ActorAnimController *p)
 {
-    Callback_InvokeActor((u8 *)p, gTutorialOtenkoAnimationHandlers[p->phase]);
+    Callback_InvokeActor(p, gTutorialOtenkoAnimationHandlers[p->phase]);
 }
 
 /* Tentative role: Prepare the actor and dispatch its mode. */
 
-extern void (*const gTutorialOtenkoInteractionHandlers[])(void *);
+extern void (*const gTutorialOtenkoInteractionHandlers[])(struct ActorAnimController *);
 
 void TutorialOtenko_UpdateInteractionMode(struct ActorAnimController *p)
 {
