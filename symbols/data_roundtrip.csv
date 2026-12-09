@@ -8,8 +8,7 @@ start,end,what,tool,level
 0824DE9C,0824DEAC,C .rodata,c,exact
 0824DEC0,0824DEE0,C .rodata,c,exact
 0824DF00,0824DF14,C .rodata,c,exact
-0824DF28,0824DF8C,C .rodata,c,exact
-0824DF8C,0824DF98,callbacks_0824DF8C,datafmt/callback_array,exact
+0824DF28,0824DFA4,C .rodata,c,exact
 0824E0D8,0824E114,C .rodata,c,exact
 0824E20C,0824E218,C .rodata,c,exact
 0824E274,0824E318,C .rodata,c,exact
@@ -23,11 +22,10 @@ start,end,what,tool,level
 0824ECCC,0824ED0C,armor_collider_offsets,datafmt/struct_table,exact
 0824ED0C,0824ED4C,armor_collider_bounds,datafmt/struct_table,exact
 0824ED4C,0824ED54,C .rodata,c,exact
-0824EE40,0824EE50,C .rodata,c,exact
-0824EF00,0824F124,C .rodata,c,exact
+0824EDD8,0824F124,C .rodata,c,exact
 0824F150,0824F174,C .rodata,c,exact
 0824F184,0824F274,C .rodata,c,exact
-0824F292,0824F2AC,C .rodata,c,exact
+0824F28C,0824F2AC,C .rodata,c,exact
 0824F2BC,0824F2CC,C .rodata,c,exact
 0824F2E4,0824F324,nidhoggr_row_offsets,datafmt/struct_table,exact
 0824F34C,0824F364,C .rodata,c,exact
@@ -41,8 +39,7 @@ start,end,what,tool,level
 0824F754,0824F9A1,C .rodata,c,exact
 0824F9C8,0824FBF8,C .rodata,c,exact
 0824FC1C,0824FC80,C .rodata,c,exact
-0824FCA4,0824FD50,C .rodata,c,exact
-0824FDBC,0824FDD0,C .rodata,c,exact
+0824FCA4,0824FDD0,C .rodata,c,exact
 0824FDF0,0824FFA8,C .rodata,c,exact
 0824FFA8,0824FFDC,callbacks_0824FFA8,datafmt/callback_array,exact
 0824FFDC,082502B4,m4a_tables,datafmt/m4a_tables,exact
@@ -53,6 +50,9 @@ start,end,what,tool,level
 0826456C,082673C4,song table,m4a,exact
 082673C8,0857D8D8,sample,m4a,exact
 0857D8D8,08602CA0,m4a_songs,datafmt/m4a_songs,exact
+08602CD0,08602D44,C .rodata,c,exact
+08602D98,086032A8,C .rodata,c,exact
+086032AC,086032CC,C .rodata,c,exact
 08603300,08604998,actor_registry,datafmt/keyed_callbacks,exact
 0860499C,086049CE,C .rodata,c,exact
 086049E0,086049F4,callbacks_086049E0,datafmt/callback_array,exact
@@ -64,7 +64,7 @@ start,end,what,tool,level
 08604AB4,08604B48,C .rodata,c,exact
 08604B48,08604B6C,callbacks_08604B48,datafmt/callback_array,exact
 08604B6C,08604B90,C .rodata,c,exact
-08604C42,08604C58,C .rodata,c,exact
+08604C30,08604C58,C .rodata,c,exact
 08604C58,08604C80,callbacks_08604C58,datafmt/callback_array,exact
 08604C80,08604D84,C .rodata,c,exact
 08604E44,08605058,callbacks_08604E44,datafmt/callback_array,exact
