@@ -388,6 +388,16 @@ export const sceneObservers = {
     { name: 'modifier1', chain: [0x02000028, 0x18, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
     { name: 'modifier2', chain: [0x02000028, 0x18, 0x20, 0x20, 0], bytes: 2, read: 'readUInt16LE' },
   ],
+  // The first two slots of gEffectManager (0x02000040; slots +0x28, stride 0x148): active +0,
+  // count +1 and the states of particles 0 and 1 (+8, +0x58; 1 drift, 2
+  // EffectParticle_UpdateHomingWide, 3 EffectParticle_UpdateDissipating, 4 arrival, 0 freed)
+  // (pilot sealed-prison-crystal-particles).
+  'homing-effect-v1': [
+    scene,
+    ...[0, 1].flatMap(i => [['active', 0], ['count', 1], ['state' + i + '0', 8], ['state' + i + '1', 0x58]]
+      .map(([name, off]) => ({ name: name.startsWith('state') ? name : name + i,
+        chain: [0x02000040, 0x28 + 0x148 * i + off], bytes: 1, read: 'readUInt8' }))),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
