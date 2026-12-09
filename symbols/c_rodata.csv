@@ -347,3 +347,4 @@ start,end,unit
 08602E58,08602EC8,src/lib/libm/libm_e_acos.c
 08602EC8,08602F40,src/lib/libm/libm_e_asin.c
 08602F40,08602F58,src/lib/libm/libm_e_fmod.c
+08602F58,08603130,src/lib/libm/libm_e_rem_pio2.c

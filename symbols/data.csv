@@ -323,8 +323,6 @@ addr,name,size,kind,confidence,source,notes
 08602D08,Sio32ConnectionData,24,table,high,librfu_rfu.c,"""NINTENDOSio32ID_030820"": librfu SIO32 id handshake string (librfu name)"
 08602D2C,EEPROMConfig512,C,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 4 Kbit (512-byte) part
 08602D38,EEPROMConfig8k,10,table,high,Eeprom_SetCapacity.c,EEPROM library configuration for the 64 Kbit (8 KB) part
-08602F58,two_over_pi,108,table,high,libm_e_rem_pio2.c,fdlibm e_rem_pio2.c 24-bit chunks of 2/pi (fdlibm name)
-08603060,npio2_hw,118,table,high,libm_e_rem_pio2.c,fdlibm e_rem_pio2.c high words of n*pi/2 (fdlibm name)
 08603178,init_jk,10,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c initial term counts per precision (fdlibm name)
 08603188,PIo2,B0,table,high,libm_k_rem_pio2.c,fdlibm k_rem_pio2.c pi/2 split into 24-bit pieces (fdlibm name)
 08603238,__kernel_tan_T,70,table,high,libm_k_tan.c,fdlibm k_tan.c polynomial coefficients T[]
