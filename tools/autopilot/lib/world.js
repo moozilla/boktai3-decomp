@@ -652,7 +652,8 @@ exports.hitAt = function* (tx, tz, opts = {}) {
     const c = grid.at(tx - dx * dist, tz - dz * dist);
     if (c && c.open && (opts.anyLevel || c.level === level)) {
       if (floors.has(`${c.x},${c.z}`)) onTrack = true;
-      else goals.add(`${tx - dx * dist},${tz - dz * dist}`);
+      // opts.notFrom: cells not to stand in (a trap shot's lane), still walkable
+      else if (!opts.notFrom?.has(`${c.x},${c.z}`)) goals.add(`${tx - dx * dist},${tz - dz * dist}`);
     }
   }
   // only the floor's track is in line: shoot from the floor as it passes
