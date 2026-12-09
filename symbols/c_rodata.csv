@@ -256,3 +256,4 @@ start,end,unit
 086064AC,086064B4,src/objects/floor_switch/SpriteSlots_UpdateActive.c
 086064E8,086064FC,src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c
 086064FC,08606510,src/objects/ice_boulders.c
+08606510,08606530,src/objects/floor_traps.c
