@@ -764,6 +764,23 @@ No call, branch or code address load names it; `FallingObjectManager_Destroy` cl
 itself. **Candidate** ("falling object manager clear", not counted): its address 0800CBA0 occurs as
 an unaligned byte window in data at 08692CA5 that the resource rule keeps.
 
+### D20. `AnimatedHazard_Noop` (08012134): hazard state 0 is never dispatched
+
+It is entry 0 of `sAnimatedHazardStateCallbacks` (08604B6C), which `AnimatedHazard_Update` calls by
+`state`; `AnimatedHazardManager_Update` calls that only for active hazards. State 0 is set only by
+`AnimatedHazard_Deactivate`, which clears `active` in the same call; `AnimatedHazard_Create` and
+`AnimatedHazard_CreateProximity` set state 2 or 1 before `active = 1`; every other writer sets 3,
+4 or 5; nothing outside the unit reaches the manager's hazards. **Verified** (code-only argument)
+by group "animated hazard state 0", which allows only `AnimatedHazard_Update`'s load of the table
+base and no other reference to the function or the entry.
+
+### D21. `EffectManager_ClearGlobal` (0800A800): nothing calls it
+
+No call, branch or code address load names it; `EffectManager_DestroyManager` clears
+`gEffectManager` itself. **Candidate** ("homing effect global clear", not counted): its address
+occurs as an unaligned byte window at 08C62BEB (a run of halfword pairs) and as four windows in
+decompressed entry 086F2C7C, data the resource rule keeps.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month

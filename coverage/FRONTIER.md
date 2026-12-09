@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,934 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,921 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,15 +12,15 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| never called | 1,157 |
-| needs real play | 992 |
-| near a save | 456 |
+| never called | 1,164 |
+| needs real play | 983 |
+| near a save | 446 |
 | needs a peer or hardware | 312 |
-| stageable | 17 |
+| stageable | 16 |
 
 ## Port entries awaiting ROM agreement
 
-372 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+367 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
@@ -29,9 +29,9 @@ Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows w
 | Effects and presentation | Large scene animation controller (tentative) | 22 | `auto/pilot-nidhoggr-deck-flyby` (21) |
 | Scene actors and NPCs | State actor kind 086121C4 (tentative) | 14 | `auto/staged-npc-story-states` (9) |
 | Scene actors and NPCs | Actor animation controller (tentative) | 13 | `auto/staged-otenko-controller` (7) |
+| Player | Player | 11 | `actor/162E` (1) |
 | Effects and presentation | Following sprite effect | 10 | `auto/pilot-coffin-bike-charge-and-mine-keys` (9) |
 | Effects and presentation | Health restore effect | 10 | `auto/staged-revive` (10) |
-| Player | Player | 10 | `actor/162E` (1) |
 | Effects and presentation | Directional projectile | 9 | `auto/pirate-island-eastern-decks-outcome` (9) |
 | Effects and presentation | Palette transition | 9 | `auto/reachability-monster-book-palette` (9) |
 | Menus, HUD and dialogue | Dark generator | 9 | `auto/dark-loans-generator-result` (8) |
@@ -66,7 +66,7 @@ Exercise the missing send, receive, disconnect, or hardware state with a peer or
 Entries to check include `WirelessController_ResetPeerExchange` (08034178), `WirelessController_SetLocalInput` (080341B0), `WirelessController_ConsumePeerRefreshRequest` (08034240), `WirelessController_RebuildAvailablePeerList` (08034270).
 TSV group `needs a peer or hardware / Wireless connection controller / bank/0086 at 08033E18`.
 
-### 4. Player · 38 candidates
+### 4. Player · 37 candidates
 
 Player / Player. Near a save.
 `auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
@@ -271,7 +271,7 @@ TSV group `needs a peer or hardware / Wireless connection controller / auto/lane
 ### 27. Bee · 11 candidates
 
 Monsters / Bee. Near a save.
-`auto/t77` entered `Bee_Create` on both engines with agreement through poll 732,877.
+`auto/pilot-continuous` entered `Bee_Create` on both engines with agreement through poll 430,181.
 Start with `auto/axe-3998-sword-and-orbit` and reach scene 3905. Route `3905`.
 Trigger `Bee` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1557`, `1558`, `1559`.
@@ -291,7 +291,7 @@ TSV group `near a save / Ghoul / 05A5`.
 ### 29. Golem · 11 candidates
 
 Monsters / Golem. Near a save.
-`auto/t77` entered `Golem_Create` on both engines with agreement through poll 732,877.
+`auto/pilot-continuous` entered `Golem_Create` on both engines with agreement through poll 430,181.
 Start with `auto/b26` and reach scene 3373 (Clay Golem first-appearance room). Route `3373`.
 Trigger `Golem` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1506`, `1507`, `1508`, `9737`.
@@ -335,7 +335,7 @@ TSV group `near a save / HUD / CC28`.
 ### 34. Ivy · 10 candidates
 
 Monsters / Ivy. Near a save.
-`auto/t77` entered `Ivy_Create` on both engines with agreement through poll 732,877.
+`auto/pilot-continuous` entered `Ivy_Create` on both engines with agreement through poll 430,181.
 Start with `auto/b26` and reach scene 3377 (Ivy tutorial passage). Route `3377`.
 Trigger `Ivy` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1588`.
