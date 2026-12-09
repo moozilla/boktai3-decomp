@@ -29,7 +29,7 @@ void DungeonScenery_RunPendingScript(struct SceneScriptObject *object)
 
 extern const s16 gUnk_086149C4[];
 
-extern const s32 gUnk_0824F7A4[15];
+extern const s32 Scenery_StateSongs[15];
 
 void CpuSet(const void *, void *, u32);
 
@@ -104,7 +104,7 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
             break;
     }
     if (object->lifetime <= 0 && object->fadeTimer == 0) {
-        memcpy(songs, gUnk_0824F7A4, sizeof(songs));
+        memcpy(songs, Scenery_StateSongs, sizeof(songs));
         Sound_PlaySong(songs[object->state]);
         object->sprite.flags |= 1;
         if (object->state == 12)

@@ -563,7 +563,7 @@ void SceneEffect_DestroyRing(void *arg)
     Sprite_Remove(&ring->sprite);
 }
 
-extern const struct ContactPosition gUnk_0824F6B8, gUnk_0824F6C0;
+extern const struct ContactPosition SceneEffectRing_ColliderOffset, SceneEffectRing_ColliderBounds;
 
 void SceneEffect_InitializeRing(struct SceneEffectQueue *owner, struct SceneEffectRing *ring,
                                 struct ContactPosition *pos, u32 mode)
@@ -580,10 +580,10 @@ void SceneEffect_InitializeRing(struct SceneEffectQueue *owner, struct SceneEffe
     ring->sprite.position = *pos;
     ring->animationEnded = 0;
     collider = &ring->collider;
-    Collider_Init(collider, 0, 0x2101, 0, 0x10, &gUnk_0824F6B8, &gUnk_0824F6B8);
+    Collider_Init(collider, 0, 0x2101, 0, 0x10, &SceneEffectRing_ColliderOffset, &SceneEffectRing_ColliderOffset);
     Collider_SetAttackProperties(collider, owner->ringPower, owner->ringElement, 0x10, 0x80000, 0);
-    collider->offset = gUnk_0824F6B8;
-    collider->bounds = gUnk_0824F6C0;
+    collider->offset = SceneEffectRing_ColliderOffset;
+    collider->bounds = SceneEffectRing_ColliderBounds;
     if (mode) {
         ring->mode = 0x10;
         {
