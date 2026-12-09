@@ -64,6 +64,17 @@ compiling when its tables become static; not yet looked at), the `__FILE__` stri
 (`gSourceFileVon*C`), string-shaped tables declared as byte arrays (weight tags,
 play-stats labels: want literals), library rodata (eeprom, libm), and the larger objects.
 
+**Batch after 871d6459a3 (commits 53f7721b6a, the fifty-table commit, 4ff587910a).**
+About 65 more scalar tables (one-dimensional and `T x[][N]`, including declaration
+lists) moved into their units; 120 units now own 3,074 bytes of `.rodata`. Tables
+89.3% (70,013 / 78,412); data without scripts 99.84% (12,008,599 / 12,027,666).
+Did not match yet: units whose tables interleave with function-pointer tables still in
+asm (homing effect songs, light-fixture palette banks; probably password rows and the
+mummy/skeleton/collection-book tables, not checked one by one), headers declaring a
+table for several files (`gGolemMirrorFlags`, `gStatusScreenDefaultPhaseTimes`,
+`gLightFixtureKeyframes`, ...), Nidhoggr part delays and flash alphas, play-stats
+widget positions (47 bytes, an odd size).
+
 Next step: `python3 cands.py 32`-style list (scalar arrays with one using unit), then
 the struct-typed tables, then strings as literals.
 
