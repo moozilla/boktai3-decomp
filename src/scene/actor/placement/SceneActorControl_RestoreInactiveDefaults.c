@@ -3,12 +3,13 @@
 
 void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *actor)
 {
-    u32 flags, active;
+    u32 one;
+    u32 flags;
     if (!SceneActorPlacement_IsUnavailable((struct RoomActor *)actor)) {
-        active = 1;
+        one = 1;
         flags = actor->base.behaviorFlags;
-        active &= flags;
-        if (!active && (flags & 2)) {
+        one &= flags;
+        if (!one && (flags & 2)) {
             SceneActorRegistry_RestoreActorDefaults(actor);
             actor->base.colliderA.responseValue = 0;
         }
