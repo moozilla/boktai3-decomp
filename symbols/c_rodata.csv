@@ -158,3 +158,4 @@ start,end,unit
 08610704,08610728,src/effects/scene/scene_scheduled_effect.c
 08610728,08610734,src/effects/scene/sprite_notice.c
 08610784,08610790,src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c
+086108EC,086108F8,src/effects/sprites/bike_charge_and_following_effects.c
