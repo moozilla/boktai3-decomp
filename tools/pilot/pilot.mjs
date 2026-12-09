@@ -241,6 +241,16 @@ class Pilot {
       if (hit && g.at(hit.address, 'struct HitSwitchEntry').hitCount > hit.count) this.#hit(hit.attack);
       this.#strikes.hitSwitch = null;
     }, { exit: true });
+    // A light fixture (src/objects/light_fixtures.c) answers only the reaction flag its state
+    // needs (Flame lights it, Frost puts it out): a shot that changed its state connected.
+    g.on('LightFixture_OnHit', ([attack, , address]) => {
+      if (this.#attackFrom(attack)) this.#strikes.fixture = { attack, address, state: g.at(address, 'struct PooledInteractable').state };
+    });
+    g.on('LightFixture_OnHit', () => {
+      const hit = this.#strikes.fixture;
+      if (hit && g.at(hit.address, 'struct PooledInteractable').state !== hit.state) this.#hit(hit.attack);
+      this.#strikes.fixture = null;
+    }, { exit: true });
     g.on('CallbackSlot_StartWhenTimerReady', ([attack, , address]) => {
       if (this.#attackFrom(attack) && g.at(address, 'struct CallbackSlot').state === 0)
         this.#strikes.cannon = { attack, address };

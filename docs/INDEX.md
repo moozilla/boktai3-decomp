@@ -536,7 +536,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot_2026-12-06.md](../notes/pilot_2026-12-06.md) | Pilot session 2026-12-06 | #tooling #port #coverage #pilot #white-forest #armor | 28 |
 | [notes/plainprobe_2026-11-27.md](../notes/plainprobe_2026-11-27.md) | Plain flag and local-constant probes | #compiler #phase3 #tooling | 73 |
 | [notes/play-targets_2026-12-07.md](../notes/play-targets_2026-12-07.md) | Play targets: what the game must do to run each live function (wk-targets, 2026-12-07) | *#tooling* | 9 |
-| [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 8 |
+| [notes/play10_2026-12-09.md](../notes/play10_2026-12-09.md) | Lane play10: ordinary-input recipes for open functions (successor of play9) | #port #coverage #pilot #recipes | 16 |
+| [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
 | [notes/player_3.md](../notes/player_3.md) | Player 3 unit consolidation | #player #matching #types | 7 |
