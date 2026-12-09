@@ -441,3 +441,5 @@ start,end,unit
 086140EC,0861410C,src/engine/video/palette/SpriteDrawable_SelectTileFrame.c
 086141BC,086149BC,src/engine/video/anim/Random_InitValueTable.c
 08614D4C,08614D6C,src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c
+0860654C,08606550,src/ui/widgets/selection_panel/selection_panel.c
+08606550,086106B0,src/ui/save/scene_tilemap.c

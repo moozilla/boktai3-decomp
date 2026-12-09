@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/widgets/selection_panel.h"
-extern const u8 gSelectionPanelMaxColumns[];
+extern u8 gSelectionPanelMaxColumns[];
 void TextWindow_StartPlayback(s32);
 s32 TextWindow_SetScript(s32, const u8 *);
 s32 TextWindow_Refresh(s32, s32);
