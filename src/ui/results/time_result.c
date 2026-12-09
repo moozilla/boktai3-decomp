@@ -270,9 +270,27 @@ struct ChallengeTimeResult *TimeResult_Create(void)
     }
     return p;
 }
-static u32 sTimeResultStateHandlers[] = {0x802FD61, 0x81C6655, 0x81C6679, 0x81C66AD,
-                                         0x802FE51, 0x802FE8D, 0x802FEC9, 0x802FF79,
-                                         0x8030165, 0x8030229, 0x80303D1};
+void SceneCharacter_UpdateIdleState(u32 a, void *);
+void SceneCharacter_UpdateAlternateOneShotActionState(void *unused, void *);
+void SceneCharacter_UpdateStopState(void *unused, void *);
+void SceneCharacter_UpdateProximityWaitState(void *, void *);
+void SceneCharacter_UpdatePathWaitState(void *, void *);
+void SceneCharacter_UpdatePathTurnState(void *, void *);
+void SceneCharacter_UpdatePathActionState(void *, void *);
+void SceneCharacter_UpdateTargetProximityState(void *, void *);
+static void *sTimeResultStateHandlers[] = {
+    SceneCharacter_UpdateIdleState,
+    Actor_UpdateStateTwo,
+    Actor_UpdateStateThree,
+    Actor_UpdateStateFour,
+    SceneCharacter_UpdateAlternateOneShotActionState,
+    SceneCharacter_UpdateStopState,
+    SceneCharacter_UpdateProximityWaitState,
+    SceneCharacter_UpdatePathWaitState,
+    SceneCharacter_UpdatePathTurnState,
+    SceneCharacter_UpdatePathActionState,
+    SceneCharacter_UpdateTargetProximityState,
+};
 
 STATE_COMMAND_GO(Actor_UpdateStateTwo, 2)
 
