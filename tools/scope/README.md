@@ -392,6 +392,20 @@ are rejected because the compiler otherwise ignores them silently.
   spill rN`), the spill cost order at each insn with reloads (`RT order`,
   ascending uses), and the output-reload deletion decisions (`try
   delete_output_reload`, `inherit rN store=UID`, `dor ...`).
+* `AGBCC_ALIAS_TRACE=1` or `=SYMBOL` (2026-12-09): every alias.c
+  `true_dependence` query (may a store kill an earlier read?) prints
+  `alias: PASS insn UID in FUNC: CONFLICT|no conflict (RULE)` followed by the store
+  and the read MEMs. Each MEM line gives its alias set, `in-struct`/`scalar`
+  flags, `volatile`, whether its address is fixed or varies, and its base term.
+  PASS is `cse invalidate` (UID is the store cse is scanning), `gcse ...`
+  or `loop invariance`. RULE names the test that decided it: different alias
+  sets, base_alias_check, memrefs_conflict_p, fixed_scalar_and_varying_struct_p,
+  QImode/AND/BLKmode, or "no rule separates them". With a symbol name, only
+  queries whose store or read address mentions it are printed. In cse that
+  includes a register cse knows holds the symbol's address. Use it when the
+  ROM reloads a global after a store and the draft reuses the first load, or
+  the reverse. Run it as `AGBCC_ALIAS_TRACE=gSceneLinkList scope.py FILE.c FUNC`;
+  the lines are in `build/scope/FUNC/stderr.txt`. Fact 265 is the first finding.
 
 With no knobs set the instrumented compiler emits the same code as agbcc
 (checked on 62 files, default and NONMATCHING, after these additions; again
@@ -3203,3 +3217,20 @@ which is exactly `10:1`. Not tested.
    guard prevents regmove tying the AND to the live flags; the ordinary first
    predicate retains its mask/load order. All 468 bytes match. The declaration
    order, guard, index identity and explicit offset are allocation-only forms.
+
+265. **On Thumb a store through the first parameter never kills a global read in cse pass 1.**
+   ARM's STRUCT_VALUE_REGNUM is r0, so init_alias_analysis gives r0 the base
+   `(address:SI (reg r0))`, a Pmode ADDRESS. Its copy, the first parameter's pseudo,
+   inherits that base. base_alias_check treats a Pmode ADDRESS as a stack reference
+   ("can not alias a global") and answers no conflict, whatever the declarations
+   (`AGBCC_ALIAS_TRACE`, TargetRegistry_RegisterActor 0815F6A8). Later sets of r0,
+   such as the return value, do not reset the pseudo's base. A second set of the
+   pseudo from an unrelated value does: a cursor that was loaded from memory and is
+   then assigned the parameter has no base. Two more rules must also let the store
+   through. First, the alias sets: a plain global's MEM has set 0, but an array
+   element or a struct member gets its own type's set. Second,
+   fixed_scalar_and_varying_struct_p: a plain global is MEM_SCALAR_P at a fixed
+   address, and a member store (`p->next`) is in-struct at a varying one. A global
+   accessed directly through a union member passes both (set 0, in-struct). With a
+   reused cursor, the second read is reloaded as the ROM has it, at the price of one
+   copy (76 B against 72).
