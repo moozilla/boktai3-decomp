@@ -1,0 +1,5 @@
+index,callback,name
+0,0809D7C5,Lun_FollowParticipantDisplacement
+1,0809D575,Lun_RenewPlayerRoute
+2,0809D949,RouteActor_UpdatePlayerDestinationPhase
+3,0809DA15,Lun_ChooseDelayedDestination

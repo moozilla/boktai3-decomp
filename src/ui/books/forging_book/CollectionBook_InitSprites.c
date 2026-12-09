@@ -1,9 +1,9 @@
 #include "global.h"
 #include "ui/books/collection_book.h"
 // Loads the collection book resources and initializes background; cursor; badge; digits; marker and the 10 entry sprites
-extern const u32 gUnk_08614054[];
-extern const u32 gUnk_0861407C[];
-extern const u32 gUnk_086140A4[];
+static const u32 sCollectionBookFrames[] = {0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x8, 0x9, 0xA};
+extern const u32 gCollectionBookEntryIds[];
+extern const u32 gCollectionBookPaletteOffsets[];
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, const void *);
 s32 Mod(s32, s32);
 
@@ -43,7 +43,7 @@ void CollectionBook_InitSprites(struct CollectionBook *book)
         {
             /* Only the frame store needs the entry address built this way (book->entries[i]
              * would let the position stores reuse it). */
-            const u32 *frame = &gUnk_08614054[i];
+            const u32 *frame = &sCollectionBookFrames[i];
             struct DisplaySequenceSprite *entry = (void *)(i * sizeof(*entry) + (u32)book);
 
             entry = (void *)((u8 *)entry + 0x500);
@@ -53,7 +53,8 @@ void CollectionBook_InitSprites(struct CollectionBook *book)
         book->entries[i].position.y = position.y;
         book->entries[i].position.z = 0;
         book->entries[i].priority = 1;
-        AnimData_SelectPaletteBank((void *)book->entries[i].resource, gUnk_086140A4[i] + 0x17d);
+        AnimData_SelectPaletteBank((void *)book->entries[i].resource,
+                                   gCollectionBookPaletteOffsets[i] + 0x17d);
         if (Mod(i, 10) == 4) {
             position.x = 0x28;
             position.y += 0x28;
@@ -64,7 +65,7 @@ void CollectionBook_InitSprites(struct CollectionBook *book)
             position.x = 0x28;
             position.y = 0x28;
         }
-        book->entryIds[i] = gUnk_0861407C[i];
+        book->entryIds[i] = gCollectionBookEntryIds[i];
     }
     CpuSet(book->cursor.palette, book->cursorColors, 0x10);
     book->cursor.palette = book->cursorColors;

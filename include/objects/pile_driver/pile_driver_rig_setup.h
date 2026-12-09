@@ -10,7 +10,7 @@ struct SceneRigSetupParentView {
     struct PileDriverRig rig;
 };
 
-extern const char gUnk_0824DEAC[], gUnk_0824DEB0[];
+extern const char gPileDriverRigModelName[], gPileDriverRigAnimationName[];
 u32 String_Hash(const char *);
 void Collider_SetBodyProperties(void *, u32, u32, u32);
 void PileDriverRig_ApplyContact(struct ContactCollider *, struct ContactCollider *,

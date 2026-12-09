@@ -1,5 +1,5 @@
 #include "minigames/result_game/result_tutorial.h"
-extern u8 gUnk_0824DB2D[];
+extern u8 gResultGameTargetWidthByDifficulty[];
 void ResultMenu_EnqueueMarker(void *);
 void ResultGame_ScorePress(struct ResultMenu *p)
 {
@@ -8,7 +8,7 @@ void ResultGame_ScorePress(struct ResultMenu *p)
     if (delta < 0)
         delta = -delta;
     limit = p->wideTimingWindow ? 160 : 96;
-    width = gUnk_0824DB2D[p->difficulty] << 5;
+    width = gResultGameTargetWidthByDifficulty[p->difficulty] << 5;
     value = p->pressScoreTotal;
     if (delta <= limit) {
         value += 5;

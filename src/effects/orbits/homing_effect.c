@@ -50,7 +50,8 @@ s32 EffectManager_UpdateParticles(struct EffectManager *manager, struct Effect *
     for (i = 0; i < 4; i++) {
         struct EffectParticle *particle = &effect->particles[i];
 
-        gUnk_08604A78[effect->type][particle->state](manager, effect, i, odd, phase, context);
+        gHomingEffectParticleCallbacks[effect->type][particle->state](manager, effect, i, odd,
+                                                                      phase, context);
     }
 }
 
@@ -119,7 +120,7 @@ s32 EffectManager_UpdateAll(struct EffectManager *manager)
                 if (!effect->soundDelay) {
                     u32 type = effect->type;
 
-                    Sound_PlaySongChecked(gUnk_08604A6C[type]);
+                    Sound_PlaySongChecked(gHomingEffectLaunchSongs[type]);
                 }
             }
             if (effect->timer)
@@ -191,8 +192,8 @@ void *EffectManager_Create(void *a, u32 unused)
 
 s32 Mod(s32, s32);
 void Effect_EnsureLinked(void *, u32);
-extern u32 gUnk_08604A48[];
-extern struct EffectAnimId gUnk_08604A18[][3];
+static const u32 sHomingEffectLifetimes[] = {0xA, 0xA, 0x78};
+extern struct EffectAnimId gHomingEffectSpawnAnimations[][3];
 
 static inline u32 spawnRandom(const u16 *table)
 {
@@ -225,7 +226,7 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
         count = 4;
     if (!timerRange)
         timerRange = 1;
-    lifetime = gUnk_08604A48[type];
+    lifetime = sHomingEffectLifetimes[type];
     for (i = 0; i < 6; i++) {
         effect = &manager->effects[i];
         if (effect->active)
@@ -264,8 +265,8 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
             p->sprite.position.z = pos->z;
             if (spread->z)
                 p->sprite.position.z += Mod(spawnRandom(table), spread->z);
-            Anim_SetSequence(&p->anim, manager->animation, gUnk_08604A18[manager->mode][type].id, 0,
-                             0);
+            Anim_SetSequence(&p->anim, manager->animation,
+                             gHomingEffectSpawnAnimations[manager->mode][type].id, 0, 0);
             p->anim.frame = phase;
             if (++phase > 2)
                 phase = 0;
@@ -353,7 +354,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
         count = 4;
     if (!timerRange)
         timerRange = 1;
-    lifetime = gUnk_08604A48[type];
+    lifetime = sHomingEffectLifetimes[type];
     for (i = 0; i < 6; i++) {
         effect = &manager->effects[i];
         if (effect->active)
@@ -391,8 +392,8 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
             p->sprite.position.x = src->x;
             p->sprite.position.y = src->y;
             p->sprite.position.z = src->z;
-            Anim_SetSequence(&p->anim, manager->animation, gUnk_08604A18[manager->mode][type].id, 0,
-                             0);
+            Anim_SetSequence(&p->anim, manager->animation,
+                             gHomingEffectSpawnAnimations[manager->mode][type].id, 0, 0);
             p->anim.frame = phase;
             if (++phase > 2)
                 phase = 0;
@@ -489,7 +490,7 @@ void EffectManager_ConvertHomingToDrift(void)
             if (!p->state)
                 continue;
             Anim_SetSequence(&p->anim, manager->animation,
-                             gUnk_08604A18[manager->mode][effect->type].id, 0, 0);
+                             gHomingEffectSpawnAnimations[manager->mode][effect->type].id, 0, 0);
             if (p->state <= 2 && p->timer < 180)
                 p->timer = 180;
         }
@@ -580,8 +581,8 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     } else if (!effect->timer) {
         project(&projected, &p->sprite.position);
         {
@@ -591,10 +592,11 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
                 ctx->actorLower.y <= projected.y && ctx->actorUpper.y >= projected.y) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gUnk_08604A30[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
-                    Sound_PlaySongChecked(gUnk_08604A60[effect->type]);
-                    gUnk_08604A54[effect->type](manager->actor, effect->kind);
+                    Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
+                    gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
                 }
                 return;
             }
@@ -707,8 +709,8 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     } else if (!effect->timer) {
         project(&projected, &p->sprite.position);
         {
@@ -718,10 +720,11 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
                 ctx->lower.y <= projected.y && ctx->upper.y >= projected.y) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gUnk_08604A30[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
-                    Sound_PlaySongChecked(gUnk_08604A60[effect->type]);
-                    gUnk_08604A54[effect->type](manager->actor, effect->kind);
+                    Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
+                    gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
                 }
                 return;
             }
@@ -813,17 +816,18 @@ void EffectParticle_UpdateHomingWide(struct EffectManager *manager, struct Effec
         dy = ctx->world.y - sprite->position.y + 164;
         dz = ctx->world.z - sprite->position.z;
         p->angle = Math_Atan2(dx, dz);
-        p->velocity.x = (gUnk_086149C4[(p->angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[p->angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(p->angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[p->angle] * p->speed) >> 12;
         {
             if (!(PlayerSlot_ReadStatus(0, 4)) && !effect->timer && (dy < 0 ? -dy : dy) <= 179 &&
                 dx * dx + dz * dz < 400) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gUnk_08604A30[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
-                    Sound_PlaySongChecked(gUnk_08604A60[effect->type]);
-                    gUnk_08604A54[effect->type](manager->actor, effect->kind);
+                    Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
+                    gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
                 }
                 return;
             }
@@ -908,17 +912,18 @@ void EffectParticle_UpdateHoming(struct EffectManager *manager, struct Effect *e
         dy = ctx->world.y - sprite->position.y + 128;
         dz = ctx->world.z - sprite->position.z;
         p->angle = Math_Atan2(dx, dz);
-        p->velocity.x = (gUnk_086149C4[(p->angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[p->angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(p->angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[p->angle] * p->speed) >> 12;
         {
             if (!(PlayerSlot_ReadStatus(0, 4)) && !effect->timer && (dy < 0 ? -dy : dy) <= 129 &&
                 dx * dx + dz * dz < 400) {
                 p->state = 4;
                 Anim_SetSequence(&p->anim, manager->animation,
-                                 gUnk_08604A30[manager->mode][effect->type].id, 0, 0);
+                                 gHomingEffectImpactAnimations[manager->mode][effect->type].id, 0,
+                                 0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
-                    Sound_PlaySongChecked(gUnk_08604A60[effect->type]);
-                    gUnk_08604A54[effect->type](manager->actor, effect->kind);
+                    Sound_PlaySongChecked(gHomingEffectHitSongs[effect->type]);
+                    gHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
                 }
                 return;
             }
@@ -1090,8 +1095,8 @@ void EffectParticle_UpdateDissipating(struct EffectManager *manager, struct Effe
             if (!p->drift)
                 p->drift = -(randomValue(1) & 63) - 64;
         }
-        p->velocity.x = (gUnk_086149C4[(*angle + 64) & 255] * p->speed) >> 12;
-        p->velocity.z = (gUnk_086149C4[*angle] * p->speed) >> 12;
+        p->velocity.x = (gSineTable[(*angle + 64) & 255] * p->speed) >> 12;
+        p->velocity.z = (gSineTable[*angle] * p->speed) >> 12;
     }
     sprite->position.x = sprite->position.x + p->velocity.x;
     sprite->position.z = sprite->position.z + p->velocity.z;

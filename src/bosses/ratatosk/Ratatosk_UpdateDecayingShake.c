@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk.h"
 
 u32 Callback_InvokeActor(void *, void *);
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 static inline int trunc12(int x)
 {
     return x >= 0 ? x >> 12 : -(-x >> 12);
@@ -10,10 +10,10 @@ static inline int trunc12(int x)
 // confidence=low: restores the saved position while applying a decreasing shake.
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
 void Ratatosk_UpdateDecayingShake(struct Ratatosk *p, int tick)

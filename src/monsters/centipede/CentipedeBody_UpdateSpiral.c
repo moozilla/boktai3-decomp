@@ -6,7 +6,7 @@
 #include "scene/motion/scene_actor_chase.h"
 #include "scene/actor/scene_actor_control_phase.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
@@ -80,8 +80,8 @@ void CentipedeBody_UpdateSpiral(struct ChaseActor *actor)
         turn = 6;
         rate = 0x4D8;
     }
-    dx = Shift(gUnk_086149C4[(actor->base.body.direction + 64) & 255] * speed, 12);
-    dz = Shift(gUnk_086149C4[actor->base.body.direction] * speed, 12);
+    dx = Shift(gSineTable[(actor->base.body.direction + 64) & 255] * speed, 12);
+    dz = Shift(gSineTable[actor->base.body.direction] * speed, 12);
     actor->base.body.direction += turn;
     actor->base.body.motion.x += dx;
     actor->base.body.motion.z += dz;

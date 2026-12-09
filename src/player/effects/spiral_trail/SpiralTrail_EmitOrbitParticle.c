@@ -43,9 +43,9 @@ void SpiralTrail_EmitOrbitParticle(struct SpiralTrailTask *owner,
         sprite->flags &= ~1;
         SpriteDrawable_SelectTileFrame(sprite, owner->emitter.graphics, sprite->frame);
         sprite->position.x =
-            p->origin.x + Scale12(p->radius * gUnk_086149C4[(p->angle + 0x40) & 0xFF]);
+            p->origin.x + Scale12(p->radius * gSineTable[(p->angle + 0x40) & 0xFF]);
         sprite->position.y = p->origin.y;
-        sprite->position.z = p->origin.z + Scale12(p->radius * gUnk_086149C4[p->angle]);
+        sprite->position.z = p->origin.z + Scale12(p->radius * gSineTable[p->angle]);
         if ((++emitter->next) > 7) {
             emitter->next = 0;
         }

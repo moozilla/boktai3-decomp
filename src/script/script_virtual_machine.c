@@ -54,7 +54,7 @@ u32 Script_LookupArchive(u32 key, struct ScriptArchiveEntry *tbl, s32 lo, s32 hi
     return 0;
 }
 
-extern struct ScriptArchiveEntry gUnk_08614D6C[];
+extern struct ScriptArchiveEntry gScriptArchiveTable[];
 
 void *ScriptProc_Start(u16 key, u16 context)
 {
@@ -115,7 +115,7 @@ void *ScriptProc_Start(u16 key, u16 context)
             break;
     }
     combined = (key << 16) | context;
-    result = (u8 *)Script_LookupArchive(combined, gUnk_08614D6C, 0, 10);
+    result = (u8 *)Script_LookupArchive(combined, gScriptArchiveTable, 0, 10);
     if (special == 1) {
         u32 third = saved_context;
         result = Script_LookupResource(result, key, third, combined);
@@ -714,12 +714,12 @@ u32 Script_RunBlock(u32 a, struct ScriptUtilityArguments *b)
     return gScriptVm.result = 0;
 }
 
-extern struct ScriptUtilityArguments gUnk_08614184;
+extern struct ScriptUtilityArguments gScriptMainBlockArguments;
 
 u32 Script_RunProcedureBlock(u32 a, const u8 *b, u32 c)
 {
     if (b == 0)
-        b = (const void *)&gUnk_08614184;
+        b = (const void *)&gScriptMainBlockArguments;
     if (Script_ExecuteBlock((u8 *)a, (u32)b, c) == 1)
         return gScriptVm.result;
     return gScriptVm.result = 0;
@@ -729,7 +729,7 @@ void Script_RunMainBlock(void)
 {
     u32 x;
     Script_RunBlock((u32)Script_DecodePacket(gScriptProcedureTable.mainBlock, &x),
-                    &gUnk_08614184);
+                    &gScriptMainBlockArguments);
 }
 
 s32 Script_DiscardValueIfZero(void)
@@ -1204,13 +1204,16 @@ s32 Script_CallFromOperands(void)
     return Script_Call(id, &args);
 }
 
-extern const u8 gUnk_0861418C[];
+static const u8 sScriptBuiltinCommands[] = {
+    0x86, 0xD,  0x0, 0x0, 0x95, 0xB7, 0x21, 0x8, 0x6F, 0x4A, 0x0, 0x0, 0xB1, 0xB7, 0x21, 0x8,
+    0xC0, 0x64, 0x0, 0x0, 0xD,  0xB8, 0x21, 0x8, 0x1F, 0x12, 0x0, 0x0, 0xAD, 0xB8, 0x21, 0x8,
+    0x3A, 0xCD, 0x0, 0x0, 0x2D, 0xB8, 0x21, 0x8, 0x6E, 0xB9, 0x0, 0x0, 0x59, 0xB8, 0x21, 0x8};
 
 void Script_RegisterBuiltinCommands(void)
 {
     gScriptCommandTable.next = 0;
     gScriptCommandTable.count = Div(0x30, 8);
-    gScriptCommandTable.entries = (struct ScriptCommandEntry *)gUnk_0861418C;
+    gScriptCommandTable.entries = (struct ScriptCommandEntry *)sScriptBuiltinCommands;
     Script_RegisterCommandTable(&gScriptCommandTable);
 }
 

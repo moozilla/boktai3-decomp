@@ -416,7 +416,7 @@ void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
     i = 0;
     if (i < p->memberCount) {
         s32 *radius = &p->countdown;
-        const s16 *cosT = gUnk_086149C4;
+        const s16 *cosT = gSineTable;
         const s16 *sinT = cosT;
         s32 *a = p->orbitAngles;
         do {

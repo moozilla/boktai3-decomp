@@ -1,7 +1,6 @@
 #include "global.h"
 #include "gba/m4a_internal.h"
 #include "engine/ram.h"
-extern const struct MusicPlayer gUnk_082643EC[];
 u32 Script_SeekToKeyword(u32);
 s32 Script_GetValue(void);
 void Sound_SetPlayer10VolumeFromScript(void)
@@ -18,7 +17,7 @@ void Sound_SetPlayer10VolumeFromScript(void)
             u32 song = active[10];
             if (song) {
                 u32 index = gSongTable[song].ms;
-                m4aMPlayVolumeControl(gUnk_082643EC[index].info, (u16)track, (u16)volume);
+                m4aMPlayVolumeControl(gMPlayTable[index].info, (u16)track, (u16)volume);
             }
         }
     }

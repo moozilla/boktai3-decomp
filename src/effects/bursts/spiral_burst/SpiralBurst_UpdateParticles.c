@@ -41,10 +41,10 @@ void SpiralBurst_UpdateParticles(struct SpiralBurst *p)
             motion->angle += motion->angularSpeed;
             motion->position.x =
                 p->origin.x +
-                SpiralBurst_ScaleOffset(motion->radius * gUnk_086149C4[(motion->angle + 64) & 255]);
+                SpiralBurst_ScaleOffset(motion->radius * gSineTable[(motion->angle + 64) & 255]);
 
             motion->position.z = p->origin.z + SpiralBurst_ScaleOffset(
-                                                   motion->radius * gUnk_086149C4[motion->angle]);
+                                                   motion->radius * gSineTable[motion->angle]);
             if (*timer >= motion->riseDelay) {
                 if ((*timer & 7) == 0 && motion->angularSpeed > 2)
                     motion->angularSpeed--;

@@ -1,4 +1,3 @@
-#define gStorageCategoryKeyframes gUnk_0824F928
 #include "global.h"
 #include "ui/widgets/scene_input.h"
 

@@ -1,7 +1,7 @@
 #include "monsters/popbud/popbud_playback.h"
 #include "effects/projectiles/projectile_pool.h"
 #include "engine/math/math_shift.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void ProjectileConfig_Init(void *);
 void ProjectileConfig_SetAppearance(void *, u32, u32, s32);
 void ProjectileConfig_SetCollision(void *, u32, u32, u32, u32, u32);
@@ -9,9 +9,9 @@ void ProjectileConfig_SetMovement(void *, u32, u32, u32, u32);
 void ProjectileConfig_SetAnimation(void *, u32, u32, u32);
 static inline void polar(struct ContactPosition *v, int angle, int radius)
 {
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * radius, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * radius, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle & 255] * radius, 12);
 }
 static inline void add(struct ContactPosition *d, struct ContactPosition *p,
                        struct ContactPosition *v)

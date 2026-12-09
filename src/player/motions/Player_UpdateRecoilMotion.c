@@ -11,7 +11,7 @@ void Sound_PlaySong(u32);
 void RecoilPuff_Spawn(void *);
 void SparkParticle_Spawn(void *, s32, s32, s32, s32, s32, s32, s32);
 void Camera_RequestShake(u32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline void ApproachTerrainTarget(struct Player *p)
 {
     s32 x = p->terrainTarget->x - p->position.x;
@@ -68,8 +68,8 @@ void Player_UpdateRecoilMotion(struct Player *p)
         } else {
             s32 angle = ((p->facing + 5) & 7) << 5;
             p->velocityX =
-                -VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * p->directionFrame);
-            p->velocityZ = -VanargandProjectile_Scale(gUnk_086149C4[angle] * p->directionFrame);
+                -VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * p->directionFrame);
+            p->velocityZ = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
         }
         Camera_RequestShake(p->directionFrame);
         p->directionFrame = p->directionFrame * 3 >> 2;

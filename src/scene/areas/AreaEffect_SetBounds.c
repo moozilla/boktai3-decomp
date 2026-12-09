@@ -1,16 +1,17 @@
 #include "scene/areas/area_effect.h"
-void AreaEffect_SetBounds(struct AreaEffectEntry *entry, s32 kind,
-                          struct SceneVec *position, s32 rotated)
+static const u16 sAreaEffectRadiiA[] = {0x64, 0x64, 0x70, 0x70};
+void AreaEffect_SetBounds(struct AreaEffectEntry *entry, s32 kind, struct SceneVec *position,
+                          s32 rotated)
 {
     s32 xRadius, zRadius;
     u32 x;
     u32 z;
     if (rotated) {
-        xRadius = gUnk_08605A78[kind];
-        zRadius = gUnk_08605A80[kind];
+        xRadius = sAreaEffectRadiiA[kind];
+        zRadius = gAreaEffectRadiiB[kind];
     } else {
-        xRadius = gUnk_08605A80[kind];
-        zRadius = gUnk_08605A78[kind];
+        xRadius = gAreaEffectRadiiB[kind];
+        zRadius = sAreaEffectRadiiA[kind];
     }
     x = (u16)position->x;
     entry->xMin = x - xRadius;

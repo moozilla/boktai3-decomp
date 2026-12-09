@@ -3,13 +3,13 @@
 int Wireless_GetStatus(void);
 int Wireless_QueueNiPacket(u8 *);
 
-extern void (*const gUnk_086057A0[])(struct WirelessGameExchange *);
+extern void (*const gWirelessTradeMenuStateHandlers[])(struct WirelessGameExchange *);
 
 int WirelessTradeMenu_Update(struct WirelessGameExchange *menu)
 {
     int busy = Wireless_GetStatus();
     if (!busy) {
-        gUnk_086057A0[menu->state](menu);
+        gWirelessTradeMenuStateHandlers[menu->state](menu);
         if (menu->pendingPacket) {
             if (Wireless_QueueNiPacket((u8 *)&menu->sendPacket) >= 0)
                 menu->pendingPacket = 0;

@@ -1,4 +1,3 @@
-#define gActionGroupCallbacks gUnk_086106C8
 #include "global.h"
 struct ActionGroupEntry {
     u8 unknown0[0x9a];
@@ -10,7 +9,7 @@ struct ActionGroup {
     u32 selected;
     struct ActionGroupEntry entries[4];
 };
-extern void *const gUnk_086106C8[];
+extern void *const gActionGroupCallbacks[];
 s32 sub_08249240(void *, void *, void *);
 static inline u8 ActionGroup_IsSelected(struct ActionGroup *group, s32 index)
 {
@@ -26,7 +25,7 @@ s32 ActionGroup_RunSelectedCallbacks(struct ActionGroup *group)
         if (ActionGroup_IsSelected(group, i)) {
             struct ActionGroupEntry *entry =
                 (struct ActionGroupEntry *)(i * sizeof(*entries) + (u32)entries);
-            sub_08249240(group, entry, gUnk_086106C8[entry->kind]);
+            sub_08249240(group, entry, gActionGroupCallbacks[entry->kind]);
         }
     }
     return 0;

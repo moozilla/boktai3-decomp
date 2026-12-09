@@ -7,7 +7,7 @@
 // COMPILER: old_agbcc
 // CFLAGS: -O2 -fno-builtin
 #include "lib/libm/libm_compat.h"
-extern const char gUnk_08602E50[];
+extern const char gLibmNameFmod[];
 
 extern int *__errno (void);
 extern const char * const _sys_errlist[];
@@ -20,7 +20,7 @@ extern int _sys_nerr;
  if(__fdlib_version == __fdlibm_ieee ||isnan(y)||isnan(x)) return z;
  if(y==0.0) {
             exc.type = 1;
-            exc.name = (char *)gUnk_08602E50;
+            exc.name = (char *)gLibmNameFmod;
      exc.arg1 = x;
      exc.arg2 = y;
      exc.err = 0;

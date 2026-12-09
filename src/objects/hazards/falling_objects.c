@@ -78,7 +78,7 @@ u32 FallingObject_Destroy(struct FallingObject *s)
     Heap_Free(s);
 }
 
-extern u16 gUnk_08604ABC[];
+static const u16 sFallingObjectResources[] = {0x863A, 0x9D3F, 0x24BA, 0x0, 0x0, 0x0, 0x0, 0x0};
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
@@ -175,7 +175,7 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
         Collider_SetPosition(p->attack, &p->position, 0);
     } else
         p->attack = 0;
-    if (!AnimData_Load(p->resource, gUnk_08604ABC[p->type]))
+    if (!AnimData_Load(p->resource, sFallingObjectResources[p->type]))
         return -1;
     Sprite_Init(&p->sprite, p->resource, 0);
     p->sprite.priority = 2;
@@ -224,8 +224,7 @@ s32 FallingObject_CreateFromScript(void)
         position.y = 0;
         position.z = 0;
     }
-    return FallingObject_Create(id, type, flags, parameter, speed, health, power, force,
-                                &position);
+    return FallingObject_Create(id, type, flags, parameter, speed, health, power, force, &position);
 }
 
 void FallingObject_UpdateFalling(struct FallingObject *object)
@@ -460,7 +459,7 @@ s32 FallingObjectManager_Update(struct FallingObjectManager *manager)
             p->animationDone =
                 PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)&p->sprite, &p->anim);
         p->sprite.position = p->position;
-        gUnk_08604ACC[p->type][p->state](p);
+        gFallingObjectStateCallbacks[p->type][p->state](p);
     }
     return 0;
 }

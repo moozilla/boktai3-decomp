@@ -403,11 +403,11 @@ void Armor_UpdateAction48Completion(struct ArmorActionController *p)
     }
 }
 
-extern const u32 gUnk_0824F014[];
+extern const u32 gArmorBehaviorCallbacks[];
 
 void Armor_DispatchBehaviorUpdate(struct S *p)
 {
-    Callback_InvokeActor(p, gUnk_0824F014[p->b3c]);
+    Callback_InvokeActor(p, gArmorBehaviorCallbacks[p->b3c]);
     switch (p->b3c) {
         case 0x20:
         case 0x1b:

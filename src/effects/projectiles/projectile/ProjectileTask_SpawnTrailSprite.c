@@ -25,9 +25,9 @@ void ProjectileTask_SpawnTrailSprite(struct TimedEffectManager *manager,
     manager->effects[manager->nextTrail].sprite.position = source->sprite.position;
     mul = manager->effects[manager->nextTrail].radius;
     manager->effects[manager->nextTrail].sprite.position.x +=
-        SceneVec_TruncateComponent(gUnk_086149C4[(angle + 0x40) & 0xff] * mul);
+        SceneVec_TruncateComponent(gSineTable[(angle + 0x40) & 0xff] * mul);
     manager->effects[manager->nextTrail].sprite.position.z += SceneVec_TruncateComponent(
-        manager->effects[manager->nextTrail].radius * gUnk_086149C4[angle]);
+        manager->effects[manager->nextTrail].radius * gSineTable[angle]);
     manager->nextTrail++;
     if (manager->nextTrail > 3)
         manager->nextTrail = 0;

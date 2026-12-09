@@ -4,7 +4,7 @@
 #include "scene/motion/scene_facing.h"
 
 // confidence=low: approaches the saved interaction position, then holds an energy-consuming action.
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Player_GetMovementSpeed(void *);
 s32 Math_Atan2(s32, s32);
 void Player_UpdateFacingSide(void *);
@@ -44,8 +44,8 @@ void Player_UpdateHeldInteraction(struct Player *p)
                 ActorSequence_Begin(p, 8, 1);
             } else {
                 s32 angle = Math_Atan2(x, z);
-                p->velocityX = scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-                p->velocityZ = scale(gUnk_086149C4[angle & 255] * speed);
+                p->velocityX = scale(gSineTable[(angle + 64) & 255] * speed);
+                p->velocityZ = scale(gSineTable[angle & 255] * speed);
                 p->facing = SceneFacing_EightWay((u16)angle);
                 Player_UpdateFacingSide(p);
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 1), 64, 1);

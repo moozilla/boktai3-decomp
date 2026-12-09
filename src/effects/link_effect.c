@@ -1,6 +1,6 @@
 #include "effects/link_effect.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -11,9 +11,9 @@ static inline s32 ScaleQ12(s32 n)
 
 static inline void SetPolarOffset(struct OrbitEffectPosition *v, s32 angle, s32 radius)
 {
-    v->x = ScaleQ12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = ScaleQ12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = ScaleQ12(gUnk_086149C4[angle & 255] * radius);
+    v->z = ScaleQ12(gSineTable[angle & 255] * radius);
 }
 
 static inline void AddPosition(struct OrbitEffectPosition *dst, struct OrbitEffectPosition *a,
@@ -248,7 +248,7 @@ void SceneBurstEmitter_RequestCleanup(struct LinkEffect *effect)
 void DirectionalActor_GetForwardPosition(struct SceneOrbitHazard *hazard,
                                          struct OrbitEffectPosition *out)
 {
-    const s16 *table = gUnk_086149C4;
+    const s16 *table = gSineTable;
     u32 angle = hazard->angle;
     s32 cosine = table[(angle + 64) & 255];
     s32 sine = table[angle];
@@ -325,8 +325,8 @@ void SceneOrbitHazard_UpdateTravel(struct SceneOrbitHazard *hazard)
         case 0:
             angle = Math_Atan2(gGameState->positionX - hazard->anchor->x,
                                gGameState->positionZ - hazard->anchor->z);
-            sine = gUnk_086149C4[angle & 255];
-            cosine = gUnk_086149C4[(angle + 64) & 255];
+            sine = gSineTable[angle & 255];
+            cosine = gSineTable[(angle + 64) & 255];
             hazard->velocity.x = SceneOrbitHazard_ScaleVelocity(cosine * 15);
             hazard->velocity.y = 0;
             hazard->velocity.z = SceneOrbitHazard_ScaleVelocity(sine * 15);

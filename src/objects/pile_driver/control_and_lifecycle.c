@@ -831,7 +831,7 @@ s32 PileDriver_TickLifecycle(struct PileDriver *parent)
         PileDriver_NoOpAction(parent);
         PileDriver_CallPendingScript(parent, 8);
     }
-    gUnk_08605ABC[parent->effectState](parent);
+    gPileDriverEffectStateHandlers[parent->effectState](parent);
     if (parent->initialMode == 0)
         PileDriver_UpdatePaletteState(parent);
     else {

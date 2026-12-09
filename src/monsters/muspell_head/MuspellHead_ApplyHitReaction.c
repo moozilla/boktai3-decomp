@@ -8,7 +8,8 @@
 
 /* Names and field interpretations are tentative. */
 
-extern const struct SceneVec gUnk_0824FE44;
+/* Per-axis spread of the sparks a hit throws. */
+static const struct SceneVec sSparkSpread = {0x20, 0x20, 0x20};
 void Collision_CalculateDamageResponse(void *attacker, void *defender);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -52,7 +53,7 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gUnk_0824FE44;
+                frame.velocity = sSparkSpread;
                 frame.position = *(struct SceneVec *)&head->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

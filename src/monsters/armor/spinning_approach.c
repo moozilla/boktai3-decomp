@@ -15,9 +15,9 @@ void SpinningApproach_InitMotion(SpinningApproach *motion)
     motion->startX = motion->x;
     motion->startY = motion->y;
     motion->startZ = motion->z;
-    motion->endX = motion->x + Div(800 * gUnk_086149C4[(motion->angle + 64) & 255], 4096);
+    motion->endX = motion->x + Div(800 * gSineTable[(motion->angle + 64) & 255], 4096);
     motion->endY = (u16)gGameState->positionY + 220;
-    motion->endZ = motion->z + Div(800 * gUnk_086149C4[motion->angle], 4096);
+    motion->endZ = motion->z + Div(800 * gSineTable[motion->angle], 4096);
     motion->dx = motion->endX - motion->startX;
     motion->dy = motion->endY - motion->startY;
     motion->dz = motion->endZ - motion->startZ;
@@ -92,8 +92,8 @@ void SpinningApproach_UpdateOwnerRelativeSegment(SpinningApproach *motion)
         u8 finished;
         finished = motion->done = 1;
         motion->rotation = 128;
-        motion->byte11E = finished;
-        motion->byte11F = finished;
+        motion->active = finished;
+        motion->action = finished;
         motion->flags119 |= finished;
     }
 }

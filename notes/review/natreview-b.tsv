@@ -1,0 +1,45 @@
+branch	function	claimed	verdict	reason	revert
+wk-nat2-scene	SceneActorControl_Begin (header)	fixed	natural	the zero parameter is gone; all ten callers pass three arguments and the body stores literal zeros
+wk-nat2-scene	MonsterInit_ClearMotion (header)	fixed	natural	literal zero store, zero local deleted
+wk-nat2-scene	ActorStatus_Particles (header)	fixed	natural	local union replaced by a plain struct ContactPosition copy
+wk-nat2-scene	SceneActorControl_ApplyRecoveryContact	fixed (const-local only)	natural	an unused zero local deleted; the union stays as residue
+wk-nat2-scene	SceneActorControl_ReflectTerrainProbe	fixed	natural	zero local and pointer temporaries gone; the s32 value temp holds a computed negation (plain x = -x tested: 9 insns off, ldrh for ldrsh), not a constant
+wk-nat2-scene	SceneActorControl_TickRandomMotion	fixed	natural	local CpuSet wrapper replaced by the shared ZeroFill8 (SDK CpuFill32)
+wk-nat2-scene	SceneActorControl_RestoreInactiveDefaults	fixed (partly)	not a fix	the store of the known-zero `one` is now a literal 0 (good), but the const-local `one` remains; lint count unchanged, correctly also listed as residue
+wk-nat2-scene	ResetControl (SceneActorRegistry_HaltPlacementFlaggedActors)	fixed	natural	zero parameter dropped, literal zeros; const-local 3 to 2
+wk-nat2-scene	SceneActorTerrain_GetNeighborCell	excused (duplicate-branches x4)	excuse valid	ROM keeps two identical arms at 08076BE0/08076C0E and a dead kind load (mov r0,sb at 08076BA4, mov r3,sb at 08076BCC) for the two upper sites; nit: the upper two comments cite the lower sites' addresses
+wk-nat2-effects	BallisticSpriteEffect_DestroyManager	fixed	natural	plain indexed for loop, NULL store
+wk-nat2-effects	BallisticTrail_OnStop	fixed	natural	plain field stores
+wk-nat2-effects	FollowingSpriteEffect_OnStop	fixed	natural	plain field stores
+wk-nat2-effects	ActorGlyphTrail_HideParticles	fixed	natural	typed parameter, indexed loop over particles[]
+wk-nat2-effects	StagedEffect_WaitForScript	fixed	natural	uses the unit's existing StagedEffect_SetState (about nine callers, states vary)
+wk-nat2-effects	BlinkingSprite_UpdateExpiry	fixed	natural	plain |= 1 and literal 1
+wk-nat2-effects	SunDiscPool_SpawnDisc	fixed	natural	tests pool->suspended directly, literal zeros
+wk-nat2-effects	SceneTransition_BeginOffsetMove	fixed	natural	ContactPosition_Set: 7 calls in the unit with varying x/y; the same set operation was recovered independently in 5+ other units; plain stores to a local struct are 35 insns off
+wk-nat2-effects	SceneTransition_BeginVectorTween	fixed	natural	same ContactPosition_Set operation
+wk-nat2-effects	SceneTransition_BeginFirstScroll	fixed	natural	same; the loop counter is now i, not zero
+wk-nat2-effects	MagicCannonDeparture_StartFadeIn	fixed (outside list)	natural	ContactPosition_Set on transition->scroll, literal zeros
+wk-nat2-effects	SpriteParticle_AllocateSlot	fixed	natural	ordinary counted loop over states[], literal 1
+wk-nat2-effects	SceneEffect_InitializeEmitterOptions	fixed	natural	two indexed loops; actors[] has one element, so i < 1 is the array bound (ARRAY_COUNT would read better)
+wk-nat2-effects	EnemyAttackParticle_Emit	excused (duplicate-branches)	excuse valid	ROM 0820D7BC compares mode with 4 and keeps two identical four-direction Anim_SetSequence blocks
+wk-nat2-effects	TimedEffect_UpdateManager	excused (const-local)	excuse valid	ROM keeps movs r2,#0; cmp r2,#0; bne at 081DA5B6 and passes r2 to Collider_SetPosition; nit: comment cites 081DA5B2 (the type test)
+wk-nat2-objects	Otenko_StartProjectedMove	fixed	natural	zero local deleted, literal store (literal-local k unchanged)
+wk-nat2-objects	setOperation (Wireless_UpdateChildHandshake)	fixed	natural	inline lost its always-zero parameter
+wk-nat2-objects	setOperation (Wireless_UpdatePeerHandshake)	fixed	natural	same
+wk-nat2-objects	WirelessGameItems_QueueLocalItem	fixed	natural	existing WirelessGameItem_SetCount (QueueIncomingItem passes a variable pendingFlag) and the header's EnterState (many callers)
+wk-nat2-objects	StoryCharacter_CreateFromScriptEntry	fixed	natural	file-local SceneNpc state setters; arguments vary (0xA/0, Actor_UpdateTargetFacing/Actor_OnHiddenIdleUpdate, 0xA/1)
+wk-nat2-objects	SceneCharacter_PlaceFromScript	fixed	natural	SceneNpc_SetCommandState/EnterUpdate: about 13 calls each, states 0,1,6,0x12,0x2A,0x4E,0x61,0x62 and a computed path state; callbacks vary
+wk-nat2-objects	SceneCharacter_CommandFromScript	fixed	natural	same helpers, same variety; case 2 fall-through documented in BUGS.md
+wk-nat2-objects	Otenko_CreateFromScript	fixed	natural	OtenkoActor pair: 5 calls each with varying state/callback; Otenko_CommandFromScript writes the same five stores with a variable state
+wk-nat2-objects	Kuro_Create	fixed (one of two const-locals)	natural	file-local SceneNpc helpers, arguments vary; const-local 2 to 1
+wk-nat2-objects	SceneCharacter_WaitForState0EAndResume	fixed	dodge	StateActor_SetCommandState is only ever called with 1 (this call and STATE_COMMAND_RESTART in 10 functions); plain p->state = 1 stores are 5 insns off, so the helper only parks the constant 1 in a parameter	187ec88654
+wk-nat2-objects	ClearMotion (LootDeposit_UpdateMemberFall)	excused (const-local)	excuse invalid	ZeroFill8(dest) (global.h, the SDK CpuFill32) matches LootDeposit_UpdateMemberFall; the SDK macro is the natural original spelling, so no excuse is needed	c03ef2283d
+wk-nat2-objects	Actor_SetFrontBackAnimation	excused (duplicate-branches)	excuse valid	ROM 0802DC86 loads the drawable kind (adds r0,#0xd4; ldr r0,[r0]) and discards it: the test existed and its arms merged
+wk-nat2-misc	CoffinBike_StopFromScript	fixed	natural	SetState is the same inline CoffinBike_DispatchCommands.c already has with 6 callers and varying callbacks; constants stay in the body
+wk-nat2-misc	CoffinBike_UpdateRecoilReturn	fixed	natural	same SetState, callback varies
+wk-nat2-misc	CoffinBike_UpdateStaggerReturn	fixed	natural	same SetState, callback varies (nit: four file-local copies belong in coffin_bike.h)
+wk-nat2-misc	Player_StartStatusTimer	fixed	natural	plain switch and indexed timer store; VisualBonusFlag is pre-existing (9 calls), group B unchanged
+wk-nat2-misc	PlayerContact_GetOffsetPosition	excused (duplicate-branches)	excuse valid	ROM 08159308 tests the side byte and keeps both arms
+wk-nat2-misc	Memory_Clear	fixed	natural	SDK CpuFill32 replaces the hand-built CpuSet zero word
+wk-nat2-misc	Sprite_RenderScaledList	fixed	natural	grouping loops gone; while loop with p = p->next before each continue is ordinary period C (borderline: chosen for p's use count)
+wk-nat2-misc	Sprite_RenderCameraRelativeList	fixed	natural	same

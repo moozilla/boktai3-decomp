@@ -3,8 +3,8 @@
 #include "ui/dialogue/text_window.h"
 #include "ui/dialogue/text_window_manager.h"
 
-void TextState_ClearSelectedChoices(struct TextState *);
-void TextState_RunSelectedProcedures(struct TextState *);
+void TextState_ClearSelectedChoices(struct MessagePlaybackState *);
+void TextState_RunSelectedProcedures(struct MessagePlaybackState *);
 int TextWindow_Refresh(int, int);
 void sub_08249240(struct WindowManager *, struct TextWindow *, void *);
 

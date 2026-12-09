@@ -87,7 +87,7 @@ exports.cellOf = (x, z) => [x >> 8, z >> 8];
 // A* over open cells (8 neighbors; a diagonal needs both sides open). goals: a set
 // of "x,z" keys. blocked: extra "x,z" keys learned from failed moves. Returns
 // [[x, z], ...] from start to a goal, or null.
-const trapBoxesTried = new Set();  // scenes where navigate tried filling trap boxes
+const trapBoxesTried = new Set();  // block layouts (scene:cells) where filling trap boxes failed
 exports.findPath = (grid, start, goals, blocked = new Set(), loose = false, penalty = undefined) => {
   const key = (x, z) => x + ',' + z;
   const open = (x, z) => { const c = grid.at(x, z); return c && c.open && !blocked.has(key(x, z)); };
@@ -146,8 +146,29 @@ function simplify(path) {
 // bridges are safe. Returns { reached, reason }.
 const KEY8 = { '0,-1': 'up+right', '1,0': 'down+right', '0,1': 'down+left', '-1,0': 'up+left',
   '1,1': 'down', '-1,-1': 'up', '1,-1': 'right', '-1,1': 'left' };
+// A lane cell's walking point: LANE_SIDE units off the shots' line, on the
+// side Django is on (he crosses the line only where the path turns across it).
+// 3452's shots (8 x 32 x 8, a shot every 61 frames per lane) hit Django 51
+// units off the line; walking the middle of a lane cell against them meets
+// one every 40 frames.
+const LANE_SIDE = 80;
+function laneAim(lanes) {
+  return (cx, cz) => {
+    const p = $.gPlayers[0], key = `${cx},${cz}`;
+    let x = cx * CELL + 128, z = cz * CELL + 128;
+    for (const l of lanes) {
+      if (!l.cells.has(key)) continue;
+      if (l.axis === 'x' && (l.at >> 8) === cx) x = l.at + (p.position.x < l.at ? -LANE_SIDE : LANE_SIDE);
+      if (l.axis === 'z' && (l.at >> 8) === cz) z = l.at + (p.position.z < l.at ? -LANE_SIDE : LANE_SIDE);
+    }
+    return [x, z];
+  };
+}
+
 exports.stepTo = function* (cx, cz, opts = {}) {
-  const p = $.gPlayers[0], tx = cx * CELL + 128, tz = cz * CELL + 128, scene = exports.where().scene;
+  const p = $.gPlayers[0], scene = exports.where().scene;
+  // opts.aim: a point in the cell other than its middle (laneAim)
+  const [tx, tz] = opts.aim?.(cx, cz) ?? [cx * CELL + 128, cz * CELL + 128];
   // with opts.stopIf, one frame at a time so the caller's stop lands within a frame
   const stride = opts.stopIf ? 1 : 2;
   let best = Infinity, since = 0;
@@ -158,7 +179,10 @@ exports.stepTo = function* (cx, cz, opts = {}) {
     if (exports.where().scene !== scene) return { reached: false, reason: 'scene changed' };
     if (dist < best - 2) { best = dist; since = 0; } else if ((since += stride) > (opts.patience ?? 60)) return { reached: false, reason: `blocked ${best} away`, x: p.position.x, z: p.position.z };
     // move on each axis whose offset is big enough; small offsets are left alone
-    const sx = Math.abs(dx) > 24 ? Math.sign(dx) : 0, sz = Math.abs(dz) > 24 ? Math.sign(dz) : 0;
+    // (an aimed point off the middle needs the small offsets: a lane cell
+    // between walls leaves Django about 96 units either side of the line)
+    const slack = opts.aim ? 8 : 24;
+    const sx = Math.abs(dx) > slack ? Math.sign(dx) : 0, sz = Math.abs(dz) > slack ? Math.sign(dz) : 0;
     const key = KEY8[`${sx},${sz}`];
     if (!key) return { reached: true, x: p.position.x, z: p.position.z };
     yield g.press(key, stride);
@@ -380,6 +404,11 @@ exports.navigate = function* (target, opts = {}) {
     }
     // Pollen flowers and popbuds fire when the player comes in range: costly cells.
     for (const k of exports.proximityEmitterCells?.() ?? []) danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    // Trap shooters' lanes: cross them, do not walk along them (floor-traps.js);
+    // where the path must follow one, walk its cells beside the line.
+    const lanes = exports.projectileLanes?.() ?? [];
+    for (const lane of lanes) for (const k of lane.cells) danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    if (lanes.length) opts = { ...opts, aim: laneAim(lanes) };
     if (opts.avoidEnemies) {
       for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
       for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);
@@ -402,8 +431,12 @@ exports.navigate = function* (target, opts = {}) {
       // boxes 1123 and 1124, and the solved flag lowers the floor round the
       // CD42 drop). The new terrain shows only after, so plan to fill them,
       // once per scene, and plan the route again.
-      if (!plan && !trapBoxesTried.has(scene0)) {
-        trapBoxesTried.add(scene0);
+      // Keyed by the blocks' cells, and marked only when the fill cannot be
+      // planned or its first push fails: a walk stopped mid-fill (stopIf: the
+      // pilot's guarded and chunked walks) or a rewound trial must not use up
+      // the scene's one try.
+      const layout = `${scene0}:${exports.blocks().filter((b) => b.kind === 0).map((b) => `${b.x},${b.z}`).sort().join(' ')}`;
+      if (!plan && !trapBoxesTried.has(layout)) {
         const blocks = exports.blocks().filter((b) => b.kind === 0);
         const cells = exports.boxes().filter((b) => !/^CD/.test(b.name) && b.x1 - b.x0 === 256 && b.z1 - b.z0 === 256)
           .map((b) => [b.x0 >> 8, b.z0 >> 8]).filter(([x, z]) => grid.at(x, z)?.open &&
@@ -417,12 +450,14 @@ exports.navigate = function* (target, opts = {}) {
         const fill = cells.length && cells.length <= blocks.length &&
           exports.planPushes(grid, here, new Set(cells.map((c) => c.join(','))), blocks, 200000, { occupy: true, avoidCells: traps, ...(assign.size ? { assign } : {}) });
         if (opts.trace) opts.trace({ trapBoxes: cells, ...(assign.size ? { assign: Object.fromEntries(assign) } : {}), fill: fill && fill.map((q) => `${q.x},${q.z}>${q.dir}`) });
-        let pushed = 0;
+        let pushed = 0, stopped = false;
         for (const step of fill || []) {
           const r = yield* exports.push(step, opts);
-          if (!r.done) break;
+          if (!r.done) { stopped = Boolean(opts.stopIf?.()); break; }
           pushed++;
         }
+        if (stopped) return done(false, 'stopped');
+        if (!pushed) trapBoxesTried.add(layout);
         if (pushed) {
           yield* exports.clearInterruptions(opts);
           blocked.clear();
@@ -576,7 +611,7 @@ exports.bags = () => {
   const gs = g.u32(g.types.globals.gGameState.addr);
   const read = (off, n, stride, size) => { const out = []; for (let i = 0; i < n; i++) { const v = size === 2 ? g.u16(gs + off + i * stride) : g.u8(gs + off + i * stride); if (v !== (size === 2 ? 0xffff : 0xff)) out.push(v); } return out; };
   // gun lenses +0x828 (u16 lens id = the gun's element mode, SolarFruit_GetInventorySlot),
-  // gun frames +0x4C0 (index + 1 into gUnk_08E60F4C, 0 empty: GameState_GetUnlockEntry)
+  // gun frames +0x4C0 (index + 1 into gSpecialAttackEntries, 0 empty: GameState_GetUnlockEntry)
   const frames = []; for (let i = 0; i < 16; i++) { const v = g.u16(gs + 0x4c0 + i * 2); if (v) frames.push(v - 1); }
   return { items: read(0xa0, 16, 2, 2), valuables: read(0x838, 16, 2, 2),
     accessories: read(0x160, 16, 2, 2), swords: read(0x1c0, 8, 16, 1),

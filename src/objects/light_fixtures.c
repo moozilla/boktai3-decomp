@@ -1,5 +1,6 @@
 #include "objects/breakable.h"
 #include "scene/motion/scene_actor_terrain.h"
+static const u16 sLightFixtureResources[] = {0xF099, 0xB991, 0x999B};
 /* LightFixture_NullCallback: Empty no-op function used as a placeholder/gap callback entry. */
 
 struct PooledInteractable *LightFixture_FindFreeSlot(struct PooledInteractableManager *manager)
@@ -97,11 +98,11 @@ void LightFixture_UpdateAnimation(struct PooledInteractableManager *manager,
 {
     if (LightFixture_ConsumeEnteredFlag(slot)) {
         void *q = &slot->drawable;
-        Anim_SetKeyframes(q, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(q, slot->resource, gLightFixtureKeyframes[slot->kind][0], 1, 0);
         if (slot->kind != 2)
-            Anim_SelectPaletteBank(q, gUnk_086049DA[slot->kind] + 1);
+            Anim_SelectPaletteBank(q, gLightFixturePaletteBanks[slot->kind] + 1);
         else
-            Anim_SelectPaletteBank(q, gUnk_086049DA[2]);
+            Anim_SelectPaletteBank(q, gLightFixturePaletteBanks[2]);
     }
 }
 
@@ -109,8 +110,8 @@ void LightFixture_Idle(struct PooledInteractableManager *manager, struct PooledI
 {
     if (LightFixture_ConsumeEnteredFlag(slot)) {
         void *drawable = &slot->drawable;
-        Anim_SetKeyframes(drawable, slot->resource, gUnk_086049CE[slot->kind][1], 1, 0);
-        Anim_SelectPaletteBank(drawable, gUnk_086049DA[slot->kind]);
+        Anim_SetKeyframes(drawable, slot->resource, gLightFixtureKeyframes[slot->kind][1], 1, 0);
+        Anim_SelectPaletteBank(drawable, gLightFixturePaletteBanks[slot->kind]);
     }
     if (slot->timeout >= 0 && slot->counter >= slot->timeout)
         LightFixture_EnterState(slot, 4);
@@ -120,8 +121,8 @@ void LightFixture_React(struct PooledInteractableManager *manager, struct Pooled
 {
     if (LightFixture_ConsumeEnteredFlag(slot)) {
         void *drawable = &slot->drawable;
-        Anim_SetKeyframes(drawable, slot->resource, gUnk_086049CE[slot->kind][1], 1, 0);
-        Anim_SelectPaletteBank(drawable, gUnk_086049DA[slot->kind]);
+        Anim_SetKeyframes(drawable, slot->resource, gLightFixtureKeyframes[slot->kind][1], 1, 0);
+        Anim_SelectPaletteBank(drawable, gLightFixturePaletteBanks[slot->kind]);
         slot->flash = 10;
         Sound_PlaySong(331);
         LightFixture_RunScript(slot);
@@ -135,11 +136,12 @@ void LightFixture_Activate(struct PooledInteractableManager *manager,
 {
     struct ContactPosition effect;
     if (LightFixture_ConsumeEnteredFlag(slot)) {
-        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gLightFixtureKeyframes[slot->kind][0], 1,
+                          0);
         slot->flash = 10;
         LightFixture_RunScript(slot);
         if (slot->kind != 2) {
-            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind] + 1);
+            Anim_SelectPaletteBank(&slot->drawable, gLightFixturePaletteBanks[slot->kind] + 1);
             effect = slot->drawable.position;
             effect.x = slot->drawable.position.x;
             effect.y = slot->drawable.position.y + 400;
@@ -176,8 +178,8 @@ void LightFixture_UpdateRouteMotion(struct PooledInteractable *slot)
         u8 facing;
         struct ContactPosition step;
         u8 arrived;
-        arrived = Route_GetMovementTowardCurrentPoint(route, position, &step, &facing,
-                                                      slot->range, slot->range, slot->speed);
+        arrived = Route_GetMovementTowardCurrentPoint(route, position, &step, &facing, slot->range,
+                                                      slot->range, slot->speed);
         if (arrived) {
             Route_AdvancePoint(route);
             slot->delay = Route_GetCurrentPointNodeId(route);
@@ -210,7 +212,7 @@ s32 LightFixture_UpdateAll(struct PooledInteractableManager *manager)
             } else {
                 slot->drawable.flags &= ~1;
                 slot->collider.state &= ~4;
-                sub_08249240(manager, slot, gUnk_086049E0[slot->state]);
+                sub_08249240(manager, slot, gLightFixtureStateCallbacks[slot->state]);
                 if (slot->motion == 1)
                     LightFixture_UpdateRouteMotion(slot);
                 else if (slot->motion == 2)
@@ -253,7 +255,7 @@ s32 LightFixture_InitManager(struct PooledInteractableManager *manager)
     struct PooledInteractable *slot;
     gPooledInteractableManager = manager;
     for (i = 0; i < 3; i++) {
-        struct AnimSpriteResource *resource = ScriptProc_Start(0xcb05, gUnk_086049C8[i]);
+        struct AnimSpriteResource *resource = ScriptProc_Start(0xcb05, sLightFixtureResources[i]);
         if (!resource)
             return -1;
         manager->resources[i] = *resource;
@@ -354,14 +356,16 @@ s32 LightFixture_ScriptCreate(void)
     slot->drawable.position = position;
     slot->drawable.flags &= ~1;
     if (slot->state == 1) {
-        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][0], 1, 0);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gLightFixtureKeyframes[slot->kind][0], 1,
+                          0);
         if (slot->kind != 2)
-            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind] + 1);
+            Anim_SelectPaletteBank(&slot->drawable, gLightFixturePaletteBanks[slot->kind] + 1);
         else
-            Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[2]);
+            Anim_SelectPaletteBank(&slot->drawable, gLightFixturePaletteBanks[2]);
     } else {
-        Anim_SetKeyframes(&slot->drawable, slot->resource, gUnk_086049CE[slot->kind][1], 1, 0);
-        Anim_SelectPaletteBank(&slot->drawable, gUnk_086049DA[slot->kind]);
+        Anim_SetKeyframes(&slot->drawable, slot->resource, gLightFixtureKeyframes[slot->kind][1], 1,
+                          0);
+        Anim_SelectPaletteBank(&slot->drawable, gLightFixturePaletteBanks[slot->kind]);
     }
     Anim_LinkToList(&slot->drawable, 0);
     slot->active = 1;

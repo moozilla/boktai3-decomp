@@ -79,8 +79,8 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         }
         actor->base.stepDone = 1;
         SceneActor_FacePositionXZ(&actor->base.body.id,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.x,
-                                 ((struct ChaseRouteProbe *)group->route)->destination.z);
+                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
         if (blocked) {
@@ -1254,11 +1254,11 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern const u8 gUnk_08606164[];
+extern void *gMummyAltBehaviorHandlers[];
 
 void Mummy_InitActionHandlers(struct ChaseActor *s)
 {
-    s->base.alternateBehaviorCallbacks = (void **)gUnk_08606164;
+    s->base.alternateBehaviorCallbacks = gMummyAltBehaviorHandlers;
 }
 
 // confidence=low: waits for a timer, then replaces response slot 0 and restarts the behavior.
@@ -1517,11 +1517,11 @@ void Mummy_UpdatePlayerRouteTransition(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-extern const u8 gUnk_0860616C[];
+extern void *gMummyActionHandlers[];
 
 void Mummy_SetControlPreset(struct ChaseActor *s)
 {
-    s->base.callbacks284 = (void **)gUnk_0860616C;
+    s->base.callbacks284 = gMummyActionHandlers;
 }
 
 // confidence=low: animation checkpoint emits aimed shots with rising speed and falling strength.
@@ -1534,7 +1534,7 @@ struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
                                           struct ContactPosition *target, u32 shot, u32 category,
                                           u32 strength, u32 id);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(s32 value)
 {
@@ -1614,9 +1614,9 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
     strength = body->currentTick;
     for (; i != 0; i--) {
         velocity = &delta;
-        velocity->x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
+        velocity->x = Scale(gSineTable[(direction + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[direction & 255] * speed);
+        velocity->z = Scale(gSineTable[direction & 255] * speed);
         {
             u32 shot = actor->base.attacks.first[2];
             u32 category = actor->base.attacks.second[2];
@@ -2508,7 +2508,7 @@ done:
     actor->base.hitLockTimer = 0;
 }
 
-extern const u16 gUnk_086061B8[];
+static const u16 sMummyAnimationStepOffsets[] = {0x0, 0x78, 0x104, 0xC8};
 
 s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
 {
@@ -2523,7 +2523,7 @@ s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
             s32 k = 1;
             if (h <= 0x1f)
                 k = 2;
-            return gUnk_086061B8[m] * k;
+            return sMummyAnimationStepOffsets[m] * k;
         }
     }
     return 0;
@@ -2818,19 +2818,10 @@ void Mummy_UpdateTemporaryFlagTimer(struct ChaseActor *actor)
 
 #define SceneEffect_CreateParticle ExplosionEffect_CreateDelayed
 
-#define gSceneEffectPatternArguments gUnk_086061C0
+extern const u16 gMummyEffectTwoOffsetsX[], gMummyEffectTwoOffsetsZ[], gMummyEffectFourOffsetsX[],
+    gMummyEffectFourOffsetsZ[];
 
-#define gSceneEffectFourOffsetsX gUnk_086061C4
-
-#define gSceneEffectFourOffsetsZ gUnk_086061CC
-
-#define gSceneEffectTwoOffsetsX gUnk_086061D4
-
-#define gSceneEffectTwoOffsetsZ gUnk_086061D8
-
-extern const u16 gUnk_086061D4[], gUnk_086061D8[], gUnk_086061C4[], gUnk_086061CC[];
-
-extern const u8 gUnk_086061C0[];
+static const u8 sMummyEffectPatternArguments[] = {0, 4, 8, 8};
 
 u8 *ExplosionEffect_CreateDelayed(void *, u32, s32, s32, s32, u32);
 
@@ -2849,20 +2840,22 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
             for (i = 0; i < 2; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gSceneEffectTwoOffsetsX[i];
-                position.z += gSceneEffectTwoOffsetsZ[i];
+                position.x += gMummyEffectTwoOffsetsX[i];
+                position.z += gMummyEffectTwoOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
+                                              emitter->base.attacks.second[2], 0,
+                                              sMummyEffectPatternArguments[i]);
             }
             break;
         case 2:
             for (i = 0; i < 4; i++) {
                 position = emitter->base.body.position;
                 position.y += 0x40;
-                position.x += gSceneEffectFourOffsetsX[i];
-                position.z += gSceneEffectFourOffsetsZ[i];
+                position.x += gMummyEffectFourOffsetsX[i];
+                position.z += gMummyEffectFourOffsetsZ[i];
                 ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0, gSceneEffectPatternArguments[i]);
+                                              emitter->base.attacks.second[2], 0,
+                                              sMummyEffectPatternArguments[i]);
             }
             break;
     }
@@ -3212,11 +3205,11 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
     }
 }
 
-extern const u8 gUnk_086061DC[];
+extern void *gMummyBehaviorHandlers[];
 
 void Mummy_SetBehaviorTable(struct ChaseActor *s)
 {
-    s->base.behaviorCallbacks = (void **)gUnk_086061DC;
+    s->base.behaviorCallbacks = gMummyBehaviorHandlers;
 }
 
 s32 Mummy_UpdateBehavior(void *);

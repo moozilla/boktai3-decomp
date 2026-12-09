@@ -32,7 +32,7 @@ source rearrangement. Actual game-context names require a targeted trace.
 ## Entry and callback chain
 
 The already exact dispatcher `0818E574` checks bit 4 at object +119, decrements
-its countdown when nonzero, calls `gUnk_0824F158[state]`, invokes callback +1D0,
+its countdown when nonzero, calls `gArmorPartStateCallbacks[state]`, invokes callback +1D0,
 calls `0818E4BC`, then invokes callback +1CC if present. This establishes how
 these callbacks participate in the surrounding object's update, without
 identifying the object from screen coverage.

@@ -57,7 +57,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
             } else {
                 SceneActorTerrain_EnterState(actor, 0, 0, 5);
             }
-            SceneActorControl_Begin(actor, actor->base.onStanding, 0, 0);
+            SceneActorControl_Begin(actor, actor->base.onStanding, 0);
             return;
         }
     }

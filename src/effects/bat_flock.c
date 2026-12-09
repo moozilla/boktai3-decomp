@@ -110,7 +110,7 @@ void BatFlockBat_UpdateAnimation(struct GroupPiece *p)
         p->position.y--;
     else if (p->position.y < p->targetY)
         p->position.y++;
-    sprite->position.y += scale(gUnk_086149C4[p->angle] * 32);
+    sprite->position.y += scale(gSineTable[p->angle] * 32);
     p->angle += 4;
 }
 
@@ -307,8 +307,8 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
         BatFlockBat_SetState(p, 7);
         BatFlock_Subtract(&delta, &origin, &p->position);
         angle = Math_Atan2(delta.x, delta.z);
-        p->duration = Div(scale(delta.x * gUnk_086149C4[(angle + 64) & 255] +
-                                delta.z * gUnk_086149C4[angle & 255]),
+        p->duration = Div(scale(delta.x * gSineTable[(angle + 64) & 255] +
+                                delta.z * gSineTable[angle & 255]),
                           frames);
         p->target = origin;
         {
@@ -719,7 +719,7 @@ int BatFlock_Update(struct GroupObjects *m)
         }
         p = m->pieces;
         for (i = 0; i < 16; i++, p++) {
-            gUnk_08604B48[p->state](m, p, i);
+            gBatFlockPieceStateCallbacks[p->state](m, p, i);
             BatFlockBat_UpdateAnimation(p);
         }
         m->timer++;

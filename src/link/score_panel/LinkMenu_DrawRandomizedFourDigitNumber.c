@@ -1,13 +1,13 @@
 #include "ui/save/save_menu.h"
 #include "global.h"
 #include "engine/ram.h"
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 void LinkScorePanel_SetNumber(struct SaveMenu *, s32, s32);
 static inline u32 nextRandom(void)
 {
     u32 value;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    value = gUnk_086141BC[gEffectRandomTableIndex];
+    value = gEffectRandomSamples[gEffectRandomTableIndex];
     return value;
 }
 void LinkMenu_DrawRandomizedFourDigitNumber(struct SaveMenu *menu, s32 row)

@@ -251,7 +251,7 @@ void Sprite_SetAnimDataIfPresent(struct DisplaySequenceSprite *sprite, const u8 
         sprite->resource = resource;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 ObjGfx_AllocateTileSlot(const void *src, s32 size);
 
@@ -360,8 +360,8 @@ void Sprite_QueueFramePieces(struct DisplaySequenceSprite *p, s32 x, s32 y, s32 
         else
             attr |= 0x100;
         attr |= Sprite_AllocateAffine(p->attribute, sx, sy) << 25;
-        sinv = gUnk_086149C4[-p->attribute & 0xFF];
-        cosv = gUnk_086149C4[(-p->attribute + 0x40) & 0xFF];
+        sinv = gSineTable[-p->attribute & 0xFF];
+        cosv = gSineTable[(-p->attribute + 0x40) & 0xFF];
     }
     res = (struct SpriteRenderResource *)p->resource;
     anim = (struct SpriteRenderAnimationState *)&p->frame;
@@ -487,17 +487,16 @@ void Sprite_RenderScaledList(void)
     struct ContactPosition pos;
     struct DisplaySequenceSprite *p;
     u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
-    do {
-        p = gSpriteListHeads[gRenderListIndex];
-        if (!p) {
-            return;
-        }
-    } while (0);
-    for (; p; p = p->next) {
+    p = gSpriteListHeads[gRenderListIndex];
+    if (!p) {
+        return;
+    }
+    while (p) {
         s32 x;
         s32 y;
         struct SpriteRenderResource *resource;
         if (p->flags & skip) {
+            p = p->next;
             continue;
         }
         resource = (struct SpriteRenderResource *)p->resource;
@@ -545,10 +544,12 @@ void Sprite_RenderScaledList(void)
             }
             if ((((left > 240) || (top > 160)) || ((left + ((s32)width)) < 0)) ||
                 ((top + ((s32)height)) < 0)) {
+                p = p->next;
                 continue;
             }
         }
         Sprite_QueueFramePieces(p, x, y, z);
+        p = p->next;
     }
 }
 
@@ -566,19 +567,16 @@ void Sprite_RenderCameraRelativeList(void)
     u32 width, height;
     s32 left, top;
     u32 skip = (gSceneEffectPalettePhase & 1) ? 0x201 : 0x401;
-    do {
-        do {
-            p = gSpriteListHeads[gRenderListIndex];
-            if (!p) {
-                return;
-            }
-        } while (0);
-    } while (0);
-    for (; p; p = p->next) {
+    p = gSpriteListHeads[gRenderListIndex];
+    if (!p) {
+        return;
+    }
+    while (p) {
         s32 x;
         s32 y;
         struct SpriteRenderResource *resource;
         if (p->flags & skip) {
+            p = p->next;
             continue;
         }
         resource = (struct SpriteRenderResource *)p->resource;
@@ -601,10 +599,12 @@ void Sprite_RenderCameraRelativeList(void)
                 height = resource->height;
             }
             if (left > 240 || top > 160 || left + (s32)width < 0 || top + (s32)height < 0) {
+                p = p->next;
                 continue;
             }
         }
         Sprite_QueueFramePieces(p, x, y, z);
+        p = p->next;
     }
 }
 
@@ -965,7 +965,7 @@ void SpriteOam_FinalizeQueue(void)
     for (i = 0; i < gAffineRequestCount; entry += 4, matrix++, i++) {
         s32 angle = matrix->angle;
         s32 sine, cosine;
-        base = (void *)gUnk_086149C4;
+        base = (void *)gSineTable;
         sine = ((s16 *)base)[angle] * 4;
         cosine = ((s16 *)base)[(angle + 64) & 255] * 4;
         if (!matrix->scaleX) {

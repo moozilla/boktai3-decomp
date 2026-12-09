@@ -70,7 +70,7 @@ void Bg_Initialize(u32 mode)
     }
 }
 
-extern const u32 gUnk_086140CC[];
+static const u32 sBgBlankTile[] = {0, 0, 0, 0, 0, 0, 0, 0};
 
 void Bg_ClearTilemap(u32);
 
@@ -93,7 +93,7 @@ void Bg_ResetDisplay(void)
         gBgTileUploadSrc[i] = 0;
         gBgTileUploadParamA[i] = 0;
         gBgTileUploadParamB[i] = 0;
-        DmaCopy32(3, gUnk_086140CC, BG_CHAR_ADDR(i), 32);
+        DmaCopy32(3, sBgBlankTile, BG_CHAR_ADDR(i), 32);
     }
 }
 
@@ -198,9 +198,7 @@ void Bg_SetCharacterBase(s32 bg, u32 charBase)
     }
 }
 
-
-
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 /* The 8.8 reciprocal is narrowed before multiplication by the wave sample. */
 
@@ -228,13 +226,13 @@ void Bg_SetAffineTransform(s32 x, s32 y, s32 angle, u16 scaleX, s32 scaleY)
     gBgAffineScaleX = scaleX;
     gBgAffineScaleY = scaleY;
     /* The table uses 12 fractional bits; the affine matrix uses eight. */
-    gBgAffineMatrix[0] = FixedMultiply((gUnk_086149C4[(gBgAffineAngle + 64) & 255] >> 4),
+    gBgAffineMatrix[0] = FixedMultiply((gSineTable[(gBgAffineAngle + 64) & 255] >> 4),
                                        FixedDivide(256, gBgAffineScaleX));
-    gBgAffineMatrix[1] = FixedMultiply((gUnk_086149C4[gBgAffineAngle & 255] >> 4),
-                                       FixedDivide(256, gBgAffineScaleX));
-    gBgAffineMatrix[2] = FixedMultiply((-gUnk_086149C4[gBgAffineAngle & 255] >> 4),
-                                       FixedDivide(256, gBgAffineScaleY));
-    gBgAffineMatrix[3] = FixedMultiply((gUnk_086149C4[(gBgAffineAngle + 64) & 255] >> 4),
+    gBgAffineMatrix[1] =
+        FixedMultiply((gSineTable[gBgAffineAngle & 255] >> 4), FixedDivide(256, gBgAffineScaleX));
+    gBgAffineMatrix[2] =
+        FixedMultiply((-gSineTable[gBgAffineAngle & 255] >> 4), FixedDivide(256, gBgAffineScaleY));
+    gBgAffineMatrix[3] = FixedMultiply((gSineTable[(gBgAffineAngle + 64) & 255] >> 4),
                                        FixedDivide(256, gBgAffineScaleY));
     gBgAffineRefX =
         ((120 - gBgAffineCenterX) << 8) - 120 * gBgAffineMatrix[0] - 80 * gBgAffineMatrix[1];

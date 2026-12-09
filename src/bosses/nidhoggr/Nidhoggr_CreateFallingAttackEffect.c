@@ -2,7 +2,7 @@
 #include "player/player_slot_status.h"
 #include "engine/engine_pause.h"
 
-extern const struct ContactPosition gUnk_0824F244, gUnk_0824F24C, gUnk_0824F254, gUnk_0824F25C;
+extern const struct ContactPosition gNidhoggrFallingAttackColliderBounds, gNidhoggrFallingBodyColliderBounds, gNidhoggrFallingBodyColliderOffset, gNidhoggrFallingAttackColliderOffset;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateFallingAttackEffect(void *);
@@ -49,16 +49,16 @@ void Nidhoggr_CreateFallingAttackEffect(struct NidhoggrEffectPool *pool,
     position->z = anchor->z + offset->z;
     effect->owner = (struct NidhoggrEffect *)boss;
     attack = &effect->attackCollider;
-    attack->bounds = gUnk_0824F244;
-    attack->offset = gUnk_0824F25C;
+    attack->bounds = gNidhoggrFallingAttackColliderBounds;
+    attack->offset = gNidhoggrFallingAttackColliderOffset;
     attackFlag = 4;
 
     attack->flags |= 4;
     Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
     Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
     body = &effect->bodyCollider;
-    body->bounds = gUnk_0824F24C;
-    body->offset = gUnk_0824F254;
+    body->bounds = gNidhoggrFallingBodyColliderBounds;
+    body->offset = gNidhoggrFallingBodyColliderOffset;
     body->flags &= ~attackFlag;
     bodyFlags = 0x1008;
 

@@ -23,17 +23,6 @@ struct Anim {
     u32 pad[2];
     u32 flags;
 };
-static inline void setupPalette(struct Ratatosk *p, u8 mode, u32 bank, u8 shift)
-{
-    p->blendBank = bank;
-    p->blendMode = mode;
-    p->blendShift = shift;
-    if (p->blendMode == 2) {
-        u32 value = 32;
-        p->blendStep = value;
-    } else if (p->blendMode == 1)
-        p->blendStep = 0;
-}
 static inline void Palette_SelectResource(struct Ratatosk *p, u32 id)
 {
     const u32 originalId = id;
@@ -127,9 +116,9 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     } else {
                         paletteValue = command->args[1];
                         if (paletteValue == 0)
-                            setupPalette(p, 3, 501, 5);
+                            Ratatosk_SetPaletteEffect(p, 3, 501, 5);
                         else
-                            setupPalette(p, 3, 500, 5);
+                            Ratatosk_SetPaletteEffect(p, 3, 500, 5);
                     }
                     Trigger_ConsumePending(actor->receiver2, 1);
                     break;
@@ -137,13 +126,13 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                 case 16: {
                     s32 paletteValue = command->args[0];
                     if (paletteValue == 0)
-                        setupPalette(p, 1, 498, 5);
+                        Ratatosk_SetPaletteEffect(p, 1, 498, 5);
                     else {
                         paletteValue = command->args[1];
                         if (paletteValue == 0)
-                            setupPalette(p, 2, 501, 5);
+                            Ratatosk_SetPaletteEffect(p, 2, 501, 5);
                         else
-                            setupPalette(p, 2, 500, 5);
+                            Ratatosk_SetPaletteEffect(p, 2, 500, 5);
                     }
                     Trigger_ConsumePending(actor->receiver2, 1);
                     break;

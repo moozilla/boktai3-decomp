@@ -287,8 +287,8 @@ void ChallengeMenu_SetGroupIcon(struct ChallengeMenu *menu)
 {
     struct ChallengeMenuPositions positions;
     struct ChallengeMenuPositions keyframes;
-    memcpy(&positions, &gUnk_0824F9C8, sizeof(positions));
-    keyframes = gUnk_0824F9DC;
+    memcpy(&positions, &gChallengeMenuGroupIconPositions, sizeof(positions));
+    keyframes = gChallengeMenuGroupIconKeyframes;
     menu->widgets[4].position.x = positions.entries[menu->group][0];
     menu->widgets[4].position.y = positions.entries[menu->group][1];
     Anim_LoadKeyframe(&menu->widgets[4], &menu->resources[2], keyframes.entries[menu->group][0], 0);
@@ -297,7 +297,7 @@ void ChallengeMenu_SetGroupIcon(struct ChallengeMenu *menu)
 
 void ChallengeMenu_InitializeKeyframes(struct ChallengeMenu *menu)
 {
-    struct ChallengeMenuFrames frames = gUnk_0824F9F0;
+    struct ChallengeMenuFrames frames = gChallengeMenuFrames;
     s32 i;
     for (i = 0; i < 4; i++)
         Anim_LoadKeyframe(&menu->widgets[i], &menu->resources[1], (u16)frames.frames[i], 0);

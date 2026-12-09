@@ -1,9 +1,9 @@
 #include "global.h"
 #include "ui/dialogue/text_state.h"
-void TextState_PopStream(struct TextState *state)
+void TextState_PopStream(struct MessagePlaybackState *state)
 {
     if (state->depth) {
         state->depth--;
-        state->style = state->styles[state->depth];
+        state->stream = state->styles[state->depth];
     }
 }

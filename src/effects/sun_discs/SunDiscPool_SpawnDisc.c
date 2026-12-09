@@ -3,7 +3,7 @@
 
 #include "effects/sun_discs/sun_disc.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct SunDiscPool *SunDiscPool_GetOrCreate(void);
 struct SunDiscSprite *SunDiscPool_AllocSprite(struct SunDiscPool *);
 void Sprite_Init(void *, void *, s32);
@@ -27,7 +27,6 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
     s32 a = aArg;
     const struct ContactPosition *to = toArg;
     s32 b = bArg;
-    u32 zero;
     struct SunDiscSprite *sprite;
     struct SunDiscPool *pool = (void *)gSunDiscPool;
     struct SunDiscSprite *s;
@@ -38,14 +37,13 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
         if (!pool)
             return;
     }
-    zero = pool->suspended;
-    if (zero != 0)
+    if (pool->suspended)
         return;
     s = SunDiscPool_AllocSprite(pool);
     if (!s)
         return;
     s->state = 1;
-    s->fallFlags = zero;
+    s->fallFlags = 0;
     s->timer = e;
     {
         struct ContactPosition *t = &s->target;
@@ -54,7 +52,7 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
     s->resetPending = 1;
     sprite = s;
     Sprite_Init(s, pool->graphics, 0);
-    Anim_SetSequence(&s->sequence, pool->sequenceResource, 0, 0, zero);
+    Anim_SetSequence(&s->sequence, pool->sequenceResource, 0, 0, 0);
     AnimData_SelectPaletteBank(s->graphics, 1);
     {
         const struct ContactPosition *src = fromArg;
@@ -69,14 +67,14 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
         angle = Math_Atan2(out->x, out->z);
     }
     {
-        s32 sine = gUnk_086149C4[(angle + 0x40) & 0xFF];
+        s32 sine = gSineTable[(angle + 0x40) & 0xFF];
         s32 spd = speed;
         s->velocity.x = TruncateShift(spd * sine, 12);
     }
     {
         u32 d;
         s32 sine;
-        sine = gUnk_086149C4[angle & 0xFF];
+        sine = gSineTable[angle & 0xFF];
         s->velocity.z = TruncateShift(sine * speed, 12);
     }
     s->velocity.y = 0;

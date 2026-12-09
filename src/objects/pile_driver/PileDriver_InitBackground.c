@@ -3,9 +3,10 @@
 #include "engine/video/palette_resource.h"
 #include "gba/syscall.h"
 #include "objects/pile_driver/pile_driver.h"
+static const u16 sPileDriverBackgroundResources[] = {0x6A96, 0x6AA6, 0x6AB6, 0x6AC6, 0x6AD6, 0x0};
 void PileDriver_InitBackground(struct PileDriver *panel)
 {
-    void *map = ScriptProc_Start(0xC091, gUnk_08605A88[panel->resourceIndex]);
+    void *map = ScriptProc_Start(0xC091, sPileDriverBackgroundResources[panel->resourceIndex]);
     s32 id;
     struct PaletteResource *resource;
     panel->backgroundMap = map;

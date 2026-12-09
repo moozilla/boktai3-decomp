@@ -10,7 +10,7 @@ static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttac
                                 u32 options)
 {
     void *data = (void *)boss->effectResource;
-    register struct DisplaySequenceState *seq = &p->graphics.sequence;
+    struct DisplaySequenceState *seq = &p->graphics.sequence;
     Anim_SetSequence(seq, data, id, (u8)p->mode, options);
     PlayerCue_StepSequenceEnded(&p->sprite, seq);
 }
@@ -49,14 +49,14 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
     mask = (t1 = 16);
     p->actionFlags |= t1;
     {
-        register u32 currentState;
+        u32 currentState;
         currentState = p->actionCounters[0];
         switch (currentState) {
             case 0: {
                 u8 *enter;
                 struct MotionTrack *motion;
-                register u32 entered;
-                register u8 *address = &p->actionEntered;
+                u32 entered;
+                u8 *address = &p->actionEntered;
                 entered = *address;
                 enter = address;
                 if (entered) {
@@ -87,7 +87,7 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                 MotionTrack_Update(motion);
                 if (MotionEnded(p)) {
                 complete: {
-                    register u32 next = 1;
+                    u32 next = 1;
                     p->actionCounters[0] = next;
                     p->actionCounters[1] = 0;
                     *enter = next;

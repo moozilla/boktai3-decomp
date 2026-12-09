@@ -21,7 +21,7 @@ struct TurnParticle {
     struct TurnTarget *target;
     struct BestiaryHomingSprite sprite_at20;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 /* Turns the particle toward its target by at most the emitter's turn rate while
  * it moves there, weaving the other way while turn is negative. */
@@ -78,9 +78,9 @@ void Particle_UpdateWeavingHoming(u8 *actor, struct TurnParticle *p)
             p->turn = -(random & 0x3F) - 0x40;
         }
     }
-    vx = (gUnk_086149C4[(*angle + 0x40) & 0xFF] * p->speed) >> 12;
+    vx = (gSineTable[(*angle + 0x40) & 0xFF] * p->speed) >> 12;
     p->vx = vx;
-    p->vz = (gUnk_086149C4[*angle] * p->speed) >> 12;
+    p->vz = (gSineTable[*angle] * p->speed) >> 12;
     sprite->x += vx;
     height = target->y - sprite->y;
     if (height > 8)

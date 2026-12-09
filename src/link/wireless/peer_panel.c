@@ -22,16 +22,16 @@ int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPa
     int i;
 
     resource = ScriptProc_Start(0x922E, 0x4BBF);
-    AnimData_Load(panel->graphics, gUnk_0824DE64[kind].resource);
+    AnimData_Load(panel->graphics, gWirelessPeerPanelStyles[kind].resource);
     AnimData_SelectPaletteBank(panel->graphics,
-                               gUnk_0824DE64[kind].paletteBank + WIRELESS_PEER_PALETTE_BASE);
+                               gWirelessPeerPanelStyles[kind].paletteBank + WIRELESS_PEER_PALETTE_BASE);
     Sprite_Init(&panel->sprite, panel->graphics,
-                gUnk_0824DE64[kind].priority | WIRELESS_PEER_SPRITE_FLAGS);
-    Anim_RestartSequence(&animation, resource, gUnk_0824DE64[kind].animation, 0, 0);
+                gWirelessPeerPanelStyles[kind].priority | WIRELESS_PEER_SPRITE_FLAGS);
+    Anim_RestartSequence(&animation, resource, gWirelessPeerPanelStyles[kind].animation, 0, 0);
     PlayerCue_StepSequenceEnded(&panel->sprite, &animation);
     panel->sprite.priority = 1;
-    panel->sprite.position.x = gUnk_0824DE64[kind].x;
-    panel->sprite.position.y = gUnk_0824DE64[kind].y;
+    panel->sprite.position.x = gWirelessPeerPanelStyles[kind].x;
+    panel->sprite.position.y = gWirelessPeerPanelStyles[kind].y;
     for (i = 0; i < 5; i++)
         AnimSprite_InitLinked(&panel->digits[i], &owner->digitResource, 0, 17, 1, 0, 60, NULL);
     panel->active = 0;

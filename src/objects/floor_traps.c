@@ -675,7 +675,7 @@ void FloorTrap_SetStateFromScript(void)
 
 extern u32 gPlayerSlotStatus[4];
 
-extern void *gUnk_08606510[];
+extern void *gFloorTrapStateHandlers[];
 
 s32 Callback_InvokeActor(void *, void *);
 
@@ -703,7 +703,7 @@ s32 FloorTrap_TickManager(struct TileTriggerManager *manager)
         if (Used(&manager->used, i)) {
             struct TileTrigger *tile = tiles[i];
             if (!(tile->triggerFlags & 0x200))
-                Callback_InvokeActor(tile, gUnk_08606510[tile->state]);
+                Callback_InvokeActor(tile, gFloorTrapStateHandlers[tile->state]);
         }
     }
     return 0;

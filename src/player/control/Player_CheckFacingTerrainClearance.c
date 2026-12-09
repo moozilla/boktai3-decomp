@@ -5,7 +5,7 @@
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void Player_UpdateFacingSide(struct Player *);
 void ActorSequence_Begin(void *, s32, s32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {
@@ -58,8 +58,8 @@ s32 Player_CheckFacingTerrainClearance(struct Player *p)
             u32 angle = ((p->coordinateAxis + 1) & 7) << 5;
             u32 height;
             probe = p->position;
-            probe.x -= Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * 0x32);
-            probe.z -= Scale(gUnk_086149C4[angle] * 0x32);
+            probe.x -= Scale(gSineTable[(angle + 0x40) & 0xff] * 0x32);
+            probe.z -= Scale(gSineTable[angle] * 0x32);
             height = groundHeight(&probe);
             if (height >= (u32)(p->position.y + 0xc8))
                 return 1;

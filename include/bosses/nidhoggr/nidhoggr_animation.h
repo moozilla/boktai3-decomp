@@ -14,7 +14,7 @@
  * It has 26 body-segment "parts", each with its own animation row, collider and small
  * extra record, but only 9 of them track independent hit points (the rest are purely
  * cosmetic). `mode` selects one of its ~19 high-level behaviors (entrance, two attack
- * phases, retreat, cutscene reactions, ...) via the table at gUnk_0824F5C0, and `state`
+ * phases, retreat, cutscene reactions, ...) via the table at gNidhoggrBehaviorCallbacks, and `state`
  * is the sub-state within whichever behavior is active. Field names are provisional
  * (confidence=low); several short byte/word fields, and most of the suspended-object
  * and terrain-cell sub-regions, are still guesses. */
@@ -87,7 +87,7 @@ struct Nidhoggr {
     u16 timer2;         /* 0x7246: a second, apparently independent frame counter
                                           * used the same way by a different set of behaviors */
     u8 active;          /* 0x7248 */
-    u8 mode;   /* 0x7249: top-level behavior select (Nidhoggr_SetBehavior); drives gUnk_0824F5C0 */
+    u8 mode;   /* 0x7249: top-level behavior select (Nidhoggr_SetBehavior); drives gNidhoggrBehaviorCallbacks */
     u8 state;  /* 0x724A: sub-state within the current behavior */
     u8 bgMode; /* 0x724B: Nidhoggr_SetBackgroundMode's current mode */
     u8 flags[9];        /* 0x724C: per-part misc flags (meaning mostly unconfirmed) */

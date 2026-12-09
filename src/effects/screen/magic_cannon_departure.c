@@ -5,7 +5,7 @@
 
 struct SpriteEffectController;
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct SpriteEffectController *SpriteEffectController_Create(const struct ContactPosition *,
                                                              const struct ContactPosition *, s32,
@@ -19,8 +19,8 @@ static inline s32 SpriteEffect_ScaleFixed(s32 v)
 
 static inline void SpriteEffect_SetPolarVelocity(struct ContactPosition *vel, s32 angle, s32 speed)
 {
-    vel->x = SpriteEffect_ScaleFixed(gUnk_086149C4[angle + 0x40] * speed);
-    vel->y = SpriteEffect_ScaleFixed(gUnk_086149C4[angle] * speed);
+    vel->x = SpriteEffect_ScaleFixed(gSineTable[angle + 0x40] * speed);
+    vel->y = SpriteEffect_ScaleFixed(gSineTable[angle] * speed);
     vel->z = 0;
 }
 
@@ -79,86 +79,50 @@ void MagicCannonDeparture_UpdateBackgroundScroll(struct SceneTransition *transit
 
 // Provisional object-family interpretation.
 
-void ContactImpactEffect_BeginInterpolatedPosition(void *, s16 *, s16 *, s32, s32, s32);
+void ContactImpactEffect_BeginInterpolatedPosition(void *, struct ContactPosition *,
+                                                   struct ContactPosition *, s32, u32, u32);
 
 void SceneTransition_BeginOffsetMove(struct SceneTransition *transition)
 {
-    s16 a[3], b[3];
-    s16 *q = a;
-    s32 x = 0x58, y = -0x10;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = zero;
-    {
-        s16 *r = b;
-        s32 x = 0x38, y = 0x30;
-        r[0] = x;
-        r[1] = y;
-        r[2] = zero;
-    }
-    ContactImpactEffect_BeginInterpolatedPosition(transition->target, (s16 *)&a, (s16 *)&b, 0x18, 1,
-                                                  0x78);
+    struct ContactPosition a, b;
+    ContactPosition_Set(&a, 0x58, -0x10, 0);
+    ContactPosition_Set(&b, 0x38, 0x30, 0);
+    ContactImpactEffect_BeginInterpolatedPosition(transition->target, &a, &b, 0x18, 1, 0x78);
     transition->update = MagicCannonDeparture_UpdateDisplayHold;
-    transition->timer = zero;
+    transition->timer = 0;
 }
 
 // Provisional object-family interpretation.
 
-void PositionMotion_InitTimedInterpolation(void *, void *, s16 *, s16 *, u16);
+void PositionMotion_InitTimedInterpolation(void *, void *, struct ContactPosition *,
+                                           struct ContactPosition *, u16);
 
 void SceneTransition_BeginVectorTween(struct SceneTransition *transition)
 {
-    s16 a[3], b[3];
-    s16 *q = a;
-    s32 x = 0xc0, y = 0x60;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = zero;
-    {
-        s16 *r = b;
-        s32 x = 0xa7, y = 0x4b;
-        r[0] = x;
-        r[1] = y;
-        r[2] = zero;
-    }
-    PositionMotion_InitTimedInterpolation((u8 *)&transition->motion, &transition->scroll, a, b,
-                                          0x5a);
+    struct ContactPosition a, b;
+    ContactPosition_Set(&a, 0xc0, 0x60, 0);
+    ContactPosition_Set(&b, 0xa7, 0x4b, 0);
+    PositionMotion_InitTimedInterpolation(&transition->motion, &transition->scroll, &a, &b, 0x5a);
     transition->update = MagicCannonDeparture_UpdateSecondScrollTransition;
-    transition->timer = zero;
+    transition->timer = 0;
 }
 
 // Provisional object-family interpretation.
 
 void SceneTransition_BeginFirstScroll(struct SceneTransition *transition)
 {
-    s16 a[3], b[3];
-    s16 *q = a;
-    s32 x = 0x15e, y = 0xc4;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = zero;
-    {
-        s16 *r = b;
-        s32 x = 0xc0, y = 0x60;
-        r[0] = x;
-        r[1] = y;
-        r[2] = zero;
-    }
-    PositionMotion_InitTimedInterpolation((u8 *)&transition->motion, &transition->scroll, a, b,
-                                          0xf);
-    for (zero = 0; zero <= 7; zero++) {
-        SceneTransition_SpawnFlyingParticle(0x50, 0x30, zero);
+    struct ContactPosition a, b;
+    s32 i;
+    ContactPosition_Set(&a, 0x15e, 0xc4, 0);
+    ContactPosition_Set(&b, 0xc0, 0x60, 0);
+    PositionMotion_InitTimedInterpolation(&transition->motion, &transition->scroll, &a, &b, 0xf);
+    for (i = 0; i <= 7; i++) {
+        SceneTransition_SpawnFlyingParticle(0x50, 0x30, i);
     }
     SceneTransition_SpawnParticleBurst(0, 0, transition->particleFlags);
-    {
-        s32 zero;
-        ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xFFFF, zero = 0);
-        transition->update = MagicCannonDeparture_UpdateFirstScrollTransition;
-        transition->timer = zero;
-    }
+    ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xFFFF, 0);
+    transition->update = MagicCannonDeparture_UpdateFirstScrollTransition;
+    transition->timer = 0;
 }
 
 void Sound_PlaySong(u32);
@@ -172,15 +136,10 @@ void MagicCannonDeparture_StartSoundPhase(struct SceneTransition *transition)
 
 void MagicCannonDeparture_StartFadeIn(struct SceneTransition *transition)
 {
-    s16 *v = (&transition->scroll.x);
-    s16 a = 0x15e, b = 0xc4;
-    s32 z = 0;
-    (&transition->scroll.x)[0] = a;
-    v[1] = b;
-    v[2] = z;
-    ScreenTransition_SendCommand(0, 6, 4, 4, 4, 0xFFFF, z);
+    ContactPosition_Set(&transition->scroll, 0x15e, 0xc4, 0);
+    ScreenTransition_SendCommand(0, 6, 4, 4, 4, 0xFFFF, 0);
     transition->update = MagicCannonDeparture_UpdateFadeIn;
-    transition->timer = z;
+    transition->timer = 0;
 }
 
 void MagicCannonDeparture_StartFadeOut(struct SceneTransition *transition)

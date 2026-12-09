@@ -1,7 +1,5 @@
 #include "global.h"
 
-#define gNidhoggrEffectPhaseDurations gUnk_0824F292
-#define gNidhoggrEffectPhaseFrames    gUnk_0824F28C
 struct NidhoggrDistanceEffect {
     void *update;
     void *destroy;
@@ -15,7 +13,9 @@ struct NidhoggrDistanceEffect {
     u8 phase, phaseTimer;
     s16 startX;
 };
-extern const u8 gUnk_0824F292[], gUnk_0824F28C[];
+static const u8 sNidhoggrDistanceEffectPhaseDurations[] = {0x1, 0x1,  0x2, 0x3, 0x4,
+                                                           0x6, 0x1E, 0x0, 0x0, 0x0};
+extern const u8 gNidhoggrDistanceEffectPhaseFrames[];
 s32 Callback_InvokeActor(void *, void *);
 static inline void Nidhoggr_EndDistanceEffect(struct NidhoggrDistanceEffect *effect)
 {
@@ -34,7 +34,7 @@ void Nidhoggr_UpdateDistanceLimitedEffect(struct NidhoggrDistanceEffect *effect)
     }
     if (effect->phase > 5 && effect->speed > 8)
         effect->speed--;
-    if (effect->phaseTimer < gNidhoggrEffectPhaseDurations[effect->phase])
+    if (effect->phaseTimer < sNidhoggrDistanceEffectPhaseDurations[effect->phase])
         return;
     if (effect->phase > 5) {
         Nidhoggr_EndDistanceEffect(effect);
@@ -42,6 +42,6 @@ void Nidhoggr_UpdateDistanceLimitedEffect(struct NidhoggrDistanceEffect *effect)
     }
     effect->phase++;
     if (effect->phase <= 5)
-        effect->frame = gNidhoggrEffectPhaseFrames[effect->phase];
+        effect->frame = gNidhoggrDistanceEffectPhaseFrames[effect->phase];
     effect->phaseTimer = 0;
 }

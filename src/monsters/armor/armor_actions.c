@@ -41,7 +41,8 @@ void Armor_UpdateFacingAction6(struct SceneCombatActor *p)
 {
     switch (p->behaviorPhase) {
         case 0: {
-            s32 angle = Math_Atan2(gGameState->positionX - p->navigation.referencePosition.x, gGameState->positionZ - p->navigation.referencePosition.z);
+            s32 angle = Math_Atan2(gGameState->positionX - p->navigation.referencePosition.x,
+                                   gGameState->positionZ - p->navigation.referencePosition.z);
             angle = (angle + 0x20) & 0xc0;
             if (p->heading != angle)
                 ActorController_StartTurn(p, angle);
@@ -146,13 +147,14 @@ struct ArmorProjectileActor {
     u8 direction;
 };
 
-extern const struct ContactPosition gUnk_0824EFDC[];
+extern const struct ContactPosition gArmorPairedProjectileOffsets[];
 
-void ActorEffect_Spawn(struct ContactPosition *, struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32, s32);
+void ActorEffect_Spawn(struct ContactPosition *, struct ContactPosition *, s32, s32, s32, s32, s32,
+                       s32, s32, s32);
 
 static inline void Armor_OffsetProjectilePosition(struct ContactPosition *out,
-                                                   const struct ContactPosition *base,
-                                                   const struct ContactPosition *offset)
+                                                  const struct ContactPosition *base,
+                                                  const struct ContactPosition *offset)
 {
     out->x = base->x + offset->x;
     out->y = base->y + offset->y;
@@ -166,10 +168,11 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     s32 i;
     struct ContactPosition position;
     for (i = 0; i < 2; i++) {
-        const struct ContactPosition *offset = &gUnk_0824EFDC[direction + i];
+        const struct ContactPosition *offset = &gArmorPairedProjectileOffsets[direction + i];
         Armor_OffsetProjectilePosition(&position, &p->position, offset);
-        ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position, p->projectileParam,
-                          20, 0x40000, 30, 20, 120, 240, ((i << 6) + p->direction - 32) & 255);
+        ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position,
+                          p->projectileParam, 20, 0x40000, 30, 20, 120, 240,
+                          ((i << 6) + p->direction - 32) & 255);
     }
 }
 
@@ -464,7 +467,8 @@ struct ArmorDefeatActor {
 
 extern u32 gPlayerSlotStatus[4];
 
-extern const u8 gUnk_0824F004[];
+static const u8 sArmorBestiaryEntryByVariant[] = {0x34, 0x35, 0x3C, 0x3D, 0x3A, 0x3B, 0x36, 0x37,
+                                                  0x38, 0x39, 0x40, 0x40, 0x3E, 0x3F, 0x3E, 0x3F};
 
 void Player_AddExperience(s32);
 
@@ -499,7 +503,7 @@ void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
         else if (v < 0)
             v = 0;
         H(gGameState, 0x58c) = v;
-        Bestiary_UnlockEntry(gUnk_0824F004[p->variant]);
+        Bestiary_UnlockEntry(sArmorBestiaryEntryByVariant[p->variant]);
         if (p->defeatScript) {
             args.count = 8;
             args.values = values;

@@ -255,7 +255,7 @@ void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item
 void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle, int radius)
 {
     int phase = angle * 4;
-    int delta = scale(gUnk_086149C4[phase & 255] * radius);
+    int delta = scale(gSineTable[phase & 255] * radius);
     position->x += delta;
     position->y += delta;
 }
@@ -269,9 +269,9 @@ void WirelessGameItems_UpdateHiddenItem(struct WirelessGameItems *p, struct Wire
     }
 }
 
-extern const u16 gUnk_0824DE7C[];
+extern const u16 gWirelessGameItemAnimationByFrame[];
 
-extern const u16 gUnk_0824DE8C[];
+extern const u16 gWirelessGameItemColumnX[];
 
 static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct WirelessGameItem *item,
                                   int index)
@@ -288,7 +288,7 @@ static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct Wirele
             frame = (index & 3) + 4;
         else
             frame = index & 3;
-        Anim_LoadKeyframe(drawing, resource, gUnk_0824DE7C[frame], 0);
+        Anim_LoadKeyframe(drawing, resource, gWirelessGameItemAnimationByFrame[frame], 0);
     }
     item->drawing.flags &= ~1;
 }
@@ -301,7 +301,7 @@ static inline void Item_Place(struct WirelessGameItem *p, int index)
     int y = 0x80;
     if (index > 7)
         y = 0x90;
-    pos->x = gUnk_0824DE8C[index & 3] + 0x50;
+    pos->x = gWirelessGameItemColumnX[index & 3] + 0x50;
     pos->y = y;
     pos->z = 0;
     if (p->shakeTicks) {
@@ -375,7 +375,7 @@ void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const u16 gUnk_0824DE7C[], gUnk_0824DE8C[];
+extern const u16 gWirelessGameItemAnimationByFrame[], gWirelessGameItemColumnX[];
 
 void Vec16_Lerp(void *, void *, void *, int, int);
 
@@ -392,7 +392,7 @@ void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
             int y = 128;
             if (index > 7)
                 y = 144;
-            item->end.x = gUnk_0824DE8C[index & 3] + 80;
+            item->end.x = gWirelessGameItemColumnX[index & 3] + 80;
             end->y = y;
             end->z = 0;
         }
@@ -459,7 +459,7 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
         start = &item->start;
         {
             int y = index > 7 ? 144 : 128;
-            const u16 *offsets = gUnk_0824DE8C;
+            const u16 *offsets = gWirelessGameItemColumnX;
             entry = &offsets[index & 3];
             item->start.x = *entry + 80;
             start->y = y;
@@ -496,7 +496,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
             const u16 *entry;
             start = &item->start;
             {
-                const u16 *table = gUnk_0824DE8C;
+                const u16 *table = gWirelessGameItemColumnX;
                 entry = &table[index & 3];
             }
             item->start.x = 272 + *entry;
@@ -550,14 +550,14 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int angle)
 {
     int k = 8;
-    drift->x = scale(gUnk_086149C4[(angle + 64) & 255] * 8);
-    drift->y = scale(gUnk_086149C4[angle & 255] * k);
+    drift->x = scale(gSineTable[(angle + 64) & 255] * 8);
+    drift->y = scale(gSineTable[angle & 255] * k);
     drift->z = 0;
 }
 
@@ -575,7 +575,7 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
         Item_LoadFrame(owner, item, index);
         start = &item->start;
         {
-            const u16 *table = gUnk_0824DE8C;
+            const u16 *table = gWirelessGameItemColumnX;
             entry = &table[index & 3];
         }
         item->start.x = 272 + *entry;
@@ -627,7 +627,7 @@ void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const u8 gUnk_0824DE94[];
+extern const struct ContactPosition gWirelessGameItemSpriteOffset;
 
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, const void *);
 
@@ -652,9 +652,9 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
     else
         frame = index & 3;
     {
-        int animation = gUnk_0824DE7C[frame];
+        int animation = gWirelessGameItemAnimationByFrame[frame];
         AnimSprite_InitLinked(&item->drawing, &owner->resource, animation, 17, 0, 0, 60,
-                              gUnk_0824DE94);
+                              &gWirelessGameItemSpriteOffset);
     }
     item->drawing.changed = 1;
     WirelessGameItem_EnterState(item, state);
@@ -695,7 +695,7 @@ void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p)
     }
 }
 
-extern void *gUnk_086057DC[];
+extern void *gWirelessGameItemStateHandlers[];
 
 int Wireless_GetStatus(void);
 
@@ -707,7 +707,7 @@ int WirelessGameItems_Update(struct WirelessGameItems *owner)
         struct WirelessGameItem *item = owner->items;
         int i;
         for (i = 0; i < 16; i++, item++)
-            sub_08249244(owner, item, i, gUnk_086057DC[item->state]);
+            sub_08249244(owner, item, i, gWirelessGameItemStateHandlers[item->state]);
         WirelessGameItems_PublishPendingEffects(owner);
     }
     return 0;
@@ -759,6 +759,17 @@ void *WirelessGameItems_Create(int unused0, int unused1)
     return p;
 }
 
+static inline void WirelessGameItem_SetCount(struct WirelessGameItem *item, int amount,
+                                             int pendingFlag)
+{
+    if (amount > 10)
+        amount = 10;
+    else if (amount < 0)
+        amount = 0;
+    item->count = amount;
+    item->pendingFlag = pendingFlag;
+}
+
 int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index, int amount)
 {
     struct WirelessGameItems *owner = gWirelessGameItems;
@@ -791,38 +802,11 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
                 target->count = clear;
             }
         }
-        {
-            int zero;
-            u8 *slot;
-            if (amount > 10) {
-                amount = 10;
-                zero = 0;
-            } else {
-                if (amount < 0)
-                    amount = 0;
-                zero = 0;
-            }
-            slot = &target->count;
-            *slot = amount;
-            target->pendingFlag = 0;
-            target->state = 3;
-            target->entered = 1;
-            target->timer = zero;
-        }
+        WirelessGameItem_SetCount(target, amount, 0);
+        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_MERGING);
         FragmentBurst_ProjectToScreen(&target->start, position);
     }
     return 0;
-}
-
-static inline void WirelessGameItem_SetCount(struct WirelessGameItem *item, int amount,
-                                             int pendingFlag)
-{
-    if (amount > 10)
-        amount = 10;
-    else if (amount < 0)
-        amount = 0;
-    item->count = amount;
-    item->pendingFlag = pendingFlag;
 }
 
 int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
@@ -1058,12 +1042,12 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p)
         p->timer++;
 }
 
-extern void (*gUnk_086057FC[])(struct WirelessGameDisplay *);
+extern void (*gWirelessGameDisplayStateHandlers[])(struct WirelessGameDisplay *);
 
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p)
 {
     if (!Wireless_GetStatus())
-        gUnk_086057FC[p->state](p);
+        gWirelessGameDisplayStateHandlers[p->state](p);
     return 0;
 }
 

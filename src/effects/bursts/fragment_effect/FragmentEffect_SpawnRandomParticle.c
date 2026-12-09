@@ -4,7 +4,7 @@
 #include "engine/resource_registry.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
 
 void FragmentEffect_SpawnRandomParticle(struct ContactPosition *position)
@@ -23,13 +23,13 @@ void FragmentEffect_SpawnRandomParticle(struct ContactPosition *position)
         speed = raw - 16;
     }
     {
-        s32 x = gUnk_086149C4[(heading + 64) & 255] * speed;
+        s32 x = gSineTable[(heading + 64) & 255] * speed;
 
         sampleOrigin = randomOrigin;
         planar->x = SpiralBurst_ScaleOffset(x);
     }
     planar->y = 0;
-    planar->z = SpiralBurst_ScaleOffset(gUnk_086149C4[heading] * speed);
+    planar->z = SpiralBurst_ScaleOffset(gSineTable[heading] * speed);
     velocity.y =
         (ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 63) - 48;
     DebrisMote_Create(position, &velocity, 60, 3);

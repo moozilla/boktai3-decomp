@@ -716,17 +716,17 @@ void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *boss, s32 i)
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update. For each of the 26 parts it looks up
- * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it
+ * a callback in gNidhoggrPartStateCallbacks keyed by t->partState[i] and runs it
  * (or resets the row latches when there is none), blinks the row via rowBlink, then
  * repositions each row's offset (rows[i].position) and collider from t->pos plus constant offset
  * tables. confidence=low. */
 
-extern void (*const gUnk_0824F364[])(struct Nidhoggr *, s32);
-extern const struct SceneVec gUnk_0824F2E4[];
-extern const struct SceneVec gUnk_0824F324[];
-extern const struct SceneVec gUnk_0824F334[];
-extern const struct SceneVec gUnk_0824F33C[];
-extern const struct SceneVec gUnk_0824F344[];
+extern void (*const gNidhoggrPartStateCallbacks[])(struct Nidhoggr *, s32);
+extern const struct SceneVec gNidhoggrBodyRowOffsets[];
+extern const struct SceneVec gNidhoggrTailRowOffsets[];
+extern const struct SceneVec gNidhoggrRow21Offset[];
+extern const struct SceneVec gNidhoggrRow20Offset[];
+extern const struct SceneVec gNidhoggrRootRowOffset[];
 
 void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
 {
@@ -736,7 +736,7 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
     struct ContactPosition *row21, *row20;
     struct SceneVec *root, *origin, *anchor;
     for (i = 0; i <= 25; i++) {
-        if (gUnk_0824F364[t->partState[i]] == 0) {
+        if (gNidhoggrPartStateCallbacks[t->partState[i]] == 0) {
             t->rows[i].flags |= 1;
             t->rowInitFlag[i] = 0;
             t->rowCounter[i] = 0;
@@ -751,47 +751,47 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
             } else {
                 t->rows[i].flags &= ~0x600;
             }
-            gUnk_0824F364[t->partState[i]](t, i);
+            gNidhoggrPartStateCallbacks[t->partState[i]](t, i);
             t->rowCounter[i]++;
         }
     }
     for (i = 0, row21 = &t->rows[21].position, row20 = &t->rows[20].position, root = &t->pos;
          i <= 1; i++) {
-        t->rows[i].position.x = root->x + gUnk_0824F344->x;
-        t->rows[i].position.y = root->y + gUnk_0824F344->y;
-        t->rows[i].position.z = root->z + gUnk_0824F344->z;
+        t->rows[i].position.x = root->x + gNidhoggrRootRowOffset->x;
+        t->rows[i].position.y = root->y + gNidhoggrRootRowOffset->y;
+        t->rows[i].position.z = root->z + gNidhoggrRootRowOffset->z;
         Collider_SetPosition(&t->colliders[i], root, 0);
         Collider_SetPosition(&t->attackColliders[i], root, 0);
     }
     for (i = 2, j = 0, origin = &t->pos; i <= 9; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
+        t->rows[i].position.x = origin->x + j[gNidhoggrBodyRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[gNidhoggrBodyRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[gNidhoggrBodyRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     for (i = 10, j = 0, origin = &t->pos; i <= 17; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
+        t->rows[i].position.x = origin->x + j[gNidhoggrBodyRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[gNidhoggrBodyRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[gNidhoggrBodyRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     for (i = 18, j = 0, origin = &t->pos; i <= 19; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F324].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F324].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F324].z;
+        t->rows[i].position.x = origin->x + j[gNidhoggrTailRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[gNidhoggrTailRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[gNidhoggrTailRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     anchor = &t->pos;
-    row21->x = anchor->x + gUnk_0824F334->x;
-    row21->y = anchor->y + gUnk_0824F334->y;
-    row21->z = anchor->z + gUnk_0824F334->z;
-    row20->x = anchor->x + gUnk_0824F33C->x;
-    row20->y = anchor->y + gUnk_0824F33C->y;
-    row20->z = anchor->z + gUnk_0824F33C->z;
+    row21->x = anchor->x + gNidhoggrRow21Offset->x;
+    row21->y = anchor->y + gNidhoggrRow21Offset->y;
+    row21->z = anchor->z + gNidhoggrRow21Offset->z;
+    row20->x = anchor->x + gNidhoggrRow20Offset->x;
+    row20->y = anchor->y + gNidhoggrRow20Offset->y;
+    row20->z = anchor->z + gNidhoggrRow20Offset->z;
     for (i = 22; i <= 23; i++) {
-        t->rows[i].position.x = (&t->pos)->x + gUnk_0824F344->x;
-        t->rows[i].position.y = (&t->pos)->y + gUnk_0824F344->y;
-        t->rows[i].position.z = (&t->pos)->z + gUnk_0824F344->z;
+        t->rows[i].position.x = (&t->pos)->x + gNidhoggrRootRowOffset->x;
+        t->rows[i].position.y = (&t->pos)->y + gNidhoggrRootRowOffset->y;
+        t->rows[i].position.z = (&t->pos)->z + gNidhoggrRootRowOffset->z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     callback = (void **)t->paletteTransition;
@@ -882,7 +882,7 @@ void Nidhoggr_SetBackgroundMode(struct Nidhoggr *t, u32 mode)
     }
 }
 
-extern const struct SceneVec gUnk_0824F478[];
+extern const struct SceneVec gNidhoggrTerrainCellPositions[];
 
 void TerrainModifiers_RegisterCell(void *, u32, u32, s32, u32, u32);
 
@@ -897,11 +897,13 @@ void Nidhoggr_RegisterTerrainCells(struct Nidhoggr *t)
 {
     if (!t->terrainCellsRegistered) {
         TerrainModifiers_RegisterCell(&t->terrainCells[0],
-                                      CellIndex(gUnk_0824F478[0].x >> 8, gUnk_0824F478[0].z >> 8),
-                                      0, gUnk_0824F478[0].y >> 8, 0xff, 0x1000);
+                                      CellIndex(gNidhoggrTerrainCellPositions[0].x >> 8,
+                                                gNidhoggrTerrainCellPositions[0].z >> 8),
+                                      0, gNidhoggrTerrainCellPositions[0].y >> 8, 0xff, 0x1000);
         TerrainModifiers_RegisterCell(&t->terrainCells[1],
-                                      CellIndex(gUnk_0824F478[1].x >> 8, gUnk_0824F478[1].z >> 8),
-                                      0, gUnk_0824F478[1].y >> 8, 0xff, 0x1000);
+                                      CellIndex(gNidhoggrTerrainCellPositions[1].x >> 8,
+                                                gNidhoggrTerrainCellPositions[1].z >> 8),
+                                      0, gNidhoggrTerrainCellPositions[1].y >> 8, 0xff, 0x1000);
         t->terrainCellsRegistered = 1;
     }
 }
@@ -923,13 +925,13 @@ void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
     p->terrainCells[1].flags |= 0x40;
 }
 
-extern const u8 gUnk_0824F488[];
+extern const struct ContactPosition gNidhoggrSparkSpread;
 
-void SparkParticle_Spawn(struct SceneVec *, u32, const u8 *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(struct SceneVec *, u32, const void *, u32, u32, u32, u32, u32);
 
 void Nidhoggr_EmitSparks(struct SceneVec *pos)
 {
-    SparkParticle_Spawn(pos, 1, gUnk_0824F488, 0x20, 3, 8, 2, 2);
+    SparkParticle_Spawn(pos, 1, &gNidhoggrSparkSpread, 0x20, 3, 8, 2, 2);
 }
 
 /* Collider-contact callback for Nidhoggr's grouped and independent body parts. */
@@ -956,7 +958,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     u32 slotState = 0;
     s32 dmg;
     s32 total;
-    s32 quarter, half, threeQuarters;
+    s32 stage3Limit, stage2Limit, stage1Limit;
 
     t = input;
     Collision_CalculateDamageResponse(src, c);
@@ -970,9 +972,9 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
 
     total = t->groupHp[0] + t->groupHp[1];
     if (part <= 1) {
-        quarter = t->optionY >> 2;
-        half = t->optionY >> 1;
-        threeQuarters = (t->optionY * 3) >> 2;
+        stage3Limit = t->optionY >> 2;
+        stage2Limit = t->optionY >> 1;
+        stage1Limit = (t->optionY * 3) >> 2;
         slot = part;
         if (t->groupHp[slot] <= 0)
             return;
@@ -1021,17 +1023,17 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             Sound_PlaySongChecked(0x1BB);
             Nidhoggr_CreateBurstEffects(&t->effectPool, &c->x);
         }
-        if (t->groupHp[slot] > threeQuarters) {
+        if (t->groupHp[slot] > stage1Limit) {
             if (GetGroupStages(t)[slot])
                 GetGroupStages(t)[slot] = 0;
             return;
         }
-        if (t->groupHp[slot] > half) {
+        if (t->groupHp[slot] > stage2Limit) {
             if (GetGroupStages(t)[slot] != 1)
                 GetGroupStages(t)[slot] = 1;
             return;
         }
-        if (t->groupHp[slot] > quarter) {
+        if (t->groupHp[slot] > stage3Limit) {
             if (GetGroupStages(t)[slot] != 2)
                 GetGroupStages(t)[slot] = 2;
             return;
@@ -1141,12 +1143,12 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     slot = (u32)collider - (u32)&p->colliders[0];
     slot /= sizeof(p->colliders[0]);
     if (slot <= 1) {
-        s32 quarter, half, threeQuarters;
+        s32 stage3Limit, stage2Limit, stage1Limit;
         u8 *stage;
         u32 next;
-        quarter = p->optionY >> 2;
-        half = p->optionY >> 1;
-        threeQuarters = (p->optionY * 3) >> 2;
+        stage3Limit = p->optionY >> 2;
+        stage2Limit = p->optionY >> 1;
+        stage1Limit = (p->optionY * 3) >> 2;
         part = slot;
         if (p->groupHp[slot] <= 0)
             return 0;
@@ -1181,17 +1183,17 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
             else
                 p->flags[2] |= 4;
         }
-        if (p->groupHp[part] > threeQuarters) {
+        if (p->groupHp[part] > stage1Limit) {
             if (*(stage = GetGroupStages(p) + part)) {
                 next = 0;
                 goto setStage;
             }
-        } else if (p->groupHp[part] > half) {
+        } else if (p->groupHp[part] > stage2Limit) {
             if (*(stage = GetGroupStages(p) + part) != 1) {
                 next = 1;
                 goto setStage;
             }
-        } else if (p->groupHp[part] > quarter) {
+        } else if (p->groupHp[part] > stage3Limit) {
             if (*(stage = GetGroupStages(p) + part) != 2) {
                 next = 2;
                 goto setStage;
@@ -1275,11 +1277,13 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
 /* Initialize Nidhoggr's part animations, attack/body colliders, target records,
  * and the time-dependent palette used by part 21. */
 
-extern const u8 gUnk_0824F490[];
-extern u8 gUnk_0824F4AC[];
-extern struct ContactPosition gUnk_0824F4B4, gUnk_0824F4BC;
-extern struct ContactPosition gUnk_0824F4C4, gUnk_0824F4CC;
-extern struct ContactPosition gUnk_0824F4D4, gUnk_0824F4DC;
+static const u8 sNidhoggrInitialSlotStates[] = {0x12, 0x14, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+                                                0x0,  0x0,  0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+                                                0x11, 0x10, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+static const u8 sNidhoggrZeroVector[] = {0, 0, 0, 0, 0, 0, 0, 0};
+extern struct ContactPosition gNidhoggrSegmentColliderOffset, gNidhoggrSegmentColliderBounds;
+extern struct ContactPosition gNidhoggrPart0ColliderOffset, gNidhoggrPart0ColliderBounds;
+extern struct ContactPosition gNidhoggrPart1ColliderOffset, gNidhoggrPart1ColliderBounds;
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, s32, const void *);
 void TargetRegistry_RegisterSceneActor(void *, void *, void *);
 void Collider_SetBodyProperties(void *, u32, u32, u32);
@@ -1306,7 +1310,7 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
-    void *zeroVector;
+    void *noOffset;
     u32 extent;
     u32 bodyOffset;
     u32 attackOffset;
@@ -1318,16 +1322,15 @@ void Nidhoggr_InitParts(void *arg0)
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
-    zeroVector = gUnk_0824F4AC;
+    noOffset = sNidhoggrZeroVector;
     extent = 16;
     for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
-        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
-        SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, noOffset);
+        SceneAnimation_SetSlotState(t, i, sNidhoggrInitialSlotStates[i]);
         t->rowBlink[i] = 0;
-        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                      zeroVector);
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, noOffset, noOffset);
         collider = &t->colliders[i];
-        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, noOffset, noOffset);
         Collider_Refresh(collider);
         TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
         Nidhoggr_AddTargetFlags(&target->flags, 1);
@@ -1336,8 +1339,8 @@ void Nidhoggr_InitParts(void *arg0)
     bodyOffset = (u32)&t->colliders[0];
     bodyOffset -= (u32)t;
     collider = (void *)((u8 *)t + bodyOffset);
-    collider->bounds = gUnk_0824F4CC;
-    collider->offset = gUnk_0824F4C4;
+    collider->bounds = gNidhoggrPart0ColliderBounds;
+    collider->offset = gNidhoggrPart0ColliderOffset;
     Nidhoggr_MaskPartFlags(collider, ~4);
     Collider_SetBodyProperties(collider, damage, 0x120, 16);
     Collider_SetCallback(collider, Nidhoggr_ReceivePartContact, t);
@@ -1346,8 +1349,8 @@ void Nidhoggr_InitParts(void *arg0)
         attackOffset = (u32)&t->attackColliders[0];
         attackOffset -= (u32)t;
         collider = (void *)((u8 *)t + attackOffset);
-        collider->bounds = gUnk_0824F4CC;
-        collider->offset = gUnk_0824F4C4;
+        collider->bounds = gNidhoggrPart0ColliderBounds;
+        collider->offset = gNidhoggrPart0ColliderOffset;
         Nidhoggr_MaskPartFlags(collider, ~4);
         Collider_SetAttackProperties(collider, 10, 10, 0, 0x40000, 30);
         Collider_SetCallback(collider, 0, 0);
@@ -1355,8 +1358,8 @@ void Nidhoggr_InitParts(void *arg0)
     {
         struct ContactCollider *collider;
         collider = &t->colliders[1];
-        collider->bounds = gUnk_0824F4DC;
-        collider->offset = gUnk_0824F4D4;
+        collider->bounds = gNidhoggrPart1ColliderBounds;
+        collider->offset = gNidhoggrPart1ColliderOffset;
         Nidhoggr_MaskPartFlags(collider, ~4);
         bodyOffset += sizeof(*collider);
         bodyOffset += (u32)t;
@@ -1366,8 +1369,8 @@ void Nidhoggr_InitParts(void *arg0)
     {
         struct ContactCollider *collider;
         collider = &t->attackColliders[1];
-        collider->bounds = gUnk_0824F4DC;
-        collider->offset = gUnk_0824F4D4;
+        collider->bounds = gNidhoggrPart1ColliderBounds;
+        collider->offset = gNidhoggrPart1ColliderOffset;
         Nidhoggr_MaskPartFlags(collider, ~4);
         attackOffset += sizeof(*collider);
         address = (u32)t + attackOffset;
@@ -1379,8 +1382,8 @@ void Nidhoggr_InitParts(void *arg0)
     collider = &t->colliders[2];
     flags = 0x1008;
     for (i = 7; i >= 0; collider++, i--) {
-        collider->bounds = gUnk_0824F4BC;
-        collider->offset = gUnk_0824F4B4;
+        collider->bounds = gNidhoggrSegmentColliderBounds;
+        collider->offset = gNidhoggrSegmentColliderOffset;
         collider->flags |= flags;
         Collider_SetBodyProperties(collider, damage, 0x120, 16);
         Collider_SetCallback(collider, receiveContact, t);
@@ -1388,8 +1391,8 @@ void Nidhoggr_InitParts(void *arg0)
     collider = &t->colliders[10];
     flags = 0x1008;
     for (i = 7; i >= 0; collider++, i--) {
-        collider->bounds = gUnk_0824F4BC;
-        collider->offset = gUnk_0824F4B4;
+        collider->bounds = gNidhoggrSegmentColliderBounds;
+        collider->offset = gNidhoggrSegmentColliderOffset;
         Collider_SetBodyProperties(collider, damage, 0x120, 16);
         Collider_SetCallback(collider, receiveContact, t);
         collider->flags |= flags;
@@ -1398,8 +1401,8 @@ void Nidhoggr_InitParts(void *arg0)
         struct ContactCollider *collider = &t->colliders[18];
         u32 flags = 0x1008;
         for (i = 1; i >= 0;) {
-            collider->bounds = gUnk_0824F4BC;
-            collider->offset = gUnk_0824F4B4;
+            collider->bounds = gNidhoggrSegmentColliderBounds;
+            collider->offset = gNidhoggrSegmentColliderOffset;
             Collider_SetBodyProperties(collider, damage, partAttributes, 16);
             Collider_SetCallback(collider, receiveContact, t);
             collider->flags |= flags;
@@ -1431,9 +1434,10 @@ void Nidhoggr_DestroyParts(struct Nidhoggr *p)
     }
 }
 
-extern const struct ContactPosition gUnk_0824F4E4;
+extern const struct ContactPosition gNidhoggrSuspendedObjectPosition;
 
-extern const u8 gUnk_0824F4EC[], gUnk_0824F4F4[];
+extern const struct ContactPosition gNidhoggrSuspendedColliderBounds,
+    gNidhoggrSuspendedColliderOffset;
 
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
@@ -1449,13 +1453,14 @@ void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
     sprite->flags |= 1;
     bz = 0;
     sprite->frame = 0;
-    t->suspendedSprite.position = gUnk_0824F4E4;
+    t->suspendedSprite.position = gNidhoggrSuspendedObjectPosition;
     t->suspendedState = 0;
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
-                  (void *)gUnk_0824F4F4);
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16,
+                  (void *)&gNidhoggrSuspendedColliderBounds,
+                  (void *)&gNidhoggrSuspendedColliderOffset);
     Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
     Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
@@ -1504,14 +1509,14 @@ u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
  * (0x71BC) manipulating t->suspendedSprite's flags and a "jitter" pair of s16 fields at
  * t->suspendedBasePosX/+2 (0x7158/0x715A), the collider at t->suspendedCollider, and
  * t->suspendedTimer (0x71C0); case 6 adds per-tick offsets from a small table
- * (gUnk_0824F504) keyed by suspendedTimer & 7; cases 1 and 8 call
- * Nidhoggr_CreateThreePointBurst(gUnk_0824F4FC). A full decode of the logic was written
+ * (gNidhoggrSuspendedShakeOffsets) keyed by suspendedTimer & 7; cases 1 and 8 call
+ * Nidhoggr_CreateThreePointBurst(gNidhoggrSuspendedBurstPosition). A full decode of the logic was written
  * (see git history/notes) but only reached 48.5% fuzzy -- the compiler keeps the task
  * pointer directly in a register and indexes the jitter pair through it rather than via
  * a separate pointer variable, which this draft did not reproduce. confidence=low. */
 
-extern const u8 gUnk_0824F4FC[];
-extern const struct ContactPosition gUnk_0824F504[];
+extern const struct ContactPosition gNidhoggrSuspendedBurstPosition;
+extern const struct ContactPosition gNidhoggrSuspendedShakeOffsets[];
 void Nidhoggr_CreateThreePointBurst(const void *);
 
 void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
@@ -1530,7 +1535,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
             t->suspendedSprite.position.z = 0xa80;
             t->suspendedState++;
             t->suspendedTimer = 0x14;
-            Nidhoggr_CreateThreePointBurst(gUnk_0824F4FC);
+            Nidhoggr_CreateThreePointBurst(&gNidhoggrSuspendedBurstPosition);
             break;
         case 2:
             t->suspendedSprite.position.y += 0x33;
@@ -1556,7 +1561,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
             break;
         case 6: {
             u32 i = t->suspendedTimer & 7;
-            const struct ContactPosition *tab = gUnk_0824F504;
+            const struct ContactPosition *tab = gNidhoggrSuspendedShakeOffsets;
             const struct ContactPosition *e;
             e = tab + i;
             t->suspendedSprite.position.x = 0xdc0 + e->x;
@@ -1576,7 +1581,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
                 t->suspendedSprite.flags |= 1;
                 t->suspendedSprite.position.y = 0xfcc0;
                 t->suspendedState = 0;
-                Nidhoggr_CreateThreePointBurst(gUnk_0824F4FC);
+                Nidhoggr_CreateThreePointBurst(&gNidhoggrSuspendedBurstPosition);
             }
             break;
     }
@@ -1593,7 +1598,9 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
         (collider)->offset = *(offsetOut);                                                         \
     } while (0)
 
-extern const struct ContactPosition gUnk_0824F544, gUnk_0824F54C, gUnk_0824F554, gUnk_0824F55C;
+extern const struct ContactPosition gNidhoggrFirstRangesPart1Offset,
+    gNidhoggrFirstRangesPart1Bounds, gNidhoggrFirstRangesPart0Offset,
+    gNidhoggrFirstRangesPart0Bounds;
 // confidence=low: restores first-part collider ranges after the completion state.
 void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
 {
@@ -1602,7 +1609,8 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     if (p->bgMode) {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x37)) {
             collider = &p->colliders[1];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F54C, gUnk_0824F544);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart1Bounds,
+                                      gNidhoggrFirstRangesPart1Offset);
             collider = &p->attackColliders[1];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1610,7 +1618,8 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 0, 0x12)) {
             collider = &p->colliders[0];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F55C, gUnk_0824F554);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrFirstRangesPart0Bounds,
+                                      gNidhoggrFirstRangesPart0Offset);
             collider = &p->attackColliders[0];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1628,7 +1637,9 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     }
 }
 
-extern const struct ContactPosition gUnk_0824F564, gUnk_0824F56C, gUnk_0824F574, gUnk_0824F57C;
+extern const struct ContactPosition gNidhoggrSecondRangesPart0Offset,
+    gNidhoggrSecondRangesPart0Bounds, gNidhoggrSecondRangesPart1Offset,
+    gNidhoggrSecondRangesPart1Bounds;
 // confidence=low: restores second-part collider ranges after the completion state.
 void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
 {
@@ -1637,7 +1648,8 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
     if (p->bgMode) {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x35)) {
             collider = &p->colliders[0];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F56C, gUnk_0824F564);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart0Bounds,
+                                      gNidhoggrSecondRangesPart0Offset);
             collider = &p->attackColliders[0];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1645,7 +1657,8 @@ void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
     } else {
         if (Nidhoggr_ChangeCompletedPartState(p, 1, 0x14)) {
             collider = &p->colliders[1];
-            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gUnk_0824F57C, gUnk_0824F574);
+            NIDHOGGR_LOAD_PART_RANGES(collider, bounds, offset, gNidhoggrSecondRangesPart1Bounds,
+                                      gNidhoggrSecondRangesPart1Offset);
             collider = &p->attackColliders[1];
             collider->bounds = *bounds;
             collider->offset = *offset;
@@ -1695,14 +1708,14 @@ void Nidhoggr_ResetPart23Animation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, 0);
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void Nidhoggr_SelectRandomPart22Animation(struct Nidhoggr *p)
 {
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[7];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1718,7 +1731,7 @@ void Nidhoggr_SelectRandomPart23Animation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[8];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1734,7 +1747,7 @@ void Nidhoggr_SelectRandomPart22AlternateAnimation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[7];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1747,7 +1760,7 @@ void Nidhoggr_SelectRandomPart23AlternateAnimation(struct Nidhoggr *p)
     u8 *c;
     u16 t;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-    t = gUnk_086141BC[gEffectRandomTableIndex];
+    t = gEffectRandomSamples[gEffectRandomTableIndex];
     c = &p->flags[8];
     *c = (t & 3) + (1 + *c);
     if (*c > 5)
@@ -1765,7 +1778,7 @@ void Sound_PlaySongChecked(u32);
 static inline s32 Random2(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
@@ -1786,14 +1799,14 @@ void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update, drives a death-flash effect while
- * t->flags[1] (0x724D) counts down (Blend_SetAlpha from a fade table gUnk_0824F588, toggling
+ * t->flags[1] (0x724D) counts down (Blend_SetAlpha from a fade table gNidhoggrDamageFlashAlphas, toggling
  * bg blend bits in gDispCntShadow, and refreshing t->timedCollider at 0x5DFC), otherwise
  * sets bits in t->flags[2] (0x724E). Calls Nidhoggr_RestoreFirstPartRanges and
  * Nidhoggr_RestoreSecondPartRanges for part completion further down.
  * 564 bytes; not attempted byte-for-byte this pass. confidence=low. */
 
-extern const u8 gUnk_0824F584[];
-extern const u8 gUnk_0824F588[];
+extern const u8 gNidhoggrPartAnimationDelays[];
+extern const u8 gNidhoggrDamageFlashAlphas[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
 {
@@ -1803,7 +1816,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         s32 n = 0x1e - t->flags[1];
         if (n <= 0xf) {
             Or16(0x200, &gDispCntShadow);
-            Blend_SetAlpha(1, 0x10, gUnk_0824F588[n]);
+            Blend_SetAlpha(1, 0x10, gNidhoggrDamageFlashAlphas[n]);
             Collider_Refresh(&t->timedCollider);
         } else {
             t->flags[2] |= 0x10;
@@ -1851,7 +1864,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
                     Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[0].x);
-                    t->flags[5] = gUnk_0824F584[t->flags[3]];
+                    t->flags[5] = gNidhoggrPartAnimationDelays[t->flags[3]];
                 }
                 break;
             case 4:
@@ -1879,7 +1892,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
                     Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[1].x);
-                    t->flags[6] = gUnk_0824F584[t->flags[4]];
+                    t->flags[6] = gNidhoggrPartAnimationDelays[t->flags[4]];
                 }
                 break;
             case 4:
@@ -1976,11 +1989,12 @@ void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
     t->pos.z = (z >> 8) + t->basePos.z;
 }
 
-extern const struct SceneVec gUnk_0824F598, gUnk_0824F5A8, gUnk_0824F5B0, gUnk_0824F5B8;
+extern const struct SceneVec gNidhoggrBasePosition, gNidhoggrEffectAttackPositionA,
+    gNidhoggrEffectAttackPositionB, gNidhoggrEffectAttackPositionC;
 
 void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
 {
-    s32 d = gGameState->positionZ - (t->basePos.z - gUnk_0824F598.z);
+    s32 d = gGameState->positionZ - (t->basePos.z - gNidhoggrBasePosition.z);
     s32 target;
     if (d > 0x200)
         target = 40;
@@ -2045,12 +2059,14 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_REVEAL_FOUR);
+                Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                  NIDHOGGR_PART_ANIM_REVEAL_FOUR);
                 t->dead[partSlot]++;
                 break;
             case 2:
                 if (t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_FIVE);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2058,7 +2074,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 6:
                 if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
                     t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_EFFECT_FIVE);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_FIVE);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2083,7 +2100,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 8:
                 if (t->rowCounter[firstGroup + i] >= NIDHOGGR_PART_SEQUENCE_FOUR_DELAY &&
                     t->rowDoneFlag[firstGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i, NIDHOGGR_PART_ANIM_HIDE_FOUR);
+                    Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HIDE_FOUR);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2100,13 +2118,15 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 0:
                 break;
             case 1:
-                Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_REVEAL_SIX);
+                Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                  NIDHOGGR_PART_ANIM_REVEAL_SIX);
                 t->dead[partSlot]++;
                 break;
             case 2:
                 if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
                     t->rowDoneFlag[secondGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_EFFECT_SEVEN);
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                      NIDHOGGR_PART_ANIM_EFFECT_SEVEN);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2120,7 +2140,8 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             case 4:
                 if (t->rowCounter[secondGroup + i] >= NIDHOGGR_PART_SEQUENCE_SIX_DELAY &&
                     t->rowDoneFlag[secondGroup + i]) {
-                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i, NIDHOGGR_PART_ANIM_HIDE_SIX);
+                    Nidhoggr_ChangeCompletedPartState(t, secondGroup + i,
+                                                      NIDHOGGR_PART_ANIM_HIDE_SIX);
                     t->dead[partSlot]++;
                 }
                 break;
@@ -2156,13 +2177,15 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
         case 3:
         case 7:
             if (t->rowDoneFlag[singlePart] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
+                Nidhoggr_ChangeCompletedPartState(t, singlePart,
+                                                  NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
                 t->dead[partSlot]++;
             }
             break;
         case 5:
             if (t->rowDoneFlag[singlePart] != 0) {
-                Nidhoggr_ChangeCompletedPartState(t, singlePart, NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
+                Nidhoggr_ChangeCompletedPartState(t, singlePart,
+                                                  NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
                 if (t->mode == 4)
                     t->dead[partSlot]++;
                 else
@@ -2192,7 +2215,7 @@ void Nidhoggr_ShufflePartOrder(struct Nidhoggr *p)
     const u16 *tbl;
     s32 i;
     p->shuffleCursor = 0;
-    tbl = gUnk_086141BC;
+    tbl = gEffectRandomSamples;
     for (i = 0; i < 9; i++)
         p->shuffleOrder[i] = i;
     for (i = 0; i < 9; i++) {
@@ -2760,7 +2783,7 @@ void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
     }
 }
 
-extern const u8 gUnk_0824F5A0[];
+extern const struct ContactPosition gNidhoggrEffectAttackOffset;
 
 void Nidhoggr_CreateDistanceLimitedEffect(void *, void *, const void *, void *);
 
@@ -2787,7 +2810,7 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 2:
             Nidhoggr_SetBackgroundMode(t, 1);
-            t->basePos = gUnk_0824F598;
+            t->basePos = gNidhoggrBasePosition;
             t->basePos.z += gGameState->positionZ;
             t->speed = 0;
             t->pos = t->basePos;
@@ -2817,7 +2840,8 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 5:
             if (!(t->timer & 1))
-                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gUnk_0824F5A0, t);
+                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos,
+                                                     &gNidhoggrEffectAttackOffset, t);
             Nidhoggr_TrackPlayerDepth(t);
             Nidhoggr_UpdateWideSway(t);
             if (t->timer > 0x78) {
@@ -2839,15 +2863,15 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             Nidhoggr_SetBackgroundMode(t, 0);
             switch (t->mode) {
                 case 8:
-                    t->pos = gUnk_0824F5A8;
+                    t->pos = gNidhoggrEffectAttackPositionA;
                     Nidhoggr_SetBehavior(t, 2);
                     break;
                 case 9:
-                    t->pos = gUnk_0824F5B0;
+                    t->pos = gNidhoggrEffectAttackPositionB;
                     Nidhoggr_SetBehavior(t, 4);
                     break;
                 case 10:
-                    t->pos = gUnk_0824F5B8;
+                    t->pos = gNidhoggrEffectAttackPositionC;
                     Nidhoggr_SetBehavior(t, 0xb);
                     break;
             }
@@ -3114,13 +3138,13 @@ void Nidhoggr_UpdateArrival(struct Nidhoggr *t)
     }
 }
 
-extern const u32 gUnk_0824F5C0[];
+extern const u32 gNidhoggrBehaviorCallbacks[];
 
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *);
 
 void Nidhoggr_UpdateState(struct Nidhoggr *p)
 {
-    Callback_InvokeActor(p, gUnk_0824F5C0[p->mode]);
+    Callback_InvokeActor(p, gNidhoggrBehaviorCallbacks[p->mode]);
     Nidhoggr_UpdatePartSequences(p);
 }
 

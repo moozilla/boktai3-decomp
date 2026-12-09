@@ -3,7 +3,7 @@
 #include "player/player_status_flags.h"
 #include "system/game_state/game_state.h"
 
-extern void *gUnk_08610D18[];
+extern void *gPlayerAltInteractionHandlers[];
 void Player_AccumulateAction(struct Player *, s32);
 bool32 Player_CanUseSceneFeature(struct Player *);
 void Player_UpdateTimedScriptEvent(struct Player *);
@@ -36,7 +36,7 @@ void Player_UpdateAlternateInteractionCallbacks(struct Player *p)
             Player_UpdateDirectionHistory(p);
             mode = Player_SelectAlternateInteractionMode(p);
             Player_UpdateCameraInput(p, mode);
-            Callback_InvokeActor(p, gUnk_08610D18[mode]);
+            Callback_InvokeActor(p, gPlayerAltInteractionHandlers[mode]);
             if (p->movementVelocityLocked)
                 PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             Player_SynchronizeInteractionDisplay(p);

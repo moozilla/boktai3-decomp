@@ -65,10 +65,6 @@ void SceneActor_SetSavedPositionOffset(struct SceneEffectActor *actor)
     }
 }
 
-#define gShadowActorActionVectors gUnk_0824F60C
-
-#define gShadowActorMirroredActionVectors gUnk_0824F624
-
 /* Same tentative actor layout as ShadowActor_UpdateTransition. */
 
 extern const struct ContactPosition gShadowActorActionVectors[];
@@ -250,8 +246,8 @@ void SceneEffect_UpdateArrival(struct SceneEffectActor *actor)
     }
 }
 
-extern const struct ContactPosition gUnk_0824F65C, gUnk_0824F63C, gUnk_0824F664, gUnk_0824F644,
-    gUnk_0824F66C, gUnk_0824F64C, gUnk_0824F674, gUnk_0824F654;
+extern const struct ContactPosition gSceneEffectRecoilOffset1Mirrored, gSceneEffectRecoilOffset1, gSceneEffectRecoilOffset2Mirrored, gSceneEffectRecoilOffset2,
+    gSceneEffectRecoilOffset3Mirrored, gSceneEffectRecoilOffset3, gSceneEffectRecoilOffset4Mirrored, gSceneEffectRecoilOffset4;
 
 static inline u8 *SceneEffect_GetRecoilTimer(struct SceneEffectActor *actor)
 {
@@ -333,38 +329,38 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
             u32 mask = 4;
             collider->flags = ~mask & collider->flags;
             if (actor->animation.flags & mask)
-                collider->offset = gUnk_0824F65C;
+                collider->offset = gSceneEffectRecoilOffset1Mirrored;
             else
-                collider->offset = gUnk_0824F63C;
+                collider->offset = gSceneEffectRecoilOffset1;
             break;
         }
         case 7: {
             if (actor->animation.flags & 4) {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F664;
+                collider->offset = gSceneEffectRecoilOffset2Mirrored;
             } else {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F644;
+                collider->offset = gSceneEffectRecoilOffset2;
             }
             break;
         }
         case 15: {
             if (actor->animation.flags & 4) {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F66C;
+                collider->offset = gSceneEffectRecoilOffset3Mirrored;
             } else {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F64C;
+                collider->offset = gSceneEffectRecoilOffset3;
             }
             break;
         }
         case 16: {
             if (actor->animation.flags & 4) {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F674;
+                collider->offset = gSceneEffectRecoilOffset4Mirrored;
             } else {
                 struct ContactCollider *collider = &actor->collider;
-                collider->offset = gUnk_0824F654;
+                collider->offset = gSceneEffectRecoilOffset4;
             }
             break;
         }
@@ -376,12 +372,12 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
     }
 }
 
-extern void *const gUnk_0824F67C[];
+extern void *const gSceneEffectStateCallbacks[];
 
 void SceneEffect_UpdateActor(void *arg)
 {
     struct SceneEffectActor *actor = arg;
-    Callback_InvokeActor(actor, gUnk_0824F67C[actor->state]);
+    Callback_InvokeActor(actor, gSceneEffectStateCallbacks[actor->state]);
     Collider_Refresh(&actor->collider);
     Collider_SetPosition(&actor->collider, &actor->animation.position, 0);
 }
@@ -398,7 +394,7 @@ void SceneEffect_DestroyActor(void *arg)
     }
 }
 
-extern const struct ContactPosition gUnk_0824F6A0, gUnk_0824F6B0, gUnk_0824F6A8;
+extern const struct ContactPosition gSceneEffectZeroVector, gSceneEffectSpecialColliderBounds, gSceneEffectNormalColliderBounds;
 
 s32 ResourceHeader_Relocate(void *, void *);
 
@@ -417,7 +413,7 @@ void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
     void (*destroy)(void *);
     ResourceHeader_Relocate(actor->animationData, resource);
     AnimSprite_InitLinked(&actor->animation, actor->animationData, 0, 0, 2, 0, 0x3c,
-                          &gUnk_0824F6A0);
+                          &gSceneEffectZeroVector);
     Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 1, 0);
     if (flip)
         actor->animation.flags |= 4;
@@ -429,23 +425,23 @@ void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
         case 0:
             ChangeState(actor, mode);
             normalCollider = &actor->collider;
-            Collider_Init(normalCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
+            Collider_Init(normalCollider, 0, 0x2105, 0, 0x10, &gSceneEffectZeroVector, &gSceneEffectZeroVector);
             Collider_SetAttackProperties(normalCollider, actor->owner->actorPower,
                                          actor->owner->actorElement, 0x10, mode, mode);
-            normalCollider->bounds = gUnk_0824F6A8;
+            normalCollider->bounds = gSceneEffectNormalColliderBounds;
             break;
         case 1:
             ChangeState(actor, 3);
-            Collider_Init(&actor->collider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
+            Collider_Init(&actor->collider, 0, 0x2105, 0, 0x10, &gSceneEffectZeroVector, &gSceneEffectZeroVector);
             break;
         case 2:
         case 3:
             ChangeState(actor, 6);
             specialCollider = &actor->collider;
-            Collider_Init(specialCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
+            Collider_Init(specialCollider, 0, 0x2105, 0, 0x10, &gSceneEffectZeroVector, &gSceneEffectZeroVector);
             Collider_SetAttackProperties(specialCollider, actor->owner->specialPower,
                                          actor->owner->specialElement, 1, 0x40000, 0);
-            specialCollider->bounds = gUnk_0824F6B0;
+            specialCollider->bounds = gSceneEffectSpecialColliderBounds;
             break;
     }
     if (flip) {
@@ -567,7 +563,7 @@ void SceneEffect_DestroyRing(void *arg)
     Sprite_Remove(&ring->sprite);
 }
 
-extern const struct ContactPosition gUnk_0824F6B8, gUnk_0824F6C0;
+extern const struct ContactPosition gSceneEffectRingColliderOffset, gSceneEffectRingColliderBounds;
 
 void SceneEffect_InitializeRing(struct SceneEffectQueue *owner, struct SceneEffectRing *ring,
                                 struct ContactPosition *pos, u32 mode)
@@ -584,10 +580,10 @@ void SceneEffect_InitializeRing(struct SceneEffectQueue *owner, struct SceneEffe
     ring->sprite.position = *pos;
     ring->animationEnded = 0;
     collider = &ring->collider;
-    Collider_Init(collider, 0, 0x2101, 0, 0x10, &gUnk_0824F6B8, &gUnk_0824F6B8);
+    Collider_Init(collider, 0, 0x2101, 0, 0x10, &gSceneEffectRingColliderOffset, &gSceneEffectRingColliderOffset);
     Collider_SetAttackProperties(collider, owner->ringPower, owner->ringElement, 0x10, 0x80000, 0);
-    collider->offset = gUnk_0824F6B8;
-    collider->bounds = gUnk_0824F6C0;
+    collider->offset = gSceneEffectRingColliderOffset;
+    collider->bounds = gSceneEffectRingColliderBounds;
     if (mode) {
         ring->mode = 0x10;
         {

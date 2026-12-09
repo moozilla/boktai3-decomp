@@ -18,6 +18,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "monsters/ivy/ivy_phase.h"
 #include "debug.h"
+#include "scene/actor/scene_actor_damage_flash.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "monsters/chase_actor.h"
@@ -68,13 +69,16 @@ static inline void clearColliderFlag(u16 *flags)
     *flags = mask;
 }
 
+struct OctopusDrawable {
+    u8 unknown0[7];
+    u8 mode;
+};
+
 void SceneActor_BeginReactionAnimation(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u8 *drawable = actor->base.drawable;
-        u32 zero = 0;
-        drawable[7] = 2;
-        actor->base.colliderA.responseValue = zero;
+        ((struct OctopusDrawable *)actor->base.drawable)->mode = 2;
+        actor->base.colliderA.responseValue = 0;
         ActorStatus_SetBodyBit(actor, 0);
         actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
         clearColliderFlag(&actor->base.placementFlags);
@@ -185,7 +189,7 @@ struct OctopusOffset {
     u16 x, y, z, pad;
 };
 
-extern const struct OctopusOffset gUnk_086062B0[2][5];
+extern const struct OctopusOffset gOctopusCaptureOffsets[2][5];
 
 static inline void Octopus_GetCaptureFacing(struct ChaseActor *actor, u8 *quadrant, u8 *flip)
 {
@@ -258,9 +262,9 @@ void Octopus_UpdateCaptureAttack(struct ChaseActor *actor)
             SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x12);
 
             Octopus_GetCaptureFacing(actor, &quadrant, &flip);
-            pos.x = actor->base.body.position.x + gUnk_086062B0[flip][anim->index].x;
-            pos.y = actor->base.body.position.y + gUnk_086062B0[flip][anim->index].y;
-            pos.z = actor->base.body.position.z + gUnk_086062B0[flip][anim->index].z;
+            pos.x = actor->base.body.position.x + gOctopusCaptureOffsets[flip][anim->index].x;
+            pos.y = actor->base.body.position.y + gOctopusCaptureOffsets[flip][anim->index].y;
+            pos.z = actor->base.body.position.z + gOctopusCaptureOffsets[flip][anim->index].z;
             target = (void *)actor->base.tracking.target;
             if (target->mode <= 3) {
                 Player_BeginPositionRequest(gPlayers[target->mode], (void *)&pos, 0, 0, flip, 0, 0,
@@ -319,11 +323,6 @@ u32 Octopus_GetAnimationStatus(struct ChaseActor *);
 void Octopus_UpdateActiveState(void);
 
 extern s16 *gLinkSession;
-
-struct OctopusDrawable {
-    u8 unknown0[7];
-    u8 mode : 8;
-};
 
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
@@ -415,9 +414,9 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
             index = sequence->index;
     } else
         index = sequence->index;
-    position.x = actor->base.body.position.x + gUnk_086062B0[flip][index].x;
-    position.y = actor->base.body.position.y + gUnk_086062B0[flip][index].y;
-    position.z = actor->base.body.position.z + gUnk_086062B0[flip][index].z;
+    position.x = actor->base.body.position.x + gOctopusCaptureOffsets[flip][index].x;
+    position.y = actor->base.body.position.y + gOctopusCaptureOffsets[flip][index].y;
+    position.z = actor->base.body.position.z + gOctopusCaptureOffsets[flip][index].z;
     if (target->mode == 4) {
         ((struct OctopusDrawable *)actor->base.drawable)->mode = 2;
         SceneActorReaction_ApplyHitResponse(target->owner, 0, &position, 0, flip, 0);
@@ -475,7 +474,7 @@ animate:
 
 // captured actor (kind & 4) or player (kind <= 3) from the arm's offset.
 
-extern const struct OctopusOffset gUnk_08606300[2][2];
+extern const struct OctopusOffset gOctopusThrowOffsets[2][2];
 
 void *SceneActorRegistry_FindById(u32);
 
@@ -510,9 +509,9 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
     } else
         index = sequence->index;
     Facing(actor, &quadrant, &flip);
-    position.x = actor->base.body.position.x + gUnk_08606300[flip][index].x;
-    position.y = actor->base.body.position.y + gUnk_08606300[flip][index].y;
-    position.z = actor->base.body.position.z + gUnk_08606300[flip][index].z;
+    position.x = actor->base.body.position.x + gOctopusThrowOffsets[flip][index].x;
+    position.y = actor->base.body.position.y + gOctopusThrowOffsets[flip][index].y;
+    position.z = actor->base.body.position.z + gOctopusThrowOffsets[flip][index].z;
     if (target->mode & 4) {
         who = target->owner;
         SceneActorReaction_ApplyHitResponse(who, 1, &position, 0, flip, 0);
@@ -602,7 +601,6 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
     void *victim;
     struct ContactPosition *dest;
     struct SceneActorRegistryRoute *link;
-    u32 eight;
     group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(actor, 0x14);
@@ -617,9 +615,7 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
     target = (void *)actor->base.tracking.target;
     if (frame == 60 || frame == 90) {
         ActorStatus_SetBodyBit(actor, 0);
-        Palette(actor, actor->base.paletteAlternateBank);
-        eight = 8;
-        actor->base.flashTimer = eight;
+        SceneActorDamage_Flash(actor);
         SceneActorChase_SetActorFlags(actor, 0x8000);
         if (target->mode <= 3) {
             u32 request, option;
@@ -773,7 +769,7 @@ void Bestiary_UnlockEntry(void *);
 
 void SceneActorRegistry_SendToActorId(u8, void *, u16);
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline u16 Octopus_RandomSample(const u16 *table)
 {
@@ -850,8 +846,8 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     drawable->attribute += context[0x62A];
     {
         u32 angle = (0x1A0 - drawable->attribute) & 0xFF;
-        drawable->position.z -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
-        drawable->position.x -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
+        drawable->position.z -= (gSineTable[angle & 0xFF] * 33) >> 11;
+        drawable->position.x -= (gSineTable[(angle + 0x40) & 0xFF] * 33) >> 11;
     }
     {
         u8 k2 = 0x10;
@@ -1159,17 +1155,17 @@ void SceneActorReaction_BeginHiddenCollisionless(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08606338[];
+extern void *gOctopusActionHandlers[];
 
-extern void *gUnk_08606320[];
+extern void *gOctopusBehaviorHandlers[];
 
-extern void *gUnk_0860634C[];
+extern void *gOctopusCallbacks294[];
 
 void Octopus_InitControlPresets(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08606338;
-    actor->base.behaviorCallbacks = gUnk_08606320;
-    actor->base.callbacks294 = gUnk_0860634C;
+    actor->base.callbacks284 = gOctopusActionHandlers;
+    actor->base.behaviorCallbacks = gOctopusBehaviorHandlers;
+    actor->base.callbacks294 = gOctopusCallbacks294;
 }
 
 /* Octopus_PlayReactionAndBeginTransition: SceneActorControl_BeginSoundTransition with other constants (ported by relatives.py + repair.py; provisional name) */
@@ -1540,7 +1536,7 @@ s32 Octopus_UpdateInteraction(void *);
 
 u32 Octopus_Destroy(struct ChaseActor *s);
 
-extern const u8 gUnk_0860635C[];
+extern SceneActorCommandHandler const gOctopusScriptCommands[];
 
 void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words) */
 
@@ -1688,7 +1684,7 @@ static inline void OctopusInit_InstallCompletionCallbacks(struct ChaseActor *arg
 static inline void OctopusInit_InstallRoutes(struct ChaseActor *actor)
 {
     actor->base.routeReset = Octopus_UpdateCaptureMotion;
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_0860635C);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gOctopusScriptCommands);
 }
 
 static inline void OctopusInit_ResetCapture(void *object)

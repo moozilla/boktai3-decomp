@@ -3,23 +3,24 @@
 #include "monsters/armor/scene_combat_actor.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "scene/collision/contact_position.h"
 struct ActorMarkerEffectPosition {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
 
-extern const u16 gUnk_0824E6F8[][4];
+extern const u16 gActorMarkerRingEffectOffsets[][4];
 
-extern u8 gUnk_0824E768[];
+extern struct ContactPosition gActorMarkerRingSparkSpread;
 
-extern const u16 gUnk_0824E778[][10][4];
+extern const u16 gActorMarkerIndexedEffectOffsets[][10][4];
 
-extern u8 gUnk_0824E770[];
+extern struct ContactPosition gActorMarkerIndexedSparkSpread;
 
 struct ActorMarkerFragmentOffset {
     s16 x, y, z, pad;
 };
 
-extern const struct ActorMarkerFragmentOffset gUnk_0824E818[18];
+extern const struct ActorMarkerFragmentOffset gActorMarkerFragmentOffsets[18];
 s32 Mod(s32, s32);
 s32 Math_Atan2(s32, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);

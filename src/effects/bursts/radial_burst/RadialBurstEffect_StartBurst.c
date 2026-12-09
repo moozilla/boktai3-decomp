@@ -37,7 +37,7 @@ struct RadialBurst {
     struct RadialParticle particles[12];
 };
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void RadialBurstEffect_UpdateParticle(void *);
 
@@ -92,13 +92,13 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPositi
                 state->speed = raw + 25;
             }
             xSpeed = state->speed;
-            sine = gUnk_086149C4;
+            sine = gSineTable;
             bank.sine = sine;
             cosine = bank.sine[(state->angle + 64) & 255];
             state->vx = Scale12(xSpeed * cosine);
         }
         state->vy = 0;
-        state->vz = Scale12(state->speed * gUnk_086149C4[state->angle]);
+        state->vz = Scale12(state->speed * gSineTable[state->angle]);
         state->update = RadialBurstEffect_UpdateParticle;
         state->timer = 0;
         particle->flags &= ~1;

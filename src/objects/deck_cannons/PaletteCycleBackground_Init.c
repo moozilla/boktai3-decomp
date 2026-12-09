@@ -1,11 +1,12 @@
 #include "global.h"
 #include "objects/deck_cannons/script_value_rotation_layout.h"
+#include "scene/collision/contact_position.h"
 void *ScriptProc_Start(u32, u32);
 void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, u32 *);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
 void ResourceHeader_Relocate(void *, void *);
 void AnimSprite_InitLinked(u8 *, void *, u32, u32, u32, u32, u32, void *);
-extern u8 gUnk_0824F6F8[];
+static const struct ContactPosition sSpriteOffset = {0, 0, 0};
 u32 PaletteCycleBackground_Init(struct ScriptValueRotation *rotation)
 {
     struct Blob {
@@ -22,7 +23,7 @@ u32 PaletteCycleBackground_Init(struct ScriptValueRotation *rotation)
     p = ScriptProc_Start(0xCB05, 0x7C8B);
     resource = *(struct Blob *)p;
     ResourceHeader_Relocate(&resource, p);
-    AnimSprite_InitLinked(rotation->animation, &resource, 1, 0x10, 0, 0, 0x3C, gUnk_0824F6F8);
+    AnimSprite_InitLinked(rotation->animation, &resource, 1, 0x10, 0, 0, 0x3C, &sSpriteOffset);
     rotation->startIndex = 1;
     rotation->ticks = 0;
     return 0;

@@ -28,7 +28,7 @@ s32 sub_08249350(s32, s32);
 struct HalfOrder {
     u32 index[2];
 };
-extern const struct HalfOrder gUnk_0824F788;
+static const struct HalfOrder sHalfOrder = {{0, 1}};
 
 static inline s32 SpanHalf(s32 sum)
 {
@@ -212,7 +212,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 span[1] = 0x40;
                 span[2] = SpanHalf(-x + y);
                 poolOwner = p;
-                halves = gUnk_0824F788;
+                halves = sHalfOrder;
                 if (p->pairLevel > 1)
                     sideOffset = RandomOffset(0x14);
                 else

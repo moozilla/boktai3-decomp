@@ -1,8 +1,9 @@
 #include "ui/widgets/scene_input_panel.h"
 #include "ui/hud/scene_hud_map.h"
-extern const u16 gUnk_0824DF28[];
+static const u16 sSceneInputPanelMeterGlyphs[] = {0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F};
 void SceneInputPanel_SetMeterGlyph(struct SceneInputPanel *panel, s32 value, s32 kind)
 {
-    panel->valueLabel.position.x = ((gUnk_0824DEB8[kind - 1] + value) << 3) + 8;
-    AnimSprite_SelectGlyph(&panel->meterGlyph, &panel->widgetResource, gUnk_0824DF28[value]);
+    panel->valueLabel.position.x = ((gSceneHudMeterStartByCount[kind - 1] + value) << 3) + 8;
+    AnimSprite_SelectGlyph(&panel->meterGlyph, &panel->widgetResource,
+                           sSceneInputPanelMeterGlyphs[value]);
 }

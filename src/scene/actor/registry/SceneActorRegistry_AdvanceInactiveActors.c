@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actor_registry.h"
-extern const u8 gUnk_08605C18[];
+static const u8 sSceneActorRegistryWakeBounds[] = {0x40, 0x6, 0x0, 0x0, 0x40, 0x6, 0x0, 0x0};
 u8 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *, const void *);
 static inline u8 SceneActorRegistry_IsPaused(void)
 {
@@ -18,7 +18,8 @@ void SceneActorRegistry_AdvanceInactiveActors(struct SceneActorRegistryManager *
                 do {
                     node = node->next;
                     if (actor->base.health <= 0 && (actor->base.behaviorFlags & one) &&
-                        !SceneActorRegistry_TestNearestPlayerBounds(actor, gUnk_08605C18))
+                        !SceneActorRegistry_TestNearestPlayerBounds(actor,
+                                                                    sSceneActorRegistryWakeBounds))
                         SceneActorRegistry_RestoreActorDefaults(actor);
                     actor = node->actor;
                 } while (actor);

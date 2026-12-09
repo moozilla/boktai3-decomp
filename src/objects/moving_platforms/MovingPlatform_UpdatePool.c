@@ -5,7 +5,7 @@
 #include "objects/moving_platforms/named_object.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
-extern void *gUnk_086064CC[];
+extern void *gMovingPlatformStateHandlers[];
 void MovingPlatform_RegisterFollowCells(struct NamedObject *);
 void MovingPlatform_UpdateFollowers(struct NamedObject *);
 void MovingPlatform_UpdatePlayerFollowTarget(struct NamedObject *);
@@ -37,7 +37,7 @@ u32 MovingPlatform_UpdatePool(struct NamedObjectManager *manager)
             if (isActive(*active, 1 << i)) {
                 if (objects[i].state != 6) {
                     Callback_InvokeActor(&objects[i], objects[i].handlers[0]);
-                    Callback_InvokeActor(&objects[i], gUnk_086064CC[objects[i].state]);
+                    Callback_InvokeActor(&objects[i], gMovingPlatformStateHandlers[objects[i].state]);
                     Callback_InvokeActor(&objects[i], objects[i].handlers[1]);
                     Callback_InvokeActor(&objects[i], objects[i].handlers[2]);
                     MovingPlatform_RegisterFollowCells(&objects[i]);

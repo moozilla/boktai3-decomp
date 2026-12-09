@@ -1,0 +1,22 @@
+{
+  "save": {"checkpoint": "0017", "sha256": "89c2e62a7a6ee1f3c24b88d97284d971d619b06970040b6a22a3b42ba59c1036"},
+  "time": "2025-11-13T12:00:00Z",
+  "initialSolar": 232,
+  "keyRuns": [
+    [0, 949], [1, 6], [0, 144], [8, 6], [0, 144], [1, 6], [0, 144], [1, 6], [0, 300],
+    [256, 2], [0, 19], [256, 2], [0, 21], [1, 2], [0, 180], [80, 25], [0, 8], [1, 2],
+    [0, 60], [1, 2], [0, 123], [1, 2], [0, 24], [32, 2], [0, 14], [32, 2], [0, 14],
+    [32, 2], [0, 14], [32, 2], [0, 14], [1, 2], [0, 28], [32, 2], [0, 18], [1, 2],
+    [0, 105], [16, 2], [0, 17], [16, 2], [0, 17], [16, 2], [0, 17], [16, 2], [0, 17],
+    [16, 2], [0, 17], [1, 2], [0, 38], [1, 2], [0, 110], [2, 2], [0, 24], [2, 2],
+    [0, 167]
+  ],
+  "skipPollFrames": [0, 1, 2, 3, 10, 11, 12, 1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324],
+  "outcome": {"observer": "solar-bank-v1", "name": "Item shop sale credited at the end of the item's move", "samples": [
+    {"tick": 1399, "scene": 2553, "wallet": 500, "bank": 5974},
+    {"tick": 2282, "scene": 1996, "wallet": 500, "bank": 5974},
+    {"tick": 2288, "scene": 1996, "wallet": 500, "bank": 5999},
+    {"tick": 2823, "scene": 1995, "wallet": 500, "bank": 5899}
+  ]},
+  "solarIrqs": {"recorded":"tools/portcov/solar_irqs.mjs","format":"varint-brotli-2","syncs":"HzAUCB4HuVnGbxKesJZe9OArd086tKFJRTEsdiY+0whU3IZ/k+5olJBASmbbbwm3tjQy5O4jRYf/tVba7v03B9zVBxgioxZcgCSgjFCL/aq2t2cCjH7oYGZOBYAUGpOKjhSpaJVa20TD5Ne2K0gRCeJf53rCqfV+m8OS5y30sM/WGGzx07J6W/JUB8hB/xN56bF3GavucqluRgg0LvniB8nJh7VPix4js0UJUsK0KompDfSlKsdYtS2odtaV25vub6Oz1bys2prWtWoj3ukV3W01tfwShJ6xUNFBSuaQgix+UYoc5cyhdKjSalJQetDUjMQWtJNOLCd6kylrVaTulnPZRUSwepUaMArpZRAilOC0BSVqYW7RlF28mzuruUrn4Bx1z72o7EZFWO81jVKliC2wmt2azUaEDdTJVwgmf0xJEVWW6rwDJxkcbs25pcFxqprmTqlfdaZoRNuPSFMJNL47jLE2t1vosPbBdsUy51Bxvy4POurhtut+ZaP5akq/f7WxwVOgSmcntBRRKHsB5qNqzkVaCVQ0nkidPSftjr0lNztufJ3OzCYbMt2GJEaLRCmzXaSKqouXlQKrlvgThCgcdG1lmhbuXR1q1T3V0tnh0kw7fGKT+uv/Fh6M/r+1XHbLkrrV7bYFq6tUNa3U/Yujtjo2CrsdHzFCbr2a/XU7Tgy5NV7AH/n46bbnvIaAF4EkdBFQueTnL0RiOM0yw0tL4+6GhzQeDbSSUKdRyYEthhKc3NToIKMR2u4duiYpPnZzZ2p2KZ1cvlmJmalpE2s7XGUUirRM3e56k8elcMHGwlDs8Sp5cLKGPcYF6cpfu2dMaDiemXy5jvYMTsGsV0Jc0WEZo5Z2bGPG2QcxCH0iZ5UKUhKuUP3l+b7OXdzcBXcc1u7NgYIT5EE1mbvhMjikSd6QX1Cd+zqLCUPno/Jrz4BiyjY/M8b4BM7Fcf/+1kGIGB4927ZlxYSl9fL+WgIQgx69jfct2k6o2OzyZZc/F6b96CC4hrcjP6+typEFsNMex59nc2jkGs6AasBDBLPMAomJ3En6ctLyvDIZBIRx2WeiWB1Ozs/z9jS6jXmUP0b6LGFnazxrXIwlia2/8ZZLMOM63lafTvR4MsI+vYz3pfX7kURUmAGnz58suD3I+IX67x7j64Q3CEUj4OOX1/PprCwrIEr5dLzBi61lNAAI2sAm8Yp4A94ALsOvaH56KnGE7tHz83VmBLNT3rSJCmWTNM9CJk030pIUdm1TTUIFMaYolD0SM0vMYeXyOO4JaO9UgU52ncyAL8NljrXrMkFCL/N6PduEyFj8QKa/HeXz/Wp7L6lCTKUv22udYYnbDesfA3iHYoRJraCsWQA=","lux":[],"nested":"H3EDAB4F7p6LIEPbZoBxGIe+DYzTyRlGXlpaiItui/SVoMZkauJyvzfN3Vibu4DiOPpEI5oYaLl92oxxQ6CcBPinbiSyRUsVRZRT9N/O1Dypjs7O75wW9NRNqXqVsR0S06TMf7awAwAkuaTwWnngZw30QfMwhWR02QL++E3lXUSAJvLyiLHf6oNIwP9QcAY2BCY+eiz077oE71YwoiFsVW3U+1XO2yrroNd4zt47oV29xXANEkb39TzJhiX3ZhizjW9iBjQAIPtFyFUQ0cwIt0ZoaIqDaanCRIyPzub1BFZCRzvt+ioLZtjTBCyNCkTMvltYaDZc2gCnmHRel2OqH9XxT9IiAAAwbkqwaePTqw97VXfb2tZTUfcq0fwuQlJ1X+MqVmHUt8PObR06m1EVfavnhO5VqXI4l4LiszQm6VgeiA/LT+VwPUTOA7JR3RO0qpKHNbwibhHxrGLlCWIj41WJWF1A5ArB2282ohv+4BtbBZ6eUNvi62i/BQAAyhTYF2aPpTvR62VYsPg2OxW3+h9NmWlgmC0Xg1GVUcTMlesGpKWAvTNQtIdKsIvvQQsX4HwbZaYHm3GsEtdr1jw/D/QNwm2UR64CbXTWHQ=="}
+}

@@ -13,8 +13,6 @@ s32 CountBats_SpawnPairedAdvanceCount(struct ContactSwarm *pool,
     u32 randomIndex;
     u32 firstWord;
     u32 secondWord;
-    u8 *fadeActive;
-    u32 zero;
     void *first;
     void *second;
     headings[0] = direction - 96;
@@ -55,11 +53,9 @@ s32 CountBats_SpawnPairedAdvanceCount(struct ContactSwarm *pool,
             pool->activeMask |= 1 << index;
         }
     }
-    fadeActive = &pool->fadeActive;
-    zero = 0;
-    *fadeActive = 1;
+    pool->fadeActive = TRUE;
     pool->fadeLevel = 20;
-    pool->fadeReverse = zero;
+    pool->fadeReverse = FALSE;
     first = gPaletteBankData + 0x5A60;
     second = gPaletteBankData + 0x5AE0;
     Palette_InterpolateBanks(pool->palette, first, second, pool->fadeLevel, 5);

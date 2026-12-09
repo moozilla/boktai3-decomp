@@ -7,7 +7,7 @@ void SceneActorPalette_ClearCompletedTransitions(void);
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void *ActorAttachment_ReleaseResource(void *, u32, u32);
 void *ActorAttachment_ReleasePartsResource(void *, u32, u32);
-extern const u8 gUnk_0824E0D8[];
+extern const u8 gSourceFileEneexinH[];
 static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
 {
     if (!actor->base.object)
@@ -97,7 +97,7 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
         actor->group.field5C4 = 0;
         actor->group.field5C0 = 0;
         actor->group.field5C2 = 0;
-        SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E0D8, responseIndex);
+        SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileEneexinH, responseIndex);
         actor->group.turn.direction = 0;
         actor->group.turn.savedDirection = 0;
         actor->group.turn.turnsRemaining = -1;

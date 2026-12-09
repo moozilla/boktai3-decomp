@@ -1,7 +1,7 @@
 #include "scene/actor/modifier_list.h"
 u32 StateFlags_GetCategoryBit(s32, s32);
 void ScrollingDialogue_SetScript(const u8 *);
-extern const u8 gUnk_086058C8[];
+static const u8 sModifierMenuEmptyDescription[] = {0x20, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 void ModifierMenu_UpdateDescription(struct ModifierMenu *menu)
 {
     const u8 *text = 0;
@@ -16,8 +16,7 @@ void ModifierMenu_UpdateDescription(struct ModifierMenu *menu)
             if (menu->mode == 0) {
                 if (StateFlags_GetCategoryBit(menu->choice.cursor.category,
                                               menu->choice.cursor.index)) {
-                    u32 offset =
-                        (menu->choice.cursor.category + 7) * sizeof(*menu->textSources);
+                    u32 offset = (menu->choice.cursor.category + 7) * sizeof(*menu->textSources);
                     s32 index;
                     const u8 **source = menu->textSources;
                     source = (const u8 **)((u8 *)source + offset);
@@ -59,5 +58,5 @@ void ModifierMenu_UpdateDescription(struct ModifierMenu *menu)
     if (text)
         ScrollingDialogue_SetScript(text);
     else
-        ScrollingDialogue_SetScript(gUnk_086058C8);
+        ScrollingDialogue_SetScript(sModifierMenuEmptyDescription);
 }

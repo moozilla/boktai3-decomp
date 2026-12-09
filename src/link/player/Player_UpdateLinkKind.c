@@ -6,8 +6,8 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 /* Per-update handler for the player in link-play kinds one, two and eight (tentative). */
-extern u32 gUnk_08E87A10[];
-extern const s16 gUnk_086149C4[];
+extern u32 gPlayerLinkFullChargeMovementHandlers[];
+extern const s16 gSineTable[];
 void Player_AccumulateActionCharge(struct Player *, u32);
 void Player_PushInputDirectionHistory(struct Player *);
 s32 Player_SelectInputMode(struct Player *);
@@ -51,7 +51,7 @@ void Player_UpdateLinkKind(struct Player *p)
             Player_PushInputDirectionHistory(p);
             idx = Player_SelectInputMode(p);
             Player_ProcessCameraDriftInput(p, idx);
-            Callback_InvokeActor(p, (void *)gUnk_08E87A10[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkFullChargeMovementHandlers[idx]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             Player_ApplySecondaryActionFlags(p);
@@ -74,8 +74,8 @@ void Player_UpdateLinkKind(struct Player *p)
                     break;
                 pt = *(struct ContactPosition *)&p->position;
                 ang = ((p->facing + 5) & 7) << 5;
-                pt.x += Scale(gUnk_086149C4[(ang + 0x40) & 0xff] * 0x32);
-                pt.z += Scale(gUnk_086149C4[ang] * 0x32);
+                pt.x += Scale(gSineTable[(ang + 0x40) & 0xff] * 0x32);
+                pt.z += Scale(gSineTable[ang] * 0x32);
                 if (Terrain_SampleHeight(&pt) < (u32)(p->position.y + 0xc8))
                     break;
                 cell = cellProps(Terrain_GetCellIndex(&pt));
@@ -102,7 +102,7 @@ void Player_UpdateLinkKind(struct Player *p)
                 if (special != 0)
                     idx = 0x20;
             }
-            Callback_InvokeActor(p, (void *)gUnk_08E87A10[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkFullChargeMovementHandlers[idx]);
             Player_ApplySecondaryActionFlags(p);
             break;
         case 2:

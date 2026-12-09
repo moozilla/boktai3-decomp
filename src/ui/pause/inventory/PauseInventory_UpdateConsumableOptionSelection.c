@@ -12,19 +12,16 @@ void SceneHud_UpdateActionSwapSelection(void);
 void Sound_PlaySong(u32);
 void PauseInventory_UpdateConsumableOptionSelection(struct SceneHudState *p)
 {
-    u32 keys;
-    u32 one;
     if (SceneInput_NavigateGridKeys(p->actionInput, 0xF0)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         PauseInventory_RefreshConsumableDescription(p);
         MenuDisplay_UpdateActionPrompt(p, 3);
     }
     PauseMenu_SetPairedIcons(p, 1, 4);
-    keys = gPadState[1];
-    if (keys & 2) {
+    if (gPadState[1] & 2) {
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToConsumableActions(p);
-    } else if ((one = 1, one &= keys)) {
+    } else if (gPadState[1] & 1) {
         Sound_PlaySong(0xDD);
         Hud_SaveGridSelection(p->actionInput);
         p->categoryWidgets[6].flags &= ~1;

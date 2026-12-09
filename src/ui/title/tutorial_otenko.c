@@ -1305,7 +1305,7 @@ void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void set_direction(s16 angle, u8 *directionOut, u8 *flipOut)
 {
@@ -1379,7 +1379,7 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
             s32 delta = p->targetY - p->startY;
             s32 y = (u16)p->startY + Div(delta * p->timer, 32);
             s32 bend = p->bend;
-            p->obj.position.y = y + bend * (gUnk_086149C4[(p->timer * 4) & 255] >> 7);
+            p->obj.position.y = y + bend * (gSineTable[(p->timer * 4) & 255] >> 7);
         }
     }
 }
@@ -1421,7 +1421,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
         p->obj.position.x = p->startX + Div(p->deltaX * p->timer, 32);
         {
             s32 y = Div(p->deltaY * p->timer, 32);
-            s32 sine = gUnk_086149C4[(p->timer * 4) & 255];
+            s32 sine = gSineTable[(p->timer * 4) & 255];
             s32 bend = p->bend;
             s32 product = bend * 30;
             product *= sine;
@@ -1431,7 +1431,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s16 SetApproachDirection(s16 angle, u8 *directionOut, u8 *flipOut)
 {
@@ -1545,7 +1545,7 @@ void TutorialOtenko_MoveTowardTarget(struct ActorAnimController *p)
     if (dx == 0 && dz == 0)
         return;
     {
-        const s16 *sine = gUnk_086149C4;
+        const s16 *sine = gSineTable;
         s16 sinv;
         p->deltaX = Div(sine[((s16)p->heading + 64) & 255], 500);
         sinv = sine[p->heading & 255];
@@ -2023,33 +2023,33 @@ void TutorialOtenko_UpdateRegionChildren(struct ActorRegionController *p)
 
 /* Tentative role: Copy the saved position and dispatch the animation phase. */
 
-extern void (*const gUnk_08613CF4[])(void *);
+extern void (*const gTutorialOtenkoMotionHandlers[])(void *);
 
 void TutorialOtenko_UpdateMotionPhase(struct ActorAnimController *p)
 {
     p->body.position.x = p->savedPosition.x;
     p->body.position.y = p->savedPosition.y;
     p->body.position.z = p->savedPosition.z;
-    gUnk_08613CF4[p->phase](p);
+    gTutorialOtenkoMotionHandlers[p->phase](p);
 }
 
-extern const u32 gUnk_08613D34[];
+extern const u32 gTutorialOtenkoAnimationHandlers[];
 
 void Callback_InvokeActor(u8 *, u32);
 
 void TutorialOtenko_DispatchAnimationPhase(struct ActorAnimController *p)
 {
-    Callback_InvokeActor((u8 *)p, gUnk_08613D34[p->phase]);
+    Callback_InvokeActor((u8 *)p, gTutorialOtenkoAnimationHandlers[p->phase]);
 }
 
 /* Tentative role: Prepare the actor and dispatch its mode. */
 
-extern void (*const gUnk_08613D70[])(void *);
+extern void (*const gTutorialOtenkoInteractionHandlers[])(void *);
 
 void TutorialOtenko_UpdateInteractionMode(struct ActorAnimController *p)
 {
     TutorialOtenko_SelectNearestInteraction(p);
-    gUnk_08613D70[p->mode](p);
+    gTutorialOtenkoInteractionHandlers[p->mode](p);
 }
 
 /* Tentative role: Check referenced resources and request actor removal for expired entries. */
@@ -2668,7 +2668,7 @@ void TutorialOtenko_HideAuxiliarySprites(struct Display *p)
 
 /* Advance a paired four-frame display every tenth update. */
 
-extern u8 gUnk_0824FDC8[];
+static const u8 sTutorialOtenkoPairedFrames[] = {0x7, 0x3, 0x8, 0x4, 0x9, 0x5, 0xA, 0x6};
 
 void memcpy(void *, const void *, u32);
 
@@ -2676,7 +2676,7 @@ void TutorialOtenko_UpdatePairedSpriteAnimation(struct Display *p)
 {
     u8 frames[4][2];
     if (Mod(++p->pairTicks, 10) == 0) {
-        memcpy(frames, gUnk_0824FDC8, 8);
+        memcpy(frames, sTutorialOtenkoPairedFrames, 8);
         if (++p->pairFrame > 3)
             p->pairFrame = 0;
         Anim_LoadKeyframe(&p->widgets[4], p->keyframes, frames[p->pairFrame][0], 0);

@@ -12,8 +12,7 @@ struct PlayerScriptPackedPoint {
 #define SCRIPT_ITEM_ACTION_HEAL 1
 #define SCRIPT_ITEM_ACTION_STATUS 5
 #define SCRIPT_ITEM_FLASH_DURATION 48
-extern const struct PlayerScriptItem gUnk_08E61280[];
-extern const u16 gUnk_08610E24[];
+extern const struct PlayerScriptItem gItemActionDefinitions[];
 s32 Script_GetActorIndex(void);
 s32 Script_ReadPositionOption(struct SceneVec *);
 void CellObject_Init(void *, void *);

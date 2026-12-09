@@ -87,7 +87,7 @@ GROUPS = {
         # which PauseMenu_ApplyItemSlot indexes from its base by the item's kind.
         ((0x08611C18, 0x08611C1C), (0x08611C20, 0x08611C2C)),
         'SceneHud_DispatchSelectedAction and PauseMenu_ApplyItemSlot select these by the item '
-        'definition\'s action kind (gUnk_08E61280 +2); no id a bag can hold has kind 10-14, and '
+        'definition\'s action kind (gItemActionDefinitions +2); no id a bag can hold has kind 10-14, and '
         'the Health burst is created only when the kind-12 request is set. docs/BUGS.md D8.',
         {'SceneHud_DispatchSelectedAction': 4, 'SceneHud_FinishPageExit': 1}),
     'collection book page refresh': (

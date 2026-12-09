@@ -2,7 +2,7 @@
 #include "monsters/ghoul_disc.h"
 
 /* Tentative role: update four effects moving toward a common center. */
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);
@@ -29,8 +29,8 @@ void Player_UpdateConvergingParticles(struct Player *player)
                 e->active = 0;
             } else {
                 s32 angle = Math_Atan2(e->offsetX, e->offsetZ);
-                e->offsetX -= scale(e->speed * gUnk_086149C4[(angle + 64) & 255]);
-                e->offsetZ -= scale(e->speed * gUnk_086149C4[angle & 255]);
+                e->offsetX -= scale(e->speed * gSineTable[(angle + 64) & 255]);
+                e->offsetZ -= scale(e->speed * gSineTable[angle & 255]);
                 draw->position.x = player->actionOrigin.x + (u16)e->offsetX;
                 draw->position.z = player->actionOrigin.z + (u16)e->offsetZ;
                 if (++e->ticks == 4)

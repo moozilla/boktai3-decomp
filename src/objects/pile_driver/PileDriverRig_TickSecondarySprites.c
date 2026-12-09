@@ -51,7 +51,7 @@ void PileDriverRig_TickSecondarySprites(struct PileDriverRig *rig, u32 palette)
         base.y = scale3(rig->position.y * nearOrTable.near + rig->origin.y * farOrRandomPhase.far);
         base.z = scale3(rig->position.z * nearOrTable.near + rig->origin.z * farOrRandomPhase.far) +
                  liftOrPhase.lift;
-        nearOrTable.table = gUnk_086149C4;
+        nearOrTable.table = gSineTable;
         farOrRandomPhase.randomPhase = &sprite->randomPhase;
         radius = scale12(nearOrTable.table[((*farOrRandomPhase.randomPhase & 255) + 64) & 255] *
                          amplitude);

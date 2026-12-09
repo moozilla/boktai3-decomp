@@ -72,7 +72,7 @@ void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
 void Effect_EnsureLinked(void *, u32);
 
-extern const u32 gUnk_086059C0[];
+static const u32 sDamageNumberCenterOffsets[] = {0x0, 0x0, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFF7};
 
 u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
                                      struct DamageNumberGroup *group, u32 amount, u32 glyphBase,
@@ -121,8 +121,8 @@ u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
         if (angle > 128)
             angle = 128;
         DamageNumber_ProjectRelativePosition(&screen, &group->position, camera);
-        glyph->x = (u16)screen.x - i * 5 - gUnk_086059C0[group->digitCount];
-        value = gUnk_086149C4[angle & 255] * 16;
+        glyph->x = (u16)screen.x - i * 5 - sDamageNumberCenterOffsets[group->digitCount];
+        value = gSineTable[angle & 255] * 16;
         if (value >= 0)
             scaledSin = value >> 12;
         else
@@ -150,11 +150,13 @@ struct DamageNumberDisplay *DamageNumberDisplay_SetGroup(struct DamageNumberDisp
     group->position.z += (u16)offset->z;
     DamageNumber_ProjectPosition(&screen, &group->position);
     if (priority == 0 || priority == 2)
-        DamageNumberDisplay_RenderDigits(display, group, amount,
-                                         !kind ? DAMAGE_NUMBER_DAMAGE_GLYPHS : DAMAGE_NUMBER_RECOVERY_GLYPHS, &screen);
+        DamageNumberDisplay_RenderDigits(
+            display, group, amount,
+            !kind ? DAMAGE_NUMBER_DAMAGE_GLYPHS : DAMAGE_NUMBER_RECOVERY_GLYPHS, &screen);
     else
-        DamageNumberDisplay_RenderDigits(display, group, amount,
-                                         !kind ? DAMAGE_NUMBER_ALT_DAMAGE_GLYPHS : DAMAGE_NUMBER_ALT_RECOVERY_GLYPHS, &screen);
+        DamageNumberDisplay_RenderDigits(
+            display, group, amount,
+            !kind ? DAMAGE_NUMBER_ALT_DAMAGE_GLYPHS : DAMAGE_NUMBER_ALT_RECOVERY_GLYPHS, &screen);
     return DamageNumberDisplay_SetActiveBit(display, index);
 }
 
@@ -191,8 +193,8 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
 
         if (angle > 96)
             angle = 96;
-        glyph->x = (u16)screen.x - i * 5 - gUnk_086059C0[group->digitCount];
-        value = gUnk_086149C4[angle & 255] * 16;
+        glyph->x = (u16)screen.x - i * 5 - sDamageNumberCenterOffsets[group->digitCount];
+        value = gSineTable[angle & 255] * 16;
         if (value >= 0)
             scaledSin = value >> 12;
         else
@@ -205,7 +207,7 @@ s32 DamageNumberDisplay_UpdateBouncing(struct DamageNumberDisplay *display,
     return 0;
 }
 
-extern const s16 gUnk_08614A84[];
+extern const s16 gSineTableFrom96[];
 
 s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
                                       struct DamageNumberGroup *group, s32 groupIndex)
@@ -224,8 +226,8 @@ s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
         struct ContactPosition *projected = &screen;
         const u32 *centers;
         const s16 *sine;
-        centers = gUnk_086059C0;
-        sine = gUnk_08614A84;
+        centers = sDamageNumberCenterOffsets;
+        sine = gSineTableFrom96;
         do {
             u32 left = (u16)projected->x - index * 5;
             digit->x = left - centers[count];
@@ -247,7 +249,8 @@ s32 DamageNumberDisplay_UpdateLeaving(struct DamageNumberDisplay *display,
 
 s32 sub_08249244(void *, void *, u32, void *);
 
-extern void (*const gUnk_086059D4[])(struct DamageNumberDisplay *, struct DamageNumberGroup *, u32);
+extern void (*const gDamageNumberPhaseHandlers[])(struct DamageNumberDisplay *,
+                                                  struct DamageNumberGroup *, u32);
 
 s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display)
 {
@@ -256,7 +259,7 @@ s32 DamageNumberDisplay_Update(struct DamageNumberDisplay *display)
 
     for (i = 0; i < 4; i++, group++) {
         if (DamageNumberDisplay_GetActiveBit(display, i))
-            sub_08249244(display, group, i, gUnk_086059D4[group->phase]);
+            sub_08249244(display, group, i, gDamageNumberPhaseHandlers[group->phase]);
     }
     return 0;
 }

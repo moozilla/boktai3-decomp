@@ -93,15 +93,11 @@ s32 StagedEffect_CheckScriptCompletion(struct StagedEffect *effect)
 void StagedEffect_WaitForScript(struct StagedEffect *effect)
 {
     if (StagedEffect_CheckScriptCompletion(effect)) {
-        u16 *state = &effect->state;
         s32 i;
+
         for (i = 1; i < 5; i++)
             effect->sprites[i].flags &= ~1;
-        {
-            u32 zero = 0;
-            *state = STAGED_EFFECT_CONTRACT_SPREAD;
-            effect->frame = zero;
-        }
+        StagedEffect_SetState(effect, STAGED_EFFECT_CONTRACT_SPREAD);
         Sound_PlaySong(0x1C6);
     }
 }
@@ -220,12 +216,12 @@ void StagedEffect_ReleaseScript(struct StagedEffect *effect)
     effect->frame++;
 }
 
-extern void (*const gUnk_08605A58[])(struct StagedEffect *);
+extern void (*const gStagedEffectStateHandlers[])(struct StagedEffect *);
 
 s32 StagedEffect_Tick(struct StagedEffect *effect)
 {
     s32 i;
-    gUnk_08605A58[effect->state](effect);
+    gStagedEffectStateHandlers[effect->state](effect);
     if (effect->state != STAGED_EFFECT_WAIT_FOR_SCRIPT) {
         for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];

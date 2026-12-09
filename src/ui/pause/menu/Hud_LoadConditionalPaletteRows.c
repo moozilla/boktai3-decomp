@@ -3,13 +3,15 @@
 #include "engine/video/render.h"
 #include "ui/pause/scene_hud_display.h"
 
-extern const u16 gUnk_08610E78[];
+static const u16 sHudConditionalPalette[] = {0xD01B, 0xD000, 0xD000, 0xD41B, 0xD02B, 0xD000,
+                                             0xD000, 0xD42B, 0xD02B, 0xD000, 0xD000, 0xD42B,
+                                             0xD81B, 0xD000, 0xD000, 0xDC1B};
 u16 *Hud_GetTilemapCell(s32, s32, s32);
 s32 PauseMenu_IsEquipmentSelectionEnabled(struct SceneHudState *);
 
 void Hud_LoadConditionalPaletteRows(struct SceneHudState *hud)
 {
-    const u16 *source = gUnk_08610E78;
+    const u16 *source = sHudConditionalPalette;
     s32 row, column;
 
     for (row = 0; row < 4; row++) {

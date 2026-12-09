@@ -81,6 +81,16 @@ static inline void Sabata_SetFlags(struct SabataAttackActor *actor, u32 flags)
     actor->flags |= flags;
 }
 
+/* Queues a transition to ACTION/CHOICE for the next update (see Sabata_TakeQueued). */
+static inline void Sabata_QueueAction(struct SabataAttackActor *actor, u32 action, u32 choice)
+{
+    actor->action = action;
+    actor->subaction = 0;
+    actor->choice = choice;
+    actor->actionTimer = 0;
+    actor->queued = 1;
+}
+
 /* Takes a queued transition request: clears it and the pending trigger, 1 if there was one. */
 static inline u8 Sabata_TakeQueued(struct SabataAttackActor *actor)
 {

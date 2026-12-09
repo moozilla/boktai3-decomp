@@ -22,9 +22,9 @@ static inline s32 CountSoundEntries(const s16 *list)
 
 void SoundTest_CountEntries(struct SoundTest *p)
 {
-    p->firstCategoryCount = CountSoundEntries(gUnk_086136F0);
-    p->secondCategoryCount = CountSoundEntries(gUnk_086137AE);
-    p->thirdCategoryCount = CountSoundEntries(gUnk_08613BC4);
+    p->firstCategoryCount = CountSoundEntries(gSoundTestMusicSongs);
+    p->secondCategoryCount = CountSoundEntries(gSoundTestEffectSongs);
+    p->thirdCategoryCount = CountSoundEntries(gSoundTestVoiceSongs);
 }
 
 // Show the selected category categoryLabel and its cursor.
@@ -95,21 +95,21 @@ void SoundTest_PlaySelection(struct SoundTest *p)
 {
     switch (p->selection) {
         case 0:
-            if (Sound_IsSongPlaying(gUnk_086136F0[p->lastFirstIndex]))
-                Sound_StopSong(gUnk_086136F0[p->lastFirstIndex]);
-            Sound_PlaySong(gUnk_086136F0[p->firstCategoryIndex]);
+            if (Sound_IsSongPlaying(gSoundTestMusicSongs[p->lastFirstIndex]))
+                Sound_StopSong(gSoundTestMusicSongs[p->lastFirstIndex]);
+            Sound_PlaySong(gSoundTestMusicSongs[p->firstCategoryIndex]);
             p->lastFirstIndex = p->firstCategoryIndex;
             break;
         case 1:
-            if (Sound_IsSongPlaying(gUnk_086137AE[p->lastSecondIndex]))
-                Sound_StopSong(gUnk_086137AE[p->lastSecondIndex]);
-            Sound_PlaySong(gUnk_086137AE[p->secondCategoryIndex]);
+            if (Sound_IsSongPlaying(gSoundTestEffectSongs[p->lastSecondIndex]))
+                Sound_StopSong(gSoundTestEffectSongs[p->lastSecondIndex]);
+            Sound_PlaySong(gSoundTestEffectSongs[p->secondCategoryIndex]);
             p->lastSecondIndex = p->secondCategoryIndex;
             break;
         case 2:
-            if (Sound_IsSongPlaying(gUnk_08613BC4[p->lastThirdIndex]))
-                Sound_StopSong(gUnk_08613BC4[p->lastThirdIndex]);
-            Sound_PlaySong(gUnk_08613BC4[p->thirdCategoryIndex]);
+            if (Sound_IsSongPlaying(gSoundTestVoiceSongs[p->lastThirdIndex]))
+                Sound_StopSong(gSoundTestVoiceSongs[p->lastThirdIndex]);
+            Sound_PlaySong(gSoundTestVoiceSongs[p->thirdCategoryIndex]);
             p->lastThirdIndex = p->thirdCategoryIndex;
             break;
     }
@@ -120,9 +120,9 @@ void SoundTest_PlaySelection(struct SoundTest *p)
 
 s32 SoundTest_StopSelection(struct SoundTest *p)
 {
-    if (!Sound_IsSongPlaying(gUnk_086136F0[p->lastFirstIndex]) &&
-        !Sound_IsSongPlaying(gUnk_086137AE[p->lastSecondIndex]) &&
-        !Sound_IsSongPlaying(gUnk_08613BC4[p->lastThirdIndex])) {
+    if (!Sound_IsSongPlaying(gSoundTestMusicSongs[p->lastFirstIndex]) &&
+        !Sound_IsSongPlaying(gSoundTestEffectSongs[p->lastSecondIndex]) &&
+        !Sound_IsSongPlaying(gSoundTestVoiceSongs[p->lastThirdIndex])) {
         p->playbackIndicators[0].flags |= 1;
         p->playbackIndicators[1].flags |= 1;
         p->playbackIndicators[2].flags |= 1;
@@ -131,13 +131,13 @@ s32 SoundTest_StopSelection(struct SoundTest *p)
     }
     switch (p->selection) {
         case 0:
-            Sound_StopSong((u16)gUnk_086136F0[p->lastFirstIndex]);
+            Sound_StopSong((u16)gSoundTestMusicSongs[p->lastFirstIndex]);
             break;
         case 1:
-            Sound_StopSong((u16)gUnk_086137AE[p->lastSecondIndex]);
+            Sound_StopSong((u16)gSoundTestEffectSongs[p->lastSecondIndex]);
             break;
         case 2:
-            Sound_StopSong((u16)gUnk_08613BC4[p->lastThirdIndex]);
+            Sound_StopSong((u16)gSoundTestVoiceSongs[p->lastThirdIndex]);
             break;
         default:
             return 0;
@@ -205,15 +205,15 @@ void SoundTest_UpdatePlaybackIndicators(struct SoundTest *p)
         struct AnimSprite *s = &p->playbackIndicators[i];
         switch (i) {
             case 0:
-                table = gUnk_086136F0;
+                table = gSoundTestMusicSongs;
                 index = p->lastFirstIndex;
                 break;
             case 1:
-                table = gUnk_086137AE;
+                table = gSoundTestEffectSongs;
                 index = p->lastSecondIndex;
                 break;
             case 2:
-                table = gUnk_08613BC4;
+                table = gSoundTestVoiceSongs;
                 index = p->lastThirdIndex;
                 break;
             default:
@@ -316,10 +316,9 @@ void SoundTest_Destroy(struct SoundTest *p)
     Anim_Remove(&p->background);
 }
 
-static inline void ClearPosition(u32 *value, void *dest)
+static inline void ClearPosition(struct ContactPosition *pos)
 {
-    *value = 0;
-    CpuSet(value, dest, 0x05000002);
+    CpuFill32(0, pos, sizeof(*pos));
 }
 
 // Load sound-test assets and initialize its category playbackIndicators, counters and palette.
@@ -327,11 +326,10 @@ static inline void ClearPosition(u32 *value, void *dest)
 s32 SoundTest_Initialize(struct SoundTest *p)
 {
     struct ContactPosition pos;
-    u32 zero;
     void *asset;
     void *background;
     s32 option, i;
-    ClearPosition(&zero, &pos);
+    ClearPosition(&pos);
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);

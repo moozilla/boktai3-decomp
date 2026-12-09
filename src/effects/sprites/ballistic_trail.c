@@ -29,12 +29,9 @@ u8 BallisticTrail_IsBelowHeightLimit(struct ParticleEmitter *p)
 
 void BallisticTrail_OnStop(struct ParticleEmitter *emitter)
 {
-    u8 *entered = &emitter->entered;
-    if (*entered != 0) {
-        u8 *active = &emitter->active;
-        u32 zero = 0;
-        *active = zero;
-        *entered = zero;
+    if (emitter->entered) {
+        emitter->active = 0;
+        emitter->entered = 0;
         emitter->update = 0;
     }
 }
@@ -47,14 +44,14 @@ void SpatialIndex_InsertEntry(void *);
 
 // confidence=low: emits a trail while moving left; emitter identity is tentative.
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void SpriteEffect_CreateAtPosition(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    u32, u32, u32);
 
 #define RAND()                                                                                     \
     (gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023,                               \
-     gUnk_086141BC[gEffectRandomTableIndex])
+     gEffectRandomSamples[gEffectRandomTableIndex])
 
 void BallisticTrail_UpdateScatterTrail(struct ParticleEmitter *actor)
 {

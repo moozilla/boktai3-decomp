@@ -4,6 +4,7 @@
 #include "engine/video/render.h"
 #include "system/game_state/game_state.h"
 #include "link/session/session_save.h"
+static const u8 sPasswordMenuKeyboardColumns[] = {0x0, 0x10, 0x20, 0x30, 0x40, 0xFF, 0xFF, 0xFF};
 
 void PasswordMenu_SaveSelections(struct PasswordMenu *p)
 {
@@ -55,8 +56,8 @@ void PasswordMenu_UpdateKeyboardCursor(struct PasswordMenu *p)
     u8 rows[8];
     s16 col, row;
 
-    memcpy(columns, gUnk_0824FD2C, 8);
-    memcpy(rows, gUnk_0824FD34, 8);
+    memcpy(columns, sPasswordMenuKeyboardColumns, 8);
+    memcpy(rows, gPasswordMenuKeyboardRows, 8);
     p->widgets[1].sprite.flags &= ~1;
     p->widgets[5].sprite.flags |= 1;
     if (p->selection < 60) {
@@ -380,7 +381,7 @@ void PasswordMenu_RedrawSelection(struct PasswordMenu *p, s32 n)
     u8 tbl[4][2];
     s32 d, x, y;
     const u8 *text;
-    memcpy(tbl, gUnk_0824FD3C, 8);
+    memcpy(tbl, gPasswordMenuSelectionRects, 8);
     d = Div(n, 6);
     x = (n - d * 6) * 2 + tbl[d][0];
     y = tbl[d][1];
@@ -394,7 +395,7 @@ void PasswordMenu_UpdateEntryCursor(struct PasswordMenu *p)
 {
     u8 tbl[12];
     s32 i;
-    memcpy(tbl, gUnk_0824FD44, 12);
+    memcpy(tbl, gPasswordMenuEntryColumns, 12);
     i = p->position;
     if (i <= 11) {
         p->widgets[2].sprite.position.x = tbl[i];
@@ -726,13 +727,13 @@ s32 PasswordDisplay_Initialize(struct PasswordDisplay *p)
             code = *src++ << 1;
             if (code > 0x59) {
                 for (j = 0; j < 8; j++)
-                    *out++ = gUnk_086136D8[j];
+                    *out++ = gPasswordWeightOpenTag[j];
             }
             *out++ = gScriptMessageParameters.text[code];
             *out++ = gScriptMessageParameters.text[code + 1];
             if (code > 0x59) {
                 for (j = 0; j < 9; j++)
-                    *out++ = gUnk_086136E4[j];
+                    *out++ = gPasswordWeightCloseTag[j];
             }
         }
         *out = 0;

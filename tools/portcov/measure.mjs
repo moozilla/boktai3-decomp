@@ -767,7 +767,12 @@ function romProjection(observations, replay, commands, keys, out, timeout, mode)
       const schedule = decodeSolarSchedule(replay.solarIrqs);
       const total = schedule.syncs.reduce((sum, d) => sum + d, 0);
       const nests = (schedule.nested ?? []).filter(([n]) => n < total).length;
-      if (!prefix && (stats.syncs !== schedule.syncs.length || stats.nested + stats.nestMissed !== nests))
+      // A depth-0 nest at the end count interrupts the solar function entered at the last sync
+      // (after K of its data accesses), which the port runs, so it may deliver it too
+      // (nidhoggr-form-two-effects: 32298 of 32298 handler calls, the 45th nest at depth 0).
+      const tail = (schedule.nested ?? []).filter(([n, , , depth = 1]) => n === total && depth === 0).length;
+      const delivered = stats.nested + stats.nestMissed;
+      if (!prefix && (stats.syncs !== schedule.syncs.length || delivered < nests || delivered > nests + tail))
         return reject('different', `The port ended with unused solar syncs or nested calls (${stats.syncs} of ` +
           `${schedule.syncs.length} syncs, ${stats.nested + stats.nestMissed} of ${nests} nested calls)`);
       result = { ...result, solarIrqs: { syncs: decodeSolarSchedule(replay.solarIrqs).syncs.length, driven: stats.driven } };

@@ -3,20 +3,18 @@
 #include "engine/ram.h"
 #include "monsters/armor/scene_combat_actor.h"
 #include "engine/video/anim_sprite.h"
+#include "engine/engine_pause.h"
+#include "player/player_slot_status.h"
 
-#define gActorStateCallbacks gUnk_0824EF10
-
-extern u32 gPlayerSlotStatus[4];
-extern void *gUnk_0824EF10[];
+extern void *gActorControllerActionCallbacks[];
 
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
 {
     struct AnimSprite *anim;
-    u32 mask = 0x400;
-    if (!((gEngineFlags | gScenePauseFlags) & mask)) {
+    if (!Engine_PauseBits(0x400)) {
         u32 four = 4;
         if (!(gPlayerSlotStatus[0] & four))
-            Callback_InvokeActor(p, gUnk_0824EF10[p->action]);
+            Callback_InvokeActor(p, gActorControllerActionCallbacks[p->action]);
     }
     p->animationComplete = 0;
     anim = (void *)((u8 *)p + 0xB4);

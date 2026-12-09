@@ -1,6 +1,6 @@
 #include "global.h"
-extern const u32 gUnk_08611EB8[];
-extern const s32 gUnk_08611EF8[];
+static const u32 sHresvelgrEffectVariantValues[] = {2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0, 1};
+static const s32 sHresvelgrEffectVariantKinds[] = {1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 1, 1};
 struct EffectVariant {
     u32 flags;
     u8 unknown4[2];
@@ -12,9 +12,9 @@ void EffectVariant_SetProperties(struct EffectVariant *effect, s32 variant)
 {
     s32 index = (variant & 0xFF) >> 4;
     effect->variant = variant;
-    effect->value = gUnk_08611EB8[index];
+    effect->value = sHresvelgrEffectVariantValues[index];
     effect->flags &= ~12;
-    switch (gUnk_08611EF8[index]) {
+    switch (sHresvelgrEffectVariantKinds[index]) {
         case 1:
             effect->flags |= 4;
             break;

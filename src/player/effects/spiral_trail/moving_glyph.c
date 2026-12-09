@@ -98,8 +98,8 @@ s32 MovingSprite_Initialize(struct MovingSprite *p, const struct ContactPosition
     sprite->frame = frame;
     p->angle = angle;
     index = ((p->angle + 1) & 7) << 5;
-    p->velocityX = -scale(gUnk_086149C4[(index + 64) & 255] * speed);
-    p->velocityY = -scale(gUnk_086149C4[index] * speed);
+    p->velocityX = -scale(gSineTable[(index + 64) & 255] * speed);
+    p->velocityY = -scale(gSineTable[index] * speed);
     p->delay = delay;
     p->duration = duration;
     if (p->delay) {

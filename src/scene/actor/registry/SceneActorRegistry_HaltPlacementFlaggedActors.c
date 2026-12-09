@@ -42,14 +42,13 @@ static inline void ResetState(struct ChaseActor *actor, u32 state, u32 zero)
     actor->base.field2B1 = 1;
 }
 
-static inline void ResetControl(struct ChaseActor *actor, const void *callback, u32 substate,
-                                u32 zero)
+static inline void ResetControl(struct ChaseActor *actor, const void *callback, u32 substate)
 {
     actor->base.field2B2 = 1;
-    actor->base.stepDone = zero;
+    actor->base.stepDone = 0;
     actor->base.controlKind = substate;
     actor->base.target = callback;
-    actor->base.field2C8 = zero;
+    actor->base.field2C8 = 0;
     {
         u32 *flags = &actor->base.pendingControlFlags;
         u32 mask = ~1;
@@ -57,7 +56,7 @@ static inline void ResetControl(struct ChaseActor *actor, const void *callback, 
         value &= mask;
         *flags = value;
     }
-    actor->base.pendingControl = zero;
+    actor->base.pendingControl = 0;
 }
 
 // confidence=low: walks the scene actor list and, for available actors with flag 0x100 in flags2C0, resets their script state.
@@ -88,7 +87,7 @@ void SceneActorRegistry_HaltPlacementFlaggedActors(void)
                 if (SceneActorChase_HasPlacementFlags(actor, movementMask)) {
                     ResetState(actor, 2, zero);
                     if (keyword == 0) {
-                        ResetControl(actor, callback, substate, keyword);
+                        ResetControl(actor, callback, substate);
                     }
                     {
                         u32 mask = 0x4000;

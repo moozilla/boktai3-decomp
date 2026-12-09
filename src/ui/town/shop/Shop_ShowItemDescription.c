@@ -9,7 +9,7 @@ void Shop_ShowItemDescription(struct ShopPanel *panel)
     } else if (panel->selection <= 23) {
         item = panel->catalog[panel->selection - 16 + panel->page * 8];
         if (item >= 0) {
-            u32 condition = gUnk_08E61280[item].conditionKey;
+            u32 condition = gItemActionDefinitions[item].conditionKey;
             frame = SHOP_BANNER_CONDITIONAL;
             if (!condition)
                 frame--;

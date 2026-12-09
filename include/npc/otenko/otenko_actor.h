@@ -68,4 +68,24 @@ struct OtenkoActor {
 
 typedef char OtenkoActorSizeCheck[sizeof(struct OtenkoActor) == 0x384 ? 1 : -1];
 
+/* Select a command state: restart the stage and the command timer and mark the command entered. */
+static inline void OtenkoActor_SetCommandState(struct OtenkoActor *npc, u8 state)
+{
+    npc->stage = 0;
+    npc->stageEntered = 0;
+    npc->state = state;
+    npc->timer = 0;
+    npc->commandEntered = 1;
+}
+
+/* Install the per-frame state callback and restart its animation sequence. */
+static inline void OtenkoActor_EnterUpdate(struct OtenkoActor *npc, void (*update)(void), u8 state)
+{
+    npc->prevState = state;
+    npc->stateCallback = update;
+    npc->stateFrame = 0;
+    npc->animationEntered = 1;
+    npc->animationPhase = 0;
+}
+
 #endif

@@ -20,8 +20,11 @@ Levels:
 
 Codecs (tool column): datafmt (text bank, actor registry, archive containers),
 palette (92B3 palettes, the 9B1B pool), font (A635), tileset (the CEEF library),
-map (C091 MP maps), sprite (CB05 packages), m4a (PCM and wave samples,
-voicegroups, the song table). Unknown fields stay as raw named numbers in the
+map (C091 MP maps), sprite (CB05 packages, the 98F5 large sprites), animation
+(922E anm sequences), m4a (PCM and wave samples, voicegroups, keysplit tables, the
+player table, the song table); song headers and track streams are the datafmt
+m4a_songs range; c (ROM data a C unit defines as .rodata, symbols/c_rodata.csv).
+Unknown fields stay as raw named numbers in the
 JSON, as in data/ (docs/DATA.md); a block whose bytes fall outside every known
 section (nonzero gaps) is not counted.
 """
@@ -239,6 +242,102 @@ def sprite_package(raw):
     return bytes(L.b)
 
 
+OBJ_SIZES = {0: [(8, 8), (16, 16), (32, 32), (64, 64)],   # GBA OBJ (width, height) by shape, size
+             1: [(16, 8), (32, 8), (32, 16), (64, 32)],
+             2: [(8, 16), (8, 32), (16, 32), (32, 64)]}
+
+
+def large_sprites(raw):
+    """The 98F5 large sprite resource (tools/assets/bigsprites.py): JSON with one
+    record per sprite, its frames and each frame's OBJ parts, and one indexed
+    PNG per sprite (a row per frame, the frame's parts side by side, each part
+    a w x h image). Every offset and count is derived on re-encoding: records,
+    frames, parts and tiles are stored in order without gaps."""
+    h0, count, h8, pix, fra, par = struct.unpack_from("<6I", raw)
+    nframes = (par - fra) // 12
+    recs = [struct.unpack_from("<IBBBBI", raw, 0x18 + 12 * i) for i in range(count)]
+    sprites, sheets = [], []
+    for i, (name, w, h, cx, cy, fo) in enumerate(recs):
+        fend = recs[i + 1][5] if i + 1 < count else 12 * nframes
+        frames, rows = [], []
+        for o in range(fo, fend, 12):
+            nparts, ntiles, palette, po, pt = struct.unpack_from("<BBHII", raw, fra + o)
+            parts, imgs, t = [], [], 0
+            for k in range(nparts):
+                attr, flags, x, y = struct.unpack_from("<BBbb", raw, par + pt + 4 * k)
+                pw, ph = OBJ_SIZES[attr & 3][attr >> 2 & 3]
+                n = pw * ph // 64
+                imgs.append(tiles_to_pixels(raw[pix + po + 32 * t:], 1, pw // 8, ph // 8, 1))
+                t += n
+                parts.append({"shape": attr & 3, "size": attr >> 2 & 3, "attr_high": attr >> 4,
+                              "flags": flags, "x": x, "y": y})
+            if t != ntiles:
+                raise ValueError(f"frame at {o:X}: {ntiles} tiles, parts use {t}")
+            frames.append({"palette": palette, "parts": parts})
+            rows.append(imgs)
+        sprites.append({"name": f"{name:04X}" if name < 0x10000 else f"{name:08X}", "width": w, "height": h,
+                        "center": [cx, cy], "frames": frames})
+        sw = max([sum(m.shape[1] for m in r) for r in rows] + [8])
+        sheet = np.zeros((max(8, sum(max([m.shape[0] for m in r] + [8]) for r in rows)), sw), np.uint8)
+        y = 0
+        for r in rows:
+            x = 0
+            for m in r:
+                sheet[y:y + m.shape[0], x:x + m.shape[1]] = m
+                x += m.shape[1]
+            y += max([m.shape[0] for m in r] + [8])
+        sheets.append(png_roundtrip(sheet))
+    end = par + 4 * sum(len(f["parts"]) for s in sprites for f in s["frames"])
+    d = via_json({"header": [h0, h8], "padding": len(raw) - end, "sprites": sprites})
+    # re-encode from the JSON and the sheets
+    recs, frames, parts, tiles = [], [], [], []
+    for s, sheet in zip(d["sprites"], sheets):
+        recs.append(struct.pack("<IBBBBI", int(s["name"], 16), s["width"], s["height"], *s["center"],
+                                12 * len(frames)))
+        y = 0
+        for f in s["frames"]:
+            x, rh, ft = 0, 8, []
+            for p in f["parts"]:
+                pw, ph = OBJ_SIZES[p["shape"]][p["size"]]
+                ft.append(pixels_to_tiles(sheet[y:y + ph, x:x + pw], 1, pw // 8, ph // 8, 1))
+                x, rh = x + pw, max(rh, ph)
+            y += rh
+            ft = b"".join(ft)
+            frames.append(struct.pack("<BBHII", len(f["parts"]), len(ft) // 32, f["palette"],
+                                      sum(map(len, tiles)), 4 * len(parts)))
+            tiles.append(ft)
+            parts += [struct.pack("<BBbb", p["shape"] | p["size"] << 2 | p["attr_high"] << 4, p["flags"], p["x"], p["y"])
+                      for p in f["parts"]]
+    pix = 0x18 + 12 * len(recs)
+    fra = pix + sum(map(len, tiles))
+    par = fra + 12 * len(frames)
+    return (struct.pack("<6I", d["header"][0], len(recs), d["header"][1], pix, fra, par) + b"".join(recs)
+            + b"".join(tiles) + b"".join(frames) + b"".join(parts) + bytes(d["padding"]))
+
+
+def animation_script(raw):
+    """An anm (922E) entry: sequences of u16 keys. JSON per sequence: the
+    record's two bytes (low nibble flags, high nibble and second byte counts
+    whose meaning is open) and its keys as frame (key >> 6) and duration (low
+    six bits). Offsets and the key total are derived; the entry ends in four
+    zero bytes, padded to a word."""
+    n, nk = struct.unpack_from("<HH", raw)
+    recs = [struct.unpack_from("<BBH", raw, 4 + 4 * i) for i in range(n)]
+    offs = [o for *_, o in recs] + [(recs[0][2] if n else 4 + 4 * n) + 2 * nk]
+    seqs = [{"flags": b0 & 15, "group": b0 >> 4, "count": b1,
+             "keys": [{"frame": k >> 6, "duration": k & 63}
+                      for k in struct.unpack_from(f"<{(offs[i + 1] - offs[i]) // 2}H", raw, offs[i])]}
+            for i, (b0, b1, _) in enumerate(recs)]
+    d = via_json({"sequences": seqs})
+    head, keys = [], []
+    at = 4 + 4 * len(d["sequences"])
+    for s in d["sequences"]:
+        head.append(struct.pack("<BBH", s["flags"] | s["group"] << 4, s["count"], at + 2 * len(keys)))
+        keys += [k["frame"] << 6 | k["duration"] for k in s["keys"]]
+    out = struct.pack("<HH", len(d["sequences"]), len(keys)) + b"".join(head) + struct.pack(f"<{len(keys)}H", *keys)
+    return out + bytes(4 + -len(out) % 4)
+
+
 def hp_terrain(b):
     """HP terrain (decompressed, from "HP"): grid, boxes, paths, nav meshes (tools/assets/hp.py)."""
     if b[:4] != b"HP\0\0":
@@ -419,7 +518,8 @@ def check_datafmt(rom, R):
 def check_archives(rom, R):
     """Container headers from the entry list, then each entry by its kind."""
     entry_codecs = {"t92B3": (palette_92B3, "palette"), "t9B1B": (palette_pool, "palette"),
-                    "fnt": (font, "font"), "ptn": (tileset_library, "tileset"), "tCB05": (sprite_package, "sprite")}
+                    "fnt": (font, "font"), "ptn": (tileset_library, "tileset"), "tCB05": (sprite_package, "sprite"),
+                    "t98F5": (large_sprites, "sprite"), "anm": (animation_script, "animation")}
     for label, _, base, ents in archive.archives(rom):
         o = base - ROM_BASE
         count, ho, oo, do = struct.unpack_from("<4I", rom, o)
@@ -484,19 +584,133 @@ def struct_size(b):
     return max(ends)
 
 
+def keysplit_tables(raw):
+    """Keysplit tables (key -> voice index in the keysplit voicegroup), stored
+    back to back; a table starts where the index drops back."""
+    starts = [0] + [i for i in range(1, len(raw)) if raw[i] < raw[i - 1]] + [len(raw)]
+    d = via_json({"tables": [{"voice_by_key": list(raw[a:b])} for a, b in zip(starts, starts[1:])]})
+    return b"".join(bytes(t["voice_by_key"]) for t in d["tables"])
+
+
+PLAYER = ("info", "tracks", "num_tracks", "unknown", "usage")
+
+
+def player_table(raw):
+    """gMPlayTable: {MusicPlayerInfo *, MusicPlayerTrack *, u8 count, u8, u16} per player."""
+    d = via_json([dict(zip(PLAYER, struct.unpack_from("<IIBBH", raw, 12 * i))) for i in range(len(raw) // 12)])
+    return b"".join(struct.pack("<IIBBH", *[p[k] for k in PLAYER]) for p in d)
+
+
+VOICES = (0x082502B4, 0x08263E98)    # every voicegroup, 12-byte voices back to back
+KEYSPLITS = (0x08263E98, 0x082641EC)
+WAVES = (0x082641EC, 0x082643EC)     # 32 programmable waves, 16 bytes each
+PLAYERS = (0x082643EC, 0x0826456C)   # 32 music players
+
+
+def pcm_header(rom, a, limit):
+    """End of a plausible PCM sample at a (header + size + 1 bytes), or None."""
+    if a + 16 > limit:
+        return None
+    typ, status, freq, loop, size = struct.unpack_from("<HHIII", rom, a - ROM_BASE)
+    end = a + 16 + size + 1
+    ok = typ in (0, 1) and status in (0, 0x4000) and freq and loop <= size and end <= limit
+    return end if ok else None
+
+
+# ---------- code tables (docs/DATA_TRACKING.md "Tables") ----------
+
+def screen_pages(raw):
+    """BG screen entries in pages of 20 rows x 4 (TileRows_CopyPackedRows)."""
+    pages = [[[dict(zip(("tile", "hflip", "vflip", "palette"), (e & 0x3FF, e >> 10 & 1, e >> 11 & 1, e >> 12)))
+               for e in struct.unpack_from("<4H", raw, 160 * p + 8 * r)] for r in range(20)]
+             for p in range(len(raw) // 160)]
+    d = via_json(pages)
+    return b"".join(struct.pack("<4H", *[c["tile"] | c["hflip"] << 10 | c["vflip"] << 11 | c["palette"] << 12 for c in row])
+                    for page in d for row in page)
+
+
+def terrain_columns(raw):
+    """struct TerrainColumn { u16 cells[80]; }: 20 rows x 4 cells of height byte,
+    shape (0x0F00, Terrain_GetCellShape) and flags (0xF000, Terrain_GetCellFlags)."""
+    cols = [[[dict(zip(("height", "shape", "flags"), (c & 0xFF, c >> 8 & 15, c >> 12)))
+              for c in struct.unpack_from("<4H", raw, 160 * p + 8 * r)] for r in range(20)]
+            for p in range(len(raw) // 160)]
+    d = via_json(cols)
+    return b"".join(struct.pack("<4H", *[c["height"] | c["shape"] << 8 | c["flags"] << 12 for c in row])
+                    for col in d for row in col)
+
+
+DISPLAY = ("id", "frames", "kind", "unknown_6", "direction", "palette", "direction_index", "flags",
+           "unknown_10", "offset_x", "offset_y", "unknown_1a")
+DISPLAY_FMT = "<HHHHIHBB8sbb10s"
+
+
+def palette_displays(raw):
+    """struct PaletteDisplayEntry (monster book, PaletteTransition_StartDisplay), 36 bytes."""
+    rows = []
+    for i in range(len(raw) // 36):
+        v = list(struct.unpack_from(DISPLAY_FMT, raw, 36 * i))
+        v[8], v[11] = list(v[8]), list(v[11])
+        rows.append(dict(zip(DISPLAY, v)))
+    d = via_json(rows)
+    return b"".join(struct.pack(DISPLAY_FMT, *[bytes(r[k]) if isinstance(r[k], list) else r[k] for k in DISPLAY])
+                    for r in d)
+
+
+# TilemapPanel_Initialize's two layouts: (screen pages, terrain columns, tiles, tile count)
+SCENE_LAYOUTS = [(0x08606550, 0x08607DB0, 0x0860B2D0, 0x188), (0x08609610, 0x0860A470, 0x0860E3D0, 0x117)]
+PALETTE_DISPLAYS = (0x086126E0, 104)
+
+
+def check_tables(rom, R):
+    for pages, columns, tiles, ntiles in SCENE_LAYOUTS:
+        n = columns - pages
+        R.check(pages, rom[pages - ROM_BASE:pages + n - ROM_BASE], screen_pages, "scene screen pages", "tables")
+        R.check(columns, rom[columns - ROM_BASE:columns + n - ROM_BASE], terrain_columns, "terrain columns", "tables")
+        R.check(tiles, rom[tiles - ROM_BASE:tiles + 32 * ntiles - ROM_BASE],
+                lambda r, n=ntiles: tiles_roundtrip(r, n), "scene tiles", "tables")
+    a, n = PALETTE_DISPLAYS
+    R.check(a, rom[a - ROM_BASE:a + 36 * n - ROM_BASE], palette_displays, "monster book displays", "tables")
+
+
+def check_c_rodata(R):
+    """ROM data a C unit defines as .rodata (symbols/c_rodata.csv): typed C is the
+    editable form, and tools/check.py UNIT (and the ROM build) compare the unit's
+    .rodata with the ROM, so the range is credited as listed."""
+    from symbolize import load_c_rodata
+    for a, b, unit in load_c_rodata():
+        R.add(a, b, "C .rodata", "c", "exact")
+
+
 def check_sound(rom, R):
     w = m4a.walk(rom)
-    for a, e in sorted(w.samples.items()):
+    samples = dict(w.samples)
+    # samples no voice names, between walked ones: a chain of headers filling the gap
+    known = sorted(samples.items())
+    for (_, e), (b, _) in zip(known, known[1:]):
+        a = (e + 3) & ~3
+        while a < b and not any(rom[e - ROM_BASE:a - ROM_BASE]):
+            end = pcm_header(rom, a, b)
+            if end is None:
+                break
+            samples[a] = end
+            e, a = end, (end + 3) & ~3
+    for a, e in sorted(samples.items()):
         raw = rom[a - ROM_BASE:e - ROM_BASE]
         if e - a > 16:
-            R.check(a, raw, pcm_sample, "sample", "m4a")
-        else:
+            # the zero bytes up to the next word are the sample's .align 2
+            pad = (-e) % 4
+            if pad and not any(rom[e - ROM_BASE:e + pad - ROM_BASE]) and not any(e <= x < e + pad for x in (e, e + 1, e + 2) if x in samples):
+                raw = rom[a - ROM_BASE:e + pad - ROM_BASE]
+            R.check(a, raw, lambda r, n=e - a: padded(pcm_sample(r[:n]), len(r)), "sample", "m4a")
+        elif not WAVES[0] <= a < WAVES[1]:
             R.check(a, raw, wave_sample, "wave sample", "m4a")
-    vgs = sorted(w.voicegroups)
-    for i, a in enumerate(vgs):
-        end = min(vgs[i + 1] if i + 1 < len(vgs) else a + 128 * 12, a + 128 * 12)
-        n = (end - a) // 12 * 12
-        R.check(a, rom[a - ROM_BASE:a - ROM_BASE + n], voicegroup, "voicegroup", "m4a")
+    for a in range(*WAVES, 16):
+        R.check(a, rom[a - ROM_BASE:a + 16 - ROM_BASE], wave_sample, "wave sample", "m4a")
+    R.check(VOICES[0], rom[VOICES[0] - ROM_BASE:VOICES[1] - ROM_BASE], voicegroup, "voicegroup", "m4a")
+    R.check(KEYSPLITS[0], rom[KEYSPLITS[0] - ROM_BASE:KEYSPLITS[1] - ROM_BASE], keysplit_tables,
+            "keysplit tables", "m4a")
+    R.check(PLAYERS[0], rom[PLAYERS[0] - ROM_BASE:PLAYERS[1] - ROM_BASE], player_table, "player table", "m4a")
     t = m4a.SONG_TABLE
     R.check(t, rom[t - ROM_BASE:t - ROM_BASE + 8 * len(w.songs)], song_table, "song table", "m4a")
 
@@ -520,6 +734,8 @@ def main():
     check_datafmt(rom, R)
     check_archives(rom, R)
     check_sound(rom, R)
+    check_tables(rom, R)
+    check_c_rodata(R)
     rows = merged(R.rows)
     by = {}
     for s, e, what, tool, level in rows:

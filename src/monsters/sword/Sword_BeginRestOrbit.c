@@ -6,7 +6,7 @@
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Ivy_BeginChildPulse(struct SwordComponent *);
 
@@ -20,10 +20,10 @@ void Sword_BeginRestOrbit(struct SwordComponent *component)
         component->orbitAngle = parent->angle + Div(256, parent->count) * component->index;
         component->sprite.position.x =
             parent->sprite.position.x +
-            Div(gUnk_086149C4[(component->orbitAngle + 64) & 255] * 200, 4096);
+            Div(gSineTable[(component->orbitAngle + 64) & 255] * 200, 4096);
         component->sprite.position.y = parent->target->position.y + 220;
         component->sprite.position.z =
-            parent->sprite.position.z + Div(gUnk_086149C4[component->orbitAngle] * 200, 4096);
+            parent->sprite.position.z + Div(gSineTable[component->orbitAngle] * 200, 4096);
         component->sprite.flags &= ~1;
         component->sprite.attribute = 128;
         component->sprite.palette = 127;

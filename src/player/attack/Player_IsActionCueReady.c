@@ -1,8 +1,7 @@
 #include "global.h"
 #include "player/player.h"
-#define gPlayerActionCueTable gUnk_08E5FA6C
 /* 64-byte records: a cue type every 12 bytes, starting at byte 4 (tentative) */
-extern const u8 gUnk_08E5FA6C[][64];
+extern const u8 gWeaponCueRecords[][64];
 void ActionRecord_CopyFromEntry(void *, void *);
 s32 Player_IsActionCueReady(struct Player *p)
 {
@@ -12,7 +11,7 @@ s32 Player_IsActionCueReady(struct Player *p)
     u32 type;
 
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &descriptor);
-    record = gUnk_08E5FA6C[descriptor.comboRecord];
+    record = gWeaponCueRecords[descriptor.comboRecord];
     offset = p->actionResetCounter * 12 + 4;
     type = record[offset];
     if (type == 1) {

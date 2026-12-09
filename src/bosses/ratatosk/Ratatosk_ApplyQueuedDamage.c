@@ -4,7 +4,8 @@
 #include "engine/ram.h"
 
 void Bestiary_UnlockEntry(s32);
-extern const struct ContactPosition gUnk_0824FDF0;
+/* Per-axis spread of the sparks a hit throws. */
+static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 struct ContactPosition *Ratatosk_GetRandomMovementPoint(void *);
 s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
 void Ratatosk_UpdateDefeatSequence(void);
@@ -100,7 +101,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
             for (i = 2; i >= 0; i--) {
                 u32 sample, x;
                 u32 value;
-                scratch.velocity = gUnk_0824FDF0;
+                scratch.velocity = sSparkSpread;
                 scratch.spawn = p->body.position;
                 value = (u32)gRandomTable;
                 sample = randomTable(value, index, fullMask);

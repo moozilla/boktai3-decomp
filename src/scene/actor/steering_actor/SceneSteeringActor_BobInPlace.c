@@ -21,7 +21,7 @@ void SceneSteeringActor_BobInPlace(struct SceneSteeringActorPool *unused,
     }
     p->velocity.x = 0;
     p->velocity.z = 0;
-    p->velocity.y = Truncate(gUnk_086149C4[(u8)p->stateFrame] * 4);
+    p->velocity.y = Truncate(gSineTable[(u8)p->stateFrame] * 4);
     Vanargand_AddVector(&p->position, &p->position, &p->velocity);
     if (Mod(p->stateFrame, 128) == 0)
         SceneSteeringActor_EmitRandomParticle(&p->position);

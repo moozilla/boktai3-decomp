@@ -23,7 +23,7 @@ void SceneActorBehavior_InitializeShadow(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 struct TentacleActor {
     struct ChaseActor base;
     u8 unknown624[0x2AC];
@@ -149,7 +149,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
@@ -185,6 +185,7 @@ s32 Centipede_Init(void *object)
 {
     struct TentacleActor *tentacle = object;
     struct ChaseActor *actor = &tentacle->base;
+    /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
     struct ContactPosition tmp;
     u32 flag;

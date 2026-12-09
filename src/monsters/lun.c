@@ -315,7 +315,7 @@ void Lun_UpdateDirectionalPose(struct RoomActor *actor)
 
 // Remaining differences include octant-mask lifetime, control initialization and registers.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -639,9 +639,9 @@ static inline u8 Test(u32 v, u32 m)
 
 static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
 void Centipede_ResetOscillation(void *);
@@ -671,8 +671,8 @@ static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotio
     if (dx || dz) {
         body->direction = Math_Atan2(dx, dz);
         body->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(body->direction + 64) & 255] * speed, 12);
-        body->motion.z += Math_ShiftTowardZero(gUnk_086149C4[body->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(body->direction + 64) & 255] * speed, 12);
+        body->motion.z += Math_ShiftTowardZero(gSineTable[body->direction] * speed, 12);
     }
     return 0;
 }
@@ -904,9 +904,9 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
         SceneActorControl_ConsumeLiftFlagPenalty(actor);
         angle = Random() & 255;
         ZeroFill8(&state->routeMotion);
-        actor->base.secondaryMotion.x = Scale12(gUnk_086149C4[angle] * 12);
+        actor->base.secondaryMotion.x = Scale12(gSineTable[angle] * 12);
         actor->base.secondaryMotion.y = 10;
-        actor->base.secondaryMotion.z = Scale12(gUnk_086149C4[(angle + 64) & 255] * 12);
+        actor->base.secondaryMotion.z = Scale12(gSineTable[(angle + 64) & 255] * 12);
         flags = ClearFlags(&actor->base.statusFlags, ~0x100000);
     }
     SceneActorChase_SetActorFlags(actor, 0x2000);
@@ -920,11 +920,11 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605E34[];
+extern void *gLunActionHandlers[];
 
 void Lun_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605E34;
+    actor->base.callbacks284 = gLunActionHandlers;
 }
 
 /* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
@@ -979,7 +979,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
     else
         cap = 0x104;
     if ((s16)actor->base.heightOffset < cap) {
-        actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase], 9);
+        actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[state->hoverPhase], 9);
         if (state->hoverPhase <= 0x3f)
             state->hoverPhase++;
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
@@ -995,7 +995,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
     SetHeightFromGround(actor);
     {
         struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase] * 32, 12);
+        drawable->position.y += Math_ShiftTowardZero(gSineTable[state->hoverPhase] * 32, 12);
     }
     state->hoverPhase += 2;
 }
@@ -1184,21 +1184,14 @@ void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
 
 void SceneActorControl_ResetTargetFlags(struct ChaseActor *actor)
 {
-    struct ChaseActor *s = actor;
-    struct Lun *context = s->base.context;
-    u16 *hp = &s->base.motionFlags;
-    u32 hm = 0xFFFFFEFF;
-    struct SceneActorChaseTracking *t;
-    u32 bm;
-    u16 zero;
-    u16 hv;
-    hv = *hp & hm;
-    zero = 0;
-    *hp = hv;
-    t = &s->base.tracking;
-    bm = ~8;
-    t->flags &= bm;
-    context->routeDelay = zero;
+    struct Lun *context = actor->base.context;
+    struct SceneActorChaseTracking *tracking;
+    u32 mask;
+    SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
+    tracking = &actor->base.tracking;
+    mask = ~8;
+    tracking->flags &= mask;
+    context->routeDelay = 0;
 }
 
 #define RouteCursor_SelectRandomPoint Lun_SelectRandomRouteEntry
@@ -1290,15 +1283,13 @@ void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
         p->z = offset->z + position->z;
         height = Height(SceneActorTerrain_GetCellIndex(&target), &target);
         if (actor->base.groundHeight < height) {
-            s32 zero;
-            s16 *x = &actor->base.secondaryMotion.x;
-            s32 value = -*x;
-            zero = 0;
-            *x = value;
-            value = -actor->base.secondaryMotion.z;
-            actor->base.secondaryMotion.z = value;
+            s32 x = -actor->base.secondaryMotion.x;
+            s32 z;
+            actor->base.secondaryMotion.x = x;
+            z = -actor->base.secondaryMotion.z;
+            actor->base.secondaryMotion.z = z;
             actor->base.body.motion.x = 0;
-            actor->base.body.motion.z = zero;
+            actor->base.body.motion.z = 0;
         }
     }
 }
@@ -1451,11 +1442,11 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605E68[];
+extern void *gLunBehaviorHandlers[];
 
 void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605E68;
+    actor->base.behaviorCallbacks = gLunBehaviorHandlers;
 }
 
 static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor, u32 mask)
@@ -1518,11 +1509,11 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605E70[];
+extern void *gLunAltBehaviorHandlers[];
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605E70;
+    actor->base.alternateBehaviorCallbacks = gLunAltBehaviorHandlers;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
@@ -1688,9 +1679,9 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern MonsterInitCommandHandler const gUnk_08605E78[];
+extern MonsterInitCommandHandler const gLunScriptCommands[];
 
-extern MonsterInitCommandHandler const gUnk_086108B0[];
+extern MonsterInitCommandHandler const gMonsterBaseScriptCommands[];
 
 u32 Route_GetCurrentPointFacing(void *);
 
@@ -1801,7 +1792,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
@@ -1820,7 +1811,7 @@ static inline void Lun_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Lun_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_08605E78);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gLunScriptCommands);
     actor->base.routeReset = Lun_ResetMovementState;
     actor->base.reactionGate = Lun_EnterIdleOrCopyCell;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Lun_OnTargetCheck);

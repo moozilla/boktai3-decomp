@@ -2,35 +2,12 @@
 #define GUARD_MESSAGE_WINDOW_H
 
 #include "engine/engine.h"
+#include "ui/dialogue/text_state.h"
 #include "engine/video/anim_sprite.h"
 #include "effects/projectiles/contact_swarm_sprite.h"
 #include "engine/video/display_sequence.h"
 #include "engine/video/palette_resource.h"
 
-/* Parsed markup argument and scratch space for formatting substitutions. */
-struct MessageTagScratch {
-    s32 hasValue, length;
-    u8 value[64];
-    u8 unknown78[4];
-    u8 number[12];
-};
-
-/* Shared text interpreter storage embedded in the message-window task. */
-struct MessagePlaybackState {
-    u8 x, y, left, top, width, height, palette, stream;
-    u8 characterTimer, characterDelay, skip, busy, defaultDelay, choiceCount;
-    u8 hold, complete, unknown10, spacing, toggle, lastWidth, pauseOnTags;
-    s8 speaker;
-    u8 instant, wrap;
-    u32 frame;
-    const u8 *pc, *streams[4];
-    struct MessageTagScratch tag;
-    u32 numbers[16], choices[16];
-    u8 depth, styles[7];
-    const u8 *strings[16];
-    u32 selectedCount;
-    u8 selectedChoices[16];
-};
 
 struct MessageWindow {
     struct Task task;
@@ -62,7 +39,7 @@ struct MessageWindow {
 void *Script_GetTextSourcePc(void);
 u32 TextState_SetString(void *, u32, u32);
 u32 TextState_SetNumber(void *, int, int);
-int TextState_StepPlayback(void *);
+int TextState_StepPlayback(struct MessagePlaybackState *);
 void TextState_ClearSelectedChoices(struct MessagePlaybackState *);
 void TextState_RunSelectedProcedures(struct MessagePlaybackState *);
 u32 Script_GetStringReference(void);

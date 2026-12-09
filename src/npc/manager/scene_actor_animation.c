@@ -136,7 +136,8 @@ int Actor_SetMirroredFourWayAnimation(struct SceneActor *actor, int animation, i
         direction = actor->facing4 == 1 || actor->facing4 == 2 ? stride : 0;
         flip = actor->facing4 > 1;
     }
-    return DisplayAnimation_SetEntry(display, animation, direction, flip, mode, sequenceFlags, keyframeFlags);
+    return DisplayAnimation_SetEntry(display, animation, direction, flip, mode, sequenceFlags,
+                                     keyframeFlags);
 }
 
 int Actor_SetFourWayAnimation(struct SceneActor *actor, int a, int b, int c, int d, int e)
@@ -187,6 +188,7 @@ int Actor_SetMirroredEightWayAnimation(struct SceneActor *actor, int a, int b, i
 int Actor_SetFrontBackAnimation(struct SceneActor *actor, int a, int b, int stride, int c, int d)
 {
     int direction, flip;
+    // concession-ok(duplicate-branches): like its four-way and eight-way siblings, the original tests the drawable kind here; this variant's two arms are the same, and the ROM still loads the kind for the test.
     if (actor->drawable.common.kind == 1) {
         direction = actor->facing8 == 4 ? stride : 0;
         flip = actor->facing8 > 4;
@@ -226,7 +228,7 @@ int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)
 /* Actor_PlayFootstepSound: plays a step sound when the animation hits one of two marked frames */
 
 /* Two step sounds per surface, indexed by the resource entry's sound. */
-extern const u16 gUnk_086055D4[][2];
+static const u16 sSceneActorFootstepSongs[][2] = {{0xC9, 0xCA}, {0x25B, 0x25C}, {0x25B, 0x25C}};
 
 void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
 {
@@ -244,9 +246,9 @@ void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
         const s8 *table = actor->resourceEntry->payload.footstepFrames;
         const s8 *frames = table + foot;
         if (frames[0] == frame)
-            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][0]);
+            Sound_PlaySong(sSceneActorFootstepSongs[actor->resourceEntry->sound][0]);
         else if (frames[1] == frame)
-            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][1]);
+            Sound_PlaySong(sSceneActorFootstepSongs[actor->resourceEntry->sound][1]);
     }
 }
 
@@ -327,7 +329,7 @@ void Actor_SetAttachmentEffect(struct SceneActor *actor, unsigned kind, int time
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
@@ -337,9 +339,9 @@ void Terrain_MoveFootprint(void *, struct ContactPosition *, struct ContactPosit
 static inline void SceneActor_OffsetAlongHeading(struct ContactPosition *v, u32 angle,
                                                  const s32 radius)
 {
-    v->x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = SceneActor_ChargeComponent(gUnk_086149C4[angle & 255] * radius);
+    v->z = SceneActor_ChargeComponent(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: emits toward flagged nearby actors using an outward radial offset.

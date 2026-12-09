@@ -12,7 +12,7 @@ void PileDriverRig_InitPrimarySprites(struct PileDriverRig *rig)
             const u16 *table;
         } work;
         work.graphics = sprite->graphics;
-        AnimData_Load(work.graphics, (u16)String_Hash(gUnk_0824DEAC));
+        AnimData_Load(work.graphics, (u16)String_Hash(gPileDriverRigModelName));
         if (i & 1)
             Sprite_Init(sprite, work.graphics, 512);
         else
@@ -23,7 +23,7 @@ void PileDriverRig_InitPrimarySprites(struct PileDriverRig *rig)
         animated->phase = i << 5;
         work.table = gRandomTable;
         animated->randomPhase = (u8)ParticleRandom_ReadDirectSample(work.table);
-        animated->animationResource = ScriptProc_Start(0x922E, (u16)String_Hash(gUnk_0824DEB0));
+        animated->animationResource = ScriptProc_Start(0x922E, (u16)String_Hash(gPileDriverRigAnimationName));
         Anim_SetSequence(&animated->sequence, animated->animationResource,
                          (u16)(Mod(ParticleRandom_ReadDirectSample(work.table), 3) + 1), 0, 0);
         if (ParticleRandom_ReadDirectSample(work.table) & 1)

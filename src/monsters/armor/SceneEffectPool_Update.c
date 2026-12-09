@@ -1,7 +1,6 @@
 #include "global.h"
 
 #define Callback_Invoke           Callback_InvokeActor
-#define gSceneEffectPoolCallbacks gUnk_08611D14
 
 struct SceneEffectPosition {
     u32 words[2];

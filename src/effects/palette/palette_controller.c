@@ -325,7 +325,7 @@ void Palette_SetVariantsFromPalettes(struct PaletteController *p)
 
 s32 Weather_IsActive(void);
 
-extern void *gUnk_0860499C[];
+extern void *gPaletteModeCallbacks[];
 
 void Palette_ApplyFrame(struct PaletteController *p)
 {
@@ -348,7 +348,7 @@ void Palette_ApplyFrame(struct PaletteController *p)
     } else
         Palette_ClearPendingFlags(p, 2);
     if (Weather_IsActive() || (p->flags & 16)) {
-        Callback_InvokeActor(t, gUnk_0860499C[t->mode]);
+        Callback_InvokeActor(t, gPaletteModeCallbacks[t->mode]);
         if (t->brightness != t->previousBrightness)
             Palette_SetPendingFlags(p, 4);
     } else

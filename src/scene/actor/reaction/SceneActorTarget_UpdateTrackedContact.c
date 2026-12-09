@@ -2,7 +2,7 @@
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void SceneActorTarget_ResetContactResponse(void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-extern const u8 gUnk_0824E114[];
+extern const u8 gSourceFileEneexC[];
 
 static inline void SceneActorTarget_UpdateContactRoute(struct ChaseActor *actor, u16 *motionFlags,
                                                        void *route, struct ContactPosition *source,
@@ -89,7 +89,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
         return 0;
     *actionFlags |= 0x80;
     SceneActorChase_ClearBits(motionFlags, 0x100);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E114, 0x682);
+    SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileEneexC, 0x682);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_ClearBits(savedFlags, 0x400);

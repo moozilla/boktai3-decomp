@@ -25,7 +25,7 @@ struct Obj {
     u16 h112C;
 };
 
-extern u16 gUnk_086141BC[];
+extern u16 gEffectRandomSamples[];
 extern void Armor_UpdateContactBoost(struct Obj *, s32, u32);
 extern void Armor_UpdateAccumulatedBehavior(struct Obj *, s32, u32);
 
@@ -73,7 +73,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x3FFF) {
                     p->state = 2;
                     p->timer = 0x5A;
@@ -99,7 +99,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else if ((s16)sum > 400) {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x7FFF) {
                     p->state = 2;
                 } else {
@@ -200,7 +200,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
             } else if (p->keys & 1) {
                 if ((s16)p->acc > 400) {
                     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                    v = gUnk_086141BC[gEffectRandomTableIndex];
+                    v = gEffectRandomSamples[gEffectRandomTableIndex];
                     if (v > 0x7FFF) {
                         p->state = 2;
                         p->acc = 0;
@@ -212,7 +212,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x3FFF) {
                     p->state = 2;
                     p->timer = 0x5A;
@@ -229,6 +229,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 p->acc = 0;
                 p->timer = 0;
                 p->h1126 = 0;
+                // concession-ok(duplicate-branches): the ROM at 0818B780 still tests keys bit 0 and stores 2 in each arm, so the original had separate held/released arms (as in case 4) whose values coincide
             } else if (p->keys & 1) {
                 p->state = 2;
             } else {

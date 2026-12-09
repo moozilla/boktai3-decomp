@@ -1,13 +1,12 @@
 #include "global.h"
 
-extern const s32 gUnk_0824FB58[];
-void memcpy(void *, const void *, u32);
-
 s32 SceneCharacter_GetResourceVariant(u32 n)
 {
-    s32 t[40];
+    s32 t[40] = {
+        0, 0, 0, 0, 0, 0, 1, 0, 1, 2, 0, 0, 1, 2, 2, 0, 1, 1, 0, 1,
+        2, 0, 1, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+    };
     s32 r;
-    memcpy(t, gUnk_0824FB58, 0xa0);
     if (n <= 0x27)
         r = t[n];
     else

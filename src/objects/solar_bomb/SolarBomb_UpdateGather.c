@@ -23,12 +23,12 @@ void SolarBomb_UpdateGather(struct SolarBomb *bomb)
             bomb->particles[i].position.x =
                 bomb->source.x +
                 SceneVec_TruncateComponent(bomb->particles[i].radius *
-                                           gUnk_086149C4[(bomb->particles[i].angle + 64) & 255]);
+                                           gSineTable[(bomb->particles[i].angle + 64) & 255]);
             bomb->particles[i].position.y = (30 - bomb->age) * 10 + bomb->source.y;
             bomb->particles[i].position.z =
                 bomb->source.z +
                 SceneVec_TruncateComponent(bomb->particles[i].radius *
-                                           gUnk_086149C4[bomb->particles[i].angle & 255]);
+                                           gSineTable[bomb->particles[i].angle & 255]);
             if (bomb->age == 8)
                 SpriteDrawable_SelectTileFrame(&bomb->particles[i], bomb->particleResource, 6);
         }

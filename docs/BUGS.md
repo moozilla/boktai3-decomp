@@ -178,7 +178,7 @@ r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller 
 
 ### N1. `Inventory_GetItemUseCondition` (0816CEA0): empty item slot, index -1
 
-* **Code.** `(gUnk_08E61280[index * 8] & 0xF0) >> 4`, the item's use condition.
+* **Code.** `(gItemActionDefinitions[index * 8] & 0xF0) >> 4`, the item's use condition.
 * **GBA (verified).** Confirming an empty bag slot passes item -1; the load at 0816CEA6 reads
   halfword 282F from 08E61270, 16 bytes before the table: condition 2 (life below maximum).
 * **Trigger.** Item bag from San Miguel (checkpoint `0007.sav`), Use, move down three rows in
@@ -520,7 +520,7 @@ account selection" on every ledger build. Source: `notes/staged-frontier-10_2026
 ### D8. `SceneHud_DispatchSelectedAction` (0816FB0C): item action kinds 10-14 never occur
 
 Using an item from the pause item or valuables page dispatches on the item definition's action
-kind (`gUnk_08E61280[id].actionKind`, the u16 at +2 of a 16-byte row): kind 10
+kind (`gItemActionDefinitions[id].actionKind`, the u16 at +2 of a 16-byte row): kind 10
 `PauseMenu_BeginVitalRatioExchange`, kind 11 `PauseDisplay_BeginRandomTransition`, kind 13
 `PauseMenu_BeginTypeThirteenItemUse`, kind 14 `PauseMenu_BeginTypeFourteenItemUse`. The applied
 effect then runs from the table at 08611BF0 (one word per kind, indexed by
@@ -811,6 +811,19 @@ nothing happens.
 * **Reachable.** Yes. **Potential.** Low: a coffin dragged north or south from a home on the
   x = z diagonal could be left indefinitely without crawling home; elsewhere it starts early.
 
+### L8. `SceneCharacter_CommandFromScript` (081CE6DC): behavior 2 falls into behavior 4
+
+* **Code.** The script's `i` keyword picks the starting state. Case 2 marks the character
+  controlled and selects either the path node's state (idle update, state 2) or state 6 (configured
+  animation, state 7), but has no `break`, so case 4 runs next and selects state 6 / 7 again.
+  Its sibling `SceneCharacter_PlaceFromScript` has the same case with the `break`. The matched C
+  keeps the fall-through (comment in the source).
+* **GBA (inferred).** A character created by command with `-i 2` and a route never starts on its
+  path node's state; it plays its configured animation instead. Not yet measured on screen.
+* **Trigger.** A script that creates a story character by command with `-i 2`; which shipped
+  scripts do this is not checked.
+* **Reachable.** Unknown. **Potential.** Low.
+
 ## Checked, not bugs
 
 * `Time_CalculateModifiedJulianDate` (08229468) and the wireless trade menu
@@ -828,7 +841,7 @@ nothing happens.
 * Bank saves 0041, 0053, 0057 and 0068 that stay black after Continue: the ROM does the same with
   those batteries; a property of the savestate bank, not of the game (pilot note, branch
   `claude/wk-pilot-d`).
-* Vanargand head motion modes (`VanargandHead_SetMotionMode`, table `gUnk_08613DA8`): no shipped
+* Vanargand head motion modes (`VanargandHead_SetMotionMode`, table `gVanargandHeadMotionHandlers`): no shipped
   GCL issues script command 0xD826 (the head is always created with `-i 1`; scripts send it
   commands 58, 61, 62 and 63), but `CoffinBike_StopWithMessage` (08119F9C) sends command 65 to
   receiver 0x7c56, and `VanargandHead_DispatchPendingCommands` case 65 calls

@@ -1,6 +1,6 @@
 #include "global.h"
 #include "player/player.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline void SetPosition(struct SceneVec *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
@@ -25,8 +25,9 @@ void PlayerContact_GetOffsetPosition(s32 slot, struct SceneVec *out)
     else
         SetPosition(&pos, p->position.x, p->position.y + 230, p->position.z);
     angle = ((p->facing + 5) & 7) * 32;
-    x = gUnk_086149C4[(angle + 64) & 255];
-    z = gUnk_086149C4[angle & 255];
+    x = gSineTable[(angle + 64) & 255];
+    z = gSineTable[angle & 255];
+    // concession-ok(duplicate-branches): the ROM at 08159308 tests the side byte and keeps both arms (08159312 and 08159342) instruction for instruction, so the original had separate per-side offsets that compute the same
     if (p->side) {
         pos.x += Scale(x);
         pos.z += Scale(z);

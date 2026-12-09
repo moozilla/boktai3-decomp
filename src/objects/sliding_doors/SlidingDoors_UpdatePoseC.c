@@ -1,11 +1,11 @@
 #include "global.h"
 #include "objects/sliding_doors/scene_object_controller.h"
 
-extern u32 gUnk_08604D24[][3];
+static const u32 sSlidingDoorsPoseCPriorities[4][3] = {{2, 2, 2}, {2, 2, 2}, {2, 2, 2}, {2, 2, 2}};
 
 void SlidingDoors_UpdatePoseC(struct SceneObjSlot *slot)
 {
-    slot->sprite.priority = gUnk_08604D24[slot->dir][slot->pose];
+    slot->sprite.priority = sSlidingDoorsPoseCPriorities[slot->dir][slot->pose];
     if (slot->pose == 2) {
         slot->sprite.position.x = slot->q0.position.x - 40;
         slot->sprite.position.y = slot->q0.position.y - 90;

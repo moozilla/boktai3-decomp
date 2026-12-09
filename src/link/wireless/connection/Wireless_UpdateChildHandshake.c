@@ -33,11 +33,11 @@ void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
 #include "engine/input.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
+static inline void setOperation(struct Engine *p, u16 op)
 {
-    p->flag = zero;
+    p->flag = 0;
     p->operation = op;
-    p->ticks = zero;
+    p->ticks = 0;
     p->pending = 1;
 }
 int Wireless_BeginChildTransfer(struct Engine *);
@@ -111,7 +111,7 @@ complete:
         p->mask &= ~0x20;
         p->mask &= ~0x40;
         RfuManager_RequestMscCycleCompletion();
-        setOperation(p, WIRELESS_OP_DISCONNECT_ALL, 0);
+        setOperation(p, WIRELESS_OP_DISCONNECT_ALL);
         return 0;
     }
 }

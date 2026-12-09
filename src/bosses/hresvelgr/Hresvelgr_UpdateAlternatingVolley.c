@@ -6,7 +6,7 @@
 struct Sequences {
     u32 ids[2];
 };
-extern const struct Sequences gUnk_0824F72C;
+extern const struct Sequences gHresvelgrBurstSequences;
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void Sound_PlaySong(u32);
@@ -29,7 +29,7 @@ static inline void AddOffset(struct SceneVec *out, struct HresvelgrTravelActor *
 }
 void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
 {
-    struct Sequences sequences = gUnk_0824F72C;
+    struct Sequences sequences = gHresvelgrBurstSequences;
     struct HresvelgrTravelActor *saved = actor;
     if (actor->changed) {
         actor->changed = 0;

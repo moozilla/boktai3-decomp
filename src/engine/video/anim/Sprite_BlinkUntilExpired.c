@@ -1,6 +1,5 @@
-#define gDisplayBlinkPeriods gUnk_086149BC
 #include "global.h"
-extern const s16 gUnk_086149BC[];
+static const s16 sDisplayBlinkPeriods[] = {8, 4, 2, 0};
 s32 Mod(s32, s32);
 s32 Sprite_BlinkUntilExpired(u32 *flags, s32 age, s32 slowLimit, s32 fastLimit)
 {
@@ -10,7 +9,7 @@ s32 Sprite_BlinkUntilExpired(u32 *flags, s32 age, s32 slowLimit, s32 fastLimit)
         if (age > slowLimit)
             index = 1;
     }
-    if (Mod(age, gUnk_086149BC[index]) == 0) {
+    if (Mod(age, sDisplayBlinkPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else

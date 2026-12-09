@@ -268,4 +268,18 @@ static inline void Ratatosk_StartAction(struct Ratatosk *actor, u32 mode, u32 in
     Ratatosk_EnterPhase(actor, phase);
 }
 
+/* Start a palette blend toward BANK: a fade out (mode 2) starts from the far end of its range,
+ * a fade in (mode 1) from zero (SceneActorGraphics_SetEffect on Count's actors). */
+static inline void Ratatosk_SetPaletteEffect(struct Ratatosk *p, int mode, int bank, int shift)
+{
+    p->blendBank = bank;
+    p->blendMode = mode;
+    p->blendShift = shift;
+    if (p->blendMode == 2) {
+        u32 step = shift == 5 ? 32 : 64;
+        p->blendStep = step;
+    } else if (p->blendMode == 1)
+        p->blendStep = 0;
+}
+
 #endif

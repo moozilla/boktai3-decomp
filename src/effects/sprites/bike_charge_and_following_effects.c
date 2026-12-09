@@ -15,16 +15,11 @@ void FollowingSpriteEffect_SetStateCallback(struct FollowingEffect *effect,
 
 void FollowingSpriteEffect_OnStop(struct FollowingEffect *effect)
 {
-    u8 *entered = &effect->entered;
-    if (*entered != 0) {
-        u8 *active;
-        u32 zero;
+    if (effect->entered) {
         effect->sprite.flags |= 1;
-        active = &effect->active;
-        zero = 0;
-        *active = zero;
+        effect->active = 0;
         effect->update = 0;
-        *entered = zero;
+        effect->entered = 0;
     }
 }
 
@@ -417,25 +412,19 @@ void SpriteParticle_ReleaseSlot(struct ScreenMoteManager *manager, struct Screen
 
 struct ScreenMoteState *SpriteParticle_AllocateSlot(struct ScreenMoteManager *manager)
 {
-    s32 slot = 0;
-    u32 one = 1;
-    u32 *active = &manager->states[0].control.active;
-    struct ScreenMoteState *state = manager->states;
-    do {
-        if (*active == 1) {
-            active = (void *)((u8 *)active + sizeof(*state));
-            state++;
-            slot++;
+    s32 slot;
+    for (slot = 0; slot < 32; slot++) {
+        struct ScreenMoteState *state = &manager->states[slot];
+        if (state->control.active == 1)
             continue;
-        }
         state->control.spriteIndex = slot;
-        *active = one;
+        state->control.active = 1;
         return state;
-    } while (slot <= 31);
+    }
     return 0;
 }
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 
@@ -448,7 +437,7 @@ void Effect_SetPalette(struct ScreenMoteSprite *, u32);
 static inline u32 NextRandom(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 s32 ScreenMote_SpawnBatch(union ScreenMotePosition *origin, union ScreenMotePosition *target,
@@ -506,7 +495,7 @@ s32 SpriteParticle_SpawnAnimatedBatch(union ScreenMotePosition *origin,
     return ScreenMote_SpawnBatch(origin, target, range, count, mode, unused, flags, 0);
 }
 
-extern void *gUnk_086108EC[];
+extern void *gScreenMoteStateHandlers[];
 
 s32 ScreenMote_UpdateManager(struct ScreenMoteManager *manager)
 {
@@ -522,7 +511,7 @@ s32 ScreenMote_UpdateManager(struct ScreenMoteManager *manager)
                 if (control->options & 1)
                     goto next;
             }
-            sub_08249240(manager, state, gUnk_086108EC[control->phase]);
+            sub_08249240(manager, state, gScreenMoteStateHandlers[control->phase]);
         }
     next:
         control = (void *)((u8 *)control + sizeof(*state));

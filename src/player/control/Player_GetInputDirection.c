@@ -1,7 +1,8 @@
 #include "global.h"
 #include "player/player.h"
 
-extern const s16 gUnk_08610B50[];
+static const s16 sPlayerInputDirections[] = {-1, 0, 4, -1, 6,  7,  5,  -1,
+                                             2,  1, 3, -1, -1, -1, -1, -1};
 
 static inline u16 MaskKeys(u16 keys, u16 mask)
 {
@@ -21,5 +22,5 @@ s32 Player_GetInputDirection(struct Player *p)
     right &= keys;
     if (right)
         direction |= 8;
-    return gUnk_08610B50[direction];
+    return sPlayerInputDirections[direction];
 }

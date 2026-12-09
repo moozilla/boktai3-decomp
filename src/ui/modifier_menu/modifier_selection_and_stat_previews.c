@@ -442,7 +442,7 @@ void ModifierMenu_CloseScript(struct ModifierMenu *menu)
         LinkSession_SetMenuRequest(1);
 }
 
-extern const u8 gUnk_086058E8[];
+extern const u8 gModifierMenuCategoryCounts[];
 
 void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);
 
@@ -450,7 +450,7 @@ void ModifierMenu_BeginClose(struct ModifierMenu *p)
 {
     p->state = 3;
     p->stateFrame = 0;
-    if (p->choice.cursor.category >= gUnk_086058E8[p->mode])
+    if (p->choice.cursor.category >= gModifierMenuCategoryCounts[p->mode])
         p->choice.cursor.category = 0;
     ScreenTransition_SendCommand(1, 5, 4, 4, 4, 0xFFFF, 0);
 }

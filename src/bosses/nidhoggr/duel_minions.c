@@ -131,7 +131,7 @@ void NidhoggrDuelMinion_UpdateInactive(struct ContactSequenceOwner *owner,
 
 void Anim_RestartSequence(void *, const void *, u32, u32, u32);
 
-extern const struct ContactSequenceFrame gUnk_08605974[];
+extern const struct ContactSequenceFrame gNidhoggrDuelMinionAppearFrames[];
 
 void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *pool,
                                         struct ContactSequenceActor *actor)
@@ -139,7 +139,7 @@ void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *pool,
     if (NidhoggrDuelMinion_TakeEntryFlag(actor)) {
         actor->sprite.flags &= ~1;
         Anim_RestartSequence(&actor->sequence, pool->sequenceResource,
-                             gUnk_08605974[actor->variant & 1].frame, 0, 8);
+                             gNidhoggrDuelMinionAppearFrames[actor->variant & 1].frame, 0, 8);
     }
     if (actor->sequence.index == 3 && actor->sequence.elapsed == 0)
         Sound_PlaySongChecked(0x3B8);
@@ -218,7 +218,8 @@ void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
     NidhoggrDuelMinion_Deactivate(parent, actor);
 }
 
-extern void (*const gUnk_086059A4[])(struct ContactSequenceOwner *, struct ContactSequenceActor *);
+extern void (*const gNidhoggrDuelMinionStateHandlers[])(struct ContactSequenceOwner *,
+                                                        struct ContactSequenceActor *);
 
 static inline s32 scaleOffset(s32 value)
 {
@@ -227,7 +228,8 @@ static inline s32 scaleOffset(s32 value)
     return -((-value) >> 12);
 }
 
-extern const u32 gUnk_0860597C[];
+static const u32 sNidhoggrDuelMinionTiles[] = {0x160, 0x161, 0x162, 0x162, 0x162,
+                                               0x162, 0x162, 0x162, 0x161, 0x165};
 
 void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
                                struct ContactSequenceActor *actor)
@@ -236,13 +238,13 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
     struct ContactPosition *destination;
     const struct ContactPosition *first;
     actor->flags = 0;
-    gUnk_086059A4[actor->state](parent, actor);
+    gNidhoggrDuelMinionStateHandlers[actor->state](parent, actor);
     if (actor->cooldown) {
         AnimData_SelectPaletteBank(&actor->graphics, 0x192);
         NidhoggrDuelMinion_SetFlags(actor, 1);
         --actor->cooldown;
     } else {
-        u32 tile = gUnk_0860597C[actor->sequence.index];
+        u32 tile = sNidhoggrDuelMinionTiles[actor->sequence.index];
         AnimData_SelectPaletteBank(&actor->graphics, tile);
         if (tile == 0x165)
             actor->graphics.paletteData = parent->palette;
@@ -278,9 +280,9 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
             offset = &jitter;
             direction = *sample;
             amplitude = flash * 4;
-            offset->x = scaleOffset(gUnk_086149C4[(direction + 64) & mask] * amplitude);
+            offset->x = scaleOffset(gSineTable[(direction + 64) & mask] * amplitude);
             offset->y = 0;
-            offset->z = scaleOffset(gUnk_086149C4[direction] * amplitude);
+            offset->z = scaleOffset(gSineTable[direction] * amplitude);
             destination = &actor->sprite.position;
             first = &jitter;
             destination->x = first->x + actor->position.x;
@@ -456,7 +458,7 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     actor->health = owner->initialHealth;
     actor->variant = variant;
     Anim_SetSequence(&actor->sequence, (void *)owner->sequenceResource,
-                     gUnk_08605974[variant & 1].frame, 0, 8);
+                     gNidhoggrDuelMinionAppearFrames[variant & 1].frame, 0, 8);
     actor->cooldown = 0;
     actor->active = 1;
     return 0;

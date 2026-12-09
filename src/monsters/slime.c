@@ -271,6 +271,7 @@ void Slime_UpdateRandomWait(struct ChaseActor *actor)
 {
     struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
+        /* concession-ok(dead-code): the general profile-animation routine is called with no flags here, so its force and playback-flag arms go unused. */
         Slime_SelectWaitAnimation(&actor->base, 15, 0, 0);
         actor->base.field2C2 = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
         if (!actor->base.field2C2)
@@ -459,7 +460,7 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
         SceneActorChase_SetControl(actor, Slime_UpdateLaunch, 0x2B);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Shift12(s32 x)
 {
@@ -485,9 +486,9 @@ void Slime_UpdateLaunch(struct ChaseActor *actor)
         v = &actor->base.secondaryMotion;
         heading = *hp;
         speed = 0x12;
-        v->x = Shift12(gUnk_086149C4[(heading + 0x40) & 0xFF] * speed);
+        v->x = Shift12(gSineTable[(heading + 0x40) & 0xFF] * speed);
         v->y = 0;
-        v->z = Shift12(gUnk_086149C4[heading] * speed);
+        v->z = Shift12(gSineTable[heading] * speed);
         actor->base.secondaryMotion.y = 0x28;
         /* The affine renderer uses the palette bytes as signed scales. */
         d->sprite.flags |= 2;
@@ -614,11 +615,11 @@ void Slime_UpdateActionScript(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605D14[];
+extern void *gSlimeAltBehaviorHandlers[];
 
 void Slime_SetSecondaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605D14;
+    actor->base.alternateBehaviorCallbacks = gSlimeAltBehaviorHandlers;
 }
 
 s32 Math_Atan2(s32, s32);
@@ -638,8 +639,8 @@ static inline u8 Slime_ApproachWanderTarget(struct ChaseActor *actor,
     if (dx || dz) {
         motion->direction = Math_Atan2(dx, dz);
         motion->motion.x +=
-            Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+            Math_ShiftTowardZero(gSineTable[(motion->direction + 64) & 255] * speed, 12);
+        motion->motion.z += Math_ShiftTowardZero(gSineTable[motion->direction] * speed, 12);
     }
     return 0;
 }
@@ -698,11 +699,11 @@ void Slime_RunUpdateThenWait(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605D18[];
+extern void *gSlimeActionHandlers[];
 
 void Slime_SetPrimaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605D18;
+    actor->base.callbacks284 = gSlimeActionHandlers;
 }
 
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
@@ -756,7 +757,7 @@ void Slime_InitProfile(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-extern const u16 gUnk_08605D58[];
+static const u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
 
 // confidence=low: emits the profile's six-frame movement pulse at animation frame boundaries.
 
@@ -770,7 +771,7 @@ s32 Slime_GetAnimationMovePulse(struct ChaseActor *actor)
     else {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         result = Mod(sequence->index, 6);
-        result = gUnk_08605D58[result];
+        result = sSlimeMovePulses[result];
     }
     return result;
 }
@@ -964,9 +965,9 @@ static inline s32 Slime_ScriptFixed12(s32 n)
 
 static inline void Slime_ScriptPolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
-    out->x = Slime_ScriptFixed12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = Slime_ScriptFixed12(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = Slime_ScriptFixed12(gUnk_086149C4[angle] * speed);
+    out->z = Slime_ScriptFixed12(gSineTable[angle] * speed);
 }
 
 // confidence=low: invokes a pending Slime script with motion and variant arguments, then resets control.
@@ -1045,9 +1046,9 @@ static inline u16 Slime_DebrisRandom(void)
 static inline void Slime_DebrisPolarMotion(s32 angle, struct ContactPosition *v, s32 radius,
                                            u32 mask)
 {
-    v->x = Slime_DebrisFixed12(gUnk_086149C4[(angle + 64) & mask] * radius);
+    v->x = Slime_DebrisFixed12(gSineTable[(angle + 64) & mask] * radius);
     v->y = 0;
-    v->z = Slime_DebrisFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_DebrisFixed12(gSineTable[angle & 255] * radius);
 }
 
 // confidence=low: death burst of three debris particles.
@@ -1108,9 +1109,9 @@ static inline s32 Slime_TargetBurstFixed12(s32 n)
 
 static inline void Slime_TargetBurstPolarMotion(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Slime_TargetBurstFixed12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Slime_TargetBurstFixed12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Slime_TargetBurstFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_TargetBurstFixed12(gSineTable[angle & 255] * radius);
 }
 
 static inline u16 *Slime_TargetBurstPalette(struct ChaseActor *actor)
@@ -1205,9 +1206,9 @@ static inline s32 Slime_TruncateFixed12(s32 n)
 
 static inline void Slime_SetPolarMotion(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Slime_TruncateFixed12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Slime_TruncateFixed12(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Slime_TruncateFixed12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Slime_TruncateFixed12(gSineTable[angle & 255] * radius);
 }
 
 static inline u16 *Slime_PaletteBase(struct ChaseActor *actor)
@@ -1514,7 +1515,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
 static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 {
@@ -1609,7 +1610,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;

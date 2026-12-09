@@ -20,7 +20,7 @@ void ActorAttachment_TickLandingBounce(struct ActorAttachmentSlotView *slot)
                 ActorAttachment_TickWideShake(manager, slot);
             } else {
                 s32 y = slot->anchor->y + slot->position.z + (s16)slot->unknown34;
-                s32 wave = gUnk_086149C4[slot->phase[0]];
+                s32 wave = gSineTable[slot->phase[0]];
                 sprite->position.y = y + (wave >> 8);
                 slot->phase[0] += 4;
             }

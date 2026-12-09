@@ -13,7 +13,7 @@ struct BlinkingSpritePool {
     u8 unknown3C[0xbd0];
     u32 stopping;
 };
-extern const u8 gUnk_086107B0[];
+static const u8 sBlinkingSpriteBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 void SparkParticleSource_Emit(struct BlinkingSprite *);
 void Sprite_Remove(void *);
@@ -28,7 +28,7 @@ s32 BlinkingSprite_UpdateExpiry(struct BlinkingSpritePool *pool, struct Blinking
         if (age > 40)
             rate = 1;
     }
-    if (Mod(sprite->blinkAge, gUnk_086107B0[rate]) == 0) {
+    if (Mod(sprite->blinkAge, sBlinkingSpriteBlinkPeriods[rate]) == 0) {
         u32 flags = copy->flags;
         if (flags & 1) {
             flags &= ~1;
@@ -40,16 +40,13 @@ s32 BlinkingSprite_UpdateExpiry(struct BlinkingSpritePool *pool, struct Blinking
         }
     }
     if (sprite->blinkAge > 90) {
-        u32 one, flags;
         SparkParticleSource_Emit(sprite);
-        flags = copy->flags;
-        one = 1;
-        copy->flags = flags | one;
-        pool->used &= ~(one << sprite->slot);
+        copy->flags |= 1;
+        pool->used &= ~(1 << sprite->slot);
         Sprite_Remove(sprite);
         sprite->active = 0;
         if (!pool->used) {
-            pool->stopping = one;
+            pool->stopping = 1;
             Task_Kill(pool);
         }
         return 1;

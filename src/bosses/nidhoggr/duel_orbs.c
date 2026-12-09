@@ -1,5 +1,12 @@
 #include "bosses/nidhoggr/nidhoggr_duel_orb.h"
 
+static inline void NidhoggrDuelOrb_EnterState(struct OrbitContactActor *actor, u32 state)
+{
+    actor->state = state;
+    actor->stateFlag = 1;
+    actor->stateFrame = 0;
+}
+
 void NidhoggrDuelOrb_UpdateInactive(struct OrbitContactActor *actor)
 {
     if (actor->stateFlag) {
@@ -19,9 +26,7 @@ void NidhoggrDuelOrb_UpdateExpanding(struct OrbitContactActor *actor)
     if (Mod(actor->stateFrame, 20) == 8)
         Sound_PlaySongChecked(0x3BC);
     if (actor->stateFrame > 59) {
-        actor->state = 2;
-        actor->stateFlag = 1;
-        actor->stateFrame = 0;
+        NidhoggrDuelOrb_EnterState(actor, 2);
     }
     ++actor->stateFrame;
 }
@@ -35,14 +40,12 @@ void NidhoggrDuelOrb_UpdateContracting(struct OrbitContactActor *actor)
     if (Mod(actor->stateFrame, 20) == 8)
         Sound_PlaySongChecked(0x3BC);
     if (actor->stateFrame > 59) {
-        actor->state = 0;
-        actor->stateFlag = 1;
-        actor->stateFrame = 0;
+        NidhoggrDuelOrb_EnterState(actor, 0);
     }
     ++actor->stateFrame;
 }
 
-extern void (*const gUnk_086059B4[])(struct OrbitContactActor *);
+extern void (*const gNidhoggrDuelOrbStateHandlers[])(struct OrbitContactActor *);
 
 static inline s32 scaleOrbit(s32 value)
 {
@@ -55,15 +58,15 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
 {
     struct ContactPosition *destination;
     const struct ContactPosition *center;
-    gUnk_086059B4[actor->state](actor);
+    gNidhoggrDuelOrbStateHandlers[actor->state](actor);
     if (actor->state) {
         struct ContactSwarmSprite *sprite = &actor->sprite;
         struct ContactPosition *position = &actor->sprite.position;
         u32 angle = actor->angle;
         s32 radius = actor->radius;
-        position->x = scaleOrbit(gUnk_086149C4[(angle + 64) & 255] * radius);
+        position->x = scaleOrbit(gSineTable[(angle + 64) & 255] * radius);
         position->y = 0;
-        position->z = scaleOrbit(gUnk_086149C4[angle] * radius);
+        position->z = scaleOrbit(gSineTable[angle] * radius);
         destination = &sprite->position;
         center = &actor->center;
         sprite->position.x += actor->center.x;
@@ -138,10 +141,7 @@ struct OrbitContactActor *NidhoggrDuelOrb_Create(const struct ContactPosition *c
 
 void NidhoggrDuelOrb_BeginExpansion(struct OrbitContactActor *actor)
 {
-    u32 one = 1;
-    actor->state = 1;
-    actor->stateFlag = one;
-    actor->stateFrame = 0;
+    NidhoggrDuelOrb_EnterState(actor, 1);
     actor->angle = 192;
     actor->radius = 0;
 }

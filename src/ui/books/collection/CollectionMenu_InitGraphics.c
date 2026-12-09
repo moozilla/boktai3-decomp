@@ -2,8 +2,8 @@
 #include "engine/video/display_sprite_playback.h"
 #include "ui/books/collection.h"
 
-extern const u32 gUnk_0824FEB4[30];
-extern const u32 gUnk_0824FF2C[27];
+extern const u32 gCollectionMenuSequences[30];
+extern const u32 gCollectionMenuPalettes[27];
 
 void *memcpy(void *, const void *, u32);
 
@@ -16,8 +16,8 @@ void CollectionMenu_InitGraphics(struct CollectionMenu *menu)
     struct ContactPosition position;
     s32 i;
 
-    memcpy(sequences, gUnk_0824FEB4, sizeof(sequences));
-    memcpy(palettes, gUnk_0824FF2C, sizeof(palettes));
+    memcpy(sequences, gCollectionMenuSequences, sizeof(sequences));
+    memcpy(palettes, gCollectionMenuPalettes, sizeof(palettes));
     resource = ScriptProc_Start(0xcb05, 0xe2ab);
     menu->resource = *resource;
     ResourceHeader_Relocate(&menu->resource, resource);

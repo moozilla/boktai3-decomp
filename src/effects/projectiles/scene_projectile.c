@@ -199,7 +199,7 @@ void SceneProjectile_ReleaseSlot(struct SceneProjectilePool *pool,
     pool->used &= ~(1 << index);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Div(s32, s32);
 
@@ -237,9 +237,9 @@ static inline void Polar(struct ContactPosition *out, struct SceneProjectilePara
 {
     s32 angle = control->direction;
     s32 speed = control->speed;
-    out->x = Truncate(speed * gUnk_086149C4[(angle + 64) & 255]);
+    out->x = Truncate(speed * gSineTable[(angle + 64) & 255]);
     out->y = 0;
-    out->z = Truncate(speed * gUnk_086149C4[angle & 255]);
+    out->z = Truncate(speed * gSineTable[angle & 255]);
 }
 
 static inline u8 *Cell(s32 i)

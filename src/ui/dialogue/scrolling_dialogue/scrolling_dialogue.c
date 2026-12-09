@@ -1,6 +1,7 @@
 #include "ui/dialogue/scrolling_dialogue.h"
 #include "engine/input.h"
 #include "gba/io_reg.h"
+static const u8 sScrollingDialogueEmptyScript[] = {0x20, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 
 void ScrollingDialogue_ClearTextArea(struct ScrollingDialogue *dialogue)
 {
@@ -195,10 +196,10 @@ int ScrollingDialogue_Init(struct ScrollingDialogue *dialogue)
     dialogue->column = 0;
     TextState_Init(text, 0, 18, 2, 2);
     text->pauseOnTags = 0;
-    dialogue->script = gUnk_086056D0;
-    text->pc = gUnk_086056D0;
+    dialogue->script = sScrollingDialogueEmptyScript;
+    text->pc = sScrollingDialogueEmptyScript;
     ScrollingDialogue_ResetPlayback(dialogue, 0);
-    text->spacing = 0;
+    text->voice = 0;
     text->skip = 1;
     dialogue->ticks = 0;
     gDialogueScrollOffset = 0;
@@ -235,7 +236,7 @@ int ScrollingDialogue_SetScript(const u8 *script)
 
 u32 ScrollingDialogue_ClearScript(void)
 {
-    return ScrollingDialogue_SetScript(gUnk_086056D0);
+    return ScrollingDialogue_SetScript(sScrollingDialogueEmptyScript);
 }
 
 int ScrollingDialogue_SetNumberArgument(int index, int value)

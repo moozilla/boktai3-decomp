@@ -1,0 +1,17 @@
+index,callback,name
+0,080968F1,Ghost_ChooseRouteDestination
+1,0809679D,Ghost_DecelerateMovement
+2,080964C5,Ghost_FollowRoute
+3,08096AC9,Ghost_RecoilTowardEndpoint
+4,08096D39,Ghost_AdvanceApproachRoute
+5,08098A75,Ghost_FollowDrainedPlayer
+6,08098CA1,Ghost_FollowPlayerLoop
+7,08099131,Ghost_PursuePlayerLoop
+8,08099591,Ghost_ApproachPlayer
+9,08099661,Ghost_ChooseMovementDestination
+10,080997F9,Ghost_UpdateFacingTrigger
+11,081305F9,SceneActorControl_BeginIdleControl
+12,0813067D,SceneActorControl_UpdateSavedControlPhase
+13,08130715,SceneActorControl_UpdateTriggerApproach
+14,08130885,SceneActorControl_UpdateTriggerPhase
+15,08130995,SceneActorControl_UpdateCallbackTrigger

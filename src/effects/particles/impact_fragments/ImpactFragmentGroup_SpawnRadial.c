@@ -1,7 +1,9 @@
 #include "effects/particles/fragment_group.h"
 #include "engine/math/scene_vec_polar.h"
 // confidence=low: allocates a fragment group with randomized direction and lifetime.
-extern u16 gUnk_08604C42[], gUnk_08604C30[];
+static const u16 sImpactFragmentResourcesByType[] = {0x84EE, 0xA874, 0xA894, 0xC42D, 0xDF0E,
+                                                     0xA875, 0xA895, 0x334,  0x1E15};
+extern u16 gImpactFragmentFramesByType[];
 s32 Mod(s32, s32);
 static inline s32 Random(const u16 *table, u32 *rng)
 {
@@ -52,7 +54,7 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
             s32 loaded;
             group->type = type;
             group->count = count;
-            loaded = AnimData_Load(animData, gUnk_08604C42[group->type]);
+            loaded = AnimData_Load(animData, sImpactFragmentResourcesByType[group->type]);
             animation = animData;
             if (!loaded)
                 return -1;
@@ -92,8 +94,8 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
                     else {
                         direction = angle + Mod(Random(table, seed), angleRange);
                     }
-                    velocity->x = gUnk_086149C4[(direction + 64) & 255];
-                    velocity->z = gUnk_086149C4[direction & 255];
+                    velocity->x = gSineTable[(direction + 64) & 255];
+                    velocity->z = gSineTable[direction & 255];
                     if (!verticalRange)
                         velocity->y = vertical;
                     else {
@@ -105,7 +107,7 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
                     sprite->position.x += SceneVec_TruncateComponent(velocity->x * radius);
                     sprite->position.z += SceneVec_TruncateComponent(velocity->z * radius);
                     Sprite_Init(sprite, animation, 0x200);
-                    sprite->frame = gUnk_08604C30[group->type];
+                    sprite->frame = gImpactFragmentFramesByType[group->type];
                     if (RandomByte(table, seed) <= 128)
                         sprite->flags |= 4;
                     else

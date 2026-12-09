@@ -33,7 +33,7 @@ void Vorn_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct Ch
     }
 }
 
-extern const u8 gUnk_0824E20C[];
+extern const u8 gSourceFileVonactC[];
 
 s32 SceneActor_TryLaunchSelectedItem(struct Vorn *);
 
@@ -46,7 +46,7 @@ void Vorn_OnScriptActionRequest(u32 a, u32 b, struct Vorn *actor)
         case 0:
             context->field682 = 1;
         case 1:
-            Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x4a);
+            Vorn_BeginResponsePursuit(actor, 1, gSourceFileVonactC, 0x4a);
             break;
     }
 }
@@ -844,7 +844,7 @@ void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
             u16 *flags = &context->flags6D4;
             s32 mask = ~3;
             *flags &= mask;
-            Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x367);
+            Vorn_BeginResponsePursuit(actor, 1, gSourceFileVonactC, 0x367);
         } else {
             u32 mask = 16;
             actor->base.behaviorFlags |= mask;
@@ -879,7 +879,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
         Vorn_SetTrackingFlags(&actor->base.tracking, 8);
         SceneActorChase_SetActorFlags(actor, 0x80);
         Vorn_ClearContextFlags(&((struct SceneActorAnimationLink *)actor->base.context)->flags, 3);
-        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x39F);
+        Vorn_BeginResponsePursuit(actor, 1, gSourceFileVonactC, 0x39F);
     } else if (!SceneActor_DispatchContextAction(context, 1)) {
         struct SceneActorRegistryControl *control;
         Vorn_ClearContextFlags(&context->flags, 0x1E);

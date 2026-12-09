@@ -95,8 +95,8 @@ static inline u8 PlayerSuspendsArc(void)
 
 static inline void MakeVelocity(struct SceneVec *out, s32 angle, s32 speed)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] << 13, 12);
-    out->y = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] << 13, 12);
+    out->y = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
     out->z = 0;
 }
 
@@ -127,7 +127,7 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
                      slot->flightDuration)
             << 12;
         lift = Math_ShiftTowardZero(
-            gUnk_086149C4[Div(slot->frame << 7, slot->flightDuration) & 255] * slot->height, 12);
+            gSineTable[Div(slot->frame << 7, slot->flightDuration) & 255] * slot->height, 12);
         ProjectArc(slot, sprite, lift);
         terrain = Terrain_GetHeightAtFixedPosition(&slot->position);
         screenY = sprite->position.y;
@@ -169,7 +169,7 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
             slot->position.z = 0x34000;
         if (interval) {
             s32 phase = Div(remaining << 7, interval);
-            lift = Math_ShiftTowardZero(gUnk_086149C4[phase & 255], 10);
+            lift = Math_ShiftTowardZero(gSineTable[phase & 255], 10);
         }
         ProjectArc(slot, sprite, lift);
         terrain = Terrain_GetHeightAtFixedPosition(&slot->position);

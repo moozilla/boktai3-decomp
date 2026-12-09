@@ -4,8 +4,8 @@
 
 typedef void (*ScenePoolStateFunc)(struct ScenePoolManager *, struct ScenePoolActor *,
                                    struct ScenePoolEntry *, u32);
-extern ScenePoolStateFunc gUnk_0860585C[];
-extern const s16 gUnk_086149C4[];
+extern ScenePoolStateFunc gScenePoolStateHandlers[];
+extern const s16 gSineTable[];
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *, struct ScenePoolEntry *);
 s32 Callback_InvokeActor(void *, void *);
@@ -125,7 +125,7 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *pool, struct ScenePo
         item->unknown5c = pool->playerPositions[target][2] - slot->position.z;
     }
     if (item->state <= 11)
-        gUnk_0860585C[item->state](pool, slot, item, index);
+        gScenePoolStateHandlers[item->state](pool, slot, item, index);
     fieldOffset = ACTOR_OFFSET(motionLock);
     earlyFrames = (s8 *)((u8 *)actor + fieldOffset);
     if (*earlyFrames <= 0)

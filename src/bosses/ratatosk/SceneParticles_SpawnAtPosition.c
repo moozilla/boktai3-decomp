@@ -3,8 +3,8 @@
 #include "scene/collision/contact_swarm.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern void *const gUnk_08613F60[];
-extern const s16 gUnk_086149C4[];
+extern void *const gRatatoskParticleHandlers[];
+extern const s16 gSineTable[];
 struct ParticlePool *Ratatosk_CreateParticlePool(void);
 struct Particle *Ratatosk_FindFreeParticle(struct ParticlePool *, s32 *);
 void Ratatosk_SetParticleUpdateCallback(void *, void *);
@@ -19,13 +19,10 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     struct ParticlePool *pool = gParticlePool;
     struct Particle *e;
     s32 slot;
-    u32 zero2;
-    s16 *vel;
+    struct ContactPosition *vel;
     s32 angle;
     s32 speed;
-    s32 x;
-    s32 zero;
-    s32 z;
+
     if (!pool) {
         Ratatosk_CreateParticlePool();
         return -1;
@@ -33,33 +30,26 @@ s32 SceneParticles_SpawnAtPosition(struct ParticleConfig *config, struct Contact
     e = Ratatosk_FindFreeParticle(pool, &slot);
     if (!e)
         return -1;
-    Ratatosk_SetParticleUpdateCallback(config, gUnk_08613F60[config->kind]);
+    Ratatosk_SetParticleUpdateCallback(config, gRatatoskParticleHandlers[config->kind]);
     Memory_Copy(&e->config, config, sizeof(e->config));
     e->age = 0;
     e->fallDistance = 0;
     e->fallSpeed = 0;
-    vel = &e->velocity.x;
+    vel = &e->velocity;
     angle = config->angle;
     speed = config->mode;
-    x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-    zero = 0;
-    vel[0] = x;
-    vel[1] = zero;
-    z = Scale(gUnk_086149C4[angle & 255] * speed);
-    zero2 = 0;
-    vel[2] = z;
-    {
-        u32 zero = zero2;
-        e->sprite.position = *position;
-        if (e->config.kind != 2)
-            Anim_SetSequence(&e->sequence, pool->sequenceResource, 4, 0, zero);
-        else
-            Anim_RestartSequence(&e->sequence, pool->sequenceResource, 5, 0, zero);
-        PlayerCue_StepSequence(&e->sprite, &e->sequence);
-        e->sprite.flags &= ~1;
-        Sprite_LinkToList(&e->sprite, 0);
-        e->sprite.priority = 2;
-    }
+    vel->x = Scale(gSineTable[(angle + 64) & 255] * speed);
+    vel->y = 0;
+    vel->z = Scale(gSineTable[angle & 255] * speed);
+    e->sprite.position = *position;
+    if (e->config.kind != 2)
+        Anim_SetSequence(&e->sequence, pool->sequenceResource, 4, 0, 0);
+    else
+        Anim_RestartSequence(&e->sequence, pool->sequenceResource, 5, 0, 0);
+    PlayerCue_StepSequence(&e->sprite, &e->sequence);
+    e->sprite.flags &= ~1;
+    Sprite_LinkToList(&e->sprite, 0);
+    e->sprite.priority = 2;
     pool->mask |= 1 << slot;
     pool->activeCount += 1;
     return slot;

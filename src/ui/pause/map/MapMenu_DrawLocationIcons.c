@@ -2,7 +2,7 @@
 struct MapIconEntry {
     u8 x, y, big, flag;
 };
-extern const struct MapIconEntry gUnk_08611B80[];
+extern const struct MapIconEntry gMapMenuLocationIcons[];
 u32 GameState_GetWorldMapFlag(u32);
 u16 *Hud_GetTilemapCell(u32, s32, s32);
 void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
@@ -13,11 +13,11 @@ void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
     s32 right = left + 32;
     s32 bottom = top + 32;
     for (; i <= 9; i++) {
-        if (GameState_GetWorldMapFlag(gUnk_08611B80[i].flag)) {
-            s32 x = gUnk_08611B80[i].x;
-            s32 y = gUnk_08611B80[i].y;
+        if (GameState_GetWorldMapFlag(gMapMenuLocationIcons[i].flag)) {
+            s32 x = gMapMenuLocationIcons[i].x;
+            s32 y = gMapMenuLocationIcons[i].y;
             s32 x1;
-            base = gUnk_08611B80[i].big ? 12 : 8;
+            base = gMapMenuLocationIcons[i].big ? 12 : 8;
             if (x >= left && x < right && y >= top && y < bottom) {
                 d = Hud_GetTilemapCell(1, x, y);
                 *d = base | 0xE000;

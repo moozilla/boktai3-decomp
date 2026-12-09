@@ -7,6 +7,6 @@ void SceneActorReaction_RestoreAfterDelay(struct ChaseActor *actor, s32 frame)
         SceneActorTerrain_EnterState(actor, actor->group.restoration.state,
                                      actor->group.restoration.phase,
                                      actor->group.restoration.behavior);
-        SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E128, 0x74);
+        SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileEneactC, 0x74);
     }
 }

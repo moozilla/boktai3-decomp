@@ -9,6 +9,6 @@ void SceneActorReaction_RestoreAndClearRestart(struct ChaseActor *actor, s32 fra
         SceneActorTerrain_EnterState(actor, actor->group.restoration.state,
                                      actor->group.restoration.phase,
                                      actor->group.restoration.behavior);
-        SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E128, 0x8B);
+        SceneActorReaction_ResetResponseState(&actor->group.saved, gSourceFileEneactC, 0x8B);
     }
 }

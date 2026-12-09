@@ -92,6 +92,7 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
         unfade(&q->graphics);
         val = p->special;
         grounded = &p->special;
+        // concession-ok(duplicate-branches): the ROM keeps the special test (cmp/beq at 0817FBBC) and both arms, so the original had separate arms for a special and a normal landing that came to the same calls
         if (val) {
             ActorShadow_Enable(q->shadow);
             CameraTracking_ClearRequests(&q->camera, 1);

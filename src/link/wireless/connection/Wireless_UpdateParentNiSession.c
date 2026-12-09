@@ -8,7 +8,7 @@ void RfuManager_SendData(int);
 void Wireless_TryStartParentNiSend(struct Engine *);
 void Wireless_PollParentNiSend(struct Engine *);
 int Callback_InvokeActor(void *, void *);
-extern void *gUnk_086056EC[];
+extern void *gWirelessSessionOperationHandlers[];
 void Wireless_UpdateParentNiSession(struct Engine *argument)
 {
     struct Engine *p = argument;
@@ -31,5 +31,5 @@ void Wireless_UpdateParentNiSession(struct Engine *argument)
     }
     Wireless_TryStartParentNiSend(p);
     Wireless_PollParentNiSend(p);
-    Callback_InvokeActor(p, gUnk_086056EC[p->operation]);
+    Callback_InvokeActor(p, gWirelessSessionOperationHandlers[p->operation]);
 }

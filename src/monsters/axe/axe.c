@@ -75,7 +75,7 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 
 // confidence=low: sends the axe trail toward the player, then returns it to the actor.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void Axe_UpdateTrailColliders(struct ChaseActor *actor);
 
@@ -97,9 +97,9 @@ static inline s32 Scale(s32 value)
 
 static inline void Velocity(struct ContactPosition *out, u8 angle, s32 speed)
 {
-    out->x = Scale(speed * gUnk_086149C4[(angle + 64) & 255]);
+    out->x = Scale(speed * gSineTable[(angle + 64) & 255]);
     out->y = 0;
-    out->z = Scale(speed * gUnk_086149C4[angle]);
+    out->z = Scale(speed * gSineTable[angle]);
 }
 
 static inline void Advance(struct ContactPosition *a, struct ContactPosition *b)
@@ -900,13 +900,11 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                 context->sparkStep = 0;
                 break;
         }
-        position.x =
-            (Scale_UpdateDefeat(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
-        position.z =
-            (Scale_UpdateDefeat(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
-            (Scale_UpdateDefeat(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-            position.z;
+        position.x = (Scale_UpdateDefeat(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+                     (Scale_UpdateDefeat(offset.z * gSineTable[drawable->attribute])) + position.x;
+        position.z = (Scale_UpdateDefeat(-(offset.x * gSineTable[drawable->attribute]))) +
+                     (Scale_UpdateDefeat(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
+                     position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
@@ -948,9 +946,9 @@ static inline s32 Normalize(s32 a)
 
 static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
 static inline s32 Abs(s32 x)
@@ -1142,20 +1140,18 @@ void SceneActorControl_UpdatePausePhase(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gUnk_08606444[];
+extern void *gAxeActionHandlers[];
 
 void Axe_InitMotionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08606444;
+    actor->base.callbacks284 = gAxeActionHandlers;
 }
-
-#define gHoverSineTable gUnk_086149C4
 
 void SceneActorControl_UpdateHoverHeight(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     if (!(SceneActorChase_QueryMotionFlags(actor, 0x8000))) {
-        u32 y = (Scale(gHoverSineTable[context->hoverPhase] << 5)) + 220;
+        u32 y = (Scale(gSineTable[context->hoverPhase] << 5)) + 220;
         y += (u16)gPlayers[0]->position.y;
         actor->base.body.position.y = y;
         context->auxiliarySprite.position.y = y;
@@ -1284,9 +1280,7 @@ void Axe_InitProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(actor->base.category, 0);
 }
 
-#define gHoverAnimationData gUnk_0824E318
-
-extern const u8 gUnk_0824E318[];
+extern const u8 gSourceFileAxcomC[];
 
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
@@ -1305,7 +1299,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
     Memory_Clear(actor->group.destination, 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gHoverAnimationData, 0xD4);
+    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gSourceFileAxcomC, 0xD4);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
 }
 
@@ -1956,48 +1950,21 @@ void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *actor, const void *pal
     }
 }
 
-struct AnimatedSpriteAnimation {
-    u8 unknown0[6];
-    u16 priority;
-    u8 unknown8[4];
-    void *shared;
-    u8 unknown10[0x1c];
-    void *resource;
-    u16 frame;
-    u8 unknown32[2];
-};
-
 void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
 {
     struct Axe *group = owner->base.context;
-    u16 zero = 0;
-    struct AnimatedSpriteAnimation *animation = (void *)&group->trail[0].graphics;
-    struct AxeTrailSlot *slot = group->trail;
-    s32 offset = 0;
-    s32 i = 3;
-    u16 state;
-    do {
-        const void **sharedField;
-        const void **resourceField;
-        void *resource;
-        AnimData_Load(animation, 0x5291);
-        Sprite_Init(&slot->sprite, animation, 0);
-        slot->graphics.paletteIndex = 0x13c;
-        sharedField = &group->trail[0].graphics.paletteData;
-        sharedField = (void *)((u8 *)sharedField + offset);
-        *sharedField = group->blackPalette;
-        resource = ScriptProc_Start(0x922e, 0x3f72);
-        resourceField = &group->trail[0].resource;
-        *(const void **)((u8 *)resourceField + offset) = resource;
-        slot->sprite.flags = 0x201;
-        animation->frame = zero;
-        animation++;
-        animation = (void *)&animation->resource;
-        slot++;
-        offset += sizeof(struct AxeTrailSlot);
-    } while (--i >= 0);
-    state = 0;
-    group->nextTrail = state;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        AnimData_Load(&group->trail[i].graphics, 0x5291);
+        Sprite_Init(&group->trail[i].sprite, &group->trail[i].graphics, 0);
+        group->trail[i].graphics.paletteIndex = AXE_BLACK_TRAIL_PALETTE;
+        group->trail[i].graphics.paletteData = group->blackPalette;
+        group->trail[i].resource = ScriptProc_Start(0x922e, 0x3f72);
+        group->trail[i].sprite.flags = 0x201;
+        group->trail[i].lifetime = 0;
+    }
+    group->nextTrail = 0;
     group->trailSpacing = 2;
 }
 
@@ -2295,10 +2262,10 @@ void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count)
     ZeroFill8(&velocity);
     offset.x = -140;
     offset.z = -140;
-    position.x = (Burst080FC094_Scale(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[drawable->attribute])) + position.x;
-    position.z = (Burst080FC094_Scale(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
-                 (Burst080FC094_Scale(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+    position.x = (Burst080FC094_Scale(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+                 (Burst080FC094_Scale(offset.z * gSineTable[drawable->attribute])) + position.x;
+    position.z = (Burst080FC094_Scale(-(offset.x * gSineTable[drawable->attribute]))) +
+                 (Burst080FC094_Scale(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
                  position.z;
     SceneParticleBurst_CreateWithPause(&position, &velocity, &range, count, 2, 4);
 }
@@ -2357,10 +2324,10 @@ void Axe_SpawnSparks(struct ChaseActor *actor, struct ContactPosition *origin, s
                 context->sparkStep = 0;
                 break;
         }
-        position.x = (Scale_SpawnSparks(offset.x * gUnk_086149C4[(angle + 64) & 255])) +
-                     (Scale_SpawnSparks(offset.z * gUnk_086149C4[angle & 255])) + position.x;
-        x2 = Scale_SpawnSparks(-(offset.x * gUnk_086149C4[angle & 255]));
-        z = offset.z * gUnk_086149C4[(angle + 64) & 255];
+        position.x = (Scale_SpawnSparks(offset.x * gSineTable[(angle + 64) & 255])) +
+                     (Scale_SpawnSparks(offset.z * gSineTable[angle & 255])) + position.x;
+        x2 = Scale_SpawnSparks(-(offset.x * gSineTable[angle & 255]));
+        z = offset.z * gSineTable[(angle + 64) & 255];
         if (z >= 0)
             z >>= 12;
         else
@@ -2384,9 +2351,9 @@ void Axe_UpdateScreenShake(struct ChaseActor *actor)
     }
 }
 
-extern const s16 gUnk_08606458[];
+static const s16 sAxeReverseFlickerPeriods[] = {12, 8, 4, 0};
 
-extern const s16 gUnk_08606460[];
+static const s16 sAxeFlickerPeriods[] = {4, 8, 12, 0};
 
 u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high)
 {
@@ -2396,7 +2363,7 @@ u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gUnk_08606458[index]) == 0) {
+    if (Mod(timer, sAxeReverseFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -2417,7 +2384,7 @@ u8 ActorPhase_UpdateFlicker(u32 *flags, s32 timer, s32 low, s32 high)
         if (timer > low)
             index = 1;
     }
-    if (Mod(timer, gUnk_08606460[index]) == 0) {
+    if (Mod(timer, sAxeFlickerPeriods[index]) == 0) {
         if (*flags & 1)
             *flags &= ~1;
         else
@@ -2615,16 +2582,14 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                 offset.z = 60;
                 break;
         }
-        position.x =
-            (Scale_UpdateTrailColliders(offset.x *
-                                        gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
-            (Scale_UpdateTrailColliders(offset.z * gUnk_086149C4[entry->sprite.attribute])) +
-            position.x;
-        position.z =
-            Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute])) +
-            Scale_UpdateTrailColliders(offset.z *
-                                       gUnk_086149C4[(entry->sprite.attribute + 64) & 255]) +
-            position.z;
+        position.x = (Scale_UpdateTrailColliders(
+                         offset.x * gSineTable[(entry->sprite.attribute + 64) & 255])) +
+                     (Scale_UpdateTrailColliders(offset.z * gSineTable[entry->sprite.attribute])) +
+                     position.x;
+        position.z = Scale_UpdateTrailColliders(-(offset.x * gSineTable[entry->sprite.attribute])) +
+                     Scale_UpdateTrailColliders(offset.z *
+                                                gSineTable[(entry->sprite.attribute + 64) & 255]) +
+                     position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
     }
@@ -2695,14 +2660,13 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
                 offset.z = 60;
                 break;
         }
-        position.x = (Scale_UpdateBodyColliders(offset.x *
-                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-                     (Scale_UpdateBodyColliders(offset.z * gUnk_086149C4[drawable->attribute])) +
-                     position.x;
-        position.z = (Scale_UpdateBodyColliders(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
-                     (Scale_UpdateBodyColliders(offset.z *
-                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
-                     position.z;
+        position.x =
+            (Scale_UpdateBodyColliders(offset.x * gSineTable[(drawable->attribute + 64) & 255])) +
+            (Scale_UpdateBodyColliders(offset.z * gSineTable[drawable->attribute])) + position.x;
+        position.z =
+            (Scale_UpdateBodyColliders(-(offset.x * gSineTable[drawable->attribute]))) +
+            (Scale_UpdateBodyColliders(offset.z * gSineTable[(drawable->attribute + 64) & 255])) +
+            position.z;
         if (index == 0) {
             Collider_SetPosition(&actor->base.colliderA, &position, 0);
             Collider_SetPosition(attack, &position, 0);
@@ -2779,6 +2743,7 @@ void Axe_FireAttack(struct ChaseActor *actor)
             Axe_ApplyAttack(&actor->base.colliderB, actor, 1);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 1);
             Axe_ApplyAttack(&context->extraAttack[1], actor, 1);
+            // concession-ok(duplicate-branches): the ROM still tests flag 0x1000 at 080FCF56 and keeps both copies of the index-0 attack (080FCF66 and 080FCFD4), so the original had a separate 0x1000 arm whose values coincide with the default
         } else if (Axe_TestSelectionFlags(0x1000, &selection)) {
             Axe_ApplyAttack(&actor->base.colliderB, actor, 0);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 0);
@@ -3213,11 +3178,11 @@ void Axe_FollowAcceleratingRoute(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern void *gUnk_08606468[];
+extern void *gAxeBehaviorHandlers[];
 
 void Axe_InitActionCallbacks(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08606468;
+    actor->base.behaviorCallbacks = gAxeBehaviorHandlers;
 }
 
 void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame);
@@ -3299,11 +3264,11 @@ void Axe_UpdateRouteDestinationPhase(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_08606494[];
+extern void *gAxeAltBehaviorHandlers[];
 
 void Axe_InitEventCallbacks(struct ChaseActor *p)
 {
-    p->base.alternateBehaviorCallbacks = gUnk_08606494;
+    p->base.alternateBehaviorCallbacks = gAxeAltBehaviorHandlers;
 }
 
 s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)
@@ -3459,7 +3424,7 @@ void *Heap_Alloc(s32 size); /* first-fit allocation from gHeapHead; NULL on fail
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-extern const u8 gUnk_086108B0[];
+extern const u8 gMonsterBaseScriptCommands[];
 
 s32 Anim_Step(void *, void *);
 
@@ -3481,7 +3446,7 @@ static inline void AxeInit_InstallPrimary(struct ChaseActor *arg0, void *cb0, s3
     arg0->base.onHidden = hidden;
     arg0->base.defaultReaction = defaultReaction;
     MonsterInit_WriteResultCallback(&arg0->base.contactQuery.result, cb270);
-    MonsterInit_WriteDataPointer(&arg0->base.commandTable.opaque, gUnk_086108B0);
+    MonsterInit_WriteDataPointer(&arg0->base.commandTable.opaque, gMonsterBaseScriptCommands);
     arg0->base.routeReset = 0;
     arg0->base.targetQuery = targetQuery;
     arg0->base.sinkCallback = SceneActorReaction_SinkAndRemove;

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/video/render.h"
-extern const u8 gUnk_0824F174[];
-extern const u8 gUnk_0824F17C[];
+extern const struct ContactPosition gArmorPartColliderBounds;
+extern const struct ContactPosition gArmorPartColliderOffset;
 void *ScriptProc_Start(u32, u32);
 s32 AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
@@ -159,12 +159,12 @@ void Armor_InitParts(struct ArmorInit *p, u32 count, u32 mode)
         q->b.owner = p;
         q->h1D4 = 0x14;
         q->h1D6 = 0;
-        Collider_Init(q->collider48, 0, 0x2001, 0, 0x10, gUnk_0824F174, gUnk_0824F17C);
+        Collider_Init(q->collider48, 0, 0x2001, 0, 0x10, &gArmorPartColliderBounds, &gArmorPartColliderOffset);
         Collider_SetCallback(q->collider48, Armor_OnPartStateSound, q);
         Collider_Refresh(q->collider48);
         Collider_SetAttackProperties(q->collider48, 0x14, 10, 0x2000, 0, 30);
         q->flags4E |= 4;
-        Collider_Init(q->collider9C, 0, 0x5009, 0, 0x10, gUnk_0824F174, gUnk_0824F17C);
+        Collider_Init(q->collider9C, 0, 0x5009, 0, 0x10, &gArmorPartColliderBounds, &gArmorPartColliderOffset);
         Collider_SetBodyProperties(q->collider9C, 0x14, 0, 0);
         Collider_SetCallback(q->collider9C, Armor_OnPartDamageCollision, q);
         Collider_Refresh(q->collider9C);

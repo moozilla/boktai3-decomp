@@ -3,7 +3,7 @@
 #include "scene/motion/scene_actor_route.h"
 #include "script/script_utility.h"
 void SceneActorMovement_ResolveRoutePosition(struct ChaseActor *);
-extern const u8 gUnk_08610814[];
+static const u8 sSceneActorRouteModeKinds[] = {0, 1, 2, 3, 4, 0, 0, 0};
 void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
                                        struct SceneActorRouteCursor *cursor)
 {
@@ -27,7 +27,7 @@ void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
         SceneActorMovement_ResolveRoutePosition(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
         actor->base.field2C2 = 64;
-    } else if (gUnk_08610814[mode] == 1) {
+    } else if (sSceneActorRouteModeKinds[mode] == 1) {
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         {
             u32 *flags = &actor->base.statusFlags;

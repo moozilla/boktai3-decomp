@@ -9,6 +9,8 @@
 #include "engine/ram.h"
 #include "engine/input.h"
 #include "engine/engine.h"
+static const u8 sGameStartSaveInfoMisc[] = {0x80, 0x6B, 0x80, 0xAB, 0x80, 0x71,
+                                            0x0,  0x0,  0x0,  0x0,  0x0,  0x0};
 
 u8 Save_LoadSelectedSlot(void);
 
@@ -63,8 +65,8 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
     s32 i;
     const u8 *s;
 
-    seqs = gUnk_0824FD50;
-    memcpy(titleTiles, gUnk_0824FD5C, sizeof(titleTiles));
+    seqs = gGameStartSaveInfoSequences;
+    memcpy(titleTiles, gGameStartTitleTiles, sizeof(titleTiles));
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     if ((s16)gGameState->flag86E != 0) {
@@ -76,7 +78,7 @@ void GameStart_DrawSaveInfo(struct GameStart *p)
         struct AnimSpriteResource *res;
         struct AnimSprite *minuteOnes, *minuteTens, *colon, *levelOnes, *hourOnes;
 
-        memcpy(misc, gUnk_0824FDBC, sizeof(misc));
+        memcpy(misc, sGameStartSaveInfoMisc, sizeof(misc));
         s = PlayerName_GetBuffer();
         Menu_EraseRect(8, 7, 12, 2);
         Menu_DrawText(8, 7, s);

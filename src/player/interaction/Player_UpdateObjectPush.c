@@ -19,7 +19,7 @@ struct Map {
     u8 pad8[28];
     u16 rows[1];
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Sound_PlaySong(u32 song);
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
@@ -155,9 +155,9 @@ void Player_UpdateObjectPush(struct Player *p)
                 t = d + 1;
                 t &= 7;
                 v = *(struct PackedVec *)&p->position;
-                v.x -= scale(gUnk_086149C4[((t << 5) + 0x40) & 0xff] * 50);
+                v.x -= scale(gSineTable[((t << 5) + 0x40) & 0xff] * 50);
                 angle = t << 5;
-                scaled = gUnk_086149C4[angle & 0xff] * 50;
+                scaled = gSineTable[angle & 0xff] * 50;
                 s = angle;
                 v.z -= scale(scaled);
                 idx = tileIndex(&v);
@@ -169,9 +169,9 @@ void Player_UpdateObjectPush(struct Player *p)
                     if (!Player_IsStatusBit3ActionActive(
                             ((struct TerrainCell *)cell(idx))->flags)) {
                         v.x -= scale(
-                            gUnk_086149C4[((((p->coordinateAxis + 1) & 7) << 5) + 0x40) & 0xff] *
+                            gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 0x40) & 0xff] *
                             50);
-                        v.z -= scale(gUnk_086149C4[((p->coordinateAxis + 1) & 7) << 5] * 50);
+                        v.z -= scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
                         {
                             struct PackedVec *probe = &v;
                             nextHeight = heightAt(probe, tileIndex(probe));
@@ -189,8 +189,8 @@ void Player_UpdateObjectPush(struct Player *p)
                                     if (q == 2)
                                         m = 6;
                                 }
-                                p->velocityX = -scale(gUnk_086149C4[(s + 0x40) & 0xff] * m);
-                                p->velocityZ = -scale(gUnk_086149C4[s & 0xff] * m);
+                                p->velocityX = -scale(gSineTable[(s + 0x40) & 0xff] * m);
+                                p->velocityZ = -scale(gSineTable[s & 0xff] * m);
                             }
                         }
                     }
@@ -239,8 +239,8 @@ void Player_UpdateObjectPush(struct Player *p)
                 b.z += 0x40;
             }
             c = *(struct PackedVec *)&p->position;
-            c.x -= scale(gUnk_086149C4[((((p->coordinateAxis + 1) & 7) << 5) + 0x40) & 0xff] * 50);
-            c.z -= scale(gUnk_086149C4[((p->coordinateAxis + 1) & 7) << 5] * 50);
+            c.x -= scale(gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 0x40) & 0xff] * 50);
+            c.z -= scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
             if (CellHasFlag(((struct TerrainCell *)cell(tileIndex(&c)))->flags, 0x100))
                 Player_PlayPositionEffect(p, &p->position, 0x100, 1, &a, 1, 0xeb);
             else

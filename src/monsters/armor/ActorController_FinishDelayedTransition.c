@@ -1,7 +1,4 @@
-#define gActorControllerDelayedTransitionAnimations gUnk_0824EEC0
 #include "monsters/armor/scene_combat_colliders.h"
-
-extern u32 gActorControllerDelayedTransitionAnimations[];
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 

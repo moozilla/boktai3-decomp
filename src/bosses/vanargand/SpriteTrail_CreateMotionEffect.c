@@ -4,17 +4,21 @@
 void Vector3_CopyComponents(struct TrailVector *, struct TrailVector *);
 s32 Sprite_LinkToList(void *, u32);
 void AnimData_SelectPaletteBank(void *, int);
+static inline void SpriteTrail_Project(struct ContactPosition *out, struct TrailVector *position)
+{
+    s32 y;
+    out->x = (position->x >> 12) - gSceneCamera->x;
+    y = position->y;
+    out->y = ((position->z + y) >> 12) + 96;
+    out->z = position->z >> 12;
+}
+
 s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVector *start,
                                    struct TrailVector *end, u32 style, s32 argA, s32 argB)
 {
-    s32 index;
+    s32 index, i;
     struct SpriteTrail *p = MotionEffectPool_FindFreeEntry(pool, &index);
-    struct TrailVector *origin;
-    s32 i;
-    struct DisplaySequenceSprite *head, *tail, *sprite;
-    struct TrailVector *history;
-    s32 y;
-    register struct TrailVector *renderOrigin;
+    struct DisplaySequenceSprite *head, *tail;
     if (!p)
         return -1;
     p->state = 0;
@@ -29,40 +33,18 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
     p->collisionArg0 = argA;
     p->collisionArg1 = argB;
     p->historyIndex = 0;
-    origin = &p->position;
     head = p->head;
     tail = p->tail;
-    do {
-        renderOrigin = origin;
-    } while (0);
-    sprite = head;
-    history = p->history;
-    for (i = 3; i >= 0;) {
-        Vector3_CopyComponents(history, origin);
-        sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-        y = origin->y;
-        sprite->position.y = ((origin->z + y) >> 12) + 96;
-        sprite->position.z = origin->z >> 12;
-        sprite->flags &= ~1;
+    for (i = 0; i < 4; i++, head++) {
+        Vector3_CopyComponents(&p->history[i], &p->position);
+        SpriteTrail_Project(&head->position, &p->position);
+        head->flags &= ~1;
         Sprite_LinkToList(head, 0);
-        history++;
-        i--;
-        sprite++;
-        head++;
     }
-    origin = renderOrigin;
-    i = 2;
-    sprite = tail;
-    for (; i >= 0;) {
-        sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
-        y = origin->y;
-        sprite->position.y = ((origin->z + y) >> 12) + 96;
-        sprite->position.z = origin->z >> 12;
-        sprite->flags &= ~1;
+    for (i = 0; i < 3; i++, tail++) {
+        SpriteTrail_Project(&tail->position, &p->position);
+        tail->flags &= ~1;
         Sprite_LinkToList(tail, 0);
-        i--;
-        sprite++;
-        tail++;
     }
     AnimData_SelectPaletteBank(&p->graphics, 485);
     SpriteTrail_InitRenderCollider(p);

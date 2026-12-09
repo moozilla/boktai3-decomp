@@ -91,9 +91,8 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             entered = part->actionEntered;
             enter = &part->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
-                SetVector(&target, -1024, zero, -1024);
+                part->actionEntered = 0;
+                SetVector(&target, -1024, 0, -1024);
                 AddOffset(&target, (void *)&part->offset, &target);
                 MotionTrack_Initialize(&part->motion, &part->offset, &target, 0, 4);
             }
@@ -110,9 +109,8 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             entered = part->actionEntered;
             enter = &part->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
-                Difference(&delta, Player_GetEffectivePosition(zero),
+                part->actionEntered = 0;
+                Difference(&delta, Player_GetEffectivePosition(0),
                            (struct SceneVec *)part->origin);
                 MotionTrack_Initialize(&part->motion, &part->offset, &delta, 0, 4);
             }
@@ -131,9 +129,8 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             entered = part->actionEntered;
             enter = &part->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
-                SetAnimation(part, (void *)boss->effectResource, 12, zero);
+                part->actionEntered = 0;
+                SetAnimation(part, (void *)boss->effectResource, 12, 0);
                 Sound_PlaySong(0x58a);
             }
             if ((++part->actionCounters[1]) > 120) {

@@ -35,8 +35,8 @@ struct ShopPanel {
 #define SHOP_ITEM_TEXT_SPECIAL 234 /* form 6 text for item 13 */
 #define SHOP_CONSUMABLE_TEXT_BASE 48
 #define SHOP_NUMBER_MAX 999
-extern const struct SceneValueItemDefinition gUnk_08E61280[];
-extern const struct SceneValueConsumableDefinition gUnk_08E60F80[];
+extern const struct SceneValueItemDefinition gItemActionDefinitions[];
+extern const struct SceneValueConsumableDefinition gConsumableDefinitions[];
 s32 MessageWindow_Clear(void);
 u32 ScrollingDialogue_ClearScript(void);
 s32 MessageWindow_SetMessageTable(const void *);

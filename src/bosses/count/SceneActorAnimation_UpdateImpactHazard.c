@@ -72,10 +72,10 @@ void SceneActorAnimation_UpdateImpactHazard(struct StateActor *p, s32 tick)
         angle += turn;
         angle -= 8;
         distance = reach + 32;
-        delta->x = s08025FFC_Trunc12(gUnk_086149C4[(angle + 0x40) & 0xff] * distance);
+        delta->x = s08025FFC_Trunc12(gSineTable[(angle + 0x40) & 0xff] * distance);
         delta->y = 0;
         angle &= 0xff;
-        delta->z = s08025FFC_Trunc12(gUnk_086149C4[angle] * distance);
+        delta->z = s08025FFC_Trunc12(gSineTable[angle] * distance);
         Impact_AddPosition(&d, &d, &target);
         if (Impact_GetTerrainHeight(&d) == target.y)
             AnimatedHazard_Create(&d, actor->graphics.impactHazardResource, 60);

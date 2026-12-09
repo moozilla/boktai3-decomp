@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "scene/collision/contact_position.h"
 #include "effects/particles/impact_burst.h"
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 void ImpactBurst_Create(int, void *, struct AnimatedParticleConfig *);
 static inline int scale(int a, int b)
 {
@@ -40,8 +40,8 @@ void ImpactBurst_EmitOffset(struct ContactPosition *pos, int unused, int type, i
     config.horizontalStartRange = 0;
     config.horizontalDecay = decay;
     config.horizontalDecayRange = 0;
-    spawn.x = pos->x + scale(gUnk_086149C4[(config.yaw + 192) & 255], horizontal);
+    spawn.x = pos->x + scale(gSineTable[(config.yaw + 192) & 255], horizontal);
     spawn.y = pos->y;
-    spawn.z = pos->z + scale(gUnk_086149C4[(config.yaw + 128) & 255], horizontal);
+    spawn.z = pos->z + scale(gSineTable[(config.yaw + 128) & 255], horizontal);
     ImpactBurst_Create(1, &spawn, &config);
 }

@@ -1,7 +1,7 @@
 #include "global.h"
-extern const u8 gUnk_08E6092C[];
+extern const u8 gEquipmentDefinitions[];
 
 u8 *Equipment_GetDefinition(u32 a)
 {
-    return (u8 *)gUnk_08E6092C + (a << 5);
+    return (u8 *)gEquipmentDefinitions + (a << 5);
 }
