@@ -313,7 +313,7 @@ s32 Skeleton_Init(void *object)
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &instance->chase.group;
     struct SceneActorBody *body = &instance->chase.base.body;
-    u32 zero;
+    u32 zero; // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     struct ContactPosition tmp;
     u32 flag;
 
