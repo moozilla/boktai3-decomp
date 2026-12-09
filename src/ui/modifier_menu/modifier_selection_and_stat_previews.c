@@ -442,7 +442,7 @@ void ModifierMenu_CloseScript(struct ModifierMenu *menu)
         LinkSession_SetMenuRequest(1);
 }
 
-extern const u8 gModifierMenuCategoryCounts[];
+extern u8 gModifierMenuCategoryCounts[];
 
 void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);
 

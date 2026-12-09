@@ -432,3 +432,4 @@ start,end,unit
 0824FDD0,0824FDF0,src/bosses/ratatosk/ratatosk_player_offsets.c
 08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
 0860588C,086058B4,src/link/wireless/battle/ScenePool_StateLaunchShortArc.c
+086058E8,086058EC,src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c
