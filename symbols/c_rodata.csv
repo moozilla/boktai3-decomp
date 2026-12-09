@@ -293,3 +293,4 @@ start,end,unit
 08611D14,08611D1C,src/monsters/armor/SceneEffectPool_Update.c
 08611D5C,08611DAC,src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c
 08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
+08611E0C,08611E10,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c
