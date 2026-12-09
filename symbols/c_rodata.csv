@@ -228,3 +228,4 @@ start,end,unit
 08605780,086057A0,src/link/wireless/packet_exchange/WirelessPeerMenu_Update.c
 086057A0,086057DC,src/link/wireless/trade_menu/WirelessTradeMenu_Update.c
 08605814,0860582C,src/link/wireless/result_panel/WirelessResultPanel_Update.c
+0860582C,0860585C,src/link/wireless/battle/ScenePool_InitActorAppearance.c
