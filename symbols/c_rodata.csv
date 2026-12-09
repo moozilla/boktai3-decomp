@@ -427,7 +427,7 @@ start,end,unit
 08614D6C,08614DCC,src/script/script_archive_directory.c
 0824DE60,0824DE64,src/link/wireless/connection/wireless_search.c
 0824DEAC,0824DEB8,src/objects/pile_driver/pile_driver_rig_sprites.c
-0824F72C,0824F74C,src/bosses/hresvelgr/hresvelgr_burst_phases.c
+0824F72C,0824F754,src/bosses/hresvelgr/hresvelgr_burst_phases.c
 0824FDD0,0824FDF0,src/bosses/ratatosk/ratatosk_player_offsets.c
 08604B90,08604C30,src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c
 0860588C,086058B4,src/link/wireless/battle/ScenePool_StateLaunchShortArc.c
