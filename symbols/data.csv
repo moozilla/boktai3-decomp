@@ -134,7 +134,6 @@ addr,name,size,kind,confidence,source,notes
 08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
 08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
 08611BD8,gMapAreaMarkers,18,table,low,MapScreen_InitAreaView,Map marker list per map area
-08611D14,gSceneEffectPoolCallbacks,8,table,low,SceneEffectPool_Update,Armor scene effect pool callbacks
 08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
 08611D44,gHresvelgrHealthyBehaviors,18,table,medium,Hresvelgr_SelectNextBehavior,Six u32 behaviors cycled at or above half health (phase 0) by Hresvelgr_SelectNextBehavior
 08611D5C,gHresvelgrWoundedBehaviors,20,table,medium,Hresvelgr_SelectNextBehavior,Eight u32 behaviors cycled below half health (phase 1) by Hresvelgr_SelectNextBehavior
