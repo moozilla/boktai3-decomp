@@ -2,8 +2,8 @@
 #include "ui/books/collection_book.h"
 // Loads the collection book resources and initializes background; cursor; badge; digits; marker and the 10 entry sprites
 static u32 sCollectionBookFrames[] = {0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x8, 0x9, 0xA};
-extern const u32 gCollectionBookEntryIds[];
-extern const u32 gCollectionBookPaletteOffsets[];
+static u32 sCollectionBookEntryIds[] = {0, 1, 4, 5, 2, 3, 6, 7, 8, 9};
+static u32 sCollectionBookPaletteOffsets[] = {0, 1, 4, 5, 2, 3, 0xB, 8, 9, 0xA};
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, const void *);
 s32 Mod(s32, s32);
 
@@ -54,7 +54,7 @@ void CollectionBook_InitSprites(struct CollectionBook *book)
         book->entries[i].position.z = 0;
         book->entries[i].priority = 1;
         AnimData_SelectPaletteBank((void *)book->entries[i].resource,
-                                   gCollectionBookPaletteOffsets[i] + 0x17d);
+                                   sCollectionBookPaletteOffsets[i] + 0x17d);
         if (Mod(i, 10) == 4) {
             position.x = 0x28;
             position.y += 0x28;
@@ -65,7 +65,7 @@ void CollectionBook_InitSprites(struct CollectionBook *book)
             position.x = 0x28;
             position.y = 0x28;
         }
-        book->entryIds[i] = gCollectionBookEntryIds[i];
+        book->entryIds[i] = sCollectionBookEntryIds[i];
     }
     CpuSet(book->cursor.palette, book->cursorColors, 0x10);
     book->cursor.palette = book->cursorColors;
