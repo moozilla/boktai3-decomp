@@ -372,5 +372,17 @@
     "ProjectileMote_LoadResources"
    ]
   }
+ ],
+ "pilot-full-bag-chest-refused": [
+  "pass",
+  "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured."
+ ],
+ "pilot-white-forest-candle-out": [
+  "pass",
+  "Re-review 10 2026-12-09 (wk-rereview10): bank 0032, 4217 CD22, 4192 CD24, 4205 CD23 to 4212; a Flame shot lights the candlestick (state 1 to 3 to 2), a Frost shot in state 2 enters LightFixture_Activate (state 4) and it returns to state 1. Observer light-fixture-state-v1 reads the first slot of gPooledInteractableManager (active, state, entered, flash, counter; offsets checked against struct PooledInteractable). Shown by stub: LightFixture_Activate (state at 2415). The pilot rule that counts a shot changing a fixture state as connected only scores the take; it does not affect credit. Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured."
+ ],
+ "pilot-dark-castle-destruction-demo": [
+  "pass",
+  "Re-review 10 2026-12-09 (wk-rereview10): bank 0054, Earth Armor defeated with the sword lookahead, CD23 to 5099, three sword hits on the DungeonProp run proc 4974 (command 3E1F three times), 5070 cutscene, back to 5099 at story 157. Observer terrain-modifiers-v1 reads the first three ids of gTerrainModifierManager's list (head +0x18, next +0x20). Shown by stub: TerrainModifiers_DestroyFromScript and TerrainModifiers_DestroyById (modifier0 at 4042). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured."
  ]
 }

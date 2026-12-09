@@ -202,6 +202,18 @@
    "reason": "Re-review 9 2026-12-09 (wk-rereview9): reachability-coffin-bike-fairy-tail cut at the first Fairy Tail pair (input identical to the cut, then the current run key held 7 frames). Observer projectile-effect-sprite-v1 reads ProjectileEffect slots 0 and 1. Port and ROM agree through 6983 on main as merged. Shown: ProjectileEffect_InitUnsequencedSprite (slot0PaletteIndex at 6975). Not shown: ProjectileMote_LoadResources (stub changes nothing).",
    "verdict": "pass"
   },
+  "pilot-dark-castle-destruction-demo": {
+   "blob": null,
+   "content": null,
+   "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0054, Earth Armor defeated with the sword lookahead, CD23 to 5099, three sword hits on the DungeonProp run proc 4974 (command 3E1F three times), 5070 cutscene, back to 5099 at story 157. Observer terrain-modifiers-v1 reads the first three ids of gTerrainModifierManager's list (head +0x18, next +0x20). Shown by stub: TerrainModifiers_DestroyFromScript and TerrainModifiers_DestroyById (modifier0 at 4042). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
+   "verdict": "pass"
+  },
+  "pilot-full-bag-chest-refused": {
+   "blob": null,
+   "content": null,
+   "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
+   "verdict": "pass"
+  },
   "pilot-hresvelgr-central-root": {
    "blob": "eb7d6d05a1ca1af26957eadae15231f54f134343",
    "content": "a4d739cfde826463e0882c6727f4b246c486918f4d72736d7b5f347e266b0368",
@@ -284,6 +296,12 @@
    "content": "8f11c937efcb0cbd6370e67b287872430a7f1dcfaadd0fc7787cc1d4de07653b",
    "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0029 (no solarBaseline; keys, time, solar sensor and the recorded lag VBlank schedule only, no memory writes). The recipe has no outcome block; its expectedOutcome now has two rows: scene 3865 story 95 life 220 at 1358, scene 3923 story 96 life 200 at 7506. The room travel and the 20 life lost are play-caused, but the actor rows of the old blob (the room enemies with their HP) were dropped, so nothing ties the life loss or anything else to the bomber's functions; any hit on the way would give the same rows.",
    "verdict": "weak"
+  },
+  "pilot-white-forest-candle-out": {
+   "blob": null,
+   "content": null,
+   "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0032, 4217 CD22, 4192 CD24, 4205 CD23 to 4212; a Flame shot lights the candlestick (state 1 to 3 to 2), a Frost shot in state 2 enters LightFixture_Activate (state 4) and it returns to state 1. Observer light-fixture-state-v1 reads the first slot of gPooledInteractableManager (active, state, entered, flash, counter; offsets checked against struct PooledInteractable). Shown by stub: LightFixture_Activate (state at 2415). The pilot rule that counts a shot changing a fixture state as connected only scores the take; it does not affect credit. Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
+   "verdict": "pass"
   },
   "reachability-accessory-shop-transactions": {
    "blob": "34fbd6ed426eb7a783a01feb43d5e22163c9904a",
