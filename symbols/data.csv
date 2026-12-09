@@ -130,7 +130,6 @@ addr,name,size,kind,confidence,source,notes
 086107F8,gLargeFragmentStateHandlers,10,table,low,FragmentSpritePool_UpdateTask,Large fragment sprite callbacks indexed by state
 08610808,gLinearMoteStateHandlers,C,table,low,ParticleEffectPool_Update,Linear mote callbacks indexed by state
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
-08610940,gActorParameterModeValuesAlt,24,table,low,ActorParameter_GetModeValue,Parameter value per index when engine flag 0x1000 is set
 08610980,gActorVariantValuesKind0,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 0
 086109F4,gActorVariantValuesKind1,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 1
 08610A68,gActorVariantValuesKind2,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 2
