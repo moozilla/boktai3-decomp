@@ -77,7 +77,7 @@ start,end,unit
 0824FD2C,0824FD34,src/ui/title/password_menu.c
 0824FDBC,0824FDC8,src/ui/title/game_start.c
 086049C8,086049CE,src/objects/light_fixtures.c
-08604A48,08604A54,src/effects/orbits/homing_effect.c
+08604A18,08604AB4,src/effects/orbits/homing_effect.c
 08604ABC,08604ACC,src/objects/hazards/falling_objects.c
 086058D0,086058E8,src/ui/modifier_menu/ModifierMenu_ClampSourceId.c
 0860594C,08605960,src/effects/sprites/projected_display.c
