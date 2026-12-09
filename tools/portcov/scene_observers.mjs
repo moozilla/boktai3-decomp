@@ -398,6 +398,15 @@ export const sceneObservers = {
       .map(([name, off]) => ({ name: name.startsWith('state') ? name : name + i,
         chain: [0x02000040, 0x28 + 0x148 * i + off], bytes: 1, read: 'readUInt8' }))),
   ],
+  // The songs last started in music slots 20 and 25 (gMusicSlotSongs 03005470, u16 each;
+  // Sound_PlaySong records them): slot 20 holds the wall knock (0xEB/0xEC), slot 25 the
+  // locked-door sound 0x184 that Player_UpdateObjectPush plays when the knocked cell is a key
+  // door's (SlidingDoors_HasTypeTwoResource) (pilot lifeless-town-knock-key-door).
+  'knock-sound-v1': [
+    scene,
+    { name: 'song20', at: 0x03005470 + 40, bytes: 2, read: 'readUInt16LE' },
+    { name: 'song25', at: 0x03005470 + 50, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
