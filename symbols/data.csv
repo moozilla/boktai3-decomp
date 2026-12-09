@@ -154,3 +154,27 @@ addr,name,size,kind,confidence,source,notes
 0824EBB4,Armor_StrafeAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest strafe animations, one per direction"
 0824EBC4,Armor_PositiveTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest positive-turn animations
 0824EBD4,Armor_NegativeTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest negative-turn animations
+0824EBE4,ActorController_ResetMotionAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the reset-motion transition
+0824EBF4,ActorController_AttackAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the attack-collider update
+0824EC04,ActorController_AttackWindupColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant (attack windup phase)
+0824EC24,ActorController_AttackWindupColliderBounds,20,table,high,actor_controller_transitions.c,Four collider bounds vectors per facing quadrant (attack windup phase)
+0824EC44,ActorController_AttackSwingColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant (attack swing phase)
+0824EC64,ActorController_AttackSwingColliderBounds,20,table,high,actor_controller_transitions.c,Four collider bounds vectors per facing quadrant (attack swing phase)
+0824EC84,ActorController_MovingAttackAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the moving attack
+0824EC94,ActorController_MovingAttackColliderOffsets,20,table,high,actor_controller_transitions.c,Four collider offset vectors per facing quadrant for the moving attack
+0824ECB4,ActorController_MovingAttackColliderBounds,8,table,high,actor_controller_transitions.c,"Collider bounds vector {150,150,150} for the moving attack"
+0824ECBC,ActorController_MovingAttackBurstSpread,8,table,low,actor_controller_transitions.c,Vector passed to SceneParticleBurst_CreateWithPause by the moving attack
+0824ECC4,ActorController_HeavyAttackAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest that starts the heavy attack
+0824ECC8,ActorController_HeavyAttackFollowAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the second heavy attack phase
+0824ECCC,ActorController_HeavyAttackColliderOffsets,40,table,high,actor_controller_transitions.c,Eight collider offset vectors indexed by heavy attack frame (a spin)
+0824ED0C,ActorController_HeavyAttackColliderBounds,40,table,high,actor_controller_transitions.c,Eight collider bounds vectors indexed by heavy attack frame
+0824ED4C,ActorController_HeavyAttackColliderDirections,8,table,high,actor_controller_transitions.c,Eight byte angles indexed by heavy attack frame
+0824ED54,ActorController_FixedTransitionAnimation,4,table,high,actor_controller_transitions.c,struct ArmorAnimationRequest for the fixed animation transition
+0824ED58,ActorController_FadeTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, first phase)"
+0824ED68,ActorController_FadeTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, second phase)"
+0824ED78,ActorController_SoundedTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, first phase)"
+0824ED88,ActorController_SoundedTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, second phase)"
+0824ED98,ActorController_PaletteTransitionAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant (palette transition)
+0824EDA8,ActorController_LayeredTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (layered transition, first phase)"
+0824EDB8,ActorController_LayeredTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (layered transition, second phase)"
+0824EDC8,DirectionalActor_SequenceAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the directional sequence

@@ -16,7 +16,7 @@ void ActorController_UpdateNegativeTurnSpeed32(struct SceneCombatActor *actor)
     Armor_UpdateNegativeTurn(actor, 0x20);
 }
 
-extern const u32 gUnk_0824EBE4[];
+extern const u32 ActorController_ResetMotionAnimations[];
 
 /* Tentative reset-motion transition; the optional argument sets speed to 120. */
 
@@ -24,7 +24,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EBE4[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_ResetMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Armor_StartFullPaletteRestoreDelay(actor);
@@ -53,10 +53,10 @@ void ActorController_UpdateFastMotionReset(struct SceneCombatActor *actor)
     ActorController_UpdateResetMotionTransition(actor, 1);
 }
 
-extern const u32 gUnk_0824EBF4[];
+extern const u32 ActorController_AttackAnimations[];
 
-extern const struct ContactPosition gUnk_0824EC04[], gUnk_0824EC24[], gUnk_0824EC44[],
-    gUnk_0824EC64[];
+extern const struct ContactPosition ActorController_AttackWindupColliderOffsets[], ActorController_AttackWindupColliderBounds[], ActorController_AttackSwingColliderOffsets[],
+    ActorController_AttackSwingColliderBounds[];
 
 void Collider_SetAttackPowerAndForce(void *, s32, s32);
 
@@ -70,7 +70,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EBF4[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_AttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
@@ -100,8 +100,8 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
                                             50);
             direction = ((actor->heading + 0x60) >> 6) & 3;
             collider = &actor->colliderGroup.colliders[0];
-            collider->bounds = *(gUnk_0824EC24 + direction);
-            collider->offset = *(gUnk_0824EC04 + direction);
+            collider->bounds = *(ActorController_AttackWindupColliderBounds + direction);
+            collider->offset = *(ActorController_AttackWindupColliderOffsets + direction);
             actor->colliderGroup.colliders[0].direction = actor->heading;
             break;
         }
@@ -110,8 +110,8 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             u32 direction;
             direction = ((actor->heading + 0x60) >> 6) & 3;
             collider = &actor->colliderGroup.colliders[0];
-            collider->bounds = *(gUnk_0824EC64 + direction);
-            collider->offset = *(gUnk_0824EC44 + direction);
+            collider->bounds = *(ActorController_AttackSwingColliderBounds + direction);
+            collider->offset = *(ActorController_AttackSwingColliderOffsets + direction);
             if (actor->animationFrame == 0)
                 Sound_PlaySongChecked(0xBF);
             break;
@@ -119,11 +119,11 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
     }
 }
 
-extern const u32 gUnk_0824EC84[];
+extern const u32 ActorController_MovingAttackAnimations[];
 
-extern const struct ContactPosition gUnk_0824ECB4, gUnk_0824EC94[];
+extern const struct ContactPosition ActorController_MovingAttackColliderBounds, ActorController_MovingAttackColliderOffsets[];
 
-extern const struct ContactPosition gUnk_0824ECBC;
+extern const struct ContactPosition ActorController_MovingAttackBurstSpread;
 
 void Camera_RequestShake(u32);
 
@@ -136,7 +136,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EC84[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_MovingAttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xb9);
@@ -168,11 +168,11 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                 &actor->colliderGroup.colliders[0],
                 (u16)ActorController_TruncateFixed((s16)actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
-            collider->bounds = gUnk_0824ECB4;
+            collider->bounds = ActorController_MovingAttackColliderBounds;
             direction = ((actor->heading + 0x60) >> 6) & 3;
-            collider->offset = *(gUnk_0824EC94 + direction);
+            collider->offset = *(ActorController_MovingAttackColliderOffsets + direction);
             actor->colliderGroup.colliders[0].direction = actor->heading;
-            offset = gUnk_0824EC94 + direction;
+            offset = ActorController_MovingAttackColliderOffsets + direction;
             {
                 s16 *dest = out.components;
                 const struct ContactPosition *right = &actor->navigation.referencePosition;
@@ -180,7 +180,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                 dest[1] = right->y + offset->y;
                 dest[2] = right->z + offset->z;
             }
-            SceneParticleBurst_CreateWithPause(&out.position, 0, &gUnk_0824ECBC, 15, 1, 0);
+            SceneParticleBurst_CreateWithPause(&out.position, 0, &ActorController_MovingAttackBurstSpread, 15, 1, 0);
             if (actor->animationFrame == 0)
                 Sound_PlaySongChecked(0xba);
             break;
@@ -225,19 +225,19 @@ void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
     actor->flags &= ~0x20;
 }
 
-extern const u32 gUnk_0824ECC4[], gUnk_0824ECC8[];
+extern const u32 ActorController_HeavyAttackAnimation[], ActorController_HeavyAttackFollowAnimation[];
 
-extern const struct ContactPosition gUnk_0824ED0C[], gUnk_0824ECCC[];
+extern const struct ContactPosition ActorController_HeavyAttackColliderBounds[], ActorController_HeavyAttackColliderOffsets[];
 
-extern const u8 gUnk_0824ED4C[];
+extern const u8 ActorController_HeavyAttackColliderDirections[];
 
-extern const struct ContactPosition gUnk_0824EC04[];
+extern const struct ContactPosition ActorController_AttackWindupColliderOffsets[];
 
-extern const struct ContactPosition gUnk_0824EC24[];
+extern const struct ContactPosition ActorController_AttackWindupColliderBounds[];
 
-extern const struct ContactPosition gUnk_0824EC44[];
+extern const struct ContactPosition ActorController_AttackSwingColliderOffsets[];
 
-extern const struct ContactPosition gUnk_0824EC64[];
+extern const struct ContactPosition ActorController_AttackSwingColliderBounds[];
 
 void Armor_StartFastWhiteFade(struct SceneCombatActor *);
 
@@ -253,7 +253,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, gUnk_0824ECC4);
+            Armor_SetAnimationFromStart(actor, ActorController_HeavyAttackAnimation);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
@@ -267,7 +267,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
         case 1:
             if (actor->animationComplete) {
                 struct ContactCollider *collider;
-                Armor_SetAnimationFromStart(actor, gUnk_0824ECC8);
+                Armor_SetAnimationFromStart(actor, ActorController_HeavyAttackFollowAnimation);
                 actor->actionPhase++;
                 actor->actionReady = 1;
                 ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
@@ -302,15 +302,15 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
     if (actor->actionPhase) {
         u32 frame = actor->animationEvent;
         struct ContactCollider *collider = &actor->colliderGroup.colliders[0];
-        collider->bounds = *(gUnk_0824ED0C + frame);
-        collider->offset = *(gUnk_0824ECCC + frame);
-        actor->colliderGroup.colliders[0].direction = gUnk_0824ED4C[frame];
+        collider->bounds = *(ActorController_HeavyAttackColliderBounds + frame);
+        collider->offset = *(ActorController_HeavyAttackColliderOffsets + frame);
+        actor->colliderGroup.colliders[0].direction = ActorController_HeavyAttackColliderDirections[frame];
         if (frame == 3 && actor->animationFrame == 0)
             Sound_PlaySongChecked(0xbe);
     }
 }
 
-extern const u32 gUnk_0824ED54[];
+extern const u32 ActorController_FixedTransitionAnimation[];
 
 void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -318,7 +318,7 @@ void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *act
     u32 one;
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, gUnk_0824ED54);
+            Armor_SetAnimationFromStart(actor, ActorController_FixedTransitionAnimation);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
@@ -337,15 +337,15 @@ void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *act
     }
 }
 
-extern u32 gUnk_0824ED58[];
+extern u32 ActorController_FadeTransitionAnimations[];
 
-extern u32 gUnk_0824ED68[];
+extern u32 ActorController_FadeTransitionFollowAnimations[];
 
 void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824ED58[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_FadeTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
@@ -356,7 +356,7 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &gUnk_0824ED68[((actor->heading + 0x60) >> 6) & 3]);
+                                            &ActorController_FadeTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase++;
                 actor->actionCounter = 0;
                 Armor_StartFastWhiteFade(actor);
@@ -371,15 +371,15 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
     }
 }
 
-extern u32 gUnk_0824ED78[];
+extern u32 ActorController_SoundedTransitionAnimations[];
 
-extern u32 gUnk_0824ED88[];
+extern u32 ActorController_SoundedTransitionFollowAnimations[];
 
 void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824ED78[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_SoundedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
@@ -390,7 +390,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &gUnk_0824ED88[((actor->heading + 0x60) >> 6) & 3]);
+                                            &ActorController_SoundedTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
             }
@@ -398,13 +398,13 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
     }
 }
 
-extern u32 gUnk_0824ED98[];
+extern u32 ActorController_PaletteTransitionAnimations[];
 
 void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824ED98[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_PaletteTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
@@ -421,9 +421,9 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
     }
 }
 
-extern const u32 gUnk_0824EDA8[];
+extern const u32 ActorController_LayeredTransitionAnimations[];
 
-extern const u32 gUnk_0824EDB8[];
+extern const u32 ActorController_LayeredTransitionFollowAnimations[];
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
@@ -431,7 +431,7 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
     u32 one;
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EDA8[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &ActorController_LayeredTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xc1);
@@ -444,7 +444,7 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &gUnk_0824EDB8[((actor->heading + 0x60) >> 6) & 3]);
+                                            &ActorController_LayeredTransitionFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase = 0xff;
                 actor->actionReady = 1;
             }
@@ -452,13 +452,13 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
     }
 }
 
-extern const u32 gUnk_0824EDC8[];
+extern const u32 DirectionalActor_SequenceAnimations[];
 
 void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &gUnk_0824EDC8[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &DirectionalActor_SequenceAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Armor_StartPaletteTransition(actor);
