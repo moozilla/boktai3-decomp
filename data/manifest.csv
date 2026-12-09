@@ -21,7 +21,6 @@ callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0
 callbacks_08604A54,08604A54,08604A60,callback_array,data/code_callbacks/08604A54_homing_effect.csv,"Thumb callback table (3 entries) read by homing_effect"
 callbacks_08604A78,08604A78,08604AB4,callback_array,data/code_callbacks/08604A78_homing_effect.csv,"Thumb callback table (15 entries) read by homing_effect"
 callbacks_08604E44,08604E44,08604F08,callback_array,data/code_callbacks/08604E44_actor_graphics_and_basic_states.csv,"Thumb callback table (49 entries) read by actor_graphics_and_basic_states, SabataPosition_FindTrackedPointInBounds, SceneActors_TryApplyRequestedState, duel, pooled_actor_controller"
-callbacks_08605F9C,08605F9C,08606004,callback_array,data/code_callbacks/08605F9C_centipede_init_state_handlers.csv,"Thumb callback table (26 entries) read by Centipede_InitStateHandlers, vorn_main"
 callbacks_08606010,08606010,08606038,callback_array,data/code_callbacks/08606010_vorn_main.csv,"Thumb callback table (10 entries) read by vorn_main"
 callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164_golem_2.csv,"Thumb callback table (21 entries) read by golem_2, golem_main_2, mummy_entry"
 callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"

@@ -39,8 +39,6 @@ addr,name,size,kind,confidence,source,notes
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605B78,gSparkExplosionStateHandlers,C,table,low,SparkExplosion_UpdatePool,Spark explosion emitter callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
-08605F9C,gVornActionHandlers,64,table,low,Vorn_InitAttackActionTable,Vorn action callback table
-08606000,gVornBehaviorHandlers,4,table,low,Vorn_InitReactionActionTable,Vorn behavior callback table
 08606010,gVornReactionHandlers,28,table,low,Vorn_InitActionTable,Vorn reaction callback table (callbacks29C)
 08606038,gVornScriptCommands,20,table,low,Vorn_Init,Vorn actor extra script command handlers (command table data pointer)
 08606078,gSceneActorReactionCategory7TileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for category 7 actors
