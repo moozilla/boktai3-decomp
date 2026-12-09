@@ -34,6 +34,7 @@ Usage:
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+import functools
 import io
 import json
 import os
@@ -216,12 +217,16 @@ def stub_options():
     return {'wasm': str(STUB_WASM), 'functions': str(functions), 'trace': str(STUB_TRACE), 'blocks': None}
 
 
-def address_of(function):
+@functools.lru_cache(maxsize=1)
+def original_addresses():
     entries = json.loads(STUB_TRACE.read_text())['entries']
-    for entry in entries:
-        if entry['symbol'] == function and entry['original']:
-            return entry['rom']
-    raise KeyError(f'{function} has no hooked original body in the stub build')
+    return {entry['symbol']: entry['rom'] for entry in entries if entry['original']}
+
+
+def address_of(function):
+    if function not in original_addresses():
+        raise KeyError(f'{function} has no hooked original body in the stub build')
+    return original_addresses()[function]
 
 
 def replay(recipe_id, stub=None, timeout=None):
@@ -273,15 +278,18 @@ def stub_digest():
 
 def returns_value(function):
     """Whether the stub build's wrapper for this function returns a value (mode 2 applies)."""
-    pattern = re.compile(r'^define hidden (?:zeroext |signext )?(\S+) @' + re.escape(function) + r'\(', re.M)
-    for ll in (STUB_GAME / 'abi').rglob('*.ll'):
-        text = ll.read_text(errors='replace')
-        if f'@{function}(' not in text:
-            continue
-        match = pattern.search(text)
-        if match:
-            return match[1] != 'void'
-    return True
+    global _returns
+    with _recipes_lock:
+        if _returns is None:
+            pattern = re.compile(r'^define hidden (?:zeroext |signext )?(\S+) @([-\w.$]+)\(', re.M)
+            _returns = {}
+            for ll in (STUB_GAME / 'abi').rglob('*.ll'):
+                for kind, name in pattern.findall(ll.read_text(errors='replace')):
+                    _returns.setdefault(name, kind)
+    return _returns.get(function, 'i32') != 'void'
+
+
+_returns = None
 
 
 def test_pair(recipe_id, function):
@@ -331,6 +339,41 @@ def row_of(result, call, source):
             'hits': result.get('hits', ''), 'reviewer': call, 'source': source}
 
 
+def summary(rows):
+    """Markdown: counts by reviewer call and verdict, and every disagreement both ways."""
+    from collections import Counter
+    rows = list(rows.values())
+    lines = ['## Counts', '',
+             'Reviewer call: `withheld` (in a reviewer\'s `notShown`), `credited` (a sole function of a recipe a '
+             'reviewer judged and did not withhold), blank (a sole function of a recipe no reviewer judged).', '',
+             '| Reviewer call | Pairs | shown | stall | not-shown | not-entered | error |', '|---|---:|---:|---:|---:|---:|---:|']
+    for call in ('withheld', 'credited', ''):
+        mine = [r for r in rows if r['reviewer'] == call]
+        count = Counter(r['verdict'] for r in mine)
+        lines.append(f'| {call or "(not judged)"} | {len(mine)} | ' +
+                     ' | '.join(str(count[v]) for v in ('shown', 'stall', 'not-shown', 'not-entered', 'error')) + ' |')
+
+    def table(title, selected, note):
+        out = ['', f'## {title} ({len(selected)})', '', note, '']
+        if selected:
+            out += ['| Recipe | Function | Verdict | What changed |', '|---|---|---|---|']
+            out += [f'| `{r["recipe"]}` | `{r["function"]}` | {r["verdict"]} | {r["changed"].replace("|", "/")} |'
+                    for r in sorted(selected, key=lambda r: (r['recipe'], r['function']))]
+        return out
+    lines += table('Withheld by a reviewer, shown by a stub',
+                   [r for r in rows if r['reviewer'] == 'withheld' and r['verdict'] == 'shown'],
+                   'A stub of the function changed a compared sample: the reading missed an effect.')
+    lines += table('Withheld by a reviewer, shown by stall',
+                   [r for r in rows if r['reviewer'] == 'withheld' and r['verdict'] == 'stall'],
+                   'The stubbed run stopped completing with no earlier sample change: the function matters for '
+                   'progress, its own effect is not sampled.')
+    lines += table('Credited by a reviewer, not shown by any stub',
+                   [r for r in rows if r['reviewer'] == 'credited' and r['verdict'] in ('not-shown', 'not-entered')],
+                   'No stub variant changed any compared sample: the reading credited an effect the samples do not show.')
+    lines += table('Errors', [r for r in rows if r['verdict'] == 'error'], 'The pair could not be measured.')
+    return '\n'.join(lines) + '\n'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -343,8 +386,13 @@ def main():
     many.add_argument('--only', metavar='REGEX', help='recipes matching this')
     many.add_argument('--withheld-only', action='store_true')
     sub.add_parser('pairs')
+    report = sub.add_parser('summary', help='write the disagreement report from results.tsv')
+    report.add_argument('--out', type=Path, default=ROOT / 'notes/stubtest_2026-12-09.md')
     args = parser.parse_args()
     os.chdir(ROOT)
+    if args.command == 'summary':
+        args.out.write_text(summary(load_results()))
+        return 0
     if args.command == 'pair':
         print(json.dumps(test_pair(args.recipe, args.function), indent=1))
         return 0
