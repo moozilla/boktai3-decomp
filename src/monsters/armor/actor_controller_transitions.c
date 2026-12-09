@@ -253,13 +253,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
             Armor_SetAnimationFromStart(actor, gUnk_0824ECC4);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectPairedColliders(actor);
-            {
-                struct ActorControllerMotion *motion = &actor->colliderGroup.motion;
-                u32 one = 1;
-                motion->flags |= one;
-            }
-            actor->flags &= ~0x20;
+            ActorController_SelectPairedAttackColliders(actor);
             break;
         case 1:
             if (actor->animationComplete) {
@@ -267,7 +261,8 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                 Armor_SetAnimationFromStart(actor, gUnk_0824ECC8);
                 actor->actionPhase++;
                 actor->actionReady = 1;
-                ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
+                collider = &actor->colliderGroup.colliders[2];
+                collider->flags |= CONTACT_COLLIDER_DISABLED;
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0], 4);
@@ -311,18 +306,12 @@ extern const u32 gUnk_0824ED54[];
 
 void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *render;
-    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, gUnk_0824ED54);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectPairedColliders(actor);
-            render = &actor->colliderGroup.motion;
-            one = 1;
-            render->flags |= one;
-            actor->flags &= ~0x20;
+            ActorController_SelectPairedAttackColliders(actor);
             break;
         case 1:
             if (actor->animationComplete) {
@@ -421,19 +410,13 @@ extern const u32 gUnk_0824EDB8[];
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *render;
-    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EDA8[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xc1);
-            ActorController_SelectPairedColliders(actor);
-            render = &actor->colliderGroup.motion;
-            one = 1;
-            render->flags |= one;
-            actor->flags &= ~0x20;
+            ActorController_SelectPairedAttackColliders(actor);
             break;
         case 1:
             if (actor->animationComplete) {

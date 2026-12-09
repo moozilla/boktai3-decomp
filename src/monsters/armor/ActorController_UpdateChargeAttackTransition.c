@@ -22,18 +22,12 @@ s32 Math_Atan2(s32, s32);
 
 void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *motion;
-    u32 mask;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, &gUnk_0824EE80[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectPairedColliders(actor);
-            motion = &actor->colliderGroup.motion;
-            mask = 1;
-            motion->flags |= mask;
-            actor->flags &= ~0x20;
+            ActorController_SelectPairedAttackColliders(actor);
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:

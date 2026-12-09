@@ -47,6 +47,14 @@ static inline void ActorController_SelectPairedColliders(struct SceneCombatActor
     collider->flags |= CONTACT_COLLIDER_DISABLED;
 }
 
+/* The paired colliders for an attack: the group's motion bit 0 is set and strafe mode ends. */
+static inline void ActorController_SelectPairedAttackColliders(struct SceneCombatActor *actor)
+{
+    ActorController_SelectPairedColliders(actor);
+    ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
+    actor->flags &= ~0x20;
+}
+
 static inline s32 ActorController_TruncateMotion(s32 value)
 {
     if (value >= 0)
