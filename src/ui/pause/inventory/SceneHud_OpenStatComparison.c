@@ -17,13 +17,10 @@ void MenuDisplay_UpdateActionPrompt(void *, int);
 void SceneHud_OpenStatComparison(struct SceneHudState *p, s32 reset)
 {
     s16 differences[3];
-    s16 *end;
-    s32 zero = 0;
     s32 i;
-    end = &differences[2];
-    do {
-        *end-- = zero;
-    } while ((s32)end >= (s32)differences);
+
+    for (i = 0; i < 3; i++)
+        differences[i] = 0;
     PauseInventory_RefreshConsumableIcons(p);
     Hud_SetInteractionCallback(p, SceneHud_UpdateStatComparison, 1);
     Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
