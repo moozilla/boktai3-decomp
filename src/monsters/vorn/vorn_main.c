@@ -196,8 +196,7 @@ void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
             }
             {
                 u32 m = 2;
-                m |= context->flags6D4;
-                context->flags6D4 = m;
+                context->flags6D4 = (*(&m)) | context->flags6D4;
             }
             return;
         }

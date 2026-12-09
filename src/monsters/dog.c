@@ -361,23 +361,32 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
     return 0;
 }
 
-static inline void ProfileEntry_Set(struct SceneActorProfileEntry *entries, s32 i, u32 value, u32 flags)
-{
-    entries[i].value = value;
-    entries[i].flags = flags;
-}
-
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor)
 {
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
 
-    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x280))
-        ProfileEntry_Set(entry, 1, 4, 0);
-    else
-        ProfileEntry_Set(entry, 1, 3, 0);
-    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x200))
-        actor->base.field2C2 = 0x20;
+    {
+        u16 v = SceneActorChase_QueryMotionFlagComponent(actor, 0x280);
+
+        if (v) {
+            u8 *q;
+            u32 z;
+            u32 four = 4;
+            z = 0;
+            q = &entry[1].value;
+            entry[1].value = four;
+            q[1] = z;
+        } else {
+            entry[1].value = 3;
+            entry[1].flags = v;
+        }
+    }
+
+    {
+        if (SceneActorChase_QueryMotionFlagComponent(actor, 0x200))
+            actor->base.field2C2 = 0x20;
+    }
 }
 
 void Dog_OnBodyCollision(struct ContactCollider *collider, s32 a, s32 b);

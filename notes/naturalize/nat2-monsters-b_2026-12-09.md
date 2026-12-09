@@ -2,7 +2,7 @@
 
 ## Hand-off
 
-Branch `claude/wk-nat2-monsters-b`. Queue done: 34 functions; fixed 12, excused 5, residue 17
+Branch `claude/wk-nat2-monsters-b`. Queue done: 34 functions; fixed 7, excused 5, residue 22 (five fixes reverted as dodges per the reviewer, natreview-a)
 (`notes/review/residue/nat2-monsters-b.tsv`). Nothing new added; literal-local/literal-param did not rise in any
 touched file (several const-local and literal-local counts fell).
 
@@ -22,20 +22,20 @@ Residue classes (attacked as classes, see the rows):
 Next step: rule on existing mask helpers (would likely turn about 7 rows into fixes), then a tool pass on the
 constant-equivalence priority (scope probe for which natural source gives the table pointer no REG_EQUIV).
 
-Tally: fixed 12 / excused 5 / residue 17
+Tally: fixed 7 / excused 5 / residue 22
 
 | function | kind | outcome | note |
 |---|---|---|---|
-| ActorTrail_RestoreSavedState | const-local | fixed | reuse the health local |
-| SceneActor_ConfigureSecondaryProfileEntry | const-local | fixed | ProfileEntry_Set helper for the value/flags pair |
-| Ghost_BeginContactReaction | const-local | fixed | Ghost_SlowPlayer helper |
+| ActorTrail_RestoreSavedState | const-local | residue | reviewer dodge, reverted |
+| SceneActor_ConfigureSecondaryProfileEntry | const-local | residue | reviewer dodge, reverted |
+| Ghost_BeginContactReaction | const-local | residue | reviewer dodge, reverted |
 | SceneActorControl_ResetTargetFlags | const-local | fixed | tracking pointer and ~8 mask |
 | RouteActor_ReflectAtRaisedTerrain | const-local | fixed | negated x/z locals |
 | SceneActor_BeginReactionAnimation | const-local | fixed | OctopusDrawable mode byte |
 | Octopus_ReleaseCapturedTarget | const-local | fixed | SceneActorDamage_Flash |
-| SceneActorTarget_ResolvePendingObjectSkeleton | addr-deref | fixed | mask |= flags; flags = mask |
+| SceneActorTarget_ResolvePendingObjectSkeleton | addr-deref | residue | reviewer dodge, reverted |= flags; flags = mask |
 | Vorn_QueueDelayedResponse | const-local | fixed | direct calls and compare |
-| Vorn_UpdateDescriptorPursuit | addr-deref | fixed | m |= flags6D4 |
+| Vorn_UpdateDescriptorPursuit | addr-deref | residue | reviewer dodge, reverted |= flags6D4 |
 | SceneActor_TrySoloAction | const-local | fixed | if (timer) timer-- |
 | Vorn_UpdateContactResponse | const-local | fixed | flag test and NULL slot clear |
 | Centipede_Init | const-local | excused | ROM: one zero stack word (sp+0x10) is the source of both CpuSet clears |

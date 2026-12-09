@@ -104,13 +104,6 @@ void Ghost_NoOp(void)
 
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
-static inline void Ghost_SlowPlayer(struct Player *player, struct Ghost *context, u8 ticks)
-{
-    player->movementSpeedReduction += ticks;
-    Ghost_SetFlags(context, 0x80);
-    context->revealTicks = ticks;
-}
-
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
@@ -126,7 +119,14 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
             SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x180);
             /* The linked flag is read here, but the result goes unused. */
             linked = Ghost_TestFlags(context, 0x80);
-            Ghost_SlowPlayer(gPlayers[0], context, 3);
+            {
+                struct Player *player = gPlayers[0];
+                u32 three;
+                three = 3;
+                player->movementSpeedReduction += 3;
+                Ghost_SetFlags(context, 0x80);
+                context->revealTicks = three;
+            }
             Sound_PlaySong(0x3CB);
         }
     }
