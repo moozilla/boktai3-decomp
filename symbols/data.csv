@@ -303,8 +303,6 @@ addr,name,size,kind,confidence,source,notes
 0824F5C0,gNidhoggrBehaviorCallbacks,,table,high,large_scene_animation_controller.c,Thumb callbacks indexed by the Nidhoggr behavior mode (offset 0x7249)
 0824F6D8,gDeckCannonColliderBounds,8,table,high,DeckCannon_InitCannon.c,"Collider bounds {96,96,96} of a deck cannon"
 0824F6E0,gDeckCannonColliderOffset,8,table,high,DeckCannon_InitCannon.c,"Collider offset {0,128,0} of a deck cannon"
-0824F6E8,gDeckCannonProjectileColliderOffset,8,table,high,DeckCannon_InitProjectile.c,Zero collider offset of a deck cannon projectile
-0824F6F0,gDeckCannonProjectileColliderBounds,8,table,high,DeckCannon_InitProjectile.c,"Collider bounds {16,16,16} of a deck cannon projectile"
 0824F72C,gHresvelgrBurstSequences,8,table,high,Hresvelgr_UpdateRecoilBurstPhase.c,"Sequence pair {0x11,0x12} copied by the burst phases"
 0824F734,gHresvelgrAdjacentBurstSequences,8,table,high,Hresvelgr_UpdateAdjacentBurstPhase.c,"Sequence pair {0x12,0x11} copied by the adjacent burst phases"
 0824FCA4,gTextSequenceCallbacks,,table,high,text_sequence.c,Initializer of struct TextSequenceCallbacks (five callbacks)
