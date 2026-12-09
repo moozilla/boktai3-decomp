@@ -187,3 +187,4 @@ start,end,unit
 0824F10C,0824F124,src/monsters/armor/Armor_InitCombatColliders.c
 0824F18C,0824F1A4,src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c
 0824F1A4,0824F1DC,src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c
+0824F1DC,0824F214,src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c
