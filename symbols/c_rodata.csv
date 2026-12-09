@@ -239,3 +239,4 @@ start,end,unit
 08605A58,08605A78,src/effects/sprites/staged_effect.c
 08605ABC,08605AF8,src/objects/pile_driver/control_and_lifecycle.c
 08605AF8,08605B18,src/objects/pile_driver/PileDriverSubject_SetState.c
+08605B18,08605B34,src/scene/actor/attachment/ActorAttachment_UpdateFollowingOffset.c
