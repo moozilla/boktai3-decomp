@@ -1306,7 +1306,7 @@ void Nidhoggr_InitParts(void *arg0)
     struct ContactCollider *collider;
     u32 damage;
     u32 partAttributes = 0x120;
-    void *zeroVector;
+    void *noOffset;
     u32 extent;
     u32 bodyOffset;
     u32 attackOffset;
@@ -1318,16 +1318,16 @@ void Nidhoggr_InitParts(void *arg0)
     t->animHdr = *src;
     ResourceHeader_Relocate(&t->animHdr, src);
     i = 0;
-    zeroVector = gUnk_0824F4AC;
+    noOffset = gUnk_0824F4AC;
     extent = 16;
     for (row = t->rows, target = t->partExtra; i <= 25; row++, target++, i++) {
-        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, zeroVector);
+        AnimSprite_InitLinked(row, &t->animHdr, 0, 1, 2, 2, 60, noOffset);
         SceneAnimation_SetSlotState(t, i, gUnk_0824F490[i]);
         t->rowBlink[i] = 0;
-        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, zeroVector,
-                      zeroVector);
+        Collider_Init(&t->attackColliders[i], t->actorId, 0x2005, 0, extent, noOffset,
+                      noOffset);
         collider = &t->colliders[i];
-        Collider_Init(collider, t->actorId, 0x4005, 0, extent, zeroVector, zeroVector);
+        Collider_Init(collider, t->actorId, 0x4005, 0, extent, noOffset, noOffset);
         Collider_Refresh(collider);
         TargetRegistry_RegisterSceneActor(target, collider, Nidhoggr_ApplyPartDamage);
         Nidhoggr_AddTargetFlags(&target->flags, 1);
