@@ -335,3 +335,4 @@ start,end,unit
 0824EE80,0824EEC0,src/monsters/armor/ActorController_UpdateChargeAttackTransition.c
 0824EEC0,0824EED0,src/monsters/armor/ActorController_FinishDelayedTransition.c
 0824EED0,0824EEF0,src/monsters/armor/actor_controller_motion.c
+0824EEF0,0824EF00,src/monsters/armor/ActorController_CompleteMotionTransition.c
