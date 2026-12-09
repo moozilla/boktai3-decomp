@@ -145,6 +145,15 @@ static inline void VanargandPairAttack_SetFlags(struct VanargandPairAttack *owne
     owner->flags |= flags;
 }
 
+/* Bob of the positioned effect: sine of (frequency * tick), shifted left by amplitudeShift
+   (PositionedEffect_UpdateOscillatingCoordinates). */
+static inline void Vanargand_SetOscillation(struct VanargandPairAttack *p, u16 frequency,
+                                            u16 amplitudeShift)
+{
+    p->attackParameter5B8 = frequency;
+    p->attackParameter5BA = amplitudeShift;
+}
+
 static inline void VanargandPairAttack_EnterPhase(struct VanargandPairAttack *owner, u32 phase)
 {
     owner->phase = phase;
