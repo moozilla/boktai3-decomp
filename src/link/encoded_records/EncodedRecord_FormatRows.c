@@ -1,6 +1,6 @@
 #include "global.h"
-extern const u8 gUnk_08605934[];
-extern const u8 gUnk_08605940[];
+extern const u8 gEncodedRecordWeightOpenTag[12];
+extern const u8 gEncodedRecordWeightCloseTag[12];
 
 void EncodedRecord_FormatRows(u8 *dst, const u8 *src, const u8 *map, u32 count)
 {
@@ -17,13 +17,13 @@ void EncodedRecord_FormatRows(u8 *dst, const u8 *src, const u8 *map, u32 count)
 
             if (code > 0x59) {
                 for (j = 0; j < 8; j++)
-                    *out++ = gUnk_08605934[j];
+                    *out++ = gEncodedRecordWeightOpenTag[j];
             }
             *out++ = map[code];
             *out++ = map[code + 1];
             if (code > 0x59) {
                 for (j = 0; j < 9; j++)
-                    *out++ = gUnk_08605940[j];
+                    *out++ = gEncodedRecordWeightCloseTag[j];
             }
         }
         *out++ = 0;

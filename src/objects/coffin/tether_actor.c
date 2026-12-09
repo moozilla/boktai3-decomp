@@ -1436,7 +1436,7 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-extern const u16 gUnk_086059F0[];
+extern const u16 gTetherActorKindLimits[];
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
 {
@@ -1459,7 +1459,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     if (value)
         value = Script_GetValue();
     actor->kindValue = value;
-    actor->kindLimit = gUnk_086059F0[actor->kind];
+    actor->kindLimit = gTetherActorKindLimits[actor->kind];
     if (Script_SeekToKeyword('a'))
         TetherActor_SetState(actor, Script_GetValue());
     else
@@ -1473,7 +1473,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     }
 }
 
-extern const u8 gUnk_08605A04[];
+extern const u8 gTetherActorKindSeconds[];
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
@@ -1492,7 +1492,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         actor->interactionScriptId = Script_GetValue();
     else
         actor->interactionScriptId = 0;
-    actor->currentValue = actor->maximumValue = gUnk_08605A04[actor->kind] * 120;
+    actor->currentValue = actor->maximumValue = gTetherActorKindSeconds[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
         if (actor->state == 3 || actor->state == 4)
@@ -1502,7 +1502,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         if (actor->state == 3 || actor->state == 4)
             TetherActor_SelectInteractionState(actor);
     }
-    actor->secondaryValue = actor->secondaryMaximum = gUnk_08605A04[actor->kind] * 60;
+    actor->secondaryValue = actor->secondaryMaximum = gTetherActorKindSeconds[actor->kind] * 60;
     actor->recoveryDuration = 300;
     actor->recoveryTimer = 0;
 }
@@ -2755,7 +2755,7 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     }
 }
 
-extern void (*const gUnk_08605A10[])(struct TetherActor *);
+extern void (*const gTetherActorStateHandlers[])(struct TetherActor *);
 
 s32 TetherActor_Tick(struct TetherActor *actor)
 {
@@ -2782,7 +2782,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     actor->shakeZ = 0;
     actor->moving = 0;
     state = TetherActor_SelectNextState(actor);
-    Callback_InvokeActor(actor, gUnk_08605A10[state]);
+    Callback_InvokeActor(actor, gTetherActorStateHandlers[state]);
     TetherActor_AdjustSlopeMovement(actor);
     TetherActor_UpdateWorldPosition(actor);
     TetherActor_UpdateChargeAndCooldown(actor);

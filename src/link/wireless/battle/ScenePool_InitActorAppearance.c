@@ -3,7 +3,7 @@
 struct Style {
     u16 args[6];
 };
-extern const struct Style gUnk_0860582C[];
+extern const struct Style gScenePoolActorStyles[];
 void SceneActorStyle_Initialize(void *, int, int, int, int, int, int, u32, u32);
 void ActorAction_InitializeMode(void *, void *, int);
 void ScriptRecord_FindAttributeModifier(void *, int);
@@ -13,7 +13,7 @@ void CharacterModel_LoadSecondaryPalette(void *, int);
 void ScenePool_InitActorAppearance(struct ScenePoolActor *actor, struct ScenePoolEntry *entry,
                                    u32 a, u32 b)
 {
-    const struct Style *style = &gUnk_0860582C[entry->kind];
+    const struct Style *style = &gScenePoolActorStyles[entry->kind];
     SceneActorStyle_Initialize(&actor->bodyAnimation, style->args[0], style->args[1],
                                style->args[2], style->args[3], style->args[4], style->args[5], a,
                                b);

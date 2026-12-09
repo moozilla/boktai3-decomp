@@ -8,7 +8,7 @@ The explicit form changed the ROM bytes. The guarded form passed the unit ROM ch
 +++ b/src/effects/sprites/projected_display.c
 @@ -25,4 +25,7 @@
          entry->position = display->screen;
-     entry->position.z += gUnk_0860594C[index];
+     entry->position.z += gProjectedDisplayDepthOffsets[index];
 +#ifdef UBFIX
 +    return display; // preserve the inherited GBA return value
 +#endif

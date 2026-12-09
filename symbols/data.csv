@@ -65,3 +65,38 @@ addr,name,size,kind,confidence,source,notes
 086057A0,gWirelessTradeMenuStateHandlers,3C,table,low,WirelessTradeMenu_Update,Wireless trade menu callbacks indexed by state
 086057DC,gWirelessGameItemStateHandlers,20,table,low,WirelessGameItems_Update,Wireless game item callbacks indexed by item state
 086057FC,gWirelessGameDisplayStateHandlers,18,table,low,WirelessGameDisplay_Update,Wireless game display callbacks indexed by state
+08605814,gWirelessResultPanelStateHandlers,18,table,low,WirelessResultPanel_Update,Wireless result panel callbacks indexed by state
+0860582C,gScenePoolActorStyles,30,table,low,ScenePool_InitActorAppearance,Wireless battle pool actor styles indexed by entry kind
+0860585C,gScenePoolStateHandlers,30,table,low,ScenePool_UpdateOccupiedActor,Wireless battle pool item callbacks indexed by item state
+0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
+086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
+086058B4,gScenePoolSpeedBoundsBurst,14,table,low,ScenePool_StateEmitBursts,Speed pulse bounds for the burst-emitting state
+086058C8,gModifierMenuEmptyDescription,8,table,low,ModifierMenu_UpdateDescription,Empty description script (a space then end)
+086058D0,gModifierMenuSourceCounts,18,table,low,ModifierMenu_ClampSourceId,Number of source ids per modifier category
+086058E8,gModifierMenuCategoryCounts,4,table,low,ModifierMenu_HandleSelectionInput,Number of selectable categories per modifier menu mode
+086058EC,gModifierMenuStateHandlers,10,table,low,ModifierMenu_UpdateTask,Modifier menu callbacks indexed by state
+086058FC,gContactActorPoolStateHandlers,24,table,low,ContactActorPool_Update,Contact actor callbacks indexed by slot state
+08605920,gCountBatsStateHandlers,14,table,low,CountBats_Update,Count bat swarm callbacks indexed by slot state
+08605934,gEncodedRecordWeightOpenTag,C,table,high,EncodedRecord_FormatRows,"The string ""<WEIGHT>"" written before wide glyphs"
+08605940,gEncodedRecordWeightCloseTag,C,table,high,EncodedRecord_FormatRows,"The string ""</WEIGHT>"" written after wide glyphs"
+0860594C,gProjectedDisplayDepthOffsets,14,table,low,ProjectedDisplay_PositionEntry,Z offset added per projected display entry index
+08605960,gProjectedDisplayFrames,14,table,low,ProjectedDisplay_InitializeEntries,Keyframe per projected display entry index
+08605974,gNidhoggrDuelMinionAppearFrames,8,table,low,NidhoggrDuelMinion_UpdateAppearing,Appearing sequence frame per minion variant parity
+0860597C,gNidhoggrDuelMinionTiles,28,table,low,NidhoggrDuelMinion_Update,Tile number per minion sequence index
+086059A4,gNidhoggrDuelMinionStateHandlers,10,table,low,NidhoggrDuelMinion_Update,Minion callbacks indexed by state
+086059B4,gNidhoggrDuelOrbStateHandlers,C,table,low,NidhoggrDuelOrb_Update,Orb callbacks indexed by state
+086059C0,gDamageNumberCenterOffsets,14,table,low,DamageNumberDisplay_RenderDigits,X centering offset per damage number digit count
+086059D4,gDamageNumberPhaseHandlers,8,table,low,DamageNumberDisplay_Update,Damage number group callbacks indexed by phase
+086059DC,gBackgroundFlashStateHandlers,14,table,low,BackgroundFlash_Update,Background flash callbacks indexed by state
+086059F0,gTetherActorKindLimits,14,table,low,TetherActor_InitKindFromScript,Limit per tether actor kind
+08605A04,gTetherActorKindSeconds,C,table,low,TetherActor_InitInteractionFromScript,Duration in seconds per tether actor kind (times 120 and 60)
+08605A10,gTetherActorStateHandlers,48,table,low,TetherActor_Tick,Tether actor callbacks indexed by state
+08605A58,gStagedEffectStateHandlers,20,table,low,StagedEffect_Tick,Staged effect callbacks indexed by state
+08605A78,gAreaEffectRadiiA,8,table,low,AreaEffect_SetBounds,First radius per area effect kind (x or z by orientation)
+08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
+08605A88,gPileDriverBackgroundResources,C,table,low,PileDriver_InitBackground,Background resource id per pile driver panel
+08605A94,gPileDriverRigStateHandlers,28,table,low,PileDriver_TickRig,Pile driver rig callbacks indexed by state
+08605ABC,gPileDriverEffectStateHandlers,3C,table,low,PileDriver_TickLifecycle,Pile driver callbacks indexed by effectState
+08605AF8,gPileDriverSubjectStateHandlers,20,table,low,PileDriverSubject_SetState,Pile driver subject update callbacks indexed by state
+08605B18,gActorAttachmentFollowHandlers,1C,table,low,ActorAttachment_UpdateFollowingOffset,Attachment follow callbacks indexed by resource kind
+08605B34,gActorAttachmentModeHandlers,C,table,low,ActorAttachment_TickManager,Attachment callbacks indexed by the slot mode flags

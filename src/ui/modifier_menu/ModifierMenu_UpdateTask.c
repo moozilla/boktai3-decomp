@@ -1,6 +1,6 @@
 #include "scene/actor/modifier_list.h"
 #include "scene/areas/area_effect_link.h"
-extern void (*const gUnk_086058EC[])(struct ModifierMenu *);
+extern void (*const gModifierMenuStateHandlers[])(struct ModifierMenu *);
 void ModifierMenu_CloseScript(struct ModifierMenu *);
 void ModifierMenu_ClearDisplay(struct ModifierMenu *);
 void ModifierMenu_UpdatePreviewAppearance(struct ModifierMenu *);
@@ -38,7 +38,7 @@ s32 ModifierMenu_UpdateTask(struct ModifierMenu *menu)
         }
         ModifierMenu_UpdatePreviewAppearance(menu);
     } else {
-        Callback_InvokeActor(menu, gUnk_086058EC[menu->state]);
+        Callback_InvokeActor(menu, gModifierMenuStateHandlers[menu->state]);
         if (menu->dirtyFlags) {
             if (menu->dirtyFlags & 1)
                 ModifierMenu_StopListTextPlayback(menu);
