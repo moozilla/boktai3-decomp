@@ -28,7 +28,7 @@ void ScenePool_StatePlayRemovalEffects(struct ScenePoolManager *, struct ScenePo
                                        struct ScenePoolEntry *, u32);
 void ScenePool_StateDepartForward(struct ScenePoolManager *, struct ScenePoolActor *,
                                   struct ScenePoolEntry *, u32);
-static const ScenePoolStateFunc sScenePoolStateHandlers[] = {ScenePool_StateCruise,
+static ScenePoolStateFunc sScenePoolStateHandlers[] = {ScenePool_StateCruise,
                                                              ScenePool_StateTrackAdaptive,
                                                              ScenePool_StateTrackFast,
                                                              ScenePool_StateScheduleMotion,

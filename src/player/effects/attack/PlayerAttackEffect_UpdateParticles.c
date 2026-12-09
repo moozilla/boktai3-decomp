@@ -10,7 +10,7 @@ void PlayerAttackEffect_EmitPaletteFiveTrail(u8 *);
 void PlayerAttackEffect_EmitPaletteTwoTrail(u8 *);
 void PlayerAttackEffect_EmitPaletteThreeTrail(u8 *);
 void PlayerAttackEffect_EmitPaletteFourTrail(u8 *);
-static void (*const sPlayerAttackParticleHandlers[])(u8 *) = {
+static void (*sPlayerAttackParticleHandlers[])(u8 *) = {
     PlayerAttackEffect_EmitPaletteBaseTrail,  PlayerAttackEffect_EmitPaletteZeroTrail,
     PlayerAttackEffect_EmitPaletteFiveTrail,  PlayerAttackEffect_EmitPaletteTwoTrail,
     PlayerAttackEffect_EmitPaletteThreeTrail, PlayerAttackEffect_EmitPaletteFourTrail,

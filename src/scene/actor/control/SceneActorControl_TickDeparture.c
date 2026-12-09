@@ -1,6 +1,6 @@
 #include "scene/actor/scene_actor_control.h"
 s32 Mod(s32, s32);
-static const u8 sSceneActorControlDepartureBlinkPeriods[] = {8, 4, 2, 1};
+static u8 sSceneActorControlDepartureBlinkPeriods[] = {8, 4, 2, 1};
 void Sprite_LinkToList(void *, u32);
 void Sprite_UnlinkFromList(void *, u32);
 void SceneActorControl_TickDeparture(struct SceneActorControlManager *p,

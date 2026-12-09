@@ -4,7 +4,7 @@ void ModifierMenu_HandleOverviewInput(struct ModifierMenu *);
 void ModifierMenu_HandleSelectionInput(struct ModifierMenu *);
 void ModifierMenu_HandleChangedInput(struct ModifierMenu *);
 void ModifierMenu_IgnoreUpdate(struct ModifierMenu *);
-static void (*const sModifierMenuStateHandlers[])(struct ModifierMenu *) = {
+static void (*sModifierMenuStateHandlers[])(struct ModifierMenu *) = {
     ModifierMenu_HandleOverviewInput,
     ModifierMenu_HandleSelectionInput,
     ModifierMenu_HandleChangedInput,

@@ -1,5 +1,5 @@
 #include "effects/sprites/projected_display.h"
-static const s32 sProjectedDisplayDepthOffsets[] = {20, 0, 40, 40, 40};
+static s32 sProjectedDisplayDepthOffsets[] = {20, 0, 40, 40, 40};
 
 static inline void ProjectedDisplay_Project(struct ContactPosition *out,
                                             const struct ContactPosition *position)

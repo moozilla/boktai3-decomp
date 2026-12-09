@@ -162,7 +162,7 @@ void SceneHud_IncreaseStatBonus(struct SceneHudState *, s32, s32);
 void SceneHud_ApplyTimedSceneMode(struct SceneHudState *, s32, s32);
 void Inventory_BeginItemEffect(struct SceneHudState *, u32, u32);
 void Inventory_RestoreLifePercent(struct SceneHudState *, s32);
-static void *const sPauseMenuItemActionHandlers[] = {
+static void *sPauseMenuItemActionHandlers[] = {
     NULL,
     Inventory_RestoreLifePercentTimed,
     SceneHud_ApplyStatBPercent,

@@ -1,5 +1,5 @@
 #include "global.h"
-static const u8 sLinkSessionBaseStats[] = {0x32, 0x1E, 0xA, 0x28};
+static u8 sLinkSessionBaseStats[] = {0x32, 0x1E, 0xA, 0x28};
 extern const u8 gLinkSessionBoostedStats[];
 void LinkSession_GetSlotValues(s32 selected, s32 *a, s32 *b, s32 *c, s32 *d)
 {

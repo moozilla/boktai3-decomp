@@ -1,6 +1,6 @@
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_control_helpers.h"
-static const u32 sSceneActorControlTravelProfiles[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
+static u32 sSceneActorControlTravelProfiles[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
 
 u32 SceneActorControl_GetTravelProfile(struct ChaseActor *actor)
 {

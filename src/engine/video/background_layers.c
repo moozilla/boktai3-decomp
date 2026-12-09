@@ -70,7 +70,7 @@ void Bg_Initialize(u32 mode)
     }
 }
 
-static const u32 sBgBlankTile[] = {0, 0, 0, 0, 0, 0, 0, 0};
+static u32 sBgBlankTile[] = {0, 0, 0, 0, 0, 0, 0, 0};
 
 void Bg_ClearTilemap(u32);
 

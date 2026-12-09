@@ -11,7 +11,7 @@ struct Message {
     u32 unused : 16;
     void *values;
 };
-static const s32 sTitleSeasonalSongs[] = {700, 699, 708, 712, 709, 713, 710, 714, 711, 715};
+static s32 sTitleSeasonalSongs[] = {700, 699, 708, 712, 709, 713, 710, 714, 711, 715};
 s32 TimeDisplay_GetCurrentMonth(void);
 s32 TimeDisplay_GetLightPhaseGroup(void);
 void Sound_PlaySong(s32);

@@ -9,7 +9,7 @@ void VanargandHead_EnterDelayedMovementState(struct StateActor *);
 void VanargandHead_UpdateMainStateTransition(struct StateActor *);
 void VanargandHead_UpdateAlternateStateTransition(struct StateActor *);
 void VanargandHead_UpdateDestroyTransition(struct StateActor *);
-static void (*const sVanargandHeadMotionHandlers[])(struct StateActor *) = {
+static void (*sVanargandHeadMotionHandlers[])(struct StateActor *) = {
     VanargandHead_EnterIdleState,
     VanargandHead_EnterMovementState,
     VanargandHead_EnterAlternateMovementState,

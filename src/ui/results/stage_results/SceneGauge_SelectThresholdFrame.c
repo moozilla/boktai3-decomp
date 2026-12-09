@@ -2,7 +2,7 @@
 #include "ui/results/stage_results.h"
 
 s32 AnimSprite_SelectGlyph(void *, void *, u32);
-static const u8 sSceneGaugeThresholds[] = {0x4B, 0x37, 0x2D, 0x19};
+static u8 sSceneGaugeThresholds[] = {0x4B, 0x37, 0x2D, 0x19};
 
 s32 SceneGauge_SelectThresholdFrame(struct StageResults *results, s32 value)
 {

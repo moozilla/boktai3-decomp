@@ -495,7 +495,7 @@ s32 SpriteParticle_SpawnAnimatedBatch(union ScreenMotePosition *origin,
     return ScreenMote_SpawnBatch(origin, target, range, count, mode, unused, flags, 0);
 }
 
-static void *const sScreenMoteStateHandlers[] = {
+static void *sScreenMoteStateHandlers[] = {
     SpriteParticle_InitSystem,
     ScreenMote_ApproachTarget,
     SpriteParticle_ReleaseSlot,

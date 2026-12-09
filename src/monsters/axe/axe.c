@@ -2351,9 +2351,9 @@ void Axe_UpdateScreenShake(struct ChaseActor *actor)
     }
 }
 
-static const s16 sAxeReverseFlickerPeriods[] = {12, 8, 4, 0};
+static s16 sAxeReverseFlickerPeriods[] = {12, 8, 4, 0};
 
-static const s16 sAxeFlickerPeriods[] = {4, 8, 12, 0};
+static s16 sAxeFlickerPeriods[] = {4, 8, 12, 0};
 
 u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high)
 {

@@ -96,7 +96,7 @@ s32 SpriteNotice_Create(const struct ContactPosition *position, u32 mode)
     return 0;
 }
 
-static void *const sSpriteNoticeStateHandlers[] = {
+static void *sSpriteNoticeStateHandlers[] = {
     SceneScheduledEffect_Shutdown,
     SequencedSprite_StepAnimation,
     SceneAnimatedEffect_ReleaseEntry,

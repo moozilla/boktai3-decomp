@@ -12,7 +12,7 @@ void MovingPlatform_UpdateRouteFollower(struct NamedObject *);
 void MovingPlatform_UpdateContactTrigger(struct NamedObject *);
 void MovingPlatform_InitLookupHooks(void);
 void MovingPlatform_InitFollowHooks(void);
-static void *const sMovingPlatformStateHandlers[] = {
+static void *sMovingPlatformStateHandlers[] = {
     MovingPlatformActor_InitMovementHooks, MovingPlatform_UpdateTravelToTarget,
     MovingPlatform_UpdateVerticalTravel,   MovingPlatform_UpdateRouteFollower,
     MovingPlatform_UpdateContactTrigger,   MovingPlatform_InitLookupHooks,

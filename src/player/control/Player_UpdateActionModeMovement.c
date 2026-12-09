@@ -62,7 +62,7 @@ void Player_UpdateTimedCuePhase(struct Player *);
 void Player_UpdateAttachmentCue(struct Player *);
 void Player_UpdateInputCadenceCue(struct Player *);
 void Player_UpdateTargetMotion(struct Player *);
-static void (*const sPlayerActionMovementHandlers[])(struct Player *) = {
+static void (*sPlayerActionMovementHandlers[])(struct Player *) = {
     Player_BeginVariantAction,
     Player_UpdateMovement,
     Player_UpdateResourceDash,

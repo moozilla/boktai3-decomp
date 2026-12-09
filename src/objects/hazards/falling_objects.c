@@ -78,7 +78,7 @@ u32 FallingObject_Destroy(struct FallingObject *s)
     Heap_Free(s);
 }
 
-static const u16 sFallingObjectResources[] = {0x863A, 0x9D3F, 0x24BA, 0x0, 0x0, 0x0, 0x0, 0x0};
+static u16 sFallingObjectResources[] = {0x863A, 0x9D3F, 0x24BA, 0x0, 0x0, 0x0, 0x0, 0x0};
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 

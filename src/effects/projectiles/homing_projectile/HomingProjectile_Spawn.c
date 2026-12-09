@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
 s32 PlayerClone_UpdateBehavior(struct HomingSlot *, s32);
-static const HomingBehavior sHomingProjectileBehaviors[] = {HomingProjectile_UpdateDefaultState,
+static HomingBehavior sHomingProjectileBehaviors[] = {HomingProjectile_UpdateDefaultState,
                                                             HomingProjectile_UpdateDefaultBehavior,
                                                             PlayerClone_UpdateBehavior};
 extern const s16 gSineTable[];

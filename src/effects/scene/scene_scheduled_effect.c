@@ -62,7 +62,7 @@ s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
 }
 
 void SpriteEffectSet_Shutdown(void);
-static void *const sStateSpriteStateHandlers[] = {
+static void *sStateSpriteStateHandlers[] = {
     SpriteEffectSet_Shutdown,
     SceneScheduledEffect_UpdateEntry,
     SceneScheduledEffect_FinalizeEntry,
@@ -104,9 +104,9 @@ void SceneScheduledEffect_OnColliderContact(void)
 {
 }
 
-static const struct ContactPosition sStateSpriteColliderSizeA = {48, 32, 220};
-static const struct ContactPosition sStateSpriteColliderSizeB = {48, 32, 276};
-static const struct ContactPosition sStateSpriteColliderSizeC = {48, 32, 384};
+static struct ContactPosition sStateSpriteColliderSizeA = {48, 32, 220};
+static struct ContactPosition sStateSpriteColliderSizeB = {48, 32, 276};
+static struct ContactPosition sStateSpriteColliderSizeC = {48, 32, 384};
 
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 

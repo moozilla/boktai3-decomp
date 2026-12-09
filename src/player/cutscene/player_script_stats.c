@@ -1,6 +1,6 @@
 #include "player/cutscene/player_script.h"
 #include "system/game_state/game_state.h"
-static const u16 sPlayerScriptSlotValues[] = {0x708, 0x708, 0x384, 0x0};
+static u16 sPlayerScriptSlotValues[] = {0x708, 0x708, 0x384, 0x0};
 
 s32 Script_GetActorIndex(void)
 {

@@ -511,7 +511,7 @@ s32 Player_GetEffectTickDelta(struct Player *p)
 
 #define SceneActor_GetEffectElapsedTicks Player_GetEffectTickDelta
 
-static const u8 sSceneActorEffectThresholds[] = {3, 4, 6, 0};
+static u8 sSceneActorEffectThresholds[] = {3, 4, 6, 0};
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
@@ -1878,7 +1878,7 @@ void Player_InitEquipmentHook(void)
 {
 }
 
-static const u16 sActorParameterModeValues[] = {0x5,  0x5, 0xA, 0xA, 0xA, 0xA, 0x0, 0x64, 0xA,
+static u16 sActorParameterModeValues[] = {0x5,  0x5, 0xA, 0xA, 0xA, 0xA, 0x0, 0x64, 0xA,
                                                 0x64, 0x0, 0x0, 0x0, 0x0, 0x0, 0xA, 0xA,  0xA};
 extern const u16 gActorParameterModeValuesAlt[];
 

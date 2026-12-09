@@ -85,6 +85,18 @@ def build_asm(src, obj, defsym=None):
 
 
 DATA_START = 0x0824DAFC
+# The original link put every object's .rodata after all code (0824DAFC..), then the
+# libraries' and the sound data's, then every object's initialized non-const data in
+# the same object order from here on (the tables at 08603300.., read in place from ROM):
+# a C unit's range below this address is its .rodata, above it its .data.
+DATA_SECTION_START = 0x08603300
+
+
+def c_data_section(addr):
+    """The section a C unit's owned ROM range at ADDR comes from (symbols/c_rodata.csv)."""
+    return ".data" if addr >= DATA_SECTION_START else ".rodata"
+
+
 RAW_ROM = re.compile(r"\b0[xX]0([89][0-9A-Fa-f]{6})\b")
 
 
@@ -298,14 +310,16 @@ def main():
     if not os.path.exists(os.path.join(ROOT, shift_s)) or open(os.path.join(ROOT, shift_s)).read() != body:
         open(os.path.join(ROOT, shift_s), "w").write(body)
     build_asm(shift_s, shift_o, defsym=f"SHIFT={a.shift}" if a.shift else None)
-    rodata = [(shift_o, 1)]  # (object, alignment of its ROM address) in ROM order
+    # (object, alignment of its ROM address, section) in ROM order
+    rodata = [(shift_o, 1, ".rodata")]
     owners = set()
     for k, (unit, start, text_start, text) in enumerate(pieces):
         obj = os.path.join("build", unit[:-2] + ".o")
+        sec = c_data_section(start)
         if obj not in objs:
             sys.exit(f"symbols/c_rodata.csv: {unit} is not a unit of this build")
-        if text.strip() and obj in owners:
-            sys.exit(f"symbols/c_rodata.csv: {unit}'s .rodata ranges are not contiguous")
+        if text.strip() and (obj, sec) in owners:
+            sys.exit(f"symbols/c_rodata.csv: {unit}'s {sec} ranges are not contiguous")
         if text.strip():
             src = os.path.join("build", "asm", f"rodata_{k:03d}.s")
             body = ('\t.include "asm/macros.inc"\n\t.syntax unified\n' + globals_of(text) +
@@ -313,13 +327,13 @@ def main():
             if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
                 open(os.path.join(ROOT, src), "w").write(body)
             build_asm(src, src[:-2] + ".o")
-            rodata.append((src[:-2] + ".o", align_of(text_start)))
-        if obj not in owners:
-            owners.add(obj)
-            rodata.append((obj, align_of(start)))
+            rodata.append((src[:-2] + ".o", align_of(text_start), ".rodata"))
+        if (obj, sec) not in owners:
+            owners.add((obj, sec))
+            rodata.append((obj, align_of(start), sec))
     # The link script names each .rodata input in ROM order, so the asm pieces
     # can simply follow the code objects.
-    objs += [o for o, _ in rodata if o not in objs]
+    objs += [o for o, _, _ in rodata if o not in objs]
     new = hdr + globals_of(data) + data
     if not os.path.exists(data_g) or open(data_g).read() != new:
         open(data_g, "w").write(new)
@@ -337,12 +351,12 @@ def main():
     # ld repeatedly walk the input list (over ten thousand objects here).
     # A single section wildcard preserves that same input order without the
     # repeated file matching; all other sections keep the existing policy.
-    # Code, then the C units' .rodata in ROM order (with the asm pieces between
-    # them), then the data region. Only listed objects contribute .rodata.
+    # Code, then the C units' .rodata and .data in ROM order (with the asm pieces between
+    # them), then the data region. Only listed objects contribute .rodata or .data.
     # A C unit's .rodata starts at its ROM address's alignment (the bytes before
     # it are the previous unit's tail padding).
     text = ("*(EXCLUDE_FILE(*data_g.o) .text) " +
-            " ".join((f". = ALIGN({n}); " if n > 1 else "") + f"{o}(.rodata)" for o, n in rodata) +
+            " ".join((f". = ALIGN({n}); " if n > 1 else "") + f"{o}({sec})" for o, n, sec in rodata) +
             f" . = ALIGN({align_of(data_start)}); {dobj}(.text)")
     ld = ["INPUT(", *objs, ")", "SECTIONS {", "  . = 0x08000000;",
           f"  .text : {{ {text} }}", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]

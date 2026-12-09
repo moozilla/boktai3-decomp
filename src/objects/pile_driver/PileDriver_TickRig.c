@@ -10,7 +10,7 @@ void PileDriverRig_TickReturn(struct PileDriverRig *);
 void PileDriverRig_TickKnockback(struct PileDriverRig *);
 void PileDriverRig_TickContactPause(struct PileDriverRig *);
 void PileDriverRig_TickHideBurst(struct PileDriverRig *);
-static void (*const sPileDriverRigStateHandlers[])(struct PileDriverRig *) = {
+static void (*sPileDriverRigStateHandlers[])(struct PileDriverRig *) = {
     PileDriverRig_TickHidden,          PileDriverRig_TickRise,
     PileDriverRig_TickHoverSelection,  PileDriverRig_TickWandering,
     PileDriverRig_TickApproachSubject, PileDriverRig_TickSubjectAction,

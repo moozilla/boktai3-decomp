@@ -772,7 +772,7 @@ void Crow_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Crow_OnAttackContact, 0, p);
 }
 
-static const u32 sCrowTimedActionDelays[] = {0x4, 0x6, 0x8, 0xA};
+static u32 sCrowTimedActionDelays[] = {0x4, 0x6, 0x8, 0xA};
 
 u32 Crow_GetTimedAction(struct ChaseActor *actor)
 {

@@ -15,7 +15,7 @@ struct MotionCounts {
     u32 count[3];
 };
 extern const struct MotionCounts gHresvelgrMotionCounts;
-static const u16 sHresvelgrMotionSequences[] = {1, 0, 2, 0};
+static u16 sHresvelgrMotionSequences[] = {1, 0, 2, 0};
 #define RANDOM_TABLE_ADDR 0x0203B400
 struct MotionEntry *Hresvelgr_FindInactiveEffect(void);
 void Sprite_ApplyAnimation(void *, void *);

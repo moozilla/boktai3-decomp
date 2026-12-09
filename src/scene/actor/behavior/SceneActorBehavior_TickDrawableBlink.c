@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/word_flags.h"
 /* SceneActorBehavior_TickDrawableBlink: Toggles drawable visibility at age-dependent intervals and restores visibility after age 60 */
-static const s16 sSceneActorBlinkPeriods[3] = {8, 4, 2};
+static s16 sSceneActorBlinkPeriods[3] = {8, 4, 2};
 static inline u8 TestNonzero(u32 value)
 {
     if (value)

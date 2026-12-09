@@ -8,7 +8,7 @@
 
 void Player_UpdateActionModeMovement(struct Player *);
 void Player_UpdateInteractionMovement(struct Player *);
-static void (*const sPlayerActionModeUpdates[])(struct Player *) = {
+static void (*sPlayerActionModeUpdates[])(struct Player *) = {
     Player_UpdateActionModeMovement,
     Player_UpdateActionModeMovement,
     Player_UpdateActionModeMovement,

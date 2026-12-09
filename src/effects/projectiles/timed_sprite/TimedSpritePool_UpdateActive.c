@@ -4,7 +4,7 @@
 void DirectionalProjectile_NoOpState(void);
 void TimedSprite_UpdateBallisticFlight(void *, struct TimedSprite *);
 void TimedSprite_UpdateBlinkAnimation(struct TimedSpritePool *, struct TimedSprite *);
-static void *const sTimedSpriteStateHandlers[] = {
+static void *sTimedSpriteStateHandlers[] = {
     DirectionalProjectile_NoOpState,
     TimedSprite_UpdateBallisticFlight,
     TimedSprite_UpdateBlinkAnimation,

@@ -4,8 +4,8 @@ void SceneActorControl_TickActive(struct SceneActorControlManager *,
                                   struct SceneActorControlSlot *);
 void SceneActorControl_TickDeparture(struct SceneActorControlManager *,
                                      struct SceneActorControlSlot *);
-static void (*const sSceneActorControlKindHandlers[])(struct SceneActorControlManager *,
-                                                      struct SceneActorControlSlot *) = {
+static void (*sSceneActorControlKindHandlers[])(struct SceneActorControlManager *,
+                                                struct SceneActorControlSlot *) = {
     SceneActorControl_NoOp,
     SceneActorControl_TickActive,
     SceneActorControl_TickDeparture,

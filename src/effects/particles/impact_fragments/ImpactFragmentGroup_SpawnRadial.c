@@ -1,7 +1,7 @@
 #include "effects/particles/fragment_group.h"
 #include "engine/math/scene_vec_polar.h"
 // confidence=low: allocates a fragment group with randomized direction and lifetime.
-static const u16 sImpactFragmentResourcesByType[] = {0x84EE, 0xA874, 0xA894, 0xC42D, 0xDF0E,
+static u16 sImpactFragmentResourcesByType[] = {0x84EE, 0xA874, 0xA894, 0xC42D, 0xDF0E,
                                                      0xA875, 0xA895, 0x334,  0x1E15};
 extern u16 gImpactFragmentFramesByType[];
 s32 Mod(s32, s32);

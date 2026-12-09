@@ -11,8 +11,8 @@ struct OrbitElementSprites {
     u32 id[4];
 };
 extern const struct OrbitElementSprites gOrbitEffectElementSprites;
-static const u32 sOrbitEffectProjectileResources[4] = {0xC, 0xD, 0x3, 0x7};
-static const u32 sOrbitEffectElementOffsets[4] = {5, 5, 1, 2};
+static u32 sOrbitEffectProjectileResources[4] = {0xC, 0xD, 0x3, 0x7};
+static u32 sOrbitEffectElementOffsets[4] = {5, 5, 1, 2};
 void OrbitEffect_UpdateWideRadius(struct OrbitEffect *);
 void OrbitEffect_UpdateNarrowRadius(struct OrbitEffect *);
 void OrbitEffect_AdjustHeading(struct OrbitEffect *);

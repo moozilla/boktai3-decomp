@@ -757,7 +757,7 @@ void Slime_InitProfile(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-static const u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
+static u16 sSlimeMovePulses[] = {0x0, 0x10, 0x20, 0x14, 0xC, 0x0};
 
 // confidence=low: emits the profile's six-frame movement pulse at animation frame boundaries.
 

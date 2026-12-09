@@ -101,7 +101,7 @@ static inline u32 BouncingBomb_StepSequence(struct BouncingObject *object,
     return ended;
 }
 typedef void (*BouncingObjectCallback)(struct BouncingPool *, struct BouncingObject *);
-extern BouncingObjectCallback const gBouncingObjectStateCallbacks[3];
+extern BouncingObjectCallback gBouncingObjectStateCallbacks[3];
 extern u32 gPlayerSlotStatus[4];
 struct BouncingPool *BouncingBomb_EnsurePool(void);
 void Shadow_Initialize(void *, struct ContactPosition *, s32);

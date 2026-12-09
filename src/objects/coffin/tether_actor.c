@@ -1436,7 +1436,7 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-static const u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
+static u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
                                              0x5A, 0x3C, 0x5A, 0x32, 0x3C};
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
@@ -1474,7 +1474,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     }
 }
 
-static const u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
+static u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
                                              0xA, 0x1E, 0xA,  0x0,  0x0, 0x0};
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
@@ -2759,7 +2759,7 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     }
 }
 
-static void (*const sTetherActorStateHandlers[])(struct TetherActor *) = {
+static void (*sTetherActorStateHandlers[])(struct TetherActor *) = {
     TetherActor_UpdateIdleState,
     TetherActor_UpdateFollowingState,
     TetherActor_UpdateRecoveryState,

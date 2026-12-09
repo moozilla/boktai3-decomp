@@ -3,7 +3,7 @@
 #include "scene/motion/scene_actor_route.h"
 #include "script/script_utility.h"
 void SceneActorMovement_ResolveRoutePosition(struct ChaseActor *);
-static const u8 sSceneActorRouteModeKinds[] = {0, 1, 2, 3, 4, 0, 0, 0};
+static u8 sSceneActorRouteModeKinds[] = {0, 1, 2, 3, 4, 0, 0, 0};
 void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
                                        struct SceneActorRouteCursor *cursor)
 {

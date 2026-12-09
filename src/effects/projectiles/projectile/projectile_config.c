@@ -15,7 +15,7 @@ void ProjectileTask_StartDirectionalAnimation(void);
 void Projectile_InitArcFlight(void);
 void ProjectileTask_StartType4TimedAnimation(void);
 void Projectile_InitResetDelay(void);
-static void (*const sProjectileUpdateHandlers[])(void) = {
+static void (*sProjectileUpdateHandlers[])(void) = {
     ProjectileTask_StartDefaultTimedAnimation,
     ProjectileTask_StartAlternateTimedAnimation,
     Projectile_InitAlternatingExpiry,

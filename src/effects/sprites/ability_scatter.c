@@ -45,7 +45,7 @@ void SpriteEffect_HideWithScatterBurst(struct BurstEntry *actor)
     }
 }
 
-static const u8 sAbilityScatterTimers[] = {0, 8, 4, 2};
+static u8 sAbilityScatterTimers[] = {0, 8, 4, 2};
 
 void Collider_SetFixedPositionWithYOffset(void *, struct BurstPos *, s32);
 

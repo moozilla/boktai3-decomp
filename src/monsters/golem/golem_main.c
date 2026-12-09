@@ -367,7 +367,7 @@ u8 Golem_InvokeEnabledBehavior(struct ChaseActor *actor)
     return r;
 }
 
-static const u16 sGolemAnimationCodes[] = {0x12C, 0x132, 0x0, 0x168, 0x12C, 0x132, 0x0, 0x168};
+static u16 sGolemAnimationCodes[] = {0x12C, 0x132, 0x0, 0x168, 0x12C, 0x132, 0x0, 0x168};
 
 u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 {

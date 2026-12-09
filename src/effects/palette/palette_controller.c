@@ -325,7 +325,7 @@ void Palette_SetVariantsFromPalettes(struct PaletteController *p)
 
 s32 Weather_IsActive(void);
 
-static void (*const sPaletteModeCallbacks[])(struct PaletteTransition *) = {
+static void (*sPaletteModeCallbacks[])(struct PaletteTransition *) = {
     Palette_BrightnessIdle,
     Palette_BrightnessFadeIn,
     Palette_BrightnessHold,

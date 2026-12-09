@@ -157,7 +157,7 @@ s32 ProjectileMote_CreateWithoutFlag(struct ContactPosition *position, s16 *rang
                                       spriteFlags, 0);
 }
 
-static void *const sProjectileMoteStateHandlers[] = {
+static void *sProjectileMoteStateHandlers[] = {
     ProjectileMote_IgnoreUpdate,
     ProjectileMote_UpdateAnimatedMotion,
     ProjectileMote_ReleaseEntry,

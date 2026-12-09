@@ -44,7 +44,7 @@ void LinkSession_UpdateParticipantScores(struct SessionScores *session)
     }
 }
 s32 Div(s32, s32);
-static const s8 sLinkSessionRankingAwards[] = {0, 0, 0,  0,  0,   0, 0,  0,  64,  -64,
+static s8 sLinkSessionRankingAwards[] = {0, 0, 0,  0,  0,   0, 0,  0,  64,  -64,
                                                0, 0, 48, 16, -64, 0, 48, 16, -16, -48};
 void LinkSession_UpdateRankingAwards(struct SessionScores *session)
 {

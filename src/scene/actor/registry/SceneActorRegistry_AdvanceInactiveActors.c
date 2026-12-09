@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actor_registry.h"
-static const u8 sSceneActorRegistryWakeBounds[] = {0x40, 0x6, 0x0, 0x0, 0x40, 0x6, 0x0, 0x0};
+static u8 sSceneActorRegistryWakeBounds[] = {0x40, 0x6, 0x0, 0x0, 0x40, 0x6, 0x0, 0x0};
 u8 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *, const void *);
 static inline u8 SceneActorRegistry_IsPaused(void)
 {

@@ -814,7 +814,7 @@ s32 PuzzleBlock_TryPushNeighbor(const struct ContactPosition *position, s32 dire
     return 0;
 }
 
-static const u8 sPuzzleBlockPushDirections[] = {2, 2, 3, 3, 0, 0, 1, 1};
+static u8 sPuzzleBlockPushDirections[] = {2, 2, 3, 3, 0, 0, 1, 1};
 
 /* Try pushing the neighbor in the direction named by table entry `index`. */
 
@@ -1038,7 +1038,7 @@ void PuzzleBlock_UpdateObjectFlash(struct SceneObject *p)
     }
 }
 
-static void (*const sPuzzleBlockTypeCallbacks[])(struct SceneObject *) = {
+static void (*sPuzzleBlockTypeCallbacks[])(struct SceneObject *) = {
     PuzzleBlock_PlayObjectBreakEffect,
     PuzzleBlock_PlayObjectSplashEffect,
     PuzzleBlock_PlayObjectImpactEffect,

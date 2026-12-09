@@ -7,7 +7,7 @@ struct MotionPool {
 };
 void Hresvelgr_UpdateMotionEntry(struct MotionEntry *);
 void HresvelgrMotion_UpdateFalling(struct MotionEntry *);
-static void (*const sHresvelgrMotionHandlers[])(struct MotionEntry *) = {
+static void (*sHresvelgrMotionHandlers[])(struct MotionEntry *) = {
     Hresvelgr_UpdateMotionEntry,
     HresvelgrMotion_UpdateFalling,
 };

@@ -137,7 +137,7 @@ def link_object(obj, elf, *, syms=None, address=None, ram=None, rodata_at=None):
         f.write("\n".join(stub) + "\n")
     build.sh(build.AS + ["-o", stub_base + ".o", stub_base + ".s"])
     build.sh(["arm-none-eabi-ld", f"-Ttext=0x{addr:08X}", "-e", "0", "-o", elf]
-             + ([f"--section-start=.rodata=0x{rodata_at:08X}"] if rodata_at is not None else [])
+             + [f"--section-start={sec}=0x{at:08X}" for sec, at in sorted((rodata_at or {}).items())]
              + [obj, stub_base + ".o"])
     return addr, [n for _, n in defined]
 
@@ -301,34 +301,50 @@ def main():
 
 
 def c_rodata(src):
-    """(start, end) of the ROM data SRC defines as .rodata (symbols/c_rodata.csv), or None."""
+    """{section: (start, end)} of the ROM data SRC defines (symbols/c_rodata.csv): ranges
+    before build.DATA_SECTION_START are its .rodata, later ones its .data."""
     path = os.path.join(ROOT, "symbols", "c_rodata.csv")
     if not os.path.exists(path):
-        return None
+        return {}
     with open(path, newline="") as f:
         rows = [(int(r["start"], 16), int(r["end"], 16))
                 for r in csv.DictReader(ln for ln in f if not ln.startswith("#")) if r["unit"] == src]
-    return (min(a for a, _ in rows), max(b for _, b in rows)) if rows else None
+    spans = {}
+    for a, b in rows:
+        sec = build.c_data_section(a)
+        lo, hi = spans.get(sec, (a, b))
+        spans[sec] = (min(lo, a), max(hi, b))
+    return spans
 
 
 def rodata_verdict(src, work):
-    """Compare the unit's .rodata with its symbols/c_rodata.csv range; None when it owns none."""
-    span = c_rodata(src)
-    if span is None:
+    """Compare the unit's .rodata and .data with its symbols/c_rodata.csv ranges; None when
+    it owns none."""
+    spans = c_rodata(src)
+    if not spans:
         return None
     base = os.path.join(work, os.path.basename(src)[:-2])
-    out = os.path.join(ROOT, base + ".rodata.bin")
-    build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".rodata", base + ".elf", out])
-    mine = open(out, "rb").read() if os.path.exists(out) else b""
-    orig = load_rom(verify=False)[off(span[0]):off(span[1])]
-    # The range may end in up to three bytes of padding before the next object.
-    pad = len(orig) - len(mine)
-    ok = mine == orig or (0 < pad < 4 and orig == mine + bytes(pad))
-    n = min(len(mine), len(orig))
-    first = next((i for i in range(n) if mine[i] != orig[i]), n)
-    print(f".rodata: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "
-          f"{len(orig)} bytes" + ("" if ok else f"; first difference at 0x{span[0] + first:08X}") + ")")
-    return ok
+    ok_all = True
+    for sec in (".rodata", ".data"):
+        out = os.path.join(ROOT, base + sec + ".bin")
+        build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", sec, base + ".elf", out])
+        mine = open(out, "rb").read() if os.path.exists(out) else b""
+        if sec not in spans:
+            if mine:
+                print(f"{sec}: {len(mine)} bytes not linked (symbols/c_rodata.csv lists no range "
+                      f"{'before' if sec == '.rodata' else 'from'} 0x{build.DATA_SECTION_START:08X})")
+            continue
+        span = spans[sec]
+        orig = load_rom(verify=False)[off(span[0]):off(span[1])]
+        # The range may end in up to three bytes of padding before the next object.
+        pad = len(orig) - len(mine)
+        ok = mine == orig or (0 < pad < 4 and orig == mine + bytes(pad))
+        n = min(len(mine), len(orig))
+        first = next((i for i in range(n) if mine[i] != orig[i]), n)
+        print(f"{sec}: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "
+              f"{len(orig)} bytes" + ("" if ok else f"; first difference at 0x{span[0] + first:08X}") + ")")
+        ok_all &= ok
+    return ok_all
 
 
 def linked_bytes(src, work, *, syms=None, ram=None):
@@ -336,8 +352,9 @@ def linked_bytes(src, work, *, syms=None, ram=None):
     base = os.path.join(work, os.path.basename(src)[:-2])
     obj = base + ".o"
     build.build_c(src, obj)
-    span = c_rodata(src)
-    addr, defined = link_object(obj, base + ".elf", syms=syms, ram=ram, rodata_at=span and span[0])
+    spans = c_rodata(src)
+    addr, defined = link_object(obj, base + ".elf", syms=syms, ram=ram,
+                                rodata_at={sec: span[0] for sec, span in spans.items()})
     build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".text", base + ".elf", base + ".bin"])
     with open(os.path.join(ROOT, base + ".bin"), "rb") as stream:
         return obj, addr, defined, stream.read()

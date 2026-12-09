@@ -36,7 +36,7 @@ void AnimData_SelectPaletteBank(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
 void ExplosionEffect_Create(void *, u32, u32, u32, u32);
-static const u8 sNidhoggrBurstSequences[] = {0x7, 0x8, 0x9, 0xA, 0xB, 0xB, 0x0, 0x0};
+static u8 sNidhoggrBurstSequences[] = {0x7, 0x8, 0x9, 0xA, 0xB, 0xB, 0x0, 0x0};
 extern const struct ContactPosition gNidhoggrBurstEffectMotions[];
 
 void Nidhoggr_CreateBurstEffects(struct NidhoggrPool *pool, struct ContactPosition *position)
