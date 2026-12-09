@@ -4,3 +4,5 @@ start,end,unit
 0824FA18,0824FAB8,src/npc/story_character/SceneCharacter_GetModelId.c
 0824FAB8,0824FB58,src/npc/story_character/SceneCharacter_GetPaletteIndex.c
 0824FB58,0824FBF8,src/npc/story_character/SceneCharacter_GetResourceVariant.c
+0824DF38,0824DF3C,src/ui/town/shop/Shop_TickModeMenu.c
+0824DB28,0824DB2D,src/minigames/result_game/Transformation_ComputeResultEquipment.c
