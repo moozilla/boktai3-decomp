@@ -63,24 +63,4 @@ static inline void ArmorLaunchGroup_QueuePart(struct ArmorLaunchGroup *group,
     ARMOR_QUEUE_PART_ACTION(state, action, 1, 1, &group->activeCount);
 }
 
-/* Take flag bits from a part: if any is set, clear them and restart its motion phase. */
-static inline u8 ArmorLaunchPart_TakeFlags(struct ArmorLaunchPart *part, u32 mask)
-{
-    u8 flags = part->flags;
-    if (flags & mask) {
-        u32 kept = ~mask;
-        kept &= flags;
-        part->flags = kept;
-        part->motionPhase = 0;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-/* A part queued by ARMOR_QUEUE_PART_ACTION (flags bit 0) starts its next motion. */
-static inline u8 ArmorLaunchPart_TakeQueued(struct ArmorLaunchPart *part)
-{
-    return ArmorLaunchPart_TakeFlags(part, 1);
-}
-
 #endif

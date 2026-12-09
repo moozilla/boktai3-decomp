@@ -1,5 +1,4 @@
 #include "global.h"
-#include "monsters/armor/armor_part_queue.h"
 struct Vec {
     s32 x : 16;
     s32 y : 16;
@@ -73,6 +72,23 @@ struct Obj {
     u8 angle;
     s8 spin;
 };
+static inline u8 reset(u8 *p)
+{
+    s32 one = 1;
+    struct F {
+        u8 flags;
+    } *flag = (struct F *)(p + 0x119);
+    u8 old = flag->flags;
+    if (old & one) {
+        s32 value = ~1;
+        value &= old;
+        flag->flags = value;
+        p[0x12e] = 0;
+        return 1;
+    }
+    return 0;
+}
+#define activate(p) reset((u8 *)(p))
 extern const struct Vec gUnk_0824F150;
 static inline void setVector(struct Geometry *g)
 {
@@ -82,7 +98,7 @@ void ScaledShadow_Initialize(u8 *, u8 *, u32, u32, u32, u32, u32, u32, u32, u32,
 void Armor_UpdatePartDescent(struct Obj *);
 void Armor_InitPartDescent(struct Obj *p)
 {
-    if (ArmorLaunchPart_TakeQueued((struct ArmorLaunchPart *)p)) {
+    if (activate(p)) {
         p->id10A = 1;
         p->flags &= ~513;
         p->rotation = 128;

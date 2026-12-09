@@ -1,5 +1,4 @@
 #include "global.h"
-#include "monsters/armor/armor_part_queue.h"
 #include "scene/collision/packed_contact_vector.h"
 struct FlashBody {
     u8 pad0[0x5BC];
@@ -29,6 +28,22 @@ struct FlashPart {
     u8 pad160[0x70];
     void (*callback)(struct FlashPart *);
 };
+static inline u8 reset(u8 *p)
+{
+    s32 one = 1;
+    struct F {
+        u8 flags;
+    } *flag = (struct F *)(p + 0x119);
+    u8 old = flag->flags;
+    if (old & one) {
+        s32 value = ~1;
+        value &= old;
+        flag->flags = value;
+        p[0x12e] = 0;
+        return 1;
+    }
+    return 0;
+}
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 void AnimData_SelectPaletteBank(void *, u32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
@@ -36,7 +51,7 @@ void Sound_PlaySongChecked(u32);
 void Armor_UpdatePartFlash(struct FlashPart *p)
 {
     struct FlashBody *parent = p->parent;
-    if (ArmorLaunchPart_TakeQueued((struct ArmorLaunchPart *)p)) {
+    if (reset((u8 *)p)) {
         p->flags4E |= 4;
         p->flagsA2 |= 4;
         p->counter12C = 0;
