@@ -180,7 +180,6 @@ addr,name,size,kind,confidence,source,notes
 086106E0,gSpriteEffectBlinkPeriods,4,table,low,SpriteEffect_UpdateBlinkAndExpire,Blink frame period per rate
 086106E4,gSpriteEffectPoolHandlers,C,table,low,SpriteEffectPool_Update,Sprite effect callbacks indexed by the active flag
 086106F0,gSpriteEffectKeyframes,14,table,low,SpriteEffectSet_UpdateAnimState,Keyframe per sprite effect animation state
-08610728,gSpriteNoticeStateHandlers,C,table,low,SpriteNotice_TickManager,Sprite notice callbacks indexed by state
 08610734,gSpreadShotStateHandlers,C,table,low,PairSlotPool_Update,Spread shot entry callbacks indexed by state
 08610740,gDebrisMoteStateHandlers,C,table,low,DebrisMote_UpdatePool,Debris mote callbacks indexed by state
 0861074C,gScriptedParticleStateHandlers,C,table,low,ScriptedParticle_UpdatePool,Scripted particle callbacks indexed by state
