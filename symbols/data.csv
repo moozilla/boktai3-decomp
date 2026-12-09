@@ -132,7 +132,6 @@ addr,name,size,kind,confidence,source,notes
 08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
 08611D44,gHresvelgrHealthyBehaviors,18,table,medium,Hresvelgr_SelectNextBehavior,Six u32 behaviors cycled at or above half health (phase 0) by Hresvelgr_SelectNextBehavior
 08612154,gSolarRootFlashPalettes,8,table,low,SolarRoot_UpdateManager,"Palette bank index per solar root flash step (0xD6, 0x192)"
-0861218C,gStoryCharacterStateEntries,38,table,low,StoryCharacter_EnterPendingState,Story character state entry callbacks indexed by nextState
 086121C4,gSceneCharacterStateEntries,180,table,low,SceneCharacter_OnStateChange,Scene character state entry callbacks indexed by nextState
 08612344,gSceneCharacterCommandStates,190,table,low,SceneCharacter_DispatchCommandState,Scripted scene character callbacks indexed by state (0x0E-0x49 commands)
 086124D4,gOtenkoModeHandlers,94,table,low,Otenko_DispatchModeHandler,Otenko callbacks indexed by state
