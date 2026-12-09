@@ -370,6 +370,15 @@ export const sceneObservers = {
     { name: 'started', chain: [0x02000030, 0x28, 9], bytes: 1, read: 'readUInt8' },
     { name: 'timer', chain: [0x02000030, 0x28, 0x18], bytes: 4, read: 'readUInt32LE' },
   ],
+  // The first light fixture (gPooledInteractableManager 0x02000034, slots +0x1c): active +0,
+  // state +2 (1 unlit, 2 lit, 3 LightFixture_React, 4 LightFixture_Activate), entered +4,
+  // flash +5 and the per-state counter +0xc (pilot white-forest-candle-out).
+  'light-fixture-state-v1': [
+    scene,
+    ...[['active', 0], ['state', 2], ['entered', 4], ['flash', 5]].map(([name, off]) =>
+      ({ name, chain: [0x02000034, 0x1c, off], bytes: 1, read: 'readUInt8' })),
+    { name: 'counter', chain: [0x02000034, 0x1c, 0xc], bytes: 4, read: 'readUInt32LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
