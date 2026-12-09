@@ -1,7 +1,0 @@
-index,callback,name
-0,08067C0D,SceneActorControl_ReturnImmediately
-1,08067C11,SceneParticleBurst_UpdateSlot
-2,08067DAD,SceneParticleBurst_ReleaseSlot
-3,080682CD,SceneParticleBurst_NoOp
-4,080682D1,SceneParticle_UpdateSlot
-5,0806843D,SceneParticle_ReleaseSlot
