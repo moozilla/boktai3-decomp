@@ -1952,48 +1952,21 @@ void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *actor, const void *pal
     }
 }
 
-struct AnimatedSpriteAnimation {
-    u8 unknown0[6];
-    u16 priority;
-    u8 unknown8[4];
-    void *shared;
-    u8 unknown10[0x1c];
-    void *resource;
-    u16 frame;
-    u8 unknown32[2];
-};
-
 void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
 {
     struct Axe *group = owner->base.context;
-    u16 zero = 0;
-    struct AnimatedSpriteAnimation *animation = (void *)&group->trail[0].graphics;
-    struct AxeTrailSlot *slot = group->trail;
-    s32 offset = 0;
-    s32 i = 3;
-    u16 state;
-    do {
-        const void **sharedField;
-        const void **resourceField;
-        void *resource;
-        AnimData_Load(animation, 0x5291);
-        Sprite_Init(&slot->sprite, animation, 0);
-        slot->graphics.paletteIndex = 0x13c;
-        sharedField = &group->trail[0].graphics.paletteData;
-        sharedField = (void *)((u8 *)sharedField + offset);
-        *sharedField = group->blackPalette;
-        resource = ScriptProc_Start(0x922e, 0x3f72);
-        resourceField = &group->trail[0].resource;
-        *(const void **)((u8 *)resourceField + offset) = resource;
-        slot->sprite.flags = 0x201;
-        animation->frame = zero;
-        animation++;
-        animation = (void *)&animation->resource;
-        slot++;
-        offset += sizeof(struct AxeTrailSlot);
-    } while (--i >= 0);
-    state = 0;
-    group->nextTrail = state;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        AnimData_Load(&group->trail[i].graphics, 0x5291);
+        Sprite_Init(&group->trail[i].sprite, &group->trail[i].graphics, 0);
+        group->trail[i].graphics.paletteIndex = AXE_BLACK_TRAIL_PALETTE;
+        group->trail[i].graphics.paletteData = group->blackPalette;
+        group->trail[i].resource = ScriptProc_Start(0x922e, 0x3f72);
+        group->trail[i].sprite.flags = 0x201;
+        group->trail[i].lifetime = 0;
+    }
+    group->nextTrail = 0;
     group->trailSpacing = 2;
 }
 
@@ -2775,6 +2748,7 @@ void Axe_FireAttack(struct ChaseActor *actor)
             Axe_ApplyAttack(&actor->base.colliderB, actor, 1);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 1);
             Axe_ApplyAttack(&context->extraAttack[1], actor, 1);
+            // concession-ok(duplicate-branches): the ROM still tests flag 0x1000 at 080FCF56 and keeps both copies of the index-0 attack (080FCF66 and 080FCFD4), so the original had a separate 0x1000 arm whose values coincide with the default
         } else if (Axe_TestSelectionFlags(0x1000, &selection)) {
             Axe_ApplyAttack(&actor->base.colliderB, actor, 0);
             Axe_ApplyAttack(&context->extraAttack[0], actor, 0);

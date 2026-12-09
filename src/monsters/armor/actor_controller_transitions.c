@@ -30,8 +30,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             Armor_StartFullPaletteRestoreDelay(actor);
             if (setSpeed)
                 actor->animationDuration = 120;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -73,8 +72,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             Armor_SetAnimationFromStart(actor, &ActorController_AttackAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -140,8 +138,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xb9);
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
         case 1:
@@ -270,7 +267,8 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                 Armor_SetAnimationFromStart(actor, ActorController_HeavyAttackFollowAnimation);
                 actor->actionPhase++;
                 actor->actionReady = 1;
-                ActorController_SetColliderFlags(&actor->colliderGroup.colliders[2], 4);
+                collider = &actor->colliderGroup.colliders[2];
+                collider->flags |= CONTACT_COLLIDER_DISABLED;
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0], 4);
@@ -348,8 +346,7 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
             Armor_SetAnimationFromStart(actor, &ActorController_FadeTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
@@ -382,8 +379,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
             Armor_SetAnimationFromStart(actor, &ActorController_SoundedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
@@ -407,8 +403,7 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             Armor_SetAnimationFromStart(actor, &ActorController_PaletteTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             Armor_StartPaletteTransition(actor);
             break;

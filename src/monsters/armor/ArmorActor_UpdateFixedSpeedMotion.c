@@ -15,8 +15,7 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
         p->actionPhase = 0xFF;
         p->actionReady = 1;
         p->flags |= 2;
-        ActorController_SelectDefenseColliders(p);
-        ActorController_ClearMotionFlags(&p->colliderGroup.motion, 1);
+        SceneCombatActor_SelectFirstCollider(p);
         *(u16 *)(s - 14) &= ~0x20;
     }
     if ((p->actionCounter & 0x1F) == 0) {
