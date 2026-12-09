@@ -304,3 +304,4 @@ start,end,unit
 08612020,086120A0,src/bosses/vanargand/Vanargand_ApplyRequestedMode.c
 08612114,08612154,src/bosses/vanargand/vanargand_projectiles.c
 08612160,0861218C,src/ui/results/time_result.c
+086121C4,08612344,src/npc/story_character/SceneCharacter_OnStateChange.c
