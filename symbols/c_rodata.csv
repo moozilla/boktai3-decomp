@@ -272,3 +272,4 @@ start,end,unit
 086107B4,086107C8,src/effects/sun_discs/EffectPool_UpdateSlots.c
 086107C8,086107D8,src/effects/bursts/linked_effect/ActorEffect_UpdatePool.c
 086107D8,086107E8,src/effects/projectiles/pursuing_actor.c
+0861081C,086108B0,src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c

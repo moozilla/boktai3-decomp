@@ -129,16 +129,6 @@ addr,name,size,kind,confidence,source,notes
 086107E8,gFragmentEffectStateHandlers,10,table,low,FragmentEffect_UpdateManager,Fragment effect callbacks indexed by state
 086107F8,gLargeFragmentStateHandlers,10,table,low,FragmentSpritePool_UpdateTask,Large fragment sprite callbacks indexed by state
 08610808,gLinearMoteStateHandlers,C,table,low,ParticleEffectPool_Update,Linear mote callbacks indexed by state
-0861081C,gSceneActorCallbacks27C,10,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x27C
-0861082C,gSceneActorCallbacks280,C,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x280
-08610838,gSceneActorCallbacks284,3C,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor action callback table (offset 0x284)
-08610874,gSceneActorCallbacks288,4,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x288
-08610878,gSceneActorCallbacks28C,4,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x28C
-0861087C,gSceneActorCallbacks290,4,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x290
-08610880,gSceneActorCallbacks294,C,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x294
-0861088C,gSceneActorCallbacks298,4,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x298
-08610890,gSceneActorCallbacks29C,18,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x29C
-086108A8,gSceneActorCallbacks2A0,8,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x2A0
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
 086108F8,gPlayerDirectionalEffectFrames,20,table,low,Player_SetDirectionalEffectFrame,Effect frame per eight-way direction
 08610940,gActorParameterModeValuesAlt,24,table,low,ActorParameter_GetModeValue,Parameter value per index when engine flag 0x1000 is set
