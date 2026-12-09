@@ -172,8 +172,8 @@ def run_study(directory):
             raise RuntimeError("The reference start must have the global area coverage bit clear")
         result["setup"] = {"survey": survey["run"], "coverage_before": coverage, "coverage_after": coverage | 2,
                            "calibration_before": calibration}
-        lower = call("read_solar_table", symbol="gUnk_08E8798A")
-        upper = call("read_solar_table", symbol="gUnk_08E87974")
+        lower = call("read_solar_table", symbol="gSolarLevelLowerBounds")
+        upper = call("read_solar_table", symbol="gSolarLevelUpperBounds")
         rom = survey["identity"]["rom"]
         if rom != lower["rom_sha256"] or rom != upper["rom_sha256"]:
             raise RuntimeError("The ROM table and the running game have different fingerprints")
@@ -246,7 +246,7 @@ def publish(directory, result):
         text.append(f"{row['bars']:3} | {lo:3}–{hi:<3} | {values} | {row['run']}")
     text.extend(["", "Holding A gives eight times the passive rate on this loadout with coverage and SUN above zero.",
                  "Full SUN without coverage restored zero ENE. Cartridge thresholds are raw sensor counts.",
-                 "Stock ROM bounds: gUnk_08E8798A and gUnk_08E87974. The normal gauge mapping uses C branches.",
+                 "Stock ROM bounds: gSolarLevelLowerBounds and gSolarLevelUpperBounds. The normal gauge mapping uses C branches.",
                  "Stock mode logic: AreaEffect_AccumulatePlayerResource. Observed ENE writer: Player_AddEnergy.",
                  "tool-transcript.jsonl contains all requests and replies, including the code and live values."])
     (directory / "transcript.txt").write_text("\n".join(text) + "\n")

@@ -5,7 +5,7 @@ void TextWindow_StartPlayback(s32);
 void ScrollingDialogue_ClearScript(void);
 void Presentation_ApplyPackedGraphicData(const void *, const void *);
 void ForgingBook_SetItemNameText(const u8 *, const void *);
-extern const u8 gUnk_08E6092C[], gUnk_08E60F80[];
+extern const u8 gEquipmentDefinitions[], gConsumableDefinitions[];
 
 u32 ForgingBook_RefreshSelectedEntryText(struct ForgingBook *book)
 {
@@ -18,7 +18,7 @@ u32 ForgingBook_RefreshSelectedEntryText(struct ForgingBook *book)
             TextWindow_StartPlayback(book->textWindow);
             ScrollingDialogue_ClearScript();
             Presentation_ApplyPackedGraphicData(
-                gUnk_08E6092C + book->entries[book->selectedEntry] * 32, book->nameScript);
+                gEquipmentDefinitions + book->entries[book->selectedEntry] * 32, book->nameScript);
         } else {
             TextWindow_SetScript(book->textWindow, book->nameScript);
             book->emptyString[0] = 0;
@@ -35,7 +35,7 @@ u32 ForgingBook_RefreshSelectedEntryText(struct ForgingBook *book)
             TextWindow_SetString(book->textWindow, 0, book->emptyString);
             TextWindow_StartPlayback(book->textWindow);
             ScrollingDialogue_ClearScript();
-            ForgingBook_SetItemNameText(gUnk_08E60F80 + book->entries[book->selectedEntry] * 16,
+            ForgingBook_SetItemNameText(gConsumableDefinitions + book->entries[book->selectedEntry] * 16,
                                         book->itemNameScript);
         } else {
             TextWindow_SetScript(book->textWindow, book->nameScript);

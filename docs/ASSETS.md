@@ -41,6 +41,17 @@ Offsets are relative to the archive start: `+0 u32 count`, `+4 u32 hash table`,
 sorted u16 name hashes; the offset table `count` u32 offsets. An entry ends
 where the next begins.
 
+## Animation scripts (`anm`, type `922E`)
+
+Each entry: `u16` sequence count, `u16` key total, then per sequence four bytes
+`{u8 high nibble group / low nibble flags, u8 count, u16 key offset}`, then the
+keys (`u16`, frame `key >> 6`, duration the low six bits; the portrait
+animation `4BBF` is read this way), contiguous in sequence order, and four
+zero bytes padded to a word. The two record bytes are often a group count times
+a per-group count of keys, but not always (`13F9`: `0x40`, 1, five keys); their
+meaning is open (the reader is not traced). `tools/data_roundtrip.py`
+(`animation_script`) re-encodes all 75 entries byte-exact from JSON.
+
 ## Sprite packages (type `CB05`)
 
 `tools/assets/sprites.py index | info HASH | sheet HASH [--palfile OBJPAL.bin]`.
@@ -451,6 +462,10 @@ frames of 12 bytes `{u8 parts, u8 tiles, u16 palette, u32 pixel offset,
 u32 part offset}`; parts of 4 bytes `{u8 size << 2 | shape, u8 flags, s8 x,
 s8 y}`, whose tiles follow each other in the frame's 4bpp pixel block.
 Matching these sprites to the monster names and actor kinds is open.
+Records, frames, parts and pixel tiles are stored in order without gaps, so
+every offset and count is derivable; `tools/data_roundtrip.py` (`large_sprites`)
+re-encodes the entry byte-exact from JSON plus one indexed PNG per sprite (a row
+per frame, the frame's OBJ parts side by side).
 
 ### Enemy families and their sprites (tentative)
 

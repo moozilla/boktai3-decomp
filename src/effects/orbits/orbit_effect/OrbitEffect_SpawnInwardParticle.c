@@ -9,9 +9,9 @@ void SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32,
                                    s32, s32, s32, s32, s32, s32);
 static inline void Polar(struct OrbitEffectPosition *v, s32 angle, s32 speed)
 {
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * speed, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle] * speed, 12);
 }
 
 /* Spawns a spark within 512 units of the orb that flies toward it. */

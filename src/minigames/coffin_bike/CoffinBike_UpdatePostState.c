@@ -12,7 +12,7 @@
 struct Vec16 {
     s16 x, y, z;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Character_GetHeightAdjustedPosition(void *, struct Vec16 *);
 void SpatialIndex_SetPosition(void *, s32, s32, s32);
 void SpatialIndex_InsertEntry(void *);
@@ -114,9 +114,9 @@ void CoffinBike_UpdatePostState(struct CoffinBike *p)
             struct Vec16 *o = &off;
             s32 angle = (s16)self->angle;
             s32 radius = 20;
-            o->x = VanargandProjectile_Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+            o->x = VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * radius);
             o->y = 0;
-            o->z = VanargandProjectile_Scale(gUnk_086149C4[angle & 255] * radius);
+            o->z = VanargandProjectile_Scale(gSineTable[angle & 255] * radius);
             SpatialIndex_SetPosition(&self->contact, pos.x + off.x, pos.y, pos.z + off.z);
         }
         if (self->spatialTimer) {

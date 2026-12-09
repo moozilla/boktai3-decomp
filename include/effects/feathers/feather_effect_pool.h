@@ -69,7 +69,7 @@ static inline void Feather_SelectDirection(u16 angle, u8 *row, u8 *flip)
 }
 
 typedef void (*FeatherStateCallback)(struct FeatherPool *, struct Feather *);
-extern FeatherStateCallback const gUnk_086107A0[4];
+extern FeatherStateCallback const gFeatherEffectStateHandlers[4];
 extern struct FeatherPool *gFadingSpritePool;
 
 void FeatherEffectPool_NoOpState(struct FeatherPool *, struct Feather *);

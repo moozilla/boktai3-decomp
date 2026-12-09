@@ -8,13 +8,13 @@ void Sprite_Remove(void *);
 void Sound_PlaySong(u32);
 
 s32 Math_Atan2(s32, s32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline void SunDisc_PolarOffset(s32 angle, s32 radius, struct ContactPosition *out)
 {
-    out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * radius, 12);
     out->y = 0;
-    out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * radius, 12);
+    out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * radius, 12);
 }
 
 static inline u8 SunDisc_TestFallFlags(u32 mask, u16 *flags)

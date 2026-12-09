@@ -58,8 +58,8 @@ struct SceneActor14Manager {
     u8 animation[0x534];
     u32 used;
 };
-extern const u8 gUnk_086106E0[], gUnk_086106F0[];
-extern void *gUnk_086106E4[];
+extern const u8 gSpriteEffectBlinkPeriods[], gSpriteEffectKeyframes[];
+extern void *gSpriteEffectPoolHandlers[];
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void Shadow_Destroy(void *);
 void Shadow_Initialize(void *, void *, u32);

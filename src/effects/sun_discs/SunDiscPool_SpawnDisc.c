@@ -3,7 +3,7 @@
 
 #include "effects/sun_discs/sun_disc.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct SunDiscPool *SunDiscPool_GetOrCreate(void);
 struct SunDiscSprite *SunDiscPool_AllocSprite(struct SunDiscPool *);
 void Sprite_Init(void *, void *, s32);
@@ -69,14 +69,14 @@ void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
         angle = Math_Atan2(out->x, out->z);
     }
     {
-        s32 sine = gUnk_086149C4[(angle + 0x40) & 0xFF];
+        s32 sine = gSineTable[(angle + 0x40) & 0xFF];
         s32 spd = speed;
         s->velocity.x = TruncateShift(spd * sine, 12);
     }
     {
         u32 d;
         s32 sine;
-        sine = gUnk_086149C4[angle & 0xFF];
+        sine = gSineTable[angle & 0xFF];
         s->velocity.z = TruncateShift(sine * speed, 12);
     }
     s->velocity.y = 0;

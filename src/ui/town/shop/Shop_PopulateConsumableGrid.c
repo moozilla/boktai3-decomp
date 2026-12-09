@@ -26,7 +26,7 @@ void Shop_PopulateConsumableGrid(struct ShopPanel *panel)
                 Anim_LoadKeyframe(animSprite, &panel->display.gridResource, (u16)(kind + 289), 1);
             } else
                 flagsBase[flagIndex].flags |= 1;
-            if (!gUnk_08E60F80[(s16)kind].baseValue || GameState_IsConsumableSlotEquipped(slot))
+            if (!gConsumableDefinitions[(s16)kind].baseValue || GameState_IsConsumableSlotEquipped(slot))
                 SceneHud_SetKeyframePaletteBank(animSprite, 0x374);
             else
                 SceneHud_SetKeyframePaletteBank(animSprite, 0x373);
@@ -53,7 +53,7 @@ void Shop_PopulateConsumableGrid(struct ShopPanel *panel)
             if (kind >= 0) {
                 entry->flags &= ~1;
                 Anim_LoadKeyframe(animSprite, &panel->display.gridResource, (u16)(kind + 289), 1);
-                if (gGameState->unk7B0 < gUnk_08E60F80[kind].baseValue)
+                if (gGameState->unk7B0 < gConsumableDefinitions[kind].baseValue)
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x374);
                 else
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x373);

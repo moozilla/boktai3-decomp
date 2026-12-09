@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk_small_particle.h"
 #include "scene/collision/contact_swarm.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void RatatoskParticle_Remove(struct ParticlePool *, struct Particle *, s32);
 static inline s32 Scale(s32 x)
 {
@@ -30,10 +30,10 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
                     struct ContactPosition *dst = &e->velocity;
                     s32 angle = cfg->angle;
                     s32 speed = cfg->mode;
-                    s32 x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+                    s32 x = Scale(gSineTable[(angle + 64) & 255] * speed);
                     dst->x = x;
                     dst->y = 0;
-                    dst->z = Scale(gUnk_086149C4[angle & 255] * speed);
+                    dst->z = Scale(gSineTable[angle & 255] * speed);
                     ClearFlags(~1, e);
                 }
                 pos = &sprite->position;

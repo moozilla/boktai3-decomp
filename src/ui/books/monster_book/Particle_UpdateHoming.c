@@ -26,7 +26,7 @@ struct HomingParticle {
     struct BestiaryHomingSprite sprite_at20;
 };
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 void Particle_UpdateHoming(struct HomingEmitter *emitter, struct HomingParticle *p)
@@ -37,8 +37,8 @@ void Particle_UpdateHoming(struct HomingEmitter *emitter, struct HomingParticle 
     s32 dz = emitter->z - sprite->z;
 
     p->angle = Math_Atan2(dx, dz);
-    p->vx = (gUnk_086149C4[(p->angle + 0x40) & 0xFF] * p->speed) >> 12;
-    p->vz = (gUnk_086149C4[p->angle] * p->speed) >> 12;
+    p->vx = (gSineTable[(p->angle + 0x40) & 0xFF] * p->speed) >> 12;
+    p->vz = (gSineTable[p->angle] * p->speed) >> 12;
     if (dx * dx + dz * dz <= 99) {
         p->state = 1;
         p->speed = 0;

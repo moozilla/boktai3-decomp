@@ -2,7 +2,7 @@
 #define GUARD_PILE_DRIVER_LIFECYCLE_H
 #include "objects/pile_driver/pile_driver_commands.h"
 
-extern void (*const gUnk_08605ABC[])(struct PileDriver *);
+extern void (*const gPileDriverEffectStateHandlers[])(struct PileDriver *);
 void PileDriver_ReadInitialMode(struct PileDriver *);
 void PileDriver_InitAnchorPositions(struct PileDriver *);
 void PileDriver_CreateSubjects(struct PileDriver *);

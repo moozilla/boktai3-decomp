@@ -1,16 +1,16 @@
 #include "global.h"
-extern const u16 gUnk_08610980[], gUnk_086109F4[], gUnk_08610A68[], gUnk_08610ADC[];
+extern const u16 gActorVariantValuesKind0[], gActorVariantValuesKind1[], gActorVariantValuesKind2[], gActorVariantValuesKind3[];
 s32 ActorVariant_GetTableValue(s32 kind, s32 index)
 {
     s32 result;
     if (kind == 0)
-        result = gUnk_08610980[index];
+        result = gActorVariantValuesKind0[index];
     else if (kind == 1)
-        result = gUnk_086109F4[index];
+        result = gActorVariantValuesKind1[index];
     else if (kind == 2)
-        result = gUnk_08610A68[index];
+        result = gActorVariantValuesKind2[index];
     else if (kind == 6)
-        result = gUnk_08610ADC[index];
+        result = gActorVariantValuesKind3[index];
     else
         return 0;
     return result;

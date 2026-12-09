@@ -2,16 +2,16 @@
 #include "scene/collision/contact_position.h"
 #include "bosses/hresvelgr/motion_entry_layout.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline s32 scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    v->x = scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
     v->y = 0;
-    v->z = scale(gUnk_086149C4[angle & 255] * radius);
+    v->z = scale(gSineTable[angle & 255] * radius);
 }
 static inline void add(struct ContactPosition *out, struct ContactPosition *a,
                        struct ContactPosition *b)

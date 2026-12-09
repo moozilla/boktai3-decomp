@@ -1,9 +1,9 @@
 #include "npc/story_character/state_actor.h"
 
-/* Scripted actor kind with state table gUnk_08612344: states 0x0E-0x49 are
+/* Scripted actor kind with state table gSceneCharacterCommandStates: states 0x0E-0x49 are
  * command states that step through a scene-message sequence. */
 
-extern u32 gUnk_08612344[];
+extern u32 gSceneCharacterCommandStates[];
 void sub_08249240(void *, struct StateActor *, u32); /* _call_via_r2 */
 void Actor_OnHiddenIdleUpdate(void);
 void SceneMessages_RegisterReceiver(u8 *, u32, u32);
@@ -157,7 +157,7 @@ STATE_COMMAND_GO(SceneCharacter_SelectCommandState12, 0x12)
 STATE_COMMAND_GO(SceneCharacter_SelectCommandState13, 0x13)
 void SceneCharacter_DispatchCommandState(void *ctx, struct StateActor *p)
 {
-    sub_08249240(ctx, p, gUnk_08612344[p->state]);
+    sub_08249240(ctx, p, gSceneCharacterCommandStates[p->state]);
 }
 
 void SceneCharacter_UpdateCommands(void *ctx, struct StateActor *p)

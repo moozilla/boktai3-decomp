@@ -5,7 +5,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "link/player/directional_particle_vector.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void DirectionalEffect_AddParticle(void *, void *, void *, void *);
 
 static inline s32 scale(s32 product)
@@ -21,9 +21,9 @@ void Player_EmitScatterEffect(void *task, struct SceneVec *center, u32 yaw, u32 
     pos.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 0x1F) + center->y - 15;
     pos.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 0x1F) + center->z - 15;
     r = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 5;
-    vel.y = scale(gUnk_086149C4[(yaw + 64) & 255] * r);
-    v = -scale(gUnk_086149C4[yaw & 255] * r);
-    vel.x = scale(gUnk_086149C4[(pitch + 64) & 255] * v);
-    vel.z = scale(gUnk_086149C4[pitch & 255] * v);
+    vel.y = scale(gSineTable[(yaw + 64) & 255] * r);
+    v = -scale(gSineTable[yaw & 255] * r);
+    vel.x = scale(gSineTable[(pitch + 64) & 255] * v);
+    vel.z = scale(gSineTable[pitch & 255] * v);
     DirectionalEffect_AddParticle(task, &pos, &vel, arg);
 }

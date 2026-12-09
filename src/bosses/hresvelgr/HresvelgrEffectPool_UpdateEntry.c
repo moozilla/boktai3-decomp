@@ -28,8 +28,8 @@ struct Entry {
     u8 pad166[2];
     void *trails[4];
 };
-extern const s16 gUnk_086149C4[];
-extern const struct Types gUnk_0824F760;
+extern const s16 gSineTable[];
+extern const struct Types HresvelgrEffectPool_EntryTypes;
 s32 sub_08249350(s32, s32);
 void *Player_GetEffectivePosition(s32);
 s32 Hresvelgr_GetHomingShotTargetAngle(void *, void *);
@@ -39,7 +39,7 @@ void EffectEntry_Release(void *);
 
 static inline void SetVelocity(struct Vec *out, u8 angle, u8 speed)
 {
-    s32 product = gUnk_086149C4[(angle + 64) & 255] * speed;
+    s32 product = gSineTable[(angle + 64) & 255] * speed;
     s32 x, z;
     if (product >= 0)
         x = product >> 12;
@@ -47,7 +47,7 @@ static inline void SetVelocity(struct Vec *out, u8 angle, u8 speed)
         x = -(-product >> 12);
     out->x = x;
     out->y = 0;
-    z = gUnk_086149C4[angle] * speed;
+    z = gSineTable[angle] * speed;
     if (z >= 0)
         z >>= 12;
     else
@@ -108,7 +108,7 @@ void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         sample = table[gRandomIndex];
         index = Mod((sample >> 3) & 15, 4);
-        types = gUnk_0824F760;
+        types = HresvelgrEffectPool_EntryTypes;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         loaded = table[gRandomIndex];
 

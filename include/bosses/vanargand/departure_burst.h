@@ -4,13 +4,13 @@
 #include "engine/ram.h"
 #include "bosses/vanargand/scene_departure_display.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 static inline u16 DepartureBurst_NextBit(void)
 {
     u32 sample;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    sample = gEffectRandomSamples[gEffectRandomTableIndex];
     return sample & 1;
 }
 

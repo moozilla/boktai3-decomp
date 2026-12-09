@@ -2,7 +2,7 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "scene/collision/contact_position.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, void *);
@@ -13,10 +13,10 @@ static inline s32 Fixed_Truncate12(s32 v)
 }
 static inline void Vec_SetPolar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    s32 x = Fixed_Truncate12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = Fixed_Truncate12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = Fixed_Truncate12(gUnk_086149C4[angle & 255] * radius);
+    v->z = Fixed_Truncate12(gSineTable[angle & 255] * radius);
 }
 static inline void Vec_Add(struct ContactPosition *d, struct ContactPosition *a,
                            struct ContactPosition *b)

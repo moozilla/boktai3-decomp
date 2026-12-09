@@ -4,7 +4,7 @@
 #include "player/player.h"
 #include "engine/ram.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 struct SceneVec *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
@@ -28,10 +28,10 @@ static inline s32 trunc12(s32 v)
 }
 static inline void polar(struct SceneVec *v, s32 angle, s32 radius)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 static inline void difference(struct SceneVec *d, struct SceneVec *a, struct SceneVec *b)
 {

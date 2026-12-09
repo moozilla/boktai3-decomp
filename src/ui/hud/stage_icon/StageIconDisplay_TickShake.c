@@ -1,6 +1,6 @@
 #include "ui/hud/stage_icon_display.h"
 #include "engine/ram.h"
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 void StageIconDisplay_TickShake(struct StageIconDisplay *display)
 {
     u32 sample, ySample;
@@ -8,10 +8,10 @@ void StageIconDisplay_TickShake(struct StageIconDisplay *display)
         Sound_PlaySong(707);
     if (display->stateFrame < 8) {
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        sample = gUnk_086141BC[gEffectRandomTableIndex];
+        sample = gEffectRandomSamples[gEffectRandomTableIndex];
         display->icon.position.x = (sample & 3) - 2;
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        ySample = gUnk_086141BC[gEffectRandomTableIndex];
+        ySample = gEffectRandomSamples[gEffectRandomTableIndex];
         display->icon.position.y = (ySample & 3) - 2;
     } else if (display->stateFrame == 8) {
         display->icon.position.x = 0;

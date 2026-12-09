@@ -3,7 +3,7 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
 
-extern void *gUnk_08E87B0C[];
+extern void *gPlayerLinkActionPhaseHandlers[];
 void Player_AccumulateActionCharge(struct Player *, s32);
 void Player_PushInputDirectionHistory(struct Player *);
 s32 Player_SelectInputTetherMode(struct Player *);
@@ -34,7 +34,7 @@ void Player_UpdateActionPhase(struct Player *p)
             Player_PushInputDirectionHistory(p);
             r = Player_SelectInputTetherMode(p);
             Player_ProcessCameraDriftInput(p, r);
-            Callback_InvokeActor(p, gUnk_08E87B0C[r]);
+            Callback_InvokeActor(p, gPlayerLinkActionPhaseHandlers[r]);
             if (p->movementVelocityLocked != 0) {
                 PlayerCue_Coordinates(p)->velocity = p->lockedVelocity;
             }

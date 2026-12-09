@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "player/player_status_flags.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
@@ -28,11 +28,11 @@ s32 Player_UpdateThrowArc(struct Player *p)
                 Player_PlayLocalSong(p->slot, 0x38E);
         }
         angle = (0x150 - (q->contactTimer - q->windupFrames) * q->motionSpeed) & 255;
-        q->contactDestination.y = q->contactOrigin.y + scale(gUnk_086149C4[angle & 255] * 250);
-        t = scale(gUnk_086149C4[(angle + 64) & 255] * 250);
+        q->contactDestination.y = q->contactOrigin.y + scale(gSineTable[angle & 255] * 250);
+        t = scale(gSineTable[(angle + 64) & 255] * 250);
         q->contactDestination.x =
-            q->contactOrigin.x + scale(gUnk_086149C4[(q->contactHeading + 64) & 255] * t);
-        q->contactDestination.z = q->contactOrigin.z + scale(gUnk_086149C4[q->contactHeading] * t);
+            q->contactOrigin.x + scale(gSineTable[(q->contactHeading + 64) & 255] * t);
+        q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * t);
         if (q->contactTimer > q->windupFrames + 2 && q->savedActionIndex >= 0)
             Player_EmitScatterEffect(p, &q->contactDestination, angle, q->contactHeading,
                                      q->savedActionIndex);
@@ -40,10 +40,10 @@ s32 Player_UpdateThrowArc(struct Player *p)
             struct SceneVec pos;
             s32 radius = 0xAA;
             pos.x =
-                q->contactOrigin.x + scale(gUnk_086149C4[(q->contactHeading + 64) & 255] * radius);
+                q->contactOrigin.x + scale(gSineTable[(q->contactHeading + 64) & 255] * radius);
             pos.y = (q->windupFrames + q->swingFrames - q->contactTimer + 1) * 90 +
                     q->contactOrigin.y - 0x104;
-            pos.z = q->contactOrigin.z + scale(gUnk_086149C4[q->contactHeading] * radius);
+            pos.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * radius);
             if (q->savedActionIndex >= 0)
                 Player_AddStatusFlags(p, 0x80000);
             Collider_SetPosition(&p->statModifierContext.attackCollider, &pos, 0);

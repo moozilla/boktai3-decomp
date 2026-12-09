@@ -5,10 +5,10 @@
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 static inline void polar(struct ContactPosition *v, u32 angle, s32 speed)
 {
-    s32 x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
+    s32 x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     v->x = x;
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * speed, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle] * speed, 12);
 }
 void Otenko_UpdateDescendingDash(void *ctx, struct OtenkoActor *npc, s32 tick)
 {

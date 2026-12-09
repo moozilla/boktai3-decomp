@@ -14,9 +14,9 @@ void Hud_SetupBackgroundLayer(struct SceneHudState *, u32, u32, u32, u32);
 void MapMenu_InitializeDisplay(struct SceneHudState *);
 void MenuDisplay_SetPaletteOverrides(struct SceneHudState *, u32, u32, u32, u32);
 
-extern const struct SceneHudNavigationPage *const gUnk_08611BA8[];
-extern const struct MapFloorLocation *const gUnk_08611BC0[];
-extern struct MapMenuMarker *const gUnk_08611BD8[];
+extern const struct SceneHudNavigationPage *const gMapAreaNavigationPages[];
+extern const struct MapFloorLocation *const gMapAreaFloorLocations[];
+extern struct MapMenuMarker *const gMapAreaMarkers[];
 
 void MapScreen_InitAreaView(struct SceneHudState *p)
 {
@@ -25,9 +25,9 @@ void MapScreen_InitAreaView(struct SceneHudState *p)
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_HideImmediately();
     MessageWindow_SetBounds(0, 0x12, 0x1E, 2);
-    p->navigationPages = gUnk_08611BA8[(s16)gGameState->savedX];
-    p->floorLocations = gUnk_08611BC0[(s16)gGameState->savedX];
-    p->mapMarkers = gUnk_08611BD8[(s16)gGameState->savedX];
+    p->navigationPages = gMapAreaNavigationPages[(s16)gGameState->savedX];
+    p->floorLocations = gMapAreaFloorLocations[(s16)gGameState->savedX];
+    p->mapMarkers = gMapAreaMarkers[(s16)gGameState->savedX];
     PauseMenu_HideAllSprites(p);
     AnimSprite_Show(&p->categoryWidgets[0]);
     Anim_LoadKeyframe(&p->categoryWidgets[0], p->widgetResource, 0x51, 0);

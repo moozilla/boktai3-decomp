@@ -22,7 +22,7 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void PlayerContact_ApplySyntheticContact(void *, s32, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 s32 Vanargand_TestProjectedHorizontalRange(void *);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct VanargandSprite {
     struct ContactSwarmSprite sprite;
@@ -78,9 +78,9 @@ static inline void Vg_SetChargeOffset(struct ContactPosition *dst, s32 x, s32 y)
 
 static inline void Vg_Polar(struct ContactPosition *out, s32 angle, s32 radius)
 {
-    out->x = Vg_ShiftTowardZero(gUnk_086149C4[(angle + 0x40) & 0xFF] * radius, 12);
+    out->x = Vg_ShiftTowardZero(gSineTable[(angle + 0x40) & 0xFF] * radius, 12);
     out->y = 0;
-    out->z = Vg_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
+    out->z = Vg_ShiftTowardZero(gSineTable[angle] * radius, 12);
 }
 static inline u8 Vg_TrackEnded(struct VanargandPairAttack *actor)
 {

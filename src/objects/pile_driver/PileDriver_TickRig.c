@@ -1,6 +1,6 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 #include "objects/pile_driver/pile_driver_schedule.h"
-extern void *gUnk_08605A94[];
+extern void *gPileDriverRigStateHandlers[];
 void PileDriverRig_CheckContactTransition(struct PileDriverRig *);
 void PileDriverRig_TickResourceDrain(struct PileDriverRig *);
 void PileDriverRig_TickSprites(struct PileDriverRig *, u32);
@@ -9,7 +9,7 @@ void PileDriver_TickRig(struct PileDriver *parent)
     struct PileDriverRig *rig = &parent->rig;
     u32 palette;
     PileDriverRig_CheckContactTransition(rig);
-    Callback_InvokeActor(rig, gUnk_08605A94[parent->rig.state]);
+    Callback_InvokeActor(rig, gPileDriverRigStateHandlers[parent->rig.state]);
     if (parent->rig.colliderHold) {
         u16 *flags = &parent->rig.collider.flags;
         u32 value = *flags;

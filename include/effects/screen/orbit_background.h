@@ -27,7 +27,7 @@ struct OrbitBackgroundSelection {
 /* 0x0200048C */
 extern struct OrbitBackground *gOrbitBackground;
 extern struct OrbitBackgroundSelection *gLinkSession;
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void OrbitBackground_ResetOrbit(struct OrbitBackground *);
 void OrbitBackground_UpdateVisibility(struct OrbitBackground *);
 void OrbitBackground_UpdatePosition(struct OrbitBackground *);

@@ -25,21 +25,21 @@ void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
     position.y = 0;
     position.z = 0;
     priority = playback.priority;
-    AnimSprite_InitLinked(&panel->indicator, &panel->widgetResource, gUnk_0824DEEA[mode], 0x30,
+    AnimSprite_InitLinked(&panel->indicator, &panel->widgetResource, SceneInputPanel_IndicatorAnimations[mode], 0x30,
                           priority, priority, 60, &position);
 
     sequenceResource = ScriptProc_Start(0x922E, 0x4BBF);
     graphics = panel->drawable.graphics;
-    AnimData_Load(graphics, gUnk_0824DF00[mode]);
-    AnimData_SelectPaletteBank(graphics, gUnk_0824DF14[mode]);
+    AnimData_Load(graphics, SceneInputPanel_GraphicsResources[mode]);
+    AnimData_SelectPaletteBank(graphics, SceneInputPanel_PaletteBanks[mode]);
     Sprite_Init(&panel->drawable, graphics, 0x30);
-    Anim_RestartSequence(&sequence, sequenceResource, gUnk_0824DF1E[mode], 0, 0);
+    Anim_RestartSequence(&sequence, sequenceResource, SceneInputPanel_Sequences[mode], 0, 0);
     DisplaySequence_StepSprite((struct DisplaySequenceSprite *)&panel->drawable, &sequence);
     panel->drawable.priority = 0;
     panel->drawable.position.x = 8;
     panel->drawable.position.y = 80;
 
-    AnimSprite_InitLinked(&panel->mode, &panel->widgetResource, gUnk_0824DEF4[mode], 0x30, 0, 0, 60,
+    AnimSprite_InitLinked(&panel->mode, &panel->widgetResource, SceneInputPanel_ModeAnimations[mode], 0x30, 0, 0, 60,
                           &position);
     AnimSprite_InitLinked(&panel->valueA, &panel->widgetResource, 0x41, 0x31, 0, 0, 60, &position);
     position.x = 8;
@@ -87,7 +87,7 @@ void SceneInputPanel_InitWidgets(struct SceneInputPanel *owner, s32 mode)
                           &position);
     position.x = 0;
     position.y = 0;
-    AnimSprite_InitLinked(&panel->heading, &panel->widgetResource, gUnk_0824DEE0[mode], 0x30, 0, 0,
+    AnimSprite_InitLinked(&panel->heading, &panel->widgetResource, SceneInputPanel_HeadingAnimations[mode], 0x30, 0, 0,
                           60, &position);
     position.x = 8;
     position.y = 0;

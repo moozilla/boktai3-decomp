@@ -30,16 +30,16 @@ void ScaledShadow_InitializeDefaultSmall(void *, void *);
 
 void ScaledShadow_Disable(void *);
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
-extern const struct ContactPosition gUnk_0824F2D4, gUnk_0824F2CC;
+extern const struct ContactPosition Nidhoggr_OwnedSeekingAttackColliderBounds, Nidhoggr_OwnedSeekingBodyColliderBounds;
 
-extern struct ContactPosition gUnk_0824F2DC;
+extern struct ContactPosition Nidhoggr_OwnedSeekingColliderOffset;
 
 static inline s32 RandomValue(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 static inline void AddPosition(struct ContactPosition *out, struct ContactPosition *position)
@@ -124,17 +124,17 @@ void Nidhoggr_UpdateOwnedSeekingEffect(struct NidhoggrOwnedEffect *owner)
     dz = gGameState->positionZ - owner->sprite.position.z;
     angle = Math_Atan2(dx, dz);
     if (RandomValue() <= 0xdfff) {
-        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
+        delta.x = gSineTable[(angle + 64) & 255] >> 10;
         delta.y = 0;
-        delta.z = gUnk_086149C4[angle & 255] >> 10;
+        delta.z = gSineTable[angle & 255] >> 10;
     } else {
-        delta.x = gUnk_086149C4[(angle + 64) & 255] >> 9;
+        delta.x = gSineTable[(angle + 64) & 255] >> 9;
         delta.y = 0;
-        delta.z = gUnk_086149C4[angle & 255] >> 9;
+        delta.z = gSineTable[angle & 255] >> 9;
     }
     angle = 255 & RandomValue();
-    delta.x += gUnk_086149C4[(angle + 64) & 255] >> 10;
-    delta.z += gUnk_086149C4[angle & 255] >> 10;
+    delta.x += gSineTable[(angle + 64) & 255] >> 10;
+    delta.z += gSineTable[angle & 255] >> 10;
     owner->motion = *(struct ContactPosition *)&delta;
     if (owner->age == 0)
         owner->state++;
@@ -195,16 +195,16 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct Cont
     position->z = anchor->z + offset->z;
     effect->owner = owner;
     attack = &effect->attackCollider;
-    attack->bounds = gUnk_0824F2D4;
-    attack->offset = gUnk_0824F2DC;
+    attack->bounds = Nidhoggr_OwnedSeekingAttackColliderBounds;
+    attack->offset = Nidhoggr_OwnedSeekingColliderOffset;
     attackFlag = 4;
 
     attack->flags |= 4;
     Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
     Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
     body = &effect->bodyCollider;
-    body->bounds = gUnk_0824F2CC;
-    body->offset = gUnk_0824F2DC;
+    body->bounds = Nidhoggr_OwnedSeekingBodyColliderBounds;
+    body->offset = Nidhoggr_OwnedSeekingColliderOffset;
     body->flags &= ~attackFlag;
     bodyFlags = 0x1008;
 

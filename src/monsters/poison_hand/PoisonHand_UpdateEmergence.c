@@ -17,7 +17,7 @@ static inline void PoisonHand_CopyPosition(struct SceneVec *dst, struct SceneVec
     *dst = *src;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void Anim_SetDurationScale(void *, u16);
@@ -27,9 +27,9 @@ struct ContactPosition *Player_GetEffectivePosition(s32);
 // confidence=low: maintains the approach-triggered emergence animation and particle emission.
 static inline void Polar(struct ContactPosition *v, u8 angle, s32 magnitude)
 {
-    v->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * magnitude, 12);
+    v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * magnitude, 12);
     v->y = 0;
-    v->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * magnitude, 12);
+    v->z = Math_ShiftTowardZero(gSineTable[angle] * magnitude, 12);
 }
 static inline s32 Distance(struct ContactPosition *a, struct ContactPosition *b)
 {

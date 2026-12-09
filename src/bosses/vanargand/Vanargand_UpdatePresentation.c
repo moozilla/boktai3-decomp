@@ -8,7 +8,7 @@
 
 // confidence=low: applies camera, collision, palette and shake presentation effects.
 #include "engine/ram.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SceneActors_UpdateEffects(void *);
 void Camera_BlendOffset(void *, void *, s32);
 void Camera_SetOffset(s32, void *);
@@ -27,9 +27,9 @@ static inline s32 Scale(s32 value)
 }
 static inline void Direction(struct ContactPosition *v, s32 angle, s32 length)
 {
-    v->x = Scale(gUnk_086149C4[(angle + 64) & 255] * length);
+    v->x = Scale(gSineTable[(angle + 64) & 255] * length);
     v->y = 0;
-    v->z = Scale(gUnk_086149C4[angle] * length);
+    v->z = Scale(gSineTable[angle] * length);
 }
 static inline s32 RandomValue(void)
 {
@@ -171,9 +171,9 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     }
     if (p->delay > 0) {
         u32 angle = RandomValue();
-        s32 product = gUnk_086149C4[(angle + 64) & 255] * (p->delay << 3);
+        s32 product = gSineTable[(angle + 64) & 255] * (p->delay << 3);
         p->animation.position.x += Scale(product);
-        p->animation.position.z += Scale(gUnk_086149C4[angle & 255] * (p->delay << 3));
+        p->animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
         p->delay--;
     }
     if (p->mode == 1)

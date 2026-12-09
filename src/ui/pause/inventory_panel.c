@@ -302,7 +302,7 @@ void InventoryPanel_UpdateCallbackGroups(struct InventoryPanel *panel)
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void *AnimData_FindEntry(s32);
 
@@ -325,8 +325,8 @@ void InventoryPanel_StartCallbackBurst(struct InventoryPanel *panel, s32 index, 
         Effect_SetPalette(&entry->sprite, 0);
         angle = ((i * 32) + (((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) & 0xf)) - 8;
         scale = (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 3) & 1) + 3;
-        entry->velocityX = VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * scale);
-        entry->velocityY = VanargandProjectile_Scale(gUnk_086149C4[angle & 0xff] * scale) - 2;
+        entry->velocityX = VanargandProjectile_Scale(gSineTable[(angle + 0x40) & 0xff] * scale);
+        entry->velocityY = VanargandProjectile_Scale(gSineTable[angle & 0xff] * scale) - 2;
         entry->sprite.position.x = entry->velocityX + x;
         entry->sprite.position.y = entry->velocityY + y;
         entry->state.active = 1;

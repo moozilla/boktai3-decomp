@@ -4,7 +4,7 @@
 #include "engine/ram.h"
 // Link-scaled variant of Player_EmitConvergingParticle: accumulates ticks by link value and emits one converging particle per 40
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(struct ConvergingParticle *, void *, s32);
 
 static inline s32 ReadParticleSpeedSample(void)
@@ -42,8 +42,8 @@ void LinkPlayer_EmitConvergingParticle(struct Player *p, struct SceneVec *positi
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radiusSample = ParticleRandom_ReadDirectSample(gRandomTable);
         radius = radiusSample % 64 + 128;
-        e->offsetX = scale(radius * gUnk_086149C4[(angle + 64) & 255]);
-        e->offsetZ = scale(radius * gUnk_086149C4[angle & 255]);
+        e->offsetX = scale(radius * gSineTable[(angle + 64) & 255]);
+        e->offsetZ = scale(radius * gSineTable[angle & 255]);
         draw->position = *position;
         draw->position.x += e->offsetX;
         draw->position.z += e->offsetZ;

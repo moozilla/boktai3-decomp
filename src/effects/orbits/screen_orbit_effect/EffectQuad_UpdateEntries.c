@@ -4,11 +4,11 @@
 struct ScreenOrbitCallbacks {
     void (*update[3])(struct ScreenOrbitEffect *, struct ScreenOrbitSlot *);
 };
-extern const struct ScreenOrbitCallbacks gUnk_08602CA0;
+extern const struct ScreenOrbitCallbacks ScreenOrbit_Callbacks;
 
 s32 EffectQuad_UpdateEntries(struct ScreenOrbitEffect *effect)
 {
-    struct ScreenOrbitCallbacks callbacks = gUnk_08602CA0;
+    struct ScreenOrbitCallbacks callbacks = ScreenOrbit_Callbacks;
     struct ScreenOrbitSlot *slot = effect->slots;
     s32 i;
 

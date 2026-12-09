@@ -49,7 +49,7 @@ int ScanlineWave_Initialize(struct ScanlineWave *wave, int id)
     i = 0;
     limit = 287;
     wrap = 127;
-    table = gUnk_086149C4;
+    table = gSineTable;
     do {
         j = 0;
         do {

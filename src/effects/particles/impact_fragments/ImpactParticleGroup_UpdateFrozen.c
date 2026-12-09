@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "effects/particles/particle_group.h"
 #include "scene/terrain/terrain_collision.h"
-extern u32 gUnk_08604B90[];
+extern u32 ImpactParticle_Tiles[];
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 static inline s32 FrozenGroup_LoadType(struct ParticleGroup *g)
@@ -21,9 +21,9 @@ void ImpactParticleGroup_UpdateFrozen(struct ParticleGroupManager *manager,
     s32 n;
     u32 type;
     if (group->type <= 8)
-        shadowTile = gUnk_08604B90[0x27];
+        shadowTile = ImpactParticle_Tiles[0x27];
     else
-        shadowTile = gUnk_08604B90[group->type];
+        shadowTile = ImpactParticle_Tiles[group->type];
     particle = group->particles;
     for (n = 7; n >= 0; n--) {
         struct ParticleGroupGraphics *graphics;
@@ -70,7 +70,7 @@ void ImpactParticleGroup_UpdateFrozen(struct ParticleGroupManager *manager,
             } else {
                 particle->position.y = particle->height;
                 particle->tile =
-                    graphics->tileBase + *(u32 *)((group->type << 2) + (u32)gUnk_08604B90);
+                    graphics->tileBase + *(u32 *)((group->type << 2) + (u32)ImpactParticle_Tiles);
             }
         }
         particle++;

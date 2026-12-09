@@ -1,6 +1,6 @@
 #include "player/effects/spiral_trail.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
@@ -23,8 +23,8 @@ void SpiralTrail_UpdateOrbitParticle(struct SpiralTrailParticle *p, void *tiles)
                 p->life--;
         }
         p->angle += p->life;
-        p->position.x = p->origin.x + Scale12(p->radius * gUnk_086149C4[(p->angle + 0x40) & 0xFF]);
-        p->position.z = p->origin.z + Scale12(p->radius * gUnk_086149C4[p->angle]);
+        p->position.x = p->origin.x + Scale12(p->radius * gSineTable[(p->angle + 0x40) & 0xFF]);
+        p->position.z = p->origin.z + Scale12(p->radius * gSineTable[p->angle]);
         p->position.y += p->speed;
     }
 }

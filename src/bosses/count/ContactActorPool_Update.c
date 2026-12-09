@@ -2,7 +2,7 @@
 void ContactActorPool_HideSlots(struct ContactActorPool *);
 void ContactActor_UpdateDisplay(struct ContactActor *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-extern void (*const gUnk_086058FC[])(struct ContactActorPool *, struct ContactActor *, s32);
+extern void (*const gContactActorPoolStateHandlers[])(struct ContactActorPool *, struct ContactActor *, s32);
 u32 ContactActorPool_Update(struct ContactActorPool *pool)
 {
     if (pool->state) {
@@ -43,7 +43,7 @@ u32 ContactActorPool_Update(struct ContactActorPool *pool)
             struct ContactActor *slot = pool->slots;
             s32 index;
             for (index = 0; index < 16; index++, slot++) {
-                gUnk_086058FC[slot->state](pool, slot, index);
+                gContactActorPoolStateHandlers[slot->state](pool, slot, index);
                 ContactActor_UpdateDisplay(slot);
                 if (slot->state == 7)
                     ready++;

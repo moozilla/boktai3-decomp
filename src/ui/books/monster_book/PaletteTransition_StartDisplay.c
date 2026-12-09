@@ -23,7 +23,7 @@ struct PaletteTransition {
     u8 dirY;
     u16 direction;
 };
-extern struct PaletteDisplayEntry gUnk_086126E0[];
+extern struct PaletteDisplayEntry gBestiaryDisplayConfigs[];
 s32 DisplayAnimation_InitializeKeyframes(void *, int, int, void *);
 s32 DisplayAnimation_InitializeSequence(void *, int, int, int, void *);
 void DisplayAnimation_SelectPaletteBank(void *, u32);
@@ -32,7 +32,7 @@ void Dir_Decompose(u8, u8 *, u8 *, u32);
 s32 PaletteTransition_StartDisplay(struct PaletteTransition *p, int index)
 {
     void *anim = p->anim;
-    struct PaletteDisplayEntry *e = &gUnk_086126E0[index];
+    struct PaletteDisplayEntry *e = &gBestiaryDisplayConfigs[index];
     if (p->timer == 0) {
         s32 x = e->offsetX;
         s32 y = e->offsetY;

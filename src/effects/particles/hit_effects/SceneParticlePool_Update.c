@@ -1,6 +1,6 @@
 #include "effects/particles/scene_particle_pool.h"
 #include "engine/ram.h"
-extern void (*const gUnk_08605B5C[])(struct SceneParticlePool *, struct SceneParticleSlot *);
+extern void (*const gSceneParticlePoolStateHandlers[])(struct SceneParticlePool *, struct SceneParticleSlot *);
 static inline u8 Occupied(const u32 *mask, u32 bit)
 {
     if (*mask & bit)
@@ -21,7 +21,7 @@ s32 SceneParticlePool_Update(struct SceneParticlePool *pool)
         return 0;
     for (i = 0, used = SlotMask(pool), slot = pool->slots; i < 8; slot++, i++) {
         if (Occupied(used, 1 << i))
-            gUnk_08605B5C[slot->state](pool, slot);
+            gSceneParticlePoolStateHandlers[slot->state](pool, slot);
     }
     return 0;
 }

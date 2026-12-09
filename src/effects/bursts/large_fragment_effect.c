@@ -121,7 +121,7 @@ struct LargeFragmentSlot *SceneSlot_Allocate(struct LargeFragmentSlotPool *pool)
     return 0;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
 
@@ -147,13 +147,13 @@ void SceneSlot_EmitPulse(struct ContactPosition *position)
         speed = raw - 32;
     }
     {
-        s32 x = gUnk_086149C4[(heading + 64) & 255] * speed;
+        s32 x = gSineTable[(heading + 64) & 255] * speed;
 
         sampleOrigin = randomOrigin;
         planar->x = Truncate(x);
     }
     planar->y = 0;
-    planar->z = Truncate(gUnk_086149C4[heading] * speed);
+    planar->z = Truncate(gSineTable[heading] * speed);
     velocity.y =
         (ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 15) + 30;
     DebrisMote_Create(position, &velocity, 30, 3);
@@ -190,13 +190,13 @@ void LargeFragmentEffect_SpawnRandomParticle(struct Vec *position)
         speed = raw + 4;
     }
     {
-        s32 x = gUnk_086149C4[(heading + 64) & 255] * speed;
+        s32 x = gSineTable[(heading + 64) & 255] * speed;
 
         sampleOrigin = randomOrigin;
         planar->x = FragmentTruncate(x);
     }
     planar->y = 0;
-    planar->z = FragmentTruncate(gUnk_086149C4[heading] * speed);
+    planar->z = FragmentTruncate(gSineTable[heading] * speed);
     physical = (const u16 *)RANDOM_TABLE_ADDR;
     velocity.y = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 31) + 12;
     lifetime = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 63) + 20;
@@ -322,7 +322,7 @@ void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a,
     LargeFragmentEffect_InitCollider(actor, a, b, c, d, 0, 0, 0);
 }
 
-extern void (*const gUnk_086107F8[])(void);
+extern void (*const gLargeFragmentStateHandlers[])(void);
 
 static inline u8 test(u32 *p, u32 mask)
 {
@@ -339,7 +339,7 @@ u32 FragmentSpritePool_UpdateTask(struct LargeFragmentSlotPool *pool)
     if (pool->occupied) {
         for (i = 0; i < 8; i++) {
             if (test(&pool->occupied, 1 << i))
-                sub_08249240(pool, &slots[i], gUnk_086107F8[slots[i].state]);
+                sub_08249240(pool, &slots[i], gLargeFragmentStateHandlers[slots[i].state]);
         }
     }
     return 0;

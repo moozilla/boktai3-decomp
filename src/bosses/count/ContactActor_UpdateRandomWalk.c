@@ -29,9 +29,9 @@ void ContactActor_UpdateRandomWalk(struct ContactActorPool *pool, struct Contact
     write = &delta;
     direction = slot->direction;
     speed = slot->speed;
-    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
     write->y = 0;
-    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     position = &slot->position;
     read = &delta;
     position->x += read->x;

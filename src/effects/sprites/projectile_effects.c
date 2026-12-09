@@ -132,9 +132,9 @@ void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor, u32 index)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 
@@ -152,9 +152,9 @@ static inline s32 ProjectileEffect_ScaleFixed(s32 x)
 static inline void ProjectileEffect_GetDirection(struct NativeEffectPacked *out, u8 angle,
                                                  s32 speed)
 {
-    out->x = ProjectileEffect_ScaleFixed(gUnk_086149C4[(angle + 64) & 255] * speed);
+    out->x = ProjectileEffect_ScaleFixed(gSineTable[(angle + 64) & 255] * speed);
     out->y = 0;
-    out->z = ProjectileEffect_ScaleFixed(gUnk_086149C4[angle] * speed);
+    out->z = ProjectileEffect_ScaleFixed(gSineTable[angle] * speed);
 }
 
 static inline void ProjectileEffect_Project(struct NativeEffectPacked *out,
@@ -195,7 +195,7 @@ static inline u32 ProjectileEffect_GetTrailRandom(void)
 {
     u32 value;
     typeof(value) t1;
-    value = (t1 = gUnk_086141BC[gEffectRandomTableIndex]);
+    value = (t1 = gEffectRandomSamples[gEffectRandomTableIndex]);
     value &= 7;
     return value;
 }
@@ -304,14 +304,14 @@ static inline void ProjectileEffect_GetWideDirection(struct NativeEffectPacked *
                                                      s32 speed)
 {
     s16 a = angle;
-    out->x = ProjectileEffect_ScaleFixed(gUnk_086149C4[(a + 64) & 255] * speed);
+    out->x = ProjectileEffect_ScaleFixed(gSineTable[(a + 64) & 255] * speed);
     out->y = 0;
-    out->z = ProjectileEffect_ScaleFixed(gUnk_086149C4[angle] * speed);
+    out->z = ProjectileEffect_ScaleFixed(gSineTable[angle] * speed);
 }
 
 static inline u32 ProjectileEffect_GetRandomValue(void)
 {
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
 // confidence=low: type three moves along a changing heading and emits trail particles.

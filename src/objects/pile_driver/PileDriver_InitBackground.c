@@ -5,7 +5,7 @@
 #include "objects/pile_driver/pile_driver.h"
 void PileDriver_InitBackground(struct PileDriver *panel)
 {
-    void *map = ScriptProc_Start(0xC091, gUnk_08605A88[panel->resourceIndex]);
+    void *map = ScriptProc_Start(0xC091, gPileDriverBackgroundResources[panel->resourceIndex]);
     s32 id;
     struct PaletteResource *resource;
     panel->backgroundMap = map;

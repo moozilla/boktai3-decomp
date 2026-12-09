@@ -18,10 +18,10 @@ void OrbitEffect_UpdateTrailSprite(struct OrbitTrailSprite *trail)
             trail->angle = (trail->angle + 1) & 255;
             trail->position.x =
                 trail->target->x +
-                Math_ShiftTowardZero(gUnk_086149C4[(trail->angle + 64) & 255] * radius, 12);
+                Math_ShiftTowardZero(gSineTable[(trail->angle + 64) & 255] * radius, 12);
             trail->position.z =
                 trail->target->z +
-                Math_ShiftTowardZero(gUnk_086149C4[trail->angle & 255] * radius, 12);
+                Math_ShiftTowardZero(gSineTable[trail->angle & 255] * radius, 12);
             return;
         }
     }

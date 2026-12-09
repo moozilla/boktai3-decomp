@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 
 void ScreenLayers_SelectRandomVariant(struct DepartureActor *actor)
 {
@@ -23,7 +23,7 @@ void ScreenLayers_SelectRandomVariant(struct DepartureActor *actor)
     }
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
     {
-        u32 value = gUnk_086141BC[gEffectRandomTableIndex];
+        u32 value = gEffectRandomSamples[gEffectRandomTableIndex];
         actor->jitter = value & mask;
     }
 }

@@ -1,7 +1,5 @@
 #include "global.h"
 #include "player/player.h"
-#define gPlayerActionCueTable gUnk_08E5FA6C
-#define gPlayerActionCueTable gUnk_08E5FA6C
 /* 64-byte records: a cue type every 12 bytes, starting at byte 4 (tentative) */
 #include "player/attack/weapon_cue.h"
 void ActionRecord_CopyFromEntry(void *, void *);
@@ -14,7 +12,7 @@ s32 Player_SelectActionCue(struct Player *p)
     s32 cue, result;
 
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &descriptor);
-    record = &gUnk_08E5FA6C[descriptor.comboRecord];
+    record = &gWeaponCueRecords[descriptor.comboRecord];
     phase = &record->phases[p->actionResetCounter];
     cue = -1;
     switch (p->tetherPhase) {

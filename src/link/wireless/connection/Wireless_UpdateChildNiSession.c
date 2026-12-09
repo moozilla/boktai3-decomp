@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 void RfuManager_Update(int);
 int Callback_InvokeActor(void *, void *);
-extern void *gUnk_086056EC[];
+extern void *gWirelessSessionOperationHandlers[];
 int Wireless_ExchangeChildNiPacket(WirelessController *);
 void Wireless_PollChildNiSend(WirelessController *);
 int Wireless_UpdateChildNiSession(WirelessController *p)
@@ -13,5 +13,5 @@ int Wireless_UpdateChildNiSession(WirelessController *p)
     rfu_getMasterSlave();
     Wireless_ExchangeChildNiPacket(p);
     Wireless_PollChildNiSend(p);
-    Callback_InvokeActor(p, gUnk_086056EC[p->operation]);
+    Callback_InvokeActor(p, gWirelessSessionOperationHandlers[p->operation]);
 }

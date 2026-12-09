@@ -33,7 +33,7 @@ struct Unk082315A8Graphics {
     u8 unknown0[0x1C];
     void *animation;
 };
-extern const u16 gUnk_08E879A0[];
+extern const u16 gEffectGroupSequences[];
 void SceneActorEffects_OnInactiveSlot(void);
 void EffectGroup_Reset(void *);
 void Anim_SetSequence(void *, void *, u32, u32, u32);
@@ -112,7 +112,7 @@ s32 EffectGroup_Spawn(struct Unk082315A8Group *group, u32 kind, u32 parameter,
             part->y = delta.y + part->position.y;
             part->z = delta.z + part->position.z;
             part->flags &= ~1;
-            Anim_SetSequence(part->anim, graphics->animation, gUnk_08E879A0[group->kind], 0, 0);
+            Anim_SetSequence(part->anim, graphics->animation, gEffectGroupSequences[group->kind], 0, 0);
             spawned = 1;
             break;
         }

@@ -7,7 +7,6 @@
  * Address aliases are verified from fully linked B3 objects; docs/LIBM.md. */
 #ifndef BOKTAI3_LIBM_COMPAT_H
 #define BOKTAI3_LIBM_COMPAT_H
-#define __fdlib_version gUnk_086032A8
 typedef int __int32_t;
 typedef unsigned int __uint32_t;
 typedef union {

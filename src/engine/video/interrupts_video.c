@@ -8,13 +8,13 @@
 
 /* Install interrupt handlers and clear video, sprite and palette memory. */
 
-extern u8 gUnk_0824FFA8[];
+extern u8 Interrupts_DefaultHandlers[];
 
 void IntrMain(void);
 
 void InterruptsAndVideo_Initialize(void)
 {
-    DmaCopy32(3, gUnk_0824FFA8, gSerialInterruptState, 0x34);
+    DmaCopy32(3, Interrupts_DefaultHandlers, gSerialInterruptState, 0x34);
     DmaCopy32(3, IntrMain, gInterruptCode, 0x800);
     *(u8 **)0x03007FFC = gInterruptCode;
     gVideoInterruptsEnabled = 0;

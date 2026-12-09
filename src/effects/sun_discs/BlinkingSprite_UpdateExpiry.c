@@ -13,7 +13,7 @@ struct BlinkingSpritePool {
     u8 unknown3C[0xbd0];
     u32 stopping;
 };
-extern const u8 gUnk_086107B0[];
+extern const u8 gBlinkingSpriteBlinkPeriods[];
 s32 Mod(s32, s32);
 void SparkParticleSource_Emit(struct BlinkingSprite *);
 void Sprite_Remove(void *);
@@ -28,7 +28,7 @@ s32 BlinkingSprite_UpdateExpiry(struct BlinkingSpritePool *pool, struct Blinking
         if (age > 40)
             rate = 1;
     }
-    if (Mod(sprite->blinkAge, gUnk_086107B0[rate]) == 0) {
+    if (Mod(sprite->blinkAge, gBlinkingSpriteBlinkPeriods[rate]) == 0) {
         u32 flags = copy->flags;
         if (flags & 1) {
             flags &= ~1;
