@@ -1369,7 +1369,7 @@ static void (*sCrowScriptCommands[])() = {
     Crow_BeginScriptedAction,
 };
 
-extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 
 static inline void Crow_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 {

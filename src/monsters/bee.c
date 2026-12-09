@@ -1284,7 +1284,7 @@ static void (*sBeeScriptCommands[])() = {
     Bee_StartMoveToBody,
 };
 
-extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
+extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 
 static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
 {

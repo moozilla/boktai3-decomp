@@ -1703,7 +1703,7 @@ static void (*sLunScriptCommands[])() = {
     Lun_BeginLinkedIdleReaction,
 };
 
-extern MonsterInitCommandHandler const gMonsterBaseScriptCommands[];
+extern MonsterInitCommandHandler gMonsterBaseScriptCommands[];
 
 u32 Route_GetCurrentPointFacing(void *);
 
