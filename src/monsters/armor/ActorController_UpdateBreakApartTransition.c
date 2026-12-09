@@ -78,8 +78,13 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             SceneCombatActor_SelectAttackCollider(actor);
             actor->shakeStrength = 20;
             actor->colliderGroup.colliders[0].flags &= ~4;
-            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 0x40000);
-            Collider_SetAttackPowerAndForce(&actor->colliderGroup.colliders[0],
+            {
+                struct ContactCollider *attack = &actor->colliderGroup.colliders[0];
+                u32 mask = 0x40000;
+                attack->reactionFlags |= mask;
+                collider = attack;
+            }
+            Collider_SetAttackPowerAndForce(collider,
                                             (u16)FixToInt((s16)actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = ActorController_BreakApartColliderBounds;
