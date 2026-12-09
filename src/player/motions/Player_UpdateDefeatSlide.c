@@ -13,7 +13,7 @@ void *ActorAttachment_UpdateFromDescriptor(void *, void *, u8, u32, u32, u32, u3
 void PlayerCue_EnterStandUpdate(void *);
 void PlayerCue_CompleteAction(void *);
 void Player_UpdateFacingSide(void *);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 scale(s32 v)
 {

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "player/player_status_flags.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);

@@ -399,7 +399,7 @@ void NavMesh_UpdateProbe(struct NavSteeringProbe *probe, struct NavSteeringPosit
         NavMesh_StepTowardTarget(navigation, probe, position);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Terrain_AreCellsConnected(s16 *, s16 *, s32);
 

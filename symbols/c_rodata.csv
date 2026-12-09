@@ -316,7 +316,7 @@ start,end,unit
 08613F60,08613F6C,src/bosses/ratatosk/SceneParticles_SpawnAtPosition.c
 08614019,0861404C,src/ui/books/forging_book/ForgingBook_InitializeFromScript.c
 08614114,08614184,src/engine/task_scheduler.c
-08614C44,08614D4C,src/engine/video/anim/Math_Atan2.c
+086149C4,08614D4C,src/engine/video/anim/Math_Atan2.c
 0824DF8C,0824DFA4,src/objects/roaming_object.c
 0824EDD8,0824EDE8,src/monsters/armor/ActorController_UpdateLayeredMid.c
 0824EDE8,0824EDF8,src/monsters/armor/ActorController_UpdateLayeredEnd.c
@@ -439,3 +439,5 @@ start,end,unit
 08612154,0861215C,src/objects/solar_roots/SolarRoot_UpdateManager.c
 086126E0,08613580,src/ui/books/monster_book/BestiaryDisplay_UpdateEntry.c
 086140EC,0861410C,src/engine/video/palette/SpriteDrawable_SelectTileFrame.c
+086141BC,086149BC,src/engine/video/anim/Random_InitValueTable.c
+08614D4C,08614D6C,src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c

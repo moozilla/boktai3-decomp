@@ -18,7 +18,7 @@ struct PlayerGrabTarget {
     u32 flags, unknown8;
     struct PlayerGrabTarget *next;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Player_ConsumeStateEntry(struct Player *);
 void Sound_PlaySong(u32);

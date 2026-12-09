@@ -7,7 +7,7 @@ void Sound_PlaySong(u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
 void ActorSequence_Begin(struct Player *, s32, s32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 scale(s32 v)
 {
     if (v >= 0)

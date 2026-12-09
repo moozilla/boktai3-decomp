@@ -2,7 +2,7 @@
 #include "scene/collision/contact_position.h"
 #include "player/player.h"
 // confidence=low: held charge followed by decaying reverse motion suggests a charged dash.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_SetTetherMode(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);

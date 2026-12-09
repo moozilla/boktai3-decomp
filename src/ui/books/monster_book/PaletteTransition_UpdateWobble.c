@@ -16,7 +16,7 @@ struct PaletteTransition {
     u8 dirX;
     u8 dirY;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 int DisplayAnimation_SetEntry(void *, int, int, int, int, int, int);
 int DisplayAnimation_UpdatePlayback(void *);
 static inline s32 shift5(s32 value)

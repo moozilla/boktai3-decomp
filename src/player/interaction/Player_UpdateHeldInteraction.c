@@ -4,7 +4,7 @@
 #include "scene/motion/scene_facing.h"
 
 // confidence=low: approaches the saved interaction position, then holds an energy-consuming action.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Player_GetMovementSpeed(void *);
 s32 Math_Atan2(s32, s32);
 void Player_UpdateFacingSide(void *);

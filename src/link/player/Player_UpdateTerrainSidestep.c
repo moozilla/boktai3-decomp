@@ -11,7 +11,7 @@ void Player_PlayLocalSong(s32, u32);
 s32 Player_IsFlaggedWithGlobalModifier08(u32);
 void Player_EmitPositionEffect(void *, void *, u32, u32, void *, u32, u32);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {

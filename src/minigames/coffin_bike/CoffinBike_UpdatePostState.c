@@ -12,7 +12,7 @@
 struct Vec16 {
     s16 x, y, z;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Character_GetHeightAdjustedPosition(void *, struct Vec16 *);
 void SpatialIndex_SetPosition(void *, s32, s32, s32);
 void SpatialIndex_InsertEntry(void *);

@@ -17,7 +17,7 @@ struct WaveChain {
     s16 x, y, z;
 };
 extern s8 gPaletteTransitionChainOffsets[][2];
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 Shift5(s32 v)
 {
     return v >= 0 ? v >> 5 : -((-v) >> 5);

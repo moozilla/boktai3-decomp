@@ -8,7 +8,7 @@
 #include "engine/math/movement_curve.h"
 #include "bosses/vanargand/vanargand_parts.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 u8 *Path_GetPointData(u8 *);

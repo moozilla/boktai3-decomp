@@ -3,7 +3,7 @@
 
 #include "scene/collision/contact_position.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 struct ContactSwarm;
 s32 CountBats_SpawnCharge(struct ContactSwarm *pool, const struct ContactPosition *position,

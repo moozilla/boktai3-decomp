@@ -56,7 +56,7 @@ struct ArmorPart {
     u8 pad1D4[2];
     u16 timer;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Collision_CalculateDamageResponse(void *, void *);
 void Armor_UpdatePartPaletteRestore(struct ArmorPart *);
 void Armor_DampPartWaveReturn(struct ArmorPart *);

@@ -251,7 +251,7 @@ void Sprite_SetAnimDataIfPresent(struct DisplaySequenceSprite *sprite, const u8 
         sprite->resource = resource;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 ObjGfx_AllocateTileSlot(const void *src, s32 size);
 

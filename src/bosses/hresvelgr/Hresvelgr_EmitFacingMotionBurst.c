@@ -20,7 +20,7 @@ struct BurstActor {
     u8 unknown5C[0x110 - 0x5C];
     struct ContactPosition *target;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void HresvelgrMotion_CreateWithDelta(void *, void *, s32, s32);
 static inline s32 scale(s32 n)
 {

@@ -2,7 +2,7 @@
 #include "scene/collision/contact_position.h"
 #include "bosses/hresvelgr/motion_entry_layout.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline s32 scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);

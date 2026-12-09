@@ -3,7 +3,7 @@
 #include "global.h"
 #include "engine/ram.h"
 #include "objects/items/collectible.h"
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 void SceneDebris_Create(s16 *, struct PackedContactVector *, u32, u32, u32, u32, u32, u32, u32, u32,
                         u32, u32, u32, u32);
 static inline u32 ParticleRandom(void)

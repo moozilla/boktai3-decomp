@@ -187,7 +187,7 @@ void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed);
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
 s32 Skeleton_Init(void *object);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Skeleton_UpdateProbeApproach(struct Skeleton *actor);
 void Skeleton_UpdateEntryPhase(struct Skeleton *actor);
 void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor);

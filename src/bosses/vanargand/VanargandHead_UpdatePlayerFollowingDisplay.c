@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "effects/sprites/native_effect.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 Player_GetHorizontalVelocity(s32);
 
 static inline void GetPlayerCoords(struct ScenePoolPlayer *p, struct ScenePoolVec32 *out)

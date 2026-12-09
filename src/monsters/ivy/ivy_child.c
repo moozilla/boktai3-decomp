@@ -79,7 +79,7 @@ struct IvyBurstPrefix {
     s32 scriptArgument0, scriptArgument1;
 };
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void TargetMotion_UpdateFlashingExit(void);
 

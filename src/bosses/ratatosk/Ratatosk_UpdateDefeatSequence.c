@@ -6,8 +6,8 @@
 #include "engine/engine_globals.h"
 #include "scene/actor/scene_actor_components.h"
 
-extern const u16 gEffectRandomSamples[];
-extern const s16 gSineTable[];
+extern u16 gEffectRandomSamples[];
+extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void SceneActors_StartAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);

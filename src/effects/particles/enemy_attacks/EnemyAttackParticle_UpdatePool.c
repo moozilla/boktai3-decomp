@@ -7,7 +7,7 @@
 #include "player/player.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *, struct EnemyParticle *, s32);
 
 static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyParticleParams *params)

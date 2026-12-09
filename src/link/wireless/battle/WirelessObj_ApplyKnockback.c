@@ -23,7 +23,7 @@ struct Msg {
     u8 speed;
 };
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 
 static inline s32 scaleMotion(s32 value)

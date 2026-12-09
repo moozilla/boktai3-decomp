@@ -302,7 +302,7 @@ void InventoryPanel_UpdateCallbackGroups(struct InventoryPanel *panel)
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void *AnimData_FindEntry(s32);
 

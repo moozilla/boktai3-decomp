@@ -460,7 +460,7 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
         SceneActorChase_SetControl(actor, Slime_UpdateLaunch, 0x2B);
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Shift12(s32 x)
 {

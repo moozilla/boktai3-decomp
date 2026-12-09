@@ -2,7 +2,7 @@
 #include "player/player.h"
 
 /* Tentative role: start/stop and orbit a companion effect around the actor. */
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(struct PlayerEffectSprite *, void *, s32);
 static inline s32 scale(s32 v)
 {

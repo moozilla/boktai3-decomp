@@ -1,6 +1,6 @@
 #include "ui/hud/stage_icon_display.h"
 #include "engine/ram.h"
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 void StageIconDisplay_TickShake(struct StageIconDisplay *display)
 {
     u32 sample, ySample;

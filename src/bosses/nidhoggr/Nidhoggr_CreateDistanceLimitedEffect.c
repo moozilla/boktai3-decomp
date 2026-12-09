@@ -1,7 +1,7 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 static const struct ContactPosition sNidhoggrDistanceEffectColliderBounds = {96, 96, 96};
 static const struct ContactPosition sNidhoggrDistanceEffectColliderOffset = {0};
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);

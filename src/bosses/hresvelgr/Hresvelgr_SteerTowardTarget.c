@@ -1,6 +1,6 @@
 #include "global.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 static inline s32 Scale(s32 x)

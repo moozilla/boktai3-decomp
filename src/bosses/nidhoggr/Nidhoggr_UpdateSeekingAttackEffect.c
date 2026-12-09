@@ -3,8 +3,8 @@
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
-extern const s16 gSineTable[];
+extern u16 gEffectRandomSamples[];
+extern s16 gSineTable[];
 s32 Callback_InvokeActor(void *, void *);
 s32 Math_Atan2(s32, s32);
 void Nidhoggr_CreateTimedPositionEffect(struct ContactPosition *, void *);

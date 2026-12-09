@@ -3,7 +3,7 @@
 
 #include "effects/sun_discs/sun_disc.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct SunDiscPool *SunDiscPool_GetOrCreate(void);
 struct SunDiscSprite *SunDiscPool_AllocSprite(struct SunDiscPool *);
 void Sprite_Init(void *, void *, s32);

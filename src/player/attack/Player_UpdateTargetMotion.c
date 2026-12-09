@@ -25,7 +25,7 @@ static inline struct SceneVec *MotionTarget_GetPosition(struct MotionTarget *tar
     return &target->body->position;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 #define TGT_POS() ((s16 *)MotionTarget_GetPosition(gPlayerMotionTarget))
 

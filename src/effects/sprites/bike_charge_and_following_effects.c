@@ -424,7 +424,7 @@ struct ScreenMoteState *SpriteParticle_AllocateSlot(struct ScreenMoteManager *ma
     return 0;
 }
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 
 s32 Mod(s32, s32);
 

@@ -1,5 +1,5 @@
 #include "global.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void PositionedSprite_Init(void *, void *, s32, s32);
 void SpritePulseEffect_InitCollider(void *, u32, s32, s32, s32, u32);
 static inline s32 scale(s32 n)

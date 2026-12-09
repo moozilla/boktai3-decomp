@@ -2,7 +2,7 @@
 #include "effects/particles/particle_emission_vector_layout.h"
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);

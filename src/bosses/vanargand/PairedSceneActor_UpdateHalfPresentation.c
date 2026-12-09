@@ -1,7 +1,7 @@
 #include "bosses/vanargand/paired_scene_actor.h"
 #include "engine/engine_globals.h"
 // confidence=low: updates each half's visible position, colliders and completion transition.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Collider_SetPosition(void *, void *, s32);
 void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);

@@ -8,7 +8,7 @@
 
 // confidence=low: applies camera, collision, palette and shake presentation effects.
 #include "engine/ram.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneActors_UpdateEffects(void *);
 void Camera_BlendOffset(void *, void *, s32);
 void Camera_SetOffset(s32, void *);

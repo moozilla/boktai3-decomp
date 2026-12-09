@@ -7,7 +7,7 @@
 
 void Player_SetTetherMode(struct Player *, s32, s32);
 void Player_EmitPositionEffect(struct Player *, const void *, s32, u32, const void *, u32, u32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 // confidence=low: a cue that emits a displaced positional effect, then advances its pose
 void PlayerCue_UpdateOffsetBurst(struct Player *p)
 {

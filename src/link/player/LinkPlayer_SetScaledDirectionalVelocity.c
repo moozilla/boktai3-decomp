@@ -2,7 +2,7 @@
 #include "engine/math/math_shift.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 /* LinkPlayer_SetScaledDirectionalVelocity: same code as Player_SetDirectionalVelocity at another address (ported by relatives.py; provisional name) */
 void LinkPlayer_SetScaledDirectionalVelocity(struct Player *p, s32 speed)

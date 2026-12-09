@@ -7,7 +7,7 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);

@@ -1,6 +1,6 @@
 #include "global.h"
 #include "engine/math/scene_vec.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 scale(s32 product)
 {

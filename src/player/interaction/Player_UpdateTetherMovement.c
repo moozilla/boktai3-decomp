@@ -6,7 +6,7 @@
 #include "objects/dungeon_prop/orbit_motion.h"
 
 // confidence=low: updates movement and step cues while constraining the tether target.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Player_ConsumeStateEntry(void *);
 void ActorSequence_Begin(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, u32);

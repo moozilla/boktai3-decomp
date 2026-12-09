@@ -21,7 +21,7 @@ struct Obj {
     u8 pad1DB[2];
     u8 byte1DD;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Armor_UpdatePartWaveZReturn(struct Obj *);
 void Armor_UpdatePartTravelZWave(struct Obj *p)

@@ -25,7 +25,7 @@ void Palette_UpdateHighlightPulse(u16 *out, u8 *counter)
     *out = color;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 TruncatePoolOffset(s32 value)
 {

@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "engine/math/movement_curve.h"
 #include "monsters/centipede/centipede_segment_animation.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct TentacleWaveSegment {
     u8 unknown0[0x1C];
     struct ContactPosition position;

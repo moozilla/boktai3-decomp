@@ -3,7 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "player/player.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Truncate12(s32 v)
 {

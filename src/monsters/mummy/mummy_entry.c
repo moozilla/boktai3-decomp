@@ -1569,7 +1569,7 @@ struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
                                           struct ContactPosition *target, u32 shot, u32 category,
                                           u32 strength, u32 id);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Scale(s32 value)
 {

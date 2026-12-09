@@ -2,7 +2,7 @@
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_SelectWanderRoute(void *);
 static inline s32 Scale(s32 x)

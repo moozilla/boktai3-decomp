@@ -40,7 +40,7 @@ static ScenePoolStateFunc sScenePoolStateHandlers[] = {ScenePool_StateCruise,
                                                              ScenePool_StateBrake,
                                                              ScenePool_StatePlayRemovalEffects,
                                                              ScenePool_StateDepartForward};
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *, struct ScenePoolEntry *);
 s32 Callback_InvokeActor(void *, void *);

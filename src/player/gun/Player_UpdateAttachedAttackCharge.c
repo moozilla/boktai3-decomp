@@ -3,7 +3,7 @@
 #include "scene/collision/contact_actor.h"
 #include "effects/bat_flock.h"
 #include "player/player_slot_status.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 u32 Player_ConsumeStateEntry(void *);
 s32 ActorVariant_GetTableValue(u32, s32);

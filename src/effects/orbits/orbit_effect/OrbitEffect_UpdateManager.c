@@ -9,7 +9,7 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 
 extern u32 gPlayerSlotStatus[4];
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void OrbitEffect_RemoveSlot(struct OrbitEffectManager *, struct OrbitEffect *, s32);
 void OrbitEffect_UpdateTrailSprite(struct OrbitTrailSprite *, void *);
 void OrbitEffect_SpawnOrbitTrail(struct OrbitEffect *);

@@ -4,7 +4,7 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 // Adds a sine bob to the y position of floating story characters (effects tag 1) and starts animation 11 for kind 0x1D state 1; called from SceneCharact
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
 {

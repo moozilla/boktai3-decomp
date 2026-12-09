@@ -10,7 +10,7 @@ void Vanargand_EmitPartTrail(void *);
 
 void ImpactBurst_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void Vanargand_UpdatePartTracking(struct VanargandAttackPair *boss, struct PairedSceneHalf *p)
 {

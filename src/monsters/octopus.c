@@ -781,7 +781,7 @@ void Bestiary_UnlockEntry(void *);
 
 void SceneActorRegistry_SendToActorId(u8, void *, u16);
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline u16 Octopus_RandomSample(const u16 *table)
 {

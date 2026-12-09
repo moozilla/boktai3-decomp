@@ -7,7 +7,7 @@
 #include "scene/terrain/terrain_sampling.h"
 /* Per-update handler for the player in link-play kinds one, two and eight (tentative). */
 extern u32 gPlayerLinkFullChargeMovementHandlers[];
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Player_AccumulateActionCharge(struct Player *, u32);
 void Player_PushInputDirectionHistory(struct Player *);
 s32 Player_SelectInputMode(struct Player *);

@@ -2,7 +2,7 @@
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 static inline u8 Test(u32 value, u32 mask)
 {
     if (value & mask)

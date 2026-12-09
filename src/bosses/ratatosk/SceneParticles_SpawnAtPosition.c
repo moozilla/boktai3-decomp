@@ -11,7 +11,7 @@ static void *sRatatoskParticleHandlers[] = {
     RatatoskParticle_UpdateFall,
     RatatoskParticle_ReturnZero,
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 struct ParticlePool *Ratatosk_CreateParticlePool(void);
 struct Particle *Ratatosk_FindFreeParticle(struct ParticlePool *, s32 *);
 void Ratatosk_SetParticleUpdateCallback(void *, void *);

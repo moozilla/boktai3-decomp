@@ -4,7 +4,7 @@
 #include "effects/bat_flock.h"
 // confidence=low: role inferred from callers and callback phases.
 // confidence=low: charge tiers and buffered input inferred from phase transitions.
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 u32 Player_ConsumeStateEntry(void *);
 s32 ActorVariant_GetTableValue(u32, s32);

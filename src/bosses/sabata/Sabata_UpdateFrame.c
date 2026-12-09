@@ -41,7 +41,7 @@ struct SabataTick {
     u8 pad512;
     u8 shake2;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Sabata_DispatchCommands(void *);
 void CellObject_Init(void *, void *);
 void Obj_StepPosition(void *);

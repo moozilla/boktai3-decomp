@@ -1,7 +1,7 @@
 #include "monsters/sword/sword_task.h"
 #include "global.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Sword_UpdateWaveAttack(struct SwordComponent *);
 void Sword_UpdateThrustAttack(struct SwordComponent *);

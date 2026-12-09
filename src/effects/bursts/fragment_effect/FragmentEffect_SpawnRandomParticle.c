@@ -4,7 +4,7 @@
 #include "engine/resource_registry.h"
 #include "engine/math/monster_particle_random.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
 
 void FragmentEffect_SpawnRandomParticle(struct ContactPosition *position)

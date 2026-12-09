@@ -172,7 +172,7 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 s32 Mod(s32, s32);
 

@@ -1,7 +1,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
 
-extern const u16 gEffectRandomSamples[];
+extern u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(void *, s32, s32);
 void SceneMover_ApproachScreenX(void *, s32);
 s32 Player_GetHorizontalVelocity(s32);

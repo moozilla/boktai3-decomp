@@ -6,7 +6,7 @@ struct HresvelgrAngles {
     s32 a[2];
 };
 static const struct HresvelgrAngles sTargetAngles = {{0x80, 0xC0}};
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 u16 Sqrt(u32);
 static inline void Polar(struct SceneVec *out, s32 angle, s32 radius)
 {

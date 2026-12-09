@@ -1,6 +1,6 @@
 #include "player/effects/spiral_trail.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 

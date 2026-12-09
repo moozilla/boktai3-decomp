@@ -5,7 +5,7 @@
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void Player_UpdateFacingSide(struct Player *);
 void ActorSequence_Begin(void *, s32, s32);
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline s32 Scale(int x)
 {

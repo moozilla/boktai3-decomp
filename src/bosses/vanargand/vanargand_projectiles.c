@@ -135,7 +135,7 @@ void VanargandProjectile_UpdatePositionTrail(struct VanargandProjectile *effect)
     }
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static inline void AddOffset(struct ContactPosition *p, struct ContactPosition *v)
 {

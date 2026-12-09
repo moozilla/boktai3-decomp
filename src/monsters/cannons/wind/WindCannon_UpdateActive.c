@@ -19,7 +19,7 @@ struct FanCannon {
 struct ParticleParameters {
     u32 data[14];
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 s32 Mod(s32, s32);
 void EnemyAttackParticle_InitParameters(void *);
 void EnemyAttackParticle_SetGraphicsParameters(void *, u32, u32, s32);

@@ -5,7 +5,7 @@
 struct Vector {
     s16 x, y, z, pad;
 };
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void Vanargand_SetPendingCue(void *, u16);
 u8 Callback_InvokeActor(void *, void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);

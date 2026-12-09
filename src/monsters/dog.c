@@ -305,7 +305,7 @@ void Dog_OnClearActivityFlag(struct ChaseActor *actor)
     *p = *p & m;
 }
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 
 static u16 sDogItemDropFrames[][8] = {{0x1C2, 0x1E0, 0x1E0, 0x21C, 0x1C2, 0x1CB, 0x1CB, 0x21C},
                                       {0x320, 0x500, 0x230, 0x168, 0x12C, 0x132, 0x132, 0x168}};

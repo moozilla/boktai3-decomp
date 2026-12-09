@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/books/bestiary_display.h"
 
-extern const s16 gSineTable[];
+extern s16 gSineTable[];
 void DisplayAnimation_SetFlags(void *, u32);
 void DisplayAnimation_ClearFlags(void *, u32);
 void PaletteTransition_Restart(void *);
