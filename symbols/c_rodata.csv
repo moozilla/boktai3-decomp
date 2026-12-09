@@ -205,3 +205,4 @@ start,end,unit
 0824F934,0824F9A1,src/ui/pause/play_stats.c
 0861215C,08612160,src/ui/pause/play_stats.c
 0824F9C8,0824FA00,src/ui/results/challenge_menu.c
+0824FC6C,0824FC80,src/ui/books/monster_book/BestiaryDisplay_CreateEntryAnimations.c
