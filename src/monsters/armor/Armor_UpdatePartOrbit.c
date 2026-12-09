@@ -1,6 +1,6 @@
 #include "global.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 struct ArmorBody {
     u8 pad0[0x5AC];
@@ -42,8 +42,8 @@ void Armor_UpdatePartOrbit(struct ArmorPart *p)
     struct ArmorBody *parent = p->parent;
 
     p->angle += (u8)p->direction;
-    p->x = parent->orbitX + Div(gUnk_086149C4[(p->angle + 64) & 255] * 200, 4096);
-    p->z = parent->orbitZ + Div(gUnk_086149C4[p->angle] * 200, 4096);
+    p->x = parent->orbitX + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
+    p->z = parent->orbitZ + Div(gSineTable[p->angle] * 200, 4096);
     if (--p->timer == 0) {
         switch (parent->state) {
             case 2:

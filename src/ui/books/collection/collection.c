@@ -4,7 +4,7 @@
 
 u32 Collection_GetPageEntryCount(u32 i)
 {
-    return gUnk_08613FB4[i];
+    return gCollectionPageEntryCounts[i];
 }
 
 /* Collection_SetEntryUnlocked: Sets the indexed bit in the persistent collection unlock mask */

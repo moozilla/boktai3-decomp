@@ -1,6 +1,5 @@
-#define gActorLayeredMidAnimations gUnk_0824EDD8
 #include "monsters/armor/scene_combat_colliders.h"
-extern const u32 gActorLayeredMidAnimations[];
+extern const u32 ActorController_LayeredMidAnimations[];
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32);
 void ActorController_UpdateLayeredMid(struct SceneCombatActor *actor)
@@ -10,7 +9,7 @@ void ActorController_UpdateLayeredMid(struct SceneCombatActor *actor)
     switch (st) {
         case 0:
             Armor_SetAnimationFromStart(
-                actor, &gActorLayeredMidAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                actor, &ActorController_LayeredMidAnimations[((actor->heading + 0x60) >> 6) & 3]);
             (*s)++;
             actor->actionReady = st;
             {

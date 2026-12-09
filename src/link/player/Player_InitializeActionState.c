@@ -4,7 +4,7 @@ u32 LinkPlayer_GetInitialActionCount(struct Player *, const struct PlayerActionC
 void LinkPlayer_InstallWeaponHitCallbacks(struct Player *, const struct PlayerActionConfig *);
 void LinkPlayer_InitAttackCollider(struct Player *);
 void Player_UpdateChargedDashAttack(void);
-extern void (*const gUnk_08E879D8[])(void);
+extern void (*const gLinkPlayerActionCallbacks[])(void);
 void Player_InitializeActionState(struct Player *s, const struct PlayerActionConfig *config)
 {
     s->statModifierContext.actionKind = config->kind;
@@ -15,6 +15,6 @@ void Player_InitializeActionState(struct Player *s, const struct PlayerActionCon
     if (s->statModifierContext.actionKind == 0x30)
         s->actionCallback = Player_UpdateChargedDashAttack;
     else
-        s->actionCallback = gUnk_08E879D8[s->statModifierContext.statBOverrideEnabled];
+        s->actionCallback = gLinkPlayerActionCallbacks[s->statModifierContext.statBOverrideEnabled];
     LinkPlayer_InitAttackCollider(s);
 }

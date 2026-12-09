@@ -25,7 +25,7 @@ void Palette_UpdateHighlightPulse(u16 *out, u8 *counter)
     *out = color;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 TruncatePoolOffset(s32 value)
 {
@@ -36,9 +36,9 @@ void SpiralParticles_UpdateParticle(struct ParticlePool *pool, struct PoolPartic
 {
     particle->tail.control.angle += particle->tail.control.angularSpeed;
     particle->tail.position.axis.x +=
-        TruncatePoolOffset(particle->tail.control.radius * gUnk_086149C4[(particle->tail.control.angle + 64) & 255]);
+        TruncatePoolOffset(particle->tail.control.radius * gSineTable[(particle->tail.control.angle + 64) & 255]);
     particle->tail.position.axis.z +=
-        TruncatePoolOffset(particle->tail.control.radius * gUnk_086149C4[particle->tail.control.angle]);
+        TruncatePoolOffset(particle->tail.control.radius * gSineTable[particle->tail.control.angle]);
     if (pool->frame >= particle->tail.control.expandDelay) {
         if (!(pool->frame & 7) && particle->tail.control.angularSpeed > 2)
             particle->tail.control.angularSpeed--;
@@ -141,8 +141,8 @@ void ParticlePool_SpawnJitteredParticle(struct ParticlePool *pool, struct SceneV
             SpriteDrawable_SelectTileFrame(particle, pool->resource, 3);
         }
         particle->tail.control.velocityX =
-            TruncatePoolOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
-        particle->tail.control.velocityZ = TruncatePoolOffset(6 * gUnk_086149C4[angle & 255]);
+            TruncatePoolOffset(6 * gSineTable[(angle + 64) & 255]);
+        particle->tail.control.velocityZ = TruncatePoolOffset(6 * gSineTable[angle & 255]);
         particle->tail.control.animationPhase = 0;
         particle->tail.control.state = 1;
         {

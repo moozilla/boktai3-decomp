@@ -1,15 +1,15 @@
 #include "global.h"
 #include "engine/ram.h"
-extern const u8 gUnk_08602D2C[], gUnk_08602D38[];
+extern const u8 EEPROMConfig512[], EEPROMConfig8k[];
 u32 Eeprom_SetCapacity(u16 x)
 {
     u32 r = 0;
     if (x == 4)
-        gEEPROMConfig = gUnk_08602D2C;
+        gEEPROMConfig = EEPROMConfig512;
     else if (x == 0x40)
-        gEEPROMConfig = gUnk_08602D38;
+        gEEPROMConfig = EEPROMConfig8k;
     else {
-        gEEPROMConfig = gUnk_08602D2C;
+        gEEPROMConfig = EEPROMConfig512;
         r = 1;
     }
     return r;

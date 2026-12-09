@@ -5,7 +5,7 @@
 #include "engine/engine_pause.h"
 
 extern u32 gPlayerSlotStatus[4];
-extern void *gUnk_08610770[];
+extern void *gStateSlotPoolHandlers[];
 s32 sub_08249240(void *, void *, void *);
 static inline u8 Occupied(const u32 *mask, u32 bit)
 {
@@ -30,7 +30,7 @@ s32 StateSlotPool_Update(struct ProjectilePool *input)
                     u16 usedOffset = (u32) & ((struct ProjectilePool *)0)->allocated;
                     used = (void *)((u32)slots + usedOffset - 0x18);
                 }
-                table = gUnk_08610770;
+                table = gStateSlotPoolHandlers;
                 do {
                     if (Occupied(used, 1 << i)) {
                         struct Projectile *slot = (void *)((u32)i * sizeof(*slots) + (u32)slots);

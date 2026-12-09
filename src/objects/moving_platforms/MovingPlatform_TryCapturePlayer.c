@@ -4,7 +4,7 @@
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
 
-extern const struct ContactPosition gUnk_086064B4;
+extern const struct ContactPosition gMovingPlatformContactBounds;
 
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 void Player_SetPendingObject(struct Player *, void *);
@@ -29,9 +29,9 @@ void MovingPlatform_TryCapturePlayer(struct NamedObject *object)
                     SceneActorTerrain_Subtract(
                         &delta, (const struct ContactPosition *)&gPlayers[i]->position,
                         &object->body.position);
-                    if (delta.x > gUnk_086064B4.x || delta.x < -gUnk_086064B4.x ||
-                        delta.y > gUnk_086064B4.y || delta.y < -gUnk_086064B4.y ||
-                        delta.z > gUnk_086064B4.z || delta.z < -gUnk_086064B4.z) {
+                    if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x ||
+                        delta.y > gMovingPlatformContactBounds.y || delta.y < -gMovingPlatformContactBounds.y ||
+                        delta.z > gMovingPlatformContactBounds.z || delta.z < -gMovingPlatformContactBounds.z) {
                         Player_SetPendingObject(gPlayers[i], &object->body.position);
                         MovingPlatform_EnableFlags(0x100, object);
                     }

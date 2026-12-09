@@ -4,18 +4,18 @@
 #include "engine/video/display_sequence_sprite.h"
 #include "engine/ram.h"
 
-extern RatatoskParticleUpdate const gUnk_08613F6C[];
-extern const s16 gUnk_086149C4[];
+extern RatatoskParticleUpdate const gRatatoskAnimatedParticleHandlers[];
+extern const s16 gSineTable[];
 void Sprite_LinkToList(void *, s32);
 static inline s32 Scale(s32 x)
 {
     return x >= 0 ? x >> 12 : -((-x) >> 12);
 }
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 static inline u32 RandomSample(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 // Initialize one particle with a random appearance, animation, and flip state.
 s32 Ratatosk_SpawnAnimatedParticle(struct RatatoskParticleConfig *config,
@@ -36,16 +36,16 @@ s32 Ratatosk_SpawnAnimatedParticle(struct RatatoskParticleConfig *config,
     e = Ratatosk_FindFreeAnimatedParticle(pool, &slot);
     if (!e)
         return -1;
-    Ratatosk_SetAnimatedParticleUpdateCallback(config, gUnk_08613F6C[config->behavior]);
+    Ratatosk_SetAnimatedParticleUpdateCallback(config, gRatatoskAnimatedParticleHandlers[config->behavior]);
     Memory_Copy(&e->config, config, sizeof(*config));
     e->age = 0;
     e->fallSpeed = e->config.initialFallSpeed;
     vel = &e->velocity;
     angle = config->angle;
     speed = config->speed;
-    vel->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    vel->x = Scale(gSineTable[(angle + 64) & 255] * speed);
     vel->y = 0;
-    vel->z = Scale(gUnk_086149C4[angle & 255] * speed);
+    vel->z = Scale(gSineTable[angle & 255] * speed);
     e->sprite.position = *position;
     e->config.appearanceFlags = 0;
     kind = RandomSample() & 3;

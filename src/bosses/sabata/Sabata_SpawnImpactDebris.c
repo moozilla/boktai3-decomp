@@ -43,7 +43,7 @@ void Sabata_SpawnImpactDebris(struct BossScatterEmitter *p, int direction)
         heading -= 32;
         speed = radius + spread;
         speed += 2;
-        sine = (const s16 *)((u32)gUnk_086149C4 & ~((u16)((u8)radius << 8) >> 16));
+        sine = (const s16 *)((u32)gSineTable & ~((u16)((u8)radius << 8) >> 16));
         if (radius < 0)
             sine++;
         v->x = Scale((sine[((heading + 64) & 255)]) * speed);

@@ -43,9 +43,9 @@ static inline s32 Vanargand_TruncateShift(s32 x, u32 bits)
 
 static inline void Vanargand_MakeVector(struct ContactPosition *out, s32 angle, s32 scale)
 {
-    out->x = Vanargand_TruncateShift(gUnk_086149C4[(angle + 64) & 255] * scale, 12);
+    out->x = Vanargand_TruncateShift(gSineTable[(angle + 64) & 255] * scale, 12);
     out->y = 0;
-    out->z = Vanargand_TruncateShift(gUnk_086149C4[angle & 255] * scale, 12);
+    out->z = Vanargand_TruncateShift(gSineTable[angle & 255] * scale, 12);
 }
 
 static inline void Vanargand_AddVector(struct ContactPosition *dst, struct ContactPosition *a,
@@ -81,10 +81,10 @@ static inline s32 Vanargand_TruncateScale(s32 x)
 static inline void Vanargand_RetreatVector(struct ContactPosition *out, s32 angle)
 {
     s32 scale = 720;
-    s32 x = gUnk_086149C4[(angle + 64) & 255] * scale;
+    s32 x = gSineTable[(angle + 64) & 255] * scale;
     out->x = Vanargand_TruncateScale(x);
     out->y = 0;
-    x = gUnk_086149C4[angle & 255] * scale;
+    x = gSineTable[angle & 255] * scale;
     out->z = Vanargand_TruncateScale(x);
 }
 
@@ -134,9 +134,9 @@ static inline void Vanargand_DifferenceFromPartBase(struct ContactPosition *dst,
 
 static inline void Vanargand_MakeRadialVector(struct ContactPosition *out, s32 angle, s32 scale)
 {
-    out->x = Vanargand_TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    out->x = Vanargand_TruncateScale(gSineTable[(angle + 64) & 255] * scale);
     out->y = 0;
-    out->z = Vanargand_TruncateScale(gUnk_086149C4[angle & 255] * scale);
+    out->z = Vanargand_TruncateScale(gSineTable[angle & 255] * scale);
 }
 
 static inline void Vanargand_AddVectorReversedValue(struct ContactPosition *dst,
@@ -179,10 +179,10 @@ static inline void Vanargand_FinishImpact(struct PairedSceneHalf *p, u8 *enter)
 
 static inline void Vanargand_PolarVector(struct ContactPosition *v, s32 angle, s32 scale)
 {
-    v->x = Vanargand_TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    v->x = Vanargand_TruncateScale(gSineTable[(angle + 64) & 255] * scale);
     v->y = 0;
     {
-        s32 sample = gUnk_086149C4[angle & 255];
+        s32 sample = gSineTable[angle & 255];
 
         v->z = Vanargand_TruncateScale(sample * scale);
     }
@@ -239,10 +239,10 @@ static inline void Vanargand_CopyRaised(struct ContactPosition *out, struct Cont
 
 static inline void Vanargand_PolarVectorShort(struct ContactPosition *v, s32 angle, s16 scale)
 {
-    v->x = Vanargand_TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    v->x = Vanargand_TruncateScale(gSineTable[(angle + 64) & 255] * scale);
     v->y = 0;
     {
-        s32 sample = gUnk_086149C4[angle & 255];
+        s32 sample = gSineTable[angle & 255];
         v->z = Vanargand_TruncateScale(sample * scale);
     }
 }

@@ -5,7 +5,7 @@
 struct Record {
     u32 words[8];
 };
-extern const struct Record gUnk_08E6092C[];
+extern const struct Record gEquipmentDefinitions[];
 void Inventory_ClearEquipmentEntry(s32 index);
 void Inventory_TryAddEquipmentEntry(struct Record *record);
 /* Script: clears game state +0x72C (two words), the 48 entries reset by
@@ -30,7 +30,7 @@ void GameState_ResetEntriesFromScript(void)
     if (count > 0) {
         if (Script_SeekToKeyword('w')) {
             for (i = 0; i < count; i++) {
-                record = gUnk_08E6092C[Script_GetValue()];
+                record = gEquipmentDefinitions[Script_GetValue()];
                 Inventory_TryAddEquipmentEntry(&record);
             }
         }

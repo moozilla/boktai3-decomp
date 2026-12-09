@@ -20,7 +20,7 @@ s32 RouteSpritePool_Tick(struct RouteSpritePool *pool)
         s32 i;
         for (i = 0; i < 4; i++) {
             if (Occupied(&pool->occupiedMask, i))
-                gUnk_08605BB0[start[i].state](pool, &start[i]);
+                gRouteSpriteStateHandlers[start[i].state](pool, &start[i]);
         }
     }
     return 0;

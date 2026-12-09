@@ -8,7 +8,7 @@ struct ItemAgingDefinition {
     u16 agingLimit; /* aging state reaches agingLimit * 32 before the item changes */
     u8 unknown6[10];
 };
-extern const struct ItemAgingDefinition gUnk_08E61280[];
+extern const struct ItemAgingDefinition gItemActionDefinitions[];
 s32 Inventory_GetItemId(u32);
 void Inventory_SetItemId(u32, s32);
 s32 Inventory_GetItemStateValue(u32);
@@ -24,14 +24,14 @@ void Inventory_AgeItems(s32 amount)
     for (i = 0; i < 16; i++) {
         s32 id = Inventory_GetItemId(i);
         s32 value;
-        if (id < 0 || gUnk_08E61280[id].agingLimit == 0)
+        if (id < 0 || gItemActionDefinitions[id].agingLimit == 0)
             continue;
         if (gPlayers[0] && WordFlags_Test(&gPlayers[0]->statBonusFlags, 0x100000))
             amount *= 2;
         value = Inventory_GetItemStateValue(i) + amount;
         if (value > ITEM_STATE_VALUE_MASK)
             value = ITEM_STATE_VALUE_MASK;
-        if (value < gUnk_08E61280[id].agingLimit * ITEM_STATE_LIMIT_UNIT) {
+        if (value < gItemActionDefinitions[id].agingLimit * ITEM_STATE_LIMIT_UNIT) {
             Inventory_SetItemStateValue(i, value);
         } else if (id != 6) {
             Inventory_SetItemId(i, Inventory_GetAgedItemReplacement(id));

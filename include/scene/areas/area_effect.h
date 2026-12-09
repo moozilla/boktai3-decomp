@@ -32,7 +32,7 @@ struct AreaEffectManager {
 };
 /* 0x0200010C */
 extern struct AreaEffectManager *gAreaEffectManager;
-extern const u16 gUnk_08605A78[], gUnk_08605A80[];
+extern const u16 gAreaEffectRadiiA[], gAreaEffectRadiiB[];
 extern u32 gPlayerSlotStatus[4];
 void AreaEffect_SetBounds(struct AreaEffectEntry *, s32, struct SceneVec *, s32);
 void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *, s32);

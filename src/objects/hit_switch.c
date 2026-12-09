@@ -92,7 +92,7 @@ void HitSwitch_UpdateBobbing(struct HitSwitchEntry *entry)
 {
     if (entry->bobPeriod) {
         s32 phase = Div(entry->frame * 255, entry->bobPeriod);
-        s32 raw = gUnk_086149C4[phase & 255] * 12;
+        s32 raw = gSineTable[phase & 255] * 12;
         s32 offset;
         if (raw >= 0)
             offset = raw >> 12;

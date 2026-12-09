@@ -15,8 +15,8 @@ void DriftingSprite_Update(struct ScriptedParticle *s)
     s->sprite.flags &= ~1;
     sequence = &s->sequence;
     Anim_SetDurationScale(sequence, s->durationScale);
-    s->sprite.position.x += (s->speed * gUnk_086149C4[(s->angle + 64) & 255]) >> 12;
-    s->sprite.position.z += (s->speed * gUnk_086149C4[s->angle]) >> 12;
+    s->sprite.position.x += (s->speed * gSineTable[(s->angle + 64) & 255]) >> 12;
+    s->sprite.position.z += (s->speed * gSineTable[s->angle]) >> 12;
     if (s->riseDelay)
         s->riseDelay--;
     else {

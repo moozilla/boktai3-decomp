@@ -10,7 +10,7 @@ u32 FeatherEffectPool_UpdateTask(struct FeatherPool *pool)
 
         for (i = 0; i < 20; i++) {
             if (FeatherPool_IsUsed(pool, i))
-                gUnk_086107A0[slots[i].state](pool, &slots[i]);
+                gFeatherEffectStateHandlers[slots[i].state](pool, &slots[i]);
         }
     }
     return 0;

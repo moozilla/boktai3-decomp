@@ -1,7 +1,7 @@
 #include "monsters/axe_armor/axe_armor.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-extern const struct ContactPosition gUnk_0824FE54;
+extern const struct ContactPosition AxeArmor_HitSparkVelocity;
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -50,7 +50,7 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = gUnk_0824FE54;
+                frame.velocity = AxeArmor_HitSparkVelocity;
                 frame.position = target->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(gRandomIndex, 0x3ff);

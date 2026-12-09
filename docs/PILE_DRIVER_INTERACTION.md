@@ -1,7 +1,7 @@
 # Pile Driver interaction states
 
 The reviewed cohort is `0805B28C–0805BCEC`. It contains five predicates and
-the fifteen handlers in `gUnk_08605ABC`, in states 0–14. The next function,
+the fifteen handlers in `gPileDriverEffectStateHandlers`, in states 0–14. The next function,
 `0805BCEC`, initializes presentation sprites. The new local layout is
 `scene_panel_interaction.h`; the integrator's shared panel/rig views remain
 unchanged. All names describe observed behavior; overall scene identity and

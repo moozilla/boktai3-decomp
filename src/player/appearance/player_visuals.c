@@ -511,9 +511,7 @@ s32 Player_GetEffectTickDelta(struct Player *p)
 
 #define SceneActor_GetEffectElapsedTicks Player_GetEffectTickDelta
 
-#define gSceneActorEffectThresholds gUnk_08610918
-
-extern const u8 gUnk_08610918[];
+extern const u8 gSceneActorEffectThresholds[];
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
@@ -524,7 +522,7 @@ s32 SceneActor_SelectEffectDisplayMode(struct Player *p, s32 mode)
     s32 original = mode;
     if (p->movementModifierActive) {
         if (p->kind & 1) {
-            if (Player_GetEffectTickDelta(p) >= gUnk_08610918[p->movementModifierKind - 1]) {
+            if (Player_GetEffectTickDelta(p) >= gSceneActorEffectThresholds[p->movementModifierKind - 1]) {
                 SceneActor_StartRandomizedEffect(p);
                 p->savedEffectTick = p->facingChangeEffects;
             }
@@ -1395,9 +1393,7 @@ void Player_SetWeaponInstance(struct Player *p, struct PlayerActionEntry *entry)
 
 #define Player_SetActionEntry Player_SetWeaponInstance
 
-#define gPlayerActionDescriptors gUnk_08E6092C
-
-extern const struct PlayerActionDescriptor gUnk_08E6092C[];
+extern const struct PlayerActionDescriptor gEquipmentDefinitions[];
 
 void Player_SetWeaponInstance(struct Player *, struct PlayerActionEntry *);
 
@@ -1426,7 +1422,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
             ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &descriptor);
     } else {
         p->statModifierContext.actionEntry = NULL;
-        descriptor = gUnk_08E6092C[47];
+        descriptor = gEquipmentDefinitions[47];
     }
     p->statModifierContext.actionKind = descriptor.kind;
     p->statModifierContext.statBOverrideEnabled = 0;
@@ -1444,12 +1440,10 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
         ActorSequence_Begin(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
-            p->actionDisplay, gUnk_08E6092C[p->statModifierContext.actionKind].displaySelection);
+            p->actionDisplay, gEquipmentDefinitions[p->statModifierContext.actionKind].displaySelection);
 }
 
-#define gPlayerIndexedActions gUnk_08E60F4C
-
-extern const struct PlayerIndexedAction gUnk_08E60F4C[];
+extern const struct PlayerIndexedAction gSpecialAttackEntries[];
 
 void Player_UpdateSelectedSpinAttack(void);
 
@@ -1469,9 +1463,9 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
             ClearFlag(p, i);
     }
     if (p->actionMode != 6)
-        descriptor = &gUnk_08E60F4C[index];
+        descriptor = &gSpecialAttackEntries[index];
     else
-        descriptor = &gUnk_08E60F4C[index];
+        descriptor = &gSpecialAttackEntries[index];
     p->statModifierContext.actionKind = action;
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;
@@ -1912,14 +1906,14 @@ void Player_InitEquipmentHook(void)
 {
 }
 
-extern const u16 gUnk_0861091C[], gUnk_08610940[];
+extern const u16 gActorParameterModeValues[], gActorParameterModeValuesAlt[];
 
 u32 ActorParameter_GetModeValue(s32 index)
 {
     if (gEngineFlags & 0x1000)
-        return gUnk_08610940[index];
+        return gActorParameterModeValuesAlt[index];
     else
-        return gUnk_0861091C[index];
+        return gActorParameterModeValues[index];
 }
 
 u32 ActorParameter_GetModeValue(s32);

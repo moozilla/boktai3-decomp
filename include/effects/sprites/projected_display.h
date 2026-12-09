@@ -28,7 +28,7 @@ struct ProjectedDisplay {
     struct AnimSpriteResource resource;
     struct AnimSprite entries[5];
 };
-extern const s32 gUnk_0860594C[];
+extern const s32 gProjectedDisplayDepthOffsets[];
 static inline s32 projectScale(s32 value)
 {
     if (value >= 0)

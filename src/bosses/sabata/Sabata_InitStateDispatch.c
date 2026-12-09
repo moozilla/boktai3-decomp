@@ -1,5 +1,5 @@
 #include "global.h"
-extern const u32 gUnk_08611CD0[];
+extern const u32 gSabataStateDispatch[];
 struct T {
     u8 p0[0x90];
     u32 w90;
@@ -20,7 +20,7 @@ u32 Sabata_InitStateDispatch(struct T *p)
     if ((u8)(p->baa - 1) > 0x10)
         return 0;
     {
-        u32 v = gUnk_08611CD0[p->baa];
+        u32 v = gSabataStateDispatch[p->baa];
         p->bab = p->baa;
         p->w100 = v;
         p->w90 = 0;

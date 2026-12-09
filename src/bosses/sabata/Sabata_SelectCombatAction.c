@@ -43,7 +43,7 @@ void AnimatedHazardManager_RetractAll(void);
 s32 Sabata_CanStartAttack(void *);
 void SceneSteeringActor_RequestRemovalAll(void);
 u8 Callback_InvokeActor(void *, void *);
-extern void *gUnk_08611C6C[];
+extern void *gSabataCombatActions[];
 static inline s32 RandomValue(void)
 {
     u32 offset;
@@ -526,6 +526,6 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
     q->control.bytes.transition = zero;
     if (*(u16 *)&p->action == 0) {
     callback:
-        Callback_InvokeActor(p, gUnk_08611C6C[p->choice]);
+        Callback_InvokeActor(p, gSabataCombatActions[p->choice]);
     }
 }

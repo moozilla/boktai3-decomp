@@ -1,8 +1,8 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "engine/ram.h"
 
-extern const u16 gUnk_086141BC[];
-extern const struct ContactPosition gUnk_0824F29C, gUnk_0824F2A4;
+extern const u16 gEffectRandomSamples[];
+extern const struct ContactPosition Nidhoggr_DistanceEffectColliderBounds, Nidhoggr_DistanceEffectColliderOffset;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateDistanceLimitedEffect(void *);
@@ -50,15 +50,15 @@ void Nidhoggr_CreateDistanceLimitedEffect(struct NidhoggrEffectPool *pool,
     effect->motion.x = 0x26;
     effect->motion.y = 0;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
-    random = gUnk_086141BC[gEffectRandomTableIndex];
+    random = gEffectRandomSamples[gEffectRandomTableIndex];
 
     effect->motion.z = (random & 7) - 3;
     effect->referenceCoordinate = position->x;
     attack = boss->attackPower >> 3;
 
     collider = &effect->attackCollider;
-    collider->bounds = gUnk_0824F29C;
-    collider->offset = gUnk_0824F2A4;
+    collider->bounds = Nidhoggr_DistanceEffectColliderBounds;
+    collider->offset = Nidhoggr_DistanceEffectColliderOffset;
     ContactCollider_ClearFlags(collider, 4);
     Collider_SetAttackProperties(collider, attack, 0, 0x1000, 0x8000, 4);
     Collider_SetCallback(collider, 0, 0);

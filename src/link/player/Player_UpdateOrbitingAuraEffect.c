@@ -2,7 +2,7 @@
 #include "player/player.h"
 
 /* Tentative role: start/stop and orbit a companion effect around the actor. */
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(struct PlayerEffectSprite *, void *, s32);
 static inline s32 scale(s32 v)
 {
@@ -21,11 +21,11 @@ void Player_UpdateOrbitingAuraEffect(struct Player *p)
         }
         angle = (p->visualEffects7D0[0].ticks * 5) & 255;
         p->visualEffects7D0[0].sprite.position.unsignedCoordinates.x =
-            p->position.x + scale(56 * gUnk_086149C4[(angle + 64) & 255]);
+            p->position.x + scale(56 * gSineTable[(angle + 64) & 255]);
         p->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
-            scale(70 * gUnk_086149C4[angle]) + 350 + p->position.y;
+            scale(70 * gSineTable[angle]) + 350 + p->position.y;
         p->visualEffects7D0[0].sprite.position.unsignedCoordinates.z =
-            p->position.z - scale(56 * gUnk_086149C4[(angle + 64) & 255]);
+            p->position.z - scale(56 * gSineTable[(angle + 64) & 255]);
         p->visualEffects7D0[0].ticks++;
     } else if (p->kind == 1 && p->scriptStatus[1]) {
         p->visualEffects7D0[0].sprite.position.coordinates = p->position;

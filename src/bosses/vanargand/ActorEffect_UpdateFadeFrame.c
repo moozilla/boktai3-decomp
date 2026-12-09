@@ -1,9 +1,8 @@
-#define gActorEffectFadeFrames gUnk_0824F798
 #include "bosses/vanargand/vanargand_effect.h"
 struct FadeFrames {
     s32 frames[3];
 };
-extern const struct FadeFrames gUnk_0824F798;
+extern const struct FadeFrames ActorEffect_FadeFrames;
 void ActorEffect_UpdateFadeFrame(struct VanargandEffect *effect)
 {
     struct VanargandEffectSprite *sprite = &effect->sprite;
@@ -12,7 +11,7 @@ void ActorEffect_UpdateFadeFrame(struct VanargandEffect *effect)
         case 0:
             elapsed = 30 - effect->lifetime;
             if (elapsed <= 14) {
-                struct FadeFrames frames = gUnk_0824F798;
+                struct FadeFrames frames = ActorEffect_FadeFrames;
                 sprite->frame = frames.frames[elapsed / 5];
             }
             break;

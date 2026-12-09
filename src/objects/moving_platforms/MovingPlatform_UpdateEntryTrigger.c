@@ -3,8 +3,8 @@
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "scene/motion/scene_actor_terrain.h"
-extern const struct ContactPosition gUnk_086064B4;
-extern const struct ContactPosition gUnk_086064BC;
+extern const struct ContactPosition gMovingPlatformContactBounds;
+extern const struct ContactPosition gMovingPlatformAttachBounds;
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 u8 MovingPlatform_IsMapCellOccupied(s32);
 static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
@@ -32,14 +32,14 @@ void MovingPlatform_UpdateEntryTrigger(struct NamedObject *object)
                         struct SceneVec delta;
                         Difference(&delta, &object->body.position, &gPlayers[i]->position);
                         if (object->field_E0 & 8) {
-                            if (delta.x > gUnk_086064B4.x || delta.x < -gUnk_086064B4.x ||
-                                delta.y > gUnk_086064B4.y || delta.y < -gUnk_086064B4.y ||
-                                delta.z > gUnk_086064B4.z || delta.z < -gUnk_086064B4.z)
+                            if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x ||
+                                delta.y > gMovingPlatformContactBounds.y || delta.y < -gMovingPlatformContactBounds.y ||
+                                delta.z > gMovingPlatformContactBounds.z || delta.z < -gMovingPlatformContactBounds.z)
                                 outside = 1;
                         } else {
-                            if (delta.x > gUnk_086064BC.x || delta.x < -gUnk_086064BC.x ||
-                                delta.y > gUnk_086064BC.y || delta.y < -gUnk_086064BC.y ||
-                                delta.z > gUnk_086064BC.z || delta.z < -gUnk_086064BC.z)
+                            if (delta.x > gMovingPlatformAttachBounds.x || delta.x < -gMovingPlatformAttachBounds.x ||
+                                delta.y > gMovingPlatformAttachBounds.y || delta.y < -gMovingPlatformAttachBounds.y ||
+                                delta.z > gMovingPlatformAttachBounds.z || delta.z < -gMovingPlatformAttachBounds.z)
                                 outside = 1;
                         }
                         if (outside) {

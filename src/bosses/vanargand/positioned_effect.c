@@ -69,7 +69,7 @@ void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
     Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 80);
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void PositionedEffect_InitRadialAttackColliders(struct VanargandPairAttack *actor)
 {
@@ -238,7 +238,7 @@ void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
     for (i = 0; i <= 5; i++) {
         Vanargand_SetVector(&node->position, effect->start->x + diff.x * i / 5,
                             effect->start->y +
-                                ((diff.y * gUnk_086149C4[((i << 6) / 5) & 255]) >> 12),
+                                ((diff.y * gSineTable[((i << 6) / 5) & 255]) >> 12),
                             effect->start->z + diff.z * i / 5);
         node->flags &= ~1;
         node++;
@@ -257,7 +257,7 @@ void PositionedEffect_UpdateOscillatingCoordinates(struct VanargandPairAttack *e
     struct PositionedEffectCoordinates *coordinates = &effect->coordinates;
     PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->effectOrigin);
     coordinates->position.y =
-        Vanargand_TruncateScale(gUnk_086149C4[(effect->attackParameter5B8 * phase) & 255]
+        Vanargand_TruncateScale(gSineTable[(effect->attackParameter5B8 * phase) & 255]
                                 << effect->attackParameter5BA) +
         256;
     Vanargand_SetVector(&coordinates->shifted, coordinates->position.x - 256,

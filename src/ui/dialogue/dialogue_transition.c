@@ -84,7 +84,7 @@ void DialogueTransition_UpdateSkipFadeOut(struct DialogueTransition *transition)
 
 int DialogueTransition_OnTaskUpdate(struct DialogueTransition *transition)
 {
-    void *callback = gUnk_086056D8[transition->state];
+    void *callback = gDialogueTransitionStateHandlers[transition->state];
     if (callback)
         Callback_InvokeActor(transition, callback);
     gBgPaletteBuffer[0] = 0x1084;

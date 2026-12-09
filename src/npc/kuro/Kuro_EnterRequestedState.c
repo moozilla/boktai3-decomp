@@ -1,13 +1,13 @@
 #include "global.h"
 #include "npc/story_character/state_actor.h"
-extern void (*const gUnk_0861265C[])(void);
+extern void (*const gKuroStateEntries[])(void);
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, int, int, void *, int, int, int);
 s32 Kuro_EnterRequestedState(struct StateActor *p)
 {
     struct StateActorTag *tag = &p->tag;
     s32 result;
     if (p->nextState >= 1 && p->nextState <= 24) {
-        void (*callback)(void) = gUnk_0861265C[p->nextState];
+        void (*callback)(void) = gKuroStateEntries[p->nextState];
         p->prevState = p->nextState;
         p->stateCallback.raw = callback;
         p->stateFrame = 0;

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "engine/video/display_sprite_playback.h"
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-extern void (*const gUnk_08605920[])(struct ContactSwarm *, struct ContactSwarmSlot *, s32);
+extern void (*const gCountBatsStateHandlers[])(struct ContactSwarm *, struct ContactSwarmSlot *, s32);
 u32 CountBats_Update(struct ContactSwarm *pool)
 {
     struct ContactSwarmSlot *slot;
@@ -31,7 +31,7 @@ u32 CountBats_Update(struct ContactSwarm *pool)
         slot = pool->slots;
         for (index = 0; index < 16; index++, slot++) {
             if (pool->activeMask & (1 << index)) {
-                gUnk_08605920[slot->state](pool, slot, index);
+                gCountBatsStateHandlers[slot->state](pool, slot, index);
                 PlayerCue_StepSequenceEnded(&slot->display.animation.draw.sprite,
                                             &slot->display.animation.sequence);
             }

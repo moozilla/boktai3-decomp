@@ -443,8 +443,8 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
         return;
     }
     angle = (((*gPlayers)->heading + 1) & 7) * 32;
-    x = gUnk_086149C4[(angle + 64) & 255];
-    z = gUnk_086149C4[angle & 255];
+    x = gSineTable[(angle + 64) & 255];
+    z = gSineTable[angle & 255];
     if ((*gPlayers)->side) {
         offsetX = scaleOffsetR(20 * (z - x));
         offsetZ = scaleOffsetR(20 * (x + z));
@@ -456,9 +456,9 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
     start.y = (*gPlayers)->position.y + 220;
     start.z = (*gPlayers)->position.z + offsetZ;
     angle = ((actor->heading + 5) & 7) * 32;
-    end.x = actor->position.x + scaleOffsetR(100 * gUnk_086149C4[(angle + 64) & 255]);
+    end.x = actor->position.x + scaleOffsetR(100 * gSineTable[(angle + 64) & 255]);
     end.y = actor->position.y - 50;
-    end.z = actor->position.z + scaleOffsetR(100 * gUnk_086149C4[angle & 255]);
+    end.z = actor->position.z + scaleOffsetR(100 * gSineTable[angle & 255]);
     depthOffset = ((*gPlayers)->heading == 4) ? (-20) : (-2);
     segment = actor->segments;
     for (i = 0; i < 7; i++, segment++) {
@@ -520,12 +520,12 @@ void TetherActor_EmitDirectionalEffect(struct TetherActor *actor)
     u32 angle = ((actor->heading + 1) & 7) * 32;
     struct ContactPackedVector position, velocity, size;
 
-    position.x = actor->position.x + scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 100);
+    position.x = actor->position.x + scaleEmission(gSineTable[(angle + 64) & 255] * 100);
     position.y = actor->position.y;
-    position.z = actor->position.z + scaleEmission(gUnk_086149C4[angle & 255] * 100);
-    velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 10);
+    position.z = actor->position.z + scaleEmission(gSineTable[angle & 255] * 100);
+    velocity.x = scaleEmission(gSineTable[(angle + 64) & 255] * 10);
     velocity.y = 0;
-    velocity.z = scaleEmission(gUnk_086149C4[angle & 255] * 10);
+    velocity.z = scaleEmission(gSineTable[angle & 255] * 10);
     size.x = 32;
     size.y = 0;
     size.z = 32;
@@ -538,9 +538,9 @@ void TetherActor_EmitRandomEffect(struct TetherActor *actor)
     struct ContactPackedVector velocity, position, size;
 
     angle = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 255;
-    velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 32);
+    velocity.x = scaleEmission(gSineTable[(angle + 64) & 255] * 32);
     velocity.y = 0;
-    velocity.z = scaleEmission(gUnk_086149C4[angle] * 32);
+    velocity.z = scaleEmission(gSineTable[angle] * 32);
     position.x = actor->position.x + (u16)velocity.x * 4;
     position.y = actor->position.y;
     position.z = actor->position.z + (u16)velocity.z * 4;
@@ -559,10 +559,10 @@ void TetherActor_EmitRingEffects(struct TetherActor *actor)
 
     for (i = 0; i < 8; i++) {
         u32 angle = i * 32;
-        velocity.x = scaleEmission(gUnk_086149C4[(angle + 64) & 255] * 16);
+        velocity.x = scaleEmission(gSineTable[(angle + 64) & 255] * 16);
         velocity.y = 0;
         angle &= 255;
-        velocity.z = scaleEmission(gUnk_086149C4[angle] * 16);
+        velocity.z = scaleEmission(gSineTable[angle] * 16);
         position.x = actor->position.x + (u16)velocity.x * 8;
         position.y = actor->position.y;
         position.z = actor->position.z + (u16)velocity.z * 8;
@@ -875,8 +875,8 @@ void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 
 static inline void TetherActor_PushDownSlope(struct TetherActor *actor, s32 angle)
 {
-    s32 cosine = gUnk_086149C4[(angle + 64) & 255];
-    s32 sine = gUnk_086149C4[angle & 255];
+    s32 cosine = gSineTable[(angle + 64) & 255];
+    s32 sine = gSineTable[angle & 255];
     actor->movementDelta.x -= scaleOffset(gPlayerBackgroundState * cosine);
     actor->movementDelta.z -= scaleOffset(gPlayerBackgroundState * sine);
 }
@@ -1436,7 +1436,7 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-extern const u16 gUnk_086059F0[];
+extern const u16 gTetherActorKindLimits[];
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
 {
@@ -1459,7 +1459,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     if (value)
         value = Script_GetValue();
     actor->kindValue = value;
-    actor->kindLimit = gUnk_086059F0[actor->kind];
+    actor->kindLimit = gTetherActorKindLimits[actor->kind];
     if (Script_SeekToKeyword('a'))
         TetherActor_SetState(actor, Script_GetValue());
     else
@@ -1473,7 +1473,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
     }
 }
 
-extern const u8 gUnk_08605A04[];
+extern const u8 gTetherActorKindSeconds[];
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
@@ -1492,7 +1492,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         actor->interactionScriptId = Script_GetValue();
     else
         actor->interactionScriptId = 0;
-    actor->currentValue = actor->maximumValue = gUnk_08605A04[actor->kind] * 120;
+    actor->currentValue = actor->maximumValue = gTetherActorKindSeconds[actor->kind] * 120;
     if (actor->kind == 2 || actor->kind == 9) {
         actor->interactionEnabled = 0;
         if (actor->state == 3 || actor->state == 4)
@@ -1502,7 +1502,7 @@ void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
         if (actor->state == 3 || actor->state == 4)
             TetherActor_SelectInteractionState(actor);
     }
-    actor->secondaryValue = actor->secondaryMaximum = gUnk_08605A04[actor->kind] * 60;
+    actor->secondaryValue = actor->secondaryMaximum = gTetherActorKindSeconds[actor->kind] * 60;
     actor->recoveryDuration = 300;
     actor->recoveryTimer = 0;
 }
@@ -1774,15 +1774,15 @@ void TetherActor_OnChargeContact(struct ContactCollider *collider, void *other,
     actor->contactCooldown = cooldown;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 void TetherActor_UpdateSampledPosition(struct TetherActor *p)
 {
     u32 angle;
     p->sampledPosition = p->position;
     angle = ((p->heading + 1) & 7) << 5;
-    p->sampledPosition.x += scaleOffset(gUnk_086149C4[(angle + 64) & 255] << 7);
-    p->sampledPosition.z += scaleOffset(gUnk_086149C4[angle] << 7);
+    p->sampledPosition.x += scaleOffset(gSineTable[(angle + 64) & 255] << 7);
+    p->sampledPosition.z += scaleOffset(gSineTable[angle] << 7);
 }
 
 void TetherActor_HandleFlaggedCell(struct TetherActor *actor)
@@ -2049,16 +2049,16 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
 void TetherActor_LimitPlayerDistance(struct TetherActor *actor)
 {
     s32 angle = (((*gPlayers)->facing + 1) & 7) << 5;
-    s32 offsetX = scaleOffsetR(gUnk_086149C4[(angle + 64) & 255] * 70);
-    s32 offsetZ = scaleOffsetR(gUnk_086149C4[angle & 255] * 70);
+    s32 offsetX = scaleOffsetR(gSineTable[(angle + 64) & 255] * 70);
+    s32 offsetZ = scaleOffsetR(gSineTable[angle & 255] * 70);
     s32 dx = (*gPlayers)->position.x + offsetX - actor->position.x;
     s32 dz = (*gPlayers)->position.z + offsetZ - actor->position.z;
     if (dx * dx + dz * dz > 22500) {
         s32 radialZ, targetX, targetZ;
         angle = Math_Atan2(dx, dz);
         /* The radial X offset reuses dx's register. */
-        dx = scaleOffsetR(gUnk_086149C4[(angle + 64) & 255] * 150);
-        radialZ = scaleOffsetR(gUnk_086149C4[angle & 255] * 150);
+        dx = scaleOffsetR(gSineTable[(angle + 64) & 255] * 150);
+        radialZ = scaleOffsetR(gSineTable[angle & 255] * 150);
         targetX = actor->position.x - offsetX + dx;
         targetZ = actor->position.z - offsetZ + radialZ;
         (*gPlayers)->position.x = truncateShift((*gPlayers)->position.x * 3 + targetX, 2);
@@ -2203,9 +2203,9 @@ void TetherActor_UpdateRoamingState(struct TetherActor *actor)
             s32 dz = actor->interactionProbe.target.z - actor->position.z;
             if (dx || dz) {
                 u32 angle = Math_Atan2(dx, dz);
-                delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
+                delta.x = scale(gSineTable[(angle + 64) & 255] * 3);
                 delta.y = 0;
-                delta.z = scale(gUnk_086149C4[angle & 255] * 3);
+                delta.z = scale(gSineTable[angle & 255] * 3);
                 if (TetherActor_TestStepDelta(&actor->position, &delta, 0x841)) {
                     actor->position.x += delta.x;
                     actor->position.z += delta.z;
@@ -2265,9 +2265,9 @@ void TetherActor_UpdateWanderingState(struct TetherActor *actor)
         u32 angle;
         struct ContactPackedVector delta;
         angle = ((actor->heading + 5) & 7) << 5;
-        delta.x = scale(gUnk_086149C4[(angle + 64) & 255] * 3);
+        delta.x = scale(gSineTable[(angle + 64) & 255] * 3);
         delta.y = 0;
-        delta.z = scale(gUnk_086149C4[angle] * 3);
+        delta.z = scale(gSineTable[angle] * 3);
         if (TetherActor_TestStepDelta(&actor->position, &delta, 0x843)) {
             actor->position.x += delta.x;
             actor->position.z += delta.z;
@@ -2596,8 +2596,8 @@ void TetherActor_UpdateKindNineRecoil(struct TetherActor *actor)
     if (!actor->stateFrame)
         actor->displayOffsetY = 300;
     angle = actor->actionAngle;
-    actor->movementDelta.x = scale(gUnk_086149C4[(angle + 64) & 255] * actor->actionMagnitude);
-    actor->movementDelta.z = scale(gUnk_086149C4[angle] * actor->actionMagnitude);
+    actor->movementDelta.x = scale(gSineTable[(angle + 64) & 255] * actor->actionMagnitude);
+    actor->movementDelta.z = scale(gSineTable[angle] * actor->actionMagnitude);
     actor->actionMagnitude = (actor->actionMagnitude * 3) >> 2;
     if (actor->stateFrame > 3) {
         if (actor->displayOffsetY >= actor->stateFrame * 8)
@@ -2674,8 +2674,8 @@ void TetherActor_UpdateDirectedMovement(struct TetherActor *actor)
     } else if (actor->directedTimer <= 29) {
         u32 angle;
         angle = ((actor->directedHeading + 5) & 7) << 5;
-        actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 5);
-        actor->position.z += scale(gUnk_086149C4[angle] * 5);
+        actor->position.x += scale(gSineTable[(angle + 64) & 255] * 5);
+        actor->position.z += scale(gSineTable[angle] * 5);
         actor->heading = actor->directedHeading;
     }
     if (--actor->directedTimer == 0) {
@@ -2716,8 +2716,8 @@ void TetherActor_UpdateReverseDirectedMovement(struct TetherActor *actor)
     } else if (actor->directedTimer <= 29) {
         u32 angle;
         angle = ((actor->directedHeading + 5) & 7) << 5;
-        actor->position.x += scale(gUnk_086149C4[(angle + 64) & 255] * 6);
-        actor->position.z += scale(gUnk_086149C4[angle] * 6);
+        actor->position.x += scale(gSineTable[(angle + 64) & 255] * 6);
+        actor->position.z += scale(gSineTable[angle] * 6);
         actor->heading = (actor->directedHeading + 4) & 7;
         TetherActor_LimitPlayerDistance(actor);
         actor->moving = 1;
@@ -2755,7 +2755,7 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     }
 }
 
-extern void (*const gUnk_08605A10[])(struct TetherActor *);
+extern void (*const gTetherActorStateHandlers[])(struct TetherActor *);
 
 s32 TetherActor_Tick(struct TetherActor *actor)
 {
@@ -2782,7 +2782,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     actor->shakeZ = 0;
     actor->moving = 0;
     state = TetherActor_SelectNextState(actor);
-    Callback_InvokeActor(actor, gUnk_08605A10[state]);
+    Callback_InvokeActor(actor, gTetherActorStateHandlers[state]);
     TetherActor_AdjustSlopeMovement(actor);
     TetherActor_UpdateWorldPosition(actor);
     TetherActor_UpdateChargeAndCooldown(actor);

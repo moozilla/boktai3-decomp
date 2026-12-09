@@ -4,7 +4,7 @@
 #include "ui/town/shop_panel.h"
 #include "engine/math/scene_vec.h"
 
-extern const struct SceneValueItemDefinition gUnk_08E61280[];
+extern const struct SceneValueItemDefinition gItemActionDefinitions[];
 
 u32 Inventory_GetItemStateValue(u32);
 
@@ -15,7 +15,7 @@ s32 PauseDisplay_GetItemConditionFrame(u32 slot)
     s32 item = Inventory_GetItemId(slot);
     u32 condition;
     s32 frame;
-    if (item < 0 || (condition = gUnk_08E61280[item].conditionKey) == 0)
+    if (item < 0 || (condition = gItemActionDefinitions[item].conditionKey) == 0)
         return 394;
     frame = Div(Inventory_GetItemStateValue(slot) << 2, condition << 5);
     if (frame > 3)

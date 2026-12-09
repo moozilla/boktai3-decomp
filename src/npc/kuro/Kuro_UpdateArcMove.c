@@ -7,7 +7,7 @@ struct KuroArcTag {
     u16 fieldC, duration;
     u16 startX, startY, startZ;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, s32, s32, s32, s32);
 
@@ -39,7 +39,7 @@ void Kuro_UpdateArcMove(void *ctx, struct SceneActor *actor)
             dz = actor->target.z - tag->startZ;
             position->x = tag->startX + Div(tag->elapsed * dx, tag->duration);
             position->z = tag->startZ + Div(tag->elapsed * dz, tag->duration);
-            height = 200 * gUnk_086149C4[Div(tag->elapsed << 7, tag->duration) & 255];
+            height = 200 * gSineTable[Div(tag->elapsed << 7, tag->duration) & 255];
             landing = tag;
             position->y = tag->startY + Math_ShiftTowardZero(height, 12);
             if (tag->elapsed >= tag->duration) {

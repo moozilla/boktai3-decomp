@@ -12,7 +12,7 @@ void Player_ApplyContactResponse(struct Player *, struct ContactCollider *,
 void Player_QueueStatusEffect(struct Player *, s32);
 void Player_StartStatusTimer(struct Player *, s32, s32);
 s32 SceneParticle_CreateDefaultPriority(void *, void *, s32, s32, s32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline u32 specialState(struct Player *p, u32 mode)
 {
     u32 active, result;
@@ -144,9 +144,9 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         Player_StartStatusTimer(p, 1, 900);
     if (ContactCollider_TestReactionFlags(source, 0x20000)) {
         s32 angle = ((p->facing + 5) & 7) << 5;
-        velocity.words.x = scale(gUnk_086149C4[(angle + 64) & 255] * 80);
+        velocity.words.x = scale(gSineTable[(angle + 64) & 255] * 80);
         velocity.words.y = 200;
-        velocity.words.z = scale(gUnk_086149C4[angle] * 80);
+        velocity.words.z = scale(gSineTable[angle] * 80);
         SceneParticle_CreateDefaultPriority(&p->position, &velocity, 0, 0, 1);
     }
     if (shift >= 0)

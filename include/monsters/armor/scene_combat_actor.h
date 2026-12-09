@@ -130,6 +130,6 @@ void SceneParticle_UpdateBounce(struct BouncingSceneParticle *);
 void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *);
 void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
-extern const u8 gUnk_0824E6A4[], gUnk_0824E6B4[], gUnk_0824E6C4[];
-extern const u8 gUnk_0824E6D4[], gUnk_0824E6E6[][9];
+extern const u8 SceneCombatActor_BouncingParticleFrames[], ActorMarker_FacingSpriteFrames[], ActorOverlay_SpriteFrames[];
+extern const u8 ActorMarker_FragmentFrames[], ActorMarker_FragmentAnimations[][9];
 #endif

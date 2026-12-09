@@ -11,7 +11,7 @@ void ActorGlyphTrail_SetState(struct ActorGlyphTrail *s, u32 v)
     s->timer = 0;
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 Truncate(s32 value)
 {
@@ -35,8 +35,8 @@ void ActorGlyphTrail_UpdateAnchor(struct ActorGlyphTrail *p)
     p->position = owner->position;
     p->position.y += 200;
     angle = ((owner->direction + 5) & 7) << 5;
-    cosine = gUnk_086149C4[(angle + 64) & 255];
-    sine = gUnk_086149C4[angle & 255];
+    cosine = gSineTable[(angle + 64) & 255];
+    sine = gSineTable[angle & 255];
     if (owner->side) {
         p->position.x += Primary(cosine * 170) + Truncate(sine * 8);
         p->position.z += Primary(sine * 170) - Truncate(cosine * 8);
@@ -45,8 +45,8 @@ void ActorGlyphTrail_UpdateAnchor(struct ActorGlyphTrail *p)
         p->position.z += Primary(sine * 170) + Truncate(cosine * 8);
     }
     p->direction = SceneFacing_EightWay(angle);
-    p->velocityX = Truncate(gUnk_086149C4[(angle + 64) & 255] * p->speed);
-    p->velocityZ = Truncate(gUnk_086149C4[angle] * p->speed);
+    p->velocityX = Truncate(gSineTable[(angle + 64) & 255] * p->speed);
+    p->velocityZ = Truncate(gSineTable[angle] * p->speed);
 }
 
 struct GlyphParticleView {
@@ -69,7 +69,7 @@ void ActorGlyphTrail_UpdateParticles(struct ActorGlyphTrail *p)
 {
     s32 direction = ((p->direction + 5) & 7) << 5;
     u32 mask = 255;
-    const s16 *sines = gUnk_086149C4;
+    const s16 *sines = gSineTable;
     s32 offset = 0;
     struct GlyphParticleView *slot = (void *)&p->particles[0].position;
     u16 *timer = &p->particles[0].timer;
@@ -125,11 +125,11 @@ void ActorGlyphTrail_EmitParticle(struct ActorGlyphTrail *p)
     p->particles[p->particleIndex].position = p->position;
     {
         s32 radiusX = p->particles[p->particleIndex].radius;
-        p->particles[p->particleIndex].position.x += Truncate(gUnk_086149C4[(angle + 64) & 255] * radiusX);
+        p->particles[p->particleIndex].position.x += Truncate(gSineTable[(angle + 64) & 255] * radiusX);
     }
     {
         s32 radiusZ = p->particles[p->particleIndex].radius;
-        p->particles[p->particleIndex].position.z += Truncate(gUnk_086149C4[angle] * radiusZ);
+        p->particles[p->particleIndex].position.z += Truncate(gSineTable[angle] * radiusZ);
     }
     p->particleIndex++;
     if (p->particleIndex > 3)

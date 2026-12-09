@@ -23,7 +23,7 @@ void ActorAttachment_TickRisingPart(struct ActorAttachmentSlotView *slot)
                 break;
         }
         ActorAttachment_StepRisingPart(sprite, sequence, resource);
-        slot->jitter[0].x = ((slot->counters[0] >> 1) * gUnk_086149C4[slot->phase[0]]) >> 12;
+        slot->jitter[0].x = ((slot->counters[0] >> 1) * gSineTable[slot->phase[0]]) >> 12;
         slot->jitter[0].y += 2;
         gRandomIndex = (gRandomIndex + 1) & 0x3FF;
         sample = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];

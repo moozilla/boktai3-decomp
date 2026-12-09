@@ -61,7 +61,7 @@ s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
     return 0;
 }
 
-extern void *gUnk_08610704[];
+extern void *gStateSpriteStateHandlers[];
 
 s32 Callback_InvokeActor(void *, void *);
 
@@ -73,7 +73,7 @@ s32 StateSpritePool_Tick(struct SceneScheduledEffectPool *pool)
         for (i = 0; i < 4; i++) {
             struct SceneScheduledEffect *slot = &slots[i];
             if (Occupied(&pool->occupied, i))
-                Callback_InvokeActor(slot, gUnk_08610704[slot->state]);
+                Callback_InvokeActor(slot, gStateSpriteStateHandlers[slot->state]);
         }
     }
     return 0;
@@ -99,7 +99,7 @@ void SceneScheduledEffect_OnColliderContact(void)
 {
 }
 
-extern const struct ContactPosition gUnk_08610710, gUnk_08610718, gUnk_08610720;
+extern const struct ContactPosition gStateSpriteColliderSizeA, gStateSpriteColliderSizeB, gStateSpriteColliderSizeC;
 
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 
@@ -117,13 +117,13 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     if (side == 0) {
         switch (type) {
             case 0:
-                size = gUnk_08610710;
+                size = gStateSpriteColliderSizeA;
                 break;
             case 1:
-                size = gUnk_08610718;
+                size = gStateSpriteColliderSizeB;
                 break;
             case 2:
-                size = gUnk_08610720;
+                size = gStateSpriteColliderSizeC;
                 break;
         }
         offset.x = 0;
@@ -133,19 +133,19 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     } else {
         switch (type) {
             case 0:
-                size.x = gUnk_08610710.z;
-                size.y = gUnk_08610710.y;
-                size.z = gUnk_08610710.x;
+                size.x = gStateSpriteColliderSizeA.z;
+                size.y = gStateSpriteColliderSizeA.y;
+                size.z = gStateSpriteColliderSizeA.x;
                 break;
             case 1:
-                size.x = gUnk_08610718.z;
-                size.y = gUnk_08610718.y;
-                size.z = gUnk_08610718.x;
+                size.x = gStateSpriteColliderSizeB.z;
+                size.y = gStateSpriteColliderSizeB.y;
+                size.z = gStateSpriteColliderSizeB.x;
                 break;
             case 2:
-                size.x = gUnk_08610720.z;
-                size.y = gUnk_08610720.y;
-                size.z = gUnk_08610720.x;
+                size.x = gStateSpriteColliderSizeC.z;
+                size.y = gStateSpriteColliderSizeC.y;
+                size.z = gStateSpriteColliderSizeC.x;
                 break;
         }
         offset.x = size.x;
@@ -161,7 +161,7 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
     sprite->collider.direction = side;
 }
 
-extern const u8 gUnk_086106F0[];
+extern const u8 gSpriteEffectKeyframes[];
 
 void StateSprite_InitAnimation(struct SceneScheduledEffect *sprite, s32 type, s32 direction,
                                s32 variant)
@@ -174,7 +174,7 @@ void StateSprite_InitAnimation(struct SceneScheduledEffect *sprite, s32 type, s3
     sprite->active = 1;
     data = &pool->resource;
     AnimSprite_InitLinked(&sprite->animation, data, 13, 0, 1, 2, 0x78, &sprite->position);
-    Anim_SetKeyframes(&sprite->animation, data, gUnk_086106F0[0x12], 2, 0);
+    Anim_SetKeyframes(&sprite->animation, data, gSpriteEffectKeyframes[0x12], 2, 0);
     Anim_Step(&sprite->animation, data);
     sprite->animation.flags &= ~1;
 }
@@ -215,25 +215,25 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
         if (side == 0) {
             switch ((s32)type) {
                 case 0:
-                    body->position.z += 0x20 + gUnk_08610710.z;
+                    body->position.z += 0x20 + gStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.z += 0x64 + gUnk_08610718.z;
+                    body->position.z += 0x64 + gStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.z += 0xc8 + gUnk_08610720.z;
+                    body->position.z += 0xc8 + gStateSpriteColliderSizeC.z;
                     break;
             }
         } else {
             switch ((s32)type) {
                 case 0:
-                    body->position.x += 0x20 + gUnk_08610710.z;
+                    body->position.x += 0x20 + gStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.x += 0x64 + gUnk_08610718.z;
+                    body->position.x += 0x64 + gStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.x += 0xc8 + gUnk_08610720.z;
+                    body->position.x += 0xc8 + gStateSpriteColliderSizeC.z;
                     break;
             }
         }

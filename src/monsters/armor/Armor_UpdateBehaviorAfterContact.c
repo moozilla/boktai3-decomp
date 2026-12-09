@@ -25,7 +25,7 @@ struct Obj {
     u16 h112C;
 };
 
-extern u16 gUnk_086141BC[];
+extern u16 gEffectRandomSamples[];
 extern void Armor_UpdateContactBoost(struct Obj *, s32, u32);
 extern void Armor_UpdateAccumulatedBehavior(struct Obj *, s32, u32);
 
@@ -73,7 +73,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x3FFF) {
                     p->state = 2;
                     p->timer = 0x5A;
@@ -99,7 +99,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else if ((s16)sum > 400) {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x7FFF) {
                     p->state = 2;
                 } else {
@@ -200,7 +200,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
             } else if (p->keys & 1) {
                 if ((s16)p->acc > 400) {
                     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                    v = gUnk_086141BC[gEffectRandomTableIndex];
+                    v = gEffectRandomSamples[gEffectRandomTableIndex];
                     if (v > 0x7FFF) {
                         p->state = 2;
                         p->acc = 0;
@@ -212,7 +212,7 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 }
             } else {
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-                v = gUnk_086141BC[gEffectRandomTableIndex];
+                v = gEffectRandomSamples[gEffectRandomTableIndex];
                 if (v > 0x3FFF) {
                     p->state = 2;
                     p->timer = 0x5A;

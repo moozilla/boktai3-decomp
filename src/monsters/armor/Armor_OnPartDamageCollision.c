@@ -56,7 +56,7 @@ struct ArmorPart {
     u8 pad1D4[2];
     u16 timer;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 void Collision_CalculateDamageResponse(void *, void *);
 void Armor_UpdatePartPaletteRestore(struct ArmorPart *);
 void Armor_DampPartWaveReturn(struct ArmorPart *);
@@ -157,8 +157,8 @@ void Armor_OnPartDamageCollision(struct ArmorContact *source, struct ArmorContac
         part->fieldA6 = 1;
         part->field52 = 1;
         part->force = source->force;
-        part->velocityX = gUnk_086149C4[(part->direction + 0x40) & 0xFF] >> 7;
-        part->velocityZ = gUnk_086149C4[part->direction] >> 7;
+        part->velocityX = gSineTable[(part->direction + 0x40) & 0xFF] >> 7;
+        part->velocityZ = gSineTable[part->direction] >> 7;
         Sound_PlaySongChecked(0x170);
     } else {
         if (target->damage != 0)

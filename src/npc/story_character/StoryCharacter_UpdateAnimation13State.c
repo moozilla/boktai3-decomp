@@ -1,5 +1,5 @@
 #include "npc/manager/scene_actor_lifecycle.h"
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 static inline s32 shift12(s32 x)
 {
     if (x >= 0)
@@ -59,8 +59,8 @@ void StoryCharacter_UpdateAnimation13State(u32 a, struct SceneActor *p)
     vel = &p->body.motion;
     angle = p->direction;
     spd = p->distance;
-    vel->x = shift12(spd * gUnk_086149C4[(angle + 0x40) & 0xff]);
+    vel->x = shift12(spd * gSineTable[(angle + 0x40) & 0xff]);
     vel->y = 0;
-    vel->z = shift12(spd * gUnk_086149C4[angle]);
+    vel->z = shift12(spd * gSineTable[angle]);
     p->distance = (u32)p->distance * 3 / 4;
 }

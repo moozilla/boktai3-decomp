@@ -216,7 +216,7 @@ struct SceneParticle *LinearMote_Create(struct SceneParticleVector *position,
     return p;
 }
 
-extern SceneParticleUpdate gUnk_08610808[];
+extern SceneParticleUpdate gLinearMoteStateHandlers[];
 
 u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
 {
@@ -230,7 +230,7 @@ u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
         return 0;
     i = 0;
     occupied = SceneParticlePool_SlotMask(pool);
-    callbacks = gUnk_08610808;
+    callbacks = gLinearMoteStateHandlers;
     state = &pool->particles[0].state;
     entry = start;
     for (; i < 26; state += sizeof(*entry), entry++, i++) {

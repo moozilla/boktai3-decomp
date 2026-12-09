@@ -61,7 +61,7 @@ void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
     rig->distance = (rig->distance * 7 + work.distance) >> 3;
     {
         s32 radius = rig->distance;
-        const s16 *lookup = gUnk_086149C4;
+        const s16 *lookup = gSineTable;
         value = lookup[(angle + 64) & 255] * radius;
         work.table = lookup;
     }

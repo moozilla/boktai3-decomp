@@ -1,14 +1,14 @@
 #include "global.h"
 #include "monsters/armor/spinning_approach_chain.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Div(s32, s32);
 
 void Armor_UpdatePartWaveZReturn(struct Motion0818Object *p)
 {
     s32 wave;
     p->rotation += p->byte1DD;
-    wave = (gUnk_086149C4[(0x100 - p->timer) & 0xff] >> 3) * p->turnDirection;
+    wave = (gSineTable[(0x100 - p->timer) & 0xff] >> 3) * p->turnDirection;
     p->x = p->startX + Div(p->dx * p->timer, 128);
     p->y = p->startY + Div(p->dy * p->timer, 128);
     p->z = p->startZ + Div(p->dz * p->timer, 128) + wave;

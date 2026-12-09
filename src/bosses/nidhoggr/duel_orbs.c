@@ -42,7 +42,7 @@ void NidhoggrDuelOrb_UpdateContracting(struct OrbitContactActor *actor)
     ++actor->stateFrame;
 }
 
-extern void (*const gUnk_086059B4[])(struct OrbitContactActor *);
+extern void (*const gNidhoggrDuelOrbStateHandlers[])(struct OrbitContactActor *);
 
 static inline s32 scaleOrbit(s32 value)
 {
@@ -55,15 +55,15 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
 {
     struct ContactPosition *destination;
     const struct ContactPosition *center;
-    gUnk_086059B4[actor->state](actor);
+    gNidhoggrDuelOrbStateHandlers[actor->state](actor);
     if (actor->state) {
         struct ContactSwarmSprite *sprite = &actor->sprite;
         struct ContactPosition *position = &actor->sprite.position;
         u32 angle = actor->angle;
         s32 radius = actor->radius;
-        position->x = scaleOrbit(gUnk_086149C4[(angle + 64) & 255] * radius);
+        position->x = scaleOrbit(gSineTable[(angle + 64) & 255] * radius);
         position->y = 0;
-        position->z = scaleOrbit(gUnk_086149C4[angle] * radius);
+        position->z = scaleOrbit(gSineTable[angle] * radius);
         destination = &sprite->position;
         center = &actor->center;
         sprite->position.x += actor->center.x;

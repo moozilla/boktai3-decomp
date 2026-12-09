@@ -6,15 +6,14 @@
 #include "engine/engine_pause.h"
 #include "player/player_slot_status.h"
 
-#define gActorStateCallbacks gUnk_0824EF10
 
-extern void *gUnk_0824EF10[];
+extern void *ActorController_ActionCallbacks[];
 
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
 {
     struct AnimSprite *anim;
     if (!Engine_PauseBits(0x400) && !PlayerSlot_ReadStatus(0, 4))
-        Callback_InvokeActor(p, gUnk_0824EF10[p->action]);
+        Callback_InvokeActor(p, ActorController_ActionCallbacks[p->action]);
     p->animationComplete = 0;
     anim = (void *)((u8 *)p + 0xB4);
     if (Anim_Step(anim, (u8 *)p + 0x94))

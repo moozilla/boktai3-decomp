@@ -5,9 +5,9 @@ void PileDriverRig_TickKnockback(struct PileDriverRig *rig)
     s32 dx, dz;
     rig->colliderHold = 6;
     rig->position.x += SceneVec_TruncateComponent(
-        rig->contactForce * gUnk_086149C4[(rig->contactDirection + 64) & 255]);
+        rig->contactForce * gSineTable[(rig->contactDirection + 64) & 255]);
     rig->position.z +=
-        SceneVec_TruncateComponent(rig->contactForce * gUnk_086149C4[rig->contactDirection]);
+        SceneVec_TruncateComponent(rig->contactForce * gSineTable[rig->contactDirection]);
     dx = rig->position.x - rig->origin.x;
     dz = rig->position.z - rig->origin.z;
     if (dx * dx + dz * dz >= 490000) {

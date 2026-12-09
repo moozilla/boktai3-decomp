@@ -205,7 +205,7 @@ void PlayerCue_UpdateFaceSide(struct Player *player)
 
 // confidence=low: approaches the scripted planar destination and returns to the standing update.
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 static inline s32 TruncateQ12(s32 n)
 {
@@ -265,8 +265,8 @@ void Player_AdvanceScriptDestination(struct Player *player)
         PlayerCue_EnterStandUpdate(player);
         PlayerCue_CompleteAction(player);
     } else {
-        player->velocityX = TruncateQ12(gUnk_086149C4[(angle + 64) & 255] * speed);
-        player->velocityZ = TruncateQ12(gUnk_086149C4[angle & 255] * speed);
+        player->velocityX = TruncateQ12(gSineTable[(angle + 64) & 255] * speed);
+        player->velocityZ = TruncateQ12(gSineTable[angle & 255] * speed);
         if (player->velocityScaleAxis == 1) {
             if (player->velocityZ < 0)
                 player->velocityZ = TruncateQ6(player->velocityZ * 40);
@@ -357,8 +357,8 @@ void PlayerCue_UpdateMoveDestination(struct Player *player)
             if (player->cuePhase) {
                 moving = 1;
                 angle = ((player->facing + 1) & 7) << 5;
-                x = gUnk_086149C4[(angle + 64) & 255];
-                z = gUnk_086149C4[angle & 255];
+                x = gSineTable[(angle + 64) & 255];
+                z = gSineTable[angle & 255];
                 player->cuePhase = (player->cuePhase * 7) >> 3;
             } else {
                 moving = 0;
@@ -382,8 +382,8 @@ void PlayerCue_UpdateMoveDestination(struct Player *player)
         moving = 1;
         SetFacingFromMotionAngle(player, Math_Atan2(deltaX, dz));
         angle = ((player->facing + 1) & 7) << 5;
-        x = gUnk_086149C4[(angle + 64) & 255];
-        z = gUnk_086149C4[angle & 255];
+        x = gSineTable[(angle + 64) & 255];
+        z = gSineTable[angle & 255];
         if (player->animation.frameIndex & 3) {
             if (distance <= 64) {
                 player->position.x = player->cueDestination.x;
@@ -734,9 +734,9 @@ void Player_UpdateRecoilAction(struct Player *player)
                 player->tetherFrame++;
             }
             angle = ((player->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 0x40) & 0xFF] * player->recoilSpeed;
+            value = gSineTable[(angle + 0x40) & 0xFF] * player->recoilSpeed;
             player->velocityX = -TruncateQ12(value);
-            value = gUnk_086149C4[angle] * player->recoilSpeed;
+            value = gSineTable[angle] * player->recoilSpeed;
             player->velocityZ = -TruncateQ12(value);
             player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
             if (!player->recoilSpeed)
@@ -771,9 +771,9 @@ void PlayerCue_UpdateKnockdownRecovery(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x2B), 0x40,
                                 1);
             angle = ((player->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 64) & 255] * player->recoilSpeed;
+            value = gSineTable[(angle + 64) & 255] * player->recoilSpeed;
             player->velocityX = -TruncateQ12(value);
-            value = gUnk_086149C4[angle] * player->recoilSpeed;
+            value = gSineTable[angle] * player->recoilSpeed;
             player->velocityZ = -TruncateQ12(value);
             player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
             if (player->tetherFrame > 3) {
@@ -791,9 +791,9 @@ void PlayerCue_UpdateKnockdownRecovery(struct Player *player)
             break;
         case 2:
             angle = ((player->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 64) & 255] * player->recoilSpeed;
+            value = gSineTable[(angle + 64) & 255] * player->recoilSpeed;
             player->velocityX = -TruncateQ12(value);
-            value = gUnk_086149C4[angle] * player->recoilSpeed;
+            value = gSineTable[angle] * player->recoilSpeed;
             player->velocityZ = -TruncateQ12(value);
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x2C),
                                     0x40, 1)) {
@@ -848,9 +848,9 @@ void PlayerCue_UpdateRecoilRecovery(struct Player *player)
                     Sound_PlaySong(0xE7);
             }
             angle = ((player->facing + 5) & 7) << 5;
-            value = gUnk_086149C4[(angle + 0x40) & 0xFF] * player->recoilSpeed;
+            value = gSineTable[(angle + 0x40) & 0xFF] * player->recoilSpeed;
             player->velocityX = -TruncateQ12(value);
-            value = gUnk_086149C4[angle] * player->recoilSpeed;
+            value = gSineTable[angle] * player->recoilSpeed;
             player->velocityZ = -TruncateQ12(value);
             player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
             if (!player->recoilSpeed)
@@ -1093,8 +1093,8 @@ void PlayerCue_UpdateRunTo(struct Player *player)
         Player_AddControlFlags(player, 1);
     }
     player->tetherFrame++;
-    player->velocityX = TruncateQ12(gUnk_086149C4[(angle + 64) & 255] * speed);
-    player->velocityZ = TruncateQ12(gUnk_086149C4[angle & 255] * speed);
+    player->velocityX = TruncateQ12(gSineTable[(angle + 64) & 255] * speed);
+    player->velocityZ = TruncateQ12(gSineTable[angle & 255] * speed);
     if (player->velocityScaleAxis == 1) {
         if (player->velocityZ < 0)
             player->velocityZ = TruncateQ6(player->velocityZ * 40);
@@ -1309,8 +1309,8 @@ void PlayerCue_UpdateWalkTarget(struct Player *player)
         player->triggerAnimationCallback = Player_RestartAnimationFromSetup;
         PlayerCue_CompleteAction(player);
     } else {
-        player->velocityX = TruncateQ12(gUnk_086149C4[(angle + 64) & 255] * 9);
-        player->velocityZ = TruncateQ12(gUnk_086149C4[angle & 255] * 9);
+        player->velocityX = TruncateQ12(gSineTable[(angle + 64) & 255] * 9);
+        player->velocityZ = TruncateQ12(gSineTable[angle & 255] * 9);
         {
             u8 d = ((((angle + 16) & 255) >> 5) + 3) & 7;
             d |= 1;
@@ -1443,9 +1443,9 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
                            &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         angle = ((player->facing + 5) & 7) << 5;
-        value = gUnk_086149C4[(angle + 64) & 255] * player->recoilSpeed;
+        value = gSineTable[(angle + 64) & 255] * player->recoilSpeed;
         player->velocityX = -TruncateQ12(value);
-        value = gUnk_086149C4[angle] * player->recoilSpeed;
+        value = gSineTable[angle] * player->recoilSpeed;
         player->velocityZ = -TruncateQ12(value);
         player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
     } else {
@@ -1818,8 +1818,8 @@ void PlayerCue_UpdateSideWalkTarget(struct Player *player)
         player->triggerAnimationCallback = Player_RestartAnimationFromResource;
         PlayerCue_CompleteAction(player);
     } else {
-        player->velocityX = TruncateQ12(gUnk_086149C4[(angle + 64) & 255] * 12);
-        player->velocityZ = TruncateQ12(gUnk_086149C4[angle & 255] * 12);
+        player->velocityX = TruncateQ12(gSineTable[(angle + 64) & 255] * 12);
+        player->velocityZ = TruncateQ12(gSineTable[angle & 255] * 12);
         if (player->velocityScaleAxis == 1) {
             if (player->velocityZ < 0) {
                 player->velocityZ = TruncateQ6(player->velocityZ * 40);
@@ -2061,8 +2061,8 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
                            &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         u32 angle = ((player->facing + 5) & 7) << 5;
-        player->velocityX = -TruncateQ12(gUnk_086149C4[(angle + 64) & 255] * player->recoilSpeed);
-        player->velocityZ = -TruncateQ12(gUnk_086149C4[angle] * player->recoilSpeed);
+        player->velocityX = -TruncateQ12(gSineTable[(angle + 64) & 255] * player->recoilSpeed);
+        player->velocityZ = -TruncateQ12(gSineTable[angle] * player->recoilSpeed);
         player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
     } else {
         player->recoilSpeed = 0;
@@ -2577,7 +2577,6 @@ void PlayerCue_UpdateStandDiagonalB(struct Player *player)
     }
 }
 
-
 static inline void ClearAnimationFlags(struct AnimSprite *animation, u32 mask)
 {
     u32 flags = animation->flags;
@@ -2623,9 +2622,9 @@ static inline void TargetDash_EmitTargetSpark(struct Player *player)
     s32 m;
     v = &vel;
     m = raw - 0x10;
-    v->x = TruncateQ12(gUnk_086149C4[(a + 0x40) & 0xFF] * m);
+    v->x = TruncateQ12(gSineTable[(a + 0x40) & 0xFF] * m);
     v->y = 0;
-    v->z = TruncateQ12(gUnk_086149C4[a] * m);
+    v->z = TruncateQ12(gSineTable[a] * m);
     vertical =
         ((ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0x3F) << 1) - 0x30;
     verticalResult = &vel;
@@ -2654,12 +2653,12 @@ static inline void TargetDash_EmitRelativeTargetSpark(struct Player *player)
     v = &vel;
     m = raw - 0x10;
     {
-        s32 rawX = gUnk_086149C4[(a + 0x40) & 0xFF] * m;
+        s32 rawX = gSineTable[(a + 0x40) & 0xFF] * m;
         sampleOrigin = randomOrigin;
         v->x = TruncateQ12(rawX);
     }
     v->y = 0;
-    v->z = TruncateQ12(gUnk_086149C4[a] * m);
+    v->z = TruncateQ12(gSineTable[a] * m);
     vertical =
         ((ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 0x3F)
          << 1) -
@@ -2743,11 +2742,11 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 TargetDash_EmitTargetSpark(player);
             } else {
                 player->secondaryAnimation.position.x +=
-                    TruncateQ12(gUnk_086149C4[(angle + 0x40) & 0xFF] * player->cueSpeed);
+                    TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * player->cueSpeed);
                 {
                     u32 speed = player->cueSpeed;
                     player->secondaryAnimation.position.z +=
-                        TruncateQ12(gUnk_086149C4[angle & 0xFF] * speed);
+                        TruncateQ12(gSineTable[angle & 0xFF] * speed);
                 }
                 player->facing = (((((angle + 0x20) & 0xFF) >> 6) << 1) + 3) & 7;
                 if (Div(player->movementDuration, 2) < (s32)player->tetherFrame) {
@@ -2787,9 +2786,9 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                     Player_SetFacingFromAngle(player, angle);
                     player->secondaryAnimation.position.x =
                         player->cueDestination.x +
-                        TruncateQ12(gUnk_086149C4[(angle + 0x40) & 0xFF] * 0x32);
+                        TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * 0x32);
                     player->secondaryAnimation.position.z =
-                        player->cueDestination.z + TruncateQ12(gUnk_086149C4[angle & 0xFF] * 0x32);
+                        player->cueDestination.z + TruncateQ12(gSineTable[angle & 0xFF] * 0x32);
                 }
                 gPlayerChainStrikeQueued = 0;
             }
@@ -2828,9 +2827,9 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 Player_SetActionPhase(player, 4);
             } else {
                 player->secondaryAnimation.position.x +=
-                    TruncateQ12(gUnk_086149C4[(angle + 0x40) & 0xFF] * 0x32);
+                    TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * 0x32);
                 player->secondaryAnimation.position.z +=
-                    TruncateQ12(gUnk_086149C4[angle & 0xFF] * 0x32);
+                    TruncateQ12(gSineTable[angle & 0xFF] * 0x32);
                 player->tetherFrame++;
                 if (player->tetherFrame > 0x59)
                     Player_SetActionPhase(player, 4);

@@ -549,7 +549,7 @@ SPECS['script-selector'] = {
 # manager (EC2A, created by shipped scripts with name 0x3C77, its message id) delivers
 # [target, category, id, handler, args...] each tick (SceneActorRegistry_DispatchMessages);
 # target 3 calls the onMessage of the actor with that category and body id (its chara name),
-# which indexes the actor's command table (gUnk_086108B0; Skeleton gUnk_086060FC adds 6-8).
+# which indexes the actor's command table (gMonsterBaseScriptCommands; Skeleton gSkeletonScriptCommands adds 6-8).
 REGISTRY = 0x3C77
 MESG = 0x22FF
 
@@ -608,7 +608,7 @@ SPECS['registry-mummies'] = {
 }
 # The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
 # Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
-# table gUnk_08605E14 adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+# table gGhostScriptCommands adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
 SPECS['registry-ghoul'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
     'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,
@@ -699,7 +699,7 @@ def menu_spec(names, restart_after=60):
 for _name in _MENUS:
     SPECS[f'menu-{_name}'] = menu_spec([_name])
 # TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
-# is phase 4 of its phase table (gUnk_0824FCA4) and no code sets phase 4, so it cannot run.
+# is phase 4 of its phase table (TextSequence_Callbacks) and no code sets phase 4, so it cannot run.
 # The script prompt has its own recipe (menu-script-prompt).
 SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
 

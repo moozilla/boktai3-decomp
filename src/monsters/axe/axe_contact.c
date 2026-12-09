@@ -98,7 +98,6 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
 
 #define SceneActor_ConfigureTrailSegments Axe_SetAuxiliarySpriteRenderState
 
-
 void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *, const void *, u32);
 
 void ActorPhase_EmitTrailSprite(struct ChaseActor *, struct ContactPosition *, u32);
@@ -173,7 +172,7 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame)
     }
 }
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Mod(s32, s32);
 
@@ -222,16 +221,16 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *actor, s32 frame)
         Axe_AddPositions(&data->center, &data->center, &delta);
     }
     position->x = data->center.x +
-                  Math_ShiftTowardZero(gUnk_086149C4[(data->angle + 64) & 255] * data->radius, 12);
+                  Math_ShiftTowardZero(gSineTable[(data->angle + 64) & 255] * data->radius, 12);
     actor->base.body.position.z =
-        data->center.z + Math_ShiftTowardZero(gUnk_086149C4[data->angle] * data->radius, 12);
+        data->center.z + Math_ShiftTowardZero(gSineTable[data->angle] * data->radius, 12);
     data->auxiliarySprite.position.x =
         data->center.x +
-        Math_ShiftTowardZero(gUnk_086149C4[(((data->angle + 128) & 255) + 64) & 255] * data->radius,
+        Math_ShiftTowardZero(gSineTable[(((data->angle + 128) & 255) + 64) & 255] * data->radius,
                              12);
     data->auxiliarySprite.position.z =
         data->center.z +
-        Math_ShiftTowardZero(gUnk_086149C4[(data->angle + 128) & 255] * data->radius, 12);
+        Math_ShiftTowardZero(gSineTable[(data->angle + 128) & 255] * data->radius, 12);
     if (frame < 60) {
         data->speed += 2;
         data->reactionCount = 0;
@@ -276,8 +275,8 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *actor, s32 frame)
             else
                 data->heading -= 4;
         }
-        data->center.x += Math_ShiftTowardZero(gUnk_086149C4[(data->heading + 64) & 255] * 2, 12);
-        data->center.z += Math_ShiftTowardZero(gUnk_086149C4[data->heading] * 2, 12);
+        data->center.x += Math_ShiftTowardZero(gSineTable[(data->heading + 64) & 255] * 2, 12);
+        data->center.z += Math_ShiftTowardZero(gSineTable[data->heading] * 2, 12);
         if (data->flagsCAB & 4) {
             struct DisplaySequenceSprite *sprite = actor->base.drawable;
             u32 previous;

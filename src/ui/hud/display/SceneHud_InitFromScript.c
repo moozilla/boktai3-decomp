@@ -3,7 +3,7 @@
 #include "engine/engine_globals.h"
 #include "player/player.h"
 #include "ui/pause/scene_hud_display.h"
-extern u8 gUnk_08E60F0C[];
+extern u8 gHudAlternateEquipmentDescriptor[];
 void Inventory_InitEquipmentEntryFromDescriptor(u8 *, struct SceneValueEquipment *);
 void SceneHud_ReadScriptOptions(struct SceneHudState *);
 void SceneHud_ReadPageVisibility(struct SceneHudState *);
@@ -33,7 +33,7 @@ u32 SceneHud_InitFromScript(struct SceneHudState *hud)
     hud->mode = gSceneHudMode;
     player = gPlayers[0];
     hud->actionOwner = player;
-    Inventory_InitEquipmentEntryFromDescriptor(gUnk_08E60F0C, &hud->alternateEquipment);
+    Inventory_InitEquipmentEntryFromDescriptor(gHudAlternateEquipmentDescriptor, &hud->alternateEquipment);
     if (Script_SeekToKeyword('N'))
         hud->controlMode = Script_GetValue();
     else

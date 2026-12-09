@@ -18,7 +18,7 @@ struct PlayerGrabTarget {
     u32 flags, unknown8;
     struct PlayerGrabTarget *next;
 };
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 s32 Player_ConsumeStateEntry(struct Player *);
 void Sound_PlaySong(u32);
@@ -71,7 +71,7 @@ static inline s32 PlayerGrab_ReadSin(const s16 *table, u32 angle)
 {
     return table[angle & 0xFF];
 }
-#define PlayerGrab_Sin(angle) PlayerGrab_ReadSin(gUnk_086149C4, (angle))
+#define PlayerGrab_Sin(angle) PlayerGrab_ReadSin(gSineTable, (angle))
 /* Selects the facing pair at +0x3A2/+0x3A3 from a quarter index. */
 static inline void PlayerGrab_SetFacing(struct Player *p, s32 quarter)
 {

@@ -5,7 +5,7 @@ void Sound_PlaySong(u32);
 void CpuSet(const void *, void *, u32);
 
 // confidence=low: consumes byte AA and installs its callback from the mode table.
-extern void *gUnk_08612020[];
+extern void *gVanargandRequestedModeHandlers[];
 void Vanargand_SetPairedMotionParameter(void *, u16);
 s32 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *p)
 {
@@ -18,7 +18,7 @@ s32 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *p)
         p->attackParameter5BA = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->parameter584);
-    callback = gUnk_08612020[p->requestedAnimation];
+    callback = gVanargandRequestedModeHandlers[p->requestedAnimation];
     Vanargand_StartReaction(p, p->requestedAnimation, callback);
     return 1;
 }

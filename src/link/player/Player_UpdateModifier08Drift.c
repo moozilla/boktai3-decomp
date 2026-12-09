@@ -3,7 +3,7 @@
 
 /* tentative: drifts the player along a direction while global modifier 08 is set */
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 u32 Player_IsFlaggedWithGlobalModifier08(u32 x);
 void Player_PlayLocalSong(s32, u32);
 s32 Actor_ProbeDiagonalTurnDir(struct Player *obj);
@@ -33,8 +33,8 @@ void Player_UpdateModifier08Drift(struct Player *p)
             } else {
                 p->lockedFacing = Actor_ProbeDiagonalTurnDir(p);
                 angle = ((p->lockedFacing + 5) & 7) * 32;
-                p->lockedVelocity.x = scale(gUnk_086149C4[(angle + 64) & 255] * 10);
-                p->lockedVelocity.z = scale(gUnk_086149C4[angle] * 10);
+                p->lockedVelocity.x = scale(gSineTable[(angle + 64) & 255] * 10);
+                p->lockedVelocity.z = scale(gSineTable[angle] * 10);
             }
         } else if (!p->lockedSoundPlayed) {
             if (p->lockedSoundTimer) {
@@ -50,7 +50,7 @@ void Player_UpdateModifier08Drift(struct Player *p)
             p->movementVelocityLocked = 1;
             p->lockedFacing = p->facing;
             angle = ((p->lockedFacing + 5) & 7) * 32;
-            t = gUnk_086149C4;
+            t = gSineTable;
             p->lockedVelocity.x = scale(t[(angle + 64) & 255] * 10);
             /* reusing the table variable for the result keeps it in r2 */
             t = (const s16 *)scale(t[angle] * 10);

@@ -63,11 +63,11 @@ void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactAct
         } while (0);
         write = &delta;
         radius = radiusBits + 16;
-        product = gUnk_086149C4[(angle + 64) & random.mask] * radius;
+        product = gSineTable[(angle + 64) & random.mask] * radius;
         random.cursor = &gRandomIndex;
         write->x = SceneActor_ChargeComponent(product) | (origin & 3);
         write->y = 0;
-        write->z = SceneActor_ChargeComponent(gUnk_086149C4[angle] * radius);
+        write->z = SceneActor_ChargeComponent(gSineTable[angle] * radius);
         entryDestination = &slot->destination;
         addPosition(entryDestination, &delta, &pool->retreatCenter);
         table = gRandomTable;
@@ -101,9 +101,9 @@ void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactAct
         struct ContactPosition *write = &delta;
         u32 direction = slot->direction;
         u32 speed = slot->speed;
-        write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
+        write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
         write->y = 0;
-        write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+        write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
     }
     read = &delta;
     slot->position.x += read->x;

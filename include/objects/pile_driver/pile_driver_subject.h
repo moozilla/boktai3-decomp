@@ -5,7 +5,7 @@
 
 /* Tentative subject view; state-specific field meanings remain under review. */
 
-extern void (*gUnk_08605AF8[])(struct PileDriverSubject *);
+extern void (*gPileDriverSubjectStateHandlers[])(struct PileDriverSubject *);
 s32 PileDriver_TickLifecycle(struct PileDriver *);
 s32 PileDriver_DestroyLifecycle(struct PileDriver *);
 s32 PileDriver_InitializeLifecycle(struct PileDriver *);

@@ -39,14 +39,14 @@ void PileDriverRig_TickWandering(struct PileDriverRig *rig)
         *timer = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 64;
     }
     rig->distance = (rig->distance * 15 + rig->speed) >> 4;
-    x = scale12(rig->distance * gUnk_086149C4[(angle + 64) & 255]);
-    wave = gUnk_086149C4[rig->motionFlag];
-    value = (gUnk_086149C4[(angle + 64) & 255] << 5) * wave;
+    x = scale12(rig->distance * gSineTable[(angle + 64) & 255]);
+    wave = gSineTable[rig->motionFlag];
+    value = (gSineTable[(angle + 64) & 255] << 5) * wave;
     rig->position.x = rig->origin.x + x + scale24(value);
-    value = rig->distance * gUnk_086149C4[angle];
+    value = rig->distance * gSineTable[angle];
     z = scale12(value);
-    wave = gUnk_086149C4[rig->motionFlag];
-    value = (gUnk_086149C4[angle & 255] << 5) * wave;
+    wave = gSineTable[rig->motionFlag];
+    value = (gSineTable[angle & 255] << 5) * wave;
     rig->position.z = rig->origin.z + z + scale24(value);
     if (rig->selectionTimer <= 2) {
         rig->selectionTimer = 600;

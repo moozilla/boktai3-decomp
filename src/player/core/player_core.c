@@ -66,8 +66,8 @@ static inline s32 scale12(s32 v)
 void Player_SetDirectionalVelocity(struct Player *player, s32 speed)
 {
     s32 angle = ((player->facing + 5) & 7) << 5;
-    player->velocityX = scale12(gUnk_086149C4[(angle + 64) & 255] * speed);
-    player->velocityZ = scale12(gUnk_086149C4[angle] * speed);
+    player->velocityX = scale12(gSineTable[(angle + 64) & 255] * speed);
+    player->velocityZ = scale12(gSineTable[angle] * speed);
     if (player->velocityScaleAxis == 1) {
         if (player->velocityZ < 0)
             player->velocityZ = Ghoul_QuarterDirection(player->velocityZ * 40);
@@ -577,7 +577,7 @@ void Player_InitTimedEffect(struct Player *player)
 
 void Player_SetDirectionalEffectFrame(struct PlayerEffectSprite *sprite, void *graphics, u32 frame)
 {
-    const struct DirectionalEffectFrame *t = &gUnk_086108F8[frame & 7];
+    const struct DirectionalEffectFrame *t = &gPlayerDirectionalEffectFrames[frame & 7];
     SpriteDrawable_SelectTileFrame(sprite, graphics, t->frame);
     if (t->flipX == 1)
         sprite->flags |= 4;
@@ -741,11 +741,11 @@ void Player_UpdateOrbitingEffect(struct Player *player)
         }
         angle = (player->visualEffects7D0[0].ticks * 5) & 255;
         player->visualEffects7D0[0].sprite.position.coordinates.x =
-            player->position.x + scale12(56 * gUnk_086149C4[(angle + 64) & 255]);
+            player->position.x + scale12(56 * gSineTable[(angle + 64) & 255]);
         player->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
-            scale12(70 * gUnk_086149C4[angle]) + 350 + (u16)player->position.y;
+            scale12(70 * gSineTable[angle]) + 350 + (u16)player->position.y;
         player->visualEffects7D0[0].sprite.position.coordinates.z =
-            player->position.z - scale12(56 * gUnk_086149C4[(angle + 64) & 255]);
+            player->position.z - scale12(56 * gSineTable[(angle + 64) & 255]);
         player->visualEffects7D0[0].ticks++;
     } else if (player->kind == 1 && player->scriptStatus[1]) {
         player->visualEffects7D0[0].sprite.position.coordinates = player->position;

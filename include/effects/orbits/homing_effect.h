@@ -33,7 +33,7 @@ struct EffectAnim {
     u16 frame, unused, scale, timer;
 };
 
-// Particle state (index into gUnk_08604A78[type]): updated by the EffectParticle_Update* functions.
+// Particle state (index into HomingEffect_ParticleCallbacks[type]): updated by the EffectParticle_Update* functions.
 struct EffectParticle {
     u8 state, speed, angle;
     s8 drift;
@@ -77,13 +77,13 @@ typedef s32 (*EffectParticleUpdate)(struct EffectManager *, struct Effect *, s32
 
 /* 0x02000040 */
 extern struct EffectManager *gEffectManager;
-extern s16 gUnk_086149C4[];
+extern s16 gSineTable[];
 extern u32 gPlayerSlotStatus[4];
-extern struct EffectAnimId gUnk_08604A30[][3];
-extern u32 gUnk_08604A60[];
-extern u32 gUnk_08604A6C[];
-extern void (*gUnk_08604A54[])(void *, u32);
-extern EffectParticleUpdate gUnk_08604A78[][5];
+extern struct EffectAnimId HomingEffect_ImpactAnimations[][3];
+extern u32 HomingEffect_HitSongs[];
+extern u32 HomingEffect_LaunchSongs[];
+extern void (*HomingEffect_HitCallbacks[])(void *, u32);
+extern EffectParticleUpdate HomingEffect_ParticleCallbacks[][5];
 
 void EffectManager_ClearGlobal(void);
 u32 EffectManager_RemoveEffect(struct EffectManager *, struct Effect *);

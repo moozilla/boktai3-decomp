@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 // Empty four-byte leaf following the past-edge departure callback
 
-extern const u16 gUnk_086141BC[];
+extern const u16 gEffectRandomSamples[];
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 void VanargandHead_UpdateIdleDisplay(struct DepartureActor *);
 
@@ -15,7 +15,7 @@ void VanargandHead_UpdatePastEdgeDeparture(struct DepartureActor *input, s32 tim
     DepartureActor_EnterDisplay(actor);
     completed = SceneMover_StepPastScreenX(input, -40, 0x5000);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    sample = gEffectRandomSamples[gEffectRandomTableIndex];
     actor->jitter = sample & 1;
     ActorDisplay_UpdateScreenAnchor(input);
     ActorDisplay_UpdateForegroundSprite(input);

@@ -17,15 +17,15 @@ struct SummonConfig {
     s16 secondaryCollider[3];
     u16 unknown1E;
 };
-extern const u16 gUnk_086141BC[];
-extern const s16 gUnk_086149C4[];
+extern const u16 gEffectRandomSamples[];
+extern const s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, void *);
 static inline u32 randomA(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    return gUnk_086141BC[gEffectRandomTableIndex];
+    return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 static inline s32 trunc12(s32 v)
 {
@@ -33,10 +33,10 @@ static inline s32 trunc12(s32 v)
 }
 static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * radius);
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * radius);
+    v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 static inline void sum(struct ContactPosition *d, struct ContactPosition *a,
                        struct ContactPosition *b)
@@ -131,7 +131,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
                 struct ContactPosition *spawnPtr;
                 u32 variant;
                 gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-                PARTICLE_RANDOM_READ_SAMPLE(variant, gUnk_086141BC, gEffectRandomTableIndex);
+                PARTICLE_RANDOM_READ_SAMPLE(variant, gEffectRandomSamples, gEffectRandomTableIndex);
                 variant &= 1;
                 spawnPtr = deltaPtr + 1;
                 Ratatosk_CopyPositionWords(&positions[1], Player_GetEffectivePosition(0));

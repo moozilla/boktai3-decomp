@@ -3,7 +3,7 @@
 
 #include "scene/collision/contact_position.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 
 struct ContactSwarm;
 s32 CountBats_SpawnCharge(struct ContactSwarm *pool, const struct ContactPosition *position,
@@ -20,10 +20,10 @@ static inline void SceneActor_SetChargeOffset(u8 direction, struct ContactPositi
     struct ContactPosition *velocity = offset;
     u32 angle = direction;
     s32 speed = length;
-    s32 x = SceneActor_ChargeComponent(gUnk_086149C4[(angle + 64) & 255] * speed);
+    s32 x = SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * speed);
     velocity->x = x;
     velocity->y = 0;
-    velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[angle] * speed);
+    velocity->z = SceneActor_ChargeComponent(gSineTable[angle] * speed);
 }
 
 #endif

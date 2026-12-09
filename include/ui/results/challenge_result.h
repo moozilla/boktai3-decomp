@@ -26,11 +26,11 @@ void ScrollingDialogue_HideImmediately(void);
 s32 sub_08249350(s32, s32);
 void BgGfx_LoadTilemapAtPosition(u32, u32, u32);
 void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, void *);
-extern const u16 gUnk_0824FA00[12];
+extern const u16 TimeResult_DigitPositions[12];
 void *memcpy(void *, const void *, unsigned long);
 s32 Mod(s32, s32);
 s32 ChallengeMenu_GetRankKeyframe(u32);
-extern u32 gUnk_08612160[];
+extern u32 gTimeResultStateHandlers[];
 void TimeResult_SetState(struct ChallengeTimeResult *p, void (*v)(struct ChallengeTimeResult *));
 void TimeResult_LoadDigit(struct AnimSprite *digit, struct AnimSpriteResource *graphics,
                           u32 value);

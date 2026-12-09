@@ -6,7 +6,7 @@
 #include "objects/loot_deposits/callback_pool.h"
 #include "player/player.h"
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 // concession-ok(literal-param): arithmetic shift toward zero, a general helper (Math_ShiftTowardZero as a conditional expression) called with different counts
 static inline s32 ShiftTowardZero(s32 x, u32 bits)
 {
@@ -34,11 +34,11 @@ void LootDeposit_UpdateMemberProximity(void *unused, struct CallbackPoolEntry *e
         entry->swayRadius.x = 41;
         entry->swayRadius.z = 148;
         x = ShiftTowardZero(
-                entry->swayRadius.x * gUnk_086149C4[(entry->sprite.attribute + 64) & 255], 12) +
-            ShiftTowardZero(entry->swayRadius.z * gUnk_086149C4[entry->sprite.attribute], 12);
-        z = ShiftTowardZero(-(entry->swayRadius.x * gUnk_086149C4[entry->sprite.attribute]), 12) +
+                entry->swayRadius.x * gSineTable[(entry->sprite.attribute + 64) & 255], 12) +
+            ShiftTowardZero(entry->swayRadius.z * gSineTable[entry->sprite.attribute], 12);
+        z = ShiftTowardZero(-(entry->swayRadius.x * gSineTable[entry->sprite.attribute]), 12) +
             ShiftTowardZero(
-                entry->swayRadius.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255], 12);
+                entry->swayRadius.z * gSineTable[(entry->sprite.attribute + 64) & 255], 12);
         entry->sprite.position.x = entry->savedPosition.x + x;
         entry->sprite.position.z = z + entry->savedPosition.z;
     }

@@ -5,7 +5,7 @@
 
 #define HUD_OFFSET(field) ((u32) & ((struct SceneHudState *)0)->field)
 
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 s32 Mod(s32, s32);
 
 static inline s32 Halve(s32 value)
@@ -108,8 +108,8 @@ s32 SceneHud_UpdateBouncingActionIcon(u8 *m)
         return 1;
     }
     *angle = (((*angle) + 0x100) + (*spin)) & 0xFF;
-    a = Shift12(-(gUnk_086149C4[((*angle) + 0x40) & 0xFF] * 8));
-    b = Shift12(-(gUnk_086149C4[*((u8 *)angle)] * 8));
+    a = Shift12(-(gSineTable[((*angle) + 0x40) & 0xFF] * 8));
+    b = Shift12(-(gSineTable[*((u8 *)angle)] * 8));
     *((u32 *)(m + HUD_OFFSET(motionWidgets[0].flags))) |= 2;
     {
         u16 t = (pos[0] + b) + a;

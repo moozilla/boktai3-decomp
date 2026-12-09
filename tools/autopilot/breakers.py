@@ -13,7 +13,7 @@ weapon table, which flags each source of attack carries:
   mode; the lens id in the bag (GameState+0x828) is the mode, its name is string 970 + id.
 * weapon modifiers: Player_BuildActionModifiers (src/player/appearance/player_visuals.c): modifier kind -> the
   Player_OnWeaponHitApply* callback -> the flags it returns.
-* weapons: the ROM's weapon records (gUnk_08E6092C, 32 bytes each, modifier kinds at
+* weapons: the ROM's weapon records (gEquipmentDefinitions, 32 bytes each, modifier kinds at
   +12 and +16); a sword's name is string 817 + id.
 
 The Autopilot asks `means(flag)`: which lens or weapon carries it, and whether the bags
@@ -94,7 +94,7 @@ def main():
         mods[int(m.group(1))] = returns[m.group(2)]
     rom = open(os.path.join(ROOT, "baserom.gba"), "rb").read()
     weapons = []
-    for i in range(47):  # gUnk_08E6092C[47] is the unarmed record (Player_BeginDescriptorAction)
+    for i in range(47):  # gEquipmentDefinitions[47] is the unarmed record (Player_BeginDescriptorAction)
         r = rom[0xE6092C + i * 32:0xE6092C + (i + 1) * 32]
         flags = 0
         for k in (r[12], r[16]):

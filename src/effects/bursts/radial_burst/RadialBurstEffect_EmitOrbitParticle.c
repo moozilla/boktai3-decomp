@@ -22,11 +22,11 @@ void RadialBurstEffect_EmitOrbitParticle(struct RadialBurst *burst, struct Conta
         particle->drawable.position.x =
             particle->orbitOrigin->x +
             SpiralBurst_ScaleOffset(particle->orbitRadius *
-                                    gUnk_086149C4[(particle->angle + 0x40) & 0xFF]);
+                                    gSineTable[(particle->angle + 0x40) & 0xFF]);
         particle->drawable.position.y = particle->orbitOrigin->y;
         particle->drawable.position.z =
             particle->orbitOrigin->z +
-            SpiralBurst_ScaleOffset(particle->orbitRadius * gUnk_086149C4[particle->angle]);
+            SpiralBurst_ScaleOffset(particle->orbitRadius * gSineTable[particle->angle]);
         particle->drawable.priority = 1;
         if (++emitter->nextParticle > 11)
             emitter->nextParticle = 0;

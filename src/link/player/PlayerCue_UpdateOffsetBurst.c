@@ -7,7 +7,7 @@
 
 void Player_SetTetherMode(struct Player *, s32, s32);
 void Player_EmitPositionEffect(struct Player *, const void *, s32, u32, const void *, u32, u32);
-extern const s16 gUnk_086149C4[];
+extern const s16 gSineTable[];
 // confidence=low: a cue that emits a displaced positional effect, then advances its pose
 void PlayerCue_UpdateOffsetBurst(struct Player *p)
 {
@@ -16,9 +16,9 @@ void PlayerCue_UpdateOffsetBurst(struct Player *p)
         u32 ang;
         pt = PlayerCue_Coordinates(p)->position;
         ang = ((p->facing + 5) & 7) << 5;
-        pt.x += VanargandProjectile_Scale(gUnk_086149C4[(ang + 0x40) & 0xff] * 64);
+        pt.x += VanargandProjectile_Scale(gSineTable[(ang + 0x40) & 0xff] * 64);
         pt.y += 0x40;
-        pt.z += VanargandProjectile_Scale(gUnk_086149C4[ang] * 64);
+        pt.z += VanargandProjectile_Scale(gSineTable[ang] * 64);
         Player_SetTetherMode(p, 4, 0);
         Player_EmitPositionEffect(p, &p->position, 1, 1, &pt, 0, 0x3A1);
     }
