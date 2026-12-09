@@ -44,16 +44,12 @@ static inline void setBox(struct OtenkoActor *npc, s32 width, s32 height)
    Otenko_EnterProjectedIdle on it. */
 void Otenko_CreateFromScript(void)
 {
-    void (*update)(void);
-    u8 mode;
-    void (*updateB)(void);
     void *manager = gSceneActorListManager;
     s32 name;
     s32 variant;
     s32 angle;
     s32 extra;
     struct OtenkoActor *npc;
-    void (*updateC)(void);
     struct PackedContactVector position;
     struct OtenkoEffectState *effect;
     struct SceneActorBody *body;
@@ -108,82 +104,32 @@ void Otenko_CreateFromScript(void)
     npc->commandFlags = 0;
     effect->projected = 0;
     switch (Script_GetKeywordValue('i', 0)) {
-        case 0: {
-            u8 one = 1;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = one;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            update = Actor_OnIdleUpdate;
-            npc->prevState = 2;
-            npc->stateCallback = update;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+        case 0:
+            OtenkoActor_SetCommandState(npc, 1);
+            OtenkoActor_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             break;
-        }
 
         case 1:
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = 0;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            update = Actor_OnHiddenIdleUpdate;
-            npc->prevState = 1;
-            npc->stateCallback = update;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            OtenkoActor_SetCommandState(npc, 0);
+            OtenkoActor_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
             DisplayAnimation_SetFlags(&npc->display, 1);
             Actor_DisableShadow(npc);
             break;
 
         case 2:
             npc->controlled = 1;
-            mode = 0x12;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = 0x12;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            update = Otenko_FollowSceneTarget;
-            npc->prevState = 0x10;
-            npc->stateCallback = update;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            OtenkoActor_SetCommandState(npc, 0x12);
+            OtenkoActor_EnterUpdate(npc, Otenko_FollowSceneTarget, 0x10);
             break;
 
         case 3:
-            mode = 0x19;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = 0x19;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updateC = Otenko_PlayAnimation12;
-            npc->prevState = 0x16;
-            npc->stateCallback = updateC;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            OtenkoActor_SetCommandState(npc, 0x19);
+            OtenkoActor_EnterUpdate(npc, Otenko_PlayAnimation12, 0x16);
             break;
 
         case 4:
-            mode = 6;
-            npc->stage = 0;
-            npc->stageEntered = 0;
-            npc->state = mode;
-            npc->timer = 0;
-            npc->commandEntered = 1;
-            updateB = Actor_OnConfiguredAnimationUpdate;
-            npc->prevState = 7;
-            npc->stateCallback = updateB;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            OtenkoActor_SetCommandState(npc, 6);
+            OtenkoActor_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
     }
 
