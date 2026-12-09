@@ -1473,7 +1473,7 @@ s32 Vanargand_InitializePartController(struct VanargandAttackPair *boss, void *o
                 CpuSet(part->palettes[0], part->graphics.palette, 0x04000008);
                 Vanargand_MakeRadialVector(&boss->halves[i].offset, (s16)boss->halves[i].heading,
                                            (s16)boss->halves[i].scale);
-                Vanargand_RequestAction(&boss->halves[i], 2, 0);
+                Vanargand_RequestAction(&boss->halves[i], 2);
             }
             break;
     }
