@@ -127,10 +127,9 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
             u32 entered = half->actionEntered;
             u8 *phaseEntered = &half->actionEntered;
             if (entered) {
-                u32 zero = 0;
-                *phaseEntered = 0;
+                half->actionEntered = 0;
                 initVector(&target, 384, 0, 384);
-                MotionTrack_Initialize(&half->motion, &half->offset, &target, zero, 4);
+                MotionTrack_Initialize(&half->motion, &half->offset, &target, 0, 4);
             }
             copyPosition(&position, (struct MotionTrackVector *)&half->sprite.position);
             if (half->mode == 0) {
