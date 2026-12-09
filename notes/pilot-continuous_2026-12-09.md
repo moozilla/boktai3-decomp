@@ -9,7 +9,8 @@ life accounting stored with each segment, any damage traced or declared.
 
 ## Hand-off (current)
 
-* **Head:** 386,239 frames from New Game, story 78, scene 3651, life 170 of 190.
+* **Head:** 408,031 frames from New Game, story 78, scene 3504 (both hit switches done), life
+  170 of 190.
 * **Full replay from power-on after merging main** (PR 1184) through 386,239: every poll
   matched, 378 s; the port builds (`port/build_game.py`, link OK).
 * **Full replay from power-on** through 383,177 (story 77): every poll matched, 366 s,
@@ -33,25 +34,23 @@ life accounting stored with each segment, any damage traced or declared.
   walk ran in 12-frame chunks, and each restart lost the navigator's blocked-step detection
   (3498's step (11,10) -> (12,10) stalled 3,600 frames). Now one walk that stops when an enemy
   or hazard appears; with it 3498 -> 3504 crosses (k13 run, 0 damage).
-* **Blocker for 79: 3504's two Earth-lens hit switches** (3 hits each, at (2944, 256, 2944)
-  and (1920, 512, 3200)). Hitting both does open the way: a step appears at (11,11) and
-  CD24 walks to 3665 (dry run). Found so far (`tools/pilot/continuous/switches-3504.mjs`,
-  not kept yet):
+* **3504's hit switches kept** (`switches-3504`, 386,239 -> 408,031, 0 damage, verified from
+  power-on because it changes the sensor). Hitting both raises a step at (11,11) so CD24
+  (to 3665) has a path. How:
   * Energy: the gun holds 12 indoors, one switch's worth (a shot costs 3; a sword cut with
-    the Earth lens selected counts 0 hits). No Solar Fruit in the bags (five Earth Fruits).
-    3504 has no sunlit cell (probe sweep with the sensor at sun).
-  * 3510 (3504 CD23, hint 1662 "Solar Floors") charges: with the sensor set to sun on the
-    way in, Django charges standing at the entrance (12 -> 60 in about 500 frames).
-  * But 3510 pulls Django toward a pit at (12,9): a DirectionalForce
-    (`Player_ApplyDirectionalForce`) with `gPlayerDirectionLatch` 0, magnitude 11-13, at
-    one of eight directions re-rolled now and then. Walking straight out failed 10 units
-    short of the door and then fell into the pit: a game over (three dry runs). Waiting at
-    (11,6) and walking out only while the pull points north (direction 32/64/96, from
-    `gPlayerBackgroundMode`) got out with no damage.
-  * 3504 then costs about 42 damage against a 22 budget: three 9-point hits near the first
-    switch (a hazard, probably the room's Poisoners; unexplained yet) and 6-point Bee
-    stings near the second. Next try: clear the Bees before the second switch, identify
-    the 9-point hazard and stand elsewhere.
+    the Earth lens counts 0 hits). No Solar Fruit in the bags; 3504 has no sunlit cell.
+  * 3510 (3504 CD23, hint 1662 "Solar Floors") charges: sensor set to sun on the way in,
+    12 -> 60 in about 500 frames.
+  * 3510 pulls Django toward a pit at (12,9): a DirectionalForce
+    (`Player_ApplyDirectionalForce`, `gPlayerDirectionLatch` 0, magnitude 11-13, one of eight
+    directions re-rolled now and then). Walking straight out fell short and into the pit, a
+    game over (dry runs). The segment holds (11,6) and walks out only while the pull points
+    north (direction 32/64/96 from `gPlayerBackgroundMode`).
+  * 3504's row 12 carries a trap shot (9 a hit); `hitAt` got `notFrom` (cells not to stand
+    in), fed by `projectileLaneCells()` sampled every frame. Bees come down near the second
+    switch: the segment stops and clears them (`clearRoom`).
+* **Next:** `GOAL=79 VIA=3504:CD24,3665:CD23,3670:CD24 beat.mjs` (3504 -> 3665 entrance 7 ->
+  3670 -> 3522, where cutscene 197 sets 79).
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
@@ -59,6 +58,8 @@ life accounting stored with each segment, any damage traced or declared.
   | `earth-armor` (new `tools/pilot/continuous/earth-armor.mjs`, `DRAIN_EVENTS=1 DRAIN_LIFE=91`) | 378,860 -> 379,512 | 3466, story 75 | 0 | one Dark Fang drain, +91 (89 -> 180), declared | checkpoint |
   | `story-76` | 379,512 -> 382,045 | 3466 -> 3583 -> 3472 | 0 | none (max life 180 -> 190: a level-up's points) | checkpoint |
   | `story-77` | 382,045 -> 383,177 | 3472 -> 3634 | 0 | none | checkpoint |
+  | `doors-cd23-cd23-cd23-78` | 383,177 -> 386,239 | 3634 -> 3478 -> 3641 -> 3645 -> 3651 | 10 (3478, Lun contact status effect, traced) | none | checkpoint |
+  | `switches-3504` | 386,239 -> 408,031 | 3651 -> 3483 -> 3489 -> 3498 -> 3504 -> 3510 -> 3504 | 0 | none | from power-on |
 * **Earth Armor (836 HP), how:** arrive with the trance gauge full (it is), transform, bite.
   The first keep try used `transformWhenSafe` and was rejected (attack area 90/702 frames,
   8 damage): the armor's ground wave (action 6, a power-7 collider about 340 units out, 90
