@@ -122,7 +122,6 @@ addr,name,size,kind,confidence,source,notes
 086064B4,gMovingPlatformContactBounds,8,table,low,MovingPlatform_FindNearPosition,XYZ half extents for player contact with a moving platform
 086064BC,gMovingPlatformAttachBounds,8,table,low,MovingPlatform_UpdatePlayerAttachment,XYZ half extents for attaching the player to a moving platform
 086064C4,gMovingPlatformTetherBounds,8,table,low,MovingPlatform_ConstrainTether,XYZ half extents a tethered platform is clamped to
-08606548,gLinkSessionBoostedStats,4,table,medium,LinkSession_GetSlotValues,"Four boosted values (90, 60, 60, 60); the one for the selected stat slot replaces its base value"
 0860654C,gSelectionPanelMaxColumns,4,table,low,SelectionPanel_HandleInput,"Maximum column per panel layout (5, 4)"
 08606550,gTilemapPanelTileDataA,1860,table,low,TilemapPanel_Initialize,Panel tile data for keyword c = 0
 08607DB0,gTilemapPanelColumnsA,1860,table,low,TilemapPanel_Initialize,Terrain column definitions for keyword c = 0
