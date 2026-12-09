@@ -151,9 +151,6 @@ extern const struct ArmorAnimationRequest gActorControllerLayeredTransitionAnima
 extern const struct ArmorAnimationRequest gActorControllerLayeredTransitionFollowAnimations[4];
 extern const struct ArmorAnimationRequest gDirectionalActorSequenceAnimations[4];
 extern const struct ArmorAnimationRequest gArmorDefeatAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerChargeAttackAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerChargeAttackFollowAnimations[4];
-extern const struct ArmorAnimationRequest gActorControllerChargeAttackEndAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerDelayedTransitionAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerRetreatAnimations[4];
 extern const struct ArmorAnimationRequest gActorControllerTimedMotionAnimations[4];

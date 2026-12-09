@@ -332,3 +332,4 @@ start,end,unit
 0824EE20,0824EE30,src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c
 0824EE30,0824EE40,src/monsters/armor/ActorController_UpdateBounceParticle.c
 0824EE50,0824EE80,src/monsters/armor/ActorController_UpdateBreakApartTransition.c
+0824EE80,0824EEC0,src/monsters/armor/ActorController_UpdateChargeAttackTransition.c

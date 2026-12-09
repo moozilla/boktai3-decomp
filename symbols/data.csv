@@ -262,11 +262,6 @@ addr,name,size,kind,confidence,source,notes
 0824EDB8,gActorControllerLayeredTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (layered transition, second phase)"
 0824EDC8,gDirectionalActorSequenceAnimations,10,table,high,actor_controller_transitions.c,Four struct ArmorAnimationRequest per facing quadrant for the directional sequence
 0824EE40,gArmorDefeatAnimations,10,table,high,Armor_UpdateDefeatSequence.c,Four struct ArmorAnimationRequest per facing quadrant (defeat sequence)
-0824EE80,gActorControllerChargeAttackAnimations,10,table,high,ActorController_UpdateChargeAttackTransition.c,"Four struct ArmorAnimationRequest per facing quadrant (charge attack, first phase)"
-0824EE90,gActorControllerChargeAttackFollowAnimations,10,table,high,ActorController_UpdateChargeAttackTransition.c,"Four struct ArmorAnimationRequest per facing quadrant (charge attack, second phase)"
-0824EEA0,gActorControllerChargeAttackColliderOffset,8,table,high,ActorController_UpdateChargeAttackTransition.c,"Collider offset vector {0,0x80,0} for the charge attack"
-0824EEA8,gActorControllerChargeAttackColliderBounds,8,table,high,ActorController_UpdateChargeAttackTransition.c,"Collider bounds vector {0x280,0x80,0x280} for the charge attack"
-0824EEB0,gActorControllerChargeAttackEndAnimations,10,table,high,ActorController_UpdateChargeAttackTransition.c,"Four struct ArmorAnimationRequest per facing quadrant (charge attack, last phase)"
 0824EEC0,gActorControllerDelayedTransitionAnimations,10,table,high,ActorController_FinishDelayedTransition.c,Four struct ArmorAnimationRequest per facing quadrant (delayed transition)
 0824EED0,gActorControllerRetreatAnimations,10,table,high,actor_controller_motion.c,Four struct ArmorAnimationRequest per facing quadrant (retreat motion)
 0824EEE0,gActorControllerTimedMotionAnimations,10,table,high,actor_controller_motion.c,Four struct ArmorAnimationRequest per facing quadrant (timed motion)
