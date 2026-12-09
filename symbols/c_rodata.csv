@@ -424,3 +424,5 @@ start,end,unit
 08606078,08606098,src/monsters/skeleton/skeleton_main.c
 0824EBE4,0824ED4C,src/monsters/armor/actor_controller_transitions.c
 0824ED54,0824ED68,src/monsters/armor/actor_controller_transitions.c
+0824E920,0824EB60,src/monsters/armor/armor_motion.c
+0824EB74,0824EBE4,src/monsters/armor/armor_motion.c

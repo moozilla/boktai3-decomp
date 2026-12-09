@@ -120,14 +120,6 @@ addr,name,size,kind,confidence,source,notes
 0824E6B4,gActorMarkerFacingSpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the facing marker sprite (plus facing direction)
 0824E6C4,gActorOverlaySpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: overlay sprite frame
 0824E920,gArmorActorKeyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
-0824EB74,gArmorScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
-0824EB7C,gSceneActorSpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create
-0824EB84,gArmorFacingAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest, one per facing quadrant"
-0824EB94,gArmorWalkAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest walk animations, one per facing quadrant"
-0824EBA4,gArmorRunAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest run animations, one per facing quadrant"
-0824EBB4,gArmorStrafeAnimations,10,table,high,armor_motion.c,"Four struct ArmorAnimationRequest strafe animations, one per direction"
-0824EBC4,gArmorPositiveTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest positive-turn animations
-0824EBD4,gArmorNegativeTurnAnimations,10,table,high,armor_motion.c,Four struct ArmorAnimationRequest negative-turn animations
 0824ED68,gActorControllerFadeTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (fade transition, second phase)"
 0824ED78,gActorControllerSoundedTransitionAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, first phase)"
 0824ED88,gActorControllerSoundedTransitionFollowAnimations,10,table,high,actor_controller_transitions.c,"Four struct ArmorAnimationRequest per facing quadrant (sounded transition, second phase)"

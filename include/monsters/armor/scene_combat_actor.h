@@ -132,7 +132,7 @@ void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
 extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[], gActorOverlaySpriteFrames[];
 extern const u8 gActorMarkerFragmentFrames[], gActorMarkerFragmentAnimations[][9];
-/* Animation request: keyframe index into gArmorActorKeyframes, a flag and a mode byte. Directional
+/* Animation request: keyframe index into sArmorActorKeyframes, a flag and a mode byte. Directional
  * tables hold four, one per facing quadrant ((heading + 0x60) >> 6 & 3). */
 struct ArmorAnimationRequest {
     u16 index;
