@@ -60,7 +60,6 @@ addr,name,size,kind,confidence,source,notes
 086057FC,gWirelessGameDisplayStateHandlers,18,table,low,WirelessGameDisplay_Update,Wireless game display callbacks indexed by state
 08605814,gWirelessResultPanelStateHandlers,18,table,low,WirelessResultPanel_Update,Wireless result panel callbacks indexed by state
 0860582C,gScenePoolActorStyles,30,table,low,ScenePool_InitActorAppearance,Wireless battle pool actor styles indexed by entry kind
-0860585C,gScenePoolStateHandlers,30,table,low,ScenePool_UpdateOccupiedActor,Wireless battle pool item callbacks indexed by item state
 0860588C,gScenePoolSpeedBoundsSlow,14,table,low,ScenePool_StateLaunchArc,Speed pulse bounds for the launch-arc and adaptive tracking states
 086058A0,gScenePoolSpeedBoundsFast,14,table,low,ScenePool_StateTrackFast,Speed pulse bounds for the fast tracking and short-arc states
 086058B4,gScenePoolSpeedBoundsBurst,14,table,low,ScenePool_StateEmitBursts,Speed pulse bounds for the burst-emitting state
