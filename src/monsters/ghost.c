@@ -931,11 +931,11 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
         route->routeSpeed += 2;
 }
 
-extern u8 gUnk_08605DD4[];
+extern u8 gGhostActionHandlers[];
 
 void Ghost_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605DD4;
+    actor->base.callbacks284 = gGhostActionHandlers;
 }
 
 void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
@@ -2039,11 +2039,11 @@ void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
     ++actor->base.counter2AC;
 }
 
-extern const u32 gUnk_08605DE8[];
+extern const u32 gGhostBehaviorHandlers[];
 
 void Ghost_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605DE8;
+    actor->base.behaviorCallbacks = gGhostBehaviorHandlers;
 }
 
 void Ghost_ApproachPlayer(struct ChaseActor *actor)
@@ -2100,11 +2100,11 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern u8 gUnk_08605DF4[];
+extern u8 gGhostAltBehaviorHandlers[];
 
 void Ghost_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605DF4;
+    actor->base.alternateBehaviorCallbacks = gGhostAltBehaviorHandlers;
 }
 
 extern u32 gPlayerSlotStatus[4];
@@ -2150,11 +2150,11 @@ void Ghost_UpdateTriggerControl(struct ChaseActor *actor)
     }
 }
 
-extern u8 gUnk_08605DFC[];
+extern u8 gGhostReactionHandlers[];
 
 void Ghost_InitEffectTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gUnk_08605DFC;
+    actor->base.callbacks29C = gGhostReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -2242,7 +2242,7 @@ void SceneActorPlacement_PlayResponseAndResetState(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-extern const u8 gUnk_08605E14[];
+extern const u8 gGhostScriptCommands[];
 
 static inline u8 Ghost_GetAnimationIndex(struct ChaseActor *actor)
 {
@@ -2343,7 +2343,7 @@ static inline void Ghost_InitializeCallbacks(struct ChaseActor *actor)
     actor->base.routeReset = Ghost_ResetMovementState;
     actor->base.reactionGate = Ghost_OnControlCleanup;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Ghost_GetControlStatus);
-    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gUnk_08605E14);
+    MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, gGhostScriptCommands);
     MonsterInit_SetMotionFlags(actor, 0x20);
     MonsterInit_SetBehaviorFlags(actor, 0x200);
     MonsterInit_SetStatusFlags(actor, 0x02100400);

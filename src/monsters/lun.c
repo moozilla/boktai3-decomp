@@ -920,11 +920,11 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605E34[];
+extern void *gLunActionHandlers[];
 
 void Lun_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605E34;
+    actor->base.callbacks284 = gLunActionHandlers;
 }
 
 /* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
@@ -1451,11 +1451,11 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605E68[];
+extern void *gLunBehaviorHandlers[];
 
 void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605E68;
+    actor->base.behaviorCallbacks = gLunBehaviorHandlers;
 }
 
 static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor, u32 mask)
@@ -1518,11 +1518,11 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605E70[];
+extern void *gLunAltBehaviorHandlers[];
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605E70;
+    actor->base.alternateBehaviorCallbacks = gLunAltBehaviorHandlers;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
@@ -1688,7 +1688,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern MonsterInitCommandHandler const gUnk_08605E78[];
+extern MonsterInitCommandHandler const gLunScriptCommands[];
 
 extern MonsterInitCommandHandler const gUnk_086108B0[];
 
@@ -1820,7 +1820,7 @@ static inline void Lun_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Lun_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_08605E78);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gLunScriptCommands);
     actor->base.routeReset = Lun_ResetMovementState;
     actor->base.reactionGate = Lun_EnterIdleOrCopyCell;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Lun_OnTargetCheck);

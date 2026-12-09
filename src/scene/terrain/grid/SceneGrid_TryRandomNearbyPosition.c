@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene/motion/scene_actor_terrain.h"
 /* SceneGrid_TryRandomNearbyPosition: Samples one nearby grid position and writes its cell center only if the board entry matches the source terrain height */
-extern const s8 gUnk_08605BC8[][8];
+extern const s8 gSceneGridCellKinds[10][8];
 
 s32 SceneGrid_TryRandomNearbyPosition(struct ContactPosition *output, void *unused,
                                       const struct ContactPosition *origin, s32 radius)
@@ -19,7 +19,7 @@ s32 SceneGrid_TryRandomNearbyPosition(struct ContactPosition *output, void *unus
     x = Mod(random[gRandomIndex], span) + left;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     z = Mod(random[gRandomIndex], span) + top;
-    if (gUnk_08605BC8[z - 8][x - 5] == height) {
+    if (gSceneGridCellKinds[z - 8][x - 5] == height) {
         cell = x + z * SceneActorTerrain_Width();
         SceneActorTerrain_GetCenter(cell, output);
         return 1;

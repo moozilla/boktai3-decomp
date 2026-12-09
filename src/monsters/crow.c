@@ -621,11 +621,11 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern u8 gUnk_08605E94[];
+extern u8 gCrowActionHandlers[];
 
 void Crow_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605E94;
+    actor->base.callbacks284 = gCrowActionHandlers;
 }
 
 void Crow_BeginScriptedAction(struct ChaseActor *actor)
@@ -772,7 +772,7 @@ void Crow_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Crow_OnAttackContact, 0, p);
 }
 
-extern u32 gUnk_08605EA8[];
+extern u32 gCrowTimedActionDelays[];
 
 u32 Crow_GetTimedAction(struct ChaseActor *actor)
 {
@@ -786,7 +786,7 @@ u32 Crow_GetTimedAction(struct ChaseActor *actor)
                 i = 2;
         }
     }
-    return gUnk_08605EA8[i];
+    return gCrowTimedActionDelays[i];
 }
 
 void Crow_InitProfile(struct ChaseActor *actor)

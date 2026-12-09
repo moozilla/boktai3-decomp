@@ -614,11 +614,11 @@ void Slime_UpdateActionScript(struct ChaseActor *actor)
     }
 }
 
-extern void *gUnk_08605D14[];
+extern void *gSlimeAltBehaviorHandlers[];
 
 void Slime_SetSecondaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = gUnk_08605D14;
+    actor->base.alternateBehaviorCallbacks = gSlimeAltBehaviorHandlers;
 }
 
 s32 Math_Atan2(s32, s32);
@@ -698,11 +698,11 @@ void Slime_RunUpdateThenWait(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605D18[];
+extern void *gSlimeActionHandlers[];
 
 void Slime_SetPrimaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605D18;
+    actor->base.callbacks284 = gSlimeActionHandlers;
 }
 
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
@@ -756,7 +756,7 @@ void Slime_InitProfile(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-extern const u16 gUnk_08605D58[];
+extern const u16 gSlimeMovePulses[];
 
 // confidence=low: emits the profile's six-frame movement pulse at animation frame boundaries.
 
@@ -770,7 +770,7 @@ s32 Slime_GetAnimationMovePulse(struct ChaseActor *actor)
     else {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         result = Mod(sequence->index, 6);
-        result = gUnk_08605D58[result];
+        result = gSlimeMovePulses[result];
     }
     return result;
 }

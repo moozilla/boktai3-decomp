@@ -384,11 +384,11 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605D64[];
+extern void *gBeeActionHandlers[];
 
 void Bee_InitActionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = gUnk_08605D64;
+    actor->base.callbacks284 = gBeeActionHandlers;
 }
 
 u8 *SceneBody_GetById(int);
@@ -612,7 +612,7 @@ void Bee_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Bee_OnAttackCollision, 0, p);
 }
 
-extern const u32 gUnk_08605D68[8];
+extern const u32 gBeeMovementAnimationCodes[8];
 
 static inline s32 Bee_QuantizeCurveTime(s32 value)
 {
@@ -633,8 +633,8 @@ u32 Bee_GetMovementAnimationCode(struct ChaseActor *actor)
     if (index > 7)
         index = 7;
     if (Bee_HasRouteFlag(state, 4))
-        return (gUnk_08605D68[index]) + 6;
-    return (gUnk_08605D68[index]);
+        return (gBeeMovementAnimationCodes[index]) + 6;
+    return (gBeeMovementAnimationCodes[index]);
 }
 
 void Bee_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
@@ -1149,18 +1149,18 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern void *gUnk_08605D88[];
+extern void *gBeeBehaviorHandlers[];
 
 void Bee_InitBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = gUnk_08605D88;
+    actor->base.behaviorCallbacks = gBeeBehaviorHandlers;
 }
 
-extern void *gUnk_08605D9C[];
+extern void *gBeeReactionHandlers[];
 
 void Bee_InitReactionHandlers(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = gUnk_08605D9C;
+    actor->base.callbacks29C = gBeeReactionHandlers;
 }
 
 void SceneActorControl_DispatchControl(u8 *);
@@ -1248,7 +1248,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_08605DB8[];
+extern SceneActorCommandHandler const gBeeScriptCommands[];
 
 extern SceneActorCommandHandler const gUnk_086108B0[];
 
@@ -1364,7 +1364,7 @@ static inline void Bee_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Bee_InstallRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_08605DB8);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gBeeScriptCommands);
     actor->base.routeReset = Bee_ResetRoute;
     actor->base.reactionGate = Bee_SetTrackingReactionFlag;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Bee_OnDetectionCheck);

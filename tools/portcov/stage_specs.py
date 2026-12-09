@@ -608,7 +608,7 @@ SPECS['registry-mummies'] = {
 }
 # The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
 # Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
-# table gUnk_08605E14 adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+# table gGhostScriptCommands adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
 SPECS['registry-ghoul'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
     'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,

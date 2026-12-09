@@ -77,7 +77,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_08605C74[];
+extern SceneActorCommandHandler const gBatScriptCommands[];
 
 extern SceneActorCommandHandler const gUnk_086108B0[];
 
@@ -190,7 +190,7 @@ static inline void Bat_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void MonsterInit_InstallBatRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_08605C74);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gBatScriptCommands);
     actor->base.routeReset = SceneActorControl_RestoreMotion;
     actor->base.reactionGate = SceneActorControl_SetCollisionResponse;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
