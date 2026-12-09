@@ -234,6 +234,30 @@ def link_elf(elf):
         os.replace(linked, destination)
 
 
+def globals_of(text):
+    labels = re.findall(r"^(\w+):", text, re.M) + re.findall(r"^\t\.set (\w+),", text, re.M)
+    return "".join(f"\t.global {l}\n" for l in labels)
+
+
+def split_c_rodata(data):
+    """Cut gen/data.s at its `@ c_rodata START END UNIT` blocks (symbols/c_rodata.csv).
+    Returns ([(unit, asm before that unit's block)], the rest after the last block);
+    the blocks themselves are dropped: the unit's own .rodata replaces them."""
+    pieces, cur, unit, out = [], [], None, None
+    for ln in data.split("\n"):
+        m = re.match(r"@ c_rodata ([0-9A-F]{8}) ([0-9A-F]{8}) (\S+)$", ln)
+        if m:
+            pieces.append((m.group(3), "\n".join(cur)))
+            cur, unit = [], m.group(3)
+            continue
+        if ln == "@ c_rodata end":
+            unit = None
+            continue
+        if unit is None:
+            cur.append(ln)
+    return pieces, "\n".join(cur)
+
+
 def main():
     wait_for_cloud_setup()
     ap = argparse.ArgumentParser()
@@ -260,10 +284,33 @@ def main():
     # data region: all labels global so code can reference them
     data_g = os.path.join(ROOT, "build", "asm", "data_g.s")
     data = open(os.path.join(ROOT, "gen", "data.s")).read()
-    labels = re.findall(r"^(\w+):", data, re.M) + re.findall(r"^\t\.set (\w+),", data, re.M)
+    pieces, data = split_c_rodata(data)
     hdr = '\t.include "asm/macros.inc"\n\t.syntax unified\n\t.text\n'
+    rodata = []  # (object, owning unit object) in ROM order
+    for k, (unit, text) in enumerate(pieces):
+        obj = os.path.join("build", unit[:-2] + ".o")
+        if obj not in objs:
+            sys.exit(f"symbols/c_rodata.csv: {unit} is not a unit of this build")
+        if text.strip() and obj in rodata:
+            sys.exit(f"symbols/c_rodata.csv: {unit}'s .rodata ranges are not contiguous")
+        if text.strip():
+            src = os.path.join("build", "asm", f"rodata_{k:03d}.s")
+            body = hdr + globals_of(text) + "\t.section .rodata\n" + text + "\n"
+            if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
+                open(os.path.join(ROOT, src), "w").write(body)
+            build_asm(src, src[:-2] + ".o")
+            rodata.append(src[:-2] + ".o")
+        if obj not in rodata:
+            rodata.append(obj)
+    order = [objs.index(o) for o in rodata if o in objs]
+    if order != sorted(order):
+        sys.exit("symbols/c_rodata.csv: C units own .rodata out of their code order")
+    for o in reversed([o for o in rodata if o not in objs]):
+        # a piece of asm .rodata goes just before the unit whose .rodata follows it
+        nxt = rodata[rodata.index(o) + 1]
+        objs.insert(objs.index(nxt), o)
     shift = "\t.ifdef SHIFT\n\t.space SHIFT\n\t.endif\n"
-    new = hdr + "".join(f"\t.global {l}\n" for l in labels) + shift + data
+    new = hdr + globals_of(data) + shift + data
     if not os.path.exists(data_g) or open(data_g).read() != new:
         open(data_g, "w").write(new)
     dobj = "build/asm/data_g.o" if not a.shift else "build/asm/data_shift.o"
@@ -280,8 +327,13 @@ def main():
     # ld repeatedly walk the input list (over ten thousand objects here).
     # A single section wildcard preserves that same input order without the
     # repeated file matching; all other sections keep the existing policy.
+    # Code, then the C units' .rodata in ROM order (with the asm pieces between
+    # them), then the data region. Only listed objects contribute .rodata.
+    text = "*(.text)" if not rodata else (
+        "*(EXCLUDE_FILE(*data_g.o *data_shift.o) .text) " + " ".join(f"{o}(.rodata)" for o in rodata) +
+        f" {dobj}(.text)")
     ld = ["INPUT(", *objs, ")", "SECTIONS {", "  . = 0x08000000;",
-          "  .text : { *(.text) }", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
+          f"  .text : {{ {text} }}", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
     ld += [f"{name} = 0x{addr};" for name, addr in sorted(syms)]
     ld += [f"{name} = 0x{addr:08X};" for name, addr in sorted(ram_symbols().items())]
     ld += open(os.path.join(ROOT, "build", "c_labels.ld")).read().splitlines()

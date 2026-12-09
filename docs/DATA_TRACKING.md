@@ -165,6 +165,19 @@ names `TextState_ProcessTag` compares, small constant arrays) can move into the 
 units that use them, as `const` arrays in C, and be checked like code. This is
 exactly what objdiff calls a unit's `.rodata`.
 
+**How a unit owns its `.rodata` (2026-12-09).** List the range in
+`symbols/c_rodata.csv` (`start,end,unit`) and define the data in the unit as ordinary C
+(a `const` array, or a local initializer such as `s32 t[40] = {...}`, which agbcc
+places in `.rodata`). `tools/symbolize.py` wraps the range in `@ c_rodata` markers in
+`gen/data.s` (the pure-asm `asm/rom.s` build keeps the bytes); `tools/build.py` drops
+the block, assembles the data between owned ranges as small `.rodata` objects and
+links code, then every listed unit's and piece's `.rodata` in ROM order, then the data
+region. `tools/check.py UNIT` links the unit's `.rodata` at the listed address and
+prints a second verdict (`.rodata: MATCH`). A unit's owned ranges must be contiguous and
+units must own `.rodata` in their code order. Other units' `.rodata` (the library units
+that emit a literal there today) is still not linked. `tools/data_roundtrip.py` credits
+the listed ranges (tool `c`).
+
 ## 3. Current numbers
 
 From `python3 tools/progress.py` / `python3 tools/romdata.py` (ROM-free, in

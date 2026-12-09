@@ -574,6 +574,15 @@ def check_tables(rom, R):
     R.check(a, rom[a - ROM_BASE:a + 36 * n - ROM_BASE], palette_displays, "monster book displays", "tables")
 
 
+def check_c_rodata(R):
+    """ROM data a C unit defines as .rodata (symbols/c_rodata.csv): typed C is the
+    editable form, and tools/check.py UNIT (and the ROM build) compare the unit's
+    .rodata with the ROM, so the range is credited as listed."""
+    from symbolize import load_c_rodata
+    for a, b, unit in load_c_rodata():
+        R.add(a, b, "C .rodata", "c", "exact")
+
+
 def check_sound(rom, R):
     w = m4a.walk(rom)
     samples = dict(w.samples)
@@ -627,6 +636,7 @@ def main():
     check_archives(rom, R)
     check_sound(rom, R)
     check_tables(rom, R)
+    check_c_rodata(R)
     rows = merged(R.rows)
     by = {}
     for s, e, what, tool, level in rows:

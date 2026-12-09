@@ -74,7 +74,7 @@ def disasm(code, addr, *, arm=False):
     return out
 
 
-def link_object(obj, elf, *, syms=None, address=None, ram=None):
+def link_object(obj, elf, *, syms=None, address=None, ram=None, rodata_at=None):
     """Resolve a standalone object as in the ROM; also used by the permuter.
 
     A supplied symbol snapshot keeps a search reproducible if the full build
@@ -132,8 +132,9 @@ def link_object(obj, elf, *, syms=None, address=None, ram=None):
     with open(os.path.join(ROOT, stub_base + ".s"), "w") as f:
         f.write("\n".join(stub) + "\n")
     build.sh(build.AS + ["-o", stub_base + ".o", stub_base + ".s"])
-    build.sh(["arm-none-eabi-ld", f"-Ttext=0x{addr:08X}", "-e", "0", "-o", elf,
-              obj, stub_base + ".o"])
+    build.sh(["arm-none-eabi-ld", f"-Ttext=0x{addr:08X}", "-e", "0", "-o", elf]
+             + ([f"--section-start=.rodata=0x{rodata_at:08X}"] if rodata_at is not None else [])
+             + [obj, stub_base + ".o"])
     return addr, [n for _, n in defined]
 
 
@@ -295,12 +296,42 @@ def main():
             shutil.rmtree(os.path.join(ROOT, work), ignore_errors=True)
 
 
+def c_rodata(src):
+    """(start, end) of the ROM data SRC defines as .rodata (symbols/c_rodata.csv), or None."""
+    path = os.path.join(ROOT, "symbols", "c_rodata.csv")
+    if not os.path.exists(path):
+        return None
+    with open(path, newline="") as f:
+        rows = [(int(r["start"], 16), int(r["end"], 16))
+                for r in csv.DictReader(ln for ln in f if not ln.startswith("#")) if r["unit"] == src]
+    return (min(a for a, _ in rows), max(b for _, b in rows)) if rows else None
+
+
+def rodata_verdict(src, work):
+    """Compare the unit's .rodata with its symbols/c_rodata.csv range; None when it owns none."""
+    span = c_rodata(src)
+    if span is None:
+        return None
+    base = os.path.join(work, os.path.basename(src)[:-2])
+    out = os.path.join(ROOT, base + ".rodata.bin")
+    build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".rodata", base + ".elf", out])
+    mine = open(out, "rb").read() if os.path.exists(out) else b""
+    orig = load_rom(verify=False)[off(span[0]):off(span[1])]
+    ok = mine == orig
+    n = min(len(mine), len(orig))
+    first = next((i for i in range(n) if mine[i] != orig[i]), n)
+    print(f".rodata: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "
+          f"{len(orig)} bytes" + ("" if ok else f"; first difference at 0x{span[0] + first:08X}") + ")")
+    return ok
+
+
 def linked_bytes(src, work, *, syms=None, ram=None):
     """Compile and link the stock source, returning its ROM address, symbols and bytes."""
     base = os.path.join(work, os.path.basename(src)[:-2])
     obj = base + ".o"
     build.build_c(src, obj)
-    addr, defined = link_object(obj, base + ".elf", syms=syms, ram=ram)
+    span = c_rodata(src)
+    addr, defined = link_object(obj, base + ".elf", syms=syms, ram=ram, rodata_at=span and span[0])
     build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".text", base + ".elf", base + ".bin"])
     with open(os.path.join(ROOT, base + ".bin"), "rb") as stream:
         return obj, addr, defined, stream.read()
@@ -323,7 +354,7 @@ def run(a, src, work):
     if a.match_only:
         ok = orig == mine
         print_verdict(defined, addr, len(mine), ok)
-        sys.exit(0 if ok else 1)
+        sys.exit(0 if ok and rodata_verdict(src, work) is not False else 1)
     arm = os.path.basename(build.compiler_for(src)) == "agbcc_arm"
     result = comparison(orig, mine, addr, arm=arm, target_size=a.target_size)
     result.update(functions=defined, artifacts=work, fuzzy_match_percent=fuzzy_percent(result))
@@ -352,7 +383,7 @@ def run(a, src, work):
         print(f"realigned: {result['anchordiff']['total']} differing insns, "
               f"{result['anchordiff']['structural']} ignoring registers ({hint})")
     print_verdict(defined, addr, len(mine), ok)
-    sys.exit(0 if ok else 1)
+    sys.exit(0 if ok and rodata_verdict(src, work) is not False else 1)
 
 
 if __name__ == "__main__":

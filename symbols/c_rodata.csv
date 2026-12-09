@@ -1,0 +1,6 @@
+# C units that define ROM data as .rodata (tools/symbolize.py marks the range in gen/data.s,
+# tools/build.py links the unit's .rodata there; tools/check.py compares it)
+start,end,unit
+0824FA18,0824FAB8,src/npc/story_character/SceneCharacter_GetModelId.c
+0824FAB8,0824FB58,src/npc/story_character/SceneCharacter_GetPaletteIndex.c
+0824FB58,0824FBF8,src/npc/story_character/SceneCharacter_GetResourceVariant.c

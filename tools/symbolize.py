@@ -320,12 +320,25 @@ def main():
     data_start = (CODE_END + 3) & ~3
     out.append(f'\t.incbin "baserom.gba", {CODE_END - ROM_BASE:#x}, {data_start - CODE_END:#x}')
     pos = data_start
-    for entry in load_manifest():
-        if not data_start <= entry.start < entry.end <= len(rom) + ROM_BASE:
-            raise SystemExit(f"data/manifest.csv: {entry.name} is outside the data region")
-        data += emit_bytes(rom, pos, entry.start, accepted, sym, data_labels)
-        data += emit_decoded(entry, accepted, sym, data_labels)
-        pos = entry.end
+    # C-owned .rodata (symbols/c_rodata.csv) is emitted between markers: the pure
+    # asm build (asm/rom.s) keeps the bytes, tools/build.py drops them and links
+    # the owning C unit's .rodata in their place.
+    spans = [(e.start, e.end, e) for e in load_manifest()] + [(a, b, unit) for a, b, unit in load_c_rodata()]
+    spans.sort(key=lambda x: x[0])
+    for (a0, b0, x), (a1, _, y) in zip(spans, spans[1:]):
+        if a1 < b0:
+            raise SystemExit(f"{getattr(x, 'name', x)} overlaps {getattr(y, 'name', y)}")
+    for start, end, entry in spans:
+        if not data_start <= start < end <= len(rom) + ROM_BASE:
+            raise SystemExit(f"{getattr(entry, 'name', entry)} is outside the data region")
+        data += emit_bytes(rom, pos, start, accepted, sym, data_labels)
+        if isinstance(entry, str):
+            data.append(f"@ c_rodata {start:08X} {end:08X} {entry}")
+            data += emit_bytes(rom, start, end, accepted, sym, data_labels)
+            data.append("@ c_rodata end")
+        else:
+            data += emit_decoded(entry, accepted, sym, data_labels)
+        pos = end
     data += emit_bytes(rom, pos, len(rom) + ROM_BASE, accepted, sym, data_labels)
     open(os.path.join(ROOT, "gen", "data.s"), "w").write("\n".join(data) + "\n")
     final = []
@@ -340,6 +353,18 @@ def main():
         "".join("%08X\n" % o for o in sorted(accepted)))
     print(f"code pool pointers symbolized: {n_pool}; data pointers: {len(accepted)}; "
           f"data labels: {len(data_labels)}; code data blocks: {len(blocks)}", file=sys.stderr)
+
+
+C_RODATA = os.path.join(ROOT, "symbols", "c_rodata.csv")
+
+
+def load_c_rodata(path=C_RODATA):
+    """[(start, end, unit source)] of ROM data that a C unit defines as .rodata."""
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="") as f:
+        return [(int(r["start"], 16), int(r["end"], 16), r["unit"])
+                for r in csv.DictReader(ln for ln in f if not ln.startswith("#"))]
 
 
 def emit_bytes(rom, s, e, accepted, sym, labels):

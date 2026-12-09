@@ -24,9 +24,7 @@ start,end,what,tool,level
 0824F7E0,0824F7E8,callbacks_0824F7E0,datafmt/callback_array,exact
 0824F7E8,0824F878,world_map_cursor,datafmt/struct_table,exact
 0824F878,0824F928,town_map_cursor,datafmt/struct_table,exact
-0824FA18,0824FAB8,story_character_models,datafmt/struct_table,exact
-0824FAB8,0824FB58,story_character_palettes,datafmt/struct_table,exact
-0824FB58,0824FBF8,story_character_variants,datafmt/struct_table,exact
+0824FA18,0824FBF8,C .rodata,c,exact
 0824FCA4,0824FCBC,callbacks_0824FCA4,datafmt/callback_array,exact
 0824FCCC,0824FD2C,date_menu_positions,datafmt/struct_table,exact
 0824FE28,0824FE34,callbacks_0824FE28,datafmt/callback_array,exact
