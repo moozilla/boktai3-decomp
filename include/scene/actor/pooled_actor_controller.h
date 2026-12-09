@@ -14,8 +14,6 @@ struct ActorParticlePosition {
 
 void DamageNumberDisplay_Show(void *, u32, u32, void *, void *, s32);
 void TransientSpriteEffects_Spawn(s32, s32, void *, s32, s32, s32);
-extern void (*gPooledActorStateHandlers[])(struct PooledActor *, int);
-extern void (*const gPooledActorPendingActionHandlers[])(void *, int);
 
 void Actor_InitControllerFromScript(struct PooledActor *);
 void Actor_PrepareStateUpdate(struct PooledActor *);

@@ -1,0 +1,6 @@
+index,callback,name
+0,080FA671,SceneActorControl_UpdatePausePhase
+1,080FA215,SceneActorControl_ApplyDampedMotion
+2,080F9FB9,Axe_UpdatePursuit
+3,080FA32D,Axe_UpdateHealthPacedMotion
+4,080FA541,Axe_UpdateCollapsePhase

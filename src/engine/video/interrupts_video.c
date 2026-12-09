@@ -8,13 +8,26 @@
 
 /* Install interrupt handlers and clear video, sprite and palette memory. */
 
-extern void (*const gInterruptsDefaultHandlers[13])(void);
+void InterruptsAndVideo_OnVCount(void);
+void InterruptsAndVideo_OnUnusedInterrupt(u32 a);
+void InterruptsAndVideo_RunIdleHook(void);
+void InterruptsAndVideo_OnVBlank(void);
+void InterruptsAndVideo_RunFrameHook(void);
+static void (*const sInterruptsDefaultHandlers[13])() = {
+    InterruptsAndVideo_OnVCount,          InterruptsAndVideo_OnUnusedInterrupt,
+    InterruptsAndVideo_OnUnusedInterrupt, InterruptsAndVideo_RunIdleHook,
+    InterruptsAndVideo_OnVBlank,          InterruptsAndVideo_OnUnusedInterrupt,
+    InterruptsAndVideo_OnUnusedInterrupt, InterruptsAndVideo_OnUnusedInterrupt,
+    InterruptsAndVideo_OnUnusedInterrupt, InterruptsAndVideo_OnUnusedInterrupt,
+    InterruptsAndVideo_OnUnusedInterrupt, InterruptsAndVideo_OnUnusedInterrupt,
+    InterruptsAndVideo_RunFrameHook,
+};
 
 void IntrMain(void);
 
 void InterruptsAndVideo_Initialize(void)
 {
-    DmaCopy32(3, gInterruptsDefaultHandlers, gSerialInterruptState, 0x34);
+    DmaCopy32(3, sInterruptsDefaultHandlers, gSerialInterruptState, 0x34);
     DmaCopy32(3, IntrMain, gInterruptCode, 0x800);
     *(u8 **)0x03007FFC = gInterruptCode;
     gVideoInterruptsEnabled = 0;

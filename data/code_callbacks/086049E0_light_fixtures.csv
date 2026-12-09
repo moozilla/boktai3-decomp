@@ -1,6 +1,0 @@
-index,callback,name
-0,08008C19,LightFixture_NullCallback
-1,08008C1D,LightFixture_UpdateAnimation
-2,08008C85,LightFixture_Idle
-3,08008CF1,LightFixture_React
-4,08008D65,LightFixture_Activate

@@ -1,7 +1,0 @@
-index,callback,name
-0,0806BE81,SceneSteeringActor_NoOp
-1,0806BE85,SceneSteeringActor_Appear
-2,0806C045,SceneSteeringActor_AppearIdle
-3,0806C205,SceneSteeringActor_BobInPlace
-4,0806C3A1,SceneSteeringActor_FlyTowardTarget
-5,0806C709,SceneSteeringActor_DestroySlot

@@ -307,9 +307,9 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
         BatFlockBat_SetState(p, 7);
         BatFlock_Subtract(&delta, &origin, &p->position);
         angle = Math_Atan2(delta.x, delta.z);
-        p->duration = Div(scale(delta.x * gSineTable[(angle + 64) & 255] +
-                                delta.z * gSineTable[angle & 255]),
-                          frames);
+        p->duration =
+            Div(scale(delta.x * gSineTable[(angle + 64) & 255] + delta.z * gSineTable[angle & 255]),
+                frames);
         p->target = origin;
         {
             union RandomTableView table = {gRandomTable};
@@ -685,6 +685,11 @@ void BatFlockBat_HomeToTarget(struct GroupObjects *m, struct GroupPiece *p, int 
     BatFlockBat_SetFacingAnim(m, p, 0);
     p->timer++;
 }
+static void (*sBatFlockPieceStateCallbacks[])() = {
+    BatFlockBat_Launch,       BatFlockBat_ApproachTarget,    BatFlockBat_Wander,
+    BatFlockBat_ChasePlayer,  BatFlockBat_AdvanceWithOffset, BatFlockBat_AdvanceStraight,
+    BatFlockBat_HomeToTarget, BatFlockBat_ConvergeOnTarget,  BatFlockBat_Deactivate,
+};
 
 int BatFlock_Update(struct GroupObjects *m)
 {
@@ -719,7 +724,7 @@ int BatFlock_Update(struct GroupObjects *m)
         }
         p = m->pieces;
         for (i = 0; i < 16; i++, p++) {
-            gBatFlockPieceStateCallbacks[p->state](m, p, i);
+            sBatFlockPieceStateCallbacks[p->state](m, p, i);
             BatFlockBat_UpdateAnimation(p);
         }
         m->timer++;

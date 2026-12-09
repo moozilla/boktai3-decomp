@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "objects/scene_object.h"
 s32 Player_IsInActionTwelveOrThirtyEight(struct Player *);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Player_TickModeParticles(struct Player *p)
 {
     struct SceneExtent extent;

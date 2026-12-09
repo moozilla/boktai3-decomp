@@ -1,7 +1,7 @@
 #include "effects/bursts/radial_burst.h"
 
 s32 Div(s32, s32);
-void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(const void *, u32, const void *, u32, u32, u32, u32, u32);
 
 void RadialBurstEffect_UpdateBurstParticle(struct RadialBurstParticle *particle)
 {

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 
-void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(const void *, u32, const void *, u32, u32, u32, u32, u32);
 
 // confidence=low: chooses a raised position or stored interaction position for the action spark.
 void Player_SpawnActionSpark(struct Player *p)

@@ -1,9 +1,23 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-static u32 sVanargandSecondaryPhaseHandlers[] = {0x81A8889, 0x81A8939, 0x81A8A0D, 0x81A8A75,
-                                                 0x81A8AE5, 0x81A8B29, 0x81A8BA5};
-void Callback_InvokeActor(void *, u32);
+void Vanargand_UpdateTimedAlternateTransition(void *object);
+void Vanargand_UpdateQueuedActionTransition(void *object);
+void Vanargand_UpdateMode23Transition(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode20(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode24Transition(struct VanargandPairAttack *panel);
+void Vanargand_UpdateMode25Transition(struct VanargandPairAttack *p);
+void ActorSoundPhase_EnterPhase21(struct VanargandPairAttack *p);
+static void *sVanargandSecondaryPhaseHandlers[] = {
+    Vanargand_UpdateTimedAlternateTransition,
+    Vanargand_UpdateQueuedActionTransition,
+    Vanargand_UpdateMode23Transition,
+    Vanargand_UpdateMode20,
+    Vanargand_UpdateMode24Transition,
+    Vanargand_UpdateMode25Transition,
+    ActorSoundPhase_EnterPhase21,
+};
+s32 Callback_InvokeActor(void *, void *);
 
 void Vanargand_RunSecondaryPhaseCallback(struct VanargandPairAttack *boss)
 {

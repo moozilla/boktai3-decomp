@@ -2,7 +2,13 @@
 #include "engine/ram.h"
 #include "effects/particles/scripted_particle.h"
 
-static u32 sScriptedParticleStateHandlers[] = {0x8126141, 0x8126171, 0x812632D};
+void SceneMovingParticle_NoopHook(void);
+void DriftingSprite_Update(struct ScriptedParticle *s);
+static void *sScriptedParticleStateHandlers[] = {
+    SceneMovingParticle_NoopHook,
+    DriftingSprite_Update,
+    ScriptedParticle_ReleaseSlot,
+};
 
 u32 ScriptedParticle_UpdatePool(struct ScriptedParticlePool *pool)
 {

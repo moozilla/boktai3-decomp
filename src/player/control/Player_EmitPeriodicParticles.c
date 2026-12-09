@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "system/game_state/game_state.h"
 #include "scene/collision/contact_actor.h"
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Player_EmitPeriodicParticles(struct Player *p)
 {
     struct SceneVec spread, position;

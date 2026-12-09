@@ -233,14 +233,13 @@ def main():
 
     units = [(str(p.relative_to(ROOT)), True) for p in game_sources()]
     overlays = source_patches(args.source_patches, {name for name, _ in units}) if args.source_patches else {}
-    # Named tables (atanhi, PIo2, ...) resolve through symbols/data.csv like any extern.
-    doubles = {address_map[m] if m in address_map else int(m[5:], 16)
-               for p in game_sources()
-               for m in re.findall(r'extern const double (\w+)\[\]', p.read_text())}
-    listed = {int(m, 16) for m in re.findall(r'\{0x([0-9A-F]{8}), \d+\}', (ROOT / 'port/game/game.c').read_text())}
-    if doubles != listed:
-        sys.exit('ROM double tables changed; update rom_doubles in port/game/game.c: '
-                 + ', '.join(f'{a:08X}' for a in sorted(doubles ^ listed)))
+    # agbcc's soft-float doubles keep the high word first (the FPA layout), so the port can't
+    # read a double table from the ROM image: the libm units define theirs in C (compiled native).
+    rom_doubles = sorted({m for p in game_sources()
+                          for m in re.findall(r'extern const double (\w+)\s*\[', p.read_text())})
+    if rom_doubles:
+        sys.exit('double tables read from the ROM (FPA word order; define them in their C unit): '
+                 + ', '.join(rom_doubles))
     units += list(PORT_UNITS.items())
 
     def stage1(item):

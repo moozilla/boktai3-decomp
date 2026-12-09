@@ -1,12 +1,37 @@
 #include "npc/story_character/scene_character.h"
+#include "npc/manager/scene_actor_lifecycle.h"
 
-extern void (*gStoryCharacterStateEntries[])(void);
+void Actor_OnHiddenIdleUpdate(void *, struct SceneActor *);
+void Actor_OnIdleUpdate(void *, struct SceneActor *);
+void Actor_UpdateWalkToPosition(void *, struct SceneActor *);
+void Actor_UpdateTurnToAngle(void *, struct SceneActor *);
+void Actor_OnDescendingFadeUpdate(void *, struct SceneActor *, int);
+void Actor_OnRisingFadeUpdate(void *, struct SceneActor *, int);
+void Actor_OnConfiguredAnimationUpdate(void *, struct SceneActor *);
+void Actor_OnPathFollowUpdate(void *, struct SceneActor *);
+void Actor_UpdateTargetFacing(struct SceneActorManager *, struct SceneActor *);
+static void (*sStoryCharacterStateEntries[])() = {
+    NULL,
+    Actor_OnHiddenIdleUpdate,
+    Actor_OnIdleUpdate,
+    Actor_UpdateWalkToPosition,
+    Actor_UpdateTurnToAngle,
+    Actor_OnDescendingFadeUpdate,
+    Actor_OnRisingFadeUpdate,
+    Actor_OnConfiguredAnimationUpdate,
+    Actor_OnPathFollowUpdate,
+    Actor_UpdateTargetFacing,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+};
 
 s32 StoryCharacter_EnterPendingState(struct SceneNpc *npc)
 {
     s32 result;
     if (npc->nextState >= 1 && npc->nextState <= 14) {
-        void (*callback)(void) = gStoryCharacterStateEntries[npc->nextState];
+        void (*callback)(void) = sStoryCharacterStateEntries[npc->nextState];
         npc->prevState = npc->nextState;
         npc->stateCallback = callback;
         npc->stateFrame = 0;

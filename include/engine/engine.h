@@ -113,7 +113,7 @@ s32 ResourceHeader_Relocate(void *dst,
 
 /* ---- Colliders --------------------------------------------------------- */
 
-void Collider_Init(void *collider, u16 id, u32 flags, u32 arg3, u32 arg4, void *size, void *offset);
+void Collider_Init(void *collider, u16 id, u32 flags, u32 arg3, u32 arg4, const void *size, const void *offset);
 
 void Collider_SetPosition(void *collider, void *position, u32 value);
 

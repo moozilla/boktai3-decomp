@@ -447,7 +447,7 @@ void Lun_ResumeAfterLiftPenalty(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void SparkParticle_Spawn(void *, u32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, u32, const void *, s32, s32, s32, s32, s32);
 
 void Lun_ResumeAfterLiftPenalty(struct ChaseActor *input, s32 elapsed);
 
@@ -1034,7 +1034,7 @@ void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *
 
 void SceneActorCollision_InitBody(void *, void *, void *, void *, void *);
 
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 

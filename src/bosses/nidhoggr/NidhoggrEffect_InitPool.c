@@ -22,7 +22,7 @@ struct NidhoggrEffectPool {
     void *script;
 };
 static const struct ContactPosition sColliderOffset = {0, 0, 0};
-void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void *ScriptProc_Start(u16, u16);
 
 void NidhoggrEffect_InitPool(struct NidhoggrEffectPool *pool)

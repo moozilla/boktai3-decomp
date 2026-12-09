@@ -77,7 +77,23 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gBatScriptCommands[];
+void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
+void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
+void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
+void SceneActorControl_ConsumeLiftFlag(struct ChaseActor *);
+void SceneActorControl_RequestVisibility(struct ChaseActor *, const u16 *);
+static void (*sBatScriptCommands[])() = {
+    SceneActorControl_RestoreInactiveDefaults,
+    SceneActorPlacement_HideActor,
+    SceneActorPlacement_ShowActor,
+    SceneActorPlacement_ResumeResetControl,
+    SceneActorScript_ApplyRouteStartCommand,
+    SceneActorScript_ApplyTargetResetCommand,
+    SceneActorControl_ConsumeLiftFlag,
+    SceneActorControl_RequestVisibility,
+};
 
 extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
@@ -190,7 +206,7 @@ static inline void Bat_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void MonsterInit_InstallBatRoutes(struct ChaseActor *actor)
 {
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gBatScriptCommands);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sBatScriptCommands);
     actor->base.routeReset = SceneActorControl_RestoreMotion;
     actor->base.reactionGate = SceneActorControl_SetCollisionResponse;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,

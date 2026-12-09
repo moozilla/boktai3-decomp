@@ -403,13 +403,89 @@ void Armor_UpdateAction48Completion(struct ArmorActionController *p)
     }
 }
 
-static const u32 sArmorBehaviorCallbacks[] = {
-    0x81852E9, 0x81852E9, 0x818549D, 0x81854DD, 0x8185561, 0x81856D9, 0x8185701, 0x81857E1,
-    0x818591D, 0x8185859, 0x81859A5, 0x81859E9, 0x8185AA9, 0x8185AE5, 0x8185B25, 0x8185B5D,
-    0x8185B95, 0x8185BCD, 0x8185D7D, 0x81854AD, 0x81854CD, 0x8185A11, 0x818561D, 0x8185E31,
-    0x8185F39, 0x8185F45, 0x8185F51, 0x818639D, 0x81863D1, 0x818646D, 0x8186489, 0x81864C5,
-    0x8186405, 0x81854BD, 0x8186439, 0x8186569, 0x8186619, 0x81869D9, 0x8185F61, 0x81869E5,
-    0x8185DE1, 0x81869F1, 0x8186AE5, 0x8186B35, 0x8186BB1, 0x8186BBD};
+void ActorController_RequestIdleAction(void *);
+void ActorController_UpdateModeZeroMovement(void *);
+void Armor_UpdateFacingAction6(void *);
+void Armor_UpdateFacingAction9(void *);
+void Armor_StartAction7(struct ArmorActionController *p);
+void Armor_UpdateAction8(struct ArmorActionController *p);
+void Armor_UpdatePairedProjectileAttack(struct S *p);
+void Armor_UpdateDelayedAction12(struct ArmorActionController *p);
+void Armor_UpdateScriptedAttack(void *);
+void Armor_UpdateAction13Transition(struct ArmorActionController *p);
+void Armor_StartAction14(struct ArmorActionController *p);
+void Armor_UpdateAction15(struct ArmorActionController *p);
+void Armor_UpdateAction16Transition(void *);
+void Armor_UpdateAction17(struct ArmorActionController *p);
+void Armor_UpdateAction4(struct ArmorActionController *p);
+void Armor_UpdateAction5(struct ArmorActionController *p);
+void Armor_StartAction4(void *);
+void Armor_UpdateDeathSequence(void *);
+void ActorController_UpdateModeTwoMovement(void *);
+void ActorController_UpdateModeOneMovement(void *);
+void Armor_UpdateTargetFacing(void *);
+void Armor_UpdateFacingAction29(void *);
+void Armor_UpdateAction30(struct ArmorActionController *p);
+void Armor_UpdateFacingAction25(u8 *p);
+void Armor_UpdateFacingAction32(s32 a);
+void Armor_UpdateTrackingAction31(s32 a);
+void Armor_UpdateDelayedTrackingModeZero(void *);
+void Armor_UpdateDelayedTrackingAction31(void *);
+void Armor_StopAndFinishBehavior(void *);
+void Armor_UpdateAction36Completion(struct ArmorActionController *p);
+void Armor_UpdateDelayedTrackingModeTwo(void *);
+void ActorController_UpdateModeThreeMovement(void *);
+void Armor_UpdateDelayedTrackingModeThree(void *);
+void Armor_UpdateTrackingAction44(s32 a);
+void Armor_UpdateAlternateDeathSequence(struct S *p);
+static void *const sArmorBehaviorCallbacks[] = {
+    ActorController_RequestIdleAction,
+    ActorController_RequestIdleAction,
+    ActorController_UpdateModeZeroMovement,
+    Armor_UpdateFacingAction6,
+    Armor_UpdateFacingAction9,
+    Armor_StartAction7,
+    Armor_UpdateAction8,
+    Armor_UpdatePairedProjectileAttack,
+    Armor_UpdateDelayedAction12,
+    Armor_UpdateScriptedAttack,
+    Armor_UpdateAction13Transition,
+    Armor_StartAction14,
+    Armor_UpdateAction15,
+    Armor_UpdateAction16Transition,
+    Armor_UpdateAction17,
+    Armor_UpdateAction4,
+    Armor_UpdateAction5,
+    Armor_StartAction4,
+    Armor_UpdateDeathSequence,
+    ActorController_UpdateModeTwoMovement,
+    ActorController_UpdateModeOneMovement,
+    Armor_UpdateTargetFacing,
+    Armor_UpdateFacingAction29,
+    Armor_UpdateAction30,
+    Armor_UpdateFacingAction25,
+    Armor_UpdateFacingAction32,
+    Armor_UpdateTrackingAction31,
+    Armor_UpdateDelayedTrackingModeZero,
+    Armor_UpdateDelayedTrackingAction31,
+    Armor_StopAndFinishBehavior,
+    Armor_UpdateAction36Completion,
+    Armor_UpdateAction10Sequence,
+    Armor_UpdateDelayedTrackingModeTwo,
+    ActorController_UpdateModeThreeMovement,
+    Armor_UpdateDelayedTrackingModeThree,
+    Armor_UpdateRandomFlankAction42,
+    Armor_UpdateFacingActionSequence,
+    Armor_UpdatePlayerAlignmentAction25,
+    Armor_UpdateTrackingAction44,
+    Armor_UpdatePlayerAlignmentAction45,
+    Armor_UpdateAlternateDeathSequence,
+    Armor_UpdateWhiteFadeSequence,
+    Armor_UpdateTurnTriggerCompletion,
+    DirectionalActor_UpdateVisibilityDelay,
+    Armor_StartAction47,
+    Armor_UpdateAction48Completion,
+};
 
 void Armor_DispatchBehaviorUpdate(struct S *p)
 {

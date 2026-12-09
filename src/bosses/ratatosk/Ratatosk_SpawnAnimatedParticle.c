@@ -3,8 +3,19 @@
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sequence_sprite.h"
 #include "engine/ram.h"
+#include "objects/sun_orb/sun_orb_effect.h"
 
-extern RatatoskParticleUpdate const gRatatoskAnimatedParticleHandlers[];
+s32 OrbitEffect_UpdateExpansion(struct OrbitEffect *, s32);
+s32 OrbitEffect_FireVolley(struct OrbitEffect *, s32);
+s32 OrbitEffect_UpdateContraction(struct OrbitEffect *, s32);
+s32 RisingActor_AdvanceHeight(struct OrbitEffect *, s32);
+s32 RisingActor_LowerHeight(struct OrbitEffect *, s32);
+static s32 (*sRatatoskAnimatedParticleHandlers[])() = {
+    Ratatosk_OnAnimatedParticleUpdate, Ratatosk_UpdateParticleFallAndWander,
+    OrbitEffect_UpdateExpansion,       OrbitEffect_FireVolley,
+    OrbitEffect_UpdateContraction,     RisingActor_AdvanceHeight,
+    RisingActor_LowerHeight,
+};
 extern const s16 gSineTable[];
 void Sprite_LinkToList(void *, s32);
 static inline s32 Scale(s32 x)
@@ -36,7 +47,8 @@ s32 Ratatosk_SpawnAnimatedParticle(struct RatatoskParticleConfig *config,
     e = Ratatosk_FindFreeAnimatedParticle(pool, &slot);
     if (!e)
         return -1;
-    Ratatosk_SetAnimatedParticleUpdateCallback(config, gRatatoskAnimatedParticleHandlers[config->behavior]);
+    Ratatosk_SetAnimatedParticleUpdateCallback(config,
+                                               sRatatoskAnimatedParticleHandlers[config->behavior]);
     Memory_Copy(&e->config, config, sizeof(*config));
     e->age = 0;
     e->fallSpeed = e->config.initialFallSpeed;

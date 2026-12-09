@@ -1,11 +1,47 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-static u32 sVanargandSecondaryStateHandlers[] = {
-    0x81A8045, 0x81A7FC1, 0x81A84B1, 0x81A8101, 0x81A815D, 0x81A81B9, 0x81A8215,
-    0x81A82C5, 0x81A8321, 0x81A8379, 0x81A8409, 0x81A8719, 0x81A809D, 0x81A8821,
-    0x81A8775, 0x81A87D1, 0x81A85AD, 0x81A8551, 0x81A8639};
-void Callback_InvokeActor(void *, u32);
+void VanargandPair_UpdateDelayedPairState(void *object);
+void Vanargand_UpdatePairEntry(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode3Transition(void *object);
+void Vanargand_UpdateTimedMode4(struct VanargandPairAttack *p);
+void Vanargand_UpdateTimedMode5(struct VanargandPairAttack *p);
+void Vanargand_UpdateTimedMode6(struct VanargandPairAttack *p);
+void Vanargand_UpdateModeCycle(struct VanargandPairAttack *p);
+void Vanargand_UpdateTimedMode10(struct VanargandPairAttack *p);
+void VanargandPair_UpdateActivePairState(void *object);
+void Vanargand_UpdateVariantEntry(struct VanargandPairAttack *p);
+void Vanargand_UpdateMode9Transition(void *object);
+void Vanargand_UpdateTimedMode13(struct VanargandPairAttack *p);
+void VanargandPair_UpdateActiveTransition(struct VanargandPairAttack *panel);
+void ActorSoundPhase_UpdateConditionalStop(struct VanargandPairAttack *p);
+void VanargandPair_ResetPairMode(struct VanargandPairAttack *object);
+void ActorSoundPhase_UpdateStop(struct VanargandPairAttack *p);
+void Vanargand_UpdateTargetFlagTransition(struct VanargandPairAttack *p);
+void Vanargand_UpdateEntryTransition(struct VanargandPairAttack *p);
+void Vanargand_UpdateProximityTransition(void *object);
+static void *sVanargandSecondaryStateHandlers[] = {
+    VanargandPair_UpdateDelayedPairState,
+    Vanargand_UpdatePairEntry,
+    Vanargand_UpdateMode3Transition,
+    Vanargand_UpdateTimedMode4,
+    Vanargand_UpdateTimedMode5,
+    Vanargand_UpdateTimedMode6,
+    Vanargand_UpdateModeCycle,
+    Vanargand_UpdateTimedMode10,
+    VanargandPair_UpdateActivePairState,
+    Vanargand_UpdateVariantEntry,
+    Vanargand_UpdateMode9Transition,
+    Vanargand_UpdateTimedMode13,
+    VanargandPair_UpdateActiveTransition,
+    ActorSoundPhase_UpdateConditionalStop,
+    VanargandPair_ResetPairMode,
+    ActorSoundPhase_UpdateStop,
+    Vanargand_UpdateTargetFlagTransition,
+    Vanargand_UpdateEntryTransition,
+    Vanargand_UpdateProximityTransition,
+};
+s32 Callback_InvokeActor(void *, void *);
 
 void Vanargand_DispatchSecondaryState(struct VanargandPairAttack *boss)
 {

@@ -470,7 +470,10 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-static u32 sSkeletonAltBehaviorHandlers[] = {0x80BF0E5, 0x80BFCC5};
+static void *sSkeletonAltBehaviorHandlers[] = {
+    Skeleton_UpdateRiseRecovery,
+    Skeleton_UpdateDelayedArrival,
+};
 
 void Skeleton_SetAttackControlTable(void *object)
 {

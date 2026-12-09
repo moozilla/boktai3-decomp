@@ -15,7 +15,7 @@ void SceneActorPalette_BeginTransition(u32, u32, u32, s32, u32);
 void ActorShadow_Enable(void *);
 void ActorShadow_Disable(void *);
 s32 Mod(s32, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 s32 Math_Atan2(s32, s32);
 
 /* Signed countdown interpretation of the canonical raw halfword. */

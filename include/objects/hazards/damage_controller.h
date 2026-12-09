@@ -51,7 +51,7 @@ void Task_Kill(void *);
 s32 Script_GetKeywordValue(u32, s32);
 s32 Script_SeekToKeyword(u32);
 s32 Script_GetValue(void);
-void Collider_Init(void *, u32, u32, u32, u32, void *, void *);
+void Collider_Init(void *, u32, u32, u32, u32, const void *, const void *);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetBodyProperties(void *, u32, u32, u32);

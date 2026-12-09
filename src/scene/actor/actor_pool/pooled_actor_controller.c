@@ -230,6 +230,9 @@ void Actor_ClearStateChanged(struct PooledActor *actor)
     if (actor->stateChanged)
         actor->stateChanged = 0;
 }
+static void (*sPooledActorStateHandlers[])() = {
+    Actor_ClearStateChanged,
+};
 
 void Actor_DispatchStateHandler(struct PooledActor *actor)
 {
@@ -237,7 +240,7 @@ void Actor_DispatchStateHandler(struct PooledActor *actor)
     Actor_PrepareStateUpdate(actor);
     tick = actor->stateTicks;
     actor->stateTicks = tick + 1;
-    gPooledActorStateHandlers[actor->state](actor, tick);
+    sPooledActorStateHandlers[actor->state](actor, tick);
 }
 
 void Actor_OnTrackingAction(struct PooledActor *actor, u32 tick)
@@ -283,12 +286,17 @@ static inline void ActorController_SetAction(struct PooledActor *actor, void (*a
     actor->actionChanged = 1;
     actor->actionTicks = 0;
 }
+static void (*sPooledActorPendingActionHandlers[])() = {
+    NULL,
+    Actor_OnTrackingAction,
+};
 
 s32 Actor_TryStartPendingAction(struct PooledActor *actor)
 {
     if (!actor->pendingAction)
         return 0;
-    ActorController_SetAction(actor, gPooledActorPendingActionHandlers[actor->pendingAction], actor->pendingAction);
+    ActorController_SetAction(actor, sPooledActorPendingActionHandlers[actor->pendingAction],
+                              actor->pendingAction);
     return 1;
 }
 

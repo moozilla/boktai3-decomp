@@ -366,31 +366,6 @@ int port_game_resume(void)
     return 0;
 }
 
-/* agbcc's soft-float doubles keep the high word first (the FPA layout). The
- * newlib tables the game reads from ROM are converted once after loading.
- * port/build_game.py checks this list against every extern double in src/. */
-static const struct { uint32_t address, count; } rom_doubles[] = {
-    {0x08602D98, 4},  /* atanhi */
-    {0x08602DB8, 4},  /* atanlo */
-    {0x08602DD8, 11}, /* aT */
-    {0x08602F48, 2},  /* fmod Zero */
-    {0x08603188, 8},  /* PIo2 */
-    {0x08603238, 13}, /* tan T */
-};
-
-static void swap_rom_doubles(void)
-{
-    unsigned i, j;
-    for (i = 0; i < sizeof(rom_doubles) / sizeof(rom_doubles[0]); i++) {
-        uint32_t *word = (uint32_t *)(uintptr_t)rom_doubles[i].address;
-        for (j = 0; j < rom_doubles[i].count; j++, word += 2) {
-            uint32_t high = word[0];
-            word[0] = word[1];
-            word[1] = high;
-        }
-    }
-}
-
 /* 0 = bright sunlight .. 255 = dark (the cartridge's light sensor). */
 void port_game_set_solar(uint32_t level)
 {
@@ -431,7 +406,6 @@ uint32_t port_game_save_size(void) { return 8192; }
 int port_game_run(uint32_t save_size)
 {
     if (port_rom_size() < 0x200000) return -1;
-    swap_rom_doubles();
     port_devices_init(NULL, NULL);
     port_devices_set_game(invoke, frame, NULL);
     port_devices_hardware()->host.reset = soft_reset;

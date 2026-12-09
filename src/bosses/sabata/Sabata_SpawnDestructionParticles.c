@@ -4,7 +4,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "scene/collision/contact_position.h"
 /* Sabata_SpawnDestructionParticles: same as SceneActors_SpawnDestructionParticles but spawns the sparks on the object itself (provisional name) */
-void SparkParticle_Spawn(void *, int, void *, int, int, int, int, int);
+void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, int);
 void Sabata_SpawnDestructionParticles(u8 *p)
 {
     struct ContactPosition size;

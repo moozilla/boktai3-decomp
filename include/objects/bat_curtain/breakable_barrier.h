@@ -42,7 +42,7 @@ struct BreakableBarrierManager {
 };
 
 void Collider_SetBodyProperties(void *, s32, s32, s32);
-void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
+void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 
 /* Hit particles (debris_particles.c) */
 s32 Debris_Spawn(void *, struct BreakableBarrier *);

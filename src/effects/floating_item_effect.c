@@ -251,6 +251,15 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
     } else
         effect->timer++;
 }
+static void (*sFloatingEffectStateCallbacks[])() = {
+    FloatingEffect_Bob,
+    FloatingEffect_Wait,
+    FloatingEffect_ShrinkAway,
+    FloatingEffect_RiseAndSettle,
+    FloatingEffect_Wait,
+    FloatingEffect_RiseAndShrink,
+    FloatingItemEffect_UpdateFlight,
+};
 
 s32 FloatingEffectManager_Update(struct LinkedWidgetSet *manager)
 {
@@ -261,7 +270,7 @@ s32 FloatingEffectManager_Update(struct LinkedWidgetSet *manager)
 
         if (manager->active & (1 << i)) {
             if (effect->state <= FLOATING_EFFECT_FLY)
-                gFloatingEffectStateCallbacks[effect->state](manager, effect, i);
+                sFloatingEffectStateCallbacks[effect->state](manager, effect, i);
         }
     }
 }
@@ -295,7 +304,8 @@ s32 LinkedWidgetSet_Init(struct LinkedWidgetSet *manager)
         effect->state = FLOATING_EFFECT_WAIT_AFTER_BOB;
         effect->kind = 0;
         effect->timer = 0;
-        result = AnimSprite_InitLinked(&effect->sprite, &manager->resource, 0, 0x11, 1, 0, 0x3C, &zero);
+        result =
+            AnimSprite_InitLinked(&effect->sprite, &manager->resource, 0, 0x11, 1, 0, 0x3C, &zero);
     }
     return result;
 }

@@ -129,8 +129,8 @@ void StrikeTrap_UpdateIdleAnimation(struct CollisionManager *manager, struct Col
             slot->sprite.draw.flags &= ~1;
         }
     } else {
-        done = EffectPart_StepSequence(&slot->sprite.playback,
-                                       manager->animationGraphics.frameData, &slot->anim);
+        done = EffectPart_StepSequence(&slot->sprite.playback, manager->animationGraphics.frameData,
+                                       &slot->anim);
         slot->done = done;
         if (done)
             slot->sprite.draw.flags |= 1;
@@ -167,20 +167,27 @@ void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct Coll
         effect.y = 10;
         effect.z = 10;
         EffectManager_SpawnParticles(slot->kind, slot->type | 16, slot->attack,
-                                     &slot->sprite.draw.position, &effect, slot->range, slot->script);
+                                     &slot->sprite.draw.position, &effect, slot->range,
+                                     slot->script);
         if (slot->type == 2)
             Sound_PlaySongChecked(696);
         else
             Sound_PlaySongChecked(285);
     }
-    done = EffectPart_StepSequence(&slot->sprite.playback,
-                                   manager->graphics.frameData, &slot->anim);
+    done =
+        EffectPart_StepSequence(&slot->sprite.playback, manager->graphics.frameData, &slot->anim);
     slot->done = done;
     if (done) {
         slot->finished = 1;
         slot->sprite.draw.flags |= 1;
     }
 }
+static void *sStrikeTrapStateCallbacks[2][3] = {
+    {StrikeTrap_UpdateIdleAnimationPaused, StrikeTrap_UpdateHitDelayAnimation,
+     StrikeTrap_UpdateHitAnimation},
+    {StrikeTrap_UpdateIdleAnimation, StrikeTrap_UpdateHitDelayAnimation,
+     StrikeTrap_UpdateHitAnimation},
+};
 
 s32 StrikeTrap_UpdateAll(struct CollisionManager *manager)
 {
@@ -210,7 +217,7 @@ s32 StrikeTrap_UpdateAll(struct CollisionManager *manager)
                 StrikeTrap_RemoveSlot(manager, slot);
             else {
                 slot->done = 0;
-                sub_08249240(manager, slot, gStrikeTrapStateCallbacks[paused][slot->mode]);
+                sub_08249240(manager, slot, sStrikeTrapStateCallbacks[paused][slot->mode]);
             }
         }
     }

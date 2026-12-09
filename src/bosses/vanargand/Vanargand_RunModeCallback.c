@@ -1,8 +1,15 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-static u32 sVanargandModeHandlers[] = {0x81A8C39, 0x81A8C65, 0x81A8C81};
-void Callback_InvokeActor(void *, u32);
+void Vanargand_RunInterruptibleModeCallback(struct VanargandPairAttack *boss);
+void Vanargand_RunSecondaryModeCallback(struct VanargandPairAttack *boss);
+void Vanargand_RunSharedModeCallback(struct VanargandPairAttack *boss);
+static void *sVanargandModeHandlers[] = {
+    Vanargand_RunInterruptibleModeCallback,
+    Vanargand_RunSecondaryModeCallback,
+    Vanargand_RunSharedModeCallback,
+};
+s32 Callback_InvokeActor(void *, void *);
 
 void Vanargand_RunModeCallback(struct VanargandPairAttack *boss)
 {

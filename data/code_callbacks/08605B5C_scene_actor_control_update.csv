@@ -1,4 +1,0 @@
-index,callback,name
-0,080682CD,SceneParticleBurst_NoOp
-1,080682D1,SceneParticle_UpdateSlot
-2,0806843D,SceneParticle_ReleaseSlot

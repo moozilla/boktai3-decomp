@@ -3,21 +3,209 @@
 /* Scripted actor kind with state table gSceneCharacterCommandStates: states 0x0E-0x49 are
  * command states that step through a scene-message sequence. */
 
-u32 gSceneCharacterCommandStates[] = {
-    0x802FD61, 0x802FD8D, 0x802FDB9, 0x802FDF5, 0x802FE51, 0x802FE8D, 0x802FEC9, 0x802FF79,
-    0x8030165, 0x8030229, 0x80303D1, 0x8030499, 0x80304C9, 0x80304F9, 0x80305AD, 0x8030659,
-    0x81CC691, 0x81CC6CD, 0x81CD389, 0x81CD3AD, 0x81CD3D1, 0x81CD3F5, 0x81CD419, 0x81CC701,
-    0x81CC72D, 0x81CC761, 0x81CC795, 0x81CC7C1, 0x81CC7ED, 0x81CC819, 0x81CC845, 0x81CC86D,
-    0x81CC895, 0x81CC8BD, 0x81CC8E1, 0x81CC909, 0x81CC931, 0x81CC965, 0x81CC98D, 0x81CC9C1,
-    0x81CC9E9, 0x81CCA11, 0x81CCA45, 0x81CCA69, 0x81CCA91, 0x81CCAC9, 0x81CCAED, 0x81CCB21,
-    0x81CCB49, 0x81CCB71, 0x81CCB99, 0x81CCBC1, 0x81CCBE9, 0x81CCC11, 0x81CCC39, 0x81CCC61,
-    0x81CCC89, 0x81CCCB1, 0x81CCCD9, 0x81CCD01, 0x81CCD25, 0x81CCD4D, 0x81CCD75, 0x81CCDA9,
-    0x81CCDDD, 0x81CCE05, 0x81CCE2D, 0x81CCE55, 0x81CCE7D, 0x81CCEA5, 0x81CCECD, 0x81CCEF5,
-    0x81CCF19, 0x81CCF41, 0x81CCF65, 0x81CCF8D, 0x81CCFB1, 0x81CCFD9, 0x81CD025, 0x81CD04D,
-    0x81CD071, 0x81CD099, 0x81CD0C1, 0x81CD0E9, 0x81CD10D, 0x81CD135, 0x81CD15D, 0x81CD185,
-    0x81CD1AD, 0x81CD1D5, 0x81CD1FD, 0x81CD225, 0x81CD24D, 0x81CD275, 0x81CD29D, 0x81CD2C5,
-    0x81CD2ED, 0x81CD315, 0x81CD33D, 0x81CD365};
-void sub_08249240(void *, struct StateActor *, u32); /* _call_via_r2 */
+void SceneCharacter_UpdateIdleState(u32 a, void *);
+void SceneCharacter_UpdateStandState(u32 a, void *);
+void SceneCharacter_UpdateOneShotActionState(void *unused, void *);
+void SceneCharacter_UpdateTurnState(void *unused, void *);
+void SceneCharacter_UpdateAlternateOneShotActionState(void *unused, void *);
+void SceneCharacter_UpdateStopState(void *unused, void *);
+void SceneCharacter_UpdateProximityWaitState(void *, void *);
+void SceneCharacter_UpdatePathWaitState(void *, void *);
+void SceneCharacter_UpdatePathTurnState(void *, void *);
+void SceneCharacter_UpdatePathActionState(void *, void *);
+void SceneCharacter_UpdateTargetProximityState(void *, void *);
+void SceneCharacter_UpdateTetherReactionState(u8 *a, void *);
+void SceneCharacter_UpdatePhaseReactionState(u8 *a, void *);
+void SceneCharacter_UpdatePhaseTransitionState(void *, void *);
+void SceneCharacter_UpdatePhaseWindowWaitState(void *, void *);
+void SceneCharacter_UpdatePathResumeState(void *, void *);
+void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p);
+void SceneCharacter_SetWalkTargetToCurrentPosition(void *ctx, struct StateActor *p);
+void MessageActor_StartState0F(void *ctx, struct StateActor *p);
+void SceneCharacter_SelectCommandState10(void *ctx, struct StateActor *p);
+void SceneCharacter_SelectCommandState11(void *ctx, struct StateActor *p);
+void SceneCharacter_SelectCommandState12(void *ctx, struct StateActor *p);
+void SceneCharacter_SelectCommandState13(void *ctx, struct StateActor *p);
+void SceneCharacter_StartTimedState14(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForTimedState15(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForTimedState16(void *ctx, struct StateActor *p);
+void SceneCharacter_StartTimedState17(void *ctx, struct StateActor *p);
+void SceneCharacter_StartTimedState18(void *ctx, struct StateActor *p);
+void SceneCharacter_StartTimedState19(void *ctx, struct StateActor *p);
+void SceneCharacter_StartTimedState1A(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState1B(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState1C(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState1D(void *ctx, struct StateActor *p);
+void SceneCharacter_StartState1F(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState20(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState21(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState22AndResume(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState23(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState24AndResume(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState25(void *ctx, struct StateActor *p);
+void SceneCharacter_WaitForState26(void *ctx, struct StateActor *p);
+void MessageActor_OnState27ReturnToIdle(void *ctx, struct StateActor *p);
+void MessageActor_OnState28AdvanceMessage(void *ctx, struct StateActor *p);
+void MessageActor_OnState29WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState2AAdvanceAndWait(void *ctx, struct StateActor *p);
+void MessageActor_OnState2BAdvanceMessage(void *ctx, struct StateActor *p);
+void MessageActor_OnState2CReturnToIdle(void *ctx, struct StateActor *p);
+void MessageActor_OnState2DWaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState2EWaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState2FWaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState30WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState31WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState32WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState33WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState34WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState35WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState36WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState37WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState38WaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_OnState39AdvanceMessage(void *ctx, struct StateActor *p);
+void MessageActor_OnState3AWaitForCompletion(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState3B(void *ctx, struct StateActor *p);
+void MessageActor_RepeatState3CInto3D(void *ctx, struct StateActor *p);
+void MessageActor_RepeatState3CInto3E(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState3C(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState3D(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState3E(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState3F(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState40(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState41(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState42(void *ctx, struct StateActor *p);
+void MessageActor_StartState43(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState44(void *ctx, struct StateActor *p);
+void MessageActor_StartState45(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState46(void *ctx, struct StateActor *p);
+void MessageActor_StartState47(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState48(void *ctx, struct StateActor *p);
+void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState4A(void *ctx, struct StateActor *p);
+void MessageActor_StartState4B(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState4C(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState4D(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState4E(void *ctx, struct StateActor *p);
+void MessageActor_StartState4F(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState50(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState51(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState52(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState53(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState54(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState55(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState56(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState57(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState58(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState59(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState5A(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState5B(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState5C(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState5D(void *ctx, struct StateActor *p);
+void MessageActor_WaitForState5E(void *ctx, struct StateActor *p);
+void MessageActor_StartState5F(void *ctx, struct StateActor *p);
+void *gSceneCharacterCommandStates[] = {
+    SceneCharacter_UpdateIdleState,
+    SceneCharacter_UpdateStandState,
+    SceneCharacter_UpdateOneShotActionState,
+    SceneCharacter_UpdateTurnState,
+    SceneCharacter_UpdateAlternateOneShotActionState,
+    SceneCharacter_UpdateStopState,
+    SceneCharacter_UpdateProximityWaitState,
+    SceneCharacter_UpdatePathWaitState,
+    SceneCharacter_UpdatePathTurnState,
+    SceneCharacter_UpdatePathActionState,
+    SceneCharacter_UpdateTargetProximityState,
+    SceneCharacter_UpdateTetherReactionState,
+    SceneCharacter_UpdatePhaseReactionState,
+    SceneCharacter_UpdatePhaseTransitionState,
+    SceneCharacter_UpdatePhaseWindowWaitState,
+    SceneCharacter_UpdatePathResumeState,
+    SceneCharacter_WaitForState0EAndResume,
+    SceneCharacter_SetWalkTargetToCurrentPosition,
+    MessageActor_StartState0F,
+    SceneCharacter_SelectCommandState10,
+    SceneCharacter_SelectCommandState11,
+    SceneCharacter_SelectCommandState12,
+    SceneCharacter_SelectCommandState13,
+    SceneCharacter_StartTimedState14,
+    SceneCharacter_WaitForTimedState15,
+    SceneCharacter_WaitForTimedState16,
+    SceneCharacter_StartTimedState17,
+    SceneCharacter_StartTimedState18,
+    SceneCharacter_StartTimedState19,
+    SceneCharacter_StartTimedState1A,
+    SceneCharacter_WaitForState1B,
+    SceneCharacter_WaitForState1C,
+    SceneCharacter_WaitForState1D,
+    SceneCharacter_StartState1F,
+    SceneCharacter_WaitForState20,
+    SceneCharacter_WaitForState21,
+    SceneCharacter_WaitForState22AndResume,
+    SceneCharacter_WaitForState23,
+    SceneCharacter_WaitForState24AndResume,
+    SceneCharacter_WaitForState25,
+    SceneCharacter_WaitForState26,
+    MessageActor_OnState27ReturnToIdle,
+    MessageActor_OnState28AdvanceMessage,
+    MessageActor_OnState29WaitForCompletion,
+    MessageActor_OnState2AAdvanceAndWait,
+    MessageActor_OnState2BAdvanceMessage,
+    MessageActor_OnState2CReturnToIdle,
+    MessageActor_OnState2DWaitForCompletion,
+    MessageActor_OnState2EWaitForCompletion,
+    MessageActor_OnState2FWaitForCompletion,
+    MessageActor_OnState30WaitForCompletion,
+    MessageActor_OnState31WaitForCompletion,
+    MessageActor_OnState32WaitForCompletion,
+    MessageActor_OnState33WaitForCompletion,
+    MessageActor_OnState34WaitForCompletion,
+    MessageActor_OnState35WaitForCompletion,
+    MessageActor_OnState36WaitForCompletion,
+    MessageActor_OnState37WaitForCompletion,
+    MessageActor_OnState38WaitForCompletion,
+    MessageActor_OnState39AdvanceMessage,
+    MessageActor_OnState3AWaitForCompletion,
+    MessageActor_WaitForState3B,
+    MessageActor_RepeatState3CInto3D,
+    MessageActor_RepeatState3CInto3E,
+    MessageActor_WaitForState3C,
+    MessageActor_WaitForState3D,
+    MessageActor_WaitForState3E,
+    MessageActor_WaitForState3F,
+    MessageActor_WaitForState40,
+    MessageActor_WaitForState41,
+    MessageActor_WaitForState42,
+    MessageActor_StartState43,
+    MessageActor_WaitForState44,
+    MessageActor_StartState45,
+    MessageActor_WaitForState46,
+    MessageActor_StartState47,
+    MessageActor_WaitForState48,
+    MessageActor_RestoreIdleAfterState49,
+    MessageActor_WaitForState4A,
+    MessageActor_StartState4B,
+    MessageActor_WaitForState4C,
+    MessageActor_WaitForState4D,
+    MessageActor_WaitForState4E,
+    MessageActor_StartState4F,
+    MessageActor_WaitForState50,
+    MessageActor_WaitForState51,
+    MessageActor_WaitForState52,
+    MessageActor_WaitForState53,
+    MessageActor_WaitForState54,
+    MessageActor_WaitForState55,
+    MessageActor_WaitForState56,
+    MessageActor_WaitForState57,
+    MessageActor_WaitForState58,
+    MessageActor_WaitForState59,
+    MessageActor_WaitForState5A,
+    MessageActor_WaitForState5B,
+    MessageActor_WaitForState5C,
+    MessageActor_WaitForState5D,
+    MessageActor_WaitForState5E,
+    MessageActor_StartState5F,
+};
+void sub_08249240(void *, struct StateActor *, void *); /* _call_via_r2 */
 void Actor_OnHiddenIdleUpdate(void);
 void SceneMessages_RegisterReceiver(u8 *, u32, u32);
 void SceneCharacter_DispatchCommandState(void *ctx, struct StateActor *p);
