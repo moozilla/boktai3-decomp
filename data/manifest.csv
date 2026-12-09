@@ -39,7 +39,6 @@ callbacks_0824DF8C,0824DF8C,0824DF98,callback_array,data/code_callbacks/0824DF8C
 callbacks_0824F0CC,0824F0CC,0824F10C,callback_array,data/code_callbacks/0824F0CC_armor_behavior.csv,"Thumb callback table (16 entries) read by armor_behavior, Armor_DispatchTypeUpdate"
 callbacks_0824F364,0824F364,0824F478,callback_array,data/code_callbacks/0824F364_large_scene_animation_controller.csv,"Thumb callback table (69 entries) read by large_scene_animation_controller"
 callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0_large_scene_animation_controller.csv,"Thumb callback table (19 entries) read by large_scene_animation_controller"
-callbacks_0824F67C,0824F67C,0824F6A0,callback_array,data/code_callbacks/0824F67C_scene_effect.csv,"Thumb callback table (9 entries) read by scene_effect"
 callbacks_0824F6C8,0824F6C8,0824F6D8,callback_array,data/code_callbacks/0824F6C8_deck_cannon_update_cannon.csv,"Thumb callback table (4 entries) read by DeckCannon_UpdateCannon"
 callbacks_0824F77C,0824F77C,0824F788,callback_array,data/code_callbacks/0824F77C_hresvelgr_update_moving_projectile.csv,"Thumb callback table (3 entries) read by Hresvelgr_UpdateMovingProjectile"
 callbacks_0824F7E0,0824F7E0,0824F7E8,callback_array,data/code_callbacks/0824F7E0_scenery.csv,"Thumb callback table (2 entries) read by scenery"

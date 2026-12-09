@@ -136,3 +136,4 @@ start,end,unit
 0824EF10,0824EFDC,src/monsters/armor/ActorController_UpdateAnimation.c
 0824F014,0824F0CC,src/monsters/armor/armor_behavior.c
 0824F158,0824F174,src/monsters/armor/Armor_UpdatePart.c
+0824F60C,0824F6C8,src/effects/scene/scene_effect.c

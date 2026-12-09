@@ -514,22 +514,6 @@ addr,name,size,kind,confidence,source,notes
 0824F5B0,gNidhoggrEffectAttackPositionB,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (second choice)
 0824F5B8,gNidhoggrEffectAttackPositionC,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (third choice)
 0824F5C0,gNidhoggrBehaviorCallbacks,,table,high,large_scene_animation_controller.c,Thumb callbacks indexed by the Nidhoggr behavior mode (offset 0x7249)
-0824F60C,gShadowActorActionVectors,18,table,high,scene_effect.c,Three action vectors of the shadow actor
-0824F624,gShadowActorMirroredActionVectors,18,table,high,scene_effect.c,Three mirrored action vectors of the shadow actor
-0824F63C,gSceneEffectRecoilOffset1,8,table,high,scene_effect.c,Collider offset in recoil states 5 and 6
-0824F644,gSceneEffectRecoilOffset2,8,table,high,scene_effect.c,Collider offset in recoil state 7
-0824F64C,gSceneEffectRecoilOffset3,8,table,high,scene_effect.c,Collider offset in recoil state 15 (also used by the arrival)
-0824F654,gSceneEffectRecoilOffset4,8,table,high,scene_effect.c,Collider offset in recoil state 16 (also used by the arrival)
-0824F65C,gSceneEffectRecoilOffset1Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil states 5 and 6
-0824F664,gSceneEffectRecoilOffset2Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 7
-0824F66C,gSceneEffectRecoilOffset3Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 15
-0824F674,gSceneEffectRecoilOffset4Mirrored,8,table,high,scene_effect.c,Mirrored collider offset in recoil state 16
-0824F67C,gSceneEffectStateCallbacks,,table,high,scene_effect.c,Thumb callbacks indexed by the scene effect actor state
-0824F6A0,gSceneEffectZeroVector,8,table,high,scene_effect.c,Zero vector used as collider bounds and offset at init
-0824F6A8,gSceneEffectNormalColliderBounds,8,table,high,scene_effect.c,"Collider bounds {64,32,64} of the normal scene effect"
-0824F6B0,gSceneEffectSpecialColliderBounds,8,table,high,scene_effect.c,"Collider bounds {64,128,64} of the special scene effect"
-0824F6B8,gSceneEffectRingColliderOffset,8,table,high,scene_effect.c,Zero collider offset of a scene effect ring
-0824F6C0,gSceneEffectRingColliderBounds,8,table,high,scene_effect.c,"Collider bounds {32,32,32} of a scene effect ring"
 0824F6C8,gDeckCannonStateCallbacks,,table,high,DeckCannon_UpdateCannon.c,Four Thumb callbacks indexed by the deck cannon state
 0824F6D8,gDeckCannonColliderBounds,8,table,high,DeckCannon_InitCannon.c,"Collider bounds {96,96,96} of a deck cannon"
 0824F6E0,gDeckCannonColliderOffset,8,table,high,DeckCannon_InitCannon.c,"Collider offset {0,128,0} of a deck cannon"
