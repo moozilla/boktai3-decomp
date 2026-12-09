@@ -923,13 +923,13 @@ void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
     p->terrainCells[1].flags |= 0x40;
 }
 
-extern const u8 gNidhoggrSparkSpread[];
+extern const struct ContactPosition gNidhoggrSparkSpread;
 
-void SparkParticle_Spawn(struct SceneVec *, u32, const u8 *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(struct SceneVec *, u32, const void *, u32, u32, u32, u32, u32);
 
 void Nidhoggr_EmitSparks(struct SceneVec *pos)
 {
-    SparkParticle_Spawn(pos, 1, gNidhoggrSparkSpread, 0x20, 3, 8, 2, 2);
+    SparkParticle_Spawn(pos, 1, &gNidhoggrSparkSpread, 0x20, 3, 8, 2, 2);
 }
 
 /* Collider-contact callback for Nidhoggr's grouped and independent body parts. */
@@ -1433,7 +1433,7 @@ void Nidhoggr_DestroyParts(struct Nidhoggr *p)
 
 extern const struct ContactPosition gNidhoggrSuspendedObjectPosition;
 
-extern const u8 gNidhoggrSuspendedColliderBounds[], gNidhoggrSuspendedColliderOffset[];
+extern const struct ContactPosition gNidhoggrSuspendedColliderBounds, gNidhoggrSuspendedColliderOffset;
 
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
@@ -1454,8 +1454,8 @@ void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)gNidhoggrSuspendedColliderBounds,
-                  (void *)gNidhoggrSuspendedColliderOffset);
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)&gNidhoggrSuspendedColliderBounds,
+                  (void *)&gNidhoggrSuspendedColliderOffset);
     Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
     Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
@@ -1510,7 +1510,7 @@ u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
  * pointer directly in a register and indexes the jitter pair through it rather than via
  * a separate pointer variable, which this draft did not reproduce. confidence=low. */
 
-extern const u8 gNidhoggrSuspendedBurstPosition[];
+extern const struct ContactPosition gNidhoggrSuspendedBurstPosition;
 extern const struct ContactPosition gNidhoggrSuspendedShakeOffsets[];
 void Nidhoggr_CreateThreePointBurst(const void *);
 
@@ -1530,7 +1530,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
             t->suspendedSprite.position.z = 0xa80;
             t->suspendedState++;
             t->suspendedTimer = 0x14;
-            Nidhoggr_CreateThreePointBurst(gNidhoggrSuspendedBurstPosition);
+            Nidhoggr_CreateThreePointBurst(&gNidhoggrSuspendedBurstPosition);
             break;
         case 2:
             t->suspendedSprite.position.y += 0x33;
@@ -1576,7 +1576,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
                 t->suspendedSprite.flags |= 1;
                 t->suspendedSprite.position.y = 0xfcc0;
                 t->suspendedState = 0;
-                Nidhoggr_CreateThreePointBurst(gNidhoggrSuspendedBurstPosition);
+                Nidhoggr_CreateThreePointBurst(&gNidhoggrSuspendedBurstPosition);
             }
             break;
     }
@@ -2760,7 +2760,7 @@ void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
     }
 }
 
-extern const u8 gNidhoggrEffectAttackOffset[];
+extern const struct ContactPosition gNidhoggrEffectAttackOffset;
 
 void Nidhoggr_CreateDistanceLimitedEffect(void *, void *, const void *, void *);
 
@@ -2817,7 +2817,7 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 5:
             if (!(t->timer & 1))
-                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gNidhoggrEffectAttackOffset, t);
+                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, &gNidhoggrEffectAttackOffset, t);
             Nidhoggr_TrackPlayerDepth(t);
             Nidhoggr_UpdateWideSway(t);
             if (t->timer > 0x78) {

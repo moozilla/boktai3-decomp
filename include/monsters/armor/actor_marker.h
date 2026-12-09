@@ -3,17 +3,18 @@
 #include "monsters/armor/scene_combat_actor.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "scene/collision/contact_position.h"
 struct ActorMarkerEffectPosition {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
 
 extern const u16 gActorMarkerRingEffectOffsets[][4];
 
-extern u8 gActorMarkerRingSparkSpread[];
+extern struct ContactPosition gActorMarkerRingSparkSpread;
 
 extern const u16 gActorMarkerIndexedEffectOffsets[][10][4];
 
-extern u8 gActorMarkerIndexedSparkSpread[];
+extern struct ContactPosition gActorMarkerIndexedSparkSpread;
 
 struct ActorMarkerFragmentOffset {
     s16 x, y, z, pad;

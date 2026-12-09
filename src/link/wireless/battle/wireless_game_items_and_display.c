@@ -627,7 +627,7 @@ void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-extern const u8 gWirelessGameItemSpriteOffset[];
+extern const struct ContactPosition gWirelessGameItemSpriteOffset;
 
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, const void *);
 
@@ -654,7 +654,7 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
     {
         int animation = gWirelessGameItemAnimationByFrame[frame];
         AnimSprite_InitLinked(&item->drawing, &owner->resource, animation, 17, 0, 0, 60,
-                              gWirelessGameItemSpriteOffset);
+                              &gWirelessGameItemSpriteOffset);
     }
     item->drawing.changed = 1;
     WirelessGameItem_EnterState(item, state);

@@ -101,7 +101,7 @@ struct ArmorEffectActor {
     u8 position[12];
 };
 
-extern const s32 gArmorScatterEffectOffset[];
+extern const struct ContactPosition gArmorScatterEffectOffset;
 
 void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
 {
@@ -110,7 +110,7 @@ void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
     lifetime = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     lifetime &= 0x3f;
     lifetime += 0x14;
-    SpriteEffectController_Create(s->position, gArmorScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
+    SpriteEffectController_Create(s->position, &gArmorScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
                                   0, lifetime, 4, 1, 0x200004, 30, 8, 8);
 }
 

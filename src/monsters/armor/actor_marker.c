@@ -112,7 +112,7 @@ void ActorMarker_EmitRingEffects(struct SceneCombatActor *actor)
         position.x = actorPosition[0] + offset[0];
         position.y = actor->position.components[1] + offset[1];
         position.z = actor->position.components[2] + offset[2];
-        SparkParticle_Spawn(&position, 1, gActorMarkerRingSparkSpread, actor->heading + 0x80, 3, 8, 2, 2);
+        SparkParticle_Spawn(&position, 1, &gActorMarkerRingSparkSpread, actor->heading + 0x80, 3, 8, 2, 2);
     }
 }
 
@@ -140,7 +140,7 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     position.x = actorPosition[0] + offset[0];
     position.y = actor->position.components[1] + offset[1];
     position.z = actor->position.components[2] + offset[2];
-    SparkParticle_Spawn(&position, 1, gActorMarkerIndexedSparkSpread, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
+    SparkParticle_Spawn(&position, 1, &gActorMarkerIndexedSparkSpread, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
                         8, 2, 2);
 }
 
