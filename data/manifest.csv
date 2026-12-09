@@ -20,8 +20,6 @@ callbacks_0824F5C0,0824F5C0,0824F60C,callback_array,data/code_callbacks/0824F5C0
 callbacks_08604A54,08604A54,08604A60,callback_array,data/code_callbacks/08604A54_homing_effect.csv,"Thumb callback table (3 entries) read by homing_effect"
 callbacks_08604A78,08604A78,08604AB4,callback_array,data/code_callbacks/08604A78_homing_effect.csv,"Thumb callback table (15 entries) read by homing_effect"
 callbacks_08604E44,08604E44,08604F08,callback_array,data/code_callbacks/08604E44_actor_graphics_and_basic_states.csv,"Thumb callback table (49 entries) read by actor_graphics_and_basic_states, SabataPosition_FindTrackedPointInBounds, SceneActors_TryApplyRequestedState, duel, pooled_actor_controller"
-callbacks_08606164,08606164,086061B8,callback_array,data/code_callbacks/08606164_golem_2.csv,"Thumb callback table (21 entries) read by golem_2, golem_main_2, mummy_entry"
-callbacks_086061DC,086061DC,086061E4,callback_array,data/code_callbacks/086061DC_mummy_entry.csv,"Thumb callback table (2 entries) read by mummy_entry"
 m4a_tables,0824FFDC,082502B4,m4a_tables,build/sound/m4a_tables.json,"MP2K library tables (pret src/m4a_tables.c): player jump table, scale and frequency tables, CGB tables, clock table, xcmd table (ROM-derived, extracted on demand)"
 armor_animation_keyframes,0824E920,0824EB60,struct_table,data/tables/armor_animation_keyframes.csv,"Armor keyframe sets by variant, side and index (u16 [4][2][36], ActorController_SetAnimation)"
 scene_actor_resources,086053D4,086054D4,struct_table,data/tables/scene_actor_resources.csv,Scene actor resource entries with data pointers (struct SceneActorResourceEntry [32])

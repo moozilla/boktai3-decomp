@@ -419,3 +419,5 @@ start,end,unit
 08606010,08606058,src/monsters/vorn/vorn_common.c
 08606444,08606458,src/monsters/axe/axe.c
 08606468,0860649C,src/monsters/axe/axe.c
+08606164,086061B8,src/monsters/mummy/mummy_entry.c
+086061C4,086061E4,src/monsters/mummy/mummy_entry.c
