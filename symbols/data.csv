@@ -212,3 +212,19 @@ addr,name,size,kind,confidence,source,notes
 0824F158,Armor_PartStateCallbacks,,table,high,Armor_UpdatePart.c,"Seven callbacks indexed by the armor part state, called by Armor_UpdatePart"
 0824F174,Armor_PartColliderBounds,8,table,high,Armor_InitParts.c,"Collider bounds vector {100,100,100} for armor part colliders"
 0824F17C,Armor_PartColliderOffset,8,table,high,Armor_InitParts.c,Zero collider offset vector for armor part colliders
+0824F184,NidhoggrEffect_ColliderOffset,8,table,low,NidhoggrEffect_InitPool.c,Zero vector used as the collider shape of pooled Nidhoggr effects
+0824F18C,Nidhoggr_ThreePointBurstOffsets,18,table,high,Nidhoggr_CreateThreePointBurst.c,Three offset records for the three-point burst
+0824F1A4,Nidhoggr_LowerSweepBurstOffsets,38,table,high,Nidhoggr_CreateLowerSweepBurst.c,Seven offset records for the lower sweep burst
+0824F1DC,Nidhoggr_UpperSweepBurstOffsets,38,table,high,Nidhoggr_CreateUpperSweepBurst.c,Seven offset records for the upper sweep burst
+0824F214,Nidhoggr_BurstEffectMotions,30,table,high,Nidhoggr_CreateBurstEffects.c,Six motion vectors for the burst effects
+0824F244,Nidhoggr_FallingAttackColliderBounds,8,table,high,Nidhoggr_CreateFallingAttackEffect.c,"Attack collider bounds {48,48,48} of the falling attack effect"
+0824F24C,Nidhoggr_FallingBodyColliderBounds,8,table,high,Nidhoggr_CreateFallingAttackEffect.c,"Body collider bounds {96,128,96} of the falling attack effect"
+0824F254,Nidhoggr_FallingBodyColliderOffset,8,table,high,Nidhoggr_CreateFallingAttackEffect.c,"Body collider offset {0,-128,0} of the falling attack effect"
+0824F25C,Nidhoggr_FallingAttackColliderOffset,8,table,high,Nidhoggr_CreateFallingAttackEffect.c,Zero attack collider offset of the falling attack effect
+0824F264,Nidhoggr_AttachedAttackColliderBounds,8,table,high,Nidhoggr_CreateAttachedAttackEffect.c,"Collider bounds {128,32,32} of the attached attack effect"
+0824F26C,Nidhoggr_AttachedAttackColliderOffset,8,table,high,Nidhoggr_CreateAttachedAttackEffect.c,Zero collider offset of the attached attack effect
+0824F274,Nidhoggr_SeekingBodyColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Body collider bounds {96,128,96} of the seeking attack effect"
+0824F27C,Nidhoggr_SeekingAttackColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Attack collider bounds {48,128,48} of the seeking attack effect"
+0824F284,Nidhoggr_SeekingColliderOffset,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Collider offset {0,-128,0} shared by both seeking attack colliders"
+0824F28C,Nidhoggr_DistanceEffectPhaseFrames,6,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Six frame thresholds for the distance-limited effect phases
+0824F292,Nidhoggr_DistanceEffectPhaseDurations,A,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Byte durations for the distance-limited effect phases
