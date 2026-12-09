@@ -215,7 +215,6 @@ addr,name,size,kind,confidence,source,notes
 08610CA8,gPlayerInteractionHandlers,70,table,low,Player_UpdateInteractionCallbacks,Player interaction callbacks indexed by mode
 08610D18,gPlayerAltInteractionHandlers,70,table,low,Player_UpdateAlternateInteractionCallbacks,Alternate player interaction callbacks indexed by mode
 08610D88,gPlayerLinkMovementHandlers,9C,table,low,Player_UpdateLinkModeMovement,Player movement callbacks indexed by tetherMode (link mode)
-08610E2C,gPlayerAttackParticleHandlers,18,table,low,PlayerAttackEffect_UpdateParticles,Attack particle callbacks indexed by element
 08610E44,gGameOverLetterHandlers,20,table,low,GameOver_UpdateLetterAnimation,Game over letter animation callbacks indexed by state
 08610E64,gGameOverCloseHandlers,14,table,low,GameOver_OnUpdate,Game over close callbacks indexed by closeState
 08611B80,gMapMenuLocationIcons,28,table,low,MapMenu_DrawLocationIcons,"World map location icons: flag, position and size"

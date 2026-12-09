@@ -161,3 +161,4 @@ start,end,unit
 086108EC,086108F8,src/effects/sprites/bike_charge_and_following_effects.c
 08610964,08610980,src/player/core/Player_InitActionMode.c
 08610B70,08610C0C,src/player/control/Player_UpdateActionModeMovement.c
+08610E2C,08610E44,src/player/effects/attack/PlayerAttackEffect_UpdateParticles.c

@@ -1,0 +1,14 @@
+index,callback,name
+0,08162E01,GameOver_InitExpansion
+1,08162E41,GameOver_UpdateExpansion
+2,08162E7D,GameOver_UpdateLetterRebound
+3,08162EB9,GameOver_UpdateLetterSettle
+4,08162EF5,GameOver_UpdateLetterExpand
+5,08162F2D,GameOver_UpdateLetterHold
+6,08162F5D,GameOver_UpdateOpening
+7,08162FF5,GameOver_UpdateExitDelay
+8,08163311,GameOver_TryBeginClose
+9,08163399,GameOver_FinishDelay
+10,081633F9,GameOver_UpdateCostPrompt
+11,0816349D,GameOver_UpdateCostSelection
+12,08163655,GameOver_UpdateExit
