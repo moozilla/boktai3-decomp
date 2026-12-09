@@ -438,3 +438,4 @@ start,end,unit
 08611D24,08611D44,src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c
 08612154,0861215C,src/objects/solar_roots/SolarRoot_UpdateManager.c
 086126E0,08613580,src/ui/books/monster_book/BestiaryDisplay_UpdateEntry.c
+086140EC,0861410C,src/engine/video/palette/SpriteDrawable_SelectTileFrame.c
