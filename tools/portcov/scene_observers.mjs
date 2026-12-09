@@ -12,6 +12,7 @@ const PILE_DRIVER = 0x020004a4;
 const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B shots
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
+const BIKE_MARKER_POOL = 0x020004d8; // gCompactSpritePool (PositionLinkedSprite_EnsureManager): charge marker
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
@@ -481,6 +482,25 @@ export const sceneObservers = {
     { name: 'riderValue', chain: [BIKE_SPREAD_POOL, 0xb8, 0x48], bytes: 2, read: 'readInt16LE' },
     { name: 'entry1Flags', chain: [BIKE_SPREAD_POOL, 0x154], bytes: 4, read: 'readUInt32LE' },
     { name: 'frame', chain: [BIKE_SPREAD_POOL, 0x1d0], bytes: 4, read: 'readUInt32LE' },
+  ],
+  // A charged B shot and same-key Mines on the Coffin Bike. The charge marker (gCompactSpritePool,
+  // PositionLinkedSprite entry 0 at +0x18: sprite flags +0x1c, bit 0 hidden), which
+  // ChargeMarker_TickHold shows after 60 frames of B (ActorMarker_ShowSlot) and hides when B is
+  // released and the shot fires (ActorMarker_HideSlot); the shot pool's slot 0 callback; the
+  // rider's value (shots and Mines spend it); the Mine pool's frame counter (+0x528) and its
+  // first four entries (+0x18 + 0xd8 n: active +0xca, key +0xcc, the pool frame low byte << 8 |
+  // the rider's direction). Two Mines dropped 256 frames apart share a key, and
+  // SceneProcParticles_TestCapacity counts them as one group (CallbackPool_MarkNextOfKind).
+  'coffin-bike-charge-mine-v1': [
+    scene,
+    { name: 'riderValue', at: 0x0200af74, bytes: 2, read: 'readInt16LE' },
+    { name: 'marker0Flags', chain: [BIKE_MARKER_POOL, 0x18 + 0x1c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Callback', chain: [BIKE_SHOT_POOL, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'mineFrame', chain: [BIKE_MINE_POOL, 0x528], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1, 2, 3].flatMap(n => [
+      { name: `mine${n}Active`, chain: [BIKE_MINE_POOL, 0x18 + 0xd8 * n + 0xca], bytes: 1, read: 'readUInt8' },
+      { name: `mine${n}Key`, chain: [BIKE_MINE_POOL, 0x18 + 0xd8 * n + 0xcc], bytes: 2, read: 'readUInt16LE' },
+    ]),
   ],
   // DepartureActor: contactActive 0x18a, contactTimer 0x1ae, slowdownTimer 0x5c2, all set by
   // ScreenPhase_DampenMotion when a bike shot reaches the head.
