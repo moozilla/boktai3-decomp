@@ -716,17 +716,17 @@ void Nidhoggr_UpdatePartAnimation27(struct Nidhoggr *boss, s32 i)
 }
 
 /* Tentative: called once per frame from Nidhoggr_Update. For each of the 26 parts it looks up
- * a callback in gUnk_0824F364 keyed by t->partState[i] and runs it
+ * a callback in Nidhoggr_PartStateCallbacks keyed by t->partState[i] and runs it
  * (or resets the row latches when there is none), blinks the row via rowBlink, then
  * repositions each row's offset (rows[i].position) and collider from t->pos plus constant offset
  * tables. confidence=low. */
 
-extern void (*const gUnk_0824F364[])(struct Nidhoggr *, s32);
-extern const struct SceneVec gUnk_0824F2E4[];
-extern const struct SceneVec gUnk_0824F324[];
-extern const struct SceneVec gUnk_0824F334[];
-extern const struct SceneVec gUnk_0824F33C[];
-extern const struct SceneVec gUnk_0824F344[];
+extern void (*const Nidhoggr_PartStateCallbacks[])(struct Nidhoggr *, s32);
+extern const struct SceneVec Nidhoggr_BodyRowOffsets[];
+extern const struct SceneVec Nidhoggr_TailRowOffsets[];
+extern const struct SceneVec Nidhoggr_Row21Offset[];
+extern const struct SceneVec Nidhoggr_Row20Offset[];
+extern const struct SceneVec Nidhoggr_RootRowOffset[];
 
 void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
 {
@@ -736,7 +736,7 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
     struct ContactPosition *row21, *row20;
     struct SceneVec *root, *origin, *anchor;
     for (i = 0; i <= 25; i++) {
-        if (gUnk_0824F364[t->partState[i]] == 0) {
+        if (Nidhoggr_PartStateCallbacks[t->partState[i]] == 0) {
             t->rows[i].flags |= 1;
             t->rowInitFlag[i] = 0;
             t->rowCounter[i] = 0;
@@ -751,47 +751,47 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
             } else {
                 t->rows[i].flags &= ~0x600;
             }
-            gUnk_0824F364[t->partState[i]](t, i);
+            Nidhoggr_PartStateCallbacks[t->partState[i]](t, i);
             t->rowCounter[i]++;
         }
     }
     for (i = 0, row21 = &t->rows[21].position, row20 = &t->rows[20].position, root = &t->pos;
          i <= 1; i++) {
-        t->rows[i].position.x = root->x + gUnk_0824F344->x;
-        t->rows[i].position.y = root->y + gUnk_0824F344->y;
-        t->rows[i].position.z = root->z + gUnk_0824F344->z;
+        t->rows[i].position.x = root->x + Nidhoggr_RootRowOffset->x;
+        t->rows[i].position.y = root->y + Nidhoggr_RootRowOffset->y;
+        t->rows[i].position.z = root->z + Nidhoggr_RootRowOffset->z;
         Collider_SetPosition(&t->colliders[i], root, 0);
         Collider_SetPosition(&t->attackColliders[i], root, 0);
     }
     for (i = 2, j = 0, origin = &t->pos; i <= 9; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
+        t->rows[i].position.x = origin->x + j[Nidhoggr_BodyRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[Nidhoggr_BodyRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[Nidhoggr_BodyRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     for (i = 10, j = 0, origin = &t->pos; i <= 17; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F2E4].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F2E4].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F2E4].z;
+        t->rows[i].position.x = origin->x + j[Nidhoggr_BodyRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[Nidhoggr_BodyRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[Nidhoggr_BodyRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     for (i = 18, j = 0, origin = &t->pos; i <= 19; i++, j++) {
-        t->rows[i].position.x = origin->x + j[gUnk_0824F324].x;
-        t->rows[i].position.y = origin->y + j[gUnk_0824F324].y;
-        t->rows[i].position.z = origin->z + j[gUnk_0824F324].z;
+        t->rows[i].position.x = origin->x + j[Nidhoggr_TailRowOffsets].x;
+        t->rows[i].position.y = origin->y + j[Nidhoggr_TailRowOffsets].y;
+        t->rows[i].position.z = origin->z + j[Nidhoggr_TailRowOffsets].z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     anchor = &t->pos;
-    row21->x = anchor->x + gUnk_0824F334->x;
-    row21->y = anchor->y + gUnk_0824F334->y;
-    row21->z = anchor->z + gUnk_0824F334->z;
-    row20->x = anchor->x + gUnk_0824F33C->x;
-    row20->y = anchor->y + gUnk_0824F33C->y;
-    row20->z = anchor->z + gUnk_0824F33C->z;
+    row21->x = anchor->x + Nidhoggr_Row21Offset->x;
+    row21->y = anchor->y + Nidhoggr_Row21Offset->y;
+    row21->z = anchor->z + Nidhoggr_Row21Offset->z;
+    row20->x = anchor->x + Nidhoggr_Row20Offset->x;
+    row20->y = anchor->y + Nidhoggr_Row20Offset->y;
+    row20->z = anchor->z + Nidhoggr_Row20Offset->z;
     for (i = 22; i <= 23; i++) {
-        t->rows[i].position.x = (&t->pos)->x + gUnk_0824F344->x;
-        t->rows[i].position.y = (&t->pos)->y + gUnk_0824F344->y;
-        t->rows[i].position.z = (&t->pos)->z + gUnk_0824F344->z;
+        t->rows[i].position.x = (&t->pos)->x + Nidhoggr_RootRowOffset->x;
+        t->rows[i].position.y = (&t->pos)->y + Nidhoggr_RootRowOffset->y;
+        t->rows[i].position.z = (&t->pos)->z + Nidhoggr_RootRowOffset->z;
         Collider_SetPosition(&t->colliders[i], &t->rows[i].position, 0);
     }
     callback = (void **)t->paletteTransition;

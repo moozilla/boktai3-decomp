@@ -228,3 +228,21 @@ addr,name,size,kind,confidence,source,notes
 0824F284,Nidhoggr_SeekingColliderOffset,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Collider offset {0,-128,0} shared by both seeking attack colliders"
 0824F28C,Nidhoggr_DistanceEffectPhaseFrames,6,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Six frame thresholds for the distance-limited effect phases
 0824F292,Nidhoggr_DistanceEffectPhaseDurations,A,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Byte durations for the distance-limited effect phases
+0824F29C,Nidhoggr_DistanceEffectColliderBounds,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,"Collider bounds {96,96,96} of the distance-limited effect"
+0824F2A4,Nidhoggr_DistanceEffectColliderOffset,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,Zero collider offset of the distance-limited effect
+0824F2AC,BossAttack_ColliderBounds,8,table,high,BossAttack_ActivateCollider.c,"Timed collider bounds {0x2000,0x2000,0x2000} activated by BossAttack_ActivateCollider"
+0824F2B4,BossAttack_ColliderOffset,8,table,high,BossAttack_ActivateCollider.c,Zero timed collider offset activated by BossAttack_ActivateCollider
+0824F2BC,SceneAnimation_TimedColliderBounds,8,table,high,SceneAnimation_InitTimedCollider.c,"Timed collider bounds {0x200,0x100,0x200}"
+0824F2C4,SceneAnimation_TimedColliderOffset,8,table,high,SceneAnimation_InitTimedCollider.c,"Timed collider offset {0xC00,0x180,0xB80}"
+0824F2CC,Nidhoggr_OwnedSeekingBodyColliderBounds,8,table,high,effect_pool.c,"Body collider bounds {96,128,96} of the owned seeking effect"
+0824F2D4,Nidhoggr_OwnedSeekingAttackColliderBounds,8,table,high,effect_pool.c,"Attack collider bounds {48,128,48} of the owned seeking effect"
+0824F2DC,Nidhoggr_OwnedSeekingColliderOffset,8,table,high,effect_pool.c,"Collider offset {0,-128,0} shared by both owned seeking colliders"
+0824F2E4,Nidhoggr_BodyRowOffsets,40,table,high,large_scene_animation_controller.c,Eight position offsets for body part rows 2-9 and 10-17
+0824F324,Nidhoggr_TailRowOffsets,10,table,low,large_scene_animation_controller.c,Two position offsets for body part rows 18-19
+0824F334,Nidhoggr_Row21Offset,8,table,high,large_scene_animation_controller.c,Position offset of body part row 21
+0824F33C,Nidhoggr_Row20Offset,8,table,high,large_scene_animation_controller.c,Position offset of body part row 20
+0824F344,Nidhoggr_RootRowOffset,8,table,high,large_scene_animation_controller.c,Position offset of the root body part rows
+0824F34C,SceneAnimation_SequenceFiveEffectOffset,8,table,low,SceneAnimation_UpdateSlotSequenceFiveEffect.c,Effect offset vector for slot sequence five
+0824F354,SceneAnimation_SequenceSevenEffectOffset,8,table,low,SceneAnimation_UpdateSlotSequenceSevenEffect.c,Effect offset vector for slot sequence seven
+0824F35C,SceneAnimation_SequenceNineEffectOffset,8,table,low,SceneAnimation_UpdateSlotSequenceNineEffect.c,Effect offset vector for slot sequence nine
+0824F364,Nidhoggr_PartStateCallbacks,4,table,high,large_scene_animation_controller.c,Callbacks keyed by Nidhoggr part state (entry 0 is null)
