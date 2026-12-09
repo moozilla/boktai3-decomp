@@ -2,7 +2,7 @@
 #include "player/player_slot_status.h"
 #include "engine/engine_pause.h"
 
-extern const struct ContactPosition Nidhoggr_AttachedAttackColliderBounds, Nidhoggr_AttachedAttackColliderOffset;
+extern const struct ContactPosition gNidhoggrAttachedAttackColliderBounds, gNidhoggrAttachedAttackColliderOffset;
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
 void Nidhoggr_UpdateDetachedAttackEffect(void *);
@@ -45,8 +45,8 @@ void Nidhoggr_CreateAttachedAttackEffect(struct NidhoggrEffectPool *pool,
     position->z = anchor->z + offset->z;
     attack = boss->attackPower;
     collider = &effect->attackCollider;
-    collider->bounds = Nidhoggr_AttachedAttackColliderBounds;
-    collider->offset = Nidhoggr_AttachedAttackColliderOffset;
+    collider->bounds = gNidhoggrAttachedAttackColliderBounds;
+    collider->offset = gNidhoggrAttachedAttackColliderOffset;
     collider->flags |= 4;
     Collider_SetAttackProperties(collider, attack, 5, 0x10, 0x40020, 0x1e);
     Collider_SetCallback(collider, 0, 0);

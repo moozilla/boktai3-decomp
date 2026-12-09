@@ -102,7 +102,7 @@ scope"; the Yu-Gi-Oh! EDS catalog is [external/eds/matching-tricks.md](external/
   produce different layouts. Try both. A single `return` with a result
   variable often matches better.
 * `cmp rX, #n; beq; cmp rX, #n; bgt ...` is a switch statement.
-* **Never write a raw ROM data address** (`0x08603300`) in C: it matches but breaks the shift test. Declare the gen/data.s label (`extern const u32 Script_ActorRegistry[];`). build.py rejects raw addresses >= 0x0824DAFC.
+* **Never write a raw ROM data address** (`0x08603300`) in C: it matches but breaks the shift test. Declare the gen/data.s label (`extern const u32 gScriptActorRegistry[];`). build.py rejects raw addresses >= 0x0824DAFC.
 * Struct field offsets: define a local struct with observed padding and field
   types. Raw casts can change alias information, pointer reloads and address
   lifetimes; they are not always interchangeable with typed fields. The solo

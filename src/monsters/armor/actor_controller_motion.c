@@ -1,21 +1,19 @@
 #include "monsters/armor/actor_controller.h"
 
-extern u32 ActorController_RetreatAnimations[];
-
 u32 ActorController_SetAnimation(struct SceneCombatActor *, const void *, u32);
 
 void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
 {
     switch (actor->actionPhase) {
         case 0:
-            ActorController_SetAnimation(actor, &ActorController_RetreatAnimations[((actor->heading + 0x60) >> 6) & 3],
+            ActorController_SetAnimation(actor, &gActorControllerRetreatAnimations[((actor->heading + 0x60) >> 6) & 3],
                                          2);
             actor->actionPhase++;
             actor->actionReady = 0;
             actor->animationDuration = 12;
-            ActorController_SelectDefenseColliders(actor);
-            ActorController_ClearMotionFlags(&actor->colliderGroup.motion, 1);
+            SceneCombatActor_SelectFirstCollider(actor);
             actor->flags |= 0x20;
+            /* fall through */
         case 1:
             ActorController_SetMotion(&actor->velocity, (actor->heading + 0x80) & 255, 20);
             if (actor->animationComplete) {
@@ -26,15 +24,13 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
     }
 }
 
-extern u32 ActorController_TimedMotionAnimations[];
-
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
     struct ActorControllerMotion *motion;
     u32 one;
     switch (actor->actionPhase) {
         case 0: {
-            Armor_SetAnimationFromStart(actor, &ActorController_TimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerTimedMotionAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);

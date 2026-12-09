@@ -3,7 +3,7 @@
 #include "effects/particles/particle_group.h"
 #include "engine/ram.h"
 // confidence=medium: fills a particle group with randomized polar velocities.
-extern u32 ImpactParticle_Tiles[];
+extern u32 gImpactParticleTiles[];
 static inline int CellIndex(struct ContactPosition *p)
 {
     int x = p->x >> 8, z = p->z >> 8;
@@ -146,7 +146,7 @@ static inline s32 SpawnInline(s32 count, s32 options, struct ContactPosition *po
                     particle->flags &= ~1;
                     particle->position = *position;
                     particle->palette = palette;
-                    particle->tile = resource->tileBase + ImpactParticle_Tiles[options];
+                    particle->tile = resource->tileBase + gImpactParticleTiles[options];
                     particle->priority = group->priority;
                     Effect_EnsureLinked(sprite, 0);
                     vector = (void *)((u8 *)vector + sizeof(*particle));

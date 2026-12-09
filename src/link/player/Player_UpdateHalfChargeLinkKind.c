@@ -6,7 +6,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 /* Player update using the half-rate link charge and alternate action table (tentative). */
-extern u32 gPlayerHalfChargeLinkKindHandlers[];
+extern u32 gPlayerLinkHalfChargeMovementHandlers[];
 extern const s16 gSineTable[];
 void Player_AccumulateActionCharge(struct Player *, s32);
 void Player_PushInputDirectionHistory(struct Player *);
@@ -51,7 +51,7 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
             Player_PushInputDirectionHistory(p);
             idx = Player_SelectInputMode(p);
             Player_ProcessCameraDriftInput(p, idx);
-            Callback_InvokeActor(p, (void *)gPlayerHalfChargeLinkKindHandlers[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkHalfChargeMovementHandlers[idx]);
             if (p->movementVelocityLocked)
                 *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
             Player_ApplySecondaryActionFlags(p);
@@ -102,7 +102,7 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                 if (special != 0)
                     idx = 0x20;
             }
-            Callback_InvokeActor(p, (void *)gPlayerHalfChargeLinkKindHandlers[idx]);
+            Callback_InvokeActor(p, (void *)gPlayerLinkHalfChargeMovementHandlers[idx]);
             Player_ApplySecondaryActionFlags(p);
             break;
         case 2:

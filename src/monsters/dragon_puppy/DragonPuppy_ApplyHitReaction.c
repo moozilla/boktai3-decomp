@@ -2,7 +2,7 @@
 #include "monsters/dragon_puppy.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-extern const struct ContactPosition DragonPuppy_HitSparkVelocity;
+extern const struct ContactPosition gDragonPuppyHitSparkSpread;
 void Collision_CalculateDamageResponse(void *, void *);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
@@ -47,7 +47,7 @@ void DragonPuppy_ApplyHitReaction(struct ContactCollider *source, struct Contact
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = DragonPuppy_HitSparkVelocity;
+                frame.velocity = gDragonPuppyHitSparkSpread;
                 frame.position = target->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

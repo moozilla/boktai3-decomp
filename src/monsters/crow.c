@@ -621,7 +621,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern u8 gCrowActionHandlers[];
+extern void *gCrowActionHandlers[];
 
 void Crow_InitActionTable(struct ChaseActor *actor)
 {
@@ -1263,7 +1263,7 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     }
 }
 
-extern u8 gCrowBehaviorHandlers[];
+extern void *gCrowBehaviorHandlers[];
 
 void Crow_SetBehaviorTable(struct ChaseActor *actor)
 {

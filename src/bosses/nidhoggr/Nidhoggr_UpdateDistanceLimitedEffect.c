@@ -13,7 +13,7 @@ struct NidhoggrDistanceEffect {
     u8 phase, phaseTimer;
     s16 startX;
 };
-extern const u8 Nidhoggr_DistanceEffectPhaseDurations[], Nidhoggr_DistanceEffectPhaseFrames[];
+extern const u8 gNidhoggrDistanceEffectPhaseDurations[], gNidhoggrDistanceEffectPhaseFrames[];
 s32 Callback_InvokeActor(void *, void *);
 static inline void Nidhoggr_EndDistanceEffect(struct NidhoggrDistanceEffect *effect)
 {
@@ -32,7 +32,7 @@ void Nidhoggr_UpdateDistanceLimitedEffect(struct NidhoggrDistanceEffect *effect)
     }
     if (effect->phase > 5 && effect->speed > 8)
         effect->speed--;
-    if (effect->phaseTimer < Nidhoggr_DistanceEffectPhaseDurations[effect->phase])
+    if (effect->phaseTimer < gNidhoggrDistanceEffectPhaseDurations[effect->phase])
         return;
     if (effect->phase > 5) {
         Nidhoggr_EndDistanceEffect(effect);
@@ -40,6 +40,6 @@ void Nidhoggr_UpdateDistanceLimitedEffect(struct NidhoggrDistanceEffect *effect)
     }
     effect->phase++;
     if (effect->phase <= 5)
-        effect->frame = Nidhoggr_DistanceEffectPhaseFrames[effect->phase];
+        effect->frame = gNidhoggrDistanceEffectPhaseFrames[effect->phase];
     effect->phaseTimer = 0;
 }

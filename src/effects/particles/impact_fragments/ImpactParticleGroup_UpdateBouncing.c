@@ -5,7 +5,7 @@
 #include "effects/particles/particle_group.h"
 #include "effects/shadows/terrain_shadow.h"
 // confidence=low: integrates group particles and bounces them against terrain.
-extern u32 ImpactParticle_Tiles[];
+extern u32 gImpactParticleTiles[];
 void Effect_Remove(void *);
 static inline u32 CoordinateBits(const s16 *coordinate)
 {
@@ -31,7 +31,7 @@ void ImpactParticleGroup_UpdateBouncing(struct ParticleGroupManager *manager,
 {
     int i;
     int alive;
-    u32 shadowTile = ImpactParticle_Tiles[0x27];
+    u32 shadowTile = gImpactParticleTiles[0x27];
     struct ParticleGroupParticle *particle;
     u32 *sprite;
     alive = 0;
@@ -97,12 +97,12 @@ void ImpactParticleGroup_UpdateBouncing(struct ParticleGroupManager *manager,
                         particle->priority = 3;
                     } else {
                         particle->position.y = particle->height;
-                        particle->tile = resource->tileBase + ImpactParticle_Tiles[group->type];
+                        particle->tile = resource->tileBase + gImpactParticleTiles[group->type];
                         particle->priority = group->priority;
                     }
                 } else {
                     particle->position.y = particle->height;
-                    particle->tile = resource->tileBase + ImpactParticle_Tiles[group->type];
+                    particle->tile = resource->tileBase + gImpactParticleTiles[group->type];
                     particle->priority = group->priority;
                 }
                 if (particle->timer++ >= particle->lifetime) {

@@ -917,7 +917,7 @@ void Mimic_BeginActionResponse(struct ChaseActor *actor)
 
 void Mimic_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)gMimicAltBehaviorHandlers;
+    actor->base.alternateBehaviorCallbacks = gMimicAltBehaviorHandlers;
 }
 
 s32 Mimic_UpdateBehavior(struct ChaseActor *actor)

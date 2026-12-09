@@ -5,7 +5,7 @@
 #include "ui/pause/scene_hud_display.h"
 #include "engine/math/hit_spark_random.h"
 #include "engine/engine.h"
-extern const struct ContactPosition PlasmaCannon_HitSparkVelocity;
+extern const struct ContactPosition gPlasmaCannonHitSparkSpread;
 void Sound_PlaySong(u32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
@@ -64,7 +64,7 @@ void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
                 u32 value;
                 u32 sample;
                 u32 x;
-                frame.velocity = PlasmaCannon_HitSparkVelocity;
+                frame.velocity = gPlasmaCannonHitSparkSpread;
                 frame.position = target->sprite.display.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);

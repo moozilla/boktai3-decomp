@@ -210,7 +210,7 @@ s32 StrikeTrap_UpdateAll(struct CollisionManager *manager)
                 StrikeTrap_RemoveSlot(manager, slot);
             else {
                 slot->done = 0;
-                sub_08249240(manager, slot, StrikeTrap_StateCallbacks[paused][slot->mode]);
+                sub_08249240(manager, slot, gStrikeTrapStateCallbacks[paused][slot->mode]);
             }
         }
     }

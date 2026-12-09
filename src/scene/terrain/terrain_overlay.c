@@ -254,7 +254,7 @@ s32 TerrainOverlay_DestroyDrawables(struct TerrainOverlay *overlay)
     return 0;
 }
 
-extern const u8 TerrainOverlay_DefaultModelName[];
+extern const u8 gTerrainOverlayDefaultModelName[];
 
 u16 String_Hash(const u8 *);
 
@@ -278,7 +278,7 @@ s32 TerrainOverlay_Initialize(struct TerrainOverlay *p, u32 id, u32 resource)
         s32 key = Script_GetValue();
         result = AnimData_Load(p->model, key);
     } else
-        result = AnimData_Load(p->model, String_Hash(TerrainOverlay_DefaultModelName));
+        result = AnimData_Load(p->model, String_Hash(gTerrainOverlayDefaultModelName));
     if (!result)
         return -1;
     for (i = 0; i < p->drawableCount; i++) {

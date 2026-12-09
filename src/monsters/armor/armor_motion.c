@@ -18,15 +18,9 @@ struct ArmorActor {
     u8 variant;
 };
 
-struct ArmorAnimationRequest {
-    u16 index;
-    u8 flag;
-    u8 mode;
-};
+extern const u8 gArmorActorKindKeyframeVariant[];
 
-extern const u8 ArmorActor_KindKeyframeVariant[];
-
-extern const u16 ArmorActor_Keyframes[][2][36];
+extern const u16 gArmorActorKeyframes[][2][36];
 
 void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimationRequest *request,
                                   u32 flags)
@@ -43,7 +37,7 @@ void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimat
     kind = s->variant;
     if (s->flags & 0x200)
         kind += 4;
-    variant = ArmorActor_KindKeyframeVariant[kind];
+    variant = gArmorActorKindKeyframeVariant[kind];
     switch (request->mode) {
         case 0:
         default:
@@ -60,7 +54,7 @@ void ActorController_SetAnimation(struct ArmorActor *s, const struct ArmorAnimat
         s->renderFlags |= 4;
     else
         s->renderFlags &= ~4;
-    Anim_SetKeyframes(s->animation, s->animationData, ArmorActor_Keyframes[variant][side][index], mode,
+    Anim_SetKeyframes(s->animation, s->animationData, gArmorActorKeyframes[variant][side][index], mode,
                       (u16)flags);
     s->animationSpeed = 0x40;
     s->flags &= ~0x20;
@@ -107,7 +101,7 @@ struct ArmorEffectActor {
     u8 position[12];
 };
 
-extern const s32 Armor_ScatterEffectOffset[];
+extern const struct ContactPosition gArmorScatterEffectOffset;
 
 void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
 {
@@ -116,7 +110,7 @@ void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
     lifetime = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     lifetime &= 0x3f;
     lifetime += 0x14;
-    SpriteEffectController_Create(s->position, Armor_ScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
+    SpriteEffectController_Create(s->position, &gArmorScatterEffectOffset, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
                                   0, lifetime, 4, 1, 0x200004, 30, 8, 8);
 }
 
@@ -127,24 +121,24 @@ struct SceneEffectActor {
 
 struct SpriteEffectController;
 
-extern const struct ContactPosition SceneActor_SpriteEffectOffset;
+extern const struct ContactPosition gSceneActorSpriteEffectOffset;
 
 void SceneActor_SpawnSpriteEffect(struct SceneEffectActor *p)
 {
-    SpriteEffectController_Create(&p->position, &SceneActor_SpriteEffectOffset, 0x1c1a, 0xd1b8, 0x12, 0, 0x11, 0, 1,
+    SpriteEffectController_Create(&p->position, &gSceneActorSpriteEffectOffset, 0x1c1a, 0xd1b8, 0x12, 0, 0x11, 0, 1,
                                   0, 0, 0, 4, 1, 0x400008, 30, 8, 8);
 }
 
 /* Observed component offsets; collision interpretations are tentative. */
 
-extern const struct ArmorAnimationRequest Armor_FacingAnimations[];
+extern const struct ArmorAnimationRequest gArmorFacingAnimations[];
 
 void Armor_SetAnimationFromStart(void *, const struct ArmorAnimationRequest *);
 
 void Armor_EnterFacingAnimation(struct SceneCombatActor *p)
 {
     if (p->actionPhase == 0) {
-        Armor_SetAnimationFromStart(p, &Armor_FacingAnimations[((p->heading + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gArmorFacingAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase = 0xff;
         p->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(p);
@@ -164,7 +158,7 @@ struct ArmorSpriteState {
     u16 unknown0, unknown2, unknown4, flags;
 };
 
-extern const struct ArmorAnimationRequest Armor_WalkAnimations[];
+extern const struct ArmorAnimationRequest gArmorWalkAnimations[];
 
 void Sound_PlaySongChecked(u32);
 
@@ -185,7 +179,7 @@ static inline void SetMotion(struct ActorControllerVelocity *v, s32 angle, s32 s
 void Armor_UpdateWalk(struct SceneCombatActor *p, s32 speed, s32 duration)
 {
     if (p->actionPhase == 0) {
-        Armor_SetAnimationFromStart(p, &Armor_WalkAnimations[((p->heading + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gArmorWalkAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase++;
         p->actionReady = 1;
         p->animationDuration = duration;
@@ -261,12 +255,12 @@ void Armor_UpdateWalkFastWithTrailEffect(struct ArmorWalkController *p)
 
 /* tentative: picks a directional animation and moves along the facing with a nudge near the cell edge */
 
-extern const struct ArmorAnimationRequest Armor_RunAnimations[];
+extern const struct ArmorAnimationRequest gArmorRunAnimations[];
 
 void Armor_UpdateRunMotion(struct SceneCombatActor *p, s32 speed, u32 duration)
 {
     if (p->actionPhase == 0) {
-        Armor_SetAnimationFromStart(p, &Armor_RunAnimations[((p->heading + 0x60) >> 6) & 3]);
+        Armor_SetAnimationFromStart(p, &gArmorRunAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase++;
         p->actionReady = 1;
         p->animationDuration = duration;
@@ -320,7 +314,7 @@ void Armor_UpdateRunWithTrailEffect(struct ArmorWalkController *p)
 
 /* tentative: picks a directional animation and moves along the facing with a nudge near the cell edge */
 
-extern const struct ArmorAnimationRequest Armor_StrafeAnimations[];
+extern const struct ArmorAnimationRequest gArmorStrafeAnimations[];
 
 void Armor_UpdateStrafeMotion(struct SceneCombatActor *p, s32 speed, u32 duration)
 {
@@ -331,7 +325,7 @@ void Armor_UpdateStrafeMotion(struct SceneCombatActor *p, s32 speed, u32 duratio
         u32 mode = 0;
         if ((turn & 0xFF) > 0x40 && (turn & 0xFF) < 0xC0)
             mode = 2;
-        ActorController_SetAnimation(animationActor, &Armor_StrafeAnimations[direction], mode);
+        ActorController_SetAnimation(animationActor, &gArmorStrafeAnimations[direction], mode);
         p->actionPhase++;
         p->actionReady = 1;
         p->animationDuration = duration;
@@ -406,7 +400,7 @@ struct ArmorTurnController {
     u8 animationComplete;
 };
 
-extern const struct ArmorAnimationRequest Armor_PositiveTurnAnimations[];
+extern const struct ArmorAnimationRequest gArmorPositiveTurnAnimations[];
 
 void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
 {
@@ -419,7 +413,7 @@ void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
                 break;
             }
             Armor_SetAnimationFromStart(
-                p, &Armor_PositiveTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
+                p, &gArmorPositiveTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
             p->turnState++;
             p->turnComplete = state;
             p->turnDuration = duration;
@@ -444,7 +438,7 @@ void Armor_UpdatePositiveTurn(struct ArmorTurnController *p, s32 duration)
 
 // Explicit subobject views retain the original base-plus-field addressing.
 
-extern const struct ArmorAnimationRequest Armor_NegativeTurnAnimations[];
+extern const struct ArmorAnimationRequest gArmorNegativeTurnAnimations[];
 
 void Armor_UpdateNegativeTurn(struct ArmorTurnController *p, s32 duration)
 {
@@ -457,7 +451,7 @@ void Armor_UpdateNegativeTurn(struct ArmorTurnController *p, s32 duration)
                 break;
             }
             Armor_SetAnimationFromStart(
-                p, &Armor_NegativeTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
+                p, &gArmorNegativeTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
             p->turnState++;
             p->turnComplete = state;
             p->turnDuration = duration;

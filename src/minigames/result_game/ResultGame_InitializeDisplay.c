@@ -3,7 +3,7 @@
 #include "engine/video/anim_sprite.h"
 #include "engine/video/sprite_drawable_api.h"
 #include "minigames/result_game/result_tutorial.h"
-extern const u8 ResultGame_TargetWidthByDifficulty[];
+extern const u8 gResultGameTargetWidthByDifficulty[];
 s32 Anim_LoadKeyframe(void *anim, void *data, u32 index, u32 mode);
 void Anim_SetKeyframes(void *anim, void *data, u32 index, u32 mode, u32 flags);
 void *AnimData_FindEntry(s32 id);
@@ -26,7 +26,7 @@ s32 ResultGame_InitializeDisplay(struct ResultMenu *menu)
     s32 i;
     s32 y;
 
-    switch (ResultGame_TargetWidthByDifficulty[menu->difficulty]) {
+    switch (gResultGameTargetWidthByDifficulty[menu->difficulty]) {
         case RESULT_TARGET_NARROW_HALF_WIDTH:
             halfWidth = RESULT_TARGET_NARROW_HALF_WIDTH;
             frame = RESULT_KEYFRAME_NARROW_TARGET_WINDOW;

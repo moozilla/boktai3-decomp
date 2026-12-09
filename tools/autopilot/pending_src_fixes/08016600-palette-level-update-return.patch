@@ -12,14 +12,14 @@ The explicit form changed the ROM bytes. The guarded form passed the unit ROM ch
  s32 PaletteLevels_Update(struct PaletteLevels *p)
  {
 +#ifdef UBFIX
-+    s32 (*f)(struct PaletteLevels *) = PaletteLevels_StateCallbacks[p->state];
++    s32 (*f)(struct PaletteLevels *) = gPaletteLevelsStateCallbacks[p->state];
 +    if (f) {
 +        f(p);
 +        return 0x08016617;
 +    }
 +    return (s32)p;
 +#else
-     s32 (*f)(struct PaletteLevels *) = PaletteLevels_StateCallbacks[p->state];
+     s32 (*f)(struct PaletteLevels *) = gPaletteLevelsStateCallbacks[p->state];
      if (f)
          f(p);
 +#endif

@@ -4,11 +4,11 @@
 struct HresvelgrFallingHandlers {
     void (*states[3])(struct HresvelgrFallingActor *);
 };
-extern const struct HresvelgrFallingHandlers Hresvelgr_FallingHandlers;
+extern const struct HresvelgrFallingHandlers gHresvelgrFallingHandlers;
 
 void Hresvelgr_UpdateMovingProjectile(struct HresvelgrFallingActor *actor)
 {
-    struct HresvelgrFallingHandlers handlers = Hresvelgr_FallingHandlers;
+    struct HresvelgrFallingHandlers handlers = gHresvelgrFallingHandlers;
 
     handlers.states[actor->state](actor);
 }

@@ -1,6 +1,6 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "objects/scene_object_slot.h"
-extern const struct Pair SceneAnimation_SequenceNineEffectOffset;
+extern const struct Pair gSceneAnimationSequenceNineEffectOffset;
 void Nidhoggr_CreateFallingAttackEffect(void *, void *, void *, void *);
 
 void SceneAnimation_UpdateSlotSequenceNineEffect(struct Nidhoggr *boss, int i)
@@ -12,7 +12,7 @@ void SceneAnimation_UpdateSlotSequenceNineEffect(struct Nidhoggr *boss, int i)
         Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 9, 2, 4);
         boss->rowInitFlag[i]++;
         boss->rowDoneFlag[i] = 0;
-        v = SceneAnimation_SequenceNineEffectOffset;
+        v = gSceneAnimationSequenceNineEffectOffset;
         Nidhoggr_CreateFallingAttackEffect(&boss->effectPool, &boss->rows[i].position, &v, boss);
     }
     if (Anim_Step(&boss->rows[i], &boss->animHdr)) {
