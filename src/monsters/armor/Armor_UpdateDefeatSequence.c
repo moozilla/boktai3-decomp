@@ -23,6 +23,8 @@ static inline void ActorMarker_RefreshIfFlagged(struct SceneCombatActor *actor)
 void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
 {
     struct ContactCollider *collider;
+    struct ActorControllerMotion *motion;
+    u32 one;
 
     switch (actor->actionPhase) {
         case 0:
@@ -37,7 +39,9 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
             collider->flags |= CONTACT_COLLIDER_DISABLED;
             collider = &actor->colliderGroup.colliders[0];
             collider->flags |= CONTACT_COLLIDER_DISABLED;
-            ActorControllerMotion_SetFlags(&actor->colliderGroup.motion, 1);
+            motion = &actor->colliderGroup.motion;
+            one = 1;
+            motion->flags |= one;
             actor->flags &= ~0x20;
             ActorMarker_RefreshIfFlagged(actor);
             /* fall through */
