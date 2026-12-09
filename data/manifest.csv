@@ -1,5 +1,4 @@
 name,start,end,format,file,description
-actor_marker_fragment_offsets,0824E818,0824E8A8,actor_marker_table,data/actor_marker/fragment_offsets.csv,Actor marker fragment offsets (two facing groups of nine XYZ records)
 m4a_songs,0857D8D8,08602CA0,m4a_songs,build/sound/songs.s,"MP2K song headers and track streams as MPlayDef-style text (ROM-derived source, extracted on demand)"
 actor_registry,08603300,08604998,keyed_callbacks,data/actor_registry.csv,Script command table: string-hash key to the native routine `chara`/`command` call (722 entries + sentinel; tasks, state setters and system commands as well as actors)
 bat_script_commands,08605C74,08605C94,callback_array,data/actor_commands/bat.csv,Bat actor script command handlers (8 entries)
@@ -79,8 +78,6 @@ armor_animation_keyframes,0824E920,0824EB60,struct_table,data/tables/armor_anima
 scene_actor_resources,086053D4,086054D4,struct_table,data/tables/scene_actor_resources.csv,Scene actor resource entries with data pointers (struct SceneActorResourceEntry [32])
 scene_actor_footsteps,086054D4,086055D4,struct_table,data/tables/scene_actor_footsteps.csv,Scene actor resource entries with footstep frames (struct SceneActorResourceEntry [32])
 scene_actor_animations,08605058,086053D4,struct_table,data/tables/scene_actor_animations.csv,"Scene actor animation lists, back to back (struct SceneActorAnimationEntry [223]; scene_actor_resources points at each list)"
-actor_marker_spark_offsets,0824E6F8,0824E768,struct_table,data/tables/actor_marker_spark_offsets.csv,"ActorMarker spark offsets, seven per facing row (u16 [2][7][4])"
-actor_marker_indexed_offsets,0824E778,0824E818,struct_table,data/tables/actor_marker_indexed_offsets.csv,"ActorMarker_EmitIndexedEffect offsets, ten per facing row (u16 [2][10][4])"
 armor_collider_offsets,0824ECCC,0824ED0C,struct_table,data/tables/armor_collider_offsets.csv,Armor collider offset by frame (struct ContactPosition [8])
 armor_collider_bounds,0824ED0C,0824ED4C,struct_table,data/tables/armor_collider_bounds.csv,Armor collider bounds by frame (struct ContactPosition [8])
 nidhoggr_row_offsets,0824F2E4,0824F324,struct_table,data/tables/nidhoggr_row_offsets.csv,Nidhoggr large scene animation row offsets (struct SceneVec [8])

@@ -14,7 +14,6 @@ addr,name,size,kind,confidence,source,notes
 08E8755C,gEventBytecodePtrs,,table,medium,"coverage+scan","pointer table into event bytecode (>=240 entries)"
 0824E6D4,gActorMarkerFragmentFrames,12,table,high,scene_combat_actor.c,Actor marker fragment frames: two facing groups of nine byte indices
 0824E6E6,gActorMarkerFragmentAnimations,12,table,high,scene_combat_actor.c,Actor marker fragment animations: two marker-kind groups of nine byte indices
-0824E818,gActorMarkerFragmentOffsets,90,table,high,actor_marker.c,Actor marker fragment offsets: two facing groups of nine four-halfword records
 086141BC,gEffectRandomSamples,800,table,high,Random_InitValueTable and effect readers,Fixed ROM bank of 1024 unsigned effect samples indexed by gEffectRandomTableIndex
 086149C4,gSineTable,280,table,high,math_sine,320 signed Q12 samples at 256 phases per turn
 08614A84,gSineTableFrom96,,interior,high,src/fn/sub_08047068.c,Sine lookup starting at index 96 of the Q12 table
@@ -225,10 +224,6 @@ addr,name,size,kind,confidence,source,notes
 0824E6A4,gSceneCombatActorBouncingParticleFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the loose bouncing particle (plus facing direction)
 0824E6B4,gActorMarkerFacingSpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: base frame of the facing marker sprite (plus facing direction)
 0824E6C4,gActorOverlaySpriteFrames,10,table,high,scene_combat_actor.c,Byte per armor kind: overlay sprite frame
-0824E6F8,gActorMarkerRingEffectOffsets,70,table,high,actor_marker.c,"Fourteen {x,y,z,pad} u16 offsets around the actor where ring effects are emitted"
-0824E768,gActorMarkerRingSparkSpread,8,table,medium,actor_marker.c,"Vector {32,32,32}: per-axis spread passed to SparkParticle_Spawn by the ring effect"
-0824E770,gActorMarkerIndexedSparkSpread,8,table,medium,actor_marker.c,"Vector {50,50,50}: per-axis spread passed to SparkParticle_Spawn by the indexed effect"
-0824E778,gActorMarkerIndexedEffectOffsets,A0,table,high,actor_marker.c,"Groups of ten {x,y,z,pad} u16 offsets for the indexed marker effect"
 0824E920,gArmorActorKeyframes,240,table,high,armor_motion.c,"u16 keyframe ids [variant][side][36], selected by animation request"
 0824EB74,gArmorScatterEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: position offset passed to SpriteEffectController_Create by the scatter effect
 0824EB7C,gSceneActorSpriteEffectOffset,8,table,low,armor_motion.c,Eight zero bytes: struct ContactPosition offset passed to SpriteEffectController_Create

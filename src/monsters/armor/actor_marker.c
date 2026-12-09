@@ -86,6 +86,12 @@ void ActorMarker_InitMovingSprite(struct SceneCombatActor *actor)
             break;
     }
 }
+static const u16 sActorMarkerRingEffectOffsets[][4] = {
+    {0, 0x190, 0, 0},      {0, 0x172, 0xFF92, 0}, {0, 0x172, 0x6E, 0},  {0, 0xFA, 0xFF92, 0},
+    {0, 0xFA, 0x6E, 0},    {0, 0x64, 0xFFCE, 0},  {0, 0x64, 0x32, 0},   {0, 0x190, 0, 0},
+    {0xFF92, 0x172, 0, 0}, {0x6E, 0x172, 0, 0},   {0xFF92, 0xFA, 0, 0}, {0x6E, 0xFA, 0, 0},
+    {0xFFCE, 0x64, 0, 0},  {0x32, 0x64, 0, 0}};
+static const struct ContactPosition sActorMarkerRingSparkSpread = {32, 32, 32};
 
 void ActorMarker_EmitRingEffects(struct SceneCombatActor *actor)
 {
@@ -105,16 +111,38 @@ void ActorMarker_EmitRingEffects(struct SceneCombatActor *actor)
             break;
     }
     i = 0;
-    offsetTable = gActorMarkerRingEffectOffsets;
+    offsetTable = sActorMarkerRingEffectOffsets;
     actorPosition = actor->position.components;
     for (; i < 7; i++) {
         const u16 *offset = (const u16 *)((row * 7 + i) * sizeof(*offsetTable) + (u32)offsetTable);
         position.x = actorPosition[0] + offset[0];
         position.y = actor->position.components[1] + offset[1];
         position.z = actor->position.components[2] + offset[2];
-        SparkParticle_Spawn(&position, 1, &gActorMarkerRingSparkSpread, actor->heading + 0x80, 3, 8, 2, 2);
+        SparkParticle_Spawn(&position, 1, &sActorMarkerRingSparkSpread, actor->heading + 0x80, 3, 8,
+                            2, 2);
     }
 }
+static const struct ContactPosition sActorMarkerIndexedSparkSpread = {50, 50, 50};
+static const u16 sActorMarkerIndexedEffectOffsets[][10][4] = {{{0, 0x190, 0, 0},
+                                                               {0, 0x12C, 0, 0},
+                                                               {0, 0x172, 0xFF7E, 0},
+                                                               {0, 0x172, 0x82, 0},
+                                                               {0, 0xFA, 0xFF7E, 0},
+                                                               {0, 0xFA, 0x82, 0},
+                                                               {0, 0xC8, 0xFFB0, 0},
+                                                               {0, 0xC8, 0x50, 0},
+                                                               {0, 0, 0xFFA6, 0},
+                                                               {0, 0, 0x5A, 0}},
+                                                              {{0, 0x190, 0, 0},
+                                                               {0, 0x12C, 0, 0},
+                                                               {0xFF7E, 0x172, 0, 0},
+                                                               {0x82, 0x172, 0, 0},
+                                                               {0xFF7E, 0xFA, 0, 0},
+                                                               {0x82, 0xFA, 0, 0},
+                                                               {0xFFB0, 0xC8, 0, 0},
+                                                               {0x50, 0xC8, 0, 0},
+                                                               {0xFFA6, 0, 0, 0},
+                                                               {0x5A, 0, 0, 0}}};
 
 void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
 {
@@ -134,14 +162,14 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     }
     actorPosition = actor->position.components;
     {
-        u32 table = (u32)gActorMarkerIndexedEffectOffsets;
+        u32 table = (u32)sActorMarkerIndexedEffectOffsets;
         offset = (const u16 *)(((index * 8) + (row * 80)) + table);
     }
     position.x = actorPosition[0] + offset[0];
     position.y = actor->position.components[1] + offset[1];
     position.z = actor->position.components[2] + offset[2];
-    SparkParticle_Spawn(&position, 1, &gActorMarkerIndexedSparkSpread, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
-                        8, 2, 2);
+    SparkParticle_Spawn(&position, 1, &sActorMarkerIndexedSparkSpread,
+                        Math_Atan2((s16)offset[0], (s16)offset[2]), 3, 8, 2, 2);
 }
 
 void Armor_SpawnRandomDirectionalParticle(struct SceneCombatActor *actor)
@@ -167,6 +195,10 @@ static inline u16 NextFragmentLift(const u16 *table, u32 *index)
     mask = 31;
     return value & mask;
 }
+static const struct ActorMarkerFragmentOffset sActorMarkerFragmentOffsets[18] = {
+    {0, 300},     {0, 370, -110}, {0, 370, 110}, {0, 250, -110}, {0, 250, 110}, {0, 200, -50},
+    {0, 200, 50}, {0, 80, -60},   {0, 80, 60},   {0, 300},       {-110, 370},   {110, 370},
+    {-110, 250},  {110, 250},     {-50, 200},    {50, 200},      {-60, 80},     {60, 80}};
 
 void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
 {
@@ -197,7 +229,7 @@ void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
     posY = &actor->position.components[1];
     posZ = &actor->position.components[2];
     posX = &actor->position.components[0];
-    table = gActorMarkerFragmentOffsets;
+    table = sActorMarkerFragmentOffsets;
     randomTable = gRandomTable;
     randomIndex = &gRandomIndex;
     rowStart = table + (row8 + row);
@@ -206,23 +238,23 @@ void ActorMarker_LaunchFragments(struct SceneCombatActor *actor, u32 fast)
         struct BouncingSceneParticle *fragment = &actor->fragments[index];
         fragment->bounced = 0;
         fragment->sprite.position.components[0] =
-            *posX + gActorMarkerFragmentOffsets[(rowStart + index) - table].x;
+            *posX + sActorMarkerFragmentOffsets[(rowStart + index) - table].x;
         fragment->sprite.position.components[1] =
-            *posY + gActorMarkerFragmentOffsets[(rowStart + index) - table].y;
+            *posY + sActorMarkerFragmentOffsets[(rowStart + index) - table].y;
         fragment->sprite.position.components[2] =
-            *posZ + gActorMarkerFragmentOffsets[(rowStart + index) - table].z;
+            *posZ + sActorMarkerFragmentOffsets[(rowStart + index) - table].z;
         if (fast) {
             fragment->velocity.signedComponents[0] =
-                gActorMarkerFragmentOffsets[(rowStart + index) - table].x >> 3;
+                sActorMarkerFragmentOffsets[(rowStart + index) - table].x >> 3;
             fragment->velocity.signedComponents[1] = NextFragmentLift(randomTable, randomIndex);
             fragment->velocity.signedComponents[2] =
-                gActorMarkerFragmentOffsets[(rowStart + index) - table].z >> 3;
+                sActorMarkerFragmentOffsets[(rowStart + index) - table].z >> 3;
         } else {
             fragment->velocity.signedComponents[0] =
-                gActorMarkerFragmentOffsets[(rowStart + index) - table].x >> 5;
+                sActorMarkerFragmentOffsets[(rowStart + index) - table].x >> 5;
             fragment->velocity.signedComponents[1] = NextFragmentLift(randomTable, randomIndex);
             fragment->velocity.signedComponents[2] =
-                gActorMarkerFragmentOffsets[(rowStart + index) - table].z >> 5;
+                sActorMarkerFragmentOffsets[(rowStart + index) - table].z >> 5;
         }
     }
     Sound_PlaySongChecked(0xc4);
