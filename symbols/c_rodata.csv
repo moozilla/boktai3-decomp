@@ -168,3 +168,4 @@ start,end,unit
 08611F9C,08611FE8,src/bosses/vanargand/Vanargand_DispatchSecondaryState.c
 086136A8,086136D8,src/effects/projectiles/projectile/projectile_config.c
 08613DA8,08613DCC,src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c
+08613FA8,08613FB4,src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c

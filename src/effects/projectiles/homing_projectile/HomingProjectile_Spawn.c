@@ -1,7 +1,10 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-extern const HomingBehavior gHomingProjectileBehaviors[];
+s32 PlayerClone_UpdateBehavior(struct HomingSlot *, s32);
+static const HomingBehavior sHomingProjectileBehaviors[] = {HomingProjectile_UpdateDefaultState,
+                                                            HomingProjectile_UpdateDefaultBehavior,
+                                                            PlayerClone_UpdateBehavior};
 extern const s16 gSineTable[];
 void HomingProjectile_CreateManager(void);
 struct HomingSlot *HomingProjectile_FindFreeSlot(struct HomingManager *, s32 *);
@@ -45,7 +48,7 @@ s32 HomingProjectile_Spawn(struct HomingParams *params, struct ContactPosition *
     p = HomingProjectile_FindFreeSlot(m, &index);
     if (!p)
         return -1;
-    HomingProjectile_SetBehaviorCallback(params, gHomingProjectileBehaviors[params->variant]);
+    HomingProjectile_SetBehaviorCallback(params, sHomingProjectileBehaviors[params->variant]);
     Memory_Copy(&p->params, params, 0x20);
     p->lifetime = 0;
     p->state = 0;
