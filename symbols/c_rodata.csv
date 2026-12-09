@@ -48,7 +48,6 @@ start,end,unit
 086056D0,086056D8,src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c
 08610E24,08610E2C,src/player/cutscene/player_script_stats.c
 0824DEA4,0824DEAC,src/objects/pile_driver/PileDriver_TickHandlePosition.c
-0824F73C,0824F744,src/bosses/hresvelgr/Hresvelgr_UpdateRandomBurstPhase.c
 0824F150,0824F158,src/monsters/armor/Armor_InitPartDescent.c
 0824F2E4,0824F60C,src/bosses/nidhoggr/large_scene_animation_controller.c
 0824F790,0824F798,src/bosses/vanargand/Vanargand_UpdateSingleHalfAction.c
@@ -189,7 +188,6 @@ start,end,unit
 0824F29C,0824F2AC,src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c
 0824F2BC,0824F2CC,src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c
 0824F700,0824F724,src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c
-0824F744,0824F74C,src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c
 0824F754,0824F760,src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c
 0824F760,0824F770,src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c
 0824F770,0824F77C,src/bosses/hresvelgr/HresvelgrMotion_Create.c
@@ -430,3 +428,4 @@ start,end,unit
 08614D6C,08614DCC,src/script/script_archive_directory.c
 0824DE60,0824DE64,src/link/wireless/connection/wireless_search.c
 0824DEAC,0824DEB8,src/objects/pile_driver/pile_driver_rig_sprites.c
+0824F72C,0824F74C,src/bosses/hresvelgr/hresvelgr_burst_phases.c
