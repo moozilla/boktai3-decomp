@@ -74,7 +74,6 @@ addr,name,size,kind,confidence,source,notes
 086059B4,gNidhoggrDuelOrbStateHandlers,C,table,low,NidhoggrDuelOrb_Update,Orb callbacks indexed by state
 086059D4,gDamageNumberPhaseHandlers,8,table,low,DamageNumberDisplay_Update,Damage number group callbacks indexed by phase
 086059DC,gBackgroundFlashStateHandlers,14,table,low,BackgroundFlash_Update,Background flash callbacks indexed by state
-08605A10,gTetherActorStateHandlers,48,table,low,TetherActor_Tick,Tether actor callbacks indexed by state
 08605A58,gStagedEffectStateHandlers,20,table,low,StagedEffect_Tick,Staged effect callbacks indexed by state
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
 08605A94,gPileDriverRigStateHandlers,28,table,low,PileDriver_TickRig,Pile driver rig callbacks indexed by state

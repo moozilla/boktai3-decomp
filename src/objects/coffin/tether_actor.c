@@ -2759,7 +2759,26 @@ void TetherActor_UpdateReverseDirectedState(struct TetherActor *actor)
     }
 }
 
-extern void (*const gTetherActorStateHandlers[])(struct TetherActor *);
+static void (*const sTetherActorStateHandlers[])(struct TetherActor *) = {
+    TetherActor_UpdateIdleState,
+    TetherActor_UpdateFollowingState,
+    TetherActor_UpdateRecoveryState,
+    TetherActor_UpdateRoamingState,
+    TetherActor_UpdateWanderingState,
+    TetherActor_UpdateAuxiliaryTransition,
+    TetherActor_UpdateDescendingState,
+    TetherActor_UpdateRapidDescendingState,
+    TetherActor_UpdateBounceReturn,
+    TetherActor_UpdateDisplayDeparture,
+    TetherActor_UpdateDisplayReturn,
+    TetherActor_UpdateKindNineRecoil,
+    TetherActor_UpdatePassiveState,
+    TetherActor_UpdateSpecialEntryState,
+    TetherActor_UpdateSpecialEntryTransition,
+    TetherActor_UpdateDirectedEntryTransition,
+    TetherActor_UpdateDirectedState,
+    TetherActor_UpdateReverseDirectedState,
+};
 
 s32 TetherActor_Tick(struct TetherActor *actor)
 {
@@ -2786,7 +2805,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     actor->shakeZ = 0;
     actor->moving = 0;
     state = TetherActor_SelectNextState(actor);
-    Callback_InvokeActor(actor, gTetherActorStateHandlers[state]);
+    Callback_InvokeActor(actor, sTetherActorStateHandlers[state]);
     TetherActor_AdjustSlopeMovement(actor);
     TetherActor_UpdateWorldPosition(actor);
     TetherActor_UpdateChargeAndCooldown(actor);

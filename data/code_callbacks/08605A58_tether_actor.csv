@@ -1,0 +1,9 @@
+index,callback,name
+0,0804D911,StagedEffect_WaitForScript
+1,0804D955,StagedEffect_ContractSpread
+2,0804D981,StagedEffect_ShakeAndReveal
+3,0804DA0D,StagedEffect_ContractBurst
+4,0804DAC9,StagedEffect_BlendAndShake
+5,0804DB61,StagedEffect_WaitBetweenShakes
+6,0804DB81,StagedEffect_PlayShakeSequence
+7,0804DC19,StagedEffect_ReleaseScript
