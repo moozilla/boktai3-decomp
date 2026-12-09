@@ -393,7 +393,4 @@ start,end,unit
 0824E218,0824E224,src/monsters/vorn/vorn_find.c
 0824E224,0824E230,src/monsters/vorn/vorn_think.c
 0824E230,0824E23C,src/monsters/vorn/vorn_common.c
-0824E15C,0824E250,src/monsters/ghoul.c
-08605C94,08605CE8,src/monsters/ghoul.c
-08605CF0,08605D14,src/monsters/ghoul.c
 08604C58,08604C64,src/effects/palette/palette_level_transitions.c

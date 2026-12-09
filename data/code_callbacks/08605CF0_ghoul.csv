@@ -1,0 +1,10 @@
+index,callback,name
+0,081305D1,SceneActorControl_AdvancePhase
+1,081305F9,SceneActorControl_BeginIdleControl
+2,0813067D,SceneActorControl_UpdateSavedControlPhase
+3,08130715,SceneActorControl_UpdateTriggerApproach
+4,08130885,SceneActorControl_UpdateTriggerPhase
+5,08130995,SceneActorControl_UpdateCallbackTrigger
+6,0808CE51,Ghoul_UpdateSpecialActionControl
+7,0808CF55,Ghoul_UpdateAnimationElevenControl
+8,0808D059,Ghoul_UpdateAttackControl
