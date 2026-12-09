@@ -15,16 +15,11 @@ void FollowingSpriteEffect_SetStateCallback(struct FollowingEffect *effect,
 
 void FollowingSpriteEffect_OnStop(struct FollowingEffect *effect)
 {
-    u8 *entered = &effect->entered;
-    if (*entered != 0) {
-        u8 *active;
-        u32 zero;
+    if (effect->entered) {
         effect->sprite.flags |= 1;
-        active = &effect->active;
-        zero = 0;
-        *active = zero;
+        effect->active = 0;
         effect->update = 0;
-        *entered = zero;
+        effect->entered = 0;
     }
 }
 
@@ -417,21 +412,15 @@ void SpriteParticle_ReleaseSlot(struct ScreenMoteManager *manager, struct Screen
 
 struct ScreenMoteState *SpriteParticle_AllocateSlot(struct ScreenMoteManager *manager)
 {
-    s32 slot = 0;
-    u32 one = 1;
-    u32 *active = &manager->states[0].control.active;
-    struct ScreenMoteState *state = manager->states;
-    do {
-        if (*active == 1) {
-            active = (void *)((u8 *)active + sizeof(*state));
-            state++;
-            slot++;
+    s32 slot;
+    for (slot = 0; slot < 32; slot++) {
+        struct ScreenMoteState *state = &manager->states[slot];
+        if (state->control.active == 1)
             continue;
-        }
         state->control.spriteIndex = slot;
-        *active = one;
+        state->control.active = 1;
         return state;
-    } while (slot <= 31);
+    }
     return 0;
 }
 
