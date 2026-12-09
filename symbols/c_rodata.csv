@@ -139,3 +139,4 @@ start,end,unit
 0824F60C,0824F6C8,src/effects/scene/scene_effect.c
 0824F6C8,0824F6D8,src/objects/deck_cannons/DeckCannon_UpdateCannon.c
 0824F77C,0824F788,src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c
+0824F7A4,0824F7E8,src/objects/dungeon_prop/scenery.c
