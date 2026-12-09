@@ -311,3 +311,4 @@ start,end,unit
 086135B8,08613684,src/ui/books/monster_book/bestiary.c
 086136F0,08613CF4,src/ui/title/sound_test.c
 08613DCC,08613DF8,src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c
+08613DF8,08613DFC,src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c
