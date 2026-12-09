@@ -246,3 +246,4 @@ start,end,unit
 08605BB0,08605BC8,src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c
 08605C5C,08605C74,src/scene/actor/control/scene_actor_stored_motion.c
 08605D14,08605D58,src/monsters/slime.c
+08605F50,08605F80,src/monsters/centipede/CentipedeBody_InitBehaviorTable.c
