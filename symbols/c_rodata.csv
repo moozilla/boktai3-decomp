@@ -19,3 +19,15 @@ start,end,unit
 0824F724,0824F72C,src/bosses/hresvelgr/Hresvelgr_RefreshTarget.c
 0824F788,0824F790,src/bosses/vanargand/Vanargand_UpdateSweepingProjectileAttack.c
 0824FDF0,0824FDF8,src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c
+086055E0,086055E4,src/ui/dialogue/text_interpreter/TextState_PlayGlyphSound.c
+08604C54,08604C58,src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c
+08605B40,08605B44,src/scene/actor/control/SceneActorControl_TickDeparture.c
+08605B68,08605B6C,src/objects/bouncing_bombs/BouncingBomb_TickActive.c
+08605F30,08605F34,src/monsters/spider.c
+086106B0,086106B4,src/ui/results/stage_results/SceneGauge_SelectThresholdFrame.c
+086106C4,086106C8,src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c
+08610780,08610784,src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c
+086107B0,086107B4,src/effects/sun_discs/BlinkingSprite_UpdateExpiry.c
+086108E8,086108EC,src/effects/sprites/ability_scatter.c
+086126C8,086126CC,src/player/effects/particle_cloud/PlayerParticleCloud_Update.c
+0824DB0C,0824DB28,src/ui/dialogue/choice_menu.c

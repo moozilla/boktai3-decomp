@@ -321,7 +321,9 @@ def rodata_verdict(src, work):
     build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".rodata", base + ".elf", out])
     mine = open(out, "rb").read() if os.path.exists(out) else b""
     orig = load_rom(verify=False)[off(span[0]):off(span[1])]
-    ok = mine == orig
+    # The range may end in up to three bytes of padding before the next object.
+    pad = len(orig) - len(mine)
+    ok = mine == orig or (0 < pad < 4 and orig == mine + bytes(pad))
     n = min(len(mine), len(orig))
     first = next((i for i in range(n) if mine[i] != orig[i]), n)
     print(f".rodata: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "

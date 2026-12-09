@@ -1,6 +1,6 @@
 #include "scene/actor/scene_actor_control.h"
 s32 Mod(s32, s32);
-extern const u8 gSceneActorControlDepartureBlinkPeriods[];
+static const u8 sSceneActorControlDepartureBlinkPeriods[] = {8, 4, 2, 1};
 void Sprite_LinkToList(void *, u32);
 void Sprite_UnlinkFromList(void *, u32);
 void SceneActorControl_TickDeparture(struct SceneActorControlManager *p,
@@ -24,7 +24,7 @@ void SceneActorControl_TickDeparture(struct SceneActorControlManager *p,
         if (frame > 40)
             tier = 1;
     }
-    if (Mod(slot->stateFrame, gSceneActorControlDepartureBlinkPeriods[tier]) == 0) {
+    if (Mod(slot->stateFrame, sSceneActorControlDepartureBlinkPeriods[tier]) == 0) {
         if (sprite->flags & 1)
             sprite->flags &= ~1;
         else

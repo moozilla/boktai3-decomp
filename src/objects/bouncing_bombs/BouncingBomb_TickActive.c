@@ -3,6 +3,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "objects/bouncing_bombs/bouncing_object.h"
+static const u8 sBouncingObjectBlinkDelays[] = {0, 8, 4, 2};
 
 void Sound_PlaySong(u32 song);
 
@@ -35,7 +36,7 @@ static inline void BouncingBomb_Blink(struct BouncingObject *obj, struct Bouncin
     }
     obj->sequence.elapsed = elapsed;
     obj->sequence.index = index;
-    obj->animationDelay = gBouncingObjectBlinkDelays[delayIndex];
+    obj->animationDelay = sBouncingObjectBlinkDelays[delayIndex];
 }
 static inline u32 TerrainBlockingFlags(s32 cell)
 {

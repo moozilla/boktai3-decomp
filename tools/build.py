@@ -242,13 +242,13 @@ def globals_of(text):
 
 def split_c_rodata(data):
     """Cut gen/data.s at its `@ c_rodata START END UNIT` blocks (symbols/c_rodata.csv).
-    Returns ([(unit, asm before that unit's block)], the rest after the last block);
-    the blocks themselves are dropped: the unit's own .rodata replaces them."""
-    pieces, cur, unit, out = [], [], None, None
+    Returns ([(unit, its ROM start, asm before that unit's block)], the rest after the
+    last block); the blocks themselves are dropped: the unit's own .rodata replaces them."""
+    pieces, cur, unit = [], [], None
     for ln in data.split("\n"):
         m = re.match(r"@ c_rodata ([0-9A-F]{8}) ([0-9A-F]{8}) (\S+)$", ln)
         if m:
-            pieces.append((m.group(3), "\n".join(cur)))
+            pieces.append((m.group(3), int(m.group(1), 16), "\n".join(cur)))
             cur, unit = [], m.group(3)
             continue
         if ln == "@ c_rodata end":
@@ -257,6 +257,10 @@ def split_c_rodata(data):
         if unit is None:
             cur.append(ln)
     return pieces, "\n".join(cur)
+
+
+def align_of(addr):
+    return 4 if addr % 4 == 0 else 2 if addr % 2 == 0 else 1
 
 
 def main():
@@ -287,35 +291,40 @@ def main():
     data = open(os.path.join(ROOT, "gen", "data.s")).read()
     pieces, data = split_c_rodata(data)
     hdr = '\t.include "asm/macros.inc"\n\t.syntax unified\n\t.text\n'
-    rodata = []  # (object, owning unit object) in ROM order
-    for k, (unit, text) in enumerate(pieces):
+    # The shift test's gap opens the data region, before the first .rodata.
+    shift_s = "build/asm/rodata_shift.s"
+    shift_o = "build/asm/rodata_shift.o" if not a.shift else f"build/asm/rodata_shift_{a.shift}.o"
+    body = "\t.section .rodata\n\t.ifdef SHIFT\n\t.space SHIFT\n\t.endif\n"
+    if not os.path.exists(os.path.join(ROOT, shift_s)) or open(os.path.join(ROOT, shift_s)).read() != body:
+        open(os.path.join(ROOT, shift_s), "w").write(body)
+    build_asm(shift_s, shift_o, defsym=f"SHIFT={a.shift}" if a.shift else None)
+    rodata = [(shift_o, 1)]  # (object, alignment of its ROM address) in ROM order
+    owners = set()
+    for k, (unit, start, text) in enumerate(pieces):
         obj = os.path.join("build", unit[:-2] + ".o")
         if obj not in objs:
             sys.exit(f"symbols/c_rodata.csv: {unit} is not a unit of this build")
-        if text.strip() and obj in rodata:
+        if text.strip() and obj in owners:
             sys.exit(f"symbols/c_rodata.csv: {unit}'s .rodata ranges are not contiguous")
         if text.strip():
             src = os.path.join("build", "asm", f"rodata_{k:03d}.s")
-            body = hdr + globals_of(text) + "\t.section .rodata\n" + text + "\n"
+            body = ('\t.include "asm/macros.inc"\n\t.syntax unified\n' + globals_of(text) +
+                    "\t.section .rodata\n" + text + "\n")
             if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
                 open(os.path.join(ROOT, src), "w").write(body)
             build_asm(src, src[:-2] + ".o")
-            rodata.append(src[:-2] + ".o")
-        if obj not in rodata:
-            rodata.append(obj)
-    order = [objs.index(o) for o in rodata if o in objs]
-    if order != sorted(order):
-        sys.exit("symbols/c_rodata.csv: C units own .rodata out of their code order")
-    for o in reversed([o for o in rodata if o not in objs]):
-        # a piece of asm .rodata goes just before the unit whose .rodata follows it
-        nxt = rodata[rodata.index(o) + 1]
-        objs.insert(objs.index(nxt), o)
-    shift = "\t.ifdef SHIFT\n\t.space SHIFT\n\t.endif\n"
-    new = hdr + globals_of(data) + shift + data
+            rodata.append((src[:-2] + ".o", 1))
+        if obj not in owners:
+            owners.add(obj)
+            rodata.append((obj, align_of(start)))
+    # The link script names each .rodata input in ROM order, so the asm pieces
+    # can simply follow the code objects.
+    objs += [o for o, _ in rodata if o not in objs]
+    new = hdr + globals_of(data) + data
     if not os.path.exists(data_g) or open(data_g).read() != new:
         open(data_g, "w").write(new)
-    dobj = "build/asm/data_g.o" if not a.shift else "build/asm/data_shift.o"
-    build_asm("build/asm/data_g.s", dobj, defsym=f"SHIFT={a.shift}" if a.shift else None)
+    dobj = "build/asm/data_g.o"
+    build_asm("build/asm/data_g.s", dobj)
     objs.append(dobj)
 
     # RAM symbols used by C (gUnk_02XXXXXX / gUnk_03XXXXXX style names)
@@ -330,9 +339,11 @@ def main():
     # repeated file matching; all other sections keep the existing policy.
     # Code, then the C units' .rodata in ROM order (with the asm pieces between
     # them), then the data region. Only listed objects contribute .rodata.
-    text = "*(.text)" if not rodata else (
-        "*(EXCLUDE_FILE(*data_g.o *data_shift.o) .text) " + " ".join(f"{o}(.rodata)" for o in rodata) +
-        f" {dobj}(.text)")
+    # A C unit's .rodata starts at its ROM address's alignment (the bytes before
+    # it are the previous unit's tail padding).
+    text = ("*(EXCLUDE_FILE(*data_g.o) .text) " +
+            " ".join((f". = ALIGN({n}); " if n > 1 else "") + f"{o}(.rodata)" for o, n in rodata) +
+            f" {dobj}(.text)")
     ld = ["INPUT(", *objs, ")", "SECTIONS {", "  . = 0x08000000;",
           f"  .text : {{ {text} }}", "  /DISCARD/ : { *(.comment) *(.ARM.attributes) }", "}"]
     ld += [f"{name} = 0x{addr};" for name, addr in sorted(syms)]

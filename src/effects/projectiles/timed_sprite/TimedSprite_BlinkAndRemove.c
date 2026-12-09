@@ -1,5 +1,5 @@
 #include "effects/projectiles/timed_sprite.h"
-extern const u8 gTimedSpriteBlinkPeriods[];
+static const u8 sTimedSpriteBlinkPeriods[] = {8, 4, 2, 1};
 s32 Mod(s32, s32);
 void Sprite_Remove(void *);
 void TimedSprite_BlinkAndRemove(struct TimedSpritePool *pool, struct TimedSprite *sprite)
@@ -13,7 +13,7 @@ void TimedSprite_BlinkAndRemove(struct TimedSpritePool *pool, struct TimedSprite
             if (copy->blinkAge > 30)
                 rate = 1;
         }
-        if (Mod(copy->blinkAge, gTimedSpriteBlinkPeriods[rate]) == 0) {
+        if (Mod(copy->blinkAge, sTimedSpriteBlinkPeriods[rate]) == 0) {
             u32 flags = sprite->sprite.flags;
             if (flags & 1)
                 flags &= ~1;

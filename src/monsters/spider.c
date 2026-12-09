@@ -1558,7 +1558,7 @@ void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
     q->point = (void *)(points + q->pointIndex);
 }
 
-extern const u16 gSpiderAnimationEvents[];
+static const u16 sSpiderAnimationEvents[] = {0x1E6, 0x1E6};
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s)
 {
@@ -1566,7 +1566,7 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s)
         &((struct SceneActorAnimationSequenceDrawable *)s->base.drawable)->sequence;
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(s, 0x10000);
-        return gSpiderAnimationEvents[sequence->index & 1];
+        return sSpiderAnimationEvents[sequence->index & 1];
     }
     return 0;
 }

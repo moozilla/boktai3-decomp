@@ -22,7 +22,6 @@ addr,name,size,kind,confidence,source,notes
 086136F0,gSoundTestMusicSongs,BE,table,high,SoundTest_CountEntries,Sound test music menu ordered song numbers followed by -1
 086137AE,gSoundTestEffectSongs,416,table,high,SoundTest_CountEntries,Sound test effects menu ordered song numbers followed by -1
 08613BC4,gSoundTestVoiceSongs,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
-08605B68,gBouncingObjectBlinkDelays,4,table,high,disasm,Four frame delays used by the active bouncing object blink sequence
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
 08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
 08604C94,gSlidingDoorsPoseAPriorities,30,table,low,SlidingDoors_UpdatePoseA,Sprite priority per door direction (4) and pose (3) for pose handler A
@@ -55,7 +54,6 @@ addr,name,size,kind,confidence,source,notes
 086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
 086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
 086055D4,gSceneActorFootstepSongs,C,table,low,Actor_PlayFootstepSound,Pairs of footstep song numbers indexed by the resource entry sound kind
-086055E0,gTextVoiceGlyphSongs,4,table,low,TextState_PlayGlyphSound,Glyph blip song number per text voice
 086055E4,gTextGlyphEscapes,EC,table,low,Text_DecodeGlyphEscape,Glyph escape key/value pairs ended by a zero key
 086056D0,gScrollingDialogueEmptyScript,8,table,low,ScrollingDialogue_Init,Empty scrolling dialogue script (a space then end)
 086056D8,gDialogueTransitionStateHandlers,14,table,low,DialogueTransition_OnTaskUpdate,Dialogue transition task callbacks indexed by state
@@ -100,7 +98,6 @@ addr,name,size,kind,confidence,source,notes
 08605AF8,gPileDriverSubjectStateHandlers,20,table,low,PileDriverSubject_SetState,Pile driver subject update callbacks indexed by state
 08605B18,gActorAttachmentFollowHandlers,1C,table,low,ActorAttachment_UpdateFollowingOffset,Attachment follow callbacks indexed by resource kind
 08605B34,gActorAttachmentModeHandlers,C,table,low,ActorAttachment_TickManager,Attachment callbacks indexed by the slot mode flags
-08605B40,gSceneActorControlDepartureBlinkPeriods,4,table,low,SceneActorControl_TickDeparture,"Frame period per departure tier (8, 4, 2, 1)"
 08605B44,gSceneActorControlKindHandlers,C,table,low,SceneActorControl_Update,Scene actor control slot callbacks indexed by kind
 08605B50,gSceneParticleBurstStateHandlers,C,table,low,SceneParticleBurst_Update,Particle burst callbacks indexed by state
 08605B5C,gSceneParticlePoolStateHandlers,C,table,low,SceneParticlePool_Update,Particle pool slot callbacks indexed by state
@@ -144,7 +141,6 @@ addr,name,size,kind,confidence,source,notes
 08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers
 08605EE0,gSpiderActionHandlers,44,table,low,Spider_SetBehaviorTables,Spider action callback table (callbacks284)
 08605F24,gSpiderCallbacks294,C,table,low,Spider_SetBehaviorTables,Spider callback table stored at actor offset 0x294
-08605F30,gSpiderAnimationEvents,4,table,low,Spider_GetAnimationEvent,Animation event per sequence index parity
 08605F34,gSpiderScriptCommands,1C,table,low,Spider_InstallContact,Spider actor extra script command handlers (command table data pointer)
 08605F50,gCentipedeBodyActionHandlers,30,table,low,CentipedeBody_InitBehaviorTable,Centipede body action callback table
 08605F80,gCentipedeVariantValues,10,table,low,Centipede_OnResolveVariantValue,Value per centipede variant (low two bits)
@@ -219,10 +215,8 @@ addr,name,size,kind,confidence,source,notes
 0860A470,gTilemapPanelColumnsB,E60,table,low,TilemapPanel_Initialize,Terrain column definitions for keyword c = 1
 0860B2D0,gTilemapPanelTilesA,3100,table,low,TilemapPanel_Initialize,BG2 tile graphics (0x188 tiles) for keyword c = 0
 0860E3D0,gTilemapPanelTilesB,1EF1,table,low,TilemapPanel_Initialize,BG2 tile graphics (0x117 tiles) for keyword c = 1
-086106B0,gSceneGaugeThresholds,4,table,low,SceneGauge_SelectThresholdFrame,"Descending gauge thresholds (75, 55, 45, 25) selecting a frame"
 086106B4,gProjectileMoteStateHandlers,C,table,low,EffectPool_UpdateEntries,Projectile mote callbacks indexed by control state
 086106C0,gActorSpriteDepthOffsets,4,table,low,Actor_SetSpriteDepthOffsets,Depth offset per sprite part
-086106C4,gSceneEffectBlinkPeriods,4,table,low,SceneEffect_UpdateBlink,Blink frame period per rate
 086106C8,gActionGroupCallbacks,C,table,low,ActionGroup_RunSelectedCallbacks,Action group entry callbacks indexed by kind
 086106D4,gSpriteGroupEntryUpdates,C,table,low,SpriteGroup_UpdateEntries,Sprite group entry callbacks
 086106E0,gSpriteEffectBlinkPeriods,4,table,low,SpriteEffect_UpdateBlinkAndExpire,Blink frame period per rate
@@ -239,11 +233,9 @@ addr,name,size,kind,confidence,source,notes
 08610758,gSceneStatusIndicatorHandlers,C,table,low,SceneStatusIndicator_UpdateManager,Status indicator callbacks indexed by the active flag
 08610764,gEffectPoolUpdateCallbacks,C,table,low,EffectPool_UpdateActive,Burst spark pool callbacks indexed by state
 08610770,gStateSlotPoolHandlers,10,table,low,StateSlotPool_Update,Sprite projectile slot callbacks indexed by state
-08610780,gTimedSpriteBlinkPeriods,4,table,low,TimedSprite_BlinkAndRemove,Blink frame period per rate
 08610784,gTimedSpriteStateHandlers,C,table,low,TimedSpritePool_UpdateActive,Timed sprite callbacks indexed by state
 08610790,gFragmentBurstStateHandlers,10,table,low,SpritePool4_UpdateActive,Fragment burst callbacks indexed by state
 086107A0,gFeatherEffectStateHandlers,10,table,low,FeatherEffectPool_UpdateTask,Feather effect callbacks indexed by state (state 0 is a no-op)
-086107B0,gBlinkingSpriteBlinkPeriods,4,table,low,BlinkingSprite_UpdateExpiry,Blink frame period per rate
 086107B4,gSunDiscEffectHandlers,14,table,low,EffectPool_UpdateSlots,Sun disc effect slot callbacks indexed by state
 086107C8,gLinkedEffectStateHandlers,10,table,low,ActorEffect_UpdatePool,Linked actor effect callbacks indexed by state
 086107D8,gPursuingActorHandlers,10,table,low,PursuingActor_UpdateManager,Pursuing actor callbacks indexed by the active flag
@@ -264,7 +256,6 @@ addr,name,size,kind,confidence,source,notes
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
 086108C8,gLinkSessionRankingAwards,14,table,low,LinkSession_UpdateRankingAwards,"Signed award per rank, four per participant count"
 086108DC,gLinkSessionCounterLimits,C,table,low,LinkSession_WrapCounters,"Wrap limit per session counter (2, 3, 4)"
-086108E8,gAbilityScatterTimers,4,table,low,AbilityScatter_TickActive,"Timer per scatter level (0, 8, 4, 2)"
 086108EC,gScreenMoteStateHandlers,C,table,low,ScreenMote_UpdateManager,Screen mote callbacks indexed by phase
 086108F8,gPlayerDirectionalEffectFrames,20,table,low,Player_SetDirectionalEffectFrame,Effect frame per eight-way direction
 08610918,gSceneActorEffectThresholds,4,table,low,SceneActor_SelectEffectDisplayMode,Effect tick threshold per movement modifier kind
@@ -342,7 +333,6 @@ addr,name,size,kind,confidence,source,notes
 086125F0,gKuroModeHandlers,6C,table,low,Kuro_DispatchMode,Kuro callbacks indexed by state
 0861265C,gKuroStateEntries,60,table,low,Kuro_EnterRequestedState,Kuro state entry callbacks indexed by nextState
 086126BC,gPlayerParticleCloudHandlers,C,table,low,PlayerParticleCloud_Update,Particle cloud callbacks indexed by particle kind
-086126C8,gPlayerParticleCloudFrameDurations,4,table,low,PlayerParticleCloud_Update,"Frame duration per particle cloud frame (2, 3)"
 086126CC,gPaletteTransitionChainOffsets,A,table,low,PaletteTransition_InitializeChainDisplays,Five XY byte offsets of the monster book chain displays
 086126D6,gPaletteTransitionChainEntries,A,table,low,PaletteTransition_InitializeChainDisplays,Display animation entry per chain display
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
@@ -422,10 +412,6 @@ addr,name,size,kind,confidence,source,notes
 08E87B78,gPaletteSetSlotLookup,2DC,table,low,PaletteSet_GetSlotForId,182 id to palette slot lookup entries
 08E88140,_impure_ptr,4,table,high,__errno,"newlib reentrancy pointer; points at impure_data, whose first field is errno"
 0824DAFC,TerrainOverlay_DefaultModelName,10,table,high,terrain_overlay.c,"""mask_test_00"": model name hashed when the overlay script gives no m keyword"
-0824DB0C,ChoiceMenu_TagAlter,8,table,high,choice_menu.c,"""ALTER"": choice-menu text tag compared over 5 bytes"
-0824DB14,ChoiceMenu_TagExtend,8,table,high,choice_menu.c,"""EXTEND"": choice-menu text tag compared over 6 bytes"
-0824DB1C,ChoiceMenu_TagVar,4,table,high,choice_menu.c,"""VAR"": choice-menu text tag compared over 3 bytes"
-0824DB20,ChoiceMenu_TagAlterEnd,8,table,high,choice_menu.c,"""/ALTER"": closing choice-menu text tag compared over 6 bytes"
 0824DB2D,ResultGame_TargetWidthByDifficulty,B,table,high,ResultGame_ScoreAlignment.c,"Byte per difficulty: alignment target width (shifted left 5), also selects the display layout"
 0824DB38,ResultGame_PlayerVelocityByLevel,2C,table,high,result_tutorial.c,Eleven 32-bit starting marker velocities indexed by level
 0824DB64,ResultGame_AccelerationDelayByLevel,B,table,high,result_tutorial.c,"Eleven frame delays before the marker slows, indexed by level"
@@ -797,7 +783,6 @@ addr,name,size,kind,confidence,source,notes
 08604B90,ImpactParticle_Tiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
 08604C30,ImpactFragment_FramesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,Frame per impact fragment group type
 08604C42,ImpactFragment_ResourcesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,u16 animation resource hash per impact fragment group type
-08604C54,ImpactBurst_Resources,4,table,high,ImpactBurstManager_Initialize.c,Two u16 resource hashes started by ImpactBurstManager_Initialize
 08604C58,PaletteLevels_StateCallbacks,4,table,high,palette_level_transitions.c,Callbacks indexed by palette level transition state (entry 0 null)
 08604C64,FloatingEffect_StateCallbacks,,table,high,floating_item_effect.c,Callbacks indexed by floating item effect state
 08604C80,Weather_PhaseCallbacks,,table,high,Weather_Update.c,Callbacks indexed by weather phase
