@@ -17,7 +17,7 @@ void SceneActors_AddHealthCost(u32);
 
 void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
 
-extern const u8 gUnk_0824DE9C[];
+extern const u8 ContactActor_SparkVelocity[];
 
 void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct ContactCollider *other,
                                      struct ContactActor *owner)
@@ -63,7 +63,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
             u32 angle;
             gRandomIndex = (gRandomIndex + 1) & 1023;
             angle = *(u8 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2);
-            SparkParticle_Spawn(&owner->position, 1, gUnk_0824DE9C, angle, 3, 8, 2, 2);
+            SparkParticle_Spawn(&owner->position, 1, ContactActor_SparkVelocity, angle, 3, 8, 2, 2);
         }
     }
 }

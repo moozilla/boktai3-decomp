@@ -53,7 +53,7 @@ struct WirelessPeerMenu {
     struct AnimSprite icon;
 };
 
-extern const struct WirelessPeerStyle gUnk_0824DE64[];
+extern const struct WirelessPeerStyle WirelessPeerPanel_Styles[];
 void Anim_RestartSequence(void *, void *, int, int, int);
 void *WirelessExchange_GetPeerEntry(int);
 int Wireless_GetConnectedSlotMask(void);

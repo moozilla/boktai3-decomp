@@ -97,3 +97,15 @@ addr,name,size,kind,confidence,source,notes
 0824DE48,TextState_TagLabelEnd,8,table,high,TextState_ProcessTag.c,"""/LABEL"": text tag matched by TextState_ProcessTag"
 0824DE50,TextState_TagParenEnd,8,table,high,TextState_ProcessTag.c,"""/PAREN"": text tag matched by TextState_ProcessTag"
 0824DE58,TextState_TagAlterEnd,8,table,high,TextState_ProcessTag.c,"""/ALTER"": text tag matched by TextState_ProcessTag"
+0824DE60,Wireless_ConnectGameIds,4,table,low,Wireless_StartParentSearch.c,"Halfword list {0x2B, 0xFFFF}: game ids accepted by RfuManager_StartConnect for parent and child search"
+0824DE64,WirelessPeerPanel_Styles,18,table,high,peer_panel.c,"struct WirelessPeerStyle per panel kind: resource, palette bank, priority, animation, x, y"
+0824DE7C,WirelessGameItem_AnimationByFrame,10,table,high,wireless_game_items_and_display.c,"Eight u16 animation ids indexed by item frame (index&3, +4 for the second player)"
+0824DE8C,WirelessGameItem_ColumnX,8,table,high,wireless_game_items_and_display.c,Four u16 column x offsets (added to 80) indexed by item index&3
+0824DE94,WirelessGameItem_SpriteOffset,8,table,low,wireless_game_items_and_display.c,Eight zero bytes: position offset passed to AnimSprite_InitLinked
+0824DE9C,ContactActor_SparkVelocity,8,table,low,contact_actor_display.c,Three halfwords 0x20 plus padding: vector passed to SparkParticle_Spawn on a costly contact
+0824DEA4,PileDriver_SeekingEffectOffset,8,table,low,PileDriver_TickHandlePosition.c,"Four halfwords {0, 0x100, 0, 0}: offset passed to Nidhoggr_CreateOwnedSeekingEffect"
+0824DEAC,PileDriverRig_ModelName,4,table,high,PileDriverRig_InitMainSprite.c,"""ect"": model name hashed for the pile driver rig sprites"
+0824DEB0,PileDriverRig_AnimationName,8,table,high,PileDriverRig_InitMainSprite.c,"""ect_anm"": animation resource name hashed for the pile driver rig"
+0824DEB8,SceneHud_MeterStartByCount,8,table,high,SceneInputPanel_SetMeterGlyph.c,"Eight bytes: first highlighted cell of the centered meter, indexed by count-1"
+0824DEC0,SceneHud_MeterFilledTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for a filled centered-meter cell
+0824DED0,SceneHud_MeterEmptyTiles,10,table,high,hud_tilemaps.c,Eight u16 tilemap entries for an empty centered-meter cell
