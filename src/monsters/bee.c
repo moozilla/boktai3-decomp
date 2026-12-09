@@ -612,7 +612,7 @@ void Bee_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Bee_OnAttackCollision, 0, p);
 }
 
-extern const u32 gBeeMovementAnimationCodes[8];
+static const u32 sBeeMovementAnimationCodes[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
 
 static inline s32 Bee_QuantizeCurveTime(s32 value)
 {
@@ -633,8 +633,8 @@ u32 Bee_GetMovementAnimationCode(struct ChaseActor *actor)
     if (index > 7)
         index = 7;
     if (Bee_HasRouteFlag(state, 4))
-        return (gBeeMovementAnimationCodes[index]) + 6;
-    return (gBeeMovementAnimationCodes[index]);
+        return (sBeeMovementAnimationCodes[index]) + 6;
+    return (sBeeMovementAnimationCodes[index]);
 }
 
 void Bee_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
@@ -783,7 +783,8 @@ static inline void SceneActorCollision_ApplyAttackSlot(struct ChaseActor *actor,
     u32 attributes = actor->base.attacks.flags[slot];
     u16 invincibilityFrames = actor->base.attacks.parameter[slot];
 
-    Collider_SetAttackProperties(collider, power, knockbackPower, 0, attributes, invincibilityFrames);
+    Collider_SetAttackProperties(collider, power, knockbackPower, 0, attributes,
+                                 invincibilityFrames);
 }
 
 void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)

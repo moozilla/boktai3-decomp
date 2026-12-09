@@ -1,7 +1,10 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_state_layout.h"
 
-extern const u8 gVanargandPairTransitions[];
+static const u8 sVanargandPairTransitions[] = {0x1, 0x2, 0x3, 0x1, 0x3, 0x1, 0x2, 0x5, 0x2, 0x1,
+                                               0x2, 0x3, 0x1, 0x4, 0x3, 0x2, 0x4, 0x5, 0x2, 0x5,
+                                               0x2, 0x2, 0x3, 0x7, 0x2, 0x4, 0x7, 0x7, 0x0, 0x0,
+                                               0x5, 0x2, 0x0, 0x8, 0x0, 0x2, 0xA, 0x9, 0x0, 0x0};
 s32 __divsi3(s32, s32);
 s32 ScenePair_CountPositiveCounters(void *);
 void VanargandPair_SelectPairTransition(void *, const u8 table[][3]);
@@ -37,6 +40,6 @@ s32 VanargandPair_UpdatePairConditions(struct VanargandPairState *p)
     if (p->variant == 0 && q->mode == 3)
         p->transition = 6;
     else
-        VanargandPair_SelectPairTransition(p, (const u8(*)[3])gVanargandPairTransitions);
+        VanargandPair_SelectPairTransition(p, (const u8(*)[3])sVanargandPairTransitions);
     return 1;
 }

@@ -24,10 +24,7 @@ addr,name,size,kind,confidence,source,notes
 08613BC4,gSoundTestVoiceSongs,12E,table,high,SoundTest_CountEntries,Sound test voices menu ordered song numbers followed by -1
 08605B6C,gBouncingObjectStateCallbacks,C,table,high,disasm,Three callbacks indexed by the bouncing object state
 08605E48,gLunRouteProgressRates,20,table,high,Lun_GetRouteProgressRate,Eight 32-bit rates indexed by the capped route progress phase
-08604C94,gSlidingDoorsPoseAPriorities,30,table,low,SlidingDoors_UpdatePoseA,Sprite priority per door direction (4) and pose (3) for pose handler A
 08604CC4,gSlidingDoorsPoseBPriorities,60,table,low,SlidingDoors_UpdatePoseB,Sprite priority per door direction (8) and pose (3) for pose handler B
-08604D24,gSlidingDoorsPoseCPriorities,30,table,low,SlidingDoors_UpdatePoseC,Sprite priority per door direction (4) and pose (3) for pose handler C
-08604D54,gSlidingDoorsBlockedFacings,30,table,low,SlidingDoors_CheckActorCompatibility,Three player facings per door direction that make the door refuse the player
 08604D84,gSceneActorBurstOffsets,40,table,low,SceneActors_SpawnRadialBurst,Eight XYZ offsets around the actor for the radial impact burst
 08604DC4,gSceneActorStepTableKind0,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 0: four rows of eight byte values
 08604DE4,gSceneActorStepTableKind1,20,table,low,SceneActorState_StepTableByKind,Step table for stepTableKind 1: four rows of eight byte values
@@ -53,7 +50,6 @@ addr,name,size,kind,confidence,source,notes
 08605050,gPooledActorPendingActionHandlers,8,table,low,Actor_TryStartPendingAction,Action entry callbacks indexed by pendingAction
 086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
 086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
-086055D4,gSceneActorFootstepSongs,C,table,low,Actor_PlayFootstepSound,Pairs of footstep song numbers indexed by the resource entry sound kind
 086055E4,gTextGlyphEscapes,EC,table,low,Text_DecodeGlyphEscape,Glyph escape key/value pairs ended by a zero key
 086056D8,gDialogueTransitionStateHandlers,14,table,low,DialogueTransition_OnTaskUpdate,Dialogue transition task callbacks indexed by state
 086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation
@@ -78,16 +74,11 @@ addr,name,size,kind,confidence,source,notes
 08605974,gNidhoggrDuelMinionAppearFrames,8,table,low,NidhoggrDuelMinion_UpdateAppearing,Appearing sequence frame per minion variant parity
 086059A4,gNidhoggrDuelMinionStateHandlers,10,table,low,NidhoggrDuelMinion_Update,Minion callbacks indexed by state
 086059B4,gNidhoggrDuelOrbStateHandlers,C,table,low,NidhoggrDuelOrb_Update,Orb callbacks indexed by state
-086059C0,gDamageNumberCenterOffsets,14,table,low,DamageNumberDisplay_RenderDigits,X centering offset per damage number digit count
 086059D4,gDamageNumberPhaseHandlers,8,table,low,DamageNumberDisplay_Update,Damage number group callbacks indexed by phase
 086059DC,gBackgroundFlashStateHandlers,14,table,low,BackgroundFlash_Update,Background flash callbacks indexed by state
-086059F0,gTetherActorKindLimits,14,table,low,TetherActor_InitKindFromScript,Limit per tether actor kind
-08605A04,gTetherActorKindSeconds,C,table,low,TetherActor_InitInteractionFromScript,Duration in seconds per tether actor kind (times 120 and 60)
 08605A10,gTetherActorStateHandlers,48,table,low,TetherActor_Tick,Tether actor callbacks indexed by state
 08605A58,gStagedEffectStateHandlers,20,table,low,StagedEffect_Tick,Staged effect callbacks indexed by state
-08605A78,gAreaEffectRadiiA,8,table,low,AreaEffect_SetBounds,First radius per area effect kind (x or z by orientation)
 08605A80,gAreaEffectRadiiB,8,table,low,AreaEffect_SetBounds,Second radius per area effect kind (z or x by orientation)
-08605A88,gPileDriverBackgroundResources,C,table,low,PileDriver_InitBackground,Background resource id per pile driver panel
 08605A94,gPileDriverRigStateHandlers,28,table,low,PileDriver_TickRig,Pile driver rig callbacks indexed by state
 08605ABC,gPileDriverEffectStateHandlers,3C,table,low,PileDriver_TickLifecycle,Pile driver callbacks indexed by effectState
 08605AF8,gPileDriverSubjectStateHandlers,20,table,low,PileDriverSubject_SetState,Pile driver subject update callbacks indexed by state
@@ -102,20 +93,16 @@ addr,name,size,kind,confidence,source,notes
 08605BB0,gRouteSpriteStateHandlers,18,table,low,RouteSpritePool_Tick,Route sprite callbacks indexed by state
 08605BC8,gSceneGridCellKinds,50,table,low,SceneGrid_ScanRows,Ten rows of eight cell kinds scanned for runs
 08605C28,gSceneActorControlDefaultActions,14,table,low,SceneActorControl_SetDefaultPreset,Default action callback table for a controlled scene actor
-08605C3C,gSceneActorControlTravelProfiles,20,table,low,SceneActorControl_GetTravelProfile,Travel animation code per direction index
 08605C5C,gSceneActorControlApproachBehaviors,8,table,low,SceneActorControl_SetApproachCallbacks,Approach behavior callback table
 08605C64,gSceneActorControlStoredMotionReactions,10,table,low,SceneActorControl_SetStoredMotionCallbacks,Stored motion reaction callback table
 08605C74,gBatScriptCommands,20,table,high,MonsterInit_InstallBatRoutes,Bat actor script command handlers (8 entries; data/manifest.csv bat_script_commands)
 08605C94,gGhoulAltBehaviorHandlers,8,table,low,Ghoul_SetBehaviorHandlers,Ghoul alternate behavior callback table
 08605C9C,gGhoulActionHandlers,48,table,low,Ghoul_SetActionHandlers,Ghoul action callback table
 08605CE4,gGhoulBehaviorHandlers,4,table,low,Ghoul_SetSpecialHandlers,Ghoul behavior callback table
-08605CE8,gGhoulAnimationCodes,8,table,low,Bat_LookupAnimationEntry,Animation code per sequence index
 08605CF0,gGhoulReactionHandlers,24,table,low,Ghoul_SetBehaviorTable,Ghoul reaction callback table
 08605D14,gSlimeAltBehaviorHandlers,4,table,low,Slime_SetSecondaryStateTable,Slime alternate behavior callback table
 08605D18,gSlimeActionHandlers,40,table,low,Slime_SetPrimaryStateTable,Slime action callback table
-08605D58,gSlimeMovePulses,C,table,low,Slime_GetAnimationMovePulse,Movement pulse per slime animation step
 08605D64,gBeeActionHandlers,4,table,low,Bee_InitActionPreset,Bee action callback table
-08605D68,gBeeMovementAnimationCodes,20,table,low,Bee_GetMovementAnimationCode,Movement animation code per direction index
 08605D88,gBeeBehaviorHandlers,14,table,low,Bee_InitBehaviorHandlers,Bee behavior callback table
 08605D9C,gBeeReactionHandlers,1C,table,low,Bee_InitReactionHandlers,Bee reaction callback table
 08605DB8,gBeeScriptCommands,1C,table,high,Bee_InstallRoutes,Bee actor script command handlers (7 entries; data/manifest.csv bee_script_commands)
@@ -129,41 +116,33 @@ addr,name,size,kind,confidence,source,notes
 08605E70,gLunAltBehaviorHandlers,8,table,low,Lun_InitReactionTable,Lun alternate behavior callback table
 08605E78,gLunScriptCommands,1C,table,low,Lun_InstallRoutes,Lun actor script command handlers
 08605E94,gCrowActionHandlers,14,table,low,Crow_InitActionTable,Crow action callback table
-08605EA8,gCrowTimedActionDelays,10,table,low,Crow_GetTimedAction,"Delay per crow timed action (4, 6, 8, 10)"
 08605EB8,gCrowBehaviorHandlers,C,table,low,Crow_SetBehaviorTable,Crow behavior callback table
 08605EC4,gCrowScriptCommands,1C,table,low,Crow_InstallRoutes,Crow actor script command handlers
 08605EE0,gSpiderActionHandlers,44,table,low,Spider_SetBehaviorTables,Spider action callback table (callbacks284)
 08605F24,gSpiderCallbacks294,C,table,low,Spider_SetBehaviorTables,Spider callback table stored at actor offset 0x294
 08605F34,gSpiderScriptCommands,1C,table,low,Spider_InstallContact,Spider actor extra script command handlers (command table data pointer)
 08605F50,gCentipedeBodyActionHandlers,30,table,low,CentipedeBody_InitBehaviorTable,Centipede body action callback table
-08605F80,gCentipedeVariantValues,10,table,low,Centipede_OnResolveVariantValue,Value per centipede variant (low two bits)
 08605F90,gCentipedeBehaviorHandlers,4,table,low,Centipede_InitStateHandlers,Centipede behavior callback table
 08605F94,gVornAltBehaviorHandlers,8,table,low,Vorn_InitSpecialActionTable,Vorn alternate behavior callback table
 08605F9C,gVornActionHandlers,64,table,low,Vorn_InitAttackActionTable,Vorn action callback table
 08606000,gVornBehaviorHandlers,4,table,low,Vorn_InitReactionActionTable,Vorn behavior callback table
-08606004,gVornAnimationEvents,C,table,low,Vorn_GetAnimationEvent,Animation event per frame index
 08606010,gVornReactionHandlers,28,table,low,Vorn_InitActionTable,Vorn reaction callback table (callbacks29C)
 08606038,gVornScriptCommands,20,table,low,Vorn_Init,Vorn actor extra script command handlers (command table data pointer)
-08606058,gSceneActorReactionDefaultTileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for the default reaction
 08606078,gSceneActorReactionCategory7TileParameters,20,table,low,Skeleton_RestorePursuitRoute,Tile parameter per variant and frame for category 7 actors
 08606098,gSkeletonAltBehaviorHandlers,8,table,low,Skeleton_SetAttackControlTable,Skeleton alternate behavior callback table
 086060A0,gSkeletonBehaviorHandlers,14,table,low,Skeleton_SetReactionControlTable,Skeleton behavior callback table
 086060B4,gSkeletonActionHandlers,48,table,low,Skeleton_SetMovementControlPreset,Skeleton action callback table
 086060FC,gSkeletonScriptCommands,24,table,low,SkeletonInit_InstallContactDefaults,Skeleton actor extra script command handlers (adds commands 6-8)
-08606120,gGolemAnimationCodes,10,table,low,Skeleton_LookupAnimationEntry,Animation code per sequence index
 08606130,gGolemMirrorFlags,4,table,low,Golem_MirrorFlags,"Sprite flip flags per mirror value (0, 0x4)"
 08606134,gGolemAltBehaviorHandlers,8,table,low,Golem_InitActionHandlers,Golem alternate behavior callback table
 0860613C,gGolemBehaviorHandlers,28,table,low,Golem_InitSpecialActionHandlers,Golem behavior callback table
 08606164,gMummyAltBehaviorHandlers,8,table,low,Mummy_InitActionHandlers,Mummy alternate behavior callback table
 0860616C,gMummyActionHandlers,4C,table,low,Mummy_SetControlPreset,Mummy action callback table
-086061B8,gMummyAnimationStepOffsets,8,table,low,Mummy_GetAnimationStepOffset,Step offset per animation mode
-086061C0,gMummyEffectPatternArguments,4,table,low,Mummy_UpdateTemporaryFlagTimer,Effect pattern argument per emitter index
 086061C4,gMummyEffectFourOffsetsX,8,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the four-emitter pattern
 086061CC,gMummyEffectFourOffsetsZ,8,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the four-emitter pattern
 086061D4,gMummyEffectTwoOffsetsX,4,table,low,Mummy_UpdateTemporaryFlagTimer,X offsets of the two-emitter pattern
 086061D8,gMummyEffectTwoOffsetsZ,4,table,low,Mummy_UpdateTemporaryFlagTimer,Z offsets of the two-emitter pattern
 086061DC,gMummyBehaviorHandlers,8,table,low,Mummy_SetBehaviorTable,Mummy behavior callback table
-086061E4,gDogItemDropFrames,20,table,low,Dog_UpdateItemDrop,Frame per alternate flag and sequence index
 08606204,gDogAltBehaviorHandlers,8,table,low,Dog_SetPrimaryBehaviorPreset,Dog alternate behavior callback table
 0860620C,gDogBehaviorHandlers,8,table,low,Dog_SetSecondaryBehaviorPreset,Dog behavior callback table
 08606214,gDogActionHandlers,50,table,low,Dog_SetControlPreset,Dog action callback table
@@ -180,13 +159,9 @@ addr,name,size,kind,confidence,source,notes
 086063E4,gIvyActionHandlers,10,table,low,Ivy_InitControlPresets,Ivy action callback table
 086063F4,gIvyCallbacks294,C,table,low,Ivy_InitControlPresets,Ivy callback table stored at actor offset 0x294
 08606400,gIvyScriptCommands,1C,table,low,IvyInit_InstallRoutes,Ivy actor extra script command handlers (command table data pointer)
-0860641C,gArmorPrimaryColliderOffsets,C,table,low,Armor_PlacePrimaryCollider,"Three signed offsets placing the primary collider (-200, -60, 40)"
-08606428,gArmorOrbitColliderRadii,C,table,medium,Armor_UpdateOrbitingColliders,Three s32 orbit radii indexed by frame mod 3; multiplied by the sine table to place the orbiting colliders
 08606434,gIvyChildStateHandlers,8,table,low,Ivy_DispatchState,Ivy child callbacks indexed by control state
 0860643C,gSwordComponentHandlers,8,table,low,Sword_UpdateComponents,Sword component callbacks indexed by the active flag
 08606444,gAxeActionHandlers,14,table,low,Axe_InitMotionTable,Axe action callback table
-08606458,gAxeReverseFlickerPeriods,8,table,low,ActorPhase_UpdateReverseFlickerTimer,Flicker frame period per index for the reverse flicker
-08606460,gAxeFlickerPeriods,8,table,low,ActorPhase_UpdateFlicker,Flicker frame period per index
 08606468,gAxeBehaviorHandlers,2C,table,low,Axe_InitActionCallbacks,Axe behavior callback table
 08606494,gAxeAltBehaviorHandlers,8,table,low,Axe_InitEventCallbacks,Axe alternate behavior callback table
 0860649C,gWoodenCrateStateHandlers,10,table,low,WoodenCrate_Dispatch,Wooden crate slot callbacks indexed by state
@@ -199,7 +174,6 @@ addr,name,size,kind,confidence,source,notes
 086064FC,gIceBoulderStateHandlers,14,table,low,IceBoulderPool_UpdateActors,Ice boulder callbacks indexed by state
 08606510,gFloorTrapStateHandlers,20,table,low,FloorTrap_TickManager,Floor trap tile callbacks indexed by state
 08606530,gAnimatedTileStateHandlers,14,table,low,AnimatedTile_DispatchOccupied,Animated tile callbacks indexed by state
-08606544,gLinkSessionBaseStats,4,table,medium,LinkSession_GetSlotValues,"Four link-play base stat values (50, 30, 10, 40) returned by LinkSession_GetSlotValues"
 08606548,gLinkSessionBoostedStats,4,table,medium,LinkSession_GetSlotValues,"Four boosted values (90, 60, 60, 60); the one for the selected stat slot replaces its base value"
 0860654C,gSelectionPanelMaxColumns,4,table,low,SelectionPanel_HandleInput,"Maximum column per panel layout (5, 4)"
 08606550,gTilemapPanelTileDataA,1860,table,low,TilemapPanel_Initialize,Panel tile data for keyword c = 0
@@ -246,19 +220,14 @@ addr,name,size,kind,confidence,source,notes
 08610890,gSceneActorCallbacks29C,18,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x29C
 086108A8,gSceneActorCallbacks2A0,8,table,low,SceneActorBehavior_InstallCallbackTables,Default scene actor callback table for offset 0x2A0
 086108B0,gMonsterBaseScriptCommands,18,table,low,MonsterInit_InstallPrimary,Base monster script command handlers shared by every monster
-086108C8,gLinkSessionRankingAwards,14,table,low,LinkSession_UpdateRankingAwards,"Signed award per rank, four per participant count"
-086108DC,gLinkSessionCounterLimits,C,table,low,LinkSession_WrapCounters,"Wrap limit per session counter (2, 3, 4)"
 086108EC,gScreenMoteStateHandlers,C,table,low,ScreenMote_UpdateManager,Screen mote callbacks indexed by phase
 086108F8,gPlayerDirectionalEffectFrames,20,table,low,Player_SetDirectionalEffectFrame,Effect frame per eight-way direction
-08610918,gSceneActorEffectThresholds,4,table,low,SceneActor_SelectEffectDisplayMode,Effect tick threshold per movement modifier kind
-0861091C,gActorParameterModeValues,24,table,low,ActorParameter_GetModeValue,Parameter value per index (normal engine mode)
 08610940,gActorParameterModeValuesAlt,24,table,low,ActorParameter_GetModeValue,Parameter value per index when engine flag 0x1000 is set
 08610964,gPlayerActionModeUpdates,1C,table,low,Player_InitActionMode,Player update callback per action mode
 08610980,gActorVariantValuesKind0,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 0
 086109F4,gActorVariantValuesKind1,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 1
 08610A68,gActorVariantValuesKind2,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 2
 08610ADC,gActorVariantValuesKind3,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 3
-08610B50,gPlayerInputDirections,20,table,low,Player_GetInputDirection,Facing angle per D-pad direction index
 08610B70,gPlayerActionMovementHandlers,9C,table,low,Player_UpdateActionModeMovement,Player movement callbacks indexed by tetherMode (action mode)
 08610C0C,gPlayerInteractionMovementHandlers,9C,table,low,Player_UpdateInteractionMovement,Player movement callbacks indexed by tetherMode (interaction)
 08610CA8,gPlayerInteractionHandlers,70,table,low,Player_UpdateInteractionCallbacks,Player interaction callbacks indexed by mode
@@ -267,7 +236,6 @@ addr,name,size,kind,confidence,source,notes
 08610E2C,gPlayerAttackParticleHandlers,18,table,low,PlayerAttackEffect_UpdateParticles,Attack particle callbacks indexed by element
 08610E44,gGameOverLetterHandlers,20,table,low,GameOver_UpdateLetterAnimation,Game over letter animation callbacks indexed by state
 08610E64,gGameOverCloseHandlers,14,table,low,GameOver_OnUpdate,Game over close callbacks indexed by closeState
-08610E78,gHudConditionalPalette,20,table,low,Hud_LoadConditionalPaletteRows,Sixteen-color palette row loaded conditionally by the HUD
 08611B80,gMapMenuLocationIcons,28,table,low,MapMenu_DrawLocationIcons,"World map location icons: flag, position and size"
 08611BA8,gMapAreaNavigationPages,18,table,low,MapScreen_InitAreaView,Navigation page list per map area
 08611BC0,gMapAreaFloorLocations,18,table,low,MapScreen_InitAreaView,Floor location list per map area
@@ -283,7 +251,6 @@ addr,name,size,kind,confidence,source,notes
 08611CC4,gSabataResetPhaseHandlers,C,table,low,Sabata_ResetAndRunPhaseCallback,Sabata callbacks run after a phase reset
 08611CD0,gSabataStateDispatch,44,table,low,Sabata_InitStateDispatch,Sabata state handler per dispatch index
 08611D14,gSceneEffectPoolCallbacks,8,table,low,SceneEffectPool_Update,Armor scene effect pool callbacks
-08611D1C,gNidhoggrBurstSequences,8,table,low,Nidhoggr_CreateBurstEffects,Animation sequence per burst effect index
 08611D24,gScalarApproachFactors,20,table,low,ScalarApproach_ApplyProfileArray,Blend factor per approach profile step
 08611D44,gHresvelgrHealthyBehaviors,18,table,medium,Hresvelgr_SelectNextBehavior,Six u32 behaviors cycled at or above half health (phase 0) by Hresvelgr_SelectNextBehavior
 08611D5C,gHresvelgrWoundedBehaviors,20,table,medium,Hresvelgr_SelectNextBehavior,Eight u32 behaviors cycled below half health (phase 1) by Hresvelgr_SelectNextBehavior
@@ -297,12 +264,8 @@ addr,name,size,kind,confidence,source,notes
 08611E0C,gHresvelgrTriggerModeHandlers,4,table,low,Hresvelgr_UpdateTriggerMode,Hresvelgr callbacks indexed by actionIndex (trigger)
 08611E10,gHresvelgrBehaviorModeHandlers,C,table,low,Hresvelgr_UpdateBehaviorMode,Hresvelgr callbacks indexed by actionMode
 08611E1C,gHresvelgrReactionHandlers,9C,table,low,Hresvelgr_ApplyRequestedAction,Hresvelgr reaction callbacks indexed by the requested animation
-08611EB8,gHresvelgrEffectVariantValues,40,table,low,EffectVariant_SetProperties,Value per effect variant index
-08611EF8,gHresvelgrEffectVariantKinds,40,table,low,EffectVariant_SetProperties,Property kind per effect variant index (switched on)
-08611F38,gHresvelgrMotionSequences,8,table,low,HresvelgrMotion_Create,Animation sequence per motion entry type
 08611F40,gHresvelgrMotionHandlers,8,table,low,Hresvelgr_UpdateEffects,Motion entry callbacks indexed by mode
 08611F48,gVanargandPrimaryStateHandlers,2C,table,low,Vanargand_DispatchPrimaryState,Vanargand callbacks indexed by actionPhase (primary)
-08611F74,gVanargandPairTransitions,28,table,low,VanargandPair_UpdatePairConditions,Pair transition rows of three bytes
 08611F9C,gVanargandSecondaryStateHandlers,4C,table,low,Vanargand_DispatchSecondaryState,Vanargand callbacks indexed by actionPhase (secondary)
 08611FE8,gVanargandSecondaryPhaseHandlers,1C,table,low,Vanargand_RunSecondaryPhaseCallback,Vanargand secondary phase callbacks indexed by actionPhase
 08612004,gVanargandInterruptibleModeHandlers,4,table,low,Vanargand_RunInterruptibleModeCallback,Vanargand interruptible callbacks indexed by actionIndex
@@ -325,19 +288,15 @@ addr,name,size,kind,confidence,source,notes
 0861265C,gKuroStateEntries,60,table,low,Kuro_EnterRequestedState,Kuro state entry callbacks indexed by nextState
 086126BC,gPlayerParticleCloudHandlers,C,table,low,PlayerParticleCloud_Update,Particle cloud callbacks indexed by particle kind
 086126CC,gPaletteTransitionChainOffsets,A,table,low,PaletteTransition_InitializeChainDisplays,Five XY byte offsets of the monster book chain displays
-086126D6,gPaletteTransitionChainEntries,A,table,low,PaletteTransition_InitializeChainDisplays,Display animation entry per chain display
 086126E0,gBestiaryDisplayConfigs,EA0,table,low,BestiaryDisplay_UpdateEntry,Monster book display configuration per bestiary entry
-08613580,gBestiaryCategoryFirstEntries,38,table,low,Bestiary_GetCategoryFirstEntry,First bestiary entry per category
 086135B8,gBestiaryCategoryEntryCounts,38,table,low,Bestiary_GetCategoryEntryCount,Bestiary entry count per category
 086135F0,gBestiaryGroupEntryCounts,94,table,low,Bestiary_GetGroupEntryCount,Bestiary entry count per group
-08613684,gProjectileTrailResources,24,table,low,SpriteSequence_BeginStageAnimation,Trail sprite resource per projectile parameter
 086136A8,gProjectileUpdateHandlers,30,table,low,TimedEffect_SpawnProjectile,Projectile update callback per projectile type
 086136D8,gPasswordWeightOpenTag,C,table,high,PasswordDisplay_Initialize,"The string ""<WEIGHT>"" written before wide glyphs"
 086136E4,gPasswordWeightCloseTag,C,table,high,PasswordDisplay_Initialize,"The string ""</WEIGHT>"" written after wide glyphs"
 08613CF4,gTutorialOtenkoMotionHandlers,40,table,low,TutorialOtenko_UpdateMotionPhase,Tutorial Otenko motion callbacks indexed by phase
 08613D34,gTutorialOtenkoAnimationHandlers,3C,table,low,TutorialOtenko_DispatchAnimationPhase,Tutorial Otenko animation callbacks indexed by phase
 08613D70,gTutorialOtenkoInteractionHandlers,10,table,low,TutorialOtenko_UpdateInteractionMode,Tutorial Otenko interaction callbacks indexed by mode
-08613D80,gTitleSeasonalSongs,28,table,medium,TitleDisplay_Update,"Title screen songs [season row][light phase group]: s32 pairs; rows 1-4 are Mar-May, Jun-Aug, Sep-Nov, Dec-Feb (row 0 unused); played by TitleDisplay_Update"
 08613DA8,gVanargandHeadMotionHandlers,24,table,low,VanargandHead_UpdateMotionPhase,Vanargand head motion callbacks indexed by statePhase
 08613DCC,gVanargandHeadPhaseHandlers,2C,table,low,VanargandHead_DispatchPhaseCallback,Vanargand head callbacks indexed by statePhase
 08613DF8,gVanargandHeadPrimaryModeHandlers,4,table,low,VanargandHead_DispatchPrimaryModeCallback,Vanargand head primary mode callbacks
@@ -354,21 +313,13 @@ addr,name,size,kind,confidence,source,notes
 08613F54,gRatatoskBehaviorHandlers,C,table,low,Ratatosk_UpdateBehavior,Ratatosk callbacks indexed by actionMode
 08613F60,gRatatoskParticleHandlers,C,table,low,SceneParticles_SpawnAtPosition,Ratatosk particle update callback per particle kind
 08613F6C,gRatatoskAnimatedParticleHandlers,1C,table,low,Ratatosk_SpawnAnimatedParticle,Ratatosk animated particle update callback per behavior
-08613F88,gOrbitEffectProjectileResources,10,table,low,OrbitEffect_FireVolley,Projectile sprite resource per element
-08613F98,gOrbitEffectElementOffsets,10,table,low,OrbitEffect_FireVolley,Per-element value added to 0x26B for the volley projectile
 08613FA8,gHomingProjectileBehaviors,C,table,low,HomingProjectile_Spawn,Homing projectile behavior callback per variant
-08613FB4,gCollectionPageEntryCounts,C,table,low,Collection_GetPageEntryCount,Entry count per collection page
-08613FC0,gForgingBookCategoryEntryCounts,28,table,low,ForgingBook_GetCategoryEntryCount,Entry count per forging book category
-08613FE8,gForgingBookEntriesA,31,table,low,ForgingBook_InitializeFromScript,Forging book entry list (49 bytes) for the first script mode
 08614019,gForgingBookEntriesB,33,table,low,ForgingBook_InitializeFromScript,Forging book entry list (51 bytes) for the second script mode
-08614054,gCollectionBookFrames,28,table,low,CollectionBook_InitSprites,Sprite frame per collection book entry
 0861407C,gCollectionBookEntryIds,28,table,low,CollectionBook_InitSprites,Entry id per collection book slot
 086140A4,gCollectionBookPaletteOffsets,28,table,low,CollectionBook_InitSprites,Palette bank offset (from 0x17D) per collection book slot
-086140CC,gBgBlankTile,20,table,low,Bg_ResetDisplay,One 32-byte 4bpp tile copied to each background's character base on reset
 086140EC,gObjShapeSizes,20,table,low,ObjShape_InitTables,OBJ width (low byte) and height (high byte) per shape and size
 08614114,gTaskListsInit,70,table,low,TaskSystem_InitLists,Initial contents of gTaskLists copied at boot
 08614184,gScriptMainBlockArguments,8,table,low,Script_RunMainBlock,Zeroed utility arguments passed to main and procedure blocks
-0861418C,gScriptBuiltinCommands,30,table,medium,Script_RegisterBuiltinCommands,Six script commands: keyword hash and handler pairs
 08614D4C,gScalarApproachProfileCoefficients,20,table,low,ScalarApproach_ProfileCoefficient,Coefficient per scalar approach profile
 08614D6C,gScriptArchiveTable,60,table,low,ScriptProc_Start,Script archive entries searched by ScriptProc_Start
 08E5FA6C,gWeaponCueRecords,EC0,table,low,Player_SelectActionCue,64-byte weapon combo and equipment effect records
@@ -522,7 +473,6 @@ addr,name,size,kind,confidence,source,notes
 0824F27C,gNidhoggrSeekingAttackColliderBounds,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Attack collider bounds {48,128,48} of the seeking attack effect"
 0824F284,gNidhoggrSeekingColliderOffset,8,table,high,Nidhoggr_CreateSeekingAttackEffect.c,"Collider offset {0,-128,0} shared by both seeking attack colliders"
 0824F28C,gNidhoggrDistanceEffectPhaseFrames,6,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Six frame thresholds for the distance-limited effect phases
-0824F292,gNidhoggrDistanceEffectPhaseDurations,A,table,high,Nidhoggr_UpdateDistanceLimitedEffect.c,Byte durations for the distance-limited effect phases
 0824F29C,gNidhoggrDistanceEffectColliderBounds,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,"Collider bounds {96,96,96} of the distance-limited effect"
 0824F2A4,gNidhoggrDistanceEffectColliderOffset,8,table,high,Nidhoggr_CreateDistanceLimitedEffect.c,Zero collider offset of the distance-limited effect
 0824F2AC,gBossAttackColliderBounds,8,table,high,BossAttack_ActivateCollider.c,"Timed collider bounds {0x2000,0x2000,0x2000} activated by BossAttack_ActivateCollider"
@@ -675,7 +625,6 @@ addr,name,size,kind,confidence,source,notes
 08604B84,gBreakableBarrierStateCallbacks,,table,high,breakable_barrier.c,Callbacks indexed by breakable barrier state
 08604B90,gImpactParticleTiles,A0,table,high,ImpactParticleGroup_SpawnRadial.c,u32 tile offsets indexed by impact particle frame (entry 0x27 is the shadow)
 08604C30,gImpactFragmentFramesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,Frame per impact fragment group type
-08604C42,gImpactFragmentResourcesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,u16 animation resource hash per impact fragment group type
 08604C58,gPaletteLevelsStateCallbacks,4,table,high,palette_level_transitions.c,Callbacks indexed by palette level transition state (entry 0 null)
 08604C64,gFloatingEffectStateCallbacks,,table,high,floating_item_effect.c,Callbacks indexed by floating item effect state
 08604C80,gWeatherPhaseCallbacks,,table,high,Weather_Update.c,Callbacks indexed by weather phase

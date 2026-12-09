@@ -215,24 +215,24 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
 // confidence=low: alternate overlay ramp, pulse and fade modes.
 
 /* The animated sprite keeps three colors from its base palette. */
-#define PLAYER_APPLY_PALETTE_BANK(player, bank)                                             \
-    ({                                                                                      \
-        const u16 *colors = (const u16 *)(gPaletteBankData + (bank) * 32);                  \
-        s32 i;                                                                              \
-        if (!(player)->unk419) {                                                            \
-            for (i = 0; i < 16; i++) {                                                      \
-                if (i == 5 || i == 6 || i == 13)                                            \
-                    (player)->workPalette[i] = (player)->basePalette[i];                    \
-                else                                                                        \
-                    (player)->workPalette[i] = *colors;                                     \
-                colors++;                                                                   \
-            }                                                                               \
-            (player)->animation.palette = (player)->workPalette;                            \
-        } else {                                                                            \
-            for (i = 0; i < 16; i++)                                                        \
-                (player)->workPalette[i] = *colors++;                                       \
-            (player)->visualObject->palette = (player)->workPalette;                        \
-        }                                                                                   \
+#define PLAYER_APPLY_PALETTE_BANK(player, bank)                                                    \
+    ({                                                                                             \
+        const u16 *colors = (const u16 *)(gPaletteBankData + (bank) * 32);                         \
+        s32 i;                                                                                     \
+        if (!(player)->unk419) {                                                                   \
+            for (i = 0; i < 16; i++) {                                                             \
+                if (i == 5 || i == 6 || i == 13)                                                   \
+                    (player)->workPalette[i] = (player)->basePalette[i];                           \
+                else                                                                               \
+                    (player)->workPalette[i] = *colors;                                            \
+                colors++;                                                                          \
+            }                                                                                      \
+            (player)->animation.palette = (player)->workPalette;                                   \
+        } else {                                                                                   \
+            for (i = 0; i < 16; i++)                                                               \
+                (player)->workPalette[i] = *colors++;                                              \
+            (player)->visualObject->palette = (player)->workPalette;                               \
+        }                                                                                          \
     })
 
 void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
@@ -511,7 +511,7 @@ s32 Player_GetEffectTickDelta(struct Player *p)
 
 #define SceneActor_GetEffectElapsedTicks Player_GetEffectTickDelta
 
-extern const u8 gSceneActorEffectThresholds[];
+static const u8 sSceneActorEffectThresholds[] = {3, 4, 6, 0};
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
@@ -522,7 +522,8 @@ s32 SceneActor_SelectEffectDisplayMode(struct Player *p, s32 mode)
     s32 original = mode;
     if (p->movementModifierActive) {
         if (p->kind & 1) {
-            if (Player_GetEffectTickDelta(p) >= gSceneActorEffectThresholds[p->movementModifierKind - 1]) {
+            if (Player_GetEffectTickDelta(p) >=
+                sSceneActorEffectThresholds[p->movementModifierKind - 1]) {
                 SceneActor_StartRandomizedEffect(p);
                 p->savedEffectTick = p->facingChangeEffects;
             }
@@ -1398,8 +1399,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
     p->statModifierContext.actionKind = descriptor.kind;
     p->statModifierContext.statBOverrideEnabled = 0;
     p->statModifierContext.actionDuration = descriptor.duration;
-    p->statModifierContext.actionPhase =
-        Player_GetEquipmentValue(&descriptor);
+    p->statModifierContext.actionPhase = Player_GetEquipmentValue(&descriptor);
     Player_BuildActionModifiers(p, &p->statModifierContext, &descriptor);
     if (p->statModifierContext.actionKind == 0x30)
         p->actionCallback = Player_UpdateAttachedAttackCharge;
@@ -1411,7 +1411,8 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
         ActorSequence_Begin(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
-            p->actionDisplay, gEquipmentDefinitions[p->statModifierContext.actionKind].displaySelection);
+            p->actionDisplay,
+            gEquipmentDefinitions[p->statModifierContext.actionKind].displaySelection);
 }
 
 extern const struct PlayerIndexedAction gSpecialAttackEntries[];
@@ -1877,14 +1878,16 @@ void Player_InitEquipmentHook(void)
 {
 }
 
-extern const u16 gActorParameterModeValues[], gActorParameterModeValuesAlt[];
+static const u16 sActorParameterModeValues[] = {0x5,  0x5, 0xA, 0xA, 0xA, 0xA, 0x0, 0x64, 0xA,
+                                                0x64, 0x0, 0x0, 0x0, 0x0, 0x0, 0xA, 0xA,  0xA};
+extern const u16 gActorParameterModeValuesAlt[];
 
 u32 ActorParameter_GetModeValue(s32 index)
 {
     if (gEngineFlags & 0x1000)
         return gActorParameterModeValuesAlt[index];
     else
-        return gActorParameterModeValues[index];
+        return sActorParameterModeValues[index];
 }
 
 u32 ActorParameter_GetModeValue(s32);

@@ -1,8 +1,10 @@
 #include "ui/books/bestiary.h"
+static const u32 sBestiaryCategoryFirstEntries[] = {0x0,  0x7,  0xE,  0x14, 0x1B, 0x1C, 0x23,
+                                                    0x2A, 0x31, 0x38, 0x3F, 0x42, 0x49, 0x4D};
 
 s32 Bestiary_GetCategoryFirstEntry(u32 category)
 {
-    return gBestiaryCategoryFirstEntries[category];
+    return sBestiaryCategoryFirstEntries[category];
 }
 
 s32 Bestiary_GetCategoryEntryCount(u32 category)

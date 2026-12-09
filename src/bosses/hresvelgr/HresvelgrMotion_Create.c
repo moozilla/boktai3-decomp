@@ -15,7 +15,7 @@ struct MotionCounts {
     u32 count[3];
 };
 extern const struct MotionCounts gHresvelgrMotionCounts;
-extern const u16 gHresvelgrMotionSequences[];
+static const u16 sHresvelgrMotionSequences[] = {1, 0, 2, 0};
 #define RANDOM_TABLE_ADDR 0x0203B400
 struct MotionEntry *Hresvelgr_FindInactiveEffect(void);
 void Sprite_ApplyAnimation(void *, void *);
@@ -30,7 +30,7 @@ static inline s32 randomValue(void)
     return *(const u16 *)(offset + RANDOM_TABLE_ADDR);
 }
 struct MotionEntry *HresvelgrMotion_Create(struct ContactPosition *origin, u32 type, u32 mode,
-                                       u32 lifetime)
+                                           u32 lifetime)
 {
     struct MotionCounts counts = gHresvelgrMotionCounts;
     struct MotionPool *pool = gMotionEntryManager;
@@ -46,8 +46,8 @@ struct MotionEntry *HresvelgrMotion_Create(struct ContactPosition *origin, u32 t
     } else {
         s32 choice = Mod((randomValue() >> 3) & 255, counts.count[entry->type]);
         Sprite_ApplyAnimation(entry, pool->animationA);
-        Anim_SetSequence(entry->animation, pool->sequence, gHresvelgrMotionSequences[entry->type], (u8)choice,
-                         0);
+        Anim_SetSequence(entry->animation, pool->sequence, sHresvelgrMotionSequences[entry->type],
+                         (u8)choice, 0);
     }
     entry->lifetime = lifetime;
     if (!entry->mode) {

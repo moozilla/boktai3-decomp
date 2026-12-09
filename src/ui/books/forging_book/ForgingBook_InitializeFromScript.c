@@ -1,6 +1,11 @@
 #include "global.h"
 #include "ui/books/forging_book.h"
-extern const u8 gForgingBookEntriesA[], gForgingBookEntriesB[];
+static const u8 sForgingBookEntriesA[] = {
+    0x1,  0x5,  0xA,  0xC,  0x13, 0x18, 0x1A, 0x22, 0x28, 0x2F, 0x2,  0x6,  0xD,
+    0x11, 0x14, 0x1B, 0x1F, 0x23, 0x29, 0x7,  0xE,  0x15, 0x1C, 0x24, 0x2A, 0x0,
+    0x3,  0x8,  0xB,  0xF,  0x16, 0x19, 0x1D, 0x20, 0x25, 0x26, 0x2B, 0x2D, 0x4,
+    0x9,  0x10, 0x12, 0x17, 0x1E, 0x21, 0x27, 0x2C, 0x2E, 0x30};
+extern const u8 gForgingBookEntriesB[];
 void ForgingBook_InitBackgrounds(struct ForgingBook *);
 void ForgingBook_InitSprites(struct ForgingBook *);
 s32 ForgingBook_RefreshCategory(struct ForgingBook *);
@@ -23,7 +28,7 @@ s32 ForgingBook_InitializeFromScript(struct ForgingBook *book)
     book->unknownBE6 = 5;
     book->unknownBE7 = 1;
     for (i = 0; i <= 0x30; i++)
-        book->entries[i] = gForgingBookEntriesA[i];
+        book->entries[i] = sForgingBookEntriesA[i];
     for (j = 0, i = 0x31; i <= 0x60; i++, j++)
         book->entries[i] = gForgingBookEntriesB[j];
     ForgingBook_InitBackgrounds(book);

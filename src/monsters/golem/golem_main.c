@@ -367,7 +367,7 @@ u8 Golem_InvokeEnabledBehavior(struct ChaseActor *actor)
     return r;
 }
 
-extern u16 gGolemAnimationCodes[];
+static const u16 sGolemAnimationCodes[] = {0x12C, 0x132, 0x0, 0x168, 0x12C, 0x132, 0x0, 0x168};
 
 u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 {
@@ -378,9 +378,9 @@ u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
     if (sequence->elapsed == 0) {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         if (sequence->index <= 7)
-            return gGolemAnimationCodes[sequence->index];
+            return sGolemAnimationCodes[sequence->index];
         if ((u16)(sequence->index - 8) <= 7)
-            return gGolemAnimationCodes[wrapped->index - 8];
+            return sGolemAnimationCodes[wrapped->index - 8];
     }
     return 0;
 }
@@ -1075,9 +1075,9 @@ void Golem_UpdateChargeRecovery(struct ChaseActor *actor)
             context->charge.speed = 0;
             return;
         }
-        step.x = (context->charge.speed *
-                  gSineTable[(context->charge.motionDirection + 0x40) & 0xFF]) >>
-                 16;
+        step.x =
+            (context->charge.speed * gSineTable[(context->charge.motionDirection + 0x40) & 0xFF]) >>
+            16;
         step.z = (context->charge.speed * gSineTable[context->charge.motionDirection]) >> 16;
         candidate.position = actor->base.body.position;
         candidate.packed.x += step.x;
@@ -1310,8 +1310,7 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
             return;
         }
         actor->base.body.motion.x +=
-            (context->charge.speed *
-             gSineTable[(context->charge.routeDirection + 0x40) & 0xFF]) >>
+            (context->charge.speed * gSineTable[(context->charge.routeDirection + 0x40) & 0xFF]) >>
             16;
         actor->base.body.motion.z +=
             (context->charge.speed * gSineTable[context->charge.routeDirection]) >> 16;
@@ -1499,8 +1498,8 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             SceneActor_FacePositionXZ(&actor->base.body.id,
-                                     ((struct ChaseRouteProbe *)group->route)->destination.x,
-                                     ((struct ChaseRouteProbe *)group->route)->destination.z);
+                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SelectState(actor, 0, 0, 12);
@@ -1509,8 +1508,8 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
             actor->base.field2C2 = 0x20;
         } else {
             SceneActor_FacePositionXZ(&actor->base.body.id,
-                                     ((struct ChaseRouteProbe *)group->route)->destination.x,
-                                     ((struct ChaseRouteProbe *)group->route)->destination.z);
+                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SelectState(actor, 0, 2, 0);

@@ -70,7 +70,7 @@ void Bg_Initialize(u32 mode)
     }
 }
 
-extern const u32 gBgBlankTile[];
+static const u32 sBgBlankTile[] = {0, 0, 0, 0, 0, 0, 0, 0};
 
 void Bg_ClearTilemap(u32);
 
@@ -93,7 +93,7 @@ void Bg_ResetDisplay(void)
         gBgTileUploadSrc[i] = 0;
         gBgTileUploadParamA[i] = 0;
         gBgTileUploadParamB[i] = 0;
-        DmaCopy32(3, gBgBlankTile, BG_CHAR_ADDR(i), 32);
+        DmaCopy32(3, sBgBlankTile, BG_CHAR_ADDR(i), 32);
     }
 }
 
@@ -228,10 +228,10 @@ void Bg_SetAffineTransform(s32 x, s32 y, s32 angle, u16 scaleX, s32 scaleY)
     /* The table uses 12 fractional bits; the affine matrix uses eight. */
     gBgAffineMatrix[0] = FixedMultiply((gSineTable[(gBgAffineAngle + 64) & 255] >> 4),
                                        FixedDivide(256, gBgAffineScaleX));
-    gBgAffineMatrix[1] = FixedMultiply((gSineTable[gBgAffineAngle & 255] >> 4),
-                                       FixedDivide(256, gBgAffineScaleX));
-    gBgAffineMatrix[2] = FixedMultiply((-gSineTable[gBgAffineAngle & 255] >> 4),
-                                       FixedDivide(256, gBgAffineScaleY));
+    gBgAffineMatrix[1] =
+        FixedMultiply((gSineTable[gBgAffineAngle & 255] >> 4), FixedDivide(256, gBgAffineScaleX));
+    gBgAffineMatrix[2] =
+        FixedMultiply((-gSineTable[gBgAffineAngle & 255] >> 4), FixedDivide(256, gBgAffineScaleY));
     gBgAffineMatrix[3] = FixedMultiply((gSineTable[(gBgAffineAngle + 64) & 255] >> 4),
                                        FixedDivide(256, gBgAffineScaleY));
     gBgAffineRefX =

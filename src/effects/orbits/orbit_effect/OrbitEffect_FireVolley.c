@@ -11,8 +11,8 @@ struct OrbitElementSprites {
     u32 id[4];
 };
 extern const struct OrbitElementSprites gOrbitEffectElementSprites;
-extern const u32 gOrbitEffectProjectileResources[4];
-extern const u32 gOrbitEffectElementOffsets[4];
+static const u32 sOrbitEffectProjectileResources[4] = {0xC, 0xD, 0x3, 0x7};
+static const u32 sOrbitEffectElementOffsets[4] = {5, 5, 1, 2};
 void OrbitEffect_UpdateWideRadius(struct OrbitEffect *);
 void OrbitEffect_UpdateNarrowRadius(struct OrbitEffect *);
 void OrbitEffect_AdjustHeading(struct OrbitEffect *);
@@ -82,8 +82,9 @@ s32 OrbitEffect_FireVolley(struct OrbitEffect *effect, s32 slot)
                 spawn = *(struct PackedContactVector *)&effect->sprite.position;
                 spawn.y += 64;
                 velocity.y = 54;
-                SpriteProjectile_Create(&spawn, &velocity, 0xB07C, 0x99CB, gOrbitEffectProjectileResources[element],
-                                        30, 2, 0, gOrbitEffectElementOffsets[element] + 0x26B, 0, 0,
+                SpriteProjectile_Create(&spawn, &velocity, 0xB07C, 0x99CB,
+                                        sOrbitEffectProjectileResources[element], 30, 2, 0,
+                                        sOrbitEffectElementOffsets[element] + 0x26B, 0, 0,
                                         effect->params.collisionX, effect->params.collisionY, 0, 0);
                 if (effect->volley.count == 5)
                     Sound_PlaySong(0x575);
