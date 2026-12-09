@@ -3,21 +3,16 @@
 start,end,what,tool,level
 0824DAFC,0824DB2D,C .rodata,c,exact
 0824DB7A,0824DB8A,C .rodata,c,exact
-0824DBC0,0824DE60,C .rodata,c,exact
-0824DE64,0824DEAC,C .rodata,c,exact
-0824DEC0,0824DFA4,C .rodata,c,exact
+0824DBC0,0824DFA4,C .rodata,c,exact
 0824E0D8,0824E114,C .rodata,c,exact
 0824E20C,0824E23C,C .rodata,c,exact
 0824E274,0824E318,C .rodata,c,exact
-0824E6A4,0824ED68,C .rodata,c,exact
-0824EDD8,0824F124,C .rodata,c,exact
-0824F150,0824F72C,C .rodata,c,exact
-0824F73C,0824F74C,C .rodata,c,exact
+0824E6A4,0824F124,C .rodata,c,exact
+0824F150,0824F74C,C .rodata,c,exact
 0824F754,0824F9A1,C .rodata,c,exact
 0824F9C8,0824FBF8,C .rodata,c,exact
 0824FC1C,0824FC80,C .rodata,c,exact
-0824FCA4,0824FDD0,C .rodata,c,exact
-0824FDF0,082502B4,C .rodata,c,exact
+0824FCA4,082502B4,C .rodata,c,exact
 082502B4,08263E98,voicegroup,m4a,exact
 08263E98,082641EC,keysplit tables,m4a,exact
 082641EC,082643EC,wave sample,m4a,exact
@@ -29,10 +24,7 @@ start,end,what,tool,level
 08602D98,086032A8,C .rodata,c,exact
 086032AC,086032CC,C .rodata,c,exact
 08603300,08604998,actor_registry,datafmt/keyed_callbacks,exact
-0860499C,08604B90,C .rodata,c,exact
-08604C30,0860588C,C .rodata,c,exact
-086058B4,086058E8,C .rodata,c,exact
-086058EC,086064B4,C .rodata,c,exact
+0860499C,086064B4,C .rodata,c,exact
 086064CC,0860654C,C .rodata,c,exact
 08606550,08607DB0,scene screen pages,tables,exact
 08607DB0,08609610,terrain columns,tables,exact
