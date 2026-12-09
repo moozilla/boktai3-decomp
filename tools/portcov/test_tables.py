@@ -362,5 +362,44 @@ class CueVariableTests(unittest.TestCase):
             self.assertEqual((found['other'], found['assign']), ([], []), text)
 
 
+class ScriptOptionCheckTests(unittest.TestCase):
+    """The script-option data checks (rereview10): a bad value, an unreviewed plain-number line or
+    a missing command fails; a reviewed plain-number line does not."""
+
+    def run_check(self, values, failures):
+        with patch.object(dead_code, 'option_values', return_value=(values, failures)):
+            return dead_code._option_failures(b'', 0x2B8C, 'f', lambda v: v is not None and v & 1)
+
+    def test_a_value_with_the_bit_fails(self):
+        self.assertEqual(self.run_check([2, 0, None], []), [])
+        self.assertEqual(len(self.run_check([2, 3], [])), 1)
+
+    def test_only_reviewed_number_lines_are_dropped(self):
+        reviewed = 'procedure 1232 named outside a call in slot 1756: cmd_B745 0xe7ca i: 1232'
+        other = 'procedure 1232 named outside a call in slot 9: cmd_B745 0xe7cb i: 1232'
+        self.assertEqual(self.run_check([2], [reviewed]), [])
+        self.assertEqual(self.run_check([2], [other]), [other])
+        self.assertEqual(len(self.run_check([2], ['slot 4 passes local1 as arg6 of proc_1232'])), 1)
+
+    def test_no_command_fails(self):
+        self.assertEqual(len(self.run_check([], [])), 1)
+
+    def test_an_entry_from_outside_the_reviewed_callers_fails(self):
+        code = ('\tthumb_func_start Maker\nMaker: @ 0x08000000\n\tbl Target\n'
+                '\tthumb_func_start Other\nOther: @ 0x08000010\n\tldr r0, _08000018 @ =Target\n')
+        rom = bytearray(0x40)
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(dead_code, 'registry_rows', return_value=[]):
+            path, table = Path(folder) / 'code.s', Path(folder) / 'functions.csv'
+            path.write_text(code)
+            table.write_text('addr,name,mode\n08000020,Target,thumb\n')
+            failures = dead_code._entry_failures(bytes(rom), 'Target', ('Maker',), path=path, table=table)
+            self.assertEqual(len(failures), 1)
+            self.assertIn('Other', failures[0])
+            struct.pack_into('<I', rom, 0x30, 0x08000021)
+            self.assertEqual(len(dead_code._entry_failures(bytes(rom), 'Target', ('Maker', 'Other'), path=path,
+                                                           table=table)), 1)
+
+
 if __name__ == '__main__':
     unittest.main()

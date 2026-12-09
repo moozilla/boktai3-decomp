@@ -107,12 +107,60 @@ GROUPS = {
         '(Player + 0x457) stores 16: every setter call passes constants (or a function returning '
         'constants or the field), every direct store a constant. docs/BUGS.md D13.',
         {}, 'player_sequence_16'),
+    'camera-relative render list': (
+        ('AnimSprite_RenderCameraRelativeListArm', 'Sprite_RenderCameraRelativeList',
+         'SpriteOam_QueueCameraRelativeSprites'),
+        (),
+        'Terrain_LoadFromScript (`command 30AD`) and Terrain_SetRenderModeFromScript (`command 7539`) '
+        'install this render set (with the asm veneer sub_0821964C, outside the inventory, which runs '
+        'the IWRAM copy of the ARM list at 03000CE8) only for a nonzero `-v`; no script passes `-v` '
+        'to 30AD and every 7539 passes `-v 0`. docs/BUGS.md D14.',
+        {'Terrain_LoadFromScript': 2, 'Terrain_SetRenderModeFromScript': 2}, 'terrain_render_mode'),
+    'puzzle block flash': (
+        ('PuzzleBlock_UpdateObjectFlash',),
+        (),
+        'PuzzleBlock_CreateObject installs it only for flag bit 2, and the flags are the `-f` of '
+        '`command E02A` (PuzzleBlock_CreateFromScript, its only caller), never with bit 2. '
+        'docs/BUGS.md D15.',
+        {'PuzzleBlock_CreateObject': 1}, 'puzzle_block_flags'),
+    'puzzle block type-1 splash': (
+        ('PuzzleBlock_PlayObjectSplashEffect',),
+        # Entry 1 of the five-word per-type table at 086049B4 (PuzzleBlock_Update loads its base).
+        ((0x086049B8, 0x086049BC),),
+        'PuzzleBlock_Update calls entry `type` only in mode 3, and the two writers of mode 3 '
+        '(PuzzleBlock_StopSelectedObject, PuzzleBlock_UpdateObjectIdle) skip type 1, which '
+        'disappears instead; the type is set only at creation. Code-only argument. docs/BUGS.md D16.'),
+    'falling object hit collider': (
+        ('FallingObject_ReceiveHit',),
+        (),
+        'FallingObject_Create (called only by FallingObject_CreateFromScript, `command 2B8C`) '
+        'allocates the collider and sets this callback only for `-f` bit 0, which no 2B8C passes. '
+        'docs/BUGS.md D18.',
+        {'FallingObject_Create': 1}, 'falling_object_flags'),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
 # data the resource rule does not exclude. They are checked and printed, never counted; one becomes
 # a group when a rule that a tool can check shows those words are not read as code pointers.
 CANDIDATES = {
+    # rereview10 (notes/rereview10_2026-12-09.md): no code path or script value reaches these,
+    # but their addresses (without the Thumb bit) occur as byte windows in data the resource
+    # rule does not exclude: LightFixture_UpdateRouteMotion at 08761A47, 08DD6425 and three
+    # windows of decompressed entry 087AC560; FallingObjectManager_ClearGlobal at 08692CA5. The
+    # register counts even and odd windows alike; a rule for which data words are read as code
+    # pointers would promote both.
+    'light fixture motion': (
+        ('LightFixture_UpdateRouteMotion', 'LightFixture_UpdateFollowMotion'),
+        (),
+        'LightFixture_UpdateAll calls them for motion 1 and 2, which only LightFixture_ScriptCreate '
+        '(`command 2E1C`) sets, for `-r` and `-t`; no 2E1C in the script image passes either. '
+        'docs/BUGS.md D17.',
+        {'LightFixture_UpdateAll': 2}, 'light_fixture_motion'),
+    'falling object manager clear': (
+        ('FallingObjectManager_ClearGlobal',),
+        (),
+        'No call, branch or code address load names it; FallingObjectManager_Destroy clears the '
+        'global itself. docs/BUGS.md D19.'),
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
@@ -846,8 +894,104 @@ def _pool_of(code, function, location):
     return any(re.search(rf'ldr r\d+, _{location:08X} @', line) for line in code.get(function, []))
 
 
+# Script lines where option_values() sees a procedure's number used as a plain value, reviewed as
+# not a reference to that procedure: {line: why}. Any other such line stays a failure.
+REVIEWED_NUMBERS = {
+    'proc_1677 27 1060 640 7 0 <end>': 'procedure 1677 uses its second argument as an x coordinate '
+                                        '(`command 0CD4` and the `-p` of `command 8EA3`)',
+    'cmd_B745 0xe7ca i: 1232': '`command E7CA` is Sound_PlayTrackedSongFromScriptAlternate: 1232 is a '
+                               'song id',
+}
+
+
+def _options(rom, key, option):
+    """option_values() with the reviewed plain-number lines removed from the failures."""
+    values, failures = option_values(rom, key, option)
+    failures = [f for f in failures if not (' named outside a call in slot ' in f and
+                                            f.split(': ', 1)[1] in REVIEWED_NUMBERS)]
+    if not values:
+        failures.append(f'no `{key:04X}` found in the script image')
+    return values, failures
+
+
+def _option_failures(rom, key, option, bad):
+    values, failures = _options(rom, key, option)
+    return failures + [f'`{key:04X}` with -{option} {v}' for v in values if bad(v)]
+
+
+def _entry_failures(rom, name, callers=(), key=None, path=Path('gen/code.s'),
+                    table=Path('symbols/functions.csv')):
+    """Failures unless `name` is entered only from `callers` (a branch, a code address load or a
+    literal pool word of theirs) and, if `key` is given, through the script registry row of that
+    key; no other ROM word may hold its address. A `sub_XXXXXXXX` outside the table is found by
+    its name."""
+    address = None
+    with open(table) as stream:
+        for line in stream:
+            fields = line.split(',')
+            if len(fields) > 1 and fields[1] == name:
+                address = int(fields[0], 16)
+    if address is None and (match := re.fullmatch(r'sub_([0-9A-F]{8})', name)):
+        address = int(match[1], 16)
+    if address is None:
+        return [f'{name}: not in {table}']
+    failures, current, pools = [], None, set()
+    for line in path.read_text().splitlines():
+        if match := re.match(r'\s*(?:thumb|arm|non_word_aligned_thumb)_func_start\s+(\w+)', line):
+            current = match[1]
+        elif re.search(rf'(?:\b(?:bl|b\w*)\s+|@ =|\.4byte\s+){name}\b', line):
+            if current not in callers:
+                failures.append(f'{name} referenced in {current}: {line.strip()}')
+            elif pool := re.match(rf'_([0-9A-F]{{8}}): \.4byte {name}\b', line.strip()):
+                pools.add(int(pool[1], 16))
+    rows = {row for row, k, callback in registry_rows(rom) if k == key and callback & ~1 == address}
+    for value in (address, address | 1):
+        for word in _words(rom, value):
+            if word - 4 not in rows and word not in pools:
+                failures.append(f'{name}: pointer word at {word:08X} outside the script registry')
+    if key is not None and not rows:
+        failures.append(f'{name}: no registry row for key {key:04X}')
+    return failures
+
+
+CAMERA_LIST_IWRAM = 0x03000CE8        # AnimSprite_RenderCameraRelativeListArm's copy (08001038)
+CAMERA_LIST_VENEER_POOL = 0x08219668  # sub_0821964C's ARM half: ldr r1, =0x03000CE8
+
+
+def _terrain_render_mode(rom):
+    return (_option_failures(rom, 0x30AD, 'v', lambda v: v not in (None, 0)) +
+            _option_failures(rom, 0x7539, 'v', lambda v: v not in (None, 0)) +
+            _entry_failures(rom, 'Terrain_LoadFromScript', key=0x30AD) +
+            _entry_failures(rom, 'Terrain_SetRenderModeFromScript', key=0x7539) +
+            # The asm veneer (not in the inventory) is loaded only by the two installers, and its
+            # literal pool holds the only word naming the IWRAM copy of the ARM list.
+            _entry_failures(rom, 'sub_0821964C', ('Terrain_LoadFromScript', 'Terrain_SetRenderModeFromScript')) +
+            [f'IWRAM ARM list named at {w:08X}' for v in (CAMERA_LIST_IWRAM, CAMERA_LIST_IWRAM | 1)
+             for w in _words(rom, v) if w != CAMERA_LIST_VENEER_POOL])
+
+
+def _puzzle_block_flags(rom):
+    return (_option_failures(rom, 0xE02A, 'f', lambda v: v is not None and v & 4) +
+            _entry_failures(rom, 'PuzzleBlock_CreateObject', ('PuzzleBlock_CreateFromScript',)) +
+            _entry_failures(rom, 'PuzzleBlock_CreateFromScript', key=0xE02A))
+
+
+def _light_fixture_motion(rom):
+    return (_option_failures(rom, 0x2E1C, 'r', lambda v: v is not None) +
+            _option_failures(rom, 0x2E1C, 't', lambda v: v is not None) +
+            _entry_failures(rom, 'LightFixture_ScriptCreate', key=0x2E1C))
+
+
+def _falling_object_flags(rom):
+    return (_option_failures(rom, 0x2B8C, 'f', lambda v: v is not None and v & 1) +
+            _entry_failures(rom, 'FallingObject_Create', ('FallingObject_CreateFromScript',)) +
+            _entry_failures(rom, 'FallingObject_CreateFromScript', key=0x2B8C))
+
+
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
-          'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16}
+          'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16,
+          'terrain_render_mode': _terrain_render_mode, 'puzzle_block_flags': _puzzle_block_flags,
+          'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):
