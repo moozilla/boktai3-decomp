@@ -31,8 +31,6 @@ addr,name,size,kind,confidence,source,notes
 08604EF4,gSceneActorSecondaryActionUpdates,4,table,low,SceneActorState_UpdateSecondaryActions,Secondary action update callbacks indexed by actionIndex
 08604EF8,gSceneActorPassiveActionUpdates,4,table,low,SceneActorState_UpdatePassiveActions,Passive action update callbacks indexed by actionIndex
 08604EFC,gSceneActorControllerModeUpdates,C,table,low,SceneActorState_UpdateActionController,Action controller callbacks indexed by actionMode
-0860504C,gPooledActorStateHandlers,4,table,low,Actor_DispatchStateHandler,Pooled actor state callbacks indexed by state
-08605050,gPooledActorPendingActionHandlers,8,table,low,Actor_TryStartPendingAction,Action entry callbacks indexed by pendingAction
 086053D4,gSceneActorResourceTable,100,table,low,Actor_FindResourceData,Scene actor resource entries searched by Actor_FindResourceData
 086054D4,gSceneActorResourceTableAlt,100,table,low,Actor_FindResourceEntry,Second scene actor resource entry bank indexed by Actor_FindResourceEntry
 086056EC,gWirelessSessionOperationHandlers,84,table,low,Wireless_UpdateConnectionSession,Wireless connection session callbacks indexed by operation

@@ -386,3 +386,4 @@ start,end,unit
 08604C64,08604C80,src/effects/floating_item_effect.c
 08604F08,08604FA8,src/bosses/count/SceneActors_TryApplyRequestedState.c
 08604FA8,0860504C,src/bosses/nidhoggr/duel.c
+0860504C,08605058,src/scene/actor/actor_pool/pooled_actor_controller.c
