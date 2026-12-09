@@ -1,0 +1,4 @@
+index,callback,name
+0,0802D1CD,Actor_ClearStateChanged
+1,00000000,
+2,0802D219,Actor_OnTrackingAction

@@ -385,3 +385,4 @@ start,end,unit
 08604B48,08604B6C,src/effects/bat_flock.c
 08604C64,08604C80,src/effects/floating_item_effect.c
 08604F08,08604FA8,src/bosses/count/SceneActors_TryApplyRequestedState.c
+08604FA8,0860504C,src/bosses/nidhoggr/duel.c

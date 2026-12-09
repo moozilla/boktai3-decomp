@@ -727,14 +727,33 @@ void NidhoggrDuel_RunStateIfUnpaused(u32 a)
         SceneActors_RunStateCallback(a);
 }
 
-extern void (*const gNidhoggrDuelRequestedStateHandlers[])(void *);
+static void (*sNidhoggrDuelRequestedStateHandlers[])() = {
+    NULL,
+    NidhoggrDuel_UpdateIdle,
+    NidhoggrDuel_UpdateGridAttack,
+    NidhoggrDuel_UpdateElevatedGridAttack,
+    NidhoggrDuel_UpdateTargetedAttack,
+    NidhoggrDuel_UpdateDamageHold,
+    NidhoggrDuel_UpdateDamageRecovery,
+    NidhoggrDuel_UpdateStaggerState,
+    NidhoggrDuel_UpdateDeathState,
+    NidhoggrDuel_UpdateHiddenState,
+    NidhoggrDuel_UpdateIdleState,
+    NidhoggrDuel_UpdateAnimationNineState,
+    NidhoggrDuel_UpdateAnimationElevenState,
+    NidhoggrDuel_UpdateAlternateIdleState,
+    NidhoggrDuel_UpdateRandomAnimationState,
+    NidhoggrDuel_UpdateAnimationThreeState,
+    NidhoggrDuel_UpdateFastAnimationThreeState,
+    NidhoggrDuel_UpdateTimedHideState,
+};
 
 u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 {
     void (*callback)(void *);
     if (p->requested == 0 || p->requested > 18)
         return 0;
-    callback = gNidhoggrDuelRequestedStateHandlers[p->requested];
+    callback = sNidhoggrDuelRequestedStateHandlers[p->requested];
     p->state = p->requested;
     p->callback = callback;
     p->timer = 0;
@@ -1048,11 +1067,17 @@ void NidhoggrDuel_UpdateAnimationSeventeen(struct GridAttackActor *p)
         p->actionTimer++;
 }
 
-extern const u32 gNidhoggrDuelSpecialAnimationHandlers[];
+static void (*sNidhoggrDuelSpecialAnimationHandlers[])() = {
+    NidhoggrDuel_UpdateStateNineAction,     NidhoggrDuel_UpdateIdleAction,
+    NidhoggrDuel_UpdateStateElevenAction,   NidhoggrDuel_UpdateStateTwelveAction,
+    NidhoggrDuel_UpdateStateThirteenAction, NidhoggrDuel_UpdateAnimationFourteen,
+    NidhoggrDuel_UpdateAnimationFifteen,    NidhoggrDuel_UpdateAnimationSixteen,
+    NidhoggrDuel_UpdateAnimationSeventeen,
+};
 
 void NidhoggrDuel_DispatchSpecialAnimation(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelSpecialAnimationHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialAnimationHandlers[p->action]);
 }
 
 int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p)
@@ -1172,51 +1197,71 @@ void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p)
     p->actionTimer++;
 }
 
-extern const u32 gNidhoggrDuelNormalActionHandlers[];
+static void (*sNidhoggrDuelNormalActionHandlers[])() = {
+    NidhoggrDuel_UpdateWaitAction,
+    NidhoggrDuel_UpdateActionTwo,
+    NidhoggrDuel_UpdateDeathAction,
+    NidhoggrDuel_UpdateAttackAction,
+};
 
 void NidhoggrDuel_DispatchNormalAction(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelNormalActionHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionHandlers[p->action]);
 }
 
-extern const u32 gNidhoggrDuelReactionActionHandlers[];
+static void (*sNidhoggrDuelReactionActionHandlers[])() = {
+    NidhoggrDuel_UpdateAnimationFive,
+    NidhoggrDuel_UpdateRecoveryAction,
+    NidhoggrDuel_UpdateDamageAction,
+    NidhoggrDuel_UpdatePassiveAction,
+};
 
 void NidhoggrDuel_DispatchReactionAction(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelReactionActionHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionHandlers[p->action]);
 }
 
-extern const u32 gNidhoggrDuelNormalActionUpdates[];
+static void (*sNidhoggrDuelNormalActionUpdates[])() = {
+    NidhoggrDuel_DispatchNormalAction,
+};
 
 void NidhoggrDuel_UpdateNormalActions(struct GridAttackActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (NidhoggrDuel_TryStartDamageReaction(p) == 0) {
-            Callback_InvokeActor(p, (void *)gNidhoggrDuelNormalActionUpdates[p->actionReset]);
+            Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionUpdates[p->actionReset]);
         }
     }
 }
 
-extern const u32 gNidhoggrDuelReactionActionUpdates[];
+static void (*sNidhoggrDuelReactionActionUpdates[])() = {
+    NidhoggrDuel_DispatchReactionAction,
+};
 
 void NidhoggrDuel_UpdateReactionActions(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelReactionActionUpdates[p->actionReset]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionUpdates[p->actionReset]);
 }
 
-extern const u32 gNidhoggrDuelSpecialActionUpdates[];
+static void (*sNidhoggrDuelSpecialActionUpdates[])() = {
+    NidhoggrDuel_DispatchSpecialAnimation,
+};
 
 void NidhoggrDuel_UpdateSpecialActions(struct GridAttackActor *p)
 {
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelSpecialActionUpdates[p->actionReset]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialActionUpdates[p->actionReset]);
 }
 
-extern u32 gNidhoggrDuelControllerUpdates[];
+static void (*sNidhoggrDuelControllerUpdates[])() = {
+    NidhoggrDuel_UpdateNormalActions,
+    NidhoggrDuel_UpdateReactionActions,
+    NidhoggrDuel_UpdateSpecialActions,
+};
 
 void NidhoggrDuel_UpdateActionController(struct GridAttackActor *p)
 {
     p->controllerReset = 0;
-    Callback_InvokeActor(p, (void *)gNidhoggrDuelControllerUpdates[p->active]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerUpdates[p->active]);
 }
 
 void SceneActors_UpdateTargetMetrics(void *);
