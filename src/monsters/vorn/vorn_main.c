@@ -1780,6 +1780,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
             return 0;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetBehavior(actor, 0x15);
+        // concession-ok(duplicate-branches): the ROM keeps the far-target and in-range arms as two full copies, so the original wrote a separate arm per distance band whose code coincides
     } else if (actor->base.tracking.distance > body->maximumDistance) {
         old = actor->base.body.direction;
         actor->base.body.direction =
