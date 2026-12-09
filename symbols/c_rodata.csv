@@ -368,3 +368,4 @@ start,end,unit
 086107F8,08610808,src/effects/bursts/large_fragment_effect.c
 08610808,08610814,src/effects/particles/linear_motes.c
 08611DF4,08611E04,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c
+08611E04,08611E08,src/bosses/hresvelgr/Hresvelgr_UpdateActiveMode.c
