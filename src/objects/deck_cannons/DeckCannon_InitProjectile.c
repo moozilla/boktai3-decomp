@@ -7,7 +7,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void DeckCannon_OnProjectileCollision(struct ContactCollider *, struct ContactCollider *, void *);
 void DeckCannon_DestroyProjectile(struct DeckCannonShot *);
 void DeckCannon_UpdateProjectile(struct DeckCannonShot *);
-extern struct ContactPosition DeckCannonProjectile_ColliderOffset, DeckCannonProjectile_ColliderBounds;
+extern struct ContactPosition gDeckCannonProjectileColliderOffset, gDeckCannonProjectileColliderBounds;
 
 void DeckCannon_InitProjectile(struct DeckCannonBattery *battery, struct DeckCannonShot *shot,
                                struct ContactPosition *origin, s32 horizontal)
@@ -32,11 +32,11 @@ void DeckCannon_InitProjectile(struct DeckCannonBattery *battery, struct DeckCan
     }
     shot->finished = 0;
     collider = &shot->collider;
-    Collider_Init(collider, 0, 0x2103, 0, 1, &DeckCannonProjectile_ColliderOffset, &DeckCannonProjectile_ColliderOffset);
+    Collider_Init(collider, 0, 0x2103, 0, 1, &gDeckCannonProjectileColliderOffset, &gDeckCannonProjectileColliderOffset);
     Collider_SetAttackProperties(collider, battery->attack, battery->attackFlags, 0x10, 0x40000,
                                  0xA);
-    collider->offset = DeckCannonProjectile_ColliderOffset;
-    collider->bounds = DeckCannonProjectile_ColliderBounds;
+    collider->offset = gDeckCannonProjectileColliderOffset;
+    collider->bounds = gDeckCannonProjectileColliderBounds;
     if (horizontal) {
         u32 direction;
         shot->direction = 0x10;

@@ -2,9 +2,9 @@
 #include "global.h"
 /* Script_ClearActorRegistry: Clears the first registry callback to make the table appear empty */
 
-extern u32 Script_ActorRegistry[];
+extern u32 gScriptActorRegistry[];
 
 void Script_ClearActorRegistry(void)
 {
-    Script_ActorRegistry[1] = 0;
+    gScriptActorRegistry[1] = 0;
 }

@@ -6,10 +6,8 @@ extern struct GameState *gGameState;
 
 /* tentative: 4-state break-apart sequence with particles and camera shake */
 
-extern u32 ActorController_BreakApartAnimations[];
-extern u32 ActorController_BreakApartFollowAnimations[];
-extern struct ContactPosition ActorController_BreakApartColliderOffset;
-extern struct ContactPosition ActorController_BreakApartColliderBounds;
+extern struct ContactPosition gActorControllerBreakApartColliderOffset;
+extern struct ContactPosition gActorControllerBreakApartColliderBounds;
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
 void Sound_PlaySongChecked(u32 a);
@@ -38,7 +36,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
 
     switch (actor->actionPhase) {
         case 0:
-            Armor_SetAnimationFromStart(actor, &ActorController_BreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
+            Armor_SetAnimationFromStart(actor, &gActorControllerBreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
             {
@@ -51,7 +49,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
         case 1:
             if (actor->animationComplete) {
                 Armor_SetAnimationFromStart(actor,
-                                            &ActorController_BreakApartFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
+                                            &gActorControllerBreakApartFollowAnimations[((actor->heading + 0x60) >> 6) & 3]);
                 actor->actionPhase++;
                 actor->actionReady = 0;
                 actor->actionCounter = 0;
@@ -87,8 +85,8 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             Collider_SetAttackPowerAndForce(collider,
                                             (u16)FixToInt((s16)actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
-            collider->bounds = ActorController_BreakApartColliderBounds;
-            collider->offset = ActorController_BreakApartColliderOffset;
+            collider->bounds = gActorControllerBreakApartColliderBounds;
+            collider->offset = gActorControllerBreakApartColliderOffset;
             actor->colliderGroup.colliders[0].direction =
                 Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
                            gGameState->positionZ - actor->navigation.referencePosition.z);

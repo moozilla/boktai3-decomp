@@ -281,7 +281,7 @@ s32 InteractionPrompt_UpdateAll(struct DirectionalManager *manager)
             } else {
                 if (p->disabled != 1)
                     p->drawable.flags &= ~1;
-                sub_08249244(manager, p, i, InteractionPrompt_StateCallbacks[p->state]);
+                sub_08249244(manager, p, i, gInteractionPromptStateCallbacks[p->state]);
                 LevelController_Update(manager, p);
             }
         }

@@ -29,7 +29,7 @@ void DungeonScenery_RunPendingScript(struct SceneScriptObject *object)
 
 extern const s16 gSineTable[];
 
-extern const s32 Scenery_StateSongs[15];
+extern const s32 gSceneryStateSongs[15];
 
 void CpuSet(const void *, void *, u32);
 
@@ -104,7 +104,7 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *object)
             break;
     }
     if (object->lifetime <= 0 && object->fadeTimer == 0) {
-        memcpy(songs, Scenery_StateSongs, sizeof(songs));
+        memcpy(songs, gSceneryStateSongs, sizeof(songs));
         Sound_PlaySong(songs[object->state]);
         object->sprite.flags |= 1;
         if (object->state == 12)
@@ -188,11 +188,11 @@ void DungeonScenery_UpdateBurst(struct SceneScriptObject *object)
         object->counter++;
 }
 
-extern struct SceneScriptCallbacks DungeonScenery_ScriptCallbacks;
+extern struct SceneScriptCallbacks gDungeonSceneryScriptCallbacks;
 
 void DungeonScenery_Update(struct SceneScriptObject *task)
 {
-    struct SceneScriptCallbacks callbacks = DungeonScenery_ScriptCallbacks;
+    struct SceneScriptCallbacks callbacks = gDungeonSceneryScriptCallbacks;
     if (task->finished <= 1)
         Callback_InvokeActor(task, callbacks.entries[task->finished]);
 }

@@ -4,7 +4,7 @@ int Text_ParseDecimal(const u8 *, int);
 int TextState_GetNumberWidth(struct MessagePlaybackState *, int);
 u16 Text_DecodeGlyphEscape(const u8 *);
 const u8 *Text_FindChar(const u8 *, u8);
-extern const u8 TextState_TagVar[];
+extern const u8 gTextStateTagVar[];
 int TextState_MeasureStringLine(struct MessagePlaybackState *state, int index)
 {
     const u8 *text = state->strings[index];
@@ -27,7 +27,7 @@ int TextState_MeasureStringLine(struct MessagePlaybackState *state, int index)
                 if (!*text)
                     return width;
                 end = text;
-                if (!Text_ComparePrefix(text, TextState_TagVar, 3)) {
+                if (!Text_ComparePrefix(text, gTextStateTagVar, 3)) {
                     int hasValue = 0;
                     int length = 0;
                     int number;

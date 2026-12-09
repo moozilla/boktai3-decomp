@@ -27,7 +27,7 @@ struct StorageMenu {
 struct StorageCategoryKeyframes {
     u16 entries[3][2];
 };
-extern const struct StorageCategoryKeyframes Storage_CategoryKeyframes;
+extern const struct StorageCategoryKeyframes gStorageCategoryKeyframes;
 s32 Storage_TickCategorySelection(struct StorageMenu *);
 void Storage_RefreshCategoryWidgets(struct StorageMenu *);
 void Storage_InitSlotMapping(struct StorageMenu *, s32);
@@ -57,7 +57,7 @@ void Storage_UpdateBrowse(struct StorageMenu *p)
             category = p->categories[p->categorySelection];
             Anim_LoadKeyframe(p->categoryAnimation, p->animationData, category + 0xD3, 0);
             category = p->categories[p->categorySelection];
-            keyframes = Storage_CategoryKeyframes;
+            keyframes = gStorageCategoryKeyframes;
             if ((u32)category <= 5)
                 Anim_LoadKeyframe(p->groupAnimation, p->animationData,
                                   keyframes.entries[category >> 1][0], 0);

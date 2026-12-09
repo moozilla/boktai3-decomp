@@ -8,7 +8,7 @@
 struct FrameTable {
     s32 v[4];
 };
-extern const struct FrameTable ForgingBook_FrameTable;
+extern const struct FrameTable gForgingBookFrameTable;
 
 void Sound_PlaySong(u32);
 u32 SceneGrid_IsCellBeforeLimit(s32, s32, s32);
@@ -83,7 +83,7 @@ s32 ForgingBook_Update(struct ForgingBook *book)
         }
         book->fadeTimer++;
     } else {
-        struct FrameTable frames = ForgingBook_FrameTable;
+        struct FrameTable frames = gForgingBookFrameTable;
         s32 done;
 
         ForgingBook_UpdateHighlightPulse(book);

@@ -2,8 +2,8 @@
 #include "link/wireless/wireless_controller.h"
 #include "lib/rfu/rfu_compat.h"
 
-int RfuManager_StartConnect(int, int, int, const u8 *);
-extern const u8 Wireless_ConnectGameIds[];
+int RfuManager_StartConnect(int, int, int, const u16 *);
+extern const u16 gWirelessAcceptedSerialNos[];
 
 int Wireless_StartParentSearch(WirelessController *p)
 {
@@ -12,7 +12,7 @@ int Wireless_StartParentSearch(WirelessController *p)
         p->operationEntered = 0;
         p->availableSlots = 0;
     }
-    status = RfuManager_StartConnect(0, 0, 600, Wireless_ConnectGameIds);
+    status = RfuManager_StartConnect(0, 0, 600, gWirelessAcceptedSerialNos);
     if (status) {
         WirelessController_SetOperation(p, WIRELESS_OP_WAIT_FOR_RESET);
         return -1;

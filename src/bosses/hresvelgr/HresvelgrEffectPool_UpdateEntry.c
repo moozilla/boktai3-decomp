@@ -29,7 +29,7 @@ struct Entry {
     void *trails[4];
 };
 extern const s16 gSineTable[];
-extern const struct Types HresvelgrEffectPool_EntryTypes;
+extern const struct Types gHresvelgrEffectPoolEntryTypes;
 s32 sub_08249350(s32, s32);
 void *Player_GetEffectivePosition(s32);
 s32 Hresvelgr_GetHomingShotTargetAngle(void *, void *);
@@ -108,7 +108,7 @@ void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         sample = table[gRandomIndex];
         index = Mod((sample >> 3) & 15, 4);
-        types = HresvelgrEffectPool_EntryTypes;
+        types = gHresvelgrEffectPoolEntryTypes;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         loaded = table[gRandomIndex];
 

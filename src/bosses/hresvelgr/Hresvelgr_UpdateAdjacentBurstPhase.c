@@ -4,7 +4,7 @@
 struct ReactionIds {
     u32 ids[2];
 };
-extern const struct ReactionIds Hresvelgr_AdjacentBurstSequences;
+extern const struct ReactionIds gHresvelgrAdjacentBurstSequences;
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 void DirectionBurst_Emit(const void *, u32, u32, u32);
@@ -21,7 +21,7 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
 {
     struct ReactionIds sequences;
     struct SceneVec offset;
-    sequences = Hresvelgr_AdjacentBurstSequences;
+    sequences = gHresvelgrAdjacentBurstSequences;
     if (actor->changed) {
         actor->changed = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,

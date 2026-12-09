@@ -54,7 +54,7 @@ s32 StrikeCrystal_Update(struct StrikeCrystal *object)
             if (!object->flash)
                 AnimData_SelectPaletteBank(&object->resource, 486);
         }
-        if (++object->timer >= StrikeCrystal_PhaseDurations[object->phase]) {
+        if (++object->timer >= gStrikeCrystalPhaseDurations[object->phase]) {
             object->timer = 0;
             object->phase++;
             if (object->phase > 3)

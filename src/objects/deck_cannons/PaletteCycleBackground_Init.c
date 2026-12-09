@@ -5,7 +5,7 @@ void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, u32 *);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
 void ResourceHeader_Relocate(void *, void *);
 void AnimSprite_InitLinked(u8 *, void *, u32, u32, u32, u32, u32, void *);
-extern u8 PaletteCycleBackground_SpriteOffset[];
+extern struct ContactPosition gPaletteCycleBackgroundSpriteOffset;
 u32 PaletteCycleBackground_Init(struct ScriptValueRotation *rotation)
 {
     struct Blob {
@@ -22,7 +22,7 @@ u32 PaletteCycleBackground_Init(struct ScriptValueRotation *rotation)
     p = ScriptProc_Start(0xCB05, 0x7C8B);
     resource = *(struct Blob *)p;
     ResourceHeader_Relocate(&resource, p);
-    AnimSprite_InitLinked(rotation->animation, &resource, 1, 0x10, 0, 0, 0x3C, PaletteCycleBackground_SpriteOffset);
+    AnimSprite_InitLinked(rotation->animation, &resource, 1, 0x10, 0, 0, 0x3C, &gPaletteCycleBackgroundSpriteOffset);
     rotation->startIndex = 1;
     rotation->ticks = 0;
     return 0;

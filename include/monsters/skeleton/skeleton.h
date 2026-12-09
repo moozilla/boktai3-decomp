@@ -187,7 +187,7 @@ void Skeleton_BeginKnockedFlight(struct ChaseActor *input);
 void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed);
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
-extern const u8 gSkeletonScriptCommands[];
+extern SceneActorCommandHandler const gSkeletonScriptCommands[];
 s32 Skeleton_Init(void *object);
 extern const s16 gSineTable[];
 void Skeleton_UpdateProbeApproach(struct Skeleton *actor);

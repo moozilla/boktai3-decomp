@@ -699,7 +699,7 @@ def menu_spec(names, restart_after=60):
 for _name in _MENUS:
     SPECS[f'menu-{_name}'] = menu_spec([_name])
 # TextSequence registers TextSequence_ReturnZero as its destroy callback; TextSequence_OnDestroy
-# is phase 4 of its phase table (TextSequence_Callbacks) and no code sets phase 4, so it cannot run.
+# is phase 4 of its phase table (gTextSequenceCallbacks) and no code sets phase 4, so it cannot run.
 # The script prompt has its own recipe (menu-script-prompt).
 SPECS['menu-destroys'] = menu_spec([n for n in _MENUS if n not in ('text-sequence', 'script-prompt')])
 
