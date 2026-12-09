@@ -503,4 +503,3 @@ addr,name,size,kind,confidence,source,notes
 08604C30,gImpactFragmentFramesByType,12,table,high,ImpactFragmentGroup_SpawnRadial.c,Frame per impact fragment group type
 08604C58,gPaletteLevelsStateCallbacks,4,table,high,palette_level_transitions.c,Callbacks indexed by palette level transition state (entry 0 null)
 08604C64,gFloatingEffectStateCallbacks,,table,high,floating_item_effect.c,Callbacks indexed by floating item effect state
-08604C80,gWeatherPhaseCallbacks,,table,high,Weather_Update.c,Callbacks indexed by weather phase
