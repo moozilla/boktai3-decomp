@@ -18,6 +18,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "monsters/ivy/ivy_phase.h"
 #include "debug.h"
+#include "scene/actor/scene_actor_damage_flash.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "monsters/chase_actor.h"
@@ -68,13 +69,16 @@ static inline void clearColliderFlag(u16 *flags)
     *flags = mask;
 }
 
+struct OctopusDrawable {
+    u8 unknown0[7];
+    u8 mode;
+};
+
 void SceneActor_BeginReactionAnimation(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u8 *drawable = actor->base.drawable;
-        u32 zero = 0;
-        drawable[7] = 2;
-        actor->base.colliderA.responseValue = zero;
+        ((struct OctopusDrawable *)actor->base.drawable)->mode = 2;
+        actor->base.colliderA.responseValue = 0;
         ActorStatus_SetBodyBit(actor, 0);
         actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
         clearColliderFlag(&actor->base.placementFlags);
@@ -319,11 +323,6 @@ u32 Octopus_GetAnimationStatus(struct ChaseActor *);
 void Octopus_UpdateActiveState(void);
 
 extern s16 *gLinkSession;
-
-struct OctopusDrawable {
-    u8 unknown0[7];
-    u8 mode : 8;
-};
 
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
@@ -602,7 +601,6 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
     void *victim;
     struct ContactPosition *dest;
     struct SceneActorRegistryRoute *link;
-    u32 eight;
     group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(actor, 0x14);
@@ -617,9 +615,7 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
     target = (void *)actor->base.tracking.target;
     if (frame == 60 || frame == 90) {
         ActorStatus_SetBodyBit(actor, 0);
-        Palette(actor, actor->base.paletteAlternateBank);
-        eight = 8;
-        actor->base.flashTimer = eight;
+        SceneActorDamage_Flash(actor);
         SceneActorChase_SetActorFlags(actor, 0x8000);
         if (target->mode <= 3) {
             u32 request, option;
