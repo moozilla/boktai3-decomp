@@ -34,9 +34,16 @@ void Player_AdvanceTetherPhase(struct Player *);
 
 void Sound_FadeOutChannel10(s32);
 
-extern void (*const gGameOverLetterHandlers[])(struct GameOver *);
+static void (*sGameOverLetterHandlers[])(struct GameOver *) = {
+    GameOver_InitExpansion,      GameOver_UpdateExpansion,    GameOver_UpdateLetterRebound,
+    GameOver_UpdateLetterSettle, GameOver_UpdateLetterExpand, GameOver_UpdateLetterHold,
+    GameOver_UpdateOpening,      GameOver_UpdateExitDelay,
+};
 
-extern void (*const gGameOverCloseHandlers[])(struct GameOver *);
+static void (*sGameOverCloseHandlers[])(struct GameOver *) = {
+    GameOver_TryBeginClose,       GameOver_FinishDelay, GameOver_UpdateCostPrompt,
+    GameOver_UpdateCostSelection, GameOver_UpdateExit,
+};
 
 static inline s32 AddScaledLetterSpacing(s32 spread, struct GameOver *panel)
 {
@@ -170,7 +177,7 @@ void GameOver_StopPresentation(void)
 
 void GameOver_UpdateLetterAnimation(struct GameOver *panel)
 {
-    gGameOverLetterHandlers[panel->animationState](panel);
+    sGameOverLetterHandlers[panel->animationState](panel);
     GameOver_UpdateLetterTransforms(panel);
 }
 
@@ -356,7 +363,7 @@ void GameOver_UpdateExit(struct GameOver *panel)
 
 s32 GameOver_OnUpdate(struct GameOver *panel)
 {
-    gGameOverCloseHandlers[panel->closeState](panel);
+    sGameOverCloseHandlers[panel->closeState](panel);
     return 0;
 }
 

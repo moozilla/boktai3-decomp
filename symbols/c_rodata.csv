@@ -280,3 +280,4 @@ start,end,unit
 08610CA8,08610D18,src/player/control/Player_UpdateInteractionCallbacks.c
 08610D18,08610D88,src/player/control/Player_UpdateAlternateInteractionCallbacks.c
 08610D88,08610E24,src/player/control/Player_UpdateLinkModeMovement.c
+08610E44,08610E78,src/ui/game_over/game_over.c
