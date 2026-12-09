@@ -295,3 +295,4 @@ start,end,unit
 08611DDC,08611DF4,src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c
 08611E0C,08611E10,src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c
 08611E10,08611E1C,src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c
+08611F48,08611F74,src/bosses/vanargand/Vanargand_DispatchPrimaryState.c
