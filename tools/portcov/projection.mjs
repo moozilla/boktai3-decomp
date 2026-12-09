@@ -91,7 +91,10 @@ export function project(memory, sample) {
     for (const p of scene.reverse()) {
       if (!memory.getUint8(p)) continue;
       const resource = u32(p + 0x2bc);
-      const type = resource >= 0x08000000 && resource <= 0x087ffffd
+      // A resource table the port compiles from C (scene_actor_lifecycle.c) lives in the
+      // module's own data below GBA RAM, not at its ROM address; its bytes are the same.
+      const portData = resource > 0x4000 && resource < 0x02000000 && resource + 3 <= memory.byteLength;
+      const type = (resource >= 0x08000000 && resource <= 0x087ffffd) || portData
         ? u16(resource) * 256 + memory.getUint8(resource + 2) : u32(p + 0x2e0) & 0xfffffffe;
       actor(type, u32(p + 0x5c), p + 0x68, 0, 0, 1);
       sample[20]++;
