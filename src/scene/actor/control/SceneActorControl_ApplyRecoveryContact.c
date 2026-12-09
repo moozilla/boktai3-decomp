@@ -103,7 +103,6 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
             }
             a->base.reactionSoundVariant = recovery->cost;
             if (a->base.reactionSoundVariant && SceneActorDamage_ShouldShow(a)) {
-                u32 zero;
                 u32 buffer[2];
                 s32 hp = a->base.health;
                 u32 max = (u16)a->base.defaultHealth;
