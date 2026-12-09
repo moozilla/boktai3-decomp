@@ -59,7 +59,6 @@ extern struct GroupGlobals {
     u8 pad[36], bank;
 } *gSceneEventDispatchState;
 
-extern void (*gBatFlockPieceStateCallbacks[])(struct GroupObjects *, struct GroupPiece *, int);
 
 void Palette_InterpolateBanks(void *, void *, void *, int, int);
 void Shadow_Destroy(void *);

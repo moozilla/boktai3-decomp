@@ -382,3 +382,4 @@ start,end,unit
 0824F6D8,0824F6E8,src/objects/deck_cannons/DeckCannon_InitCannon.c
 0824FFA8,0824FFDC,src/engine/video/interrupts_video.c
 086049CE,086049F4,src/objects/light_fixtures.c
+08604B48,08604B6C,src/effects/bat_flock.c
