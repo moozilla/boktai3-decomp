@@ -994,9 +994,10 @@
    "verdict": "pass"
   },
   "pilot-continuous": {
-   "blob": "89bec742c18a466815d1fffc95a038dd3972705f",
-   "content": "c7a920a3ecaa0bbd25ace448fc5d422928ce381b4e3f7bd43e9f8454efb34e56",
+   "blob": "cc72f49c9ac90db633d1bfbfb1bedf03b5bf6799",
+   "content": "00158cde228f503a1bcbc95f5557e4699aeb1c026c554c9fff6ebf568605fc60",
    "notShown": [
+    "ActorMarker_InitOffsetPosition",
     "AnimatedTilePool_FindByName",
     "AnimatedTilePool_UpdateDelay",
     "AnimatedTile_InitManager",
@@ -1006,6 +1007,7 @@
     "AnimatedTile_TickFadeOut",
     "AnimatedTile_UpdateIdleState",
     "AxeArmor_RecordDefeat",
+    "Bee_DisableMovement",
     "Bestiary_UnlockEntryFromScript",
     "FallingObject_Destroy",
     "GroundEffect_DisableProjection",
@@ -1017,10 +1019,12 @@
     "Inventory_RemoveAllItemsOfKindFromScript",
     "Inventory_RemoveConsumable",
     "Ivy_Destroy",
+    "OrbitBackground_Disable",
     "PileDriverRig_RemoveSprites",
     "Popbud_OnTaskDestroy",
     "ProjectileEffect_DestroyManager",
     "RepeatedEffect_HandleContact",
+    "SceneActorControl_UpdateTargetApproachPhase",
     "SceneActorPlacement_PlayVariantEventSound",
     "SceneActorState_UpdateAction22",
     "SceneArc_DestroyManager",
@@ -1032,7 +1036,7 @@
     "Spider_HandleUnusedAction",
     "SpriteDrop_OnDeactivate"
    ],
-   "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
    "verdict": "pass"
   },
   "pilot-dark-castle-destruction-demo": {
@@ -1063,7 +1067,11 @@
   "pilot-full-bag-chest-refused": {
    "blob": "166811b1542b498bfa378abaa984b91cc3d5e384",
    "content": "9da68663d4aced05947ba6f4209211e0131625dd143fc3031377c7cb2788f3a5",
-   "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
+   "notShown": [
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway"
+   ],
+   "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured. Ledger 10 2026-12-09 (wk-ledger10): verdict unchanged; this recipe is now the only credited one for FloatingEffect_Bob and FloatingEffect_ShrinkAway, and a stub of either changes no sample: withheld.",
    "verdict": "pass"
   },
   "pilot-hresvelgr-boundary-pass": {
