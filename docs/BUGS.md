@@ -78,6 +78,12 @@ a real console.
 | D11 | `CollectionBook_RefreshPage` | 08213508 | dead call (page-changed flag always 0) | no | none |
 | D12 | `PassageBarrier_InitializeFromScript` | 080506CC | unused cell gate kinds (5 functions; candidate, not counted) | no (inferred) | none |
 | D13 | `Player_UpdateChargedBurst` | 08144408 | unused player sequence 16 (13 functions: the charged burst) | no | none |
+| D14 | `Sprite_RenderCameraRelativeList` | 08214D20 | unused render set (`-v` never nonzero; 4 functions) | no | none |
+| D15 | `PuzzleBlock_UpdateObjectFlash` | 0800542C | unused puzzle block flag bit 2 | no | none |
+| D16 | `PuzzleBlock_PlayObjectSplashEffect` | 08004A34 | dead table entry (type 1 never reaches mode 3) | no | none |
+| D17 | `LightFixture_UpdateRouteMotion` | 08008F00 | unused light fixture motions (`-r`, `-t`; 2 functions; candidate, not counted) | no | none |
+| D18 | `FallingObject_ReceiveHit` | 0800CBAC | unused falling object collider (`-f` bit 0) | no | none |
+| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (no reference; candidate, not counted) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -695,6 +701,55 @@ address is handed on; the tables must be indexed only by that byte. Three word s
 0x454 are to other structures (`MessageMenu`, `Bee`, `PlayStatsScreen`, by the matched C's types).
 Limits: an address computed in another function and passed in without the field's own offset, or
 copied through a loop, is not tracked. Source: `notes/unreachable_2026-12-07.md` (wk-dead3).
+
+### D14. `Sprite_RenderCameraRelativeList` (08214D20): the camera-relative render set is never installed
+
+`Terrain_LoadFromScript` (`command 30AD`) and `Terrain_SetRenderModeFromScript` (`command 7539`)
+install `SpriteOam_QueueCameraRelativeSprites`, `Sprite_RenderCameraRelativeList` and the veneer
+`sub_0821964C` (which runs the IWRAM copy of `AnimSprite_RenderCameraRelativeListArm`, 03000CE8)
+only for a nonzero `-v`. The six 30AD calls in the script image pass no `-v`, the six 7539 calls
+pass `-v 0`; both functions are entered only through their registry rows. The default projected
+set is the only one the game uses. **Verified** by `dead_code.py` group "camera-relative render
+list" (data check `terrain_render_mode`). Source: `notes/play10_2026-12-09.md`,
+`notes/rereview10_2026-12-09.md`.
+
+### D15. `PuzzleBlock_UpdateObjectFlash` (0800542C): puzzle block flag bit 2 is never set
+
+`PuzzleBlock_CreateObject` starts a block in the flash update instead of the idle one when its
+flags have bit 2. Its only caller is `PuzzleBlock_CreateFromScript` (`command E02A`), whose flags
+are `-f` (plus bit 4 for `-M`); the script image passes 0, 1 and 32. **Verified** by group "puzzle
+block flash" (data check `puzzle_block_flags`; `proc_1677 27 1060 ...` passes 1060 as a
+coordinate, not procedure 1060, and is listed in `REVIEWED_NUMBERS`).
+
+### D16. `PuzzleBlock_PlayObjectSplashEffect` (08004A34): entry 1 of the per-type effect table never runs
+
+`PuzzleBlock_Update` calls `sPuzzleBlockTypeCallbacks[type]` only in mode 3. Mode 3 is written by
+`PuzzleBlock_StopSelectedObject`, which skips type 1, and by `PuzzleBlock_UpdateObjectIdle` only
+in its type-not-1 branch (type 1 disappears through `PuzzleBlock_UpdateObjectDisappearance`); the
+type is set only at creation. **Verified** (code-only argument, by reading the matched C) by group
+"puzzle block type-1 splash", which allows no other reference to the function or the entry.
+
+### D17. `LightFixture_UpdateRouteMotion` (08008F00) and `LightFixture_UpdateFollowMotion`: fixtures never move
+
+`LightFixture_UpdateAll` runs them for motion 1 and 2, which only `LightFixture_ScriptCreate`
+(`command 2E1C`) sets, for `-r` and `-t`. Neither 2E1C in the script image (procedures 1173 and
+1174) passes either. **Candidate** (`dead_code.CANDIDATES` "light fixture motion", data check
+`light_fixture_motion` passes; not counted): the address 08008F00 occurs as byte windows in data
+(08761A47, 08DD6425, three in decompressed entry 087AC560) that the resource rule keeps.
+
+### D18. `FallingObject_ReceiveHit` (0800CBAC): no falling object has a hit collider
+
+`FallingObject_Create` allocates the collider and its callback only for flags bit 0. Its only
+caller is `FallingObject_CreateFromScript` (`command 2B8C`); the script image passes `-f` 2 or 0.
+(The callback would also subtract damage only for a hit with flag 8, doubled; it never runs.)
+**Verified** by group "falling object hit collider" (data check `falling_object_flags`;
+`cmd E7CA i: 1232` is a song id, listed in `REVIEWED_NUMBERS`).
+
+### D19. `FallingObjectManager_ClearGlobal` (0800CBA0): nothing calls it
+
+No call, branch or code address load names it; `FallingObjectManager_Destroy` clears the global
+itself. **Candidate** ("falling object manager clear", not counted): its address 0800CBA0 occurs as
+an unaligned byte window in data at 08692CA5 that the resource rule keeps.
 
 ## Logic bugs
 
