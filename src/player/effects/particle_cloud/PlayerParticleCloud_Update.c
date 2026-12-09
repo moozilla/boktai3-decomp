@@ -6,8 +6,19 @@
 #include "system/game_state/game_state.h"
 // Task update set by PlayerParticleCloud_Create: places the cloud anchor by mode relative to the player; animates and dispatches each of 40 particles; k
 
+void PlayerParticleCloud_ShutdownModule(void);
+struct TurnParticle;
+void Particle_UpdateWeavingHoming(u8 *, struct TurnParticle *);
+struct HomingEmitter;
+struct HomingParticle;
+void Particle_UpdateHoming(struct HomingEmitter *, struct HomingParticle *);
+static void (*sPlayerParticleCloudHandlers[])() = {
+    PlayerParticleCloud_ShutdownModule,
+    Particle_UpdateWeavingHoming,
+    Particle_UpdateHoming,
+};
+
 static u16 sPlayerParticleCloudFrameDurations[] = {2, 3};
-extern void (*const gPlayerParticleCloudHandlers[])(struct CloudTask *, struct CloudParticle *);
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
 u32 PlayerParticleCloud_Update(struct CloudTask *task)
@@ -66,7 +77,7 @@ u32 PlayerParticleCloud_Update(struct CloudTask *task)
                 SpriteDrawable_SelectTileFrame(&particle->sprite, task->sheet,
                                                task->frameBase + particle->frame);
             }
-            gPlayerParticleCloudHandlers[particle->kind](task, particle);
+            sPlayerParticleCloudHandlers[particle->kind](task, particle);
         }
     }
     if (task->stop)
