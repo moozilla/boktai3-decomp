@@ -9,7 +9,26 @@ life accounting stored with each segment, any damage traced or declared.
 
 ## Hand-off (current)
 
-* **Head:** 383,177 frames from New Game, story 77, scene 3634, life 180 of 190.
+* **Head:** 386,239 frames from New Game, story 78, scene 3651, life 170 of 190.
+* **Full replay from power-on** through 383,177 (story 77): every poll matched, 366 s,
+  chained ROM state the same (chain.json fullChecks).
+* **Story 78 kept** (`doors-cd23-cd23-cd23-78`, `DOORS=CD23,CD23,CD23 GOAL=78 doors.mjs`):
+  383,177 -> 386,239, 3634 -> 3478 -> 3641 -> 3645 (entrance 7) -> 3651 (beehive cutscene 193).
+  10 damage, all in 3478: traced (chain.json `damageTrace`) as five 2-point drops 40 frames
+  apart with no collider touching Django, five Luns hovering 70-80 units off: the status
+  effect `Lun_HandlePlayerContact` queues (`Player_QueueStatusEffect`). Why named doors: a
+  `GOAL=78 beat.mjs` run (not kept) took 3478's fewest-hops CD24 to 3645, whose entrance 9 has
+  no path to CD23; the way back across 3478's moving floors killed Django (life 0 at about
+  385,950).
+* **Story 79 not kept yet.** Route: 3651 CD23 -> 3483 (crest blocks onto trap boxes 1123 and
+  1124, then CD42 is a lift in the door cell) -> 3489 CD22 -> 3498 (spiders and a golem) CD23
+  -> 3504 CD24 -> 3665 (entrance 7) CD23 -> 3670 CD24 -> 3522 (entrance 27, cutscene 197 sets
+  79). Fixed on the way: the trap-box fill is now retried after a stopped walk (world.js;
+  the chunked walk had spent 3483's one try mid-push), and `VIA=scene:box` names an exit
+  (3489's fewest-hops CD23 lands in 3665 at entrance 9, which has no path to CD23). Runs:
+  `VIA=3489:CD22` ping-ponged 3489/3498; adding `3498:CD23,3504:CD24`, 3498's CD23 walk ran
+  out of frames after the room was cleared (0 damage). A probe that cleared 3498 first
+  (clearRoom, 1,240 frames, 0 damage) then walked CD23 in 288 frames.
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|
