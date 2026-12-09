@@ -31,7 +31,6 @@ addr,name,size,kind,confidence,source,notes
 08604EF4,gSceneActorSecondaryActionUpdates,4,table,low,SceneActorState_UpdateSecondaryActions,Secondary action update callbacks indexed by actionIndex
 08604EF8,gSceneActorPassiveActionUpdates,4,table,low,SceneActorState_UpdatePassiveActions,Passive action update callbacks indexed by actionIndex
 08604EFC,gSceneActorControllerModeUpdates,C,table,low,SceneActorState_UpdateActionController,Action controller callbacks indexed by actionMode
-08604F08,gSceneActorEnterActionHandlers,A0,table,low,SceneActors_TryApplyRequestedState,Action entry callbacks indexed by the requested action animation
 08604FA8,gNidhoggrDuelRequestedStateHandlers,48,table,low,NidhoggrDuel_ApplyRequestedState,State entry callbacks indexed by the requested state
 08604FF0,gNidhoggrDuelSpecialAnimationHandlers,24,table,low,NidhoggrDuel_DispatchSpecialAnimation,Special animation callbacks indexed by action
 08605014,gNidhoggrDuelNormalActionHandlers,10,table,low,NidhoggrDuel_DispatchNormalAction,Normal action callbacks indexed by action
