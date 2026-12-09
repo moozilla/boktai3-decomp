@@ -1,0 +1,11 @@
+index,callback,name
+0,080654AD,ActorAttachment_TickDescendingSprite
+1,080659C5,ActorAttachment_TickValueFrame
+2,08065261,ActorAttachment_TickRisingPart
+3,08064DF9,ActorAttachment_TickDetachedParts
+4,08065A71,ActorAttachment_TickLandingBounce
+5,08065A71,ActorAttachment_TickLandingBounce
+6,080656D5,ActorAttachment_TickAscendingSprite
+7,08064D3D,ActorAttachment_NoOp
+8,08065B4D,ActorAttachment_UpdateFollowingOffset
+9,00000000,
