@@ -226,3 +226,4 @@ start,end,unit
 086056D8,086056EC,src/ui/dialogue/dialogue_transition.c
 08605770,08605780,src/link/wireless/status_menu.c
 08605780,086057A0,src/link/wireless/packet_exchange/WirelessPeerMenu_Update.c
+086057A0,086057DC,src/link/wireless/trade_menu/WirelessTradeMenu_Update.c
