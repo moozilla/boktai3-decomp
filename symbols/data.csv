@@ -211,7 +211,6 @@ addr,name,size,kind,confidence,source,notes
 086109F4,gActorVariantValuesKind1,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 1
 08610A68,gActorVariantValuesKind2,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 2
 08610ADC,gActorVariantValuesKind3,74,table,low,ActorVariant_GetTableValue,58 values per index for variant kind 3
-08610B70,gPlayerActionMovementHandlers,9C,table,low,Player_UpdateActionModeMovement,Player movement callbacks indexed by tetherMode (action mode)
 08610C0C,gPlayerInteractionMovementHandlers,9C,table,low,Player_UpdateInteractionMovement,Player movement callbacks indexed by tetherMode (interaction)
 08610CA8,gPlayerInteractionHandlers,70,table,low,Player_UpdateInteractionCallbacks,Player interaction callbacks indexed by mode
 08610D18,gPlayerAltInteractionHandlers,70,table,low,Player_UpdateAlternateInteractionCallbacks,Alternate player interaction callbacks indexed by mode
