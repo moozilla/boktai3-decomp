@@ -94,10 +94,9 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
 
         case 1:
             if (Vanargand_ReadEntryFlag(&p->actionEntered, &enter)) {
-                u32 zero = 0;
-                *enter = 0;
+                p->actionEntered = 0;
                 MotionTrack_Initialize(&p->motion, &p->offset, &p->targetPosition, 0, 1);
-                p->shake = zero;
+                p->shake = 0;
             }
             if ((++p->actionCounters[1]) > 0) {
                 Sound_PlaySong(0x588);
@@ -817,7 +816,6 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
 {
     u8 *enter;
     u32 entering;
-    u32 zero;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
         p->entered = 0;
@@ -828,9 +826,8 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
             entering = p->actionEntered;
             enter = &p->actionEntered;
             if (entering) {
-                zero = 0;
-                *enter = 0;
-                Anim_SetSequence(&p->graphics.sequence, boss->effectResource, 8, (u8)p->mode, zero);
+                p->actionEntered = 0;
+                Anim_SetSequence(&p->graphics.sequence, boss->effectResource, 8, (u8)p->mode, 0);
             }
             if (PlayerCue_StepSequenceEnded(&p->sprite, &p->graphics.sequence)) {
                 Vanargand_SetState(p, 1);
@@ -1102,9 +1099,8 @@ void Vanargand_UpdatePartVerticalOscillation(u8 *unused, struct PairedSceneHalf 
             enter = &p->actionEntered;
             motion = &p->motion;
             if (entered) {
-                u32 zero = 0;
-                *enter = 0;
-                Vanargand_SetVector(&lowerTarget, 0, -256, zero);
+                p->actionEntered = 0;
+                Vanargand_SetVector(&lowerTarget, 0, -256, 0);
                 Vanargand_AddOffset(&lowerTarget, &p->offset, &lowerTarget);
                 MotionTrack_Initialize(motion, &p->offset, &lowerTarget, 0, 4);
             }
