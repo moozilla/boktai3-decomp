@@ -577,7 +577,7 @@ void Player_InitTimedEffect(struct Player *player)
 
 void Player_SetDirectionalEffectFrame(struct PlayerEffectSprite *sprite, void *graphics, u32 frame)
 {
-    const struct DirectionalEffectFrame *t = &gUnk_086108F8[frame & 7];
+    const struct DirectionalEffectFrame *t = &gPlayerDirectionalEffectFrames[frame & 7];
     SpriteDrawable_SelectTileFrame(sprite, graphics, t->frame);
     if (t->flipX == 1)
         sprite->flags |= 4;

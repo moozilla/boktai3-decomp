@@ -190,7 +190,7 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     return entry;
 }
 
-extern void *gUnk_08610758[];
+extern void *gSceneStatusIndicatorHandlers[];
 
 s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manager)
 {
@@ -201,7 +201,7 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manag
         return 0;
     for (i = 0; i < 12; i++) {
         if (SceneStatusIndicator_TestMask(&manager->allocated, i))
-            sub_08249240(manager, &entries[i], gUnk_08610758[entries[i].active]);
+            sub_08249240(manager, &entries[i], gSceneStatusIndicatorHandlers[entries[i].active]);
     }
     return 0;
 }
@@ -398,15 +398,13 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     return 0;
 }
 
-#define gEffectPoolUpdateCallbacks gUnk_08610764
-
-extern void *gUnk_08610764[];
+extern void *gEffectPoolUpdateCallbacks[];
 
 s32 sub_08249240(void *, void *, void *);
 
 s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
 {
-    void **callbacks = gUnk_08610764;
+    void **callbacks = gEffectPoolUpdateCallbacks;
     struct BurstSpark *effect = pool->entries;
     u8 *state = &effect->state;
     s32 i;

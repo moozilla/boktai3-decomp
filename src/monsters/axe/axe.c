@@ -3459,7 +3459,7 @@ void *Heap_Alloc(s32 size); /* first-fit allocation from gHeapHead; NULL on fail
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-extern const u8 gUnk_086108B0[];
+extern const u8 gMonsterBaseScriptCommands[];
 
 s32 Anim_Step(void *, void *);
 
@@ -3481,7 +3481,7 @@ static inline void AxeInit_InstallPrimary(struct ChaseActor *arg0, void *cb0, s3
     arg0->base.onHidden = hidden;
     arg0->base.defaultReaction = defaultReaction;
     MonsterInit_WriteResultCallback(&arg0->base.contactQuery.result, cb270);
-    MonsterInit_WriteDataPointer(&arg0->base.commandTable.opaque, gUnk_086108B0);
+    MonsterInit_WriteDataPointer(&arg0->base.commandTable.opaque, gMonsterBaseScriptCommands);
     arg0->base.routeReset = 0;
     arg0->base.targetQuery = targetQuery;
     arg0->base.sinkCallback = SceneActorReaction_SinkAndRemove;

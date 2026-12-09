@@ -511,9 +511,7 @@ s32 Player_GetEffectTickDelta(struct Player *p)
 
 #define SceneActor_GetEffectElapsedTicks Player_GetEffectTickDelta
 
-#define gSceneActorEffectThresholds gUnk_08610918
-
-extern const u8 gUnk_08610918[];
+extern const u8 gSceneActorEffectThresholds[];
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
@@ -524,7 +522,7 @@ s32 SceneActor_SelectEffectDisplayMode(struct Player *p, s32 mode)
     s32 original = mode;
     if (p->movementModifierActive) {
         if (p->kind & 1) {
-            if (Player_GetEffectTickDelta(p) >= gUnk_08610918[p->movementModifierKind - 1]) {
+            if (Player_GetEffectTickDelta(p) >= gSceneActorEffectThresholds[p->movementModifierKind - 1]) {
                 SceneActor_StartRandomizedEffect(p);
                 p->savedEffectTick = p->facingChangeEffects;
             }
@@ -1912,14 +1910,14 @@ void Player_InitEquipmentHook(void)
 {
 }
 
-extern const u16 gUnk_0861091C[], gUnk_08610940[];
+extern const u16 gActorParameterModeValues[], gActorParameterModeValuesAlt[];
 
 u32 ActorParameter_GetModeValue(s32 index)
 {
     if (gEngineFlags & 0x1000)
-        return gUnk_08610940[index];
+        return gActorParameterModeValuesAlt[index];
     else
-        return gUnk_0861091C[index];
+        return gActorParameterModeValues[index];
 }
 
 u32 ActorParameter_GetModeValue(s32);

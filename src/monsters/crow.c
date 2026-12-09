@@ -1349,7 +1349,7 @@ u8 SceneActorRegistry_LinkActor(void *);
 
 extern SceneActorCommandHandler const gCrowScriptCommands[];
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
 static inline void Crow_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 {

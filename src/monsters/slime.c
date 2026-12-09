@@ -1514,7 +1514,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
 static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 {
@@ -1609,7 +1609,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;

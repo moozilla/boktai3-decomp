@@ -99,7 +99,7 @@ void SceneScheduledEffect_OnColliderContact(void)
 {
 }
 
-extern const struct ContactPosition gStateSpriteColliderSizeA, gUnk_08610718, gUnk_08610720;
+extern const struct ContactPosition gStateSpriteColliderSizeA, gStateSpriteColliderSizeB, gStateSpriteColliderSizeC;
 
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 
@@ -120,10 +120,10 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
                 size = gStateSpriteColliderSizeA;
                 break;
             case 1:
-                size = gUnk_08610718;
+                size = gStateSpriteColliderSizeB;
                 break;
             case 2:
-                size = gUnk_08610720;
+                size = gStateSpriteColliderSizeC;
                 break;
         }
         offset.x = 0;
@@ -138,14 +138,14 @@ void StateSprite_InitCollider(struct SceneScheduledEffect *sprite, s32 side, s32
                 size.z = gStateSpriteColliderSizeA.x;
                 break;
             case 1:
-                size.x = gUnk_08610718.z;
-                size.y = gUnk_08610718.y;
-                size.z = gUnk_08610718.x;
+                size.x = gStateSpriteColliderSizeB.z;
+                size.y = gStateSpriteColliderSizeB.y;
+                size.z = gStateSpriteColliderSizeB.x;
                 break;
             case 2:
-                size.x = gUnk_08610720.z;
-                size.y = gUnk_08610720.y;
-                size.z = gUnk_08610720.x;
+                size.x = gStateSpriteColliderSizeC.z;
+                size.y = gStateSpriteColliderSizeC.y;
+                size.z = gStateSpriteColliderSizeC.x;
                 break;
         }
         offset.x = size.x;
@@ -218,10 +218,10 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
                     body->position.z += 0x20 + gStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.z += 0x64 + gUnk_08610718.z;
+                    body->position.z += 0x64 + gStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.z += 0xc8 + gUnk_08610720.z;
+                    body->position.z += 0xc8 + gStateSpriteColliderSizeC.z;
                     break;
             }
         } else {
@@ -230,10 +230,10 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
                     body->position.x += 0x20 + gStateSpriteColliderSizeA.z;
                     break;
                 case 1:
-                    body->position.x += 0x64 + gUnk_08610718.z;
+                    body->position.x += 0x64 + gStateSpriteColliderSizeB.z;
                     break;
                 case 2:
-                    body->position.x += 0xc8 + gUnk_08610720.z;
+                    body->position.x += 0xc8 + gStateSpriteColliderSizeC.z;
                     break;
             }
         }

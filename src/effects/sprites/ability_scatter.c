@@ -45,7 +45,7 @@ void SpriteEffect_HideWithScatterBurst(struct BurstEntry *actor)
     }
 }
 
-extern const u8 gUnk_086108E8[];
+extern const u8 gAbilityScatterTimers[];
 
 void Collider_SetFixedPositionWithYOffset(void *, struct BurstPos *, s32);
 
@@ -73,7 +73,7 @@ void AbilityScatter_TickActive(struct BurstEntry *p)
             goto skip;
         Anim_SetSequence(&p->anim, p->data, 7, (u8)p->value, 0);
         p->value ^= 1;
-        p->timer = gUnk_086108E8[level];
+        p->timer = gAbilityScatterTimers[level];
     }
 skip: {
     struct BurstPos *pos = &p->position;

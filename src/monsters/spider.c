@@ -1671,7 +1671,7 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-extern SceneActorCommandHandler const gUnk_086108B0[];
+extern SceneActorCommandHandler const gMonsterBaseScriptCommands[];
 
 void AnimData_SelectPaletteBank(void *, s32);
 

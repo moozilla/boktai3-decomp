@@ -1690,7 +1690,7 @@ u8 SceneActorRegistry_LinkActor(void *);
 
 extern MonsterInitCommandHandler const gLunScriptCommands[];
 
-extern MonsterInitCommandHandler const gUnk_086108B0[];
+extern MonsterInitCommandHandler const gMonsterBaseScriptCommands[];
 
 u32 Route_GetCurrentPointFacing(void *);
 
@@ -1801,7 +1801,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
-    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
+    MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gMonsterBaseScriptCommands);
     actor->base.routeReset = 0;
     actor->base.targetQuery = targetQuery;
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;

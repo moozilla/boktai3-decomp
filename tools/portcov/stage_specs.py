@@ -549,7 +549,7 @@ SPECS['script-selector'] = {
 # manager (EC2A, created by shipped scripts with name 0x3C77, its message id) delivers
 # [target, category, id, handler, args...] each tick (SceneActorRegistry_DispatchMessages);
 # target 3 calls the onMessage of the actor with that category and body id (its chara name),
-# which indexes the actor's command table (gUnk_086108B0; Skeleton gSkeletonScriptCommands adds 6-8).
+# which indexes the actor's command table (gMonsterBaseScriptCommands; Skeleton gSkeletonScriptCommands adds 6-8).
 REGISTRY = 0x3C77
 MESG = 0x22FF
 
