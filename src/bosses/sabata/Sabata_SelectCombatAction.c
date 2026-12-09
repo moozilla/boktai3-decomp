@@ -51,12 +51,12 @@ static inline s32 RandomValue(void)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + RANDOM_TABLE_ADDR);
 }
-static inline void SelectAction(struct DecisionActor *p, u32 zero, u32 choice)
+static inline void SelectAction(struct DecisionActor *p, u32 action, u32 subaction, u32 choice)
 {
-    p->action = zero;
-    p->subaction = zero;
+    p->action = action;
+    p->subaction = subaction;
     p->choice = choice;
-    p->timer = zero;
+    p->timer = 0;
     p->queued = 1;
 }
 static inline void FaceTarget(struct DecisionActor *p)
@@ -120,148 +120,148 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     RequestSummon(p, 2);
                 } else {
                     p->control.bytes.mode = 1;
-                    SelectAction(p, 0, 8);
+                    SelectAction(p, 0, 0, 8);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
                     case 0: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if (index == 1) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            SelectAction(p, 0, 0, 5);
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     } break;
                     case 1: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if (index) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, index, 4);
+                            SelectAction(p, 0, 0, 4);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            SelectAction(p, 0, 12);
+                            SelectAction(p, 0, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                SelectAction(p, result, 4);
+                                SelectAction(p, 0, 0, 4);
                             } else if (index == 2) {
-                                SelectAction(p, result, 14);
+                                SelectAction(p, 0, 0, 14);
                             }
                         }
                     } break;
                     case 3: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            SelectAction(p, 0, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     } break;
                     case 4: {
                         s16 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if ((u8)(index - 1) <= 1) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            SelectAction(p, 0, 0, 5);
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     } break;
                     case 5: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            SelectAction(p, 0, 0, 5);
                         } else {
-                            SelectAction(p, 0, 7);
+                            SelectAction(p, 0, 0, 7);
                         }
                     } break;
                     case 6: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                         }
                     } break;
                     case 7: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            SelectAction(p, 0, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            SelectAction(p, 0, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            SelectAction(p, 0, 0, 6);
                         } else {
-                            SelectAction(p, 0, 4);
+                            SelectAction(p, 0, 0, 4);
                         }
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     } break;
                     case 12: {
-                        SelectAction(p, 0, 13);
+                        SelectAction(p, 0, 0, 13);
                     } break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 14);
+                            SelectAction(p, 0, 0, 14);
                         }
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     } break;
                 }
@@ -276,7 +276,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     RequestSummon(p, 2);
                 } else {
                     p->control.bytes.mode = 2;
-                    SelectAction(p, 0, 10);
+                    SelectAction(p, 0, 0, 10);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
@@ -285,24 +285,24 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 3:
                     case 6:
                     case 7:
-                        SelectAction(p, 0, 8);
+                        SelectAction(p, 0, 0, 8);
                         break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 8);
+                            SelectAction(p, 0, 0, 8);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            SelectAction(p, 0, 12);
+                            SelectAction(p, 0, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                SelectAction(p, result, 8);
+                                SelectAction(p, 0, 0, 8);
                             } else if (index == 2) {
-                                SelectAction(p, result, 14);
+                                SelectAction(p, 0, 0, 14);
                             }
                         }
                     } break;
@@ -310,46 +310,46 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                             ProximityVolume_ClearLatch(q->latch);
                             AnimatedHazardManager_RetractAll();
                         } else {
-                            SelectAction(p, 0, 9);
+                            SelectAction(p, 0, 0, 9);
                         }
                     } break;
                     case 9: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            SelectAction(p, 0, 13);
+                            SelectAction(p, 0, 0, 13);
                         } else {
-                            SelectAction(p, 0, 8);
+                            SelectAction(p, 0, 0, 8);
                         }
                         ProximityVolume_ClearLatch(q->latch);
                         AnimatedHazardManager_RetractAll();
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     } break;
                     case 12: {
-                        SelectAction(p, 0, 13);
+                        SelectAction(p, 0, 0, 13);
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                SelectAction(p, 0, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                SelectAction(p, 0, 0, 1);
                             }
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     } break;
                 }
@@ -361,74 +361,74 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     u32 index = *IndexAddress(q);
                     if (index == 1) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        SelectAction(p, 0, 0, 5);
                     } else {
-                        SelectAction(p, 0, 3);
+                        SelectAction(p, 0, 0, 3);
                     }
                 } break;
                 case 1: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else if (index) {
-                        SelectAction(p, 0, 2);
+                        SelectAction(p, 0, 0, 2);
                     } else {
-                        SelectAction(p, index, 4);
+                        SelectAction(p, 0, 0, 4);
                     }
                 } break;
                 case 2: {
                     s32 result = Sabata_CanStartAttack(q);
                     if (result) {
-                        SelectAction(p, 0, 12);
+                        SelectAction(p, 0, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, result, 4);
+                            SelectAction(p, 0, 0, 4);
                         } else if (index == 2) {
-                            SelectAction(p, result, 14);
+                            SelectAction(p, 0, 0, 14);
                         }
                     }
                 } break;
                 case 3: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        SelectAction(p, 0, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else {
                         u32 random = (RandomValue() >> 8) & 7;
                         if (random == 0) {
-                            SelectAction(p, random, 10);
+                            SelectAction(p, 0, 0, 10);
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     }
                 } break;
                 case 4: {
                     s16 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else if ((u8)(index - 1) <= 1) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        SelectAction(p, 0, 0, 5);
                     } else {
                         goto random_fallback;
                     }
@@ -436,84 +436,84 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 case 5: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        SelectAction(p, 0, 0, 5);
                     } else {
-                        SelectAction(p, 0, 7);
+                        SelectAction(p, 0, 0, 7);
                     }
                 } break;
                 case 6: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     }
                 } break;
                 case 7: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        SelectAction(p, 0, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        SelectAction(p, 0, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        SelectAction(p, 0, 0, 6);
                     } else {
-                        SelectAction(p, 0, 4);
+                        SelectAction(p, 0, 0, 4);
                     }
                 } break;
                 case 11: {
                     if (p->distance <= 0x23FFF) {
-                        SelectAction(p, 0, 2);
+                        SelectAction(p, 0, 0, 2);
                     } else {
-                        SelectAction(p, 0, 1);
+                        SelectAction(p, 0, 0, 1);
                     }
                 } break;
                 case 10: {
                     if (Sabata_CanStartAttack(q)) {
                         SceneSteeringActor_RequestRemovalAll();
-                        SelectAction(p, 0, 12);
+                        SelectAction(p, 0, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     }
                 } break;
                 case 12: {
-                    SelectAction(p, 0, 13);
+                    SelectAction(p, 0, 0, 13);
                 } break;
                 case 13: {
                     u32 index = *IndexAddress(q);
                     if (index == 0) {
-                        SelectAction(p, index, 0);
+                        SelectAction(p, 0, 0, 0);
                     }
                 } break;
                 case 14: {
                     u32 index = *IndexAddress(q);
                     if (index == 2) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            SelectAction(p, 0, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            SelectAction(p, 0, 0, 1);
                         }
                     } else {
                     random_fallback: {
                         u32 random = (RandomValue() >> 8) & 1;
                         if (random == 0) {
-                            SelectAction(p, random, 10);
+                            SelectAction(p, 0, 0, 10);
                         } else {
-                            SelectAction(p, 0, 3);
+                            SelectAction(p, 0, 0, 3);
                         }
                     }
                     }
