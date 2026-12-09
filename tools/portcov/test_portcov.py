@@ -334,6 +334,83 @@ class LedgerTests(unittest.TestCase):
         failed = {**reading, 's': ['fail', 'r', {'notShown': ['Fn_Two']}]}
         self.assertTrue(any('only a pass' in e for e in judged.register_errors(failed, register, {'s'}, known)))
 
+    def _two_function_case(self):
+        trace = [{'trace': 1, 'rom': 1, 'original': True}, {'trace': 2, 'rom': 2, 'original': True}]
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1, 2],
+               'reviewed': ['stageWitness']}
+        data = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 2, 'firstTicks': [[1, 0], [2, 0]],
+                'battery': 'bank', 'rom': rom}
+        functions = {1: SimpleNamespace(name='Fn_One'), 2: SimpleNamespace(name='Fn_Two')}
+        return trace, data, functions
+
+    def test_staged_scenario_honors_its_verdict(self):
+        trace, data, functions = self._two_function_case()
+        scenario = {'id': 'staged/ABCD', 'kind': 'scenario', 'module': 'tools/testbench/smoke.mjs'}
+        verdicts = {'staged/ABCD': ['pass', 'measured', {'notShown': ['Fn_Two']}]}
+        judged_data = rebuild.apply_judgment(scenario, data, verdicts, {'judged': {}, 'retired': {}})
+        self.assertEqual(judged_data['notShown'], ['Fn_Two'])
+        _, agreed, *_ = rebuild.calculate(functions, {'staged/ABCD': judged_data}, None, trace)
+        self.assertEqual(set(agreed), {1})
+        # Another scenario's verdict does not apply; a fail or pending one withholds everything.
+        self.assertIs(rebuild.apply_judgment({**scenario, 'id': 'staged/EF01'}, data, verdicts), data)
+        failed = rebuild.apply_judgment(scenario, data, {'staged/ABCD': ['fail', 'no']})
+        self.assertEqual(failed['reading'], 'no')
+        pending = rebuild.apply_judgment(scenario, data, {'staged/ABCD': ['pending', 'new']})
+        self.assertIn('awaiting', pending['review'])
+        for case in (failed, pending):
+            self.assertEqual(rebuild.calculate(functions, {'s': case}, None, trace)[1], {})
+        # The register accepts a verdict keyed by a scenario ID (no blob).
+        import judged
+        register = {'judged': {'staged/ABCD': {'verdict': 'pass', 'reason': 'measured', 'blob': None,
+                                               'content': None, 'notShown': ['Fn_Two']}}, 'retired': {}}
+        reading = {'_blobs': {}, **verdicts}
+        self.assertEqual(judged.register_errors(reading, register, {'staged/ABCD'}, {'Fn_One', 'Fn_Two'}), [])
+
+    def test_weak_withholds_what_it_names_or_all_its_credit(self):
+        import judged
+        trace, data, functions = self._two_function_case()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'r.json'
+            path.write_text('{"keyRuns": [[0, 9]]}')
+            blob = judged.blob_id(path.read_bytes())
+            recipe = {'id': 'auto/r', 'recipe': str(path)}
+            register = {'judged': {}, 'retired': {}}
+            named = {'_blobs': {'r': blob}, 'r': ['weak', 'w', {'notShown': ['Fn_Two']}]}
+            withheld = rebuild.apply_judgment(recipe, data, named, register)
+            self.assertEqual(withheld['notShown'], ['Fn_Two'])
+            _, agreed, *_ = rebuild.calculate(functions, {'auto/r': withheld}, None, trace)
+            self.assertEqual(set(agreed), {1})
+            bare = rebuild.apply_judgment(recipe, data, {'_blobs': {'r': blob}, 'r': ['weak', 'w']}, register)
+            self.assertEqual(bare['weak'], 'w')
+            self.assertIn('weak', rebuild.uncredited(bare))
+            self.assertEqual(rebuild.calculate(functions, {'auto/r': bare}, None, trace)[1], {})
+            # Credit another recipe gives is untouched: only the weak recipe's own credit goes.
+            _, agreed, *_ = rebuild.calculate(functions, {'auto/r': bare, 'other': data}, None, trace)
+            self.assertEqual(agreed, {1: 'other@1', 2: 'other@1'})
+            # A pass keeps everything but its names.
+            passed = rebuild.apply_judgment(recipe, data, {'_blobs': {'r': blob}, 'r': ['pass', 'p']}, register)
+            self.assertIs(passed, data)
+        # The register lets a weak verdict carry a list and rejects an unknown verdict.
+        entry = {'verdict': 'weak', 'reason': 'w', 'blob': 'aaa', 'content': 'c', 'notShown': ['Fn_Two']}
+        reading = {'_blobs': {'s': 'aaa'}, 's': ['weak', 'w', {'notShown': ['Fn_Two']}]}
+        self.assertEqual(judged.register_errors(reading, {'judged': {'s': entry}, 'retired': {}}, {'s'}), [])
+        odd = {'_blobs': {'s': 'aaa'}, 's': ['maybe', 'w']}
+        self.assertTrue(any('unknown verdict' in e for e in judged.register_errors(
+            odd, {'judged': {'s': {**entry, 'verdict': 'maybe', 'notShown': []}}, 'retired': {}}, {'s'})))
+
+    def test_stall_flags_count_credit_resting_only_on_them(self):
+        trace, data, functions = self._two_function_case()
+        measurements = {'a': data, 'b': {**data, 'notShown': ['Fn_One']}}
+        _, agreed, *_ = rebuild.calculate(functions, measurements, None, trace)
+        # Fn_Two is credited by both; flagged in one only, it keeps credit. Fn_One only by `a`.
+        flags = {'a': {'Fn_One', 'Fn_Two'}}
+        self.assertEqual(rebuild.stall_credited(functions, measurements, agreed, trace, flags), {1})
+        self.assertEqual(rebuild.stall_credited(functions, measurements, agreed, trace, {}), set())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'flags.tsv'
+            path.write_text('recipe\tfunction\tverdict\tkind\tchanged\na\tFn_One\tstall\t\tstop\n')
+            self.assertEqual(rebuild.stall_flags(path), {'a': {'Fn_One'}})
+
     def test_not_shown_lapses_with_an_edited_recipe(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'r.json'
@@ -550,6 +627,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(recipe['movie']['keyRuns'], [[0, 4], [1, 5]])
         with self.assertRaisesRegex(ValueError, 'ends before tick 6'):
             rebuild.movie_prefix(recipe, 6)
+        # An expected projection outcome checks the closing poll, which the cut moves.
+        expected = {**recipe, 'movie': {**recipe['movie'], 'expectedOutcome': [{'tick': 2, 'story': 1}]}}
+        self.assertNotIn('expectedOutcome', rebuild.movie_prefix(expected, 3)['movie'])
 
     def test_stage_commands_use_the_documented_order_and_shape(self):
         call = {'afterTick': 3, 'op': 'callproc', 'procedure': 1}

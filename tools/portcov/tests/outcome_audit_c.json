@@ -1,5 +1,5 @@
 {
- "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce.",
+ "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce. pending: a new recipe not yet read, no credit until judged. Since 2026-12-09 every notShown list is the stub test's measured not-shown set (docs/DECISIONS.md rows 11-13); verdicts whose reason begins \"Stub test 2026-12-09 (ledger9): not read by a reviewer\" were recorded from measurement alone.",
  "axe-room-intro-transition": [
   "pass",
   "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: ActorGroup_ResetActivePhase (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
@@ -23,7 +23,12 @@
  ],
  "lane9-clock-doll-full-moon": [
   "weak",
-  "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: the chosen doll (GameVariables+0x171) goes 7 to 2 and the message window script goes 0 to 0x08E020A0 at 2780 on 2025-11-05, while -other-moon (one day later, same save and input) gets 0x08E020CE, so the moon phase (SunClock_SetMoonAge / GetMoonPhaseIndex) selecting the message is shown across the pair. But the one function the ledger lists with this recipe as its only witness is AreaEffect_UpdateActionParticles (area-effect particles and the player resource accumulation), and nothing in the samples depends on it: a no-op gives the same doll byte and message script."
+  "Re-review 4 2026-12-07 (wk-rereview4): Outcome now clock-doll-moon-v1: the chosen doll (GameVariables+0x171) goes 7 to 2 and the message window script goes 0 to 0x08E020A0 at 2780 on 2025-11-05, while -other-moon (one day later, same save and input) gets 0x08E020CE, so the moon phase (SunClock_SetMoonAge / GetMoonPhaseIndex) selecting the message is shown across the pair. But the one function the ledger lists with this recipe as its only witness is AreaEffect_UpdateActionParticles (area-effect particles and the player resource accumulation), and nothing in the samples depends on it: a no-op gives the same doll byte and message script. Stub test 2026-12-09 (ledger9): notShown set from measurement (1 withheld).",
+  {
+   "notShown": [
+    "AreaEffect_UpdateActionParticles"
+   ]
+  }
  ],
  "lane9-clock-doll-other-moon": [
   "pass",
@@ -51,7 +56,12 @@
  ],
  "lane9-gun-equipment-sort": [
   "pass",
-  "Re-review 4 2026-12-07 (wk-rereview4): Outcome now gun-equipment-v1 (GameState frame, quick-frame and lens slots). At 2000 the frame in slot 1 has moved to slot 6 (frames01 0x00030001 to 0x00000001, frames67 0 to 3) and the quick-frame references are remapped (0,1,3,4 to 0,3,4,6): SolarFruit_SwapInventorySlots, reached through SceneHud_UpdateActionTransferSelection/FinishActionTransfer, swaps the slots and rewrites the auxiliary list. At 2123, after Sort is confirmed (MotionSequence_ConfirmReset calls GameState_SortUnlockEntries(0) and SolarFruit_SortInventorySlots(0)), the frames are compacted back (slot 6 empty), the quick frames follow, the lenses go from 2,5,3,-1 to 2,3,5,-1 and the active lens slot changes 3 to 2. A no-op swap leaves the 1399 values at 2000; a no-op sort leaves frame 3 in slot 6 and the lens order. These are the sole-witness functions in the ledger (plus SceneHud_UpdateActionChoice/LoadActionMotion, the menu steps that lead there)."
+  "Re-review 4 2026-12-07 (wk-rereview4): Outcome now gun-equipment-v1 (GameState frame, quick-frame and lens slots). At 2000 the frame in slot 1 has moved to slot 6 (frames01 0x00030001 to 0x00000001, frames67 0 to 3) and the quick-frame references are remapped (0,1,3,4 to 0,3,4,6): SolarFruit_SwapInventorySlots, reached through SceneHud_UpdateActionTransferSelection/FinishActionTransfer, swaps the slots and rewrites the auxiliary list. At 2123, after Sort is confirmed (MotionSequence_ConfirmReset calls GameState_SortUnlockEntries(0) and SolarFruit_SortInventorySlots(0)), the frames are compacted back (slot 6 empty), the quick frames follow, the lenses go from 2,5,3,-1 to 2,3,5,-1 and the active lens slot changes 3 to 2. A no-op swap leaves the 1399 values at 2000; a no-op sort leaves frame 3 in slot 6 and the lens order. These are the sole-witness functions in the ledger (plus SceneHud_UpdateActionChoice/LoadActionMotion, the menu steps that lead there). Stub test 2026-12-09 (ledger9): notShown set from measurement (1 withheld).",
+  {
+   "notShown": [
+    "SceneHud_LoadActionMotion"
+   ]
+  }
  ],
  "lane9-link-local": [
   "pass",
@@ -133,12 +143,11 @@
  ],
  "reachability-coffin-bike-spread": [
   "pass",
-  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-spread-v2, per re-review 2. Shown: ActorAction_TrySpawn (value 1800 -> 1600), FollowingSpriteEffect_EnsureManager/_SetStateCallback/_UpdateFollowing/_OnStop, SpritePairPool_Initialize/_StartEntry, SpritePairEntry_CreateEffect, PairCallbackPool_Update. Not shown: SpritePairPool_TestUnavailable (return value only; no spawn is refused, so an always-allow stub passes), FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is sampled), ChargeMarker_TickHold (no B held, empty path).",
+  "Re-review 6 2026-12-07 (wk-rereview6): coffin-bike-spread-v2, per re-review 2. Shown: ActorAction_TrySpawn (value 1800 -> 1600), FollowingSpriteEffect_EnsureManager/_SetStateCallback/_UpdateFollowing/_OnStop, SpritePairPool_Initialize/_StartEntry, SpritePairEntry_CreateEffect, PairCallbackPool_Update. Not shown: SpritePairPool_TestUnavailable (return value only; no spawn is refused, so an always-allow stub passes), FollowingSpriteEffect_OnAnimationComplete (empty; only its address as collider callback is sampled), ChargeMarker_TickHold (no B held, empty path). Stub test 2026-12-09 (ledger9): notShown set from measurement (2 withheld; lifted, shown by a stub: SpritePairPool_TestUnavailable).",
   {
    "notShown": [
-    "SpritePairPool_TestUnavailable",
-    "FollowingSpriteEffect_OnAnimationComplete",
-    "ChargeMarker_TickHold"
+    "ChargeMarker_TickHold",
+    "FollowingSpriteEffect_OnAnimationComplete"
    ]
   }
  ],
@@ -188,11 +197,10 @@
  ],
  "reachability-ratatosk-sun-orb": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 177 and player life 410 to 2 by ordinary play; the point selectors named in notes/port-reachability-sample_2026-12-01.md drive the retreat. Not shown: PlayerClone_OnPassiveColliderContact (empty), PlayerClone_OnBodyColliderContact (sets the clone hit fields and a palette timer; no clone state is sampled), Ratatosk_GetSelectedTargetIndex (gates the player transfer into a sun orb; no sample shows a transfer or the player position). Re-review 8 2026-12-09 (wk-rereview8): PlayerClone_OnBodyColliderContact lifted after a stub run on the port: emptied, the clone hit at 8144 (life 221 -> 184) never lands and the reviewed samples become playerLife 131 at 8588 and 76 at 10015 (ROM 69 and 2). The other two stay withheld.",
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ratatosk HP 4040 to 177 and player life 410 to 2 by ordinary play; the point selectors named in notes/port-reachability-sample_2026-12-01.md drive the retreat. Not shown: PlayerClone_OnPassiveColliderContact (empty), PlayerClone_OnBodyColliderContact (sets the clone hit fields and a palette timer; no clone state is sampled), Ratatosk_GetSelectedTargetIndex (gates the player transfer into a sun orb; no sample shows a transfer or the player position). Re-review 8 2026-12-09 (wk-rereview8): PlayerClone_OnBodyColliderContact lifted after a stub run on the port: emptied, the clone hit at 8144 (life 221 -> 184) never lands and the reviewed samples become playerLife 131 at 8588 and 76 at 10015 (ROM 69 and 2). The other two stay withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (1 withheld; lifted, shown by a stub: Ratatosk_GetSelectedTargetIndex).",
   {
    "notShown": [
-    "PlayerClone_OnPassiveColliderContact",
-    "Ratatosk_GetSelectedTargetIndex"
+    "PlayerClone_OnPassiveColliderContact"
    ]
   }
  ],
@@ -210,13 +218,7 @@
  ],
  "reachability-weapon-shop-transactions": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginExitConfirmation and Shop_TickResetConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way).",
-  {
-   "notShown": [
-    "Shop_BeginExitConfirmation",
-    "Shop_TickResetConfirmation"
-   ]
-  }
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginExitConfirmation and Shop_TickResetConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way). Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Shop_BeginExitConfirmation, Shop_TickResetConfirmation)."
  ],
  "result-minigame-opening": [
   "pass",
@@ -275,43 +277,187 @@
   "pilot-item-shop-sort": "ad8bad58521b8870b7a24666a0713862bbfd1033",
   "item-shop-sale-move": "8d1385f69c70cbfd3706aa7283b534140e06cafc",
   "accessory-shop-sale-and-discard": "091608a63621cc2cec1e6468b285125c44ff7b55",
-  "modifier-menu-unavailable-stat": "3f7e9f3923483e182bdb8d8696a55cc8abd53be0"
+  "modifier-menu-unavailable-stat": "3f7e9f3923483e182bdb8d8696a55cc8abd53be0",
+  "b40-dark-trance-sunlight-outcome": "cd00114b6aeb6c9ba0b0b3c8061caaca95c9d27c",
+  "bank0000-continue": "a7a6659a755c7d87e482fc72a79aeded02fdbda3",
+  "bank0000-otenko-tutorial-return": "442e3c280bbba9ce419230ec96b616c921b85194",
+  "bank0001-dream-transition": "aa746a74b02d1886a73f64f22d40ac2aacd49d17",
+  "bank0002-prison-crate": "3450a1e1309e08b863d760a605e907260f1dae91",
+  "bank0007-accessory-purchase": "8afde915a592f5052be6fd6caedc6c0a83cb29fd",
+  "bank0016-continue": "0a9f6a0516c9a39ce0ff49154dd6a3a18cf8e78b",
+  "bank0023-hresvelgr-contact": "30c310decdb53f912ea1d1d1bdc17c1309f75614",
+  "bank0029-axe-contact": "fc30d7db942342515be2ceeaccb49a04798db56d",
+  "bank0039-flame-victory": "f11e826d4f2be64f232d0158160776dffdd5ae62",
+  "bank0042-rope-transit": "f23e986b8779c1498d5f9475981317eb205d1000",
+  "bank0044-nidhoggr-deck": "1306864c0768b73fded0a3d0b51f8b733e26a550",
+  "bank0046-continue": "e683138c94a3c57c3840d4c9256918768c3cd235",
+  "bank0046-duel-strike": "569e76bc9137af718740d0769f940f82479fbd2a",
+  "bank0064-ratatosk-door": "eb71ff7b4a7287440809371945b06f7b477f52be",
+  "bank0070-vanargand-drain": "0f3cae348536f7dd8f071b41447f16c4cc4752de",
+  "bank0086-credits-watch": "b020d8999d16d6904bd7153b3f09174e05d8b8d5",
+  "bestiary-2294-chain-and-wobble": "e0440c2fbfa21c02d72de7b7a8da276cdf29e08f",
+  "bike-shop-custom-rename-race": "d658860eae97665cc03c858eb8d7006bd2e4e0d1",
+  "bike-shop-solar-city-loop": "12ab48c1f32c85c5050b8e884f28f25f9187354e",
+  "dark-loan-2391-overdue-balance": "2459eeaed0185d511ccdd3531636b8bc04439751",
+  "dark-loans-generator-result": "6d6e65201fcdebbf9b093c2d7ca49af66b4c0a85",
+  "forging-2129-timing-tutorial": "5dafe7c6bb9f789d6429ed0d04b01825fcec9d24",
+  "forging-book-navigation-open": "442bc2b548b2fc54ddd9b8e671dea1dcf4045a76",
+  "hresvelgr-3588-shot-contact": "0690c5b55cf4de83460d040df694357f59d691ab",
+  "hresvelgr-lift-opening-outcome": "394a320434c8246edd31f96e406482f46c4a3107",
+  "lane9-data-cancel": "3997211f83f6fa8ce38e9282095bc264987ab860",
+  "lane9-eeprom-game-clear": "e8c7e228d04f2ede3e3f0e604f70ae2215471907",
+  "lane9-eeprom-reload": "540b8dd634e61e60dbd6091f51eb44ab761b0efb",
+  "lane9-link-unlock-map-open": "1757a98709853a739ec4d394dbe8a082ae645c45",
+  "lane9-rfu-no-adapter": "56016a592d0defede9497d53c002d662ecc268c5",
+  "lane9-solar-minimum-staged": "8f9ac4b33088eebad01d2f3adf114b7dbccce1ab",
+  "lifeless-town-floor-switches": "3a4edee904114fba0847bb7f2f1f155c6ec00917",
+  "lifeless-town-skeleton-contact": "62ff439d33d675550d31957b6bfd5b2703a55def",
+  "link-connection-record-panel": "853513dcc00b604a7ca7a27d4c692ed8d610c98f",
+  "link-record-panel-exit": "0f0926fa01a2ae307331071c814303ff3fbad567",
+  "link-score-panel": "249b712d655bfa994701785579c30d9485a5676f",
+  "link-score-panel-session": "83fa70125e79333200c0378c7ad51e1efd694ccf",
+  "link-session-record-menu": "ebc408f97cc6f8e014f7464389073ce3ddd93561",
+  "link-text-sequence": "f8285f6a2c069b8a9825d59d02b2d8a83d06e8a3",
+  "lost-paradise-move-sequence": "8aea3cd8ab69e174600f5fb9af2cd14224531dda",
+  "lost-paradise-outcome": "780fc944b78eaebe4dcf4a7af6764f86203a1361",
+  "nidhoggr-4915-deep-grid": "88f431ece12d90b3c8c335301ad0470022760cb6",
+  "nidhoggr-body-part-defeat": "76b1020a541b2a614cdd0d62168b42f677992990",
+  "nidhoggr-duel-exchange-outcome": "7e4a7281c5a284cb99ceca916bdb25285001d06b",
+  "nidhoggr-duel-opening-shots": "9e546219206f226e0d17dda8fc6434a1be5c8bd0",
+  "password-rejected-new-game": "792fe68565f868d16b9faf9feaf2cc66fd488f88",
+  "pile-trap-4572-solar-pile": "20906350b3145512bd52e857954d89e82cf9997a",
+  "pilot-ancient-tree-coffin": "24b1f1317ba8e4a388fa00fd3a65f54ea566d46c",
+  "pilot-ancient-tree-earth-armor": "21ffb1b89814190a97f04d78e23e3d5d78137b95",
+  "pilot-continuous": "89bec742c18a466815d1fffc95a038dd3972705f",
+  "pilot-dark-castle-dual-armor": "1f9c788a65ce8d197e6a608dc97cdcb44f99a0db",
+  "pilot-dark-castle-dual-armor-break": "8a2b28131d7d014afeef7767c124cb2c209569af",
+  "pilot-hresvelgr-boundary-pass": "7b6baa62caca29717aa8634daf897f6e00004c3e",
+  "pilot-hresvelgr-dark-fang": "9a80b67aeccf495f5c2cbb4362ab6f321157f615",
+  "pilot-item-shop-move-and-discard": "ad65f7be79a13e4c1c18fd1fa1522a611e2cc240",
+  "pilot-lost-paradise-approach": "b89d1ae42f75bd8c75a191ee31da3d499ea9f5ff",
+  "pilot-nidhoggr-deck-defeat": "fd98fb626dcaea364f7711d8e9102e38e9f53528",
+  "pilot-nidhoggr-deck-flyby": "fc2eb6da1d579d5df59912b591dd15ebb6b22b39",
+  "pilot-nidhoggr-full-battle": "21eee04db5b8d72742d9bf29703d210b5b8e4bc7",
+  "pilot-pause-items-escape": "bb31bf44c236db293681aaf28fa94cd5149ac552",
+  "pilot-pause-map-options-accessories": "12e1601e759c502b488959c9b7f2defab313e896",
+  "pilot-pause-swords-loan-card": "e9be1427c0aa0f0d618f27c699c8dcf3831a85a9",
+  "pilot-pirate-flame-armor": "7ac49e8f94507e12a181fcda8895466a47580d88",
+  "pilot-pirate-island-coffin": "63e45354f48bbedf69f71d9cbe61f43ee0ee4414",
+  "pilot-pirate-pile-driver-shadow": "04fbeebe4e257d82c43bd33267aa551441f52017",
+  "pilot-ratatosk-dark-fang": "c2438146010f084c123de1aae06e5f3f334b6741",
+  "pilot-sabata-dark-fang": "10019d8696efc18525dba3c5a581b0c0e1a859be",
+  "pilot-sabata-defeat": "20b3ba3dbd009e1c96ebfd5e0c190be6850c4059",
+  "pilot-sabata-solar-flare": "b346796f09add152c92ddc9e1e98460fd1278543",
+  "pilot-san-miguel-storage-discard": "5807fd01162239f1c630b9c2dfd2b13814725580",
+  "pilot-screamer-mimic": "0a802d80ba05b92952851010824751ed3746f056",
+  "pilot-vanargand-defeat": "46df5f871c8100a49c7b0e47c1b31cfd7f84daba",
+  "pilot-vanargand-first-break": "3f2c4b2f235b56ef5ab3c7794bc084504914a5a0",
+  "pilot-vanargand-head-chase-quit": "0d61a259644f815b9ba1c332237e956ecc560687",
+  "pilot-white-forest-fireball": "4e29898f2d185f388e1debf378886748e28d5eae",
+  "pilot-white-forest-frost-armor": "d072933a8218767e01489e8977ed6133393e64da",
+  "pilot-white-forest-garigari-soda": "ade7b6604e3b8d62bf934d5f4d5691712c026fef",
+  "pilot-white-forest-side-door": "81684bad30315c0f4646961330091fb970de343f",
+  "pilot-white-forest-tarot-card": "4bc6f0822d11dba2eba64e9a6ebdb742de4db26a",
+  "pilot-white-forest-trinity-wall": "724a770fbaa7a2aa943245b1d51cb3ac693d4dd3",
+  "pilot-white-forest-vorn-dark-fang": "816ddc98d79a3b0d604af082d2327e3a626fb56f",
+  "pirate-island-cannon-departure": "01c5872850365c4fcb296583829a0ae2744924fc",
+  "pirate-island-eastern-decks-outcome": "403c61420d5cf9b867a2993cacb468e96692d8aa",
+  "pirate-island-guarded-skeleton-outcome": "3a8cc0aa8bad788798f59fe5eae208b685381fc8",
+  "pirate-island-scene-message": "8e2aaa2ce04802d3e0dd486fcd38f70cc32cb9ee",
+  "pirate-island-sword": "bb8e6e5a9af0faf9a96f79b1ee5b811a72e4729a",
+  "ratatosk-first-hit": "1916349dd66a08fe5f16911f6a360407ff7026c2",
+  "reachability-accessory-shop-move": "ba8980f61acbb0648f5c90bf0edd6049c8e9b198",
+  "reachability-coffin-trap-bounce": "415b9dd286f7b4908fc83d4546788b84ffeeda8f",
+  "reachability-count-threshold-transition": "4e4c5fda7ad7943c81cb772c27ef466ad1e41e10",
+  "reachability-monster-book-palette": "331b8b146c3df39e7208c8d037e3f53369497ca7",
+  "reachability-nidhoggr-duel-contact": "2a78fed0e5a6af980bd64a6955aa3675d07a3f6b",
+  "reachability-pause-status-night": "9c8ce38dc0556ba4f78b4f1e481cea4c270e61ea",
+  "reachability-solarsmith-earth-modifier": "b143053369218e244f03f0b923cbcebdd1e4e115",
+  "reachability-solarsmith-first-status": "077d0957c7311e88bc4fbd642e9058ad113d924e",
+  "reachability-solarsmith-flame-modifier": "1f7257deca1c96530699385e1bf1c5cdb8353dff",
+  "reachability-solarsmith-sol-modifier": "2756c2df2506c3ec416ee69cc1f18c5e99997db2",
+  "reachability-storage-sword-deposit": "4e299f608c06c28e376147f1b75efba2462aa245",
+  "reachability-vanargand-dark-grab": "935a10b0586c8b7815b1d69546000611e5fe0d7d",
+  "reachability-vanargand-head-departure": "b555729ff99d9516cad71b99ca69fdaba4c4ff34",
+  "reachability-vanargand-part-contact": "b8301c32210fe407ebfe85c1fa6fa769a3bdf99c",
+  "result-minigame-transformation": "f9111ca5b333d6e2dc487608a86eae36ae77f6c6",
+  "sabata-dream-vanargand-timeout": "7a513abaf2791ef95728c50c0ca8ad0dbf70eff8",
+  "san-miguel-kuro-pile-parts": "52ba98f34ac56f3f9ea65f92447d1537d346da49",
+  "shop-1929-equipment-trade": "92f9738e0260c0d4ed22a3076b6f09a8ef380c35",
+  "solar-bank-deposit": "ca6427670e91ad4ef01e75b15c5448440d62e278",
+  "sound-test-menu": "e4df75ba4037f418819ff4b8a3b24625801ddd0a",
+  "staged-absent-object-commands": "743b34e997bbe7022bc2214b20c152ed3575f88b",
+  "staged-absent-object-commands-b": "f71e13b9c410f418a89d1a914ec3a92bb174f4f1",
+  "staged-armor-scene-commands": "5f9952a4530e9264f2a3cba10086f911a30ee5c4",
+  "staged-armor-t11-knight": "865e19133b7b35739f2ef8f7d34424599d6daa4a",
+  "staged-armor-t9-frost": "3bf06ecfdc5b14b79be03b3ebe83b13df80cd734",
+  "staged-bat-flock-commands": "19962c7aa27b2b867a0efd1f3071a130bc8ea9aa",
+  "staged-effect-object-destroys": "6aa1d278133507fe8ae93682aad83f9ea3040146",
+  "staged-effect-schedule-remove": "d8c3e7e6049ccb895cfef5e96184b6aaff836af0",
+  "staged-field-object-destroys": "d27269cba27cc40f3bff284d43368ad4ed4305f2",
+  "staged-fight-screamer": "3df73d803020f40984e8f5a4ee08cec417becd28",
+  "staged-menu-destroys": "f032da098edd7f4ee1a1b11a8cd0fe800d0bbe17",
+  "staged-menu-script-prompt": "39c786504ec1e1f8a12401aa2613d5907c5ed9b0",
+  "staged-message-window-setters": "11db94f878cc8fc11a8700f57affd6b4edfc35cb",
+  "staged-npc-kuro-states": "faffa1cf013486328549f7b837c82c32fd25f814",
+  "staged-npc-otenko-disappearance": "766177e059bbb927fc835a799fe3425f691951ff",
+  "staged-npc-otenko-fade": "39b0d55fe02e10d875589e6c1e9977b106996fd5",
+  "staged-npc-otenko-states": "375c2e31f3cdaf69335b474894985f7773be13df",
+  "staged-npc-story-restarts": "06f0bf2d6a031db0e8f8678ce6dbedd839967fbf",
+  "staged-npc-story-states": "fa804ad965a07c53a90e2ff70897e5f127b2c14c",
+  "staged-otenko-controller": "52402f60fee033f18e8819957fc284ad44f84045",
+  "staged-otenko-interaction-input": "c53028add0a6b705d514d7b90682c068267baca0",
+  "staged-otenko-motion-phases": "d5d58a6627a38c9a9f248c2c3a2687a0788164b5",
+  "staged-player-cues": "79b20cf5141b466be7aa2a46aff52631624d5707",
+  "staged-pooled-actor": "8fc5713cba1ed9924ac7f203be878369e980df0d",
+  "staged-ratatosk-scene-commands": "df0d8cc2eb85b03287d588dc79c59cb458cafd75",
+  "staged-reference-queries": "52ea38bbf7a8f935c9e7b5150c8fe43cd5452314",
+  "staged-registry-bat": "df136c027da5e67af9828819102d36304c34c315",
+  "staged-registry-ghosts": "61194dcab37a24b5da99b5b9f457e9087b297f91",
+  "staged-registry-ghoul": "36b71a635be931099b52f6bb628827b3df4f8684",
+  "staged-registry-luns": "a9ec52d766b311748ff349ca6a67cedfb1112e3e",
+  "staged-registry-mimic": "cf2c8b97d5573e8a33724e856749b6f01ec21fca",
+  "staged-registry-slimes": "3177e33f2400c8d7baa3be38d0d355e399dadd0e",
+  "staged-registry-vorn": "770e43d32064f2c5a94ddf725f3b500fd7d47dea",
+  "staged-revive": "4f33dfc057d7cf78ae54c7cd68e05c3d7b598238",
+  "staged-scene-queries": "d577bd52ab4f7f0cbf7d1cf8131dc1535d938083",
+  "staged-sound-camera-commands": "126afe115e74301dbe2f4f5c9b4b00543373fa56",
+  "t77": "c62d154a6a206395b5fcb0425dbcdbc14adb2d76",
+  "tether-ring-3107-box-edge": "650d10996ccf769be59b11abad304acb89b4f32d",
+  "time-result-panel": "72ff9fa350229073d7d6d26d25f99f4d788a9634",
+  "tutorial-1480-otenko-curve": "bdf293591eb1059ed98214d94c6d6f4d302d4980",
+  "vanargand-6165-sweeping-projectile": "a7e1369d047646acfaffaa4be0ea9b37e92c80e3",
+  "vanargand-exit-ending-arrival": "ff8adbfedb37bb22458b7ff4d42b712f937faa45",
+  "vanargand-head-ending-outcome": "dfc7be440fa91790ccf6dd27d8e04aa8a8582ec5",
+  "vanargand-interlude-approach": "085af383ac1f9f305fdb31c608c03d017592cfd0",
+  "white-forest-axe-defeat": "93f510813ddcbc7cb6f9601809a314cf896813ec",
+  "wireless-result-panel": "0bda998e638cb781905a52dd15aacce7cb788fe9",
+  "pilot-axe-fade-attack-cycle": "c321427d58abc9a0d4e26d1ffb47357f41f2e646",
+  "pilot-coffin-bike-charge-and-mine-keys": "23a2b29a821d5e1e7feaa56ae4357ea08b477748",
+  "pilot-coffin-bike-fairy-tail-shot-sprite": "d61de0fb12cfa9fac064171af8fa2f6c0135f432",
+  "pilot-paradise-arrival-story-character": "37a784d6ae1f4907e633053e743d30e94c3b8620"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. The outcome is honest about what it shows (the recipe note says so): cameraOffsetActive goes 0 to 1 while R is held at the wall, which is Player_BeginDirectionalCameraOffset (called from Player_UpdateCameraInput). The Solar Station hold transfers nothing (energy full at 150, wallet 500 throughout), the crate pushes and the Otenko/message/script calls change no sampled field. Every other function this recipe alone credits is withheld.",
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. The outcome is honest about what it shows (the recipe note says so): cameraOffsetActive goes 0 to 1 while R is held at the wall, which is Player_BeginDirectionalCameraOffset (called from Player_UpdateCameraInput). The Solar Station hold transfers nothing (energy full at 150, wallet 500 throughout), the crate pushes and the Otenko/message/script calls change no sampled field. Every other function this recipe alone credits is withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (9 withheld; lifted, shown by a stub: Camera_ConsumePendingMessage, Camera_SetMessageCompletionMode, MessageWindow_UpdateFastPlayback, Otenko_StopFromScript, Player_BeginResourceStationInteraction, Player_UpdateHeldInteraction, SceneMessages_ConsumeSignal).",
   {
    "notShown": [
-    "Camera_ConsumePendingMessage",
-    "Camera_SetMessageCompletionMode",
     "Hud_SetGaugeDisplayFlagFromScript",
-    "MessageWindow_UpdateFastPlayback",
     "Otenko_CommandFromScript",
-    "Otenko_StopFromScript",
     "Otenko_UpdateAnimation15",
     "Otenko_UpdateStopped",
-    "Player_BeginResourceStationInteraction",
-    "Player_UpdateHeldInteraction",
+    "Player_BeginDirectionalCameraOffset",
     "PuzzleBlock_TryPushNeighbor",
     "PuzzleBlock_TryPushNeighborByIndex",
     "ResourceStation_TransferStoredResource",
-    "SceneMessages_ConsumeSignal",
     "ScriptActor_SetFacingFromScript"
    ]
   }
  ],
  "pilot-hresvelgr-first-gust": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld.",
-  {
-   "notShown": [
-    "Hresvelgr_PlayNearestPointTravel",
-    "Hresvelgr_ReleaseEffect",
-    "OffsetActor_UpdateExtendedAnimationSequence",
-    "Path_SnapToNearestPoint"
-   ]
-  }
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Hresvelgr_PlayNearestPointTravel, Hresvelgr_ReleaseEffect, OffsetActor_UpdateExtendedAnimationSequence, Path_SnapToNearestPoint)."
  ],
  "reachability-solarsmith-second-status": [
   "pass",
@@ -338,6 +484,3163 @@
   "pass",
   "Re-review 8 2026-12-09 (wk-rereview8): bank0000-modifier-exit cut at poll 3850 (keyRuns identical up to the cut; the full movie returns to the field and fails the load-only control). Ending inside the menu is a legitimate close: the claim is a menu state reached only by input, the control never opens the menu, and nothing is poked. BG2 column 8 rows 13-16: 17/18 on an owned modifier, 16/16 at 3809, 16 x4 at 3828 and 3850. Stub: ModifierMenu_DrawUnavailableStat emptied leaves 17/18 at 3809 and 1 x4 at 3828/3850. Shown. The rest of the movie is already credited elsewhere (ledger: every other function it enters is `play`)."
  ],
+ "b40-dark-trance-sunlight-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActor_SpawnModeParticles"
+   ]
+  }
+ ],
+ "bank0000-continue": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Actor_BeginScriptControl",
+    "Actor_SetFrontBackAnimation",
+    "Actor_UpdateTargetFacing",
+    "Camera_NotifyMoveComplete",
+    "Camera_SnapToWithoutCompletion",
+    "Player_BlendCameraTarget",
+    "Player_ClampCameraOffsets",
+    "Player_IsActionAllowed",
+    "Player_RestoreCameraFollow",
+    "Player_RestrictActionRequestsFromScript",
+    "Player_UpdateCameraOffset",
+    "SceneCharacter_UpdateProximityWaitState",
+    "SceneCharacter_UpdateTargetProximityState"
+   ]
+  }
+ ],
+ "bank0000-otenko-tutorial-return": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TutorialOtenko_BeginAnimationPhaseSeven",
+    "TutorialOtenko_UpdateRotatingAnimation8"
+   ]
+  }
+ ],
+ "bank0001-dream-transition": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneCommands_StopShake",
+    "SceneComposite_Destroy",
+    "VanargandAfterimagePool_Destroy",
+    "VanargandProjectilePool_BeginIdleExpiry",
+    "VanargandProjectilePool_Destroy",
+    "Vanargand_DestroyAnimatedPart",
+    "Vanargand_DestroyPartController",
+    "Vanargand_DestroyPartSprites",
+    "Vanargand_RemovePartSprites"
+   ]
+  }
+ ],
+ "bank0002-prison-crate": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorPlacement_EmitTimedParticles",
+    "Spider_SelectIdleAnimation"
+   ]
+  }
+ ],
+ "bank0007-accessory-purchase": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneItemValue_GetConsumableBaseValue",
+    "Shop_BeginConsumableCatalogMove",
+    "Shop_ClassifyConsumableAction",
+    "Shop_RefreshConsumableValue"
+   ]
+  }
+ ],
+ "bank0016-continue": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TetherActor_AccumulateCharge",
+    "TetherActor_OnChargeContact",
+    "TetherActor_UpdateInteractionValue"
+   ]
+  }
+ ],
+ "bank0023-hresvelgr-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "HresvelgrMotion_Create",
+    "HresvelgrMotion_CreateWithDelta",
+    "HresvelgrMotion_UpdateFalling",
+    "Hresvelgr_EmitFacingMotion",
+    "Hresvelgr_FindInactiveEffect",
+    "Player_SetActionOrigin",
+    "TetherActor_GetRequestStatus",
+    "Trigger_TryOpenNearby"
+   ]
+  }
+ ],
+ "bank0029-axe-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "EffectManager_RemoveEffect",
+    "Vorn_OnContactEvent"
+   ]
+  }
+ ],
+ "bank0039-flame-victory": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Armor_SpawnScatterEffect",
+    "SpriteEffectController_UpdateTileBounce"
+   ]
+  }
+ ],
+ "bank0042-rope-transit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MovingPlatformActor_PlayMovementSound",
+    "Screamer_Destroy"
+   ]
+  }
+ ],
+ "bank0044-nidhoggr-deck": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Nidhoggr_DestroyCutscene"
+   ]
+  }
+ ],
+ "bank0046-continue": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BouncingBomb_ApplyContactImpulse",
+    "BouncingBomb_HandleTimerContact",
+    "NidhoggrDuelMinion_ApplyHealthContact",
+    "NidhoggrDuel_SpawnTargetedProjectile",
+    "NidhoggrDuel_UpdateAttackAction",
+    "NidhoggrDuel_UpdateTargetedAttack"
+   ]
+  }
+ ],
+ "bank0046-duel-strike": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "NidhoggrDuelBurst_OnContact"
+   ]
+  }
+ ],
+ "bank0064-ratatosk-door": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "OrbitingParticles_Create",
+    "ProximityIcon_Destroy",
+    "SceneCommands_CreateEffect"
+   ]
+  }
+ ],
+ "bank0070-vanargand-drain": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Collider_GetManager",
+    "Player_GetCollisionData",
+    "PositionedEffect_EmitParticles",
+    "SceneParticle_CreateParticles"
+   ]
+  }
+ ],
+ "bank0086-credits-watch": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BestiaryDisplay_SetPosition",
+    "TextSequence_ReturnZero"
+   ]
+  }
+ ],
+ "bestiary-2294-chain-and-wobble": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Anim_DrawDecimalDigits",
+    "Bestiary_AreAllEntriesUnlocked",
+    "Bestiary_CountUnlockedGroupEntries",
+    "Bestiary_GetEntryGroup",
+    "Bestiary_IsGroupComplete",
+    "Bestiary_UpdateCompletionBadges",
+    "Bg_FillTilemapRectangle",
+    "MonsterBook_ClearWindows",
+    "MonsterBook_DrawEntryDetails",
+    "MonsterBook_SetupPageBackgrounds",
+    "MonsterBook_UpdateDescription",
+    "MonsterBook_UpdateHighlightPulse"
+   ]
+  }
+ ],
+ "bike-shop-custom-rename-race": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ModifierMenu_ToggleSelection",
+    "Modifier_RemoveSelection"
+   ]
+  }
+ ],
+ "bike-shop-solar-city-loop": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Modifier_ScaleKindFourStat"
+   ]
+  }
+ ],
+ "dark-loan-2391-overdue-balance": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Background_LoadMapFromScript",
+    "Shop_UpdateMixedCatalogCategory"
+   ]
+  }
+ ],
+ "dark-loans-generator-result": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DarkGenerator_ApplyMultiplierMode",
+    "DarkGenerator_ClearPlayerInputHistory",
+    "DarkGenerator_ShowInputGauge",
+    "DarkGenerator_ShowInteractionDisplay",
+    "DarkGenerator_ShowValueDisplay",
+    "DarkGenerator_TickMultiplierTimer",
+    "DarkGenerator_UpdateGaugeIndicator",
+    "DarkGenerator_UpdatePlayerSegments",
+    "ScriptKeyframe_SetFrameFromScript",
+    "ScriptKeyframe_SetTargetFromScript",
+    "Sound_SetChannel10Tempo",
+    "Sound_SetChannel10TempoFromScript",
+    "m4aMPlayTempoControl"
+   ]
+  }
+ ],
+ "forging-2129-timing-tutorial": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ResultGame_HideTargetMarker",
+    "ResultGame_SetPressVisibility",
+    "ResultGame_ShowTargetMarker",
+    "ResultMenu_CreateGraphics",
+    "ResultMenu_EnqueueMarker",
+    "ResultMenu_InitializeLayer",
+    "ResultMenu_UpdateDisplay",
+    "ResultMenu_UpdateMarkers"
+   ]
+  }
+ ],
+ "forging-book-navigation-open": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ForgingBook_IsItemDiscoveryRecorded",
+    "ForgingBook_SetItemNameText"
+   ]
+  }
+ ],
+ "hresvelgr-3588-shot-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Sound_RestartPlayer30Song",
+    "TetherActor_WriteTransformToScript"
+   ]
+  }
+ ],
+ "hresvelgr-lift-opening-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Hresvelgr_BeginRestAnimation",
+    "Hresvelgr_DestroyMovingProjectile"
+   ]
+  }
+ ],
+ "lane9-data-cancel": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessagePanel_HideTextWindow",
+    "MessagePanel_OnDestroy"
+   ]
+  }
+ ],
+ "lane9-eeprom-game-clear": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Inventory_ResetEquipmentAssignments",
+    "MessageMenu_Destroy",
+    "ResultPrompt_Destroy"
+   ]
+  }
+ ],
+ "lane9-eeprom-reload": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "rfu_STC_REQ_callback"
+   ]
+  }
+ ],
+ "lane9-link-unlock-map-open": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MapMenu_ResetMarkers",
+    "MapScreen_ClearMapLayer",
+    "SceneActorControl_Destroy",
+    "Spider_Destroy"
+   ]
+  }
+ ],
+ "lane9-rfu-no-adapter": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AgbRFU_SoftReset",
+    "BackgroundAnimation_Destroy",
+    "Inventory_ClearItemSlot",
+    "Inventory_ClearKeyItemSlot",
+    "Inventory_SetConsumableEntry",
+    "Inventory_SetFlag",
+    "PaletteCycleBackground_Create",
+    "PaletteCycleBackground_Init",
+    "PaletteLevels_Reset",
+    "RfuManager_CheckChildNameSend",
+    "RfuManager_CheckVBlankSync",
+    "RfuManager_DropFailingTargets",
+    "RfuManager_StartPendingRecovery",
+    "RfuManager_Update",
+    "RfuManager_UpdateChildAdmissions",
+    "STWI_init_Callback_M",
+    "STWI_init_Callback_S",
+    "STWI_init_all",
+    "STWI_init_timer",
+    "STWI_set_Callback_ID",
+    "STWI_set_Callback_M",
+    "STWI_set_Callback_S",
+    "ScriptValues_LoadRotatedArray",
+    "ScriptValues_TickRotation",
+    "Sio32IDInit",
+    "TextWindow_SetString",
+    "WirelessController_ConsumeAdvanceRequest",
+    "WirelessController_PollPeerRosterSend",
+    "WirelessController_ResetSession",
+    "WirelessController_UpdatePeerRosterSend",
+    "WirelessExchange_ClearPeerCounts",
+    "WirelessExchange_Get",
+    "WirelessExchange_GetPeerEntry",
+    "WirelessGameMenu_UpdateIdle",
+    "WirelessGame_SuppressPlayerReset",
+    "WirelessLinkIndicator_Create",
+    "WirelessLinkIndicator_Get",
+    "WirelessLinkIndicator_Initialize",
+    "WirelessLinkIndicator_SetPosition",
+    "WirelessLinkIndicator_Update",
+    "WirelessLinkIndicator_UpdateLinkStatus",
+    "WirelessPeerMenu_GetFirstConnectedPlayer",
+    "WirelessPeerMenu_InitBackground",
+    "WirelessPeerMenu_Update",
+    "WirelessPeerMenu_UpdateCancelInput",
+    "WirelessPeerMenu_UpdateConnectionState",
+    "WirelessPeerMenu_UpdateDismissibleNotice",
+    "WirelessPeerPanel_Create",
+    "WirelessPeerPanel_Init",
+    "WirelessPeerPanel_Initialize",
+    "WirelessPeerPanel_SetAvailable",
+    "WirelessPeerPanel_SetUnavailable",
+    "WirelessPeerPanel_Update",
+    "WirelessStatusMenu_Create",
+    "WirelessStatusMenu_Get",
+    "WirelessStatusMenu_InitFromScript",
+    "WirelessStatusMenu_Update",
+    "WirelessStatusMenu_UpdateIdleState",
+    "WirelessText_GetCharacterTable",
+    "WirelessText_InitCharacterTableFromScript",
+    "WirelessTradeMenu_Create",
+    "WirelessTradeMenu_InitFromScript",
+    "WirelessTradeMenu_Update",
+    "Wireless_GetConnectedSlotMask",
+    "Wireless_GetLocalSessionId",
+    "Wireless_GetOperation",
+    "Wireless_GetPeerHandshakeData",
+    "Wireless_InitRfuApi",
+    "Wireless_IsSessionConnected",
+    "Wireless_WaitForReset",
+    "rfu_NI_checkCommFailCounter",
+    "rfu_STC_clearAPIVariables",
+    "rfu_clearAllSlot",
+    "rfu_enableREQCallback",
+    "rfu_setMSCCallback",
+    "rfu_setREQCallback",
+    "rfu_setTimerInterrupt"
+   ]
+  }
+ ],
+ "lane9-solar-minimum-staged": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Actor_UpdateKindTwentyPairEntryFour",
+    "SceneCharacter_StartTimedState1A",
+    "Solar_GetLevelLowerBound"
+   ]
+  }
+ ],
+ "lifeless-town-floor-switches": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Palette_BrightnessIdle",
+    "SlidingDoors_AddPrimaryId",
+    "SlidingDoors_AnimateInactive",
+    "SlidingDoors_BeginDeactivation",
+    "SlidingDoors_Destroy",
+    "SlidingDoors_InitPlacement",
+    "SlidingDoors_InitSlotPlacement",
+    "SlidingDoors_UpdateActiveIdle",
+    "SlidingDoors_UpdateIdleB",
+    "SlidingDoors_UpdateInactiveIdle",
+    "SlidingDoors_UpdatePoseA",
+    "SlidingDoors_UpdatePoseC",
+    "Weather_UpdateStormTrigger"
+   ]
+  }
+ ],
+ "lifeless-town-skeleton-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Crow_PlayEntry2",
+    "MovingGlyph_Create",
+    "MovingGlyph_DestroyTask",
+    "MovingGlyph_UpdateFlash",
+    "MovingGlyph_UpdateTask",
+    "MovingSprite_UpdateMotion",
+    "NumericDisplay_DrawPair",
+    "NumericDisplay_DrawStatusValues",
+    "PlayerCue_Shoot",
+    "Player_UpdateSixPhaseAction",
+    "Skeleton_UpdateVisibilityFlicker",
+    "StatusScreen_ClearScanlineNoise",
+    "StatusScreen_Destroy",
+    "StatusScreen_DrawClock",
+    "StatusScreen_FadeInPalette",
+    "StatusScreen_FadeOutPalette",
+    "StatusScreen_GetTilePtr",
+    "StatusScreen_RefreshDirtyDisplays"
+   ]
+  }
+ ],
+ "link-connection-record-panel": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ClockPanel_CaptureSnapshot",
+    "LinkPanelSlots_ShowSlotDefaultFrame",
+    "LinkPanel_GetConnectionStatus",
+    "LinkPanel_UpdateAnimations",
+    "LinkPanel_UpdateConnection",
+    "LinkPanel_UpdateLastEntry",
+    "LinkPanel_UpdateStatusMessage",
+    "LinkRecordPanel_CreateTextWindows",
+    "LinkRecordPanel_DrawPeerTimes",
+    "LinkRecordPanel_DrawTime",
+    "LinkRecordPanel_InitializeEntryValues",
+    "LinkRecordPanel_InitializePreviews",
+    "LinkRecordPanel_InitializeWidgets",
+    "LinkRecordPanel_LoadBackground",
+    "LinkRecordPanel_PositionWidgets",
+    "LinkRecordPanel_StartDescriptions",
+    "LinkSession_InitSessionSettings",
+    "LinkSession_ResetTransferCounters",
+    "PanelText_DrawDigits",
+    "ScriptUtility_SetPauseLatch",
+    "Serial_GetRole",
+    "Serial_ReadLatestPacket"
+   ]
+  }
+ ],
+ "link-record-panel-exit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "LinkRecordPanel_Destroy",
+    "LinkRecordPanel_RemoveWidgets"
+   ]
+  }
+ ],
+ "link-score-panel": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "LinkMenu_LoadSelectionSprite",
+    "LinkScorePanel_CreateTextWindows",
+    "LinkScorePanel_InitGlyphFrames",
+    "LinkScorePanel_LoadBackground",
+    "LinkScorePanel_PositionWidgets",
+    "LinkScorePanel_RefreshPlayerName",
+    "LinkScorePanel_RemoveSprites",
+    "LinkScorePanel_SetRowNumber",
+    "LinkScorePanel_UpdateDisplayedScore",
+    "RecordList_InitializeSprites",
+    "SaveMenu_Destroy",
+    "SaveMenu_Update"
+   ]
+  }
+ ],
+ "link-score-panel-session": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "LinkMenu_DrawRandomizedFourDigitNumber",
+    "LinkScorePanel_HideSprites",
+    "LinkScorePanel_SetNumber",
+    "LinkScorePanel_UpdateRollingNumber"
+   ]
+  }
+ ],
+ "link-session-record-menu": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "LinkLobbyPanel_OnTaskDestroy",
+    "LinkLobbyPanel_RemoveSprites"
+   ]
+  }
+ ],
+ "link-text-sequence": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "OptionMenu_Initialize",
+    "OptionMenu_SetScriptsFromScript"
+   ]
+  }
+ ],
+ "lost-paradise-move-sequence": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "WarpCircle_RequestRetraction"
+   ]
+  }
+ ],
+ "lost-paradise-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneCharacter_UpdateFloatBob",
+    "SceneCharacter_UpdatePaletteFade"
+   ]
+  }
+ ],
+ "nidhoggr-4915-deep-grid": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Actor_EnableShadow",
+    "Actor_InitDrawable",
+    "Actor_InitShadow",
+    "Actor_SetDefaultPaletteBank",
+    "Actor_SetPaletteBank",
+    "Actor_UpdateInteractionCue",
+    "Actor_UpdateMovementAnimationAndEffects",
+    "Actor_UpdateVisibilityAndShadow",
+    "Anim_ApplyDurationScales",
+    "Anim_SelectPaletteBank",
+    "CameraFollow_ConvertDistanceScale",
+    "CameraFollow_Initialize",
+    "CameraTracking_Update",
+    "CameraTracking_UpdatePosition",
+    "Camera_CalculateDistanceScale",
+    "Camera_SetPosition",
+    "DisplayAnimation_ClearFlags",
+    "DisplayAnimation_SetPosition",
+    "NidhoggrDuelBurst_SetEnabled",
+    "NidhoggrDuelBurst_Update",
+    "NidhoggrDuelBurst_UpdateContactAnimation",
+    "NidhoggrDuelMinionPool_GetActiveCount",
+    "NidhoggrDuelMinion_GetFlags",
+    "NidhoggrDuelMinion_SetFlags",
+    "NidhoggrDuelOrb_Create",
+    "NidhoggrDuelOrb_Initialize",
+    "NidhoggrDuelOrb_Update",
+    "NidhoggrDuelOrb_UpdateInactive",
+    "NidhoggrDuel_UpdateCollidersAndPalette",
+    "PaletteCycle_Initialize",
+    "PaletteCycle_RefreshBasePalette",
+    "PaletteCycle_Update",
+    "PaletteCycle_UpdateEntry",
+    "Palette_IsDirty",
+    "Player_EmitQueuedEffects",
+    "Player_StopMovementEffects",
+    "ProjectedDisplay_Create",
+    "ProjectedDisplay_GetHeight",
+    "ProjectedDisplay_Initialize",
+    "ProjectedDisplay_InitializeEntries",
+    "ProjectedDisplay_PositionEntry",
+    "ProjectedDisplay_Update",
+    "ProjectedDisplay_UpdateEntries",
+    "ProjectedDisplay_UpdateScreenPosition",
+    "SceneCharacter_DispatchCommandState",
+    "SceneCharacter_GetPaletteIndex",
+    "SceneCharacter_OnCommandUpdate",
+    "SceneCharacter_OnStateChange",
+    "SceneCharacter_RegisterMessageReceiver",
+    "SceneCharacter_UpdateCommands",
+    "SceneCharacter_UpdateDisplay",
+    "SceneCharacter_UpdateStandState",
+    "SceneNpc_DispatchCutsceneCommands",
+    "SceneNpc_SetKindMotionVector",
+    "SceneNpc_UpdateCommands",
+    "SceneParticle_CreateAnchoredRanges",
+    "SceneParticle_CreateDefaultPriority",
+    "SceneParticle_UpdateSlot",
+    "Scene_CanOpenMenu",
+    "Sound_PlaySongChecked",
+    "Weather_GetType"
+   ]
+  }
+ ],
+ "nidhoggr-body-part-defeat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Nidhoggr_CreateLowerSweepBurst"
+   ]
+  }
+ ],
+ "nidhoggr-duel-exchange-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ImpactFragment_Spawn",
+    "ImpactFragment_Update",
+    "NidhoggrDuelBurst_RandomParticleFrame",
+    "SpritePool_SetFrame",
+    "SpritePool_SetPalette"
+   ]
+  }
+ ],
+ "nidhoggr-duel-opening-shots": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Hud_DrawEnergyRatio",
+    "Hud_DrawHealthRatio",
+    "Hud_DrawPlayerValue",
+    "Hud_DrawStatRatio",
+    "Hud_GetStyleTileIndex",
+    "Hud_LoadConditionalPaletteRows",
+    "PauseMenu_LoadIndexedIconKeyframe",
+    "PauseMenu_LoadStatusIconFrame",
+    "ProjectileTask_ClearTrailSprites",
+    "ProjectileTask_SetTrailSpriteResources",
+    "ProjectileTask_UpdateTrailSprites",
+    "SceneHud_RefreshOptionIcons",
+    "SceneHud_RefreshSecondaryOptions",
+    "SelectionPanel_ClearTileColumns",
+    "Sound_RestartPlayer29And30Songs",
+    "Sound_SuspendPlayer29And30Songs"
+   ]
+  }
+ ],
+ "password-rejected-new-game": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DialogueTransition_UpdateFadeOut",
+    "DialogueTransition_UpdateHold",
+    "GlyphTable_FindPair",
+    "NameEntry_MoveCursorLeft",
+    "NameEntry_ToggleCharacterPage",
+    "PasswordMenu_BuildLabels",
+    "PasswordMenu_JoinTextRows",
+    "PasswordMenu_LoadSelections",
+    "PasswordMenu_MoveCursorLeft",
+    "PasswordMenu_MoveCursorUp",
+    "PasswordMenu_RedrawSelection",
+    "PasswordMenu_ResetSelections",
+    "PasswordMenu_UpdateEntryCursor",
+    "PasswordMenu_UpdateKeyboardCursor",
+    "Password_EncodeSymbols",
+    "Text_CopyWithoutTags"
+   ]
+  }
+ ],
+ "pile-trap-4572-solar-pile": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Player_OnRecoveryActionEnd"
+   ]
+  }
+ ],
+ "pilot-ancient-tree-coffin": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MovingPlatform_MoveAttachedTether",
+    "TetherActor_UpdateWanderingState"
+   ]
+  }
+ ],
+ "pilot-ancient-tree-earth-armor": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorController_UpdateBreakApartTransition",
+    "Armor_InitPartDescent",
+    "Armor_QueueFallingParts",
+    "Armor_UpdateAlternateDeathSequence",
+    "Armor_UpdatePartDescent",
+    "Armor_UpdatePartRebound"
+   ]
+  }
+ ],
+ "pilot-continuous": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AnimatedTilePool_FindByName",
+    "AnimatedTilePool_UpdateDelay",
+    "AnimatedTile_InitManager",
+    "AnimatedTile_OnManagerDestroy",
+    "AnimatedTile_StartAlternateAnimationFromScript",
+    "AnimatedTile_TickAlternateAnimation",
+    "AnimatedTile_TickFadeOut",
+    "AnimatedTile_UpdateIdleState",
+    "AxeArmor_RecordDefeat",
+    "Bestiary_UnlockEntryFromScript",
+    "FallingObject_Destroy",
+    "GroundEffect_DisableProjection",
+    "GroundEffect_IgnoreUpdate",
+    "HashTable_Destroy",
+    "HiddenEffect_StartAtPosition",
+    "Hud_RefreshInventoryDisplay",
+    "InventoryGrid_UpdateStatPreview",
+    "Inventory_RemoveAllItemsOfKindFromScript",
+    "Inventory_RemoveConsumable",
+    "Ivy_Destroy",
+    "PileDriverRig_RemoveSprites",
+    "Popbud_OnTaskDestroy",
+    "ProjectileEffect_DestroyManager",
+    "RepeatedEffect_HandleContact",
+    "SceneActorPlacement_PlayVariantEventSound",
+    "SceneActorState_UpdateAction22",
+    "SceneArc_DestroyManager",
+    "SceneArc_DestroySlot",
+    "SceneArc_HandleCollision",
+    "SceneColliderEffect_SpawnAimedSprite",
+    "SceneColliderEffect_UpdateFallingSprite",
+    "SlotRegistry_RemoveSprite",
+    "Spider_HandleUnusedAction",
+    "SpriteDrop_OnDeactivate"
+   ]
+  }
+ ],
+ "pilot-dark-castle-dual-armor": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "VulcanCannon_Destroy"
+   ]
+  }
+ ],
+ "pilot-dark-castle-dual-armor-break": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorPalette_FadeWhite",
+    "Armor_StartSlowWhiteFade"
+   ]
+  }
+ ],
+ "pilot-hresvelgr-boundary-pass": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ExplosionEffect_CreateConfigured",
+    "Hresvelgr_RepelNearbyTetherActor"
+   ]
+  }
+ ],
+ "pilot-hresvelgr-dark-fang": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorAction_WaitThenChangeBehavior"
+   ]
+  }
+ ],
+ "pilot-item-shop-move-and-discard": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneItemValue_GetItemBaseValue",
+    "Shop_BeginItemRemoveMove",
+    "Shop_BeginItemSwapPair",
+    "Shop_ClassifyItemMove",
+    "Shop_FindEmptyItemSlot",
+    "Shop_RefreshItemValue",
+    "Shop_ShowItemDescription"
+   ]
+  }
+ ],
+ "pilot-lost-paradise-approach": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "StoryCharacter_UpdateFacingAnimation"
+   ]
+  }
+ ],
+ "pilot-nidhoggr-deck-defeat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "NidhoggrDuel_UpdateAlternateIdleState",
+    "Nidhoggr_ClearEffectPools",
+    "Nidhoggr_Destroy",
+    "Nidhoggr_DestroyParts",
+    "Nidhoggr_DestroySuspendedObjectSprite",
+    "Nidhoggr_PlayNearbyRandomSound",
+    "Nidhoggr_SelectRandomPart22Animation",
+    "Nidhoggr_SelectRandomPart23AlternateAnimation",
+    "Nidhoggr_SelectRandomPart23Animation",
+    "Nidhoggr_StepMovingSpriteEffect",
+    "Nidhoggr_UnregisterTerrainCells"
+   ]
+  }
+ ],
+ "pilot-nidhoggr-deck-flyby": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Nidhoggr_CreateDistanceLimitedEffect",
+    "Nidhoggr_UpdateOneShotAnimation15",
+    "Nidhoggr_UpdateOneShotAnimation18",
+    "Nidhoggr_UpdateOneShotAnimation19",
+    "Nidhoggr_UpdateOneShotAnimation1A",
+    "Nidhoggr_UpdateOneShotAnimation1B",
+    "Nidhoggr_UpdateOneShotAnimation2F",
+    "Nidhoggr_UpdateOneShotAnimation30",
+    "Nidhoggr_UpdateOneShotAnimation31",
+    "Nidhoggr_UpdateOneShotAnimation32",
+    "Nidhoggr_UpdateOneShotAnimation33",
+    "Nidhoggr_UpdateOneShotAnimation34",
+    "Nidhoggr_UpdateOneShotAnimation35",
+    "Nidhoggr_UpdateOneShotAnimation36",
+    "Nidhoggr_UpdateOneShotAnimation37",
+    "Nidhoggr_UpdateOneShotAnimation39",
+    "Nidhoggr_UpdateOneShotAnimation3A",
+    "Nidhoggr_UpdatePartAnimation1C",
+    "Nidhoggr_UpdatePartAnimation1D",
+    "Nidhoggr_UpdatePartAnimation21",
+    "Nidhoggr_UpdatePartAnimation25",
+    "SceneAnimation_UpdateSlotAnimation23"
+   ]
+  }
+ ],
+ "pilot-nidhoggr-full-battle": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneCharacter_UpdateSlowingBlink"
+   ]
+  }
+ ],
+ "pilot-pause-items-escape": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "InventoryGrid_ShowNumber",
+    "Inventory_GetItemPackedState",
+    "Inventory_SortConsumables",
+    "Inventory_SwapConsumableSlots",
+    "MenuCursor_EnableInput",
+    "MenuCursor_Hide",
+    "MenuCursor_OnHidden",
+    "PauseDisplay_GetItemConditionFrame",
+    "PauseMenu_BeginSpriteMotion",
+    "PauseMenu_ClearItemSlot",
+    "PauseMenu_GetPlayerStatusValue",
+    "PauseMenu_StartPaletteTransition",
+    "PauseMenu_SwapItemSlots",
+    "SceneHud_BeginActionIconMotion",
+    "Sound_StopPlayer30Song",
+    "WorldMap_ApplyPalettePhase",
+    "WorldMap_BeginFadeIn",
+    "WorldMap_BeginSelection",
+    "WorldMap_ConfigureDisplay",
+    "WorldMap_Create",
+    "WorldMap_CreateSelectionCursor",
+    "WorldMap_InitializeAnimations",
+    "WorldMap_InitializeBackground",
+    "WorldMap_InitializeFromScript",
+    "WorldMap_OnUpdate",
+    "WorldMap_ProcessConfirm",
+    "WorldMap_SetUpdate",
+    "WorldMap_UpdateIndicators",
+    "WorldMap_UpdateOpeningDelay",
+    "WorldMap_UpdateSelection"
+   ]
+  }
+ ],
+ "pilot-pause-map-options-accessories": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "GameState_UnequipConsumableSlot",
+    "MapMenu_SelectDirection",
+    "MapScreen_RefreshAreaDisplay",
+    "MenuSelection_ProcessOptionInput",
+    "MenuSelection_RefreshOptionText",
+    "StatusOptions_MapSelectionMask",
+    "StatusOptions_SaveOptions"
+   ]
+  }
+ ],
+ "pilot-pause-swords-loan-card": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Hud_UpdateInventoryDiscardAnimation",
+    "Inventory_SwapValuableSlots",
+    "PaletteLevels_ConfigureFromScript",
+    "PaletteLevels_Increase",
+    "SceneHud_InitEquipmentTransfer",
+    "SceneHud_TickEquipmentFeedback"
+   ]
+  }
+ ],
+ "pilot-pirate-flame-armor": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorController_StartAlternateTurn",
+    "Armor_StartFullPaletteRestoreDelay",
+    "Lun_Destroy"
+   ]
+  }
+ ],
+ "pilot-pirate-island-coffin": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway"
+   ]
+  }
+ ],
+ "pilot-pirate-pile-driver-shadow": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AreaEffect_UpdateResourceFromPlayerFlags",
+    "Camera_PanToWithoutCompletion",
+    "ConvergingEffects_EmitNearParticle",
+    "Inventory_GetAgedItemReplacement",
+    "NidhoggrEffect_Create",
+    "NidhoggrEffect_UpdateTask",
+    "Nidhoggr_CreateOwnedSeekingEffect",
+    "Nidhoggr_UpdateOwnedSeekingEffect",
+    "PileDriverRig_HideSprites",
+    "PileDriverRig_InitMainSprite",
+    "PileDriverRig_InitPrimarySprites",
+    "PileDriverRig_InitSecondarySprites",
+    "PileDriverRig_InitSprites",
+    "PileDriverRig_ShowSprites",
+    "PileDriverRig_TickPrimarySprites",
+    "PileDriverRig_TickSecondarySprites",
+    "PileDriverRig_TickSprites",
+    "PileDriver_CycleOverlayPalette",
+    "PileDriver_DrawBackgroundLayers",
+    "PileDriver_DrawOverlay",
+    "PileDriver_GetPaletteOffset",
+    "PileDriver_InitAuxiliarySprite",
+    "PileDriver_InitBackground",
+    "PileDriver_InitOverlay",
+    "PileDriver_LoadModePalette",
+    "PileDriver_SetPresentationMode",
+    "PileDriver_SubmitPlayerMidpoint",
+    "PileDriver_TickHandlePosition",
+    "PileDriver_UnregisterReceiver",
+    "PileDriver_UpdateApproachSprite",
+    "PileDriver_UpdateBackgroundEffect",
+    "SceneCommands_SetShake",
+    "String_Hash"
+   ]
+  }
+ ],
+ "pilot-ratatosk-dark-fang": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Ratatosk_UpdateTimedState16"
+   ]
+  }
+ ],
+ "pilot-sabata-dark-fang": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Sabata_UpdateFlaggedRecovery"
+   ]
+  }
+ ],
+ "pilot-sabata-defeat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AnimatedHazardManager_Destroy",
+    "AnimatedHazard_RemoveSprite",
+    "ArmorIndicator_DestroySprite",
+    "BurstSpark_DestroyPool",
+    "DebrisMote_OnPoolDestroy",
+    "SabataFrost_Destroy",
+    "SabataState_HoldAnimation13",
+    "SceneActor_DestroyComponents",
+    "SceneActors_RemoveConvergingParticles",
+    "SceneSteeringActor_DestroyPool",
+    "SceneSteeringActor_RequestRemovalAll",
+    "SparkExplosion_DestroyPool",
+    "SpriteComponent_Destroy"
+   ]
+  }
+ ],
+ "pilot-sabata-solar-flare": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DebrisMote_Create",
+    "DebrisMote_EnsurePool",
+    "DebrisMote_InitPool",
+    "DebrisMote_Update",
+    "DebrisMote_UpdateAnimation",
+    "DebrisMote_UpdatePool",
+    "EffectSlot_Release",
+    "SpriteBurst_Create"
+   ]
+  }
+ ],
+ "pilot-san-miguel-storage-discard": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MenuPanel_SwapConsumableSlots",
+    "Storage_BeginConsumableSpecialMove",
+    "Storage_BeginEquipmentSpecialMove",
+    "Storage_BeginItemSpecialMove",
+    "Storage_BeginSelectedItemTransition",
+    "Storage_RefreshConsumableSlots",
+    "Storage_ShowConsumableDescription"
+   ]
+  }
+ ],
+ "pilot-screamer-mimic": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorAttachment_SelectCategory10Offsets",
+    "Screamer_ApplyHitReaction",
+    "Screamer_Create",
+    "Screamer_InitColliders",
+    "Screamer_UpdateDamageParticles",
+    "Screamer_WaitForPlayerApproach"
+   ]
+  }
+ ],
+ "pilot-vanargand-defeat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "VanargandProjectile_Create",
+    "Vanargand_NudgeScreenPositionWithA",
+    "Vanargand_UpdateMode24Transition"
+   ]
+  }
+ ],
+ "pilot-vanargand-first-break": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorDebris_Hide",
+    "ActorDebris_Init",
+    "ActorDebris_Show",
+    "ActorDebris_Update",
+    "ActorShadow_Enable",
+    "AnimData_InitPalettePool",
+    "AnimData_SelectPaletteBank",
+    "AnimSprite_InitAtPosition",
+    "AnimSprite_InitCleared",
+    "AnimSprite_InitLinked",
+    "AnimSprite_QueuePiecesArm",
+    "AnimSprite_RenderProjectedListArm",
+    "AnimSprite_SelectGlyph",
+    "Anim_LoadKeyframe",
+    "Anim_Remove",
+    "Anim_UnlinkFromList",
+    "AnimatedTile_ResetManager",
+    "AreaEffect_AccumulatePlayerResource",
+    "AreaEffect_GetInitialParticleMode",
+    "AreaEffect_HideSprites",
+    "AreaEffect_Initialize",
+    "AreaEffect_TestParticleMode",
+    "AreaEffect_TestPlayerCoverage",
+    "AreaEffect_Tick",
+    "BackgroundMap_ClearTextRect",
+    "Background_ApplyQueuedCommands",
+    "Background_Initialize",
+    "Background_LoadMapsFromScript",
+    "Background_Update",
+    "BgGfx_LoadMapCached",
+    "BgGfx_LoadTilemap",
+    "BgGfx_LoadTilemapAtPosition",
+    "BgGfx_LoadTilemapSimple",
+    "BgGfx_LoadTiles",
+    "Bg_ClearAllTilemaps",
+    "Bg_ClearTilemap",
+    "Bg_Initialize",
+    "Bg_ResetDisplay",
+    "Bg_SetCharacterBase",
+    "Bg_SetLayerMap",
+    "Bg_SetPriority",
+    "Bg_SetTileUpload",
+    "Bg_SetTilemapEntry",
+    "Bg_SetupLayers",
+    "Bg_UpdateScrollShadow",
+    "Bg_UploadMapsAndTiles",
+    "BlinkingEffect_ResetSingleton",
+    "BurstSpark_ResetSingleton",
+    "Camera_ApplyPositionBounds",
+    "Camera_BlendOffset",
+    "Camera_ClearInstance",
+    "Camera_DispatchCommands",
+    "Camera_Initialize",
+    "Camera_SetOffset",
+    "Camera_Update",
+    "Camera_UpdateSecondaryTarget",
+    "Camera_UpdateShake",
+    "CgbSound",
+    "ChallengeMenu_ResetStoredRanks",
+    "ColorFade_ApplyCommand",
+    "ColorFade_ApplyCommands",
+    "ColorFade_FromScript",
+    "ColorFade_Init",
+    "ColorFade_InitChannel",
+    "ColorFade_OnDestroy",
+    "ColorFade_OnUpdate",
+    "ColorFade_PublishOutputs",
+    "ColorFade_QueueCommand",
+    "ColorFade_SetMode",
+    "ColorFade_StepFadeIn",
+    "ColorFade_StepFadeOut",
+    "ColorFade_UpdateChannel",
+    "ConvergingEffects_InitSprites",
+    "ConvergingEffects_UpdateParticles",
+    "DamageNumberDisplay_ClearActiveBit",
+    "DamageNumberDisplay_Create",
+    "DamageNumberDisplay_FindAvailableGroup",
+    "DamageNumberDisplay_FindSource",
+    "DamageNumberDisplay_GetActiveBit",
+    "DamageNumberDisplay_Initialize",
+    "DamageNumberDisplay_RemoveGroup",
+    "DamageNumberDisplay_RenderDigits",
+    "DamageNumberDisplay_SetActiveBit",
+    "DamageNumberDisplay_SetGroup",
+    "DamageNumberDisplay_Show",
+    "DamageNumberDisplay_ShowWithDefaultScale",
+    "DamageNumberDisplay_Update",
+    "DamageNumberDisplay_UpdateBouncing",
+    "DamageNumberDisplay_UpdateLeaving",
+    "DamageNumberGroup_AdvancePhase",
+    "DebrisMote_ResetPool",
+    "DelayedScript_OnDestroy",
+    "Effect_EnsureLinked",
+    "Effect_Initialize",
+    "Effect_LinkToList",
+    "Effect_Remove",
+    "Effect_SetOrigin",
+    "Effect_SetPalette",
+    "Effect_UnlinkFromList",
+    "FadeOutBody",
+    "FeatherEffectPool_ResetSingleton",
+    "FragmentBurst_ResetPool",
+    "FragmentEffect_ResetManagerReference",
+    "FragmentSpritePool_ResetSingleton",
+    "FrameDisplay_GetCompactFrameIndex",
+    "FrameDisplay_UpdateSprite",
+    "GameOver_InitOverlay",
+    "GameOver_InitSprites",
+    "GameOver_Initialize",
+    "GameOver_OnUpdate",
+    "GameOver_TryBeginClose",
+    "GameStart_Destroy",
+    "GameStart_DrawSaveInfo",
+    "GameStart_RunInitHook",
+    "GameStart_UpdateSelectionPalette",
+    "GameState_ClearChallengeCompletionFlags",
+    "GameState_ResetChallengeRecords",
+    "Heap_Free",
+    "Hud_BeginSavedBlend",
+    "Hud_DrawEnergyMeter",
+    "Hud_DrawHealthMeter",
+    "Hud_DrawHealthMeterCells",
+    "Hud_DrawPlayerGauge",
+    "Hud_DrawStoredEnergyGauge",
+    "Hud_DrawTwoDigitCounter",
+    "Hud_DrawWarningMeter",
+    "Hud_GetTilemapCell",
+    "Hud_InitMenuGraphics",
+    "Hud_InitializePanelTransition",
+    "Hud_InitializeThreeIcons",
+    "Hud_LoadLayoutResources",
+    "Hud_ReadScriptQOption",
+    "Hud_RefreshActivePanel",
+    "Hud_ResetGlobals",
+    "Hud_SetLayoutFromScript",
+    "Hud_SetMode",
+    "Hud_SetModeFromScript",
+    "Hud_SetUpdateCallback",
+    "Hud_SetupBackgroundLayer",
+    "Hud_UpdateCountdownDigits",
+    "Hud_UpdateEquipmentPrompt",
+    "Hud_UpdateTimedStatusIcon",
+    "Hud_UpdateTransientStatGauge",
+    "Hud_UpdateWithCallback",
+    "InterruptsAndVideo_RunIdleHook",
+    "InventoryPanel_InitCallbackGroups",
+    "InventoryPanel_UpdateCallbackGroups",
+    "LevelAdvanceDisplay_InitFromScript",
+    "LevelAdvanceDisplay_InitParticles",
+    "LevelAdvanceDisplay_InitSprite",
+    "LevelAdvanceDisplay_PollSecondaryEvent",
+    "LevelAdvanceDisplay_TryAdvanceLevel",
+    "LevelAdvanceDisplay_UpdateAnimation",
+    "LevelAdvanceDisplay_UpdateManager",
+    "LinkHandshake_ResetInstance",
+    "MPlayExtender",
+    "MPlayFadeOut",
+    "MPlayOpen",
+    "MPlayStart",
+    "MenuSequence_GetSelectedMessage",
+    "Menu_DrawStringRef",
+    "Menu_DrawText",
+    "Menu_EraseRect",
+    "Menu_SetTextRect",
+    "Menu_StartFadeIn",
+    "Menu_StartFadeOut",
+    "MessageQueue_GetBuffers",
+    "MessageQueue_GetMessagesById",
+    "MessageQueue_InitBuffers",
+    "MessageQueue_SwapBuffers",
+    "MessageWindow_ApplyPalette",
+    "MessageWindow_Clear",
+    "MessageWindow_ClearFromScript",
+    "MessageWindow_ClearTextCompletion",
+    "MessageWindow_GetStringAtOffset",
+    "MessageWindow_Initialize",
+    "MessageWindow_LoadPalette",
+    "MessageWindow_SetBounds",
+    "MessageWindow_SetDisplayMode",
+    "MessageWindow_SetMessageTable",
+    "MessageWindow_SetPalette",
+    "MessageWindow_ShowMessage",
+    "MessageWindow_Update",
+    "MessageWindow_UpdateIdle",
+    "MessageWindow_UpdateImmediatePlayback",
+    "MessageWindow_UpdateSpeakerPortrait",
+    "MusicSlots_StopAllAndRetainResumable",
+    "ObjGfx_AllocateTileSlot",
+    "Options_Destroy",
+    "Options_GetSecondaryChoice",
+    "Options_InitScreen",
+    "OrbitBackground_IsEnabled",
+    "PaletteFade_ApplyBrightenedPalette",
+    "Palette_ApplyBackgroundFade",
+    "Palette_ApplyFrame",
+    "Palette_ApplyObjectFade",
+    "Palette_CacheObjectBank",
+    "Palette_CacheObjectBankArm",
+    "Palette_CacheReservedObjectBank",
+    "Palette_ClearPendingFlags",
+    "Palette_GetBackgroundBuffer",
+    "Palette_InitBlendSlide",
+    "Palette_InitializeFromScript",
+    "Palette_InterpolateBanks",
+    "Palette_ResetObjectAllocation",
+    "Palette_ResetState",
+    "Palette_SetVariantsFromSource",
+    "Palette_TestPendingFlags",
+    "Palette_Update",
+    "Palette_UpdateHighlightPulse",
+    "Palette_UploadBuffers",
+    "ParticleEffectPool_ResetSingleton",
+    "ParticleSprite_Initialize",
+    "PauseMenu_CreateSelectionWidgets",
+    "PauseMenu_GetEquipmentRowY",
+    "PauseMenu_GetSelectedListEntryType",
+    "PauseMenu_IsEquipmentSelectionEnabled",
+    "PauseMenu_LoadAttributeIconFrame",
+    "PauseMenu_LoadCategoryIconFrame",
+    "PauseMenu_LoadEquipmentIconFrame",
+    "PauseMenu_RefreshEquipmentSlotIcons",
+    "PauseMenu_TryBeginEquipmentSelection",
+    "PauseMenu_UpdateSelectedEquipmentIcons",
+    "PlayerAttackEffect_AllocateParticle",
+    "PlayerAttackEffect_EmitPaletteBaseTrail",
+    "PlayerAttackEffect_Initialize",
+    "PlayerAttackEffect_SetDefaultPaletteSource",
+    "PlayerAttackEffect_SetElementMode",
+    "PlayerAttackEffect_SetEmissionState",
+    "PlayerAttackEffect_UpdateParticles",
+    "PlayerCue_UpdatePeriodicParticles",
+    "PlayerEffect_SetPaletteSource",
+    "PlayerPanel_ClearNoticeTiles",
+    "Player_AdvanceEffectTick",
+    "Player_EmitMovementEffects",
+    "Player_EmitPeriodicParticles",
+    "Player_GetVisualEffectFlags",
+    "Player_InitDirectionalEffectPair",
+    "Player_InitEquipmentHook",
+    "Player_InitOrbitingEffect",
+    "Player_InitTimedEffect",
+    "Player_InitVisualResources",
+    "Player_InitVisualState",
+    "Player_LoadVisualParameters",
+    "Player_OnOrbitingEffectIdle",
+    "Player_RegisterSceneMessageReceiver",
+    "Player_SelectFlashingVisualMode",
+    "Player_SelectSpriteResource",
+    "Player_SelectTimedVisualMode",
+    "Player_StopActionSounds",
+    "Player_UpdateAlternateVisualPalette",
+    "Player_UpdateCameraInput",
+    "Player_UpdateDirectionalEffectPair",
+    "Player_UpdateOrbitingEffect",
+    "Player_UpdateResetBlink",
+    "Player_UpdateStatusVisuals",
+    "Player_UpdateTimedEffect",
+    "Player_UpdateVisualPalette",
+    "PositionedEffect_InitAttackCollider",
+    "PositionedEffect_InitContactCollider",
+    "PositionedEffect_InitRadialAttackColliders",
+    "PositionedEffect_InterpolateArcNodes",
+    "PositionedEffect_SetHalfScaleCoordinates",
+    "PositionedEffect_UpdateOscillatingCoordinates",
+    "PositionedEffect_UpdateVectors",
+    "Projectile_SetSpriteParams",
+    "RepeatedEffect_RequestNearby",
+    "ScaledShadowManager_AddShadow",
+    "ScaledShadowManager_Create",
+    "ScaledShadowManager_Init",
+    "ScaledShadowManager_UpdateAll",
+    "ScaledShadow_Enable",
+    "ScaledShadow_Initialize",
+    "ScaledShadow_SetGraphic",
+    "ScaledShadow_Update",
+    "ScanlineEffect_Initialize",
+    "ScanlineEffect_StageTransfer",
+    "SceneActorContacts_ReleaseInvalidOwners",
+    "SceneActorEffects_InitManager",
+    "SceneActorEffects_OnInactiveSlot",
+    "SceneActorEffects_UpdateManager",
+    "SceneActorProfiles_FreeAll",
+    "SceneActorRegistry_AdvanceCursor",
+    "SceneActorRegistry_DestroyActors",
+    "SceneActorRegistry_DispatchMessages",
+    "SceneActorRegistry_IgnoreEntry1B77",
+    "SceneActorRegistry_IgnoreEntry3D0C",
+    "SceneActorRegistry_IgnoreScriptEntry",
+    "SceneActorRegistry_UpdateBackgroundFlag",
+    "SceneActor_SelectEffectDisplayMode",
+    "SceneActor_UpdateVisualEffects",
+    "SceneActors_UpdateEffects",
+    "SceneAudioEvent_DispatchPending",
+    "SceneAudioEvent_Register",
+    "SceneAudioEvent_Tick",
+    "SceneBody_SetKeyframeDisplay",
+    "SceneColliderEffect_ClearPool",
+    "SceneEffectSchedule_Reset",
+    "SceneHud_InitFromScript",
+    "SceneHud_LoadPanelResources",
+    "SceneHud_ReadPageVisibility",
+    "SceneHud_ReadScriptOptions",
+    "SceneHud_RebuildPrimaryOptions",
+    "SceneHud_RebuildSecondaryOptions",
+    "SceneHud_RebuildTertiaryOptions",
+    "SceneHud_RefreshControls",
+    "SceneHud_RefreshWidgetVisibility",
+    "SceneHud_UpdateSecondaryWidgets",
+    "SceneLifecycle_OnTransitionCleanup",
+    "SceneLifecycle_ReleaseSceneResources",
+    "SceneMarker_InitSprites",
+    "SceneMessages_Initialize",
+    "SceneMessages_LinkReceiver",
+    "SceneMessages_RegisterReceiver",
+    "SceneMessages_SwapBuffers",
+    "SceneMessages_UnlinkReceiver",
+    "SceneMessages_UnregisterReceiver",
+    "SceneMessages_Update",
+    "SceneParticleBurst_ResetSingleton",
+    "SceneParticlePool_Initialize",
+    "SceneParticlePool_LoadResources",
+    "SceneParticlePool_ResetSingleton",
+    "SceneParticlePool_Update",
+    "SceneScheduledEffect_ResetSingleton",
+    "SceneStimulus_DestroyTask",
+    "SceneTrailEffect_ResetPool",
+    "ScreenPalette_ProjectPosition",
+    "ScreenPalette_ProjectPositionAt88",
+    "ScreenPalette_UpdateState",
+    "Script_ConvertTextToShiftJis",
+    "Script_GetTextSourcePc",
+    "Script_InitEngineCommandHook",
+    "ScrollingDialogue_Init",
+    "ScrollingDialogue_OnTaskUpdate",
+    "ScrollingDialogue_ResetPlayback",
+    "SelectionPanel_RefreshAttachedPanel",
+    "SelectionPanel_UpdateBlink",
+    "Serial_InitMultiplayer",
+    "Serial_ResetMultiplayer",
+    "SessionMenu_InvokeCallback",
+    "ShadowList_Insert",
+    "ShadowTask_Init",
+    "ShadowTask_Update",
+    "Shadow_UpdateTerrain",
+    "SlashEffect_ResetManagerReference",
+    "SolarBank_ApplyInterestFromScript",
+    "SolarBank_SetBalanceFromScript",
+    "SolarCalibration_Destroy",
+    "Sound_FadeOutChannel10",
+    "Sound_IsSongPlaying",
+    "Sound_PauseChannel10",
+    "Sound_PlaySong",
+    "Sound_PlayTrackedSong",
+    "Sound_PlayTrackedSongFromScript",
+    "Sound_StopSong",
+    "SparkExplosion_ClearPool",
+    "SparkParticle_ClearPool",
+    "SpriteDrawable_SelectTileFrame",
+    "SpriteEffectController_ResetPool",
+    "SpriteEffectSet_ResetSingleton",
+    "SpriteGroup_InitFourSprites",
+    "SpriteOam_FinalizeQueue",
+    "SpriteOam_QueueProjectedSprites",
+    "SpriteOam_ResetQueue",
+    "SpriteProjectile_ResetPool",
+    "SpriteTiles_LoadResource",
+    "Sprite_ApplyAnimation",
+    "Sprite_Init",
+    "Sprite_InitSystem",
+    "Sprite_InitUnlinked",
+    "Sprite_LinkToList",
+    "Sprite_QueueFramePieces",
+    "Sprite_Remove",
+    "Sprite_RenderScaledList",
+    "Sprite_UnlinkFromList",
+    "Terrain_SetRenderModeFromScript",
+    "TextState_AdvanceCursor",
+    "TextState_AdvanceLine",
+    "TextState_ClearSelectedChoices",
+    "TextState_DrawWideGlyph",
+    "TextState_Init",
+    "TextState_PlayGlyphSound",
+    "TextState_ProcessTag",
+    "TextState_RenderNextGlyph",
+    "TextState_Reset",
+    "TextState_ResetPlaybackMode",
+    "TextState_RunSelectedProcedures",
+    "TextState_SetBounds",
+    "TextState_StepPlayback",
+    "TextWindowManager_AllocateWindowId",
+    "TextWindowManager_FindWindow",
+    "TextWindowManager_Init",
+    "TextWindowManager_OnUpdate",
+    "TextWindow_BlankRect",
+    "TextWindow_Create",
+    "TextWindow_DrawNarrowGlyph",
+    "TextWindow_DrawWideGlyph",
+    "TextWindow_FillTileGraphics",
+    "TextWindow_InitializeGraphics",
+    "TextWindow_OnIdle",
+    "Text_ClearGlyphCache",
+    "Text_ComparePrefix",
+    "Text_DrawGlyph",
+    "Text_FindCachedGlyph",
+    "Text_FindChar",
+    "Text_FlushTileUploads",
+    "Text_GetFontResource",
+    "Text_GetGlyphCache",
+    "Text_GetNarrowGlyphData",
+    "Text_GetWideGlyphCount",
+    "Text_GetWideGlyphData",
+    "Text_LoadFontResource",
+    "Text_QueueTileUpload",
+    "Text_ReleaseCachedGlyph",
+    "Text_SetSilentCharacterFromScript",
+    "TileAnimation_GetTask",
+    "TileAnimation_Upload",
+    "TimeDisplay_GetCurrentMonth",
+    "TimeDisplay_GetLightPhaseGroup",
+    "TimeDisplay_HideAnimatedObjects",
+    "TimeDisplay_InitAnimatedObjects",
+    "TimeDisplay_InitBackgrounds",
+    "TimeDisplay_RemoveAnimatedObjects",
+    "TimeDisplay_SetSelectionKeyframe",
+    "TimedEffect_InitEntry",
+    "TimedEffect_InitManager",
+    "TimedEffect_UpdateManager",
+    "TimedPresentation_Destroy",
+    "TitleDisplay_Destroy",
+    "TutorialOtenko_HideAuxiliarySprites",
+    "TutorialOtenko_UpdatePairedSpriteAnimation",
+    "VanargandAfterimagePool_FindFreeSlot",
+    "VanargandAfterimagePool_ReleaseSlot",
+    "VanargandPair_InitAuxiliarySprite",
+    "Vanargand_InitBackgroundAttachment",
+    "Vanargand_InitSpriteGroup",
+    "Vanargand_ResetPaletteTransition",
+    "Vanargand_SetPairedEffectParameter",
+    "VariantSprite_SelectAnimation",
+    "Video_GetBackgroundMap",
+    "Video_SetWindowBounds",
+    "Video_SetWindowLayerMasks",
+    "WirelessController_IsCreated",
+    "Wireless_UpdateController",
+    "m4aMPlayAllStop",
+    "m4aMPlayFadeOut",
+    "m4aMPlayFadeOutTemporarily",
+    "m4aMPlayImmInit",
+    "m4aMPlayStop",
+    "m4aMPlayVolumeControl",
+    "m4aSongNumStart",
+    "m4aSongNumStartOrContinue",
+    "m4aSoundMain",
+    "m4aSoundVSync",
+    "m4aSoundVSyncOff"
+   ]
+  }
+ ],
+ "pilot-vanargand-head-chase-quit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "GameOver_UpdateExitDelay"
+   ]
+  }
+ ],
+ "pilot-white-forest-fireball": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "IceBoulderPool_DestroyActors",
+    "IceBoulderPool_OnStateNoOp",
+    "ImpactFragmentGroup_SpawnRadial",
+    "ImpactFragmentGroup_Update",
+    "ImpactFragmentManager_Create",
+    "ImpactFragmentManager_Destroy",
+    "ImpactFragmentManager_Initialize",
+    "ImpactFragmentManager_Update",
+    "PuzzleBlock_PlayObjectBreakEffect",
+    "Vorn_OnDestroy"
+   ]
+  }
+ ],
+ "pilot-white-forest-frost-armor": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneAudioEvent_FadeInChannel10"
+   ]
+  }
+ ],
+ "pilot-white-forest-garigari-soda": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "GarmrStatue_FireAimedVolley",
+    "QuestBarrier_EmitBreakParticles",
+    "SceneHud_ApplyStatBPercent",
+    "SpriteEffectController_LoadSpriteResources"
+   ]
+  }
+ ],
+ "pilot-white-forest-side-door": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorDebris_Destroy",
+    "Anim_SetDurationScale",
+    "AreaEffect_Destroy",
+    "Background_Destroy",
+    "Background_LoadTilesFromScript",
+    "BgGfx_FindEntryById",
+    "Bg_UploadTileEntries",
+    "Camera_Destroy",
+    "Collider_Remove",
+    "Collider_SetAttackPowerAndForce",
+    "ConvergingEffects_RemoveSprites",
+    "CountdownTimer_GetRemaining",
+    "DarkLoan_BuildDisplay",
+    "DarkLoan_CreateHiddenDisplay",
+    "DarkLoan_GetDefaultRate",
+    "DarkLoan_HideSprites",
+    "DarkLoan_InitializeProcedure",
+    "DarkLoan_OnDestroy",
+    "DarkLoan_OnUpdate",
+    "DarkLoan_UpdateHidden",
+    "DirectionalSpriteEffect_RemoveSprite",
+    "DisplayTrack_AddFromScript",
+    "DisplayTrack_CreateManagerFromScript",
+    "DisplayTrack_DestroyManager",
+    "DisplayTrack_FindFromScript",
+    "DisplayTrack_InitManager",
+    "DisplayTrack_SetPaletteTrackFromScript",
+    "DisplayTrack_TickManager",
+    "DisplayTrack_Update",
+    "DungeonProp_CreateFromScript",
+    "DungeonProp_Destroy",
+    "DungeonScenery_InitHitCollider",
+    "DungeonScenery_Initialize",
+    "DungeonScenery_Update",
+    "DungeonScenery_UpdateFade",
+    "EffectGroup_Unlink",
+    "FloorSwitch_AllocateSlot",
+    "FloorSwitch_Create",
+    "FloorSwitch_GetOrCreateManager",
+    "FloorSwitch_InitManager",
+    "FloorSwitch_SetOccupant",
+    "FloorSwitch_UpdateOccupancy",
+    "FloorSwitch_UpdateRegionVisibility",
+    "GameOver_OnDestroy",
+    "GarmrStatue_Create",
+    "GarmrStatue_InitCollider",
+    "GarmrStatue_OnTaskDestroy",
+    "GarmrStatue_UpdateCombat",
+    "GarmrStatue_WaitForPlayerApproach",
+    "Ghoul_BindProfile",
+    "Ghoul_Create",
+    "Ghoul_Init",
+    "Ghoul_InitCollision",
+    "Ghoul_ReadDelayedScript",
+    "Ghoul_SetActionHandlers",
+    "Ghoul_SetBehaviorHandlers",
+    "Ghoul_SetBehaviorTable",
+    "Ghoul_SetSpecialHandlers",
+    "Hud_RemoveMenuGraphics",
+    "Palette_Destroy",
+    "PlayerAttackEffect_Destroy",
+    "Player_DestroyEffects",
+    "Player_GetEffectivePosition",
+    "Player_UnregisterSceneMessageReceiver",
+    "ProximityVolume_TranslateBounds",
+    "PuzzleBlock_CreateFromScript",
+    "PuzzleBlock_CreateObject",
+    "PuzzleBlock_CreateTask",
+    "PuzzleBlock_DestroyAllObjects",
+    "PuzzleBlock_DestroyObject",
+    "PuzzleBlock_InitPool",
+    "PuzzleBlock_Update",
+    "PuzzleBlock_UpdateObjectIdle",
+    "Region_OnDestroy",
+    "ResourceRegistry_UnregisterResource",
+    "SceneActorAnimation_InitEnemySequence",
+    "SceneActorAnimation_SelectDirectionalEntry",
+    "SceneActorBehavior_InitializeShadow",
+    "SceneActorBehavior_InstallCallbackTables",
+    "SceneActorCollision_InitAttack",
+    "SceneActorCollision_InitBody",
+    "SceneActorContacts_RemoveNode",
+    "SceneActorEffects_DestroyGroup",
+    "SceneActorEffects_DestroyManager",
+    "SceneActorMovement_ResolveRoutePosition",
+    "SceneActorProfiles_Add",
+    "SceneActorProfiles_Find",
+    "SceneActorProfiles_FindDefaultIndex",
+    "SceneActorProfiles_FindOrAdd",
+    "SceneActorProfiles_GetEntryAddress",
+    "SceneActorRegistry_GetManager",
+    "SceneActorRegistry_LinkActor",
+    "SceneActorRegistry_RegisterCategoryReceiver",
+    "SceneActorRegistry_SetObjectContext",
+    "SceneActorRegistry_UnlinkActor",
+    "SceneActorTerrain_ReadScriptParameters",
+    "SceneAudioEvent_Destroy",
+    "SceneBody_SetSprite",
+    "SceneCommands_TaskDestroy",
+    "SceneHud_DestroyOwner",
+    "SceneLink_RemoveNode",
+    "SceneParticleBurst_EnsureSingleton",
+    "SceneParticleBurst_Initialize",
+    "SceneParticleBurst_LoadResources",
+    "SceneParticleBurst_Update",
+    "SceneParticlePool_Destroy",
+    "ScriptUtility_GetRandom",
+    "ShadowTask_Destroy",
+    "SpriteSlots_UpdateActive",
+    "SunClock_GetSunriseSpanFromScript",
+    "SunClock_GetSunsetSpanFromScript",
+    "TargetRegistry_Destroy",
+    "TargetRegistry_RegisterActor",
+    "TerrainEdgeMarker_Add",
+    "TerrainEdgeMarker_AddRegionFromScript",
+    "TerrainEdgeMarker_FindTerrainDirection",
+    "TerrainOverlay_AddActor",
+    "TerrainOverlay_CreateFromScript",
+    "TerrainOverlay_Initialize",
+    "TerrainOverlay_QueueRemoveActor",
+    "TerrainOverlay_RemoveActor",
+    "TerrainOverlay_Update",
+    "TextWindow_Destroy",
+    "TimedEffect_DestroyManager",
+    "Video_SetBlendAlpha",
+    "Video_SetBlendControl"
+   ]
+  }
+ ],
+ "pilot-white-forest-tarot-card": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Hud_DrawStatusMetersAndCounts",
+    "MenuTransition_UpdateTimedMessage",
+    "PauseMenu_OnItemUseDelayUpdate",
+    "SceneHud_IncreaseStatBonus"
+   ]
+  }
+ ],
+ "pilot-white-forest-trinity-wall": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "CutsceneSparkle_CreateFromScript",
+    "CutsceneSparkle_EmitParticle",
+    "CutsceneSparkle_Initialize",
+    "CutsceneSparkle_OnTaskDestroy",
+    "CutsceneSparkle_OnTaskUpdate",
+    "CutsceneSparkle_OnUpdateHook",
+    "CutsceneSparkle_ProcessMessages",
+    "CutsceneSparkle_UpdateDraining",
+    "CutsceneSparkle_UpdateEmitting",
+    "CutsceneSparkle_UpdateParticles",
+    "ParticlePool_FindFreeEntry"
+   ]
+  }
+ ],
+ "pilot-white-forest-vorn-dark-fang": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorReaction_BeginReactionSound"
+   ]
+  }
+ ],
+ "pirate-island-cannon-departure": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ShipWheel_RequestStop"
+   ]
+  }
+ ],
+ "pirate-island-eastern-decks-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DirectionalProjectile_AllocateSlot",
+    "DirectionalProjectile_AllocateSprite",
+    "DirectionalProjectile_DestroyPool",
+    "DirectionalProjectile_EnsurePool",
+    "DirectionalProjectile_InitPool",
+    "MovingSprite_Create",
+    "SceneActorApproach_CaptureTargetAndRunAction",
+    "Skeleton_BeginHomingBurst",
+    "Skeleton_UpdateHomingBurst",
+    "TimedSpritePool_UpdateActive",
+    "TimedSprite_InitCollider",
+    "TimedSprite_UpdateBallisticFlight"
+   ]
+  }
+ ],
+ "pirate-island-guarded-skeleton-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Crow_Destroy",
+    "Crow_GetDirectionalFrameAndFlip",
+    "Crow_OnAttackContact",
+    "Crow_OnIdleAnimation",
+    "Crow_PlayAnimationCue",
+    "Crow_StopAtRaisedTerrain",
+    "Crow_UpdateDirectionalPose",
+    "Crow_UpdatePostAction",
+    "DirectionalForce_Destroy",
+    "DisplayTrack_HideFromScript",
+    "PaletteSet_BlendOverlayColors",
+    "PaletteSet_BlendSourceColors",
+    "PaletteSet_Create",
+    "PaletteSet_GetSlotForId",
+    "PaletteSet_Initialize",
+    "PaletteSet_Update",
+    "Palette_GetBrightness",
+    "Palette_GetTransitionLevel",
+    "PassageBarrier_Destroy",
+    "ResourceLookup_FindValue",
+    "SceneIndicator_CreateFromScript",
+    "SceneIndicator_Destroy",
+    "SceneIndicator_Initialize",
+    "SceneIndicator_Update",
+    "SceneIndicators_Create",
+    "SceneIndicators_Destroy",
+    "SceneIndicators_FindFreeSlot",
+    "SceneIndicators_GetInstance",
+    "SceneIndicators_Initialize",
+    "SceneIndicators_Update",
+    "SceneRangeWatch_Destroy",
+    "SlotPool_UpdateActiveSlots",
+    "Weather_ClearEffects",
+    "WoodenCrate_AllocateSlot",
+    "WoodenCrate_CheckTrigger",
+    "WoodenCrate_CreateFromScript",
+    "WoodenCrate_GetOrCreateManager",
+    "WoodenCrate_HasFlags",
+    "WoodenCrate_InitCollider",
+    "WoodenCrate_InitManager",
+    "WoodenCrate_Update",
+    "WoodenCrate_UpdatePaletteTimers",
+    "WoodenCrate_UpdateShake"
+   ]
+  }
+ ],
+ "pirate-island-scene-message": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "FallingSceneSprite_Initialize",
+    "FallingSceneSprite_ProcessMessages",
+    "SceneMessageSprite_Create",
+    "SceneMessageSprite_EnterHiddenState",
+    "SceneMessageSprite_Update",
+    "SceneMessageSprite_UpdateHiddenState"
+   ]
+  }
+ ],
+ "pirate-island-sword": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Armor_UpdateOrbitingColliders",
+    "Ivy_InitBobbing",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_SetSegmentProperties",
+    "Ivy_UpdateBobbing",
+    "Ivy_UpdateGroundHeight",
+    "Sword_HandleUnusedComponentState",
+    "Sword_InitAttackComponents",
+    "Sword_UpdateBodyPaletteRestore",
+    "Sword_UpdateComponents",
+    "Sword_UpdateDamage"
+   ]
+  }
+ ],
+ "ratatosk-first-hit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Camera_RequestShake",
+    "HomingProjectile_OnSecondaryCollision",
+    "ScriptedParticle_ReleaseSlot"
+   ]
+  }
+ ],
+ "reachability-accessory-shop-move": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Shop_BeginConsumableSwapPair",
+    "Shop_FindConsumableAssignment"
+   ]
+  }
+ ],
+ "reachability-coffin-trap-bounce": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BlinkingEffect_DestroyPool",
+    "BlinkingEffect_EnsurePool",
+    "BlinkingEffect_InitPool",
+    "FloorSwitch_OnManagerDestroy",
+    "FloorTrap_EmitParticles",
+    "OrbitBackground_ClearSingleton",
+    "OrbitBackground_Create",
+    "OrbitBackground_CreateFromScript",
+    "OrbitBackground_Enable",
+    "OrbitBackground_Initialize",
+    "OrbitBackground_LoadResource",
+    "OrbitBackground_ResetOrbit",
+    "OrbitBackground_Tick",
+    "OrbitBackground_UpdatePosition",
+    "OrbitBackground_UpdateVisibility",
+    "PlayerCue_BeginMode28",
+    "Player_UpdateTimedDirectionAction",
+    "SceneActorEffects_InitAtActorPosition",
+    "SceneStatusIndicator_Create",
+    "SceneStatusIndicator_UpdateBlink",
+    "SceneStatusIndicator_UpdateManager",
+    "ScriptActor_StartActionFromScript",
+    "SlidingDoors_UpdateIdleA",
+    "TetherActor_BeginDisplayPositionState",
+    "TetherActor_CreateAuxiliarySprite",
+    "TetherActor_EmitRingEffects",
+    "TetherActor_UpdateBounceReturn",
+    "TetherActor_UpdateShake",
+    "TilePool_Destroy"
+   ]
+  }
+ ],
+ "reachability-count-threshold-transition": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorState_AdvanceToState02"
+   ]
+  }
+ ],
+ "reachability-monster-book-palette": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BestiaryDisplay_OnTaskDestroy",
+    "DisplayEntry_SetAnim",
+    "MonsterBook_Destroy",
+    "MonsterBook_RemoveActiveAnimation",
+    "PaletteTransition_BlendBankColors",
+    "PaletteTransition_BlendSelectedBanks",
+    "PaletteTransition_CopyBanks",
+    "PaletteTransition_LoadSource",
+    "PaletteTransition_ResetBuffers",
+    "PaletteTransition_SetAlternateVariantParameters",
+    "PaletteTransition_SetVariantParameters",
+    "PaletteTransition_UpdateFade",
+    "PaletteTransition_UpdateOutIn",
+    "Palette_BlendColor",
+    "SceneDisplay_GetAlternateDescriptor",
+    "SceneDisplay_SwitchToAlternateDescriptor"
+   ]
+  }
+ ],
+ "reachability-nidhoggr-duel-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ProjectedDisplay_SetHeight"
+   ]
+  }
+ ],
+ "reachability-pause-status-night": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Hud_DrawClockLabelA",
+    "Hud_DrawSunClockTimeA"
+   ]
+  }
+ ],
+ "reachability-solarsmith-earth-modifier": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PlayerAttackEffect_EmitPaletteFourTrail",
+    "Player_OnWeaponHitApplyEarth"
+   ]
+  }
+ ],
+ "reachability-solarsmith-first-status": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Player_RollFirstWeaponHitStatusLow"
+   ]
+  }
+ ],
+ "reachability-solarsmith-flame-modifier": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PlayerAttackEffect_EmitPaletteFiveTrail",
+    "Player_OnWeaponHitApplyFlame"
+   ]
+  }
+ ],
+ "reachability-solarsmith-sol-modifier": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ChallengeMenu_Destroy",
+    "ChallengeMenu_DrawOptions",
+    "ChallengeMenu_EnableBackground",
+    "ChallengeMenu_InitAnimations",
+    "ChallengeMenu_InitBackgrounds",
+    "ChallengeMenu_InitializeKeyframes",
+    "ChallengeMenu_LoadPalette",
+    "ChallengeMenu_SetGroupIcon",
+    "ChallengeMenu_SetStoredRank",
+    "ChallengeMenu_UpdateDescription",
+    "ChallengeMenu_UpdateWidgets",
+    "PlayerAttackEffect_EmitPaletteZeroTrail",
+    "Player_OnWeaponHitApplySol",
+    "Video_GetWrappedBackgroundMapEntry"
+   ]
+  }
+ ],
+ "reachability-storage-sword-deposit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Projectile_InitAlternatingExpiry",
+    "Storage_SortSelectedCategory",
+    "TimedEffect_TestDuration"
+   ]
+  }
+ ],
+ "reachability-vanargand-dark-grab": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Vanargand_OnPartTrigger"
+   ]
+  }
+ ],
+ "reachability-vanargand-head-departure": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessageActor_WaitForState52",
+    "StoryCharacter_UpdateParticleDeparture"
+   ]
+  }
+ ],
+ "reachability-vanargand-part-contact": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AnimatedParticle_PriorityFromFlags",
+    "ImpactBurstManager_Create",
+    "ImpactBurstManager_Initialize",
+    "ImpactBurstManager_Update",
+    "ImpactBurst_Create",
+    "ImpactBurst_EmitBurst",
+    "SpritePool_CreateSingleton",
+    "Sprite_CopyRenderState",
+    "TemporarySpritePool_Update",
+    "TransientSpritePool_Init",
+    "TransientSprite_Spawn",
+    "VanargandCombat_OnColliderEventNoOp",
+    "Vanargand_EmitPartTrail"
+   ]
+  }
+ ],
+ "result-minigame-transformation": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TransformMarker_ClearVector"
+   ]
+  }
+ ],
+ "sabata-dream-vanargand-timeout": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Player_OnChargeMotionExit",
+    "ScreenPalette_UpdateTransition",
+    "VanargandProjectile_UpdateExpiry",
+    "Vanargand_AdvanceEffectStageThree",
+    "Vanargand_BlendPaletteBanks",
+    "Vanargand_DestroyTransientEffect",
+    "Vanargand_InitTransientEffect",
+    "Vanargand_ProjectEffectOffset",
+    "Vanargand_UpdatePaletteTransition",
+    "Vanargand_UpdateTransientEffect"
+   ]
+  }
+ ],
+ "san-miguel-kuro-pile-parts": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Equipment_AssignUniqueSlot",
+    "GameState_AddEquipment",
+    "GameState_AddEquipmentFromScript",
+    "Hud_RefreshEquipmentDisplay"
+   ]
+  }
+ ],
+ "shop-1929-equipment-trade": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorAttachment_CreateValueSpriteSlot",
+    "ActorAttachment_TickRemoval",
+    "ActorAttachment_TickValueFrame",
+    "ActorAttachment_UpdateValueFrame",
+    "Actor_SetAttachmentEffect",
+    "ChoiceMenu_Destroy",
+    "ChoiceMenu_GetHighlightColor",
+    "InteractionPrompt_DestroyManager",
+    "InteractionPrompt_SetMarkerFadeLevel",
+    "MenuCursor_OnDestroy",
+    "MessageWindow_GetSoundMode",
+    "Otenko_OnDestroy",
+    "ParticlePool_Destroy",
+    "ParticlePool_OnDestroy",
+    "Player_GetCandidateAttribute",
+    "Player_GetCurrentAttribute",
+    "Player_GetEquipmentLevelBonus",
+    "Player_GetSpecialAttackPower",
+    "Presentation_ApplyPackedGraphicData",
+    "SceneHud_DrawCenteredMeter",
+    "SceneHud_DrawClock",
+    "SceneHud_DrawDecimal",
+    "SceneHud_DrawNumericStatus",
+    "SceneHud_FillDigitBacking",
+    "SceneHud_FillEmptyDigitRow",
+    "SceneHud_GetMapCell",
+    "SceneHud_HideFourDigits",
+    "SceneHud_SetKeyframePaletteBank",
+    "SceneHud_ShowFourDigits",
+    "SceneInputPanel_AdjustSlidingY",
+    "SceneInputPanel_GetEquippedValues",
+    "SceneInputPanel_HighlightCompare",
+    "SceneInputPanel_HighlightMode",
+    "SceneInputPanel_HighlightPrompt",
+    "SceneInputPanel_InitBackground",
+    "SceneInputPanel_InitHighlight",
+    "SceneInputPanel_InitWidgets",
+    "SceneInputPanel_PositionModeCursor",
+    "SceneInputPanel_ResetHighlights",
+    "SceneInputPanel_SetMeterGlyph",
+    "SceneInputPanel_ShowAttributeComparison",
+    "SceneInputPanel_ShowDescription",
+    "SceneInputPanel_ShowItemComparison",
+    "SceneInputPanel_SplitThreeDigits",
+    "SceneInputPanel_TickHighlight",
+    "SceneInput_InitGlyphPair",
+    "SceneInput_InitMarkerPair",
+    "SceneInput_MapGlyphIndex",
+    "SceneInput_SetGlyphPair",
+    "Shop_ClearDescription",
+    "Shop_InitCatalogBackground",
+    "Shop_InitMessageBox",
+    "Shop_PrepareEquipmentDescriptor",
+    "Shop_ShowEquipmentDescription",
+    "Shop_UpdateActionPrompt",
+    "Shop_UpdateDisplay",
+    "Shop_UpdateModePrompt",
+    "Sound_StartSongDirect",
+    "Sound_StartSongDirectFromScript",
+    "TownMap_ApplyPaletteStep",
+    "TownMap_ConfigureDisplay",
+    "TownMap_InitAnimations",
+    "TownMap_InitBackground",
+    "TownMap_OnDestroy",
+    "TownMap_UpdateAnimations"
+   ]
+  }
+ ],
+ "solar-bank-deposit": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ScriptKeyframe_AddFromScript",
+    "ScriptKeyframe_CreateManagerFromScript",
+    "ScriptKeyframe_DestroyManager",
+    "ScriptKeyframe_FindFromScript",
+    "ScriptKeyframe_HideFromScript",
+    "ScriptKeyframe_InitManager",
+    "ScriptKeyframe_SetMirrorFromScript",
+    "ScriptKeyframe_TickManager",
+    "ScriptKeyframe_UpdateEntry",
+    "SolarBank_InitWidgets",
+    "SolarBank_OnDestroy",
+    "SolarBank_RefreshAmountDigits",
+    "SpriteMenu_HideAll",
+    "SpriteMenu_InitBackground",
+    "SpriteMenu_InitText",
+    "SpriteMenu_LoadPalette"
+   ]
+  }
+ ],
+ "sound-test-menu": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SoundTest_Destroy",
+    "SoundTest_SelectNext"
+   ]
+  }
+ ],
+ "staged-absent-object-commands": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TriggerManager_DestroyAllOfType",
+    "TriggerManager_DestroyAllOfTypeFromScript",
+    "Trigger_MoveDropsByItem",
+    "Trigger_MoveDropsByItemFromScript"
+   ]
+  }
+ ],
+ "staged-absent-object-commands-b": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "WindCannonManager_Create",
+    "WindCannonManager_Init",
+    "WindCannonManager_InitSlot",
+    "WindCannonManager_Update"
+   ]
+  }
+ ],
+ "staged-armor-scene-commands": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Armor_UpdateTurnTriggerCompletion",
+    "DirectionalActor_UpdateVisibilityDelay"
+   ]
+  }
+ ],
+ "staged-armor-t11-knight": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Armor_OnPartStateSound"
+   ]
+  }
+ ],
+ "staged-armor-t9-frost": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DirectionalForce_SetThresholdFromScript"
+   ]
+  }
+ ],
+ "staged-bat-flock-commands": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BatFlockBat_Deactivate",
+    "BatFlockBat_SetFacingAnim",
+    "BatFlockBat_UpdateAnimation"
+   ]
+  }
+ ],
+ "staged-effect-object-destroys": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "CallbackPool_Destroy",
+    "ClockEvents_Destroy",
+    "NumericOverlay_Destroy",
+    "PaletteFrames_Destroy",
+    "PoisonHand_Destroy",
+    "SceneMessageSprite_Destroy",
+    "ScrollingBackground_Destroy",
+    "ShadowRegistry_OnDestroy",
+    "ShadowRegistry_UnlinkEntry"
+   ]
+  }
+ ],
+ "staged-effect-schedule-remove": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "AnimatedBodyPool_Destroy",
+    "SceneEffectSchedule_Destroy"
+   ]
+  }
+ ],
+ "staged-field-object-destroys": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BatFlockBat_Destroy",
+    "BatFlock_Destroy",
+    "DamageController_AccumulateHit",
+    "DamageController_Destroy",
+    "InteractionMarker_Destroy",
+    "InteractionMarker_TickDormant",
+    "PlasmaCannon_OnTaskDestroy",
+    "RoamingObjectB_Destroy",
+    "RoamingObjectB_SteerWander",
+    "RoamingObjectB_Tick",
+    "RoamingObject_Destroy",
+    "SavedPositionMarker_Destroy",
+    "SavedPositionMarker_TickDormant",
+    "ScenePaletteFade_BeginBlend",
+    "ScenePaletteFade_BeginHold",
+    "ScenePaletteFade_BlendPaletteBanks",
+    "ScenePaletteFade_Destroy",
+    "ScenePaletteFade_SetBackgroundOffsets",
+    "ScenePaletteFade_Update",
+    "ScenePaletteFade_UpdateBlend",
+    "ScenePaletteFade_UpdateDelay",
+    "ScenePaletteFade_UpdateHold",
+    "ShipWheel_OnDestroy",
+    "Sword_DestroyTask"
+   ]
+  }
+ ],
+ "staged-fight-screamer": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Screamer_OnColliderContact"
+   ]
+  }
+ ],
+ "staged-menu-destroys": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "DarkGenerator_Destroy",
+    "OptionMenu_OnDestroy",
+    "PasswordDisplay_Destroy",
+    "PasswordDisplay_SetParametersFromScript",
+    "PasswordDisplay_Update",
+    "ResultScreen_Destroy",
+    "ResultScreen_SetParametersFromScript",
+    "ResultScreen_Update",
+    "TimeResult_Destroy"
+   ]
+  }
+ ],
+ "staged-menu-script-prompt": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ScriptPrompt_Destroy",
+    "ScriptPrompt_DrawFooterText",
+    "ScriptPrompt_Initialize",
+    "ScriptPrompt_ResetDisplay",
+    "ScriptPrompt_SetFromScript",
+    "ScriptPrompt_Update",
+    "ScriptPrompt_UpdateSelection"
+   ]
+  }
+ ],
+ "staged-message-window-setters": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessageWindow_SetArgumentFromScript",
+    "MessageWindow_SetStringFromPc"
+   ]
+  }
+ ],
+ "staged-npc-kuro-states": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Kuro_BlendPalette",
+    "Kuro_OscillatePaletteBlend"
+   ]
+  }
+ ],
+ "staged-npc-otenko-disappearance": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PlayerParticleCloud_Destroy",
+    "PlayerParticleCloud_RequestStop"
+   ]
+  }
+ ],
+ "staged-npc-otenko-fade": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Otenko_DestroyTransitionEffect"
+   ]
+  }
+ ],
+ "staged-npc-otenko-states": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Otenko_UpdateBlinkOut"
+   ]
+  }
+ ],
+ "staged-npc-story-restarts": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessageActor_StartState0F",
+    "MessageActor_WaitForState5E",
+    "StoryCharacter_SimpleStep",
+    "StoryCharacter_UpdateTargetTurn"
+   ]
+  }
+ ],
+ "staged-npc-story-states": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Actor_BeginKindFifteenEntryNine",
+    "Actor_UpdateKindNineteenEntryFour",
+    "Actor_UpdateKindNineteenEntrySeven",
+    "SceneCharacter_FaceSceneTarget",
+    "SceneCharacter_StartSlowAnimationSeven",
+    "SceneCharacter_UpdateAnimationFiveSixFive",
+    "SceneCharacter_UpdateAnimationSeven",
+    "SceneCharacter_UpdateContinuousBlink",
+    "StoryCharacter_UpdateKind29AttackEffect",
+    "SunOrb_CreatePlayerTargeted"
+   ]
+  }
+ ],
+ "staged-otenko-controller": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TutorialOtenkoPalette_BeginFade",
+    "TutorialOtenkoPalette_UpdateFadeAndNotify",
+    "TutorialOtenko_BeginScriptedAnimationPhaseNine",
+    "TutorialOtenko_InitPaletteEffectPose",
+    "TutorialOtenko_SetSpritePriorityFromScript",
+    "TutorialOtenko_UpdateBlinkBurstDisappearance",
+    "TutorialOtenko_UpdateFadeAnimation",
+    "TutorialOtenko_UpdateRotatingAnimation5",
+    "TutorialOtenko_UpdateRotatingAnimation9"
+   ]
+  }
+ ],
+ "staged-otenko-interaction-input": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TutorialOtenko_BeginInteractionSoundSequence",
+    "TutorialOtenko_InitInteractionSoundDelay",
+    "TutorialOtenko_UpdateInteractionSoundDelay"
+   ]
+  }
+ ],
+ "staged-otenko-motion-phases": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "TutorialOtenko_UpdateNotifyingAnimation"
+   ]
+  }
+ ],
+ "staged-player-cues": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PlayerCue_Motion30End",
+    "PlayerCue_UpdateAimHoldA",
+    "PlayerCue_UpdateAimHoldB",
+    "PlayerCue_UpdateFaceSide",
+    "Player_SetSlotValueFromScript",
+    "ScriptActor_EndMotion30FromScript",
+    "ScriptActor_RequestFromScript",
+    "ScriptActor_SetField4A2FromScript",
+    "ScriptActor_StartFormMotionFromScript"
+   ]
+  }
+ ],
+ "staged-pooled-actor": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorPool_UnlinkObject",
+    "Actor_OnColliderContact",
+    "Actor_OnControllerDestroy",
+    "Actor_ShowDamageNumber",
+    "Actor_StartDamageFlash",
+    "MotionPool_Destroy"
+   ]
+  }
+ ],
+ "staged-ratatosk-scene-commands": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Projectile_SetTrackingTarget",
+    "Ratatosk_FireTrackingShot",
+    "Ratatosk_PlayAttachmentEffect",
+    "Ratatosk_UpdateDecayingShake",
+    "Ratatosk_UpdateTriggerState35",
+    "SceneActor_BeginConditionalAnimation8",
+    "SceneActor_UpdateAnimation15Cycle",
+    "SceneActor_UpdateAnimation7Timer",
+    "SceneActor_UpdateAnimationDTimer",
+    "SceneActor_UpdateState13Then29Command",
+    "SceneActor_UpdateState15Command",
+    "SceneActor_UpdateState26Command",
+    "SceneActor_UpdateState27Command",
+    "SceneActor_UpdateState28AndReturnCommand",
+    "SceneActor_UpdateState2Command",
+    "SceneActor_UpdateState30AndRestartCommand",
+    "SceneActor_UpdateState32Command",
+    "SceneActor_UpdateState33Command",
+    "SceneActor_UpdateState34Command",
+    "SceneActor_UpdateState3Command",
+    "SceneActors_FireTrackingProjectileSpread",
+    "SceneActors_UpdateOrbitingParticleAnimation",
+    "SceneActors_UpdateTimedAnimationReset",
+    "SceneActors_UpdateTimedDirectionalAnimation"
+   ]
+  }
+ ],
+ "staged-reference-queries": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PileDriver_WriteScriptStatus",
+    "SceneLifecycle_DisablePlayTimeCounter",
+    "Script_ConsumeOptionalKeywordValue"
+   ]
+  }
+ ],
+ "staged-registry-bat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorControl_ConsumeLiftFlag"
+   ]
+  }
+ ],
+ "staged-registry-ghosts": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Ghost_RequestVisibility",
+    "SceneActor_BeginLinkedIdleReaction"
+   ]
+  }
+ ],
+ "staged-registry-ghoul": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Ghoul_ResetRouteState"
+   ]
+  }
+ ],
+ "staged-registry-luns": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Lun_BeginLinkedIdleReaction"
+   ]
+  }
+ ],
+ "staged-registry-mimic": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Mimic_ResetPursuitDrawable"
+   ]
+  }
+ ],
+ "staged-registry-slimes": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Slime_ResetIdlePlayback"
+   ]
+  }
+ ],
+ "staged-registry-vorn": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "RepeatedEffect_TickLowerState",
+    "RepeatedEffect_TickLowerTransition",
+    "SceneActor_ResetContextAnimation"
+   ]
+  }
+ ],
+ "staged-revive": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorPool_GetManager",
+    "ActorPool_InitManager",
+    "ActorPool_RefreshTargets",
+    "Actor_ClearPendingHit",
+    "Actor_ClearStateChanged",
+    "Actor_DispatchStateHandler",
+    "Actor_GetPartyTarget",
+    "Actor_InitBodyCollider",
+    "Actor_InitHitSensor",
+    "Actor_PrepareStateUpdate",
+    "Actor_SetFacingAngle",
+    "Actor_SetFacingAnimationEntry",
+    "Actor_SetHealth",
+    "Actor_SetHealthLimits",
+    "Actor_StepFacingAngle",
+    "Actor_UpdateCollisionAndEffectTimers",
+    "Actor_UpdateControllerCollisionAndTimers",
+    "Actor_UpdateDrawable",
+    "Actor_UpdateDrawableAndTarget",
+    "Actor_UpdateSelectedTarget",
+    "FlickerParticle_UpdateMotion",
+    "FlickerParticle_UpdateStationary",
+    "FlickerParticle_UpdateVerticalMotion",
+    "HealthRestoreEffect_InitAnimation",
+    "HealthRestoreEffect_InitParticlePool",
+    "HealthRestoreEffect_InitRisingParticle",
+    "HealthRestoreEffect_InitSparkle",
+    "HealthRestoreEffect_StartParticleBurst",
+    "HealthRestoreEffect_UpdateCompletion",
+    "HealthRestoreEffect_UpdateParticles",
+    "MotionPool_AdjustHeading",
+    "MotionPool_FinishOnResourceContact",
+    "MotionPool_SetBounds",
+    "MotionPool_SetGraphics",
+    "MotionPool_SetOffset",
+    "MotionPool_SetTracking",
+    "PlasmaCannon_Create",
+    "PlasmaCannon_FireProjectile",
+    "PlasmaCannon_InitCollider",
+    "PlasmaCannon_TryFireAtPlayer",
+    "PlasmaCannon_UpdateDamageState",
+    "PlasmaCannon_UpdateRecoveryDelay"
+   ]
+  }
+ ],
+ "staged-scene-queries": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "FloorTrapPool_FindByName"
+   ]
+  }
+ ],
+ "staged-sound-camera-commands": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Camera_ClearSwayCounter",
+    "Palette_ClearGrayscale",
+    "Palette_RefreshObjectBanks",
+    "Sound_FadeInChannel12",
+    "Sound_FadeInChannel12FromScript",
+    "Sound_PauseChannel12FromScript",
+    "Sound_SetPlayer10VolumeFromScript"
+   ]
+  }
+ ],
+ "staged/162E": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Countdown_Destroy",
+    "Hud_UpdateCountdownDisplay",
+    "Player_UpdateAttachmentCue"
+   ]
+  }
+ ],
+ "staged/2B8C": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "FadingParticleGroup_Spawn",
+    "FadingParticleGroup_Update",
+    "FadingParticleManager_Create",
+    "FadingParticleManager_Destroy",
+    "FadingParticleManager_Initialize",
+    "FadingParticleManager_Update",
+    "FallingObject_UpdateLanding"
+   ]
+  }
+ ],
+ "staged/44BC": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ChallengeMenu_GetStoredRank"
+   ]
+  }
+ ],
+ "staged/6A37": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MagicCannonDeparture_OnDestroy"
+   ]
+  }
+ ],
+ "staged/70B6": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorSequence_OnDestroy"
+   ]
+  }
+ ],
+ "staged/73FE": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ShadowRegistry_LinkEntry"
+   ]
+  }
+ ],
+ "staged/7CA2": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ForgingBook_OnTaskDestroy",
+    "ForgingBook_ReleaseBackgrounds",
+    "ForgingBook_RemoveDisplayObjects"
+   ]
+  }
+ ],
+ "staged/82B7": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "BlendTransition_Destroy"
+   ]
+  }
+ ],
+ "staged/9053": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Bg_SetupLayer",
+    "ScrollingBackground_Initialize"
+   ]
+  }
+ ],
+ "staged/ACE3": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ClockEvents_Initialize"
+   ]
+  }
+ ],
+ "staged/B426": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessageWindow_GetRemainingTextWidth",
+    "ScanlinePresentation_Destroy",
+    "ScanlinePresentation_UpdateNoise",
+    "TextState_MeasureTextColumns"
+   ]
+  }
+ ],
+ "staged/DB8D": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ChildGroup_AdvanceLaunchCycle",
+    "ChildGroup_LaunchNextInactiveMember",
+    "ChildGroup_ShowDamageNumber",
+    "ChildGroup_UpdateAlternatingCallbacks",
+    "Ivy_WaitForColorRelease"
+   ]
+  }
+ ],
+ "staged/DFDC": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "SceneActorRegistry_CountLiving",
+    "Vorn_RunPendingScript"
+   ]
+  }
+ ],
+ "staged/FE92": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "PoisonHand_UpdateEmergence"
+   ]
+  }
+ ],
+ "t77": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorMarker_InitOffsetPosition",
+    "Bee_DisableMovement",
+    "Bee_GetDirectionalFrameAndFlip",
+    "Bee_OnAttackCollision",
+    "Collection_UnlockEntryFromScript",
+    "Crow_DisableAttackCollision",
+    "FallingObject_ReceiveAttackHit",
+    "GameState_AddListEntryFromScript",
+    "GameState_SetMapRevealFlagFromScript",
+    "Ivy_GetAnimationStatus",
+    "Ivy_WaitThenBeginRelease",
+    "LootDepositCallbackPool_RefreshHealthDisplay",
+    "NameEntry_MoveCursorUp",
+    "OrbitBackground_Disable",
+    "Popbud_RecordDefeat",
+    "SceneActorControl_OnContact",
+    "SceneActorControl_UpdateTargetApproachPhase",
+    "ScenePool_StateBrakeThenAccelerate",
+    "Slime_GetRandomVariantFlags",
+    "SpriteProjectile_InitCollider",
+    "Statue_ReadScriptValueList",
+    "Vorn_TryRestorePatrolRoute"
+   ]
+  }
+ ],
+ "tether-ring-3107-box-edge": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ActorAttachment_ReleasePartsResource",
+    "ActorAttachment_ReleaseResource",
+    "CountdownTimer_CreateFromScript",
+    "CountdownTimer_InitFromScript",
+    "CountdownTimer_Update",
+    "DisplayAnimation_InitializeSequence",
+    "DisplayAnimation_SelectPaletteBank",
+    "DisplayAnimation_SetEntry",
+    "DisplayAnimation_SetPriority",
+    "DisplayAnimation_SetTileSource",
+    "DisplayAnimation_UpdatePlayback",
+    "GameState_SetReturnFloorFromScript",
+    "Hud_PlayActionChangeCue",
+    "Hud_RegisterTimer",
+    "ScaledShadow_Disable",
+    "ScaledShadow_UpdateNoOp",
+    "SceneParticleBurst_CreateWhilePaused",
+    "SceneParticleBurst_CreateWithRanges",
+    "SceneParticleBurst_ReleaseSlot",
+    "SceneParticleBurst_UpdateSlot",
+    "TetherActor_AdjustSlopeMovement",
+    "TetherActor_BlendPalette",
+    "TetherActor_EmitDirectionalEffect",
+    "TetherActor_GetStatusFlags",
+    "TetherActor_InitChargeCollider",
+    "TetherActor_InitDisplayFromScript",
+    "TetherActor_InitInteractionFromScript",
+    "TetherActor_InitSecondaryCollider",
+    "TetherActor_InitStateParameters",
+    "TetherActor_InitializeSegments",
+    "TetherActor_ResetInteraction",
+    "TetherActor_SetEntry",
+    "TetherActor_SetHeadingEntry",
+    "TetherActor_SetInteractionPathFromScript",
+    "TetherActor_UpdateChargeAndCooldown",
+    "TetherActor_UpdateChargeDecay",
+    "TetherActor_UpdateEffects",
+    "TetherActor_UpdateIdleState",
+    "TetherActor_UpdateInteractionCooldown",
+    "TetherActor_UpdateMovingEffects",
+    "TetherActor_UpdatePalette",
+    "TetherActor_UpdateSampledPosition",
+    "TetherActor_UpdateSecondaryColliderValues",
+    "TetherActor_UpdateSecondaryLock",
+    "TetherActor_UpdateSegments",
+    "TetherRing_EmitParticle",
+    "TetherRing_InitializeParticles",
+    "TetherRing_TickParticle",
+    "TriggerManager_GetOrCreate",
+    "TriggerManager_InitManager",
+    "TriggerManager_Initialize",
+    "TriggerManager_InsertTrigger",
+    "TriggerManager_Update",
+    "Trigger_CreateContainer",
+    "Trigger_CreateContainerFromScript",
+    "Trigger_UpdateIdleAnimation",
+    "WarpCircle_ConsumeTriggers",
+    "WarpCircle_CreateFromScript",
+    "WarpCircle_InitParticles",
+    "WarpCircle_Tick",
+    "WarpCircle_TickIdle"
+   ]
+  }
+ ],
+ "time-result-panel": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "ChallengeMenu_GetRankKeyframe",
+    "TimeResult_InitAnimations",
+    "TimeResult_InitCategoryDisplay",
+    "TimeResult_InitializeBackground",
+    "TimeResult_LoadDigit",
+    "TimeResult_LoadPalette",
+    "TimeResult_SetElapsedDigits",
+    "TimeResult_ShowLabel",
+    "TimeResult_UpdateBackground"
+   ]
+  }
+ ],
+ "tutorial-1480-otenko-curve": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Presentation_ClearTilemap",
+    "Sprite_SetOriginStub"
+   ]
+  }
+ ],
+ "vanargand-6165-sweeping-projectile": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "EffectGroup_Spawn",
+    "EffectGroup_UpdateSecondaryParts",
+    "EffectPart_UpdateAnimation",
+    "Player_GetEffectTickDelta",
+    "Player_QueueStatusEffect",
+    "SceneActorEffects_OnSecondarySequenceIdle",
+    "VanargandProjectile_IgnoreContact",
+    "VanargandProjectile_UpdatePositionTrail"
+   ]
+  }
+ ],
+ "vanargand-exit-ending-arrival": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "MessageActor_WaitForState55",
+    "SceneCharacter_UpdatePalettePulse"
+   ]
+  }
+ ],
+ "vanargand-head-ending-outcome": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Otenko_PlayAttachmentEffect"
+   ]
+  }
+ ],
+ "vanargand-interlude-approach": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Vanargand_UpdateActiveExitTransition",
+    "Vanargand_UpdateDelayedPartAnimation"
+   ]
+  }
+ ],
+ "white-forest-axe-defeat": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "Axe_ReleaseResources",
+    "Axe_RemoveSecondaryColliders",
+    "DebrisMote_CreateWithOptions",
+    "FeatherEffectPool_DestroyTask",
+    "FeatherEffectPool_Init"
+   ]
+  }
+ ],
+ "wireless-result-panel": [
+  "pass",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+  {
+   "notShown": [
+    "WirelessGame_BeginResults"
+   ]
+  }
+ ],
  "pilot-axe-fade-attack-cycle": [
   "pass",
   "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function ActorGroup_ResetActivePhase: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_UpdateFadeOutPhase and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
@@ -360,10 +3663,6 @@
    ]
   }
  ],
- "pilot-paradise-arrival-story-character": [
-  "pass",
-  "Re-review 9 2026-12-09 (wk-rereview9): bank 0067 Continue, d-pad on the world map to entry 7, A; Paradise (6079). Observer scene-character-command-v1 reads the first scene actor command bytes and flags. Shown by stub: MessageActor_WaitForState5D (nextState at 2259), StoryCharacter_StartAnimStep (flags at 2259). WorldMap_ProcessConfirm is not sole; its stub changes the scene (projection at poll 1831). Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
- ],
  "pilot-coffin-bike-fairy-tail-shot-sprite": [
   "pass",
   "Re-review 9 2026-12-09 (wk-rereview9): reachability-coffin-bike-fairy-tail cut at the first Fairy Tail pair (input identical to the cut, then the current run key held 7 frames). Observer projectile-effect-sprite-v1 reads ProjectileEffect slots 0 and 1. Port and ROM agree through 6983 on main as merged. Shown: ProjectileEffect_InitUnsequencedSprite (slot0PaletteIndex at 6975). Not shown: ProjectileMote_LoadResources (stub changes nothing).",
@@ -372,5 +3671,9 @@
     "ProjectileMote_LoadResources"
    ]
   }
+ ],
+ "pilot-paradise-arrival-story-character": [
+  "pass",
+  "Re-review 9 2026-12-09 (wk-rereview9): bank 0067 Continue, d-pad on the world map to entry 7, A; Paradise (6079). Observer scene-character-command-v1 reads the first scene actor command bytes and flags. Shown by stub: MessageActor_WaitForState5D (nextState at 2259), StoryCharacter_StartAnimStep (flags at 2259). WorldMap_ProcessConfirm is not sole; its stub changes the scene (projection at poll 1831). Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
  ]
 }

@@ -1,0 +1,157 @@
+recipe	function	verdict	kind	changed
+auto/bank0000-continue	Actor_FindById	stall		stop: unreachable
+auto/bank0042-rope-transit	PlayerCue_IsStateFour	shown	scene	projection@2853;outcome-poll@2853
+auto/forging-2129-timing-tutorial	ResultMenu_ConfigureLayers	stall		stop: timeout after 60 s
+auto/lane9-data-cancel	MessagePanel_BeginDismiss	shown	scene	projection@2060
+auto/lane9-data-cancel	MessagePanel_OnExitState	shown	scene	projection@2060
+auto/lane9-data-cancel	MessagePanel_RunExitScript	shown	scene	projection@2060
+auto/lane9-eeprom-reload	rfu_REQ_stopMode	shown	timing	projection@3203
+auto/lane9-rfu-no-adapter	AgbRFU_checkID	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	RfuManager_Init	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Sio32IDMain	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	WirelessController_InitLinkCallbacks	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	WirelessController_UpdateAdapterSetup	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_CheckAdapterReady	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_CreateController	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_GetStatus	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_InitControllerFromScript	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_UpdateConnectionSession	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	Wireless_UpdateControllerTask	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	rfu_REQBN_softReset_and_checkID	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	rfu_initializeAPI	stall		stop: polls differ
+auto/lane9-rfu-no-adapter	rfu_syncVBlank	stall		stop: polls differ
+auto/lifeless-town-skeleton-contact	MovingGlyph_SetState	stall		stop: unreachable
+auto/lifeless-town-skeleton-contact	MovingSprite_Initialize	stall		stop: unreachable
+auto/link-connection-record-panel	LinkSession_SetMenuRequest	stall		stop: polls differ
+auto/link-connection-record-panel	ScriptPanel_ConfirmSelection	stall		stop: polls differ
+auto/link-connection-record-panel	ScriptPanel_PollSelection	stall		stop: polls differ
+auto/link-connection-record-panel	ScriptPanel_WaitForSelectionData	stall		stop: polls differ
+auto/link-connection-record-panel	SerialLink_InitMultiplayer	stall		stop: polls differ
+auto/nidhoggr-4915-deep-grid	SceneParticle_AllocateSlot	stall		stop: unreachable
+auto/password-rejected-new-game	PasswordMenu_AppendSelection	shown	scene	projection@2476
+auto/password-rejected-new-game	PasswordMenu_Destroy	stall		stop: timeout after 60 s
+auto/password-rejected-new-game	PasswordMenu_EraseSelection	shown	scene	projection@2476
+auto/password-rejected-new-game	PasswordMenu_SaveSelections	shown	scene	projection@2476
+auto/pilot-continuous	AnimatedTile_Allocate	stall		stop: timeout after 455 s
+auto/pilot-continuous	AxeArmor_Destroy	stall		stop: timeout after 455 s
+auto/pilot-continuous	Bat_Destroy	stall		stop: timeout after 455 s
+auto/pilot-continuous	DragonPuppy_OnTaskDestroy	stall		stop: timeout after 455 s
+auto/pilot-continuous	FallingObjectManager_RemoveObject	stall		stop: timeout after 455 s
+auto/pilot-continuous	FallingObject_ClearEffect	stall		stop: timeout after 455 s
+auto/pilot-continuous	Golem_OnDestroy	stall		stop: timeout after 455 s
+auto/pilot-continuous	PollenFlower_Destroy	stall		stop: timeout after 455 s
+auto/pilot-continuous	ProjectileEffect_OnColliderExpire	shown	timing	projection@143926
+auto/pilot-continuous	ScenePool_DestroyActorSlot	stall		stop: unreachable
+auto/pilot-continuous	ScenePool_DestroyManager	stall		stop: unreachable
+auto/pilot-continuous	ScenePool_StatePlayRemovalEffects	shown	timing	projection@143562
+auto/pilot-item-shop-move-and-discard	Shop_TickDiscardFeedback	shown	scene	projection@2923
+auto/pilot-password-accepted-new-game	Crc_ComputeCcitt16	shown	scene	projection@2585
+auto/pilot-password-accepted-new-game	EncodedRecord_DecodeAlternateFields	shown	scene	projection@2585
+auto/pilot-password-accepted-new-game	EncodedRecord_ReadBits	shown	scene	projection@2585
+auto/pilot-password-accepted-new-game	Password_ValidateNameGlyphs	shown	scene	projection@2585
+auto/pilot-pause-items-escape	Hud_MoveGridRight	shown	scene	projection@2555
+auto/pilot-pause-items-escape	InventoryGrid_BeginIconTransfer	shown	scene	projection@2555
+auto/pilot-pause-items-escape	InventoryGrid_BeginNumberPhaseAlternate	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_ApplyItemSlot	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_OnItemSelectionTransitionUpdate	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_OnItemUseSelectionUpdate	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_OnSortConfirmationUpdate	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_OnSwapSelectionUpdate	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_RequestEffectMode	shown	scene	projection@2555
+auto/pilot-pause-items-escape	PauseMenu_UpdateSpriteMotion	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_ApplyTimedSceneMode	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_FinishActionSlide	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_ResolveActionConfirmation	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_ReturnToActionGrid	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_UpdateActionFeedback	shown	scene	projection@2555
+auto/pilot-pause-items-escape	SceneHud_UpdateActionSwap	shown	scene	projection@2555
+auto/pilot-pause-items-escape	ScriptActor_TurnMotion7FromScript	shown	scene	projection@2555
+auto/pilot-pirate-pile-driver-shadow	PileDriverSubject_Destroy	stall		stop: timeout after 60 s
+auto/pilot-pirate-pile-driver-shadow	PileDriver_DestroyParticles	stall		stop: timeout after 60 s
+auto/pilot-sabata-defeat	Sabata_UpdateRemovalSequence	shown	scene	projection@6781
+auto/pilot-sabata-solar-flare	DebrisMote_AllocateEntry	stall		stop: unreachable
+auto/pilot-san-miguel-storage-discard	Storage_CompleteCategoryRemoval	shown	scene	projection@3361
+auto/pilot-san-miguel-storage-discard	Storage_UpdateBrowseIntro	shown	scene	projection@3361
+auto/pilot-san-miguel-storage-discard	Storage_UpdateCategoryConfirmation	shown	scene	projection@3361
+auto/pilot-screamer-mimic	Screamer_InitFromScript	stall		stop: unreachable
+auto/pilot-vanargand-first-break	DirectionalSpriteEffect_InitSprite	stall		stop: unreachable
+auto/pilot-vanargand-first-break	MessageWindow_OnDestroy	stall		stop: unreachable
+auto/pilot-vanargand-first-break	Options_Create	shown	timing	projection@1006
+auto/pilot-vanargand-first-break	Options_SetParametersFromScript	stall		stop: timeout after 60 s
+auto/pilot-vanargand-first-break	Options_UpdateScreen	shown	timing	projection@1006
+auto/pilot-vanargand-first-break	Player_InitEffects	stall		stop: unreachable
+auto/pilot-vanargand-first-break	SoundInit	shown	timing	projection@691
+auto/pilot-vanargand-first-break	Task_Kill	shown	timing	projection@1006
+auto/pilot-vanargand-first-break	Task_UnlinkFromPriorityList	stall		stop: timeout after 60 s
+auto/pilot-vanargand-first-break	Text_LookupString	stall		stop: unreachable
+auto/pilot-vanargand-first-break	TitleDisplay_Create	shown	timing	projection@1006
+auto/pilot-vanargand-first-break	TitleDisplay_Initialize	shown	timing	projection@953
+auto/pilot-vanargand-first-break	TitleDisplay_SetFromScript	stall		stop: timeout after 60 s
+auto/pilot-vanargand-first-break	TitleDisplay_Update	shown	timing	projection@1006
+auto/pilot-vanargand-first-break	Video_SetRenderCallbacks	stall		stop: unreachable
+auto/pilot-vanargand-first-break	m4aSoundInit	shown	timing	projection@691
+auto/pilot-vanargand-first-break	m4aSoundMode	shown	timing	projection@691
+auto/pilot-vanargand-first-break	m4aSoundVSyncOn	shown	timing	projection@691
+auto/pilot-vanargand-first-break	ply_xcmd	stall		stop: timeout after 60 s
+auto/pilot-vanargand-first-break	ply_xiecl	stall		stop: unreachable
+auto/pilot-vanargand-first-break	ply_xiecv	stall		stop: unreachable
+auto/pilot-white-forest-garigari-soda	Shop_CreateGariGariKunStall	shown	scene	projection@4189
+auto/pilot-white-forest-side-door	DarkLoan_HideDisplay	stall		stop: unreachable
+auto/pilot-white-forest-side-door	DarkLoan_SetState	stall		stop: unreachable
+auto/pilot-white-forest-side-door	GarmrStatue_InitializeFromScript	stall		stop: unreachable
+auto/pilot-white-forest-side-door	Ghoul_Destroy	stall		stop: unreachable
+auto/pilot-white-forest-side-door	LevelAdvanceDisplay_DestroyManager	stall		stop: unreachable
+auto/pilot-white-forest-side-door	PauseMenu_RemoveEquipmentSlotAnimations	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	PauseMenu_RemoveHeaderAnimation	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	PileTrap_Destroy	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	PlayerPanel_RemoveEffects	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	PuzzleBlock_DestroyTask	stall		stop: unreachable
+auto/pilot-white-forest-side-door	PuzzleBlock_FindFreeSlot	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	SceneActorEffects_ReleaseResources	stall		stop: unreachable
+auto/pilot-white-forest-side-door	SceneHud_RemoveAnimations	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	ShadowList_Remove	stall		stop: unreachable
+auto/pilot-white-forest-side-door	Shadow_Destroy	stall		stop: unreachable
+auto/pilot-white-forest-side-door	TerrainEdgeMarker_DestroyManager	stall		stop: timeout after 60 s
+auto/pilot-white-forest-side-door	TerrainOverlay_DestroyDrawables	stall		stop: timeout after 60 s
+auto/pilot-white-forest-traveling-merchant	Shop_CreateTravelingMerchant	shown	scene	projection@5005
+auto/reachability-accessory-shop-move	Shop_ClassifyConsumableMove	shown	scene	projection@2282
+auto/reachability-coffin-trap-bounce	Mummy_OnReleaseResources	stall		stop: unreachable
+auto/reachability-coffin-trap-bounce	SceneStatusIndicator_Allocate	stall		stop: unreachable
+auto/reachability-vanargand-part-contact	TransientSpritePool_FindFreeSlot	stall		stop: unreachable
+auto/reachability-weapon-shop-transactions	Shop_BeginExitConfirmation	shown	scene	projection@2877
+auto/reachability-weapon-shop-transactions	Shop_TickResetConfirmation	shown	scene	projection@3068
+auto/shop-1929-equipment-trade	ChoiceMenu_LayoutText	shown	scene	projection@1802
+auto/shop-1929-equipment-trade	ChoiceMenu_PrintText	shown	scene	projection@1802
+auto/shop-1929-equipment-trade	Shop_RefreshCatalogDisplay	stall		stop: unreachable
+auto/shop-1929-equipment-trade	TownMap_StartClosingFade	shown	scene	projection@1587
+auto/shop-1929-equipment-trade	TownMap_StartOpeningFade	shown	scene	projection@1587
+auto/solar-bank-deposit	SpriteMenu_UpdateTimedFade	shown	scene	projection@2424
+auto/staged-revive	HealthRestoreEffect_Init	stall		stop: unreachable
+auto/staged-revive	MotionPool_InitializeParams	stall		stop: unreachable
+auto/staged-revive	MotionPool_SetCallback	stall		stop: unreachable
+auto/staged-revive	PlasmaCannon_InitializeFromScript	stall		stop: unreachable
+auto/staged-script-selector	ScriptSelector_InitializeTask	stall		stop: timeout after 60 s
+auto/staged-script-selector	ScriptSelector_MoveSelection	stall		stop: timeout after 60 s
+auto/t77	Statue_Destroy	stall		stop: timeout after 926 s
+auto/tether-ring-3107-box-edge	SceneParticleBurst_AllocateSlot	shown	scene	projection@1513
+auto/tether-ring-3107-box-edge	WarpCircle_Initialize	stall		stop: unreachable
+auto/tether-ring-3107-box-edge	WarpCircle_SetUpdate	stall		stop: unreachable
+auto/white-forest-axe-defeat	Axe_RemoveAuxiliarySprites	stall		stop: timeout after 107 s
+staged/056E	WindCannon_CreateFromScript	stall		stop: WindCannon_CreateFromScript did not yield an observed live allocation
+staged/1488	SparkExplosion_CreateFromScript	stall		stop: SparkExplosion_CreateFromScript did not yield an observed live allocation
+staged/162E	Countdown_CreateFromScript	stall		stop: Countdown_CreateFromScript did not yield an observed live allocation
+staged/4759	SavedPositionMarker_SetState	stall		stop: unreachable
+staged/70B6	SceneActorSequence_BeginCenterMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_BeginCornerMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_BeginDownwardMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_BeginFadeOut	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_BeginFinalWaypointMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_BeginSecondWaypointMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateCenterMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateCompletionDelay	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateFadeInHold	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateFinalWaypointMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateFirstWaypointMotion	shown	scene	projection@2225
+staged/70B6	SceneActorSequence_UpdateSecondWaypointMotion	shown	scene	projection@2225
+staged/82B7	BlendTransition_Create	stall		stop: BlendTransition_Create did not yield an observed live allocation
+staged/B426	ScanlinePresentation_Create	stall		stop: ScanlinePresentation_Create did not yield an observed live allocation

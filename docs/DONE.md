@@ -70,12 +70,18 @@ callers are link code, and 6 as replaced by the port hardware layer (the EEPROM 
 can credit them). Its split of the 371 into adapter alone (54) and needs a partner (317) is an
 estimate, not a proof.
 
-| From `coverage/ledger.tsv` and `frontier.tsv` | Today |
+| From `coverage/SUMMARY.md` "Distance to done" (ledger 9, 2026-12-09) | Today |
 |---|---:|
-| Agreed (strict `portcov-v3` with a reviewed outcome), of 10,708 | 8,677 (81.03%) |
-| of which ordinary play / staged on both engines | 7,461 / 1,216 |
-| Left: entered without agreement / needs real play / near a save / stageable | 79 / 1,377 / 474 / 101 = 2,031 |
-| Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 |
+| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,551 (72.40%) |
+| of which ordinary play / staged on both engines | 7,641 / 910 |
+| of which credited only through a stall or desync pair (flagged, DECISIONS row 11) | 44 |
+| Left: entered without agreement / needs real play / near a save / stageable | 372 / 945 / 456 / 17 = 1,790 |
+| Never called in the ROM / needs a peer or hardware (not agreed) | 1,157 / 312 |
+| Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 (`pilot-continuous` fails its own expected outcome at poll 379,483; port and ROM agree through 379,500) |
+
+Ledger 9 (notes/ledger9_2026-12-09.md) applied the stub test's measured `notShown` lists: 414
+functions lost credit, 24 gained. The agreed count above is not comparable with the 8,677 of
+10,708 quoted before; that row excluded the dead and peer functions from its denominator.
 
 **Target:** every one-console reachable function agreed, less an accepted residue. The ordinary
 share is whatever one continuous pilot playthrough from New Game to the best ending and to the
@@ -137,9 +143,11 @@ that every name is certain, or that the scripts decompile.
 4. Ordinary play: one continuous playthrough to both endings plus a frozen side list, **or**
    accept staged agreement for everything the bank saves do not reach.
    Bank batteries are built by `saves.py write_sav` from mid-room savestates, not saved
-   by the game (`tools/portcov/README.md`). Of the 7,837 functions agreed in ordinary
-   play (2026-12-07), 2,633 have that evidence only from built bank batteries, 5,204 have
-   it from an erased battery (power-on), and 4,257 from the continuous playthrough. The
+   by the game (`tools/portcov/README.md`). Of the 7,641 functions agreed in ordinary
+   play (ledger 9, 2026-12-09), 2,546 have that evidence only from built bank batteries and
+   5,095 have it from an erased battery (power-on). The continuous playthrough credits none
+   in ledger 9: its newest segment's expected outcome (story 75 at poll 379,483) fails on
+   both engines, so the whole recipe earns nothing until it is fixed (4,625 before). The
    ledger still counts play from a bank battery as ordinary; the ruling is open.
    Also open: under a solar schedule agreement means "given the ROM's interrupt timing, on what
    the projection shows"; the timer-setup functions are not exercised by scheduled replays, and
