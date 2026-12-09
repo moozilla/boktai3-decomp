@@ -173,3 +173,4 @@ start,end,unit
 0824DE64,0824DE7C,src/link/wireless/peer_panel.c
 0824DEC0,0824DEE0,src/ui/hud/hud_tilemaps.c
 0824E0D8,0824E114,src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c
+0824E20C,0824E218,src/monsters/vorn/vorn.c

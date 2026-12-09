@@ -351,7 +351,6 @@ addr,name,size,kind,confidence,source,notes
 0824E114,gSourceFileEneexC,14,table,high,SceneActorTarget_UpdateTrackedContact.c,"""eneex.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E128,gSourceFileEneactC,34,table,high,SceneActorReaction_RestoreAlternateAfterDelay.c,"""eneact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState"
 0824E15C,gSourceFileBokucomC,B0,table,high,ghoul.c,"""bokucom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (ghoul)"
-0824E20C,gSourceFileVonactC,C,table,high,vorn.c,"""vonact.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
 0824E218,gSourceFileVonfindC,C,table,high,vorn_main.c,"""vonfind.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
 0824E224,gSourceFileVonthkC,C,table,high,vorn_main.c,"""vonthk.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
 0824E230,gSourceFileVoncomC,20,table,high,vorn_main.c,"""voncom.c"": source file name string (__FILE__) passed with a line number to SceneActorReaction_ResetResponseState (Vorn)"
