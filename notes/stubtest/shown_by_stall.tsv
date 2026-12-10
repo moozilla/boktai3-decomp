@@ -157,3 +157,7 @@ staged/82B7	BlendTransition_Create	stall		stop: BlendTransition_Create did not y
 staged/B426	ScanlinePresentation_Create	stall		stop: ScanlinePresentation_Create did not yield an observed live allocation
 auto/pilot-pirate-sword-exit	PoisonHand_Destroy	stall		stop: timeout after 60 s
 auto/pilot-pirate-sword-exit	PoisonHand_InitializeFromScript	stall		stop: unreachable
+auto/pilot-dark-castle-paradise-circle	WindCannonManager_DestroySlot	stall		stop: timeout after 67 s
+auto/pilot-dark-castle-paradise-circle	PlasmaCannon_OnTaskDestroy	stall		stop: timeout after 67 s
+auto/pilot-dark-castle-paradise-circle	PlasmaCannon_InitializeFromScript	stall		stop: unreachable
+auto/pilot-pirate-green-key-sword	PoisonHand_InitializeFromScript	stall		stop: unreachable

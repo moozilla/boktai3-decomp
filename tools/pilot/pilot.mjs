@@ -5,7 +5,7 @@ import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { WARM_POLL, libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
-import { assess, lifeGainCauses, limits, newMetrics, recordStoryLossFrame, sampleFrame, storyLossFights, summarize } from './standards.mjs';
+import { assess, lifeGainCauses, limits, newMetrics, recordStoryLossFrame, sampleFrame, scriptedStrike, storyLossFights, summarize } from './standards.mjs';
 
 const directions = [
   ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
@@ -521,8 +521,9 @@ class Pilot {
   #strike(kind) {
     // A cutscene moves Django through attack sequences of its own (cutscene 107's
     // Player.motion38_to begins mode 38 in Sol form): under script control (gEngineFlags
-    // 0x200) no input made the strike, so it is kept apart and not scored (play27).
-    if (this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200) {
+    // 0x200) with no attack button read just before, no input made the strike, so it is
+    // kept apart and not scored (play27; narrowed in ledger 22, standards.scriptedStrike).
+    if (scriptedStrike(this.#g.u32(this.#g.addr('gEngineFlags')), this.frame, this.readFrames, this.#readKeys)) {
       (this.metrics.scriptedStrikes ??= []).push({ kind, frame: this.frame });
       return undefined;
     }

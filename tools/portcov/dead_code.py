@@ -228,6 +228,38 @@ GROUPS = {
         '(procedure 1089) passes -t 0. The other two states follow only from UpdateBobbing. '
         'docs/BUGS.md D43.',
         {'HitSwitch_InitEntryFromScript': 2}, 'hit_switch_static'),
+    # ledger22, proposed by play29 (notes/ledger22_2026-12-10.md section 4).
+    'armor kinds 10, 14 and 15': (
+        ('Armor_UpdateAlignedStrikeDecision', 'Armor_UpdatePrimaryBehaviorByInverseFlag',
+         'Armor_UpdateSecondaryBehaviorByInverseFlag'),
+        # Entries 10 and 14-15 of sArmorTypeUpdateCallbacks (0824F0CC); Armor_DispatchTypeUpdate
+        # loads the base and indexes it by SceneCombatActor.kind (+0xB38).
+        ((0x0824F0F4, 0x0824F0F8), (0x0824F104, 0x0824F10C)),
+        'The kind is stored only by Armor_InitFromScript (zero, then the spawn\'s `-t`), entered only '
+        'from Armor_Create, which only `chara E043` (registry row) creates. Every E043 in the script '
+        'image passes a constant -t of 0-9, 11, 12 or 13, procedure arguments included; nothing saves '
+        'or restores the kind. docs/BUGS.md D44.',
+        {}, 'armor_kinds'),
+    # ledger22, proposed by play28.
+    'nidhoggr behavior 7': (
+        ('Nidhoggr_UpdateRetreat',),
+        # Entry 7 of gNidhoggrBehaviorCallbacks (0824F5C0), indexed by the behavior byte (+0x7249).
+        ((0x0824F5DC, 0x0824F5E0),),
+        'The behavior byte is stored only by Nidhoggr_SetBehavior, and every call passes a constant '
+        '(0-6, 10-18), never 7. docs/BUGS.md D45.',
+        {}, 'nidhoggr_behavior_7'),
+    # ledger22, proposed by play27/play28.
+    'nidhoggr part states 0x28-0x31': (
+        ('Nidhoggr_UpdatePartAnimation1E', 'Nidhoggr_UpdatePartAnimation1F',
+         'Nidhoggr_UpdatePartAnimation26', 'Nidhoggr_UpdatePartAnimation27'),
+        # Entries 0x28-0x29 and 0x30-0x31 of gNidhoggrPartStateCallbacks (0824F364).
+        ((0x0824F404, 0x0824F40C), (0x0824F424, 0x0824F42C)),
+        'A part state is stored only by Nidhoggr_ChangeCompletedPartState and '
+        'SceneAnimation_SetSlotState. Their calls pass constants, the initial table '
+        '(sNidhoggrInitialSlotStates: 0, 0x10-0x12, 0x14) or a selector\'s counter (flags[7]/[8], '
+        'reset above 5, so 0-5) plus 0x16, 0x1c, 0x22, 0x2a, 0x39 or 0x3f; none reaches 0x28, 0x29, '
+        '0x30 or 0x31. docs/BUGS.md D46.',
+        {}, 'nidhoggr_part_states'),
 }
 
 # DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts (cutscene_starts,
@@ -395,6 +427,18 @@ CANDIDATES = {
         '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
         'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
         {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
+    # ledger22, proposed by play28: a candidate. Its one reference is the registration in
+    # Nidhoggr_InitParts; the argument is about a runtime flag (bit 0 set at registration, never
+    # cleared, skipped by every finder whose target reaches PlayerGrab_Hit), and no ROM check yet
+    # bounds the indirect calls through the interworking veneer that could reach `onTarget`.
+    'nidhoggr part grab callback': (
+        ('Nidhoggr_ApplyPartDamage',),
+        (),
+        'Nidhoggr_InitParts registers it as each part\'s `onTarget` and sets target flag bit 0, which '
+        'no write clears; Player_FindNearestVisibleTarget (the grab), Player_SelectNearestMotionTarget '
+        'and TargetRegistry_FindById skip bit 0, and TargetRegistry_FindNearestInCone has no caller. '
+        'docs/BUGS.md D47.',
+        {'Nidhoggr_InitParts': 1}),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
@@ -1613,6 +1657,105 @@ def _hit_switch_static(rom):
             _entry_failures(rom, 'HitSwitch_AddFromScript', key=0x1E98))
 
 
+ARMOR_KIND = 0xB38                    # SceneCombatActor.kind, sArmorTypeUpdateCallbacks' index
+ARMOR_UNUSED_KINDS = (10, 14, 15)
+# Stores at +0xB38 on another struct: ScriptActor_SetActionFlagsFromScript writes struct Player's
+# completionProcedure (gPlayers[n], a word), not an Armor.
+ARMOR_KIND_OTHER_STORES = {('ScriptActor_SetActionFlagsFromScript', 4)}
+
+
+def _armor_kinds(rom, path=Path('gen/code.s')):
+    """Armor kinds 10, 14 and 15 never occur: the kind is stored only by Armor_InitFromScript (zero,
+    then `-t`), reached only through Armor_Create and `chara E043`'s registry row, and no E043 in the
+    script image passes 10, 14 or 15 (procedure arguments included, option_values)."""
+    failures = _option_failures(rom, 0xE043, 't', lambda v: v in ARMOR_UNUSED_KINDS)
+    failures += _entry_failures(rom, 'Armor_Create', key=0xE043, path=path)
+    failures += _entry_failures(rom, 'Armor_InitFromScript', ('Armor_Create',), path=path)
+    for function, line, kind, offset, width, values, *_ in field_accesses(_code_functions(path), ARMOR_KIND, ARMOR_KIND + 1):
+        if kind == 'load' or (function, width) in ARMOR_KIND_OTHER_STORES:
+            continue
+        if kind == 'store' and function == 'Armor_InitFromScript' and width == 1:
+            continue
+        failures.append(f'Armor kind (+0xB38) {kind} in {function}: {line} {values}')
+    return failures
+
+
+NIDHOGGR_BEHAVIOR = 0x7249            # struct Nidhoggr.mode, gNidhoggrBehaviorCallbacks' index
+NIDHOGGR_UNUSED_BEHAVIOR = 7
+
+
+def _nidhoggr_behavior_7(rom, path=Path('gen/code.s')):
+    """Behavior 7 never occurs: the behavior byte is stored only by Nidhoggr_SetBehavior, and every
+    call of it passes a constant other than 7."""
+    code = _code_functions(path)
+    failures, setters = [], set()
+    for function, line, kind, offset, width, values, *_ in field_accesses(
+            code, NIDHOGGR_BEHAVIOR, NIDHOGGR_BEHAVIOR + 1, {'Nidhoggr_SetBehavior'}):
+        if kind == 'load' or (kind == 'store' and function == 'Nidhoggr_SetBehavior'):
+            continue
+        if kind == 'call' and values and NIDHOGGR_UNUSED_BEHAVIOR not in values:
+            setters.add(function)
+            continue
+        failures.append(f'Nidhoggr behavior {kind} in {function}: {line} {values}')
+    if (found := _callers(code, 'Nidhoggr_SetBehavior')) != setters:
+        failures.append(f'Nidhoggr_SetBehavior referenced by {sorted(found - setters)} with no constant')
+    return failures + _entry_failures(rom, 'Nidhoggr_SetBehavior', tuple(setters), path=path)
+
+
+NIDHOGGR_PART_STATE = (0x71C2, 0x71DC)  # struct Nidhoggr.partState[26]
+NIDHOGGR_PART_COUNTERS = (0x7253, 0x7255)  # flags[7], flags[8]: the selectors' counters
+NIDHOGGR_UNUSED_PART_STATES = (0x28, 0x29, 0x30, 0x31)
+NIDHOGGR_PART_SETTERS = ('Nidhoggr_ChangeCompletedPartState', 'SceneAnimation_SetSlotState')
+NIDHOGGR_PART_SELECTORS = ('Nidhoggr_SelectRandomPart22Animation', 'Nidhoggr_SelectRandomPart23Animation',
+                           'Nidhoggr_SelectRandomPart22AlternateAnimation',
+                           'Nidhoggr_SelectRandomPart23AlternateAnimation')
+NIDHOGGR_INITIAL_SLOT_STATES = (0x0824F490, 26)  # sNidhoggrInitialSlotStates (Nidhoggr_InitParts)
+
+
+def _nidhoggr_part_states(rom, path=Path('gen/code.s')):
+    """Part states 0x28, 0x29, 0x30 and 0x31 never occur. A part state is stored only by the two
+    setters (indexed stores, not field accesses: each must have no other caller kind than these),
+    whose third argument is a constant, the initial table, or a selector's counter (0..5: stored only
+    by the selectors, which reset it above 5, and by Nidhoggr_Init, 0) plus the selector's constant."""
+    code = _code_functions(path)
+    failures, reachable = [], set()
+    base, count = NIDHOGGR_INITIAL_SLOT_STATES
+    reachable |= set(rom[base - ROM:base - ROM + count])
+    for function, line, kind, offset, width, values, *_ in field_accesses(
+            code, *NIDHOGGR_PART_STATE, set(NIDHOGGR_PART_SETTERS), argument='r2'):
+        if kind == 'load':
+            continue
+        if kind == 'call' and values:
+            reachable |= set(values)
+        elif kind == 'call' and function in NIDHOGGR_PART_SELECTORS + ('Nidhoggr_InitParts',):
+            pass
+        else:
+            failures.append(f'Nidhoggr part state {kind} in {function}: {line} {values}')
+    for selector in NIDHOGGR_PART_SELECTORS:
+        lines = code.get(selector, [])
+        if 'cmp r0, #5' not in lines:
+            failures.append(f'{selector}: no counter bound `cmp r0, #5`')
+        for i, line in enumerate(lines):
+            if line == 'bl Nidhoggr_ChangeCompletedPartState':
+                add = next((m for m in (re.fullmatch(r'adds r2, #(0x[0-9a-f]+|\d+)', l) for l in lines[max(0, i - 4):i]) if m), None)
+                if not add:
+                    failures.append(f'{selector}: no counter + constant before the call')
+                    continue
+                reachable |= set(range(int(add[1], 0), int(add[1], 0) + 6))
+    if f'@ =0x{NIDHOGGR_INITIAL_SLOT_STATES[0]:08X}' not in ' '.join(code.get('Nidhoggr_InitParts', [])):
+        failures.append('Nidhoggr_InitParts no longer loads the initial table')
+    for function, line, kind, offset, width, values, *_ in field_accesses(code, *NIDHOGGR_PART_COUNTERS):
+        if kind == 'load':
+            continue
+        if kind == 'store' and (function in NIDHOGGR_PART_SELECTORS or (function == 'Nidhoggr_Init' and values == {0})):
+            continue
+        failures.append(f'Nidhoggr part counter {kind} in {function}: {line} {values}')
+    if hit := sorted(reachable & set(NIDHOGGR_UNUSED_PART_STATES)):
+        failures.append(f'part states {[hex(v) for v in hit]} reachable')
+    return failures + [f for setter in NIDHOGGR_PART_SETTERS
+                       for f in _entry_failures(rom, setter, tuple(sorted(_callers(code, setter))), path=path)]
+
+
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
           'nidhoggr_minion_states': _nidhoggr_minion_states, 'staged_effect_script': _staged_effect_script,
           'coffin_kind_four': _coffin_kind_four,
@@ -1623,7 +1766,9 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'nidhoggr_duel_commands': _nidhoggr_duel_commands,
           'sliding_doors_clear_selection': _sliding_doors_clear_selection,
           'warp_circle_no_raise': _warp_circle_no_raise, 'warp_circle_no_disabled': _warp_circle_no_disabled,
-          'hit_switch_static': _hit_switch_static, 'player_cue_aim_hold': _player_cue_aim_hold}
+          'hit_switch_static': _hit_switch_static, 'player_cue_aim_hold': _player_cue_aim_hold,
+          'armor_kinds': _armor_kinds, 'nidhoggr_behavior_7': _nidhoggr_behavior_7,
+          'nidhoggr_part_states': _nidhoggr_part_states}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):

@@ -1,0 +1,70 @@
+recipe	function	before	ledger22	kind	changed	hits
+pilot-ratatosk-trinity-cutscene	DisplayAnimation_SetPalette	staged-on-both	not-shown			122
+pilot-ratatosk-trinity-cutscene	MessageActor_RestoreIdleAfterState49	staged-on-both	shown	state	projection@7003	5
+pilot-ratatosk-trinity-cutscene	MessageActor_StartState47	staged-on-both	shown	state	projection@4828	3
+pilot-ratatosk-trinity-cutscene	MessageActor_WaitForState48	staged-on-both	shown	state	projection@4915	2
+pilot-ratatosk-trinity-cutscene	Otenko_UpdateAnimation24	staged-on-both	shown	state	projection@4383	21
+pilot-ratatosk-trinity-cutscene	Otenko_UpdateRisingToTerrain	staged-on-both	shown	state	projection@4366	3
+pilot-ratatosk-trinity-cutscene	PlayerCue_Motion38To	none	shown	state	outcome:tetherMode@4618	2
+pilot-ratatosk-trinity-cutscene	PlayerCue_UpdateTargetDash	none	shown	state	outcome:tetherPhase@4628	287
+pilot-ratatosk-trinity-cutscene	Projectile_SetTrackingTarget	none	not-shown			4
+pilot-ratatosk-trinity-cutscene	Ratatosk_FireTrackingShot	none	not-shown			1
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateAnimation15Cycle	none	shown	state	projection@3561	97
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateAnimation7Timer	none	shown	state	outcome:changed@3036	549
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateAnimationDTimer	none	shown	state	outcome:changed@4017	3
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState18Command	staged-on-both	shown	state	projection@3332	3
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState26Command	none	shown	state	outcome:animation@3036	549
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState28AndReturnCommand	none	shown	state	projection@3561	97
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState32Command	none	shown	state	projection@4021;outcome-poll@4021	93
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState33Command	none	shown	state	projection@4828	181
+pilot-ratatosk-trinity-cutscene	SceneActor_UpdateState34Command	none	shown	state	outcome:animation@4017	3
+pilot-ratatosk-trinity-cutscene	SceneActors_FireTrackingProjectileSpread	none	not-shown			1
+pilot-ratatosk-trinity-cutscene	SceneActors_UpdateTimedAnimationReset	none	shown	state	projection@4828	181
+pilot-ratatosk-trinity-cutscene	SceneActors_UpdateTimedDirectionalAnimation	none	shown	state	projection@4021;outcome-poll@4021	93
+pilot-ratatosk-trinity-cutscene	StoryCharacter_ApproachTargetPose	staged-on-both	shown	state	projection@4915	2
+pilot-ratatosk-trinity-cutscene	StoryCharacter_RunPaletteFlashSequence	staged-on-both	shown	state	projection@7001	3
+pilot-ratatosk-trinity-cutscene	StoryCharacter_SpawnRaisedEffect	staged-on-both	shown	state	projection@4915	88
+pilot-ratatosk-trinity-cutscene	SunOrb_CreatePlayerTargeted	none	not-shown			1
+pilot-ratatosk-orbit-struggle	Player_EndState25	none	shown	state	projection@1841	1
+pilot-ratatosk-dark-fang-reaction	Ratatosk_UpdateTimedState16	none	shown	state	outcome:animation@2055	492
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_CreateFlybyProjectile	none	shown	state	outcome:part23State@5427	120
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation15	none	shown	state	outcome:part22Init@5389	3847
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation18	none	shown	state	outcome:part22Init@4729	4507
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation19	none	shown	state	outcome:part22Init@4713	4523
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation1A	none	shown	state	outcome:part22Init@4801	4435
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation1B	none	shown	state	outcome:part22Init@4737	4499
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation2F	none	shown	state	outcome:part23Init@5223	4014
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation30	none	shown	state	outcome:part23Init@5273	3963
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation31	none	shown	state	outcome:part23Init@7505	1732
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation32	none	shown	state	outcome:part23Init@5477	3759
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation33	none	shown	state	outcome:part23Init@5324	3912
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation34	none	shown	state	outcome:part23Init@5528	3708
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation35	none	shown	state	outcome:part22Init@5236	4000
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation36	none	shown	state	outcome:part22Init@5543	3694
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation37	none	shown	state	outcome:part22Init@5695	3541
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation39	none	shown	state	outcome:part22Init@5287	3949
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdateOneShotAnimation3A	none	shown	state	outcome:part22Init@5440	3796
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdatePartAnimation1C	none	shown	state	outcome:part22Init@4721	4515
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdatePartAnimation1D	none	shown	state	outcome:part22Init@4785	4451
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdatePartAnimation21	none	shown	state	outcome:part23Init@4761	4475
+pilot-nidhoggr-deck-flyby-parts	Nidhoggr_UpdatePartAnimation25	none	shown	state	outcome:part23Init@4769	4467
+pilot-nidhoggr-deck-flyby-parts	SceneAnimation_UpdateSlotAnimation23	none	shown	state	outcome:part23Init@4789	4447
+pilot-nidhoggr-deck-weak-point-sparks	Nidhoggr_EmitSparks	none	shown	state	outcome:sparkPool@4552	1
+pilot-nidhoggr-cutscene-trinity	Nidhoggr_DestroyCutscene	none	shown	state	outcome:spriteHead0@7439	1
+pilot-ancient-tree-earth-armor-parts	ActorController_UpdateBreakApartTransition	none	shown	state	outcome:actionPhase@3861	12
+pilot-ancient-tree-earth-armor-parts	Armor_InitPartDescent	none	shown	state	outcome:part0Update@3407	503
+pilot-ancient-tree-earth-armor-parts	Armor_QueueFallingParts	none	shown	state	outcome:part0Update@3407	1
+pilot-ancient-tree-earth-armor-parts	Armor_UpdateAlternateDeathSequence	none	shown	state	outcome:behaviorPhase@3861	12
+pilot-ancient-tree-earth-armor-parts	Armor_UpdatePartDescent	none	shown	state	outcome:part0Y@3407	503
+pilot-ancient-tree-earth-armor-parts	Armor_UpdatePartRebound	none	shown	state	outcome:part0Y@3451	460
+pilot-dark-castle-dual-armor-fade	ActorPalette_FadeWhite	none	shown	state	outcome:palTimer@2849	17
+pilot-dark-castle-dual-armor-fade	Armor_StartSlowWhiteFade	none	shown	state	outcome:palUpdate@2849	1
+pilot-pirate-flame-armor-scatter	Armor_SpawnScatterEffect	none	shown	state	outcome:pool@2879	1
+pilot-hresvelgr-dark-fang-actions	ActorAction_WaitThenChangeBehavior	none	shown	state	outcome:animation@1175	16
+pilot-vanargand-mode24-panel	Vanargand_UpdateMode24Transition	none	shown	state	outcome:entered@1874	112
+pilot-dark-castle-paradise-circle	WindCannonManager_DestroySlot	stall-recheck	stall		stop: timeout after 67 s	1
+pilot-dark-castle-paradise-circle	PlasmaCannon_OnTaskDestroy	stall-recheck	stall		stop: timeout after 67 s	1
+pilot-dark-castle-paradise-circle	PlasmaCannon_InitializeFromScript	stall-recheck	stall		stop: unreachable	2
+pilot-pirate-green-key-sword	PoisonHand_InitializeFromScript	stall-recheck	stall		stop: unreachable	2
+pilot-pirate-sword-exit	PoisonHand_InitializeFromScript	stall-recheck	stall		stop: unreachable	2
+pilot-pirate-sword-exit	PoisonHand_Destroy	stall-recheck	stall		stop: timeout after 70 s	1
