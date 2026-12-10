@@ -573,7 +573,7 @@ static int bike_lobby_cable_tests(void)
     hw_write16(cable, control, 0x6003);
     CHECK(hw_read16(cable, control) == 0x600f);
     hw_init(cable, &host);
-    cable->bike_lobby_peer = 1;
+    cable->bike_peer = BIKE_PEER_LOBBY;
     hw_write16(cable, control, 0x6003);
     CHECK(hw_read16(cable, control) == 0x600b);
     hw_write16(cable, send, 0x4000);
@@ -597,6 +597,33 @@ static int bike_lobby_cable_tests(void)
     return 0;
 }
 
+static int bike_race_peer_tests(void)
+{
+    struct BikeRacePeer race = {0};
+    uint16_t words[4];
+    unsigned turn;
+
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0000, words);
+    CHECK(words[0] == 0x0000 && words[1] == 0x049c);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x1400, words);
+    CHECK(words[1] == 0x1400);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0856, words);
+    CHECK(words[1] == 0x0856);
+    for (turn = 1; turn <= 380; turn++) {
+        uint16_t child_keys = turn <= 105 ? 0x0ff7 : 0x0ff6;
+        if (turn >= 340 && turn < 380)
+            child_keys &= ~0x100u;
+        bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0fff, words);
+        CHECK(words[0] == 0x0fff && words[1] == child_keys);
+        CHECK(words[2] == 0xffff && words[3] == 0xffff);
+    }
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x3400, words);
+    CHECK(words[1] == 0x3400);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0400, words);
+    CHECK(words[1] == 0x049c && race.input_transfers == 0);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -608,6 +635,7 @@ int hw_test_run(void)
     result = decoder_fuzz_tests(); if (result) return result;
     result = device_tests(); if (result) return result;
     result = bike_lobby_cable_tests(); if (result) return result;
+    result = bike_race_peer_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

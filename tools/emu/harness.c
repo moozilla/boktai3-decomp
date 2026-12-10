@@ -29,7 +29,7 @@
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
-//   cable bike-lobby    attach one scripted multiplayer child before running the game (mGBA 0.11)
+//   cable bike-lobby|bike-race  attach one scripted multiplayer child (mGBA 0.11)
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
 //   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
 //                       at boot, or no chip (an input pin keeps the level last driven onto it)
@@ -106,8 +106,8 @@
 #if __has_include(<mgba-util/image.h>)  // mGBA 0.11 (tools/mgba/build_mgba.sh): savestates match Centaur's
 #include <mgba-util/image.h>
 #include <mgba/internal/gba/io.h>
-#include "../../port/include/bike_lobby_peer.h"
-#define HAS_BIKE_LOBBY_PEER 1
+#include "../../port/include/bike_peer.h"
+#define HAS_BIKE_PEER 1
 typedef mColor color_t;
 #define desiredVideoDimensions baseVideoSize
 #endif
@@ -131,8 +131,15 @@ typedef mColor color_t;
 #define ROM_SIZE 0x1000000
 
 static struct mCore* core;
-#ifdef HAS_BIKE_LOBBY_PEER
+#ifdef HAS_BIKE_PEER
 static uint16_t bike_parent_word;
+static enum BikePeerKind bike_peer_kind;
+static struct BikeRacePeer bike_race_peer;
+
+static void bike_reset(struct GBASIODriver* driver) {
+	(void) driver;
+	bike_race_peer = (struct BikeRacePeer) {0};
+}
 
 static bool bike_handles(struct GBASIODriver* driver, enum GBASIOMode mode) {
 	(void) driver;
@@ -151,10 +158,11 @@ static bool bike_start(struct GBASIODriver* driver) {
 
 static void bike_finish(struct GBASIODriver* driver, uint16_t words[4]) {
 	(void) driver;
-	bike_lobby_exchange(bike_parent_word, words);
+	bike_peer_exchange(bike_peer_kind, &bike_race_peer, bike_parent_word, words);
 }
 
 static struct GBASIODriver bike_driver = {
+	.reset = bike_reset,
 	.handlesMode = bike_handles,
 	.connectedDevices = bike_connected,
 	.start = bike_start,
@@ -1512,8 +1520,11 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "unfreeze")) nfreeze = 0;
 		else if (!strcmp(cmd, "cable")) {
-#ifdef HAS_BIKE_LOBBY_PEER
-			if (strcmp(a1, "bike-lobby")) { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
+#ifdef HAS_BIKE_PEER
+			if (!strcmp(a1, "bike-lobby")) bike_peer_kind = BIKE_PEER_LOBBY;
+			else if (!strcmp(a1, "bike-race")) bike_peer_kind = BIKE_PEER_RACE;
+			else { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
+			bike_reset(&bike_driver);
 			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &bike_driver);
 #else
 			fprintf(stderr, "The cable peer requires the mGBA 0.11 SIO driver API\n");

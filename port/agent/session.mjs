@@ -40,8 +40,8 @@ class Stop extends Error {}
 
 // The same peer selector drives the port and the ROM harness script.
 export function cablePeerLine(peer) {
-  if (peer !== 'bike-lobby') throw new Error(`Unknown cable peer: ${peer}`);
-  return 'cable bike-lobby';
+  if (peer !== 'bike-lobby' && peer !== 'bike-race') throw new Error(`Unknown cable peer: ${peer}`);
+  return `cable ${peer}`;
 }
 
 // A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
@@ -234,7 +234,8 @@ export async function openSession(opts = {}) {
     ex.port_game_set_solar(solar);
     if (opts.cablePeer !== undefined) {
       cablePeerLine(opts.cablePeer);
-      ex.port_game_attach_bike_lobby_peer();
+      if (opts.cablePeer === 'bike-race') ex.port_game_attach_bike_race_peer();
+      else ex.port_game_attach_bike_lobby_peer();
     }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);

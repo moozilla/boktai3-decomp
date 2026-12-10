@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "bike_peer.h"
 
 /* Hardware is independent of the host UI and renderer. Addresses passed to the
  * bus are GBA addresses; pointers passed to BIOS routines are host pointers. */
@@ -98,7 +99,8 @@ struct Hw {
     HwHost host;
     HwDma dma[4];
     HwTimer timers[4];
-    uint8_t bike_lobby_peer;
+    enum BikePeerKind bike_peer;
+    struct BikeRacePeer bike_race;
     uint16_t sio_send_latch;
     uint32_t sio_cycles_left;
     uint8_t io[0x400];

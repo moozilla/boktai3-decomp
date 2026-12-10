@@ -1,5 +1,4 @@
 #include "internal.h"
-#include "bike_lobby_peer.h"
 
 static Hw *bound_hw;
 
@@ -162,7 +161,7 @@ static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
     switch (sio_mode(rcnt, old)) {
     case 2: /* multiplayer: local ID 0, ready */
         value = (uint16_t)((value & 0xff83) | (old & 0x00fc) | 8);
-        if (hw->bike_lobby_peer) {
+        if (hw->bike_peer != BIKE_PEER_NONE) {
             /* Two-console durations from mGBA's GBASIOTransferCycles. */
             static const uint32_t cycles[4] = {63427, 16241, 10998, 5755};
             value &= ~4u;
@@ -370,7 +369,7 @@ void hw_step_cycles(Hw *hw, uint32_t cycles)
             uint16_t words[4];
             uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
             hw->sio_cycles_left = 0;
-            bike_lobby_exchange(hw->sio_send_latch, words);
+            bike_peer_exchange(hw->bike_peer, &hw->bike_race, hw->sio_send_latch, words);
             for (i = 0; i < 4; ++i) hw_put16(hw->io + 0x120 + i * 2, words[i]);
             hw_put16(hw->io + 0x128, control);
             hw_put16(hw->io + 0x134, hw_get16(hw->io + 0x134) | 1);

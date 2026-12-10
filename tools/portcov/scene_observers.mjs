@@ -21,6 +21,7 @@ const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const LINK_SESSION = 0x020004b4;
 const LINK_PANEL = 0x020001c4;
+const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
@@ -103,6 +104,32 @@ export const sceneObservers = {
     // AnimSprite.glyphKind in the first two entries of LinkPanel.animations.
     { name: 'parentGlyph', base: LINK_PANEL, offset: 0x20, bytes: 2, read: 'readUInt16LE' },
     { name: 'childGlyph', base: LINK_PANEL, offset: 0x80, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'bike-race-v1': [
+    scene,
+    { name: 'sessionActive', pointer: LINK_SESSION, bytes: 4, read: 'readUInt32LE' },
+    { name: 'state', chain: [LINK_SESSION, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'participants', chain: [LINK_SESSION, 0x1a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentMode', chain: [LINK_SESSION, 0x68], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'childMode', chain: [LINK_SESSION, 0x6a], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'sentBytes', chain: [LINK_SESSION, 0x7a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentReceivedBytes', chain: [LINK_SESSION, 0x7c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'childReceivedBytes', chain: [LINK_SESSION, 0x7e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentPoints', chain: [LINK_SESSION, 0x84], bytes: 2, read: 'readInt16LE' },
+    { name: 'childPoints', chain: [LINK_SESSION, 0x86], bytes: 2, read: 'readInt16LE' },
+    { name: 'parentFinish', chain: [LINK_SESSION, 0x24c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'childFinish', chain: [LINK_SESSION, 0x250], bytes: 4, read: 'readUInt32LE' },
+    { name: 'raceCount', offset: 0x7b4, bytes: 2, read: 'readInt16LE' },
+    { name: 'parentKeys', at: 0x03005274, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childKeys', at: 0x03005276, bytes: 2, read: 'readUInt16LE' },
+    ...['parent', 'child'].flatMap((rider, i) => [
+      { name: `${rider}X`, chain: [BIKE_RIDERS + 4 * i, 0x28], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Y`, chain: [BIKE_RIDERS + 4 * i, 0x2c], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Z`, chain: [BIKE_RIDERS + 4 * i, 0x30], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Weapon`, chain: [BIKE_RIDERS + 4 * i, 0x2cd], bytes: 1, read: 'readUInt8' },
+      { name: `${rider}Charge`, chain: [BIKE_RIDERS + 4 * i, 0x2d6], bytes: 2, read: 'readUInt16LE' },
+    ]),
+    { name: 'shotActive', chain: [BIKE_SHOT_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
