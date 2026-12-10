@@ -973,6 +973,17 @@ unreachable even with every row a root. (Counts as of `claude/wk-dead3`: 58 and 
 `54ed80daea` they were 60 and 319, the difference being the checked resource rule.) It assumes the gcx image is the only bytecode the VM runs, as D1, D6
 and D8 do. Source: `notes/unreachable_2026-12-07.md`.
 
+One of the dead rows also turns the wrong way (ROM check, bugs5). 2D87's sample controller
+(`Actor_CreateControllerFromScript`) steps its facing toward its target with
+`Actor_StepFacingAngle` (0802CC94), which adds 4 when `targetAngleDelta > 3`, subtracts 4 when it is
+at most -4, and otherwise adds the delta itself: a step written for `delta = target - facing`.
+`Actor_RefreshTarget` and `Actor_FindTargetInFacingArc` store `facing - target` (+0x40:
+`subs r1, r1, r0`, the body direction byte minus `Math_Atan2`), and the body direction, the
+motion direction and `Math_Atan2` share one convention (`MotionPool_AdjustHeading` takes
+`desired - current` and steps toward it). So the controller turns away from its target and
+dithers 4 units either side of the opposite heading (with the default arc 0x80; a narrower `-E`
+arc loses the target). A port that wires the row up should negate the delta.
+
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
 
 `CollectionBook_UpdateMenu` (08213888) calls it only when its page-changed flag is nonzero. The
