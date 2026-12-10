@@ -105,6 +105,8 @@ a real console.
 | D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
 | D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
 | D33 | `CentipedeBody_InitSegmentAnimations` | 080A8D50 | an initializer counter can never advance | no (increment branch) | none known |
+| D34 | `Centipede_AlignSegmentsToTerrain` | 080AA8C4 | duplicate uphill height comparison | no (second branch) | none |
+| D35 | `SceneActor_TryLaunchItem13` | 080B0E5C | three item cases cannot follow a successful item-13 search | no (non-13 cases) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -115,6 +117,7 @@ a real console.
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
 | L10 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed) | none known |
 | L11 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
+| L12 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 
 ## Undefined return values
 
@@ -1056,6 +1059,41 @@ sentinel.
 * **Port and potential.** Preserve the four followers. The ROM gives no live
   example of what the alternate setup would have produced. No exploit is known.
 
+### D34. `Centipede_AlignSegmentsToTerrain` (080AA8C4): the same uphill test runs twice
+
+* **Code.** In `src/monsters/centipede/Centipede_AlignSegmentsToTerrain.c`, when a
+  trail segment is below the terrain, the routine computes its height gap and
+  tests whether it exceeds 255. On failure it repeats that same test before
+  moving the segment up to the terrain height.
+* **GBA (ROM instruction check).** The compares at 080AAA20 and 080AAA2A use the
+  absolute value of the same gap. Both success branches go to 080AAA44, which
+  copies the head's height. The first compare's failure makes the second
+  branch impossible. The downhill case uses its own comparison against 256.
+* **Reachable.** The ordinary `pilot-continuous` run covers this update via
+  `Centipede_UpdateComponents` (080ABAC8). The second branch is dead for all
+  terrain and positions.
+* **Port and potential.** Keep the uphill result for each gap: the head's height
+  above 255, the terrain height otherwise. The duplicate compare has no
+  gameplay effect.
+
+### D35. `SceneActor_TryLaunchItem13` (080B0E5C): three item cases are unreachable
+
+* **Code.** In `src/monsters/vorn/vorn_think.c`, the launch routine asks
+  `Vorn_FindSlotByValue` (080B0E04) to find item 13. The helper writes the
+  candidate ID to the Vorn's item field and returns success only on equality.
+  The launch call uses the Vorn pointer as an effect ID and the body position
+  as its target. Clearing the inventory slot changes the player's inventory.
+  The switch reads the item field last written by the successful search.
+* **GBA (ROM instruction check).** The argument at 080B0ED2 is 13. The switch
+  at 080B0F24–080B0F34 nevertheless checks items 2, 5 and 14. The same switch
+  is useful in `SceneActor_TryLaunchSelectedItem`, whose search can return
+  those items. Here every successful launch plays song 0x1CE.
+* **Reachable.** `Vorn_RestoreControlAfterItemLaunch` (080B4260) is the caller,
+  and `pilot-continuous` covers the launch routine in shipped play. The
+  three switch arms are dead for every inventory.
+* **Port and potential.** Preserve the sound on successful launches. The
+  routine's caller ignores its result. No exploit is known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1241,6 +1279,26 @@ nothing happens.
   the inputs. The missed interaction has no recorded replay.
 * **Port and potential.** Preserve the linear octant comparison in a faithful
   port. Turning one octant can restore dialogue. No exploit is known.
+
+### L12. `Spider_SelectRouteEntryAwayFromTarget` (080A4798): the scan sticks on the current waypoint
+
+* **Code.** In `src/monsters/spider.c`, the scan looks for a waypoint on the
+  side away from the target. When a candidate passes the direction test but
+  has the current waypoint's x and z, `continue` advances the loop index and
+  skips the pointer advance. Every remaining iteration tests that same point.
+* **GBA (verified).** In the power-on `pilot-continuous` replay, a probe on
+  harness frame 396,570 saw `Spider_ApproachRouteProbe` call the scan at
+  position (2919, 2416). All five iterations checked waypoint 0 at
+  (2944, 2432) and got a dot product of −266. At 080A4896, the equality
+  branch bypasses the pointer step at 080A48A8. The scan then called
+  `Spider_SelectRandomEntry`.
+* **Reachable.** Yes, in room 3498. Path 1 in shipped terrain DE25 has a
+  later waypoint at (3200, 1920). Its dot product with the sampled direction
+  (−10, −1) is −2314, so the scan could have selected it had the pointer
+  advanced. This is separate from the missing target described in N3.
+* **Port and potential.** Preserve the random fallback and its RNG draw when
+  the scan stalls. The wrong waypoint can change the Spider's movement.
+  No exploit is known.
 
 ## Checked, not bugs
 

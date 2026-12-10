@@ -7,16 +7,15 @@ Tags: #bugs #actors
 The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
-stale build queue has 1,082 paths and starts too late. Ghost, Lun, Crow, Spider
-and the first Centipede units are reviewed. Resume at 080AA744
-(`Centipede_ScatterSegmentOffsets.c`).
+stale build queue has 1,082 paths and starts too late. The latest sweep
+reached the end of Vorn (080B197C). Resume with Skeleton (080B551C).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
-- D (dead code): D31, D32, D33.
-- L (logic bugs): L10, L11.
+- D (dead code): D31, D32, D33, D34, D35.
+- L (logic bugs): L10, L11, L12.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -75,9 +74,21 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   All four CCD3 forms and all three 680E forms supply a positive `-P` divisor.
 - `Ghost_NoOp` (08095574) has no branch reference or embedded ROM word with
   either Thumb address spelling. It is covered by D3's general never-called class.
-- `Spider_HandleUnusedAction` is a reachable no-op. The greater-than-16383
+- Renamed `Spider_HandleUnusedAction` to `Spider_WaitForContactWindup`. It is
+  a reachable no-op. The greater-than-16383
   arm of `SceneActorPlacement_SelectPlayerApproach` selects behavior 16,
-  whose animation control performs the windup while that no-op runs.
+  whose animation control performs the windup while that no-op runs. The
+  Spider unit matched code and data. The review register retained its verdict.
+- L12 comes from the power-on `pilot-continuous` controller movie with
+  `skipPollFrames` removed from the key stream, the recipe's fixed RTC and
+  solar schedule, and `fasttick 8219b24`. A single ROM run under `nice -n 15`
+  probed 080A4798, 080A4848, 080A488C, 080A48AA and 080A48BE after
+  movie frame 385500. At harness frame 396570 the scan from 080A308A used
+  r4=02030E44 for i=0 through 4. The waypoint word was 09800B80. The dot
+  product in r1 was −266 and the Z term in r0 was −16 at each 080A488C.
+  Thus direction (−10, −1) gives −2314 at the skipped HP DE25 path-1 point 4.
+  The full probe window logged 34 scans. Twelve had a repeated candidate with
+  a later qualifying waypoint on decoded path 1.
 
 ## Open leads
 
@@ -92,12 +103,10 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   4 and miss the four-case displacement switch. The bit-0x800 source is a
   moving puzzle block's step collider. Check a shipped block and Slime
   collision at that bearing before asserting ordinary reachability.
-- `Spider_SelectRouteEntryAwayFromTarget` (080A4798): the equality branch at
-  +0xFE jumps past the point-pointer increment. It repeatedly reads that same
-  waypoint and falls back to a random choice. The power-on `pilot-continuous`
-  replay is running with branch probes around 3498. To show a missed candidate,
-  match the stuck pointer and the sampled planar direction to the later points
-  in HP resource DE25.
+- `Vorn_SelectRouteAwayFromTarget` (080B1FA8) has the same branch as L12.
+  Its +0x10C equality jumps to +0x122, bypassing the +0x120 pointer step.
+  The ledger covers the routine in ordinary play. A Vorn replay needs the
+  equality branch and a later qualifying point to confirm the missed waypoint.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -106,6 +115,13 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   a quotient denominator of starting health divided by 5. Establish a
   shipped hit or sequence that crosses from at least 4 to 2 in one reaction
   before adding a logic entry.
+- `Centipede_RecordVisitedRoute` writes four slots while the reset and
+  lookup span six. Slots 4 and 5 retain the reset cell and continue to mark
+  it as visited when the recent positions have wrapped. Check whether a
+  shipped route choice changes before treating the retained origin as a bug.
+- `Vorn_GetAnimationEvent` indexes six halfwords of animation timing data, and
+  CB05 resource 3DB6 has nine keys in sequences 6 and 7. Prove an index
+  of 6 or greater is live at a caller while one of those sequences plays.
 
 ## Units swept in ROM order
 
@@ -252,3 +268,40 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080AA5D8 `src/monsters/centipede/ActorTrail_RemoveAllSegments.c`
 - 080AA688 `src/monsters/centipede/Centipede_RemoveSegmentColliders.c`
 - 080AA724 `src/monsters/centipede/Centipede_AdvanceMotionPhase.c`
+- 080AA744 `src/monsters/centipede/Centipede_ScatterSegmentOffsets.c`
+- 080AA8C4 `src/monsters/centipede/Centipede_AlignSegmentsToTerrain.c`
+- 080AAA90 `src/monsters/centipede/Centipede_UpdateSegmentImpulses.c`
+- 080AABEC `src/monsters/centipede/Centipede_EnterHitReaction.c`
+- 080AAC8C `src/monsters/centipede/Centipede_OnSegmentAttackCollision.c`
+- 080AAC90 `src/monsters/centipede/Centipede_ReactToContact.c`
+- 080AADE4 `src/monsters/centipede/Centipede_ApplyPendingRadialVelocity.c`
+- 080AAE64 `src/monsters/centipede/Centipede_InitSegmentColliders.c`
+- 080AAFF4 `src/monsters/centipede/Centipede_InitProfile.c`
+- 080AB010 `src/monsters/centipede/Centipede_OnResolveVariantValue.c`
+- 080AB04C `src/monsters/centipede/Centipede_ResolveBlockedMovement.c`
+- 080AB294 `src/monsters/centipede/Centipede_SpawnSparkBurst.c`
+- 080AB408 `src/monsters/centipede/ActorTrail_UpdateTimedScale.c`
+- 080AB4E0 `src/monsters/centipede/Centipede_ResetRouteHistory.c`
+- 080AB51C `src/monsters/centipede/Centipede_HasVisitedRoute.c`
+- 080AB54C `src/monsters/centipede/Centipede_RecordVisitedRoute.c`
+- 080AB57C `src/monsters/centipede/SceneActor_ResetQueuedState.c`
+- 080AB604 `src/monsters/centipede/SceneActor_TryRequestFacingReaction.c`
+- 080AB6F4 `src/monsters/centipede/Tentacle_FireSecondaryAttack.c`
+- 080AB7BC `src/monsters/centipede/Centipede_UpdateSegmentColliders.c`
+- 080AB968 `src/monsters/centipede/Centipede_UpdateRetraction.c`
+- 080ABAAC `src/monsters/centipede/Centipede_InitStateHandlers.c`
+- 080ABABC `src/monsters/centipede/Centipede_UpdatePendingVelocity.c`
+- 080ABAC8 `src/monsters/centipede/Centipede_UpdateComponents.c`
+- 080ABB18 `src/monsters/centipede/Centipede_RecoverFromSegmentLoss.c`
+- 080ABCDC `src/monsters/centipede/Centipede_OnUpdate.c`
+- 080ABD14 `src/monsters/centipede/Centipede_InitPlayerReference.c`
+- 080ABD30 `src/monsters/centipede/CentipedeBody_Destroy.c`
+- 080ABDCC `src/monsters/centipede/Centipede_Init.c`
+- 080ACBA8 `src/monsters/centipede/Centipede_Create.c`
+- 080ACBE0 `src/monsters/vorn/SceneActor_AimArcAtPlayer.c`
+- 080ACCD4 `src/monsters/vorn/Centipede_SetSegmentPosition.c`
+- 080ACCF0 `src/monsters/vorn/vorn.c`
+- 080AEE08 `src/monsters/vorn/Vorn_UpdateDefeat.c`
+- 080AF1E0 `src/monsters/vorn/vorn_find.c`
+- 080AFBF4 `src/monsters/vorn/vorn_think.c`
+- 080B197C `src/monsters/vorn/vorn_common.c`
