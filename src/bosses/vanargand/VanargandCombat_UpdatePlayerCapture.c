@@ -5,7 +5,8 @@
 #include "player/player.h"
 #include "player/cutscene/player_cue_sequence.h"
 void MotionTrack_Update(void *);
-void Player_BeginPositionRequest(void *, const void *, u32, u32, u32, u32, u32, u32, u32);
+s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
+                                s32, s32, s32, u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttackPair *boss, u32 id,
                                 u32 options)
 {
@@ -31,6 +32,15 @@ static inline u8 MotionEnded(struct PairedSceneHalf *p)
         result = 1;
     return result;
 }
+static inline bool32 Vanargand_TryCapturePlayer(struct Player *player, struct SceneVec *position,
+                                                s32 side, u32 contactOption)
+{
+    if (TestFlags(&player->statusFlags, 0x40000))
+        return 0;
+    Player_BeginPositionRequest(player, position, 0, 0, side, 0, 0, 0, contactOption);
+    return 1;
+}
+
 void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                                          struct PairedSceneHalf *p)
 {
@@ -70,18 +80,12 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                 out->y = position->y - 128;
                 out->z = position->z;
                 if (!p->mode) {
-                    u8 *player = (*(u8 **)gPlayers);
-                    u32 one = 1;
-                    if (TestFlags((u32 *)(player + 0x20), 0x40000))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 1, 1))
                         goto complete;
-                    Player_BeginPositionRequest(player, &playerTarget, 0, 0, 1, currentState,
-                                                currentState, currentState, one);
                     motion = &p->motion;
                 } else {
-                    if (TestFlags((u32 *)((*(u8 **)gPlayers) + 0x20), 0x40000))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 0, 2))
                         goto complete;
-                    Player_BeginPositionRequest((*gPlayers), &playerTarget, 0, 0, currentState,
-                                                currentState, currentState, currentState, 2);
                     motion = &p->motion;
                 }
                 MotionTrack_Update(motion);
