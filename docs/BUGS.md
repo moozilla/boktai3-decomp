@@ -122,6 +122,8 @@ a real console.
 | D43 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D44 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
 | D45 | `Nidhoggr_UpdateFlybyProjectile` | 081903FC | the flyby projectile expires before its distance limit | no (distance-limited exit) | none |
+| D46 | `ActorAction_PlayTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
+| D47 | `Hresvelgr_UpdateRandomBurstPhase`, `Hresvelgr_UpdateAdjacentRandomBurstPhase` | 0819F0D4 | the range of burst counts excludes the single-shot fallback | no (fallback branch) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -139,6 +141,7 @@ a real console.
 | L16 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L17 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
 | L18 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
+| L19 | `Math_ClampShortArrayAroundCenters` | 0819B410 | the range pointer is replaced with the center pointer | no (unused helper) | none |
 
 ## Undefined return values
 
@@ -1399,6 +1402,42 @@ sentinel.
 * **Port and potential.** Preserve the phase durations, deceleration
   and timed removal. No shipped effect from the distance cutoff is known.
 
+### D46. `ActorAction_PlayTetherSequence` (0819D84C): the tether action skips its fourth animation
+
+* **Code.** `src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c`
+  resets its behavior state to 0 on entry. States 0 and 1 advance
+  to 1 and 2. When animation 0xD ends or a tether request is pending,
+  state 2 goes directly to terminal state 4. State 3 would request
+  animation 0x18 and wait for it to finish.
+* **GBA (ROM instruction check).** The state-2 exit loads immediate
+  4 at +0x9A before calling `ActionState_SetState`. The retained
+  jump-table row for state 3 reads the timer and selects 0x18 at +0xA8.
+* **Reachable.** `Hresvelgr_UpdatePrimaryBehavior` selects the handler
+  in slot 7, and `Hresvelgr_SelectNextBehavior` requests a fresh entry
+  when selecting each behavior. A save-0023 ROM replay with
+  `pilot-hresvelgr-full-battle` inputs entered the handler 2,100 times.
+  The state chart has no incoming transition to state 3.
+* **Port and potential.** Preserve the direct advance to state 4 and
+  the resulting timing of the next behavior.
+
+### D47. `Hresvelgr_UpdateRandomBurstPhase` (0819F0D4) and `Hresvelgr_UpdateAdjacentRandomBurstPhase` (0819F2B4): the single-shot fallback is unreachable
+
+* **Code.** Both handlers in `src/bosses/hresvelgr/hresvelgr_burst_phases.c`
+  set `burstCount` to `(sample >> 3) % 7 + 3` when the action starts.
+  The firing path checks whether the count is greater than one before
+  dividing the angle spread by `count - 1`. Its fallback fires one shot
+  at the base angle.
+* **GBA (ROM instruction check).** Both initializers zero-extend the
+  random halfword at +0x6A, take the remainder modulo 7 and add 3 at
+  +0x74. The signed comparison at +0x174 in the first handler and
+  +0x178 in the second retains the fallback branch.
+* **Reachable.** These handlers are rows 8 and 9 of the reaction table.
+  The reaction entry sets the change latch before execution. The two
+  initializers are the only writers of this count. An initialized count
+  is always 3–9, regardless of script parameters or RNG state.
+* **Port and potential.** Preserve the bounded draw and the multi-shot
+  angle spacing. No shipped effect from the fallback is known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1737,6 +1776,23 @@ nothing happens.
   input, with no stage commands. The on-screen appearance was not recorded.
 * **Port and potential.** Preserve sequence 0x15 and its key timing for
   this state. The choice affects the rendered effect.
+
+### L19. `Math_ClampShortArrayAroundCenters` (0819B410): it reads centers for both bounds
+
+* **Code.** `src/bosses/hresvelgr/Math_ClampShortArrayAroundCenters.c`
+  sets both the center and the deviation iterator from the `centers`
+  argument. For a positive center `c` the effective bounds are 0 and
+  `2*c`, independent of the caller's `ranges` argument. For example,
+  a value of −5, center 10 and range 2 yield 0 instead of 8.
+* **GBA (ROM instruction check).** The prologue copies r1 to r6 and r7
+  and uses r3 for the element count. The `ldrsh` instructions at +0x12
+  and +0x16 read both operands from the copied center pointer. The
+  incoming range pointer in r2 has already been overwritten.
+* **Reachable.** The helper has no source caller, ROM branch reference
+  or ROM word with its ARM or Thumb entry address. It does not run in
+  the shipped game.
+* **Port and potential.** A compatibility implementation of the
+  dormant helper should preserve the two reads from `centers`.
 
 ## Checked, not bugs
 

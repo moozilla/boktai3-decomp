@@ -8,15 +8,15 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-finished Nidhoggr's scene controller (08190EEC), unit 446. Resume with
-Hresvelgr's damage-number wrapper (0819AE10).
+reached Hresvelgr's facing action (0819F9FC), unit 567. Resume at
+`Hresvelgr_UpdateMotionPhase.c` (0819FADC).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21.
 - I (uninitialized data): I2, I3, I4, I5.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -303,6 +303,20 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   matching three-key timing and piece positions shifted right by 240.
   Row 23 already uses 0x15 in foreground mode. See L18. A separate ROM
   and script check established the dormant cutscene camera overwrite in L17.
+- Hresvelgr uses its centers pointer for both operands in the inactive
+  array clamp (L19). A ROM scan found no Thumb or ARM call and no entry
+  word at any alignment. The other unused scalar/table helpers also
+  had no call or pointer reference in the scan, including variants
+  that accept a negative table index or a zero divisor.
+- The save-0023 Hresvelgr replay used the checksum-pinned
+  `pilot-hresvelgr-full-battle` battery and input. It entered
+  `ActorAction_PlayTetherSequence` 2,100 times. The retained state 3
+  has no incoming transition (D46). Neither body contact callback ran
+  in this trace. Both call the same stat grant twice with different
+  cost increments. To establish a gameplay bug, find an ordinarily
+  registered contact with a nonzero stat reward.
+- Both random fan callbacks initialize the shot count to 3–9 (D47).
+  The renderer and the remaining Hresvelgr controller are still in review.
 - Nidhoggr's slow and fast returns set a positive X velocity for an
   initially positive offset, then clear both variables on the first
   update. Slow Return's ordinary flyby trace entered with offset
@@ -773,3 +787,124 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08190DCC `src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c`
 - 08190E8C `src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirteen.c`
 - 08190EEC `src/bosses/nidhoggr/large_scene_animation_controller.c`
+- 0819AE10 `src/bosses/hresvelgr/DamageNumberDisplay_ShowDefaultSize.c`
+- 0819AE44 `src/bosses/hresvelgr/ActionState_Reset.c`
+- 0819AE54 `src/bosses/hresvelgr/ActionState_SetState.c`
+- 0819AE64 `src/bosses/hresvelgr/ActionState_AdvanceState.c`
+- 0819AE78 `src/bosses/hresvelgr/ActionState_ResetSubstate.c`
+- 0819AE84 `src/bosses/hresvelgr/ActionState_SetSubstate.c`
+- 0819AE90 `src/bosses/hresvelgr/ActionState_AdvanceSubstate.c`
+- 0819AEA0 `src/bosses/hresvelgr/ActionState_ResetStep.c`
+- 0819AEA8 `src/bosses/hresvelgr/ActionState_SetStep.c`
+- 0819AEB0 `src/bosses/hresvelgr/ActionState_AdvanceStep.c`
+- 0819AEBC `src/bosses/hresvelgr/Math_ApproachHalf.c`
+- 0819AEE0 `src/bosses/hresvelgr/Math_ApproachQuarter.c`
+- 0819AF14 `src/bosses/hresvelgr/Math_ApproachEighth.c`
+- 0819AF48 `src/bosses/hresvelgr/Math_ApproachSixteenth.c`
+- 0819AF7C `src/bosses/hresvelgr/Math_UnwrapAngleNearReference.c`
+- 0819AFA4 `src/bosses/hresvelgr/Math_ClampAroundCenter.c`
+- 0819AFB8 `src/bosses/hresvelgr/Math_ClampAngleAroundReference.c`
+- 0819AFF0 `src/bosses/hresvelgr/Math_StepTowardTarget.c`
+- 0819B010 `src/bosses/hresvelgr/Math_BlendWithTableFactor.c`
+- 0819B050 `src/bosses/hresvelgr/Math_ApproachAngleByHalf.c`
+- 0819B094 `src/bosses/hresvelgr/Math_ApproachAngleByQuarter.c`
+- 0819B0E8 `src/bosses/hresvelgr/Math_ApproachAngleByEighth.c`
+- 0819B13C `src/bosses/hresvelgr/Math_ApproachAngleBySixteenth.c`
+- 0819B190 `src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c`
+- 0819B200 `src/bosses/hresvelgr/Math_StepAngleTowardTarget.c`
+- 0819B244 `src/bosses/hresvelgr/Math_BlendAngleWithTableFactor.c`
+- 0819B2A4 `src/bosses/hresvelgr/ScalarApproach_HalfArray.c`
+- 0819B2E4 `src/bosses/hresvelgr/Math_ApproachShortArrayByQuarter.c`
+- 0819B330 `src/bosses/hresvelgr/Math_ApproachShortArrayByEighth.c`
+- 0819B37C `src/bosses/hresvelgr/Math_ApproachShortArrayBySixteenth.c`
+- 0819B3C8 `src/bosses/hresvelgr/Math_WrapAngleArrayNearTargets.c`
+- 0819B410 `src/bosses/hresvelgr/Math_ClampShortArrayAroundCenters.c`
+- 0819B44C `src/bosses/hresvelgr/Math_StepShortArrayTowardTargets.c`
+- 0819B488 `src/bosses/hresvelgr/ScalarApproach_ApplyProfileArray.c`
+- 0819B4E4 `src/bosses/hresvelgr/Math_ApproachAngleArrayByHalf.c`
+- 0819B548 `src/bosses/hresvelgr/Math_ApproachAngleArrayByQuarter.c`
+- 0819B5B8 `src/bosses/hresvelgr/Math_ApproachAngleArrayByEighth.c`
+- 0819B628 `src/bosses/hresvelgr/Math_ApproachAngleArrayBySixteenth.c`
+- 0819B69C `src/bosses/hresvelgr/Math_ApproachAngleArrayByFrameCount.c`
+- 0819B734 `src/bosses/hresvelgr/Math_StepAngleArrayTowardTargets.c`
+- 0819B794 `src/bosses/hresvelgr/Hresvelgr_ApproachArrayHalf.c`
+- 0819B7DC `src/bosses/hresvelgr/Hresvelgr_ApproachArrayQuarter.c`
+- 0819B824 `src/bosses/hresvelgr/Hresvelgr_ApproachArrayEighth.c`
+- 0819B86C `src/bosses/hresvelgr/Hresvelgr_ApproachArraySixteenth.c`
+- 0819B8B4 `src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c`
+- 0819B930 `src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c`
+- 0819B96C `src/bosses/hresvelgr/Hresvelgr_SetAnimation.c`
+- 0819B9E4 `src/bosses/hresvelgr/Hresvelgr_HasCellOverride.c`
+- 0819BA7C `src/bosses/hresvelgr/Hresvelgr_HasAdjacentOverride.c`
+- 0819BB18 `src/bosses/hresvelgr/Hresvelgr_EmitFacingMotionBurst.c`
+- 0819BCB8 `src/bosses/hresvelgr/Hresvelgr_EmitFacingMotion.c`
+- 0819BF34 `src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c`
+- 0819C024 `src/bosses/hresvelgr/Collider_IgnoreCallback.c`
+- 0819C028 `src/bosses/hresvelgr/Hresvelgr_InitializeCollider.c`
+- 0819C0D0 `src/bosses/hresvelgr/Hresvelgr_OnBodyContact.c`
+- 0819C1B8 `src/bosses/hresvelgr/Hresvelgr_OnSecondaryContact.c`
+- 0819C29C `src/bosses/hresvelgr/Hresvelgr_BeginDamageReaction.c`
+- 0819C3D0 `src/bosses/hresvelgr/ColliderActor_InitBodyCollider.c`
+- 0819C484 `src/bosses/hresvelgr/ColliderActor_InitLowerBodyCollider.c`
+- 0819C51C `src/bosses/hresvelgr/ColliderActor_UpdateCameraOffset.c`
+- 0819C5D4 `src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c`
+- 0819C6AC `src/bosses/hresvelgr/Hresvelgr_SetRandomTravelTarget.c`
+- 0819C794 `src/bosses/hresvelgr/SceneMover_SetSideTarget.c`
+- 0819C7E4 `src/bosses/hresvelgr/SceneMover_IsNearTarget.c`
+- 0819C83C `src/bosses/hresvelgr/DirectionGate_IsAngleInModeRange.c`
+- 0819C870 `src/bosses/hresvelgr/Hresvelgr_SetSineScaledVelocity.c`
+- 0819C8F8 `src/bosses/hresvelgr/Hresvelgr_SetCosineScaledVelocity.c`
+- 0819C980 `src/bosses/hresvelgr/ColliderActor_SetTargetPosition.c`
+- 0819CA38 `src/bosses/hresvelgr/Hresvelgr_RefreshTarget.c`
+- 0819CB7C `src/bosses/hresvelgr/Hresvelgr_UpdateTravel.c`
+- 0819CCEC `src/bosses/hresvelgr/OffsetActor_StepTowardTarget.c`
+- 0819CD60 `src/bosses/hresvelgr/Hresvelgr_SteerTowardTarget.c`
+- 0819CFEC `src/bosses/hresvelgr/Hresvelgr_TryStartReaction.c`
+- 0819D190 `src/bosses/hresvelgr/HresvelgrDebug_CycleAnimation.c`
+- 0819D1D0 `src/bosses/hresvelgr/OffsetActor_UpdateRepeatedAnimation.c`
+- 0819D2C0 `src/bosses/hresvelgr/OffsetActor_UpdateAnimationSequence.c`
+- 0819D394 `src/bosses/hresvelgr/OffsetActor_UpdateExtendedAnimationSequence.c`
+- 0819D4D8 `src/bosses/hresvelgr/Hresvelgr_UpdateTerrainManeuver.c`
+- 0819D660 `src/bosses/hresvelgr/OffsetActor_UpdateFacingWait.c`
+- 0819D718 `src/bosses/hresvelgr/Hresvelgr_UpdateActionTwoRequest.c`
+- 0819D768 `src/bosses/hresvelgr/ActorAction_PlayDescentSequence.c`
+- 0819D84C `src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c`
+- 0819D928 `src/bosses/hresvelgr/Hresvelgr_UpdateRepeatedCharge.c`
+- 0819DAB4 `src/bosses/hresvelgr/Hresvelgr_UpdateOpeningAttackCycle.c`
+- 0819DD44 `src/bosses/hresvelgr/Hresvelgr_UpdateAttackCycle.c`
+- 0819E028 `src/bosses/hresvelgr/Hresvelgr_UpdateActionTwentySevenRequest.c`
+- 0819E078 `src/bosses/hresvelgr/Hresvelgr_UpdateActionTwentyEightRequest.c`
+- 0819E0BC `src/bosses/hresvelgr/Hresvelgr_UpdateActionTwentyNineRequest.c`
+- 0819E0F4 `src/bosses/hresvelgr/Hresvelgr_UpdateActionThirtyRequest.c`
+- 0819E12C `src/bosses/hresvelgr/Hresvelgr_UpdateActionThirtyOneRequest.c`
+- 0819E170 `src/bosses/hresvelgr/ActorAction_WaitThenChangeBehavior.c`
+- 0819E1EC `src/bosses/hresvelgr/HresvelgrState_Hold37.c`
+- 0819E25C `src/bosses/hresvelgr/ActorAction_FinishRecoveryAnimation.c`
+- 0819E2D4 `src/bosses/hresvelgr/HresvelgrState_Hold35.c`
+- 0819E344 `src/bosses/hresvelgr/HresvelgrState_Restart.c`
+- 0819E3B4 `src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c`
+- 0819E408 `src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c`
+- 0819E5EC `src/bosses/hresvelgr/Hresvelgr_UpdatePrimaryBehavior.c`
+- 0819E620 `src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c`
+- 0819E648 `src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c`
+- 0819E664 `src/bosses/hresvelgr/Hresvelgr_UpdateActiveMode.c`
+- 0819E6A0 `src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryMode.c`
+- 0819E6C8 `src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c`
+- 0819E6E4 `src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c`
+- 0819E708 `src/bosses/hresvelgr/ActorAnimation_ResetSequence.c`
+- 0819E754 `src/bosses/hresvelgr/Actor_SetHeadingVelocity.c`
+- 0819E7B0 `src/bosses/hresvelgr/Hresvelgr_ResetAnimationAndRunCallback.c`
+- 0819E7F0 `src/bosses/hresvelgr/Hresvelgr_UpdateGroundSlam.c`
+- 0819E978 `src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c`
+- 0819EAE4 `src/bosses/hresvelgr/ActorAction_UpdateDirectionalAnimation.c`
+- 0819EB84 `src/bosses/hresvelgr/DirectionBurst_EmitCenteredFan.c`
+- 0819EBD0 `src/bosses/hresvelgr/DirectionBurst_EmitFan.c`
+- 0819EC08 `src/bosses/hresvelgr/hresvelgr_burst_phases.c`
+- 0819F49C `src/bosses/hresvelgr/DirectionBurst_EmitSpreadTriple.c`
+- 0819F4D8 `src/bosses/hresvelgr/DirectionBurst_EmitAxisLine.c`
+- 0819F55C `src/bosses/hresvelgr/DirectionBurst_EmitOffset.c`
+- 0819F5B4 `src/bosses/hresvelgr/DirectionBurst_EmitStaggeredLine.c`
+- 0819F638 `src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c`
+- 0819F788 `src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c`
+- 0819F954 `src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c`
+- 0819F9FC `src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c`
