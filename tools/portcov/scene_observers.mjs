@@ -1074,6 +1074,24 @@ export const sceneObservers = {
     { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
     { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
+  // Cutscene 85's Nidhoggr (Nidhoggr_CreateCutscene, list 8, destroy Nidhoggr_DestroyCutscene
+  // 081975B0) and what its destroy writes when the scene reset kills it: Nidhoggr_DestroyParts
+  // unlinks the 26 part rows from the sprite render list (gMainSpriteListHeads[0..1], 030042C8)
+  // and the 26 part targets from gSceneLinkList (02000598, first at +0x18); the deck Nidhoggr
+  // (destroy Nidhoggr_Destroy 0819744C) that the reset creates next. Plus the collider manager.
+  'nidhoggr-cutscene-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cutsceneCount', taskCount: [8, 0x081975b0], bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneMode', task: [8, 0x081975b0], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneState', task: [8, 0x081975b0], offset: 0x724a, bytes: 1, read: 'readUInt8' },
+    { name: 'deckMode', task: [8, 0x0819744c], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'spriteHead0', at: 0x030042c8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'spriteHead1', at: 0x030042cc, bytes: 4, read: 'readUInt32LE' },
+    { name: 'linkFirst', chain: [0x02000598, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'colliders', at: 0x03001688, bytes: 4, read: 'readUInt32LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,

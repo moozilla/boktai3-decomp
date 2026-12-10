@@ -8,7 +8,7 @@ import { openPilot } from '../pilot.mjs';
 const [, , target] = process.argv;
 const { default: recipe } = await import(pathToFileURL(path.resolve(target)));
 const out = fs.mkdtempSync(process.env.PROBE_OUT ?? 'build/probe-');
-const pilot = await openPilot({ save: recipe.save, out, rawBattery: recipe.rawBattery === true,
+const pilot = await openPilot({ save: recipe.save, out, wasm: process.env.PROBE_WASM, rawBattery: recipe.rawBattery === true,
   calibrateSensor: recipe.calibrateSensor === true, ...(recipe.time && { time: recipe.time }), onBoot: recipe.onBoot });
 const t0 = Date.now();
 const result = pilot.run(recipe.play);
