@@ -62,11 +62,15 @@ a real console.
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
 | N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
+| N16 | `SceneActorState_UpdatePassiveActions` | 08024CA0 | callback table overread | yes (inferred from shipped cutscene scripts) | none known: reads neighboring callbacks |
+| N17 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
+| N18 | `Count_InitFromScript`, `Count_UpdateFrame` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
+| I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -365,6 +369,59 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
 
+### N16. `SceneActorState_UpdatePassiveActions` (08024CA0): ambient Count dispatch runs off its callback table
+
+* **Code.** In `src/bosses/count/actor_graphics_and_basic_states.c`, the passive, active
+  and secondary dispatchers each index a one-entry table by `actionIndex`. The ambient
+  branches of `Count_InitFromScript` select mode 2 with index 1 for `-D 0` or index 2
+  for `-D 1`. `Count_Update` runs the mode controller after processing pending commands.
+* **GBA (ROM bytes and call chain).** The passive table starts at 08604EF8. Its indices
+  1 and 2 read the first two entries of the mode table at 08604EFC, calling active or
+  secondary dispatch respectively. The active dispatch with index 1, when its pause
+  and interruption checks permit it, reads the secondary phase dispatcher at 08604EF4.
+  The secondary dispatch with index 2 reads the passive phase dispatcher at 08604EF8.
+  These are valid Thumb callbacks in the shipped layout.
+* **Reachable (inferred).** Procedure slot 1679 places an ambient Vampire with `-D arg4`.
+  Slots 3342 and 3344 pass 1 and slot 9738 passes 0. Slot 3346 also passes 0, then queues
+  command 10, which can replace the initial index with 0 before dispatch. The existing
+  Count replays cover the passive dispatcher, but do not distinguish which index it used.
+* **Potential and port.** None known in the ROM. A native port needs explicit dispatch
+  for these two cases, including the active dispatch checks for index 1, to preserve the
+  shipped callback chain without depending on adjacent arrays.
+
+### N17. `SceneActors_TryApplyRequestedState` (080283BC): the Count's bound admits animation 40
+
+* **Code.** In `src/bosses/count/SceneActors_TryApplyRequestedState.c`, the unsigned byte
+  check `(u8)(actionAnimation - 1) <= 39` admits values 1 through 40. The table at 08604F08
+  has 40 entries, including the unused index 0. The ROM subtracts 1 for the test, then
+  indexes with the original byte.
+* **GBA (ROM bytes and code).** Index 40 fetches 00000000 at 08604FA8, the first word of
+  the Nidhoggr duel's table. The transition updates the state and clears the previous
+  callback. `SceneActors_RunStateCallback` skips a NULL callback.
+* **Reachable.** Latent. `Count_InitFromScript` is the installer. Each frame resets the
+  request to zero in `SceneActors_UpdateTargetMetrics` and the Count's action handlers
+  request fixed animations through 39. Scene commands pick those handlers and phases
+  through a fixed switch, with no script argument passed through as an animation index.
+* **Potential and port.** None in shipped play. Reject 40 before accessing the table in a
+  native port.
+
+### N18. `Count_InitFromScript` (08028F78) and `Count_UpdateFrame`: two targets overlap
+
+* **Code.** In `src/bosses/count/Count_InitFromScript.c`, keyword `-P` is the target
+  count, default 1. Each iteration writes a player pointer followed by its position
+  pointer at actor +0x10C, but advances by only one word. With two players, the second
+  player pointer lands on the first position pointer. An empty second slot also replaces
+  the first position pointer with NULL.
+* **GBA (inferred from ROM loads and stores).** `Count_UpdateFrame` in its namesake C file
+  reads the first position from +0x110, now either NULL or the start of a Player. When
+  the second position is non-NULL, the second squared-distance write lands at +0xCC,
+  overwriting the first bearing it just stored there.
+* **Reachable.** Latent. The five direct Vampire placements in the shipped GCL
+  specify `-P 1`. The remaining placement, ambient procedure slot 1679, omits `-P`.
+* **Potential and port.** None with shipped scripts. A port can restrict the count to one.
+  Supporting more requires separate storage for each player's pointer, position and
+  target metrics.
+
 ## Calls through bad pointers
 
 ### C1. `SceneActorRegistry_SetMovementMode` (08070070): movement setters on a Bat
@@ -457,6 +514,23 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   stack bytes.
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
+
+### I2. `SceneActorState_ScanForPlayerAhead` (08023FE8): grab-box heights are uninitialized
+
+* **Code.** In `src/bosses/count/actor_graphics_and_basic_states.c`, the Count's grab scan
+  initializes only the x and z of its local `min` and `max` bounds. The inlined
+  `ProbeAdd` also reads and adds their y components.
+* **GBA (ROM instructions).** The loads at 080240BE and 080240EC read the uninitialized
+  height halfwords. The sums stay in the stack boxes. Their only consumer,
+  `SceneActors_FindPlayerInBox` (08022624), compares x and z at offsets 0 and 4.
+* **Reachable (inferred).** Entry 3 of the Count's primary-action table runs the scan,
+  and the branch needs `particleFlag == 1`. The reaction picker sets that flag when
+  a kind other than 3 selects step value 2 at half health or lower. The kind-0 step
+  table supplies 2, and shipped kind-0 fights can pass half health. Existing
+  `auto/pilot-lifeless-town-count` coverage records the scan function. The specific
+  stack loads were checked in disassembly, without a branch-level replay measurement.
+* **Potential and port.** None on the GBA. Initialize both y components before the
+  addition in a native port, or add only the x and z components the test uses.
 
 ## Dead code and unreachable states
 
