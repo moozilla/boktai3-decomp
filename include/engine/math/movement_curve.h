@@ -16,6 +16,13 @@ static inline void MovementCurve_SubtractPositions(struct ContactPosition *out,
     out->y = b->y - a->y;
     out->z = b->z - a->z;
 }
+/* Scale a signed position offset for the curve's endpoint terms. */
+static inline s32 MovementCurve_OffsetWeight(s16 offset)
+{
+    return offset * 128;
+}
+
+/* Evaluate the spline relative to start at a 22.10 fixed-point time. */
 static inline void MovementCurve_InterpolatePosition(struct ContactPosition *out,
                                                      struct ContactPosition *start,
                                                      struct ContactPosition *end, s32 initialScale,
