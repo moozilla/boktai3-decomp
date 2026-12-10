@@ -359,7 +359,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   08604FA8). State 18 would read the word after the table, 08604FF0, the first entry of
   `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuel_UpdateStateNineAction`), and run that
   action handler as a state handler.
-* **Reachable.** No: every writer of `requested` (`NidhoggrDuel_RequestAnimation` and the direct
+* **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
 
 ## Calls through bad pointers
