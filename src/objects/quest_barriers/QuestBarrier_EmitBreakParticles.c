@@ -25,14 +25,13 @@ void QuestBarrier_EmitBreakParticles(struct BreakableProp *prop)
     config.horizontalDecay = 255;
     config.horizontalDecayRange = 0;
     for (i = 0; i < 6; i++) {
-        const u16 *samples;
         position = prop->sprite.position;
-        samples = gRandomTable;
-        position.x += Mod(ParticleRandom_ReadDirectSample(samples), 300) - 150;
-        position.y += Mod(ParticleRandom_ReadDirectSample(samples), 300);
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        samples = ParticleRandom_SampleAddress(samples, gRandomIndex);
-        position.z += Mod(*samples, 300) - 150;
-        ImpactBurst_Create(1, &position, &config);
+        {
+            union ParticleRandomTableSource source = {gRandomTable};
+            position.x += Mod(ParticleRandom_ReadDirectSample(source.table), 300) - 150;
+            position.y += Mod(ParticleRandom_ReadDirectSample(source.table), 300);
+            position.z += Mod(ParticleRandom_ReadDirectSample(source.table), 300) - 150;
+            ImpactBurst_Create(1, &position, &config);
+        }
     }
 }
