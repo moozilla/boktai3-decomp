@@ -325,6 +325,15 @@ CANDIDATES = {
     # whole assigned set (no liveness), no start sends cue 41 or 42, but cutscene 239 from 14, 15,
     # 17, 18 or 28 runs off its step list. Missing: bounds for those 31 indices (a value-set
     # analysis of the index variables), and liveness that keeps 14-28 away from 239's start.
+    # ledger14 (notes/ledger14_2026-12-09.md section 2b): all 31 are bounded by reading (964: the
+    # `7636 -d` list, bytes to 0x55; 2195-2197 and 2477: index zeroed in the procedure, at most
+    # 7 and 25 synchronous increments, bytes to 0x1e9 and 0x26b; 1802, 1804, 6362: reads). Still
+    # open: (a) indexed writes in the regions below the locals (gs, backup, r708 in one block,
+    # struct GameStateRamRegions), which reach locals+0x2b0 only with a large index: r708[0xe3.0]
+    # indexed by the C-written s16 gs[0x5ac] (slot 962), local1 of slots 1212 and 1246, and
+    # the writers indexed by an argument that some caller passes unbounded or that is also reached
+    # through `-p`/`call` (call form: proc_907, 1085, 1086, 1088, 1120, 1122, 1170, 1171, 1175,
+    # 1185, 1186, 1210, 1247, 1641, 3678, 4944, 4945, 10421); (b) liveness, as above.
     'player cues 41 and 42': (
         ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
         (),
