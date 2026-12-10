@@ -43,18 +43,6 @@ static inline u32 ActorStatus_HasBehaviorFlags(void *object, u32 mask)
     return ActorStatus_BitsPresent(ActorStatus_BehaviorFlags(object, mask));
 }
 
-static inline void ActorStatus_SetPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                 u32 bits)
-{
-    placement->flags |= bits;
-}
-static inline void ActorStatus_ClearPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                   u32 bits)
-{
-    u32 mask = ~bits;
-    placement->flags &= mask;
-}
-
 static inline void ActorStatus_ResetInteractionAt(struct ChaseActor *actor,
                                                   struct SceneActorRegistryControl *control)
 {
@@ -131,9 +119,10 @@ static inline void ActorStatus_CollisionGate(void *object)
     if (ActorStatus_BodyFlags(actor, 0x200)) {
         if ((ActorStatus_IsUnstable(actor) && !ActorStatus_MotionFlags(actor, 0x8000)) ||
             ActorStatus_IsDown(actor))
-            ActorStatus_SetPlacementFlags(&group->common.placement, 1);
+            SceneActorPlacement_SetContactGate(&group->common.placement,
+                                               SCENE_ACTOR_CONTACT_BLOCKED);
         else
-            ActorStatus_ClearPlacementFlags(&group->common.placement, 1);
+            SceneActorPlacement_SetContactGate(&group->common.placement, SCENE_ACTOR_CONTACT_OPEN);
     }
 }
 
