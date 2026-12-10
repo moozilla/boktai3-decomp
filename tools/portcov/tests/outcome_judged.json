@@ -1096,6 +1096,12 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
    "verdict": "pass"
   },
+  "pilot-dark-castle-circle-return": {
+   "blob": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
+   "content": "75f21f6ec9e114f6972f2a31c8f068ded9bcd358cc4467600fb87cd0d1d887d7",
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0054 (5111, story 156). The Earth Armor by armor-break (0 damage), the hub's point-95 circle to 5279, CD25 -> 5344, its kind-2 circle back to 5082 point 96 (a kind-3 arrival circle, removeAfterUse). Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1466 entries, 1,427 agreed; exactly 1 newly agreed. A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown: WarpCircle_Disappear outcome:circles@4555 (stubbed, the arrival circle task is never killed: 5 live circles instead of 4), none -> ordinary.",
+   "verdict": "pass"
+  },
   "pilot-dark-castle-destruction-demo": {
    "blob": "975ddeceebb8d936af60ccba46c476512d277078",
    "content": "4f8e1761fa57c1deef28b85e178b39270c2e225e95cb9b49957d6f6ceab88f10",
@@ -1119,6 +1125,48 @@
     "Armor_StartSlowWhiteFade"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-paradise-circle": {
+   "blob": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
+   "content": "37dd63a2d019504b6030cc91249764a5adb20592a18d37c318cdc15f2e266a99",
+   "notShown": [
+    "DebrisMote_CreateWithOptions",
+    "FeatherEffectPool_DestroyTask",
+    "FeatherEffectPool_Init",
+    "MoveSequence_Destroy",
+    "OrbitMotion_BeginArc",
+    "PlasmaCannon_Create",
+    "PlasmaCannon_FireProjectile",
+    "PlasmaCannon_InitCollider",
+    "PlasmaCannon_InitializeFromScript",
+    "PlasmaCannon_OnTaskDestroy",
+    "PlasmaCannon_TryFireAtPlayer",
+    "PlasmaCannon_UpdateDamageState",
+    "PlasmaCannon_UpdateRecoveryDelay",
+    "PopInSprite_ClearState",
+    "PopInSprite_OnTaskDestroy",
+    "SceneActorReaction_UpdateRouteRecovery",
+    "SceneryMotion_CalculateArcCenter",
+    "SceneryMotion_UpdateAngle",
+    "WarpCircle_RetractToIdle",
+    "WindCannonManager_DestroySlot",
+    "WindCannonManager_InitSlot",
+    "WindCannon_InitBodyCollider",
+    "WindCannon_UpdateInactive"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-trinity-lift": {
+   "blob": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
+   "content": "84c4d8a7b63cbf344c5cc313d613cf58cb105210158ad5f03e35b350ee47a566",
+   "notShown": [
+    "Actor_OnDescendingFadeUpdate",
+    "DisplayAnimation_SetPalette",
+    "SceneCharacter_UpdateAlternateOneShotActionState"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0060 (5524, story 165). The hall Armor by armor-break (0 damage), three sword hits break 5514's seal (the destruction demo, 5070 entrance 62, story 166), the floor-24 panel, CD23 -> 5056 entrance 58: cutscene 93 sends the circle the kind-6 message. Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1560 entries, 1,520 agreed; against the committed ledger exactly 8 newly agreed in play (5 none, 3 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, each by the circle field it writes: WarpCircle_LowerLift outcome:lift@6778, ExtendSegments height@6789, WaitForParticles circleFrame@6831, EmitFallingParticles circleFrame@6870, RetractToIdle height@6907. Not shown (no variant changes a sample): Actor_OnDescendingFadeUpdate, SceneCharacter_UpdateAlternateOneShotActionState, DisplayAnimation_SetPalette (zero and first-arg): notShown, they stay staged.",
    "verdict": "pass"
   },
   "pilot-full-bag-chest-refused": {
@@ -2495,11 +2543,11 @@
     "Ivy_SetSegmentProperties",
     "Ivy_UpdateBobbing",
     "Ivy_UpdateGroundHeight",
-    "Sword_UpdateInactiveComponent",
     "Sword_InitAttackComponents",
     "Sword_UpdateBodyPaletteRestore",
     "Sword_UpdateComponents",
-    "Sword_UpdateDamage"
+    "Sword_UpdateDamage",
+    "Sword_UpdateInactiveComponent"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
