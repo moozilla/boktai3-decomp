@@ -542,6 +542,101 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // A Solar Stand (ResourceStation, task list 8, destroy ResourceStation_Destroy 0804F418):
+  // its state (+0x262, 1 while Django uses it) and nearby (+0x264); Django's energy
+  // (currentStatB +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
+  // (+0x457/+0x458; sequence 8 is the stand) and x/z; the solar bank balance (gGameState
+  // +0x77C), which ResourceStation_TransferStoredResource moves into the energy one a frame
+  // (pilot solar-stand-withdraw).
+  'solar-stand-v1': [
+    scene,
+    story,
+    { name: 'stationState', task: [8, 0x0804f418], offset: 0x262, bytes: 1, read: 'readUInt8' },
+    { name: 'stationNearby', task: [8, 0x0804f418], offset: 0x264, bytes: 1, read: 'readUInt8' },
+    { name: 'balance', chain: [GAME_STATE, 0x77c], bytes: 4, read: 'readInt32LE' },
+    { name: 'energy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
+    { name: 'statusFlags', chain: [PLAYER0, 0x20], bytes: 4, read: 'readUInt32LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The area-effect manager at night under a full moon (gAreaEffectManager 0x0200010C, struct
+  // AreaEffectManager): particle mode (+0x1C, AreaEffect_GetInitialParticleMode: moon phase 4),
+  // visible (+0x28, set by AreaEffect_UpdateActionParticles, cleared by AreaEffect_HideSprites),
+  // actionFrame (+0x22), resourceFraction (+0x1E), count (+0x26); the first entry's spriteFlags
+  // (+0x2C+8, bit 0 hides its sprite) and enabled (+0x2C+0x9A); the clock's hour and moon phase
+  // (gSunClock 0x03005430 +4, +0x16); Django's x/z (pilot full-moon-night-patches).
+  'moonlit-patch-v1': [
+    scene,
+    story,
+    { name: 'hour', at: 0x03005434, bytes: 1, read: 'readUInt8' },
+    { name: 'moonPhase', at: 0x03005446, bytes: 1, read: 'readUInt8' },
+    ...[['particleMode', 0x1c, 2], ['resourceFraction', 0x1e, 2], ['actionFrame', 0x22, 2],
+      ['count', 0x26, 1], ['visible', 0x28, 1], ['entrySpriteFlags', 0x2c + 8, 4], ['entryEnabled', 0x2c + 0x9a, 1]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x0200010c, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readUInt16LE' : 'readUInt8' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // Enemies burnt in a sunlit patch (SceneActorReaction_ApplyAreaDamage: with the sun level
+  // gGameState+0x876 nonzero and the actor inside an enabled area-effect entry,
+  // AreaEffect_ScaleGainAtPosition -> AreaEffect_ScaleResourceGain gives defaultHealth * level
+  // / 10, written to colliderA.cost (+0x172) and reactionSoundVariant (+0x2E4) and taken from
+  // health (+0x9C)). The first two actors of the scene-actor registry
+  // (gSceneActorRegistryNode 0x020004AC: node {next, actor}): health, cost, sound variant and
+  // x/z (+0x5C/+0x60); Django's x/z; the sun level (pilot lifeless-town-ghosts-in-sunlight).
+  'sunlit-actors-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    ...[['a', [4]], ['b', [0, 4]]].flatMap(([who, links]) =>
+      [['Health', 0x9c, 'readInt16LE'], ['Cost', 0x172, 'readUInt16LE'],
+        ['Variant', 0x2e4, 'readUInt16LE'], ['X', 0x5c, 'readInt16LE'], ['Z', 0x60, 'readInt16LE']]
+        .map(([name, off, read]) => ({ name: who + name, chain: [0x020004ac, ...links, off], bytes: 2, read }))),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The coffin falling through a floor trap (gTetherActor, struct TetherActor): state (+0x255),
+  // stateFrame (+0x256), displayOffsetY (+0x380), position x/z (+0x50/+0x54); Django's x/z
+  // (gPlayers[0] +0x30/+0x34); the first floor trap's state (gTileTriggerManager 0x020001b8,
+  // tiles[0] at +0x38, struct TileTrigger state +0xbe). FloorTrap_ApplyContactEffects calls
+  // TetherActor_BeginDetachedState: state 6 (UpdateDescendingState) with the coffin alone in
+  // the trap's box, 7 (UpdateRapidDescendingState) with Django in it too (pilot
+  // lifeless-town-coffin-trap-fall, lifeless-town-coffin-trap-fall-together).
+  'coffin-trap-fall-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    ...[['stateFrame', 0x256, 'readUInt16LE'], ['displayOffsetY', 0x380, 'readInt16LE'],
+      ['x', 0x50, 'readInt16LE'], ['z', 0x54, 'readInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'trapState', chain: [0x020001b8, 0x38, 0xbe], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
+  // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
+  // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
+  // effectState (+0x4fc), rig state (+0x12e8) and activeCount (+0x1f). States 16/17
+  // (TetherActor_UpdateDirectedState, UpdateReverseDirectedState) move the coffin away from the
+  // rig; in 17, Django holding on, TetherActor_LimitPlayerDistance drags him along (pilot
+  // ancient-tree-pile-driver-escape).
+  'pile-escape-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    ...[['x', 0x50, 'readInt16LE'], ['z', 0x54, 'readInt16LE'], ['directedTimer', 0x46a, 'readUInt16LE'],
+      ['directedHeading', 0x46c, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+    { name: 'playerX', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
+    // chains, not bases: gPileDriver is null until 6211's script creates the rig
+    { name: 'pilePhase', chain: [PILE_DRIVER, 0x4fc], bytes: 2, read: 'readUInt16LE' },
+    { name: 'rigState', chain: [PILE_DRIVER, 0x12e8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'activeGenerators', chain: [PILE_DRIVER, 0x1f], bytes: 1, read: 'readUInt8' },
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
