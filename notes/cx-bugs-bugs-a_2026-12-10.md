@@ -8,12 +8,13 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The next unit is the
-Nidhoggr duel (080297E8), followed by the Count's contact actors (080427FC).
+Bat initializer (08084F44), followed by Ghoul states (08085D58).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
-- I (uninitialized data): I2.
+- I (uninitialized data): I2, I3.
+- D (dead code): D31, D32.
 - Other classes: zero.
 
 I2 uses a ROM instruction check for the two reads and the box helper. Confirmed
@@ -26,6 +27,28 @@ shows the enclosing functions, without operand or branch coverage for these site
 The `dead-code` and `proved-zero` checks ran against all 1,296 units and printed
 3 dead-code and 7 proved-zero warnings. This run only selected those two kinds.
 Definitions and warnings are reviewed as the ROM-order source sweep reaches them.
+
+- `ContactActor_UpdateRetreat.c:68` (proved-zero): matching C for an unused
+  constant load. The low two bits of the fixed random origin 0403B714 are zero.
+  The ROM puts the origin in r8 without reading it. The OR expression is a
+  decompilation workaround for that leftover, with no game-side bit-setting bug.
+  See `notes/review/residue/nat2-bosses-a.tsv`.
+- The remaining nine sites are still ahead in the queue.
+
+## Checked leads
+
+- The Nidhoggr duel already has N15, D27 and D28 in the catalog. Its target
+  pointer overlap shares N18 with the Count. The reserved grid cell has its
+  own I3 entry. The projected-display height setter guards a NULL display, so
+  the shipped locked duel with `-C 0` is safe on that call.
+- Five Count pool slot helpers fall off their non-void declarations
+  (`ContactActor_InitializeSlot`, `ContactActor_DestroySlot`,
+  `ContactActor_HideSlot`, `CountBats_InitializeSlot`, `CountBats_HideSlot`).
+  Each caller ignores the result, so no new undefined result is consumed.
+- Clang's supplemental syntax diagnostics ran over the queue with ARM types.
+  Three Nidhoggr units have const declaration mismatches under Clang that
+  are covered by decision 15. Its automatic diagnostics did not find the
+  Count stack reads, which needed caller and ROM inspection.
 
 ## Units swept in ROM order
 
@@ -82,3 +105,40 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08028F48 `src/bosses/count/Count_Destroy.c`
 - 08028F78 `src/bosses/count/Count_InitFromScript.c`
 - 08029798 `src/bosses/count/Count_Create.c`
+- 080297E8 `src/bosses/nidhoggr/duel.c`
+- 080427FC `src/bosses/count/contact_actor_display.c`
+- 08042E18 `src/bosses/count/ContactActor_UpdateTracking.c`
+- 08042F44 `src/bosses/count/ContactActor_UpdateRoaming.c`
+- 0804331C `src/bosses/count/ContactActor_UpdateRandomWalk.c`
+- 080434A8 `src/bosses/count/ContactActor_UpdateBurst.c`
+- 08043620 `src/bosses/count/ContactActor_UpdateReaction.c`
+- 0804373C `src/bosses/count/ContactActor_UpdateRetreat.c`
+- 08043A50 `src/bosses/count/ContactActor_UpdateAwaitHide.c`
+- 08043A98 `src/bosses/count/ContactActor_UpdateInactive.c`
+- 08043ACC `src/bosses/count/ContactActorPool_Update.c`
+- 08043C24 `src/bosses/count/ContactActorPool_Destroy.c`
+- 08043C4C `src/bosses/count/ContactActorPool_Initialize.c`
+- 08043CE0 `src/bosses/count/ContactActorPool_Create.c`
+- 08043D2C `src/bosses/count/ContactActorPool_Start.c`
+- 08043F5C `src/bosses/count/ContactActorPool_RequestClear.c`
+- 08043F64 `src/bosses/count/CountBats_ApplyHealthContact.c`
+- 08043FAC `src/bosses/count/CountBats_IgnoreResourceContact.c`
+- 08043FB0 `src/bosses/count/CountBats_InitializeSlot.c`
+- 08044118 `src/bosses/count/CountBats_DestroySlot.c`
+- 0804413C `src/bosses/count/CountBats_HideSlot.c`
+- 08044174 `src/bosses/count/CountBats_SetDirectionalSequence.c`
+- 080441CC `src/bosses/count/CountBats_UpdateIdle.c`
+- 080441D0 `src/bosses/count/CountBats_UpdateAdvance.c`
+- 08044290 `src/bosses/count/CountBats_UpdateTracking.c`
+- 0804437C `src/bosses/count/CountBats_UpdateCharge.c`
+- 08044480 `src/bosses/count/CountBats_UpdateReaction.c`
+- 08044594 `src/bosses/count/CountBats_Update.c`
+- 080447AC `src/bosses/count/CountBats_Destroy.c`
+- 080447D4 `src/bosses/count/CountBats_Initialize.c`
+- 08044814 `src/bosses/count/CountBats_Create.c`
+- 08044854 `src/bosses/count/CountBats_SpawnCharge.c`
+- 08044934 `src/bosses/count/CountBats_SpawnPairedAdvance.c`
+- 08044AD4 `src/bosses/count/CountBats_SpawnPairedAdvanceCount.c`
+- 08045D18 `src/bosses/nidhoggr/duel_minions.c`
+- 08046880 `src/bosses/nidhoggr/duel_orbs.c`
+- 08047F68 `src/bosses/nidhoggr/duel_bursts.c`

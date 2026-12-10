@@ -71,6 +71,7 @@ a real console.
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
 | I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
+| I3 | `NidhoggrDuel_SpawnGridContact` | 08029A78 | uninitialized reserved-cell coordinates | no (reserved cell omitted) | none |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -101,6 +102,8 @@ a real console.
 | D28 | `NidhoggrDuelMinion_UpdateInactive` | 08045F44 | dead table entry (minion state 0 never dispatched) | no | none |
 | D29 | `StagedEffect_WaitForScript`, `StagedEffect_CheckScriptCompletion` | 0804D910 | unused staged effect `-O` script wait | no | none |
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
+| D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
+| D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -421,6 +424,11 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Potential and port.** None with shipped scripts. A port can restrict the count to one.
   Supporting more requires separate storage for each player's pointer, position and
   target metrics.
+* **Related.** `NidhoggrDuel_Initialize` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
+  indexes the player and position arrays separately, but they start one word apart,
+  at the same +0x10C and +0x110 offsets. With count 2, the second player overwrites
+  the first position there as well. The four shipped `chara 917F` placements omit
+  `-P` and therefore keep count 1.
 
 ## Calls through bad pointers
 
@@ -531,6 +539,21 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   stack loads were checked in disassembly, without a branch-level replay measurement.
 * **Potential and port.** None on the GBA. Initialize both y components before the
   addition in a native port, or add only the x and z components the test uses.
+
+### I3. `NidhoggrDuel_SpawnGridContact` (08029A78): a reserved cell leaves the spawn position unwritten
+
+* **Code.** In `src/bosses/nidhoggr/duel.c`, `NidhoggrDuel_GetGridPosition` (08029A4C)
+  returns immediately for column 1, row 0. Its caller still passes the unwritten stack
+  position and index 1 to `NidhoggrDuelMinionPool_SpawnActor` (080466E4).
+* **GBA (ROM instructions).** With a free slot, the spawner copies the two stack words
+  to the minion and uses their x and z halfwords to choose the terrain cell. It replaces
+  y with the cell height. The x and z values would come from the previous stack contents.
+* **Reachable.** Latent. Every call to the wrapper is in `NidhoggrDuel_SpawnGridPattern`.
+  The branch that uses row 0 places columns 0 and 2 explicitly. The other branch starts
+  at row 1, and both branches randomize columns only for rows 2 through 4.
+  Shipped scripts select boss actions rather than supplying these coordinates.
+* **Potential and port.** None with the shipped patterns. Have the wrapper reject the
+  reserved cell before entering the minion pool.
 
 ## Dead code and unreachable states
 
@@ -987,6 +1010,30 @@ functions) and "coffin configured kind" (data check `coffin_kind_four`).
 `TetherActor_BeginKindFourStateNine` itself is live: `WarpCircle_BeginPlayerInteraction` calls it
 when Django steps onto a circle with the coffin nearby, and it returns 0 for kinds 8 and 9 (so no
 recipe can show it, but it runs).
+
+### D31. `ContactActor_UpdateRandomWalk` (0804331C) and `ContactActor_UpdateInactive` (08043A98): two Count contact-pool states never dispatch
+
+The state table at 086058FC in `src/bosses/count/ContactActorPool_Update.c` contains
+random walk at index 3 and inactive at index 8. The only state writers are the
+initializer, pool start, damage callback, and the local state handlers. None stores 3.
+`ContactActor_UpdateAwaitHide` is the sole writer of 8 and requires `hideRequested`.
+The pool update checks that flag before the slot loop and instead calls
+`ContactActorPool_HideSlots`, which clears the pool's state. The only other
+non-initialization store to the flag comes after the entire slot loop. The flag
+is clear throughout every dispatch pass. Shipped scripts cannot set either state.
+**Reachability** inferred from the state writers and the ROM dispatch. A port can retain
+the handlers for completeness. Neither is needed to replay the shipped pool lifecycle.
+
+### D32. `CountBats_UpdateIdle` (080441CC): active bats never dispatch state 0
+
+In `src/bosses/count/CountBats_UpdateIdle.c` this no-op is the first entry in the
+pool's state table. `CountBats_Update` calls it only through slots with their
+`activeMask` bit set. Initialization clears the mask and writes state 0.
+Both paired spawners set state 1 before setting the bit, and the charge spawner
+sets 3. The other transitions write 2, 3 or 4, and hiding a slot clears the bit.
+Shipped scripts do not write these slots. **Reachability** inferred from the
+state and mask writers. A port can leave the entry in place as an inactive-slot
+sentinel.
 
 ## Logic bugs
 
