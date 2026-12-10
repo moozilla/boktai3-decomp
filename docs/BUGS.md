@@ -152,6 +152,8 @@ a real console.
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
 | L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
 | L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (inferred: Ratatosk's homing shots, the sun-orb link shots) | none: aim jitter |
+| L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no shipped script found sending three in one frame) | none known |
+| L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 
 ## Undefined return values
 
@@ -2086,6 +2088,42 @@ nothing happens.
   measurement. The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
 * **Port and potential.** A 1.4-5.6 degree wobble; the shipped tuning includes it, so a port
   keeps the comparison. No exploit known.
+
+### L33. `Packet_QueueFromScript` (0802E3BC): the page-full test reads the wrong word
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: script command DDD0 refuses a packet when
+  `count[count[buffer]] >= 8`; it was meant to test `count[buffer]`. `count` is `u32[2]` at
+  manager +0x2C, followed by `packets[2][8]` at +0x34.
+* **GBA (ROM instruction check).** +0x0A..+0x1E: `ldr r3, [r6, #0x28]` (buffer), load
+  `count[buffer]` into r2, then `ldr r0, [r1 + r2*4]` and `cmp r0, #7`. With 0 or 1 packets
+  queued the test reads one of the two counts (both small, so it passes). With 2 it reads
+  `count[2]`, the first word of `packets[0][0]`: `id | kind << 16`. Shipped packets have kind 2,
+  4 or 5 (the 50 `command 0xddd0`; the one pass-through, procedure 1679, gets 5), so once page
+  0's first slot has ever held one, the word is at least 0x20000 and the third packet of a frame is refused (`return -1`, nothing sent). The
+  page holds 2 packets a frame, not 8. (`SceneActorManager_Update` flips `buffer` and clears its
+  count each frame.)
+* **Reachable.** Unknown (inferred, not measured). Shipped scripts send at most two DDD0 in a row
+  in one block (procedures 2266, 2485's two scheduled blocks); the runs of single-command
+  procedures (1978-1984, 2481-2484, 2267-2268) are separate procedures, and no caller was found
+  that runs three in one frame. A dropped packet would lose an NPC command.
+* **Port and potential.** A port should keep the cap of two to stay faithful; none known.
+
+### L34. `Actor_SetMirroredEightWayAnimation` (0802DC18): the keyframe branch scales the actor's facing, not the frame
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: for a drawable that is not a sequence
+  (`kind != 1`, the keyframe models) it mirrors `facing8` into `direction` and then writes
+  `actor->facing8 = actor->facing8 * stride`; its pooled-actor twin
+  `Actor_SetFacingAnimationEntry` does `direction *= stride` there.
+* **GBA (ROM instruction check).** +0x40..+0x44: `adds r0, r1, #0; muls r0, r5, r0; strb r0,
+  [r4, #0x1a]` (r1 the unmirrored `facing8`, r5 the stride, +0x1A `facing8`); `direction` (r2)
+  goes to `DisplayAnimation_SetEntry` unscaled.
+* **Reachable.** No. It runs for animation entries of kind 4 (`Actor_PlayAnimationEntry`). Every
+  kind-4 entry in `sSceneActorResourceTable` has stride 1, where both forms do nothing, except
+  0x97D3 (Otenko, created with a sequence drawable, `Otenko_CreateFromScript`) and 0x2499 (the
+  scene character `-k 0x2B`, which `SceneCharacter_PlaceFromScript` also gives a sequence
+  drawable); both take the `kind == 1` branch. A keyframe model with stride 0 would have its
+  facing zeroed each time.
+* **Port and potential.** None in shipped play; a port may write the intended form.
 
 ## Checked, not bugs
 
