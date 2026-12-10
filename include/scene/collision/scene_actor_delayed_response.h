@@ -21,4 +21,15 @@ static inline void SceneActorDelay_Prepare(struct SceneActorDelayedResponse *res
     response->behavior = behavior;
 }
 
+static inline void SceneActorDelay_Configure(struct SceneActorDelayedResponse *response,
+                                             void *control, u8 state, u8 phase, u32 behavior,
+                                             s32 duration)
+{
+    response->delay = duration;
+    response->control = control;
+    response->state = state;
+    response->phase = phase;
+    response->behavior = behavior;
+}
+
 #endif

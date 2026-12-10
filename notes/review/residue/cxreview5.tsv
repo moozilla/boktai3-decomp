@@ -1,0 +1,1 @@
+Settings_LoadOrInitializeDefaults	const-local, literal-local	The 5 and 0xE6 constants and gSessionState load order.	SessionSave_SetSolarBaseline(value, session) with reversed argument order plus GameState_SetCharacterDelay (lane, rejected: argument order steers; natural order misses 4 insns; plain baseline store misses 4).

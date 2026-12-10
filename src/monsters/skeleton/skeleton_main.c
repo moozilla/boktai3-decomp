@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_health.h"
 #include "monsters/scene_actor_init_group.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -2885,11 +2886,7 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             SceneActorChase_SetControl(actor, group->common.gate.control, 26);
             Skeleton_ReturnToBehavior(actor, 12);
-            {
-                u16 *f = &group->common.gate.flags;
-                u16 four = 4;
-                *f |= four;
-            }
+            SceneActorChase_GroupSetFlags(group, 4);
             actor->base.field2C2 = 32;
         } else {
             SceneActor_FacePositionXZ(&actor->base.body.id,
@@ -3227,9 +3224,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
                 actor->base.body.position;
         if (frame > 8) {
-            u32 zeroWord = 0;
-            s16 health = zeroWord;
-            actor->base.health = health;
+            SceneActorHealth_Set(actor, 0);
             {
                 u32 mask = 8;
                 mask |= actor->base.motionFlags;
