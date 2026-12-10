@@ -381,6 +381,7 @@ void port_game_attach_bike_lobby_peer(void) { bike_peer = BIKE_PEER_LOBBY; }
 void port_game_attach_bike_race_peer(void) { bike_peer = BIKE_PEER_RACE; }
 void port_game_attach_distribution_peer(void) { distribution_peer = 1; }
 void port_game_attach_rfu_adapter(void) { rfu_kind = RFU_PEER_ADAPTER; }
+void port_game_attach_rfu_crossover_fruit(void) { rfu_kind = RFU_PEER_CROSSOVER_FRUIT; }
 void port_game_attach_rfu_crossover(int player_wins, int timeout_rounds)
 {
     if (timeout_rounds == 4)
