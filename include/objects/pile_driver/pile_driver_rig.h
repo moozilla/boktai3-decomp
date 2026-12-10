@@ -28,18 +28,6 @@ void PileDriverRig_HideSprites(struct PileDriverRig *);
 void PileDriverRig_ShowSprites(struct PileDriverRig *);
 void PileDriverRig_InitMovement(struct PileDriverRig *);
 u32 PileDriverRig_GetActiveCount(struct PileDriverRig *);
-
-/* End the tick by sending the rig off wandering at its fixed cruise speed (state 3). Both users
- * (the rise and the hover selection) are state ticks that end here. The macro's return makes the
- * rise's else arm reload the stored frame as the ROM does (scope README fact 193). */
-#define PILE_DRIVER_RIG_START_WANDER(rig)                                                        \
-    do {                                                                                         \
-        PileDriverRig_RandomizeMovement(rig);                                                    \
-        (rig)->speed = 448;                                                                      \
-        (rig)->verticalStep = 96;                                                                \
-        PileDriverRig_SetState(rig, 3);                                                          \
-        return;                                                                                  \
-    } while (0)
 void PileDriverSubject_SetState(struct PileDriverSubject *, u32);
 extern s16 gSineTable[];
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);

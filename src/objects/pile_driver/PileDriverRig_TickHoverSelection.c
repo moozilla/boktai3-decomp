@@ -40,7 +40,10 @@ void PileDriverRig_TickHoverSelection(struct PileDriverRig *rig)
                 PileDriverRig_SetState(rig, 4);
             }
         } else if (rig->stateFrame >= 300) {
-            PILE_DRIVER_RIG_START_WANDER(rig);
+            PileDriverRig_RandomizeMovement(rig);
+            rig->speed = 448;
+            rig->verticalStep = 96;
+            PileDriverRig_SetState(rig, 3);
         }
     }
 }
