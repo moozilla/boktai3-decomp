@@ -852,6 +852,14 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   byte (+0x98) poked to 4 for the same frame the probe reads the Ghoul's 0x190 and 0x140. The
   listed categories in ordinary replays: the `pilot-axe-3998-fight`, `pilot-white-forest-ghoul` and
   `pilot-dark-castle-paradise-circle` replays call it with categories 1, 4, 5, 0x15 and 0x19 only.
+* **Second path (inferred, bugs14).** `SceneActorReaction_SettleDisplacement` (0808170C) sends kind 3
+  (the three-part "dizzy" slot, which uses `z`) with the actor's category, and every chase family's
+  init installs it in its reaction table: the literal 0808170D is in `Spider_Init`, `Octopus_Init`,
+  `Ivy_Init` and `Axe_Init` (categories 2, 14, 0x18, 12/13, none listed) as well as the listed
+  families. Its sound switch has no case for them either. The coverage ledger has this function only
+  in `pilot-continuous`, `t77` and staged registry recipes for listed families; what triggers it and
+  whether those four reach it was not established. `SceneActorReaction_SinkAndRemove` skips the
+  bubble for categories 2 and 22, another sign the authors knew those two have no offsets.
 * **Reachable.** Spider: unknown. The entry function `SceneActorReaction_BeginTargetRecovery` runs
   in ordinary play for a Dog (`pilot-dark-castle-paradise-circle`, frame 5553), which then spends 7
   frames in behavior 9 and resumes the chase before the bubble; no replay with a Spider losing its
