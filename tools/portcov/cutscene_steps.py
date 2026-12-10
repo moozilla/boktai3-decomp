@@ -8,7 +8,7 @@ are evidence gaps. The CLI reports them and exits nonzero.
 """
 
 import argparse
-from collections import defaultdict
+from collections import defaultdict, deque
 import csv
 from dataclasses import dataclass, field
 import json
@@ -35,6 +35,7 @@ LAYOUT = {1: (2, 2), 2: (1, 1), 3: (1, 1), 6: (2, 2), 8: (4, 3), 9: (4, 4)}
 IF, SWITCH, RETURN, CALL = 0x0D86, 0x4A6F, 0xCD3A, 0x121F
 PRINT = 0xB96E
 REPEAT, START, BACKUP, WRITE, RESTORE = 0x7636, 0x7348, 0x5C9E, 0x7935, 0x3C8D
+TRAP, FLOOR_SWITCH, LIGHT_FIXTURE = 0xD4CB, 0xAB8E, 0x2E1C
 
 
 def signed(value, bits=32):
@@ -296,6 +297,9 @@ NATIVE_KEYS = {
     0x82B3: 'GameState_SetAreaFromScript',
     0x0BFD: 'GameState_ClearAreaFlagFromScript',
     0x0C1B: 'GameState_SetAreaFlagFromScript',
+    FLOOR_SWITCH: 'FloorSwitch_Create',
+    TRAP: 'Trap_CreateFromScript',
+    LIGHT_FIXTURE: 'LightFixture_ScriptCreate',
 }
 NATIVE_CALLERS = {
     'Script_WriteTypedVariable': {
@@ -309,13 +313,22 @@ NATIVE_CALLERS = {
     'SavedVariables_RestoreVariableValues': {'SavedVariables_RunFromScript'},
     'Script_ClearLocalVariables': {'Script_ResetLocalVariables'},
     'Script_ResetLocalVariables': {'SceneLifecycle_UpdateTask', 'SceneLifecycle_RunEntryScript'},
+    'FloorSwitch_RunStateScript': {'FloorSwitch_SetOccupant', 'FloorSwitch_Release'},
+    'Trap_DispatchEvent': {'Trap_UpdateProbeContacts'},
+    'LightFixture_RunScript': {'LightFixture_React', 'LightFixture_Activate'},
 }
 
 
 def native_bindings(rom, symbols):
     names = {int(row['addr'], 16): row['name'] for row in csv.DictReader(symbols)}
-    return {key: names.get(callback & ~1, f'{callback:08X}')
-            for _, key, callback in dead_code.registry_rows(rom)}
+    bindings = {key: names.get(callback & ~1, f'{callback:08X}')
+                for _, key, callback in dead_code.registry_rows(rom)}
+    # Trap is dispatched by the command table, outside the actor registry.
+    for base, count in dead_code.COMMAND_TABLES:
+        for key, callback in struct.iter_unpack('<II', rom[base - ROM:base - ROM + 8 * count]):
+            if key == TRAP:
+                bindings[key] = names.get(callback & ~1, f'{callback:08X}')
+    return bindings
 
 
 def audit_native(audit, code, bindings):
@@ -342,6 +355,9 @@ def audit_native(audit, code, bindings):
         audit.problems.add(f'gScriptLocalVariables: added users {sorted(pointer_users - set(dead_code.LOCALS_USERS))}, '
                            f'missing users {sorted(set(dead_code.LOCALS_USERS) - pointer_users)}')
     audit.c_writers['gScriptLocalVariables'] = sorted(pointer_users)
+    for name in ('Script_Call', 'Script_CallProcedureWrapper', 'Script_ExecuteBlock',
+                 'Script_RunBlock', 'Script_ExecuteBlockWrapper'):
+        audit.native_entries[name] = sorted(dead_code._callers(code, name))
 
 
 @dataclass
@@ -357,6 +373,16 @@ class Audit:
     procedure_returns: dict = field(default_factory=dict)
     c_writers: dict = field(default_factory=dict)
     scene_owners: dict = field(default_factory=dict)
+    native_entries: dict = field(default_factory=dict)
+    # These fields describe observed routes into otherwise unrestricted frames.
+    # They do not restrict the main audit until the other entries are closed.
+    modeled_indices: dict = field(default_factory=dict)
+    callback_literals: dict = field(default_factory=dict)
+
+    def call(self, proc, site, target, arguments, via):
+        targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
+        for number in targets:
+            self.calls.setdefault((proc, site, number, via), set()).add(arguments)
 
     def value(self, arg, env, proc, site, execute=True):
         if arg.kind in ('int', 'proc'):
@@ -444,7 +470,7 @@ class Audit:
                 continue
             if ins.kind == 7:
                 args = tuple(self.value(arg, env, proc, ins.address) for arg in ins.args)
-                self.calls.setdefault((proc, ins.address, ins.code), set()).add(args)
+                self.call(proc, ins.address, constant(ins.code), args, 'inline')
                 forget_variables(env)
                 continue
             self.command(ins, env, proc)
@@ -490,8 +516,7 @@ class Audit:
                 evaluate(arg, execute=arg.kind != 'block' and not (target_key(ins) == REPEAT))
         if ins.code == CALL and ins.args:
             args = tuple(evaluate(arg, execute=False) for arg in ins.args)
-            for target in args[0].exact or (None,):
-                self.calls.setdefault((proc, ins.address, target), set()).add(args[1:])
+            self.call(proc, ins.address, args[0], args[1:], 'call command')
         target = target_key(ins)
         if ins.code in (dead_code.COMMAND, dead_code.CHARA) and target is None:
             self.problems.add(f'{location(proc, ins.address)}: variable registry key')
@@ -548,15 +573,64 @@ class Audit:
             if overlapping_indices((GS, 0x5C0, 9, 0), area, STEP):
                 self.problems.add(f'{location(proc, ins.address)}: map marker flags, area {values_text(area)}, '
                                   'may write the step (area 1724)')
+        if target == FLOOR_SWITCH:
+            self.floor_switch(ins, env, proc)
+        if target == LIGHT_FIXTURE:
+            fields = self.callback_options(ins, env, proc, {'n': 1, 'a': 1, 'p': 1})
+            callback = cast(fields['p'][0], 16, unsigned=True)
+            if callback != constant(0):
+                args = (cast(fields['n'][0], 16, unsigned=True), Values(0, 1), fields['a'][0])
+                self.call(proc, ins.address, callback, args, 'LightFixture_RunScript')
+        if ins.code == TRAP:
+            self.trap(ins, env, proc)
         # Native keyword and positional blocks are not evaluated by DecodeOperand.
         # Scan them separately with unknown globals because many run later under C.
-        for arg in (*ins.args, *(arg for _, args in ins.options for arg in args)):
+        options = (args for key, args in ins.options if (ins.code, key) != (TRAP, 'e'))
+        for arg in (*ins.args, *(arg for args in options for arg in args)):
             if arg.kind == 'block':
                 self.block(arg.parts, {}, proc)
         # These native commands have no game-variable effects beyond the explicit stores modeled
         # above, and do not run scripts. Preserve disjoint values across them in counted loops.
         if ins.code != PRINT and target not in (WRITE, BACKUP, 0x1E6E):
             forget_variables(env)
+
+    def floor_switch(self, ins, env, proc):
+        # FloorSwitch_Create fills optional S/W fields in order, and
+        # FloorSwitch_RunStateScript passes them after the switch's name. A
+        # missing keyword leaves that field unchanged in a reused switch slot.
+        fields = self.callback_options(ins, env, proc, {'n': 1, 'S': 4, 'W': 4, 'R': 2})
+        args = (fields['n'] + (fields['S'] if ins.option('S') else (UNKNOWN,) * 4)
+                + (fields['W'] if ins.option('W') else (UNKNOWN,) * 4) + (Values(0, 65535),))
+        for target in fields['R'] if ins.option('R') else (UNKNOWN,):
+            if target != constant(0):
+                self.call(proc, ins.address, target, args, 'FloorSwitch_RunStateScript')
+
+    def trap(self, ins, env, proc):
+        # Trap_DispatchEvent appends the registered u16 W/S fields around
+        # the probe's kind, box, event, and three position components.
+        fields = self.callback_options(ins, env, proc, {'w': 4, 's': 4, 'p': 1})
+        args = ((Values(0, 65535),) * 3 + (Values(-32768, 32767),) * 3
+                + tuple(cast(v, 16, unsigned=True) for v in fields['w'] + fields['s']))
+        body = ins.option('e')
+        if body and body[0].kind == 'block':
+            self.block(body[0].parts, call_frame(args), proc)
+        elif not body and ins.option('p'):
+            self.call(proc, ins.address, fields['p'][0], args, 'Trap_DispatchEvent')
+        elif body:
+            self.problems.add(f'{location(proc, ins.address)}: trap block is not a literal')
+
+    def callback_options(self, ins, env, proc, counts):
+        frame = env.copy()
+        forget_variables(frame)
+        return {
+            key: tuple(self.value(arg, frame, proc, ins.address, False) for arg in ins.option(key)[:count])
+            + (constant(0),) * max(0, count - len(ins.option(key)))
+            for key, count in counts.items()
+        }
+
+
+def call_frame(args):
+    return {Operand('arg', index): value for index, value in enumerate(args, 1)}
 
 
 def forget_variables(env):
@@ -575,6 +649,77 @@ def location(proc, address):
     if not proc:
         return f'main block at {address:08X}'
     return f'call {proc} (slot {proc - 1}) at {address:08X}'
+
+
+def packet_operands(block):
+    """Yield operand positions, including operands in expression and keyword blocks."""
+    for ins in block:
+        pending = [(None, i, a) for i, a in enumerate(ins.args)]
+        pending.extend((key, i, a) for key, args in ins.options for i, a in enumerate(args))
+        while pending:
+            key, i, operand = pending.pop()
+            if operand.kind == 'block':
+                yield from packet_operands(operand.parts)
+            else:
+                yield ins, key, i, operand
+                pending.extend((key, i, part) for part in operand.parts)
+
+
+def inspect_writer_entries(audit, procedures):
+    """Replay observed call chains without restricting the unrestricted entry audit."""
+    writers = {key[0] for key, pairs in audit.writes.items()
+               if key[3] + key[4] != AREA and any(value.exact is None for _, value in pairs)}
+    for proc, block in procedures.items():
+        for ins, key, position, op in packet_operands(block):
+            if op.kind == 'proc' and op.value in writers:
+                audit.callback_literals.setdefault(op.value, []).append({
+                    'site': location(proc, ins.address), 'command': f'{ins.code:04X}',
+                    'registry_key': f'{target_key(ins):04X}' if target_key(ins) is not None else None,
+                    'keyword': key, 'operand': position + 1,
+                })
+
+    parents = defaultdict(set)
+    for caller, _, target, _ in audit.calls:
+        parents[target].add(caller)
+    relevant = set(writers)
+    pending = list(writers)
+    while pending:
+        more = parents[pending.pop()] - relevant
+        relevant.update(more)
+        pending.extend(more)
+
+    def relevant_frame(target, args):
+        # A wrapper can receive the writer as a callback argument and install
+        # it through a registry packet even without a known outgoing edge yet.
+        return target in procedures and (target in relevant or any(
+            arg.exact is not None and arg.exact & writers for arg in args))
+
+    queue = deque(((caller, site, target, via), args, frozenset({caller}))
+                  for (caller, site, target, via), frames in audit.calls.items()
+                  for args in frames if relevant_frame(target, args))
+    seen = set()
+    while queue:
+        edge, args, ancestors = queue.popleft()
+        caller, site, target, via = edge
+        frame = edge, args
+        # These are witnesses for the supplied frames. Recurring call chains
+        # stay represented by the unrestricted pass.
+        if frame in seen or target in ancestors:
+            continue
+        seen.add(frame)
+        replay = Audit(references=audit.references, procedure_returns=audit.procedure_returns)
+        replay.block(procedures[target], call_frame(args), target)
+        for (parent, address, child, how), frames in replay.calls.items():
+            queue.extend(((parent, address, child, how), values, ancestors | {target})
+                         for values in frames if relevant_frame(child, values))
+        for key, pairs in replay.indexed.items():
+            if key not in audit.writes or key[3] + key[4] == AREA:
+                continue
+            region, offset, kind, bit = key[3:]
+            for index, _ in pairs:
+                hits = overlapping_indices((region, offset, kind, bit), index, STEP)
+                result = (caller, site, via, index, tuple(sorted(hits)))
+                audit.modeled_indices.setdefault(key, set()).add(result)
 
 
 def constant_returns(block):
@@ -651,6 +796,7 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     audit.scene_owners = literal_scene_owners(procedures)
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
+    inspect_writer_entries(audit, procedures)
     return audit
 
 
@@ -689,17 +835,23 @@ def report(audit, rom):
                        'literal_scene_owners': sorted(owners),
                        'same_scene_literals': sorted(same_scene_literals) if shared_step and owners else []})
     writes = []
-    for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.writes.items()):
+    for key, ranges in sorted(audit.writes.items()):
+        proc, site, writer, region, offset, kind, bit = key
+        modeled = [
+            {'site': location(caller, callsite), 'via': via, 'index': values_text(index), 'hits': list(hits)}
+            for caller, callsite, via, index, hits in audit.modeled_indices.get(key, ())
+        ]
         writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
                        'type': kind, 'bit': bit, 'literal_scene_owners': sorted(audit.scene_owners.get(proc, ())),
+                       'modeled_entry_indices': sorted(modeled, key=str),
                        'ranges': sorted(
                            [{'index': values_text(i), 'value': values_text(v)} for i, v in ranges], key=str)})
     indexed = []
     writers = {key[0] for key in audit.writes}
     calls = [
-        {'site': location(proc, site), 'target': target,
+        {'site': location(proc, site), 'target': target, 'via': via,
          'arguments': sorted(([values_text(v) for v in args] for args in alternatives), key=str)}
-        for (proc, site, target), alternatives in sorted(audit.calls.items(), key=lambda item: item[0][:2])
+        for (proc, site, target, via), alternatives in sorted(audit.calls.items(), key=lambda item: item[0][:2])
         if target in writers or target is None
     ]
     for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.indexed.items()):
@@ -708,7 +860,8 @@ def report(audit, rom):
                         'offset': f'0x{region + offset:X}', 'type': kind, 'bit': bit,
                         'inputs': sorted(inputs, key=str)})
     return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
-            'literal_or_vm_call_sites': calls, 'failures': sorted(issues)}
+            'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
+            'writer_callback_literals': audit.callback_literals, 'failures': sorted(issues)}
 
 
 def operand_text(operand):

@@ -99,6 +99,53 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertTrue(any('Script_WriteReferenceValue: added callers' in e and 'NewHandler' in e
                             for e in audit.problems))
 
+    def test_floor_switch_replays_callback_arguments_without_closing_other_entries(self):
+        dest = variable(steps.RUN, 0x133, 4, steps.Operand('arg', 6))
+        writer = assignment(steps.ROM + 1, dest, number(1))
+        hit = 8 * (steps.STEP - steps.RUN - 0x133)
+        switch = command(steps.ROM, steps.FLOOR_SWITCH, options=(
+            ('R', (steps.Operand('proc', 2),)), ('W', (steps.Operand('arg', 4),)),
+        ))
+        audit = steps.Audit()
+        audit.block((switch,), steps.call_frame(tuple(map(steps.constant, (0, 0, 0, 7)))), 1)
+        audit.block((switch,), steps.call_frame(tuple(map(steps.constant, (0, 0, 0, hit)))), 1)
+        audit.block((writer,), {}, 2)
+        steps.inspect_writer_entries(audit, {1: (switch,), 2: (writer,)})
+        entries = next(iter(audit.modeled_indices.values()))
+        self.assertEqual({(index.lo, hits) for _, _, _, index, hits in entries}, {(7, ()), (hit, (hit,))})
+        self.assertEqual(audit.callback_literals[2][0]['keyword'], 'R')
+        self.assertTrue(audit.problems)
+
+    def test_trap_passes_saved_halfwords_to_deferred_block_and_procedure(self):
+        callee = steps.Operand('proc', 3)
+        inline = steps.Instruction(steps.ROM + 1, 7, 2, (steps.Operand('arg', 7), steps.Operand('arg', 11)))
+        trap = steps.Instruction(steps.ROM, 6, steps.TRAP, options=(
+            ('w', (number(-1),)), ('s', (number(65538),)), ('e', (steps.Operand('block', parts=(inline,)),)),
+        ))
+        audit = steps.Audit()
+        audit.block((trap,), {}, 1)
+        self.assertEqual(audit.calls[(1, steps.ROM + 1, 2, 'inline')], {(steps.constant(65535), steps.constant(2))})
+        trap = steps.Instruction(steps.ROM, 6, steps.TRAP, options=(('p', (callee,)),))
+        audit.block((trap,), {}, 1)
+        args, = audit.calls[(1, steps.ROM, 3, 'Trap_DispatchEvent')]
+        self.assertEqual(len(args), 14)
+        self.assertEqual(args[6:], (steps.constant(0),) * 8)
+
+    def test_writer_callback_forwarded_through_a_wrapper(self):
+        install = command(steps.ROM + 1, steps.LIGHT_FIXTURE, options=(
+            ('p', (steps.Operand('arg', 1),)), ('a', (steps.Operand('arg', 2),)),
+        ))
+        call = steps.Instruction(steps.ROM, 7, 2, (steps.Operand('proc', 3), number(6)))
+        writer = assignment(steps.ROM + 2, variable(steps.RUN, 0x145, 4, steps.Operand('arg', 3)), number(1))
+        procedures = {1: (call,), 2: (install,), 3: (writer,)}
+        audit = steps.Audit()
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        entries = next(iter(audit.modeled_indices.values()))
+        self.assertEqual(entries, {(2, steps.ROM + 1, 'LightFixture_RunScript', steps.constant(6), ())})
+        self.assertTrue(audit.problems)
+
 
 @unittest.skipUnless(Path('baserom.gba').exists() and Path('gen/code.s').exists(), 'needs the local ROM and disassembly')
 class ShippedCutsceneStepsTests(unittest.TestCase):
@@ -112,6 +159,14 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertFalse(any('slot 962)' in row for row in result['failures']))
         self.assertTrue(any('slot 1246)' in row for row in result['failures']))
         self.assertTrue(any('global step 28: cutscene 239' in row for row in result['failures']))
+        self.assertTrue(any('slot 1246)' in row['site'] and row['modeled_entry_indices']
+                            and all(not entry['hits'] for entry in row['modeled_entry_indices'])
+                            for row in result['writes']))
+        self.assertEqual(result['writer_callback_literals'][1085][0]['keyword'], 'R')
+        self.assertTrue(any('slot 3677)' in row['site'] and
+                            any(entry['via'] == 'LightFixture_RunScript' and not entry['hits']
+                                for entry in row['modeled_entry_indices'])
+                            for row in result['writes']))
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
         self.assertEqual(start['literal_scene_owners'], [6201])
         self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])
