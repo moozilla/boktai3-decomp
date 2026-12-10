@@ -1,3 +1,4 @@
+#include "bosses/vanargand/capture_position.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 #include "global.h"
 #include "engine/video/display_animation.h"
@@ -5,8 +6,6 @@
 #include "player/player.h"
 #include "player/cutscene/player_cue_sequence.h"
 void MotionTrack_Update(void *);
-s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
-                                s32, s32, s32, u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttackPair *boss, u32 id,
                                 u32 options)
 {
@@ -21,10 +20,6 @@ static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
     p->y = y;
     p->z = z;
 }
-static inline u32 TestFlags(u32 *flags, u32 mask)
-{
-    return *flags & mask;
-}
 static inline u8 MotionEnded(struct PairedSceneHalf *p)
 {
     u8 result = 0;
@@ -32,15 +27,6 @@ static inline u8 MotionEnded(struct PairedSceneHalf *p)
         result = 1;
     return result;
 }
-static inline bool32 Vanargand_TryCapturePlayer(struct Player *player, struct SceneVec *position,
-                                                s32 side, u32 contactOption)
-{
-    if (TestFlags(&player->statusFlags, 0x40000))
-        return 0;
-    Player_BeginPositionRequest(player, position, 0, 0, side, 0, 0, 0, contactOption);
-    return 1;
-}
-
 void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                                          struct PairedSceneHalf *p)
 {
@@ -80,11 +66,11 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                 out->y = position->y - 128;
                 out->z = position->z;
                 if (!p->mode) {
-                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 1, 1))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 1, FALSE, 1))
                         goto complete;
                     motion = &p->motion;
                 } else {
-                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 0, 2))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 0, FALSE, 2))
                         goto complete;
                     motion = &p->motion;
                 }
