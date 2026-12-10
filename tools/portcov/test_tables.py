@@ -461,6 +461,47 @@ class NidhoggrDuelCommandTests(unittest.TestCase):
         self.assertEqual(self.failures([self.DUEL], message=17), [])
 
 
+class Ledger14ChecksTests(unittest.TestCase):
+    """ledger14: the minion state, staged effect `-O` and coffin kind checks fail on a planted
+    violation and pass on the shipped shape."""
+
+    def minion(self, extra=''):
+        code = ('NidhoggrDuelMinionPool_SpawnActor: @ 0x08000000\n\tmovs r1, #1\n\tbl NidhoggrDuelMinion_SetState\n'
+                'NidhoggrDuelMinion_UpdateAppearing: @ 0x08000010\n\tmovs r1, #2\n\tbl NidhoggrDuelMinion_SetState\n'
+                'NidhoggrDuelMinion_ApplyHealthContact: @ 0x08000020\n\tmovs r1, #3\n\tbl NidhoggrDuelMinion_SetState\n'
+                'NidhoggrDuelMinionPool_BeginAllDeaths: @ 0x08000030\n\tmovs r1, #3\n\tbl NidhoggrDuelMinion_SetState\n'
+                'NidhoggrDuelMinion_Deactivate: @ 0x08000040\n\tmovs r1, #0\n\tbl NidhoggrDuelMinion_SetState\n'
+                'NidhoggrDuelMinion_UpdateDying: @ 0x08000050\n\tbl NidhoggrDuelMinion_Deactivate\n' + extra)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(code)
+            return dead_code._nidhoggr_minion_states(b'', path)
+
+    def test_minion_states(self):
+        self.assertEqual(self.minion(), [])
+        self.assertTrue(self.minion('NidhoggrDuelMinion_Other: @ 0x08000060\n\tmovs r1, #0\n\tbl NidhoggrDuelMinion_SetState\n'))
+        self.assertTrue(self.minion('NidhoggrDuelMinion_Other: @ 0x08000060\n\tbl NidhoggrDuelMinion_Deactivate\n'))
+
+    def options(self, check, lines):
+        with patch.object(dead_code, 'script_blocks', return_value=[('proc slot 1', lines)]), \
+                patch.object(dead_code, '_entry_failures', return_value=[]):
+            return check(b'')
+
+    def test_staged_effect_script(self):
+        shipped = [(0, 'cmd_9906 0x28cb 0x28cb p: arg1 arg2 arg3 h: 1024 m: 512')]
+        self.assertEqual(self.options(dead_code._staged_effect_script, shipped), [])
+        self.assertTrue(self.options(dead_code._staged_effect_script, shipped + [(0, 'cmd_9906 0x28cb 0x28cb O: 1')]))
+        self.assertTrue(self.options(dead_code._staged_effect_script, [(0, 'cmd_9906 0x28cb 0x28cb O: local1')]))
+
+    def test_coffin_kind_four(self):
+        shipped = [(0, 'cmd_9906 0xb50 0xb50 k: 8 O: 0x349'), (0, 'cmd_9906 0xb50 0x7351 k: 9 a: 0'),
+                   (0, 'cmd_9906 0xa8f1 arg1 d: arg3 a: 1')]
+        self.assertEqual(self.options(dead_code._coffin_kind_four, shipped), [])
+        for planted in ('cmd_9906 0xb50 0xb50 k: 4', 'cmd_9906 0xb50 0xb50 a: 0', 'cmd_9906 0xb50 0xb50 k: 8 a: 10',
+                        'cmd_9906 0xa8f1 arg1 w: 1'):
+            self.assertTrue(self.options(dead_code._coffin_kind_four, shipped + [(0, planted)]), planted)
+
+
 class GuardedTableBaseTests(unittest.TestCase):
     """A group may hold entry 0 of a table whose base a guarded caller loads (ledger10,
     AnimatedHazard_Noop): that caller's literal-pool word is allowed, any other word naming the

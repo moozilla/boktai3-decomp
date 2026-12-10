@@ -94,6 +94,9 @@ a real console.
 | D25 | `FloatingEffect_RiseAndShrink` | 08016B78 | unreachable state in single-player play (candidate, not counted) | no in single-player; link play unknown | none |
 | D26 | `ImpactParticleGroup_UpdateFrozen` | 08014330 | paused branch of a list-10 task (candidate, not counted) | unknown (a same-pass pause not ruled out) | none |
 | D27 | `NidhoggrDuel_UpdateIdleState` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
+| D28 | `NidhoggrDuelMinion_UpdateInactive` | 08045F44 | dead table entry (minion state 0 never dispatched) | no | none |
+| D29 | `StagedEffect_WaitForScript`, `StagedEffect_CheckScriptCompletion` | 0804D910 | unused staged effect `-O` script wait | no | none |
+| D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -874,6 +877,42 @@ whose ids exclude 0x917F); the C senders use kind 5, kind 4 with id 0x7C56 and c
 **Candidate** ("nidhoggr duel unselected handlers", not counted): the cutscene walk shares the hole
 of the player cue and screen command candidates (D24), a start variable that unbounded script
 writes may leave at a value whose walk reads RAM pointers.
+
+### D28. `NidhoggrDuelMinion_UpdateInactive` (08045F44): minion state 0 is never dispatched
+
+An empty function, entry 0 of the minion state table `sNidhoggrDuelMinionStateHandlers` at 086059A4, which
+`NidhoggrDuelMinion_Update` calls by `state`; `NidhoggrDuelMinionPool_Update` calls that only for
+active minions. State 0 is set only by `NidhoggrDuelMinion_Deactivate` (called only from the
+state-3 handler `UpdateDying`), which clears `active` in the same call; the pool's task memory
+starts cleared (`Task_Create`), `NidhoggrDuelMinion_Initialize` sets `active = 0`, and
+`NidhoggrDuelMinionPool_SpawnActor` sets state 1 with `active = 1`; the other writers set 2 or 3.
+**Verified** by group "nidhoggr duel minion state 0" (data check `nidhoggr_minion_states`: every
+`NidhoggrDuelMinion_SetState` call site and its constant, and Deactivate's only caller).
+
+### D29. `StagedEffect_WaitForScript` (0804D910) and `StagedEffect_CheckScriptCompletion` (0804D8AC): the `-O` script wait is unused
+
+`StagedEffect_Initialize` starts in state 0 (`WaitForScript`, entry 0 of
+`sStagedEffectStateHandlers`, 08605A58, which polls `CheckScriptCompletion`) only for a nonzero
+keyword `O`; otherwise in state 1, and every later state change moves forward from 1. StagedEffect
+is created only by `chara 28CB` (`StagedEffect_CreateFromScript`, its registry row; no C caller),
+and the three `chara 0x28cb` lines (procedure slot 1150) pass `-p`, `-h`, `-m` and `-e`, never
+`-O`. **Verified** by group "staged effect script wait" (data check `staged_effect_script`).
+
+### D30. `TetherActor_BeginKindFourStateTen` (0804A0A4) and three more: coffin kind 4 and the default kind are unused
+
+The coffin's display states 9 (`TetherActor_UpdateDisplayDeparture`, 0804C5B4) and 10
+(`TetherActor_UpdateDisplayReturn`, 0804C658) are entered only through
+`TetherActor_BeginKindFourStateNine` / `Ten`, which return 0 unless the coffin's `kind` is 4. The
+kind is written only by `TetherActor_InitKindFromScript`, from the creating `chara 0B50`'s `-k` or,
+without one, `TetherActor_GetConfiguredKind` (0804A418). The two coffin `chara` lines (procedure
+slots 836 and 3587) pass `-k 8` and `-k 9`, and their `-a` (the initial state) is absent or 0; the
+other state writers use constants other than 9 and 10. `WarpCircle_Initialize` calls
+`BeginKindFourStateTen` only for a nonzero `-w`, which neither `chara A8F1` (slot 960) passes.
+**Verified** by groups "coffin kind-4 display states" (BeginKindFourStateTen and the two state
+functions) and "coffin configured kind" (data check `coffin_kind_four`).
+`TetherActor_BeginKindFourStateNine` itself is live: `WarpCircle_BeginPlayerInteraction` calls it
+when Django steps onto a circle with the coffin nearby, and it returns 0 for kinds 8 and 9 (so no
+recipe can show it, but it runs).
 
 ## Logic bugs
 

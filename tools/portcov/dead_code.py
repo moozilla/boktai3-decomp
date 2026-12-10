@@ -155,6 +155,45 @@ GROUPS = {
         '`mesg` (command 22FF) and the scene effect queue (id 0x382F), and every `mesg 0x6d69` sends 0 '
         'or 1 first. docs/BUGS.md D22.',
         {'SlidingDoors_UpdateController': 3}, 'sliding_door_messages'),
+    # ledger14 (notes/ledger14_2026-12-09.md), proposed by play16.
+    'nidhoggr duel minion state 0': (
+        ('NidhoggrDuelMinion_UpdateInactive',),
+        # Entry 0 of sNidhoggrDuelMinionStateHandlers (086059A4); NidhoggrDuelMinion_Update loads its base.
+        ((0x086059A4, 0x086059A8),),
+        'NidhoggrDuelMinionPool_Update calls NidhoggrDuelMinion_Update (entry `state`) only for '
+        'active minions. State 0 is set only by NidhoggrDuelMinion_Deactivate, which clears `active` '
+        'in the same call; the task memory starts cleared, and SpawnActor sets state 1 with '
+        '`active = 1`. docs/BUGS.md D28.',
+        {'NidhoggrDuelMinion_Update': 1}, 'nidhoggr_minion_states'),
+    # ledger14, proposed by play16.
+    'staged effect script wait': (
+        ('StagedEffect_WaitForScript', 'StagedEffect_CheckScriptCompletion'),
+        # Entry 0 of sStagedEffectStateHandlers (08605A58); StagedEffect_Tick loads its base.
+        ((0x08605A58, 0x08605A5C),),
+        'StagedEffect_Initialize enters state 0 only for a nonzero `-O`; StagedEffect is created only '
+        'by `chara 28CB`, and no 28CB passes `-O`. Every other state change moves forward from 1. '
+        'docs/BUGS.md D29.',
+        {'StagedEffect_Tick': 1}, 'staged_effect_script'),
+    # ledger14, proposed by play17 (with BeginKindFourStateNine, which is entered: refuted, and
+    # GetConfiguredKind, its own group below).
+    'coffin kind-4 display states': (
+        ('TetherActor_BeginKindFourStateTen', 'TetherActor_UpdateDisplayDeparture',
+         'TetherActor_UpdateDisplayReturn'),
+        # Entries 9 and 10 of sTetherActorStateHandlers (08605A10, whose base TetherActor_Tick loads).
+        ((0x08605A34, 0x08605A3C),),
+        'Only a kind-4 coffin enters states 9 and 10 (BeginKindFourStateNine/Ten return 0 for any '
+        'other kind), and WarpCircle_Initialize calls BeginKindFourStateTen only for a nonzero `-w`. '
+        'The coffin\'s kind is set only from its `chara 0B50` `-k` (8 or 9), its state from `-a` '
+        '(0 or absent) or constants other than 9 and 10, and no `chara A8F1` passes `-w`. '
+        'docs/BUGS.md D30.',
+        {'WarpCircle_Initialize': 1}, 'coffin_kind_four'),
+    # ledger14, proposed by play17.
+    'coffin configured kind': (
+        ('TetherActor_GetConfiguredKind',),
+        (),
+        'TetherActor_InitKindFromScript calls it only when the creating `chara 0B50` gives no `-k`, '
+        'and both do. docs/BUGS.md D30.',
+        {'TetherActor_InitKindFromScript': 1}, 'coffin_kind_four'),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
@@ -1326,7 +1365,46 @@ def _falling_object_flags(rom):
             _entry_failures(rom, 'FallingObject_CreateFromScript', key=0x2B8C))
 
 
+# NidhoggrDuelMinion_SetState: (caller, the constant state it passes). Deactivate is the only
+# caller that sets 0, and it clears `active` in the same call; it is called only from UpdateDying.
+MINION_STATE_CALLS = {('NidhoggrDuelMinionPool_SpawnActor', 1), ('NidhoggrDuelMinion_UpdateAppearing', 2),
+                      ('NidhoggrDuelMinion_ApplyHealthContact', 3), ('NidhoggrDuelMinionPool_BeginAllDeaths', 3),
+                      ('NidhoggrDuelMinion_Deactivate', 0)}
+
+
+def _nidhoggr_minion_states(rom, path=Path('gen/code.s')):
+    code = _code_functions(path)
+    calls = {(f, _constant_in(lines, i, 'r1')) for f, lines in code.items()
+             for i, line in enumerate(lines) if line == 'bl NidhoggrDuelMinion_SetState'}
+    failures = [f'NidhoggrDuelMinion_SetState called by {f} with {v}' for f, v in sorted(calls - MINION_STATE_CALLS, key=str)]
+    failures += [f'{f} no longer sets minion state {v}' for f, v in sorted(MINION_STATE_CALLS - calls)]
+    if (found := _callers(code, 'NidhoggrDuelMinion_SetState')) != {f for f, _ in MINION_STATE_CALLS}:
+        failures.append(f'NidhoggrDuelMinion_SetState referenced by {sorted(found)}')
+    if (found := _callers(code, 'NidhoggrDuelMinion_Deactivate')) != {'NidhoggrDuelMinion_UpdateDying'}:
+        failures.append(f'NidhoggrDuelMinion_Deactivate referenced by {sorted(found)}')
+    return failures
+
+
+def _staged_effect_script(rom):
+    return (_option_failures(rom, 0x28CB, 'O', lambda v: v not in (None, 0)) +
+            _entry_failures(rom, 'StagedEffect_Initialize', ('StagedEffect_CreateFromScript',)) +
+            _entry_failures(rom, 'StagedEffect_CreateFromScript', key=0x28CB))
+
+
+def _coffin_kind_four(rom):
+    return (_option_failures(rom, 0x0B50, 'k', lambda v: v is None or v == 4) +
+            _option_failures(rom, 0x0B50, 'a', lambda v: v not in (None, 0)) +
+            _option_failures(rom, 0xA8F1, 'w', lambda v: v not in (None, 0)) +
+            _entry_failures(rom, 'TetherActor_InitKindFromScript', ('TetherActor_InitializeFromScript',)) +
+            _entry_failures(rom, 'TetherActor_InitializeFromScript', ('TetherActor_CreateFromScript',)) +
+            _entry_failures(rom, 'TetherActor_CreateFromScript', key=0x0B50) +
+            _entry_failures(rom, 'WarpCircle_Initialize', ('WarpCircle_CreateFromScript',)) +
+            _entry_failures(rom, 'WarpCircle_CreateFromScript', key=0xA8F1))
+
+
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
+          'nidhoggr_minion_states': _nidhoggr_minion_states, 'staged_effect_script': _staged_effect_script,
+          'coffin_kind_four': _coffin_kind_four,
           'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16,
           'terrain_render_mode': _terrain_render_mode, 'puzzle_block_flags': _puzzle_block_flags,
           'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags,
