@@ -36,6 +36,7 @@
 //   cable rfu-crossover-timeout allows the first round to time out before a decisive second round
 //   cable rfu-crossover-four-timeouts allows four rounds to time out before the decisive fifth
 //   cable rfu-crossover-fruit sends three different fruit to Boktai during the round
+//   cable rfu-crossover-signal-loss reports zero slot strength after the first round status
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
 //   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
 //                       at boot, or no chip (an input pin keeps the level last driven onto it)
@@ -1607,6 +1608,7 @@ int main(int argc, char** argv) {
 			else if (!strcmp(a1, "rfu-crossover-timeout")) rfu_kind = RFU_PEER_CROSSOVER_TIMEOUT;
 			else if (!strcmp(a1, "rfu-crossover-four-timeouts")) rfu_kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
 			else if (!strcmp(a1, "rfu-crossover-fruit")) rfu_kind = RFU_PEER_CROSSOVER_FRUIT;
+			else if (!strcmp(a1, "rfu-crossover-signal-loss")) rfu_kind = RFU_PEER_CROSSOVER_SIGNAL_LOSS;
 			else { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
 			cable_reset(&cable_driver);
 			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &cable_driver);

@@ -10,14 +10,15 @@ enum RfuPeerKind {
     RFU_PEER_CROSSOVER_WIN,
     RFU_PEER_CROSSOVER_TIMEOUT,
     RFU_PEER_CROSSOVER_FOUR_TIMEOUTS,
-    RFU_PEER_CROSSOVER_FRUIT
+    RFU_PEER_CROSSOVER_FRUIT,
+    RFU_PEER_CROSSOVER_SIGNAL_LOSS
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
 {
     return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
            kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ||
-           kind == RFU_PEER_CROSSOVER_FRUIT;
+           kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS;
 }
 
 enum RfuNiReplyStep {
@@ -187,6 +188,7 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
  * one item to the first two reports and sends the result on the third.
  * The fruit scenario sends types 1 through 3 once and waits until
  * the twelfth status request so Boktai can apply all three effects.
+ * The signal-loss scenario supplies health alone during play.
  * Result kind 1 identifies the defeated opponent and kind 2 the sender. */
 static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum RfuPeerKind kind,
                                                      uint8_t type, uint32_t parent_payload)
@@ -221,7 +223,7 @@ static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum R
         if (peer->application_phase != RFU_CROSSOVER_PLAYING)
             return;
         ++peer->status_replies;
-        if (timeout_round) {
+        if (timeout_round || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS) {
             payload = 81u << 8 | 94;
         } else if (peer->status_replies == result_report) {
             unsigned result = kind == RFU_PEER_CROSSOVER ? 1 : 2;
@@ -328,10 +330,12 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
         peer->command = 0;
         peer->response_index = peer->response_words = 0;
         switch (command) {
-        case 0x11: /* signal strength of slot zero */
+        case 0x11: { /* signal strength of slot zero */
+            int lost_signal = kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS && peer->status_replies;
             peer->response[peer->response_words++] =
-                rfu_peer_has_child(kind) && !peer->child_disconnected ? 0xff : 0;
+                rfu_peer_has_child(kind) && !peer->child_disconnected && !lost_signal ? 0xff : 0;
             break;
+        }
         case 0x13:
             peer->response[peer->response_words++] = 0x1234;
             break;
