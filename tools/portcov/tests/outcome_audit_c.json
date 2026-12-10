@@ -472,7 +472,10 @@
   "pilot-lifeless-town-knock-key-door": "b0690f7e7e291f4b9c6b3b2b48c8db1dec0484cc",
   "pilot-paradise-phantom-sabata-rocks": "f36a158113657b45bf9037cb8601f740a8210819",
   "pilot-white-forest-carmilla-blend": "67d2c77b2f1deb30d068d6c34458901a9585b4f1",
-  "pilot-ancient-tree-count-rematch": "a25d0687ded07512248d3f0d712f4bfda034f16f"
+  "pilot-ancient-tree-count-rematch": "a25d0687ded07512248d3f0d712f4bfda034f16f",
+  "pilot-vanargand-reflect": "828cbae11c0d5390da9ae53648be343f33792ba4",
+  "pilot-lifeless-town-count-bats": "9e5c0a46eabafeafc606bfa3e79f3f2089685375",
+  "pilot-nidhoggr-duel-body": "5cafd618a6bad0d0637d4feb04c4c2e7da7ddd04"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3765,5 +3768,31 @@
     "SceneActors_SpawnAmbientParticlePair"
    ]
   }
+ ],
+ "pilot-vanargand-reflect": [
+  "pass",
+  "Ledger 13 2026-12-09 (wk-ledger13): bank 0070 (story 187, 6165) on the unchanged battery, button input only (the segment rewinds trials, the take plays one): the opening break and the left claw with the sword, Dark Trance, then a plain sword swing (trance over, no damage) turns a sweep projectile created without a targetSource (VanargandProjectile_Create); VanargandProjectile_UpdateApproachLaunch aims it at SceneActors_GetAvailablePosition() (Vanargand's scene-actor target). Fresh take of the segment: quality pass, 0 damage in every fight, keyRuns and samples identical to the recipe, ROM replay match. Observer vanargand-projectile-v1 reads the pool task (list 9, destroy VanargandProjectilePool_Destroy 081B6FFC) live: activeMask +0x18, slot state +1 and target +0x54 at stride 0x234 from +0x24 (struct VanargandProjectilePool). Samples 998, 3229 (slot 0 in state 1, target 0200A3A4), 3240 (target 0200D288), 3301. Partial ledger: pass, ROM match, 1303 entries; new: GetAvailablePosition, VanargandProjectile_Create, Vanargand_NudgeScreenPositionWithA, Vanargand_UpdateMode24Transition. Stubs (fresh stub build and cache): GetAvailablePosition and VanargandProjectile_Create shown, projection@3256, as the author reported. The stubbed run stops at its first changed poll, so the outcome is not compared; replayed to the end without a baseline, both runs complete (3302 polls, no fault) and the outcome fails at 3240 target0 = 0 (GetAvailablePosition) and at 3229 activeMask = 0 (Create). At 3256 Vanargand's hp falls 6341 -> 6270 on both engines (the reflected projectile reaches him); with the stub it does not. Shown by a changed sampled value, not by a stall. NudgeScreenPositionWithA (1 hit) and UpdateMode24Transition (164 hits) are not shown: withheld.",
+  {
+   "notShown": [
+    "Vanargand_NudgeScreenPositionWithA",
+    "Vanargand_UpdateMode24Transition"
+   ]
+  }
+ ],
+ "pilot-lifeless-town-count-bats": [
+  "pass",
+  "Ledger 13 2026-12-09 (wk-ledger13): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; the Count (step table kind 0, no story loss) starts his bat contact pool (SceneActorState_StartContactPool -> ContactActorPool_Start) while Django keeps clear; one bite (9 life, within the room budget: ContactActor_ApplyResourceContact -> SceneActors_AddResourceCost), the bats retreat, the Count is defeated (story 55). The bats' health side (ApplyHealthContact, AddHealthCost, RequestContactPoolClear) is not reached and not credited. Observer count-bats-v1 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, resourceCostAccumulator +0x39C, healthCostAccumulator +0x3A0, healthCostBaseline +0x3A4, include/bosses/count/scene_graphics_actor.h) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, struct ContactActorPool) live. Samples 2178, 7820 (pool state 1, baseline 503), 7989 (resourceCost 9), 11378. Partial ledger: pass, ROM match, 1712 entries; against ledger 12 it newly credits 7 (the rematch recipe credits the other 13 of the author's 20). All 20 author stub claims reproduce on a fresh stub build and cache: 16 shown (AddResourceCost and ApplyResourceContact outcome:resourceCost@7989; StartContactPool and UpdateImpactFinish projection@7821; ContactActorPool_Start and the five ContactActor updates projection@7990; StartDisappearEffect, UpdateLongRecovery, ResetActionState, UpdateImpactRelease, HideSlots, UpdateRetreat projection@8609); not shown, withheld: HoldAnimation15 (697 hits), ContactActor_HideSlot (16), SetDirectionalSequence (11100), UpdateAwaitHide (283). ContactActor_UpdateDisplay is shown here (projection@7990) although the rematch withholds it.",
+  {
+   "notShown": [
+    "ContactActor_HideSlot",
+    "ContactActor_SetDirectionalSequence",
+    "ContactActor_UpdateAwaitHide",
+    "SceneActorState_HoldAnimation15"
+   ]
+  }
+ ],
+ "pilot-nidhoggr-duel-body": [
+  "pass",
+  "Ledger 13 2026-12-09 (wk-ledger13): bank 0046 (4915, story 144) on the unchanged battery, button input only: the interior duel (ten Saber strikes, 0 damage), then 4859 where proc slot 4861 places the defeated Nidhoggr locked (`chara 917F 917F -i 1 -D 3`) and slot 1150 sends DDD0 to (0x917F, kind 4): command 17 with 1 and 18 (special action 8 -> state 17 TimedHide), then 17 with 0 and 0 (action 0 -> state 9 Hidden); story 146. Fresh take: quality pass, keyRuns and samples identical, ROM replay match. Observer nidhoggr-body-v1 reads the duel task (list 8, destroy NidhoggrDuel_Destroy 0802BF88: requested +0xAA, state +0xAB, action +0xAE, flags +0x9C, messageParameter +0x1A7, include/bosses/nidhoggr/nidhoggr_duel.h), gSparkParticlePool and gRandomIndex live; the mid-scene samples are the first polls that see states 17 and 9 and 10 frames later. Partial ledger: pass, ROM match, 1578 entries, 5 new. Stubs reproduce: EmitSpriteParticles outcome:sparkPool@1478, UpdateAnimationSeventeen outcome:requested@1467, UpdateTimedHideState outcome:flags@1478, UpdateStateNineAction outcome:requested@1530, UpdateHiddenState outcome:flags@1541."
  ]
 }
