@@ -812,6 +812,26 @@ class FrontierTests(unittest.TestCase):
             self.assertEqual(rows, {'Pool_Create': 'never called', 'Pool_Update': 'never called'})
             self.assertIn('| Effects | Pool | 1 |', (out / 'FRONTIER.md').read_text())
 
+    def test_message_groups_wait_for_the_start_variable(self):
+        # DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts, directly or
+        # through a helper of dead_code.py, has the open r700[0x2b0] hole; its group is a candidate.
+        import ast
+        import inspect
+        import dead_code
+        tree = ast.parse(inspect.getsource(dead_code))
+        calls = {node.name: {n.func.id for n in ast.walk(node) if isinstance(n, ast.Call)
+                             and isinstance(n.func, ast.Name)}
+                 for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+        def reaches_hole(name, seen=()):
+            return name in dead_code.START_VARIABLE_HOLE or any(
+                reaches_hole(c, seen + (name,)) for c in calls.get(name, ()) if c not in seen)
+        holed = {g for g, (_, _, _, *rest) in {**dead_code.GROUPS, **dead_code.CANDIDATES}.items()
+                 if len(rest) > 1 and reaches_hole(dead_code.CHECKS[rest[1]].__name__)}
+        self.assertEqual(holed - set(dead_code.CANDIDATES), set())
+        self.assertTrue({'warp circle lift', 'player cues 41 and 42', 'screen commands 2 and 4',
+                         'player cue aim hold', 'nidhoggr duel unselected handlers'} <= holed)
+
     def test_dead_code_group_fails_on_an_outside_reference(self):
         import dead_code
         functions = {address: rebuild.Function(name, 'Effects', 'Pool', True, True) for address, name in

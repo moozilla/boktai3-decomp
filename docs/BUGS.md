@@ -1464,9 +1464,10 @@ is installed only by `RaiseLift`. `WarpCircle_TickDisabled` (08052640) is instal
 (registry row, no C caller), and its two sites (procedure 960) pass no `-D` (the option letters are
 fixed bytes; only values come from arguments). `WarpCircle_RetractSegments` (08052E04) has no
 branch, literal or ROM word naming it, and the function before it ends in `bx r0`. No link-only
-path sends or creates any of these. **Verified** by groups "warp circle lift" (data check
-`warp_circle_no_raise`), "warp circle disabled" (`warp_circle_no_disabled`) and "warp circle
-retract segments" (ledger 17, proposed by play20).
+path sends or creates any of these. **Verified** by groups "warp circle disabled"
+(`warp_circle_no_disabled`) and "warp circle retract segments" (ledger 17, proposed by play20).
+"warp circle lift" (data check `warp_circle_no_raise`, passes) is a candidate since ledger 19
+(DECISIONS row 22): its cutscene part shares the r700[0x2b0] start-variable hole.
 
 ### D43. `HitSwitch_UpdateBobbing` (08054410) and two more: the bobbing hit switch is unused
 
