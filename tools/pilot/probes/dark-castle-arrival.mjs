@@ -23,7 +23,7 @@ export default {
     if (process.env.BOXES) console.log('boxes', JSON.stringify(g.lib.boxes()));
     let seen = '';
     const show = () => {
-      const c = p.$.gWarpCircle;
+      const c = g.$.gWarpCircle;
       const s = `${p.scene} ${p.story} ${c && c.update ? g.name(c.update) : '-'}`;
       if (s !== seen) { console.log('t', p.tick, s, JSON.stringify(p.position), p.observe().dialogue.open ? 'dlg' : ''); seen = s; }
     };
