@@ -615,6 +615,37 @@ export const sceneObservers = {
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
     { name: 'trapState', chain: [0x020001b8, 0x38, 0xbe], bytes: 2, read: 'readInt16LE' },
   ],
+  // A puddle (gRepeatedEffectManager 0x02000110, struct RepeatedEffectManager; the first entry
+  // at +0x1C, struct RepeatedEffect): state (+0xE4), balance (+0xF4), stateFrame (+0xF6) and
+  // sprite frame (+0x10); the sun level (gGameState +0x876); Django's x/z. In the dark,
+  // RepeatedEffect_TickNeutral counts balance down and at -301 starts TickLowerTransition
+  // (frames 3, 4, 5), then TickLowerState; in sunlight TickLowerState counts it up and at 300
+  // starts TickLowerRecovery (frames 4, 3, 2) (pilot white-forest-puddle-freeze-thaw).
+  'puddle-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    { name: 'state', chain: [0x02000110, 0x1c + 0xe4], bytes: 1, read: 'readUInt8' },
+    ...[['balance', 0xf4, 'readInt16LE'], ['stateFrame', 0xf6, 'readUInt16LE'],
+      ['spriteFrame', 0x10, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000110, 0x1c + off], bytes: 2, read })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The Ancient Tree Pile Driver's scheduled action (gPileDriver 0x020004A4, struct PileDriver;
+  // resourceIndex 1: PileDriver_TickAngleBurst): effectState (+0x4FC), scheduledFrame (+0x134C,
+  // counted up to scheduledInterval +0x134E), then scheduledStep (+0x1350, five
+  // DirectionBursts) and scheduledAngle (+0x1356, aimed at Django minus 32, then 16 more per
+  // burst); Django's x/z (pilot ancient-tree-pile-driver-volley).
+  'pile-volley-v1': [
+    scene,
+    story,
+    ...[['pilePhase', 0x4fc], ['scheduledFrame', 0x134c], ['scheduledInterval', 0x134e],
+      ['scheduledStep', 0x1350], ['scheduledAngle', 0x1356]].map(([name, off]) =>
+      ({ name, chain: [PILE_DRIVER, off], bytes: 2, read: 'readUInt16LE' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
   // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
   // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
