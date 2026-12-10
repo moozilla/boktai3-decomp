@@ -542,6 +542,24 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // The area-effect manager at night under a full moon (gAreaEffectManager 0x0200010C, struct
+  // AreaEffectManager): particle mode (+0x1C, AreaEffect_GetInitialParticleMode: moon phase 4),
+  // visible (+0x28, set by AreaEffect_UpdateActionParticles, cleared by AreaEffect_HideSprites),
+  // actionFrame (+0x22), resourceFraction (+0x1E), count (+0x26); the first entry's spriteFlags
+  // (+0x2C+8, bit 0 hides its sprite) and enabled (+0x2C+0x9A); the clock's hour and moon phase
+  // (gSunClock 0x03005430 +4, +0x16); Django's x/z (pilot full-moon-night-patches).
+  'moonlit-patch-v1': [
+    scene,
+    story,
+    { name: 'hour', at: 0x03005434, bytes: 1, read: 'readUInt8' },
+    { name: 'moonPhase', at: 0x03005446, bytes: 1, read: 'readUInt8' },
+    ...[['particleMode', 0x1c, 2], ['resourceFraction', 0x1e, 2], ['actionFrame', 0x22, 2],
+      ['count', 0x26, 1], ['visible', 0x28, 1], ['entrySpriteFlags', 0x2c + 8, 4], ['entryEnabled', 0x2c + 0x9a, 1]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x0200010c, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readUInt16LE' : 'readUInt8' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // Enemies burnt in a sunlit patch (SceneActorReaction_ApplyAreaDamage: with the sun level
   // gGameState+0x876 nonzero and the actor inside an enabled area-effect entry,
   // AreaEffect_ScaleGainAtPosition -> AreaEffect_ScaleResourceGain gives defaultHealth * level

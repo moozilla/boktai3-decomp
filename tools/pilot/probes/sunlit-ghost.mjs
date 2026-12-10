@@ -9,6 +9,7 @@ export default {
   save: 'build/saves/0012.sav',
   rawBattery: true,
   calibrateSensor: true,
+  ...(env.TIME && { time: env.TIME }),
   *play(p) {
     const log = o => console.log(JSON.stringify({ f: p.frame, ...o }));
     yield* p.continueSave();
@@ -30,6 +31,9 @@ export default {
       entries.push([p.u16(e + 154) & 0xff, s16(p.u16(e + 160)), s16(p.u16(e + 162)),
         s16(p.u16(e + 164)), s16(p.u16(e + 166))]);
     }
+    const sc = p.$.gSunClock;
+    log({ moonPhase: sc.moonPhase, hour: sc.baseHour, minute: sc.baseMinute, hourA: sc.hourA, hourB: sc.hourB,
+      particleMode: m ? p.u16(m + 28) : -1, visible: m ? p.u16(m + 40) & 0xff : -1 });
     const o2 = p.observe();
     log({ scene: p.scene, story: p.story, at: p.position && [p.position.x, p.position.z], entries,
       enemies: o2.enemies.map(e => [e.kind, e.x, e.z, e.life]),
