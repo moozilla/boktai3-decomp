@@ -32,6 +32,20 @@ static inline void MarkCollider(struct ContactCollider *p)
     p->flags = 4 | p->flags;
 }
 
+enum SceneActorPlacementBehaviorFlag {
+    SCENE_ACTOR_PLACEMENT_RESET_PENDING = 1,
+    SCENE_ACTOR_PLACEMENT_HIDDEN = 2,
+};
+
+static inline u32 SceneActorPlacement_ReadBehaviorFlag(struct RoomActor *actor,
+                                                       enum SceneActorPlacementBehaviorFlag flag,
+                                                       u32 **field, u32 *flags)
+{
+    *field = &actor->behaviorFlags;
+    *flags = **field;
+    return flag & *flags;
+}
+
 void SceneActorPlacement_HideActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
@@ -75,12 +89,12 @@ void SceneActorPlacement_ResumeResetControl(struct RoomActor *actor)
 void SceneActorPlacement_ShowActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
-        u32 zero = 1;
-        u32 *field = &s->behaviorFlags;
-        u32 flags = *field;
-        zero &= flags;
-        if (!zero && (flags & 2)) {
-            *field = flags & ~2;
+        u32 *field;
+        u32 flags;
+        u32 resetPending = SceneActorPlacement_ReadBehaviorFlag(
+            s, SCENE_ACTOR_PLACEMENT_RESET_PENDING, &field, &flags);
+        if (!resetPending && (flags & SCENE_ACTOR_PLACEMENT_HIDDEN)) {
+            *field = flags & ~SCENE_ACTOR_PLACEMENT_HIDDEN;
             if (s->shadow[0])
                 ActorShadow_Enable(s->shadow);
             ClearCollider(&s->colliderA);
