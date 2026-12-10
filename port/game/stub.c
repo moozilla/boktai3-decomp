@@ -6,7 +6,8 @@
  * host arms one function (its GBA address, Thumb bit clear, as in the trace
  * manifest's `rom`) after instantiating the module:
  *   mode 0: off; 1: return at once with zero; 2: return the first argument
- *   when its type is the return type, else 1 (zero for pointers and floats).
+ *   when its type is the return type, else 1 (zero for pointers and floats);
+ *   3: count the entries only and run the original (to find when a function runs).
  * port_stub_hits counts the stubbed entries, so a run can tell an armed
  * function that never ran from one whose absence changed nothing. */
 #include <stdint.h>
@@ -29,5 +30,5 @@ uint32_t port_stub_enter(uint32_t address)
     if (!stub_mode || address != stub_address)
         return 0;
     stub_hits++;
-    return stub_mode;
+    return stub_mode == 3 ? 0 : stub_mode;
 }

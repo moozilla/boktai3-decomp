@@ -1092,6 +1092,22 @@ export const sceneObservers = {
     { name: 'linkFirst', chain: [0x02000598, 0x18], bytes: 4, read: 'readUInt32LE' },
     { name: 'colliders', at: 0x03001688, bytes: 4, read: 'readUInt32LE' },
   ],
+  // The first live Armor (list 8, destroy Armor_Destroy 0818ADB4; struct SceneCombatActor):
+  // behavior (+0xb3c, sArmorBehaviorCallbacks), its phase, the action and action phase, and its
+  // three embedded parts (ArmorLaunchGroup +0xb58, stride 0x1e4): each part's update callback
+  // (+0x1d0), height (+0x1e) and queued action (+0x11f), which Armor_QueueFallingParts,
+  // Armor_InitPartDescent, Armor_UpdatePartDescent and Armor_UpdatePartRebound write.
+  'armor-parts-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c], ['behaviorPhase', 0xb3d], ['action', 0xb3f], ['actionPhase', 0xb40]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0818adb4], offset, bytes: 1, read: 'readUInt8' })),
+    ...[0, 1, 2].flatMap(i => [
+      { name: `part${i}Update`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1d0, bytes: 4, read: 'readUInt32LE' },
+      { name: `part${i}Y`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1e, bytes: 2, read: 'readInt16LE' },
+      { name: `part${i}Action`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x11f, bytes: 1, read: 'readUInt8' },
+    ]),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,

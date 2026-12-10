@@ -4,6 +4,7 @@
 // ./tools/portcov/stub_preload.mjs, PORT_STUB=ADDR:1) two runs can be diffed word by word to
 // find what a stubbed function leaves different (tools/pilot/probes/ram-diff.py).
 import fs from 'node:fs';
+import { stubbed, stubHits } from '../../portcov/stub_preload.mjs';
 const movie = JSON.parse(fs.readFileSync(new URL(`../../portcov/recipes/${process.env.RECIPE}.json`, import.meta.url)));
 const at = new Set((process.env.AT ?? '').split(',').filter(Boolean).map(Number));
 const dir = process.env.DUMP_DIR;
@@ -16,14 +17,19 @@ export default {
         for (let a = 0; a < size; a += 0x1000) v.push(...p.read(base + a, 'u32[1024]'));
       return new Uint32Array(v);
     };
-    const last = Math.max(...at);
-    let poll = 0, scene = -1, lastTasks = null;
-    fs.mkdirSync(dir, { recursive: true });
+    const last = at.size ? Math.max(...at) : Number(process.env.UNTIL ?? Infinity);
+    let poll = 0, scene = -1, lastTasks = null, lastHits = 0, hitPolls = 0;
+    if (dir) fs.mkdirSync(dir, { recursive: true });
     for (const [mask, count] of movie.keyRuns) {
       for (let i = 0; i < count && poll <= last; i++, poll++) {
         if (p.scene !== scene) {
           scene = p.scene;
           console.log(JSON.stringify({ poll, tick: p.tick, frame: p.frame, scene, story: p.story }));
+        }
+        if (stubbed.length && stubHits() !== lastHits) {
+          // PORT_STUB=ADDR:3 counts entries without stubbing: the polls where the function runs.
+          if (hitPolls++ < Number(process.env.HIT_LINES ?? 20)) console.log('hits', poll, p.tick, stubHits());
+          lastHits = stubHits();
         }
         if (process.env.TASKS) {
           const t = p.tasks().filter(x => x.update.includes(process.env.TASKS)).map(x => `${x.task}:${x.update}${x.dead ? '(dead)' : ''}`).join(' ');
@@ -36,6 +42,7 @@ export default {
             const v = region([[0x05000000, 0x400], [0x06000000, 0x18000], [0x07000000, 0x400]]);
             fs.writeFileSync(`${dir}/video_${poll}.bin`, Buffer.from(v.buffer));
           }
+          fs.writeFileSync(`${dir}/tasks_${poll}.json`, JSON.stringify(p.tasks()));
           console.log('dump', poll, p.tick, p.scene);
         }
         yield* p.hold(mask, 1);
