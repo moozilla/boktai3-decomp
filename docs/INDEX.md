@@ -115,7 +115,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 12 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
-| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 13 |
+| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 14 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 14 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -477,6 +477,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger17_2026-12-10.md](../notes/ledger17_2026-12-10.md) | Ledger 17, 2026-12-10: play20's two recipes, seven dead-code rows, the linked-play class, the purification tactic | #port #coverage #review #pilot #tooling #deadcode #link | 13 |
 | [notes/ledger18_2026-12-10.md](../notes/ledger18_2026-12-10.md) | Ledger 18, 2026-12-10: the three Dark Castle warp-circle recipes, three dead-code proposals | #port #coverage #review #pilot #tooling #deadcode | 10 |
 | [notes/ledger19_2026-12-10.md](../notes/ledger19_2026-12-10.md) | Ledger 19, 2026-12-10: the green key and the Sword, the start-variable rule, the table walker | #port #coverage #review #pilot #tooling #deadcode | 11 |
+| [notes/ledger20_2026-12-10.md](../notes/ledger20_2026-12-10.md) | Ledger 20, 2026-12-10: linked-play verdicts for the race, Data Distribution and RFU; the verifier's chained fields | #port #coverage #review #link #wireless #tooling | 13 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
