@@ -437,6 +437,42 @@ test('Boktai dismisses the Crossover error after RFU link recovery expires', {
   assert.ok(result.rom.entries.includes(0x08037064)); // WirelessStatusMenu_UpdateExitState
 });
 
+test('Boktai restores a missing Crossover child and receives its next status', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-recovery.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-recovery-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-recovery-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  const lost = samples.get(2650);
+  assert.equal(lost.connectedSlots, 0);
+  assert.equal(lost.missingSlots, 1);
+  assert.equal(lost.recoveringSlots, 1);
+  assert.equal(lost.recoveryTimer, 239);
+  const restored = samples.get(2666);
+  assert.equal(restored.slotStrength, 0xff);
+  assert.equal(restored.connectedSlots, 1);
+  assert.equal(restored.missingSlots, 0);
+  assert.equal(restored.recoveringSlots, 0);
+  assert.equal(restored.recoveryTimer, 0);
+  assert.equal(restored.gameMenuState, 7);
+  assert.equal(restored.roundTimeLeft, lost.roundTimeLeft - 16);
+  assert.equal(restored.statusMenuState, 0);
+  assert.equal(samples.get(2704).receivedPayload, 0x4e5a);
+  assert.equal(samples.get(2704).remoteHealth, 0x4e5a);
+  assert.equal(samples.get(3181).saveResult, 1);
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.points, 10);
+  assert.equal(closing.matchAndWinCounters, 0x10001);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

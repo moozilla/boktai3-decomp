@@ -146,6 +146,27 @@ const rfuCrossoverRoundFields = [
   { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
 ];
 
+const rfuLinkRecoveryFields = [
+  ...rfuCrossoverRoundFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterPower', 'acceptedSlots',
+      'connectedSlots', 'gameMenuState', 'roundTimeLeft', 'points', 'matchAndWinCounters'].includes(name)),
+  { name: 'slotStrength', chain: [RFU_LINK_STATUS, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'missingSlots', chain: [RFU_LINK_STATUS, 3], bytes: 1, read: 'readUInt8' },
+  { name: 'missedStrengthChecks', chain: [0x03006a84, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'recoveringSlots', at: RFU_MANAGER + 0x30, bytes: 1, read: 'readUInt8' },
+  { name: 'recoveryTimer', at: RFU_MANAGER + 0x34, bytes: 2, read: 'readUInt16LE' },
+  { name: 'controllerStatus', chain: [WIRELESS_CONTROLLER, 0x33], bytes: 1, read: 'readUInt8' },
+  { name: 'controllerDisconnectMode', chain: [WIRELESS_CONTROLLER, 0x3f], bytes: 1, read: 'readUInt8' },
+  { name: 'lastStatus', at: 0x020000f0, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuActive', pointer: WIRELESS_STATUS_MENU, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuState', chain: [WIRELESS_STATUS_MENU, 0x18], bytes: 1, read: 'readUInt8' },
+  { name: 'statusMenuTimer', chain: [WIRELESS_STATUS_MENU, 0x1c], bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusWindow', chain: [WIRELESS_STATUS_MENU, 0x20], bytes: 4, read: 'readInt32LE' },
+  { name: 'hudControlMode', chain: [HUD_STATE, 0xa5e], bytes: 1, read: 'readUInt8' },
+  { name: 'backgroundPaletteColor', at: 0x03004fc2, bytes: 2, read: 'readUInt16LE' },
+  { name: 'pauseFlags', at: 0x0300523c, bytes: 4, read: 'readUInt32LE' },
+];
+
 export const sceneObservers = {
   'bike-lobby-v1': [
     scene,
@@ -320,25 +341,12 @@ export const sceneObservers = {
     { name: 'effectRequest1', chain: [SCENE_EFFECT_QUEUE, 0x30], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
     { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
   ],
-  'rfu-crossover-signal-loss-v1': [
+  'rfu-crossover-signal-loss-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-recovery-v1': [
+    ...rfuLinkRecoveryFields,
     ...rfuCrossoverRoundFields.filter(({ name }) =>
-      ['scene', 'controllerActive', 'controllerOperation', 'adapterPower', 'acceptedSlots',
-        'connectedSlots', 'gameMenuState', 'roundTimeLeft', 'points', 'matchAndWinCounters'].includes(name)),
-    { name: 'slotStrength', chain: [RFU_LINK_STATUS, 0xa], bytes: 1, read: 'readUInt8' },
-    { name: 'missingSlots', chain: [RFU_LINK_STATUS, 3], bytes: 1, read: 'readUInt8' },
-    { name: 'missedStrengthChecks', chain: [0x03006a84, 0xa], bytes: 1, read: 'readUInt8' },
-    { name: 'recoveringSlots', at: RFU_MANAGER + 0x30, bytes: 1, read: 'readUInt8' },
-    { name: 'recoveryTimer', at: RFU_MANAGER + 0x34, bytes: 2, read: 'readUInt16LE' },
-    { name: 'controllerStatus', chain: [WIRELESS_CONTROLLER, 0x33], bytes: 1, read: 'readUInt8' },
-    { name: 'controllerDisconnectMode', chain: [WIRELESS_CONTROLLER, 0x3f], bytes: 1, read: 'readUInt8' },
-    { name: 'lastStatus', at: 0x020000f0, bytes: 4, read: 'readUInt32LE' },
-    { name: 'statusMenuActive', pointer: WIRELESS_STATUS_MENU, bytes: 4, read: 'readUInt32LE' },
-    { name: 'statusMenuState', chain: [WIRELESS_STATUS_MENU, 0x18], bytes: 1, read: 'readUInt8' },
-    { name: 'statusMenuTimer', chain: [WIRELESS_STATUS_MENU, 0x1c], bytes: 4, read: 'readUInt32LE' },
-    { name: 'statusWindow', chain: [WIRELESS_STATUS_MENU, 0x20], bytes: 4, read: 'readInt32LE' },
-    { name: 'hudControlMode', chain: [HUD_STATE, 0xa5e], bytes: 1, read: 'readUInt8' },
-    { name: 'backgroundPaletteColor', at: 0x03004fc2, bytes: 2, read: 'readUInt16LE' },
-    { name: 'pauseFlags', at: 0x0300523c, bytes: 4, read: 'readUInt32LE' },
+      ['receivedPacketHeader', 'receivedPayload', 'remoteHealth', 'remoteElapsed',
+        'outcome', 'saveResult'].includes(name)),
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

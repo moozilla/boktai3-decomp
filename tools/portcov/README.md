@@ -270,6 +270,8 @@ different fruit and check their scene effects through the result.
 `crossover-rfu-signal-loss.json` lowers the child's signal strength
 during play and follows Boktai's recovery timer and wireless error
 screen through dismissal.
+`crossover-rfu-recovery.json` restores the child's strength during
+the recovery interval and checks the next status report and save.
 
 ### What a bank battery is
 
