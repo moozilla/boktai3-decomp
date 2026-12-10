@@ -1,17 +1,19 @@
-#include "scene/actor/scene_actor_record.h"
-#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
-#include "scene/actor/scene_actor_reaction.h"
 #include "engine/runtime.h"
+#include "monsters/skeleton/enemy_defeat_statistics.h"
+#include "scene/actor/scene_actor_reaction.h"
+#include "scene/actor/scene_actor_record.h"
+#include "scene/actor/scene_actor_reset.h"
+#include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_chase_shared.h"
-/* At zero health: hand control to the defeat target (kind 17), then bump the saturating defeat counters in the game-state block by category and weapon kind. */
-void SceneActorContacts_ReleaseNode(void *);
+#include "scene/motion/scene_actor_terrain_reaction.h"
+
 void Player_NotifyFirstSelectedSlot(u32, u32);
 void Player_RefreshLifeState(u32, u32);
 void Player_AddExperience(u32);
-#define STATS   ((u8 *)gGameState)
-#define H(p, n) (*(s16 *)((p) + (n)))
-static inline s32 clamp(s32 v)
+
+#define STATS ((struct EnemyDefeatStatistics *)gGameState)
+static inline s32 ClampReactionCount(s32 v)
 {
     if (v > 9999)
         v = 9999;
@@ -20,40 +22,35 @@ static inline s32 clamp(s32 v)
     return v;
 }
 /* Saturating defeat counters in the game-state block. */
-#define STAT_INC(n) Count(&H(STATS, n))
-#define STAT_ADD(n) H(STATS, n) = clamp(H(STATS, n) + 1)
-#define KILL_KIND(flags)                                                                           \
+#define STAT_INC(n) IncrementDefeatCount(&STATS->n)
+#define STAT_ADD(n) STATS->n = ClampReactionCount(STATS->n + 1)
+#define COUNT_DEFEAT_REACTION(flags)                                                               \
     {                                                                                              \
         if ((flags) & 0x80)                                                                        \
-            STAT_ADD(0x58A);                                                                       \
+            STAT_ADD(reactionCounts[0]);                                                           \
         else if ((flags) & 0x100)                                                                  \
-            STAT_ADD(0x58C);                                                                       \
+            STAT_ADD(reactionCounts[1]);                                                           \
         else if ((flags) & 0x200)                                                                  \
-            STAT_ADD(0x58E);                                                                       \
+            STAT_ADD(reactionCounts[2]);                                                           \
         else if ((flags) & 0x400)                                                                  \
-            STAT_ADD(0x590);                                                                       \
-        else if ((flags) &= 0x800)                                                                 \
-            STAT_ADD(0x592);                                                                       \
+            STAT_ADD(reactionCounts[3]);                                                           \
+        else if ((flags) & 0x800)                                                                  \
+            STAT_ADD(reactionCounts[4]);                                                           \
     }
-#define CASE_BODY(n)                                                                               \
+#define COUNT_CATEGORY_DEFEAT(n)                                                                   \
     {                                                                                              \
         u32 flags = hit->reactionFlags;                                                            \
         STAT_INC(n);                                                                               \
-        KILL_KIND(flags);                                                                          \
+        COUNT_DEFEAT_REACTION(flags);                                                              \
     }
-static inline void Count(s16 *p)
+static inline void IncrementDefeatCount(s16 *p)
 {
     if (*p < 9999)
         *p = *p + 1;
     else
         *p = 9999;
 }
-static inline u32 Mask(u16 *flags, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *flags & mask;
-}
-static inline u8 Test2(u16 **out, struct ChaseActor *actor, u32 maskInput)
+static inline u8 TestPlacementFlags(u16 **out, struct ChaseActor *actor, u32 maskInput)
 {
     u32 mask = maskInput;
     u16 *flags = &actor->base.placementFlags;
@@ -66,35 +63,19 @@ static inline u8 Test2(u16 **out, struct ChaseActor *actor, u32 maskInput)
 u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    u16 *flags2C0;
+    u16 *placementFlags;
     u8 *category;
     struct ContactCollider *collider;
     struct ContactCollider *hit;
     u32 kind;
-    u32 mask = 0x1000;
-    u16 *flags2D4 = &actor->base.motionFlags;
-    if (*flags2D4 & mask) {
-        void **node = &group->contactNode;
-        SceneActorContacts_ReleaseNode(*node);
-        {
-            u16 value = *flags2D4 & ~mask;
-            u32 zero = 0;
-            *flags2D4 = value;
-            *node = (void *)zero;
-        }
-    }
+    ActorStatus_ReleaseContact(actor);
     if (actor->base.health <= 0) {
-        u16 *flags2D6 = &actor->base.reactionFlags;
-        u32 clear = ~0x49CB;
-        u16 value = clear & *flags2D6;
-        u32 zero = 0;
-        *flags2D6 = value;
-        actor->base.hitLockTimer = zero;
-        if (Test2(&flags2C0, actor, 0x200)) {
-            struct SceneActorChasePlacement *link = &group->common.placement;
-            u32 one = 1;
-            link->flags |= one;
-        }
+        actor->base.reactionFlags = SceneActorReaction_FlagsAfterEnd(&actor->base.reactionFlags,
+                                                                     SCENE_ACTOR_REACTION_DEFEAT);
+        actor->base.hitLockTimer = 0;
+        if (TestPlacementFlags(&placementFlags, actor, 0x200))
+            SceneActorPlacement_SetContactGate(&group->common.placement,
+                                               SCENE_ACTOR_CONTACT_BLOCKED);
         SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
@@ -111,75 +92,75 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
                 goto record;
         }
         {
-            u8 blocked = SceneActorChase_Test(Mask(flags2C0, 0x80), ~0);
+            u8 blocked = SceneActorChase_TestField(placementFlags, 0x80);
             collider = &actor->base.colliderA;
             if (blocked)
                 goto record;
         }
         if (kind != 5 && kind != 7 && kind != 6) {
-            STAT_INC(0x87C);
-            STAT_INC(0x538);
+            STAT_INC(lifetimeTotal);
+            STAT_INC(total);
             hit = &actor->base.colliderA;
             {
                 u32 index = *category - 1; /* category 1..25 */
                 collider = hit;
                 switch (index) {
                     case 3:
-                        CASE_BODY(0X53A);
+                        COUNT_CATEGORY_DEFEAT(category4);
                         break;
                     case 0:
-                        CASE_BODY(0X53C);
+                        COUNT_CATEGORY_DEFEAT(category1);
                         break;
                     case 1:
-                        CASE_BODY(0X53E);
+                        COUNT_CATEGORY_DEFEAT(category2);
                         break;
                     case 2:
-                        CASE_BODY(0X540);
+                        COUNT_CATEGORY_DEFEAT(category3);
                         break;
                     case 13:
-                        CASE_BODY(0X54C);
+                        COUNT_CATEGORY_DEFEAT(category14);
                         break;
                     case 23:
-                        CASE_BODY(0X55C);
+                        COUNT_CATEGORY_DEFEAT(category24);
                         break;
                     case 9:
-                        CASE_BODY(0X546);
+                        COUNT_CATEGORY_DEFEAT(category10);
                         break;
                     case 4:
                     case 5:
                     case 6:
-                        CASE_BODY(0X542);
+                        COUNT_CATEGORY_DEFEAT(category5To7);
                         break;
                     case 20:
-                        CASE_BODY(0X554);
+                        COUNT_CATEGORY_DEFEAT(category21);
                         break;
                     case 17:
-                        CASE_BODY(0X550);
+                        COUNT_CATEGORY_DEFEAT(category18);
                         break;
                     case 18:
-                        CASE_BODY(0X552);
+                        COUNT_CATEGORY_DEFEAT(category19);
                         break;
                     case 16:
-                        CASE_BODY(0X54E);
+                        COUNT_CATEGORY_DEFEAT(category17);
                         break;
                     case 21:
-                        CASE_BODY(0X556);
+                        COUNT_CATEGORY_DEFEAT(category22);
                         break;
                     case 19:
-                        CASE_BODY(0X558);
+                        COUNT_CATEGORY_DEFEAT(category20);
                         break;
                     case 8:
-                        CASE_BODY(0X544);
+                        COUNT_CATEGORY_DEFEAT(category9);
                         break;
                     case 22:
-                        CASE_BODY(0X55A);
+                        COUNT_CATEGORY_DEFEAT(category23);
                         break;
                     case 11:
                     case 12:
-                        CASE_BODY(0X54A);
+                        COUNT_CATEGORY_DEFEAT(category12And13);
                         break;
                     case 24:
-                        CASE_BODY(0X560);
+                        COUNT_CATEGORY_DEFEAT(category25);
                         break;
                 }
             }
@@ -187,7 +168,7 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
         Player_AddExperience(actor->base.experience);
         Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
     record:
-        if (!SceneActorChase_Test(Mask(flags2C0, 0x80), ~0))
+        if (!SceneActorChase_TestField(placementFlags, 0x80))
             SceneActorRecord_RecordDefeat(actor);
         collider->flags |= 4;
     done:

@@ -433,4 +433,22 @@ static inline void ActorStatus_FaceTarget(struct ChaseActor *actor)
         actor->base.tracking.distance = dx * dx + dy * dy;
     }
 }
+
+/* Bit zero opens or blocks contact at the placement link. */
+enum SceneActorContactGate {
+    SCENE_ACTOR_CONTACT_OPEN,
+    SCENE_ACTOR_CONTACT_BLOCKED,
+};
+
+static inline void SceneActorPlacement_SetContactGate(struct SceneActorChasePlacement *placement,
+                                                      enum SceneActorContactGate state)
+{
+    u32 mask = state == SCENE_ACTOR_CONTACT_BLOCKED ? SCENE_ACTOR_CONTACT_BLOCKED
+                                                    : ~SCENE_ACTOR_CONTACT_BLOCKED;
+    if (state == SCENE_ACTOR_CONTACT_BLOCKED)
+        placement->flags |= mask;
+    else
+        placement->flags &= mask;
+}
+
 #endif
