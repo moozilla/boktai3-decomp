@@ -158,7 +158,7 @@ a real console.
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
 | L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
-| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown (shipped hits measured at a difference of 1) | low: a weapon of equal power cannot charge a generator |
+| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 
 ## Undefined return values
 
@@ -1477,7 +1477,7 @@ path sends or creates any of these. **Verified** by groups "warp circle disabled
 
 `HitSwitch_InitEntryFromScript` installs `UpdateBobbing` (or `UpdateCompletedBobbing` for a switch
 already completed) only when the entry kind, read from the creating `command 1E98`'s `-t`, is
-nonzero; the kind is read only there. The only `command 1E98` (procedure 1089) passes `-t 0 -W 0`
+nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, slot 1089) passes `-t 0 -W 0`
 (static), and `HitSwitch_AddFromScript` is reached only through that registry row.
 `AnimateBobbingCompletion` follows only from `UpdateBobbing`, and `UpdateCompletedBobbing` only
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
@@ -2280,13 +2280,31 @@ nothing happens.
   non-monotonic in the attacker's power (difference -1 gives 1, 0 gives 0).
 * **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
   subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
-* **Reachable. Unknown.** Shipped scripts create the generators with `-g 1,1` (`-m 0`, procedure
-  6182: one hit of difference >= 1 starts each) and `-g 35..65, 10..30` (`-m 1`, procedure
-  6183, five difficulty rows). Replays of `pilot-pirate-pile-driver-generators` (checkpoint 0048) and
-  `pilot-ancient-tree-pile-driver-volley` (0025) with a probe on +0x2C: all 8 generator hits come
-  from the collider at 0200BB5C with a difference of 1 (power 2 against 1), and each starts its
-  generator. No attack of base power 1 against a mode-0 generator, and no hit on a mode-1
-  generator, was seen; which player attacks carry which base power was not enumerated.
+* **Intent (bugs9).** The engine's own damage routines subtract the defender's power from the
+  attacker's in the same way and floor the result with `<= 0` (`Collision_CalculateElementalResponse`,
+  `Collision_CalculateDamageResponse`, `PlayerContact_ComputeCost`: `if (dmg <= 0) dmg = 1`), so
+  an equal hit there does 1. Here the floor of 1 for a weaker hit shows the generator is meant to
+  charge from any hit; only the equal case is left out. The six other `< 0` sites do not decide
+  it: four (`script_record.c`) scale or offset a value by a modifier, and the two contact-scale
+  sites start at 64 or above and subtract 13 at most once or twice, so their clamp never runs.
+* **Reachable. Unknown; staged only.** Shipped scripts create the generators with `-g 1,1`
+  (`-m 0`, procedure 6182, the four story Pile Drivers: power 1, one hit) and, in `-m 1`
+  (procedure 6183, chosen in procedure 1151), `-g 25,10`, `35,15`, `45,20`, `55,25`, `65,30` for
+  difficulty rows 0-4 (default `10,10`): limit, then the generator's collider power. The hits that
+  charge them are the player's gun shots (`TimedEffect_SpawnProjectile` sets the shot collider's
+  power through `Collider_SetAttackProperties`, watched on 0200BB98), whose power
+  `Player_SpawnSelectedAttackProjectile` computes as P + P/10 minus up to P/2 scaled by the life
+  missing (P = level + the shot descriptor's power): it takes most integer values between about
+  0.6 P and 1.1 P as life changes. Measured: `pilot-pirate-pile-driver-generators` (checkpoint
+  0048) hits at power 55 against 1 (difference 54) and `pilot-ancient-tree-pile-driver-volley`
+  (0025) at 28 against 1 (difference 27); bugs8 read the generator's power (r0) at +0x2C as the
+  difference. A story generator (power 1) would need a shot of power 1; the `-m 1` generators
+  (power 10-30) meet a mid-game shot range such as 0025's (about 16-28), but no checkpoint or
+  recipe reaches procedure 6183, so an equal shipped hit is unmeasured. Staged: the 0048 replay
+  with the four generator colliders' power frozen at 55 (+0x3C of 0200FE7C, 0200F78C, 0200FC2C,
+  0200F9DC from poll 1950): the four hits compute 0 and no generator leaves state 2; frozen at 56
+  (difference -1, raised to 1) each hit starts its generator (`PileDriverSubject_SetState` 3, then
+  4 after 28 frames).
 * **Port and potential.** Low: with an attack of exactly the generator's power the generator never
   charges, while a weaker attack charges it 1 per hit. The intended test is probably `<= 0`; the
   port keeps the ROM's.
