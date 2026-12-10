@@ -385,6 +385,7 @@ void port_game_attach_rfu_crossover_fruit(void) { rfu_kind = RFU_PEER_CROSSOVER_
 void port_game_attach_rfu_crossover_signal_loss(void) { rfu_kind = RFU_PEER_CROSSOVER_SIGNAL_LOSS; }
 void port_game_attach_rfu_crossover_recovery(void) { rfu_kind = RFU_PEER_CROSSOVER_RECOVERY; }
 void port_game_attach_rfu_crossover_request_error(void) { rfu_kind = RFU_PEER_CROSSOVER_REQUEST_ERROR; }
+void port_game_attach_rfu_crossover_wrong_serial(void) { rfu_kind = RFU_PEER_CROSSOVER_WRONG_SERIAL; }
 void port_game_attach_rfu_crossover(int player_wins, int timeout_rounds)
 {
     if (timeout_rounds == 4)

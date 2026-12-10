@@ -13,7 +13,8 @@ enum RfuPeerKind {
     RFU_PEER_CROSSOVER_FRUIT,
     RFU_PEER_CROSSOVER_SIGNAL_LOSS,
     RFU_PEER_CROSSOVER_RECOVERY,
-    RFU_PEER_CROSSOVER_REQUEST_ERROR
+    RFU_PEER_CROSSOVER_REQUEST_ERROR,
+    RFU_PEER_CROSSOVER_WRONG_SERIAL
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
@@ -21,7 +22,8 @@ static inline int rfu_peer_has_child(enum RfuPeerKind kind)
     return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
            kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ||
            kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS ||
-           kind == RFU_PEER_CROSSOVER_RECOVERY || kind == RFU_PEER_CROSSOVER_REQUEST_ERROR;
+           kind == RFU_PEER_CROSSOVER_RECOVERY || kind == RFU_PEER_CROSSOVER_REQUEST_ERROR ||
+           kind == RFU_PEER_CROSSOVER_WRONG_SERIAL;
 }
 
 enum { RFU_PEER_RECOVERY_ZERO_REPORTS = 32 };
@@ -154,12 +156,13 @@ static inline void rfu_peer_reply_application(struct RfuPeer *peer)
     ++peer->application_step;
 }
 
-static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
+static inline void rfu_peer_reply_child_data(struct RfuPeer *peer, enum RfuPeerKind kind)
 {
     /* These are fixture values. Boktai accepts 0x002B and decodes the two
      * strings and little-endian session ID from the 26-byte SDK record. */
-    static const uint8_t identity[26] = {
-        0x2b, 0, 'R', 'F', 'U', ' ', 'M', 'O', 'D', 'E', 'L', 0, 0, 0x34, 0x12,
+    const uint8_t identity[26] = {
+        kind == RFU_PEER_CROSSOVER_WRONG_SERIAL ? 0x2a : 0x2b,
+        0, 'R', 'F', 'U', ' ', 'M', 'O', 'D', 'E', 'L', 0, 0, 0x34, 0x12,
         'M', 'O', 'D', 'E', 'L', 0, 0, 0, 0, 0, 0
     };
     static const uint8_t control[7] = {1, 8, 0, sizeof(identity), 0, 0, 0};
@@ -370,7 +373,7 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
             break;
         case 0x26:
             if (!peer->child_disconnected)
-                rfu_peer_reply_child_data(peer);
+                rfu_peer_reply_child_data(peer, kind);
             break;
         case 0x30:
             peer->child_disconnected = 1;

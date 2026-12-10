@@ -891,6 +891,36 @@ static int rfu_request_error_tests(void)
     return 0;
 }
 
+static int rfu_wrong_serial_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_WRONG_SERIAL;
+    const uint32_t ready = 0x80000000;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966019a);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x2b01);
+
+    /* Read the first NI data subframe, after the identity control subframe. */
+    for (unsigned step = 0; step < 2; ++step) {
+        CHECK(rfu_peer_exchange(&peer, kind, 0x99660026) == ready);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996604a6);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == (step ? 0xa00 : 0x900));
+        uint32_t payload = rfu_peer_exchange(&peer, kind, ready);
+        if (step)
+            CHECK((payload >> 16) == 0x002a);
+        rfu_peer_exchange(&peer, kind, ready);
+        rfu_peer_exchange(&peer, kind, ready);
+    }
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 1) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600b0);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966009a);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -912,6 +942,7 @@ int hw_test_run(void)
     result = rfu_signal_loss_tests(); if (result) return result;
     result = rfu_recovery_tests(); if (result) return result;
     result = rfu_request_error_tests(); if (result) return result;
+    result = rfu_wrong_serial_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;
