@@ -29,6 +29,7 @@ is the review, so every guarded group cites its BUGS.md entry.
 
     build/venv/bin/python tools/portcov/dead_code.py      # print the groups and their proofs
 """
+import csv
 from pathlib import Path
 import re
 import struct
@@ -144,6 +145,12 @@ GROUPS = {
         'allocates the collider and sets this callback only for `-f` bit 0, which no 2B8C passes. '
         'docs/BUGS.md D18.',
         {'FallingObject_Create': 1}, 'falling_object_flags'),
+    'falling object manager clear': (
+        ('FallingObjectManager_ClearGlobal',),
+        (),
+        'No call, branch or code address load names it. FallingObjectManager_Destroy clears the '
+        'global itself. The resource rule verifies its only address window lies in LZ77 map input '
+        'and checks the decoded resources separately. docs/BUGS.md D19.'),
     'animated hazard state 0': (
         ('AnimatedHazard_Noop',),
         # Entry 0 of the six-word state table at 08604B6C; AnimatedHazard_Update loads its base.
@@ -220,11 +227,6 @@ CANDIDATES = {
         '(`command 2E1C`) sets, for `-r` and `-t`; no 2E1C in the script image passes either. '
         'docs/BUGS.md D17.',
         {'LightFixture_UpdateAll': 2}, 'light_fixture_motion'),
-    'falling object manager clear': (
-        ('FallingObjectManager_ClearGlobal',),
-        (),
-        'No call, branch or code address load names it; FallingObjectManager_Destroy clears the '
-        'global itself. docs/BUGS.md D19.'),
     # ledger10 (notes/ledger10_2026-12-09.md), proposed by play11: no code reference; its address
     # 0800A800 occurs once, unaligned, at 08C62BEB in a run of halfword pairs the resource rule keeps.
     'homing effect global clear': (
@@ -1676,9 +1678,9 @@ def unreachable(functions, rom, dead, graph=None, resources=None, rows_as_roots=
 # Checked here on every build: the entries decode, nothing else names the type or archive key,
 # the reader calls are as described, and no aligned word anywhere in the ROM points into an
 # excluded body (the bytes are reached only through the sample header or the archive lookup).
-# The map archive (C091) is not excluded: some of its readers hand the entry to Bg_SetupLayers
-# without decompressing (see the note). The decompressed output of every LZ77 archive entry (all
-# types) is scanned as data instead: a word there equal to a function start is a root.
+# Two map streams have a separate reader check in map_payloads.py. Some other entries of the
+# map archive (C091) reach Bg_SetupLayers without decompression.
+# The decompressed output of every LZ77 archive entry (all types) is scanned as data.
 
 TERRAIN_TYPE, TERRAIN_KEY = 0xAE6C, 0xAF05
 POINTER_MAPS = (Path('symbols/pointers.txt'), Path('gen/pointers.txt'))
@@ -2257,6 +2259,12 @@ def resource_rules(rom, path=Path('gen/code.s')):
         else:
             excluded.append((address, address + used, f'terrain entry {name:04X} (LZ77)'))
     failures += _terrain_reader_failures(rom, path)
+    import map_payloads
+    with Path('symbols/functions.csv').open(newline='') as stream:
+        names = {r['name']: int(r['addr'], 16) for r in csv.DictReader(stream)}
+    map_spans, map_failures = map_payloads.exclusions(rom, entries, _code_functions(path), names)
+    excluded += map_spans
+    failures += map_failures
     # The only BIOS decompression the code uses is LZ77 to WRAM (svc 0x11): no Huffman (0x13), RLE
     # (0x14, 0x15) or VRAM LZ77 (0x12) data can hide pointers that the LZ77 scan below misses.
     other = sorted(set(re.findall(r'\bsvc #(0x1[2-8])\b', path.read_text() if path.exists() else '')))

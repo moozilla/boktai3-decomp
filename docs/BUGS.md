@@ -85,7 +85,7 @@ a real console.
 | D16 | `PuzzleBlock_PlayObjectSplashEffect` | 08004A34 | dead table entry (type 1 never reaches mode 3) | no | none |
 | D17 | `LightFixture_UpdateRouteMotion` | 08008F00 | unused light fixture motions (`-r`, `-t`; 2 functions; candidate, not counted) | no | none |
 | D18 | `FallingObject_ReceiveHit` | 0800CBAC | unused falling object collider (`-f` bit 0) | no | none |
-| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (no reference; candidate, not counted) | no | none |
+| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (verified) | no | none |
 | D20 | `AnimatedHazard_Noop` | 08012134 | dead table entry (hazard state 0 never dispatched) | no | none |
 | D21 | `EffectManager_ClearGlobal` | 0800A800 | dead code (no reference; candidate, not counted) | no | none |
 | D22 | `SlidingDoors_SetActive` and 3 more | 0801E630 | unused sliding door messages 2-5 (3 counted; `Lock` a candidate) | no | none |
@@ -784,8 +784,10 @@ caller is `FallingObject_CreateFromScript` (`command 2B8C`); the script image pa
 ### D19. `FallingObjectManager_ClearGlobal` (0800CBA0): nothing calls it
 
 No call, branch or code address load names it; `FallingObjectManager_Destroy` clears the global
-itself. **Candidate** ("falling object manager clear", not counted): its address 0800CBA0 occurs as
-an unaligned byte window in data at 08692CA5 that the resource rule keeps.
+itself. Its address occurs at 08692CA5 in compressed map 5524. The only aligned word into that
+stream is in compressed map 3334. Both maps enter through the cached map loader, which passes
+the compressed bytes to the BIOS decoder. The resource rule verifies those inputs and still
+scans the decompressed bytes. **Verified** by group "falling object manager clear".
 
 ### D20. `AnimatedHazard_Noop` (08012134): hazard state 0 is never dispatched
 
