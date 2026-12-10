@@ -166,7 +166,7 @@ a real console.
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
-| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | unknown (one shipped one-axis mover found: a puzzle block pushing a Slime) | none known |
+| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
 
 ## Undefined return values
 
@@ -2525,12 +2525,30 @@ nothing happens.
   cannot both be what was meant.
 * **Effect of the inverted copy (inferred).** A standing monster gets the bit every frame:
   `Obj_StepPosition` with zero motion, the terrain block with an unchanged cell (no pit or hazard
-  can fire), and the category-3 `RepeatedEffect_RequestNearby` path (status bit 0x10000). A monster moved without motion (any
+  can fire), and the `RepeatedEffect_RequestNearby` path (status bit 0x10000, set by category 3 or
+  by the monster's own animation keyframes). A monster moved without motion (any
   teleport or push) skips the pit and hazard checks for that cell change.
-* **Reachable. Unknown.** The one-axis case needs a block pushed into a Slime that is not walking
-  that frame, next to a pit or hazard cell at the same ground height (the push is refused when the
-  target cell's height differs). For the inverted copy, a monster of those kinds displaced onto a
-  pit without `body.motion`; no such mover was found. Neither copy measured.
+* **Not a misnamed "blocked" test.** The same bit is set unconditionally by the motion branch just
+  above and is the only gate for `Obj_StepPosition` and the terrain block in both copies, which are
+  otherwise instruction for instruction the same; it cannot mean "moving" on one branch and
+  "standing" on the other.
+* **Measured (bugs13).** Replay of `pilot-white-forest-ghoul` (checkpoint 0029, 5,817 polls) with
+  harness probes at the tests of both copies. Inverted copy (three monsters on that path): 1,316
+  frames took the no-motion branch; on all 1,313 where the position was unchanged the bit was set
+  and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
+  position still 0,0) and got neither the step nor the terrain checks. 93 calls of
+  `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
+  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  footstep request through, which the other copy only does for a moving monster. That room has no
+  repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
+  check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,
+  4063, 4097, 4128 via 1167) were not checked for these monsters. `!=`/`!=` copy: 959 no-motion
+  frames, 5 displacements, all on both axes (four first updates and one knockback at frame 5593),
+  so the one-axis case was not exercised.
+* **Reachable.** Inverted copy: *yes* for the bit (every standing frame, every spawn frame of the
+  Ghoul-path monsters, measured above); a visible effect is unknown. One-axis case: unknown; it needs
+  a block pushed into a Slime that is not walking that frame, next to a pit or hazard cell at the
+  same ground height (the push is refused when the target cell's height differs).
 * **Port and potential.** None known. The port keeps the ROM's tests.
 
 ## Checked, not bugs
