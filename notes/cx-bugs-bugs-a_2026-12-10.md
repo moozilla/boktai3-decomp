@@ -8,14 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Armor's palette unit (08181634). Resume at 08182454.
+reached Armor's aligned charge with recovery (081885BC). Resume at 08188B7C.
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20.
 - I (uninitialized data): I2, I3, I4, I5.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43.
-- L (logic bugs): L10, L11, L12, L13, L14, L15.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -99,13 +99,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   The full probe window logged 34 scans. Twelve had a repeated candidate with
   a later qualifying waypoint on decoded path 1.
 - The same L12 stall occurs in `Vorn_SelectRouteAwayFromTarget` (080B1FA8).
-  The power-on replay logged six scans. Two, at harness frames 225297 and
-  225530, hit 080B20B4 with equal waypoint words 08800380 and then repeated
-  the read at 02030760 through the end of the loop. Both reached 080B20E2.
-  HP 6E11 path 3 is the only decoded 13-point path with those observed
-  points at indices 2 and 3. Procedure 3190 loads that terrain. The
-  recorded operands show the scan failure and leave the omitted dot
-  products unmeasured.
+  The complete power-on replay logged seven scans. At harness frames 225297
+  and 225530, 080B20B4 compared equal waypoint words 08800380 and then
+  repeated the read at 02030760 through index 12. Both entered the random
+  path at 080B20E2. HP 6E11 path 3 is the only decoded 13-point path with
+  the observed points at indices 2 and 3. Procedure 3190 loads it. A
+  second run at 080B2096, 080B20A2 and 080B20A6 measured the dot product
+  operands. At frame 225297, point 2 minus actor was (−446, 738), with
+  direction (8, −6) and dot −7996. Point 3 then gives −3388. At frame
+  225530 the corresponding point-3 result is −5809. The third stall at
+  frame 225776 begins at index 6 and has no later qualifying point.
 - The Vorn retry byte at context +0x696 is zeroed on animation entry.
   `Vorn_SelectHitRecovery` does not change it. A repository search found
   no other field or literal-offset writes aside from the dead decrement.
@@ -173,6 +176,21 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - The L15 timer's writers are 0817E3B0, 0817E3E2 and 0817FC38. The
   ordinary Dark Fang trace counted an entry to the hit state. The timer
   and the number of frames of visible jitter were outside its projection.
+- L16 was measured on the power-on `pilot-continuous` prefix. The probe at
+  081811F0 on harness frame 61937 entered from 081843D1. The store at
+  0818126C wrote 30 to actor 0200E3A4 plus 0x3C6. The marker's vertical
+  halfword at actor +0x406 was zero on the marker's first bounce update
+  at 08180A9E. The probe logged 32 updates for that marker. Its first
+  three sampled Y velocities were 0, −1 and −2. The separate loose
+  particle's last update was 60483. The Bronze Armor ends its defeat in
+  scene 2803, and neither actor effect changes collision.
+- The Armor heavy attack indexes three eight-entry arrays by animation
+  frame. CB05 resource 761E has two and eight keys in the two attack
+  sequences of each of the four sprite variants, so the indices in
+  these two animations are in bounds.
+- `ArmorEffect_Stop` (08180898) has no direct call found in the ROM
+  disassembly and no embedded pointer under either address spelling.
+  Its omitted return value has no known consumer.
 
 ## Open leads
 
@@ -244,10 +262,6 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   advance the point index through 8 without checking the route. Verify
   the loaded terrain for both boss placements and whether the path
   action runs in either one with an out-of-range index.
-- `ActorMarker_InitMovingSprite` (081811F0) clears the facing marker's
-  velocity, then writes 30 to the loose particle's vertical component.
-  The ROM identifies the stores at actor +0x406 and +0x3C6. Verify which
-  Armor kinds enter the relevant defeat stages in a shipped encounter.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -577,3 +591,30 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08180898 `src/monsters/armor/scene_combat_actor.c`
 - 08181134 `src/monsters/armor/actor_marker.c`
 - 08181634 `src/monsters/armor/actor_palette.c`
+- 08182454 `src/monsters/armor/armor_motion.c`
+- 08182F60 `src/monsters/armor/actor_controller_transitions.c`
+- 08183CAC `src/monsters/armor/ActorController_UpdateLayeredMid.c`
+- 08183D9C `src/monsters/armor/ActorController_UpdateLayeredEnd.c`
+- 08183E4C `src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c`
+- 0818400C `src/monsters/armor/ActorController_UpdateLayeredMidNoSound.c`
+- 081840F0 `src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c`
+- 081841D4 `src/monsters/armor/ActorController_UpdateBounceParticle.c`
+- 081842B0 `src/monsters/armor/Armor_UpdateDefeatSequence.c`
+- 08184430 `src/monsters/armor/ActorController_UpdateBreakApartTransition.c`
+- 081846F4 `src/monsters/armor/ActorController_UpdateChargeAttackTransition.c`
+- 08184930 `src/monsters/armor/ActorController_FinishDelayedTransition.c`
+- 081849DC `src/monsters/armor/actor_controller_motion.c`
+- 08184C1C `src/monsters/armor/ActorController_CompleteMotionTransition.c`
+- 08184D18 `src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c`
+- 08184F04 `src/monsters/armor/ActorController_UpdateAnimation.c`
+- 08184FE8 `src/monsters/armor/actor_controller_requests.c`
+- 081854DC `src/monsters/armor/armor_actions.c`
+- 08185DE0 `src/monsters/armor/armor_tracking.c`
+- 081864C4 `src/monsters/armor/armor_behavior.c`
+- 08186CC8 `src/monsters/armor/Armor_SelectAlignedAttack.c`
+- 08186EB4 `src/monsters/armor/Armor_SelectTimedAttack.c`
+- 08187230 `src/monsters/armor/Armor_UpdateAxisAttackDecision.c`
+- 081875EC `src/monsters/armor/Armor_UpdateAlignedAttackDecision.c`
+- 081879A8 `src/monsters/armor/Armor_UpdateMeleeDecision.c`
+- 08187F44 `src/monsters/armor/Armor_UpdateCloseCombatDecision.c`
+- 081885BC `src/monsters/armor/Armor_UpdateAlignedChargeWithRecovery.c`

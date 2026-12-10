@@ -133,6 +133,7 @@ a real console.
 | L13 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L14 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 | L15 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
+| L16 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 
 ## Undefined return values
 
@@ -1546,9 +1547,12 @@ nothing happens.
   225,297 and 225,530, iterations 2–12 all compared waypoint `(896, 2176)`
   at pointer 02030760, then entered the random fallback at 080B20E2.
   Shipped terrain 6E11, loaded by procedure 3190, has this point at index 2
-  on its 13-point path 3. The trace verifies the stalled scan and fallback.
-  Whether a later Vorn waypoint would have passed the direction test on
-  those frames is unmeasured.
+  on its 13-point path 3. On frame 225,297 the traced actor position was
+  `(1342, 1438)` and the direction was `(8, −6)`. The omitted next point
+  `(896, 1408)` has dot product −3388 and would have passed. It also passes
+  on frame 225,530 with dot product −5809. A third stall on frame 225,776
+  skipped the end of the same route, where no later point qualified for
+  that frame's direction test.
 * **Port and potential.** Preserve the random fallback and its RNG draw when
   the scan stalls. The wrong waypoint can change the Spider's movement.
   No exploit is known.
@@ -1614,6 +1618,27 @@ nothing happens.
 * **Port and potential.** Preserve both decrements and the original RNG
   draw in the hit state. The shortened timer affects visuals. No exploit
   is known.
+
+### L16. `ActorMarker_InitMovingSprite` (081811F0): the defeat marker drops without its upward kick
+
+* **Code.** In `src/monsters/armor/actor_marker.c`, the initializer
+  clears all three velocity components of the facing marker. It sets
+  one of the marker's horizontal components from the Armor's heading.
+  The vertical value 30 lands on `looseParticles[1]`, a different
+  particle. The facing marker starts with zero vertical velocity.
+* **GBA (verified).** In the power-on `pilot-continuous` replay on
+  harness frame 61,937, `Armor_UpdateDefeatSequence` called the
+  initializer for actor 0200E3A4. The store at 0818126C wrote 30 to
+  0200E76A (actor +0x3C6). `SceneParticle_UpdateBounce` then read zero
+  vertical velocity for the facing marker at 0200E774 and applied
+  gravity. The next update read −1. The trace had no further updates
+  of the loose particle after the misplaced store.
+* **Reachable.** The observed call occurs during the Bronze Armor's
+  defeat in scene 2803. The other call, from
+  `ActorController_UpdateBreakApartTransition`, uses the same initializer.
+  Kinds 3, 5, 7, 9, 13 and 15 skip this marker setup.
+* **Port and potential.** Preserve the zero initial vertical velocity
+  and the separate write to the loose particle. The effect is cosmetic.
 
 ## Checked, not bugs
 
