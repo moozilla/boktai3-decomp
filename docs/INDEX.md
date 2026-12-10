@@ -115,7 +115,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 12 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
-| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 8 |
+| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 10 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 14 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -458,6 +458,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger13_2026-12-09.md](../notes/ledger13_2026-12-09.md) | Ledger 13, 2026-12-09: play15's three recipes, the NidhoggrDuel dead-code proposal, the rebuild | #port #coverage #review #deadcode #pilot | 12 |
 | [notes/ledger14_2026-12-09.md](../notes/ledger14_2026-12-09.md) | Ledger 14, 2026-12-09: the replay cache fix, play16/play17's four recipes, four dead-code groups | #port #coverage #review #deadcode #pilot #tooling | 12 |
 | [notes/ledger15_2026-12-09.md](../notes/ledger15_2026-12-09.md) | Ledger 15, 2026-12-09: play18's six recipes, the clock and sensor rulings, a cached rebuild | #port #coverage #review #pilot #tooling | 8 |
+| [notes/ledger16_2026-12-09.md](../notes/ledger16_2026-12-09.md) | Ledger 16, 2026-12-09: the visible-volley tactic, play19's three recipes, the puddle upper half | #port #coverage #review #pilot #tooling #deadcode | 13 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -540,7 +541,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
 | [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 44 |
-| [notes/pilot-continuous_2026-12-09.md](../notes/pilot-continuous_2026-12-09.md) | Continuous pilot playthrough, story 74 onward (lane `claude/wk-pilot-l`) | #tooling #port #coverage #pilot #play #ancient-tree | 10 |
+| [notes/pilot-continuous_2026-12-09.md](../notes/pilot-continuous_2026-12-09.md) | Continuous pilot playthrough, story 74 onward (lane `claude/wk-pilot-l`) | #tooling #port #coverage #pilot #play #ancient-tree | 11 |
 | [notes/pilot-coverage_2026-12-02.md](../notes/pilot-coverage_2026-12-02.md) | Lane 6 pilot coverage and first attempts | #tooling #port #coverage #play #ghoul #white-forest | 2 |
 | [notes/pilot-haiku.md](../notes/pilot-haiku.md) | pilot-haiku notes |  | 1 |
 | [notes/pilot-sabata_2026-12-02.md](../notes/pilot-sabata_2026-12-02.md) | Sabata's sunlit lunge | #tooling #port #coverage #sabata | 1 |
