@@ -20,8 +20,8 @@ export const limits = Object.freeze({
   hitFraction: 0.75,
   attackAreaFraction: 0.08,
   healingItems: 0,
-  lifeGainEvents: Object.freeze({ drain: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
-  lifeGainLife: Object.freeze({ drain: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
+  lifeGainEvents: Object.freeze({ drain: 0, contact: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
+  lifeGainLife: Object.freeze({ drain: 0, contact: 0, ability: 0, pickup: 0, regeneration: 0, unknown: 0 }),
   flaggedWalkCause: true,
 });
 
@@ -36,8 +36,13 @@ export const limits = Object.freeze({
 //     revive item 0x26 at zero life (PlayerContact_ApplyTerrainDamage creates
 //     the HealthRestoreEffect); a script's item effect (`E` keyword); the
 //     menu meter transitions of item kinds 10-14 (BUGS D8: never run).
-//   drain: a Dark Fang bite (Player_UpdateGrabMotion adds the damage dealt);
-//     life drain on contact (accessory reaction flag 0x20).
+//   drain: a Dark Fang bite (Player_UpdateGrabMotion adds the damage dealt).
+//     A segment may allow drain gains only for the bites it makes: assess
+//     fails when there are more drain gains than connected Dark Fang strikes
+//     (ledger 22, DECISIONS row 23).
+//   contact: life drain on contact (Player_RestoreHealthFromContact, accessory
+//     reaction flag 0x20). Its own class so that a bite allowance never admits
+//     it; no segment allows it.
 //   ability: Player_UpdateStatARestoreAction (spends 2 energy for 40 life).
 //   pickup: Player_RestoreLifeWithModifier, the hit callback of a type-1 homing
 //     particle (homing_effect.c: strike crystal and area-effect life particles)
@@ -53,7 +58,7 @@ export const lifeGainCauses = Object.freeze({
   HealthRestoreEffect_UpdateRestoration: 'item', ScriptActor_ApplyItemFromScript: 'item',
   MenuTransition_AnimateMetersToTarget: 'item', MenuTransition_UpdateWidgetFlicker: 'item',
   PlayerStatusPanel_RestoreStats: 'item',
-  Player_UpdateGrabMotion: 'drain', Player_RestoreHealthFromContact: 'drain',
+  Player_UpdateGrabMotion: 'drain', Player_RestoreHealthFromContact: 'contact',
   Player_UpdateStatARestoreAction: 'ability',
   Player_RestoreLifeWithModifier: 'pickup',
   Player_IncreaseLifeTowardLimit: 'regeneration',
@@ -65,7 +70,7 @@ export const lifeGainCauses = Object.freeze({
 
 // The class of a gain whose frame ran `routines` (healing classes first, so a
 // frame that ran an item effect and a scene setup counts as the item).
-const classOrder = ['item', 'drain', 'ability', 'pickup', 'regeneration', 'script', 'scene', 'link'];
+const classOrder = ['item', 'contact', 'drain', 'ability', 'pickup', 'regeneration', 'script', 'scene', 'link'];
 export function gainClass(routines) {
   const classes = new Set(routines.map(name => lifeGainCauses[name]).filter(Boolean));
   return classOrder.find(c => classes.has(c)) ?? 'unknown';
@@ -95,6 +100,15 @@ export function assess(metrics, policy = limits) {
   if (metrics.healingItems > policy.healingItems) failures.push(`${metrics.healingItems} healing items used`);
   if (policy.lifeGains) throw new Error('policy.lifeGains is ambiguous: use lifeGainEvents (events) and lifeGainLife (life points)');
   const gains = metrics.lifeGainsByClass ?? {};
+  if (policy.lifeGainEvents?.contact || policy.lifeGainLife?.contact)
+    throw new Error('contact drain is never allowed: a drain allowance is for Dark Fang bites only (DECISIONS row 23)');
+  // Every drain gain must pair with a Dark Fang strike that latched on: a bite
+  // allowance is the bites' own effect, not healing in general.
+  if (gains.drain?.events && metrics.attacks) {
+    const bites = metrics.attacks.filter(s => s.kind === 'dark fang' && s.hit).length;
+    if (gains.drain.events > bites)
+      failures.push(`${gains.drain.events} drain gains but ${bites} connected Dark Fang bites`);
+  }
   for (const [kind, allowed] of Object.entries({ ...limits.lifeGainEvents, ...policy.lifeGainEvents }))
     if ((gains[kind]?.events ?? 0) > allowed)
       failures.push(`${gains[kind].events} life gains from ${kind} (+${gains[kind].life}), ${allowed} allowed`);
@@ -287,5 +301,23 @@ export function summarize(metrics) {
   return { start, frames, rooms, fights, combatFrames, attackAreaFrames, healingItems, died,
     lifeGains, lifeGainsByClass, itemUses: metrics.itemUses ?? [],
     scriptedDamage: metrics.scriptedDamage ?? 0, storyLossDamage: metrics.storyLossDamage ?? 0, flaggedDamage: metrics.flaggedDamage ?? [],
-    strikes: strikes.length, connected: strikes.filter(s => s.hit).length, attacks: strikes };
+    strikes: strikes.length, connected: strikes.filter(s => s.hit).length, attacks: strikes,
+    scriptedStrikes: metrics.scriptedStrikes ?? [] };
+}
+
+// A strike that begins while a script holds the controls (gEngineFlags 0x200,
+// SCRIPT_ENGINE_CONTROL_LOCK: cutscene 107's Player.motion38_to begins Django's
+// Sol attack sequence) is the script's, not the player's, and is kept apart
+// from the hit fraction (play27). Only when no attack button (B, R, L) was read
+// in the SCRIPTED_STRIKE_WINDOW frames before it: a strike the player could
+// have started is always scored (ledger 22, DECISIONS row 23). Damage is not
+// affected here (sampleFrame's `scripted` is a separate, older rule).
+export const SCRIPT_CONTROL_LOCK = 0x200;
+export const ATTACK_KEYS = 0x0302; // B, R, L
+export const SCRIPTED_STRIKE_WINDOW = 30;
+export function scriptedStrike(engineFlags, frame, readFrames, readKeys) {
+  if (!(engineFlags & SCRIPT_CONTROL_LOCK)) return false;
+  for (let i = readFrames.length - 1; i >= 0 && readFrames[i] >= frame - SCRIPTED_STRIKE_WINDOW; i--)
+    if (readKeys[i] & ATTACK_KEYS) return false;
+  return true;
 }
