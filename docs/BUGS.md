@@ -160,6 +160,7 @@ a real console.
 | L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
+| L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | unknown (inferred; five floor-switch replays had no actor in the room) | a floor switch ignores ground monsters that follow a flier in the actor list |
 
 ## Undefined return values
 
@@ -2362,6 +2363,35 @@ nothing happens.
 * **Port and potential.** Low: a bomb thrown or knocked along that diagonal stops sliding a
   bounce or two early, so where it rests (and explodes) depends on its heading. The port keeps
   the ROM's.
+
+### L39. `SceneActorQuery_FindNextInBox` (0806F06C): a skipped actor stalls the scan
+
+* **Code.** `src/scene/room_queries/SceneActorQuery_FindNextInBox.c`, the "next actor inside a
+  box" query of the floor switches (`FloorTrap_ApplyContactEffects` loops it with a cursor;
+  `FloorTrap_TickIdle` calls it once from cursor 0 to decide whether an actor presses the
+  switch). Each pass asks `SceneActorRegistry_FindAvailableAfterId(*cursor)` for the actor after
+  the cursor, skips it when its status has bit 0x400, and only then stores its id in `*cursor`.
+  A skipped actor therefore leaves the cursor where it was: the next pass returns the same actor,
+  and after 20 passes the query returns NULL. Every other rejection in the function (down,
+  outside the box) comes after the cursor store, and the sibling
+  `SceneActorQuery_FindInRectangle` stores the cursor before any test.
+* **GBA (ROM instruction check).** +0x1E..+0x2E: `ldr r0, [actor + 0x2D0]`, `ands` with 0x400,
+  `bne +0xC0` (the loop counter); the cursor store `str r0, [r8]` is at +0x36, after it.
+* **Who has the bit.** The monster initializers that set status bits including 0x400 in the mask: Ghost, Lun
+  (0x02100400), Bat, Bee, Crow, Axe (0x02100408), Ivy and Octopus (0x408): monsters that fly or do
+  not walk, which a floor switch is meant to ignore.
+* **Effect.** When such a monster is the next available actor in the registry list, every actor
+  after it is invisible to the switch: a ground monster standing on a floor switch is not caught
+  by `FloorTrap_ApplyContactEffects` and does not press it in `FloorTrap_TickIdle`, if a flier
+  precedes it in the list.
+* **Reachable. Unknown.** Probes on the query (entry, +0x18, +0x2E, +0xBC, +0xC6) over
+  `lifeless-town-floor-switches`, `pilot-lifeless-town-coffin-trap-fall`,
+  `pilot-lifeless-town-coffin-trap-fall-together` and `reachability-coffin-trap-bounce` (8,000+
+  calls): the registry never returned an actor during a floor-switch scan, so no recipe has a
+  monster in a floor-switch room. Floor switch pools are created by procedures 3163, 3612, 5876
+  and 5899; which monsters share those rooms was not established.
+* **Port and potential.** Low; a switch puzzle that relies on a monster pressing the plate could
+  fail while a flier is present. The port keeps the ROM's.
 
 ## Checked, not bugs
 
