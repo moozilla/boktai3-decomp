@@ -314,9 +314,7 @@ void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p)
     if (p->done) {
         void (*next)(void);
         Trigger_ConsumePending(p->receiver, 1);
-        p->state = 0;
-        p->timer = 0;
-        p->enterCommand = 1;
+        SceneActorState_EnterCommand(p, 0);
         next = Actor_OnHiddenIdleUpdate;
         p->prevState = 1;
         p->stateCallback.raw = next;
