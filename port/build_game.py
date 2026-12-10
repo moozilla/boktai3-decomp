@@ -69,7 +69,14 @@ PREEMPTIBLE = {'Solar_OnTimerInterrupt', 'Solar_InitTimer', 'Solar_ShutdownTimer
 # is not game memory), the picture processor (reads game memory, writes only its own).
 RECORD_SKIP = {'tools/recorder/rec_rt.c', 'port/hw/psg.c', 'port/game/hooks.c', 'port/ppu/ppu.c', 'port/game/code_table'}
 EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run', 'port_game_set_solar',
-           'port_game_attach_bike_lobby_peer',
+           'port_game_attach_bike_lobby_peer', 'port_game_attach_bike_race_peer',
+           'port_game_attach_distribution_peer', 'port_game_attach_rfu_adapter',
+           'port_game_attach_rfu_crossover', 'port_game_attach_rfu_crossover_fruit',
+           'port_game_attach_rfu_crossover_signal_loss',
+           'port_game_attach_rfu_crossover_recovery',
+           'port_game_attach_rfu_crossover_request_error',
+           'port_game_attach_rfu_crossover_wrong_serial',
+           'port_game_attach_rfu_crossover_oversize_status',
            'port_game_set_rtc_fault',
            'port_game_reset_pending', 'port_game_resume',
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',

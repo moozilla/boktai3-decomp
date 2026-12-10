@@ -1,0 +1,72 @@
+address	function	first_port_poll	initial_verdict	expanded_verdict	kind	first_observed_effect
+08109374	LinkSession_RequestHandshakeContinue	8194	shown	shown	timing	projection@8344, outcome-poll@8344
+08109390	LinkSession_RequestHandshakeFinish	8343	shown	shown	scene	projection@8344, outcome-poll@8344
+08109F1C	LinkMenu_WaitForReadyPeers	1740	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A304	LinkMenu_ExchangeSessionRecords	1878	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A3E0	SessionMenu_WaitForSelection	1948	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A448	LinkMenu_UpdateSelection	2069	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A5C0	LinkMenu_ExchangeChoices	2293	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A698	LinkMenu_ShowChoiceMessage	2300	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A790	SessionMenu_RunEventScript	2424	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A7E8	LinkMenu_ShowReadyMessage	2575	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A8D8	LinkMenu_ExchangePayload	2639	shown	shown	scene	projection@2942, outcome-poll@2942
+0810A9D0	LinkSelection_WaitForEmptySlots	2681	shown	shown	scene	projection@2942, outcome-poll@2942
+0810AACC	SceneSelection_WaitForSlotTransition	2943	shown	shown	scene	projection@7343, outcome-poll@7343
+0810ABAC	LinkSession_OnStageIconComplete	3197	shown	shown	scene	projection@7343, outcome-poll@7343
+0810ABC0	SessionMenu_CreateStageIconDisplay	2956	shown	shown	scene	projection@7343, outcome-poll@7343
+0810AC10	LinkSelection_RecordSlotState	3200	shown	shown	state	outcome:parentKeys@3200
+0810AC7C	LinkSelection_AdvanceBitExchange	3197	not-shown	shown	state	outcome:sendBit@3200
+0810AD50	LinkSelection_ExchangeParticipantInput	3197	shown	shown	scene	projection@7343, outcome-poll@7343
+0810AFB0	LinkSelection_WaitForInputCompletion	7187	shown	shown	scene	projection@7343, outcome-poll@7343
+0810B120	LinkSelection_WaitForReadyParticipants	7250	shown	shown	scene	projection@7343, outcome-poll@7343
+0810B238	LinkSelection_WaitForParticipantChoices	7343	shown	shown	scene	projection@7343, outcome-poll@7343
+0810B4C0	SessionMenu_ShowTimedMessage	7718	shown	shown	timing	projection@8194, outcome-poll@8194
+0810B534	SceneMenu_WaitForAcknowledgements	7838	shown	shown	timing	projection@8194, outcome-poll@8194
+0810B614	LinkSession_WaitForReadyFlag	8133	shown	shown	timing	projection@8344, outcome-poll@8344
+0810B63C	SceneMenu_WaitForConfirmation	8196	shown	shown	timing	projection@8344, outcome-poll@8344
+0810B6DC	LinkSession_WaitForCompletionFlag	8200	shown	shown	scene	projection@8344, outcome-poll@8344
+0810B704	LinkSession_EnterCompletedState	8344	shown	shown	scene	projection@8344, outcome-poll@8344
+0810BBD4	LinkSelection_UpdateParticipantScores	7342	shown	shown	state	outcome:parentPoints@7342
+0810BD8C	SlotState_ResetInactiveMode	2299	not-shown	not-shown		
+0810BDB4	LinkPanel_SetTimeFromScript	7153	shown	shown	state	outcome:childFinish@7180
+0810BE0C	SlotText_CopySelectedString	2300	not-shown	shown	state	outcome:choiceTextWord@2300
+0810C184	LinkPanel_SelectActiveAnimation	1864	not-shown	not-shown		
+0810C1E8	LinkPanelSlots_ShowSlotReadyFrame	1772	not-shown	not-shown		
+0810CB88	LinkPanelSlots_Close	2068	not-shown	not-shown		
+0810D188	LinkRecordPanel_RemoveWidgets	2940	not-shown	not-shown		
+0810D36C	LinkRecordPanel_Destroy	2940	not-shown	not-shown		
+0810E1DC	SelectionPanel_Close	2289	shown	shown	scene	projection@2942, outcome-poll@2942
+0810E218	SelectionPanel_CommitSelection	2289	shown	shown	scene	projection@2942, outcome-poll@2942
+0810E378	SelectionPanel_OnCloseRequested	2289	shown	shown	scene	projection@2942, outcome-poll@2942
+0810F238	LinkLobbyPanel_RemoveSprites	7719	stall	stall		stop: timeout after 60 s
+0810F63C	LinkLobbyPanel_OnTaskDestroy	7719	not-shown	not-shown		
+0810FD90	LinkScorePanel_HideSprites	8069	not-shown	not-shown		
+0810FDC0	LinkScorePanel_RemoveSprites	8345	not-shown	not-shown		
+0810FEDC	LinkScorePanel_SetNumber	7849	not-shown	not-shown		
+0810FF8C	LinkMenu_DrawRandomizedFourDigitNumber	7849	not-shown	not-shown		
+08110024	LinkScorePanel_UpdateRollingNumber	7849	not-shown	not-shown		
+0811024C	SaveMenu_UpdateSaveDelay	8134	shown	shown	timing	projection@8194, outcome-poll@8194
+081102EC	SaveMenu_WaitForSaveTransition	8195	shown	shown	timing	projection@8344, outcome-poll@8344
+08110334	SaveMenu_UpdateSlotCommit	8201	shown	shown	timing	projection@8344, outcome-poll@8344
+08110378	SaveMenu_UpdateExitDelay	8202	shown	shown	scene	projection@8344, outcome-poll@8344
+0811086C	SaveMenu_Destroy	8345	not-shown	not-shown		
+081143B8	ProjectileEffect_DestroyManager	7344	not-shown	not-shown		
+08114C50	SlotRegistry_RemoveSprite	7344	not-shown	not-shown		
+08115190	ProjectileMote_DestroyManager	7344	not-shown	not-shown		
+08116D14	MotionActor_RunPendingScript	7197	not-shown	not-shown		
+081175F8	CoffinBike_UpdateLaunchSlowdown	2953	shown	shown	scene	projection@7343, outcome-poll@7343
+0811E660	Modifier_ScaleDefaultStat	3540	shown	shown	state	outcome:childX@3540
+08138184	LinkSession_ClearParticipantCounters	1877	shown	shown	scene	projection@2904
+081381A4	LinkSession_ToggleConnectionRole	3205	not-shown	shown	state	outcome:selectionPage@3205
+081381CC	LinkSession_UpdatePlayerValueAverage	3205	not-shown	not-shown		
+08138248	LinkSession_HasParticipantCount	1740	shown	shown	timing	projection@2033
+08138288	LinkSession_CheckSessionReady	1878	not-shown	not-shown		
+081382BC	ByteSequence_AdvanceEncodedValue	1878	shown	shown	scene	projection@2942, outcome-poll@2942
+08138300	LinkSession_ReceiveSelectionByte	1878	shown	shown	scene	projection@2942, outcome-poll@2942
+081386F0	ScriptNotifier_CallWithValue	2942	shown	shown	scene	projection@2942, outcome-poll@2942
+08222CA0	Serial_StartTransfer	1737	shown	shown	timing	projection@1831, outcome-poll@1831
+08222D60	Serial_ServiceInterrupt	1738	shown	shown	timing	projection@1831, outcome-poll@1831
+08223400	SerialLink_StartTransferIfIdle	1737	shown	shown	timing	projection@1831, outcome-poll@1831
+0822BB60	Save_SnapshotContinuation	8194	not-shown	not-shown		
+0822BE78	Save_CopySelectedStateToAlternateSlot	8194	shown	shown	timing	projection@8194, outcome-poll@8194
+0822BEC0	Save_ToggleSelectedSlot	8201	shown	shown	timing	projection@8344, outcome-poll@8344

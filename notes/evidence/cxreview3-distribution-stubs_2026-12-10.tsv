@@ -1,0 +1,13 @@
+function	claimed	mine	kind	changed	cmp
+MessagePanel_HideTextWindow	not-shown	not-shown			AGREE
+MessagePanel_RunOutcomeScript	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+MessagePanel_GetErrorMessageIndex	not-shown	not-shown			AGREE
+MessagePanel_ShowNotice	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+MessagePanel_ShowFollowup	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+MessagePanel_SelectNextState	shown	shown	timing	projection@2270,outcome-poll@2270	AGREE
+MessagePanel_WaitForDismiss	shown	shown	scene	projection@2270,outcome-poll@2270	AGREE
+MessagePanel_OnDestroy	not-shown	not-shown			AGREE
+Serial_ServiceInterrupt	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+Save_SnapshotContinuation	not-shown	not-shown			AGREE
+Save_CopySelectedStateToAlternateSlot	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+Save_ToggleSelectedSlot	shown	shown	timing	projection@2270,outcome-poll@2270	AGREE
