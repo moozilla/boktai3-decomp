@@ -153,8 +153,8 @@ a real console.
 | L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
 | L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
-| L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (inferred: Ratatosk's homing shots, the sun-orb link shots) | none: aim jitter |
-| L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no shipped script found sending three in one frame) | none known |
+| L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading`, `OrbitEffect_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (verified: Ratatosk's homing shot, recipe `ratatosk-defeat`) | none: aim jitter |
+| L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 
 ## Undefined return values
@@ -988,7 +988,13 @@ at most -4, and otherwise adds the delta itself: a step written for `delta = tar
 motion direction and `Math_Atan2` share one convention (`MotionPool_AdjustHeading` takes
 `desired - current` and steps toward it). So the controller turns away from its target and
 dithers 4 units either side of the opposite heading (with the default arc 0x80; a narrower `-E`
-arc loses the target). A port that wires the row up should negate the delta.
+arc loses the target). A port that wires the row up should negate the delta. (bugs6: the
+inconsistency is certain, which half is wrong is not quite. The controller's shot,
+`Actor_OnTrackingAction`, launches at `body.direction + 0x80`, which aims at the target only
+with the facing settled opposite it; if this family's body direction were the reverse of
+`Math_Atan2`'s convention, the step and the shot would be right and the arc test in
+`Actor_FindTargetInFacingArc` would be the half that is wrong, picking targets behind the actor.
+Nothing ships that runs it.)
 
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
 
@@ -2087,37 +2093,53 @@ nothing happens.
   `AnimatedHazard_AnimateHold` and `AnimatedHazard_Update`: the Count drops 4 hazards (video
   frames 8081-8138, hold 60); each gets exactly 46 `EmitWarning` calls before `SetState(3)`,
   against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
-  60 (the singly counted state, the control). The proximity mine's halving is inferred only
-  (no replay reaches Sabata's or a proximity volume's mine).
+  60 (the singly counted state, the control). Proximity mine (bugs6): replays of
+  `pilot-sabata-ice-lanes`, `pilot-sabata-orb-volleys` and `pilot-sabata-defeat` (checkpoint
+  0033) lay 6 mines each (`Sabata_FollowHazardPath`, delay 800, hold 60); a probe after the
+  increment in `WaitForPlayer` (+0x38, 08012170) reads timer values 1, 3, 5, ... against the duration 800,
+  so the mine's counter also steps by two. No mine reached its timeout: Sabata sets all of them off
+  with `AnimatedHazardManager_RetractAll` (08012A88) when she picks her next action (at most 101
+  updates, timer 203, in these replays), so whether the halved 400-frame timeout ever decides a
+  mine in play is unknown. The proximity volume's mine (delay 8) was not reached.
 * **Intended?** The code's own constants say 90: the bursts at 0, 24 and 48 inside a 60-tick
   window are spaced for a counter that steps by one (with the double step they land on updates
   0, 12 and 24 and the window ends at update 30), and the hold state beside it counts once.
 * **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
   port keeps both increments. No exploit known.
 
-### L32. `Projectile_AdjustHeading` (081FD4C0) and `MotionPool_AdjustHeading` (08045984): a homing turn that never settles
+### L32. `Projectile_AdjustHeading` (081FD4C0), `MotionPool_AdjustHeading` (08045984) and `OrbitEffect_AdjustHeading` (081FD664): a homing turn that never settles
 
-* **Code.** `src/effects/projectiles/projectile/scene_projectile_config.c` and
-  `src/scene/actor/actor_pool/pooled_motion.c`: with `delta = desired - current` (s8) and
-  `step = turnSpeed`, the turn is `delta > step` -> `current + step`, `delta < step` ->
-  `current - step`, else (only `delta == step`) snap to `desired`. The second test was plainly
-  meant as `delta < -step`: as written every error below `+step`, including 0 and small positive
-  ones, turns the heading by `-step`.
+* **Code.** `src/effects/projectiles/projectile/scene_projectile_config.c`,
+  `src/scene/actor/actor_pool/pooled_motion.c` and
+  `src/effects/orbits/orbit_effect/OrbitEffect_AdjustHeading.c` (its far branch): with
+  `delta = desired - current` (s8) and `step = turnSpeed`, the turn is `delta > step` ->
+  `current + step`, `delta < step` -> `current - step`, else (only `delta == step`) snap to
+  `desired`. The second test was plainly meant as `delta < -step`: as written every error below
+  `+step`, including 0 and small positive ones, turns the heading by `-step`.
 * **GBA (ROM instruction check).** `Projectile_AdjustHeading` +0x44..+0x5E (the same at
   `MotionPool_AdjustHeading` +0x48..+0x62): `ldrb r3, [r4, #7]` and `ldrsb r1, [r4, #7]` load the
   turn speed, `cmp r0, r1; ble` then `cmp r0, r1; bge` against the same `r1`; no negation.
-  On target the heading alternates between `desired` and `desired - step` (delta 0 -> `-step`,
-  then delta `step` -> snap), so a shot zigzags by `step` units (1/256 turn each) and aims on
-  average `step / 2` units to the `-step` side of its target; a small positive error is first corrected
-  the wrong way.
-* **Reachable.** Yes (inferred, not measured). `Projectile_SetHomingParameters` is called by
-  `Ratatosk_FireTrackingShot` (step 1), `Ratatosk_UpdateHomingShot` (step 4) and the sun-orb link
-  shots in `src/effects/link_effect.c` (step 4); `Projectile_AdjustHeading` runs from the
-  projectile update (`src/effects/projectiles/scene_projectile.c`). Probes on the three branches
-  over `bank0064-ratatosk-live` and `bank0064-ratatosk-strike` caught no homing shot, so no
-  measurement. The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
-* **Port and potential.** A 1.4-5.6 degree wobble; the shipped tuning includes it, so a port
-  keeps the comparison. No exploit known.
+  `OrbitEffect_AdjustHeading` +0x74..+0x82: `ldrb r0, [r5, #0xc]`, `cmp r1, r0; ble`, `cmp r1, r0;
+  bge`. Near its target the heading alternates instead of settling: delta 0 or any error inside
+  `(-step, step)` turns by `-step`, the next update turns back by `+step` (or snaps when the error is
+  exactly `step`). The projectile's step is not constant: `SceneProjectile_UpdatePulse`
+  (081FC6BC), the homing shots' update, divides it by 4 at age 1 (minimum 1), multiplies it by 4 at
+  age 30 and halves it at ages 90 and 120, and calls the turn on even ages only.
+* **Reachable.** Yes (verified, bugs6). Replay of `tools/portcov/recipes/ratatosk-defeat.json`
+  (checkpoint 0065) with a harness probe on the compare (+0x4A, 081FD50A: r0 error, r1 step, r2
+  heading, r6 desired): 17 homing shots, all from `Ratatosk_UpdateHomingShot` (081F467C, step 4),
+  1270 turns, 15 with the error inside `(-step, step)`. Two stretches show the oscillation: at
+  video frames 4781-4793 (step 2) the heading goes 61, 63, 61, 63 with the target at 64 (it
+  never reaches it), at 4803-4815 and 6046-6074 (step 1) it alternates between the target and one
+  unit below. `pilot-ratatosk-full-battle` (one shot, 90 turns) enters the window once (error 0 at
+  frame 2922, turned by -1). Most turns have a large error because the shot flies past the
+  player, so the jitter is short-lived: at most `step` units (2.8 degrees at step 2) to the
+  `-step` side. `Ratatosk_FireTrackingShot` (step 1) and the sun-orb link shots in
+  `src/effects/link_effect.c` (step 4) were not seen in the two replays. `OrbitEffect_AdjustHeading`
+  runs in the same Ratatosk replay (Ratatosk's orbit volley, 15 far-branch turns, none inside the
+  window). The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
+* **Port and potential.** A wobble of one or two turn steps; the shipped tuning includes it, so a
+  port keeps the comparison. No exploit known.
 
 ### L33. `Packet_QueueFromScript` (0802E3BC): the page-full test reads the wrong word
 
@@ -2132,10 +2154,15 @@ nothing happens.
   0's first slot has ever held one, the word is at least 0x20000 and the third packet of a frame is refused (`return -1`, nothing sent). The
   page holds 2 packets a frame, not 8. (`SceneActorManager_Update` flips `buffer` and clears its
   count each frame.)
-* **Reachable.** Unknown (inferred, not measured). Shipped scripts send at most two DDD0 in a row
-  in one block (procedures 2266, 2485's two scheduled blocks); the runs of single-command
-  procedures (1978-1984, 2481-2484, 2267-2268) are separate procedures, and no caller was found
-  that runs three in one frame. A dropped packet would lose an NPC command.
+* **Reachable.** Unknown; no case found. Statically (bugs6: every procedure's call tree followed,
+  branches taking the larger side, scheduled `-e` bodies counted apart), no procedure sends more
+  than two DDD0 in one run: procedure 2266 (Kuro, `-a 40` then `-a 3`, also reached from 2235 and
+  2236), 6591 (the Vanargand head: procedure 1679 then `-a 63` when the appearance point is 48)
+  and procedure 1151's scheduled pairs (`-t 60`, `-t 186`: different frames). Three in a frame
+  would need two script threads (or scheduled bodies) to send in the same frame. Measured (bugs6,
+  harness probe on the test, 0802E3DA): 22 replays of NPC, Otenko, Kuro, Nidhoggr and Vanargand
+  recipes queue 2 packets in all (`san-miguel-kuro-conversation`, `san-miguel-kuro-pile-parts`,
+  one each, count 0). A dropped packet would lose an NPC command.
 * **Port and potential.** A port should keep the cap of two to stay faithful; none known.
 
 ### L34. `Actor_SetMirroredEightWayAnimation` (0802DC18): the keyframe branch scales the actor's facing, not the frame
