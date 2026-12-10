@@ -1311,6 +1311,50 @@ export const sceneObservers = {
     { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
   ],
+  // The scene's warp circle (gWarpCircle 0x02000118, struct WarpCircle): its update callback
+  // (+0x384), lift (+0x368: LowerLift and Disappear lower it by 2), segment height (+0x1C0:
+  // ExtendSegments raises it to 7, RetractToIdle lowers it to 0), state frame circleFrame (+0x382),
+  // sprite flags/render mode/y (+0x50, +0x57, +0x6E) and shadow flags (+0xA0), and the
+  // enabled/life bytes and y of falling particles 0 and 7 (+0x1C8 + 52n: +0x28, +0x29, +0x1A;
+  // EmitFallingParticles starts one every four frames); the elevator floor (gGameVariables
+  // +0x17B) and Django's x/z (pilot dark-castle-trinity-lift).
+  'warp-circle-v1': [
+    scene,
+    story,
+    { name: 'floor', chain: [GAME_VARIABLES, 0x17b], bytes: 1, read: 'readUInt8' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'lift', chain: [0x02000118, 0x368], bytes: 1, read: 'readUInt8' },
+    { name: 'height', chain: [0x02000118, 0x1c0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'circleFrame', chain: [0x02000118, 0x382], bytes: 2, read: 'readUInt16LE' },
+    { name: 'spriteFlags', chain: [0x02000118, 0x50], bytes: 4, read: 'readUInt32LE' },
+    { name: 'renderMode', chain: [0x02000118, 0x57], bytes: 1, read: 'readUInt8' },
+    { name: 'spriteY', chain: [0x02000118, 0x6e], bytes: 2, read: 'readInt16LE' },
+    { name: 'shadowFlags', chain: [0x02000118, 0xa0], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 7].flatMap(n => [
+      { name: `particle${n}Enabled`, chain: [0x02000118, 0x1c8 + 52 * n + 0x28], bytes: 1, read: 'readUInt8' },
+      { name: `particle${n}Life`, chain: [0x02000118, 0x1c8 + 52 * n + 0x29], bytes: 1, read: 'readUInt8' },
+      { name: `particle${n}Y`, chain: [0x02000118, 0x1c8 + 52 * n + 0x1a], bytes: 2, read: 'readInt16LE' },
+    ]),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The live warp circles (list 9, destroy WarpCircle_Destroy 080531BC: WarpCircle_Disappear
+  // kills its circle when it has shrunk away) and gWarpCircle (0x02000118: the last circle
+  // built, cleared by WarpCircle_Destroy): its update callback (+0x384), lift (+0x368), state
+  // frame (+0x382) and sprite flags (+0x50); Django's x/y/z (pilot
+  // dark-castle-circle-return).
+  'warp-circle-return-v1': [
+    scene,
+    story,
+    { name: 'circles', taskCount: [9, 0x080531bc], bytes: 1, read: 'readUInt8' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'lift', chain: [0x02000118, 0x368], bytes: 1, read: 'readUInt8' },
+    { name: 'circleFrame', chain: [0x02000118, 0x382], bytes: 2, read: 'readUInt16LE' },
+    { name: 'spriteFlags', chain: [0x02000118, 0x50], bytes: 4, read: 'readUInt32LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
