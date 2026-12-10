@@ -202,3 +202,4 @@ crossover-rfu-decline	082445E8	STWI_send_DisconnectREQ	2461	shown	timing	project
 crossover-rfu-decline	08246594	rfu_STC_removeLinkData	2461	shown	timing	projection@2601
 crossover-rfu-decline	08246644	rfu_REQ_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
 crossover-rfu-decline	082466D4	rfu_CB_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
+crossover-rfu-win	080397D4	WirelessGame_AddWeightedScore	2797	shown	state	outcome:points@3121
