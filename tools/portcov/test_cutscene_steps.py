@@ -51,6 +51,35 @@ class CutsceneStepsTests(unittest.TestCase):
         audit.block((store,), {}, 963)
         self.assertTrue(any(f'index [{hit},' in error for error in audit.problems))
 
+    def test_else_if_keeps_the_bounds_from_earlier_false_conditions(self):
+        arg = steps.Operand('arg', 1)
+        hit = steps.STEP - steps.RUN
+        dest = variable(steps.RUN, 0, 2, arg)
+        write = assignment(steps.ROM + 1, dest, number(9))
+        empty = steps.Operand('block')
+        body = steps.Operand('block', parts=(write,))
+        first_test = expr(16, arg, number(hit))
+        second_test = expr(16, arg, number(0))
+        conditional = steps.Instruction(steps.ROM, 6, steps.IF, (first_test, empty),
+                                        (('i', (second_test, body)),))
+        audit = steps.Audit()
+        audit.block((conditional,), {}, 1)
+        self.assertFalse(audit.problems)
+        audit.block((conditional,), steps.call_frame((steps.constant(hit),)), 2)
+        self.assertFalse(any(key[0] == 2 for key in audit.indexed))
+
+    def test_switch_skips_duplicate_cases_and_exhausted_default(self):
+        arg = steps.Operand('arg', 1)
+        dest = variable(steps.LOCAL, 0x2B0, 1)
+        bodies = [steps.Operand('block', parts=(assignment(steps.ROM + i, dest, number(i)),))
+                  for i in range(1, 5)]
+        switch = steps.Instruction(steps.ROM, 6, steps.SWITCH, (arg,),
+                                   (('c', (number(0), bodies[0])), ('c', (number(0), bodies[1])),
+                                    ('c', (number(1), bodies[2])), ('d', (bodies[3],))))
+        audit = steps.Audit()
+        audit.block((switch,), steps.call_frame((steps.Values.of([0, 1]),)), 1)
+        self.assertEqual({write.result.lo for writes in audit.writes.values() for write in writes}, {1, 3})
+
     def test_type_8_stride_and_write_width(self):
         var = (steps.LOCAL, 0, 8, 0)
         self.assertFalse(steps.overlapping_indices(var, steps.constant(1), steps.LOCAL + 7, 1))

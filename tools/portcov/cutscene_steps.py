@@ -12,6 +12,7 @@ from collections import defaultdict, deque
 import csv
 from dataclasses import dataclass, field
 import json
+import operator
 from pathlib import Path
 import re
 import struct
@@ -208,6 +209,16 @@ class Values:
             return Values.of(values) if values else None
         return Values.of([lo]) if lo == hi else Values(lo, hi)
 
+    def without(self, number):
+        if self.exact is not None:
+            values = self.exact - {number}
+            return Values.of(values) if values else None
+        if number == self.lo:
+            return self.within(number + 1, self.hi)
+        if number == self.hi:
+            return self.within(self.lo, number - 1)
+        return self
+
 
 @dataclass(frozen=True)
 class HalfwordWrite:
@@ -264,9 +275,31 @@ def join(values):
     return Values(min(value.lo for value in values), max(value.hi for value in values))
 
 
+COMPARE = {11: operator.eq, 12: operator.ne, 13: operator.lt, 14: operator.le,
+           15: operator.gt, 16: operator.ge}
+NEGATE = {11: 12, 12: 11, 13: 16, 14: 15, 15: 14, 16: 13}
+
+
+def truth_values(value):
+    return Values.of(int(truth) for truth, part in (
+        (False, value.within(0, 0)), (True, value.without(0))) if part is not None)
+
+
 def op_values(op, left, right):
-    if op in (2, 11, 12, 13, 14, 15, 16, 20, 21):
-        return Values.of([0, 1])
+    if op == 2:
+        return Values.of(1 - n for n in truth_values(right).exact)
+    if op in (20, 21):
+        combine = operator.or_ if op == 20 else operator.and_
+        return Values.of(combine(a, b) for a in truth_values(left).exact for b in truth_values(right).exact)
+    if op in COMPARE:
+        compare = COMPARE[op]
+        if left.exact is not None and right.exact is not None and len(left.exact) * len(right.exact) <= 256:
+            return Values.of(int(compare(a, b)) for a in left.exact for b in right.exact)
+        if op in (11, 12):
+            if left.hi < right.lo or right.hi < left.lo:
+                return constant(int(op == 12))
+            return Values.of([0, 1])
+        return Values.of(int(compare(a, b)) for a in (left.lo, left.hi) for b in (right.lo, right.hi))
     if op == 23:
         return right
     if op == 18 and right.exact is not None and right.lo >= 0:
@@ -461,21 +494,68 @@ class Audit:
             return op_values(arg.value, lhs, rhs)
         return UNKNOWN
 
-    def guard(self, arg, env, proc, site):
+    def guard(self, arg, env, proc, site, truth):
+        """Constrain a stable operand after a simple scalar comparison."""
         if arg.kind != 'expr':
-            return
+            return True
         left, right = arg.parts
-        if arg.value == 21:
-            self.guard(left, env, proc, site)
-            self.guard(right, env, proc, site)
-            return
-        if arg.value not in (11, 13, 14, 15, 16) or right.kind not in ('int', 'proc'):
-            return
+        if arg.value == (21 if truth else 20) and all(
+                part.kind == 'expr' and part.value in COMPARE
+                and all(item.kind in ('local', 'arg', 'int', 'proc', 'var') and not item.parts
+                        for item in part.parts) for part in arg.parts):
+            return self.guard(left, env, proc, site, truth) and self.guard(right, env, proc, site, truth)
+        if (arg.value not in COMPARE or left.kind not in ('arg', 'local', 'var')
+                or left.parts or right.kind not in ('int', 'proc')):
+            return True
+        op = arg.value if truth else NEGATE[arg.value]
         n = right.value
-        lo, hi = {11: (n, n), 13: (S32[0], n - 1), 14: (S32[0], n),
-                  15: (n + 1, S32[1]), 16: (n, S32[1])}[arg.value]
-        if (value := self.value(left, env, proc, site, False).within(lo, hi)) is not None:
-            env[left] = value
+        current = self.value(left, env, proc, site, False)
+        if op == 12:
+            value = current.without(n)
+        else:
+            lo, hi = {11: (n, n), 13: (S32[0], n - 1), 14: (S32[0], n),
+                      15: (n + 1, S32[1]), 16: (n, S32[1])}[op]
+            value = current.within(lo, hi)
+        if value is None:
+            return False
+        env[left] = value
+        return True
+
+    def conditional_arms(self, ins, env, proc):
+        """Yield the VM's first matching branch, for each feasible outcome."""
+        pending = env.copy()
+        selector = ins.args[0]
+        branches = ins.options
+        if ins.code == IF:
+            branches = (('i', ins.args), *branches)
+        else:
+            selected = self.value(selector, pending, proc, ins.address)
+            literal_cases = all(args[0].kind in ('int', 'proc') for key, args in branches if key == 'c')
+        for key, args in branches:
+            if key in ('d', 'e'):
+                yield args[-1].parts, pending
+                return
+            if key == 'i':
+                condition = args[0]
+                result = self.value(condition, pending, proc, ins.address)
+            elif key == 'c':
+                case = self.value(args[0], pending, proc, ins.address)
+                result = op_values(11, selected, case)
+                # The VM compares against the saved selector, even when a case
+                # operand changes live memory. Refine the live operand only
+                # when the case list cannot modify it.
+                condition = Operand('expr', 11, (selector, args[0])) if literal_cases else None
+            else:
+                continue
+            possible = truth_values(result).exact
+            branch = pending.copy()
+            if 1 in possible and (condition is None or self.guard(condition, branch, proc, ins.address, True)):
+                yield args[-1].parts, branch
+            if 0 not in possible or (condition is not None and not self.guard(condition, pending, proc, ins.address, False)):
+                return
+            if key == 'c' and case.exact is not None and len(case.exact) == 1:
+                selected = selected.without(case.lo)
+        yield (), pending
 
     def store(self, operand, value, env, proc, site, writer, extra=None, backup=False, reference=False, source=None):
         if operand.kind == 'local' and not reference and not backup:
@@ -546,23 +626,9 @@ class Audit:
             return evaluate(args[0]) if args else constant(default)
 
         if ins.code in (IF, SWITCH):
-            selector = ins.args[0]
-            evaluate(selector)
-            branches = list(ins.options)
-            if ins.code == IF:
-                branches.insert(0, ('i', ins.args))
             joined = []
-            if not any(key in ('d', 'e') for key, _ in branches):
-                joined.append(env.copy())
-            for key, args in branches:
-                branch = env.copy()
-                if key == 'i':
-                    if args[0] != selector:
-                        self.value(args[0], branch, proc, ins.address)
-                    self.guard(args[0], branch, proc, ins.address)
-                if key == 'c':
-                    self.guard(Operand('expr', 11, (selector, args[0])), branch, proc, ins.address)
-                self.block(args[-1].parts, branch, proc)
+            for body, branch in self.conditional_arms(ins, env, proc):
+                self.block(body, branch, proc)
                 joined.append(branch)
             env.clear()
             if joined:
