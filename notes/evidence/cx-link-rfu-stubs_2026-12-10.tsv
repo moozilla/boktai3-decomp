@@ -252,3 +252,5 @@ crossover-rfu-form	08128AB8	FragmentBurst_InitPool	4893	not-shown	-	-
 crossover-rfu-form	08128AF0	FragmentBurst_EnsurePool	4893	shown	state	projection@5071
 crossover-rfu-form	08158F70	Player_NotifyActionInterruption	6186	not-shown	-	-
 crossover-rfu-form	08158FC0	Player_EnterStateEleven	6186	shown	state	outcome:playerSequence@6186 (full run), projection@6326
+crossover-rfu-local-defeat	080396D8	WirelessGame_NotifyPlayerDefeated	5053	shown	state	outcome:playerDefeated@5053 (full run), projection@5086, outcome-poll@5086
+crossover-rfu-local-defeat	081281CC	FragmentBurst_OnContact	4902	not-shown	-	-
