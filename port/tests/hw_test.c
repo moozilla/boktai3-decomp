@@ -713,6 +713,17 @@ static int rfu_crossover_tests(void)
     CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a7);
     CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660028);
     CHECK(rfu_peer_exchange(&peer, kind, 0x996600a8) == ready);
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 2) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996601ee);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 1);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 1) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600b0);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966009a);
+
     rfu_peer_reset(&peer);
     CHECK(peer.identity_step == 0 && !peer.notification);
     return 0;

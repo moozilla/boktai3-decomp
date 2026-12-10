@@ -193,6 +193,10 @@ export const sceneObservers = {
   ],
   'rfu-adapter-v1': rfuAdapterFields,
   'rfu-crossover-v1': rfuCrossoverFields,
+  'rfu-crossover-decline-v1': [
+    ...rfuCrossoverFields,
+    { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
+  ],
   'rfu-crossover-round-v1': [
     ...rfuCrossoverFields,
     { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },

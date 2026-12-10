@@ -183,6 +183,23 @@ test('the modeled Crossover child finishes a round and Boktai saves the result',
   assert.ok(result.rom.entries.includes(0x08038F08)); // WirelessTradeMenu_UpdateSaveResult
 });
 
+test('declining the modeled Crossover child resumes the empty search', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-decline.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-decline-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-decline-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.ok(result.rom.entries.includes(0x08036AFC)); // Wireless_RequestDisconnectPeer
+  assert.ok(result.rom.entries.includes(0x082466D4)); // rfu_CB_disconnect
+  assert.ok(result.rom.entries.includes(0x08034F44)); // Wireless_UpdateSearchRestartDelay
+});
+
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
   execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',

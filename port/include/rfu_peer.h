@@ -28,6 +28,7 @@ struct RfuPeer {
     uint8_t response_words, response_index;
     uint8_t command, notification, identity_step;
     uint8_t application_step, application_sequence, application_type;
+    uint8_t decline_reply, child_disconnected;
 };
 
 static inline void rfu_peer_reset(struct RfuPeer *peer)
@@ -51,6 +52,8 @@ static inline uint8_t rfu_peer_request_length(enum RfuPeerKind kind, uint8_t com
         return kind == RFU_PEER_CROSSOVER ? 0xfe : 0xff; /* variable length */
     case 0x26: case 0x27: /* receive data, change clock owner */
         return kind == RFU_PEER_CROSSOVER ? 0 : 0xff;
+    case 0x30: /* disconnect the selected child slots */
+        return kind == RFU_PEER_CROSSOVER ? 1 : 0xff;
     case 0x10: /* reset */
     case 0x11: /* link status */
     case 0x13: /* system status */
@@ -82,24 +85,32 @@ static inline void rfu_peer_reply_subframe(struct RfuPeer *peer, uint16_t header
 
 static inline void rfu_peer_reply_application(struct RfuPeer *peer)
 {
-    /* The SDK transports the 12-byte application packet as ordinary NI
-     * data (control data type 0). */
+    /* The SDK transports the 12-byte application packet and the 4-byte
+     * lobby cancellation as ordinary NI data (control data type 0). */
     uint32_t payload = peer->application_payload;
-    const uint8_t packet[12] = {
+    const uint8_t application[12] = {
         peer->application_sequence, peer->application_type, 0, 0,
         (uint8_t)payload, (uint8_t)(payload >> 8), (uint8_t)(payload >> 16), (uint8_t)(payload >> 24)
     };
-    static const uint8_t control[7] = {0, 8, 0, sizeof(packet), 0, 0, 0};
+    static const uint8_t decline[4] = {1};
+    const uint8_t *packet = peer->decline_reply ? decline : application;
+    unsigned size = peer->decline_reply ? sizeof(decline) : sizeof(application);
+    unsigned first = peer->decline_reply ? sizeof(decline) : 8;
+    const uint8_t control[7] = {0, first, 0, size, 0, 0, 0};
 
     switch (peer->application_step) {
     case RFU_NI_REPLY_CONTROL:
         rfu_peer_reply_subframe(peer, 1u << 10 | 1u << 7, control, sizeof(control));
         break;
     case RFU_NI_REPLY_DATA_FIRST:
-        rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7, packet, 8);
+        rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7, packet, first);
+        if (first == size) {
+            peer->application_step = RFU_NI_REPLY_END;
+            return;
+        }
         break;
     case RFU_NI_REPLY_DATA_LAST:
-        rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7 | 1u << 5, packet + 8, 4);
+        rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7 | 1u << 5, packet + first, size - first);
         break;
     case RFU_NI_REPLY_END:
         rfu_peer_reply_subframe(peer, 3u << 10, 0, 0);
@@ -207,14 +218,25 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
     }
     if (peer->request_words) {
         if (peer->command == 0x24 || peer->command == 0x25) {
-            if (peer->request_index == 1)
+            if (peer->request_index == 1) {
                 peer->parent_frame = sent;
+                /* The first payload byte in the slot-zero roster sets
+                 * the pending flag. The child answers with four bytes. */
+                if ((sent & 0x7e07fu) == (1u << 18 | 2u << 14 | 64) &&
+                    (sent >> 24) == 1 && !peer->decline_reply) {
+                    peer->decline_reply = 1;
+                    peer->application_step = RFU_NI_REPLY_CONTROL;
+                }
+            }
             /* Payload byte zero (the sequence) is in the high byte of
              * the preceding word, immediately after the parent header. */
             else if (peer->request_index == 2 && peer->application_step == RFU_NI_REPLY_IDLE &&
+                     !peer->decline_reply &&
                      (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12))
                 rfu_peer_queue_application_reply(peer, sent & 0xff, sent >> 24);
         }
+        if (peer->command == 0x30 && (sent != 1 || peer->child_disconnected))
+            peer->command = 0xee;
         ++peer->request_index;
         --peer->request_words;
         return ready;
@@ -240,20 +262,26 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
         peer->response_index = peer->response_words = 0;
         switch (command) {
         case 0x11: /* signal strength of slot zero */
-            peer->response[peer->response_words++] = kind == RFU_PEER_CROSSOVER ? 0xff : 0;
+            peer->response[peer->response_words++] =
+                kind == RFU_PEER_CROSSOVER && !peer->child_disconnected ? 0xff : 0;
             break;
         case 0x13:
             peer->response[peer->response_words++] = 0x1234;
             break;
         case 0x1a: case 0x1b: /* a single child record with ID 0x2b01 in slot zero */
-            if (kind == RFU_PEER_CROSSOVER)
+            if (kind == RFU_PEER_CROSSOVER && !peer->child_disconnected)
                 peer->response[peer->response_words++] = 0x2b01;
             break;
         case 0x25: case 0x27:
             peer->notification = 1;
             break;
         case 0x26:
-            rfu_peer_reply_child_data(peer);
+            if (!peer->child_disconnected)
+                rfu_peer_reply_child_data(peer);
+            break;
+        case 0x30:
+            peer->child_disconnected = 1;
+            peer->application_step = RFU_NI_REPLY_IDLE;
             break;
         case 0xee:
             peer->response[peer->response_words++] = 1;

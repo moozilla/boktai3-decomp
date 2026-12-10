@@ -247,7 +247,8 @@ an empty search. The second supplies one synthetic child identity and SDK
 acknowledgements for Boktai's NI sends. It carries one scripted application
 round from handshake to result. See `crossover-rfu-adapter.json`,
 `crossover-rfu-peer.json`, and `crossover-rfu-round.json` for the observed
-checkpoints.
+checkpoints. `crossover-rfu-decline.json` declines the child, resumes
+search with zero connected slots, then powers the adapter down.
 
 ### What a bank battery is
 
