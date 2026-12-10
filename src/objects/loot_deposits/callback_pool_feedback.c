@@ -189,14 +189,13 @@ void LootDepositFeedback_SetState(struct CallbackPoolEntry *entry, s32 count)
         args.count = 4;
         args.values = values;
         for (i = 0; i < count; i++) {
-            const u16 *table = gRandomTable;
-            values[0] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(table),
+            union ParticleRandomTableSource source = {gRandomTable};
+            values[0] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
                                                    entry->sprite.position.x - 64);
-            values[1] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(table),
+            values[1] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
                                                    entry->sprite.position.y - 64);
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            table = ParticleRandom_SampleAddress(table, gRandomIndex);
-            values[2] = LootDepositFeedback_Jitter(*table, entry->sprite.position.z - 64);
+            values[2] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
+                                                   entry->sprite.position.z - 64);
             values[3] = entry->spawnIndex;
             Script_Call(entry->spawnScript, &args);
             entry->spawnIndex++;
