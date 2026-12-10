@@ -1,4 +1,5 @@
 #include "scene/actor/scene_actor_registry.h"
+#include "engine/word_flags.h"
 static u8 sSceneActorRegistryWakeBounds[] = {0x40, 0x6, 0x0, 0x0, 0x40, 0x6, 0x0, 0x0};
 u8 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *, const void *);
 static inline u8 SceneActorRegistry_IsPaused(void)
@@ -14,10 +15,9 @@ void SceneActorRegistry_AdvanceInactiveActors(struct SceneActorRegistryManager *
         if (node) {
             struct ChaseActor *actor = node->actor;
             if (actor) {
-                u32 one = 1;
                 do {
                     node = node->next;
-                    if (actor->base.health <= 0 && (actor->base.behaviorFlags & one) &&
+                    if (actor->base.health <= 0 && Flags_MaskedWord(1, &actor->base.behaviorFlags) &&
                         !SceneActorRegistry_TestNearestPlayerBounds(actor,
                                                                     sSceneActorRegistryWakeBounds))
                         SceneActorRegistry_RestoreActorDefaults(actor);

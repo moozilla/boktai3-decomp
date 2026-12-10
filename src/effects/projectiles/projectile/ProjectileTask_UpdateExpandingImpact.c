@@ -1,4 +1,5 @@
 #include "effects/projectiles/projectile_task.h"
+#include "engine/word_flags.h"
 
 u32 sub_08249498(u32, u32);
 void ProjectileTask_BeginImpactAnimation(void *);
@@ -13,14 +14,10 @@ s32 ProjectileTask_UpdateExpandingImpact(struct Task4E01Projectile *p)
     struct ContactSwarmSprite *sprite;
     if (--params->speed <= 3)
         params->speed = 4;
-    else {
-        u32 one = 1;
-        p->flags |= one;
-    }
-    if (!(params->flags & 0x10) || (p->frame & 3) == ((params->flags & 0xF00) >> 8)) {
-        u32 two = 2;
-        p->flags |= two;
-    }
+    else
+        WordFlags_Set(1, &p->flags);
+    if (!(params->flags & 0x10) || (p->frame & 3) == ((params->flags & 0xF00) >> 8))
+        WordFlags_Set(2, &p->flags);
     sprite = &p->sprite;
     ended = PlayerCue_StepSequenceEnded(sprite, &p->runtime.sequence);
     if (ended == 1 && !(params->flags & 0x10) && !p->runtime.restarted) {

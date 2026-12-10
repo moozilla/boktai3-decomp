@@ -1,4 +1,5 @@
 #include "effects/projectiles/projectile_pool.h"
+#include "engine/word_flags.h"
 // While within homing frames turns the slot angle by turnStep toward its target and marks it dirty; called by TimedSpriteEffect_UpdateDefault
 
 s32 Math_Atan2(s32, s32);
@@ -20,9 +21,6 @@ void ProjectilePool_SteerTowardTarget(struct ProjectileSlot *slot)
             config->angle -= config->turnStep;
         else
             config->angle = angle;
-        {
-            u32 one = 1;
-            slot->flags |= one;
-        }
+        WordFlags_Set(1, &slot->flags);
     }
 }
