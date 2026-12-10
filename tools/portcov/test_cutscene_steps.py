@@ -221,6 +221,18 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual({tuple(frame['target_ids']) for frame in replay['entries'] if 'target_ids' in frame}, {(3,)})
         self.assertTrue(any('raw_target_range' in frame for frame in replay['entries']))
 
+    def test_call_zero_does_not_replay_the_main_block(self):
+        argument = steps.Operand('arg', 1)
+        main_call = steps.Instruction(steps.ROM, 6, steps.CALL, args=(argument,))
+        zero_call = steps.Instruction(steps.ROM + 1, 7, 0, (number(2),))
+        procedures = {0: (main_call,), 1: (zero_call,), 2: ()}
+        audit = steps.Audit()
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        self.assertFalse(audit.modeled_call_targets)
+        self.assertIn((1, steps.ROM + 1, 0, 'inline'), audit.calls)
+
     def test_scene_entry_command_replays_u16_id_and_tracks_backup(self):
         scene = steps.Operand('arg', 1)
         entry = steps.Instruction(steps.ROM, 7, 1, (number(0x10023),))
@@ -344,7 +356,12 @@ class CutsceneStepsTests(unittest.TestCase):
 class ShippedCutsceneStepsTests(unittest.TestCase):
     def test_shipped_sites_and_open_aliases(self):
         rom = Path('baserom.gba').read_bytes()
-        result = steps.report(steps.scan(rom), rom)
+        audit = steps.scan(rom)
+        result = steps.report(audit, rom)
+        self.assertIn((1, 0x08DD6BA3, 14105, 'inline'), audit.calls)
+        self.assertEqual(result['unmapped_call_targets'], [{
+            'site': 'call 1104 (slot 1103) at 08DE2946', 'via': 'call command', 'target_ids': [0],
+        }])
         self.assertEqual(len(result['starts']), 230)
         self.assertEqual(len(result['cutscene_callback_tables']), 230)
         for row in result['cutscene_callback_tables']:

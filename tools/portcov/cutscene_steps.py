@@ -81,9 +81,13 @@ class Decoder:
 
     def image(self):
         image = gcx.Image(self.rom)
+        # The runtime reads table word zero as offset zero. Shipped scripts
+        # use call 1 to enter that block at the beginning of the body.
         procedures = {}
         for slot in range(len(image.procs)):
-            if (address := image.proc_address(slot)) is not None:
+            address = image.proc_address(slot)
+            if slot == 0 or address is not None:
+                address = image.body if address is None else address
                 start, length = gcx.length(self.rom, address)
                 procedures[slot + 1] = self.block(start, start + length)
         procedures[0] = self.block(*dead_code.main_block(gcx, image))
@@ -342,6 +346,7 @@ REFERENCE_WRITERS = {
     'SaveData_WritePlayTimeToScript', 'Terrain_GetFloorKindFromScript',
 }
 NATIVE_KEYS = {
+    CALL: 'Script_CallFromOperands',
     WRITE: 'ScriptUtility_WriteValuesToReference',
     BACKUP: 'Script_SaveVariables',
     RESTORE: 'SavedVariables_RunFromScript',
@@ -402,6 +407,9 @@ NATIVE_CALLERS = {
     'SavedVariables_RestoreVariableValues': {'SavedVariables_RunFromScript'},
     'Script_ClearLocalVariables': {'Script_ResetLocalVariables'},
     'Script_ResetLocalVariables': {'SceneLifecycle_UpdateTask', 'SceneLifecycle_RunEntryScript'},
+    'Script_GetProcedure': {'Script_Call'},
+    'Script_LoadScript': {'Script_InitRuntime'},
+    'Script_RestoreContext': set(),
     'FloorSwitch_RunStateScript': {'FloorSwitch_SetOccupant', 'FloorSwitch_Release'},
     'Trap_DispatchEvent': {'Trap_UpdateProbeContacts'},
     'LightFixture_RunScript': {'LightFixture_React', 'LightFixture_Activate'},
@@ -435,7 +443,7 @@ def native_bindings(rom, names):
     # These commands are dispatched outside the actor registry.
     for base, count in dead_code.COMMAND_TABLES:
         for key, callback in struct.iter_unpack('<II', rom[base - ROM:base - ROM + 8 * count]):
-            if key in (TRAP, LOAD_SCENE):
+            if key in (CALL, TRAP, LOAD_SCENE):
                 bindings[key] = names.get(callback & ~1, f'{callback:08X}')
     return bindings
 
@@ -498,6 +506,7 @@ class Audit:
     callback_slot_writes: dict = field(default_factory=dict)
     modeled_callback_writes: dict = field(default_factory=dict)
     modeled_call_targets: dict = field(default_factory=dict)
+    unmapped_call_targets: dict = field(default_factory=dict)
     scene_entries: dict = field(default_factory=dict)
     scene_entry_writes: dict = field(default_factory=dict)
     modeled_scene_entries: dict = field(default_factory=dict)
@@ -527,7 +536,7 @@ class Audit:
             return Values(*STORAGE[arg.value[2]])
         if arg.kind == 'block' and execute:
             self.block(arg.parts, env, proc)
-            if len(arg.parts) == 1 and arg.parts[0].kind == 7:
+            if len(arg.parts) == 1 and arg.parts[0].kind == 7 and arg.parts[0].code:
                 return self.procedure_returns.get(arg.parts[0].code, UNKNOWN)
         if arg.kind == 'expr':
             left, right = arg.parts
@@ -1063,7 +1072,9 @@ def inspect_writer_entries(audit, procedures):
     def relevant_frame(target, args):
         # A wrapper can receive a watched procedure as an argument and install
         # it through a registry packet even without a known outgoing edge yet.
-        return target in procedures and (target in relevant or any(
+        # Key zero holds Script_RunMainBlock. Script_Call(0) instead indexes
+        # the word before the procedure table.
+        return target != 0 and target in procedures and (target in relevant or any(
             arg.exact is not None and arg.exact & watched for arg in args))
 
     queue = deque(((caller, site, target, via), args, frozenset({caller}))
@@ -1178,7 +1189,7 @@ def preserves_step_through_ui(procedures, bindings):
         return True
 
     def procedure_preserves(proc, ancestors):
-        if proc in ancestors or proc not in procedures:
+        if not proc or proc in ancestors or proc not in procedures:
             return False
         if proc not in checked:
             checked[proc] = block_preserves(procedures[proc], ancestors | {proc})
@@ -1190,9 +1201,9 @@ def preserves_step_through_ui(procedures, bindings):
 def inspect_choice_step_routes(audit, procedures, bindings):
     """Replay the first two selections from a recorded menu frame through its direct continuation."""
     preserving = preserves_step_through_ui(procedures, bindings)
-    starts = {proc for proc, _ in audit.starts}
+    starts = {proc for proc, _ in audit.starts if proc}
     writers = {proc for proc, _, writer, region, offset, kind, _ in audit.writes
-               if writer == 'assignment' and (region + offset, kind) == (STEP, 1)}
+               if proc and writer == 'assignment' and (region + offset, kind) == (STEP, 1)}
     frames = defaultdict(set)
     for entries in audit.modeled_choice_callbacks.values():
         for _, _, _, target, arguments in entries:
@@ -1253,10 +1264,33 @@ def literal_scene_owners(procedures):
         while queue:
             proc = queue.pop()
             owners[proc].add(scene)
-            for child in references[proc] & procedures.keys() - seen - roots:
+            for child in references[proc] & procedures.keys() - seen - roots - {0}:
                 seen.add(child)
                 queue.append(child)
     return owners
+
+
+def inspect_unmapped_calls(audit, procedures, rom):
+    """Report finite targets that cannot use an ordinary procedure-table entry."""
+    image = gcx.Image(rom)
+    for proc, site, target, via in audit.calls:
+        if target is not None and (target == 0 or target not in procedures):
+            audit.unmapped_call_targets.setdefault((proc, site, via), set()).add(target)
+    for key, frames in audit.modeled_call_targets.items():
+        for _, _, _, value in frames:
+            for target in value.exact or ():
+                if target == 0 or target not in procedures:
+                    audit.unmapped_call_targets.setdefault(key, set()).add(target)
+    for (proc, site, via), targets in audit.unmapped_call_targets.items():
+        for target in targets:
+            if target == 0:
+                address = ROM + image.body + (image.timestamp & 0xFFFFFF)
+                problem = f'indexes the image header and resolves to {address:08X}'
+            elif target <= len(image.procs):
+                problem = 'uses an unmodeled alias of the offset-zero block'
+            else:
+                problem = 'is beyond the procedure table'
+            audit.problems.add(f'{location(proc, site)}: {via} target {target} {problem}')
 
 
 def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv')):
@@ -1275,6 +1309,7 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
     inspect_writer_entries(audit, procedures)
+    inspect_unmapped_calls(audit, procedures, rom)
     inspect_choice_step_routes(audit, procedures, bindings)
     return audit
 
@@ -1434,6 +1469,10 @@ def report(audit, rom):
             'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
             'writer_callback_literals': audit.callback_literals, 'unresolved_call_targets': computed,
             'modeled_call_targets': modeled_targets,
+            'unmapped_call_targets': [
+                {'site': location(proc, site), 'via': via, 'target_ids': sorted(targets)}
+                for (proc, site, via), targets in sorted(audit.unmapped_call_targets.items())
+            ],
             'registered_actor_parameter_sources': audit.actor_parameter_sources,
             'callback_slot_writes': callback_writes,
             'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
