@@ -1355,6 +1355,23 @@ export const sceneObservers = {
     { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
   ],
+  // The live warp circles (list 9, destroy WarpCircle_Destroy 080531BC) and the first of them
+  // (a new circle goes to the head of the list): its update callback (+0x384), segment height
+  // (+0x1c0), state frame (+0x382) and sprite y (+0x6e); gWarpCircle's update; Django's x/y/z
+  // (pilot dark-castle-paradise-circle: 5952's circle runs RequestRetraction's RetractToIdle).
+  'warp-circle-paradise-v1': [
+    scene,
+    story,
+    { name: 'circles', taskCount: [9, 0x080531bc], bytes: 1, read: 'readUInt8' },
+    { name: 'firstUpdate', task: [9, 0x080531bc], offset: 0x384, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstHeight', task: [9, 0x080531bc], offset: 0x1c0, bytes: 2, read: 'readUInt16LE' },
+    { name: 'firstFrame', task: [9, 0x080531bc], offset: 0x382, bytes: 2, read: 'readUInt16LE' },
+    { name: 'firstSpriteY', task: [9, 0x080531bc], offset: 0x6e, bytes: 2, read: 'readInt16LE' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
