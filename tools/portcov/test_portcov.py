@@ -850,6 +850,25 @@ class FrontierTests(unittest.TestCase):
         self.assertTrue({'warp circle lift', 'player cues 41 and 42', 'screen commands 2 and 4',
                          'player cue aim hold', 'nidhoggr duel unselected handlers'} <= holed)
 
+    def test_nidhoggr_behavior_check_fails_on_a_seven_or_an_unknown_value(self):
+        # ledger 22: group 'nidhoggr behavior 7' holds while every Nidhoggr_SetBehavior call passes a
+        # constant other than 7 and only SetBehavior stores the behavior byte.
+        import dead_code
+        head = ('\tthumb_func_start Nidhoggr_SetBehavior\nNidhoggr_SetBehavior: @ 0x08196000\n\tldr r2, _08196008 @ =0x00007249\n'
+                '\tadds r2, r0, r2\n\tstrb r1, [r2]\n\tbx lr\n')
+        call = '\tthumb_func_start Caller{n}\nCaller{n}: @ 0x0819610{n}\n\tpush {{lr}}\n\tmovs r1, #{v}\n\tbl Nidhoggr_SetBehavior\n\tpop {{pc}}\n'
+        rom = bytes(0x800000)                              # the registry walk reads fixed ROM offsets
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'code.s'
+            path.write_text(head + call.format(n=1, v=3) + call.format(n=2, v=18))
+            self.assertEqual(dead_code._nidhoggr_behavior_7(rom, path), [])
+            path.write_text(head + call.format(n=1, v=3) + call.format(n=2, v=7))
+            self.assertTrue(any('Caller2' in f for f in dead_code._nidhoggr_behavior_7(rom, path)))
+            # A value the tracker cannot bound fails too.
+            path.write_text(head + '\tthumb_func_start Caller3\nCaller3: @ 0x08196200\n\tpush {lr}\n\tldrb r1, [r0]\n'
+                            '\tbl Nidhoggr_SetBehavior\n\tpop {pc}\n')
+            self.assertTrue(any('Caller3' in f for f in dead_code._nidhoggr_behavior_7(rom, path)))
+
     def test_dead_code_group_fails_on_an_outside_reference(self):
         import dead_code
         functions = {address: rebuild.Function(name, 'Effects', 'Pool', True, True) for address, name in

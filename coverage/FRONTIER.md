@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,464 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,460 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,15 +12,15 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| never called | 1,180 |
-| needs real play | 791 |
-| near a save | 371 |
+| never called | 1,188 |
+| needs real play | 784 |
+| near a save | 366 |
 | needs a peer or hardware | 107 |
 | stageable | 15 |
 
 ## Port entries awaiting ROM agreement
 
-687 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+641 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
@@ -28,15 +28,15 @@ Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows w
 | Libraries | RFU SDK 1024 | 62 | `auto/crossover-rfu-decline` (62) |
 | Link and wireless | Wireless game items and display (tentative) | 41 | `auto/crossover-rfu-combat` (39) |
 | Link and wireless | Wireless connection controller | 27 | `auto/crossover-rfu-signal-loss` (22) |
-| Bosses | Ratatosk | 25 | `auto/staged-ratatosk-scene-commands` (23) |
-| Effects and presentation | Large scene animation controller (tentative) | 22 | `auto/pilot-nidhoggr-deck-flyby` (21) |
 | Link and wireless | Wireless trade and selection menu (tentative) | 22 | `auto/crossover-rfu-combat` (22) |
 | Effects and presentation | Scene effect | 17 | `auto/crossover-rfu-fruit` (17) |
 | Player | Player | 16 | `auto/crossover-rfu-form` (4) |
 | Link and wireless | RFU manager | 15 | `auto/crossover-rfu-signal-loss` (15) |
+| Bosses | Ratatosk | 14 | `auto/staged-ratatosk-scene-commands` (13) |
 | Link and wireless | Link selection | 14 | `auto/bike-race-cable-peer` (14) |
 | Scene actors and NPCs | State actor kind 086121C4 (tentative) | 14 | `auto/staged-npc-story-states` (9) |
 | Effects and presentation | Fragment burst | 13 | `auto/crossover-rfu-local-defeat` (13) |
+| Link and wireless | Link session | 13 | `auto/bike-race-cable-peer` (13) |
 
 ## Highest-yield groups
 
@@ -53,7 +53,7 @@ TSV group `needs real play / Player / staged/2FA5 at 08158F04`.
 ### 2. Player · 32 candidates
 
 Player / Player. Near a save.
-`auto/pilot-vanargand-first-break` entered `Player_Create` on both engines with agreement through poll 1,496.
+`auto/pilot-hresvelgr-dark-fang-actions` entered `Player_Create` on both engines with agreement through poll 1,189.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Trigger `Player` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `904`, `1003`, `1682`, `3835`, `6549`, `6587`, `6615`.
@@ -96,32 +96,14 @@ TSV group `needs a peer or hardware / Wireless connection controller / auto/cros
 ### 7. Hresvelgr · 18 candidates
 
 Bosses / Hresvelgr. Near a save.
-`auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
+`auto/pilot-hresvelgr-dark-fang-actions` entered `Hresvelgr_Create` on both engines with agreement through poll 1,189.
 Start with `bank/0023` and reach scene 3588. Route `3588`.
 Trigger `Hresvelgr` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1681`, `6409`, `12942`.
 Entries to check include `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_UpdateTerrainManeuver` (0819D4D8), `Hresvelgr_UpdateOpeningAttackCycle` (0819DAB4).
 TSV group `near a save / Hresvelgr / C077`.
 
-### 8. Player cue · 18 candidates
-
-Player / Player cue. Needs real play.
-Closest recorded recipe is `bank/0000`.
-Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
-Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
-TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
-
-### 9. Armor · 17 candidates
-
-Monsters / Armor. Near a save.
-`auto/armor-3466-straight-approach` entered `Armor_Create` on both engines with agreement through poll 2,245.
-Start with `bank/0005` and reach scene 2803 (Last corridor before the seal). Route `2803`.
-Trigger `Armor` through its native encounter and record inputs for the missing state or reaction.
-Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.
-Entries to check include `Armor_SpawnPairedProjectiles` (0818573C), `Armor_UpdatePairedProjectileAttack` (081857E0), `Armor_UpdateAction30` (08185E30), `Armor_UpdateFacingAction32` (08185F44).
-TSV group `near a save / Armor / E043`.
-
-### 10. Singleton Slot7 · 16 candidates
+### 8. Singleton Slot7 · 16 candidates
 
 Bosses / Vanargand head. Near a save.
 `auto/vanargand-head-ending-outcome` entered `VanargandHead_Create` on both engines with agreement through poll 4,169.
@@ -131,7 +113,7 @@ Recorded GCL procedures `6313`, `6314`, `6587`.
 Entries to check include `VanargandHead_UpdateEndingIdle` (081EEE30), `VanargandHead_UpdateFinalIdle` (081EEEBC), `VanargandHead_EnterIdleState` (081EF14C), `VanargandHead_EnterAlternateMovementState` (081EF1F4).
 TSV group `near a save / Vanargand head / 5856`.
 
-### 11. Linked effect · 16 candidates
+### 9. Linked effect · 16 candidates
 
 Effects and presentation / Linked effect. Needs real play.
 Closest recorded recipe is `bank/0021`.
@@ -139,7 +121,7 @@ Replay the nearest reached call site `Armor_DispatchBehaviorUpdate` and vary the
 Entries to check include `ActorEffect_OrientFromPositions` (0812A558), `LinkedEffect_ApplyVariant` (0812A60C), `ActorEffect_InitColliders` (0812A660), `LinkedEffect_UpdateColliders` (0812A760).
 TSV group `needs real play / Linked effect / bank/0021 at 08186BF8`.
 
-### 12. PlayerBurst_Create · 16 candidates
+### 10. PlayerBurst_Create · 16 candidates
 
 Player / Player burst. Needs real play.
 Closest recorded recipe is `bank/0000`.
@@ -147,13 +129,31 @@ Replay the nearest reached call site `PlayerContact_UpdateThresholdEvent` and va
 Entries to check include `PlayerBurst_SetStateCallback` (0815F7E0), `PlayerOrbitEffect_UpdateParticle` (0815F7F4), `PlayerBurst_UpdateParticle` (0815F8F8), `PlayerOrbitEffect_SpawnParticle` (0815F934).
 TSV group `needs real play / Player burst / 0816033C`.
 
-### 13. Link player · 15 candidates
+### 11. Player cue · 16 candidates
+
+Player / Player cue. Needs real play.
+Closest recorded recipe is `bank/0000`.
+Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
+Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
+TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
+
+### 12. Link player · 15 candidates
 
 Link and wireless / Link player. Needs real play.
 Closest recorded recipe is `staged/2FA5`.
 Replay the nearest reached call site `Player_BeginDirectionalCue` and vary the input or state guarding the missing path.
 Entries to check include `LinkPlayer_EmitConvergingParticle` (082392E8), `LinkPlayer_EmitStatusParticles` (08239D38), `LinkPlayer_FlushPendingEffects` (08239E6C), `ActorEffect_TestStatusFlags` (0823A550).
 TSV group `needs real play / Link player / staged/2FA5 at 08158F04`.
+
+### 13. Armor · 14 candidates
+
+Monsters / Armor. Near a save.
+`auto/armor-3466-straight-approach` entered `Armor_Create` on both engines with agreement through poll 2,245.
+Start with `bank/0005` and reach scene 2803 (Last corridor before the seal). Route `2803`.
+Trigger `Armor` through its native encounter and record inputs for the missing state or reaction.
+Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.
+Entries to check include `Armor_SpawnPairedProjectiles` (0818573C), `Armor_UpdatePairedProjectileAttack` (081857E0), `Armor_UpdateAction30` (08185E30), `Armor_UpdateFacingAction32` (08185F44).
+TSV group `near a save / Armor / E043`.
 
 ### 14. ActorGlyphTrail_Create · 14 candidates
 
@@ -232,7 +232,7 @@ TSV group `needs real play / Action flash / 08236AD0`.
 ### 22. Hud · 10 candidates
 
 Menus, HUD and dialogue / HUD. Near a save.
-`auto/pilot-vanargand-first-break` entered `Hud_Create` on both engines with agreement through poll 1,496.
+`auto/pilot-hresvelgr-dark-fang-actions` entered `Hud_Create` on both engines with agreement through poll 1,189.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Use the native menu or story trigger for registry key `CC28` and record the inputs that select the missing path.
 Recorded GCL procedures `1268`, `1271`, `1273`, `6338`.
