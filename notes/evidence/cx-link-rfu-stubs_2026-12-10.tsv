@@ -137,3 +137,56 @@ crossover-rfu-peer	08247D20	rfu_STC_NI_receive_Sender	2434	shown	timing	projecti
 crossover-rfu-peer	08247F0C	rfu_STC_NI_receive_Receiver	2425	shown	timing	projection@2457, outcome-poll@2457
 crossover-rfu-peer	08248088	rfu_STC_NI_initSlot_asRecvControllData	2425	shown	timing	projection@2457, outcome-poll@2457
 crossover-rfu-peer	08248118	rfu_STC_NI_initSlot_asRecvDataEntity	2427	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-round	080012E0	AnimSprite_RenderOverlayListArm	2933	not-shown	-	-
+crossover-rfu-round	08028E6C	Count_TryQueueCommand	2564	not-shown	-	-
+crossover-rfu-round	080352CC	Wireless_RequestAdapterStop	2929	shown	timing	projection@2994, outcome-poll@2994
+crossover-rfu-round	08037F5C	WirelessExchange_ApplyReceivedCounts	2532	not-shown	-	-
+crossover-rfu-round	08038004	WirelessExchange_ResolveOutcome	2797	shown	state	outcome:outcome@2797
+crossover-rfu-round	08038094	WirelessExchange_CaptureLocalResult	2766	not-shown	-	-
+crossover-rfu-round	080380C4	WirelessGameMenu_LoadBackground	3120	not-shown	-	-
+crossover-rfu-round	08038148	WirelessGameMenu_UpdateHealthIndicators	2635	not-shown	-	-
+crossover-rfu-round	08038158	WirelessGameMenu_OnResultPanelClosed	3119	shown	timing	projection@3210
+crossover-rfu-round	080385E0	WirelessGameMenu_ConsumeSelectedItem	2522	not-shown	-	-
+crossover-rfu-round	08038634	WirelessGameMenu_ConsumeSelectedEquipment	2522	not-shown	-	-
+crossover-rfu-round	08038838	WirelessGameMenu_UpdateSelectionExchange	2522	shown	state	projection@2635, outcome-poll@2635
+crossover-rfu-round	08038928	WirelessGameMenu_UpdateReadyExchange	2533	shown	state	projection@2635, outcome-poll@2635
+crossover-rfu-round	080389AC	WirelessGameMenu_UpdateRoundPreparation	2544	shown	state	projection@2635, outcome-poll@2635
+crossover-rfu-round	08038AD4	WirelessGameMenu_UpdateActiveRound	2635	shown	state	projection@2802
+crossover-rfu-round	08038CDC	WirelessGameMenu_UpdateRoundResultExchange	2766	shown	state	projection@2802
+crossover-rfu-round	08038D80	WirelessGameMenu_UpdateOutcomeExchange	2797	shown	state	projection@2882
+crossover-rfu-round	08038DF8	WirelessGameMenu_UpdateResultsDelay	2808	shown	scene	projection@2928, outcome-poll@2928
+crossover-rfu-round	08038E48	WirelessTradeMenu_UpdateResultsPanel	2933	shown	timing	projection@3210
+crossover-rfu-round	08038F08	WirelessTradeMenu_UpdateSaveResult	3121	shown	timing	projection@3210
+crossover-rfu-round	08038FE8	WirelessTradeMenu_UpdateExit	3362	shown	scene	projection@3374, outcome-poll@3374
+crossover-rfu-round	080397AC	WirelessGame_GetRoundCount	2544	not-shown	-	-
+crossover-rfu-round	08039898	WirelessGame_BeginResults	2933	shown	timing	projection@3210
+crossover-rfu-round	08039968	WirelessGameItem_SetRandomNegativeArcVelocity	2532	not-shown	-	-
+crossover-rfu-round	08039998	WirelessGameItems_ApplyMotionWave	2532	not-shown	-	-
+crossover-rfu-round	08039C24	WirelessGameItems_UpdateBlinkingItem	2636	not-shown	-	-
+crossover-rfu-round	08039EEC	WirelessGameItems_UpdateIncomingItem	2532	not-shown	-	-
+crossover-rfu-round	0803A350	WirelessGameItems_DestroyItem	2929	not-shown	-	-
+crossover-rfu-round	0803A408	WirelessGameItems_Destroy	2929	not-shown	-	-
+crossover-rfu-round	0803A618	WirelessGameItems_QueueIncomingItem	2532	not-shown	-	-
+crossover-rfu-round	0803A844	WirelessGameDisplay_UpdateRoundAnnouncement	2544	not-shown	-	-
+crossover-rfu-round	0803A9CC	WirelessGameDisplay_UpdateShakeAnimation	2635	not-shown	-	-
+crossover-rfu-round	0803AA74	WirelessGameDisplay_UpdateChimeAnimation	2766	not-shown	-	-
+crossover-rfu-round	0803AAF0	WirelessGameDisplay_Destroy	2929	not-shown	-	-
+crossover-rfu-round	0803ACD0	WirelessGameDisplay_UpdateStatusIcons	2635	not-shown	-	-
+crossover-rfu-round	0803AD3C	WirelessResultPanel_InitBackground	2933	not-shown	-	-
+crossover-rfu-round	0803ADB8	WirelessResultPanel_UpdateRollingNumbers	2933	shown	timing	projection@3210
+crossover-rfu-round	0803B01C	WirelessResultPanel_UpdateOutcomeReveal	2996	shown	timing	projection@3210
+crossover-rfu-round	0803B124	WirelessResultPanel_UpdatePointsReveal	3027	shown	timing	projection@3210
+crossover-rfu-round	0803B1E4	WirelessResultPanel_UpdatePointsTransfer	3058	shown	timing	projection@3210
+crossover-rfu-round	0803B314	WirelessResultPanel_UpdateDismissal	3059	shown	timing	projection@3210
+crossover-rfu-round	0803B3B4	WirelessResultPanel_Destroy	3120	not-shown	-	-
+crossover-rfu-round	0803B700	WirelessResultPanel_Show	2933	shown	timing	projection@3210
+crossover-rfu-round	08159010	Player_SetTransitionMode	2634	not-shown	-	-
+crossover-rfu-round	0816997C	SelectionPanel_RefreshPrimaryIfReady	2514	not-shown	-	-
+crossover-rfu-round	08169E94	StatusPanel_BeginRefresh	2521	not-shown	-	-
+crossover-rfu-round	08199314	CallbackPool_Destroy	2929	not-shown	-	-
+crossover-rfu-round	08214FBC	Sprite_RenderUnflippedList	2933	not-shown	-	-
+crossover-rfu-round	0821881C	SpriteOam_QueueOverlayProjectedSprites	2933	not-shown	-	-
+crossover-rfu-round	08223614	RfuManager_ClearState	2930	shown	state	outcome:adapterPower@2930
+crossover-rfu-round	082236BC	RfuManager_RequestStopMode	2929	shown	timing	projection@2994, outcome-poll@2994
+crossover-rfu-round	082446D4	STWI_send_StopModeREQ	2930	shown	timing	projection@2962
+crossover-rfu-round	08245864	rfu_CB_stopMode	2930	shown	timing	projection@2962
