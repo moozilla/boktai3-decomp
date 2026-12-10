@@ -16,7 +16,7 @@ import { untilControl } from '../story.mjs';
 //   NidhoggrDuel_UpdateHiddenState).
 // The story moves to 146.
 // Reviewed: observer nidhoggr-body-v1 at the start, at the first input poll that sees the
-// body in state 17 and 10 frames later, at the first that sees state 9, and after control
+// body in state 17 and the first that sees state 9 (each with a poll 10 frames later), and after control
 // returns (story 146; the body is gone by then).
 const OBSERVER = 'nidhoggr-body-v1';
 const TASK_LIST8 = 0x03005280 + 8 * 8, DUEL_DESTROY = 0x0802bf88;
@@ -48,8 +48,8 @@ export default {
     yield* p.wait(30);
     p.beginSegment();
     yield* sample();
-    // The hook marks the first input poll that sees the locked body in state 17, a poll 10
-    // frames later, and the first that sees it in state 9. Reviews are restored on a rewind.
+    // The hook marks the first input poll that sees the locked body in state 17 and the first
+    // that sees it in state 9, each with a poll 10 frames later. Reviews are restored on a rewind.
     const base = p.reviews.length;
     let pending = null;
     p.onSample = () => {
@@ -60,12 +60,12 @@ export default {
       }
       if (p.scene !== 4859) return;
       const n = p.reviews.length - base, f = fields();
-      if (n === 0 ? f.state === 17 : n === 1 ? p.frame >= p.reviews[base].frame + 10 : n === 2 && f.state === 9)
+      if (n === 0 || n === 2 ? f.state === (n ? 9 : 17) : n < 4 && p.frame >= p.reviews[base + n - 1].frame + 10)
         pending = { f, tick: p.tick, frame: p.frame };
     };
     if (!(yield* duel.play(p, { continuous: true }))) return false;
     p.caption('The defeated Nidhoggr fades');
-    if (!(yield* untilControl(p, { ready: q => q.story === 146 && p.reviews.length === base + 3, quiet: 30, limit: 3000 })))
+    if (!(yield* untilControl(p, { ready: q => q.story === 146 && p.reviews.length === base + 4, quiet: 30, limit: 3000 })))
       return false;
     p.onSample = null;
     const last = yield* sample();
