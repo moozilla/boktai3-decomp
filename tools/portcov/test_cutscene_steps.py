@@ -221,6 +221,24 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual({tuple(frame['target_ids']) for frame in replay['entries'] if 'target_ids' in frame}, {(3,)})
         self.assertTrue(any('raw_target_range' in frame for frame in replay['entries']))
 
+    def test_scene_entry_command_replays_u16_id_and_tracks_backup(self):
+        scene = steps.Operand('arg', 1)
+        entry = steps.Instruction(steps.ROM, 7, 1, (number(0x10023),))
+        load = steps.Instruction(steps.ROM + 1, 6, steps.LOAD_SCENE, args=(scene,))
+        dest = variable(steps.GS, steps.SAVED_ENTRY, 9)
+        save = command(steps.ROM + 2, steps.BACKUP, (dest,))
+        procedures = {0: (entry,), 1: (load, save)}
+        audit = steps.Audit({steps.BACKUP: 'Script_SaveVariables'})
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        result = steps.report(audit, b'')
+        row, = result['scene_entry_commands']
+        self.assertEqual(row['operands'], [{'source': 'arg1', 'range': {'min': 0, 'max': 65535}}])
+        self.assertEqual(row['modeled_entries'][0]['value'], [0x23])
+        self.assertEqual({row['target'] for row in result['saved_scene_writes']},
+                         {'active save field', 'backup save field'})
+
     def test_computed_callback_tracks_direct_and_cross_region_writes(self):
         slot = variable(steps.LOCAL, 0x24, 9)
         source = steps.Operand('arg', 1)
@@ -305,6 +323,12 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
                           if isinstance(frame['value'], list) for value in frame['value']},
                          {4593, 4600, 4667, 4669, 4676, 4691, 4812, 4814})
         self.assertTrue(any(isinstance(frame['value'], dict) for frame in slot_setter['modeled_entries']))
+        loads = [row for row in result['scene_entry_commands'] if row['handler'] == 'SceneLifecycle_LoadFromScript']
+        self.assertEqual(len(loads), 53)
+        self.assertEqual(sum(row['operands'][0]['source'] == 'arg1' for row in loads), 2)
+        backup_area = next(row for row in result['saved_scene_writes']
+                           if row['target'] == 'backup save field' and '08DDD0FB' in row['site'])
+        self.assertEqual(backup_area['ranges'][0]['overlapping_indices'], list(range(-12792, -12776)))
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
         self.assertEqual(start['literal_scene_owners'], [6201])
         self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])

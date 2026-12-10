@@ -29,6 +29,7 @@ S32 = (-(1 << 31), (1 << 31) - 1)
 GS, BACKUP_GS, RUN, BACKUP_RUN, LOCAL = 0, 0xB00, 0x1600, 0x1A00, 0x1E00
 STEP = LOCAL + 0x2B0
 AREA = 0x5AC
+SAVED_ENTRY = GS + 0x5A4
 STORAGE = {1: (-32768, 32767), 2: (0, 255), 3: (0, 255), 4: (0, 1),
            6: (-32768, 32767), 8: (0, 65535), 9: S32}
 # Type 8 has a four-byte stride but writes only three bytes.
@@ -40,6 +41,7 @@ TRAP, FLOOR_SWITCH, LIGHT_FIXTURE = 0xD4CB, 0xAB8E, 0x2E1C
 SLIDING_DOOR = 0xD4E3
 DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
 ACTOR_PROPERTIES = 0xF200
+LOAD_SCENE, SAVE_SCENE = 0xC8BB, 0x5CC4
 
 
 def signed(value, bits=32):
@@ -349,6 +351,8 @@ NATIVE_KEYS = {
     DELAY_ONCE: 'Script_ScheduleOnceFromScript',
     DELAY_REPEAT: 'Script_ScheduleRepeatingFromScript',
     ACTOR_PROPERTIES: 'SceneActorScript_SetPropertiesFromScript',
+    LOAD_SCENE: 'SceneLifecycle_LoadFromScript',
+    SAVE_SCENE: 'GameState_SetSavedSceneFromScript',
 }
 # For these placements the defeat runner passes the third -G field as arg6.
 # This inventories the initial frames. F200 can change the procedure on an
@@ -390,16 +394,20 @@ NATIVE_CALLERS = {
     'SlidingDoors_Append': {'SlidingDoors_ScriptAppend'},
     'Script_CreateDeferredTaskFromScript': {'Script_ScheduleOnceFromScript', 'Script_ScheduleRepeatingFromScript'},
     'DelayedScript_Update': {'DelayedScript_Create'},
+    'Script_SetEntryProcedure': {
+        'SceneLifecycle_LoadFromScript', 'SceneLifecycle_UpdateTask', 'GameStart_Update',
+        'Script_InitRuntime',
+    },
 }
 
 
 def native_bindings(rom, names):
     bindings = {key: names.get(callback & ~1, f'{callback:08X}')
                 for _, key, callback in dead_code.registry_rows(rom)}
-    # Trap is dispatched by the command table, outside the actor registry.
+    # These commands are dispatched outside the actor registry.
     for base, count in dead_code.COMMAND_TABLES:
         for key, callback in struct.iter_unpack('<II', rom[base - ROM:base - ROM + 8 * count]):
-            if key == TRAP:
+            if key in (TRAP, LOAD_SCENE):
                 bindings[key] = names.get(callback & ~1, f'{callback:08X}')
     return bindings
 
@@ -462,6 +470,9 @@ class Audit:
     callback_slot_writes: dict = field(default_factory=dict)
     modeled_callback_writes: dict = field(default_factory=dict)
     modeled_call_targets: dict = field(default_factory=dict)
+    scene_entries: dict = field(default_factory=dict)
+    scene_entry_writes: dict = field(default_factory=dict)
+    modeled_scene_entries: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -580,6 +591,12 @@ class Audit:
             if indices := overlapping_indices(var, index, target, width):
                 self.callback_slot_writes.setdefault((target, width, key), set()).add(
                     (index, value, source, tuple(sorted(indices))))
+        for target in (SAVED_ENTRY, BACKUP_GS + SAVED_ENTRY):
+            if hits := overlapping_indices(var, index, target):
+                full = region + offset == target and LAYOUT.get(kind, (1, 1))[1] >= 2 and index == constant(0)
+                result = cast(value, 16, unsigned=True) if full else Values(0, 65535)
+                write = HalfwordWrite(index, tuple(sorted(hits)), result, value, source)
+                self.scene_entry_writes.setdefault((target, key), set()).add(write)
         for target in (STEP, AREA):
             hits = overlapping_indices(var, index, target)
             if not hits:
@@ -649,6 +666,17 @@ class Audit:
             for arg in args:
                 evaluate(arg, execute=arg.kind != 'block' and not (target_key(ins) == REPEAT))
         target = target_key(ins)
+        if ins.code == LOAD_SCENE or target == SAVE_SCENE:
+            args = ins.args if ins.code == LOAD_SCENE else ins.args[1:]
+            source = args[0] if args else None
+            value = evaluate(source, False) if source is not None else UNKNOWN
+            route = NATIVE_KEYS[LOAD_SCENE if ins.code == LOAD_SCENE else SAVE_SCENE]
+            entry = cast(value, 16, unsigned=True)
+            self.scene_entries.setdefault((proc, ins.address, route), set()).add(
+                (entry, source))
+            saved = entry if ins.code == LOAD_SCENE else value
+            self.store(Operand('var', (GS, SAVED_ENTRY, 9, 0)), saved, env, proc, ins.address,
+                       route, source=source)
         if ins.code in (dead_code.COMMAND, dead_code.CHARA) and target is None:
             self.problems.add(f'{location(proc, ins.address)}: variable registry key')
         if target == START:
@@ -693,9 +721,11 @@ class Audit:
                     if handler == 'SavedVariables_RunFromScript' and arg.parts:
                         count = min(cast(evaluate(arg.parts[0], False), 16, unsigned=True).hi, 512)
                     if count:
-                        self.store(arg, UNKNOWN, env, proc, ins.address, handler,
+                        backup_value = evaluate(arg, False) if handler == 'Script_SaveVariables' and not arg.parts else UNKNOWN
+                        self.store(arg, backup_value, env, proc, ins.address, handler,
                                    extra=Values(0, count - 1) if count > 1 else None,
-                                   backup=handler == 'Script_SaveVariables', reference=True)
+                                   backup=handler == 'Script_SaveVariables', reference=True,
+                                   source=arg if handler == 'Script_SaveVariables' else None)
         if target == 0x82B3 and ins.option('s'):
             self.store(Operand('var', (GS, AREA, 1, 0)), option('s', 0), env, proc, ins.address,
                        'GameState_SetAreaFromScript', source=ins.option('s')[0])
@@ -916,7 +946,8 @@ def inspect_writer_entries(audit, procedures):
                     if key[3] + key[4] == target and LAYOUT.get(key[5], (1, 1))[1] == width
                     and any(index == constant(0) for index, *_ in ranges)}
     writers.update(slot_writers)
-    watched = writers | {proc for proc, _, _ in audit.computed_targets}
+    entry_procs = {proc for proc, _, _ in audit.scene_entries}
+    watched = writers | entry_procs | {proc for proc, _, _ in audit.computed_targets}
     holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
@@ -971,6 +1002,9 @@ def inspect_writer_entries(audit, procedures):
         for key in replay.computed_targets.keys() & audit.computed_targets.keys():
             for value, _ in replay.computed_targets[key]:
                 audit.modeled_call_targets.setdefault(key, set()).add((caller, site, via, value))
+        for key in replay.scene_entries.keys() & audit.scene_entries.keys():
+            for value, _ in replay.scene_entries[key]:
+                audit.modeled_scene_entries.setdefault(key, set()).add((caller, site, via, value))
         for key, pairs in replay.indexed.items():
             if key not in audit.writes or key[2].endswith('(map area)'):
                 continue
@@ -1067,6 +1101,14 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
 
 
 def report(audit, rom):
+    def halfword_ranges(writes):
+        return sorted([
+            {'index': values_text(write.index), 'overlapping_indices': list(write.overlapping_indices),
+             'value': values_text(write.result), 'operand_value': values_text(write.operand_value),
+             'source': operand_text(write.source) if write.source is not None else None}
+            for write in writes
+        ], key=str)
+
     exact = {0}  # Script_ClearLocalVariables
     scene_literals = defaultdict(set)
     for key, writes in audit.writes.items():
@@ -1110,12 +1152,25 @@ def report(audit, rom):
         writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
                        'type': kind, 'bit': bit, 'literal_scene_owners': sorted(audit.scene_owners.get(proc, ())),
                        'modeled_entry_indices': sorted(modeled, key=str),
-                       'ranges': sorted([
-                           {'index': values_text(write.index), 'overlapping_indices': list(write.overlapping_indices),
-                            'value': values_text(write.result), 'operand_value': values_text(write.operand_value),
-                            'source': operand_text(write.source) if write.source is not None else None}
-                           for write in ranges
-                       ], key=str)})
+                       'ranges': halfword_ranges(ranges)})
+    scene_entries = [
+        {'site': location(proc, address), 'handler': handler, 'operands': sorted([
+            {'source': operand_text(source) if source is not None else None, 'range': values_text(value)}
+            for value, source in alternatives
+         ], key=str), 'modeled_entries': sorted([
+            {'site': location(caller, site), 'via': via, 'value': values_text(value)}
+            for caller, site, via, value in audit.modeled_scene_entries.get((proc, address, handler), ())
+         ], key=str)}
+        for (proc, address, handler), alternatives in sorted(audit.scene_entries.items())
+    ]
+    scene_accesses = [
+        {'site': location(proc, address), 'writer': writer,
+         'target': 'active save field' if target == SAVED_ENTRY else 'backup save field',
+         'destination_base': f'0x{region + offset:X}', 'type': kind, 'bit': bit,
+         'ranges': halfword_ranges(ranges)}
+        for (target, (proc, address, writer, region, offset, kind, bit)), ranges
+        in sorted(audit.scene_entry_writes.items())
+    ]
     indexed = []
     callback_writes = []
     writers = {key[0] for key in audit.writes}
@@ -1167,6 +1222,7 @@ def report(audit, rom):
             'modeled_call_targets': modeled_targets,
             'registered_actor_parameter_sources': audit.actor_parameter_sources,
             'callback_slot_writes': callback_writes,
+            'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
             'failures': sorted(issues)}
 
 
