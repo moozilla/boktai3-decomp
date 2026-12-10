@@ -514,6 +514,21 @@ export const sceneObservers = {
       ({ name: `piece${i}`, task: [10, 0x08019a78], offset: 0x18 + 0xb0 * i + 4, bytes: 1, read: 'readUInt8' })),
     { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The coffin (gTetherActor 0x02000488, struct TetherActor) through a floor-trap fall and its
+  // return: state (+0x255), stateFrame (+0x256), shakeX (+0x37e), displayOffsetY (+0x380),
+  // shakeZ (+0x382), chargeReady (+0x384), charge (+0x386); and gRandomIndex, which the ring of
+  // particle bursts TetherActor_EmitRingEffects creates advances (pilot
+  // lifeless-town-coffin-trap-bounce).
+  'coffin-bounce-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    ...[['stateFrame', 0x256, 'readUInt16LE'], ['shakeX', 0x37e, 'readInt16LE'],
+      ['displayOffsetY', 0x380, 'readUInt16LE'], ['shakeZ', 0x382, 'readInt16LE'],
+      ['chargeReady', 0x384, 'readUInt16LE'], ['charge', 0x386, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
