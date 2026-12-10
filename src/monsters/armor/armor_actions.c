@@ -1,5 +1,6 @@
 #include "global.h"
 #include "monsters/armor/armor_action.h"
+#include "monsters/armor/armor_player_status.h"
 #include "monsters/armor/scene_combat_actor.h"
 #include "player/player.h"
 #include "engine/ram.h"
@@ -466,7 +467,6 @@ struct ArmorDefeatActor {
     u32 defeatScript;
 };
 
-extern u32 gPlayerSlotStatus[4];
 
 static const u8 sArmorBestiaryEntryByVariant[] = {0x34, 0x35, 0x3C, 0x3D, 0x3A, 0x3B, 0x36, 0x37,
                                                   0x38, 0x39, 0x40, 0x40, 0x3E, 0x3F, 0x3E, 0x3F};
@@ -481,18 +481,12 @@ void Task_Kill(void *);
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
-static inline u32 Armor_TestDefeatBlocked(void)
-{
-    u32 mask = 4;
-    return gPlayerSlotStatus[0] & mask;
-}
-
 void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
 {
     s32 values[8];
     struct ScriptCallArguments args;
     u32 mask = 0x400;
-    if (!((gEngineFlags | gScenePauseFlags) & mask) && !Armor_TestDefeatBlocked()) {
+    if (!((gEngineFlags | gScenePauseFlags) & mask) && !Armor_IsPlayerSlotActionBlocked()) {
         s32 v;
         Player_AddExperience(p->rewardId);
         H(gGameState, 0x87c) = H(gGameState, 0x87c) < 9999 ? H(gGameState, 0x87c) + 1 : 9999;
