@@ -277,6 +277,19 @@ class CutsceneStepsTests(unittest.TestCase):
             {'min': -1, 'max': 127}, [0], [0], [0], [0],
         ]}])
 
+    def test_text_callback_table_preserves_procedure_width_and_marks_unwritten_slots(self):
+        first = command(steps.ROM, steps.MESSAGE_WINDOW_OPEN, options=(('p', (number(0x10006), number(0))),))
+        second = command(steps.ROM + 1, steps.MESSAGE_WINDOW_CHOICES)
+        audit = steps.Audit()
+        audit.block((first, second), {}, 1)
+        tables = [row['tables'] for row in steps.report(audit, b'')['text_callback_tables']]
+        self.assertEqual(tables, [
+            [{'written_slots': [[0x10006], [0]], 'unwritten_slots': 14, 'overflows_table': False}],
+            [{'written_slots': [], 'unwritten_slots': 16, 'overflows_table': False}],
+        ])
+        self.assertEqual(audit.calls[(1, steps.ROM, 0x10006, 'TextState_RunSelectedProcedures')], {()})
+        self.assertEqual(audit.calls[(1, steps.ROM, 0, 'TextState_RunSelectedProcedures')], {()})
+
     def test_step_preserving_ui_tail_rejects_other_modes_and_overlapping_writes(self):
         clear = command(steps.ROM, steps.MESSAGE_CLEAR)
         hud = command(steps.ROM + 1, steps.HUD_MODE, options=(('m', (number(7),)),))
@@ -345,6 +358,11 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertEqual({(row['selection'], tuple(row['step']), row['unknown']) for row in lesson_start},
                          {(0, (4,), False), (1, (8,), False)})
         self.assertEqual(len(result['choice_step_routes']), 20)
+        self.assertEqual(len(result['text_callback_tables']), 102)
+        text_targets = {target for row in result['modeled_call_targets']
+                        if row['via'] == 'TextState_RunSelectedProcedures'
+                        for entry in row['entries'] for target in entry.get('target_ids', ())}
+        self.assertTrue({2891, 2917, 3310, 3331, 3814, 4315, 4317, 4319, 5017, 12016} <= text_targets)
         for row in result['choice_step_routes']:
             self.assertFalse(row['unknown'], row)
             scene, = row['scene']

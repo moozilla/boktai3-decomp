@@ -44,6 +44,8 @@ ACTOR_PROPERTIES = 0xF200
 LOAD_SCENE, SAVE_SCENE = 0xC8BB, 0x5CC4
 CHOICE_MENU, CHOICE_RELOAD = 0x9531, 0x71E7
 MESSAGE_CLEAR, HUD_MODE = 0xC556, 0xC6AA
+MESSAGE_WINDOW_CREATE, MESSAGE_WINDOW_OPEN, MESSAGE_WINDOW_CHOICES = 0x0E37, 0xDD91, 0x75AF
+MESSAGE_PROCEDURE_TABLES = {MESSAGE_WINDOW_CREATE, MESSAGE_WINDOW_OPEN, MESSAGE_WINDOW_CHOICES}
 
 
 def signed(value, bits=32):
@@ -362,6 +364,9 @@ NATIVE_KEYS = {
     CHOICE_RELOAD: 'ChoiceMenu_ReloadFromScript',
     MESSAGE_CLEAR: 'MessageWindow_ClearFromScript',
     HUD_MODE: 'Hud_SetModeFromScript',
+    MESSAGE_WINDOW_CREATE: 'MessageWindow_Create',
+    MESSAGE_WINDOW_OPEN: 'MessageWindow_OpenFromScript',
+    MESSAGE_WINDOW_CHOICES: 'MessageWindow_SetChoicesFromScript',
 }
 # For these placements the defeat runner passes the third -G field as arg6.
 # This inventories the initial frames. F200 can change the procedure on an
@@ -412,6 +417,11 @@ NATIVE_CALLERS = {
     'ChoiceMenu_DispatchSelection': {'ChoiceMenu_HandleInput'},
     'ChoiceMenu_HandleInput': {'ChoiceMenu_Update'},
     'ChoiceMenu_Update': {'ChoiceMenu_Create', 'ChoiceMenu_CreateFromScript'},
+    'MessageWindow_Initialize': {'MessageWindow_Create'},
+    'TextState_RunSelectedProcedures': {'MessageWindow_Update', 'TextWindowManager_OnUpdate',
+                                        'ScrollingDialogue_OnTaskUpdate'},
+    'TextState_SetChoiceProcedures': set(),
+    'ScrollingDialogue_SetChoicesFromScript': set(),
     'Script_SetEntryProcedure': {
         'SceneLifecycle_LoadFromScript', 'SceneLifecycle_UpdateTask', 'GameStart_Update',
         'Script_InitRuntime',
@@ -494,6 +504,7 @@ class Audit:
     cutscene_callbacks: dict = field(default_factory=dict)
     choice_callbacks: dict = field(default_factory=dict)
     modeled_choice_callbacks: dict = field(default_factory=dict)
+    text_callback_tables: dict = field(default_factory=dict)
     step_preserving_calls: frozenset = frozenset()
     step_handoffs: dict | None = None
     choice_step_routes: set = field(default_factory=set)
@@ -767,6 +778,13 @@ class Audit:
             self.floor_switch(ins, env, proc)
         if target == CHOICE_MENU and ins.option('p'):
             self.choice_menu(ins, env, proc)
+        if target in MESSAGE_PROCEDURE_TABLES:
+            text_callbacks = ins.option('p')
+            values = self.callback_options(ins, env, proc, {'p': len(text_callbacks)})['p']
+            self.text_callback_tables.setdefault((proc, ins.address, target), set()).add(values)
+            for operand, callback in zip(text_callbacks, values):
+                # A matching PROC tag can select this slot without consulting choiceCount.
+                self.call(proc, ins.address, callback, (), 'TextState_RunSelectedProcedures', operand)
         if target == LIGHT_FIXTURE:
             fields = self.callback_options(ins, env, proc, {'n': 1, 'a': 1, 'p': 1})
             callback = cast(fields['p'][0], 16, unsigned=True)
@@ -1324,6 +1342,15 @@ def report(audit, rom):
          ], key=str)}
         for (proc, address), frames in sorted(audit.choice_callbacks.items())
     ]
+    text_callback_tables = [
+        {'site': location(proc, address), 'handler': NATIVE_KEYS[key],
+         'tables': sorted([
+             {'written_slots': [values_text(value) for value in values],
+              'unwritten_slots': max(0, 16 - len(values)), 'overflows_table': len(values) > 16}
+             for values in alternatives
+         ], key=str)}
+        for (proc, address, key), alternatives in sorted(audit.text_callback_tables.items())
+    ]
     choice_step_routes = [
         {'choice': location(proc, handoff), 'selection': selection, 'start': location(owner, site),
          'scene': values_text(scene), 'step': values_text(value), 'unknown': shared or value.exact is None}
@@ -1412,6 +1439,7 @@ def report(audit, rom):
             'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
             'cutscene_callback_tables': cutscene_callbacks,
             'choice_callbacks': choice_callbacks,
+            'text_callback_tables': text_callback_tables,
             'choice_step_routes': sorted(choice_step_routes, key=str),
             'failures': sorted(issues)}
 
