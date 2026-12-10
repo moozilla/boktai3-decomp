@@ -458,6 +458,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
 | [notes/link-player-palette_2026-11-01.md](../notes/link-player-palette_2026-11-01.md) | Link player palette | *#assets* | 0 |
+| [notes/lint-errors_2026-12-09.md](../notes/lint-errors_2026-12-09.md) | Lint errors lane (2026-12-09): single-use-macro and grouping-loop | #phase3 #concessions #matching | 6 |
+| [notes/lint2_2026-12-09.md](../notes/lint2_2026-12-09.md) | Lint errors, second pass (2026-12-09) | #phase3 #concessions #matching | 4 |
 | [notes/lun-route-progress-rate.md](../notes/lun-route-progress-rate.md) | Lun route progress rate | #monsters #matching | 0 |
 | [notes/matching-idioms-batch_2026-10-19.md](../notes/matching-idioms-batch_2026-10-19.md) | Matching idioms from the 2026-10-19 cloud batch | #matching #agbcc #techniques | 3 |
 | [notes/matching-search-completion_2026-10-29.md](../notes/matching-search-completion_2026-10-29.md) | Completing the largest unmatched function in ordinary C | #matching #compiler #tooling #monsters | 13 |
