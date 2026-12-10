@@ -479,7 +479,13 @@
   "pilot-lifeless-town-count-bats-strike": "a3495d74fdffee3f0de68d511e132281cd1eb704",
   "pilot-nidhoggr-duel-burst-bite": "617f2b9c4a2ac20398595fab37e3d3e0bb60f0e6",
   "pilot-lifeless-town-coffin-trap-bounce": "5bc728956ed7f45c5a029f35743d538b643265ba",
-  "pilot-ancient-tree-coffin-wander": "b34987e09e93848b690a068377e721549109f062"
+  "pilot-ancient-tree-coffin-wander": "b34987e09e93848b690a068377e721549109f062",
+  "pilot-ancient-tree-pile-driver-escape": "60753475597bc872942e2435549d9766836701cf",
+  "pilot-lifeless-town-coffin-trap-fall": "2c55b5eae2acc06cac73eddc34069211c52f92ba",
+  "pilot-lifeless-town-coffin-trap-fall-together": "8f010f11d440667bd2d6641b4ce870b6cff3c55f",
+  "pilot-lifeless-town-ghosts-in-sunlight": "8e79f3309801e13f62defbfe30fbe168093ced70",
+  "pilot-full-moon-night-patches": "829a2c3dc13beaa88ddd81577d695d423cfa20ce",
+  "pilot-solar-stand-withdraw": "a93aaa20c8c439e32e4d91f9ab36662aa885614f"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3838,5 +3844,47 @@
     "MovingPlatform_MoveAttachedTether"
    ]
   }
+ ],
+ "pilot-ancient-tree-pile-driver-escape": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0025 (6211, story 84) on the unchanged battery, sensor calibrated in the title Options, sun raised to 64 (recorded solar schedule, DECISIONS rows 4b and 18); button input only. Django drags the coffin south (story 85, the rig), docks it, arms the generators and enters the purification in 6195; the shadow breaks the generators, PileDriver_WaitRigRelease stops the rig and PileDriver_WaitRigIdle sends the coffin crawling (TetherActor_BeginDirectedState, states 15/16); Django takes hold (state 17, UpdateReverseDirectedState/Movement, LimitPlayerDistance drags him) and pulls it back within 70 of the center (WaitTetherReturn, phase 10). The holdBetweenRays tactic reads the rig's schedule counter, but a variant that waits for the volley a player sees and hears (sound 994, the first ray, one frame after the aim) plus 18 frames reaction dodges all three volleys too (0 damage, ROM replay match, build/ledger15/variants/pile-delay.mjs): ordinary play. Observer pile-escape-v1 reads gTetherActor (state +0x255, position +0x50/+0x54, directedTimer +0x46A, directedHeading +0x46C), gPlayers[0] (+0x30/+0x34, tetherMode +0x457) and gPileDriver by chain (effectState +0x4FC, rig.state +0x12E8, activeCount +0x1F) live. Partial ledger: pass, ROM match, 1519 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: UpdateReverseDirectedState, UpdateReverseDirectedMovement, LimitPlayerDistance, BeginDirectedState, UpdateDirectedEntryTransition, UpdateDirectedMovement, UpdateDirectedState, PileDriver_IsTetherDistant (projection@5349, where Django takes hold); PileDriverRig_TickReturn and PileDriver_WaitRigIdle (projection@5247, the crawl message); PileDriver_WaitTetherReturn (outcome:state@5604). Seven of these move staged -> ordinary. Not shown: TetherActor_BlockPlayerAcrossTerrain (46 hits), PileDriver_TickAngleBurst (1993; the rays miss by design): withheld (TickAngleBurst stays staged).",
+  {
+   "notShown": [
+    "PileDriver_TickAngleBurst",
+    "TetherActor_BlockPlayerAcrossTerrain"
+   ]
+  }
+ ],
+ "pilot-lifeless-town-coffin-trap-fall": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce to poll 9148 (the coffin let go by 3161's door), drags it round the trap-free loop to (5,4) and lets go; its counter runs out and TetherActor_UpdateRoamingState walks it along row 3 into the trap at (4,3) (FloorTrap_TickIdle arms it, state 2; the coffin on the trap is visible). Observer coffin-trap-fall-v1 reads gTetherActor (state +0x255, stateFrame +0x256, displayOffsetY +0x380, position +0x50/+0x54), gPlayers[0] +0x30/+0x34 and gTileTriggerManager tiles[0] state (+0x38, +0xBE, struct TileTrigger) live. Django stands away: FloorTrap_ApplyContactEffects calls TetherActor_BeginDetachedState(0), state 6 (UpdateDescendingState). Partial ledger: pass, ROM match, 1790 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDetachedState outcome:state@10789 (32 hits), UpdateDescendingState outcome:stateFrame@10789 (63)."
+ ],
+ "pilot-lifeless-town-coffin-trap-fall-together": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce to poll 9148 (the coffin let go by 3161's door), drags it round the trap-free loop to (5,4) and lets go; its counter runs out and TetherActor_UpdateRoamingState walks it along row 3 into the trap at (4,3) (FloorTrap_TickIdle arms it, state 2; the coffin on the trap is visible). Observer coffin-trap-fall-v1 reads gTetherActor (state +0x255, stateFrame +0x256, displayOffsetY +0x380, position +0x50/+0x54), gPlayers[0] +0x30/+0x34 and gTileTriggerManager tiles[0] state (+0x38, +0xBE, struct TileTrigger) live. Django waits by the box and steps in when the coffin reaches the trap: BeginDetachedState(1), state 7 (UpdateRapidDescendingState), both fall to 3154. Partial ledger: pass, ROM match, 1801 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDetachedState outcome:state@10789 (1 hit), UpdateRapidDescendingState outcome:stateFrame@10789 (35). Not shown (each replay ran to the end): Player_UpdateTimedDirectionAction (4), PlayerCue_BeginMode28 (1), ScriptActor_StartActionFromScript (1): withheld here (pilot-lifeless-town-coffin-trap-bounce credits them, ledger 14).",
+  {
+   "notShown": [
+    "PlayerCue_BeginMode28",
+    "Player_UpdateTimedDirectionAction",
+    "ScriptActor_StartActionFromScript"
+   ]
+  }
+ ],
+ "pilot-lifeless-town-ghosts-in-sunlight": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0012 (3154, story 49) on the unchanged battery, sensor calibrated in the title Options, sun raised to 64 at the segment start (recorded solar schedule, DECISIONS rows 4b and 18); button input only. Django crosses to 3148 and stands in its sunlit patch; each Ghost following him is burnt on entering it (SceneActorReaction_ApplyAreaDamage -> AreaEffect_ScaleGainAtPosition -> AreaEffect_ScaleResourceGain, defaultHealth * level / 10 = 56). Observer sunlit-actors-v1 reads gGameState +0x876 (sun level), the first two gSceneActorRegistryNode actors by chain (health +0x9C, colliderA.cost +0x172, reactionSoundVariant +0x2E4, body position +0x5C/+0x60, struct RoomActor) and gPlayers[0] live. Partial ledger: pass, ROM match, 1428 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: AreaEffect_ScaleResourceGain projection@2587 and outcome-poll@2587 (2 hits). Not shown: OrbitBackground_Disable (1): withheld.",
+  {
+   "notShown": [
+    "OrbitBackground_Disable"
+   ]
+  }
+ ],
+ "pilot-full-moon-night-patches": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0011 (3095, story 45) on the unchanged battery, no sun, clock fixed at 2025-11-05 22:00 (a full moon). A chosen clock is ordinary play (DECISIONS row 17): the game's own date menu (DateMenu_Update -> SunClock_SetDateTime mode 1 writes the RTC) sets any date, hour and minute. The same recipe with a running clock (`\"clock\": \"running\"`, both engines) also passes with a ROM match, 1110 entries, 1075 agreed, AreaEffect_UpdateActionParticles agreed. AreaEffect_Tick picks AreaEffect_UpdateActionParticles (moon phase 4, a night phase): the patches are drawn. Observer moonlit-patch-v1 reads gSunClock (0x03005430: baseHour +4, moonPhase +0x16) and gAreaEffectManager by chain (unknown1C/particle mode +0x1C, resourceFraction +0x1E, actionFrame +0x22, count +0x26, visible +0x28, entries[0].spriteFlags +0x34, entries[0].enabled +0xC6) live. Partial ledger: pass, ROM match, 1110 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: AreaEffect_UpdateActionParticles outcome:visible@998 (774 hits)."
+ ],
+ "pilot-solar-stand-withdraw": [
+  "pass",
+  "Ledger 15 2026-12-09 (wk-ledger15): bank 0013 (3238, story 53; energy 168, solar bank 500) on the unchanged battery, default clock, no sun needed; button input only: Django holds A at the Solar Stand (ResourceStation_CheckInteraction, sequence 8) and ResourceStation_TransferStoredResource moves the bank into the energy one a frame (180, bank 488). Observer solar-stand-v1 reads the stand task (list 8, destroy ResourceStation_Destroy 0804F418: state +0x262, nearby +0x264), gGameState +0x77C (balance) and gPlayers[0] (statusFlags +0x20, currentStatB +0x428, tetherMode/Phase +0x457/+0x458, position) live. Partial ledger: pass, ROM match, 1218 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ResourceStation_TransferStoredResource outcome:balance@2375 (92 hits)."
  ]
 }
