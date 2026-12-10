@@ -445,6 +445,22 @@ export const sceneObservers = {
     { name: 'timer', task: [8, 0x08028f48], offset: 0xc4, bytes: 4, read: 'readUInt32LE' },
     { name: 'sequence', task: [8, 0x08028f48], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Count (list 8, destroy Count_Destroy) and his bat contact pool (ContactActorPool_Create:
+  // list 8, destroy ContactActorPool_Destroy 08043C24): health (+0x94), resourceCost
+  // (+0x39C, SceneActors_AddResourceCost), healthCost (+0x3A0, SceneActors_AddHealthCost),
+  // baseline (+0x3A4, health when the pool started); the pool's state (+0x18, 1 while the
+  // bats fly) and clearRequested (+0x1E, ContactActorPool_RequestClear) (pilot
+  // lifeless-town-count-bats).
+  'count-bats-v1': [
+    scene,
+    story,
+    { name: 'health', task: [8, 0x08028f48], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    { name: 'poolState', task: [8, 0x08043c24], offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'resourceCost', task: [8, 0x08028f48], offset: 0x39c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'healthCost', task: [8, 0x08028f48], offset: 0x3a0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'baseline', task: [8, 0x08028f48], offset: 0x3a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'clearRequested', task: [8, 0x08043c24], offset: 0x1e, bytes: 1, read: 'readUInt8' },
+  ],
   // The interior Nidhoggr (NidhoggrDuel_Create: list 8, destroy NidhoggrDuel_Destroy
   // 0802BF88): requested (+0xAA), state (+0xAB), action (+0xAE), flags (+0x9C),
   // messageParameter (+0x1A7, scene command 17); gSparkParticlePool (02000168, created by
