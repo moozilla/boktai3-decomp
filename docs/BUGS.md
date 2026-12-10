@@ -68,6 +68,7 @@ a real console.
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
+| N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -144,6 +145,9 @@ a real console.
 | L25 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
 | L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
 | L27 | `SpriteTrail_InitPassiveCollider` | 081F2838 | recycling a trail adds another collision-list link | yes (verified in scene 6322) | collision scheduling and memory overhead |
+| L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | yes (inferred; not replayed) | a wrecked Statue keeps firing |
+| L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
+| L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
 
 ## Undefined return values
 
@@ -529,6 +533,21 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   those callbacks directly.
 * **Port and potential.** Under `UBFIX`, reject 39 before fetching a
   callback. No shipped request selects the out-of-range entry.
+
+### N20. `Ratatosk_InitRequestedState` (081F63D0): the reaction table admits index 37
+
+* **Code.** `src/bosses/ratatosk/Ratatosk_InitRequestedState.c` rejects a request when
+  `(u8)(actionAnimation - 1) > 0x24`, so it accepts 1 through 37. `sRatatoskReactionHandlers`
+  has 37 entries (0 reserved, 1 through 36).
+* **GBA (ROM instruction and data check).** The guard at +0x10 is `cmp r0, #0x24; bhi`. The
+  table is at 08613E14; entry 37 is the next word, 081F71D9, the first entry of the following
+  table (`SceneActor_UpdateState29Command`, 081F71D8, in `sRatatoskScriptedStateHandlers`).
+  Request 37 would install that scripted-state handler as the reaction callback.
+* **Reachable.** Latent. Every writer of `actionAnimation` (+0xAA) in `src/bosses/ratatosk/`
+  stores a constant from 0 to 0x13, and the debug key cycle in `AnimationActor_ProcessKeys`
+  (081F7AA4) wraps after 36, which shows the authors' own bound.
+* **Port and potential.** Reject 37 (`> 0x23`) in a port that wants the fix; nothing shipped
+  sends it. Same family as N15, N16, N18, N19.
 
 ## Calls through bad pointers
 
@@ -1878,6 +1897,67 @@ nothing happens.
 * **Port and potential.** Preserve the duplicate links and occupancy
   effects for replay fidelity. A robust native index should track
   each live collider's registration and remove it on destruction.
+
+### L28. `Statue_InitializeFromScript` (08204230): a Statue spawned destroyed keeps attacking
+
+* **Code.** `src/monsters/statue/Statue_InitializeFromScript.c`: a negative `-l` health sets
+  `initialDead`; the initializer then sets `dead`, picks the wrecked sequence 1 and skips the
+  collider and terrain cell, but it installs `Statue_UpdateAttack` (08203CA0) as the update
+  either way. `Statue_UpdateDamageState` (08203DF4) runs `update` every frame whether or not the
+  Statue is dead, and `Statue_UpdateAttack` has no dead test, so `Statue_SpawnProjectile`
+  (08203B54) fires on the `-r` schedule. Every sibling with the same `initialDead` field switches
+  to its defeat state instead: `AxeArmor_InitializeFromScript` (0820539C, `AxeArmor_UpdateDeath`),
+  `MuspellHead_InitializeFromScript` (0820212C), `VulcanCannon_InitializeFromScript` (08207A00),
+  `GarmrStatue_InitializeFromScript` (08208BE4), `PoisonHand_InitializeFromScript` (0820E724),
+  `PlasmaCannon_InitializeFromScript` (0820F830), `WindCannon_CreateFromScript` (0820A5CC),
+  `Popbud_InitFromScript` (08210654), `DragonPuppy_InitializeFromScript` (0820B7E0).
+* **GBA (inferred from the matched C).** The wrecked Statue sprite stays on screen with no
+  collider, and its projectiles (graphics 0x7E7C, sound 0x515) are fired from it with the
+  scripted attack values; they can hit the player. It cannot be damaged.
+* **Trigger.** The shipped Statue spawner (gcx procedure id 1590, listed by `gcx.py dis` as
+  `proc 1589`: its procedure headers are table indices, one lower than the ids calls use, see
+  `Script_GetProcedure` (0821ACDC) subtracts 1) passes `-l -1` when procedure id 1212 (`proc 1211`)
+  returns 1: the run-mode flag `r708[0x6e.2]` bit 0 is set and this placement's bit in the
+  256-bit array at `r708[0x256]` is set. The Statue's defeat script `-D 0x4BA` (id 1210,
+  `proc 1209`) sets that bit. So a Statue destroyed in that mode comes back wrecked and firing
+  when its placement is spawned again. The same `-l -1` path serves the nine siblings above,
+  which handle it.
+* **Reachable.** Yes when that mode re-spawns a cleared placement (inferred from the scripts; no
+  replay was run, and which in-game mode sets bit 0 was not identified).
+* **Port and potential.** A wrecked turret that still shoots and cannot be hit. A faithful port
+  keeps it; a fixed port installs `Statue_UpdateDeath` (08203D6C) for `initialDead`, as the
+  siblings do.
+
+### L29. `ProjectileEmitter_UpdateAttack` (08210180): the Popbud's middle pulse speed is unreachable
+
+* **Code.** `src/monsters/popbud/ProjectileEmitter_UpdateAttack.c` (the Popbud's armed state)
+  sets the sequence speed from `remaining = near - distance` and `span = near - far`:
+  `remaining > span * 9 / 16` gives 0x20 (fastest), else `remaining < span * 3 / 4` gives 0x80,
+  else 0x40. For a positive span every `remaining` that fails the first test is at most
+  `9/16 span`, below `3/4 span`, so the 0x40 arm never runs: the thresholds are in the wrong
+  order (a three-step ramp needs the larger fraction first).
+* **GBA (inferred from the matched C).** The bud pulses at 0x20 when the player is inside the
+  inner 7/16 of the ring and at 0x80 elsewhere; the middle speed 0x40 is never selected.
+* **Reachable.** Yes. The only shipped spawner (procedure id 1598, `proc 1597`) passes
+  `-r 512,256`, and the defaults are 768 and 256: both give a positive span. The middle arm is
+  reachable only with `far > near`, which no script sends.
+* **Port and potential.** None: animation speed only. Keep the two-step behavior for fidelity.
+
+### L30. `AxeArmor_UpdateAttackTiming` (08204D84): without a schedule the Axe Armor never throws
+
+* **Code.** `src/monsters/axe_armor/AxeArmor_UpdateAttackTiming.c`: with an `-r` schedule the
+  attack branch restarts sequence 3, sets `countdown = 80`, resets `timer` and switches to
+  `AxeArmor_UpdateCountdown` (08204E5C), which throws at `countdown == 40`. The periodic branch
+  (no schedule, every `interval` frames) restarts sequence 3 and switches state but sets neither
+  `countdown` nor `timer`. `countdown` is then 0 (never written before, or run down by the last
+  attack), so the countdown state returns to idle on its first frame without calling
+  `AxeArmor_FireProjectile` (08204C3C).
+* **GBA (inferred from the matched C).** An Axe Armor without `-r` shows one frame of the attack
+  sequence every `interval` frames and never throws its axe.
+* **Reachable.** No: both shipped `chara 0xD459` sites (spawner id 1593, `proc 1592`) pass
+  `-r arg5`, and the only caller passes the value list `text#1564`.
+* **Port and potential.** None in shipped play. A fixed port sets `countdown = 80` in both
+  branches.
 
 ## Checked, not bugs
 
