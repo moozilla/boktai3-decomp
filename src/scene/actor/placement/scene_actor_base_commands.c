@@ -41,8 +41,10 @@ static inline u32 SceneActorPlacement_ReadBehaviorFlag(struct RoomActor *actor,
                                                        enum SceneActorPlacementBehaviorFlag flag,
                                                        u32 **field, u32 *flags)
 {
-    *field = &actor->behaviorFlags;
-    *flags = **field;
+    u32 *behaviorFlags = &actor->behaviorFlags;
+    if (field)
+        *field = behaviorFlags;
+    *flags = *behaviorFlags;
     return flag & *flags;
 }
 
@@ -106,13 +108,11 @@ void SceneActorPlacement_ShowActor(struct RoomActor *s)
 
 void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *actor)
 {
-    u32 one;
-    u32 flags;
-    if (!SceneActorPlacement_IsUnavailable((struct RoomActor *)actor)) {
-        one = 1;
-        flags = actor->base.behaviorFlags;
-        one &= flags;
-        if (!one && (flags & 2)) {
+    if (!SceneActorPlacement_IsUnavailable(&actor->base)) {
+        u32 flags;
+        u32 resetPending = SceneActorPlacement_ReadBehaviorFlag(
+            &actor->base, SCENE_ACTOR_PLACEMENT_RESET_PENDING, NULL, &flags);
+        if (!resetPending && (flags & SCENE_ACTOR_PLACEMENT_HIDDEN)) {
             SceneActorRegistry_RestoreActorDefaults(actor);
             actor->base.colliderA.responseValue = 0;
         }
