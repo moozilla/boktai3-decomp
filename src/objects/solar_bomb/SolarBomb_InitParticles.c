@@ -11,9 +11,9 @@ void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void SolarBomb_InitParticles(struct SolarBomb *bomb)
 {
     s32 i;
-    u32 initialAngle;
+    u32 seed;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    initialAngle = *(const u8 *)&gRandomTable[gRandomIndex];
+    seed = *(const u8 *)&gRandomTable[gRandomIndex];
     bomb->particleResource = AnimData_FindEntry(0x1c1e);
     for (i = 0; i < 8; i++) {
         struct SolarBombParticle *particle = &bomb->particles[i];
@@ -22,14 +22,11 @@ void SolarBomb_InitParticles(struct SolarBomb *bomb)
         SpriteDrawable_SelectTileFrame(particle, bomb->particleResource, 7);
         Effect_SetPalette(particle, 1);
         {
-            const u16 *samples = gRandomTable;
-            u32 sample;
-            sample = ParticleRandom_ReadDirectSample(samples);
-            bomb->particles[i].angle = (initialAngle + i * 32 + (sample & 15)) & 255;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            samples = ParticleRandom_SampleAddress(samples, gRandomIndex);
-            sample = *samples;
-            bomb->particles[i].radius = (sample & 0x1FF) + 256;
+            union RandomTableView table = {gRandomTable};
+            bomb->particles[i].angle =
+                (seed + i * 32 + (ParticleRandom_ReadDirectSample(table.samples) & 15)) & 255;
+            bomb->particles[i].radius =
+                (ParticleRandom_ReadDirectSample(table.samples) & 0x1ff) + 256;
         }
         particle->position.x =
             bomb->source.x +
