@@ -2258,6 +2258,18 @@ nothing happens.
   with a carried remainder, energy refilled in the dark) was seen only with the staged remainder
   above: the Count rematch trance has no light and remainder 0, and in the Sabata arena the sun
   level stays above 0 for the whole trance.
+* **Checked again (bugs9), still unknown.** Three more replays of `pilot-sabata-solar-flare` with
+  probes on +0xDC, the payout and `Player_AddEnergy`, and a `watch` on the energy word (0200AE8C).
+  (1) With 15 taps each of A, R and B in the trance and 1,100 idle frames after: the trance runs
+  frames 4158-5300, mode 1 and gain 10 on every one of its 1,031 probed frames, so no frame has
+  gain 0. The energy word is written only by `Player_AddEnergy` in the whole run (155 of 230 when
+  the battery loads, full from frame 3159); nothing in the trance spends energy, so every trance
+  payout finds 230 of 230 and the overpayment never shows. (2) No input after the recipe: the
+  accumulator returns early from frame 4563 to the end of the run (7020), so the idle limit (900
+  frames without input) never cuts the gain inside a trance. (3) Keeping the sensor dark until
+  frame 3698 (or 4163) so the trance would start below full energy changes the fight: no trance
+  happens. A gain of 0 with a carried remainder (sun level 0, shade, or the idle limit in a
+  trance) and a visible refill remain unshown in shipped play.
 * **Port and potential.** Medium: in a Sol Trance energy refills at about 4/3 a frame at any sun
   level (measured at levels 10 and 4), and in the staged case about one a frame without light.
   The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
