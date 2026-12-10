@@ -7,14 +7,15 @@ Tags: #bugs #actors
 The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
-stale build queue has 1,082 paths and starts too late. Ghost, Lun and Crow
-are reviewed. Resume with Spider (080A2048), then the Centipede units.
+stale build queue has 1,082 paths and starts too late. Ghost, Lun, Crow, Spider
+and the first Centipede units are reviewed. Resume at 080AA744
+(`Centipede_ScatterSegmentOffsets.c`).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
-- D (dead code): D31, D32.
+- D (dead code): D31, D32, D33.
 - L (logic bugs): L10, L11.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -35,7 +36,13 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   The ROM puts the origin in r8 without reading it. The OR expression is a
   decompilation workaround for that leftover, with no game-side bit-setting bug.
   See `notes/review/residue/nat2-bosses-a.tsv`.
-- The remaining nine sites are still ahead in the queue.
+- `spider.c:1237` and `spider.c:1277` (proved-zero): both are matching
+  workarounds. At 080A403C and 080A403E the ROM directly loads the real
+  random table and counter addresses. The retained mask is `(0xF4 << 2) + 0x2F`,
+  or 1023. The dead terms only affect
+  allocation of those values in the decompilation. At the cooldown test
+  the ROM uses only flag 8. See `notes/review/residue/nat2-monsters-b.tsv`.
+- The remaining seven sites are still ahead in the queue.
 
 ## Checked leads
 
@@ -68,6 +75,9 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   All four CCD3 forms and all three 680E forms supply a positive `-P` divisor.
 - `Ghost_NoOp` (08095574) has no branch reference or embedded ROM word with
   either Thumb address spelling. It is covered by D3's general never-called class.
+- `Spider_HandleUnusedAction` is a reachable no-op. The greater-than-16383
+  arm of `SceneActorPlacement_SelectPlayerApproach` selects behavior 16,
+  whose animation control performs the windup while that no-op runs.
 
 ## Open leads
 
@@ -82,6 +92,20 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   4 and miss the four-case displacement switch. The bit-0x800 source is a
   moving puzzle block's step collider. Check a shipped block and Slime
   collision at that bearing before asserting ordinary reachability.
+- `Spider_SelectRouteEntryAwayFromTarget` (080A4798): the equality branch at
+  +0xFE jumps past the point-pointer increment. It repeatedly reads that same
+  waypoint and falls back to a random choice. The power-on `pilot-continuous`
+  replay is running with branch probes around 3498. To show a missed candidate,
+  match the stuck pointer and the sampled planar direction to the later points
+  in HP resource DE25.
+- `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
+  `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
+  while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
+  at 4 live and a health quotient of 2, the ROM removes one segment and
+  stops at 3. The shipped 0AC7 initializer supplies the four segments and
+  a quotient denominator of starting health divided by 5. Establish a
+  shipped hit or sequence that crosses from at least 4 to 2 in one reaction
+  before adding a logic entry.
 
 ## Units swept in ROM order
 
@@ -184,3 +208,47 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08095574 `src/monsters/ghost.c`
 - 0809AE0C `src/monsters/lun.c`
 - 0809ED00 `src/monsters/crow.c`
+- 080A2048 `src/monsters/spider.c`
+- 080A5B8C `src/monsters/centipede/tentacle_body.c`
+- 080A7188 `src/monsters/centipede/CentipedeBody_ClearStateEntryFlag.c`
+- 080A71A0 `src/monsters/centipede/CentipedeBody_ConvergeReactionMotion.c`
+- 080A73B4 `src/monsters/centipede/CentipedeBody_UpdateDefeat.c`
+- 080A7700 `src/monsters/centipede/CentipedeBody_ApproachWaypoint.c`
+- 080A79E8 `src/monsters/centipede/CentipedeBody_UpdateRetreat.c`
+- 080A7C84 `src/monsters/centipede/CentipedeBody_UpdatePursuit.c`
+- 080A7F60 `src/monsters/centipede/CentipedeBody_UpdateSpiral.c`
+- 080A8144 `src/monsters/centipede/SceneActorPlacement_UpdateFlaggedResponse.c`
+- 080A8280 `src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c`
+- 080A85BC `src/monsters/centipede/Centipede_UpdateKnockbackSlide.c`
+- 080A8750 `src/monsters/centipede/Centipede_UpdateKnockback.c`
+- 080A88CC `src/monsters/centipede/CentipedeBody_InitBehaviorTable.c`
+- 080A88DC `src/monsters/centipede/CentipedeBody_GetDirectionFrame.c`
+- 080A8904 `src/monsters/centipede/Centipede_SelectWanderRoute.c`
+- 080A8CDC `src/monsters/centipede/CentipedeBody_UpdateSegmentPositions.c`
+- 080A8D50 `src/monsters/centipede/CentipedeBody_InitSegmentAnimations.c`
+- 080A8EBC `src/monsters/centipede/Centipede_AssignSegmentPhases.c`
+- 080A8F38 `src/monsters/centipede/CentipedeBody_RefreshDirectionalAnimations.c`
+- 080A915C `src/monsters/centipede/CentipedeBody_ResetDirectionalAnimations.c`
+- 080A9374 `src/monsters/centipede/CentipedeBody_UpdateSegmentMotion.c`
+- 080A93F4 `src/monsters/centipede/CentipedeBody_RestartSegmentAnimations.c`
+- 080A95F8 `src/monsters/centipede/SpritePool_FlagEntries.c`
+- 080A964C `src/monsters/centipede/CentipedeBody_RemoveSegmentSprites.c`
+- 080A9688 `src/monsters/centipede/Centipede_UpdateSegmentHeadings.c`
+- 080A9738 `src/monsters/centipede/Centipede_ResetOscillation.c`
+- 080A975C `src/monsters/centipede/SpritePool_ConsumeStateFlag.c`
+- 080A97AC `src/monsters/centipede/Centipede_TargetMarkedSegment.c`
+- 080A985C `src/monsters/centipede/Centipede_ActivateMarkedSegment.c`
+- 080A9910 `src/monsters/centipede/Centipede_UpdateOscillation.c`
+- 080A9970 `src/monsters/centipede/Centipede_InitSegmentUpdateState.c`
+- 080A9988 `src/monsters/centipede/Centipede_ShiftSegmentTrail.c`
+- 080A9AA0 `src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c`
+- 080A9BD8 `src/monsters/centipede/Centipede_InterpolateSegmentPositions.c`
+- 080A9DB0 `src/monsters/centipede/Centipede_UpdateSegmentPositions.c`
+- 080AA024 `src/monsters/centipede/Centipede_ResetSegmentPositions.c`
+- 080AA078 `src/monsters/centipede/Centipede_InitCollision.c`
+- 080AA10C `src/monsters/centipede/ActorTrail_ResetAtSavedPosition.c`
+- 080AA240 `src/monsters/centipede/Centipede_UpdateSegmentWave.c`
+- 080AA524 `src/monsters/centipede/ActorTrail_RemoveLastSegment.c`
+- 080AA5D8 `src/monsters/centipede/ActorTrail_RemoveAllSegments.c`
+- 080AA688 `src/monsters/centipede/Centipede_RemoveSegmentColliders.c`
+- 080AA724 `src/monsters/centipede/Centipede_AdvanceMotionPhase.c`

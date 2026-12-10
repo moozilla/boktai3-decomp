@@ -104,6 +104,7 @@ a real console.
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
 | D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
 | D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
+| D33 | `CentipedeBody_InitSegmentAnimations` | 080A8D50 | an initializer counter can never advance | no (increment branch) | none known |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -1038,6 +1039,22 @@ sets 3. The other transitions write 2, 3 or 4, and hiding a slot clears the bit.
 Shipped scripts do not write these slots. **Reachability** inferred from the
 state and mask writers. A port can leave the entry in place as an inactive-slot
 sentinel.
+
+### D33. `CentipedeBody_InitSegmentAnimations` (080A8D50): the follower setup's counter stays zero
+
+* **Code.** In `src/monsters/centipede/CentipedeBody_InitSegmentAnimations.c`, the local
+  `first` starts at zero. The loop marks a segment as a trail follower and sets its
+  phase byte when `first == 0`. The only increment sits in the `else` arm.
+* **GBA (ROM instruction check).** At 080A8D98–080A8D9A, the routine zeros
+  `[sp, #0x18]`. At 080A8E6E–080A8E72, it loads and tests that slot. Its only
+  other store is the increment at 080A8E86, reachable only from a nonzero test.
+  All four segments take the follower branch and receive phase bytes 0, 24,
+  48 and 72.
+* **Reachable.** The increment is dead for every spawn. The shipped Centipede
+  in scene 5780 comes from procedure 5775 calling 1576 with `-N` ID 9465.
+  That procedure creates registry key 0AC7, whose initializer calls this routine.
+* **Port and potential.** Preserve the four followers. The ROM gives no live
+  example of what the alternate setup would have produced. No exploit is known.
 
 ## Logic bugs
 
