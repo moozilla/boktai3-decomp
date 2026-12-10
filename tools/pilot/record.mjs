@@ -89,7 +89,7 @@ export async function replay(run, out, { wasm, verify = true, checkpoint = null,
   // elsewhere, so a resumed replay first plays the movie to just after poll WARM_POLL.
   const warm = portResume ? run.readFrames[WARM_POLL] + 1 : 0;
   const session = await openSession({ save: path.resolve(root, run.save), movie: portResume ? run.movie.slice(0, warm) : run.movie,
-    solarLog: run.solar, solar: lux, time: run.time ?? clock, wasm, coverage: true, print: () => {}, lib: [],
+    solarLog: run.solar, solar: lux, ...(run.solarIrqs && { solarIrqs: run.solarIrqs }), ...(run.vblanks && { vblanks: run.vblanks }), time: run.time ?? clock, wasm, coverage: true, print: () => {}, lib: [],
     onBoot(g, s) {
       tick = g.addr('Input_UpdatePadStates') & ~1;
       regions = fields(g.types).concat(run.witnesses ?? []);

@@ -56,9 +56,29 @@ life accounting stored with each segment, any damage traced or declared.
   `advance` lit candles only there; `LIGHT` adds scenes on the way (3522's two, 3675's five,
   Flame lens). The first keep try was rejected at 0/7 strikes connected: the pilot had no
   hook for candles. A shot now connects when `LightFixture_OnHit` moves the slot's state.
-* **Next:** story 82 (3569's CD42 lift to 3583; on the way 3538's pedestal blocks and
-  3569's hit switch, Earth lens, 54 energy in the gun), then Hresvelgr in 3588
-  (`tactics/hresvelgr.mjs`, Autopilot notes "Blocker: Hresvelgr"). `GOAL=82 beat.mjs` running.
+* **Story 82 not kept; the GOAL=82 run was stopped by the coordinator** (11 hours with no
+  output, CPU needed). Do not rerun plain `GOAL=82 beat.mjs`. What it was doing: segment
+  `story-82` (`GOAL=82 beat.mjs`, from the head at 430,210, story 80, 3532), heading for
+  3583 (3569's CD42 lift; the arrival cutscene sets 82). Its log reached 444,695: 3532 ->
+  3682 -> 3675 -> 3522 (unlocked CD24 with the red key) -> 3694 -> 3538 (pedestal blocks
+  filled, CD42 lift) -> 3543 (CD23 out of frames) -> 3705 -> 3709 (CD25 no path) -> 3548 ->
+  3713 -> 3559, then chose 3559's CD23 toward 3553 and printed nothing more. A rerun
+  (stopped too) had the same start.
+  * Why it may never finish: the last step is a door walk in 3559 (or the room after it)
+  that never returns. Most likely a searched step or a trap-box/push plan that loops
+  without consuming its frame budget (the 3498 stall earlier this lane was a walk restarted
+  in chunks; this one prints nothing, so no `idleRooms` check ever runs). Unverified: run it
+  with `WALK_TRACE=3559` (story.mjs logs the navigator's plans and steps there) and a time
+  limit.
+  * Bags now hold a Solar Fruit (item 13, picked up in 3522), energy 54.
+* **Exact next step:** `WALK_TRACE=3559 GOAL=82 nice -n 19 node tools/pilot/continuous.mjs
+  play tools/pilot/continuous/beat.mjs --dry` under a wall-clock limit (kill after 30
+  minutes) to see where 3559's walk hangs; then fix the hang (a frame budget that counts
+  search frames) or name the route with `VIA=` (the Autopilot reached 3569 "round by 3718
+  and 3724", notes/autopilot-continuous_2026-11-26.md "Story 82"). In 3569 the slope to the
+  CD42 island appears after 3 Earth-lens hits on the switch at (12,11), reachable only from
+  the CD25 side. Then Hresvelgr in 3588 (`tactics/hresvelgr.mjs`; Autopilot "Blocker:
+  Hresvelgr": sun damage needs an area effect over the boss).
 * **Kept this lane** (each matched the ROM at every poll of the segment):
   | Segment | Frames | Route | Damage | Life gains | Verified |
   |---|---|---|---:|---|---|

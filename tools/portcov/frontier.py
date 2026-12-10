@@ -20,6 +20,19 @@ LITERAL = re.compile(r'@ =(0x[0-9A-Fa-f]+|\w+)')
 ADDRESS = re.compile(r'(?:^|_)([0-9A-F]{8})(?:__addr)?$')
 HARDWARE = re.compile(r'^(?:Rfu|RFU|STWI|Wireless|Sio|SIO|Serial|MultiSio|LinkCable|RtcGpio|EEPROM|Eeprom|SIIRTC)')
 CREATE = re.compile(r'_(?:Create(?:FromScript)?|ScriptCreate|Open(?:FromScript)?|StartFromScript|InitializeFromScript)$')
+# Reviewed: functions outside the link units that only link play reaches (a peer), with the
+# argument. Classed "needs a peer or hardware" instead of by distance.
+PEER_ONLY = {
+    # ledger 16 (notes/ledger16_2026-12-09.md, task 2): the puddle's upper states. Every puddle
+    # (`command 1DBE`, procedure 1167 from slots 3273/4062/4096/4127) starts in state 0 with
+    # behavior 1 or 3 and no `-m`, so TickNeutral's sun branch and InitState/TickEntry's state-2
+    # paths never run; HandleContact acts only on an attacker whose collider +0x34 has bit 4, set
+    # only by Player_InitTetherThrowContact (the link hammer, reached through
+    # Player_BeginDirectionalCue's gEngineFlags 0x800 branch and gLinkPlayerActionCallbacks).
+    'RepeatedEffect_TickUpperTransition': 'puddle raised by the link hammer only',
+    'RepeatedEffect_TickUpperState': 'puddle raised by the link hammer only',
+    'RepeatedEffect_TickUpperRecovery': 'puddle raised by the link hammer only',
+}
 
 
 def rows(path):
@@ -298,7 +311,7 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
             recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
         if address in dead:
             category = 'never called'
-        elif HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
+        elif fn.name in PEER_ONLY or HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
                 r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
             category = 'needs a peer or hardware'
         elif route and len(route) <= 3:

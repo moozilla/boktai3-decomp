@@ -28,7 +28,7 @@ export function toward(from, to) {
 // the baseline is then 230 (the fixed sensor reading 232 minus 2), the value the
 // old edit wrote (notes/raw-battery_2026-12-06.md).
 export async function openPilot({ save, out, wasm, stages, render = false, from = null, rawBattery = false,
-  calibrateSensor = false, time = clock, onBoot = null }) {
+  calibrateSensor = false, time = clock, onBoot = null, solarIrqs = null, vblanks = null }) {
   if (!out) throw new Error('Pilot requires a private output directory');
   fs.mkdirSync(out, { recursive: true });
   const battery = rawBattery ? path.relative(root, path.resolve(save)) : prepareBattery(save, out);
@@ -41,7 +41,10 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
   // wait, where the snapshot was taken) and jumps there instead of replaying the movie.
   const jump = from?.checkpoint ?? null;
   if (jump && jump.frame !== from.movie.length) throw new Error('The checkpoint is not at the end of the movie');
+  // solarIrqs/vblanks: the ROM's recorded timing from an earlier take of the same segment
+  // (run.mjs --schedule): the live run then follows the ROM's sensor and lag timing (ledger 16).
   const session = await openSession({ save: battery, wasm, render, time, solar: lux,
+    ...(solarIrqs && { solarIrqs }), ...(vblanks && { vblanks }),
     movie: jump ? from.movie.slice(0, from.readFrames[WARM_POLL] + 1) : from?.movie, solarLog: from?.solar, lib: libraries,
     onWrite: (address) => { throw new Error('A pilot may only use pad inputs, attempted RAM write at ' + address.toString(16)); },
     print: text => { if (text.startsWith('[hook ')) hookError = text; },
@@ -76,6 +79,7 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
     },
     recording({ id, title, result, witnesses, policy }) {
       return { goal: id, title, save: battery, ...(time !== clock && { time }), movie: session.movie.slice(), solar: session.solarLog,
+        ...(solarIrqs && { solarIrqs }), ...(vblanks && { vblanks }),
         frames: session.movie.length, readFrames: take.readFrames.filter(f => f < session.movie.length),
         start: take.metrics?.start ?? 0, end: take.status(), captions: take.captions, reviews: take.reviews, witnesses,
         objective: result === true, ...(take.metrics ? { metrics: take.summary(), quality: assess(take.summary(), { ...limits, ...policy }) } : {}) };

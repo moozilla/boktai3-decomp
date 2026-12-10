@@ -341,7 +341,8 @@ export async function openSession(opts = {}) {
       if (!Number.isInteger(v) || v < 0 || v > 255) throw new RangeError('solar threshold must be an integer from 0 to 255');
       if (v === solar) return;
       solar = v;
-      ex.port_game_set_solar(v);
+      // Under a recorded schedule the change reaches the game at the ROM's handler count.
+      if (!opts.solarIrqs) ex.port_game_set_solar(v);
       solarAt.set(frameNo, v);
     },
     // Lag VBlank replay: waits, VBlank handler entries, extra frames run, waits where the

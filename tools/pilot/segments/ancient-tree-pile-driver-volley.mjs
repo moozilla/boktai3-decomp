@@ -1,5 +1,5 @@
 import { untilControl } from '../story.mjs';
-import { armGenerators, dockCoffin, enterPurification, holdBetweenRays } from '../tactics/pile-driver.mjs';
+import { armGenerators, dockCoffin, enterPurification, dodgeVisibleVolleys } from '../tactics/pile-driver.mjs';
 import { grabCoffin } from '../tactics/carry.mjs';
 
 // Bank 0025 (6211, story 84) with the title's sensor calibration and the sun raised, the route
@@ -8,7 +8,7 @@ import { grabCoffin } from '../tactics/carry.mjs';
 // scheduledInterval (600), then aims scheduledAngle at Django minus 32 (gGameState
 // positionX/Z against the rig origin) and over five frames (scheduledStep 0-4) emits a
 // DirectionBurst at each of five angles 16 apart, then starts the count again.
-// holdBetweenRays keeps Django off the rays. The recipe closes after the first volley.
+// dodgeVisibleVolleys keeps Django off the rays. The recipe closes after the first volley.
 // Reviewed: observer pile-volley-v1 at the segment start, in the purification while the count
 // runs (scheduledFrame 300), during the first volley (scheduledStep 3), at the first poll of the
 // next count (scheduledFrame 30) and at the close.
@@ -62,7 +62,7 @@ export default {
       f => f.scheduledStep === 3,
       f => f.scheduledStep === 5 && f.scheduledFrame === 30);
     p.caption('The rig counts down, then fires five rays: stay between them');
-    yield* holdBetweenRays(p, { done: () => p.reviews.length - base >= marks.length || p.scene !== 6195 });
+    yield* dodgeVisibleVolleys(p, { done: () => p.reviews.length - base >= marks.length || p.scene !== 6195 });
     p.onSample = null;
     if (p.reviews.length - base < marks.length) return false;
     yield* p.wait(20);

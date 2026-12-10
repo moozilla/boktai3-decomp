@@ -1,5 +1,5 @@
 import { untilControl } from '../story.mjs';
-import { armGenerators, dockCoffin, enterPurification, holdBetweenRays } from '../tactics/pile-driver.mjs';
+import { armGenerators, dockCoffin, enterPurification, dodgeVisibleVolleys } from '../tactics/pile-driver.mjs';
 import { grabCoffin } from '../tactics/carry.mjs';
 
 // Bank 0025 (6211, story 84, the Ancient Tree Pile Driver) on the unchanged battery, the sensor
@@ -17,7 +17,7 @@ import { grabCoffin } from '../tactics/carry.mjs';
 //   at 6 a frame and TetherActor_LimitPlayerDistance drags Django after it while he only holds A.
 // * Pulled back within 70 of the center (PileDriver_WaitTetherReturn, CanAcquireTether) the rig
 //   takes the coffin again and the purification restarts (variant 2). Farther than 800 it fails.
-// * The rig's scheduled action here is the angle burst (holdBetweenRays): no damage.
+// * The rig's scheduled action here is the angle burst (dodgeVisibleVolleys): no damage.
 // Reviewed: observer pile-escape-v1 at the segment start, at the first poll with the coffin
 // crawling (state 16 moved off the center), at the first poll in state 17 with Django dragged
 // more than 60 from the spot where he took hold, at the first poll after the restart (pilePhase 10, the coffin
@@ -75,7 +75,7 @@ export default {
     const coffin = () => p.$.gTetherActor;
     p.caption('Leave the generators to the shadow');
     const crawling = () => coffin()?.state === 15 || coffin()?.state === 16;
-    yield* holdBetweenRays(p, { done: () => crawling() || p.story !== 85 || p.scene !== 6195 });
+    yield* dodgeVisibleVolleys(p, { done: () => crawling() || p.story !== 85 || p.scene !== 6195 });
     if (!crawling() || p.life !== life) return false;
     const center = p.observe().pileDriver.center;
     marks.push(f => f.state === 16 && (f.x !== center.x || f.z !== center.z));

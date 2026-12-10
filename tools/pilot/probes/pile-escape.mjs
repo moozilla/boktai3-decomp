@@ -6,7 +6,7 @@
 //   node tools/pilot/probes/probe.mjs tools/pilot/probes/pile-escape.mjs
 // Env: UNTIL (frame cap after the purification starts, default 9000), GRAB=0 to watch only.
 import { untilControl } from '../story.mjs';
-import { armGenerators, dockCoffin, enterPurification, holdBetweenRays } from '../tactics/pile-driver.mjs';
+import { armGenerators, dockCoffin, enterPurification, dodgeVisibleVolleys } from '../tactics/pile-driver.mjs';
 import { grabCoffin } from '../tactics/carry.mjs';
 
 const log = e => process.stderr.write(JSON.stringify(e) + '\n');
@@ -77,7 +77,7 @@ export default {
       p.setSun(232);
       log({ shade: p.frame });
     }
-    yield* holdBetweenRays(p, { log, done: watch });
+    yield* dodgeVisibleVolleys(p, { log, done: watch });
     log({ crawl: snap(), rooms: JSON.stringify(p.summary().rooms).slice(0, 1500) });
     if (process.env.GRAB === '0') { yield* p.wait(600); log({ after: snap() }); return true; }
     for (let k = 0; k < 400 && !(t()?.state === 16 && t().directedTimer !== 29); k++) {
