@@ -542,6 +542,25 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // A Solar Stand (ResourceStation, task list 8, destroy ResourceStation_Destroy 0804F418):
+  // its state (+0x262, 1 while Django uses it) and nearby (+0x264); Django's energy
+  // (currentStatB +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
+  // (+0x457/+0x458; sequence 8 is the stand) and x/z; the solar bank balance (gGameState
+  // +0x77C), which ResourceStation_TransferStoredResource moves into the energy one a frame
+  // (pilot solar-stand-withdraw).
+  'solar-stand-v1': [
+    scene,
+    story,
+    { name: 'stationState', task: [8, 0x0804f418], offset: 0x262, bytes: 1, read: 'readUInt8' },
+    { name: 'stationNearby', task: [8, 0x0804f418], offset: 0x264, bytes: 1, read: 'readUInt8' },
+    { name: 'balance', chain: [GAME_STATE, 0x77c], bytes: 4, read: 'readInt32LE' },
+    { name: 'energy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
+    { name: 'statusFlags', chain: [PLAYER0, 0x20], bytes: 4, read: 'readUInt32LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The area-effect manager at night under a full moon (gAreaEffectManager 0x0200010C, struct
   // AreaEffectManager): particle mode (+0x1C, AreaEffect_GetInitialParticleMode: moon phase 4),
   // visible (+0x28, set by AreaEffect_UpdateActionParticles, cleared by AreaEffect_HideSprites),
