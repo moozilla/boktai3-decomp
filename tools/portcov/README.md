@@ -277,6 +277,9 @@ transfer and follows Boktai to its controller error screen.
 `crossover-rfu-wrong-serial.json` presents an otherwise identical
 child with RFU serial 0x002A and checks that Boktai disconnects the
 slot without admitting it to the lobby.
+`crossover-rfu-oversize-status.diagnostic` records that the port
+rejects a 13-byte NI status packet one input poll after the ROM.
+The strict comparison exposes the resulting position difference.
 
 ### What a bank battery is
 

@@ -564,6 +564,28 @@ test('Crossover disconnects a child whose RFU serial fails admission', {
   assert.equal(accepted.observed, 0x002b);
 });
 
+test('an oversized Crossover status packet exposes the receive timing difference', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-oversize-status.diagnostic');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-oversize-status-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const rejected = movie.outcome.samples.find(sample => sample.tick === 2640);
+  assert.equal(rejected.niReceiveState, 0x47);
+  assert.equal(rejected.niReceiveError, 0x0701);
+  assert.equal(rejected.niDeclaredBytes, 13);
+  assert.equal(rejected.niBufferBytes, 12);
+  assert.equal(result.status, 'pass');
+  assert.equal(result.polls, movie.outcome.samples.at(-1).tick + 1);
+  assert.equal(result.rom.status, 'different');
+  assert.equal(result.rom.tick, 2642);
+  const { actors } = result.rom.changes;
+  assert.equal(actors.rom[0].position[1], 526);
+  assert.equal(actors.port[0].position[1], 528);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

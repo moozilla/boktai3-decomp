@@ -347,6 +347,17 @@ export const sceneObservers = {
   ],
   'rfu-crossover-signal-loss-v1': rfuLinkRecoveryFields,
   'rfu-crossover-request-error-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-oversize-status-v1': [
+    ...rfuLinkRecoveryFields.filter(({ name }) =>
+      ['scene', 'controllerOperation', 'controllerStatus', 'connectedSlots', 'acceptedSlots',
+        'gameMenuState', 'roundTimeLeft', 'slotStrength', 'statusMenuState', 'statusWindow',
+        'pauseFlags', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'niReceiveState', chain: [0x03006a70, 0x34], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niReceiveError', chain: [0x03006a70, 0x4c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niDeclaredBytes', chain: [0x03006a70, 0x64], bytes: 4, read: 'readUInt32LE' },
+    { name: 'niBufferBytes', chain: [0x03006a70, 0x6c], bytes: 4, read: 'readUInt32LE' },
+    ...rfuCrossoverRoundFields.filter(({ name }) => ['receivedPayload', 'remoteHealth'].includes(name)),
+  ],
   'rfu-crossover-recovery-v1': [
     ...rfuLinkRecoveryFields,
     ...rfuCrossoverRoundFields.filter(({ name }) =>
