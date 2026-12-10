@@ -8,8 +8,7 @@ void SceneActorCollision_InitExternalAttackWithField34(struct ChaseActor *,
 void SceneActorControl_ApplyContactPowerFloor(struct SceneActorBehaviorContactView *,
                                               struct SceneActorBehaviorContactView *,
                                               struct ChaseActor *);
-void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView *,
-                                            struct SceneActorBehaviorContactView *,
+void SceneActorControl_ApplyRecoveryContact(struct ContactCollider *, struct ContactCollider *,
                                             struct ChaseActor *);
 
 void SceneActorControl_InitContactColliders(struct ChaseActor *actor)

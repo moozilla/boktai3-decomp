@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, six
+16 table rows cover 25 functions and callers, with one fix, seven
 partial cleanups, four rows resolved by accepted main source, and
-14 residue-only outcomes. The findings are appended to their original
+13 residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -62,3 +62,9 @@ all 244 bytes with four warning uses. The first y write continues to use the
 existing halfword view. Replacing that write with an ordinary member store
 changes both stack addressing and loop allocation. This check ran after the
 combined build for the route header change.
+
+`SceneActorControl_ApplyRecoveryContact` uses the callback's real collider
+inputs and a `ContactPosition` damage-number offset. The collision response
+definition and the power-floor callback corroborate the collider type.
+The recovery and callback-installation units match with unchanged lint.
+The local union and the separate control-state view remain.

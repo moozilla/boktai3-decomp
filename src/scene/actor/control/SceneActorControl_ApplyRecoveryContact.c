@@ -7,16 +7,12 @@
 #include "engine/engine.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/collision/collision_response.h"
 #include "scene/collision/scene_actor_contact_response.h"
 #include "scene/motion/scene_actor_availability.h"
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
-void Collision_CalculateDamageResponse(void *, void *);
 void SceneActorControl_ResetCollisionPhase(void *);
-struct RecoveryContactIdentity {
-    u32 unknown0;
-    u16 identity;
-};
 struct RecoveryContextView {
     u8 unknown0[0x3D0];
     u32 controlAddress;
@@ -45,30 +41,30 @@ static inline void SetMotion(struct SceneActorChaseTracking *motion, u32 mask)
     value |= motion->flags;
     motion->flags = value;
 }
-void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView *source,
-                                            struct SceneActorBehaviorContactView *inputHit,
+void SceneActorControl_ApplyRecoveryContact(struct ContactCollider *source,
+                                            struct ContactCollider *inputHit,
                                             struct ChaseActor *input)
 {
     union {
-        struct SceneActorBehaviorContactView *collider;
+        struct ContactCollider *collider;
         u32 amount;
     } contact;
     struct ChaseActor *a;
     struct SceneActorChaseTracking *motion;
     contact.collider = inputHit;
-    if (inputHit->kind != 1)
+    if (inputHit->contactFlags != 1)
         return;
     a = input;
     if (SceneActor_ActionsBlocked(a))
         return;
-    if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->kind & 15)) {
-        input->base.counter304 = ((struct RecoveryContactIdentity *)contact.collider)->identity;
+    if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->contactFlags & 15)) {
+        input->base.counter304 = contact.collider->collisionId;
         SceneActorChase_AndWordFlags(&input->base.statusFlags, ~0x1000000);
     }
     Collision_CalculateDamageResponse(source, contact.collider);
     {
         u32 type = a->base.paletteOffset;
-        if ((type == 1 || (type >= 12 && type <= 15)) && contact.collider->remaining) {
+        if ((type == 1 || (type >= 12 && type <= 15)) && contact.collider->cost) {
             s16 *healthPtr = &a->base.health;
             s32 health;
             struct ContactCollider *recovery;
@@ -76,7 +72,7 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
             s32 healed;
             u16 *maximum;
             health = *healthPtr;
-            amount = contact.collider->remaining;
+            amount = contact.collider->cost;
             healed = health + amount;
             maximum = (u16 *)&a->base.defaultHealth;
 
@@ -96,23 +92,23 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
                 {
                     u16 *output = (u16 *)healthPtr;
                     u32 oldHealth = *output;
-                    contact.amount = contact.collider->remaining;
+                    contact.amount = contact.collider->cost;
                     *output = oldHealth + contact.amount;
                 }
                 recovery = local;
             }
             a->base.reactionSoundVariant = recovery->cost;
             if (a->base.reactionSoundVariant && SceneActorDamage_ShouldShow(a)) {
-                u32 buffer[2];
+                struct ContactPosition offset;
                 s32 hp = a->base.health;
                 u32 max = (u16)a->base.defaultHealth;
                 s32 kind = (s16)a->base.hudKind;
                 s32 param = (s16)a->base.hudLabel;
                 SceneHud_SetTimedState(a->base.body.id, hp, max, kind, 0, param);
-                ZeroFill8(buffer);
+                ZeroFill8(&offset);
                 if (a->base.reactionSoundVariant || (!(a->base.hitAttributes & 0x20000)))
                     DamageNumberDisplay_Show(recovery, a->base.reactionSoundVariant, 1,
-                                             &a->base.body.position, buffer, 1);
+                                             &a->base.body.position, &offset, 1);
             }
         }
     }
