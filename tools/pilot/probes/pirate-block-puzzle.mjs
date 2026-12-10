@@ -8,8 +8,8 @@
 //   hit:DIR      face DIR and strike once
 //   door:CDnn    navigate into that door box
 // STUDY=1 prints blocks, trap boxes and the grid by level (blocks included) and stops.
-import { untilControl, guardedNavigate, clearRoom, foes, rideLift } from '../story.mjs';
-import { ridePlatform } from './pirate-sword-route.mjs';
+import { untilControl, guardedNavigate, clearRoom, foes, rideLift, ridePlatform } from '../story.mjs';
+import { lookaheadFight } from '../tactics/lookahead.mjs';
 
 const OPS = (process.env.OPS ?? '').split(/\s+/).filter(Boolean);
 const center = c => c * 256 + 128;
@@ -69,20 +69,63 @@ export default {
         }
         r = p.scene === from ? (r.reason ?? 'stuck') : p.scene;
       } else if (verb === 'keydoor') {
-        // A key door (4637's CD24, door id 16, key item 46): A at the door, then through.
+        // A key door (4637's CD24, door id 16, key item 46): from the cell on side b of the box
+        // (north/east/south/west), A facing the door, then through.
         const box = p.observe().doors.find(d => d.name === a);
-        yield* guardedNavigate(p, a, { frames: 2400, eventWait: 40 });
-        yield* p.interact({ x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2 });
+        const side = b ?? 'south';
+        const [dx, dz] = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[side];
+        const fx = (box.x0 >> 8) + dx, fz = (box.z0 >> 8) + dz;
+        yield* p.navigate([center(fx), center(fz)], { frames: 2400, eventWait: 40, tolerance: 40 });
+        yield* p.walkTo(center(fx), center(fz), { frames: 60, tolerance: 8 });
+        yield* p.hold({ north: 'down+left', south: 'up+right', east: 'up+left', west: 'down+right' }[side], 2);
+        yield* p.tap('a');
         yield* untilControl(p, { limit: 1200 });
         console.log('keydoor', JSON.stringify(p.position), 'key', p.lib.bags().valuables.includes(46));
         const from = p.scene;
-        for (let n = 0; n < 3 && p.scene === from; n++) yield* guardedNavigate(p, a, { frames: 2400, eventWait: 40 });
+        for (let n = 0; n < 3 && p.scene === from; n++) yield* p.navigate(a, { frames: 2400, eventWait: 40 });
         r = p.scene === from ? 'stuck' : p.scene;
       } else if (verb === 'go') {
         // Straight to a door box, not guarded (enemies may follow).
         const from = p.scene;
         r = yield* p.navigate(a, { frames: 2400, eventWait: 40 });
         r = p.scene === from ? (r.reason ?? 'stuck') : p.scene;
+      } else if (verb === 'clear') {
+        r = yield* clearRoom(p, { frames: Number(a ?? 2400) });
+        r = JSON.stringify(r);
+      } else if (verb === 'watch' || verb === 'fight' || verb === 'evade') {
+        // The Sword (list 8, Sword_DestroyTask): log every change of its state for a frames,
+        // standing still (watch) or under clearRoom (fight).
+        const name = v => (v ? p.lib.session.g.name(v >>> 0) : '-');
+        const sword = () => {
+          for (let t = p.u32(0x03005280 + 8 * 8), n = 0; t && n < 512; t = p.u32(t + 4), n++)
+            if (!(p.u16(t + 0x12) & 1) && ((p.u32(t + 0xc) & ~1) >>> 0) === 0x080f6718) return t;
+          return 0;
+        };
+        const state = () => {
+          const t = sword();
+          if (!t) return 'none';
+          const parts = [0, 1, 2, 3].map(i => name(p.u32(t + 0x4bc + i * 0x194 + 0x164)).replace('Sword_', '') + '/' + name(p.u32(t + 0x4bc + i * 0x194 + 0x17c)).replace('Sword_', ''));
+          return `hp ${p.u16(t + 0x7e) << 16 >> 16} upd ${name(p.u32(t + 0xcc8))} atk ${name(p.u32(t + 0xce8))} parts ${parts.join(',')}`;
+        };
+        let last = '';
+        const n = Number(a ?? 1200), end = p.tick + n;
+        const log = () => { const st = state(); if (st !== last) console.log('sword', p.tick, 'life', p.life, JSON.stringify(p.position), st); last = st; };
+        if (verb === 'watch') for (let i = 0; i < n; i += 4) { log(); yield* p.wait(4); }
+        else if (verb === 'evade') {
+          // Dodge only (the lookahead's safest move each step), no attack: the blades' lunges play out.
+          p.onSample = () => log();
+          p.beginFight('Sword (evade)');
+          r = yield* lookaheadFight(p, { target: () => null, done: () => false, frames: n, horizon: 50 });
+          p.endFight(true);
+          p.onSample = null;
+          r = JSON.stringify(r);
+        }
+        else {
+          p.onSample = () => log();
+          r = yield* clearRoom(p, { frames: n });
+          p.onSample = null;
+        }
+        r = `${r} ${state()}`;
       } else if (verb === 'mark') { p.checkpoint('mark'); r = 'mark'; }
       else if (verb === 'back') { p.rewind('mark'); r = 'back'; }
       else if (verb === 'study') {

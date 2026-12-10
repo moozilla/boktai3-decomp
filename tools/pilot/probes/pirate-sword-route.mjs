@@ -10,52 +10,10 @@
 // Flame Armor first; bank 0040 starts behind shut portcullises), PICK=SCENE:X:Z (A on a floor
 // item there), STUDY=SCENE (dump that room: blocks, floors, grid, hazards, screenshots; JETS=N logs
 // hazard changes for N frames), SHOT=PREFIX (a screenshot in each room), FIGHT=0 (stop on arrival).
-import { guardedNavigate, clearRoom, foes, locked, untilControl, rideLift } from '../story.mjs';
+import { guardedNavigate, clearRoom, foes, locked, untilControl, rideLift, ridePlatform } from '../story.mjs';
 import { counterFlameArmor, enterFlameArmorRoom } from '../tactics/flame-armor.mjs';
 
 const ROUTE = (process.env.ROUTE ?? '').split(',').filter(Boolean).map(s => { const [d, t] = s.split(':'); return [d, Number(t)]; });
-
-// A moving floor (MovingPlatform, p.platforms()) whose route ends in the door box: walk onto it
-// while it is docked at the near end, ride until it docks, then walk into the box.
-export function* ridePlatform(p, door) {
-  const box = p.observe().doors.find(d => d.name === door);
-  if (!box) return false;
-  const inBox = q => q.x >= box.x0 && q.x < box.x1 && q.z >= box.z0 && q.z < box.z1;
-  const cx = (box.x0 + box.x1) / 2, cz = (box.z0 + box.z1) / 2;
-  const floors = p.platforms().sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz));
-  const floor = floors.find(f => f.points.some(inBox)) ?? floors[0];
-  if (!floor) return false;
-  const id = floor.id, now = () => p.platforms().find(f => f.id === id);
-  if (!floor.points.some(inBox)) {
-    // A one-stop floor beside the box: the door is taken by standing on it (proc_946).
-    const scene = p.scene;
-    const r = yield* p.navigate([floor.x, floor.z], { frames: 900, tolerance: 40 });
-    console.log('to floor', JSON.stringify(r.reason ?? r.reached), JSON.stringify(p.position));
-    for (const [dx, dz] of [[0, 0], [0, 200], [0, -200], [200, 0], [-200, 0]]) {
-      if (p.scene !== scene) break;
-      yield* p.walkTo(floor.x + dx, floor.z + dz, { frames: 120, tolerance: 16 });
-      yield* p.walkTo(floor.x, floor.z, { frames: 120, tolerance: 16 });
-      yield* p.until(() => p.scene !== scene || now()?.player, 120);
-      console.log('floor', dx, dz, JSON.stringify(now()), JSON.stringify(p.position));
-      yield* p.until(() => p.scene !== scene, 900);
-    }
-    return p.scene !== scene;
-  }
-  const far = floor.points.find(inBox);
-  const near = floor.points.reduce((a, b) => Math.hypot(b.x - p.position.x, b.z - p.position.z) < Math.hypot(a.x - p.position.x, a.z - p.position.z) ? b : a);
-  console.log('ride', id, 'near', JSON.stringify(near), 'far', JSON.stringify(far));
-  for (let i = 0; i < 1200 && !(now()?.docked && Math.hypot(now().x - near.x, now().z - near.z) < 64); i++) yield* p.wait(1);
-  yield* p.navigate([near.x, near.z], { frames: 600, tolerance: 40 });
-  for (let i = 0; i < 1800 && !now()?.player; i++) {
-    const f = now();
-    if (f?.docked) yield* p.walkTo(f.x, f.z, { frames: 30, tolerance: 16 }); else yield* p.wait(1);
-  }
-  console.log('aboard', Boolean(now()?.player), p.tick);
-  for (let i = 0; i < 1800 && !(now()?.docked && Math.hypot(now().x - far.x, now().z - far.z) < 64); i++) yield* p.wait(1);
-  const scene = p.scene;
-  yield* p.navigate(door, { frames: 600 });
-  return p.scene !== scene;
-}
 
 export default {
   id: 'probe-pirate-sword-route',
