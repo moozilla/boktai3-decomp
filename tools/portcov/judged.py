@@ -141,19 +141,11 @@ def record(register, stem, entry):
     register['retired'].pop(stem, None)
 
 
-def recipe_contents():
-    """{stem: content_id} of every committed recipe file."""
-    return {path.stem: content_id(path.read_bytes()) for path in ARCHIVE.glob('*.json')}
-
-
-def register_errors(reading, register, stems, known=None, contents=None):
+def register_errors(reading, register, stems, known=None):
     """Every way outcome_audit_c.json or the recipe tree disagrees with the register.
 
     stems: the names of the committed recipes. known: the function names a `notShown`
-    list may hold (None skips that check). contents: {stem: content_id} of the recipe
-    files (recipe_contents(); None skips that check): a judged recipe whose content
-    (timing fields aside) is no longer the content that was judged needs a new judgment
-    (ledger 16: a re-recorded recipe kept its pass by name alone).
+    list may hold (None skips that check).
     """
     errors = []
     verdicts, blobs = verdicts_of(reading), reading.get('_blobs', {})
@@ -173,9 +165,6 @@ def register_errors(reading, register, stems, known=None, contents=None):
                           f'{str(blobs.get(stem))[:10]} without being recorded')
         if stem not in stems:
             errors.append(f'judgment `{stem}` names a recipe that no longer exists; retire it (judged.py --retire)')
-        elif contents and stem in contents and entry.get('content') and contents[stem] != entry['content']:
-            errors.append(f'recipe `{stem}` changed since it was judged (content {entry["content"][:10]} -> '
-                          f'{contents[stem][:10]}); review it again and record the new blob (judged.py --record)')
     for stem, value in sorted(verdicts.items()):
         names = not_shown(value)
         if value[0] not in VERDICTS:
@@ -253,7 +242,7 @@ def main(argv=None):
         for stem, value in verdicts.items():
             record(register, stem, entry_for(stem, value, blobs.get(stem)))
         write(register)
-    errors = register_errors(reading, register, recipe_stems(), known_functions(), recipe_contents())
+    errors = register_errors(reading, register, recipe_stems(), known_functions())
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0

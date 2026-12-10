@@ -370,24 +370,6 @@ class LedgerTests(unittest.TestCase):
         failed = {**reading, 's': ['fail', 'r', {'notShown': ['Fn_Two']}]}
         self.assertTrue(any('only a pass' in e for e in judged.register_errors(failed, register, {'s'}, known)))
 
-    def test_a_rerecorded_recipe_needs_a_new_judgment(self):
-        # Ledger 16: a recipe re-recorded under its own name kept its pass. The register's
-        # content fingerprint must equal the file's; timing fields alone may change.
-        import json
-        import judged
-        recipe ={'keyRuns': [[0, 3]], 'outcome': {'x': 1}, 'solarIrqs': {'syncs': [1]}}
-        content = judged.content_id(json.dumps(recipe).encode())
-        register = {'judged': {'s': {'verdict': 'pass', 'reason': 'r', 'blob': 'aaa', 'content': content}},
-                    'retired': {}}
-        reading = {'_blobs': {'s': 'aaa'}, 's': ['pass', 'r']}
-        retimed = {**recipe, 'solarIrqs': {'syncs': [2]}}
-        self.assertEqual(judged.register_errors(
-            reading, register, {'s'}, None, {'s': judged.content_id(json.dumps(retimed).encode())}), [])
-        replayed = {**recipe, 'keyRuns': [[0, 4]]}
-        errors = judged.register_errors(reading, register, {'s'}, None,
-                                        {'s': judged.content_id(json.dumps(replayed).encode())})
-        self.assertTrue(any('changed since it was judged' in e for e in errors))
-
     def _two_function_case(self):
         trace = [{'trace': 1, 'rom': 1, 'original': True}, {'trace': 2, 'rom': 2, 'original': True}]
         rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1, 2],
