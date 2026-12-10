@@ -40,3 +40,10 @@ a single diagnostic inhibition of table hoisting gives an exact
 match, with the ordinary C forms still missing. Both observations
 narrow the remaining compiler decisions without requiring a new
 flag-reading helper or an advanced sample pointer.
+
+The three base-command callbacks match together when the first behavior
+test calls the existing mask-first `Flags_MaskedWord` operation and the
+remaining tests and stores use the field directly. The registry wake
+path already calls that operation on the same field. A stock comparison
+matches all 720 text and 24 data bytes. The draft adds three literal-param
+warnings while removing four staged uses. These callbacks remain in residue.
