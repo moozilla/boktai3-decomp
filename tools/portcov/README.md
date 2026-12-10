@@ -248,7 +248,9 @@ acknowledgements for Boktai's NI sends. It carries one scripted application
 round from handshake to result. See `crossover-rfu-adapter.json`,
 `crossover-rfu-peer.json`, and `crossover-rfu-round.json` for the observed
 checkpoints. `crossover-rfu-decline.json` declines the child, resumes
-search with zero connected slots, then powers the adapter down.
+search with zero connected slots, then powers the adapter down. The
+`crossover-rfu-no-adapter.diagnostic` control enters the same menu
+without a Wireless Adapter.
 
 ### What a bank battery is
 

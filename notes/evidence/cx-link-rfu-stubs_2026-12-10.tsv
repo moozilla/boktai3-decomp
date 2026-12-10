@@ -190,3 +190,15 @@ crossover-rfu-round	08223614	RfuManager_ClearState	2930	shown	state	outcome:adap
 crossover-rfu-round	082236BC	RfuManager_RequestStopMode	2929	shown	timing	projection@2994, outcome-poll@2994
 crossover-rfu-round	082446D4	STWI_send_StopModeREQ	2930	shown	timing	projection@2962
 crossover-rfu-round	08245864	rfu_CB_stopMode	2930	shown	timing	projection@2962
+crossover-rfu-decline	08034178	WirelessController_ResetPeerExchange	2551	shown	state	outcome:rosterHeader@2551
+crossover-rfu-decline	08034F44	Wireless_UpdateSearchRestartDelay	2461	shown	timing	projection@2630, outcome-poll@2630
+crossover-rfu-decline	0803530C	Wireless_ResetControllerAndSlots	2606	shown	state	outcome:controllerOperation@2606
+crossover-rfu-decline	08036AFC	Wireless_RequestDisconnectPeer	2451	shown	timing	projection@2630, outcome-poll@2630
+crossover-rfu-decline	08037540	WirelessPeerPanel_ClearName	2462	not-shown	-	-
+crossover-rfu-decline	08037960	WirelessPeerMenu_UpdatePeerUnavailable	2462	not-shown	-	-
+crossover-rfu-decline	082249CC	RfuManager_RemoveSendTargets	2461	not-shown	-	-
+crossover-rfu-decline	08244354	STWI_send_SC_EndREQ	2461	not-shown	-	-
+crossover-rfu-decline	082445E8	STWI_send_DisconnectREQ	2461	shown	timing	projection@2630, outcome-poll@2630
+crossover-rfu-decline	08246594	rfu_STC_removeLinkData	2461	shown	timing	projection@2601
+crossover-rfu-decline	08246644	rfu_REQ_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
+crossover-rfu-decline	082466D4	rfu_CB_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630

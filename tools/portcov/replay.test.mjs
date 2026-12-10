@@ -198,6 +198,15 @@ test('declining the modeled Crossover child resumes the empty search', {
   assert.ok(result.rom.entries.includes(0x08036AFC)); // Wireless_RequestDisconnectPeer
   assert.ok(result.rom.entries.includes(0x082466D4)); // rfu_CB_disconnect
   assert.ok(result.rom.entries.includes(0x08034F44)); // Wireless_UpdateSearchRestartDelay
+
+  const diagnostic = path.join(root, 'tools/portcov/recipes/crossover-rfu-no-adapter.diagnostic');
+  const { save: absentSpec, ...absent } = JSON.parse(fs.readFileSync(diagnostic));
+  assert.deepEqual(absentSpec, spec);
+  const noAdapter = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(absent, path.join(out, 'no-adapter'));
+  assert.equal(noAdapter.kind, 'play');
+  assert.equal(noAdapter.rom.status, 'match');
+  assert.equal(noAdapter.rom.through, absent.outcome.samples.at(-1).tick);
+  assert.ok(!noAdapter.rom.entries.includes(0x082466D4));
 });
 
 function deriveBattery(spec, out) {
