@@ -357,17 +357,11 @@ void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
             return;
     }
     if (PhaseComplete(actor)) {
-        u32 state = 3;
-        u16 one = 1;
-        actor->base.state2A8 = state;
-        actor->base.phase2A9 = one;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
-        actor->base.field2B1 = one;
+        Chase_SetState_1(actor, 3, 1);
         {
             void *control = actor->base.onStanding;
             u32 *flags;
-            actor->base.field2B2 = one;
+            actor->base.field2B2 = 1;
             actor->base.stepDone = 0;
             actor->base.controlKind = 0;
             actor->base.target = control;
@@ -386,7 +380,7 @@ void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
                 actor->base.pendingControlData = 0;
                 actor->base.pendingControlRelease = 0;
                 actor->base.pendingControlKind = duration;
-                *flags = one;
+                *flags = 1;
             }
         }
     } else
