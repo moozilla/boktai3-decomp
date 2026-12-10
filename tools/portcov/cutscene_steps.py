@@ -43,6 +43,7 @@ PRINT = 0xB96E
 REPEAT, START, BACKUP, WRITE, RESTORE = 0x7636, 0x7348, 0x5C9E, 0x7935, 0x3C8D
 TRAP, FLOOR_SWITCH, LIGHT_FIXTURE = 0xD4CB, 0xAB8E, 0x2E1C
 SLIDING_DOOR = 0xD4E3
+LOOT_DEPOSIT = 0xF1F9
 DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
 ACTOR_PROPERTIES = 0xF200
 LOAD_SCENE, SAVE_SCENE = 0xC8BB, 0x5CC4
@@ -331,10 +332,12 @@ def op_values(op, left, right):
         return Values.of(int(compare(a, b)) for a in (left.lo, left.hi) for b in (right.lo, right.hi))
     if op == 23:
         return right
+    if (op in (17, 18, 19) and left.exact is not None and right.exact is not None
+            and len(left.exact) * len(right.exact) <= 256):
+        combine = {17: operator.or_, 18: operator.and_, 19: operator.xor}[op]
+        return Values.of(signed(combine(a, b)) for a in left.exact for b in right.exact)
     if op == 18 and right.exact is not None and right.lo >= 0:
         return Values(0, right.hi)
-    if op == 19 and left.exact is not None and right.exact is not None and len(left.exact) * len(right.exact) <= 256:
-        return Values.of(signed(a ^ b) for a in left.exact for b in right.exact)
     if op in (4, 5, 6):
         operation = {4: int.__add__, 5: int.__sub__, 6: int.__mul__}[op]
         if left.exact is not None and right.exact is not None and len(left.exact) * len(right.exact) <= 256:
@@ -376,6 +379,7 @@ NATIVE_KEYS = {
     TRAP: 'Trap_CreateFromScript',
     LIGHT_FIXTURE: 'LightFixture_ScriptCreate',
     SLIDING_DOOR: 'SlidingDoors_ScriptAppend',
+    LOOT_DEPOSIT: 'LootDeposit_CreateFromScript',
     DELAY_ONCE: 'Script_ScheduleOnceFromScript',
     DELAY_REPEAT: 'Script_ScheduleRepeatingFromScript',
     ACTOR_PROPERTIES: 'SceneActorScript_SetPropertiesFromScript',
@@ -533,6 +537,10 @@ class Audit:
     step_preserving_calls: frozenset = frozenset()
     step_handoffs: dict | None = None
     choice_step_routes: set = field(default_factory=set)
+    watched_operands: dict = field(default_factory=dict)
+    operand_ranges: dict = field(default_factory=dict)
+    modeled_operands: dict = field(default_factory=dict)
+    modeled_starts: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -727,6 +735,7 @@ class Audit:
                     self.block(arg.parts, {}, proc)
             forget_variables(env)
             return
+        self.observe_operands(ins, env, proc)
         for arg in ins.args:
             evaluate(arg, execute=arg.kind != 'block')
         for _, args in ins.options:
@@ -827,6 +836,19 @@ class Audit:
             if auto_activate.within(0, 0) and callback != constant(0):
                 self.call(proc, ins.address, callback, tuple(args), 'SlidingDoors_UpdateController',
                           ins.option('k')[0])
+        if target == LOOT_DEPOSIT:
+            fields = self.callback_options(ins, env, proc, {'P': 1, 'I': 1, 'G': 3})
+            if not ins.option('P'):
+                # The creator only replaces spawnScript when -P is supplied.
+                fields['P'] = (UNKNOWN,)
+            for keyword, runner, args in (
+                ('P', 'LootDepositFeedback_SetState', (UNKNOWN,) * 3 + (Values(0, 255),)),
+                ('I', 'LootDeposit_CallMemberScript',
+                 (UNKNOWN,) * 3 + fields['G'] + tuple(map(constant, (-1, 0, 0, 0, 0, -1)))),
+            ):
+                if active := fields[keyword][0].without(0):
+                    source = next(iter(ins.option(keyword)), None)
+                    self.call(proc, ins.address, active, args, runner, source)
         if ins.code == TRAP:
             self.trap(ins, env, proc)
         if target in (DELAY_ONCE, DELAY_REPEAT):
@@ -851,6 +873,30 @@ class Audit:
         # above, and do not run scripts. Preserve disjoint values across them in counted loops.
         if ins.code != PRINT and target not in (WRITE, BACKUP, 0x1E6E):
             forget_variables(env)
+
+    def observe_operands(self, ins, env, proc):
+        key = target_key(ins)
+        selectors = self.watched_operands.get((ins.code, key))
+        if selectors is None:
+            return
+        positional = ins.args if key is None else ins.args[1:]
+        keywords = {}
+        for name, args in ins.options:
+            keywords.setdefault(name, args[0] if args else Operand('opaque'))
+        sources = tuple(keywords.get(selector) if isinstance(selector, str)
+                        else positional[selector] if selector < len(positional) else None
+                        for selector in selectors)
+        # Native handlers can read operands in their own order. Drop frame
+        # facts if another operand can change them before the selected read.
+        def has_effect(operand):
+            return (operand.kind == 'block' or (operand.kind == 'expr' and operand.value == 22)
+                    or any(has_effect(part) for part in operand.parts))
+
+        if any(has_effect(arg) for arg in (*ins.args, *(a for _, args in ins.options for a in args))):
+            env = {}
+        values = tuple(self.value(source, env, proc, ins.address, False) if source is not None else None
+                       for source in sources)
+        self.operand_ranges.setdefault((proc, ins.address, ins.code, key), set()).add((sources, values))
 
     def cutscene_scripts(self, ins, env, proc):
         ids, scripts, finish = ins.option('p')[:16], ins.option('P')[:16], ins.option('e')[:1]
@@ -1063,7 +1109,14 @@ def inspect_writer_entries(audit, procedures):
                     and any(index == constant(0) for index, *_ in ranges)}
     writers.update(slot_writers)
     entry_procs = {proc for proc, _, _ in audit.scene_entries}
-    watched = writers | entry_procs | {proc for proc, _, _ in audit.computed_targets}
+    operand_procs = {proc for (proc, *_), alternatives in audit.operand_ranges.items()
+                     if any(value is not None and value.exact is None
+                            for _, values in alternatives for value in values)}
+    open_starts = {key for key, alternatives in audit.starts.items()
+                   if any(scene.exact is None or (not shared and step.exact is None)
+                          for scene, step, shared in alternatives)}
+    watched = (writers | entry_procs | operand_procs | {proc for proc, _ in open_starts}
+               | {proc for proc, _, _ in audit.computed_targets})
     holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
@@ -1109,8 +1162,15 @@ def inspect_writer_entries(audit, procedures):
             continue
         seen.add(frame)
         replay = Audit(references=audit.references, procedure_returns=audit.procedure_returns,
-                       callback_slots=audit.callback_slots if target in slot_writers else set())
+                       callback_slots=audit.callback_slots if target in slot_writers else set(),
+                       watched_operands=audit.watched_operands if target in operand_procs else {})
         replay.block(procedures[target], call_frame(args), target)
+        for key in replay.operand_ranges.keys() & audit.operand_ranges.keys():
+            for _, values in replay.operand_ranges[key]:
+                audit.modeled_operands.setdefault(key, set()).add((caller, site, via, values))
+        for key in replay.starts.keys() & open_starts:
+            for scene, step, shared in replay.starts[key]:
+                audit.modeled_starts.setdefault(key, set()).add((caller, site, via, scene, step, shared))
         for (parent, address, child, how), frames in replay.calls.items():
             key = parent, address, how
             if child is not None and key in audit.computed_targets:
@@ -1141,6 +1201,27 @@ def inspect_writer_entries(audit, procedures):
 
 def constant_returns(block):
     """Collect literal returns through VM if/switch blocks without interpreting conditions."""
+    if len(block) == 2 and [ins.code for ins in block] == [SWITCH, RETURN]:
+        switch, ret = block
+        if (len(switch.args) == len(ret.args) == 1 and switch.args[0].kind == 'arg'
+                and ret.args[0].kind == 'local' and switch.option('d')):
+            values = set()
+            for keyword, args in switch.options:
+                if (keyword not in ('c', 'd') or len(args) != (2 if keyword == 'c' else 1)
+                        or (keyword == 'c' and args[0].kind not in ('int', 'proc'))
+                        or args[-1].kind != 'block' or len(args[-1].parts) != 1):
+                    return UNKNOWN
+                ins = args[-1].parts[0]
+                if ins.kind != 3 or len(ins.args) != 1:
+                    return UNKNOWN
+                expr = ins.args[0]
+                if expr.kind != 'expr' or expr.value != 22 or len(expr.parts) != 2:
+                    return UNKNOWN
+                dest, source = expr.parts
+                if dest != ret.args[0] or source.kind not in ('int', 'proc'):
+                    return UNKNOWN
+                values.add(source.value)
+            return Values.of(values)
     values = {0}
     for ins in block:
         if ins.kind != 6:
@@ -1311,19 +1392,21 @@ def inspect_unmapped_calls(audit, procedures, rom):
             audit.problems.add(f'{location(proc, site)}: {via} target {target} {problem}')
 
 
-def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv')):
+def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv'), *,
+         watched_operands=None, watched_slots=()):
     procedures = Decoder(rom).image()
     with symbol_path.open(newline='') as symbols:
         names = {int(row['addr'], 16): row['name'] for row in csv.DictReader(symbols)}
     bindings = native_bindings(rom, names)
     handlers = REFERENCE_WRITERS | {NATIVE_KEYS[key] for key in (WRITE, BACKUP, RESTORE)}
     audit = Audit({key: name for key, name in bindings.items() if name in handlers})
+    audit.watched_operands = watched_operands or {}
     code = dead_code._code_functions(code_path)
     incoming = audit_native(audit, code, bindings)
     audit.procedure_returns = {proc: constant_returns(block) for proc, block in procedures.items()}
     audit.actor_parameter_sources = actor_parameter_sources(audit, procedures, incoming, rom, names, bindings)
     audit.scene_owners = literal_scene_owners(procedures)
-    audit.callback_slots = callback_slots(procedures)
+    audit.callback_slots = callback_slots(procedures) | set(watched_slots)
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
     inspect_writer_entries(audit, procedures)
@@ -1393,6 +1476,12 @@ def report(audit, rom):
         owners = audit.scene_owners.get(proc, set())
         same_scene_literals = {0}.union(*(scene_literals[owner] for owner in owners))
         starts.append({'site': location(proc, site), 'scenes': sorted(scenes), 'steps': values_text(join(bounds)),
+                       'modeled_entries': sorted([
+                           {'caller': location(caller, callsite), 'via': via, 'scene': values_text(scene),
+                            'step': values_text(step), 'shared_step': shared}
+                           for caller, callsite, via, scene, step, shared
+                           in audit.modeled_starts.get((proc, site), ())
+                       ], key=str),
                        'shared_step': shared_step, 'known_steps': sorted(steps),
                        'literal_scene_owners': sorted(owners),
                        'same_scene_literals': sorted(same_scene_literals) if shared_step and owners else []})
