@@ -92,7 +92,7 @@ class Decoder:
             return Operand('int', (op & 63) - 1), pos + 1
         if op in (1, 6, 8):
             value, = struct.unpack_from('<H', b, pos + 1)
-            return Operand('int', signed(value, 16) if op == 1 else value), pos + 3
+            return Operand('proc' if op == 8 else 'int', signed(value, 16) if op == 1 else value), pos + 3
         if op in (9, 10, 13):
             return Operand('int', struct.unpack_from('<i', b, pos + 1)[0]), pos + 5
         if op in (2, 3, 4):
@@ -356,9 +356,10 @@ class Audit:
     # of a constant, or falls off the end (Script_RunProcedureBlock returns zero).
     procedure_returns: dict = field(default_factory=dict)
     c_writers: dict = field(default_factory=dict)
+    scene_owners: dict = field(default_factory=dict)
 
     def value(self, arg, env, proc, site, execute=True):
-        if arg.kind == 'int':
+        if arg.kind in ('int', 'proc'):
             return constant(arg.value)
         if arg in env:
             return env[arg]
@@ -389,7 +390,7 @@ class Audit:
             self.guard(left, env, proc, site)
             self.guard(right, env, proc, site)
             return
-        if arg.value not in (11, 13, 14, 15, 16) or right.kind != 'int':
+        if arg.value not in (11, 13, 14, 15, 16) or right.kind not in ('int', 'proc'):
             return
         n = right.value
         lo, hi = {11: (n, n), 13: (S32[0], n - 1), 14: (S32[0], n),
@@ -495,7 +496,9 @@ class Audit:
         if ins.code in (dead_code.COMMAND, dead_code.CHARA) and target is None:
             self.problems.add(f'{location(proc, ins.address)}: variable registry key')
         if target == START:
-            scene, step = option('d', -1), option('c', -1)
+            # Both fields in SceneEventDispatchState are s16. The first update advances from
+            # the stored (c - 1), so it reads the sign-extended low halfword of c.
+            scene, step = cast(option('d', -1), 16), cast(option('c', -1), 16)
             step_arg = ins.option('c')
             shared = bool(step_arg and step_arg[0].kind == 'var' and step_arg[0].value == (LOCAL, 0x2B0, 1, 0)
                           and not step_arg[0].parts and step_arg[0] not in env)
@@ -563,7 +566,7 @@ def forget_variables(env):
 
 
 def target_key(ins):
-    if ins.code in (dead_code.COMMAND, dead_code.CHARA) and ins.args and ins.args[0].kind == 'int':
+    if ins.code in (dead_code.COMMAND, dead_code.CHARA) and ins.args and ins.args[0].kind in ('int', 'proc'):
         return ins.args[0].value
     return None
 
@@ -581,7 +584,7 @@ def constant_returns(block):
         if ins.kind != 6:
             continue
         if ins.code == RETURN:
-            if ins.args and ins.args[0].kind != 'int':
+            if ins.args and ins.args[0].kind not in ('int', 'proc'):
                 return UNKNOWN
             values.add(ins.args[0].value if ins.args else 0)
         elif ins.code in (IF, SWITCH):
@@ -593,7 +596,48 @@ def constant_returns(block):
                 if returned.exact is None:
                     return UNKNOWN
                 values.update(returned.exact)
+        else:
+            # A native callback may return 1 and stop the block with a live VM result.
+            return UNKNOWN
     return Values.of(values)
+
+
+def literal_scene_owners(procedures):
+    """Scenes that can name a procedure through inline calls or type-8 literals.
+
+    Follow the scene entry convention in tools/mgba/scenes.py. The result is
+    evidence about typed literals and does not close computed callback edges.
+    """
+    def visit(block, references):
+        for ins in block:
+            if ins.kind == 7:
+                references.add(ins.code)
+            pending = list(ins.args) + [arg for _, args in ins.options for arg in args]
+            while pending:
+                arg = pending.pop()
+                if arg.kind == 'proc':
+                    references.add(arg.value)
+                elif arg.kind == 'block':
+                    visit(arg.parts, references)
+                else:
+                    pending.extend(arg.parts)
+
+    references, roots = {}, set()
+    for proc, block in procedures.items():
+        references[proc] = set()
+        visit(block, references[proc])
+        if [(ins.kind, ins.code) for ins in block[:2]] == [(7, 861), (7, 864)]:
+            roots.add(proc)
+    owners = defaultdict(set)
+    for scene in roots:
+        seen, queue = {scene}, [scene]
+        while queue:
+            proc = queue.pop()
+            owners[proc].add(scene)
+            for child in references[proc] & procedures.keys() - seen - roots:
+                seen.add(child)
+                queue.append(child)
+    return owners
 
 
 def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv')):
@@ -604,6 +648,7 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     audit = Audit({key: name for key, name in bindings.items() if name in handlers})
     audit_native(audit, dead_code._code_functions(code_path), bindings)
     audit.procedure_returns = {proc: constant_returns(block) for proc, block in procedures.items()}
+    audit.scene_owners = literal_scene_owners(procedures)
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
     return audit
@@ -611,17 +656,22 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
 
 def report(audit, rom):
     exact = {0}  # Script_ClearLocalVariables
+    scene_literals = defaultdict(set)
     for key, writes in audit.writes.items():
         if not key[2].endswith('(map area)'):
             for _, value in writes:
                 exact.update(value.exact or ())
+                for scene in audit.scene_owners.get(key[0], ()):
+                    scene_literals[scene].update(value.exact or ())
     starts = []
     issues = set(audit.problems)
+    shared_range = Values(*STORAGE[1]) if audit.problems else Values.of(exact)
     for (proc, site), alternatives in sorted(audit.starts.items()):
-        scenes, steps = set(), set()
+        scenes, steps, bounds = set(), set(), []
         for scene, step, shared in alternatives:
             scenes.update(scene.exact or ())
             steps.update(exact if shared else step.exact or ())
+            bounds.append(shared_range if shared else step)
             if scene.exact is None or (not shared and step.exact is None):
                 issues.add(f'{location(proc, site)}: cannot bound scene or step')
             if shared:
@@ -632,26 +682,33 @@ def report(audit, rom):
                         _, problems = dead_code.cutscene_messages(rom, dead_code.CUTSCENE_TABLE, d, c)
                         issues.update(f'{location(proc, site)}: global step {c}: {p}' for p in problems)
         shared_step = any(shared for _, _, shared in alternatives)
-        possible_steps = sorted(steps)
-        if shared_step and audit.problems:
-            possible_steps = values_text(Values(*STORAGE[1]))
-        elif any(not shared and step.exact is None for _, step, shared in alternatives):
-            possible_steps = values_text(UNKNOWN)
-        starts.append({'site': location(proc, site), 'scenes': sorted(scenes), 'steps': possible_steps,
-                       'shared_step': shared_step, 'known_steps': sorted(steps)})
+        owners = audit.scene_owners.get(proc, set())
+        same_scene_literals = {0}.union(*(scene_literals[owner] for owner in owners))
+        starts.append({'site': location(proc, site), 'scenes': sorted(scenes), 'steps': values_text(join(bounds)),
+                       'shared_step': shared_step, 'known_steps': sorted(steps),
+                       'literal_scene_owners': sorted(owners),
+                       'same_scene_literals': sorted(same_scene_literals) if shared_step and owners else []})
     writes = []
     for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.writes.items()):
         writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
-                       'type': kind, 'bit': bit, 'ranges': sorted(
+                       'type': kind, 'bit': bit, 'literal_scene_owners': sorted(audit.scene_owners.get(proc, ())),
+                       'ranges': sorted(
                            [{'index': values_text(i), 'value': values_text(v)} for i, v in ranges], key=str)})
     indexed = []
+    writers = {key[0] for key in audit.writes}
+    calls = [
+        {'site': location(proc, site), 'target': target,
+         'arguments': sorted(([values_text(v) for v in args] for args in alternatives), key=str)}
+        for (proc, site, target), alternatives in sorted(audit.calls.items(), key=lambda item: item[0][:2])
+        if target in writers or target is None
+    ]
     for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.indexed.items()):
         inputs = [(operand_text(expr), values_text(value)) for value, expr in ranges]
         indexed.append({'site': location(proc, site), 'writer': writer,
                         'offset': f'0x{region + offset:X}', 'type': kind, 'bit': bit,
                         'inputs': sorted(inputs, key=str)})
     return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
-            'failures': sorted(issues)}
+            'literal_or_vm_call_sites': calls, 'failures': sorted(issues)}
 
 
 def operand_text(operand):

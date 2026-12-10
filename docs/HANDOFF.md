@@ -89,6 +89,7 @@ unconfirmed. In short, on main at af50013b39:
 | Unit-owned data | [rodata6](../notes/rodata6_2026-12-09.md) | `08604998` (4 unread bytes) stays in asm; the file-boundary table there lists where cuts may fall; split a unit only on proof |
 | Ordinary-play recipes | [play13](../notes/play13_2026-12-09.md); play14 on branch `claude/wk-play14` | judge `pilot-white-forest-carmilla-blend`; rule on ImpactParticleGroup_UpdateFrozen as dead code; the Count's rematch route (play14 adds a story-loss fight to the pilot) |
 | Ledger | [ledger10](../notes/ledger10_2026-12-09.md) | judge the recipes merged since (batches 90 and 92 are unjudged) and rebuild; record the continuous pilot's closing sample one poll later |
+| Cutscene steps and dead code | [cutscene step audit](../notes/cx-step_2026-12-10.md) | close computed callback inputs to indexed writers and their scene ownership, then recheck the three cutscene receiver groups |
 | Continuous playthrough | [pilot-continuous](../notes/pilot-continuous_2026-12-09.md) | head at story 80, 430,210 frames; carry on toward both endings |
 | Linter errors | notes/lint-errors_2026-12-09.md on branch `claude/wk-lint-errors` (not merged) | merge its one fix and 19 residue rows; its five closest functions are listed in order |
 | Flag helpers (decision 8) | [helperreview](../notes/review/helperreview_2026-12-09.md) | the owner rules on the 5 borderline functions; no new decision-8 call without a reviewer |

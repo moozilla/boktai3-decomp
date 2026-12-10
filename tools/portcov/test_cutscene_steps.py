@@ -112,3 +112,6 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertFalse(any('slot 962)' in row for row in result['failures']))
         self.assertTrue(any('slot 1246)' in row for row in result['failures']))
         self.assertTrue(any('global step 28: cutscene 239' in row for row in result['failures']))
+        start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
+        self.assertEqual(start['literal_scene_owners'], [6201])
+        self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])
