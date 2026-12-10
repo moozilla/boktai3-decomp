@@ -1055,6 +1055,25 @@ export const sceneObservers = {
     ...[22, 23].flatMap(i => [[`part${i}State`, 0x71c2 + i], [`part${i}Init`, 0x71dc + i], [`part${i}Done`, 0x7210 + i]]
       .map(([name, offset]) => ({ name, task: [8, 0x0819744c], offset, bytes: 1, read: 'readUInt8' }))),
   ],
+  // The deck Nidhoggr's weak points hit by the gun with lens 4 (pilot nidhoggr-deck-weak-point-sparks):
+  // mode, state, the two groups' health, rows 22/23's part state, the two weak-point colliders'
+  // calculated damage and cost flags (colliders +0x66d8, stride 0x54: cost +0x3e, costFlags +0x43;
+  // Collision_CalculateDamageResponse sets 4 when the attack's element meets the part's
+  // statRewardFlags 16, and only then does a hit call Nidhoggr_EmitSparks), gSparkParticlePool
+  // (02000168) and the monster particle random index (03005308) that SparkParticle_Spawn draws from.
+  'nidhoggr-deck-sparks-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2],
+      ['part22State', 0x71d8, 1], ['part23State', 0x71d9, 1],
+      ['cost0', 0x66d8 + 0x3e, 2], ['costFlags0', 0x66d8 + 0x43, 1],
+      ['cost1', 0x66d8 + 0x54 + 0x3e, 2], ['costFlags1', 0x66d8 + 0x54 + 0x43, 1]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
