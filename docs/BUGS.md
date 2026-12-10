@@ -69,6 +69,7 @@ a real console.
 | N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
+| N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -220,6 +221,7 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `GameState_HasEquipmentFromScript` | 0822E530 | 0 (the failed `Script_SeekToKeyword` result: correct by luck) |
 | `Script_ConsumeOptionalKeywordValue` (A7CE, void) | 081D53A0 | 082255A7 (left by `Script_InvokeRegistryCommand`) |
 | `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
+| `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
@@ -549,6 +551,28 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   (081F7AA4) wraps after 36, which shows the authors' own bound.
 * **Port and potential.** Reject 37 (`> 0x23`) in a port that wants the fix; nothing shipped
   sends it. Same family as N15, N16, N18, N19.
+
+### N21. `PuzzleBlock_Update` (08005498): the break-effect table stops at type 4
+
+* **Code.** `src/objects/puzzle_blocks.c`: an object leaving with `mode == 3` (its health ran
+  out, or command 0293 stopped it) runs `sPuzzleBlockTypeCallbacks[p->type]` when that entry is
+  not NULL. The table has 5 entries (break, splash, impact, NULL, NULL for types 0-4), but the
+  same file creates types 5 (the limited-push block) and 6 (the palette switch):
+  `PuzzleBlock_CreateFromScript` (08005B8C) picks a resource and palette for each, and
+  `PuzzleBlock_CreateObject` sets `pushLimited` for 5 and starts the palette fade for 6. The
+  table was not extended with the two types; nothing bounds the index.
+* **GBA (ROM instruction and data check).** +0x32..+0x42 index the table at 086049B4 by the type
+  byte with no compare. Entries 5 and 6 are the first rodata words of `light_fixtures.c`:
+  B991F099 and 0000999B, both nonzero, so `Callback_InvokeActor` would branch to 0B991F098 or
+  0000999A, neither of them code (past the 16 MB ROM in the wait-state mirror; past the 16 KB
+  BIOS). Not run.
+* **Reachable.** No (inferred from the scripts). Shipped `command E02A` creations (procedures
+  1060 and 4943, through 1059, 1061, 1062, 4941, 5236) use types 0, 1, 2, 4 and 6, never 5.
+  The type-6 switches (procedures 1062 and 4943) all have `-l 9999`; `PuzzleBlock_ApplyTerrainInteraction`
+  damages only types 0-2, and the four `command 0293` stops target ids 0xEEC, 0xEED, 0x4EFC and
+  0x4EFD, all type 0 (procedures 3953, 4211). So no type 5 or 6 object reaches mode 3.
+* **Port and potential.** A port can treat types 5 and 6 as NULL entries (no effect), which is
+  what the NULLs for 3 and 4 suggest. Same family as N15-N20.
 
 ## Calls through bad pointers
 
