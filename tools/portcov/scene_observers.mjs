@@ -461,6 +461,22 @@ export const sceneObservers = {
     { name: 'baseline', task: [8, 0x08028f48], offset: 0x3a4, bytes: 4, read: 'readUInt32LE' },
     { name: 'clearRequested', task: [8, 0x08043c24], offset: 0x1e, bytes: 1, read: 'readUInt8' },
   ],
+  // count-bats-v1 plus the pool's lifetime (+0x24; ContactActorPool_RequestClear sets 600)
+  // and each bat's state (struct ContactActor, 0x16C bytes from +0x3C, state +1: 1 roaming,
+  // 5 struck (ContactActor_UpdateReaction), 6 retreating) (pilot
+  // lifeless-town-count-bats-strike).
+  'count-bats-v2': [
+    scene,
+    story,
+    { name: 'health', task: [8, 0x08028f48], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    { name: 'poolState', task: [8, 0x08043c24], offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'healthCost', task: [8, 0x08028f48], offset: 0x3a0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'baseline', task: [8, 0x08028f48], offset: 0x3a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'clearRequested', task: [8, 0x08043c24], offset: 0x1e, bytes: 1, read: 'readUInt8' },
+    { name: 'lifetime', task: [8, 0x08043c24], offset: 0x24, bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 16 }, (_, i) =>
+      ({ name: `bat${i}`, task: [8, 0x08043c24], offset: 0x3c + i * 0x16c + 1, bytes: 1, read: 'readUInt8' })),
+  ],
   // The interior Nidhoggr (NidhoggrDuel_Create: list 8, destroy NidhoggrDuel_Destroy
   // 0802BF88): requested (+0xAA), state (+0xAB), action (+0xAE), flags (+0x9C),
   // messageParameter (+0x1A7, scene command 17); gSparkParticlePool (02000168, created by
