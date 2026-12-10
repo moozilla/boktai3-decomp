@@ -1317,6 +1317,16 @@ static inline void NidhoggrDuel_CopyPalette(const void *source, void *dest)
 {
     CpuSet(source, dest, 0x04000008);
 }
+enum NidhoggrDuelBlendDirection {
+    NIDHOGGR_DUEL_BLEND_ASCENDING,
+    NIDHOGGR_DUEL_BLEND_DESCENDING,
+};
+
+struct NidhoggrDuelBlendEndpoint {
+    s8 amount;
+    u8 descending;
+};
+
 void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
@@ -1379,7 +1389,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         if (!(--base->flash))
             base->animData.palette = base->palette;
     } else {
-        s32 zero = 0;
+        const struct NidhoggrDuelBlendEndpoint lower = {0, NIDHOGGR_DUEL_BLEND_ASCENDING};
         u32 id = base->effectId;
         if (base->effectMode == 1) {
             s8 *amount = &base->effectVariant;
@@ -1397,7 +1407,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         } else if (base->effectMode == 2) {
             void *palette;
             s8 *amount = &base->effectVariant;
-            if (*amount > 0) {
+            if (*amount > lower.amount) {
                 u8 *src;
                 u8 *dest;
                 (*amount)--;
@@ -1408,7 +1418,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
                 base->animData.palette = palette;
             } else {
                 const u8 *src;
-                *amount = 0;
+                *amount = lower.amount;
                 base->effectMode = 0;
                 base->effectId = 1;
                 src = gPaletteBankData + 0x2BA0;
@@ -1417,23 +1427,24 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
                 base->animData.palette = palette;
             }
         } else if (base->effectMode == 3) {
+            const struct NidhoggrDuelBlendEndpoint upper = {32, NIDHOGGR_DUEL_BLEND_DESCENDING};
             u8 *src = gPaletteBankData;
             u8 *dest = src + (id << 5);
             void *palette = base->palette;
             s8 *amount = &base->effectVariant;
             Palette_InterpolateBanks(palette, src, dest, *amount, base->effectDuration);
             base->animData.palette = palette;
-            if (!base->effectDirection) {
+            if (base->effectDirection == lower.descending) {
                 (*amount)++;
                 if (*amount > 31) {
-                    *amount = 32;
-                    base->effectDirection = 1;
+                    *amount = upper.amount;
+                    base->effectDirection = upper.descending;
                 }
             } else {
                 (*amount)--;
-                if (*amount <= 0) {
-                    *amount = 0;
-                    base->effectDirection = zero;
+                if (*amount <= lower.amount) {
+                    *amount = lower.amount;
+                    base->effectDirection = lower.descending;
                 }
             }
         }
