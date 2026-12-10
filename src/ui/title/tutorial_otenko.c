@@ -38,16 +38,6 @@ void TutorialOtenkoPalette_BeginFade(struct ActorAnimController *p)
 
 s32 Div(s32, s32);
 
-// Set the phase; a controller leaving mode 3 for mode 3 keeps its animation frame.
-static inline void TutorialOtenko_SetPhase(struct ActorAnimController *p, u32 phase)
-{
-    p->phase = phase;
-    if (p->oldMode == 3 && p->mode == 3) {
-        p->savedFrame = p->anim.index;
-        p->savedTimer = p->anim.elapsed;
-    }
-}
-
 enum { TUTORIAL_OTENKO_KEEP_MODE = -1 };
 
 // Enter the phase and flag the state change. KEEP_MODE preserves both mode fields.
@@ -482,11 +472,7 @@ void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
         if (p->done) {
             p->interrupted = 0;
             p->savedPhase = p->phase;
-            TutorialOtenko_SetPhase(p, 5);
-            {
-                u8 one = 1;
-                p->flags |= one;
-            }
+            TutorialOtenko_SetState(p, TUTORIAL_OTENKO_KEEP_MODE, 5);
             p->fn = TutorialOtenko_UpdateIdlePhaseRestoration;
             p->count = 0;
             p->savedY2 = p->obj.position.y;
