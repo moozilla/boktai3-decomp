@@ -83,13 +83,14 @@ static inline s32 RandomValue(void)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + RANDOM_TABLE_ADDR);
 }
-static inline void SelectAction(struct DecisionActor *p, u32 zero, u32 choice)
+static inline void Sabata_QueueCombatAction(struct DecisionActor *actor, u32 action,
+                                           u32 variant)
 {
-    p->action = zero;
-    p->subaction = zero;
-    p->choice = choice;
-    p->timer = zero;
-    p->queued = 1;
+    actor->action = action;
+    actor->subaction = 0;
+    actor->choice = variant;
+    actor->timer = 0;
+    actor->queued = 1;
 }
 static inline void FaceTarget(struct DecisionActor *p)
 {
@@ -116,15 +117,6 @@ static inline void SetSpecial(struct DecisionActor *p, u32 value)
 {
     p->special = value;
 }
-static inline void RequestSummon(struct DecisionActor *p, u32 action)
-{
-    p->action = action;
-    p->subaction = 0;
-    p->choice = 0;
-    p->timer = 0;
-    p->queued = 1;
-    p->state = 1;
-}
 static inline u16 *ThresholdAddress(struct DecisionActor *p, u32 phase)
 {
     struct DecisionThresholds *limits = &p->thresholds;
@@ -149,151 +141,152 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             if (p->vitality < *ThresholdAddress(p, 0)) {
                 if (*SummonAddress(p, 0)) {
                     SetSpecial(p, 1);
-                    RequestSummon(p, 2);
+                    Sabata_QueueCombatAction(p, 2, 0);
+                    p->state = 1;
                 } else {
                     p->control.bytes.mode = 1;
-                    SelectAction(p, 0, 8);
+                    Sabata_QueueCombatAction(p, 0, 8);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
                     case 0: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index == 1) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            Sabata_QueueCombatAction(p, 0, 5);
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     } break;
                     case 1: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, index, 4);
+                            Sabata_QueueCombatAction(p, 0, 4);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            SelectAction(p, 0, 12);
+                            Sabata_QueueCombatAction(p, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                SelectAction(p, result, 4);
+                                Sabata_QueueCombatAction(p, 0, 4);
                             } else if (index == 2) {
-                                SelectAction(p, result, 14);
+                                Sabata_QueueCombatAction(p, 0, 14);
                             }
                         }
                     } break;
                     case 3: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            Sabata_QueueCombatAction(p, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     } break;
                     case 4: {
                         s16 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if ((u8)(index - 1) <= 1) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            Sabata_QueueCombatAction(p, 0, 5);
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     } break;
                     case 5: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            Sabata_QueueCombatAction(p, 0, 5);
                         } else {
-                            SelectAction(p, 0, 7);
+                            Sabata_QueueCombatAction(p, 0, 7);
                         }
                     } break;
                     case 6: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                         }
                     } break;
                     case 7: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            SelectAction(p, 0, 11);
+                            Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index == 1) {
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else if (index == 3) {
-                            SelectAction(p, 0, 5);
+                            Sabata_QueueCombatAction(p, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            SelectAction(p, 0, 6);
+                            Sabata_QueueCombatAction(p, 0, 6);
                         } else {
-                            SelectAction(p, 0, 4);
+                            Sabata_QueueCombatAction(p, 0, 4);
                         }
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     } break;
                     case 12: {
-                        SelectAction(p, 0, 13);
+                        Sabata_QueueCombatAction(p, 0, 13);
                     } break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 14);
+                            Sabata_QueueCombatAction(p, 0, 14);
                         }
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     } break;
                 }
@@ -305,10 +298,11 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 AnimatedHazardManager_RetractAll();
                 if (*SummonAddress(p, 1)) {
                     p->special = 1;
-                    RequestSummon(p, 2);
+                    Sabata_QueueCombatAction(p, 2, 0);
+                    p->state = 1;
                 } else {
                     p->control.bytes.mode = 2;
-                    SelectAction(p, 0, 10);
+                    Sabata_QueueCombatAction(p, 0, 10);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
@@ -317,24 +311,24 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 3:
                     case 6:
                     case 7:
-                        SelectAction(p, 0, 8);
+                        Sabata_QueueCombatAction(p, 0, 8);
                         break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 8);
+                            Sabata_QueueCombatAction(p, 0, 8);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            SelectAction(p, 0, 12);
+                            Sabata_QueueCombatAction(p, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                SelectAction(p, result, 8);
+                                Sabata_QueueCombatAction(p, 0, 8);
                             } else if (index == 2) {
-                                SelectAction(p, result, 14);
+                                Sabata_QueueCombatAction(p, 0, 14);
                             }
                         }
                     } break;
@@ -342,46 +336,46 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                             ProximityVolume_ClearLatch(q->latch);
                             AnimatedHazardManager_RetractAll();
                         } else {
-                            SelectAction(p, 0, 9);
+                            Sabata_QueueCombatAction(p, 0, 9);
                         }
                     } break;
                     case 9: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            SelectAction(p, 0, 13);
+                            Sabata_QueueCombatAction(p, 0, 13);
                         } else {
-                            SelectAction(p, 0, 8);
+                            Sabata_QueueCombatAction(p, 0, 8);
                         }
                         ProximityVolume_ClearLatch(q->latch);
                         AnimatedHazardManager_RetractAll();
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     } break;
                     case 12: {
-                        SelectAction(p, 0, 13);
+                        Sabata_QueueCombatAction(p, 0, 13);
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                SelectAction(p, 0, 2);
+                                Sabata_QueueCombatAction(p, 0, 2);
                             } else {
-                                SelectAction(p, 0, 1);
+                                Sabata_QueueCombatAction(p, 0, 1);
                             }
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     } break;
                 }
@@ -393,74 +387,74 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     u32 index = *IndexAddress(q);
                     if (index == 1) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        Sabata_QueueCombatAction(p, 0, 5);
                     } else {
-                        SelectAction(p, 0, 3);
+                        Sabata_QueueCombatAction(p, 0, 3);
                     }
                 } break;
                 case 1: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else if (index) {
-                        SelectAction(p, 0, 2);
+                        Sabata_QueueCombatAction(p, 0, 2);
                     } else {
-                        SelectAction(p, index, 4);
+                        Sabata_QueueCombatAction(p, 0, 4);
                     }
                 } break;
                 case 2: {
                     s32 result = Sabata_CanStartAttack(q);
                     if (result) {
-                        SelectAction(p, 0, 12);
+                        Sabata_QueueCombatAction(p, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, result, 4);
+                            Sabata_QueueCombatAction(p, 0, 4);
                         } else if (index == 2) {
-                            SelectAction(p, result, 14);
+                            Sabata_QueueCombatAction(p, 0, 14);
                         }
                     }
                 } break;
                 case 3: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        Sabata_QueueCombatAction(p, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else {
                         u32 random = (RandomValue() >> 8) & 7;
                         if (random == 0) {
-                            SelectAction(p, random, 10);
+                            Sabata_QueueCombatAction(p, 0, 10);
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     }
                 } break;
                 case 4: {
                     s16 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else if ((u8)(index - 1) <= 1) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        Sabata_QueueCombatAction(p, 0, 5);
                     } else {
                         goto random_fallback;
                     }
@@ -468,84 +462,84 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 case 5: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        Sabata_QueueCombatAction(p, 0, 5);
                     } else {
-                        SelectAction(p, 0, 7);
+                        Sabata_QueueCombatAction(p, 0, 7);
                     }
                 } break;
                 case 6: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     }
                 } break;
                 case 7: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        SelectAction(p, 0, 11);
+                        Sabata_QueueCombatAction(p, 0, 11);
                     } else if (index == 1) {
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else if (index == 3) {
-                        SelectAction(p, 0, 5);
+                        Sabata_QueueCombatAction(p, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        SelectAction(p, 0, 6);
+                        Sabata_QueueCombatAction(p, 0, 6);
                     } else {
-                        SelectAction(p, 0, 4);
+                        Sabata_QueueCombatAction(p, 0, 4);
                     }
                 } break;
                 case 11: {
                     if (p->distance <= 0x23FFF) {
-                        SelectAction(p, 0, 2);
+                        Sabata_QueueCombatAction(p, 0, 2);
                     } else {
-                        SelectAction(p, 0, 1);
+                        Sabata_QueueCombatAction(p, 0, 1);
                     }
                 } break;
                 case 10: {
                     if (Sabata_CanStartAttack(q)) {
                         SceneSteeringActor_RequestRemovalAll();
-                        SelectAction(p, 0, 12);
+                        Sabata_QueueCombatAction(p, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            SelectAction(p, index, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     }
                 } break;
                 case 12: {
-                    SelectAction(p, 0, 13);
+                    Sabata_QueueCombatAction(p, 0, 13);
                 } break;
                 case 13: {
                     u32 index = *IndexAddress(q);
                     if (index == 0) {
-                        SelectAction(p, index, 0);
+                        Sabata_QueueCombatAction(p, 0, 0);
                     }
                 } break;
                 case 14: {
                     u32 index = *IndexAddress(q);
                     if (index == 2) {
                         if (p->distance <= 0x23FFF) {
-                            SelectAction(p, 0, 2);
+                            Sabata_QueueCombatAction(p, 0, 2);
                         } else {
-                            SelectAction(p, 0, 1);
+                            Sabata_QueueCombatAction(p, 0, 1);
                         }
                     } else {
                     random_fallback: {
                         u32 random = (RandomValue() >> 8) & 1;
                         if (random == 0) {
-                            SelectAction(p, random, 10);
+                            Sabata_QueueCombatAction(p, 0, 10);
                         } else {
-                            SelectAction(p, 0, 3);
+                            Sabata_QueueCombatAction(p, 0, 3);
                         }
                     }
                     }
