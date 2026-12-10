@@ -1508,7 +1508,7 @@ from it and the completed branch. **Verified** by group "hit switch bobbing" (da
 
 ### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
 
-`Armor_DispatchTypeUpdate` runs `sArmorTypeUpdateCallbacks[kind]` (0824F0CC) with the kind at
+`Armor_DispatchTypeUpdate` runs sArmorTypeUpdateCallbacks[kind] (0824F0CC) with the kind at
 +0xB38. The kind is stored only by `Armor_InitFromScript` (zero, then the spawn's `-t`), which only
 `Armor_Create` calls, which only `chara E043`'s registry row creates. The 13 E043 spawns (procedures
 1628-1639, 7698) pass constant `-t` 0-9, 11, 12 and 13; no procedure passes it as an argument. The
@@ -1519,13 +1519,13 @@ and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by
 
 ### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused
 
-Behavior 7 of `gNidhoggrBehaviorCallbacks` (0824F5C0). The behavior byte (+0x7249) is stored only by
+Behavior 7 of gNidhoggrBehaviorCallbacks (0824F5C0). The behavior byte (+0x7249) is stored only by
 `Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. **Verified** by group
 "nidhoggr behavior 7" (data check `nidhoggr_behavior_7`; ledger 22, proposed by play28).
 
 ### D46. `Nidhoggr_UpdatePartAnimation1E` (08192C18) and three more: part states 0x28, 0x29, 0x30 and 0x31
 
-`gNidhoggrPartStateCallbacks` (0824F364) entries 0x28, 0x29 (`1E`, `1F`), 0x30 and 0x31 (`26`, `27`).
+gNidhoggrPartStateCallbacks (0824F364) entries 0x28, 0x29 (`1E`, `1F`), 0x30 and 0x31 (`26`, `27`).
 A part state is stored only by `Nidhoggr_ChangeCompletedPartState` and `SceneAnimation_SetSlotState`.
 Their callers pass constants (0-4, 6-9, 11-14, 0x10-0x15, 0x32-0x38, slot states 0, 5, 10, 15), the
 initial table (0, 0x10, 0x11, 0x12, 0x14) or a random selector's counter plus a base. The counters
@@ -1538,7 +1538,7 @@ and play28).
 
 `Nidhoggr_InitParts` registers it as every part's `onTarget` and sets the target's flag bit 0 in the
 same loop; every later write ORs bit 0 in, none clears it. `onTarget` is called by Dark Fang
-(`PlayerGrab_Hit`) on a target from `Player_FindNearestVisibleTarget`, which skips flag bit 0, as
+(PlayerGrab_Hit, inlined in `Player_UpdateGrabMotion`) on a target from `Player_FindNearestVisibleTarget`, which skips flag bit 0, as
 do `Player_SelectNearestMotionTarget` and `TargetRegistry_FindById`; `TargetRegistry_FindNearestInCone`
 (flag-1 targets only) has no caller. A probe (play28, bank 0045, full trance gauge) found no bite
 start at three spots. Held as a candidate (ledger 22): no ROM check yet bounds every indirect call
