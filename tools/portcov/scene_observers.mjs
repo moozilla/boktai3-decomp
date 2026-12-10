@@ -1149,6 +1149,18 @@ export const sceneObservers = {
     ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
       .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
   ],
+  // Vanargand's action state (the list-9 task whose destroy callback is SceneComposite_Destroy
+  // 081ADD9C, Vanargand_Create; struct VanargandPairAttack): health (+0x94), the action words
+  // (+0xac: mode, index, phase, finished; +0xb0: entered, pending) and the action timer (+0xc4),
+  // which action updates such as Vanargand_UpdateMode24Transition consume and count; with
+  // Django's life.
+  'vanargand-action-panel-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', task: [9, 0x081add9c], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    ...[['action', 0xac], ['entered', 0xb0], ['actionTimer', 0xc4]]
+      .map(([name, offset]) => ({ name, task: [9, 0x081add9c], offset, bytes: 4, read: 'readUInt32LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,

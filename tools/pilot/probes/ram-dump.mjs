@@ -14,12 +14,22 @@ export default {
     const region = parts => {
       const v = [];
       for (const [base, size] of parts)
-        for (let a = 0; a < size; a += 0x1000) v.push(...p.read(base + a, 'u32[1024]'));
+        // p.read(_, 'u32[1024]') yields 256 words (1 KiB); step by what it returns. (Until play29 this
+        // stepped 4 KiB, so each dump held one KiB in four and ram-diff.py's addresses were wrong.)
+        for (let a = 0; a < size;) {
+          const words = [...p.read(base + a, 'u32[1024]')];
+          v.push(...words);
+          a += words.length * 4;
+        }
       return new Uint32Array(v);
     };
     const last = at.size ? Math.max(...at) : Number(process.env.UNTIL ?? Infinity);
     let poll = 0, scene = -1, lastTasks = null, lastHits = 0, hitPolls = 0;
     if (dir) fs.mkdirSync(dir, { recursive: true });
+    // As tools/pilot/observed.mjs replayed(): a take's movie starts one frame before its first
+    // input lands, so wait one frame for each input to land on its original frame (WAIT=0: the old
+    // timing, one frame early).
+    yield* p.wait(Number(process.env.WAIT ?? 1));
     for (const [mask, count] of movie.keyRuns) {
       for (let i = 0; i < count && poll <= last; i++, poll++) {
         if (p.scene !== scene) {
