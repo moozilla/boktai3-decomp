@@ -13,6 +13,7 @@ const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B 
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const BIKE_MARKER_POOL = 0x020004d8; // gCompactSpritePool (PositionLinkedSprite_EnsureManager): charge marker
+const SCENE_ACTOR_SLOT0 = 0x020000b8; // gSceneActorRegistry[0], the Count in Crossover
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
@@ -20,7 +21,16 @@ const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const LINK_SESSION = 0x020004b4;
+const SLOT_MONITOR = 0x020004b0;
 const LINK_PANEL = 0x020001c4;
+const WIRELESS_STATUS_MENU = 0x020000f8;
+const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
+const WIRELESS_CONTROLLER = 0x02000484;
+const WIRELESS_GAME_ITEMS = 0x02000100;
+const SCENE_EFFECT_QUEUE = 0x02000218;
+const RFU_MANAGER = 0x03005390;
+const RFU_LINK_STATUS = 0x03006a80;
+const STWI_STATUS = 0x03006a50;
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
@@ -89,6 +99,74 @@ const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119,
 const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
 const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
 const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
+const rfuAdapterFields = [
+  scene,
+  { name: 'controllerActive', pointer: WIRELESS_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+  { name: 'controllerOperation', chain: [WIRELESS_CONTROLLER, 0x38], bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterId', at: 0x03006a9a, bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterPower', at: RFU_MANAGER + 8, bytes: 1, read: 'readUInt8' },
+  { name: 'managerState', at: RFU_MANAGER + 4, bytes: 1, read: 'readUInt8' },
+  { name: 'request', chain: [STWI_STATUS, 6], bytes: 1, read: 'readUInt8' },
+  { name: 'acknowledgement', chain: [STWI_STATUS, 9], bytes: 1, read: 'readUInt8' },
+  { name: 'serialError', chain: [STWI_STATUS, 0x12], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localId', chain: [RFU_LINK_STATUS, 0x94], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localSerial', chain: [RFU_LINK_STATUS, 0x98], bytes: 2, read: 'readUInt16LE' },
+  { name: 'connectedSlots', chain: [RFU_LINK_STATUS, 2], bytes: 1, read: 'readUInt8' },
+  { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
+];
+
+const rfuCrossoverFields = [
+  // A request can be in flight at an input poll. The adapter-only
+  // replay checks individual STWI commands. Here check their effects.
+  ...rfuAdapterFields.filter(({ name }) => name !== 'request' && name !== 'acknowledgement'),
+  { name: 'acceptedSlots', at: RFU_MANAGER, bytes: 1, read: 'readUInt8' },
+  { name: 'controllerSlots', chain: [WIRELESS_CONTROLLER, 0x19], bytes: 1, read: 'readUInt8' },
+  { name: 'niFlags', chain: [WIRELESS_CONTROLLER, 0x22], bytes: 2, read: 'readUInt16LE' },
+  { name: 'getNameSlots', chain: [RFU_LINK_STATUS, 7], bytes: 1, read: 'readUInt8' },
+  { name: 'remoteAdapterId', chain: [RFU_LINK_STATUS, 0x14], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteSerial', chain: [RFU_LINK_STATUS, 0x18], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteGameName', chain: [RFU_LINK_STATUS, 0x1a], bytes: 4, read: 'readUInt32LE' },
+  { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
+  // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
+  { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
+  { name: 'receivedPacketHeader', chain: [WIRELESS_CONTROLLER, 0xc4], bytes: 2, read: 'readUInt16LE' },
+  { name: 'gameExchangeFlags', chain: [0x020000fc, 0x20], bytes: 4, read: 'readUInt32LE' },
+  { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
+];
+
+const rfuCrossoverRoundFields = [
+  ...rfuCrossoverFields,
+  { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },
+  { name: 'roundTimeLeft', chain: [0x020000fc, 0x1c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteHealth', chain: [0x020000fc, 0x4c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteElapsed', chain: [0x020000fc, 0x50], bytes: 4, read: 'readUInt32LE' },
+  { name: 'outcome', chain: [0x020000fc, 0x2f], bytes: 1, read: 'readUInt8' },
+  { name: 'saveResult', chain: [0x020000fc, 0x36], bytes: 1, read: 'readUInt8' },
+  { name: 'points', chain: [0x030053f8, 0xc], bytes: 4, read: 'readUInt32LE' },
+  { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
+];
+
+const rfuLinkRecoveryFields = [
+  ...rfuCrossoverRoundFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterPower', 'acceptedSlots',
+      'connectedSlots', 'gameMenuState', 'roundTimeLeft', 'points', 'matchAndWinCounters'].includes(name)),
+  { name: 'slotStrength', chain: [RFU_LINK_STATUS, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'missingSlots', chain: [RFU_LINK_STATUS, 3], bytes: 1, read: 'readUInt8' },
+  { name: 'missedStrengthChecks', chain: [0x03006a84, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'recoveringSlots', at: RFU_MANAGER + 0x30, bytes: 1, read: 'readUInt8' },
+  { name: 'recoveryTimer', at: RFU_MANAGER + 0x34, bytes: 2, read: 'readUInt16LE' },
+  { name: 'controllerStatus', chain: [WIRELESS_CONTROLLER, 0x33], bytes: 1, read: 'readUInt8' },
+  { name: 'controllerDisconnectMode', chain: [WIRELESS_CONTROLLER, 0x3f], bytes: 1, read: 'readUInt8' },
+  { name: 'lastStatus', at: 0x020000f0, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuActive', pointer: WIRELESS_STATUS_MENU, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuState', chain: [WIRELESS_STATUS_MENU, 0x18], bytes: 1, read: 'readUInt8' },
+  { name: 'statusMenuTimer', chain: [WIRELESS_STATUS_MENU, 0x1c], bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusWindow', chain: [WIRELESS_STATUS_MENU, 0x20], bytes: 4, read: 'readInt32LE' },
+  { name: 'hudControlMode', chain: [HUD_STATE, 0xa5e], bytes: 1, read: 'readUInt8' },
+  { name: 'backgroundPaletteColor', at: 0x03004fc2, bytes: 2, read: 'readUInt16LE' },
+  { name: 'pauseFlags', at: 0x0300523c, bytes: 4, read: 'readUInt32LE' },
+];
+
 export const sceneObservers = {
   'bike-lobby-v1': [
     scene,
@@ -103,6 +181,188 @@ export const sceneObservers = {
     // AnimSprite.glyphKind in the first two entries of LinkPanel.animations.
     { name: 'parentGlyph', base: LINK_PANEL, offset: 0x20, bytes: 2, read: 'readUInt16LE' },
     { name: 'childGlyph', base: LINK_PANEL, offset: 0x80, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'bike-race-v1': [
+    scene,
+    { name: 'sessionActive', pointer: LINK_SESSION, bytes: 4, read: 'readUInt32LE' },
+    { name: 'state', chain: [LINK_SESSION, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'participants', chain: [LINK_SESSION, 0x1a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentMode', chain: [LINK_SESSION, 0x68], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'childMode', chain: [LINK_SESSION, 0x6a], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'sentBytes', chain: [LINK_SESSION, 0x7a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentReceivedBytes', chain: [LINK_SESSION, 0x7c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'childReceivedBytes', chain: [LINK_SESSION, 0x7e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'selectionPage', chain: [LINK_SESSION, 0x4c], bytes: 1, read: 'readUInt8' },
+    { name: 'sendBit', chain: [LINK_SESSION, 0x4e], bytes: 1, read: 'readUInt8' },
+    { name: 'playerValueSum', chain: [LINK_SESSION, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'choiceTextWord', chain: [LINK_SESSION, 0x214], bytes: 4, read: 'readUInt32LE' },
+    { name: 'parentPoints', chain: [LINK_SESSION, 0x84], bytes: 2, read: 'readInt16LE' },
+    { name: 'childPoints', chain: [LINK_SESSION, 0x86], bytes: 2, read: 'readInt16LE' },
+    { name: 'parentFinish', chain: [LINK_SESSION, 0x24c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'childFinish', chain: [LINK_SESSION, 0x250], bytes: 4, read: 'readUInt32LE' },
+    { name: 'raceCount', offset: 0x7b4, bytes: 2, read: 'readInt16LE' },
+    { name: 'parentKeys', at: 0x03005274, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childKeys', at: 0x03005276, bytes: 2, read: 'readUInt16LE' },
+    ...['parent', 'child'].flatMap((rider, i) => [
+      { name: `${rider}X`, chain: [BIKE_RIDERS + 4 * i, 0x28], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Y`, chain: [BIKE_RIDERS + 4 * i, 0x2c], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Z`, chain: [BIKE_RIDERS + 4 * i, 0x30], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Weapon`, chain: [BIKE_RIDERS + 4 * i, 0x2cd], bytes: 1, read: 'readUInt8' },
+      { name: `${rider}Charge`, chain: [BIKE_RIDERS + 4 * i, 0x2d6], bytes: 2, read: 'readUInt16LE' },
+    ]),
+    { name: 'shotActive', chain: [BIKE_SHOT_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
+  ],
+  'data-distribution-v1': [
+    scene,
+    { name: 'monitorActive', pointer: SLOT_MONITOR, bytes: 4, read: 'readUInt32LE' },
+    { name: 'localRole', chain: [SLOT_MONITOR, 0x24], bytes: 4, read: 'readInt32LE' },
+    { name: 'matchingPackets', chain: [SLOT_MONITOR, 0x38], bytes: 4, read: 'readInt32LE' },
+    { name: 'sendWord', chain: [SLOT_MONITOR, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentWord', chain: [SLOT_MONITOR, 0x62], bytes: 2, read: 'readUInt16LE' },
+    { name: 'localWord', chain: [SLOT_MONITOR, 0x64], bytes: 2, read: 'readUInt16LE' },
+    { name: 'rewardMode', chain: [SLOT_MONITOR, 0x6f], bytes: 1, read: 'readUInt8' },
+    // The message task shows the prize notice and drives the normal save.
+    { name: 'noticeMode', task: [11, 0x081099e4], offset: 0x34, bytes: 1, read: 'readUInt8' },
+    { name: 'noticeResult', task: [11, 0x081099e4], offset: 0x38, bytes: 4, read: 'readUInt32LE' },
+    { name: 'astroFlag', offset: 0x820, bytes: 4, read: 'readUInt32LE', mask: 1 << 3 },
+    ...Array.from({ length: 8 }, (_, i) =>
+      ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
+  ],
+  'rfu-adapter-v1': rfuAdapterFields,
+  'rfu-crossover-v1': rfuCrossoverFields,
+  'rfu-crossover-wrong-serial-v1': rfuCrossoverFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterId', 'adapterPower', 'managerState',
+      'connectedSlots', 'acceptedSlots', 'controllerSlots', 'getNameSlots', 'remoteAdapterId',
+      'remoteSerial', 'remoteGameName', 'remoteGameId', 'rosterHeader'].includes(name)),
+  'rfu-crossover-decline-v1': [
+    ...rfuCrossoverFields,
+    { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-round-v1': rfuCrossoverRoundFields,
+  'rfu-crossover-selection-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'controllerOperation', 'acceptedSlots', 'receivedPacketHeader',
+        'receivedPayload', 'gameExchangeFlags', 'gameMenuState', 'roundTimeLeft', 'remoteHealth',
+        'remoteElapsed', 'saveResult', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'itemSlot', offset: 0x50, bytes: 2, read: 'readInt16LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    { name: 'firstTwoItemChoices', offset: 0x68, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstTwoEquipmentChoices', offset: 0x88, bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemModeEnabled', chain: [0x020000fc, 0x32], bytes: 1, read: 'readUInt8' },
+    { name: 'itemMode', chain: [0x020000fc, 0x42], bytes: 1, read: 'readUInt8' },
+    { name: 'queuedItemCounts', chain: [0x020000fc, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemMask', chain: [0x020000fc, 0x70], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'actionVariant', chain: [PLAYER0, 0xac9], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-timeout-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      !['candidateParents', 'localSerial', 'remoteGameName', 'remoteGameId'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'roundActive', chain: [0x020000fc, 0x37], bytes: 1, read: 'readUInt8' },
+    // Three time digits each (minutes, seconds, centiseconds) in the results panel.
+    { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-combat-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerEnergy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
+    { name: 'countX', chain: [SCENE_ACTOR_SLOT0, 0x260], bytes: 2, read: 'readInt16LE' },
+    { name: 'countZ', chain: [SCENE_ACTOR_SLOT0, 0x264], bytes: 2, read: 'readInt16LE' },
+    { name: 'countHealth', chain: [SCENE_ACTOR_SLOT0, 0x94], bytes: 2, read: 'readInt16LE' },
+    { name: 'localItemCounts', chain: [0x020000fc, 0x3c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'matchScore', chain: [0x020000fc, 0xdc], bytes: 4, read: 'readInt32LE' },
+    // Fruit type 3 moves through the merge slot (7), then the outgoing slot (3).
+    ...[['mergingFruit', 7], ['outgoingFruit', 3]].flatMap(([name, slot]) => {
+      const item = 0x5c + 0xb0 * slot;
+      return [
+        { name: `${name}State`, chain: [WIRELESS_GAME_ITEMS, item], bytes: 1, read: 'readUInt8' },
+        { name: `${name}Position`, chain: [WIRELESS_GAME_ITEMS, item + 0x70], bytes: 4, read: 'readUInt32LE' },
+      ];
+    }),
+    { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
+  ],
+  'rfu-crossover-form-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'remoteElapsed', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'form', chain: [0x020000fc, 0xec], bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    ...Array.from({ length: 4 }, (_, slot) =>
+      ({ name: `equipmentChoice${slot}`, offset: 0x88 + 2 * slot, bytes: 2, read: 'readInt16LE' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'playerSequence', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-local-defeat-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'remoteElapsed', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerSequence', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'playerDefeated', chain: [0x020000fc, 0x2d], bytes: 1, read: 'readUInt8' },
+    { name: 'localResult', chain: [0x020000fc, 0x43], bytes: 1, read: 'readUInt8' },
+    { name: 'localElapsed', chain: [0x020000fc, 0x44], bytes: 4, read: 'readUInt32LE' },
+    { name: 'remoteResult', chain: [0x020000fc, 0x4f], bytes: 1, read: 'readUInt8' },
+    { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
+    { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-fruit-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameMenuState', 'roundTimeLeft',
+        'receivedPayload', 'remoteHealth', 'remoteElapsed', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'currentFruitCounts', chain: [WIRELESS_GAME_ITEMS, 0x18], bytes: 4, read: 'readUInt32LE' },
+    // Incoming item slots 13 through 15 hold the state, entry flag, pending flag, and count.
+    ...[1, 2, 3].map(type => ({
+      name: `incomingFruit${type}`, chain: [WIRELESS_GAME_ITEMS, 0x5c + 0xb0 * (12 + type)],
+      bytes: 4, read: 'readUInt32LE',
+    })),
+    { name: 'effectActorsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'effectRingsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1d], bytes: 1, read: 'readUInt8' },
+    { name: 'effectWriteIndex', chain: [SCENE_EFFECT_QUEUE, 0x1e], bytes: 1, read: 'readUInt8' },
+    { name: 'effectReadIndex', chain: [SCENE_EFFECT_QUEUE, 0x1f], bytes: 1, read: 'readUInt8' },
+    // Each request packs its type, side, and remaining spawn count into three bytes.
+    { name: 'effectRequest0', chain: [SCENE_EFFECT_QUEUE, 0x2c], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectRequest1', chain: [SCENE_EFFECT_QUEUE, 0x30], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-signal-loss-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-request-error-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-oversize-status-v1': [
+    ...rfuLinkRecoveryFields.filter(({ name }) =>
+      ['scene', 'controllerOperation', 'controllerStatus', 'connectedSlots', 'acceptedSlots',
+        'gameMenuState', 'roundTimeLeft', 'slotStrength', 'statusMenuState', 'statusWindow',
+        'pauseFlags', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'niReceiveState', chain: [0x03006a70, 0x34], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niReceiveError', chain: [0x03006a70, 0x4c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niDeclaredBytes', chain: [0x03006a70, 0x64], bytes: 4, read: 'readUInt32LE' },
+    { name: 'niBufferBytes', chain: [0x03006a70, 0x6c], bytes: 4, read: 'readUInt32LE' },
+    ...rfuCrossoverRoundFields.filter(({ name }) => ['receivedPayload', 'remoteHealth'].includes(name)),
+  ],
+  'rfu-crossover-recovery-v1': [
+    ...rfuLinkRecoveryFields,
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['receivedPacketHeader', 'receivedPayload', 'remoteHealth', 'remoteElapsed',
+        'outcome', 'saveResult'].includes(name)),
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
