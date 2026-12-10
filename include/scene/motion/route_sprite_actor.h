@@ -53,6 +53,12 @@ struct RouteSpritePool {
 typedef void (*RouteSpriteStateCallback)(struct RouteSpritePool *, struct RouteSpriteActor *);
 /* 0x02000198 */
 extern struct RouteSpritePool *gRouteSpritePool;
+
+static inline void RouteSpritePool_SetSingleton(struct RouteSpritePool *pool)
+{
+    gRouteSpritePool = pool;
+}
+
 struct RouteSpriteActor *RouteSpritePool_AllocateSlot(struct RouteSpritePool *);
 struct RouteSpriteActor *RouteSpritePool_TryAllocateSlot(struct RouteSpritePool *);
 s32 RouteSpritePool_Tick(struct RouteSpritePool *);
