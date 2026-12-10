@@ -8,16 +8,16 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Hresvelgr's homing effect update (081A39E0), unit 626. Resume at
-queue row 627.
+finished Hresvelgr at its damage-number wrapper (081A5360), unit 674.
+Resume with Vanargand's first debug nudge (081A5394).
 
 ## Catalog tally
 
-- U (undefined return): U6.
+- U (undefined return): U6, U7.
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21, N22.
 - I (uninitialized data): I2, I3, I4, I5.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -342,6 +342,25 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   The save-0023 replay passed the snap call twice, on frames 1833
   and 2538. The probe was after the call and did not capture its
   incoming r3.
+- The stock 0023 replay returned 081A3ED3 to the Hresvelgr homing
+  pool's sign check (U7). The scheduler ignores the separate
+  `Hresvelgr_UpdateShots` result, and the projectile-spawn wrapper
+  discards the state setter's incidental result.
+- The same controls produced 328 homing angle samples, including
+  ten reverse turns one unit short of the symmetric result (L20).
+  The impact trace logged 21 projectile hits and seven scatter
+  particles each, all with Z offset −256 (L21). All 21 tether
+  repulsion calls received position pointer 02010F64. Check an
+  ordinary impact with a missing tether before cataloging its
+  unchecked NULL path.
+- Homing trail entries live 200 updates, longer than their owner
+  shot's maximum 191 updates. Release is NULL-safe for failed
+  allocations. A separate presentation lead remains: the trail
+  constructor computes its initial position before replacing the
+  reused slot's radius, height and angular step. The newer motion
+  pool runs before the older shot pool in the same priority list.
+  Probe the first render and the next update before recording an
+  observable stale-position result.
 - Nidhoggr's slow and fast returns set a positive X velocity for an
   initially positive offset, then clear both variables on the first
   update. Slow Return's ordinary flyby trace entered with offset
@@ -992,3 +1011,51 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 081A388C `src/bosses/hresvelgr/HresvelgrEffectPool_AllocateEntry.c`
 - 081A398C `src/bosses/hresvelgr/HresvelgrEffectPool_ReleaseTetherNearAnchor.c`
 - 081A39E0 `src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c`
+- 081A3D00 `src/bosses/hresvelgr/HresvelgrEffectPool_UpdateActiveEntries.c`
+- 081A3D50 `src/bosses/hresvelgr/Hresvelgr_DestroyHomingShotPool.c`
+- 081A3D90 `src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c`
+- 081A3DA8 `src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c`
+- 081A3E48 `src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntries.c`
+- 081A3F04 `src/bosses/hresvelgr/HresvelgrEffectPool_Initialize.c`
+- 081A3F70 `src/bosses/hresvelgr/HresvelgrEffectPool_KillTask.c`
+- 081A3F84 `src/bosses/hresvelgr/HresvelgrEffectPool_Create.c`
+- 081A3FDC `src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntry.c`
+- 081A4020 `src/bosses/hresvelgr/Hresvelgr_FindInactiveEffect.c`
+- 081A4064 `src/bosses/hresvelgr/HresvelgrMotion_UpdatePosition.c`
+- 081A4100 `src/bosses/hresvelgr/HresvelgrMotion_Create.c`
+- 081A427C `src/bosses/hresvelgr/Hresvelgr_ReleaseEffect.c`
+- 081A42AC `src/bosses/hresvelgr/HresvelgrMotion_UpdateFalling.c`
+- 081A4420 `src/bosses/hresvelgr/HresvelgrMotion_UpdateTimedFallingSprite.c`
+- 081A4594 `src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c`
+- 081A46B0 `src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c`
+- 081A46EC `src/bosses/hresvelgr/Hresvelgr_DestroyEffectPool.c`
+- 081A4718 `src/bosses/hresvelgr/EffectSpritePool_InitializeEntries.c`
+- 081A4760 `src/bosses/hresvelgr/EffectSpritePool_Initialize.c`
+- 081A47D0 `src/bosses/hresvelgr/HresvelgrMotion_KillManagerTask.c`
+- 081A47E4 `src/bosses/hresvelgr/Hresvelgr_CreateEffectPool.c`
+- 081A4834 `src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c`
+- 081A488C `src/bosses/hresvelgr/HresvelgrMotion_CreateConfigured.c`
+- 081A48E0 `src/bosses/hresvelgr/HresvelgrMotion_CreateWithDelta.c`
+- 081A492C `src/bosses/hresvelgr/Hresvelgr_SetFallingAttackState.c`
+- 081A4940 `src/bosses/hresvelgr/Hresvelgr_FindFreeProjectileSlot.c`
+- 081A4984 `src/bosses/hresvelgr/Hresvelgr_InitializeProjectile.c`
+- 081A4A78 `src/bosses/hresvelgr/Hresvelgr_ReleaseProjectile.c`
+- 081A4AB4 `src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c`
+- 081A4B80 `src/bosses/hresvelgr/Hresvelgr_RepelNearbyTetherActor.c`
+- 081A4BC8 `src/bosses/hresvelgr/Hresvelgr_UpdateProjectileImpact.c`
+- 081A4BF8 `src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c`
+- 081A4D8C `src/bosses/hresvelgr/Hresvelgr_UpdateProjectilePool.c`
+- 081A4DB4 `src/bosses/hresvelgr/Hresvelgr_DestroyProjectilePool.c`
+- 081A4DF0 `src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c`
+- 081A4ED8 `src/bosses/hresvelgr/Hresvelgr_KillProjectilePoolTask.c`
+- 081A4EEC `src/bosses/hresvelgr/Hresvelgr_CreateProjectilePool.c`
+- 081A4F48 `src/bosses/hresvelgr/Hresvelgr_SpawnProjectile.c`
+- 081A4F78 `src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c`
+- 081A4FE8 `src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c`
+- 081A5100 `src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c`
+- 081A516C `src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c`
+- 081A5198 `src/bosses/hresvelgr/Hresvelgr_DestroyMovingProjectile.c`
+- 081A51B8 `src/bosses/hresvelgr/Hresvelgr_InitializeMotionCollider.c`
+- 081A522C `src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c`
+- 081A5314 `src/bosses/hresvelgr/Hresvelgr_CreateMovingProjectile.c`
+- 081A5360 `src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c`

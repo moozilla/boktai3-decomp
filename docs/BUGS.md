@@ -48,6 +48,7 @@ a real console.
 | U4 | `MessageWindow_SetBounds` and 8 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
 | U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | the manager initializer returns a void setter's leftover register | yes (verified in scene 3588) | none on GBA |
+| U7 | `Hresvelgr_InitHomingShotCollider`, `HresvelgrEffectPool_CreateEntries` | 081A3DA8 | a collider initializer's return address doubles as the pool status | yes (verified in scene 3588) | none on GBA |
 | N1 | `Inventory_GetItemUseCondition` | 0816CEA0 | out-of-range read | yes (verified) | none: the result is ignored |
 | N2 | `TerrainOverlay_Update` | 08003C20 | stale pointer (use after free) | yes | unknown |
 | N3 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | NULL read | yes | unknown: deterministic spider route choice |
@@ -144,6 +145,8 @@ a real console.
 | L17 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
 | L18 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
 | L19 | `Math_ClampShortArrayAroundCenters` | 0819B410 | the range pointer is replaced with the center pointer | no (unused helper) | none |
+| L20 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
+| L21 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
 
 ## Undefined return values
 
@@ -252,6 +255,26 @@ r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller 
 * **Port and potential.** Under `UBFIX`, give the call the setter's
   actual void signature and return an explicit success status after
   binding. This preserves the creator's branch for a live actor.
+
+### U7. `Hresvelgr_InitHomingShotCollider` (081A3DA8) and `HresvelgrEffectPool_CreateEntries` (081A3E48): the pool checks an incidental return address
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c`
+  defines a void collider initializer. The entry loop in
+  `src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntries.c` calls it
+  with a signed return type and passes the last slot's result back.
+  `HresvelgrEffectPool_Initialize` (081A3F04) treats a negative value
+  as setup failure.
+* **GBA (verified).** The collider initializer ends with `pop {r0}` and
+  `bx r0` at +0x8C. During the save-0023 ROM replay with
+  `pilot-hresvelgr-full-battle` inputs, the pool check at 081A3F4C
+  compared 081A3ED3 against zero at harness frame 1463. This is the
+  Thumb return address from the last slot's collider setup.
+* **Reachable.** The shipped boss initializes this pool in scene 3588.
+  The adjacent address within the entry initializer is positive, so
+  the pool survives. The signed result has no other consumer.
+* **Port and potential.** Under `UBFIX`, call the void initializer with
+  its declared signature and make successful entry initialization
+  explicitly return zero.
 
 ## NULL, wild and out-of-range reads and writes
 
@@ -1802,7 +1825,7 @@ nothing happens.
 * **Port and potential.** Preserve the shipped initialization. The
   overwritten coordinates matter only if a modified script supplies them.
 
-### L18. `Nidhoggr_UpdateOneShotAnimation15` (0819272C): a flyby effect plays its foreground sequence
+### L18. `Nidhoggr_UpdateOneShotAnimation15` (0819272C): a flyby effect uses the other row's foreground sequence
 
 * **Code.** In `src/bosses/nidhoggr/large_scene_animation_controller.c`,
   `Nidhoggr_SelectRandomPart22Animation` can choose row 22 state 0x42
@@ -1839,6 +1862,44 @@ nothing happens.
   the shipped game.
 * **Port and potential.** A compatibility implementation of the
   dormant helper should preserve the two reads from `centers`.
+
+### L20. `HresvelgrEffectPool_UpdateEntry` (081A39E0): the homing turn loses one unit before scaling
+
+* **Code.** `src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c`
+  reduces the bearing difference modulo 256. On the negative-turn
+  side it takes `255 - diff` as the magnitude before right shifting.
+  The shortest turn has magnitude `256 - diff`. At a shift of two,
+  a four-unit negative difference is reduced to three and produces
+  no turn. The corresponding positive difference turns one unit.
+* **GBA (verified).** The ROM subtracts from 255 at +0x48. In a stock
+  save-0023 replay with `pilot-hresvelgr-full-battle` inputs, harness
+  frame 5071 used heading 65, negative-turn magnitude 3 and shift 2.
+  The heading store kept 65. The encoded target bearing was 61,
+  which would produce heading 64 with a symmetric turn. Ten of 328
+  sampled homing updates changed by one unit in this comparison.
+* **Reachable.** The homing shot used this turn during the ordinary
+  fight in scene 3588. The probe measured headings. A change to the
+  hit or dodge outcome was not measured.
+* **Port and potential.** Preserve the subtracted unit and subsequent
+  truncation for the shipped trajectories.
+
+### L21. `Hresvelgr_EmitImpactExplosions` (081A4AB4): the offset mask confines the Z scatter
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c`
+  emits a central explosion and seven offset explosions. X uses
+  `(sample >> 3) % 512 - 256`, spanning −256 through 255. Z instead
+  uses `(sample >> 3) & 512` before subtracting 256, selecting only
+  −256 or +256.
+* **GBA (verified).** At +0x68 the ROM masks with 0x200. In the
+  stock save-0023 replay with `pilot-hresvelgr-full-battle` inputs,
+  the first impact at harness frame 4371 produced X offsets 159, −36,
+  190, −252, 110, 187 and −83. All seven used Z offset −256. All
+  147 offset explosions across the 21 sampled impacts used that Z offset.
+* **Reachable.** `Hresvelgr_UpdateFallingProjectile` calls this burst
+  when a projectile hits terrain in the ordinary fight in scene 3588.
+  The trace measured the offset arithmetic before the explosion call.
+* **Port and potential.** Preserve the bit test, both random draws and
+  the resulting blast placements. Any effect on dodging is unverified.
 
 ## Checked, not bugs
 
