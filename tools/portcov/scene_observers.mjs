@@ -969,6 +969,30 @@ export const sceneObservers = {
       ['interruptLock', 0xe80], ['transferArmed', 0xe82]].map(([name, off]) =>
       ({ name, chain: [0x020000c8, off], bytes: 2, read: 'readInt16LE' })),
   ],
+  // Ratatosk as a cutscene actor (cutscene 107 in 5934, pilot ratatosk-trinity-cutscene): the
+  // scripted state (actionPhase +0xae, Ratatosk_UpdateScriptedState's index), the reaction it
+  // requests (actionAnimation +0xaa, actionState +0xab, actionFinished +0xaf, actionChanged +0xb1),
+  // facing, the action timer and counter, the directional animation's first words (+0x32c, written
+  // by SceneActors_StartDirectionalAnimation), the sprite scale (+0xe52/+0xe54/+0xe58), the shot
+  // target (+0xf10, command 49) and position; then the scene projectile pool
+  // (gSceneProjectilePool 020001e8: used mask, the first two slots' age and flags), which the
+  // tracking shot and the spread fill (commands 47 and 48).
+  'ratatosk-cutscene-v1': [
+    scene,
+    story,
+    entrance,
+    ...[['phase', 0xae, 1], ['animation', 0xaa, 1], ['actionState', 0xab, 1], ['finished', 0xaf, 1],
+      ['changed', 0xb1, 1], ['facing', 0xa8, 1], ['timer', 0xc4, 4], ['counter', 0x17c, 4],
+      ['anim0', 0x32c, 4], ['anim1', 0x330, 4], ['scaleX', 0xe52, 2], ['scaleZ', 0xe54, 2],
+      ['scaleMode', 0xe58, 2], ['shotX', 0xf10, 2], ['shotZ', 0xf14, 2], ['x', 0x54, 2], ['z', 0x58, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'shotsUsed', chain: [0x020001e8, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1].flatMap(i => [
+      { name: `shot${i}Age`, chain: [0x020001e8, 0x20 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+      { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+    ]),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
