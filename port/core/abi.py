@@ -520,7 +520,9 @@ def rewrite_module(text, defs_global, addresses, module_id, game, synthetic, rea
     defs, decls, internals = scan_module(text)
     funcs = set(defs) | set(decls) | set(internals)
     values = {}
-    for name in (value_refs(text, funcs) if game else ()):
+    # Sorted: the synthetic addresses are numbered in this order, and set order follows the
+    # string hash seed (a static's number entered the unit's digest and the wasm).
+    for name in (sorted(value_refs(text, funcs)) if game else ()):
         if name.startswith('llvm.'):
             continue
         if name in internals:
