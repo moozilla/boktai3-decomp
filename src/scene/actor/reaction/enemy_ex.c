@@ -197,7 +197,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     struct SceneActorContactTracking *motion;
     struct SceneActorContactTracking *tracking;
     struct SceneActorChaseGroup *group;
-    u16 zero;
+    u32 held;
     u16 *motionFlags;
     u16 *savedFlags;
     void *work;
@@ -216,10 +216,10 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     motionFlags = SceneActorContact_MotionField(actor);
     {
         u16 flags = *motionFlags;
-        zero = flags & 0x100;
+        held = flags & 0x100;
     }
     savedFlags = motionFlags;
-    if (zero)
+    if (held)
         return 0;
     group = &actor->group;
     tracking = motion;
@@ -232,7 +232,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x1000, &work)) {
         SceneActorContacts_ReleaseNode(*nodeSlot);
         SceneActorChase_ClearBits(savedFlags, 0x1000);
-        *nodeSlot = (void *)(u32)zero;
+        *nodeSlot = NULL;
     }
     target = contact->object;
     motion->tracking.target = &target->target;
