@@ -38,7 +38,7 @@ s32 ScriptPanel_PollSelection(struct AreaEffectLinkState *p)
         i = 0;
         do {
             p->peerStates[i] = 0;
-            p->receivedWords[i] |= 0xFFFF;
+            p->receivedWords[i] = 0xFFFF;
         } while (++i <= 1);
         p->requestedMode = 0;
         p->stateTimer = 0;
