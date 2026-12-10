@@ -70,7 +70,7 @@ a real console.
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
-| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it reads `gPlayers[4]` | unknown (needs four players; one-player play reads a NULL slot, measured) | none known |
+| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it would read `gPlayers[4]` | no (shipped scripts create at most slots 0 and 1; the extra pass reads a NULL slot, measured) | none |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -81,6 +81,7 @@ a real console.
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
+| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged); two shared reaction handlers do the same for the Spider, Octopus, Ivy and Axe | unknown (not replayed for any of them); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -124,6 +125,10 @@ a real console.
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
 | D43 | `HitSwitch_UpdateBobbing` and 2 more | 08054410 | unused bobbing hit switch (`-t` always 0) | no | none |
+| D44 | `Armor_UpdateAlignedStrikeDecision` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
+| D45 | `Nidhoggr_UpdateRetreat` | 08196674 | unused Nidhoggr behavior 7 | no | none |
+| D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
+| D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -162,6 +167,8 @@ a real console.
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
+| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
+| L41 | `Collision_CalculateDamageResponse`, `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 0821FF8C | "facing the same way" test compares two byte angles without the wrap at 0 | ordinary damage copy: yes, the test runs (42 compares, 21 bonuses in `pilot-axe-3998-fight`), a pair across 0 not observed; link copy: link battles only; monster copy: unknown | the back-hit bonus (+25%, link 1.5x) and a stun are missed across angle 0 |
 
 ## Undefined return values
 
@@ -602,10 +609,15 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   zero is skipped by the NULL test, anything else is dereferenced at +0x30/+0x34 (low memory).
 * **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
   (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
-  nothing happens. The out-of-range read needs four players with registry monsters present;
-  callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802) and
-  `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). Whether a four-player mode has monsters is
-  unknown.
+  nothing happens. Callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802)
+  and `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
+  is unreachable (inferred from code and script data, bugs12).** The count is raised only by
+  `Player_InitializeFromScript` (via `Player_Create`, `chara F5EB`) and `Player_OnCreate` (via
+  `LinkPlayer_CreateTask`, which has no `bl` or data reference in the ROM), and the slot is the
+  spawn's `-i`. The 15 shipped `chara F5EB` spawns pass `-i 0` (procedures 904, 1003: Django)
+  or `-i 1` (1682, 3835, 6549, 6587, 6615: the kind-6 partner), and the two-spawn procedures pick
+  one in exclusive branches, so the count reaches 2 at most and the extra pass reads `gPlayers[2]`,
+  still NULL. Four players never exist.
 * **Port and potential.** None known. A bounds-checked port should stop at `gPlayerCount - 1`
   (identical results whenever `gPlayers[count]` is NULL, as in all observed play).
 
@@ -800,6 +812,63 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   only (`notes/staged-frontier_2026-12-06.md`).
 * **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
   A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
+  unchanged.
+
+### I7. `SceneActorAttachment_SelectOffsets` (0807C644): the Spider's emote bubble gets unset offsets
+
+* **Code.** `src/scene/actor/attachment/SceneActorAttachment_SelectOffsets.c` switches on the
+  monster category and writes the bubble's height and depth offsets only for categories 1, 3, 4,
+  5-8, 10, 0x15, 0x17 and 0x19 (Mummy, Golem, Ghoul, Skeletons, Mimic, Dog, Ghost, Vorn); there is no
+  default. Its caller `SceneActorAttachment_ReplaceResponseSlot` (0807C72C) declares `y` and `z`
+  without a value and passes them to `ActorAttachment_CreateSpriteSlot` (kind 0) or
+  `ActorAttachment_CreateValueSpriteSlot` (kind 1), which store them as the slot's position offset;
+  kinds 2 and 3 use `z` the same way.
+* **GBA (ROM instruction check).** `y` and `z` are sp+0x1C and sp+0x20 (+0xDE/+0xD8 and
+  +0x1B8/+0x1B2 pass their addresses); no instruction of the function stores to them. For an
+  unlisted category the bubble gets whatever an earlier call left in those stack words.
+* **Who reaches it.** Only the Spider. `SceneActorReaction_UpdateRouteRecovery` (kind 0, event 2,
+  once `counter2AC` passes 60: the "gave up the chase" bubble) is behavior 9 of the Spider
+  (`spider.c`, category 2), the Slime (`slime.c`, 0x16) and the centipede body
+  (`CentipedeBody_InitBehaviorTable`, Tentacle category 9). Behavior 9 is entered only through
+  `SceneActorReaction_BeginTargetRecovery` (0812EED8 schedules it with
+  `SceneActorDelay_Prepare(..., 9, 30)`), the Vorn's copy of it, and the Axe's own
+  `EnterState(actor, 0, 2, 9)`. The Spider installs `SceneActorReaction_BeginTargetRecovery` in
+  `Spider_Init` (080A4AFC); the Slime and the Tentacle do not, and no other store of 9 to their
+  behavior exists (their writers store 0, 1, 2, 4-8 or 0xF, or restore a behavior saved from the
+  actor itself), so their table entries are dead (inferred from the C).
+  The Slime's entry 5 (`SceneActorRoute_UpdateContactRecovery`, which also sends event 2) is dead the
+  same way. The authors did leave the Spider out of the bubble elsewhere:
+  `SceneActor_UpdateStatus` (its recover-and-release path) skips categories 2 and 0x19 before
+  sending event 2, so the missing case reads as an oversight in the recovery path, not a design. The
+  sound side (`SceneActorEffect_PlayCategorySound`) has no case for the Spider either (harmless).
+* **Measured (staged).** `bank0002-skeleton-encounter` (checkpoint 0002) spawns two Spiders at frame
+  21863 (probe on `Spider_Init`); in that replay they never enter behavior 9 and never send any
+  bubble. With the Spider at 0200E3A4 forced to behavior 9 and `counter2AC` 100 by a RAM poke at
+  tick 23000 (its natural call chain otherwise: Spider update, behavior dispatch,
+  `SceneActorReaction_UpdateRouteRecovery`), a probe at `SceneActorAttachment_ReplaceResponseSlot`
+  +0x10E (the loads of the two locals for `ActorAttachment_CreateSpriteSlot`) read y = 0xAC and
+  z = 0x080A4689, a return address into `SceneActorPlacement_BeginNearbyPlayerContact`; the other
+  Spider in a second run read y = 0x60, same z. The slot is created (0x02010680). With the category
+  byte (+0x98) poked to 4 for the same frame the probe reads the Ghoul's 0x190 and 0x140. The
+  listed categories in ordinary replays: the `pilot-axe-3998-fight`, `pilot-white-forest-ghoul` and
+  `pilot-dark-castle-paradise-circle` replays call it with categories 1, 4, 5, 0x15 and 0x19 only.
+* **Second path (inferred, bugs14).** `SceneActorReaction_SettleDisplacement` (0808170C) sends kind 3
+  (the three-part "dizzy" slot, which uses `z`) with the actor's category, and every chase family's
+  init installs it in its reaction table: the literal 0808170D is in `Spider_Init`, `Octopus_Init`,
+  `Ivy_Init` and `Axe_Init` (categories 2, 14, 0x18, 12/13, none listed) as well as the listed
+  families. Its sound switch has no case for them either. The coverage ledger has this function only
+  in `pilot-continuous`, `t77` and staged registry recipes for listed families; what triggers it and
+  whether those four reach it was not established. The next handler in the same tables,
+  `SceneActorReaction_TryResumeRoute` (08082184, literal 08082185 in the same eleven inits), sends
+  the kind 0, event 2 bubble with the category after 60 frames; the ledger has it only in
+  `pilot-white-forest-vorn-dark-fang` (Vorn), `staged-registry-vorn`, `pilot-continuous` and `t77`. `SceneActorReaction_SinkAndRemove` skips the
+  bubble for categories 2 and 22, another sign the authors knew those two have no offsets.
+* **Reachable.** Spider: unknown. The entry function `SceneActorReaction_BeginTargetRecovery` runs
+  in ordinary play for a Dog (`pilot-dark-castle-paradise-circle`, frame 5553), which then spends 7
+  frames in behavior 9 and resumes the chase before the bubble; no replay with a Spider losing its
+  target was found. Slime and Tentacle: no.
+* **Port and potential.** Cosmetic on the GBA (the bubble's stored offset is a code address; where
+  it is drawn was not established). A port can zero `y` and `z` under `UBFIX`; the matching unit is
   unchanged.
 
 ## Dead code and unreachable states
@@ -1505,6 +1574,47 @@ nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, s
 `AnimateBobbingCompletion` follows only from `UpdateBobbing`, and `UpdateCompletedBobbing` only
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
 `hit_switch_static`; ledger 17, proposed by play20).
+
+### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
+
+The same finding as D6 (kept there with the kinds' other branches); this entry records its
+verification as a dead group.
+
+`Armor_DispatchTypeUpdate` runs sArmorTypeUpdateCallbacks[kind] (0824F0CC) with the kind at
++0xB38. The kind is stored only by `Armor_InitFromScript` (zero, then the spawn's `-t`), which only
+`Armor_Create` calls, which only `chara E043`'s registry row creates. The 13 E043 spawns (procedures
+1628-1639, 7698) pass constant `-t` 0-9, 11, 12 and 13; no procedure passes it as an argument. The
+other store at +0xB38 in the code (`ScriptActor_SetActionFlagsFromScript`) writes a `struct Player`.
+So entries 10 (`Armor_UpdateAlignedStrikeDecision`), 14 (`Armor_UpdatePrimaryBehaviorByInverseFlag`)
+and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by group "armor kinds
+10, 14 and 15" (data check `armor_kinds`; ledger 22, proposed by play29).
+
+### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused
+
+Behavior 7 of gNidhoggrBehaviorCallbacks (0824F5C0). The behavior byte (+0x7249) is stored only by
+`Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. **Verified** by group
+"nidhoggr behavior 7" (data check `nidhoggr_behavior_7`; ledger 22, proposed by play28).
+
+### D46. `Nidhoggr_UpdatePartAnimation1E` (08192C18) and three more: part states 0x28, 0x29, 0x30 and 0x31
+
+gNidhoggrPartStateCallbacks (0824F364) entries 0x28, 0x29 (`1E`, `1F`), 0x30 and 0x31 (`26`, `27`).
+A part state is stored only by `Nidhoggr_ChangeCompletedPartState` and `SceneAnimation_SetSlotState`.
+Their callers pass constants (0-4, 6-9, 11-14, 0x10-0x15, 0x32-0x38, slot states 0, 5, 10, 15), the
+initial table (0, 0x10, 0x11, 0x12, 0x14) or a random selector's counter plus a base. The counters
+(flags[7], flags[8]) are reset to 0 above 5, so the selectors reach 0x16-0x1b, 0x1c-0x21, 0x22-0x27,
+0x2a-0x2f, 0x39-0x3e and 0x3f-0x44: the four states fall in the gaps. **Verified** by group
+"nidhoggr part states 0x28-0x31" (data check `nidhoggr_part_states`; ledger 22, proposed by play27
+and play28).
+
+### D47. `Nidhoggr_ApplyPartDamage` (08193D34): the deck parts' grab callback (candidate)
+
+`Nidhoggr_InitParts` registers it as every part's `onTarget` and sets the target's flag bit 0 in the
+same loop; every later write ORs bit 0 in, none clears it. `onTarget` is called by Dark Fang
+(PlayerGrab_Hit, inlined in `Player_UpdateGrabMotion`) on a target from `Player_FindNearestVisibleTarget`, which skips flag bit 0, as
+do `Player_SelectNearestMotionTarget` and `TargetRegistry_FindById`; `TargetRegistry_FindNearestInCone`
+(flag-1 targets only) has no caller. A probe (play28, bank 0045, full trance gauge) found no bite
+start at three spots. Held as a candidate (ledger 22): no ROM check yet bounds every indirect call
+through the interworking veneer that could reach `onTarget`.
 
 ## Logic bugs
 
@@ -2438,6 +2548,103 @@ nothing happens.
   monsters.
 * **Port and potential.** None in shipped data; a cost of 40 list walks a frame in scene 3611. A
   room with a flier ahead of a walker on a trap would show it. The port keeps the ROM's.
+
+### L40. `SceneActorMovement_UpdateAnimationAndTerrain` (08074EB0) and `SceneActorMotion_Update` (0807A8CC): the two "has it moved" tests disagree
+
+* **Code.** `src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c`, the
+  per-frame update of every registry monster (`SceneActor_UpdateActiveCallbacks`). It sets the
+  "moving" bit 0x2000 in `reactionFlags` when `body.motion.x || body.motion.z`; otherwise it
+  compares the position with last frame's and sets the bit only if `previousX != x` **and then**
+  `previousZ != z`. The bit gates the terrain reactions: on a frame where the terrain cell changed,
+  a pit cell (flag 0x40, at or below ground) sinks and removes the monster, and a hazard cell
+  (0x80, with world flag 0x10) damages it. The motion test uses `||`; the position test, which
+  stands in for it when something else moved the body, needs both axes, so a move along one axis
+  is treated as standing still.
+* **GBA (ROM instruction check).** +0x228..+0x244: `ldrsh` of previous x (+0x2FC) and x (+0x5C),
+  `cmp`, `beq +0x266` (skip); +0x246..+0x25A: previous z (+0x300) and z (+0x60), `cmp`, `beq +0x266`;
+  the `orrs` of 0x2000 at +0x25C runs only when both differ.
+* **Effect (inferred).** The terrain cell is recomputed every frame regardless, so the cell change
+  is consumed on the frame the bit is missing: a monster moved along one axis into a pit or
+  hazard cell is not caught there, and later checks fire only on the next cell change.
+* **Who moves a monster without `body.motion`.** Most direct position writes in `src/monsters/`
+  and `src/scene/` set both axes (spawn and route teleports, `+= 0x20` on both). The one-axis
+  case found is `Slime_ResolveBodyContact` (0808E2CC): a contact whose collider has flag 0x800
+  (the puzzle block's step collider, `Collider_Init(..., 0x2801, ...)` in `puzzle_blocks.c`)
+  shifts the Slime by one axis (the other component is set to 0) and zeroes its motion.
+  Procedures that reach both a Slime spawn (`command C3BC`) and a puzzle block spawn, shared setup
+  excluded: 3665, 3905, 4737, 5894.
+* **The second copy is inverted.** `SceneActorMotion_Update` (`src/scene/actor/behavior/`), the
+  same update for the monsters that go through `SceneActor_UpdateBehaviorCallbacks` (Ghoul,
+  Spider, Vorn, Golem, Mummy, Dog, Mimic, Axe) and `Skeleton_UpdateBehaviorCallbacks`, has the
+  identical block with `previousX == x` and then `previousZ == z`: ROM +0x24E `cmp; bne +0x272`,
+  +0x264 `cmp; bne +0x272`, `orrs` 0x2000 at +0x268. So with no motion it sets the bit when the
+  monster has **not** moved, and never when it was displaced. The `SceneActor_UpdateActiveCallbacks`
+  monsters (Slime, Bee, Ghost, Lun, Crow, Centipede, Octopus, Ivy) get the `!=`/`!=` copy. Neither
+  is `previousX != x || previousZ != z`, the test the `||` motion branch implies; the two copies
+  cannot both be what was meant.
+* **Effect of the inverted copy (inferred).** A standing monster gets the bit every frame:
+  `Obj_StepPosition` with zero motion, the terrain block with an unchanged cell (no pit or hazard
+  can fire), and the `RepeatedEffect_RequestNearby` path (status bit 0x10000, set by category 3 or
+  by the monster's own animation keyframes). A monster moved without motion (any
+  teleport or push) skips the pit and hazard checks for that cell change.
+* **Not a misnamed "blocked" test.** The same bit is set unconditionally by the motion branch just
+  above and is the only gate for `Obj_StepPosition` and the terrain block in both copies, which are
+  otherwise instruction for instruction the same; it cannot mean "moving" on one branch and
+  "standing" on the other.
+* **Measured (bugs13).** Replay of `pilot-white-forest-ghoul` (checkpoint 0029, 5,817 polls) with
+  harness probes at the tests of both copies. Inverted copy (three monsters on that path): 1,316
+  frames took the no-motion branch; on all 1,313 where the position was unchanged the bit was set
+  and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
+  position still 0,0) and got neither the step nor the terrain checks. 93 calls of
+  `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
+  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  footstep request through, which the other copy only does for a moving monster. That room has no
+  repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
+  check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,
+  4063, 4097, 4128 via 1167) were not checked for these monsters. `!=`/`!=` copy: 959 no-motion
+  frames, 5 displacements, all on both axes (four first updates and one knockback at frame 5593),
+  so the one-axis case was not exercised.
+* **Reachable.** Inverted copy: *yes* for the bit (every standing frame, every spawn frame of the
+  Ghoul-path monsters, measured above); a visible effect is unknown. One-axis case: unknown; it needs
+  a block pushed into a Slime that is not walking that frame, next to a pit or hazard cell at the
+  same ground height (the push is refused when the target cell's height differs).
+* **Port and potential.** None known. The port keeps the ROM's tests.
+
+### L41. `Collision_CalculateDamageResponse` (0821FF8C), `Collision_CalculateElementalResponse` (08220204) and `SceneActorReaction_HandleColliderContact` (0807E9D0): the "same facing" test ignores the wrap at angle 0
+
+* **Code.** Both compare an attacker's and a defender's collider `direction` (a byte, 256 per turn)
+  with `abs(a - b) <= 32` when both colliders carry flag 0x100. In `src/scene/collision/collider.c`
+  (`Collision_CalculateElementalResponse`, the damage formula used when `gEngineFlags & 0x4800`, link
+  mode) a pass multiplies the cost by 1.5 and sets cost flag 8: a hit on a defender facing the same
+  way as the attacker, from behind. In `SceneActorReaction_HandleColliderContact` (the Ghoul, Vorn
+  and Mummy path with status bit 0x8000000, a contact without collider flag 1) a pass sets the hit
+  lock timer and returns early.
+* **GBA (ROM instruction check).** Elemental +0xEE..+0xFE: two `ldrb` of +0x42, `subs`, `bge`/`rsbs`,
+  `cmp r0, #0x20`. HandleColliderContact +0xF8..+0x10A: the same. No sign-extension of the difference,
+  so 0xF0 against 0x10 (32 apart) gives 224 and fails, while 0x10 against 0x30 passes. With
+  eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
+  such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
+  `Ratatosk_UpdateTurnToSavedAngle`).
+* **Third copy (bugs14).** `Collision_CalculateDamageResponse` (0821FF8C, same file, 41 call sites:
+  the ordinary damage formula) has the same test in a helper inlined three times (+0x84..+0x8C,
+  +0x11E..+0x126, +0x1D6..+0x1DE, each `subs`, `bge`/`rsbs`, `cmp #0x20`): with flag 0x100 on both
+  colliders a pass adds a quarter of the damage and sets cost flag 8. The link copy's flag matters
+  as well: `Player_ApplyContactCosts` (the link attack collider's callback, which calls
+  `Collision_CalculateElementalResponse`) quarters a hit that lacks flag 8 in one action mode.
+* **Measured.** Probes on the three compares: `pilot-axe-3998-fight` (0029) reaches the third one
+  42 times in 203 calls; the byte pairs are 32/64 (18, bonus), 192/194 (3) and 192/224 (2, bonus),
+  the rest 64 or more apart. `pilot-white-forest-ghoul`: 9 compares, 0xC0 against 0x40/0x44 (no
+  bonus). No pair straddling 0 occurred, so the loss is shown by the arithmetic only (0xE0 against
+  0x00 is 32 apart and refused; 0xC0 against 0xE0 passes).
+* **Sibling.** `Centipede_ResolveBlockedMovement` wraps its turn difference into -128..128 before
+  `abs`, the form these tests lack.
+* **Reachable.** Ordinary damage copy: the test runs in ordinary play (above); a hit across angle 0
+  needs the attacker and defender on opposite sides of heading 0, not observed. Link copy: only in
+  link battles (not replayed). Monster copy: unknown; the `pilot-axe-3998-fight` replay calls
+  `SceneActorReaction_HandleColliderContact` 46 times, none on this path, and which attack colliders
+  carry flag 0x100 without flag 1 was not established.
+* **Port and potential.** The back-hit bonus and the monster stun are not granted across angle 0.
+  The port keeps the ROM's test.
 
 ## Checked, not bugs
 
