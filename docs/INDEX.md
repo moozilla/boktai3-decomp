@@ -382,7 +382,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cx-dp-field_2026-11-13.md](../notes/cx-dp-field_2026-11-13.md) | Field concession removal, 2026-11-13 | #matching #phase3 #field | 2 |
 | [notes/cx-link_2026-12-10.md](../notes/cx-link_2026-12-10.md) | A link partner for the ROM and port | #link #wireless #port #hardware #verification | 72 |
 | [notes/cx-lint-siblings_2026-12-10.md](../notes/cx-lint-siblings_2026-12-10.md) | Grouping-loop sibling inventory, 2026-12-10 | #matching #phase3 #concessions | 15 |
-| [notes/cx-lint_2026-12-10.md](../notes/cx-lint_2026-12-10.md) | Linter residue, 2026-12-10 | #matching #phase3 #concessions | 133 |
+| [notes/cx-lint_2026-12-10.md](../notes/cx-lint_2026-12-10.md) | Linter residue, 2026-12-10 | #matching #phase3 #concessions | 161 |
 | [notes/cx-sol01.md](../notes/cx-sol01.md) | cx-sol01 campaign | #player #matching | 19 |
 | [notes/cx-sol02.md](../notes/cx-sol02.md) | Campaign worker sol02 | #matching #vanargand | 23 |
 | [notes/cx-sol03.md](../notes/cx-sol03.md) | cx-sol03 campaign | #matching #armor #campaign | 19 |
