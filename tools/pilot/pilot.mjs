@@ -28,7 +28,7 @@ export function toward(from, to) {
 // the baseline is then 230 (the fixed sensor reading 232 minus 2), the value the
 // old edit wrote (notes/raw-battery_2026-12-06.md).
 export async function openPilot({ save, out, wasm, stages, render = false, from = null, rawBattery = false,
-  calibrateSensor = false, time = clock }) {
+  calibrateSensor = false, time = clock, onBoot = null }) {
   if (!out) throw new Error('Pilot requires a private output directory');
   fs.mkdirSync(out, { recursive: true });
   const battery = rawBattery ? path.relative(root, path.resolve(save)) : prepareBattery(save, out);
@@ -50,6 +50,8 @@ export async function openPilot({ save, out, wasm, stages, render = false, from 
       s.restore = restore;
       take = new Pilot(g, s, stageIndex, out);
       take.calibrateOnContinue = calibrateSensor;
+      // Probes only (tools/pilot/probes): read-only function hooks, g.on(name, fn).
+      onBoot?.(g);
     },
     onFrame(frame) { take?.sample(frame); },
   });

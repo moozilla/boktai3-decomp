@@ -16,6 +16,16 @@ export default {
   save: 'build/saves/0025.sav',
   rawBattery: true,
   calibrateSensor: true,
+  // TetherActor_BlockPlayerAcrossTerrain: Django's position before and after each call that moves him.
+  onBoot(g) {
+    let before = null;
+    const at = () => { const q = g.$.gPlayers[0].position; return [q.x, q.z]; };
+    g.on('TetherActor_BlockPlayerAcrossTerrain', () => { before = at(); });
+    g.on('TetherActor_BlockPlayerAcrossTerrain', () => {
+      const after = at();
+      if (before && (after[0] !== before[0] || after[1] !== before[1])) log({ block: before, to: after });
+    }, { exit: true });
+  },
   *play(p) {
     yield* p.continueSave();
     yield* p.wait(24);

@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 80 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 82 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -558,6 +558,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play16_2026-12-09.md](../notes/play16_2026-12-09.md) | Lane play16: ordinary-input recipes for open functions (successor of play15) | #port #coverage #pilot #recipes #deadcode | 15 |
 | [notes/play17_2026-12-09.md](../notes/play17_2026-12-09.md) | Lane play17: ordinary-input recipes for open functions (successor of play16) | #port #coverage #pilot #recipes #deadcode | 14 |
 | [notes/play18_2026-12-09.md](../notes/play18_2026-12-09.md) | Lane play18: ordinary-input recipes for open functions (successor of play17) | #port #coverage #pilot #recipes #deadcode | 15 |
+| [notes/play19_2026-12-09.md](../notes/play19_2026-12-09.md) | Lane play19: ordinary-input recipes for open functions (successor of play18) | #port #coverage #pilot #recipes #deadcode | 9 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
