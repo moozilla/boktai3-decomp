@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, eight
+16 table rows cover 25 functions and callers, with one fix, nine
 partial cleanups, four rows resolved by accepted main source, and
-12 residue-only outcomes. The findings are appended to their original
+11 residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -73,3 +73,8 @@ The local union and the separate control-state view remain.
 amount field. The three interpolation paths can address that field directly
 and pass its signed value without conversion casts. All three header
 dependents match. The staged zero and all 15 warning uses remain.
+
+`Sabata_AdvanceStepFromScript` now uses the real slot lookup declaration.
+The callback retains the same 176 bytes and has no linter findings. Using
+direct increments or collapsing the actor views still changes the ROM's
+store sequence.

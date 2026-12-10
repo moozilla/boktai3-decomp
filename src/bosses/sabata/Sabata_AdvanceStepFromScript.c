@@ -1,7 +1,6 @@
 #include "bosses/sabata/sabata_actor_state.h"
 #include "bosses/state_actor_action_entry.h"
-
-void *SceneActors_GetBySlot(u32 slot);
+#include "scene/actor/scene_actors.h"
 
 static inline void BossTask_SetStep(struct SabataActorState *p, u32 step)
 {
