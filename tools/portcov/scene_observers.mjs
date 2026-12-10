@@ -445,6 +445,20 @@ export const sceneObservers = {
     { name: 'timer', task: [8, 0x08028f48], offset: 0xc4, bytes: 4, read: 'readUInt32LE' },
     { name: 'sequence', task: [8, 0x08028f48], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
   ],
+  // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
+  // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
+  // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
+  // in state 1; on that state's first frame a projectile with no targetSource aims at
+  // SceneActors_GetAvailablePosition() (pilot vanargand-reflect).
+  'vanargand-projectile-v1': [
+    scene,
+    story,
+    { name: 'activeMask', task: [9, 0x081b6ffc], offset: 0x18, bytes: 1, read: 'readUInt8' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `state${i}`, task: [9, 0x081b6ffc], offset: 0x24 + 0x234 * i + 1, bytes: 1, read: 'readUInt8' },
+      { name: `target${i}`, task: [9, 0x081b6ffc], offset: 0x24 + 0x234 * i + 0x54, bytes: 4, read: 'readUInt32LE' },
+    ]).flat(),
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
