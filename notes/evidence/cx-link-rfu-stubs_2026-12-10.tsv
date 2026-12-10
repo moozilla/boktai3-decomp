@@ -1,0 +1,127 @@
+recipe	address	function	first_port_poll	verdict	kind	first_observed_effect
+crossover-rfu-adapter	08034240	WirelessController_ConsumePeerRefreshRequest	2421	shown	state	outcome:controllerOperation@2423
+crossover-rfu-adapter	08034BCC	WirelessController_StartConfiguredLink	2357	shown	state	outcome:controllerOperation@2416
+crossover-rfu-adapter	08034C10	Wireless_ClearIdleEntry	2417	not-shown		
+crossover-rfu-adapter	08034C28	Wireless_StartChildSearch	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	08034CFC	Wireless_UpdatePeerHandshake	2421	not-shown		
+crossover-rfu-adapter	08036CC4	WirelessText_FindCharacterIndex	2356	not-shown		
+crossover-rfu-adapter	08036D2C	WirelessText_EncodeString	2356	not-shown		
+crossover-rfu-adapter	08037788	WirelessPeerMenu_UpdatePeerConfirmation	2421	not-shown		
+crossover-rfu-adapter	08223640	RfuManager_StartConfiguration	2416	shown	state	outcome:managerState@2416
+crossover-rfu-adapter	082236C8	RfuManager_StartConnect	2420	shown	state	outcome:managerState@2420
+crossover-rfu-adapter	08223E28	RfuManager_ApplyRequestResult	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	08224DAC	Wireless_InitSessionConfig	2356	shown	state	outcome:localSerial@2420
+crossover-rfu-adapter	082440D8	STWI_read_status	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	0824419C	STWI_send_ResetREQ	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	08244208	STWI_send_SystemStatusREQ	2421	shown	state	outcome:request@2422
+crossover-rfu-adapter	08244274	STWI_send_GameConfigREQ	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	082442CC	STWI_send_SystemConfigREQ	2419	shown	state	outcome:managerState@2419
+crossover-rfu-adapter	0824430C	STWI_send_SC_StartREQ	2421	shown	state	outcome:managerState@2421
+crossover-rfu-adapter	08244330	STWI_send_SC_PollingREQ	2422	shown	state	outcome:request@2422
+crossover-rfu-adapter	08244834	STWI_init	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	0824490C	STWI_start_Command	2418	shown	state	outcome:scene@2418
+crossover-rfu-adapter	08244A38	IntrSIO32	2356	shown	state	outcome:controllerOperation@2356
+crossover-rfu-adapter	08244A9C	sio32intr_clock_master	2418	shown	state	outcome:scene@2418
+crossover-rfu-adapter	08245138	handshake_wait	2418	shown	state	outcome:controllerOperation@2418
+crossover-rfu-adapter	082451A0	STWI_set_timer_in_RAM	2418	not-shown		
+crossover-rfu-adapter	082452B0	STWI_stop_timer_in_RAM	2418	not-shown		
+crossover-rfu-adapter	08245630	rfu_STC_REQ_callback	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	08245670	rfu_CB_defaultCallback	2421	not-shown		
+crossover-rfu-adapter	082458CC	rfu_REQ_reset	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	082458E0	rfu_CB_reset	2418	shown	state	outcome:managerState@2418
+crossover-rfu-adapter	08245904	rfu_REQ_configSystem	2419	shown	state	outcome:managerState@2419
+crossover-rfu-adapter	0824596C	rfu_REQ_configGameData	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	082459F8	rfu_CB_configGameData	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	08245A94	rfu_REQ_startSearchChild	2421	shown	state	outcome:managerState@2421
+crossover-rfu-adapter	08245AE4	rfu_CB_startSearchChild	2421	shown	state	outcome:managerState@2421
+crossover-rfu-adapter	08245B0C	rfu_STC_clearLinkStatus	2421	not-shown		
+crossover-rfu-adapter	08245B70	rfu_REQ_pollSearchChild	2422	shown	state	outcome:request@2422
+crossover-rfu-adapter	08245B98	rfu_CB_pollAndEndSearchChild	2422	shown	state	outcome:request@2422
+crossover-rfu-adapter	08245C20	rfu_STC_readChildList	2422	not-shown		
+crossover-rfu-adapter	08246968	rfu_getMasterSlave	2420	shown	state	outcome:controllerOperation@2420
+crossover-rfu-adapter	08246C68	rfu_setRecvBuffer	2420	not-shown		
+crossover-rfu-adapter	082484A0	Sio32IDIntr	2356	shown	state	outcome:controllerOperation@2356
+crossover-rfu-peer	08034310	WirelessController_BuildPeerRosterPacket	2432	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	080349F0	WirelessController_OnReceiveRequest	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	08034ED8	Wireless_WaitForParentTransfer	2452	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08035D58	Wireless_OnParentNiSessionEvent	2458	shown	state	outcome:scene@2459
+crossover-rfu-peer	08035EAC	Wireless_OnParentNiSendComplete	2458	shown	state	outcome:scene@2459
+crossover-rfu-peer	08035EB8	Wireless_BeginParentNiSession	2457	shown	scene	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08035F5C	Wireless_TryStartParentNiSend	2458	shown	state	outcome:niFlags@2465
+crossover-rfu-peer	08035FF4	Wireless_PollParentNiSend	2458	shown	state	outcome:niFlags@2470
+crossover-rfu-peer	080360C8	Wireless_PollParentNiReceive	2458	not-shown		
+crossover-rfu-peer	0803670C	Wireless_UpdateParentNiSession	2458	shown	state	outcome:niFlags@2465
+crossover-rfu-peer	08036B2C	Wireless_SetTransferCallbacks	2462	not-shown		
+crossover-rfu-peer	08036B64	Wireless_QueueNiPacket	2465	shown	state	outcome:niFlags@2465
+crossover-rfu-peer	08036CAC	WirelessText_GetCharacterCode	2433	not-shown		
+crossover-rfu-peer	08036CF0	WirelessText_DecodeString	2433	not-shown		
+crossover-rfu-peer	080374A8	WirelessPeerPanel_SetNameFromPacket	2433	not-shown		
+crossover-rfu-peer	08037934	WirelessPeerMenu_UpdateStatusNotice	2452	not-shown		
+crossover-rfu-peer	08037ECC	WirelessExchange_OnPacketSent	2470	not-shown		
+crossover-rfu-peer	08037FB4	WirelessExchange_SendPacket	2465	shown	state	outcome:niFlags@2465
+crossover-rfu-peer	08038128	WirelessGameMenu_SetStatusPanelState	2465	not-shown		
+crossover-rfu-peer	08038688	WirelessGameMenu_UpdateStartupDelay	2462	shown	state	projection@2466, outcome-poll@2466
+crossover-rfu-peer	080386C8	WirelessGameMenu_UpdateRoundHandshake	2465	shown	state	projection@2466, outcome-poll@2466
+crossover-rfu-peer	0803972C	WirelessGame_GetRemotePlayerHealthPercent	2462	not-shown		
+crossover-rfu-peer	08039744	WirelessGame_GetRemoteOpponentHealthPercent	2462	not-shown		
+crossover-rfu-peer	08039834	WirelessGame_InitDisplayAndLinkCallbacks	2462	not-shown		
+crossover-rfu-peer	08039870	WirelessGame_RestartSession	2462	shown	state	projection@2466, outcome-poll@2466
+crossover-rfu-peer	080398BC	WirelessGame_GetSelectedEquipmentEffect	2462	not-shown		
+crossover-rfu-peer	080399D4	WirelessGameItems_UpdateHiddenItem	2462	not-shown		
+crossover-rfu-peer	080399F4	WirelessGameItems_UpdateSteadyItem	2462	not-shown		
+crossover-rfu-peer	0803A2A8	WirelessGameItems_InitItem	2462	not-shown		
+crossover-rfu-peer	0803A36C	WirelessGameItems_PublishPendingEffects	2462	not-shown		
+crossover-rfu-peer	0803A3C8	WirelessGameItems_Update	2462	not-shown		
+crossover-rfu-peer	0803A434	WirelessGameItems_Init	2462	not-shown		
+crossover-rfu-peer	0803A4D4	WirelessGameItems_Create	2462	not-shown		
+crossover-rfu-peer	0803A6F8	WirelessGameItems_StartOutgoingItems	2465	not-shown		
+crossover-rfu-peer	0803A744	WirelessGameDisplay_UpdateHidden	2462	not-shown		
+crossover-rfu-peer	0803A778	WirelessGameDisplay_UpdateStaticNotice	2465	not-shown		
+crossover-rfu-peer	0803AAC8	WirelessGameDisplay_Update	2462	not-shown		
+crossover-rfu-peer	0803AB28	WirelessGameDisplay_Init	2462	not-shown		
+crossover-rfu-peer	0803AC5C	WirelessGameDisplay_Create	2462	not-shown		
+crossover-rfu-peer	0803AC9C	WirelessGameDisplay_SetState	2465	not-shown		
+crossover-rfu-peer	080483AC	WirelessLinkIndicator_SelectStrengthFrame	2426	not-shown		
+crossover-rfu-peer	08158848	Player_UpdateLinkModeMovement	2462	not-shown		
+crossover-rfu-peer	0815AA7C	ScriptActor_ClearTimedEventCounter	2462	not-shown		
+crossover-rfu-peer	0815AAB8	ScriptActor_ResetCountersFromScript	2462	not-shown		
+crossover-rfu-peer	08169A9C	StatusPanel_DrawDecimalValue	2462	not-shown		
+crossover-rfu-peer	08169B38	StatusPanel_DrawFirstValue	2462	not-shown		
+crossover-rfu-peer	08169B74	StatusPanel_DrawSecondValue	2462	not-shown		
+crossover-rfu-peer	08169BB0	StatusPanel_ClearLowerRows	2462	not-shown		
+crossover-rfu-peer	08169BE0	PauseMenu_RefreshStatusPanel	2462	not-shown		
+crossover-rfu-peer	08169DAC	Hud_OnUnpausedRefresh	2462	not-shown		
+crossover-rfu-peer	08213F98	InterruptsAndVideo_WaitFrames	2457	stall		stop: polls differ
+crossover-rfu-peer	08221380	String_CopyPadded	2432	not-shown		
+crossover-rfu-peer	08223580	RfuManager_SendData	2458	shown	state	outcome:scene@2459
+crossover-rfu-peer	082239E0	RfuManager_UpdateLinkRecovery	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08224524	Rfu_ReqCallback	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	08224880	RfuManager_FinishSlotReception	2425	not-shown		
+crossover-rfu-peer	08224BA0	RfuManager_SetMscCallback	2457	not-shown		
+crossover-rfu-peer	08224BB8	RfuManager_SetEventCallback	2457	not-shown		
+crossover-rfu-peer	08224DE8	Wireless_InitPacketQueue	2457	not-shown		
+crossover-rfu-peer	082441C0	STWI_send_LinkStatusREQ	2422	not-shown		
+crossover-rfu-peer	082444A4	STWI_send_DataTxAndChangeREQ	2426	shown	state	outcome:scene@2427
+crossover-rfu-peer	082444EC	STWI_send_DataRxREQ	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	08244D2C	sio32intr_clock_slave	2427	shown	state	outcome:scene@2427
+crossover-rfu-peer	08245570	rfu_UNI_PARENT_getDRAC_ACK	2425	not-shown		
+crossover-rfu-peer	082455CC	rfu_getSTWIRecvBuffer	2425	not-shown		
+crossover-rfu-peer	082461D8	rfu_REQBN_watchLink	2425	not-shown		
+crossover-rfu-peer	0824690C	rfu_STC_fastCopy	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08246A40	rfu_STC_releaseFrame	2432	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08246AAC	rfu_clearSlot	2432	not-shown		
+crossover-rfu-peer	08246CC8	rfu_NI_setSendData	2432	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08246D64	rfu_STC_setSendData_org	2432	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	0824722C	rfu_REQ_sendData	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	08247370	rfu_CB_sendData	2427	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08247418	rfu_CB_sendData3	2433	not-shown		
+crossover-rfu-peer	08247440	rfu_constructSendLLFrame	2426	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08247578	rfu_STC_NI_constructLLSF	2426	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	0824780C	rfu_REQ_recvData	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	0824784C	rfu_CB_recvData	2425	shown	state	outcome:scene@2426
+crossover-rfu-peer	08247938	rfu_STC_PARENT_analyzeRecvPacket	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08247A28	rfu_STC_analyzeLLSF	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08247D20	rfu_STC_NI_receive_Sender	2434	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08247F0C	rfu_STC_NI_receive_Receiver	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08248088	rfu_STC_NI_initSlot_asRecvControllData	2425	shown	timing	projection@2457, outcome-poll@2457
+crossover-rfu-peer	08248118	rfu_STC_NI_initSlot_asRecvDataEntity	2427	shown	timing	projection@2457, outcome-poll@2457
