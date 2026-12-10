@@ -542,6 +542,27 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
+  // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
+  // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
+  // effectState (+0x4fc), rig state (+0x12e8) and activeCount (+0x1f). States 16/17
+  // (TetherActor_UpdateDirectedState, UpdateReverseDirectedState) move the coffin away from the
+  // rig; in 17, Django holding on, TetherActor_LimitPlayerDistance drags him along (pilot
+  // ancient-tree-pile-driver-escape).
+  'pile-escape-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    ...[['x', 0x50, 'readInt16LE'], ['z', 0x54, 'readInt16LE'], ['directedTimer', 0x46a, 'readUInt16LE'],
+      ['directedHeading', 0x46c, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+    { name: 'playerX', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
+    { name: 'pilePhase', base: PILE_DRIVER, offset: 0x4fc, bytes: 2, read: 'readUInt16LE' },
+    { name: 'rigState', base: PILE_DRIVER, offset: 0x12e8, bytes: 2, read: 'readUInt16LE' },
+    { name: 'activeGenerators', base: PILE_DRIVER, offset: 0x1f, bytes: 1, read: 'readUInt8' },
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
