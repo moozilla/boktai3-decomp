@@ -253,7 +253,9 @@ checkpoints. `crossover-rfu-decline.json` declines the child, resumes
 search with zero connected slots, then powers the adapter down. The
 `crossover-rfu-no-adapter.diagnostic` control enters the same menu
 without a Wireless Adapter. `crossover-rfu-win.json` records the
-winning round.
+winning round. `crossover-rfu-timeout.json` uses the
+`rfu-crossover-timeout` profile, which lets Boktai's timer end the first
+round before it exchanges the handshake for the second.
 
 ### What a bank battery is
 

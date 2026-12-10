@@ -130,6 +130,18 @@ const rfuCrossoverFields = [
   { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
 ];
 
+const rfuCrossoverRoundFields = [
+  ...rfuCrossoverFields,
+  { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },
+  { name: 'roundTimeLeft', chain: [0x020000fc, 0x1c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteHealth', chain: [0x020000fc, 0x4c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteElapsed', chain: [0x020000fc, 0x50], bytes: 4, read: 'readUInt32LE' },
+  { name: 'outcome', chain: [0x020000fc, 0x2f], bytes: 1, read: 'readUInt8' },
+  { name: 'saveResult', chain: [0x020000fc, 0x36], bytes: 1, read: 'readUInt8' },
+  { name: 'points', chain: [0x030053f8, 0xc], bytes: 4, read: 'readUInt32LE' },
+  { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
+];
+
 export const sceneObservers = {
   'bike-lobby-v1': [
     scene,
@@ -197,16 +209,15 @@ export const sceneObservers = {
     ...rfuCrossoverFields,
     { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
   ],
-  'rfu-crossover-round-v1': [
-    ...rfuCrossoverFields,
-    { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },
-    { name: 'roundTimeLeft', chain: [0x020000fc, 0x1c], bytes: 2, read: 'readUInt16LE' },
-    { name: 'remoteHealth', chain: [0x020000fc, 0x4c], bytes: 2, read: 'readUInt16LE' },
-    { name: 'remoteElapsed', chain: [0x020000fc, 0x50], bytes: 4, read: 'readUInt32LE' },
-    { name: 'outcome', chain: [0x020000fc, 0x2f], bytes: 1, read: 'readUInt8' },
-    { name: 'saveResult', chain: [0x020000fc, 0x36], bytes: 1, read: 'readUInt8' },
-    { name: 'points', chain: [0x030053f8, 0xc], bytes: 4, read: 'readUInt32LE' },
-    { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
+  'rfu-crossover-round-v1': rfuCrossoverRoundFields,
+  'rfu-crossover-timeout-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      !['candidateParents', 'localSerial', 'remoteGameName', 'remoteGameId'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'roundActive', chain: [0x020000fc, 0x37], bytes: 1, read: 'readUInt8' },
+    // Three time digits each (minutes, seconds, centiseconds) in the results panel.
+    { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

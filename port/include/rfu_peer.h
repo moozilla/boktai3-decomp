@@ -7,12 +7,14 @@ enum RfuPeerKind {
     RFU_PEER_NONE,
     RFU_PEER_ADAPTER,
     RFU_PEER_CROSSOVER,
-    RFU_PEER_CROSSOVER_WIN
+    RFU_PEER_CROSSOVER_WIN,
+    RFU_PEER_CROSSOVER_TIMEOUT
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
 {
-    return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN;
+    return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
+           kind == RFU_PEER_CROSSOVER_TIMEOUT;
 }
 
 enum RfuNiReplyStep {
@@ -30,6 +32,11 @@ enum RfuCrossoverPacket {
     RFU_CROSSOVER_READY, RFU_CROSSOVER_RESULT, RFU_CROSSOVER_OUTCOME
 };
 
+enum RfuCrossoverPhase {
+    RFU_CROSSOVER_WAIT_HANDSHAKE, RFU_CROSSOVER_WAIT_SELECTION, RFU_CROSSOVER_WAIT_READY,
+    RFU_CROSSOVER_PLAYING, RFU_CROSSOVER_WAIT_OUTCOME, RFU_CROSSOVER_FINISHED
+};
+
 struct RfuPeer {
     uint32_t response[4];
     uint32_t parent_frame;
@@ -38,6 +45,7 @@ struct RfuPeer {
     uint8_t response_words, response_index;
     uint8_t command, notification, identity_step;
     uint8_t application_step, application_sequence, application_type;
+    uint8_t application_phase, round, status_replies;
     uint8_t decline_reply, child_disconnected;
 };
 
@@ -170,44 +178,61 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
     }
 }
 
-/* One scripted round. The first two status replies report health and
- * one item. On the third, the child reports a defeat in 120 ticks.
- * Result kind 1 identifies the opponent and kind 2 the sender.
- * Boktai computes its own outcome from the two records. */
+/* The timeout scenario supplies health reports until Boktai's round
+ * timer causes a new handshake. In a decisive round, the child adds
+ * one item to the first two reports and sends the result on the third.
+ * Result kind 1 identifies the defeated opponent and kind 2 the sender. */
 static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum RfuPeerKind kind,
                                                      uint8_t type, uint8_t parent_payload)
 {
-    uint8_t sequence = peer->application_sequence + 1;
+    int first_timeout_round = kind == RFU_PEER_CROSSOVER_TIMEOUT && peer->round == 1;
     uint32_t payload = 0;
     switch (type) {
     case RFU_CROSSOVER_HANDSHAKE:
-    case RFU_CROSSOVER_SELECTION:
-    case RFU_CROSSOVER_READY:
-        if (sequence != type)
+        if (peer->application_phase != RFU_CROSSOVER_WAIT_HANDSHAKE &&
+            !(first_timeout_round && peer->application_phase == RFU_CROSSOVER_PLAYING &&
+              peer->status_replies != 0))
             return;
-        if (type == RFU_CROSSOVER_SELECTION)
-            payload = 1;
+        ++peer->round;
+        peer->status_replies = 0;
+        peer->application_phase = RFU_CROSSOVER_WAIT_SELECTION;
+        break;
+    case RFU_CROSSOVER_SELECTION:
+        if (peer->application_phase != RFU_CROSSOVER_WAIT_SELECTION)
+            return;
+        peer->application_phase = RFU_CROSSOVER_WAIT_READY;
+        payload = 1;
+        break;
+    case RFU_CROSSOVER_READY:
+        if (peer->application_phase != RFU_CROSSOVER_WAIT_READY)
+            return;
+        peer->application_phase = RFU_CROSSOVER_PLAYING;
         break;
     case RFU_CROSSOVER_STATUS:
-        if (sequence < 4 || sequence > 6)
+        if (peer->application_phase != RFU_CROSSOVER_PLAYING)
             return;
-        if (sequence == 6) {
-            unsigned result = kind == RFU_PEER_CROSSOVER_WIN ? 2 : 1;
+        ++peer->status_replies;
+        if (first_timeout_round) {
+            payload = 81u << 8 | 94;
+        } else if (peer->status_replies == 3) {
+            unsigned result = kind == RFU_PEER_CROSSOVER ? 1 : 2;
             type = RFU_CROSSOVER_RESULT;
             payload = result << 16 | 120;
+            peer->application_phase = RFU_CROSSOVER_WAIT_OUTCOME;
         } else
             payload = 1u << 16 | 81u << 8 | 94;
         break;
     case RFU_CROSSOVER_OUTCOME:
-        if (sequence != 7)
+        if (peer->application_phase != RFU_CROSSOVER_WAIT_OUTCOME)
             return;
         /* Outcome 0 wins, 1 loses and 2 ties, from the sender's side. */
         payload = parent_payload < 2 ? 1 - parent_payload : parent_payload;
+        peer->application_phase = RFU_CROSSOVER_FINISHED;
         break;
     default:
         return;
     }
-    peer->application_sequence = sequence;
+    ++peer->application_sequence;
     peer->application_type = type;
     peer->application_payload = payload;
     peer->application_step = RFU_NI_REPLY_CONTROL;

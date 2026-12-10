@@ -381,9 +381,12 @@ void port_game_attach_bike_lobby_peer(void) { bike_peer = BIKE_PEER_LOBBY; }
 void port_game_attach_bike_race_peer(void) { bike_peer = BIKE_PEER_RACE; }
 void port_game_attach_distribution_peer(void) { distribution_peer = 1; }
 void port_game_attach_rfu_adapter(void) { rfu_kind = RFU_PEER_ADAPTER; }
-void port_game_attach_rfu_crossover(int player_wins)
+void port_game_attach_rfu_crossover(int player_wins, int timeout_first_round)
 {
-    rfu_kind = player_wins ? RFU_PEER_CROSSOVER_WIN : RFU_PEER_CROSSOVER;
+    if (timeout_first_round)
+        rfu_kind = RFU_PEER_CROSSOVER_TIMEOUT;
+    else
+        rfu_kind = player_wins ? RFU_PEER_CROSSOVER_WIN : RFU_PEER_CROSSOVER;
 }
 
 /* A faulty RTC (recipe "rtcFault", the harness's "rtcfault"): kind HW_RTC_STATUS sets the

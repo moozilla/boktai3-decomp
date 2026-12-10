@@ -202,6 +202,28 @@ test('winning against the modeled Crossover child awards and saves points', {
   assert.ok(result.rom.entries.includes(0x08038F08)); // WirelessTradeMenu_UpdateSaveResult
 });
 
+test('a Crossover timeout advances to a second round and shows both total times', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-timeout.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-timeout-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-timeout-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.equal(samples.get(3354).roundTimeLeft, 0);
+  assert.equal(samples.get(3354).roundActive, 0);
+  assert.equal(samples.get(3523).roundCount, 2);
+  assert.equal(samples.get(3821).localResultTime, 0x100e00);
+  assert.equal(samples.get(3821).remoteResultTime, 0x000e00);
+  assert.equal(samples.get(4069).saveResult, 1);
+  assert.equal(movie.outcome.samples.at(-1).matchAndWinCounters, 0x10001);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
