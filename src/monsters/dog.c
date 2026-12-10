@@ -10,7 +10,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "engine/math/rotation_phase.h"
-#include "scene/actor/scene_actor_profile.h"
+#include "scene/actor/scene_actor_profile_entry.h"
 #include "scene/actor/scene_actor_palette.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "npc/manager/scene_actor_animation.h"
@@ -364,28 +364,16 @@ void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor)
 {
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
+    u16 flags = SceneActorChase_QueryMotionFlagComponent(actor, 0x280);
 
-    {
-        u16 v = SceneActorChase_QueryMotionFlagComponent(actor, 0x280);
-
-        if (v) {
-            u8 *q;
-            u32 z;
-            u32 four = 4;
-            z = 0;
-            q = &entry[1].value;
-            entry[1].value = four;
-            q[1] = z;
-        } else {
-            entry[1].value = 3;
-            entry[1].flags = v;
-        }
+    if (flags) {
+        SceneActorProfile_SetEntry(4, 0, &entry[1]);
+    } else {
+        SceneActorProfile_SetEntry(3, flags, &entry[1]);
     }
 
-    {
-        if (SceneActorChase_QueryMotionFlagComponent(actor, 0x200))
-            actor->base.field2C2 = 0x20;
-    }
+    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x200))
+        actor->base.field2C2 = 0x20;
 }
 
 void Dog_OnBodyCollision(struct ContactCollider *collider, s32 a, s32 b);
