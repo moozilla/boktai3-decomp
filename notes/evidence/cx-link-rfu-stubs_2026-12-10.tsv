@@ -219,3 +219,36 @@ crossover-rfu-combat	08039CB0	WirelessGameItems_UpdateItemMerge	2825	shown	state
 crossover-rfu-combat	08039DE4	WirelessGameItems_UpdateOutgoingItem	2889	shown	state	outcome:outgoingFruitPosition@2896 (full run), projection@3144
 crossover-rfu-combat	0803A514	WirelessGameItems_QueueLocalItem	2824	shown	state	outcome:mergingFruitState@2824 (full run), projection@2931
 crossover-rfu-combat	0813B3E8	Player_GetSelectedSlotActionScale	2824	shown	state	outcome:playerEnergy@2824 (full run)
+crossover-rfu-form	08024944	SceneActorState_UpdateAction20Recovery	4677	shown	state	projection@4682
+crossover-rfu-form	080249F0	SceneActorState_UpdateAction21Recovery	5736	shown	state	projection@5741
+crossover-rfu-form	08026AA4	SceneActors_UpdateRouteProjectileAttack	4728	shown	state	projection@4806
+crossover-rfu-form	08026C38	SceneActors_UpdateTravelProjectileAttack	5787	shown	state	projection@5865
+crossover-rfu-form	08069F24	SparkExplosion_DestroyPool	6481	not-shown	-	-
+crossover-rfu-form	0806BE84	SceneSteeringActor_Appear	5811	not-shown	-	-
+crossover-rfu-form	0806C7B0	SceneSteeringActor_CreateTravelActor	5811	not-shown	-	-
+crossover-rfu-form	0806CE24	SceneSteeringActor_DestroyPool	6481	not-shown	-	-
+crossover-rfu-form	0806CFE4	RouteSpriteActor_RunEventScript	4893	not-shown	-	-
+crossover-rfu-form	0806D000	RouteSpriteActor_FinishAnimation	5832	not-shown	-	-
+crossover-rfu-form	0806D184	RouteSpriteActor_TickHopToRandomPoint	4744	shown	state	projection@4855
+crossover-rfu-form	0806D438	RouteSpriteActor_PlanWanderPath	4764	shown	state	projection@4855
+crossover-rfu-form	0806D740	RouteSpriteActor_TickWandering	4764	shown	state	projection@5071
+crossover-rfu-form	0806DB20	RouteSpriteActor_TickPausing	4825	shown	state	projection@5071
+crossover-rfu-form	0806DCE4	RouteSpriteActor_TickEmitting	4889	shown	state	projection@5071
+crossover-rfu-form	0806DF60	RouteSpritePool_AllocateSlot	4744	shown	state	projection@4855
+crossover-rfu-form	0806DFB8	RouteSpritePool_TryAllocateSlot	4744	shown	state	projection@4855
+crossover-rfu-form	0806DFC8	RouteSpriteActor_Create	4744	shown	state	projection@4855
+crossover-rfu-form	08126C84	BurstSpark_DestroyPool	6481	not-shown	-	-
+crossover-rfu-form	081281B4	FragmentBurst_RunCompletionScript	4930	not-shown	-	-
+crossover-rfu-form	081281D0	FragmentBurst_InitCollider	4893	not-shown	-	-
+crossover-rfu-form	08128268	FragmentBurst_UpdateRadialAnimation	4900	shown	state	projection@5455
+crossover-rfu-form	081284E0	SpriteGroup_Release	4930	shown	state	projection@5455
+crossover-rfu-form	08128554	FragmentBurst_UpdateImpactAnimation	4894	shown	state	projection@5455
+crossover-rfu-form	0812876C	FragmentBurst_AllocateSlot	4893	shown	state	projection@5071
+crossover-rfu-form	081287C4	FragmentBurst_AllocateSpriteGroup	4893	shown	state	projection@5071
+crossover-rfu-form	081287D4	FragmentBurst_Create	4893	shown	state	projection@5071
+crossover-rfu-form	08128A00	SpritePool4_UpdateActive	4894	shown	state	projection@5455
+crossover-rfu-form	08128A5C	SpriteGroupPool_Destroy	6481	not-shown	-	-
+crossover-rfu-form	08128AB8	FragmentBurst_InitPool	4893	not-shown	-	-
+crossover-rfu-form	08128AF0	FragmentBurst_EnsurePool	4893	shown	state	projection@5071
+crossover-rfu-form	08158F70	Player_NotifyActionInterruption	6186	not-shown	-	-
+crossover-rfu-form	08158FC0	Player_EnterStateEleven	6186	shown	state	outcome:playerSequence@6186 (full run), projection@6326
