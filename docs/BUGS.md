@@ -1669,6 +1669,16 @@ nothing happens.
   a zero-motion precondition. The ledger records both builders in ordinary
   play, including `auto/pilot-continuous`. No replay was sampled at the malformed
   waypoint itself.
+* **Third copy (bugs10).** `RouteSpriteActor_PlanWanderPath` (0806D438,
+  `src/scene/actor/route_sprite_actor/`), the wander path of the Count's route projectiles
+  (`RouteSpriteActor_Create`, called only from `SceneActors_UpdateRouteProjectileAttack`), builds
+  its 12 waypoints with the same curve: in the ROM loop the product at +0x220 (`h10 * tz`, tz =
+  `target.z << 7`) and the unscaled `t3 - t2` at [sp+0x48] are added to x, y and z (+0x244/+0x248,
+  +0x286/+0x28A, +0x2C0/+0x2C4), and tx multiplies the zero-filled start offset (+0x236). Its
+  tangent is a radius-24 vector at a random angle (`RouteSpriteActor_TickWandering`), so at
+  t = 1/3 the x waypoint is off by up to about 450 units from z motion. Reachability of this copy
+  is unknown: three Count replays (`pilot-lifeless-town-count`, `count-3247-bat-curtains`,
+  `pilot-ancient-tree-count-rematch`) never enter the planner (probe at its entry).
 * **Potential and port.** None known. Preserve the route drift for compatible
   replays. A gameplay fix should use each axis's own tangent.
 
