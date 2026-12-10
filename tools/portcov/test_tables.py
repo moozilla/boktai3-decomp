@@ -207,6 +207,20 @@ class CueTests(unittest.TestCase):
         variable = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: local1')])]
         self.assertTrue(self.script_failures(self.rom(), variable))
 
+    def test_packets_pair_kind_and_command(self):
+        """ledger18: a cue command sent only to another kind passes; the pair of one call fails."""
+        start = (0, 'cmd_B745 0x7348 d: 0 c: 0')
+        apart = [('proc slot 1', [start, (0, 'cmd_B745 0xddd0 n: 5 k: 5 a: 41'),
+                                  (0, 'cmd_B745 0xddd0 n: 5 k: 2 a: 40')])]
+        self.assertEqual(self.script_failures(self.rom(), apart), [])
+        held = [('proc slot 1000', [start, (0, 'cmd_B745 0xddd0 n: 5 k: arg1 a: arg2')]),
+                ('proc slot 3', [(0, 'proc_1001 5 41'), (0, 'proc_1001 2 40')])]
+        self.assertEqual(self.script_failures(self.rom(), held), [])
+        held[1][1][1] = (0, 'proc_1001 2 41')
+        self.assertTrue(self.script_failures(self.rom(), held))
+        held[1][1][1] = (0, 'proc_1001 local1 41')
+        self.assertTrue(self.script_failures(self.rom(), held))
+
     def test_an_unbounded_write_of_the_start_variable_fails(self):
         blocks = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: r700[0x2b0]:t1 p: 1')]),
                   ('proc slot 2', [(0, 'r700[0x2b0]:t1 = 0'), (0, 'r700[0x2b0]:t1 = (local1 + 1)')])]
