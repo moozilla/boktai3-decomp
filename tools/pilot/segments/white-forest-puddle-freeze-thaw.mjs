@@ -21,7 +21,7 @@ const OBSERVER = 'puddle-v1';
 const MANAGER = 0x02000110, ENTRY = MANAGER;
 const DIRS = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 
-function* slide(p, d, tap) {
+export function* slide(p, d, tap) {
   const pos = p.position;
   yield* p.hold(toward(pos, { x: pos.x + DIRS[d][0] * 100, z: pos.z + DIRS[d][1] * 100 }), tap);
   let last = null, still = 0;

@@ -4,6 +4,7 @@
 // attacker's statRewardFlags (+0x34) and reactionFlags (+0x38). ACT picks what Django does
 // at the first puddle: 'sword' (strikes), 'gun' (shots, LENS=id), 'wait'.
 //   node tools/pilot/probes/probe.mjs tools/pilot/probes/puddles.mjs
+import { slide } from '../segments/white-forest-puddle-freeze-thaw.mjs';
 const contacts = [];
 export const puddles = p => {
   const m = p.$.gRepeatedEffectManager;
@@ -33,6 +34,19 @@ export default {
         const [, key, n] = target.split(':');
         yield* p.hold(key === '0' ? 0 : key, Number(n));
         log({ target, pos: p.position, dialogue: p.observe().dialogue });
+        continue;
+      }
+      if (target === 'ice') {
+        // 4036 from its south door to CD24 (4061), as white-forest-puddle-freeze-thaw
+        yield* p.until(() => p.position, 120);
+        yield* p.wait(20);
+        yield* p.walkTo(1408, 2176, { tolerance: 8 });
+        for (const [d, tap] of [['n', 20], ['w', 4], ['n', 4], ['e', 20], ['n', 4], ['e', 4], ['n', 40]]) {
+          yield* slide(p, d, tap);
+          if (p.scene !== 4036) break;
+        }
+        yield* p.until(() => p.scene === 4061 && p.position, 300);
+        log({ target, pos: p.position });
         continue;
       }
       if (target === 'shot') { yield* p.screenshot(`shot-${p.frame}.png`); continue; }
