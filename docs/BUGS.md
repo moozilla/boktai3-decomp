@@ -227,6 +227,7 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
 | `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
 | `SlidingDoors_Append` (via D4E3 `SlidingDoors_ScriptAppend`, which returns its result; -1 only on failure) | 0801E184 | the placement initializer's r0 (`SlidingDoors_InitPlacement`, `InitLiftPlacement` or `InitSlotPlacement`; ROM check, not measured). The 3 shipped uses (procedures 1098, 1102, 1185) are statements |
+| `Actor_EndScriptControl` (command 43D6) | 0802E5E8 | the `-i` value (r0 from the last `Script_GetKeywordValue`, which neither store path touches; ROM check, not measured). The 2 shipped uses (procedures 1696 and 1815) are statements |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
