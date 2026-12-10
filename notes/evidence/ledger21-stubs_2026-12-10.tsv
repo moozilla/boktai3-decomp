@@ -1,0 +1,279 @@
+recipe	function	verdict	kind	first_change
+crossover-rfu-round	AnimSprite_RenderOverlayListArm	not-shown		-
+crossover-rfu-round	Count_TryQueueCommand	not-shown		-
+crossover-rfu-round	Wireless_RequestAdapterStop	shown	timing	projection@2994,outcome-poll@2994
+crossover-rfu-round	WirelessExchange_ApplyReceivedCounts	not-shown		-
+crossover-rfu-round	WirelessExchange_ResolveOutcome	shown	state	outcome:outcome@2797
+crossover-rfu-round	WirelessExchange_CaptureLocalResult	not-shown		-
+crossover-rfu-round	WirelessGameMenu_LoadBackground	not-shown		-
+crossover-rfu-round	WirelessGameMenu_UpdateHealthIndicators	not-shown		-
+crossover-rfu-round	WirelessGameMenu_OnResultPanelClosed	shown	timing	projection@3210
+crossover-rfu-round	WirelessGameMenu_ConsumeSelectedItem	not-shown		-
+crossover-rfu-round	WirelessGameMenu_ConsumeSelectedEquipment	not-shown		-
+crossover-rfu-round	WirelessGameMenu_UpdateSelectionExchange	shown	state	projection@2635,outcome-poll@2635
+crossover-rfu-round	WirelessGameMenu_UpdateReadyExchange	shown	state	projection@2635,outcome-poll@2635
+crossover-rfu-round	WirelessGameMenu_UpdateRoundPreparation	shown	state	projection@2635,outcome-poll@2635
+crossover-rfu-round	WirelessGameMenu_UpdateActiveRound	shown	state	projection@2802
+crossover-rfu-round	WirelessGameMenu_UpdateRoundResultExchange	shown	state	projection@2802
+crossover-rfu-round	WirelessGameMenu_UpdateOutcomeExchange	shown	state	projection@2882
+crossover-rfu-round	WirelessGameMenu_UpdateResultsDelay	shown	scene	projection@2928,outcome-poll@2928
+crossover-rfu-round	WirelessTradeMenu_UpdateResultsPanel	shown	timing	projection@3210
+crossover-rfu-round	WirelessTradeMenu_UpdateSaveResult	shown	timing	projection@3210
+crossover-rfu-round	WirelessTradeMenu_UpdateExit	shown	scene	projection@3374,outcome-poll@3374
+crossover-rfu-round	WirelessGame_GetRoundCount	not-shown		-
+crossover-rfu-round	WirelessGame_BeginResults	shown	timing	projection@3210
+crossover-rfu-round	WirelessGameItem_SetRandomNegativeArcVelocity	not-shown		-
+crossover-rfu-round	WirelessGameItems_ApplyMotionWave	not-shown		-
+crossover-rfu-round	WirelessGameItems_UpdateBlinkingItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_UpdateIncomingItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_DestroyItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_Destroy	not-shown		-
+crossover-rfu-round	WirelessGameItems_QueueIncomingItem	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateRoundAnnouncement	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateShakeAnimation	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateChimeAnimation	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_Destroy	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateStatusIcons	not-shown		-
+crossover-rfu-round	WirelessResultPanel_InitBackground	not-shown		-
+crossover-rfu-round	WirelessResultPanel_UpdateRollingNumbers	shown	timing	projection@3210
+crossover-rfu-round	WirelessResultPanel_UpdateOutcomeReveal	shown	timing	projection@3210
+crossover-rfu-round	WirelessResultPanel_UpdatePointsReveal	shown	timing	projection@3210
+crossover-rfu-round	WirelessResultPanel_UpdatePointsTransfer	shown	timing	projection@3210
+crossover-rfu-round	WirelessResultPanel_UpdateDismissal	shown	timing	projection@3210
+crossover-rfu-round	WirelessResultPanel_Destroy	not-shown		-
+crossover-rfu-round	WirelessResultPanel_Show	shown	timing	projection@3210
+crossover-rfu-round	Player_SetTransitionMode	not-shown		-
+crossover-rfu-round	SelectionPanel_RefreshPrimaryIfReady	not-shown		-
+crossover-rfu-round	StatusPanel_BeginRefresh	not-shown		-
+crossover-rfu-round	CallbackPool_Destroy	not-shown		-
+crossover-rfu-round	Sprite_RenderUnflippedList	not-shown		-
+crossover-rfu-round	SpriteOam_QueueOverlayProjectedSprites	not-shown		-
+crossover-rfu-round	RfuManager_ClearState	shown	state	outcome:adapterPower@2930
+crossover-rfu-round	RfuManager_RequestStopMode	shown	timing	projection@2994,outcome-poll@2994
+crossover-rfu-round	STWI_send_StopModeREQ	shown	timing	projection@2962
+crossover-rfu-round	rfu_CB_stopMode	shown	timing	projection@2962
+crossover-rfu-decline	WirelessController_ResetPeerExchange	shown	state	outcome:rosterHeader@2551
+crossover-rfu-decline	Wireless_UpdateSearchRestartDelay	shown	timing	projection@2630,outcome-poll@2630
+crossover-rfu-decline	Wireless_ResetControllerAndSlots	shown	state	outcome:controllerOperation@2606
+crossover-rfu-decline	Wireless_RequestDisconnectPeer	shown	timing	projection@2630,outcome-poll@2630
+crossover-rfu-decline	WirelessPeerPanel_ClearName	not-shown		-
+crossover-rfu-decline	WirelessPeerMenu_UpdatePeerUnavailable	not-shown		-
+crossover-rfu-decline	RfuManager_RemoveSendTargets	not-shown		-
+crossover-rfu-decline	STWI_send_SC_EndREQ	not-shown		-
+crossover-rfu-decline	STWI_send_DisconnectREQ	shown	timing	projection@2630,outcome-poll@2630
+crossover-rfu-decline	rfu_STC_removeLinkData	shown	timing	projection@2601
+crossover-rfu-decline	rfu_REQ_disconnect	shown	timing	projection@2630,outcome-poll@2630
+crossover-rfu-decline	rfu_CB_disconnect	shown	timing	projection@2630,outcome-poll@2630
+crossover-rfu-win	WirelessGame_AddWeightedScore	shown	state	outcome:points@3121
+crossover-rfu-timeout	SceneActorAnimation_UpdateFlashAlternatingRepeat	shown	state	projection@2802,outcome-poll@2802
+crossover-rfu-selection	WirelessGame_ToggleItemMode	shown	state	outcome:itemMode@2501
+crossover-rfu-selection	SceneHud_CyclePrimarySecondaryOptions	shown	state	outcome:equipmentSlot@2481
+crossover-rfu-selection	SceneHud_UpdateOptionControls	shown	state	outcome:equipmentSlot@2481
+crossover-rfu-selection	WirelessGameMenu_InitItemChoices	shown	state	outcome:firstTwoItemChoices@2476
+crossover-rfu-selection	WirelessGameMenu_InitEquipmentChoices	shown	state	outcome:firstTwoEquipmentChoices@2476
+crossover-rfu-selection	WirelessGameMenu_ConsumeSelectedEquipment	shown	state	outcome:equipmentMask@2522
+crossover-rfu-selection	WirelessGameMenu_ConsumeSelectedItem	shown	state	outcome:itemMask@2522
+crossover-rfu-selection	WirelessExchange_ApplyReceivedCounts	shown	state	outcome:queuedItemCounts@2532
+crossover-rfu-selection	Player_SetTransitionMode	shown	state	outcome:actionVariant@2634
+crossover-rfu-combat	WirelessGame_AddItem	shown	state	projection@2931
+crossover-rfu-combat	WirelessGameItem_SetRandomArcVelocity	shown	state	projection@2931
+crossover-rfu-combat	WirelessGameItems_UpdateItemMerge	shown	state	projection@2931
+crossover-rfu-combat	WirelessGameItems_UpdateOutgoingItem	shown	state	projection@3144
+crossover-rfu-combat	WirelessGameItems_QueueLocalItem	shown	state	projection@2931
+crossover-rfu-combat	Player_GetSelectedSlotActionScale	shown	state	outcome:playerEnergy@2824
+crossover-rfu-form	SceneActorState_UpdateAction20Recovery	shown	state	projection@4682
+crossover-rfu-form	SceneActorState_UpdateAction21Recovery	shown	state	projection@5741
+crossover-rfu-form	SceneActors_UpdateRouteProjectileAttack	shown	state	projection@4806
+crossover-rfu-form	SceneActors_UpdateTravelProjectileAttack	shown	state	projection@5865
+crossover-rfu-form	SparkExplosion_DestroyPool	not-shown		-
+crossover-rfu-form	SceneSteeringActor_Appear	not-shown		-
+crossover-rfu-form	SceneSteeringActor_CreateTravelActor	not-shown		-
+crossover-rfu-form	SceneSteeringActor_DestroyPool	not-shown		-
+crossover-rfu-form	RouteSpriteActor_RunEventScript	not-shown		-
+crossover-rfu-form	RouteSpriteActor_FinishAnimation	not-shown		-
+crossover-rfu-form	RouteSpriteActor_TickHopToRandomPoint	shown	state	projection@4855
+crossover-rfu-form	RouteSpriteActor_PlanWanderPath	shown	state	projection@4855
+crossover-rfu-form	RouteSpriteActor_TickWandering	shown	state	projection@5071
+crossover-rfu-form	RouteSpriteActor_TickPausing	shown	state	projection@5071
+crossover-rfu-form	RouteSpriteActor_TickEmitting	shown	state	projection@5071
+crossover-rfu-form	RouteSpritePool_AllocateSlot	shown	state	projection@4855
+crossover-rfu-form	RouteSpritePool_TryAllocateSlot	shown	state	projection@4855
+crossover-rfu-form	RouteSpriteActor_Create	shown	state	projection@4855
+crossover-rfu-form	BurstSpark_DestroyPool	not-shown		-
+crossover-rfu-form	FragmentBurst_RunCompletionScript	not-shown		-
+crossover-rfu-form	FragmentBurst_InitCollider	not-shown		-
+crossover-rfu-form	FragmentBurst_UpdateRadialAnimation	shown	state	projection@5455
+crossover-rfu-form	SpriteGroup_Release	shown	state	projection@5455
+crossover-rfu-form	FragmentBurst_UpdateImpactAnimation	shown	state	projection@5455
+crossover-rfu-form	FragmentBurst_AllocateSlot	shown	state	projection@5071
+crossover-rfu-form	FragmentBurst_AllocateSpriteGroup	shown	state	projection@5071
+crossover-rfu-form	FragmentBurst_Create	shown	state	projection@5071
+crossover-rfu-form	SpritePool4_UpdateActive	shown	state	projection@5455
+crossover-rfu-form	SpriteGroupPool_Destroy	not-shown		-
+crossover-rfu-form	FragmentBurst_InitPool	not-shown		-
+crossover-rfu-form	FragmentBurst_EnsurePool	shown	state	projection@5071
+crossover-rfu-form	Player_NotifyActionInterruption	not-shown		-
+crossover-rfu-form	Player_EnterStateEleven	shown	state	projection@6326
+crossover-rfu-local-defeat	WirelessGame_NotifyPlayerDefeated	shown	state	projection@5086,outcome-poll@5086
+crossover-rfu-local-defeat	FragmentBurst_OnContact	not-shown		-
+crossover-rfu-fruit	ShadowActor_UpdateTransition	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffect_UpdateFinishAnimation	shown	state	projection@2757
+crossover-rfu-fruit	SceneActor_SetSavedPositionOffset	shown	state	projection@2687
+crossover-rfu-fruit	ShadowActor_UpdateThreeStageAction	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffect_SetScreenEdgePosition	shown	state	projection@2757
+crossover-rfu-fruit	SceneEffect_UpdateRingSpawn	shown	state	projection@2757
+crossover-rfu-fruit	SceneEffect_UpdateArrival	shown	state	projection@2810,outcome-poll@2810
+crossover-rfu-fruit	SceneEffect_UpdateRecoil	shown	state	projection@2810,outcome-poll@2810
+crossover-rfu-fruit	SceneEffect_UpdateActor	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffect_DestroyActor	stall		-
+crossover-rfu-fruit	SceneEffect_InitActor	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffect_AllocateActor	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffect_LoadRingAnimation	not-shown		-
+crossover-rfu-fruit	SceneEffectRing_Update	shown	state	projection@2757
+crossover-rfu-fruit	SceneEffect_DestroyRing	not-shown		-
+crossover-rfu-fruit	SceneEffect_InitializeRing	shown	state	projection@2757
+crossover-rfu-fruit	SceneEntryPool_CreateEntry	shown	state	projection@2757
+crossover-rfu-fruit	SceneEffectQueue_QueueTypeZeroEffect	shown	state	projection@2687
+crossover-rfu-fruit	SceneEffectQueue_QueueTypeOneEffect	shown	state	projection@2757
+crossover-rfu-fruit	SceneEffectQueue_QueueTypeTwoEffect	shown	state	projection@2810,outcome-poll@2810
+crossover-rfu-signal-loss	TextWindowManager_DestroyAllWindows	not-shown		-
+crossover-rfu-signal-loss	Wireless_HandleSendError	not-shown		-
+crossover-rfu-signal-loss	Wireless_RemoveConnectedSlots	shown	state	outcome:controllerOperation@2889
+crossover-rfu-signal-loss	Wireless_SetStatus	shown	state	projection@2891,outcome-poll@2891
+crossover-rfu-signal-loss	Wireless_RequestDisconnectMode	shown	state	outcome:controllerDisconnectMode@2890
+crossover-rfu-signal-loss	WirelessStatusMenu_InitDisplay	shown	state	outcome:hudControlMode@2890
+crossover-rfu-signal-loss	WirelessStatusMenu_LoadStatusBackground	shown	state	outcome:backgroundPaletteColor@2890
+crossover-rfu-signal-loss	WirelessStatusMenu_UpdateDismissibleMessageState	shown	state	projection@2891,outcome-poll@2891
+crossover-rfu-signal-loss	WirelessStatusMenu_UpdateExitState	shown	timing	projection@3019,outcome-poll@3019
+crossover-rfu-signal-loss	RfuManager_DisconnectAndWait	shown	state	outcome:acceptedSlots@2889
+crossover-rfu-recovery	RfuManager_UpdateLinkRecovery	shown	state	outcome:slotStrength@2638
+crossover-rfu-recovery	rfu_REQBN_watchLink	shown	state	outcome:slotStrength@2638
+crossover-rfu-request-error	Wireless_ResetAfterError	shown	timing	projection@2640,outcome-poll@2640
+crossover-rfu-request-error	WirelessStatusMenu_UpdateDisconnectState	shown	state	projection@2640,outcome-poll@2640
+crossover-rfu-wrong-serial	RfuManager_UpdateChildAdmissions	shown	state	outcome:connectedSlots@2432
+crossover-rfu-wrong-serial	RfuManager_DisconnectAndWait	shown	state	outcome:connectedSlots@2432
+crossover-rfu-round	Wireless_ClearIdleEntry	not-shown		-
+crossover-rfu-round	Wireless_UpdatePeerHandshake	shown	timing	projection@2457
+crossover-rfu-round	WirelessText_GetCharacterCode	not-shown		-
+crossover-rfu-round	WirelessText_FindCharacterIndex	not-shown		-
+crossover-rfu-round	WirelessText_DecodeString	not-shown		-
+crossover-rfu-round	WirelessText_EncodeString	not-shown		-
+crossover-rfu-round	WirelessPeerPanel_SetNameFromPacket	not-shown		-
+crossover-rfu-round	WirelessPeerMenu_UpdatePeerConfirmation	shown	timing	projection@2457
+crossover-rfu-round	WirelessPeerMenu_UpdateStatusNotice	not-shown		-
+crossover-rfu-round	WirelessGameMenu_SetStatusPanelState	not-shown		-
+crossover-rfu-round	WirelessGameMenu_SignalStatusPanel	not-shown		-
+crossover-rfu-round	WirelessGameMenu_UpdateSelection	shown	state	projection@2635,outcome-poll@2635
+crossover-rfu-round	WirelessGame_GetRemotePlayerHealthPercent	not-shown		-
+crossover-rfu-round	WirelessGame_GetRemoteOpponentHealthPercent	not-shown		-
+crossover-rfu-round	WirelessGame_IsItemToggleEnabled	not-shown		-
+crossover-rfu-round	WirelessGame_GetSelectedEquipmentEffect	not-shown		-
+crossover-rfu-round	WirelessGameItems_UpdateHiddenItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_UpdateSteadyItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_InitItem	not-shown		-
+crossover-rfu-round	WirelessGameItems_PublishPendingEffects	not-shown		-
+crossover-rfu-round	WirelessGameItems_Update	not-shown		-
+crossover-rfu-round	WirelessGameItems_Init	not-shown		-
+crossover-rfu-round	WirelessGameItems_Create	not-shown		-
+crossover-rfu-round	WirelessGameItems_StartOutgoingItems	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateHidden	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateStaticNotice	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_UpdateAlternatingNotice	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_Update	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_Init	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_Create	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_SetState	not-shown		-
+crossover-rfu-round	WirelessGameDisplay_RequestCompletion	not-shown		-
+crossover-rfu-round	WirelessLinkIndicator_SelectStrengthFrame	not-shown		-
+crossover-rfu-signal-loss	WirelessLinkIndicator_SelectStrengthFrame	not-shown		-
+crossover-rfu-recovery	WirelessLinkIndicator_SelectStrengthFrame	not-shown		-
+crossover-rfu-round	Player_UpdateLinkModeMovement	not-shown		-
+crossover-rfu-round	ScriptActor_ClearTimedEventCounter	not-shown		-
+crossover-rfu-round	ScriptActor_ResetCountersFromScript	not-shown		-
+crossover-rfu-round	StatusPanel_DrawDecimalValue	not-shown		-
+crossover-rfu-round	StatusPanel_DrawFirstValue	not-shown		-
+crossover-rfu-round	StatusPanel_DrawSecondValue	not-shown		-
+crossover-rfu-round	StatusPanel_ClearLowerRows	not-shown		-
+crossover-rfu-round	PauseMenu_RefreshStatusPanel	not-shown		-
+crossover-rfu-round	Hud_OnUnpausedRefresh	not-shown		-
+crossover-rfu-round	SceneHud_EnterOptionControls	not-shown		-
+crossover-rfu-round	String_CopyPadded	not-shown		-
+crossover-rfu-round	RfuManager_FinishSlotReception	not-shown		-
+crossover-rfu-round	RfuManager_SetMscCallback	not-shown		-
+crossover-rfu-round	RfuManager_SetEventCallback	not-shown		-
+crossover-rfu-round	Wireless_InitPacketQueue	not-shown		-
+crossover-rfu-round	SolarFruit_ClearEquippedSlot	not-shown		-
+crossover-rfu-round	STWI_send_LinkStatusREQ	not-shown		-
+crossover-rfu-signal-loss	STWI_send_LinkStatusREQ	shown	timing	projection@2891,outcome-poll@2891
+crossover-rfu-recovery	STWI_send_LinkStatusREQ	shown	state	outcome:slotStrength@2432
+crossover-rfu-round	STWI_set_timer_in_RAM	not-shown		-
+crossover-rfu-round	STWI_stop_timer_in_RAM	shown	state	outcome:serialError@2970
+crossover-rfu-round	rfu_UNI_PARENT_getDRAC_ACK	not-shown		-
+crossover-rfu-round	rfu_getSTWIRecvBuffer	not-shown		-
+crossover-rfu-round	rfu_CB_defaultCallback	not-shown		-
+crossover-rfu-round	rfu_STC_clearLinkStatus	not-shown		-
+crossover-rfu-round	rfu_STC_readChildList	shown	timing	projection@2457
+crossover-rfu-round	rfu_setRecvBuffer	shown	timing	projection@2511
+crossover-rfu-round	rfu_CB_sendData3	not-shown		-
+crossover-rfu-local-defeat	WirelessGameMenu_UpdateActiveRound	shown	state	projection@2931
+crossover-rfu-local-defeat	WirelessGameMenu_UpdateRoundResultExchange	shown	state	projection@5086,outcome-poll@5086
+crossover-rfu-timeout	WirelessGameMenu_UpdateActiveRound	shown	state	projection@2931
+crossover-rfu-timeout	WirelessGameMenu_UpdateRoundResultExchange	shown	state	projection@3670
+crossover-rfu-combat	WirelessGame_AddWeightedScore	shown	state	outcome:matchScore@2824
+pilot-pirate-skeletons	Skeleton_InitializeCategoryProfile	shown	state	projection@5071
+pilot-pirate-skeletons	SceneActorReaction_TickQueuedContact	shown	state	projection@4829
+pilot-pirate-skeletons	Skeleton_ShedBones	shown	state	projection@4907
+pilot-pirate-skeletons	Skeleton_UpdateAttackRecovery	shown	state	projection@4829
+pilot-pirate-skeletons	Skeleton_UpdateAttackWindup	shown	state	projection@5087
+pilot-pirate-skeletons	SceneActorReaction_TickForwardBurst	shown	state	projection@5087
+pilot-pirate-skeletons	Skeleton_TickDecayingLunge	shown	state	projection@5091
+pilot-pirate-skeletons	Skeleton_UpdateAlternateAttackRecovery	shown	state	outcome:a1Control@5144
+pilot-pirate-skeletons	SceneActorReaction_TickMultiHitAnimation	shown	state	projection@3862
+pilot-pirate-skeletons	Skeleton_BeginHomingBurst	shown	state	projection@4273
+pilot-pirate-skeletons	Skeleton_UpdateHomingBurst	shown	state	projection@4273
+pilot-pirate-skeletons	Skeleton_UpdateHeavyAttackRecovery	shown	state	projection@4273
+pilot-pirate-skeletons	SceneActorApproach_RunTimedAction	shown	state	projection@5087
+pilot-pirate-skeletons	SceneActorApproach_RunAlternateTimedAction	shown	state	projection@3862
+pilot-pirate-skeletons	SceneActorApproach_CaptureTargetAndRunAction	shown	state	projection@4273
+pilot-pirate-skeletons	TimedSprite_InitCollider	not-shown		-
+pilot-pirate-skeletons	TimedSprite_BlinkAndRemove	shown	state	outcome:shotsAllocated@4153
+pilot-pirate-skeletons	TimedSprite_UpdateBlinkAnimation	shown	state	outcome:shotsAllocated@4153
+pilot-pirate-skeletons	TimedSprite_UpdateBallisticFlight	shown	state	outcome:shot0State@4081
+pilot-pirate-skeletons	DirectionalProjectile_AllocateSlot	shown	state	outcome:shotsAllocated@4061
+pilot-pirate-skeletons	DirectionalProjectile_AllocateSprite	shown	state	outcome:shotsAllocated@4061
+pilot-pirate-skeletons	MovingSprite_Create	shown	state	outcome:shotsAllocated@4061
+pilot-pirate-skeletons	TimedSpritePool_UpdateActive	shown	state	outcome:shot0State@4081
+pilot-pirate-skeletons	DirectionalProjectile_DestroyPool	not-shown		-
+pilot-pirate-skeletons	DirectionalProjectile_InitPool	shown	state	outcome:shotsAllocated@4061
+pilot-pirate-skeletons	DirectionalProjectile_EnsurePool	shown	state	outcome:shotsAllocated@4061
+pilot-pirate-sword-exit	FloatingEffect_Bob	not-shown		-
+pilot-pirate-sword-exit	FloatingEffect_ShrinkAway	not-shown		-
+pilot-pirate-sword-exit	Ivy_WaitForColorRelease	not-shown		-
+pilot-pirate-sword-exit	Ivy_OnDestroy	not-shown		-
+pilot-pirate-sword-exit	Ivy_UpdateGroundHeight	not-shown		-
+pilot-pirate-sword-exit	Ivy_WaitForRetarget	shown	state	projection@24548
+pilot-pirate-sword-exit	Ivy_UpdateAnchorApproach	shown	state	projection@24548
+pilot-pirate-sword-exit	ColorPulse_BeginNearApproach	shown	state	projection@24548
+pilot-pirate-sword-exit	Ivy_UpdatePositionTransition	shown	state	projection@24548
+pilot-pirate-sword-exit	Ivy_WaitForSecondaryActionCompletion	shown	state	outcome:phaseUpdate@23880
+pilot-pirate-sword-exit	PhaseObject_GrowCountdown	not-shown		-
+pilot-pirate-sword-exit	ChildGroup_ShowDamageNumber	not-shown		-
+pilot-pirate-sword-exit	Ivy_InitPaletteBuffers	not-shown		-
+pilot-pirate-sword-exit	Ivy_SetSegmentProperties	not-shown		-
+pilot-pirate-sword-exit	ChildGroup_BeginInactiveState	shown	state	projection@24548
+pilot-pirate-sword-exit	ChildGroup_UpdateOrbitingMembers	shown	state	outcome:phaseUpdate@23880
+pilot-pirate-sword-exit	Ivy_OnUpdateIdle	not-shown		-
+pilot-pirate-sword-exit	Ivy_OnChildDestroy	not-shown		-
+pilot-pirate-sword-exit	Sword_SetTrajectoryFromCurrentPosition	not-shown		-
+pilot-pirate-sword-exit	Sword_UpdateInactiveComponent	not-shown		-
+pilot-pirate-sword-exit	Sword_UpdateBodyPaletteRestore	not-shown		-
+pilot-pirate-sword-exit	Sword_DestroyTask	not-shown		-
+pilot-pirate-sword-exit	PoisonHand_InitCollider	not-shown		-
+pilot-pirate-sword-exit	PoisonHand_WaitForPlayerApproach	shown	state	projection@23099
+pilot-pirate-sword-exit	PoisonHand_UpdateEmergence	shown	state	projection@23099
+pilot-pirate-sword-exit	PoisonHand_Update	shown	state	projection@23099
+pilot-pirate-sword-exit	PoisonHand_Destroy	stall		-
+pilot-pirate-sword-exit	PoisonHand_InitializeFromScript	stall		-
+pilot-pirate-sword-exit	PoisonHand_Create	shown	state	projection@23099
+pilot-ancient-tree-ivy-grab	Ivy_WaitThenBeginRelease	not-shown		-
+pilot-ancient-tree-ivy-grab	Ivy_GetAnimationStatus	shown	state	outcome:animation@4832

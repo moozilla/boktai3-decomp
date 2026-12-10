@@ -14,6 +14,7 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "scene/actor/scene_actor_health.h"
 
 void SceneActorAttachment_ReplaceResponseSlot(struct ChaseActor *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(u8 *, s32);
@@ -193,9 +194,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
                 a->base.reactionSoundVariant = half;
                 hp = a->base.health;
                 left = (s16)(hp - PrimaryCollider(a)->cost);
-                if (left <= 0)
-                    left = 0;
-                a->base.health = left;
+                SceneActorHealth_Set(a, left);
                 if (SceneActorDamage_ShouldShow(a))
                     ShowDamage(a);
             }

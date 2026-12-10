@@ -12,6 +12,8 @@ import { GAME_STATE, customRegion, isCustomField, readCustomField, sceneObserver
 
 const game = 0x02000710, variables = 0x02000708, player = 0x02000580, hud = 0x02000214;
 const DUMP = 'movie-outcome';
+// The harness's script line buffer (tools/emu/harness.c `static char line[16384]`).
+export const HARNESS_LINE = 16384;
 const field = (owner, offset, bytes, signed = false) => ({ owner, offset, bytes, signed });
 const fields = {
   scene: field(game, 0x5a4, 4),
@@ -113,10 +115,18 @@ export function movieOutcome(spec, polls) {
     offsets.set(key, rowBytes);
     rowBytes += bytes;
   }
+  // The harness's tickdump takes at most 32 regions (tools/emu/harness.c) and otherwise fails
+  // with only "invalid tickdump region" (play25).
+  if (regions.length > 32) throw new Error(`Movie outcome reads ${regions.length} regions; the harness takes at most 32`);
   const regionList = regions.join(',');
   const sparseCommand = `tickdump ${DUMP} ${[...checks.keys()].join(',')} ${regionList}`;
   // The harness consumes one line at a time in a 512-byte buffer.
   const sparse = sparseCommand.length < 511;
+  // The dense form goes on one script line, which the harness reads into a 16384-byte buffer
+  // (tools/emu/harness.c `static char line[16384]`). Ledger 21: a 512-byte limit here failed 15
+  // recipes whose dense commands the harness had always taken.
+  if (!sparse && `tickdump ${DUMP} ${start}:${polls} ${regionList}`.length >= HARNESS_LINE - 1)
+    throw new Error(`Movie outcome regions do not fit the harness's ${HARNESS_LINE}-byte script line`);
 
   // Raw words as each engine stored them, then the reviewed interpretation.
   function interpret({ direct, mask, custom }, value) {

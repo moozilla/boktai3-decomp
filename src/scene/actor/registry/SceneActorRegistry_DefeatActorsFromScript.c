@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_health.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_record.h"
@@ -20,9 +21,6 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
     special = Script_GetKeywordValue('s', 0);
     category = Script_GetKeywordValue('k', 0);
     if (actor) {
-        u32 zero = 0;
-        u32 one = 1;
-        const void *defaultControl = SceneActorControl_OnIdle;
         do {
             u32 *flags;
             u32 primary;
@@ -36,54 +34,53 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
             primary = value;
             if (primary && actor->base.health > 0) {
                 if (!category || category == actor->base.category) {
-                    actor->base.health = zero;
-                    actor->base.attachmentTimer = zero;
-                    actor->base.body.position.x = zero;
+                    SceneActorHealth_Set(actor, 0);
+                    actor->base.attachmentTimer = 0;
+                    actor->base.body.position.x = 0;
                     actor->base.body.position.y = 30000;
-                    actor->base.body.position.z = zero;
+                    actor->base.body.position.z = 0;
                     ActorStatus_SetDrawableFlags(actor, 1);
 
                     {
-                        u32 code = 16;
-                        actor->base.field2B2 = one;
-                        actor->base.stepDone = zero;
-                        actor->base.controlKind = code;
+                        void (*defaultControl)(u8 *) = SceneActorControl_OnIdle;
+                        u32 controlKind = 16;
+                        actor->base.field2B2 = 1;
+                        actor->base.stepDone = 0;
+                        actor->base.controlKind = controlKind;
                         actor->base.target = defaultControl;
-                        actor->base.field2C8 = zero;
+                        actor->base.field2C8 = 0;
                         {
-                            u32 *flags114 = &actor->base.pendingControlFlags;
+                            u32 *pendingFlags = &actor->base.pendingControlFlags;
                             u32 mask = ~1;
-                            u32 value = *flags114;
+                            u32 value = *pendingFlags;
                             value &= mask;
-                            *flags114 = value;
+                            *pendingFlags = value;
                         }
-                        actor->base.pendingControl = zero;
+                        actor->base.pendingControl = 0;
                         {
                             u32 state = 3;
                             u8 *field = &actor->base.state2A8;
                             *field = state;
                         }
-                        actor->base.phase2A9 = zero;
-                        actor->base.behavior2AA = zero;
-                        actor->base.counter2AC = zero;
-                        actor->base.field2B1 = one;
+                        actor->base.phase2A9 = 0;
+                        actor->base.behavior2AA = 0;
+                        actor->base.counter2AC = 0;
+                        actor->base.field2B1 = 1;
                     }
                     SceneActorTerrain_DisableCollision(actor);
                     SceneActorRecord_RecordDefeat(actor);
                 }
-            } else {
-                if (!SceneActor_ActionsBlocked(actor) &&
-                    (!category || category == actor->base.category)) {
-                    actor->base.health = zero;
-                    actor->base.attachmentTimer = zero;
-                    {
-                        u32 mask = 0x1000;
-                        *flags |= mask;
-                    }
-                    if (special) {
-                        u32 mask = 0x400000;
-                        actor->base.statusFlags |= mask;
-                    }
+            } else if (!SceneActor_ActionsBlocked(actor) &&
+                       (!category || category == actor->base.category)) {
+                SceneActorHealth_Set(actor, 0);
+                actor->base.attachmentTimer = 0;
+                {
+                    u32 mask = 0x1000;
+                    *flags |= mask;
+                }
+                if (special) {
+                    u32 mask = 0x400000;
+                    actor->base.statusFlags |= mask;
                 }
             }
             node = node->next;

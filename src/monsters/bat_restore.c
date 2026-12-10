@@ -591,15 +591,6 @@ static inline u32 Random4(void)
     return v + 1;
 }
 
-union HitSparkTable {
-    const u16 *table;
-    struct {
-        u16 offset;
-        u8 page;
-        u8 region;
-    } encoded;
-};
-
 static inline u16 Bat_ReadDefeatMotionFlags(struct ChaseActor *actor, u16 mask, u16 **field)
 {
     u16 *flags = &actor->base.motionFlags;
@@ -612,7 +603,7 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
     s32 values[8];
     struct ContactPackedVector rangeA;
-    struct ContactPackedVector rangeB;
+    struct ContactPosition rangeB;
     struct ScriptUtilityArguments arguments;
     struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
     struct DisplaySequenceState *animation = &drawable->sequence;
@@ -661,19 +652,18 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     actor->base.stepDone = 1;
     if (!Flag(actor, 0x400, 0x2CC)) {
         u8 category;
+        const u16 *table;
         SceneActorBehavior_CallTerrainScript(actor);
         rangeB.x = 80;
         rangeB.y = 60;
         rangeB.z = 60;
-        {
-            union HitSparkTable source = {0};
-            source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
-            source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
-            source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-            SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&rangeB,
-                                                source.table,
-                                                (SceneActorEffects_NextSparkCount(source.table)));
-        }
+        table = gRandomTable;
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 32);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 64);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 94);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 128);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 196);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &rangeB, table, 240);
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
             category == 0x18 || category == 0x19)

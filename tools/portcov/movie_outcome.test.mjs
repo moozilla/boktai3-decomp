@@ -106,3 +106,14 @@ test('a scene observer outcome reads its layout on both engines', t => {
   fs.writeFileSync(path.join(dir, 'movie-outcome.bin'), rom);
   assert.deepEqual(outcome.verify(dir), { outcome: 'solar-bank-v1' });
 });
+
+test('a dense tickdump line longer than 512 bytes fits the harness line buffer', () => {
+  // Ledger 21: a 512-byte guard rejected 15 committed recipes (staged-registry-*, the Count's
+  // bats) whose dense commands the harness had always read into its 16384-byte line.
+  const recipe = JSON.parse(fs.readFileSync(new URL('./recipes/staged-registry-ghosts.json', import.meta.url)));
+  const polls = Math.max(...recipe.outcome.samples.map(s => s.tick)) + 1;
+  const outcome = movieOutcome(recipe.outcome, polls);
+  assert.ok(outcome.command.length >= 512 && outcome.command.length < 16384);
+  const harness = fs.readFileSync(new URL('../emu/harness.c', import.meta.url), 'utf8');
+  assert.match(harness, /static char line\[16384\];/);
+});

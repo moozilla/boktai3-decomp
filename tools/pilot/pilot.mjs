@@ -519,6 +519,13 @@ class Pilot {
   }
 
   #strike(kind) {
+    // A cutscene moves Django through attack sequences of its own (cutscene 107's
+    // Player.motion38_to begins mode 38 in Sol form): under script control (gEngineFlags
+    // 0x200) no input made the strike, so it is kept apart and not scored (play27).
+    if (this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200) {
+      (this.metrics.scriptedStrikes ??= []).push({ kind, frame: this.frame });
+      return undefined;
+    }
     const index = this.metrics.strikes.length;
     this.metrics.strikes.push({ kind, frame: this.frame, hit: false });
     return index;

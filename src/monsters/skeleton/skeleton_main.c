@@ -1,3 +1,4 @@
+#include "monsters/scene_actor_init_group.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "global.h"
@@ -1463,10 +1464,7 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
             actor->base.reactionFlags = mask;
         }
         state = &actor->base.tracking;
-        {
-            u32 mask = 0x10;
-            state->flags = (*(&mask)) | state->flags;
-        }
+        MonsterInit_SetTargetingFlags(state, 0x10);
         {
             struct SceneActorChaseTarget *object =
                 SceneActorContacts_FindObjectById(actor->base.counter304);

@@ -969,6 +969,198 @@ export const sceneObservers = {
       ['interruptLock', 0xe80], ['transferArmed', 0xe82]].map(([name, off]) =>
       ({ name, chain: [0x020000c8, off], bytes: 2, read: 'readInt16LE' })),
   ],
+  // Ratatosk as a cutscene actor (cutscene 107 in 5934, pilot ratatosk-trinity-cutscene): the
+  // scripted state (actionPhase +0xae, Ratatosk_UpdateScriptedState's index), the reaction it
+  // requests (actionAnimation +0xaa, actionState +0xab, actionFinished +0xaf, actionChanged +0xb1),
+  // facing, the action timer and counter, the directional animation's first words (+0x32c, written
+  // by SceneActors_StartDirectionalAnimation), the sprite scale (+0xe52/+0xe54/+0xe58), the shot
+  // target (+0xf10, command 49) and position; then the scene projectile pool
+  // (gSceneProjectilePool 020001e8: used mask, the first two slots' age and flags), which the
+  // tracking shot and the spread fill (commands 47 and 48).
+  'ratatosk-cutscene-v1': [
+    scene,
+    story,
+    entrance,
+    // Django: position, tether mode and phase (the cutscene's motion38_to dash, PlayerCue_Motion38To).
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['animation', 0xaa, 1], ['actionState', 0xab, 1], ['finished', 0xaf, 1],
+      ['changed', 0xb1, 1], ['facing', 0xa8, 1], ['timer', 0xc4, 4], ['counter', 0x17c, 4],
+      ['anim0', 0x32c, 4], ['anim1', 0x330, 4], ['scaleX', 0xe52, 2], ['scaleZ', 0xe54, 2],
+      ['scaleMode', 0xe58, 2], ['shotX', 0xf10, 2], ['shotZ', 0xf14, 2], ['x', 0x54, 2], ['z', 0x58, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'shotsUsed', chain: [0x020001e8, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1].flatMap(i => [
+      { name: `shot${i}Age`, chain: [0x020001e8, 0x20 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+      { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+    ]),
+  ],
+  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with Django caught
+  // (pilot ratatosk-orbit-struggle): Ratatosk's phase (+0xae), sequence (+0x180), health (+0x94),
+  // hitTimer (+0xe74), previousAngle (+0xe8a), ended (+0xe8c), waitTimer (+0xede) and orbit center
+  // (+0xe64/+0xe68); Django's life, x/z, tether mode and phase (+0x457/+0x458, 0x19 while held,
+  // Player_EndState25 begins sequence 0) and facing-change counter (+0x4f4).
+  'ratatosk-orbit-struggle-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'facingChanges', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['sequence', 0x180, 4], ['health', 0x94, 2], ['hitTimer', 0xe74, 2],
+      ['previousAngle', 0xe8a, 2], ['ended', 0xe8c, 2], ['waitTimer', 0xede, 2], ['centerX', 0xe64, 2],
+      ['centerZ', 0xe68, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // Ratatosk's damage reactions under Dark Fang bites (pilot ratatosk-dark-fang-reaction): the
+  // behavior mode (+0xac: 1 inactive after a bite, Ratatosk_ApplyDamageReaction), its state index
+  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateTimedState16), the requested reaction
+  // (+0xaa), reaction state (+0xab), finished (+0xaf), action entry (+0xb0), changed (+0xb1),
+  // reaction phase and timer (+0xa2, +0xa4), callback frame (+0x90), action timer (+0xc4),
+  // health (+0x94) and flags (+0x9c); Django's life, tether mode and phase.
+  'ratatosk-reaction-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['mode', 0xac, 1], ['index', 0xad, 1], ['phase', 0xae, 1], ['animation', 0xaa, 1],
+      ['actionState', 0xab, 1], ['finished', 0xaf, 1], ['enter', 0xb0, 1], ['changed', 0xb1, 1],
+      ['reactionPhase', 0xa2, 1], ['reactionTimer', 0xa4, 4], ['callbackFrame', 0x90, 4],
+      ['actionTimer', 0xc4, 4], ['health', 0x94, 2], ['flags', 0x9c, 4]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // The deck Nidhoggr (Nidhoggr_Create: list 8, destroy Nidhoggr_Destroy 0819744C) during the
+  // bridge and fly-by (pilot nidhoggr-deck-flyby-parts): mode (+0x7249), state, background mode
+  // (+0x724b: 1 while it flies the other way), life (+0x7276) and the two groups' health
+  // (+0x728a/+0x728c); for rows 22 and 23 (the two weak points' bodies) the part state
+  // (+0x71c2 + i, the gNidhoggrPartStateCallbacks index) and the init and done flags
+  // (+0x71dc + i, +0x7210 + i), which the one-shot and part animation handlers set. (The rows'
+  // AnimSprite fields made the outcome's tickdump command longer than the harness's 512 bytes.)
+  'nidhoggr-deck-parts-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['bgMode', 0x724b, 1], ['bossLife', 0x7276, 2],
+      ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    ...[22, 23].flatMap(i => [[`part${i}State`, 0x71c2 + i], [`part${i}Init`, 0x71dc + i], [`part${i}Done`, 0x7210 + i]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0819744c], offset, bytes: 1, read: 'readUInt8' }))),
+  ],
+  // The deck Nidhoggr's weak points hit by the gun with lens 4 (pilot nidhoggr-deck-weak-point-sparks):
+  // mode, state, the two groups' health, rows 22/23's part state, the two weak-point colliders'
+  // calculated damage and cost flags (colliders +0x66d8, stride 0x54: cost +0x3e, costFlags +0x43;
+  // Collision_CalculateDamageResponse sets 4 when the attack's element meets the part's
+  // statRewardFlags 16, and only then does a hit call Nidhoggr_EmitSparks), gSparkParticlePool
+  // (02000168) and the monster particle random index (03005308) that SparkParticle_Spawn draws from.
+  'nidhoggr-deck-sparks-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2],
+      ['part22State', 0x71d8, 1], ['part23State', 0x71d9, 1],
+      ['cost0', 0x66d8 + 0x3e, 2], ['costFlags0', 0x66d8 + 0x43, 1],
+      ['cost1', 0x66d8 + 0x54 + 0x3e, 2], ['costFlags1', 0x66d8 + 0x54 + 0x43, 1]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // Cutscene 85's Nidhoggr (Nidhoggr_CreateCutscene, list 8, destroy Nidhoggr_DestroyCutscene
+  // 081975B0) and what its destroy writes when the scene reset kills it: Nidhoggr_DestroyParts
+  // unlinks the 26 part rows from the sprite render list (gMainSpriteListHeads[0..1], 030042C8)
+  // and the 26 part targets from gSceneLinkList (02000598, first at +0x18); the deck Nidhoggr
+  // (destroy Nidhoggr_Destroy 0819744C) that the reset creates next. Plus the collider manager.
+  'nidhoggr-cutscene-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cutsceneCount', taskCount: [8, 0x081975b0], bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneMode', task: [8, 0x081975b0], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneState', task: [8, 0x081975b0], offset: 0x724a, bytes: 1, read: 'readUInt8' },
+    { name: 'deckMode', task: [8, 0x0819744c], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'spriteHead0', at: 0x030042c8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'spriteHead1', at: 0x030042cc, bytes: 4, read: 'readUInt32LE' },
+    { name: 'linkFirst', chain: [0x02000598, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'colliders', at: 0x03001688, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The first live Armor (list 8, destroy Armor_Destroy 0818ADB4; struct SceneCombatActor):
+  // behavior (+0xb3c, sArmorBehaviorCallbacks), its phase, the action and action phase, and its
+  // three embedded parts (ArmorLaunchGroup +0xb58, stride 0x1e4): each part's update callback
+  // (+0x1d0), height (+0x1e) and queued action (+0x11f), which Armor_QueueFallingParts,
+  // Armor_InitPartDescent, Armor_UpdatePartDescent and Armor_UpdatePartRebound write.
+  'armor-parts-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c], ['behaviorPhase', 0xb3d], ['action', 0xb3f], ['actionPhase', 0xb40]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0818adb4], offset, bytes: 1, read: 'readUInt8' })),
+    ...[0, 1, 2].flatMap(i => [
+      { name: `part${i}Update`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1d0, bytes: 4, read: 'readUInt32LE' },
+      { name: `part${i}Y`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1e, bytes: 2, read: 'readInt16LE' },
+      { name: `part${i}Action`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x11f, bytes: 1, read: 'readUInt8' },
+    ]),
+  ],
+  // The first live Armor's palette controller (struct SceneCombatActor +0x650,
+  // ArmorPaletteController): its update effect (ActorPalette_FadeWhite after
+  // Armor_StartSlowWhiteFade), timer (+0x488), banks (+0x48a/+0x48b) and the first colors of
+  // working bank 0 (+0x208), which the fade blends toward white; with the behavior and phase.
+  'armor-palette-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c, 1], ['behaviorPhase', 0xb3d, 1], ['palUpdate', 0x650, 4], ['palTimer', 0x650 + 0x488, 2],
+      ['palBank', 0x650 + 0x48a, 1], ['palOther', 0x650 + 0x48b, 1],
+      ['work01', 0x650 + 0x208 + 2, 4], ['work03', 0x650 + 0x208 + 6, 4]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0818adb4], offset, bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // The sprite-effect pool (gSpriteEffectControllerPool, EWRAM pointer 0x02000178;
+  // struct SpriteEffectControllerPool: used mask +0x18, slots +0x1c of 0x7c bytes) that
+  // SpriteEffectController_Create fills, as Armor_SpawnScatterEffect does with a random
+  // lifetime of 20-83: the pool pointer, the used mask and, for slots 0-7, the word at +0x70
+  // (flags, state, index) and the lifetime (+0x74), with the first live Armor's behavior and
+  // Django's life.
+  'sprite-effect-pool-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'behavior', task: [8, 0x0818adb4], offset: 0xb3c, bytes: 1, read: 'readUInt8' },
+    { name: 'pool', at: 0x02000178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'used', chain: [0x02000178, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `slot${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x70], bytes: 4, read: 'readUInt32LE' },
+      { name: `life${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x74], bytes: 2, read: 'readUInt16LE' },
+    ]).flat(),
+  ],
+  // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
+  // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
+  // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
+  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  'hresvelgr-action-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', chain: [0x020005ac, 0x94], bytes: 2, read: 'readUInt16LE' },
+    ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
+      .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
+  ],
+  // Vanargand's action state (the list-9 task whose destroy callback is SceneComposite_Destroy
+  // 081ADD9C, Vanargand_Create; struct VanargandPairAttack): health (+0x94), the action words
+  // (+0xac: mode, index, phase, finished; +0xb0: entered, pending) and the action timer (+0xc4),
+  // which action updates such as Vanargand_UpdateMode24Transition consume and count; with
+  // Django's life.
+  'vanargand-action-panel-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', task: [9, 0x081add9c], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    ...[['action', 0xac], ['entered', 0xb0], ['actionTimer', 0xc4]]
+      .map(([name, offset]) => ({ name, task: [9, 0x081add9c], offset, bytes: 4, read: 'readUInt32LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
@@ -1658,6 +1850,50 @@ export const sceneObservers = {
     { name: 'part0Thrust', task: [8, 0x080f6718], offset: 0x4bc + 0x178, bytes: 4, read: 'readUInt32LE' },
     { name: 'part0Lunge', task: [8, 0x080f6718], offset: 0x4bc + 0x17c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // 4695's GUARD (category 6) and ARMED (category 7) Skeletons (recipe pilot-pirate-skeletons):
+  // the first three scene-actor registry nodes (gSceneActorRegistryNode 020004AC, {next, actor}),
+  // each RoomActor's category (+0x98), health (+0x9c), control kind (+0x2b5) and control
+  // callback (target, +0x21c), state/phase/behavior (+0x2a8..+0x2aa), the Skeleton's action
+  // flags (+0x6dc: 0x20 swing contact, 0x40 originally ARMED); Django's life; and
+  // the homing burst's projectile pool (gMovingSpritePool 0200016C, a TimedSpritePool:
+  // allocated mask +0x38, sprite 0's age +0x3c+0x98 and state +0x3c+0x9a). 22 chain fields: the
+  // harness dumps at most 32 regions.
+  'pirate-skeletons-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['category', 0x98, 1, 'readUInt8'], ['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'],
+        ['target', 0x21c, 4, 'readUInt32LE'], ['state', 0x2a8, 4, 'readUInt32LE'], ['actionFlags', 0x6dc, 4, 'readUInt32LE'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+    { name: 'shotsAllocated', chain: [0x0200016c, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Age', chain: [0x0200016c, 0x3c + 0x98], bytes: 2, read: 'readUInt16LE' },
+    { name: 'shot0State', chain: [0x0200016c, 0x3c + 0x9a], bytes: 1, read: 'readUInt8' },
+  ],
+  // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
+  // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
+  // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
+  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
+  // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
+  // Django's life and the Sword-beaten flag r708[0x14a].
+  'pirate-sword-exit-v1': [
+    scene,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    ...[['swordHealth', 0x7e, 2, 'readInt16LE'], ['swordUpdate', 0xcc8, 4, 'readUInt32LE'], ['transition', 0xcd8, 4, 'readUInt32LE'],
+      ['attackUpdate', 0xce8, 4, 'readUInt32LE'], ['phaseUpdate', 0xcf0, 4, 'readUInt32LE'], ['actionCompletions', 0xd53, 1, 'readInt8'],
+      ['turnFrames', 0x4b4, 2, 'readUInt16LE'], ['hiltX', 0xb84, 2, 'readInt16LE'], ['hiltY', 0xb86, 2, 'readInt16LE'],
+      ['hiltZ', 0xb88, 2, 'readInt16LE'], ['swordTicks', 0xd80, 4, 'readUInt32LE'],
+      ...[0, 1, 2, 3].map(i => [`part${i}Update`, 0x4bc + i * 0x194 + 0x164, 4, 'readUInt32LE'])]
+      .map(([name, offset, bytes, read]) => ({ name, task: [8, 0x080f6718], offset, bytes, read })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
@@ -1666,6 +1902,30 @@ export const sceneObservers = {
     { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
     { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
     { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The Ivy grab of 3377 (recipe pilot-ancient-tree-ivy-grab; src/monsters/ivy/ivy.c): Django's
+  // life, position, mode, the struggle counter Ivy_UpdateHold compares (+0x4f4) and his base
+  // animation (+0x3a0: the held pose plus Ivy_GetAnimationStatus's frame); the first
+  // three registry actors (the room's Ivies): health, control kind (+0x2b5), state word (+0x2a8),
+  // control frame counter (+0x2ac), capture flags (struct Ivy +0x62c) and the counter value the
+  // hold started from (+0x63c).
+  'ancient-tree-ivy-grab-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'struggle', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    { name: 'animation', chain: [PLAYER0, 0x3a0], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'], ['state', 0x2a8, 4, 'readUInt32LE'],
+        ['counter', 0x2ac, 4, 'readUInt32LE'], ['capture', 0x62c, 1, 'readUInt8'], ['startTick', 0x63c, 1, 'readUInt8'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
   ],
 };
 
