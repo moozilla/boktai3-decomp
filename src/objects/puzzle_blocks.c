@@ -489,33 +489,40 @@ static inline u32 dustScatter(const u8 *random, const s16 *coordinate)
     return value + *random;
 }
 
-union DustJitterMask {
-    u32 bits;
-};
+static inline u16 Dust_SelectEdgeJitter(u32 random, u32 choices)
+{
+    choices--;
+    choices &= random;
+    return choices;
+}
 
 static inline u32 frontEdge(u32 random, u32 coordinate)
 {
     s32 value = coordinate + 120;
-    return value + (random & 15);
+    u16 jitter = Dust_SelectEdgeJitter(random, 16);
+    return value + jitter;
 }
 
 static inline u32 backEdge(u32 random, u32 coordinate)
 {
     s32 value = coordinate - 120;
-    union DustJitterMask mask = {15};
-    return value - (random & mask.bits);
+    u16 jitter = Dust_SelectEdgeJitter(random, 16);
+    return value - jitter;
+}
+/* Return the final sample and leave the table ready for the next pair. */
+static inline const u16 *Dust_CompleteDraw(const u16 **table, u32 *cursor, u32 index)
+{
+    const u16 *base = *table;
+    const u16 *sample;
+    u32 last = (index + 1) & 1023;
+    *cursor = last;
+    *table = ParticleRandom_SampleAddress(*table, last);
+    sample = *table;
+    *table = base;
+    return sample;
 }
 
-/* Consume two jitter samples per particle; publish the index before emission. */
-
-#define DUST_SAMPLE_ADDRESS(table_, index_)                                                        \
-    ({                                                                                             \
-        const u16 *sample_;                                                                        \
-        do {                                                                                       \
-            sample_ = (const u16 *)((index_) * 2 + (u32)(table_));                                 \
-        } while (0);                                                                               \
-        sample_;                                                                                   \
-    })
+/* Consume two jitter samples per particle and publish the final index before emission. */
 void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
 {
     struct SceneObject *actor = input;
@@ -536,7 +543,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
     size.y = 0;
     size.z = 32;
     particle = &point;
-    table = DUST_SAMPLE_ADDRESS(gRandomTable, 0);
+    table = gRandomTable;
     cursor = &gRandomIndex;
     i = 2;
     do {
@@ -548,17 +555,15 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 u32 index;
                 const u16 *random;
                 index = (*cursor + 1) & 1023;
-                random = DUST_SAMPLE_ADDRESS(table, index);
+                random = ParticleRandom_SampleAddress(table, index);
                 {
                     u32 value = dustScatter((const u8 *)random, &particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
                 }
                 {
-                    u32 last = (index + 1) & 1023;
                     const u16 *second;
-                    *cursor = last;
-                    second = DUST_SAMPLE_ADDRESS(table, last);
+                    second = Dust_CompleteDraw(&table, cursor, index);
                     {
                         u32 value = frontEdge(*second, (u16)point.position.z);
                         u32 low = (u16)value;
@@ -571,17 +576,15 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 u32 index;
                 const u16 *random;
                 index = (*cursor + 1) & 1023;
-                random = DUST_SAMPLE_ADDRESS(table, index);
+                random = ParticleRandom_SampleAddress(table, index);
                 {
                     u32 value = backEdge(*random, (u16)particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
                 }
                 {
-                    u32 last = (index + 1) & 1023;
                     const u16 *second;
-                    *cursor = last;
-                    second = DUST_SAMPLE_ADDRESS(table, last);
+                    second = Dust_CompleteDraw(&table, cursor, index);
                     {
                         u32 value = dustScatter((const u8 *)second, &point.position.z);
                         u32 low = (u16)value;
@@ -594,17 +597,15 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 u32 index;
                 const u16 *random;
                 index = (*cursor + 1) & 1023;
-                random = DUST_SAMPLE_ADDRESS(table, index);
+                random = ParticleRandom_SampleAddress(table, index);
                 {
                     u32 value = dustScatter((const u8 *)random, &particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
                 }
                 {
-                    u32 last = (index + 1) & 1023;
                     const u16 *second;
-                    *cursor = last;
-                    second = DUST_SAMPLE_ADDRESS(table, last);
+                    second = Dust_CompleteDraw(&table, cursor, index);
                     {
                         u32 value = backEdge(*second, (u16)point.position.z);
                         u32 low = (u16)value;
@@ -617,17 +618,15 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 u32 index;
                 const u16 *random;
                 index = (*cursor + 1) & 1023;
-                random = DUST_SAMPLE_ADDRESS(table, index);
+                random = ParticleRandom_SampleAddress(table, index);
                 {
                     u32 value = frontEdge(*random, (u16)particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
                 }
                 {
-                    u32 last = (index + 1) & 1023;
                     const u16 *second;
-                    *cursor = last;
-                    second = DUST_SAMPLE_ADDRESS(table, last);
+                    second = Dust_CompleteDraw(&table, cursor, index);
                     {
                         u32 value = dustScatter((const u8 *)second, &point.position.z);
                         u32 low = (u16)value;
@@ -642,8 +641,6 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
         i--;
     } while (i >= 0);
 }
-
-#undef DUST_SAMPLE_ADDRESS
 
 s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
 {
