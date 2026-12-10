@@ -234,10 +234,13 @@
  ],
  "pilot-paradise-phantom-sabata-rocks": [
   "pass",
-  "Ledger 11 2026-12-09 (wk-ledger11): bank 0067 (story 175, world map) on the unchanged battery, the world-map cursor to Paradise, story.mjs advance 6079 -> 6115 (story 182), Phantom Sabata's cutscene 126 drops type-1 rocks (proc 1768/1232) that land and run FallingObject_UpdateShatter (states 1-3 of row 1 of sFallingObjectStateCallbacks), story 184 at the close; life 440 throughout. Observer falling-object-v1 reads gFallingObjectManager (0200046C) head +0x1C live: type +2, state +4, timer +6, parameter +8, remove +0xD (offsets checked against struct FallingObject and struct Task, 0x18 bytes); the mid-cutscene sample is a fixed poll (22850) chosen from the unstubbed recording, the first poll showing a landed rock (parameter 30, written only by UpdateShatter). Partial ledger: pass, ROM match, 1455 entries. Stubs re-measured: FallingObject_UpdateShatter shown, state, outcome:timer@22850 (5151 hits); not shown: SceneCharacter_UpdateAnimationSeven (30 hits), SceneCharacter_FaceSceneTarget (27 hits).",
+  "Ledger 11 2026-12-09 (wk-ledger11): bank 0067 (story 175, world map) on the unchanged battery, the world-map cursor to Paradise, story.mjs advance 6079 -> 6115 (story 182), Phantom Sabata's cutscene 126 drops type-1 rocks (proc 1768/1232) that land and run FallingObject_UpdateShatter (states 1-3 of row 1 of sFallingObjectStateCallbacks), story 184 at the close; life 440 throughout. Observer falling-object-v1 reads gFallingObjectManager (0200046C) head +0x1C live: type +2, state +4, timer +6, parameter +8, remove +0xD (offsets checked against struct FallingObject and struct Task, 0x18 bytes); the mid-cutscene sample is a fixed poll (22850) chosen from the unstubbed recording, the first poll showing a landed rock (parameter 30, written only by UpdateShatter). Partial ledger: pass, ROM match, 1455 entries. Stubs re-measured: FallingObject_UpdateShatter shown, state, outcome:timer@22850 (5151 hits); not shown: SceneCharacter_UpdateAnimationSeven (30 hits), SceneCharacter_FaceSceneTarget (27 hits). The rebuild also gave this recipe ordinary credit for three functions the staged NPC recipes already credit; their stubs on this recipe show nothing (MessageActor_WaitForState5A 30 hits, SceneCharacter_SelectCommandState10 27, SceneCharacter_CommandFromScript 1), so they are withheld too.",
   {
    "notShown": [
+    "MessageActor_WaitForState5A",
+    "SceneCharacter_CommandFromScript",
     "SceneCharacter_FaceSceneTarget",
+    "SceneCharacter_SelectCommandState10",
     "SceneCharacter_UpdateAnimationSeven"
    ]
   }
