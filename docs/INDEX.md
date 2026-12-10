@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 158 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 160 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -298,6 +298,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bugs3_2026-12-10.md](../notes/bugs3_2026-12-10.md) | bugs3: independent check of bugs2's entries, gcx numbering fix, objects queue continued | #bugs #review #gcl #tools | 9 |
 | [notes/bugs4_2026-12-10.md](../notes/bugs4_2026-12-10.md) | bugs4: independent check of N21 and the B76C U4 row, objects queue continued | #bugs #review #gcl | 8 |
 | [notes/bugs5_2026-12-10.md](../notes/bugs5_2026-12-10.md) | bugs5: independent check of L31, the D4E3 U4 row and the D22 addendum; queue rows 70-72 | #bugs #review #gcl | 8 |
+| [notes/bugs6_2026-12-10.md](../notes/bugs6_2026-12-10.md) | bugs6: independent check of L32, L33, L34, the 43D6 U4 row and the D10 addendum; queue from row 72 line 902 | #bugs #review #gcl | 8 |
 | [notes/cell-gates_2026-10-14.md](../notes/cell-gates_2026-10-14.md) | Cell-based traversal gates and the preceding script entry | *#scripts* | 4 |
 | [notes/cgb.md](../notes/cgb.md) | CgbSound (0x08230AC8) | *#sound* | 3 |
 | [notes/claude-warning-run_2026-11-22.md](../notes/claude-warning-run_2026-11-22.md) | Claude warning run, 2026-11-22 to 23 | #process #phase3 | 6 |
