@@ -1,6 +1,8 @@
 #ifndef GUARD_ARMOR_PART_QUEUE_H
 #define GUARD_ARMOR_PART_QUEUE_H
 
+#include "engine/math/scene_vec.h"
+#include "scene/collision/contact_collider.h"
 #include "scene/collision/packed_contact_vector.h"
 
 /* The three embedded Armor parts and their action state. */
@@ -17,18 +19,17 @@ struct ArmorLaunchPart {
     u8 unk_0A[2];
     struct SpriteRenderResource *spriteResource;
     u8 unk_10[0xC];
-    struct ArmorLaunchPosition position;
+    struct SceneVec position;
     u8 unk_24[0x2A];
     u16 attackFlags;
     u8 unk_50[2];
     u16 attackContactFlags;
-    u8 unk_54[0x18];
+    u8 unk_54[0x10];
+    struct ContactPosition attackBounds;
     struct PackedContactVector attackPosition;
-    u8 unk_74[0x2E];
-    u16 bodyFlags;
-    u8 unk_A4[2];
-    u16 bodyContactFlags;
-    u8 unk_A8[0x62];
+    u8 unk_74[0x28];
+    struct ContactCollider bodyCollider;
+    u8 unk_F0[0x1A];
     s16 health;
     u8 unk_10C[0xC];
     u8 index, flags;
@@ -40,7 +41,8 @@ struct ArmorLaunchPart {
     struct ArmorLaunchPosition target;
     u8 unk_13C[0x20];
     struct ArmorLaunchGroup *parent;
-    u8 unk_160[0x70];
+    u8 shadow[0x6C];
+    u8 unk_1CC[4];
     void (*update)(struct ArmorLaunchPart *);
     u8 unk_1D4[5];
     u8 angle;

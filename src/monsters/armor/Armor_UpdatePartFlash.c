@@ -9,7 +9,7 @@ void Armor_UpdatePartFlash(struct ArmorLaunchPart *p)
     struct ArmorLaunchGroup *parent = p->parent;
     if (ArmorLaunchPart_TakeEntry(p)) {
         p->attackFlags |= 4;
-        p->bodyFlags |= 4;
+        p->bodyCollider.flags |= 4;
         p->blinkElapsed = 0;
         p->blinkDuration = 0x14;
         p->update = 0;

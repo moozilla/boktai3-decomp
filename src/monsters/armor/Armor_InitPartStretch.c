@@ -22,9 +22,9 @@ void Armor_InitPartStretch(struct ArmorLaunchPart *p)
         choice = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
         choice &= 1;
         p->turnDirection = choice ? 1 : -1;
-        p->bodyFlags &= ~4;
+        p->bodyCollider.flags &= ~4;
         p->attackFlags &= ~4;
-        p->bodyContactFlags = 16;
+        p->bodyCollider.contactFlags = 16;
         p->attackContactFlags = 16;
         p->update = Armor_BeginPartStretch;
     }
