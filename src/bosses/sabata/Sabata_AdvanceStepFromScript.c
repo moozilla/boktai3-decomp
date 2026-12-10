@@ -28,7 +28,6 @@ void Sabata_AdvanceStepFromScript(void)
         }
         cleared = 0;
         actor->locked = cleared;
-        p->requestPhase = 0;
-        p->request = 0;
+        Sabata_ClearCombatRequest(p);
     }
 }
