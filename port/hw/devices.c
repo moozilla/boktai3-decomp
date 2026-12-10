@@ -191,7 +191,7 @@ static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
         else rcnt |= 1;
         break;
     case 1: /* normal 32-bit */
-        if (hw->rfu_adapter) {
+        if (hw->rfu_kind) {
             if (value & 1) rcnt |= 1;
             value = rfu_peer_control(value);
             if ((value & 0x80) && !(old & 0x80)) {
@@ -224,7 +224,7 @@ static uint16_t sio_write_rcnt(Hw *hw, uint16_t old, uint16_t value)
         hw->distribution_cycles_left = 0;
     }
     if (sio_mode(rcnt, siocnt) != 1) hw->rfu_cycles_left = 0;
-    if (hw->rfu_adapter && sio_mode(rcnt, siocnt) == 8 && sio_mode(old, siocnt) != 8)
+    if (hw->rfu_kind && sio_mode(rcnt, siocnt) == 8 && sio_mode(old, siocnt) != 8)
         rfu_peer_reset(&hw->rfu_peer);
     if (sio_mode(rcnt, siocnt) == 8) return (uint16_t)((rcnt & 0xc000) | (value & 0x1ff));
     return (uint16_t)((rcnt & 0xc00f) | (value & 0x1f0));
@@ -433,7 +433,7 @@ void hw_step_cycles(Hw *hw, uint32_t cycles)
             hw->rfu_cycles_left -= cycles;
         } else {
             uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
-            uint32_t response = rfu_peer_exchange(&hw->rfu_peer, hw->rfu_send_latch);
+            uint32_t response = rfu_peer_exchange(&hw->rfu_peer, hw->rfu_kind, hw->rfu_send_latch);
             hw->rfu_cycles_left = 0;
             hw_put32(hw->io + 0x120, response);
             hw_put16(hw->io + 0x128, control);

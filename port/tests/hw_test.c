@@ -665,7 +665,7 @@ static int rfu_adapter_tests(void)
     uint32_t irq = HW_IO_BASE + 0x202;
 
     hw_init(adapter, &host);
-    adapter->rfu_adapter = 1;
+    adapter->rfu_kind = RFU_PEER_ADAPTER;
     hw_write32(adapter, data, 0xb6b1494e);
     hw_write16(adapter, control, 0x5083);
     hw_step_cycles(adapter, 255);
@@ -678,18 +678,43 @@ static int rfu_adapter_tests(void)
     hw_write16(adapter, control, 0x500b);
     CHECK(!(hw_read16(adapter, control) & 4));
 
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x99660117) == 0x80000000);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x0000013c) == 0x80000000);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x99660097);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x99660013) == 0x80000000);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x99660193);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x00001234);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x9966001a) == 0x80000000);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x9966009a);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x9966003e) == 0x80000000);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x996601ee);
-    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 1);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x99660117) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x0000013c) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x99660097);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x99660013) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x99660193);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x00001234);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x9966001a) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x9966009a);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x9966003e) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x996601ee);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 1);
     hw_init(adapter, &host);
+    return 0;
+}
+
+static int rfu_crossover_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER;
+    const uint32_t ready = 0x80000000;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966019a);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x2b01);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660026) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996604a6);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x900);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x08010487);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x00001a00);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0);
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660027) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a7);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660028);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x996600a8) == ready);
+    rfu_peer_reset(&peer);
+    CHECK(peer.identity_step == 0 && !peer.notification);
     return 0;
 }
 
@@ -707,6 +732,7 @@ int hw_test_run(void)
     result = bike_race_peer_tests(); if (result) return result;
     result = distribution_peer_tests(); if (result) return result;
     result = rfu_adapter_tests(); if (result) return result;
+    result = rfu_crossover_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

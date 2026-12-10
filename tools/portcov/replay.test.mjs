@@ -147,6 +147,23 @@ test('the modeled RFU adapter starts an empty Crossover search on both engines',
   assert.ok(result.rom.entries.includes(0x08244A38)); // IntrSIO32, executed in IWRAM
 });
 
+test('the modeled Crossover child is admitted into the NI session', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-peer.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.ok(result.rom.entries.includes(0x08244D2C)); // sio32intr_clock_slave
+  assert.ok(result.rom.entries.includes(0x08035EB8)); // Wireless_BeginParentNiSession
+  assert.ok(result.rom.entries.includes(0x08037ECC)); // WirelessExchange_OnPacketSent
+});
+
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
   execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',

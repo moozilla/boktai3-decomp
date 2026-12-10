@@ -95,6 +95,22 @@ const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119,
 const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
 const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
 const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
+const rfuAdapterFields = [
+  scene,
+  { name: 'controllerActive', pointer: WIRELESS_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+  { name: 'controllerOperation', chain: [WIRELESS_CONTROLLER, 0x38], bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterId', at: 0x03006a9a, bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterPower', at: RFU_MANAGER + 8, bytes: 1, read: 'readUInt8' },
+  { name: 'managerState', at: RFU_MANAGER + 4, bytes: 1, read: 'readUInt8' },
+  { name: 'request', chain: [STWI_STATUS, 6], bytes: 1, read: 'readUInt8' },
+  { name: 'acknowledgement', chain: [STWI_STATUS, 9], bytes: 1, read: 'readUInt8' },
+  { name: 'serialError', chain: [STWI_STATUS, 0x12], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localId', chain: [RFU_LINK_STATUS, 0x94], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localSerial', chain: [RFU_LINK_STATUS, 0x98], bytes: 2, read: 'readUInt16LE' },
+  { name: 'connectedSlots', chain: [RFU_LINK_STATUS, 2], bytes: 1, read: 'readUInt8' },
+  { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
+];
+
 export const sceneObservers = {
   'bike-lobby-v1': [
     scene,
@@ -156,20 +172,21 @@ export const sceneObservers = {
     ...Array.from({ length: 8 }, (_, i) =>
       ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
   ],
-  'rfu-adapter-v1': [
-    scene,
-    { name: 'controllerActive', pointer: WIRELESS_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
-    { name: 'controllerOperation', chain: [WIRELESS_CONTROLLER, 0x38], bytes: 2, read: 'readUInt16LE' },
-    { name: 'adapterId', at: 0x03006a9a, bytes: 2, read: 'readUInt16LE' },
-    { name: 'adapterPower', at: RFU_MANAGER + 8, bytes: 1, read: 'readUInt8' },
-    { name: 'managerState', at: RFU_MANAGER + 4, bytes: 1, read: 'readUInt8' },
-    { name: 'request', chain: [STWI_STATUS, 6], bytes: 1, read: 'readUInt8' },
-    { name: 'acknowledgement', chain: [STWI_STATUS, 9], bytes: 1, read: 'readUInt8' },
-    { name: 'serialError', chain: [STWI_STATUS, 0x12], bytes: 2, read: 'readUInt16LE' },
-    { name: 'localId', chain: [RFU_LINK_STATUS, 0x94], bytes: 2, read: 'readUInt16LE' },
-    { name: 'localSerial', chain: [RFU_LINK_STATUS, 0x98], bytes: 2, read: 'readUInt16LE' },
-    { name: 'connectedSlots', chain: [RFU_LINK_STATUS, 2], bytes: 1, read: 'readUInt8' },
-    { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
+  'rfu-adapter-v1': rfuAdapterFields,
+  'rfu-crossover-v1': [
+    // A request can be in flight at an input poll. The adapter-only
+    // replay checks individual STWI commands. Here check their effects.
+    ...rfuAdapterFields.filter(({ name }) => name !== 'request' && name !== 'acknowledgement'),
+    { name: 'acceptedSlots', at: RFU_MANAGER, bytes: 1, read: 'readUInt8' },
+    { name: 'controllerSlots', chain: [WIRELESS_CONTROLLER, 0x19], bytes: 1, read: 'readUInt8' },
+    { name: 'niFlags', chain: [WIRELESS_CONTROLLER, 0x22], bytes: 2, read: 'readUInt16LE' },
+    { name: 'getNameSlots', chain: [RFU_LINK_STATUS, 7], bytes: 1, read: 'readUInt8' },
+    { name: 'remoteAdapterId', chain: [RFU_LINK_STATUS, 0x14], bytes: 2, read: 'readUInt16LE' },
+    { name: 'remoteSerial', chain: [RFU_LINK_STATUS, 0x18], bytes: 2, read: 'readUInt16LE' },
+    { name: 'remoteGameName', chain: [RFU_LINK_STATUS, 0x1a], bytes: 4, read: 'readUInt32LE' },
+    { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
+    // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
+    { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

@@ -3,13 +3,14 @@
 
 #include <stdint.h>
 
-/* Adapter-only RFU model. The GBA is the clock master. An empty discovery
- * response deliberately has no wireless peers or connected slots. */
+enum RfuPeerKind { RFU_PEER_NONE, RFU_PEER_ADAPTER, RFU_PEER_CROSSOVER };
+
 struct RfuPeer {
-    uint32_t response_word;
-    uint8_t request_words;
-    uint8_t response_words;
-    uint8_t command;
+    uint32_t response[4];
+    uint32_t parent_frame;
+    uint8_t request_words, request_index;
+    uint8_t response_words, response_index;
+    uint8_t command, notification, identity_step;
 };
 
 static inline void rfu_peer_reset(struct RfuPeer *peer)
@@ -24,11 +25,15 @@ static inline uint16_t rfu_peer_control(uint16_t value)
     return ((value & 1) != ((value >> 3) & 1)) ? value | 4 : value & ~4u;
 }
 
-static inline uint8_t rfu_peer_request_length(uint8_t command)
+static inline uint8_t rfu_peer_request_length(enum RfuPeerKind kind, uint8_t command)
 {
     switch (command) {
     case 0x16: return 6; /* game identity */
     case 0x17: return 1; /* system configuration */
+    case 0x24: case 0x25: /* transmit data, optionally change clock owner */
+        return kind == RFU_PEER_CROSSOVER ? 0xfe : 0xff; /* variable length */
+    case 0x26: case 0x27: /* receive data, change clock owner */
+        return kind == RFU_PEER_CROSSOVER ? 0 : 0xff;
     case 0x10: /* reset */
     case 0x11: /* link status */
     case 0x13: /* system status */
@@ -41,33 +46,119 @@ static inline uint8_t rfu_peer_request_length(uint8_t command)
     }
 }
 
-static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, uint32_t sent)
+/* Child slot zero carries a two-byte SDK subframe header followed by up to
+ * eight payload bytes for the identity transfer. The adapter counts the
+ * unpadded bytes in the first reply word, then pads to whole SIO words. */
+static inline void rfu_peer_reply_subframe(struct RfuPeer *peer, uint16_t header,
+                                           const uint8_t *body, unsigned size)
+{
+    unsigned i;
+    peer->response[0] = (2u + size) << 8;
+    peer->response[1] = header | size;
+    peer->response[2] = peer->response[3] = 0;
+    for (i = 0; i < size; ++i) {
+        unsigned offset = 2 + i;
+        peer->response[1 + offset / 4] |= (uint32_t)body[i] << (8 * (offset % 4));
+    }
+    peer->response_words = 1 + (size + 5) / 4;
+}
+
+static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
+{
+    /* These are fixture values. Boktai accepts 0x002B and decodes the two
+     * strings and little-endian session ID from the 26-byte SDK record. */
+    static const uint8_t identity[26] = {
+        0x2b, 0, 'R', 'F', 'U', ' ', 'M', 'O', 'D', 'E', 'L', 0, 0, 0x34, 0x12,
+        'M', 'O', 'D', 'E', 'L', 0, 0, 0, 0, 0, 0
+    };
+    static const uint8_t control[7] = {1, 8, 0, sizeof(identity), 0, 0, 0};
+    unsigned step = peer->identity_step;
+    uint32_t parent = peer->parent_frame;
+    peer->parent_frame = 0;
+    if (step < 7) {
+        ++peer->identity_step;
+        if (step == 0)
+            rfu_peer_reply_subframe(peer, 1u << 10 | 1u << 7, control, sizeof(control));
+        else if (step <= 4)
+            rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7 | (step - 1) << 5,
+                                    identity + (step - 1) * 8, step == 4 ? 2 : 8);
+        else
+            rfu_peer_reply_subframe(peer, step == 5 ? 3u << 10 : 0, 0, 0);
+    } else {
+        /* Acknowledge the parent's NI control, data and end for slot zero.
+         * Translate the three-byte parent header into the child format.
+         * The parent's own ACK and null frames do not need a reply. */
+        unsigned state = (parent >> 14) & 15;
+        if ((parent & 0x42000u) == 0x40000u && state >= 1 && state <= 3) {
+            unsigned phase = (parent >> 9) & 3;
+            unsigned sequence = (parent >> 11) & 3;
+            rfu_peer_reply_subframe(peer, state << 10 | 1u << 9 | sequence << 7 | phase << 5, 0, 0);
+        }
+    }
+}
+
+static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind kind, uint32_t sent)
 {
     const uint32_t ready = 0x80000000u;
     uint16_t identity;
 
+    /* DATA_READY_AND_CHANGE is initiated by the adapter after the GBA
+     * gives up the clock. The next word clocks the GBA's STWI ACK. */
+    if (peer->notification == 1 && sent == ready) {
+        peer->notification = 2;
+        return 0x99660028;
+    }
+    if (peer->notification == 2 && sent == 0x996600a8) {
+        peer->notification = 0;
+        return ready;
+    }
     if (peer->request_words) {
+        if ((peer->command == 0x24 || peer->command == 0x25) && peer->request_index == 1)
+            peer->parent_frame = sent;
+        ++peer->request_index;
         --peer->request_words;
         return ready;
     }
-    if (peer->response_words) {
-        --peer->response_words;
-        return peer->response_word;
-    }
+    if (peer->response_index < peer->response_words)
+        return peer->response[peer->response_index++];
     if ((sent >> 16) == 0x9966) {
         uint8_t expected;
         peer->command = sent;
         peer->request_words = sent >> 8;
-        expected = rfu_peer_request_length(peer->command);
-        if (expected == 0xff || expected != peer->request_words)
+        peer->request_index = 0;
+        expected = rfu_peer_request_length(kind, peer->command);
+        if (expected == 0xff || (expected == 0xfe ?
+            (peer->request_words == 0 || peer->request_words > 29) : expected != peer->request_words))
             peer->command = 0xee;
+        else if (peer->command == 0x24 || peer->command == 0x25)
+            peer->parent_frame = 0;
         return ready;
     }
     if (sent == ready && peer->command) {
         uint8_t command = peer->command;
         peer->command = 0;
-        peer->response_words = command == 0x11 || command == 0x13 || command == 0xee;
-        peer->response_word = command == 0x13 ? 0x00001234u : command == 0xee ? 1 : 0;
+        peer->response_index = peer->response_words = 0;
+        switch (command) {
+        case 0x11: /* signal strength of slot zero */
+            peer->response[peer->response_words++] = kind == RFU_PEER_CROSSOVER ? 0xff : 0;
+            break;
+        case 0x13:
+            peer->response[peer->response_words++] = 0x1234;
+            break;
+        case 0x1a: case 0x1b: /* a single child record with ID 0x2b01 in slot zero */
+            if (kind == RFU_PEER_CROSSOVER)
+                peer->response[peer->response_words++] = 0x2b01;
+            break;
+        case 0x25: case 0x27:
+            peer->notification = 1;
+            break;
+        case 0x26:
+            rfu_peer_reply_child_data(peer);
+            break;
+        case 0xee:
+            peer->response[peer->response_words++] = 1;
+            break;
+        }
         return 0x99660080u | command | (uint32_t)peer->response_words << 8;
     }
 

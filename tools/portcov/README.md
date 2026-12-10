@@ -240,6 +240,13 @@ counters and panel glyphs. The ROM side needs the mGBA 0.11 SIO driver API.
 The companion `bike-lobby-disconnected.diagnostic` uses the same input
 poll keys with no peer and checks that the lobby stays empty.
 
+The `rfu-adapter` and `rfu-crossover` cable peer options attach a Wireless
+Adapter model at the console's serial connector. Both count as staged on
+both engines. The first supplies adapter identification, configuration and
+an empty search. The second supplies one synthetic child identity and SDK
+acknowledgements for Boktai's NI sends. See `crossover-rfu-adapter.json` and
+`crossover-rfu-peer.json` for the observed checkpoints.
+
 ### What a bank battery is
 
 An "ordinary battery" here is almost always a bank battery (`"checkpoint"` in the

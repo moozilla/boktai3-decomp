@@ -104,7 +104,7 @@ struct Hw {
     struct BikeRacePeer bike_race;
     uint8_t distribution_peer;
     uint32_t distribution_cycles_left;
-    uint8_t rfu_adapter;
+    enum RfuPeerKind rfu_kind;
     struct RfuPeer rfu_peer;
     uint32_t rfu_cycles_left, rfu_send_latch;
     uint16_t sio_send_latch;

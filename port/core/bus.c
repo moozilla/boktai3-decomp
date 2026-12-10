@@ -21,7 +21,7 @@ static void spin(uintptr_t address)
         spin_count = 0;
     } else if (++spin_count >= 3) {
         spin_count = 0;
-        port_spin_advance();
+        port_spin_advance(address);
     }
 }
 
