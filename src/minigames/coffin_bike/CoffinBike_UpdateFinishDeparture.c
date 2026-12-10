@@ -5,7 +5,7 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/engine_pause.h"
 #include "minigames/coffin_bike/coffin_bike.h"
-#include "minigames/coffin_bike/coffin_bike_recoil.h"
+#include "scene/actor/actor_damage_flags.h"
 // Requested state: on entry runs the result script and stops ride sounds; keeps the bike moving until 128 units past the origin then hands off to the pe
 
 struct LinkMenu {
@@ -108,7 +108,7 @@ void CoffinBike_UpdateFinishDeparture(struct CoffinBike *p)
         flags = &self->motionFlags;
         *flags = bit | *flags;
     }
-    self->damageFlags = CoffinBike_DamageFlagsWithoutRecoil(&self->damageFlags);
+    self->damageFlags = ActorDamageFlags_WithoutPending(&self->damageFlags);
     self->damageTimer = 0;
     self->palette.pendingDamage = 0;
     {

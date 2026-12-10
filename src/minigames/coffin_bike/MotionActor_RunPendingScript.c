@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "minigames/coffin_bike/coffin_bike.h"
-#include "minigames/coffin_bike/coffin_bike_recoil.h"
+#include "scene/actor/actor_damage_flags.h"
 void Hud_SetMode(s32);
 void MotionActor_RunPendingScript(struct CoffinBike *actor)
 {
@@ -16,7 +16,7 @@ void MotionActor_RunPendingScript(struct CoffinBike *actor)
         }
         actor->active = 0;
     }
-    state->damageFlags = CoffinBike_DamageFlagsWithoutRecoil(&state->damageFlags);
+    state->damageFlags = ActorDamageFlags_WithoutPending(&state->damageFlags);
     state->damageTimer = 0;
     state->palette.pendingDamage = 0;
     {
