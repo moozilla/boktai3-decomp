@@ -8,14 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the end of the Mummy units (080D1A98). Resume with Dog
-(080DDD28).
+reached the end of the Ivy units (080F421C). Resume with Sword
+(080F4B94).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
-- I (uninitialized data): I2, I3.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40.
+- I (uninitialized data): I2, I3, I4.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41.
 - L (logic bugs): L10, L11, L12, L13, L14.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -118,9 +118,41 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   frames 208031 and 208073 the same actor (r5=0200F474) went to the fallback
   at (difference, bearing) (3, 3) and entered the basic category check at
   (6, 16). No modified-ROM comparison was made.
+- `Dog_UpdateCollisionBounds` loads the wide box from sp+8 at 080DED02.
+  The vertical halfword at sp+0xA has no writer. Both uses of the packed
+  wide-box X field preserve that halfword. The White Forest Axe movie
+  covers `Dog_UpdateTrailAttack` and its timed collider control. The
+  inherited height and its effect on a specific collision are unmeasured.
+- Renamed `Dog_ResetIdleControl`, `Dog_UpdateLeapControl` and
+  `Dog_UpdateShadowlessApproach` with the `Mimic_` prefix. The only
+  references are in the Mimic's primary action table, at 0, 15 and 16.
+  Both affected units match. The Octopus's own await-target callback
+  installs `Octopus_ApplyHeldTargetDamage`, renamed from
+  `Ivy_ApplyHeldTargetDamage`. The Octopus unit also matches.
+- `Octopus_ReleaseCapturedTarget` passes the address of an unset stack
+  position twice, both with response mode 2. The callee only reads the
+  position in modes 0 and 1. This does not consume uninitialized data.
+- `SceneActor_GetDirectionFlags` has no default return statement. Its
+  masked and shifted switch input is always 0 through 3, so every path
+  returns a value.
 
 ## Open leads
 
+- `Ivy_UpdateAnchorApproach` (080F2538) uses drift X for both axes even
+  though the collision response sets two components and the approach
+  decays both. The regular route is through the Sword's inactive child
+  mode. Coverage has no run entering that approach. The lead turns on
+  whether the shipped Sword can reach the phase with nonzero unequal
+  components.
+- `PhaseObject_TickEntryReset` (080F2AAC) starts its inner reset loop at
+  the outer rotation-step index, which can skip the earliest entries.
+  The preceding transition sets every entry flag. Need the entry rotation
+  and retained presentation phase in a shipped Sword path to establish
+  an observable difference.
+- Octopus and Ivy hold timing always samples player zero's input tick,
+  while their hold controls address a target player by slot. D41 shows
+  that the normal target searches only select slot zero. A shipped binding
+  to a different slot would be needed to exercise the timer discrepancy.
 - `Mummy_UpdateBurnDamage` (080D812C): on slot expiry the routine clears
   the active bit and decrements the live count. The next instruction in
   the C decrements the expired duration from zero. Its loop scans a prefix
@@ -362,3 +394,24 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080D0C30 `src/monsters/mummy/mummy.c`
 - 080D1784 `src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c`
 - 080D1A98 `src/monsters/mummy/mummy_entry.c`
+- 080DDD28 `src/monsters/dog.c`
+- 080E6E08 `src/monsters/mimic.c`
+- 080E98A4 `src/monsters/octopus.c`
+- 080ED328 `src/monsters/ivy/ivy.c`
+- 080F2700 `src/monsters/ivy/ColorPulse_PrepareTargetDash.c`
+- 080F2858 `src/monsters/ivy/ColorPulse_AlignTargetHeading.c`
+- 080F2960 `src/monsters/ivy/ColorPulse_BeginNearApproach.c`
+- 080F29C4 `src/monsters/ivy/Ivy_UpdatePositionTransition.c`
+- 080F2AAC `src/monsters/ivy/PhaseObject_TickEntryReset.c`
+- 080F2B94 `src/monsters/ivy/Ivy_WaitForSecondaryActionCompletion.c`
+- 080F2BE4 `src/monsters/ivy/PhaseObject_GrowCountdown.c`
+- 080F2C34 `src/monsters/ivy/PhaseObject_TickCountdown.c`
+- 080F2D00 `src/monsters/ivy/PhaseObject_WaitForActionCompletions.c`
+- 080F2D50 `src/monsters/ivy/PhaseObject_ApproachTarget.c`
+- 080F2E6C `src/monsters/ivy/PhaseObject_EndApproachPause.c`
+- 080F2F24 `src/monsters/ivy/PhaseObject_QueueScatterAfterActions.c`
+- 080F2F7C `src/monsters/ivy/PhaseObject_UpdateEntryScatter.c`
+- 080F31AC `src/monsters/ivy/PhaseObject_BeginEntryMotion.c`
+- 080F3230 `src/monsters/ivy/PhaseObject_ConvergeEntries.c`
+- 080F33BC `src/monsters/ivy/child_group.c`
+- 080F421C `src/monsters/ivy/ivy_child.c`

@@ -72,6 +72,7 @@ a real console.
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
 | I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | I3 | `NidhoggrDuel_SpawnGridContact` | 08029A78 | uninitialized reserved-cell coordinates | no (reserved cell omitted) | none |
+| I4 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -112,6 +113,7 @@ a real console.
 | D38 | `Golem_Init` | 080CFC14 | first route delay is overwritten before use | no (first value never used) | none |
 | D39 | `Golem_UpdateHitReaction` | 080C9C04 | response counter cannot reach its increment limit | no (limit branch) | none |
 | D40 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
+| D41 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | no (additional slots) | none in single-player; link effect unknown |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -569,6 +571,28 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   Shipped scripts select boss actions rather than supplying these coordinates.
 * **Potential and port.** None with the shipped patterns. Have the wrapper reject the
   reserved cell before entering the minion pool.
+
+### I4. `Dog_UpdateCollisionBounds` (080DEA7C): a wide attack box inherits its height from the stack
+
+* **Code.** In `src/monsters/dog.c`, the Dog fills horizontal extents for
+  its wide and narrow attack boxes. The vertical extent of 100 is
+  assigned only to the narrow box. The wide branch copies its entire box
+  to the forward attack collider.
+* **GBA (ROM instruction check).** The wide branch loads the word at
+  `sp+8` at 080DED02 and stores it to the collider extent at 080DED14.
+  The X-coordinate stores preserve the upper halfword, which is the
+  vertical extent at `sp+0xA`. The ROM makes no assignment to that
+  halfword. Collision processing uses the signed vertical extent in its
+  overlap test. The stack value and its hit outcome have not been measured.
+* **Reachable.** `Dog_UpdateTrailAttack` sets the wide-box flag. On each
+  update, `Dog_FinishFrame` rebuilds the bounds. The trail attack schedules
+  `SceneActorAnimation_RefreshTimedAttackCollider`, which refreshes the
+  wide collider on animation ticks 13 through 23. The ordinary
+  `white-forest-axe-defeat` replay covers both trail controls.
+* **Port and potential.** The vertical extent can affect whether the trail
+  attack connects. A faithful native implementation should supply the
+  inherited GBA value explicitly under `UBFIX` once the relevant stack
+  states have been measured. No exploit is known.
 
 ## Dead code and unreachable states
 
@@ -1184,6 +1208,26 @@ sentinel.
   branch is dead for every cell and cooldown.
 * **Port and potential.** Preserve the immediate success when sharing a cell
   and the ordinary fallback on a failed scan. No exploit is known.
+
+### D41. `SceneActorTarget_FindNearbyPlayer` (080EC024) and `SceneActor_FindNearbyPlayerTarget` (080F0840): two player scans stop after slot zero
+
+* **Code.** In `src/monsters/octopus.c` and `src/monsters/ivy/ivy.c`, the
+  capture target search increments the player pointer and decrements a
+  signed loop counter. It starts that counter at zero and continues only
+  while the counter is nonnegative. Both functions have nearest-candidate
+  comparisons, but neither can consider a second player.
+* **GBA (ROM instruction check).** The Octopus function initializes r7
+  to zero at +0x5A and decrements it at +0xAA. The Ivy counterpart uses
+  the same initialization at +0x5A and decrement at +0xB6. The signed
+  continuation fails after the first iteration even if slot zero is
+  empty or its actor is filtered out.
+* **Reachable.** The `octopus-4855-capture-throw` and `pilot-continuous`
+  replays reach the Octopus and Ivy searches in single-player. Both
+  functions examine the proper slot in those replays. No shipped code
+  can make either loop examine slots 1–3. Whether the story spawns
+  can share a scene with multiple active link players is unverified.
+* **Port and potential.** Preserve selection from slot zero and keep
+  the separate monster-target search. There is no single-player effect.
 
 ## Logic bugs
 
