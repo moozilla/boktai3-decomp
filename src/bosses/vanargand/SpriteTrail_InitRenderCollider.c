@@ -1,11 +1,11 @@
 #include "bosses/vanargand/sprite_trail.h"
 #include "scene/collision/spatial_index.h"
 
-void MotionEffectPool_OnRenderComplete(void *, struct SpatialEntry *);
-void SpriteTrail_InitRenderCollider(struct SpriteTrail *p)
+void SpriteTrail_IgnorePassiveContact(void *, struct SpatialEntry *);
+void SpriteTrail_InitPassiveCollider(struct SpriteTrail *p)
 {
     struct ContactPosition position, size, offset;
-    struct SpatialEntry *collider = (void *)p->renderCollider;
+    struct SpatialEntry *collider = (void *)p->passiveCollider;
     u32 mask = 5;
     position.x = p->position.x >> 12;
     position.y = p->position.x >> 12;
@@ -17,6 +17,6 @@ void SpriteTrail_InitRenderCollider(struct SpriteTrail *p)
     offset.y = 0;
     offset.z = 0;
     SpatialIndex_InitEntry(collider, &position, &size, &offset, 20, mask, 1, 0, 0,
-                           MotionEffectPool_OnRenderComplete, p);
+                           SpriteTrail_IgnorePassiveContact, p);
     SpatialIndex_InsertEntry(collider);
 }

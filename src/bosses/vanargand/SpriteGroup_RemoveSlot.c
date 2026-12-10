@@ -16,6 +16,6 @@ u32 SpriteGroup_RemoveSlot(struct SpriteTrailPool *pool, struct SpriteTrail *tra
         Sprite_Remove(sprite);
     }
     mask = 1;
-    ((struct SpatialEntry *)trail->renderCollider)->flags |= 1;
+    ((struct SpatialEntry *)trail->passiveCollider)->flags |= 1;
     pool->activeMask &= ~(mask << index);
 }

@@ -9445,8 +9445,8 @@ addr,name,mode,confidence,source,notes
 081F2190,Vector3_AddComponents,thumb,low,src-alias,Adds corresponding components of two three-word vectors into the destination
 081F21B0,Vector3_CopyComponents,thumb,low,src-alias,Copies the three word-sized vector components into the destination
 081F21C0,MotionEffectPool_FindFreeEntry,thumb,low,src-alias,Returns the first of four entries whose occupancy bit is clear and writes its index; tentative pool identity
-081F21F4,MotionEffectPool_OnRenderComplete,thumb,low,src-alias,Empty callback supplied by the pool entry render setup routines; tentative callback role
-081F21F8,VanargandHead_OnEffectMotionComplete,thumb,low,src-alias,Motion completion callback resets the effect to state 1 and clears its timer
+081F21F4,SpriteTrail_IgnorePassiveContact,thumb,low,src-alias,Empty contact callback on the trail passive spatial collider.
+081F21F8,SpriteTrail_OnImpactContact,thumb,low,src-alias,Active spatial collision callback switches the trail to its impact state.
 081F2208,SpriteTrail_InitializeEntry,thumb,low,src-alias,Initializes a sprite-trail pool entry; its seven sprites; animation; and render/motion spatial entries.
 081F23A0,SpriteGroup_RemoveSlot,thumb,low,src-alias,
 081F2404,SpriteTrail_UpdatePositions,thumb,low,src-alias,Projects the current and three historical trail positions; averages adjacent sprites; and advances the four-entry position history unless frozen.
@@ -9458,7 +9458,7 @@ addr,name,mode,confidence,source,notes
 081F273C,VanargandHead_InitEffectPool,thumb,low,src-alias,Initializes the four effect records in the pool
 081F2764,VanargandHead_CreateEffectPool,thumb,low,src-alias,Creates the four-entry effect task used by the slot 7 singleton
 081F27A4,SpriteTrail_InitCollider,thumb,low,src-alias,
-081F2838,SpriteTrail_InitRenderCollider,thumb,low,src-alias,
+081F2838,SpriteTrail_InitPassiveCollider,thumb,low,src-alias,Initializes and links the trail passive spatial collider.
 081F28C4,SpriteTrail_CreateFixedEffect,thumb,low,src-alias,Motion-effect trail without velocity; stores the end point at 0x54 and links four head and three tail sprites
 081F2A08,SpriteTrail_CreateMotionEffect,thumb,low,src-alias,
 081F2B70,SpriteTrail_ExpireIdleEntries,thumb,low,src-alias,

@@ -1,8 +1,8 @@
 #include "bosses/vanargand/sprite_trail.h"
 
 void SpatialIndex_InsertEntry(void *);
-void MotionEffectPool_OnRenderComplete(void *);
-void VanargandHead_OnEffectMotionComplete(void *);
+void SpriteTrail_IgnorePassiveContact(void *);
+void SpriteTrail_OnImpactContact(void *);
 
 s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
 {
@@ -30,7 +30,7 @@ s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
         sprite->priority = 1;
         ZeroFill8(&sprite->position);
     }
-    collider = p->renderCollider;
+    collider = p->passiveCollider;
     Position_GetHeightAdjustedCoordinates(&p->position, 0, &position);
     size.x = 4;
     size.y = 4;
@@ -39,7 +39,7 @@ s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
     offset.y = 0;
     offset.z = 0;
     SpatialIndex_InitEntry(collider, &position, &size, &offset, 20, 5, 1, 0, 0,
-                           MotionEffectPool_OnRenderComplete, p);
+                           SpriteTrail_IgnorePassiveContact, p);
     SpatialIndex_InsertEntry(collider);
     collider = p->collider;
     Position_GetHeightAdjustedCoordinates(&p->position, 0, &position);
@@ -50,5 +50,5 @@ s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
     offset.y = 0;
     offset.z = 0;
     SpatialIndex_InitEntry(collider, &position, &size, &offset, 12, 5, 1, p->collisionArg0,
-                           p->collisionArg1, VanargandHead_OnEffectMotionComplete, p);
+                           p->collisionArg1, SpriteTrail_OnImpactContact, p);
 }
