@@ -22,6 +22,42 @@ from tools.assets import saves
 
 
 class LedgerTests(unittest.TestCase):
+    def test_unit_digests_ignore_the_checkout_path(self):
+        # Ledgers 11 and 13 reused 10 of ~1,040 replays: the IR header names the prepared source
+        # by its absolute path, so every unit's data digest (and the reuse module key) differed
+        # between worktrees. The path must not count; code and data still must.
+        from port.build_game import ir_digests
+        body = 'target triple = "wasm32"\n@g = global i32 1\ndefine void @f() {\n  ret void\n}\n'
+
+        def unit(root):
+            return (f"; ModuleID = '{root}/build/port/game/prepared/src/a.c'\n"
+                    f'source_filename = "{root}/build/port/game/prepared/src/a.c"\n' + body)
+        self.assertEqual(ir_digests(unit('/one/checkout')), ir_digests(unit('/another/checkout')))
+        self.assertNotEqual(ir_digests(unit('/x'))[1], ir_digests(unit('/x').replace('i32 1', 'i32 2'))[1])
+        self.assertNotEqual(ir_digests(unit('/x'))[0], ir_digests(unit('/x').replace('ret void', 'unreachable'))[0])
+        # Only the header lines are skipped: the same text inside a function still counts.
+        inside = body.replace('  ret void', "  ; ModuleID = 'x'\n  ret void")
+        self.assertNotEqual(ir_digests(body)[0], ir_digests(inside)[0])
+
+    def test_port_build_order_ignores_the_hash_seed(self):
+        # Set iteration order follows PYTHONHASHSEED; the build numbered static functions and
+        # appended replaced-function declarations in that order, so two builds of the same
+        # sources differed in the wasm and in the unit digests the reuse key reads.
+        import subprocess
+        probe = ('import sys; sys.path.insert(0, "port/core"); import abi\n'
+                 'text = "define internal void @b() {\\n  ret void\\n}\\n'
+                 'define internal void @a() {\\n  ret void\\n}\\n'
+                 '@t = global [2 x ptr] [ptr @b, ptr @a]\\n" + "".join(\n'
+                 '    f"define internal void @s{i}() {{\\n  ret void\\n}}\\n@p{i} = global ptr @s{i}\\n" for i in range(12))\n'
+                 'synthetic = {}\n'
+                 'abi.rewrite_module(text, {}, {}, 0, True, synthetic)\n'
+                 'print(sorted(synthetic.items(), key=lambda kv: kv[1]))\n')
+        outputs = {subprocess.run([sys.executable, '-c', probe], capture_output=True, text=True, check=True,
+                                  env={**os.environ, 'PYTHONHASHSEED': str(seed)}).stdout for seed in range(6)}
+        self.assertEqual(len(outputs), 1)
+        source = Path('port/build_game.py').read_text()
+        self.assertIn('for fn in sorted(replaced.get(name, ())):', source)
+
     def test_reuse_needs_the_same_module_and_entered_code(self):
         from port.build_game import ir_digests
         self.assertEqual(ir_digests('@g = global i32 1\ndefine void @f() {\n  ret void\n}\n')[1],

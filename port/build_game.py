@@ -349,7 +349,9 @@ def main():
         text = texts[name]
         if aliases:
             text = apply_aliases(text, aliases)
-        for fn in replaced.get(name, ()):
+        # Sorted: set order follows the string hash seed, and the declarations it appends
+        # enter the unit's digest and the wasm (notes/ledger14_2026-12-09.md).
+        for fn in sorted(replaced.get(name, ())):
             text = re.sub(r'^(define [^\n]*?)@' + re.escape(fn) + r'\(',
                           lambda m: m[1] + '@' + fn + '.__replaced_by_port(', text, flags=re.M)
             if not re.search(r'^declare [^\n]*@' + re.escape(fn) + r'\(', text, re.M):
@@ -544,15 +546,23 @@ def main():
     return r.returncode
 
 
+IR_PATH_LINES = ('; ModuleID = ', 'source_filename = ')
+
+
 def ir_digests(text):
     """SHA-256 of a unit's function definitions and of the rest (globals, declarations).
 
     Units compile separately (no LTO), so a function's code depends only on its
     unit's definitions; the rest can be read by any unit and is module-wide.
+    The module header names the prepared source by its absolute path (`; ModuleID`,
+    `source_filename`); it does not shape the code, and keying on it made every reuse
+    record of one checkout miss in another (notes/ledger14_2026-12-09.md).
     """
     code, data = hashlib.sha256(), hashlib.sha256()
     inside = False
     for line in text.splitlines(keepends=True):
+        if not inside and line.startswith(IR_PATH_LINES):
+            continue
         inside = inside or line.startswith('define ')
         (code if inside else data).update(line.encode())
         if inside and line.startswith('}'):
