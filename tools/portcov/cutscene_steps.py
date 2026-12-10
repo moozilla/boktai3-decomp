@@ -1,0 +1,686 @@
+#!/usr/bin/env python3
+"""Audit first-step operands in the shipped GCX image.
+
+Decode VM packets directly. Track finite values and the storage-width fallback
+ranges, with branch guards and synchronous repeat frames. Unknown procedure
+entry arguments, cross-procedure scheduling, and native stores without a model
+are evidence gaps. The CLI reports them and exits nonzero.
+"""
+
+import argparse
+from collections import defaultdict
+import csv
+from dataclasses import dataclass, field
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+
+import dead_code
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
+import gcx
+
+ROM = gcx.ROM_BASE
+S32 = (-(1 << 31), (1 << 31) - 1)
+# Offsets in GameStateRamRegions, not the addresses of its jittered pointers.
+GS, BACKUP_GS, RUN, BACKUP_RUN, LOCAL = 0, 0xB00, 0x1600, 0x1A00, 0x1E00
+STEP = LOCAL + 0x2B0
+AREA = 0x5AC
+STORAGE = {1: (-32768, 32767), 2: (0, 255), 3: (0, 255), 4: (0, 1),
+           6: (-32768, 32767), 8: (0, 65535), 9: S32}
+# Type 8 has a four-byte stride but writes only three bytes.
+LAYOUT = {1: (2, 2), 2: (1, 1), 3: (1, 1), 6: (2, 2), 8: (4, 3), 9: (4, 4)}
+IF, SWITCH, RETURN, CALL = 0x0D86, 0x4A6F, 0xCD3A, 0x121F
+PRINT = 0xB96E
+REPEAT, START, BACKUP, WRITE, RESTORE = 0x7636, 0x7348, 0x5C9E, 0x7935, 0x3C8D
+
+
+def signed(value, bits=32):
+    mask = (1 << bits) - 1
+    return ((value & mask) ^ (1 << (bits - 1))) - (1 << (bits - 1))
+
+
+@dataclass(frozen=True)
+class Operand:
+    kind: str
+    value: int | tuple | None = None
+    parts: tuple = ()
+
+
+@dataclass(frozen=True)
+class Instruction:
+    address: int
+    kind: int
+    code: int = 0
+    args: tuple = ()
+    options: tuple = ()
+
+    def option(self, key):
+        return next((args for name, args in self.options if name == key), ())
+
+
+class Decoder:
+    def __init__(self, rom):
+        self.rom = rom
+
+    def image(self):
+        image = gcx.Image(self.rom)
+        procedures = {}
+        for slot in range(len(image.procs)):
+            if (address := image.proc_address(slot)) is not None:
+                start, length = gcx.length(self.rom, address)
+                procedures[slot + 1] = self.block(start, start + length)
+        procedures[0] = self.block(*dead_code.main_block(gcx, image))
+        return procedures
+
+    def operands(self, pos, end):
+        args = []
+        while pos < end and self.rom[pos]:
+            arg, pos = self.operand(pos)
+            args.append(arg)
+        if pos > end or any(self.rom[pos:end]):
+            raise ValueError(f'{ROM + pos:08X}: invalid operand packet ending at {ROM + end:08X}')
+        return tuple(args)
+
+    def operand(self, pos):
+        b = self.rom
+        op = b[pos]
+        family = op & 0xF0
+        if op >= 0xC0:
+            return Operand('int', (op & 63) - 1), pos + 1
+        if op in (1, 6, 8):
+            value, = struct.unpack_from('<H', b, pos + 1)
+            return Operand('int', signed(value, 16) if op == 1 else value), pos + 3
+        if op in (9, 10, 13):
+            return Operand('int', struct.unpack_from('<i', b, pos + 1)[0]), pos + 5
+        if op in (2, 3, 4):
+            return Operand('int', b[pos + 1]), pos + 2
+        if op == 7:
+            return Operand('opaque', ROM + pos + 2), pos + 2 + b[pos + 1]
+        if op == 14:
+            return Operand('opaque'), pos + 3
+        if family in (0x10, 0x20):
+            desc = int.from_bytes(b[pos:pos + 4], 'big')
+            kind = op & 15
+            if kind not in STORAGE:
+                raise ValueError(f'{ROM + pos:08X}: unsupported variable type {kind}')
+            region = {0x800000: GS, 0x100000: LOCAL}.get(desc & 0xF00000, RUN)
+            bit = (desc >> 16) & 15 if kind == 4 else 0
+            var = region, desc & 0xFFFF, kind, bit
+            pos += 4
+            if family == 0x10:
+                return Operand('var', var), pos
+            count, pos = self.operand(pos)
+            index, pos = self.operand(pos)
+            return Operand('var', var, (count, index)), pos
+        if family == 0x40:
+            n = op & 15
+            return (Operand('arg', n), pos + 1) if n < 15 else (Operand('arg', b[pos + 1] + 15), pos + 2)
+        if family == 0x90:
+            return Operand('local', op & 15), pos + 1
+        start, length = gcx.length(b, pos)
+        end = start + length
+        if family == 0x30:
+            return self.expression(start, end), end
+        if family == 0x80:
+            return Operand('block', ROM + pos, self.block(start, end)), end
+        raise ValueError(f'{ROM + pos:08X}: unsupported operand {op:02X}')
+
+    def expression(self, pos, end):
+        stack = []
+        while pos < end:
+            op = self.rom[pos]
+            if op == 0xA0:
+                if len(stack) != 1 or pos + 1 != end:
+                    raise ValueError(f'{ROM + pos:08X}: invalid expression ending')
+                return stack[0]
+            if op & 0xE0 == 0xA0:
+                if not 1 <= (op & 31) <= 23 or len(stack) < 2:
+                    raise ValueError(f'{ROM + pos:08X}: invalid expression opcode {op:02X}')
+                rhs, lhs = stack.pop(), stack.pop()
+                stack.append(Operand('expr', op & 31, (lhs, rhs)))
+                pos += 1
+            else:
+                operand, pos = self.operand(pos)
+                stack.append(operand)
+        raise ValueError(f'{ROM + end:08X}: unterminated expression')
+
+    def block(self, pos, end):
+        b = self.rom
+        instructions = []
+        while pos < end and b[pos]:
+            start, length = gcx.length(b, pos)
+            stop = start + length
+            if stop > end:
+                raise ValueError(f'{ROM + pos:08X}: instruction extends past block')
+            kind = b[pos] >> 4
+            if kind == 3:
+                ins = Instruction(ROM + pos, kind, args=(self.expression(start, stop),))
+            elif kind == 7:
+                call = struct.unpack_from('<h', b, start)[0] & 0x7FFFFFFF
+                ins = Instruction(ROM + pos, kind, call, self.operands(start + 2, stop))
+            elif kind == 6:
+                code, = struct.unpack_from('<H', b, start)
+                first, size = gcx.arglist(b, start + 2)
+                cursor = first + size
+                args, options = self.operands(first, cursor), []
+                while cursor < stop and b[cursor]:
+                    if b[cursor] >> 4 != 5:
+                        raise ValueError(f'{ROM + cursor:08X}: expected a keyword packet')
+                    key, size = gcx.length(b, cursor)
+                    cursor = key + size
+                    options.append((chr(b[key]), self.operands(key + 1, cursor)))
+                if cursor > stop or any(b[cursor:stop]):
+                    raise ValueError(f'{ROM + pos:08X}: keyword extends past instruction')
+                ins = Instruction(ROM + pos, kind, code, args, tuple(options))
+            else:
+                raise ValueError(f'{ROM + pos:08X}: unsupported instruction {b[pos]:02X}')
+            instructions.append(ins)
+            pos = stop
+        if any(b[pos:end]):
+            raise ValueError(f'{ROM + pos:08X}: nonzero bytes after block terminator')
+        return tuple(instructions)
+
+
+@dataclass(frozen=True)
+class Values:
+    lo: int
+    hi: int
+    exact: frozenset | None = None
+
+    @classmethod
+    def of(cls, items):
+        items = frozenset(items)
+        return cls(min(items), max(items), items)
+
+    def within(self, lo, hi):
+        lo, hi = max(lo, self.lo), min(hi, self.hi)
+        if lo > hi:
+            return None
+        if self.exact is not None:
+            values = {n for n in self.exact if lo <= n <= hi}
+            return Values.of(values) if values else None
+        return Values.of([lo]) if lo == hi else Values(lo, hi)
+
+
+UNKNOWN = Values(*S32)
+
+
+def constant(value):
+    return Values.of([value])
+
+
+def cast(value, bits, unsigned=False):
+    lo, hi = (0, (1 << bits) - 1) if unsigned else (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)
+    if value.exact is not None:
+        return Values.of(n & hi if unsigned else signed(n, bits) for n in value.exact)
+    return value if lo <= value.lo and value.hi <= hi else Values(lo, hi)
+
+
+def values_text(value):
+    return sorted(value.exact) if value.exact is not None else {'min': value.lo, 'max': value.hi}
+
+
+def overlapping_indices(var, index, target, width=2):
+    """Indices that can hit the target, including 32-bit indexed-address wraparound."""
+    region, offset, kind, bit = var
+    base = region + offset
+    stride, size = LAYOUT.get(kind, (1, 1))
+    found = set()
+    for byte in range(target - size + 1, target + width):
+        delta = byte - base
+        if kind == 4:
+            # The signed shift is performed after adding the descriptor bit.
+            for i in range(8 * delta, 8 * delta + 8):
+                if S32[0] <= i <= S32[1] and index.within(signed(i - bit), signed(i - bit)):
+                    found.add(signed(i - bit))
+        elif delta % stride == 0:
+            interval = (1 << 32) // stride
+            first = S32[0] + (delta // stride - S32[0]) % interval
+            found.update(i for i in range(first, S32[1] + 1, interval) if index.within(i, i))
+    return found
+
+
+def join(values):
+    if all(value.exact is not None for value in values):
+        exact = frozenset().union(*(value.exact for value in values))
+        if len(exact) <= 256:
+            return Values.of(exact)
+    return Values(min(value.lo for value in values), max(value.hi for value in values))
+
+
+def op_values(op, left, right):
+    if op in (2, 11, 12, 13, 14, 15, 16, 20, 21):
+        return Values.of([0, 1])
+    if op == 23:
+        return right
+    if op == 18 and right.exact is not None and right.lo >= 0:
+        return Values(0, right.hi)
+    if op == 19 and left.exact is not None and right.exact is not None and len(left.exact) * len(right.exact) <= 256:
+        return Values.of(signed(a ^ b) for a in left.exact for b in right.exact)
+    if op in (4, 5, 6):
+        operation = {4: int.__add__, 5: int.__sub__, 6: int.__mul__}[op]
+        if left.exact is not None and right.exact is not None and len(left.exact) * len(right.exact) <= 256:
+            return Values.of(signed(operation(a, b)) for a in left.exact for b in right.exact)
+        bounds = [operation(a, b) for a in (left.lo, left.hi) for b in (right.lo, right.hi)]
+        if S32[0] <= min(bounds) and max(bounds) <= S32[1]:
+            return Values(min(bounds), max(bounds))
+    return UNKNOWN
+
+
+# Scalar writers consume individual positional references at index zero.
+# Treat all their top-level variable operands as possible destinations.
+REFERENCE_WRITERS = {
+    'GameFlag_TestFromScript', 'ScriptUtility_WritePauseLatchToReference',
+    'LinkSession_GetLocalPlayerFromScript', 'SceneBody_ReadPositionFromScript',
+    'StrikeTrap_ScriptGetActiveCount', 'LinkSession_CountPlayerKindFromScript',
+    'SlidingDoors_ScriptReadPosition', 'PileDriver_WriteFullScriptStatus', 'PileDriver_WriteScriptStatus',
+    'TetherActor_WriteTransformToScript', 'LinkPanel_GetValueFromScript',
+    'SunClock_GetSunsetSpanFromScript', 'SunClock_GetLightPhaseFromScript',
+    'Clock_GetWeekdayFromScript', 'SunClock_GetDateTimeFromScript',
+    'SunClock_GetSunriseSpanFromScript', 'Clock_GetDateDifferenceFromScript',
+    'Path_GetPointFromScript', 'SaveData_WritePlayFramesToScript',
+    'Terrain_GetFloorHeightFromScript', 'Terrain_ExportBoxBoundsFromScript',
+    'Script_TeleportToCell', 'Terrain_GetCellWordFromScript',
+    'SaveData_WritePlayTimeToScript', 'Terrain_GetFloorKindFromScript',
+}
+NATIVE_KEYS = {
+    WRITE: 'ScriptUtility_WriteValuesToReference',
+    BACKUP: 'Script_SaveVariables',
+    RESTORE: 'SavedVariables_RunFromScript',
+    REPEAT: 'ScriptUtility_CallRepeatedFromScript',
+    START: 'SceneMessages_ScriptStart',
+    0x1E6E: 'GameFlag_TestFromScript',
+    0x82B3: 'GameState_SetAreaFromScript',
+    0x0BFD: 'GameState_ClearAreaFlagFromScript',
+    0x0C1B: 'GameState_SetAreaFlagFromScript',
+}
+NATIVE_CALLERS = {
+    'Script_WriteTypedVariable': {
+        'Script_AssignVariableOperand', 'Script_WriteReferenceValue', 'Script_BackupVariableOperand',
+    },
+    'Script_WriteReferenceValue': REFERENCE_WRITERS | {
+        'ScriptUtility_WriteValuesToReference', 'SavedVariables_RestoreVariableValues',
+    },
+    'Script_AssignVariableOperand': {'Script_EvalExpression'},
+    'Script_BackupVariableOperand': {'Script_SaveVariables'},
+    'SavedVariables_RestoreVariableValues': {'SavedVariables_RunFromScript'},
+    'Script_ClearLocalVariables': {'Script_ResetLocalVariables'},
+    'Script_ResetLocalVariables': {'SceneLifecycle_UpdateTask', 'SceneLifecycle_RunEntryScript'},
+}
+
+
+def native_bindings(rom, symbols):
+    names = {int(row['addr'], 16): row['name'] for row in csv.DictReader(symbols)}
+    return {key: names.get(callback & ~1, f'{callback:08X}')
+            for _, key, callback in dead_code.registry_rows(rom)}
+
+
+def audit_native(audit, code, bindings):
+    """Check the C entry points underlying the bytecode transfer rules."""
+    for key, expected in NATIVE_KEYS.items():
+        if bindings.get(key) != expected:
+            audit.problems.add(f'native {key:04X}: expected {expected}, got {bindings.get(key)}')
+    runtime_refs = re.compile(r'(?:^(?:bl?|blx) |@ =)(\w+)\b')
+    incoming = defaultdict(set)
+    pointer_users = set()
+    for caller, lines in code.items():
+        for line in lines:
+            if any(token in line for token in ('@ =0x02000700', '@ =gScriptLocalVariables')):
+                pointer_users.add(caller)
+            if (match := runtime_refs.search(line)) and match[1] in NATIVE_CALLERS:
+                incoming[match[1]].add(caller)
+    for name, expected in NATIVE_CALLERS.items():
+        found = incoming[name]
+        if found != expected:
+            audit.problems.add(f'{name}: added callers {sorted(found - expected)}, '
+                               f'missing callers {sorted(expected - found)}')
+        audit.c_writers[name] = sorted(found)
+    if pointer_users != set(dead_code.LOCALS_USERS):
+        audit.problems.add(f'gScriptLocalVariables: added users {sorted(pointer_users - set(dead_code.LOCALS_USERS))}, '
+                           f'missing users {sorted(set(dead_code.LOCALS_USERS) - pointer_users)}')
+    audit.c_writers['gScriptLocalVariables'] = sorted(pointer_users)
+
+
+@dataclass
+class Audit:
+    references: dict = field(default_factory=dict)
+    writes: dict = field(default_factory=dict)
+    starts: dict = field(default_factory=dict)
+    calls: dict = field(default_factory=dict)
+    indexed: dict = field(default_factory=dict)
+    problems: set = field(default_factory=set)
+    # Finite procedure returns are used only when every exit is an explicit return
+    # of a constant, or falls off the end (Script_RunProcedureBlock returns zero).
+    procedure_returns: dict = field(default_factory=dict)
+    c_writers: dict = field(default_factory=dict)
+
+    def value(self, arg, env, proc, site, execute=True):
+        if arg.kind == 'int':
+            return constant(arg.value)
+        if arg in env:
+            return env[arg]
+        if arg.kind == 'var':
+            for part in arg.parts:
+                self.value(part, env, proc, site, execute)
+            return Values(*STORAGE[arg.value[2]])
+        if arg.kind == 'block' and execute:
+            self.block(arg.parts, env, proc)
+            if len(arg.parts) == 1 and arg.parts[0].kind == 7:
+                return self.procedure_returns.get(arg.parts[0].code, UNKNOWN)
+        if arg.kind == 'expr':
+            left, right = arg.parts
+            lhs = self.value(left, env, proc, site, execute)
+            rhs = self.value(right, env, proc, site, execute)
+            if arg.value == 22:
+                if execute:
+                    self.store(left, rhs, env, proc, site, 'assignment')
+                return rhs
+            return op_values(arg.value, lhs, rhs)
+        return UNKNOWN
+
+    def guard(self, arg, env, proc, site):
+        if arg.kind != 'expr':
+            return
+        left, right = arg.parts
+        if arg.value == 21:
+            self.guard(left, env, proc, site)
+            self.guard(right, env, proc, site)
+            return
+        if arg.value not in (11, 13, 14, 15, 16) or right.kind != 'int':
+            return
+        n = right.value
+        lo, hi = {11: (n, n), 13: (S32[0], n - 1), 14: (S32[0], n),
+                  15: (n + 1, S32[1]), 16: (n, S32[1])}[arg.value]
+        if (value := self.value(left, env, proc, site, False).within(lo, hi)) is not None:
+            env[left] = value
+
+    def store(self, operand, value, env, proc, site, writer, extra=None, backup=False, reference=False):
+        if operand.kind == 'local' and not reference and not backup:
+            env[operand] = value
+            return
+        if operand.kind != 'var':
+            self.problems.add(f'{location(proc, site)}: {writer} has a nonvariable destination')
+            return
+        region, offset, kind, bit = operand.value
+        index = self.value(operand.parts[1], env, proc, site) if operand.parts else constant(0)
+        if backup or reference:
+            index = cast(index, 16, unsigned=True)
+        if backup:
+            region = BACKUP_GS if region == GS else BACKUP_RUN
+        if extra is not None:
+            index = op_values(4, index, extra)
+        var = (region, offset, kind, bit)
+        key = (proc, site, writer, region, offset, kind, bit)
+        if operand.parts:
+            self.indexed.setdefault(key, set()).add((index, operand.parts[1]))
+        if hits := overlapping_indices(var, index, STEP):
+            exact_step = (region + offset, kind, index.exact) == (STEP, 1, frozenset({0}))
+            self.writes.setdefault(key, set()).add((index, cast(value, 16) if exact_step else UNKNOWN))
+            if not exact_step or value.exact is None:
+                self.problems.add(f'{location(proc, site)}: {writer} at base+0x{region + offset:X} '
+                                  f'type {kind}, index {values_text(index)}, may write the step '
+                                  f'with index {sorted(hits)}')
+        if overlapping_indices(var, index, AREA):
+            key = (proc, site, f'{writer} (map area)', region, offset, kind, bit)
+            self.writes.setdefault(key, set()).add((index, cast(value, 16)))
+        # A store may alias any previously narrowed variable. Keep frame locals
+        # and arguments, which are separate, and the exact destination if known.
+        for arg in tuple(env):
+            if arg.kind == 'var' and (arg.parts or overlapping_indices(var, index,
+                    arg.value[0] + arg.value[1], LAYOUT.get(arg.value[2], (1, 1))[1])):
+                del env[arg]
+        if not operand.parts and not backup and (extra is None or extra.exact == frozenset({0})) and kind != 4:
+            env[operand] = cast(value, {1: 16, 2: 8, 3: 8, 6: 16, 8: 16, 9: 32}[kind],
+                                unsigned=kind in {2, 3, 8})
+
+    def block(self, block, env, proc):
+        for ins in block:
+            if ins.kind == 3:
+                self.value(ins.args[0], env, proc, ins.address)
+                continue
+            if ins.kind == 7:
+                args = tuple(self.value(arg, env, proc, ins.address) for arg in ins.args)
+                self.calls.setdefault((proc, ins.address, ins.code), set()).add(args)
+                forget_variables(env)
+                continue
+            self.command(ins, env, proc)
+            if ins.code == RETURN:
+                break
+
+    def command(self, ins, env, proc):
+        def evaluate(arg, execute=True):
+            return self.value(arg, env, proc, ins.address, execute)
+
+        def option(key, default):
+            args = ins.option(key)
+            return evaluate(args[0]) if args else constant(default)
+
+        if ins.code in (IF, SWITCH):
+            selector = ins.args[0]
+            evaluate(selector)
+            branches = list(ins.options)
+            if ins.code == IF:
+                branches.insert(0, ('i', ins.args))
+            joined = []
+            if not any(key in ('d', 'e') for key, _ in branches):
+                joined.append(env.copy())
+            for key, args in branches:
+                branch = env.copy()
+                if key == 'i':
+                    if args[0] != selector:
+                        self.value(args[0], branch, proc, ins.address)
+                    self.guard(args[0], branch, proc, ins.address)
+                if key == 'c':
+                    self.guard(Operand('expr', 11, (selector, args[0])), branch, proc, ins.address)
+                self.block(args[-1].parts, branch, proc)
+                joined.append(branch)
+            env.clear()
+            if joined:
+                for arg in set.intersection(*(set(branch) for branch in joined)):
+                    env[arg] = join([branch[arg] for branch in joined])
+            return
+        for arg in ins.args:
+            evaluate(arg, execute=arg.kind != 'block')
+        for _, args in ins.options:
+            for arg in args:
+                evaluate(arg, execute=arg.kind != 'block' and not (target_key(ins) == REPEAT))
+        if ins.code == CALL and ins.args:
+            args = tuple(evaluate(arg, execute=False) for arg in ins.args)
+            for target in args[0].exact or (None,):
+                self.calls.setdefault((proc, ins.address, target), set()).add(args[1:])
+        target = target_key(ins)
+        if ins.code in (dead_code.COMMAND, dead_code.CHARA) and target is None:
+            self.problems.add(f'{location(proc, ins.address)}: variable registry key')
+        if target == START:
+            scene, step = option('d', -1), option('c', -1)
+            step_arg = ins.option('c')
+            shared = bool(step_arg and step_arg[0].kind == 'var' and step_arg[0].value == (LOCAL, 0x2B0, 1, 0)
+                          and not step_arg[0].parts and step_arg[0] not in env)
+            self.starts.setdefault((proc, ins.address), set()).add((scene, step, shared))
+        if target == REPEAT:
+            args, code = ins.option('d'), ins.option('e')
+            n, repeats = option('a', 0).exact, option('r', 0).exact
+            if code and code[0].kind == 'block' and n is not None and repeats is not None and len(n) == len(repeats) == 1:
+                count, repeat = next(iter(n)), next(iter(repeats))
+                if 0 <= count <= 16 and 0 <= repeat <= 256 and (not args or len(args) >= count * repeat):
+                    frame = {arg: value for arg, value in env.items() if arg.kind == 'var'}
+                    for i in range(repeat):
+                        argument_env = env.copy()
+                        forget_variables(argument_env)
+                        argument_env.update({arg: value for arg, value in frame.items() if arg.kind == 'var'})
+                        for j in range(count):
+                            frame[Operand('arg', j + 1)] = (
+                                self.value(args[i * count + j], argument_env, proc, ins.address)
+                                if args else UNKNOWN)
+                        self.block(code[0].parts, frame, proc)
+                    forget_variables(env)
+                    env.update({arg: value for arg, value in frame.items() if arg.kind == 'var'})
+                    return
+        if target in self.references:
+            handler = self.references[target]
+            args = ins.args[1:]
+            if handler == 'ScriptUtility_WriteValuesToReference' and args:
+                for i, value in enumerate(args[1:]):
+                    self.store(args[0], evaluate(value, False), env, proc, ins.address,
+                               handler, extra=constant(i), reference=True)
+            else:
+                for arg in args:
+                    if arg.kind != 'var':
+                        continue
+                    count = 1
+                    if handler == 'SavedVariables_RunFromScript' and arg.parts:
+                        count = min(cast(evaluate(arg.parts[0], False), 16, unsigned=True).hi, 512)
+                    if count:
+                        self.store(arg, UNKNOWN, env, proc, ins.address, handler,
+                                   extra=Values(0, count - 1) if count > 1 else None,
+                                   backup=handler == 'Script_SaveVariables', reference=True)
+        if target == 0x82B3 and ins.option('s'):
+            self.store(Operand('var', (GS, AREA, 1, 0)), option('s', 0), env, proc, ins.address,
+                       'GameState_SetAreaFromScript')
+        if target in (0x0BFD, 0x0C1B) and ins.option('i'):
+            area = option('s', 0) if ins.option('s') else Values(-32768, 32767)
+            if overlapping_indices((GS, 0x5C0, 9, 0), area, STEP):
+                self.problems.add(f'{location(proc, ins.address)}: map marker flags, area {values_text(area)}, '
+                                  'may write the step (area 1724)')
+        # Native keyword and positional blocks are not evaluated by DecodeOperand.
+        # Scan them separately with unknown globals because many run later under C.
+        for arg in (*ins.args, *(arg for _, args in ins.options for arg in args)):
+            if arg.kind == 'block':
+                self.block(arg.parts, {}, proc)
+        # These native commands have no game-variable effects beyond the explicit stores modeled
+        # above, and do not run scripts. Preserve disjoint values across them in counted loops.
+        if ins.code != PRINT and target not in (WRITE, BACKUP, 0x1E6E):
+            forget_variables(env)
+
+
+def forget_variables(env):
+    for arg in tuple(env):
+        if arg.kind not in ('local', 'arg'):
+            del env[arg]
+
+
+def target_key(ins):
+    if ins.code in (dead_code.COMMAND, dead_code.CHARA) and ins.args and ins.args[0].kind == 'int':
+        return ins.args[0].value
+    return None
+
+
+def location(proc, address):
+    if not proc:
+        return f'main block at {address:08X}'
+    return f'call {proc} (slot {proc - 1}) at {address:08X}'
+
+
+def constant_returns(block):
+    """Collect literal returns through VM if/switch blocks without interpreting conditions."""
+    values = {0}
+    for ins in block:
+        if ins.kind != 6:
+            continue
+        if ins.code == RETURN:
+            if ins.args and ins.args[0].kind != 'int':
+                return UNKNOWN
+            values.add(ins.args[0].value if ins.args else 0)
+        elif ins.code in (IF, SWITCH):
+            branches = [args[-1] for _, args in ins.options]
+            if ins.code == IF:
+                branches.append(ins.args[-1])
+            for branch in branches:
+                returned = constant_returns(branch.parts)
+                if returned.exact is None:
+                    return UNKNOWN
+                values.update(returned.exact)
+    return Values.of(values)
+
+
+def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv')):
+    procedures = Decoder(rom).image()
+    with symbol_path.open(newline='') as symbols:
+        bindings = native_bindings(rom, symbols)
+    handlers = REFERENCE_WRITERS | {NATIVE_KEYS[key] for key in (WRITE, BACKUP, RESTORE)}
+    audit = Audit({key: name for key, name in bindings.items() if name in handlers})
+    audit_native(audit, dead_code._code_functions(code_path), bindings)
+    audit.procedure_returns = {proc: constant_returns(block) for proc, block in procedures.items()}
+    for proc, block in procedures.items():
+        audit.block(block, {}, proc)
+    return audit
+
+
+def report(audit, rom):
+    exact = {0}  # Script_ClearLocalVariables
+    for key, writes in audit.writes.items():
+        if not key[2].endswith('(map area)'):
+            for _, value in writes:
+                exact.update(value.exact or ())
+    starts = []
+    issues = set(audit.problems)
+    for (proc, site), alternatives in sorted(audit.starts.items()):
+        scenes, steps = set(), set()
+        for scene, step, shared in alternatives:
+            scenes.update(scene.exact or ())
+            steps.update(exact if shared else step.exact or ())
+            if scene.exact is None or (not shared and step.exact is None):
+                issues.add(f'{location(proc, site)}: cannot bound scene or step')
+            if shared:
+                # The global write set is only valid if all writers were bounded.
+                # No adjacent-slot ownership or UI callback ordering is assumed.
+                for d in scene.exact or ():
+                    for c in exact:
+                        _, problems = dead_code.cutscene_messages(rom, dead_code.CUTSCENE_TABLE, d, c)
+                        issues.update(f'{location(proc, site)}: global step {c}: {p}' for p in problems)
+        shared_step = any(shared for _, _, shared in alternatives)
+        possible_steps = sorted(steps)
+        if shared_step and audit.problems:
+            possible_steps = values_text(Values(*STORAGE[1]))
+        elif any(not shared and step.exact is None for _, step, shared in alternatives):
+            possible_steps = values_text(UNKNOWN)
+        starts.append({'site': location(proc, site), 'scenes': sorted(scenes), 'steps': possible_steps,
+                       'shared_step': shared_step, 'known_steps': sorted(steps)})
+    writes = []
+    for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.writes.items()):
+        writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
+                       'type': kind, 'bit': bit, 'ranges': sorted(
+                           [{'index': values_text(i), 'value': values_text(v)} for i, v in ranges], key=str)})
+    indexed = []
+    for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.indexed.items()):
+        inputs = [(operand_text(expr), values_text(value)) for value, expr in ranges]
+        indexed.append({'site': location(proc, site), 'writer': writer,
+                        'offset': f'0x{region + offset:X}', 'type': kind, 'bit': bit,
+                        'inputs': sorted(inputs, key=str)})
+    return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
+            'failures': sorted(issues)}
+
+
+def operand_text(operand):
+    if operand.kind == 'var':
+        region, offset, kind, bit = operand.value
+        name = {GS: 'gs', RUN: 'r708', LOCAL: 'r700'}[region]
+        when_bit = f'.{bit}' if kind == 4 else ''
+        return f'{name}[{offset:#x}{when_bit}]:t{kind}'
+    if operand.kind == 'expr':
+        left, right = map(operand_text, operand.parts)
+        return f'({left} {gcx.OPS.get(operand.value, operand.value)} {right})'
+    if operand.kind in ('arg', 'local'):
+        return f'{operand.kind}{operand.value}'
+    return str(operand.value)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rom', type=Path, default=Path('baserom.gba'))
+    parser.add_argument('--code', type=Path, default=Path('gen/code.s'))
+    args = parser.parse_args()
+    try:
+        rom = args.rom.read_bytes()
+        result = report(scan(rom, args.code), rom)
+    except (IndexError, OSError, ValueError, struct.error) as error:
+        parser.exit(1, f'cutscene step audit: {error}\n')
+    print(json.dumps(result, indent=2))
+    return bool(result['failures'])
+
+
+if __name__ == '__main__':
+    sys.exit(main())
