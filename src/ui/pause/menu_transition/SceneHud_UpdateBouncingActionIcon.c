@@ -1,9 +1,6 @@
 #include "ui/pause/scene_hud_display.h"
-#include "engine/engine_globals.h"
+#include "engine/math/monster_particle_random.h"
 #include "engine/ram.h"
-// moves the launched icon with gravity and wall/floor bounces and spin; returns -1 while moving and 0/1 once it lands
-
-#define HUD_OFFSET(field) ((u32) & ((struct SceneHudState *)0)->field)
 
 extern s16 gSineTable[];
 s32 Mod(s32, s32);
@@ -18,110 +15,81 @@ static inline s32 Shift12(s32 value)
     return value >= 0 ? value >> 12 : -(-value >> 12);
 }
 
-static inline void RandomSpin_0816E6F0(s16 *spin)
+static inline void SceneHud_RandomizeActionIconSpin(u16 *spin)
 {
-    u16 *table = gRandomTable;
-    u32 *index = &gRandomIndex;
-    u32 i;
-    s32 v;
-    i = (*index) + 1;
-    i &= 0x3FF;
-    *index = i;
-    v = Mod(table[i], 10) + 5;
-    *spin = v;
-    i = ((*index) + 1) & 0x3FF;
-    *index = i;
-    {
-        u16 sample = table[i];
-        if (sample & 1)
-            *spin = -v;
-    }
+    s32 speed = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + 5;
+    *spin = speed;
+    if (ParticleRandom_ReadDirectSample(gRandomTable) & 1)
+        *spin = -speed;
 }
 
-s32 SceneHud_UpdateBouncingActionIcon(u8 *m)
+/* Return -1 in flight, or the landed face (0 or 1) once the icon stops. */
+s32 SceneHud_UpdateBouncingActionIcon(void *owner)
 {
-    s16 *pos = (s16 *)(m + HUD_OFFSET(widgetMotions[0].from));
-    s16 *vel = (s16 *)(m + HUD_OFFSET(widgetMotions[0].to));
-    u16 *angle = (u16 *)(m + HUD_OFFSET(widgetMotions[0].duration));
-    s16 *spin = (s16 *)(m + HUD_OFFSET(widgetMotions[0].timer));
-    s32 stopped;
-    s32 a;
-    s32 b;
+    struct SceneHudState *hud = owner;
+    struct SceneHudWidgetMotion *motion = &hud->widgetMotions[0];
+    struct ContactPosition *position = &motion->from;
+    struct ContactPosition *velocity = &motion->to;
+    u16 *angle = &motion->duration;
+    u16 *spin = &motion->timer;
+    s32 stopped = FALSE;
+    s32 cosine;
+    s32 sine;
 
-    pos[0] += vel[0];
-    pos[1] += vel[1];
-    vel[1]++;
-    if (!(++((struct SceneHudState *)m)->actionTransferDelay & 15)) {
-        if (vel[0] > 0)
-            vel[0]--;
-        else if (vel[0] < 0)
-            vel[0]++;
+    position->x += velocity->x;
+    position->y += velocity->y;
+    velocity->y++;
+    if (!(++hud->actionTransferDelay & 15)) {
+        if (velocity->x > 0)
+            velocity->x--;
+        else if (velocity->x < 0)
+            velocity->x++;
     }
-    if (pos[0] < 8) {
-        pos[0] = 8;
-        vel[0] = Halve(-vel[0]);
-        RandomSpin_0816E6F0(spin);
-    } else if (pos[0] > 0xE8) {
-        pos[0] = 0xE8;
-        vel[0] = Halve(-vel[0]);
-        RandomSpin_0816E6F0(spin);
+
+    if (position->x < 8) {
+        position->x = 8;
+        velocity->x = Halve(-velocity->x);
+        SceneHud_RandomizeActionIconSpin(spin);
+    } else if (position->x > 232) {
+        position->x = 232;
+        velocity->x = Halve(-velocity->x);
+        SceneHud_RandomizeActionIconSpin(spin);
     }
-    stopped = 0;
-    if (pos[1] > 0x77) {
-        s32 v;
-        s32 zero;
-        pos[1] = 0x78;
-        v = Halve(-vel[1]);
-        zero = 0;
-        vel[1] = v;
-        if (v > (-2)) {
-            vel[0] = zero;
-            vel[1] = zero;
-            *spin = zero;
-            if (((u16)((*angle) - 0x40)) < 0x80)
-                *angle = 0x80;
+
+    if (position->y >= 120) {
+        position->y = 120;
+        velocity->y = Halve(-velocity->y);
+        if (velocity->y > -2) {
+            velocity->x = 0;
+            velocity->y = 0;
+            *spin = 0;
+            if ((u16)(*angle - 64) < 128)
+                *angle = 128;
             else
-                *angle = zero;
-            stopped = 1;
+                *angle = 0;
+            stopped = TRUE;
         } else {
-            RandomSpin_0816E6F0(spin);
+            SceneHud_RandomizeActionIconSpin(spin);
         }
     }
+
     if (stopped) {
-        *((u32 *)(m + HUD_OFFSET(motionWidgets[0].flags))) &= ~2;
-        {
-            u16 t = pos[0] - 8;
-            *((u16 *)(m + HUD_OFFSET(motionWidgets[0].position.x))) = t;
-        }
-        {
-            u16 t = pos[1] - 8;
-            *((u16 *)(m + HUD_OFFSET(motionWidgets[0].position.y))) = t;
-        }
-        {
-            struct SceneHudState *hud = (void *)m;
-            hud->motionWidgets[0].rotation = *angle;
-            if (!hud->motionWidgets[0].rotation)
-                return 0;
-        }
-        Anim_LoadKeyframe(m + HUD_OFFSET(motionWidgets[0]), m + HUD_OFFSET(motionResource), 0xCE,
-                          1);
+        hud->motionWidgets[0].flags &= ~2;
+        hud->motionWidgets[0].position.x = position->x - 8;
+        hud->motionWidgets[0].position.y = position->y - 8;
+        hud->motionWidgets[0].rotation = *angle;
+        if (!hud->motionWidgets[0].rotation)
+            return 0;
+        Anim_LoadKeyframe(&hud->motionWidgets[0], &hud->motionResource, 206, 1);
         return 1;
     }
-    *angle = (((*angle) + 0x100) + (*spin)) & 0xFF;
-    a = Shift12(-(gSineTable[((*angle) + 0x40) & 0xFF] * 8));
-    b = Shift12(-(gSineTable[*((u8 *)angle)] * 8));
-    *((u32 *)(m + HUD_OFFSET(motionWidgets[0].flags))) |= 2;
-    {
-        u16 t = (pos[0] + b) + a;
-        *((u16 *)(m + HUD_OFFSET(motionWidgets[0].position.x))) = t;
-    }
-    {
-        u16 t = (pos[1] + a) - b;
-        *((u16 *)(m + HUD_OFFSET(motionWidgets[0].position.y))) = t;
-    }
-    {
-        u16 t = *angle;
-        *((u16 *)(m + HUD_OFFSET(motionWidgets[0].rotation))) = t;
-    }
+
+    *angle = (*angle + 256 + *spin) & 255;
+    cosine = Shift12(-(gSineTable[(*angle + 64) & 255] * 8));
+    sine = Shift12(-(gSineTable[(u8)*angle] * 8));
+    hud->motionWidgets[0].flags |= 2;
+    hud->motionWidgets[0].position.x = position->x + sine + cosine;
+    hud->motionWidgets[0].position.y = position->y + cosine - sine;
+    hud->motionWidgets[0].rotation = *angle;
     return -1;
 }
