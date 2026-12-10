@@ -80,6 +80,10 @@ export function assess(metrics, policy = limits) {
       failures.push(`scene ${room.scene}: attack area ${room.attackAreaFrames}/${room.frames} frames`);
   }
   for (const fight of metrics.fights) {
+    if (fight.storyLoss) {
+      if (fight.completed !== true) failures.push(`${fight.name}: the story did not move on`);
+      continue;
+    }
     if (fight.damage > Math.floor(fight.maxLife * policy.fightDamageFraction))
       failures.push(`${fight.name}: fight damage ${fight.damage}`);
     if (fight.completed !== true) failures.push(`${fight.name}: objective unfinished`);
@@ -133,6 +137,14 @@ function recordGain(metrics, frame, scene, from, to, routines) {
 // to 1), not a fight's: it is kept in `scriptedDamage` and reported, outside
 // the room and fight budgets.
 //
+// A fight begun with `{ storyLoss: true }` (pilot beginFight) is one the
+// story only lets Django lose: its script moves on only once his life is low
+// (the Count's first half in 6231, story 87: proc 6230's 780-frame check
+// `life < max / 5`, then cutscene 39). Its damage is kept in
+// `storyLossDamage` (fight, room and segment) and its frames count no attack
+// area; assess requires only that the story moved on (the segment's
+// `completed`) and, as everywhere, that Django did not fall.
+//
 // `routines`: the life writers (lifeGainCauses) that ran since the previous
 // frame. Every frame whose life is above the previous frame's is recorded in
 // `lifeGains`, a scene change included, whatever its cause.
@@ -154,6 +166,22 @@ export function sampleFrame(metrics, frame, scene, player, inDanger = false, scr
     room.scriptedDamage = (room.scriptedDamage ?? 0) + damage;
     metrics.scriptedDamage = (metrics.scriptedDamage ?? 0) + damage;
     damage = 0;
+  }
+  if (fight?.storyLoss) {
+    // A fight the story requires Django to lose: its damage and attack-area
+    // frames are kept on the fight and reported, outside every budget.
+    fight.storyLossDamage += damage;
+    room.storyLossDamage = (room.storyLossDamage ?? 0) + damage;
+    metrics.storyLossDamage = (metrics.storyLossDamage ?? 0) + damage;
+    if (inDanger) fight.storyLossAttackAreaFrames++;
+    fight.frames++;
+    metrics.combatFrames++;
+    room.frames++;
+    metrics.frames++;
+    metrics.died ||= !life;
+    metrics.scene = scene;
+    metrics.previousLife = life;
+    return;
   }
   room.damage += damage;
   if (damage && metrics.flaggedWalk)
@@ -186,6 +214,6 @@ export function summarize(metrics) {
   }
   return { start, frames, rooms, fights, combatFrames, attackAreaFrames, healingItems, died,
     lifeGains, lifeGainsByClass, itemUses: metrics.itemUses ?? [],
-    scriptedDamage: metrics.scriptedDamage ?? 0, flaggedDamage: metrics.flaggedDamage ?? [],
+    scriptedDamage: metrics.scriptedDamage ?? 0, storyLossDamage: metrics.storyLossDamage ?? 0, flaggedDamage: metrics.flaggedDamage ?? [],
     strikes: strikes.length, connected: strikes.filter(s => s.hit).length, attacks: strikes };
 }

@@ -541,11 +541,13 @@ class Pilot {
     this.#strikes = { combo: -1, swing: null, shots: new Map(), contact: null };
   }
 
-  beginFight(name) {
+  // `storyLoss`: a fight the story requires Django to lose (standards.mjs).
+  beginFight(name, { storyLoss = false } = {}) {
     if (!this.metrics || this.metrics.activeFight !== null) throw new Error('Begin one fight inside a segment');
     this.metrics.activeFight = this.metrics.fights.length;
     this.metrics.fights.push({ name, maxLife: player(this.#g).maxLife, frames: 0, damage: 0,
-      attackAreaFrames: 0, completed: false });
+      attackAreaFrames: 0, completed: false,
+      ...(storyLoss && { storyLoss: true, storyLossDamage: 0, storyLossAttackAreaFrames: 0 }) });
   }
 
   endFight(completed) {
