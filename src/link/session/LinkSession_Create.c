@@ -9,7 +9,7 @@ struct LinkSessionScripts {
     u32 menuEventScript;
     u8 unknown168[0xC];
     const u8 *choiceMessageScript;
-    u8 *unknown178;
+    u8 *choiceStringRef;
     const u8 *menuMessageScript;
 };
 void Task_LinkToPriorityList(void *);
@@ -83,7 +83,7 @@ struct AreaEffectLinkState *LinkSession_Create(void)
         goto fail;
     if (!Script_SeekToKeyword('L') || !(scripts->choiceMessageScript = Script_GetTextSourcePc()))
         goto fail;
-    if (!Script_SeekToKeyword('c') || !(scripts->unknown178 = Script_GetPc())) {
+    if (!Script_SeekToKeyword('c') || !(scripts->choiceStringRef = Script_GetPc())) {
     fail:
         return 0;
     }

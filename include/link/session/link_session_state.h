@@ -85,7 +85,7 @@ struct AreaEffectLinkState {
     u8 unknown76[2];
     u8 disconnectHudRefreshed; /* 0x78 */
     u8 unknown79;
-    u16 unknown7A;
+    u16 sendByteIndex; /* 0x7A: next byte to send in a sequence */
     u16 receivedByteCounts[4]; /* +0x7C: per-participant assembly cursors, 08138300. */
     s16 actorValues[4];        /* 0x84: drawn on the link lobby panel; confidence=low */
     s16 menuResults[2]; /* 0x8C: selected local result in 081100A0 */
@@ -128,7 +128,7 @@ struct AreaEffectLinkState {
             u8 unknown248[4];
             u32 recordTicks[2];            /* 0x24C: each player's time, in frames; confidence=low */
             const u8 *choiceMessageScript; /* 0x254 */
-            u8 *unknown258; /* script */
+            u8 *choiceStringRef; /* 0x258: first string in the choice list */
             const u8 *menuMessageScript; /* 0x25C */
             u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
             u32 positionScript; /* 0x2E0 */
