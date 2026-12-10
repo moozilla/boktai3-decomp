@@ -127,7 +127,7 @@ a real console.
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
 | L10 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed) | none known |
 | L11 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
-| L12 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
+| L12 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L13 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L14 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 
@@ -1496,6 +1496,15 @@ nothing happens.
   later waypoint at (3200, 1920). Its dot product with the sampled direction
   (−10, −1) is −2314, so the scan could have selected it had the pointer
   advanced. This is separate from the missing target described in N3.
+* **Vorn (`Vorn_SelectRouteAwayFromTarget`, 080B1FA8).** The copy in
+  `src/monsters/vorn/vorn_common.c` skips the `+0x120` pointer advance on
+  the same equality branch. In the same ordinary movie on harness frames
+  225,297 and 225,530, iterations 2–12 all compared waypoint `(896, 2176)`
+  at pointer 02030760, then entered the random fallback at 080B20E2.
+  Shipped terrain 6E11, loaded by procedure 3190, has this point at index 2
+  on its 13-point path 3. The trace verifies the stalled scan and fallback.
+  Whether a later Vorn waypoint would have passed the direction test on
+  those frames is unmeasured.
 * **Port and potential.** Preserve the random fallback and its RNG draw when
   the scan stalls. The wrong waypoint can change the Spider's movement.
   No exploit is known.

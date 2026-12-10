@@ -8,8 +8,7 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the end of the Axe units (080F85B0). Resume with Sabata
-(08179B9C).
+reached Sabata's flag-clear state (0817C390). Resume at 0817C3F4.
 
 ## Catalog tally
 
@@ -47,7 +46,11 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   immediate song 0xE5 at +0x462 and +0x1E7C, and literal 0x3AD at +0x70E.
   The ROM has no song call using the random table address. See the
   register-allocation breakdown in `notes/review/residue/nat2-monsters-b.tsv`.
-- The remaining four sites are still ahead in the queue.
+- `Sabata_SpawnImpactDebris.c:46` (proved-zero): matching workaround that
+  keeps the sine-table load inside the particle loop. The ROM at +0x5A
+  loads 086149C4 directly and uses the unadjusted table twice. See the
+  loop-hoisting comparison in `notes/review/residue/nat2-bosses-a.tsv`.
+- The remaining three sites are still ahead in the queue.
 
 ## Checked leads
 
@@ -95,6 +98,14 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   Thus direction (−10, −1) gives −2314 at the skipped HP DE25 path-1 point 4.
   The full probe window logged 34 scans. Twelve had a repeated candidate with
   a later qualifying waypoint on decoded path 1.
+- The same L12 stall occurs in `Vorn_SelectRouteAwayFromTarget` (080B1FA8).
+  The power-on replay logged six scans. Two, at harness frames 225297 and
+  225530, hit 080B20B4 with equal waypoint words 08800380 and then repeated
+  the read at 02030760 through the end of the loop. Both reached 080B20E2.
+  HP 6E11 path 3 is the only decoded 13-point path with those observed
+  points at indices 2 and 3. Procedure 3190 loads that terrain. The
+  recorded operands show the scan failure and leave the omitted dot
+  products unmeasured.
 - The Vorn retry byte at context +0x696 is zeroed on animation entry.
   `Vorn_SelectHitRecovery` does not change it. A repository search found
   no other field or literal-offset writes aside from the dead decrement.
@@ -149,6 +160,9 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   30 and 10. The later timed flicker instead relies on the first local
   stack word for a palette flag (I5). The spin sound in D42 compares an
   untruncated temporary after the byte store.
+- All callers of `ActorExtension_ResetState` ignore its result. Its C
+  definition falls through, and some units declare it `void`. There is
+  no caller consuming an indeterminate return value.
 
 ## Open leads
 
@@ -204,10 +218,15 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   4 and miss the four-case displacement switch. The bit-0x800 source is a
   moving puzzle block's step collider. Check a shipped block and Slime
   collision at that bearing before asserting ordinary reachability.
-- `Vorn_SelectRouteAwayFromTarget` (080B1FA8) has the same branch as L12.
-  Its +0x10C equality jumps to +0x122, bypassing the +0x120 pointer step.
-  The ledger covers the routine in ordinary play. A Vorn replay needs the
-  equality branch and a later qualifying point to confirm the missed waypoint.
+- `ActorMovement_CanReachTarget` (0817A23C) masks the angle difference
+  before adding 48. The ROM at +0xA6–0xAC rejects all negative differences
+  for a different terrain cell, including the −48 through −1 half of the
+  apparent facing window. Need an ordinary Sabata sample where the terrain
+  and distance predicates would pass. The same-cell path bypasses the test.
+- `ActorEffect_UpdateIdleScript` (0817B3EC) fills four stack words, then
+  passes sp+0x20 as the argument descriptor of `Script_Call`. Trace the
+  dispatch and the `-A` script slots at actor +0xC60. Reachability turns
+  on populating one of those slots while the idle effect runs.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -480,3 +499,37 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080F757C `src/monsters/axe/axe_contact.c`
 - 080F8010 `src/monsters/axe/actor_phase.c`
 - 080F85B0 `src/monsters/axe/axe.c`
+- 08179B9C `src/bosses/sabata/impact.c`
+- 0817A0FC `src/bosses/sabata/position_search.c`
+- 0817A238 `src/bosses/sabata/SceneActors_GetDefaultRadius.c`
+- 0817A23C `src/bosses/sabata/position_target.c`
+- 0817A354 `src/bosses/sabata/SabataPosition_FindTrackedPointInBounds.c`
+- 0817A3C4 `src/bosses/sabata/position_effects.c`
+- 0817A900 `src/bosses/sabata/Sabata_TestPlayerInAttackArea.c`
+- 0817A918 `src/bosses/sabata/SabataPosition_TestRandomPointNearPlayer.c`
+- 0817AA14 `src/bosses/sabata/Sabata_FindNearbyAttackPosition.c`
+- 0817AA5C `src/bosses/sabata/SceneActors_ConsumePendingSignal.c`
+- 0817AA7C `src/bosses/sabata/Sabata_GetAttackActivity.c`
+- 0817AAB8 `src/bosses/sabata/Sabata_IsHealthDepleted.c`
+- 0817AAD0 `src/bosses/sabata/Sabata_ConfigureAttackCollider.c`
+- 0817AB2C `src/bosses/sabata/ActorAttachment_PlayEffect.c`
+- 0817ABEC `src/bosses/sabata/Sabata_SpawnDestructionParticles.c`
+- 0817ACD0 `src/bosses/sabata/ActorEffect_SpawnAtAngle.c`
+- 0817AD7C `src/bosses/sabata/Sabata_SpawnBobbingFormation.c`
+- 0817AEC8 `src/bosses/sabata/Sabata_SpawnImpactDebris.c`
+- 0817AFE8 `src/bosses/sabata/SceneActors_SetParticleControlMode.c`
+- 0817AFF4 `src/bosses/sabata/Sabata_CanStartAttack.c`
+- 0817B058 `src/bosses/sabata/Sabata_TakeReachedTarget.c`
+- 0817B078 `src/bosses/sabata/Sabata_ResetAttackSequence.c`
+- 0817B0B4 `src/bosses/sabata/Sabata_UpdateSequencePalette.c`
+- 0817B2DC `src/bosses/sabata/Sabata_DispatchCommands.c`
+- 0817B3EC `src/bosses/sabata/ActorEffect_UpdateIdleScript.c`
+- 0817B4B4 `src/bosses/sabata/SceneActors_UpdateTransitionToState14.c`
+- 0817B504 `src/bosses/sabata/SceneActors_UpdateTransitionToState15.c`
+- 0817B554 `src/bosses/sabata/SceneActors_UpdateTransitionToState16.c`
+- 0817B5A4 `src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c`
+- 0817B5C0 `src/bosses/sabata/combat_commands.c`
+- 0817BB54 `src/bosses/sabata/combat_states.c`
+- 0817C318 `src/bosses/sabata/SabataState_HoldAnimation13.c`
+- 0817C358 `src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c`
+- 0817C390 `src/bosses/sabata/SceneActorState_WaitForFlagClear.c`
