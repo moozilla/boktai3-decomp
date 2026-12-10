@@ -1,4 +1,5 @@
 #include "npc/manager/scene_actor_lifecycle.h"
+#include "npc/story_character/entry_animation.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void Actor_UpdateKindFourEntryFourFlagsTwo(u32 a, struct SceneActor *p)
 {
@@ -43,7 +44,7 @@ void Actor_UpdateKindFourEntryFourFlagsTwo(u32 a, struct SceneActor *p)
                 r = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 2);
+        StoryCharacter_PlayEntryOnce(p, r, (struct StoryCharacterPlaybackFlags){1, 2});
     }
     if (DisplayAnimation_TestFinished(&p->drawable.common))
         p->finished = 1;
