@@ -8,15 +8,11 @@
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/collision/scene_actor_contact_response.h"
+#include "scene/collision/collision_response.h"
 #include "scene/motion/scene_actor_availability.h"
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
-void Collision_CalculateDamageResponse(void *, void *);
 void SceneActorControl_ResetCollisionPhase(void *);
-struct RecoveryContactIdentity {
-    u32 unknown0;
-    u16 identity;
-};
 struct RecoveryContextView {
     u8 unknown0[0x3D0];
     u32 controlAddress;
@@ -49,42 +45,35 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
                                             struct SceneActorBehaviorContactView *inputHit,
                                             struct ChaseActor *input)
 {
-    union {
-        struct SceneActorBehaviorContactView *collider;
-        u32 amount;
-    } contact;
+    struct ContactCollider *contact = (void *)inputHit;
     struct ChaseActor *a;
     struct SceneActorChaseTracking *motion;
-    contact.collider = inputHit;
-    if (inputHit->kind != 1)
+    if (contact->contactFlags != 1)
         return;
     a = input;
     if (SceneActor_ActionsBlocked(a))
         return;
-    if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->kind & 15)) {
-        input->base.counter304 = ((struct RecoveryContactIdentity *)contact.collider)->identity;
+    if ((!SceneActor_ActionsBlocked(input)) && (contact->contactFlags & 15)) {
+        input->base.counter304 = contact->collisionId;
         SceneActorChase_AndWordFlags(&input->base.statusFlags, ~0x1000000);
     }
-    Collision_CalculateDamageResponse(source, contact.collider);
+    Collision_CalculateDamageResponse((void *)source, contact);
     {
         u32 type = a->base.paletteOffset;
-        if ((type == 1 || (type >= 12 && type <= 15)) && contact.collider->remaining) {
+        if ((type == 1 || (type >= 12 && type <= 15)) && contact->cost) {
             s16 *healthPtr = &a->base.health;
-            s32 health;
+            u32 priorHealth = (u32)*healthPtr;
+            s16 signedHealth = (s16)priorHealth;
+            u16 amount = contact->cost;
+            s32 healed = signedHealth + amount;
+            u16 maximum = (u16)a->base.defaultHealth;
             struct ContactCollider *recovery;
-            u16 amount;
-            s32 healed;
-            u16 *maximum;
-            health = *healthPtr;
-            amount = contact.collider->remaining;
-            healed = health + amount;
-            maximum = (u16 *)&a->base.defaultHealth;
 
-            if (healed > (*maximum)) {
+            if (healed > maximum) {
                 struct ContactCollider *local = &a->base.colliderA;
-                local->cost = *maximum - health;
+                local->cost = maximum - (u16)priorHealth;
                 {
-                    s32 cap = *((s16 *)maximum);
+                    s32 cap = a->base.defaultHealth;
                     recovery = local;
                     if (cap <= 0)
                         cap = 0;
@@ -93,12 +82,7 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
             } else {
                 struct ContactCollider *local = &a->base.colliderA;
                 local->cost = amount;
-                {
-                    u16 *output = (u16 *)healthPtr;
-                    u32 oldHealth = *output;
-                    contact.amount = contact.collider->remaining;
-                    *output = oldHealth + contact.amount;
-                }
+                *healthPtr = contact->cost + *healthPtr;
                 recovery = local;
             }
             a->base.reactionSoundVariant = recovery->cost;
