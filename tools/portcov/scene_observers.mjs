@@ -1108,6 +1108,19 @@ export const sceneObservers = {
       { name: `part${i}Action`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x11f, bytes: 1, read: 'readUInt8' },
     ]),
   ],
+  // The first live Armor's palette controller (struct SceneCombatActor +0x650,
+  // ArmorPaletteController): its update effect (ActorPalette_FadeWhite after
+  // Armor_StartSlowWhiteFade), timer (+0x488), banks (+0x48a/+0x48b) and the first colors of
+  // working bank 0 (+0x208), which the fade blends toward white; with the behavior and phase.
+  'armor-palette-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c, 1], ['behaviorPhase', 0xb3d, 1], ['palUpdate', 0x650, 4], ['palTimer', 0x650 + 0x488, 2],
+      ['palBank', 0x650 + 0x48a, 1], ['palOther', 0x650 + 0x48b, 1],
+      ['work01', 0x650 + 0x208 + 2, 4], ['work03', 0x650 + 0x208 + 6, 4]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0818adb4], offset, bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
