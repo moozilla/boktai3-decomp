@@ -5,10 +5,10 @@ void HresvelgrState_Hold35(void *);
 void HresvelgrState_Restart(void *);
 void ActorAction_WaitThenChangeBehavior(void *);
 void HresvelgrState_Hold37(void *);
-void Hresvelgr_BeginLinkedAnimation(void *);
+void Hresvelgr_BeginDefeatAnimation(void *);
 static void *sHresvelgrSecondaryBehaviorHandlers[] = {
     ActorAction_FinishRecoveryAnimation, HresvelgrState_Hold35, HresvelgrState_Restart,
-    ActorAction_WaitThenChangeBehavior,  HresvelgrState_Hold37, Hresvelgr_BeginLinkedAnimation,
+    ActorAction_WaitThenChangeBehavior,  HresvelgrState_Hold37, Hresvelgr_BeginDefeatAnimation,
 };
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_UpdateSecondaryBehavior(struct OffsetActor *p)

@@ -157,7 +157,7 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
     Hresvelgr_InitializeCollider(actor, (u16)id);
     ColliderActor_InitBodyCollider(actor, actor->bodyDamage);
     ColliderActor_InitLowerBodyCollider(actor, actor->lowerBodyDamage);
-    actor->linked = (void *)Script_GetKeywordValue(0x45, 0);
+    actor->experienceReward = Script_GetKeywordValue('E', 0);
     if (Script_SeekToKeyword(0x63)) {
         s32 first = Script_GetValue();
         s32 second = Script_GetValue();
