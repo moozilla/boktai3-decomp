@@ -115,7 +115,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 12 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
-| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 5 |
+| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 6 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 10 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -437,6 +437,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/grid_attack_initialize.md](../notes/grid_attack_initialize.md) | Grid attack initialization | #matching #bosses | 1 |
 | [notes/grouping-loops_2026-12-06.md](../notes/grouping-loops_2026-12-06.md) | Grouping loops (2026-12-06, branches `claude/wk-grouping`, `claude/wk-grouping2`, `claude/wk-grouping3`) |  | 29 |
 | [notes/hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md) | Hard sites, 2026-11-23 | #matching #compiler #phase3 #linter | 56 |
+| [notes/helper8_2026-12-09.md](../notes/helper8_2026-12-09.md) | helper8: the mask-first class under decision 8 (2026-12-09) | #phase3 #naturalize #decision-8 | 12 |
 | [notes/housekeeping-2_2026-12-06.md](../notes/housekeeping-2_2026-12-06.md) | Housekeeping, second pass (2026-12-06) | #process #tooling | 8 |
 | [notes/housekeeping_2026-12-06.md](../notes/housekeeping_2026-12-06.md) | Housekeeping after the weekend run (2026-12-06) | #process #tooling | 5 |
 | [notes/initializer-actor-embedding_2026-10-30.md](../notes/initializer-actor-embedding_2026-10-30.md) | Initializer actor containment | #matching #monster #structs | 1 |
