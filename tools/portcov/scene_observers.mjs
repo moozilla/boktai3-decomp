@@ -342,6 +342,7 @@ export const sceneObservers = {
     { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
   ],
   'rfu-crossover-signal-loss-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-request-error-v1': rfuLinkRecoveryFields,
   'rfu-crossover-recovery-v1': [
     ...rfuLinkRecoveryFields,
     ...rfuCrossoverRoundFields.filter(({ name }) =>

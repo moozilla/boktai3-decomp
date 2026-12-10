@@ -272,6 +272,8 @@ during play and follows Boktai's recovery timer and wireless error
 screen through dismissal.
 `crossover-rfu-recovery.json` restores the child's strength during
 the recovery interval and checks the next status report and save.
+`crossover-rfu-request-error.json` rejects the first round status
+transfer and follows Boktai to its controller error screen.
 
 ### What a bank battery is
 
