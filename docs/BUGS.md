@@ -137,6 +137,8 @@ a real console.
 | L14 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 | L15 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L16 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
+| L17 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
+| L18 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
 
 ## Undefined return values
 
@@ -1697,6 +1699,44 @@ nothing happens.
   Kinds 3, 5, 7, 9, 13 and 15 skip this marker setup.
 * **Port and potential.** Preserve the zero initial vertical velocity
   and the separate write to the loose particle. The effect is cosmetic.
+
+### L17. `Nidhoggr_CreateCutscene` (08197890): all three camera coordinates go to X
+
+* **Code.** In `src/bosses/nidhoggr/large_scene_animation_controller.c`,
+  `Nidhoggr_ReadOptions` reads an XY offset from `-c` or an XYZ camera
+  position from `-f`. The cutscene constructor assigns each coordinate
+  to `cameraPos.x`, then copies `cameraPos` to `cameraTarget`.
+* **GBA (ROM instruction check).** The stores at +0x56, +0x5E and +0x66
+  all use the pointer to actor +0x7290. Both camera vectors were cleared
+  by `Nidhoggr_Init`. The resulting camera position and target are
+  `(configured Z, 0, 0)`. With `-c` alone all three components stay zero.
+* **Reachable.** Registry key 24E1 invokes this constructor in the deck
+  arrival cutscene, as seen in `bank0044-nidhoggr-deck`. The only shipped
+  24E1 command, in procedure 1686, omits both options, so all three coordinates
+  are zero. The live fight uses a different constructor, through key B06E.
+* **Port and potential.** Preserve the shipped initialization. The
+  overwritten coordinates matter only if a modified script supplies them.
+
+### L18. `Nidhoggr_UpdateOneShotAnimation15` (0819272C): a flyby effect plays its foreground sequence
+
+* **Code.** In `src/bosses/nidhoggr/large_scene_animation_controller.c`,
+  `Nidhoggr_SelectRandomPart22Animation` can choose row 22 state 0x42
+  while the actor uses background mode 1. This state plays sequence
+  0x15. The neighboring states 0x41 and 0x43 play 0x37 and 0x39.
+  Row 23's foreground choice for the same random index already plays 0x15.
+* **GBA (verified).** A raw save-0045 run with the
+  `pilot-nidhoggr-deck-flyby` inputs logged six calls from r14
+  081932CF to the sequence setter at 08192768 with row 22 and sequence
+  0x15. The first was at harness frame 5644. Resource CB05/546B assigns
+  frames 80–82 to sequence 0x15 and frames 159–161 to 0x38. Both sets
+  have three one-tick keys, but the latter three pieces sit 240 sprite
+  coordinate units to the right at the same Y positions.
+* **Reachable.** The ordinary deck fight enters background mode during
+  the flyby. A partially damaged weak point enables the random row 22
+  effect. The replay used a checksummed stock battery and controller
+  input, with no stage commands. The on-screen appearance was not recorded.
+* **Port and potential.** Preserve sequence 0x15 and its key timing for
+  this state. The choice affects the rendered effect.
 
 ## Checked, not bugs
 

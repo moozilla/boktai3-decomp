@@ -8,15 +8,15 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Nidhoggr's slot-frame helper (08190E8C). Resume the next unit,
-`large_scene_animation_controller.c` (08190EEC), at line 2231.
+finished Nidhoggr's scene controller (08190EEC), unit 446. Resume with
+Hresvelgr's damage-number wrapper (0819AE10).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21.
 - I (uninitialized data): I2, I3, I4, I5.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -292,16 +292,23 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   appears in Sword. Verify a shipped lunge trajectory and whether the
   extra step changes its collision window. Armor states 2 and 4 are
   excluded from orbit by D44, so the analogous wave path remains dormant.
-- `Nidhoggr_InitParts` assigns row 21's palette pointer to actor +0x723C,
-  in the blink and status region. `TimePalette_InitTransition` places
-  the interpolated colors at +0x72DC. The ROM confirms both offsets.
-  Trace whether the renderer consumes this pointer for bank 0xF1A3 and
-  whether any keyframe update replaces it.
-- `Nidhoggr_UpdateOneShotAnimation15` uses resource sequence 0x15 in
-  row state 0x42. The surrounding state entries select 0x37 and 0x39,
-  and the asset contains a different three-frame sequence 0x38. The
-  candidate turns on selecting state 0x42 in a shipped scene and checking
-  which row and animation are observed.
+- `Nidhoggr_InitParts` sets row 21's palette base to actor +0x723C.
+  Row 21's sequence 0xA uses key 5 for every piece in frames 34–37.
+  The ARM renderer adds 5 × 32 bytes before copying, selecting the time
+  palette at actor +0x72DC. A stock save-0045 probe measured key 0xF1A8
+  paired with pointer 02015CB0 for actor 0200E9D4. Keyframe changes keep
+  the installed palette base. The bias is part of the renderer's addressing.
+- Nidhoggr's state 0x42 selected row 22 sequence 0x15 six times in the
+  stock save-0045 flyby replay. The intended adjacent sequence 0x38 uses
+  matching three-key timing and piece positions shifted right by 240.
+  Row 23 already uses 0x15 in foreground mode. See L18. A separate ROM
+  and script check established the dormant cutscene camera overwrite in L17.
+- Nidhoggr's slow and fast returns set a positive X velocity for an
+  initially positive offset, then clear both variables on the first
+  update. Slow Return's ordinary flyby trace entered with offset
+  −0x19900 and crossed zero 727 harness frames later. Neither observed
+  Fast Return entered on its positive side. The positive-start snap
+  needs an ordinary entry from X > 480 before claiming a play effect.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -765,3 +772,4 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08190D1C `src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourReveal.c`
 - 08190DCC `src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c`
 - 08190E8C `src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirteen.c`
+- 08190EEC `src/bosses/nidhoggr/large_scene_animation_controller.c`
