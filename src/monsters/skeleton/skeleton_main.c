@@ -2862,42 +2862,38 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             u32 value = context->actionFlags & mask;
             flags = &context->actionFlags;
             if (!IsActive(value))
-                goto twelve;
+                goto selectRouteAnimation;
         }
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-        goto checked;
-    twelve:
+        goto entrySelected;
+    selectRouteAnimation:
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 12);
         {
             u32 mask = 0x2000;
             *flags |= mask;
         }
-    checked:;
+    entrySelected:;
     }
     if (frame > 60) {
         u16 blocked;
         actor->base.stepDone = 1;
         blocked = SceneActorContact_MotionFlags(actor, 128);
         if (blocked) {
-            SceneActor_FacePositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body,
                                       ((struct ChaseRouteProbe *)group->route)->destination.x,
                                       ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             SceneActorChase_SetControl(actor, group->common.gate.control, 26);
-            Skeleton_ReturnToBehavior(actor, 12);
-            {
-                u16 *f = &group->common.gate.flags;
-                u16 four = 4;
-                *f |= four;
-            }
+            SceneActorChase_SetBehavior(actor, 12);
+            SceneActorChase_GroupSetFlags(group, 4);
             actor->base.field2C2 = 32;
         } else {
-            SceneActor_FacePositionXZ(&actor->base.body.id,
+            SceneActor_FacePositionXZ(&actor->base.body,
                                       ((struct ChaseRouteProbe *)group->route)->destination.x,
                                       ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-            Skeleton_ReturnToBehavior(actor, 7);
+            SceneActorChase_SetBehavior(actor, 7);
             {
                 u32 mask = 16;
                 actor->base.behaviorFlags |= mask;
