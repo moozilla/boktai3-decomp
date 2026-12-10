@@ -2,6 +2,11 @@
 
 Tags: #bugs #actors
 
+**Review (cxreview2, 2026-12-10).** The IDs below are the lane's. On merge, 13 entries were
+dropped (N16, N19, N21, I3, D33, D34, D35, D37, D38, D39, D45, D47, D48), the rest renumbered
+to close the gaps, and L10-L26 became L11-L27 (main had taken L10). The ID map and the reasons
+are in [cxreview2](review/cxreview2_2026-12-10.md).
+
 ## Handoff
 
 The current queue contains 1,296 C units, 2,929 functions and 115,788 source
