@@ -38,6 +38,12 @@ const COVERAGE_TICKS_BASE = 0x03800000; // port/game/hooks.c
 
 class Stop extends Error {}
 
+// The same peer selector drives the port and the ROM harness script.
+export function cablePeerLine(peer) {
+  if (peer !== 'bike-lobby') throw new Error(`Unknown cable peer: ${peer}`);
+  return 'cable bike-lobby';
+}
+
 // A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
 // {"absent": true} (no clock chip), as port_game_set_rtc_fault takes it (HW_RTC_STATUS = 1,
 // HW_RTC_ABSENT = 2) and the harness's "rtcfault" command.
@@ -226,6 +232,10 @@ export async function openSession(opts = {}) {
     ex.port_game_set_time(time);
     solar = solarAt.has(0) ? solarAt.get(0) : solar0;
     ex.port_game_set_solar(solar);
+    if (opts.cablePeer !== undefined) {
+      cablePeerLine(opts.cablePeer);
+      ex.port_game_attach_bike_lobby_peer();
+    }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
     g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });

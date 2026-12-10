@@ -42,7 +42,7 @@ async function record(recipePath, opts) {
 // The lag VBlank pairs the ROM records for a recipe; solarIrqs overrides the recipe's solar
 // schedule (solar_irqs.mjs records the two together).
 export async function recordVBlanks(recipePath, { wasm, confirm, solarIrqs, print = console.log }) {
-  const { openSession, rtcFaultLine } = await import('../../port/agent/session.mjs');
+  const { openSession, cablePeerLine, rtcFaultLine } = await import('../../port/agent/session.mjs');
   const { HARNESS_LINE: SOLAR_LINE } = await import('./solar_log.mjs');
   const { clock, holdTicks, lux, runRom } = await import('../autopilot/lib/rom.mjs');
   const { monitor } = await import('./measure.mjs');
@@ -65,7 +65,7 @@ export async function recordVBlanks(recipePath, { wasm, confirm, solarIrqs, prin
   for (let round = 1; round <= 8; round++) {
     let obs, session;
     session = await openSession({
-      wasm, save, time, runClock: recipe.clock === 'running', vblanks: waits, rtcFault: recipe.rtcFault,
+      wasm, save, time, runClock: recipe.clock === 'running', vblanks: waits, rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer,
       solarIrqs: recipe.solarIrqs, solar: recipe.initialSolar ?? lux,
       solarLog: recipe.solar ?? [], movie, print: () => {},
       onBoot: () => { obs = monitor(session, [], movie.length, null, commands); },
@@ -79,7 +79,8 @@ export async function recordVBlanks(recipePath, { wasm, confirm, solarIrqs, prin
     for (let t = 0; t < N; t++) used += sampleSize(o.samples, used);
     fs.writeFileSync(path.join(out, 'portcov-expected.bin'), o.samples.subarray(0, used));
     const keys = readFrames.slice(0, N).map((f) => movie[f]);
-    const lines = ['trace off', `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+    const lines = ['trace off', ...(recipe.cablePeer === undefined ? [] : [cablePeerLine(recipe.cablePeer)]),
+    `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
       ...(recipe.rtcFault ? [rtcFaultLine(recipe.rtcFault)] : []),
       `lux ${recipe.initialSolar ?? lux}`, `fasttick ${o.input.toString(16)}`, HARNESS_LINE,
       ...(recipe.solarIrqs ? [SOLAR_LINE] : []), `portcov-v3 ${N} check`,

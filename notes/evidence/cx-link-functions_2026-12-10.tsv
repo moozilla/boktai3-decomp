@@ -1,0 +1,427 @@
+address	function	feature_candidate	unit	frontier_peer	reach_class	link_estimate	caller_on_one_path
+08028E6C	Count_TryQueueCommand	Crossover Battle 2	Actor damage and lifecycle (tentative)	-	caller	-	WirelessGameItems_PublishPendingEffects
+080308BC	MessageWindow_IsCreated	Bike Battle session and panels	Dialogue controls and animation (tentative)	-	caller	-	ScriptPanel_OpenTextWindow
+08033C1C	TextWindowManager_DestroyAllWindows	Crossover Battle 2	Text window manager	-	caller	-	WirelessStatusMenu_InitDisplay
+08034178	WirelessController_ResetPeerExchange	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+080341B0	WirelessController_SetLocalInput	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080341B8	WirelessController_RestoreLocalInput	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080341E0	WirelessController_PollInputExchange	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034240	WirelessController_ConsumePeerRefreshRequest	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034270	WirelessController_RebuildAvailablePeerList	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034310	WirelessController_BuildPeerRosterPacket	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080349F0	WirelessController_OnReceiveRequest	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034BCC	WirelessController_StartConfiguredLink	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034C10	Wireless_ClearIdleEntry	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034C28	Wireless_StartChildSearch	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034CA0	Wireless_StartParentSearch	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034CFC	Wireless_UpdatePeerHandshake	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034E18	Wireless_SelectParentFromInput	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034ED8	Wireless_WaitForParentTransfer	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034F0C	Wireless_UpdateDisconnectTimeout	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034F44	Wireless_UpdateSearchRestartDelay	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034F90	Wireless_DisconnectAllSlots	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08034FC8	Wireless_UpdateParentSearchDelay	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08034FF8	Wireless_UpdateChildHandshake	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080351BC	Wireless_ClearFirstHandshakeWaitEntry	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080351D4	Wireless_ClearSecondHandshakeWaitEntry	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080351EC	Wireless_ClearThirdHandshakeWaitEntry	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035204	Wireless_ClearFourthHandshakeWaitEntry	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+0803524C	Wireless_ResetAfterError	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08035288	Wireless_HandleSendError	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080352CC	Wireless_RequestAdapterStop	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+080352E8	Wireless_RequestDisconnect	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+0803530C	Wireless_ResetControllerAndSlots	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+0803559C	Wireless_BuildParentUniPacket	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080356AC	Wireless_RemoveConnectedSlots	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035CE8	Wireless_PublishLocalInput	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035D20	Wireless_PublishLocalInputAlternate	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035D58	Wireless_OnParentNiSessionEvent	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035EAC	Wireless_OnParentNiSendComplete	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035EB8	Wireless_BeginParentNiSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035F5C	Wireless_TryStartParentNiSend	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08035FF4	Wireless_PollParentNiSend	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080360A0	Wireless_EnterParentNiTransferWait	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080360C8	Wireless_PollParentNiReceive	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036134	Wireless_ClearParentTransferEntryFlag	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+0803614C	Wireless_OnChildTransferEvent	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036218	Wireless_OnChildTransferReceiveRequest	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036230	Wireless_BeginChildTransfer	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080362E0	Wireless_ExchangeChildNiPacket	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080363D0	Wireless_PollChildNiSend	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036468	Wireless_EnterChildTransferWait	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036490	Wireless_ClearChildTransferEntryFlag	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+080364A8	Wireless_ClearChildTransferWaitEntryFlag	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036538	Wireless_UpdateInactiveConnectionSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036568	Wireless_UpdateParentUniSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036678	Wireless_UpdateChildUniSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+0803670C	Wireless_UpdateParentNiSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036778	Wireless_UpdateChildNiSession	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036A10	Wireless_GetConnectedParentSlot	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036AFC	Wireless_RequestDisconnectPeer	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036B2C	Wireless_SetTransferCallbacks	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036B64	Wireless_QueueNiPacket	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036BD4	Wireless_SetStatus	RFU transport	Wireless connection controller	yes	link	adapter alone (estimate)	-
+08036C0C	Wireless_RequestDisconnectMode	RFU transport	Wireless connection controller	yes	link	needs a partner (estimate)	-
+08036CAC	WirelessText_GetCharacterCode	Crossover Battle 2	Wireless text encoding	yes	link	needs a partner (estimate)	-
+08036CC4	WirelessText_FindCharacterIndex	Crossover Battle 2	Wireless text encoding	yes	link	needs a partner (estimate)	-
+08036CF0	WirelessText_DecodeString	Crossover Battle 2	Wireless text encoding	yes	link	needs a partner (estimate)	-
+08036D2C	WirelessText_EncodeString	Crossover Battle 2	Wireless text encoding	yes	link	needs a partner (estimate)	-
+08036E14	WirelessStatusMenu_InitDisplay	Crossover Battle 2	Wireless status menu	yes	link	needs a partner (estimate)	-
+08036EC8	WirelessStatusMenu_LoadStatusBackground	Crossover Battle 2	Wireless status menu	yes	link	needs a partner (estimate)	-
+08036F48	WirelessStatusMenu_UpdateDisconnectState	Crossover Battle 2	Wireless status menu	yes	link	needs a partner (estimate)	-
+08036FC8	WirelessStatusMenu_UpdateDismissibleMessageState	Crossover Battle 2	Wireless status menu	yes	link	needs a partner (estimate)	-
+08037064	WirelessStatusMenu_UpdateExitState	Crossover Battle 2	Wireless status menu	yes	link	needs a partner (estimate)	-
+080374A8	WirelessPeerPanel_SetNameFromPacket	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+08037540	WirelessPeerPanel_ClearName	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+08037788	WirelessPeerMenu_UpdatePeerConfirmation	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+08037934	WirelessPeerMenu_UpdateStatusNotice	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+08037960	WirelessPeerMenu_UpdatePeerUnavailable	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+080379A4	WirelessPeerMenu_UpdateSearchRestartNotice	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+080379D8	WirelessPeerMenu_UpdateResetAfterErrorNotice	Crossover Battle 2	Wireless peer panel	yes	link	needs a partner (estimate)	-
+08037DEC	WirelessExchange_OnPacketReceived	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08037ECC	WirelessExchange_OnPacketSent	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08037F30	WirelessExchange_OnSendFailure	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08037F50	WirelessExchange_OnReceiveFailure	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08037F5C	WirelessExchange_ApplyReceivedCounts	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08037FB4	WirelessExchange_SendPacket	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08038004	WirelessExchange_ResolveOutcome	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+08038094	WirelessExchange_CaptureLocalResult	Crossover Battle 2	Wireless packet exchange	yes	link	needs a partner (estimate)	-
+080380C4	WirelessGameMenu_LoadBackground	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038128	WirelessGameMenu_SetStatusPanelState	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038138	WirelessGameMenu_SignalStatusPanel	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038148	WirelessGameMenu_UpdateHealthIndicators	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038158	WirelessGameMenu_OnResultPanelClosed	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038170	WirelessGameMenu_InitItemChoices	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038448	WirelessGameMenu_InitEquipmentChoices	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+080385E0	WirelessGameMenu_ConsumeSelectedItem	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038634	WirelessGameMenu_ConsumeSelectedEquipment	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038688	WirelessGameMenu_UpdateStartupDelay	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+080386C8	WirelessGameMenu_UpdateRoundHandshake	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038764	WirelessGameMenu_UpdateSelection	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038838	WirelessGameMenu_UpdateSelectionExchange	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038928	WirelessGameMenu_UpdateReadyExchange	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+080389AC	WirelessGameMenu_UpdateRoundPreparation	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038AD4	WirelessGameMenu_UpdateActiveRound	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038CDC	WirelessGameMenu_UpdateRoundResultExchange	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038D80	WirelessGameMenu_UpdateOutcomeExchange	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038DF8	WirelessGameMenu_UpdateResultsDelay	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038E48	WirelessTradeMenu_UpdateResultsPanel	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038F08	WirelessTradeMenu_UpdateSaveResult	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+08038FE8	WirelessTradeMenu_UpdateExit	Crossover Battle 2	Wireless trade and selection menu (tentative)	yes	link	needs a partner (estimate)	-
+080395D4	WirelessGame_AddItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803962C	WirelessGame_TryAddCyclingItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080396D8	WirelessGame_NotifyPlayerDefeated	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080396F0	WirelessGame_NotifyOpponentDefeated	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803972C	WirelessGame_GetRemotePlayerHealthPercent	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039744	WirelessGame_GetRemoteOpponentHealthPercent	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803975C	WirelessGame_IsItemToggleEnabled	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039774	WirelessGame_ToggleItemMode	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080397AC	WirelessGame_GetRoundCount	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080397D4	WirelessGame_AddWeightedScore	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803981C	WirelessGame_ResetCyclingItemLatch	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039834	WirelessGame_InitDisplayAndLinkCallbacks	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039870	WirelessGame_RestartSession	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039898	WirelessGame_BeginResults	Crossover Battle 2	Wireless game items and display (tentative)	-	link	needs a partner (estimate)	-
+080398BC	WirelessGame_GetSelectedEquipmentEffect	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039920	WirelessGameItem_SetRandomArcVelocity	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039968	WirelessGameItem_SetRandomNegativeArcVelocity	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039998	WirelessGameItems_ApplyMotionWave	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080399D4	WirelessGameItems_UpdateHiddenItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+080399F4	WirelessGameItems_UpdateSteadyItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039C24	WirelessGameItems_UpdateBlinkingItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039CB0	WirelessGameItems_UpdateItemMerge	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039DE4	WirelessGameItems_UpdateOutgoingItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+08039EEC	WirelessGameItems_UpdateIncomingItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A068	WirelessGameItems_UpdateScatteredItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A238	WirelessGameItems_UpdateTemporaryItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A2A8	WirelessGameItems_InitItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A350	WirelessGameItems_DestroyItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A36C	WirelessGameItems_PublishPendingEffects	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A3C8	WirelessGameItems_Update	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A408	WirelessGameItems_Destroy	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A434	WirelessGameItems_Init	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A4D4	WirelessGameItems_Create	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A514	WirelessGameItems_QueueLocalItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A618	WirelessGameItems_QueueIncomingItem	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A6F8	WirelessGameItems_StartOutgoingItems	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A744	WirelessGameDisplay_UpdateHidden	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A778	WirelessGameDisplay_UpdateStaticNotice	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A7C4	WirelessGameDisplay_UpdateAlternatingNotice	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A844	WirelessGameDisplay_UpdateRoundAnnouncement	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803A9CC	WirelessGameDisplay_UpdateShakeAnimation	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AA74	WirelessGameDisplay_UpdateChimeAnimation	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AAC8	WirelessGameDisplay_Update	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AAF0	WirelessGameDisplay_Destroy	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AB28	WirelessGameDisplay_Init	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AC5C	WirelessGameDisplay_Create	Crossover Battle 2	Wireless game items and display (tentative)	yes	link	needs a partner (estimate)	-
+0803AC9C	WirelessGameDisplay_SetState	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803ACC8	WirelessGameDisplay_RequestCompletion	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803ACD0	WirelessGameDisplay_UpdateStatusIcons	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803AD3C	WirelessResultPanel_InitBackground	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803ADB8	WirelessResultPanel_UpdateRollingNumbers	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B01C	WirelessResultPanel_UpdateOutcomeReveal	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B124	WirelessResultPanel_UpdatePointsReveal	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B1E4	WirelessResultPanel_UpdatePointsTransfer	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B314	WirelessResultPanel_UpdateDismissal	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B3B4	WirelessResultPanel_Destroy	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803B700	WirelessResultPanel_Show	Crossover Battle 2	Wireless result panel (tentative)	yes	link	needs a partner (estimate)	-
+0803C070	ScenePool_UpdateProximityCooldown	Unconfirmed retail route	Wireless scene objects (tentative)	-	link	needs a partner (estimate)	-
+0803CC78	ScenePool_OnProximityContact	Unconfirmed retail route	Wireless scene objects (tentative)	-	link	needs a partner (estimate)	-
+080483AC	WirelessLinkIndicator_SelectStrengthFrame	Crossover Battle 2	Wireless link indicator	yes	link	needs a partner (estimate)	-
+08055B74	StageIconDisplay_RequestKill	Bike Battle session and panels	Stage icon display (tentative)	-	caller	-	LinkSession_BeginShutdown
+08109040	SelectionSlots_ClearValue	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+081091E4	LinkSession_IncrementCounter	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08109224	LinkSession_IncrementAlternateCounter	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08109374	LinkSession_RequestHandshakeContinue	Bike Battle session and panels	Link session	yes	link	needs a partner (estimate)	-
+08109390	LinkSession_RequestHandshakeFinish	Bike Battle session and panels	Link session	yes	link	needs a partner (estimate)	-
+081093FC	LinkSession_CallPositionScript	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08109C24	ClockPanel_CaptureTime	Bike Battle session and panels	Message panel	-	caller	-	SceneMenu_UpdateRecords
+08109C80	ScriptPanel_OpenTextWindow	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+08109F1C	LinkMenu_WaitForReadyPeers	Bike Battle session and panels	Link menu	yes	link	needs a partner (estimate)	-
+0810A304	LinkMenu_ExchangeSessionRecords	Bike Battle session and panels	Link menu	yes	link	needs a partner (estimate)	-
+0810A3E0	SessionMenu_WaitForSelection	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A448	LinkMenu_UpdateSelection	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A540	LinkMenu_WaitSelectionMode	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A5C0	LinkMenu_ExchangeChoices	Bike Battle session and panels	Link menu	yes	link	needs a partner (estimate)	-
+0810A698	LinkMenu_ShowChoiceMessage	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A790	SessionMenu_RunEventScript	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A7E8	LinkMenu_ShowReadyMessage	Bike Battle session and panels	Link menu	-	link	needs a partner (estimate)	-
+0810A8D8	LinkMenu_ExchangePayload	Bike Battle session and panels	Link menu	yes	link	needs a partner (estimate)	-
+0810A9D0	LinkSelection_WaitForEmptySlots	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810AACC	SceneSelection_WaitForSlotTransition	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810ABAC	LinkSession_OnStageIconComplete	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810ABC0	SessionMenu_CreateStageIconDisplay	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810AC10	LinkSelection_RecordSlotState	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810AC7C	LinkSelection_AdvanceBitExchange	Bike Battle session and panels	Link selection	yes	link	needs a partner (estimate)	-
+0810AD50	LinkSelection_ExchangeParticipantInput	Bike Battle session and panels	Link selection	yes	link	needs a partner (estimate)	-
+0810AFB0	LinkSelection_WaitForInputCompletion	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B120	LinkSelection_WaitForReadyParticipants	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B238	LinkSelection_WaitForParticipantChoices	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B324	SceneMenu_BeginTimedMessage	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B3BC	SceneMenu_UpdateRecords	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B4C0	SessionMenu_ShowTimedMessage	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B534	SceneMenu_WaitForAcknowledgements	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B614	LinkSession_WaitForReadyFlag	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B63C	SceneMenu_WaitForConfirmation	Bike Battle session and panels	Link selection	-	link	needs a partner (estimate)	-
+0810B6DC	LinkSession_WaitForCompletionFlag	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0810B704	LinkSession_EnterCompletedState	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0810BB4C	LinkSelection_AddKnockout	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0810BB90	LinkSelection_AddDefeat	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0810BBD4	LinkSelection_UpdateParticipantScores	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0810BD8C	SlotState_ResetInactiveMode	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810BDB4	LinkPanel_SetTimeFromScript	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810BE0C	SlotText_CopySelectedString	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810C184	LinkPanel_SelectActiveAnimation	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810C1E8	LinkPanelSlots_ShowSlotReadyFrame	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810CB88	LinkPanelSlots_Close	Bike Battle session and panels	Link panel	-	link	needs a partner (estimate)	-
+0810D188	LinkRecordPanel_RemoveWidgets	Bike Battle session and panels	Link record panel	-	link	needs a partner (estimate)	-
+0810D208	LinkRecordPanel_RunCompletionScript	Bike Battle session and panels	Link record panel	-	link	needs a partner (estimate)	-
+0810D36C	LinkRecordPanel_Destroy	Bike Battle session and panels	Link record panel	-	link	needs a partner (estimate)	-
+0810F238	LinkLobbyPanel_RemoveSprites	Bike Battle session and panels	Link lobby panel	-	link	needs a partner (estimate)	-
+0810F63C	LinkLobbyPanel_OnTaskDestroy	Bike Battle session and panels	Link lobby panel	-	link	needs a partner (estimate)	-
+0810FD90	LinkScorePanel_HideSprites	Bike Battle session and panels	Link score panel	-	link	needs a partner (estimate)	-
+0810FDC0	LinkScorePanel_RemoveSprites	Bike Battle session and panels	Link score panel	-	link	needs a partner (estimate)	-
+0810FEDC	LinkScorePanel_SetNumber	Bike Battle session and panels	Link score panel	-	link	needs a partner (estimate)	-
+0810FF8C	LinkMenu_DrawRandomizedFourDigitNumber	Bike Battle session and panels	Link score panel	-	link	needs a partner (estimate)	-
+08110024	LinkScorePanel_UpdateRollingNumber	Bike Battle session and panels	Link score panel	-	link	needs a partner (estimate)	-
+0811024C	SaveMenu_UpdateSaveDelay	Bike Battle session and panels	Save menu	-	caller	-	LinkScorePanel_OnWaitSessionReady
+081102EC	SaveMenu_WaitForSaveTransition	Bike Battle session and panels	Save menu	-	caller	-	SaveMenu_UpdateSaveDelay
+08110334	SaveMenu_UpdateSlotCommit	Bike Battle session and panels	Save menu	-	caller	-	SaveMenu_WaitForSaveTransition
+08110378	SaveMenu_UpdateExitDelay	Bike Battle session and panels	Save menu	-	caller	-	SaveMenu_UpdateSlotCommit
+08110410	SaveMenu_UpdateSaveFailure	Bike Battle session and panels	Save menu	-	caller	-	SaveMenu_UpdateSaveDelay
+0811F918	ModifierAction_SpawnBurst	Unconfirmed retail route	Actor ability	-	caller	-	ScenePool_UpdateOccupiedActor
+08138184	LinkSession_ClearParticipantCounters	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+081381A4	LinkSession_ToggleConnectionRole	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+081381CC	LinkSession_UpdatePlayerValueAverage	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08138248	LinkSession_HasParticipantCount	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08138288	LinkSession_CheckSessionReady	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+081382BC	ByteSequence_AdvanceEncodedValue	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08138300	LinkSession_ReceiveSelectionByte	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+08138380	LinkSession_BeginShutdown	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+081386F0	ScriptNotifier_CallWithValue	Bike Battle session and panels	Link session	-	link	needs a partner (estimate)	-
+0813E324	Player_RollModifierBonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E35C	Player_GetTargetFlag7Bonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E374	Player_GetTargetFlag8Bonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E38C	Player_GetTargetFlag9Bonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E3A4	Player_GetTargetFlag10Bonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E3BC	Player_GetTargetFlag11Bonus	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+0813E424	Player_RollWeaponHitElementEffect	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InstallWeaponHitCallbacks
+08158F70	Player_NotifyActionInterruption	Crossover Battle 2	Player	-	caller	-	Player_EnterStateTen
+08158FC0	Player_EnterStateEleven	Crossover Battle 2	Player	-	caller	-	WirelessGameMenu_UpdateRoundPreparation
+08158FE8	Player_EnterStateTen	Crossover Battle 2	Player	-	caller	-	WirelessGameMenu_UpdateRoundPreparation
+08159010	Player_SetTransitionMode	Crossover Battle 2	Player	-	caller	-	WirelessGameMenu_UpdateRoundPreparation
+08169868	SceneHud_CyclePrimarySecondaryOptions	Crossover Battle 2	Pause menu	-	caller	-	SceneHud_UpdateOptionControls
+0816997C	SelectionPanel_RefreshPrimaryIfReady	Crossover Battle 2	Pause menu	-	caller	-	SceneHud_UpdateOptionControls
+081699BC	SceneHud_UpdateOptionControls	Crossover Battle 2	Pause menu	-	caller	-	SceneHud_EnterOptionControls
+08169DCC	SceneHud_EnterOptionControls	Crossover Battle 2	Status panel	-	caller	-	WirelessGameMenu_UpdateSelection
+08169E94	StatusPanel_BeginRefresh	Crossover Battle 2	Status panel	-	caller	-	WirelessGameMenu_UpdateSelection
+08199790	SceneEffectQueue_QueueTypeZeroEffect	Crossover Battle 2	Scene effect queue	-	caller	-	WirelessGameItems_PublishPendingEffects
+081998B0	SceneEffectQueue_QueueTypeOneEffect	Crossover Battle 2	Scene effect queue	-	caller	-	WirelessGameItems_PublishPendingEffects
+081999CC	SceneEffectQueue_QueueTypeTwoEffect	Crossover Battle 2	Scene effect queue	-	caller	-	WirelessGameItems_PublishPendingEffects
+08213F98	InterruptsAndVideo_WaitFrames	RFU transport	Interrupts and video	-	caller	-	Wireless_WaitForParentTransfer
+08214FBC	Sprite_RenderUnflippedList	Crossover Battle 2	Sprite	-	caller	-	WirelessResultPanel_Show
+0821881C	SpriteOam_QueueOverlayProjectedSprites	Crossover Battle 2	Sprite OAM	-	caller	-	WirelessResultPanel_Show
+08221380	String_CopyPadded	RFU transport	Anim	-	caller	-	WirelessController_BuildPeerRosterPacket
+08222730	Serial_EnableReceiveInterrupt	Byte-ring cable, unconfirmed route	Serial	yes	link	needs a partner (estimate)	-
+082227D8	Serial_OnReceiveInterrupt	Byte-ring cable, unconfirmed route	Serial	yes	link	needs a partner (estimate)	-
+08222CA0	Serial_StartTransfer	Shared cable transport	Serial	yes	link	needs a partner (estimate)	-
+08222D60	Serial_ServiceInterrupt	Shared cable transport	Serial	yes	link	needs a partner (estimate)	-
+08223400	SerialLink_StartTransferIfIdle	Shared cable transport	Serial	yes	link	needs a partner (estimate)	-
+08223580	RfuManager_SendData	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08223614	RfuManager_ClearState	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08223640	RfuManager_StartConfiguration	RFU transport	RFU manager	yes	link	adapter alone (estimate)	-
+082236BC	RfuManager_RequestStopMode	RFU transport	RFU manager	yes	link	adapter alone (estimate)	-
+082236C8	RfuManager_StartConnect	RFU transport	RFU manager	yes	link	adapter alone (estimate)	-
+082237A0	RfuManager_StartChildConnect	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+082239E0	RfuManager_UpdateLinkRecovery	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08223DB8	RfuManager_StepSlotTimer	RFU transport	RFU manager	yes	link	adapter alone (estimate)	-
+08223E28	RfuManager_ApplyRequestResult	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224524	Rfu_ReqCallback	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224880	RfuManager_FinishSlotReception	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224908	RfuManager_FindAllowedParents	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+082249A8	RfuManager_DisconnectAndWait	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+082249CC	RfuManager_RemoveSendTargets	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224BA0	RfuManager_SetMscCallback	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224BB8	RfuManager_SetEventCallback	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224CA4	RfuManager_RequestMscCycleCompletion	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224DAC	Wireless_InitSessionConfig	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224DE8	Wireless_InitPacketQueue	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224E0C	Wireless_EnqueuePacket	RFU transport	RFU manager	yes	link	needs a partner (estimate)	-
+08224E54	WirelessPacketQueue_Pop	Crossover Battle 2	Scene lifecycle	yes	link	needs a partner (estimate)	-
+0822EACC	SolarFruit_ClearEquippedSlot	Crossover Battle 2	Game state	-	caller	-	WirelessGameMenu_InitItemChoices
+082386A4	PlayerLink_IsActionModeAllowed	Unconfirmed retail route	Player	-	caller	-	Player_ApplyContactCosts
+082392E8	LinkPlayer_EmitConvergingParticle	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+08239480	Player_EmitConvergingParticle	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+08239D38	LinkPlayer_EmitStatusParticles	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+08239E6C	LinkPlayer_FlushPendingEffects	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823A550	ActorEffect_TestStatusFlags	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823A590	Player_NotifyFirstSelectedSlot	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823A5EC	LinkPlayer_InstallWeaponHitCallbacks	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823A830	LinkPlayer_InitAttackCollider	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AA24	LinkPlayer_GetInitialActionCount	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AA28	Player_InitializeActionState	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AAAC	LinkPlayer_GetAbilityCostById	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AABC	LinkPlayer_GetSelectedAbilityCost	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AAD8	LinkPlayer_HasAbilityEnergy	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AAF8	Player_ConsumeActionResource	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823AB5C	Player_GetActionIndex	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823ABC0	LinkPlayer_HasSlotValueAtLeast	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823ABEC	Player_GetTetherMode	Unconfirmed retail route	Link player	-	link	needs a partner (estimate)	-
+0823D810	Player_ApplyContactCosts	Unconfirmed retail route	Player	-	caller	-	LinkPlayer_InitAttackCollider
+0823F56C	Player_UpdateChargedDashAttack	Unconfirmed retail route	Player	-	caller	-	Player_InitializeActionState
+082440D8	STWI_read_status	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824419C	STWI_send_ResetREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082441C0	STWI_send_LinkStatusREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08244208	STWI_send_SystemStatusREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824422C	STWI_send_SlotStatusREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244274	STWI_send_GameConfigREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082442CC	STWI_send_SystemConfigREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824430C	STWI_send_SC_StartREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08244330	STWI_send_SC_PollingREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08244354	STWI_send_SC_EndREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08244378	STWI_send_SP_StartREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824439C	STWI_send_SP_PollingREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082443C0	STWI_send_SP_EndREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082443E4	STWI_send_CP_StartREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244414	STWI_send_CP_PollingREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244438	STWI_send_CP_EndREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824445C	STWI_send_DataTxREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082444A4	STWI_send_DataTxAndChangeREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082444EC	STWI_send_DataRxREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244510	STWI_send_MS_ChangeREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082445C4	STWI_send_ResumeRetransmitAndChangeREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082445E8	STWI_send_DisconnectREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244650	STWI_send_CPR_StartREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824468C	STWI_send_CPR_PollingREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082446B0	STWI_send_CPR_EndREQ	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082446D4	STWI_send_StopModeREQ	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082446F8	STWI_intr_timer	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824475C	STWI_set_timer	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244808	STWI_stop_timer	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244834	STWI_init	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824490C	STWI_start_Command	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08244980	STWI_restart_Command	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244A00	STWI_reset_ClockCounter	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244A38	IntrSIO32	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244A9C	sio32intr_clock_master	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08244D2C	sio32intr_clock_slave	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245138	handshake_wait	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082451A0	STWI_set_timer_in_RAM	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082452B0	STWI_stop_timer_in_RAM	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245300	STWI_init_slave	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824555C	rfu_REQ_PARENT_resumeRetransmitAndChange	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245570	rfu_UNI_PARENT_getDRAC_ACK	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082455CC	rfu_getSTWIRecvBuffer	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245630	rfu_STC_REQ_callback	RFU transport	RFU SDK 1024	-	link	adapter alone (estimate)	-
+08245670	rfu_CB_defaultCallback	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082456F4	rfu_REQ_RFUStatus	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245708	rfu_getRFUStatus	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245864	rfu_CB_stopMode	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082458CC	rfu_REQ_reset	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082458E0	rfu_CB_reset	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245904	rfu_REQ_configSystem	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+0824596C	rfu_REQ_configGameData	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+082459F8	rfu_CB_configGameData	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245A94	rfu_REQ_startSearchChild	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245AE4	rfu_CB_startSearchChild	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245B0C	rfu_STC_clearLinkStatus	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245B70	rfu_REQ_pollSearchChild	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245B84	rfu_REQ_endSearchChild	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245B98	rfu_CB_pollAndEndSearchChild	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245C20	rfu_STC_readChildList	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245D5C	rfu_REQ_startSearchParent	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245D70	rfu_CB_startSearchParent	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245D94	rfu_REQ_pollSearchParent	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245DA8	rfu_CB_pollSearchParent	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245DCC	rfu_REQ_endSearchParent	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245DE0	rfu_STC_readParentCandidateList	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08245EF0	rfu_REQ_startConnectParent	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245F58	rfu_REQ_pollConnectParent	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08245F6C	rfu_CB_pollConnectParent	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824608C	rfu_getConnectParentStatus	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082460C0	rfu_REQ_endConnectParent	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082461D8	rfu_REQBN_watchLink	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246594	rfu_STC_removeLinkData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246644	rfu_REQ_disconnect	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082466D4	rfu_CB_disconnect	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082467B4	rfu_REQ_CHILD_startConnectRecovery	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246810	rfu_REQ_CHILD_pollConnectRecovery	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246824	rfu_CB_CHILD_pollConnectRecovery	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082468C8	rfu_CHILD_getConnectRecoveryStatus	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082468F8	rfu_REQ_CHILD_endConnectRecovery	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824690C	rfu_STC_fastCopy	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824693C	rfu_REQ_changeMasterSlave	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246968	rfu_getMasterSlave	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08246A40	rfu_STC_releaseFrame	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08246AAC	rfu_clearSlot	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08246C68	rfu_setRecvBuffer	RFU transport	RFU SDK 1024	yes	link	adapter alone (estimate)	-
+08246CC8	rfu_NI_setSendData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246D30	rfu_NI_CHILD_setSendGameName	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246D64	rfu_STC_setSendData_org	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08246F6C	rfu_changeSendTarget	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082470D4	rfu_NI_stopReceivingData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824714C	rfu_UNI_changeAndReadySendData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824722C	rfu_REQ_sendData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247370	rfu_CB_sendData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247408	rfu_CB_sendData2	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247418	rfu_CB_sendData3	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247440	rfu_constructSendLLFrame	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247578	rfu_STC_NI_constructLLSF	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247738	rfu_STC_UNI_constructLLSF	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824780C	rfu_REQ_recvData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+0824784C	rfu_CB_recvData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247938	rfu_STC_PARENT_analyzeRecvPacket	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082479D0	rfu_STC_CHILD_analyzeRecvPacket	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247A28	rfu_STC_analyzeLLSF	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247C6C	rfu_STC_UNI_receive	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247D20	rfu_STC_NI_receive_Sender	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08247F0C	rfu_STC_NI_receive_Receiver	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08248088	rfu_STC_NI_initSlot_asRecvControllData	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+08248118	rfu_STC_NI_initSlot_asRecvDataEntity	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082484A0	Sio32IDIntr	RFU transport	RFU SDK 1024	yes	link	needs a partner (estimate)	-
+082485EC	Eeprom_SetCapacity	EEPROM replacement	EEPROM SDK V124	yes	-	-	-
+08248634	Eeprom_TransferDma3	EEPROM replacement	EEPROM SDK V124	yes	-	-	-
+082486B4	Eeprom_ReadBlock	EEPROM replacement	EEPROM SDK V124	yes	-	-	-
+08248764	Eeprom_WriteBlockWithFullDelay	EEPROM replacement	EEPROM SDK V124	yes	-	-	-
+08248778	Eeprom_WriteBlock	EEPROM replacement	EEPROM SDK V124	yes	-	-	-
+082488D8	Eeprom_VerifyBlock	EEPROM replacement	EEPROM SDK V124	yes	-	-	-

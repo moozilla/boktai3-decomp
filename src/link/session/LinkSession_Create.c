@@ -9,13 +9,8 @@ struct LinkSessionScripts {
     u32 menuEventScript;
     u8 unknown168[0xC];
     const u8 *choiceMessageScript;
-    u8 *unknown178;
+    u8 *choiceStringRef;
     const u8 *menuMessageScript;
-};
-/* One u16 slot written through a 16-bit bitfield (an all-ones store
-   compiles to a read-or-write). */
-struct Bits16 {
-    u16 v : 16;
 };
 void Task_LinkToPriorityList(void *);
 void SerialLink_Open(void);
@@ -37,7 +32,6 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     struct AreaEffectLinkState *p;
     struct LinkSessionScripts *scripts;
     s32 i;
-    u16 *entry;
     if (existing)
         return existing;
     {
@@ -59,7 +53,7 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     SerialLink_Open();
     p->localPlayer = -1;
     p->finished = 0;
-    p->selection = entry = p->receivedWords;
+    p->selection = p->receivedWords;
     p->sendResult = -1;
     p->playerSlot = -1;
     p->selectionPage = 0;
@@ -68,9 +62,8 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     p->receiveBit = 0;
     p->menuTextWindow = -1;
     for (i = 0; i <= 3; i++) {
-        ((struct Bits16 *)entry)->v = 0xFFFF;
+        p->receivedWords[i] = 0xFFFF;
         p->peerStates[i] = 0;
-        entry++;
     }
     LinkSession_ResetTransferCounters(m);
     LinkSession_InitSessionSettings(m);
@@ -86,11 +79,11 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     scripts->menuEventScript = Script_GetKeywordValue('T', 0);
     p->acknowledgeScript = Script_GetKeywordValue('v', 0);
     p->shutdownScript = Script_GetKeywordValue('E', 0);
-    if (!Script_SeekToKeyword('s') || !(p->unknownD8 = Script_GetTextSourcePc()))
+    if (!Script_SeekToKeyword('s') || !(p->disconnectMessageScript = Script_GetTextSourcePc()))
         goto fail;
     if (!Script_SeekToKeyword('L') || !(scripts->choiceMessageScript = Script_GetTextSourcePc()))
         goto fail;
-    if (!Script_SeekToKeyword('c') || !(scripts->unknown178 = Script_GetPc())) {
+    if (!Script_SeekToKeyword('c') || !(scripts->choiceStringRef = Script_GetPc())) {
     fail:
         return 0;
     }

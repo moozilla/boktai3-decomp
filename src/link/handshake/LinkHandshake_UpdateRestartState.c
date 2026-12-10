@@ -13,6 +13,6 @@ void LinkHandshake_UpdateRestartState(struct SlotMonitor *obj)
         obj->retryTimer = 0;
         obj->errorFrames = 0;
         obj->roleRetryTimer = 0;
-        obj->ticks58 = 0;
+        obj->packetsReceived = 0;
     }
 }
