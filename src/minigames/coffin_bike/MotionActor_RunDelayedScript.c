@@ -3,6 +3,7 @@
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "minigames/coffin_bike/coffin_bike.h"
+#include "minigames/coffin_bike/coffin_bike_recoil.h"
 void Hud_SetMode(s32);
 void MotionActor_RunDelayedScript(struct CoffinBike *actor)
 {
@@ -20,15 +21,8 @@ void MotionActor_RunDelayedScript(struct CoffinBike *actor)
         Script_Call(actor->eventScript, 0);
         actor->eventScript = 0;
     }
-    {
-        u8 *flags = &state->damageFlags;
-        s32 mask = ~1;
-        u32 zero;
-        mask &= *flags;
-        zero = 0;
-        *flags = mask;
-        state->damageTimer = zero;
-        state->palette.pendingDamage = zero;
-    }
+    state->damageFlags = CoffinBike_DamageFlagsWithoutRecoil(&state->damageFlags);
+    state->damageTimer = 0;
+    state->palette.pendingDamage = 0;
     actor->timer++;
 }
