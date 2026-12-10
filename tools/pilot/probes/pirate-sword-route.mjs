@@ -17,7 +17,7 @@ const ROUTE = (process.env.ROUTE ?? '').split(',').filter(Boolean).map(s => { co
 
 // A moving floor (MovingPlatform, p.platforms()) whose route ends in the door box: walk onto it
 // while it is docked at the near end, ride until it docks, then walk into the box.
-function* ridePlatform(p, door) {
+export function* ridePlatform(p, door) {
   const box = p.observe().doors.find(d => d.name === door);
   if (!box) return false;
   const inBox = q => q.x >= box.x0 && q.x < box.x1 && q.z >= box.z0 && q.z < box.z1;
