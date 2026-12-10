@@ -1,19 +1,13 @@
 #include "bosses/vanargand/capture_appearance.h"
+#include "bosses/vanargand/capture_position.h"
 
 // confidence=low: requests player contact damage and adds the returned amount to boss health.
 
-extern u32 gPlayerSlotStatus[4];
 void Vanargand_SetPendingCue(void *, u16);
-s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
-                                s32, s32, s32, u32);
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 void PositionedEffect_EmitParticles(void *);
 void Sound_PlaySongChecked(u32);
 
-static inline u32 TestFlags(u32 *flags, u32 mask)
-{
-    return *flags & mask;
-}
 static inline void OffsetPosition(struct SceneVec *out, struct SceneVec *in)
 {
     out->x = in->x + 128;
@@ -45,20 +39,14 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     VanargandPairAttack_SetFlags(p, 12);
     Vanargand_SetPendingCue(p, 1);
     if (p->pending) {
-        u32 one;
-        struct Player *target;
         p->pending = 0;
         SetPosition(&initial, 128, 0, 128);
         AddPosition(&initial, &p->position, &initial);
-        target = gPlayers[0];
-        one = 1;
-        if (!TestFlags(&target->statusFlags, 0x40000)) {
-            Player_BeginPositionRequest(gPlayers[0], &initial, 0, 0, 0, 0, 1, 0, 2);
+        if (Vanargand_TryCapturePlayer(gPlayers[0], &initial, 0, TRUE, 2)) {
             Vanargand_ApplyCaptureAppearance(p, &p->animation, p->drawable, 1);
-
             self->drainStartFrame = p->player->facingChangeEffects;
         } else {
-            p->finished = one;
+            p->finished = 1;
             return;
         }
     }
@@ -71,7 +59,7 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
             s32 amount;
             s32 health;
             OffsetPosition(&position, &p->position);
-            if (!TestFlags(&p->player->statusFlags, 0x40000)) {
+            if (!Player_ReadStatusBits(&p->player->statusFlags, 0x40000)) {
                 amount = Player_BeginPositionRequest(p->player, &position, 0, 0, 0, 0, 1,
                                                      self->drainDamage, 2);
                 health = self->health;
@@ -82,7 +70,7 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
                 PositionedEffect_EmitParticles(self);
                 Sound_PlaySongChecked(0x225);
                 mask = 4;
-                if ((!TestFlags(gPlayerSlotStatus, mask)) && (p->action <= 4))
+                if (!PlayerSlot_ReadStatus(0, mask) && p->action <= 4)
                     return;
             }
             p->finished = 1;
