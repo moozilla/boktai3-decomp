@@ -337,6 +337,8 @@ CANDIDATES = {
     # the writers indexed by an argument that some caller passes unbounded or that is also reached
     # through `-p`/`call` (call form: proc_907, 1085, 1086, 1088, 1120, 1122, 1170, 1171, 1175,
     # 1185, 1186, 1210, 1247, 1641, 3678, 4944, 4945, 10421); (b) liveness, as above.
+    # cutscene_steps.py now lists the 38 open stores, including indices from the decoded
+    # callback frames. See notes/cx-step_2026-12-10.md for the remaining entry and liveness gaps.
     'player cues 41 and 42': (
         ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
         (),

@@ -146,6 +146,38 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(entries, {(2, steps.ROM + 1, 'LightFixture_RunScript', steps.constant(6), ())})
         self.assertTrue(audit.problems)
 
+    def test_door_callback_passes_four_saved_arguments_when_manual(self):
+        args = (steps.Operand('proc', 3), number(0), *map(number, (7, 8, 9, 10)))
+        audit = steps.Audit()
+        audit.block((command(steps.ROM, steps.SLIDING_DOOR, options=(('k', args),)),), {}, 1)
+        audit.block((command(steps.ROM + 1, steps.SLIDING_DOOR,
+                             options=(('k', (args[0], number(1), *args[2:])),)),), {}, 1)
+        key = (1, steps.ROM, 3, 'SlidingDoors_UpdateController')
+        self.assertEqual(audit.calls, {key: {tuple(map(steps.constant, (7, 8, 9, 10)))}})
+
+    def test_computed_vm_target_keeps_its_operand_and_range(self):
+        target = variable(steps.LOCAL, 0x24, 2)
+        call = steps.Instruction(steps.ROM, 6, steps.CALL, args=(target,))
+        audit = steps.Audit()
+        audit.block((call,), {}, 1)
+        row, = steps.report(audit, b'')['unresolved_call_targets']
+        self.assertEqual(row['operand'], 'r700[0x24]:t2')
+        self.assertEqual(row['range'], {'min': 0, 'max': 255})
+
+    def test_deferred_script_copies_at_most_eight_arguments(self):
+        scheduled = command(steps.ROM, steps.DELAY_ONCE, options=(
+            ('p', (steps.Operand('proc', 2),)), ('a', tuple(map(number, range(10)))),
+        ))
+        inline = steps.Instruction(steps.ROM + 2, 7, 3, (steps.Operand('arg', 1),))
+        block = command(steps.ROM + 1, steps.DELAY_REPEAT, options=(
+            ('e', (steps.Operand('block', parts=(inline,)),)), ('a', (number(7),)),
+        ))
+        audit = steps.Audit()
+        audit.block((scheduled, block), {}, 1)
+        self.assertEqual(audit.calls[(1, steps.ROM, 2, 'DelayedScript_Update')],
+                         {tuple(map(steps.constant, range(8)))})
+        self.assertEqual(audit.calls[(1, steps.ROM + 2, 3, 'inline')], {(steps.constant(7),)})
+
 
 @unittest.skipUnless(Path('baserom.gba').exists() and Path('gen/code.s').exists(), 'needs the local ROM and disassembly')
 class ShippedCutsceneStepsTests(unittest.TestCase):
@@ -165,6 +197,10 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertEqual(result['writer_callback_literals'][1085][0]['keyword'], 'R')
         self.assertTrue(any('slot 3677)' in row['site'] and
                             any(entry['via'] == 'LightFixture_RunScript' and not entry['hits']
+                                for entry in row['modeled_entry_indices'])
+                            for row in result['writes']))
+        self.assertTrue(any('slot 1185)' in row['site'] and
+                            any(entry['via'] == 'SlidingDoors_UpdateController' and not entry['hits']
                                 for entry in row['modeled_entry_indices'])
                             for row in result['writes']))
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])

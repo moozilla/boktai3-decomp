@@ -36,6 +36,8 @@ IF, SWITCH, RETURN, CALL = 0x0D86, 0x4A6F, 0xCD3A, 0x121F
 PRINT = 0xB96E
 REPEAT, START, BACKUP, WRITE, RESTORE = 0x7636, 0x7348, 0x5C9E, 0x7935, 0x3C8D
 TRAP, FLOOR_SWITCH, LIGHT_FIXTURE = 0xD4CB, 0xAB8E, 0x2E1C
+SLIDING_DOOR = 0xD4E3
+DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
 
 
 def signed(value, bits=32):
@@ -300,6 +302,9 @@ NATIVE_KEYS = {
     FLOOR_SWITCH: 'FloorSwitch_Create',
     TRAP: 'Trap_CreateFromScript',
     LIGHT_FIXTURE: 'LightFixture_ScriptCreate',
+    SLIDING_DOOR: 'SlidingDoors_ScriptAppend',
+    DELAY_ONCE: 'Script_ScheduleOnceFromScript',
+    DELAY_REPEAT: 'Script_ScheduleRepeatingFromScript',
 }
 NATIVE_CALLERS = {
     'Script_WriteTypedVariable': {
@@ -316,6 +321,9 @@ NATIVE_CALLERS = {
     'FloorSwitch_RunStateScript': {'FloorSwitch_SetOccupant', 'FloorSwitch_Release'},
     'Trap_DispatchEvent': {'Trap_UpdateProbeContacts'},
     'LightFixture_RunScript': {'LightFixture_React', 'LightFixture_Activate'},
+    'SlidingDoors_Append': {'SlidingDoors_ScriptAppend'},
+    'Script_CreateDeferredTaskFromScript': {'Script_ScheduleOnceFromScript', 'Script_ScheduleRepeatingFromScript'},
+    'DelayedScript_Update': {'DelayedScript_Create'},
 }
 
 
@@ -378,9 +386,12 @@ class Audit:
     # They do not restrict the main audit until the other entries are closed.
     modeled_indices: dict = field(default_factory=dict)
     callback_literals: dict = field(default_factory=dict)
+    computed_targets: dict = field(default_factory=dict)
 
-    def call(self, proc, site, target, arguments, via):
+    def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
+        if target.exact is None:
+            self.computed_targets.setdefault((proc, site, via), set()).add((target, operand))
         for number in targets:
             self.calls.setdefault((proc, site, number, via), set()).add(arguments)
 
@@ -509,14 +520,19 @@ class Audit:
                 for arg in set.intersection(*(set(branch) for branch in joined)):
                     env[arg] = join([branch[arg] for branch in joined])
             return
+        if ins.code == CALL and ins.args:
+            args = tuple(evaluate(arg, execute=arg.kind != 'block') for arg in ins.args)
+            self.call(proc, ins.address, args[0], args[1:], 'call command', ins.args[0])
+            for arg in ins.args:
+                if arg.kind == 'block':
+                    self.block(arg.parts, {}, proc)
+            forget_variables(env)
+            return
         for arg in ins.args:
             evaluate(arg, execute=arg.kind != 'block')
         for _, args in ins.options:
             for arg in args:
                 evaluate(arg, execute=arg.kind != 'block' and not (target_key(ins) == REPEAT))
-        if ins.code == CALL and ins.args:
-            args = tuple(evaluate(arg, execute=False) for arg in ins.args)
-            self.call(proc, ins.address, args[0], args[1:], 'call command')
         target = target_key(ins)
         if ins.code in (dead_code.COMMAND, dead_code.CHARA) and target is None:
             self.problems.add(f'{location(proc, ins.address)}: variable registry key')
@@ -580,12 +596,24 @@ class Audit:
             callback = cast(fields['p'][0], 16, unsigned=True)
             if callback != constant(0):
                 args = (cast(fields['n'][0], 16, unsigned=True), Values(0, 1), fields['a'][0])
-                self.call(proc, ins.address, callback, args, 'LightFixture_RunScript')
+                self.call(proc, ins.address, callback, args, 'LightFixture_RunScript', ins.option('p')[0])
+        if target == SLIDING_DOOR and ins.option('k'):
+            frame = env.copy()
+            forget_variables(frame)
+            fields = tuple(self.value(arg, frame, proc, ins.address, False) for arg in ins.option('k')[:6])
+            callback, auto_activate, *args = fields + (UNKNOWN,) * (6 - len(fields))
+            # The controller only uses the -k procedure with auto-activation off.
+            if auto_activate.within(0, 0) and callback != constant(0):
+                self.call(proc, ins.address, callback, tuple(args), 'SlidingDoors_UpdateController',
+                          ins.option('k')[0])
         if ins.code == TRAP:
             self.trap(ins, env, proc)
+        if target in (DELAY_ONCE, DELAY_REPEAT):
+            self.deferred(ins, env, proc)
         # Native keyword and positional blocks are not evaluated by DecodeOperand.
         # Scan them separately with unknown globals because many run later under C.
-        options = (args for key, args in ins.options if (ins.code, key) != (TRAP, 'e'))
+        modeled_block = ins.code == TRAP or target in (DELAY_ONCE, DELAY_REPEAT)
+        options = (args for key, args in ins.options if not (modeled_block and key == 'e'))
         for arg in (*ins.args, *(arg for args in options for arg in args)):
             if arg.kind == 'block':
                 self.block(arg.parts, {}, proc)
@@ -601,9 +629,10 @@ class Audit:
         fields = self.callback_options(ins, env, proc, {'n': 1, 'S': 4, 'W': 4, 'R': 2})
         args = (fields['n'] + (fields['S'] if ins.option('S') else (UNKNOWN,) * 4)
                 + (fields['W'] if ins.option('W') else (UNKNOWN,) * 4) + (Values(0, 65535),))
-        for target in fields['R'] if ins.option('R') else (UNKNOWN,):
+        for i, target in enumerate(fields['R'] if ins.option('R') else (UNKNOWN,)):
             if target != constant(0):
-                self.call(proc, ins.address, target, args, 'FloorSwitch_RunStateScript')
+                operand = ins.option('R')[i] if ins.option('R') else None
+                self.call(proc, ins.address, target, args, 'FloorSwitch_RunStateScript', operand)
 
     def trap(self, ins, env, proc):
         # Trap_DispatchEvent appends the registered u16 W/S fields around
@@ -615,9 +644,22 @@ class Audit:
         if body and body[0].kind == 'block':
             self.block(body[0].parts, call_frame(args), proc)
         elif not body and ins.option('p'):
-            self.call(proc, ins.address, fields['p'][0], args, 'Trap_DispatchEvent')
+            self.call(proc, ins.address, fields['p'][0], args, 'Trap_DispatchEvent', ins.option('p')[0])
         elif body:
             self.problems.add(f'{location(proc, ins.address)}: trap block is not a literal')
+
+    def deferred(self, ins, env, proc):
+        # The scheduler copies the first eight -a operands into an independent
+        # frame, then DelayedScript_Update gives that frame to the VM.
+        argc = min(len(ins.option('a')), 8)
+        fields = self.callback_options(ins, env, proc, {'a': argc, 'p': 1})
+        body = ins.option('e')
+        if body and body[0].kind == 'block':
+            self.block(body[0].parts, call_frame(fields['a']), proc)
+        elif not body and ins.option('p'):
+            self.call(proc, ins.address, fields['p'][0], fields['a'], 'DelayedScript_Update', ins.option('p')[0])
+        elif body:
+            self.problems.add(f'{location(proc, ins.address)}: deferred block is not a literal')
 
     def callback_options(self, ins, env, proc, counts):
         frame = env.copy()
@@ -669,9 +711,11 @@ def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
     writers = {key[0] for key, pairs in audit.writes.items()
                if key[3] + key[4] != AREA and any(value.exact is None for _, value in pairs)}
+    holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
             if op.kind == 'proc' and op.value in writers:
+                holders.add(proc)
                 audit.callback_literals.setdefault(op.value, []).append({
                     'site': location(proc, ins.address), 'command': f'{ins.code:04X}',
                     'registry_key': f'{target_key(ins):04X}' if target_key(ins) is not None else None,
@@ -681,8 +725,8 @@ def inspect_writer_entries(audit, procedures):
     parents = defaultdict(set)
     for caller, _, target, _ in audit.calls:
         parents[target].add(caller)
-    relevant = set(writers)
-    pending = list(writers)
+    relevant = writers | holders
+    pending = list(relevant)
     while pending:
         more = parents[pending.pop()] - relevant
         relevant.update(more)
@@ -854,6 +898,12 @@ def report(audit, rom):
         for (proc, site, target, via), alternatives in sorted(audit.calls.items(), key=lambda item: item[0][:2])
         if target in writers or target is None
     ]
+    computed = [
+        {'site': location(proc, site), 'via': via, 'range': values_text(value),
+         'operand': operand_text(operand) if operand is not None else None}
+        for (proc, site, via), alternatives in sorted(audit.computed_targets.items())
+        for value, operand in sorted(alternatives, key=repr)
+    ]
     for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.indexed.items()):
         inputs = [(operand_text(expr), values_text(value)) for value, expr in ranges]
         indexed.append({'site': location(proc, site), 'writer': writer,
@@ -861,7 +911,8 @@ def report(audit, rom):
                         'inputs': sorted(inputs, key=str)})
     return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
             'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
-            'writer_callback_literals': audit.callback_literals, 'failures': sorted(issues)}
+            'writer_callback_literals': audit.callback_literals, 'unresolved_call_targets': computed,
+            'failures': sorted(issues)}
 
 
 def operand_text(operand):
