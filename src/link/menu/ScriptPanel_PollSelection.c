@@ -1,35 +1,35 @@
 #include "global.h"
-#include "link/link_script_panel.h"
+#include "link/session/link_session_state.h"
 
-u8 LinkSession_ConsumeStateEntry(struct LinkScriptPanel *);
-void LinkSession_SetState(struct LinkScriptPanel *, u32, void *);
+u8 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *);
+void LinkSession_SetState(struct AreaEffectLinkState *, u32, void *);
 void SerialLink_InitMultiplayer(void);
 s32 Serial_DetectRoleAndEnableInterrupt(void);
 void Serial_StopCommunication(void);
 void ScriptPanel_WaitForSelectionData(void);
-s32 ScriptPanel_PollSelection(struct LinkScriptPanel *p);
+s32 ScriptPanel_PollSelection(struct AreaEffectLinkState *p);
 
-static inline void ScriptPanel_Retry(struct LinkScriptPanel *p)
+static inline void ScriptPanel_Retry(struct AreaEffectLinkState *p)
 {
-    p->retryTimer++;
-    if (p->retryTimer > 29) {
-        u8 *base, *button;
+    p->stateTimer++;
+    if (p->stateTimer > 29) {
+        u8 *base, *peerState;
         u32 zero;
         LinkSession_SetState(p, 2, ScriptPanel_PollSelection);
         Serial_StopCommunication();
-        base = p->buttons;
+        base = p->peerStates;
         zero = 0;
-        button = &p->buttons[1];
+        peerState = &p->peerStates[1];
         do {
-            *button-- = zero;
-        } while ((s32)button >= (s32)base);
+            *peerState-- = zero;
+        } while ((s32)peerState >= (s32)base);
     }
 }
 
 // confidence=low: starts multiplayer serial, then waits for a role and retries on timeout.
-s32 ScriptPanel_PollSelection(struct LinkScriptPanel *p)
+s32 ScriptPanel_PollSelection(struct AreaEffectLinkState *p)
 {
-    struct LinkScriptPanel *q = p;
+    struct AreaEffectLinkState *q = p;
     s32 i;
     s32 role;
 
@@ -37,17 +37,17 @@ s32 ScriptPanel_PollSelection(struct LinkScriptPanel *p)
         SerialLink_InitMultiplayer();
         i = 0;
         do {
-            p->buttons[i] = 0;
-            p->masks[i] |= 0xFFFF;
+            p->peerStates[i] = 0;
+            p->receivedWords[i] |= 0xFFFF;
         } while (++i <= 1);
-        p->scale = 0;
-        p->retryTimer = 0;
+        p->requestedMode = 0;
+        p->stateTimer = 0;
         return 0;
     }
-    if (p->counter > 19) {
+    if (p->menuElapsed > 19) {
         role = Serial_DetectRoleAndEnableInterrupt();
         if (role >= 0) {
-            p->role = role;
+            p->cableRole = role;
             LinkSession_SetState(p, 3, ScriptPanel_WaitForSelectionData);
         } else {
             ScriptPanel_Retry(q);

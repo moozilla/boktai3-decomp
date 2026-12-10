@@ -40,7 +40,7 @@ s32 LinkMenu_ExchangeSessionRecords(struct AreaEffectLinkState *p)
             count++;
         }
     }
-    if (count == p->participantCount && !p->exchangeBusy)
+    if (count == p->participantCount && !p->cableRole)
         p->requestedMode = LINK_SELECTION_SELECTED;
     if (p->menuElapsed > 3600) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);

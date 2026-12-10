@@ -53,7 +53,7 @@ u32 LinkSession_RunSession(struct AreaEffectLinkState *p)
         if (st > 4) {
             if (gLinkSession && gLinkSession->localPlayer == 0 && st != 0x19 && st != 0x1b)
                 SerialLink_StartTransferIfIdle();
-        } else if (p->exchangeBusy == 0 && st != 0x19 && st != 0x1b)
+        } else if (p->cableRole == 0 && st != 0x19 && st != 0x1b)
             SerialLink_StartTransferIfIdle();
         gLinkSessionStep = 4;
     }

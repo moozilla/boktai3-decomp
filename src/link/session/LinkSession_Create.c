@@ -86,7 +86,7 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     scripts->menuEventScript = Script_GetKeywordValue('T', 0);
     p->acknowledgeScript = Script_GetKeywordValue('v', 0);
     p->shutdownScript = Script_GetKeywordValue('E', 0);
-    if (!Script_SeekToKeyword('s') || !(p->unknownD8 = Script_GetTextSourcePc()))
+    if (!Script_SeekToKeyword('s') || !(p->disconnectMessageScript = Script_GetTextSourcePc()))
         goto fail;
     if (!Script_SeekToKeyword('L') || !(scripts->choiceMessageScript = Script_GetTextSourcePc()))
         goto fail;
