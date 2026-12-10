@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, nine
+16 table rows cover 25 functions and callers, with one fix, eleven
 partial cleanups, four rows resolved by accepted main source, and
-11 residue-only outcomes. The findings are appended to their original
+nine residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -78,3 +78,8 @@ dependents match. The staged zero and all 15 warning uses remain.
 The callback retains the same 176 bytes and has no linter findings. Using
 direct increments or collapsing the actor views still changes the ROM's
 store sequence.
+
+The random and flagged Hresvelgr bursts now use the motion constructor's
+canonical declaration. Both units and all nine motion-entry header
+dependents match. The named RAM address and ordinary symbolic pointer
+drafts still miss the loop, so both local unions remain in residue.
