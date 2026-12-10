@@ -1,3 +1,4 @@
+#include "debug.h"
 #include "monsters/lun.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -56,7 +57,7 @@ static inline void Lun_SetState(struct ChaseActor *actor, u32 state, u8 phase, u
 static inline u32 Lun_ReadContextFlags(struct ChaseActor *actor, u8 mask)
 {
     struct Lun *context = actor->base.context;
-    return context->flags3D4 & mask ? 1 : 0;
+    return SceneActorPlacement_TestValue(context->flags3D4, mask);
 }
 
 static inline u8 Lun_IsPlayerFast(void)
@@ -91,11 +92,6 @@ static inline void Lun_ApplyContactFlag(struct Lun *context)
     u32 mask = 2;
     Lun_SetContextFlags(context, &mask);
 }
-
-#define LUN_READ_CONTACT_FLAG(result_, actor_, mask_)                                              \
-    do {                                                                                           \
-        (result_) = Lun_ReadContextFlags(actor_, mask_);                                           \
-    } while (0)
 
 static inline u32 Lun_CapturePalette(struct ChaseActor *actor, u16 **entry)
 {
@@ -133,19 +129,21 @@ void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     phase = 2;
-    Lun_SetState(actor, 0, 2, 0);
+    Lun_SetState(actor, 0, phase, 0);
     EffectCollision_Disable(&actor->base.colliderB);
     EffectCollision_Disable(&actor->base.colliderA);
     Lun_SetContactFlag(actor, 0x800);
     Lun_ClearReactionFlags(actor, 0x180);
-    while (Lun_CapturePalette(actor, &palette) == 0) {
-        LUN_READ_CONTACT_FLAG(phase, actor, phase);
+    if (Lun_CapturePalette(actor, &palette) == 0) {
+        if (Lun_ReadContextFlags(actor, phase))
+            DEBUG_PRINT();
         Player_IncrementActionSpeedBonus(gPlayers[0], 0);
         Lun_ApplyContactFlag(actor->base.context);
         Sound_PlaySong(0x2AD);
         return;
     }
-    LUN_READ_CONTACT_FLAG(phase, actor, phase);
+    if (Lun_ReadContextFlags(actor, phase))
+        DEBUG_PRINT();
     Lun_ApplyContactFlag(actor->base.context);
     if (*palette == 1) {
         Player_QueueStatusEffect(gPlayers[0], 1);
