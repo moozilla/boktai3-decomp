@@ -1269,6 +1269,48 @@ export const sceneObservers = {
     ...[['labelTile', 4], ['hourTile', 16], ['minuteTile', 22]].map(([name, x]) => (
       { name, chain: [0x03004c5c, 2 * (x + 480)], bytes: 2, read: 'readUInt16LE' })),
   ],
+  // Cell gates and the Redshroom (pilot lifeless-town-redshroom-cell-gates): the first twelve
+  // consumable bag slots (gGameState +0xA0, s16 each, read as six words) and funds (+0x7B0);
+  // gPlayerPassageState (0x02000534) and gPlayerInteractionMode
+  // (0x02000500), the globals PassageBarrier_IsSpecialMode reads, copied every frame from
+  // gPlayers[0]'s `active` timer (+0x538) and sceneMode (+0x534; 5 while the Redshroom lasts);
+  // Django's life (+0x424) and x/y/z; the cell gates (list 8, PassageBarrier_Destroy): how many
+  // are live, and the first one's cell (+0x1E) and registered flag (+0x1D: its floor is there;
+  // PassageBarrier_UpdatePassageBarrier clears it under Django when PassageBarrier_TestPassage
+  // fails, and he falls).
+  'cell-gates-v1': [
+    scene,
+    story,
+    ...[['bag0', 0xa0], ['bag4', 0xa4], ['bag8', 0xa8], ['bag12', 0xac], ['bag16', 0xb0], ['bag20', 0xb4]]
+      .map(([name, offset]) => ({ name, chain: [GAME_STATE, offset], bytes: 4, read: 'readUInt32LE' })),
+    { name: 'funds', chain: [GAME_STATE, 0x7b0], bytes: 2, read: 'readInt16LE' },
+    { name: 'passageState', at: 0x02000534, bytes: 2, read: 'readUInt16LE' },
+    { name: 'interactionMode', at: 0x02000500, bytes: 2, read: 'readUInt16LE' },
+    { name: 'sceneMode', chain: [PLAYER0, 0x534], bytes: 2, read: 'readUInt16LE' },
+    { name: 'active', chain: [PLAYER0, 0x538], bytes: 2, read: 'readUInt16LE' },
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'gates', taskCount: [8, 0x080506b8], bytes: 1, read: 'readUInt8' },
+    { name: 'gateCell', task: [8, 0x080506b8], offset: 0x1e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'gateRegistered', task: [8, 0x080506b8], offset: 0x1d, bytes: 1, read: 'readUInt8' },
+  ],
+  // The vision spot's dark vignette (gOrbitBackground 0x0200048C, struct OrbitBackground): id
+  // (+0x1C, nonzero while it exists), enabled (+0x1F: OrbitBackground_Enable sets it,
+  // OrbitBackground_Disable clears it; OrbitBackground_UpdateVisibility shows BG1 only while it
+  // is set) and specialMode (+0x37); the sun level (gGameState +0x876) that the skylight trap
+  // of procedure 1170 compares with 1; Django's x/z (pilot lifeless-town-skylight-orbit).
+  'orbit-background-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    { name: 'orbitId', chain: [0x0200048c, 0x1c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'enabled', chain: [0x0200048c, 0x1f], bytes: 1, read: 'readUInt8' },
+    { name: 'specialMode', chain: [0x0200048c, 0x37], bytes: 1, read: 'readUInt8' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
