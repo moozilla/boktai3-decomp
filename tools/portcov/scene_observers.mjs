@@ -998,6 +998,26 @@ export const sceneObservers = {
       { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
     ]),
   ],
+  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with Django caught
+  // (pilot ratatosk-orbit-struggle): Ratatosk's phase (+0xae), sequence (+0x180), health (+0x94),
+  // hitTimer (+0xe74), previousAngle (+0xe8a), ended (+0xe8c), waitTimer (+0xede) and orbit center
+  // (+0xe64/+0xe68); Django's life, x/z, tether mode and phase (+0x457/+0x458, 0x19 while held,
+  // Player_EndState25 begins sequence 0) and facing-change counter (+0x4f4).
+  'ratatosk-orbit-struggle-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'facingChanges', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['sequence', 0x180, 4], ['health', 0x94, 2], ['hitTimer', 0xe74, 2],
+      ['previousAngle', 0xe8a, 2], ['ended', 0xe8c, 2], ['waitTimer', 0xede, 2], ['centerX', 0xe64, 2],
+      ['centerZ', 0xe68, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
