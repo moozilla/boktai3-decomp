@@ -29,7 +29,7 @@
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
-//   cable bike-lobby|bike-race  attach one scripted multiplayer child (mGBA 0.11)
+//   cable bike-lobby|bike-race|data-distribution  attach a modeled multiplayer peer (mGBA 0.11)
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
 //   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
 //                       at boot, or no chip (an input pin keeps the level last driven onto it)
@@ -107,7 +107,8 @@
 #include <mgba-util/image.h>
 #include <mgba/internal/gba/io.h>
 #include "../../port/include/bike_peer.h"
-#define HAS_BIKE_PEER 1
+#include "../../port/include/distribution_peer.h"
+#define HAS_CABLE_PEER 1
 typedef mColor color_t;
 #define desiredVideoDimensions baseVideoSize
 #endif
@@ -131,14 +132,52 @@ typedef mColor color_t;
 #define ROM_SIZE 0x1000000
 
 static struct mCore* core;
-#ifdef HAS_BIKE_PEER
+#ifdef HAS_CABLE_PEER
 static uint16_t bike_parent_word;
 static enum BikePeerKind bike_peer_kind;
 static struct BikeRacePeer bike_race_peer;
+static bool distribution_parent;
+static struct mTimingEvent distribution_event;
 
-static void bike_reset(struct GBASIODriver* driver) {
-	(void) driver;
+static void cable_reset(struct GBASIODriver* driver) {
 	bike_race_peer = (struct BikeRacePeer) {0};
+	if (driver->p)
+		mTimingDeschedule(&driver->p->p->timing, &distribution_event);
+}
+
+static void distribution_finish(struct mTiming* timing, void* context, uint32_t late) {
+	struct GBASIO* sio = context;
+	uint16_t words[4];
+	if (sio->mode != GBA_SIO_MULTI || !GBASIOMultiplayerIsIrq(sio->siocnt)) return;
+	distribution_exchange(sio->p->memory.io[GBA_REG(SIOMLT_SEND)], words);
+	GBASIOMultiplayerFinishTransfer(sio, words, late);
+	mTimingSchedule(timing, &distribution_event, DISTRIBUTION_TRANSFER_PERIOD - late % DISTRIBUTION_TRANSFER_PERIOD);
+}
+
+static void cable_mode(struct GBASIODriver* driver, enum GBASIOMode mode) {
+	if (mode != GBA_SIO_MULTI)
+		mTimingDeschedule(&driver->p->p->timing, &distribution_event);
+}
+
+static int cable_device_id(struct GBASIODriver* driver) {
+	(void) driver;
+	return distribution_parent ? 1 : 0;
+}
+
+static uint16_t cable_write_control(struct GBASIODriver* driver, uint16_t value) {
+	struct GBASIO* sio = driver->p;
+	if (distribution_parent) {
+		if (!GBASIOMultiplayerIsIrq(value)) {
+			mTimingDeschedule(&sio->p->timing, &distribution_event);
+		} else if (!GBASIOMultiplayerIsIrq(sio->siocnt)) {
+			distribution_event.context = sio;
+			distribution_event.callback = distribution_finish;
+			distribution_event.name = "Data Distribution transfer";
+			distribution_event.priority = 0x80;
+			mTimingSchedule(&sio->p->timing, &distribution_event, DISTRIBUTION_TRANSFER_PERIOD);
+		}
+	}
+	return GBASIOMultiplayerFillReady(value);
 }
 
 static bool bike_handles(struct GBASIODriver* driver, enum GBASIOMode mode) {
@@ -161,10 +200,13 @@ static void bike_finish(struct GBASIODriver* driver, uint16_t words[4]) {
 	bike_peer_exchange(bike_peer_kind, &bike_race_peer, bike_parent_word, words);
 }
 
-static struct GBASIODriver bike_driver = {
-	.reset = bike_reset,
+static struct GBASIODriver cable_driver = {
+	.reset = cable_reset,
+	.setMode = cable_mode,
 	.handlesMode = bike_handles,
 	.connectedDevices = bike_connected,
+	.deviceId = cable_device_id,
+	.writeSIOCNT = cable_write_control,
 	.start = bike_start,
 	.finishMultiplayer = bike_finish,
 };
@@ -1520,12 +1562,14 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "unfreeze")) nfreeze = 0;
 		else if (!strcmp(cmd, "cable")) {
-#ifdef HAS_BIKE_PEER
+#ifdef HAS_CABLE_PEER
+			distribution_parent = false;
 			if (!strcmp(a1, "bike-lobby")) bike_peer_kind = BIKE_PEER_LOBBY;
 			else if (!strcmp(a1, "bike-race")) bike_peer_kind = BIKE_PEER_RACE;
+			else if (!strcmp(a1, "data-distribution")) distribution_parent = true;
 			else { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
-			bike_reset(&bike_driver);
-			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &bike_driver);
+			cable_reset(&cable_driver);
+			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &cable_driver);
 #else
 			fprintf(stderr, "The cable peer requires the mGBA 0.11 SIO driver API\n");
 			return 1;

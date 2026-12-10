@@ -116,6 +116,22 @@ test('the Bike Battle race matches through the return to Link', {
   assert.ok(result.rom.entries.includes(0x0810BBD4)); // LinkSelection_UpdateParticipantScores
 });
 
+test('the modeled Data Distribution parent grants Astro', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/data-distribution-astro.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/distribution-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:data-distribution-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.ok(result.rom.entries.includes(0x08108C94)); // LinkHandshake_UpdateSearch
+  assert.ok(result.rom.entries.includes(0x0822EA14)); // GameState_InsertUniqueListEntry
+});
+
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
   execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',

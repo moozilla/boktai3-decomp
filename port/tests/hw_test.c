@@ -624,6 +624,38 @@ static int bike_race_peer_tests(void)
     return 0;
 }
 
+static int distribution_peer_tests(void)
+{
+    Hw *cable = &machine;
+    HwHost host = cable->host;
+    uint32_t control = HW_IO_BASE + 0x128;
+    uint32_t send = HW_IO_BASE + 0x12a;
+    uint32_t irq = HW_IO_BASE + 0x202;
+
+    hw_init(cable, &host);
+    cable->distribution_peer = 1;
+    hw_write16(cable, control, 0x6003);
+    CHECK(hw_read16(cable, control) == 0x601f);
+    hw_write16(cable, send, 0x1bf6);
+    hw_step_cycles(cable, 280895);
+    CHECK(!(hw_read16(cable, irq) & 0x80));
+    hw_step_cycles(cable, 1);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x1bf61bf6);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x124) == 0xffffffffu);
+    CHECK(hw_read16(cable, irq) & 0x80);
+    hw_write16(cable, irq, 0x80);
+    hw_write16(cable, send, 0x2fc0);
+    hw_step_cycles(cable, 280896);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x2fc02fc3);
+    CHECK(hw_read16(cable, irq) & 0x80);
+    hw_write16(cable, irq, 0x80);
+    hw_write16(cable, control, 0x2003);
+    hw_step_cycles(cable, 280896);
+    CHECK(!(hw_read16(cable, irq) & 0x80));
+    hw_init(cable, &host);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -636,6 +668,7 @@ int hw_test_run(void)
     result = device_tests(); if (result) return result;
     result = bike_lobby_cable_tests(); if (result) return result;
     result = bike_race_peer_tests(); if (result) return result;
+    result = distribution_peer_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

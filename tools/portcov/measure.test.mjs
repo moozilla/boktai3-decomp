@@ -129,5 +129,6 @@ test('the Bike Battle peer attaches at power-on only for a configured replay', (
   assert(connected.indexOf('cable bike-lobby\n') >= 0);
   assert(connected.indexOf('cable bike-lobby\n') < connected.indexOf('holdt '));
   assert.match(script({ ...replay, cablePeer: 'bike-race' }), /^cable bike-race$/m);
+  assert.match(script({ ...replay, cablePeer: 'data-distribution' }), /^cable data-distribution$/m);
   assert.throws(() => script({ ...replay, cablePeer: 'unknown' }), /Unknown cable peer/);
 });

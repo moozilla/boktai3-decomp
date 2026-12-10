@@ -40,7 +40,8 @@ class Stop extends Error {}
 
 // The same peer selector drives the port and the ROM harness script.
 export function cablePeerLine(peer) {
-  if (peer !== 'bike-lobby' && peer !== 'bike-race') throw new Error(`Unknown cable peer: ${peer}`);
+  if (peer !== 'bike-lobby' && peer !== 'bike-race' && peer !== 'data-distribution')
+    throw new Error(`Unknown cable peer: ${peer}`);
   return `cable ${peer}`;
 }
 
@@ -235,6 +236,7 @@ export async function openSession(opts = {}) {
     if (opts.cablePeer !== undefined) {
       cablePeerLine(opts.cablePeer);
       if (opts.cablePeer === 'bike-race') ex.port_game_attach_bike_race_peer();
+      else if (opts.cablePeer === 'data-distribution') ex.port_game_attach_distribution_peer();
       else ex.port_game_attach_bike_lobby_peer();
     }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));

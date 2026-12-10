@@ -20,6 +20,7 @@ const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const LINK_SESSION = 0x020004b4;
+const SLOT_MONITOR = 0x020004b0;
 const LINK_PANEL = 0x020001c4;
 const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
@@ -134,6 +135,22 @@ export const sceneObservers = {
       { name: `${rider}Charge`, chain: [BIKE_RIDERS + 4 * i, 0x2d6], bytes: 2, read: 'readUInt16LE' },
     ]),
     { name: 'shotActive', chain: [BIKE_SHOT_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
+  ],
+  'data-distribution-v1': [
+    scene,
+    { name: 'monitorActive', pointer: SLOT_MONITOR, bytes: 4, read: 'readUInt32LE' },
+    { name: 'localRole', chain: [SLOT_MONITOR, 0x24], bytes: 4, read: 'readInt32LE' },
+    { name: 'matchingPackets', chain: [SLOT_MONITOR, 0x38], bytes: 4, read: 'readInt32LE' },
+    { name: 'sendWord', chain: [SLOT_MONITOR, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentWord', chain: [SLOT_MONITOR, 0x62], bytes: 2, read: 'readUInt16LE' },
+    { name: 'localWord', chain: [SLOT_MONITOR, 0x64], bytes: 2, read: 'readUInt16LE' },
+    { name: 'rewardMode', chain: [SLOT_MONITOR, 0x6f], bytes: 1, read: 'readUInt8' },
+    // The message task shows the prize notice and drives the normal save.
+    { name: 'noticeMode', task: [11, 0x081099e4], offset: 0x34, bytes: 1, read: 'readUInt8' },
+    { name: 'noticeResult', task: [11, 0x081099e4], offset: 0x38, bytes: 4, read: 'readUInt32LE' },
+    { name: 'astroFlag', offset: 0x820, bytes: 4, read: 'readUInt32LE', mask: 1 << 3 },
+    ...Array.from({ length: 8 }, (_, i) =>
+      ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

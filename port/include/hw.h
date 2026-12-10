@@ -101,6 +101,8 @@ struct Hw {
     HwTimer timers[4];
     enum BikePeerKind bike_peer;
     struct BikeRacePeer bike_race;
+    uint8_t distribution_peer;
+    uint32_t distribution_cycles_left;
     uint16_t sio_send_latch;
     uint32_t sio_cycles_left;
     uint8_t io[0x400];

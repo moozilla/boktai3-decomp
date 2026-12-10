@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "distribution_peer.h"
 
 static Hw *bound_hw;
 
@@ -152,16 +153,26 @@ static unsigned sio_mode(uint16_t rcnt, uint16_t siocnt)
 static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
 {
     uint16_t rcnt = hw_get16(hw->io + 0x134);
-    if ((value ^ old) & 0x3000) hw->sio_cycles_left = 0;
+    if ((value ^ old) & 0x3000) {
+        hw->sio_cycles_left = 0;
+        hw->distribution_cycles_left = 0;
+    }
     value &= 0x7fff;
     if ((value ^ old) & 0x3000) {
         old = value & 0x3000;
         if (sio_mode(rcnt, old) == 2) rcnt &= ~4u; /* multiplayer: RCNT SI = our id (0) */
     }
     switch (sio_mode(rcnt, old)) {
-    case 2: /* multiplayer: local ID 0, ready */
+    case 2: /* multiplayer */
         value = (uint16_t)((value & 0xff83) | (old & 0x00fc) | 8);
-        if (hw->bike_peer != BIKE_PEER_NONE) {
+        if (hw->distribution_peer) {
+            value = (value & ~0x00b0u) | 0x0014;
+            rcnt |= 4;
+            if (!(value & 0x4000))
+                hw->distribution_cycles_left = 0;
+            else if (!(old & 0x4000))
+                hw->distribution_cycles_left = DISTRIBUTION_TRANSFER_PERIOD;
+        } else if (hw->bike_peer != BIKE_PEER_NONE) {
             /* Two-console durations from mGBA's GBASIOTransferCycles. */
             static const uint32_t cycles[4] = {63427, 16241, 10998, 5755};
             value &= ~4u;
@@ -192,8 +203,14 @@ static uint16_t sio_write_rcnt(Hw *hw, uint16_t old, uint16_t value)
 {
     uint16_t siocnt = hw_get16(hw->io + 0x128);
     uint16_t rcnt = (uint16_t)((old & 0x1ff) | (value & 0xc000));
-    if (sio_mode(old, siocnt) != sio_mode(rcnt, siocnt) && sio_mode(rcnt, siocnt) == 2) rcnt &= ~4u;
-    if (sio_mode(rcnt, siocnt) != 2) hw->sio_cycles_left = 0;
+    if (sio_mode(old, siocnt) != sio_mode(rcnt, siocnt) && sio_mode(rcnt, siocnt) == 2) {
+        if (hw->distribution_peer) rcnt |= 4u;
+        else rcnt &= ~4u;
+    }
+    if (sio_mode(rcnt, siocnt) != 2) {
+        hw->sio_cycles_left = 0;
+        hw->distribution_cycles_left = 0;
+    }
     if (sio_mode(rcnt, siocnt) == 8) return (uint16_t)((rcnt & 0xc000) | (value & 0x1ff));
     return (uint16_t)((rcnt & 0xc00f) | (value & 0x1f0));
 }
@@ -356,6 +373,19 @@ static void fifo_timer(Hw *hw, unsigned timer, uint32_t overflows)
     }
 }
 
+static void sio_complete_multiplayer(Hw *hw, const uint16_t words[4])
+{
+    uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
+    unsigned i;
+
+    for (i = 0; i < 4; ++i) hw_put16(hw->io + 0x120 + i * 2, words[i]);
+    hw_put16(hw->io + 0x128, control);
+    hw_put16(hw->io + 0x134, hw_get16(hw->io + 0x134) | 1);
+    hw_publish_io(hw, 0x120, 10);
+    hw_publish_io(hw, 0x134, 2);
+    if (control & 0x4000) hw_request_interrupt(hw, 0x80);
+}
+
 void hw_step_cycles(Hw *hw, uint32_t cycles)
 {
     static const unsigned prescale[4] = {1, 64, 256, 1024};
@@ -367,15 +397,20 @@ void hw_step_cycles(Hw *hw, uint32_t cycles)
             hw->sio_cycles_left -= cycles;
         } else {
             uint16_t words[4];
-            uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
             hw->sio_cycles_left = 0;
             bike_peer_exchange(hw->bike_peer, &hw->bike_race, hw->sio_send_latch, words);
-            for (i = 0; i < 4; ++i) hw_put16(hw->io + 0x120 + i * 2, words[i]);
-            hw_put16(hw->io + 0x128, control);
-            hw_put16(hw->io + 0x134, hw_get16(hw->io + 0x134) | 1);
-            hw_publish_io(hw, 0x120, 10);
-            hw_publish_io(hw, 0x134, 2);
-            if (control & 0x4000) hw_request_interrupt(hw, 0x80);
+            sio_complete_multiplayer(hw, words);
+        }
+    }
+    if (hw->distribution_cycles_left) {
+        if (cycles < hw->distribution_cycles_left) {
+            hw->distribution_cycles_left -= cycles;
+        } else {
+            uint32_t late = cycles - hw->distribution_cycles_left;
+            uint16_t words[4];
+            hw->distribution_cycles_left = DISTRIBUTION_TRANSFER_PERIOD - late % DISTRIBUTION_TRANSFER_PERIOD;
+            distribution_exchange(hw_get16(hw->io + 0x12a), words);
+            sio_complete_multiplayer(hw, words);
         }
     }
     for (i = 0; i < 4; ++i) {
