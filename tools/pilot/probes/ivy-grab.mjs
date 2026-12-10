@@ -4,19 +4,38 @@
 // Env: MASH=N (tap the D-pad N times once held; 0 = wait the hold out), STAND=frames (default 600),
 // AFTER=clear (clearIvy afterwards).
 import { clearIvy, ivies, nearestIvy, takeControl } from '../tactics/ivy.mjs';
+import { clearRoom, foes, guardedNavigate, untilControl } from '../story.mjs';
 
 export default {
   id: 'probe-ivy-grab',
-  save: 'build/saves/0019.sav',
+  save: `build/saves/${process.env.BANK ?? '0019'}.sav`,
   rawBattery: true,
   *play(p) {
     yield* p.continueSave();
-    if (!(yield* takeControl(p, q => q.scene === 3363))) return false;
-    p.beginSegment();
-    yield* p.walkTo(1664, 1400, { frames: 400 });
-    if (!(yield* takeControl(p, q => q.scene === 3373))) return false;
-    const route = yield* p.navigate('CD23', { frames: 1500, eventWait: 40 });
-    if (!route.reached || !(yield* takeControl(p, q => q.scene === 3377 && ivies(q).length === 3))) return false;
+    if (process.env.DOORS) {
+      // BANK=0024 DOORS="CD23 CD23 CD24 CD23 CD23 CD42 CD23" (to 3665): doors by guardedNavigate.
+      yield* untilControl(p, { limit: 600 });
+      p.beginSegment();
+      for (const name of process.env.DOORS.split(/\s+/)) {
+        const from = p.scene;
+        for (let n = 0; n < 4 && p.scene === from; n++) {
+          yield* guardedNavigate(p, name, { frames: 2400, eventWait: 40 });
+          if (p.scene === from && foes(p).length) yield* clearRoom(p, { frames: 2400 });
+        }
+        yield* untilControl(p, { limit: 600 });
+        yield* p.wait(10);
+        console.log('door', p.tick, name, p.scene, p.life);
+        if (p.scene === from) return false;
+      }
+      if (!ivies(p).length) return false;
+    } else {
+      if (!(yield* takeControl(p, q => q.scene === 3363))) return false;
+      p.beginSegment();
+      yield* p.walkTo(1664, 1400, { frames: 400 });
+      if (!(yield* takeControl(p, q => q.scene === 3373))) return false;
+      const route = yield* p.navigate('CD23', { frames: 1500, eventWait: 40 });
+      if (!route.reached || !(yield* takeControl(p, q => q.scene === 3377 && ivies(q).length === 3))) return false;
+    }
     const events = [];
     const log = () => {
       while (events.length && events[events.length - 1].tick >= p.tick) events.pop();
