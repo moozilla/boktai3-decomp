@@ -445,6 +445,19 @@ export const sceneObservers = {
     { name: 'timer', task: [8, 0x08028f48], offset: 0xc4, bytes: 4, read: 'readUInt32LE' },
     { name: 'sequence', task: [8, 0x08028f48], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The interior Nidhoggr (NidhoggrDuel_Create: list 8, destroy NidhoggrDuel_Destroy
+  // 0802BF88): requested (+0xAA), state (+0xAB), action (+0xAE), flags (+0x9C),
+  // messageParameter (+0x1A7, scene command 17); gSparkParticlePool (02000168, created by
+  // the first SparkParticle_Spawn) and gRandomIndex (03005308) (pilot nidhoggr-duel-body).
+  'nidhoggr-body-v1': [
+    scene,
+    story,
+    ...[['requested', 0xaa], ['state', 0xab], ['action', 0xae], ['messageParameter', 0x1a7]].map(([name, offset]) =>
+      ({ name, task: [8, 0x0802bf88], offset, bytes: 1, read: 'readUInt8' })),
+    { name: 'flags', task: [8, 0x0802bf88], offset: 0x9c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
