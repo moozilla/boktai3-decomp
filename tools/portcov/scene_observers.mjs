@@ -1018,6 +1018,25 @@ export const sceneObservers = {
       .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
         read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
   ],
+  // Ratatosk's damage reactions under Dark Fang bites (pilot ratatosk-dark-fang-reaction): the
+  // behavior mode (+0xac: 1 inactive after a bite, Ratatosk_ApplyDamageReaction), its state index
+  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateTimedState16), the requested reaction
+  // (+0xaa), reaction state (+0xab), finished (+0xaf), action entry (+0xb0), changed (+0xb1),
+  // reaction phase and timer (+0xa2, +0xa4), callback frame (+0x90), action timer (+0xc4),
+  // health (+0x94) and flags (+0x9c); Django's life, tether mode and phase.
+  'ratatosk-reaction-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['mode', 0xac, 1], ['index', 0xad, 1], ['phase', 0xae, 1], ['animation', 0xaa, 1],
+      ['actionState', 0xab, 1], ['finished', 0xaf, 1], ['enter', 0xb0, 1], ['changed', 0xb1, 1],
+      ['reactionPhase', 0xa2, 1], ['reactionTimer', 0xa4, 4], ['callbackFrame', 0x90, 4],
+      ['actionTimer', 0xc4, 4], ['health', 0x94, 2], ['flags', 0x9c, 4]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
