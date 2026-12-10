@@ -559,9 +559,10 @@ export const sceneObservers = {
     { name: 'playerX', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
     { name: 'tetherMode', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
-    { name: 'pilePhase', base: PILE_DRIVER, offset: 0x4fc, bytes: 2, read: 'readUInt16LE' },
-    { name: 'rigState', base: PILE_DRIVER, offset: 0x12e8, bytes: 2, read: 'readUInt16LE' },
-    { name: 'activeGenerators', base: PILE_DRIVER, offset: 0x1f, bytes: 1, read: 'readUInt8' },
+    // chains, not bases: gPileDriver is null until 6211's script creates the rig
+    { name: 'pilePhase', chain: [PILE_DRIVER, 0x4fc], bytes: 2, read: 'readUInt16LE' },
+    { name: 'rigState', chain: [PILE_DRIVER, 0x12e8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'activeGenerators', chain: [PILE_DRIVER, 0x1f], bytes: 1, read: 'readUInt8' },
   ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
