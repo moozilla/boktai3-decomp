@@ -113,10 +113,15 @@ export function movieOutcome(spec, polls) {
     offsets.set(key, rowBytes);
     rowBytes += bytes;
   }
+  // The harness's tickdump takes at most 32 regions (tools/emu/harness.c) and otherwise fails
+  // with only "invalid tickdump region" (play25).
+  if (regions.length > 32) throw new Error(`Movie outcome reads ${regions.length} regions; the harness takes at most 32`);
   const regionList = regions.join(',');
   const sparseCommand = `tickdump ${DUMP} ${[...checks.keys()].join(',')} ${regionList}`;
   // The harness consumes one line at a time in a 512-byte buffer.
   const sparse = sparseCommand.length < 511;
+  if (!sparse && `tickdump ${DUMP} ${start}:${polls} ${regionList}`.length >= 511)
+    throw new Error('Movie outcome regions do not fit the harness\'s 512-byte command line');
 
   // Raw words as each engine stored them, then the reviewed interpretation.
   function interpret({ direct, mask, custom }, value) {

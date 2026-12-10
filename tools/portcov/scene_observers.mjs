@@ -1398,6 +1398,30 @@ export const sceneObservers = {
     { name: 'part0Thrust', task: [8, 0x080f6718], offset: 0x4bc + 0x178, bytes: 4, read: 'readUInt32LE' },
     { name: 'part0Lunge', task: [8, 0x080f6718], offset: 0x4bc + 0x17c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // 4695's GUARD (category 6) and ARMED (category 7) Skeletons (recipe pilot-pirate-skeletons):
+  // the first three scene-actor registry nodes (gSceneActorRegistryNode 020004AC, {next, actor}),
+  // each RoomActor's category (+0x98), health (+0x9c), control kind (+0x2b5) and control
+  // callback (target, +0x21c), state/phase/behavior (+0x2a8..+0x2aa), the Skeleton's action
+  // flags (+0x6dc: 0x20 swing contact, 0x40 originally ARMED); Django's life; and
+  // the homing burst's projectile pool (gMovingSpritePool 0200016C, a TimedSpritePool:
+  // allocated mask +0x38, sprite 0's age +0x3c+0x98 and state +0x3c+0x9a). 22 chain fields: the
+  // harness dumps at most 32 regions.
+  'pirate-skeletons-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['category', 0x98, 1, 'readUInt8'], ['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'],
+        ['target', 0x21c, 4, 'readUInt32LE'], ['state', 0x2a8, 4, 'readUInt32LE'], ['actionFlags', 0x6dc, 4, 'readUInt32LE'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+    { name: 'shotsAllocated', chain: [0x0200016c, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Age', chain: [0x0200016c, 0x3c + 0x98], bytes: 2, read: 'readUInt16LE' },
+    { name: 'shot0State', chain: [0x0200016c, 0x3c + 0x9a], bytes: 1, read: 'readUInt8' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
