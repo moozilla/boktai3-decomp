@@ -1,4 +1,4 @@
-#include "npc/otenko/otenko_actor.h"
+#include "npc/otenko/command_sound.h"
 #include "scene/motion/scene_facing.h"
 #include "engine/engine.h"
 // Scripted state set by Otenko_CommandFromScript: plays animation entry 4 with sounds 0x11E and 0x120 then returns to Actor_OnIdleUpdate
@@ -41,19 +41,10 @@ void Otenko_UpdateScriptedAnimation4(void *ctx, struct OtenkoActor *npc)
         one = 1;
         npc->displayFlags |= 1;
         if (DisplayAnimation_TestFinished(&npc->display)) {
-            void (*cb)(void);
             npc->done = 1;
             Actor_PlayAnimationEntry(npc, 0, 1, 0, 4);
-            cb = Actor_OnIdleUpdate;
-            npc->prevState = 2;
-            npc->stateCallback = cb;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
-            if (!(npc->commandFlags & one)) {
-                Sound_PlaySong(0x120);
-                npc->commandFlags = ~one & npc->commandFlags;
-            }
+            OtenkoActor_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
+            Otenko_PlayCommandSound(npc, 0x120, one, FALSE);
         }
     }
 }
