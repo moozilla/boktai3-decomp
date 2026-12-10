@@ -166,7 +166,7 @@ a real console.
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
-| L40 | `SceneActorMovement_UpdateAnimationAndTerrain` | 08074EB0 | with no motion, a monster counts as moved only if both x and z changed, so a one-axis displacement skips the pit and hazard cell checks | unknown (one shipped one-axis mover found: a puzzle block pushing a Slime, four rooms) | none known |
+| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | unknown (one shipped one-axis mover found: a puzzle block pushing a Slime) | none known |
 
 ## Undefined return values
 
@@ -2490,7 +2490,7 @@ nothing happens.
 * **Port and potential.** None in shipped data; a cost of 40 list walks a frame in scene 3611. A
   room with a flier ahead of a walker on a trap would show it. The port keeps the ROM's.
 
-### L40. `SceneActorMovement_UpdateAnimationAndTerrain` (08074EB0): a one-axis displacement does not count as movement
+### L40. `SceneActorMovement_UpdateAnimationAndTerrain` (08074EB0) and `SceneActorMotion_Update` (0807A8CC): the two "has it moved" tests disagree
 
 * **Code.** `src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c`, the
   per-frame update of every registry monster (`SceneActor_UpdateActiveCallbacks`). It sets the
@@ -2514,10 +2514,24 @@ nothing happens.
   shifts the Slime by one axis (the other component is set to 0) and zeroes its motion.
   Procedures that reach both a Slime spawn (`command C3BC`) and a puzzle block spawn, shared setup
   excluded: 3665, 3905, 4737, 5894.
-* **Reachable. Unknown.** It needs a block pushed into a Slime that is not walking that frame,
-  next to a pit or hazard cell at the same ground height (the push is refused when the target
-  cell's height differs). Not measured.
-* **Port and potential.** None known. The port keeps the ROM's test.
+* **The second copy is inverted.** `SceneActorMotion_Update` (`src/scene/actor/behavior/`), the
+  same update for the monsters that go through `SceneActor_UpdateBehaviorCallbacks` (Ghoul,
+  Spider, Vorn, Golem, Mummy, Dog, Mimic, Axe) and `Skeleton_UpdateBehaviorCallbacks`, has the
+  identical block with `previousX == x` and then `previousZ == z`: ROM +0x24E `cmp; bne +0x272`,
+  +0x264 `cmp; bne +0x272`, `orrs` 0x2000 at +0x268. So with no motion it sets the bit when the
+  monster has **not** moved, and never when it was displaced. The `SceneActor_UpdateActiveCallbacks`
+  monsters (Slime, Bee, Ghost, Lun, Crow, Centipede, Octopus, Ivy) get the `!=`/`!=` copy. Neither
+  is `previousX != x || previousZ != z`, the test the `||` motion branch implies; the two copies
+  cannot both be what was meant.
+* **Effect of the inverted copy (inferred).** A standing monster gets the bit every frame:
+  `Obj_StepPosition` with zero motion, the terrain block with an unchanged cell (no pit or hazard
+  can fire), and the category-3 `RepeatedEffect_RequestNearby` path (status bit 0x10000). A monster moved without motion (any
+  teleport or push) skips the pit and hazard checks for that cell change.
+* **Reachable. Unknown.** The one-axis case needs a block pushed into a Slime that is not walking
+  that frame, next to a pit or hazard cell at the same ground height (the push is refused when the
+  target cell's height differs). For the inverted copy, a monster of those kinds displaced onto a
+  pit without `body.motion`; no such mover was found. Neither copy measured.
+* **Port and potential.** None known. The port keeps the ROM's tests.
 
 ## Checked, not bugs
 
