@@ -10,14 +10,16 @@ void Nidhoggr_UpdateFlybyProjectile(void *);
 void Nidhoggr_DestroyCollidableEffect(void *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 
-void Nidhoggr_CreateFlybyProjectile(struct NidhoggrEffectPool *pool, struct ContactPosition *anchor,
-                                    struct ContactPosition *offset, struct Nidhoggr *boss)
+void Nidhoggr_CreateFlybyProjectile(struct NidhoggrEffectPool *pool,
+                                          struct ContactPosition *anchor,
+                                          struct ContactPosition *offset, struct Nidhoggr *boss)
 {
     struct NidhoggrOwnedEffect *effect = SceneEffectPool_AllocateSlot(pool);
     u8 *animation;
     struct ContactPosition *position;
     struct ContactSwarmSprite *sprite;
     struct ContactCollider *collider;
+    u8 zero;
     u32 random;
     u32 attack;
 
@@ -36,17 +38,11 @@ void Nidhoggr_CreateFlybyProjectile(struct NidhoggrEffectPool *pool, struct Cont
     AnimData_SelectPaletteBank(animation, 0x5d);
     sprite = &effect->sprite;
     Sprite_Init(sprite, animation, 0);
+    zero = 0;
 
-    {
-        const struct {
-            u16 frame;
-            u8 index;
-            u8 elapsed;
-        } initialPhase = {0, 0, 0};
-        sprite->frame = initialPhase.frame;
-        effect->state = initialPhase.index;
-        effect->age = initialPhase.elapsed;
-    }
+    sprite->frame = 0;
+    effect->state = 0;
+    effect->age = zero;
     position = &effect->sprite.position;
     position->x = anchor->x + offset->x;
     position->y = anchor->y + offset->y;
