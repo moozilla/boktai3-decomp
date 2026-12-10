@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine/engine.h"
+#include "engine/math/monster_particle_random.h"
 #include "engine/ram.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 // confidence=low: alternates side-specific sequences and emits four directional shots per pulse.
@@ -10,19 +11,23 @@ extern const struct Sequences gHresvelgrBurstSequences;
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void Sound_PlaySong(u32);
-void DirectionBurst_Emit(void *, u32, s32, s32);
+void DirectionBurst_Emit(const void *, u32, u32, u32);
 s32 Callback_InvokeActor(void *, void *);
-static inline s32 NextRandom(const u16 *table)
+static inline s32 Hresvelgr_DrawLastVolleySample(const u16 **sample)
 {
-    u32 offset;
+    const u16 *selected;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(u16 *)(offset + (u32)table);
+    selected = ParticleRandom_SampleAddress(*sample, gRandomIndex);
+    *sample = selected;
+    return *selected;
 }
 static inline void AddOffset(struct SceneVec *out, struct HresvelgrTravelActor *actor, u32 side,
                              struct SceneVec *origin)
 {
-    struct SceneVec *offset = (struct SceneVec *)(((side << 3) + (u32)actor) + 0x338);
+    const struct SceneVec *offset;
+    u32 offsetAddress = side * sizeof(*offset) + (u32)actor;
+    offset = (const struct SceneVec *)(offsetAddress + (u32) &
+                                       ((struct HresvelgrTravelActor *)0)->shotOffsets);
     out->x = origin->x + offset->x;
     out->y = origin->y + offset->y;
     out->z = origin->z + offset->z;
@@ -46,13 +51,14 @@ void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
         AddOffset(&pos, actor, actor->side, &actor->position);
         Sound_PlaySong(0x3e2);
         for (i = 0; i < 4; i++) {
-            union RandomTableView table = {gRandomTable};
-            s32 random = NextRandom(table.samples);
+            const u16 *table = gRandomTable;
+            s32 random = (s32)ParticleRandom_ReadDirectSample(table);
             s32 base = saved->side << 6;
             s32 variation = (((random >> 3) % 9) << 4) - 64;
-            DirectionBurst_Emit(&pos, (base + variation) & 255,
-                                (NextRandom(table.samples) >> 3) % 16 + 8,
-                                (NextRandom(table.samples) >> 3) % 64 + 96);
+            u32 angle = (base + variation) & 255;
+            u32 kind = ((s32)ParticleRandom_ReadDirectSample(table) >> 3) % 16 + 8;
+            u32 parameter = (Hresvelgr_DrawLastVolleySample(&table) >> 3) % 64 + 96;
+            DirectionBurst_Emit(&pos, angle, kind, parameter);
         }
         if (gHresvelgrVolleyCount > 15) {
             actor->finished = 1;
