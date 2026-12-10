@@ -274,3 +274,13 @@ crossover-rfu-fruit	08199034	SceneEntryPool_CreateEntry	2753	shown	state	project
 crossover-rfu-fruit	08199790	SceneEffectQueue_QueueTypeZeroEffect	2677	shown	state	outcome:currentFruitCounts@2677 (full run), projection@2687
 crossover-rfu-fruit	081998B0	SceneEffectQueue_QueueTypeOneEffect	2677	shown	state	outcome:currentFruitCounts@2745 (full run), projection@2757
 crossover-rfu-fruit	081999CC	SceneEffectQueue_QueueTypeTwoEffect	2677	shown	state	outcome:currentFruitCounts@2780 (full run), projection@2810, outcome-poll@2810
+crossover-rfu-signal-loss	08033C1C	TextWindowManager_DestroyAllWindows	2890	not-shown	-	-
+crossover-rfu-signal-loss	08035288	Wireless_HandleSendError	2889	not-shown	-	-
+crossover-rfu-signal-loss	080356AC	Wireless_RemoveConnectedSlots	2889	shown	state	outcome:controllerOperation@2889
+crossover-rfu-signal-loss	08036BD4	Wireless_SetStatus	2889	shown	state	projection@2891, outcome-poll@2891
+crossover-rfu-signal-loss	08036C0C	Wireless_RequestDisconnectMode	2890	shown	state	outcome:controllerDisconnectMode@2890
+crossover-rfu-signal-loss	08036E14	WirelessStatusMenu_InitDisplay	2890	shown	state	outcome:hudControlMode@2890
+crossover-rfu-signal-loss	08036EC8	WirelessStatusMenu_LoadStatusBackground	2890	shown	state	outcome:backgroundPaletteColor@2890
+crossover-rfu-signal-loss	08036FC8	WirelessStatusMenu_UpdateDismissibleMessageState	2890	shown	state	projection@2891, outcome-poll@2891
+crossover-rfu-signal-loss	08037064	WirelessStatusMenu_UpdateExitState	2996	shown	timing	outcome:statusMenuTimer@2996 (full run), projection@3019, outcome-poll@3019
+crossover-rfu-signal-loss	082249A8	RfuManager_DisconnectAndWait	2889	shown	state	outcome:acceptedSlots@2889
