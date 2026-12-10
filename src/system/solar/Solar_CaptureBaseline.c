@@ -10,7 +10,7 @@ s32 Solar_CaptureBaseline(void)
         if (measurement >= 0) {
             s32 baseline = measurement - 2;
 
-            gSessionState->solarBaseline = baseline;
+            SessionSave_SetSolarBaseline(baseline, gSessionState);
             return 1;
         }
     }
