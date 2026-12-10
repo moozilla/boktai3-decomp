@@ -168,6 +168,7 @@ a real console.
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
 | L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
+| L41 | `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 08220204 | "facing the same way" test compares two byte angles without the wrap at 0 | link copy: link battles only; monster copy: unknown (not reached in a 46-contact replay) | the 1.5x back-hit bonus and a stun are missed across angle 0 |
 
 ## Undefined return values
 
@@ -2575,6 +2576,27 @@ nothing happens.
   a block pushed into a Slime that is not walking that frame, next to a pit or hazard cell at the
   same ground height (the push is refused when the target cell's height differs).
 * **Port and potential.** None known. The port keeps the ROM's tests.
+
+### L41. `Collision_CalculateElementalResponse` (08220204) and `SceneActorReaction_HandleColliderContact` (0807E9D0): the "same facing" test ignores the wrap at angle 0
+
+* **Code.** Both compare an attacker's and a defender's collider `direction` (a byte, 256 per turn)
+  with `abs(a - b) <= 32` when both colliders carry flag 0x100. In `src/scene/collision/collider.c`
+  (`Collision_CalculateElementalResponse`, the damage formula used when `gEngineFlags & 0x4800`, link
+  mode) a pass multiplies the cost by 1.5 and sets cost flag 8: a hit on a defender facing the same
+  way as the attacker, from behind. In `SceneActorReaction_HandleColliderContact` (the Ghoul, Vorn
+  and Mummy path with status bit 0x8000000, a contact without collider flag 1) a pass sets the hit
+  lock timer and returns early.
+* **GBA (ROM instruction check).** Elemental +0xEE..+0xFE: two `ldrb` of +0x42, `subs`, `bge`/`rsbs`,
+  `cmp r0, #0x20`. HandleColliderContact +0xF8..+0x10A: the same. No sign-extension of the difference,
+  so 0xF0 against 0x10 (32 apart) gives 224 and fails, while 0x10 against 0x30 passes. With
+  eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
+  such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
+  `Ratatosk_UpdateTurnToSavedAngle`).
+* **Reachable.** Link copy: only in link battles (not replayed). Monster copy: unknown; probes in the
+  `pilot-axe-3998-fight` replay saw 46 calls of `SceneActorReaction_HandleColliderContact`, none on
+  this path, and which attack colliders carry flag 0x100 without flag 1 was not established.
+* **Port and potential.** The back-hit bonus (link) and the monster stun are not granted across
+  angle 0. The port keeps the ROM's test.
 
 ## Checked, not bugs
 
