@@ -166,6 +166,7 @@ a real console.
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
+| L40 | `SceneActorMovement_UpdateAnimationAndTerrain` | 08074EB0 | with no motion, a monster counts as moved only if both x and z changed, so a one-axis displacement skips the pit and hazard cell checks | unknown (one shipped one-axis mover found: a puzzle block pushing a Slime, four rooms) | none known |
 
 ## Undefined return values
 
@@ -2488,6 +2489,35 @@ nothing happens.
   monsters.
 * **Port and potential.** None in shipped data; a cost of 40 list walks a frame in scene 3611. A
   room with a flier ahead of a walker on a trap would show it. The port keeps the ROM's.
+
+### L40. `SceneActorMovement_UpdateAnimationAndTerrain` (08074EB0): a one-axis displacement does not count as movement
+
+* **Code.** `src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c`, the
+  per-frame update of every registry monster (`SceneActor_UpdateActiveCallbacks`). It sets the
+  "moving" bit 0x2000 in `reactionFlags` when `body.motion.x || body.motion.z`; otherwise it
+  compares the position with last frame's and sets the bit only if `previousX != x` **and then**
+  `previousZ != z`. The bit gates the terrain reactions: on a frame where the terrain cell changed,
+  a pit cell (flag 0x40, at or below ground) sinks and removes the monster, and a hazard cell
+  (0x80, with world flag 0x10) damages it. The motion test uses `||`; the position test, which
+  stands in for it when something else moved the body, needs both axes, so a move along one axis
+  is treated as standing still.
+* **GBA (ROM instruction check).** +0x228..+0x244: `ldrsh` of previous x (+0x2FC) and x (+0x5C),
+  `cmp`, `beq +0x266` (skip); +0x246..+0x25A: previous z (+0x300) and z (+0x60), `cmp`, `beq +0x266`;
+  the `orrs` of 0x2000 at +0x25C runs only when both differ.
+* **Effect (inferred).** The terrain cell is recomputed every frame regardless, so the cell change
+  is consumed on the frame the bit is missing: a monster moved along one axis into a pit or
+  hazard cell is not caught there, and later checks fire only on the next cell change.
+* **Who moves a monster without `body.motion`.** Most direct position writes in `src/monsters/`
+  and `src/scene/` set both axes (spawn and route teleports, `+= 0x20` on both). The one-axis
+  case found is `Slime_ResolveBodyContact` (0808E2CC): a contact whose collider has flag 0x800
+  (the puzzle block's step collider, `Collider_Init(..., 0x2801, ...)` in `puzzle_blocks.c`)
+  shifts the Slime by one axis (the other component is set to 0) and zeroes its motion.
+  Procedures that reach both a Slime spawn (`command C3BC`) and a puzzle block spawn, shared setup
+  excluded: 3665, 3905, 4737, 5894.
+* **Reachable. Unknown.** It needs a block pushed into a Slime that is not walking that frame,
+  next to a pit or hazard cell at the same ground height (the push is refused when the target
+  cell's height differs). Not measured.
+* **Port and potential.** None known. The port keeps the ROM's test.
 
 ## Checked, not bugs
 
