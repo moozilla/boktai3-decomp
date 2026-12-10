@@ -3136,7 +3136,7 @@ void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
 
 extern const struct ContactPosition gNidhoggrEffectAttackOffset;
 
-void Nidhoggr_CreateDistanceLimitedEffect(void *, void *, const void *, void *);
+void Nidhoggr_CreateFlybyProjectile(void *, void *, const void *, void *);
 
 void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
 {
@@ -3191,7 +3191,7 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             break;
         case 5:
             if (!(t->timer & 1))
-                Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos,
+                Nidhoggr_CreateFlybyProjectile(&t->effectPool, &t->pos,
                                                      &gNidhoggrEffectAttackOffset, t);
             Nidhoggr_TrackPlayerDepth(t);
             Nidhoggr_UpdateWideSway(t);

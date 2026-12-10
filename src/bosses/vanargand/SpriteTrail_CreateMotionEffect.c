@@ -47,7 +47,7 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
         Sprite_LinkToList(tail, 0);
     }
     AnimData_SelectPaletteBank(&p->graphics, 485);
-    SpriteTrail_InitRenderCollider(p);
+    SpriteTrail_InitPassiveCollider(p);
     SpriteTrail_InitCollider(p);
     pool->activeMask |= 1 << index;
     return 0;

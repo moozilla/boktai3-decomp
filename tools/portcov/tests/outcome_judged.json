@@ -1076,7 +1076,7 @@
     "SceneColliderEffect_SpawnAimedSprite",
     "SceneColliderEffect_UpdateFallingSprite",
     "SlotRegistry_RemoveSprite",
-    "Spider_HandleUnusedAction",
+    "Spider_WaitForContactWindup",
     "SpriteDrop_OnDeactivate"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
@@ -1282,7 +1282,7 @@
    "blob": "fc2eb6da1d579d5df59912b591dd15ebb6b22b39",
    "content": "7d972a9ba219e64eac4777b4ec84194bdef845b81a5d14728d8ce00ce92193a1",
    "notShown": [
-    "Nidhoggr_CreateDistanceLimitedEffect",
+    "Nidhoggr_CreateFlybyProjectile",
     "Nidhoggr_UpdateOneShotAnimation15",
     "Nidhoggr_UpdateOneShotAnimation18",
     "Nidhoggr_UpdateOneShotAnimation19",
@@ -2466,7 +2466,7 @@
     "Ivy_SetSegmentProperties",
     "Ivy_UpdateBobbing",
     "Ivy_UpdateGroundHeight",
-    "Sword_HandleUnusedComponentState",
+    "Sword_UpdateInactiveComponent",
     "Sword_InitAttackComponents",
     "Sword_UpdateBodyPaletteRestore",
     "Sword_UpdateComponents",

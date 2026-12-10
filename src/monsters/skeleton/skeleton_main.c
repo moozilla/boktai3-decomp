@@ -493,7 +493,7 @@ void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor)
                                            &extraOffset, Skeleton_OnContactEvent, 1, actor);
 }
 
-void Vorn_SpawnHazard(struct ChaseActor *actor, s32 index)
+void Skeleton_SetForwardAttackProperties(struct ChaseActor *actor, s32 index)
 {
     struct Skeleton *context = actor->base.context;
     u16 attack = actor->base.attacks.first[index];

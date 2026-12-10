@@ -2,7 +2,7 @@
 #include "engine/video/sprite.h"
 #include "scene/collision/contact_position.h"
 
-struct HresvelgrChildSprite {
+struct VanargandChargeSprite {
     struct DisplaySequenceSprite sprite;
     u8 animation[0x64 - 0x2C];
     u8 sequence[0x10];
@@ -47,7 +47,7 @@ static inline void SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
     sprite->frame = frame;
 }
 
-void HresvelgrChild_Init(u8 *parent, struct HresvelgrChildSprite *child, u32 argument)
+void Vanargand_InitChargeSprite(u8 *parent, struct VanargandChargeSprite *child, u32 argument)
 {
     u8 *animation = child->animation;
     AnimData_Load(animation, 0x89CA);

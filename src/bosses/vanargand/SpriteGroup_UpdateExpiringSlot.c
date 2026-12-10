@@ -10,7 +10,7 @@ void SpriteGroup_UpdateExpiringSlot(struct SpriteTrailPool *group, struct Sprite
     u32 one;
     if (slot->entered) {
         slot->entered = 0;
-        collider = (void *)slot->renderCollider;
+        collider = (void *)slot->passiveCollider;
         one = 1;
         collider->flags |= one;
     }

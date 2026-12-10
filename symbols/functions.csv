@@ -3557,7 +3557,7 @@ addr,name,mode,confidence,source,notes
 080A2AEC,Spider_UpdateLandingMotion,thumb,low,src-alias,
 080A2CEC,Spider_UpdateDefeat,thumb,low,src-alias,
 080A2F04,Spider_UpdatePreAction,thumb,low,src-alias,Runs three Spider update helpers and emits timed particles before action dispatch
-080A2F28,Spider_HandleUnusedAction,thumb,low,src-alias,
+080A2F28,Spider_WaitForContactWindup,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
 080A2F2C,Spider_ApproachRouteProbe,thumb,low,src-alias,
 080A30C0,Spider_UpdateProbeNavigation,thumb,low,src-alias,
 080A32A4,SceneActorControl_UpdateEntryWait,thumb,low,src-alias,
@@ -3792,7 +3792,7 @@ addr,name,mode,confidence,source,notes
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
 080B5F38,Skeleton_ResetRouteReaction,thumb,low,src-alias,
 080B60A4,SceneActorControl_InitBehaviorColliders,thumb,low,src-alias,
-080B61C4,Vorn_SpawnHazard,thumb,low,src-alias,
+080B61C4,Skeleton_SetForwardAttackProperties,thumb,low,src-alias,Applies an attack profile to the Skeleton forward collider.
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
 080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
 080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
@@ -4078,11 +4078,11 @@ addr,name,mode,confidence,source,notes
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation
 080E5744,Dog_Init,thumb,low,src-alias,Initializes a Dog actor and installs its behavior and resource callbacks.
 080E6814,Dog_Create,thumb,low,src-alias,Allocates and initializes the dog actor registered under GCL key F836
-080E6848,Dog_ResetIdleControl,thumb,low,src-alias,
+080E6848,Mimic_ResetIdleControl,thumb,low,src-alias,Mimic primary action 0 resets pursuit and selects idle control.
 080E696C,SceneActor_UpdateAlternateEntryPhase,thumb,low,src-alias,
 080E6A34,SceneActor_StartFlaggedAnimationPhase,thumb,low,src-alias,
-080E6B1C,Dog_UpdateLeapControl,thumb,low,src-alias,
-080E6BE4,Dog_UpdateShadowlessApproach,thumb,low,src-alias,
+080E6B1C,Mimic_UpdateLeapControl,thumb,low,src-alias,Mimic primary action 15 drives the leap control.
+080E6BE4,Mimic_UpdateShadowlessApproach,thumb,low,src-alias,Mimic primary action 16 advances the shadowless approach.
 080E6E08,Mimic_UpdateHitRecovery,thumb,low,src-alias,
 080E70B0,Mimic_InitBehaviorTable,thumb,low,src-alias,Installs the behavior callback table at actor offset 0x284
 080E70C0,Mimic_UpdateReactionState,thumb,low,src-alias,Runs the reaction state helper and returns success
@@ -4124,7 +4124,7 @@ addr,name,mode,confidence,source,notes
 080E98B4,Octopus_UpdateActiveCollider,thumb,low,src-alias,
 080E990C,SceneActor_BeginReactionAnimation,thumb,low,src-alias,
 080E99F4,Octopus_UpdateIdleState,thumb,low,src-alias,
-080E99F8,Ivy_ApplyHeldTargetDamage,thumb,low,src-alias,
+080E99F8,Octopus_ApplyHeldTargetDamage,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
 080E9B8C,SceneActor_EndReactionAnimation,thumb,low,src-alias,
 080E9C20,Octopus_UpdateCaptureAttack,thumb,low,src-alias,
 080E9F88,SceneActorReaction_PlayEntry17,thumb,low,src-alias,
@@ -4297,7 +4297,7 @@ addr,name,mode,confidence,source,notes
 080F6170,Sword_UpdateThrustAttack,thumb,low,src-alias,Attack callback initializes the thrust state on a consumed trigger then dispatches its active state handler
 080F61C8,Sword_UpdateSpinningLungeAttack,thumb,low,src-alias,Attack callback initializes the spinning lunge on a consumed trigger then dispatches its active state handler
 080F6220,TargetMotion_UpdateFlashingExit,thumb,low,src-alias,
-080F636C,Sword_HandleUnusedComponentState,thumb,low,src-alias,
+080F636C,Sword_UpdateInactiveComponent,thumb,low,src-alias,No-op dispatch for an allocated Sword component while inactive.
 080F6370,Sword_UpdateComponentControl,thumb,low,src-alias,
 080F63C4,Sword_UpdateComponents,thumb,low,src-alias,Iterates the active sword components and invokes the handler selected by each component state
 080F6414,Sword_UpdateBodyPaletteRestore,thumb,low,src-alias,Timed body callback restores the saved palette bank and local palette pointer then clears the effect state
@@ -7384,8 +7384,8 @@ addr,name,mode,confidence,source,notes
 0818FD9C,Nidhoggr_CreateAttachedAttackEffect,thumb,low,src-alias,
 0818FEE4,Nidhoggr_UpdateSeekingAttackEffect,thumb,low,src-alias,
 08190274,Nidhoggr_CreateSeekingAttackEffect,thumb,low,src-alias,
-081903FC,Nidhoggr_UpdateDistanceLimitedEffect,thumb,low,src-alias,
-08190498,Nidhoggr_CreateDistanceLimitedEffect,thumb,low,src-alias,
+081903FC,Nidhoggr_UpdateFlybyProjectile,thumb,low,src-alias,Advances the flyby projectile and slows it for its final timed phase
+08190498,Nidhoggr_CreateFlybyProjectile,thumb,low,src-alias,Spawns a flyby projectile with a randomized depth component
 081905F0,BossAttack_ActivateCollider,thumb,low,src-alias,
 08190670,SceneAnimation_InitTimedCollider,thumb,low,src-alias,Initializes a collider with a 30-tick countdown and plays its activation sound
 081906E4,NidhoggrEffect_UpdateTask,thumb,low,src-alias,Task update callback that advances the embedded effect pool
@@ -7731,7 +7731,7 @@ addr,name,mode,confidence,source,notes
 0819E25C,ActorAction_FinishRecoveryAnimation,thumb,low,src-alias,
 0819E2D4,HresvelgrState_Hold35,thumb,low,src-alias,
 0819E344,HresvelgrState_Restart,thumb,low,src-alias,
-0819E3B4,Hresvelgr_BeginLinkedAnimation,thumb,low,src-alias,Requests animation 38 unless already playing and notifies the linked actor on entry
+0819E3B4,Hresvelgr_BeginDefeatAnimation,thumb,medium,src-alias,Requests animation 38 unless already playing and grants the scripted experience reward on entry
 0819E408,Hresvelgr_SelectNextBehavior,thumb,low,src-alias,
 0819E5EC,Hresvelgr_UpdatePrimaryBehavior,thumb,low,src-alias,Clears the advance flag and dispatches the primary behavior phase before evaluating behavior transitions
 0819E620,Hresvelgr_UpdateSecondaryBehavior,thumb,low,src-alias,Clears the advance flag and dispatches the secondary behavior phase
@@ -7800,7 +7800,7 @@ addr,name,mode,confidence,source,notes
 081A2C80,Hresvelgr_InitFromScript,thumb,low,src-alias,
 081A3270,Hresvelgr_Create,thumb,medium,gcl-name,name from GCL key C077 フレスベルグ (Hresvelgr); registry callback
 081A32CC,Hresvelgr_GetAnimationIdentifier,thumb,low,src-alias,Returns the halfword at animation offset 0x64; identifier interpretation is tentative
-081A32E0,Hresvelgr_SetLinkedActor,thumb,low,src-alias,Stores an actor pointer at offset 0x420; caller registers itself with Hresvelgr
+081A32E0,Hresvelgr_BindSolarRootManager,thumb,medium,src-alias,Stores the Solar Root manager at offset 0x420 and leaves the field address in r0
 081A32EC,EffectVariant_SetProperties,thumb,low,src-alias,
 081A3340,Hresvelgr_FindInactiveShot,thumb,low,src-alias,Finds an unused entry in the thirty-two-slot moving projectile pool
 081A3380,Hresvelgr_ReleaseShot,thumb,low,src-alias,Decrements the active shot count and clears lifetime and display flags
@@ -7956,7 +7956,7 @@ addr,name,mode,confidence,source,notes
 081A8A74,Vanargand_UpdateMode20,thumb,low,src-alias,
 081A8AE4,Vanargand_UpdateMode24Transition,thumb,low,src-alias,
 081A8B28,Vanargand_UpdateMode25Transition,thumb,low,src-alias,
-081A8BA4,ActorSoundPhase_EnterPhase21,thumb,low,src-alias,
+081A8BA4,Vanargand_BeginDefeatAnimation,thumb,medium,src-alias,Requests defeat state 21 and grants the scripted experience reward on entry
 081A8C00,Vanargand_DispatchSecondaryState,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the second state table; secondary designation is tentative
 081A8C1C,Vanargand_RunSecondaryPhaseCallback,thumb,low,src-alias,Dispatches the secondary phase table using state byte AE; phase identity is tentative
 081A8C38,Vanargand_RunInterruptibleModeCallback,thumb,low,src-alias,Checks for a state override before dispatching the mode substate table
@@ -8006,7 +8006,7 @@ addr,name,mode,confidence,source,notes
 081ADD5C,Vanargand_DestroyAnimatedPart,thumb,low,src-alias,Removes a part animation and its sprite when present
 081ADD7C,Vanargand_DestroyPartSprites,thumb,low,src-alias,Removes active sprites from six consecutive part entries
 081ADD9C,SceneComposite_Destroy,thumb,low,src-alias,
-081ADDF0,HresvelgrChild_Init,thumb,low,src-alias,
+081ADDF0,Vanargand_InitChargeSprite,thumb,medium,src-alias,Initializes the sprite and offset used by Vanargand's charge sequence
 081ADEAC,Vanargand_InitBackgroundAttachment,thumb,low,src-alias,
 081ADF38,Vanargand_InitSpriteGroup,thumb,low,src-alias,
 081ADFB8,SceneBackdrop_Initialize,thumb,low,src-alias,
@@ -9445,8 +9445,8 @@ addr,name,mode,confidence,source,notes
 081F2190,Vector3_AddComponents,thumb,low,src-alias,Adds corresponding components of two three-word vectors into the destination
 081F21B0,Vector3_CopyComponents,thumb,low,src-alias,Copies the three word-sized vector components into the destination
 081F21C0,MotionEffectPool_FindFreeEntry,thumb,low,src-alias,Returns the first of four entries whose occupancy bit is clear and writes its index; tentative pool identity
-081F21F4,MotionEffectPool_OnRenderComplete,thumb,low,src-alias,Empty callback supplied by the pool entry render setup routines; tentative callback role
-081F21F8,VanargandHead_OnEffectMotionComplete,thumb,low,src-alias,Motion completion callback resets the effect to state 1 and clears its timer
+081F21F4,SpriteTrail_IgnorePassiveContact,thumb,low,src-alias,Empty contact callback on the trail passive spatial collider.
+081F21F8,SpriteTrail_OnImpactContact,thumb,low,src-alias,Active spatial collision callback switches the trail to its impact state.
 081F2208,SpriteTrail_InitializeEntry,thumb,low,src-alias,Initializes a sprite-trail pool entry; its seven sprites; animation; and render/motion spatial entries.
 081F23A0,SpriteGroup_RemoveSlot,thumb,low,src-alias,
 081F2404,SpriteTrail_UpdatePositions,thumb,low,src-alias,Projects the current and three historical trail positions; averages adjacent sprites; and advances the four-entry position history unless frozen.
@@ -9458,7 +9458,7 @@ addr,name,mode,confidence,source,notes
 081F273C,VanargandHead_InitEffectPool,thumb,low,src-alias,Initializes the four effect records in the pool
 081F2764,VanargandHead_CreateEffectPool,thumb,low,src-alias,Creates the four-entry effect task used by the slot 7 singleton
 081F27A4,SpriteTrail_InitCollider,thumb,low,src-alias,
-081F2838,SpriteTrail_InitRenderCollider,thumb,low,src-alias,
+081F2838,SpriteTrail_InitPassiveCollider,thumb,low,src-alias,Initializes and links the trail passive spatial collider.
 081F28C4,SpriteTrail_CreateFixedEffect,thumb,low,src-alias,Motion-effect trail without velocity; stores the end point at 0x54 and links four head and three tail sprites
 081F2A08,SpriteTrail_CreateMotionEffect,thumb,low,src-alias,
 081F2B70,SpriteTrail_ExpireIdleEntries,thumb,low,src-alias,
