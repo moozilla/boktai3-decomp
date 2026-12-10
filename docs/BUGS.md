@@ -150,7 +150,7 @@ a real console.
 | L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | no (inferred: only challenge rooms respawn wrecks, and none places a Statue) | none in shipped play |
 | L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
-| L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (inferred: Count, Sabata, pile driver) | none: timing |
+| L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
 
 ## Undefined return values
 
@@ -2032,10 +2032,22 @@ nothing happens.
   values: its bursts (cases 0, 24, 48) fire on frames 0, 12 and 24, and the attack starts on
   frame 45 rather than 90. The proximity mine fires after `duration / 2` frames when the player
   stays away (Sabata's `delay 800`: 400 frames).
-* **Reachable.** Yes (inferred). `AnimatedHazard_Create` (warning state) is called by the Count
-  boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`) and
-  `PileDriver_TickHazardSpawner`; `AnimatedHazard_CreateProximity` by Sabata's combat state
-  (`combat_states.c`, delay 800) and `ProximityVolume_Update` (delay 8). Not measured.
+* **Reachable.** Yes (verified for the warning). `AnimatedHazard_Create` (warning state) is
+  called by the Count boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`)
+  and `PileDriver_TickHazardSpawner` (the Count's purification only: the other vampires'
+  pile drivers schedule other actions, `PileDriver_InitScheduledAction`);
+  `AnimatedHazard_CreateProximity` by Sabata's combat state (`combat_states.c`, delay 800) and
+  `ProximityVolume_Update` (delay 8). Measured (bugs5): replay of
+  `tools/portcov/recipes/count-3247-bat-curtains.json` (checkpoint 0013) with harness probes on
+  `AnimatedHazard_Create`, `AnimatedHazard_SetState`, `AnimatedHazard_EmitWarning`,
+  `AnimatedHazard_AnimateHold` and `AnimatedHazard_Update`: the Count drops 4 hazards (video
+  frames 8081-8138, hold 60); each gets exactly 46 `EmitWarning` calls before `SetState(3)`,
+  against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
+  60 (the singly counted state, the control). The proximity mine's halving is inferred only
+  (no replay reaches Sabata's or a proximity volume's mine).
+* **Intended?** The code's own constants say 90: the bursts at 0, 24 and 48 inside a 60-tick
+  window are spaced for a counter that steps by one (with the double step they land on updates
+  0, 12 and 24 and the window ends at update 30), and the hold state beside it counts once.
 * **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
   port keeps both increments. No exploit known.
 
