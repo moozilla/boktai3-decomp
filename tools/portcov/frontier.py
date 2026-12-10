@@ -1,4 +1,5 @@
 """Rank concrete replay and staging opportunities for unreached functions."""
+import bisect
 from collections import Counter, defaultdict, deque
 import csv
 from dataclasses import dataclass
@@ -59,6 +60,39 @@ def disassembly(path):
     return names, code
 
 
+DATA_LABEL = re.compile(r'^\w*?_?([0-9A-F]{8}):')
+C_RODATA = re.compile(r'^@ c_rodata ([0-9A-F]{8}) ([0-9A-F]{8}) ')
+
+
+def data_starts(path, named=()):
+    """Sorted start addresses of the ROM data objects: every address-named label and every
+    `@ c_rodata START END` range of gen/data.s, plus the symbols/data.csv rows in `named`. A
+    candidate table never runs into the next one (ledger 19: the two-entry Ivy array 08606434 ran
+    on through the Sword's into sAxeActionHandlers at 08606444)."""
+    starts = set(named)
+    if path.exists():
+        with path.open() as source:
+            for line in source:
+                if match := C_RODATA.match(line):
+                    starts.update((int(match[1], 16), int(match[2], 16)))
+                elif match := DATA_LABEL.match(line):
+                    starts.add(int(match[1], 16))
+    return sorted(starts)
+
+
+def table_slots(address, pointers, starts, limit=0x400):
+    """The word slots of an unsized candidate callback array at `address`: flat words or keyed
+    records, to the first gap beyond one record, and never past the next data object's start."""
+    if address not in pointers and address + 4 not in pointers:
+        return range(0)
+    following = starts[bisect.bisect_right(starts, address):]
+    bound = min(address + limit, following[0] if following else address + limit)
+    end = address + (4 if address not in pointers else 0)
+    while end < bound and (end in pointers or end + 4 in pointers):
+        end += 4
+    return range(address, min(end, bound), 4)
+
+
 def graph(functions):
     """Potential edges from direct branches and address-taking evidence."""
     names, code = disassembly(Path('gen/code.s'))
@@ -86,22 +120,16 @@ def graph(functions):
     script_registry = 0x08603300
     held = {(word(p) & ~1) for p in pointers} & functions.keys()
 
+    starts = data_starts(Path('gen/data.s'), named)
+
     @lru_cache(maxsize=None)
     def table_entries(address):
         if address == script_registry:
             return ()
         entry = named.get(address)
         size = int(entry['size'] or '0', 16) if entry else 0
-        if size:
-            slots = range(address, address + size, 4)
-        elif address in pointers or address + 4 in pointers:
-            # Candidate callback arrays use flat words or keyed records.
-            # Stop at the first gap beyond one record.
-            end = address + (4 if address not in pointers else 0)
-            while end < address + 0x400 and (end in pointers or end + 4 in pointers):
-                end += 4
-            slots = range(address, end, 4)
-        else:
+        slots = range(address, address + size, 4) if size else table_slots(address, pointers, starts)
+        if not slots:
             return ()
         targets = tuple(sorted({word(p) & ~1 for p in slots if p in pointers} & functions.keys()))
         label = entry['name'] if entry else f'{address:08X}'

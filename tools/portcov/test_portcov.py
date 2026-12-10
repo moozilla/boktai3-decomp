@@ -748,6 +748,26 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_candidate_table_stops_at_the_next_data_object(self):
+        # Ledger 18: the two-entry Ivy array at 08606434 was walked on through the Sword's
+        # (0860643C) into sAxeActionHandlers (08606444), so frontier.tsv gave Axe_UpdatePursuit
+        # the evidence "table 08606434". The walk now ends at the next data label.
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / 'data.s'
+            data.write_text('@ c_rodata 08606434 0860643C src/monsters/ivy/ivy_child.c\ngUnk_08606434:\n'
+                            '\t.4byte Ivy_OnUpdateIdle\n\t.4byte Ivy_UpdateActions\n@ c_rodata end\n'
+                            'gUnk_0860643C:\n\t.4byte Sword_UpdateInactiveComponent\n'
+                            'sAxeActionHandlers_08606444:\n\t.4byte SceneActorControl_UpdatePausePhase\n')
+            starts = frontier.data_starts(data)
+        self.assertEqual(starts, [0x08606434, 0x0860643C, 0x08606444])
+        pointers = set(range(0x08606434, 0x08606458, 4))
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, starts)), [0x08606434, 0x08606438])
+        self.assertEqual(list(frontier.table_slots(0x08606444, pointers, starts)),
+                         list(range(0x08606444, 0x08606458, 4)))
+        # Unbounded by labels, the old walk: to the first gap.
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, [])), list(range(0x08606434, 0x08606458, 4)))
+        self.assertEqual(list(frontier.table_slots(0x08606400, pointers, starts)), [])
+
     def test_creator_witness_requires_strict_entry(self):
         functions = {address: rebuild.Function(name, 'Actors', 'Example', True, True)
                      for address, name in [(1, 'Actor_Create'), (2, 'Actor_Update'),
