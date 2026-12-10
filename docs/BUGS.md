@@ -70,7 +70,7 @@ a real console.
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
-| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it reads `gPlayers[4]` | unknown (needs four players; one-player play reads a NULL slot, measured) | none known |
+| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it would read `gPlayers[4]` | no (shipped scripts create at most slots 0 and 1; the extra pass reads a NULL slot, measured) | none |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -124,6 +124,10 @@ a real console.
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
 | D43 | `HitSwitch_UpdateBobbing` and 2 more | 08054410 | unused bobbing hit switch (`-t` always 0) | no | none |
+| D44 | `Armor_UpdateAlignedStrikeDecision` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
+| D45 | `Nidhoggr_UpdateRetreat` | 08196674 | unused Nidhoggr behavior 7 | no | none |
+| D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
+| D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -602,10 +606,15 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   zero is skipped by the NULL test, anything else is dereferenced at +0x30/+0x34 (low memory).
 * **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
   (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
-  nothing happens. The out-of-range read needs four players with registry monsters present;
-  callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802) and
-  `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). Whether a four-player mode has monsters is
-  unknown.
+  nothing happens. Callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802)
+  and `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
+  is unreachable (inferred from code and script data, bugs12).** The count is raised only by
+  `Player_InitializeFromScript` (via `Player_Create`, `chara F5EB`) and `Player_OnCreate` (via
+  `LinkPlayer_CreateTask`, which has no `bl` or data reference in the ROM), and the slot is the
+  spawn's `-i`. The 15 shipped `chara F5EB` spawns pass `-i 0` (procedures 904, 1003: Django)
+  or `-i 1` (1682, 3835, 6549, 6587, 6615: the kind-6 partner), and the two-spawn procedures pick
+  one in exclusive branches, so the count reaches 2 at most and the extra pass reads `gPlayers[2]`,
+  still NULL. Four players never exist.
 * **Port and potential.** None known. A bounds-checked port should stop at `gPlayerCount - 1`
   (identical results whenever `gPlayers[count]` is NULL, as in all observed play).
 
@@ -1507,6 +1516,9 @@ from it and the completed branch. **Verified** by group "hit switch bobbing" (da
 `hit_switch_static`; ledger 17, proposed by play20).
 
 ### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
+
+The same finding as D6 (kept there with the kinds' other branches); this entry records its
+verification as a dead group.
 
 `Armor_DispatchTypeUpdate` runs sArmorTypeUpdateCallbacks[kind] (0824F0CC) with the kind at
 +0xB38. The kind is stored only by `Armor_InitFromScript` (zero, then the spawn's `-t`), which only
