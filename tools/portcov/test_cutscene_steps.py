@@ -260,6 +260,23 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(audit.calls[(1, steps.ROM, 6, 'SceneMessages_FindScript')], {(steps.UNKNOWN,) * 8})
         self.assertEqual({target for _, _, target, _ in audit.calls}, {6, 8, None})
 
+    def test_choice_callback_uses_cancel_byte_and_four_zero_filled_operands(self):
+        first = command(steps.ROM, steps.CHOICE_MENU, options=(
+            ('p', (number(3),)), ('c', (number(256),)), ('A', tuple(map(number, (9, 10)))),
+        ))
+        second = command(steps.ROM + 1, steps.CHOICE_MENU, options=(
+            ('p', (number(4),)), ('c', (number(257),)),
+        ))
+        audit = steps.Audit()
+        audit.block((first, second), {}, 1)
+        rows = steps.report(audit, b'')['choice_callbacks']
+        self.assertEqual(rows[0]['frames'], [{'target': [3], 'arguments': [
+            {'min': 0, 'max': 127}, [9], [10], [0], [0],
+        ]}])
+        self.assertEqual(rows[1]['frames'], [{'target': [4], 'arguments': [
+            {'min': -1, 'max': 127}, [0], [0], [0], [0],
+        ]}])
+
     def test_computed_callback_tracks_direct_and_cross_region_writes(self):
         slot = variable(steps.LOCAL, 0x24, 9)
         source = steps.Operand('arg', 1)
@@ -311,6 +328,9 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
             for table in row['tables']:
                 self.assertIsInstance(table['on_finish'], list)
                 self.assertTrue(all(isinstance(slot['procedure'], list) for slot in table['script_slots']))
+        lesson_choice = next(frame for row in result['choice_callbacks'] for frame in row['modeled_entries']
+                             if frame['target'] == [12017])
+        self.assertEqual(lesson_choice['arguments'], [{'min': 0, 'max': 127}, [0], [0], [0], [0]])
         self.assertEqual(sum(row['shared_step'] for row in result['starts']), 10)
         self.assertEqual(sum(row['writer'] == 'assignment' and row['offset'] == '0x20B0'
                              for row in result['writes']), 20)

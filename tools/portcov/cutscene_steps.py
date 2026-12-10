@@ -42,6 +42,7 @@ SLIDING_DOOR = 0xD4E3
 DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
 ACTOR_PROPERTIES = 0xF200
 LOAD_SCENE, SAVE_SCENE = 0xC8BB, 0x5CC4
+CHOICE_MENU, CHOICE_RELOAD = 0x9531, 0x71E7
 
 
 def signed(value, bits=32):
@@ -353,6 +354,8 @@ NATIVE_KEYS = {
     ACTOR_PROPERTIES: 'SceneActorScript_SetPropertiesFromScript',
     LOAD_SCENE: 'SceneLifecycle_LoadFromScript',
     SAVE_SCENE: 'GameState_SetSavedSceneFromScript',
+    CHOICE_MENU: 'ChoiceMenu_CreateFromScript',
+    CHOICE_RELOAD: 'ChoiceMenu_ReloadFromScript',
 }
 # For these placements the defeat runner passes the third -G field as arg6.
 # This inventories the initial frames. F200 can change the procedure on an
@@ -400,6 +403,9 @@ NATIVE_CALLERS = {
     'SceneMessages_GetEventMessage': {'SceneMessages_Update'},
     # The generated disassembly splits out the NPC dispatch arm that spawns a drop.
     'SceneMessages_FindScript': {'SceneMessages_RunScript', 'sub_081CD4B0'},
+    'ChoiceMenu_DispatchSelection': {'ChoiceMenu_HandleInput'},
+    'ChoiceMenu_HandleInput': {'ChoiceMenu_Update'},
+    'ChoiceMenu_Update': {'ChoiceMenu_Create', 'ChoiceMenu_CreateFromScript'},
     'Script_SetEntryProcedure': {
         'SceneLifecycle_LoadFromScript', 'SceneLifecycle_UpdateTask', 'GameStart_Update',
         'Script_InitRuntime',
@@ -480,6 +486,8 @@ class Audit:
     scene_entry_writes: dict = field(default_factory=dict)
     modeled_scene_entries: dict = field(default_factory=dict)
     cutscene_callbacks: dict = field(default_factory=dict)
+    choice_callbacks: dict = field(default_factory=dict)
+    modeled_choice_callbacks: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -744,6 +752,8 @@ class Audit:
                                   'may write the step (area 1724)')
         if target == FLOOR_SWITCH:
             self.floor_switch(ins, env, proc)
+        if target == CHOICE_MENU and ins.option('p'):
+            self.choice_menu(ins, env, proc)
         if target == LIGHT_FIXTURE:
             fields = self.callback_options(ins, env, proc, {'n': 1, 'a': 1, 'p': 1})
             callback = cast(fields['p'][0], 16, unsigned=True)
@@ -809,6 +819,20 @@ class Audit:
                           scripts[i] if i < len(scripts) else None)
         key = proc, ins.address
         self.cutscene_callbacks.setdefault(key, set()).add((tuple(mapping), callback))
+
+    def choice_menu(self, ins, env, proc):
+        fields = self.callback_options(ins, env, proc, {'p': 1, 'c': 1, 'A': 4})
+        target = fields['p'][0]
+        if (active := target.without(0)) is None:
+            return
+        allow_cancel = cast(fields['c'][0], 8, unsigned=True)
+        # The signed selected byte is nonnegative for A. B passes -1 only
+        # with cancellation enabled. Text layout may narrow selection further.
+        selection = Values(-1 if allow_cancel.without(0) is not None else 0, 127)
+        args = (selection, *fields['A'])
+        key = proc, ins.address
+        self.choice_callbacks.setdefault(key, set()).add((active, args))
+        self.call(proc, ins.address, active, args, 'ChoiceMenu_DispatchSelection', ins.option('p')[0])
 
     def floor_switch(self, ins, env, proc):
         # FloorSwitch_Create fills optional S/W fields in order, and
@@ -1039,6 +1063,9 @@ def inspect_writer_entries(audit, procedures):
         for key in replay.scene_entries.keys() & audit.scene_entries.keys():
             for value, _ in replay.scene_entries[key]:
                 audit.modeled_scene_entries.setdefault(key, set()).add((caller, site, via, value))
+        for key in replay.choice_callbacks.keys() & audit.choice_callbacks.keys():
+            for callback, arguments in replay.choice_callbacks[key]:
+                audit.modeled_choice_callbacks.setdefault(key, set()).add((caller, site, via, callback, arguments))
         for key, pairs in replay.indexed.items():
             if key not in audit.writes or key[2].endswith('(map area)'):
                 continue
@@ -1186,6 +1213,17 @@ def report(audit, rom):
          ], key=str)}
         for (proc, site), alternatives in sorted(audit.cutscene_callbacks.items())
     ]
+    choice_callbacks = [
+        {'site': location(proc, address), 'frames': sorted([
+            {'target': values_text(target), 'arguments': [values_text(arg) for arg in args]}
+            for target, args in frames
+         ], key=str), 'modeled_entries': sorted([
+            {'site': location(caller, site), 'via': via, 'target': values_text(target),
+             'arguments': [values_text(arg) for arg in args]}
+            for caller, site, via, target, args in audit.modeled_choice_callbacks.get((proc, address), ())
+         ], key=str)}
+        for (proc, address), frames in sorted(audit.choice_callbacks.items())
+    ]
     writes = []
     for key, ranges in sorted(audit.writes.items()):
         proc, site, writer, region, offset, kind, bit = key
@@ -1268,6 +1306,7 @@ def report(audit, rom):
             'callback_slot_writes': callback_writes,
             'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
             'cutscene_callback_tables': cutscene_callbacks,
+            'choice_callbacks': choice_callbacks,
             'failures': sorted(issues)}
 
 
