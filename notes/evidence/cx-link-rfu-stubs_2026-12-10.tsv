@@ -284,3 +284,5 @@ crossover-rfu-signal-loss	08036EC8	WirelessStatusMenu_LoadStatusBackground	2890	
 crossover-rfu-signal-loss	08036FC8	WirelessStatusMenu_UpdateDismissibleMessageState	2890	shown	state	projection@2891, outcome-poll@2891
 crossover-rfu-signal-loss	08037064	WirelessStatusMenu_UpdateExitState	2996	shown	timing	outcome:statusMenuTimer@2996 (full run), projection@3019, outcome-poll@3019
 crossover-rfu-signal-loss	082249A8	RfuManager_DisconnectAndWait	2889	shown	state	outcome:acceptedSlots@2889
+crossover-rfu-recovery	082239E0	RfuManager_UpdateLinkRecovery	2425	shown	state	outcome:slotStrength@2638
+crossover-rfu-recovery	082461D8	rfu_REQBN_watchLink	2425	shown	state	outcome:slotStrength@2638
