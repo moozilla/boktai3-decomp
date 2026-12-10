@@ -100,6 +100,22 @@ test('the outcome audit preserves the Bike Battle cable peer on both engines', {
   }
 });
 
+test('the Bike Battle race matches through the return to Link', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/bike-race-cable-peer.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/bike-race-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:bike-race-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.ok(result.rom.entries.includes(0x0810AD50)); // LinkSelection_ExchangeParticipantInput
+  assert.ok(result.rom.entries.includes(0x0810BBD4)); // LinkSelection_UpdateParticipantScores
+});
+
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
   execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',
