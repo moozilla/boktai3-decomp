@@ -946,6 +946,15 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-ancient-tree-coffin-wander": {
+   "blob": "b34987e09e93848b690a068377e721549109f062",
+   "content": "e733a7d7595c367afc669d95ca0b04f8bfa8bb30a359e208d1d5d9ac71bcf6bf",
+   "notShown": [
+    "MovingPlatform_MoveAttachedTether"
+   ],
+   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0024 (3478, story 84) on the unchanged battery, button input only: Django leaves the coffin where it has no route to its interaction target, so it wanders (state 4, TetherActor_UpdateWanderingState turns it at roamFrame 90 and walks it). Observer coffin-wander-v1 reads gTetherActor live: state +0x255, heading +0x260, x/z +0x50/+0x54 (struct ContactPosition), glowMode +0x38A, roamFrame +0x420, turnAfterBlock +0x422. Partial ledger: pass, ROM match, 1439 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: UpdateWanderingState projection@3362 (100 hits). Not shown: MovingPlatform_MoveAttachedTether (972 hits): withheld.",
+   "verdict": "pass"
+  },
   "pilot-ancient-tree-count-rematch": {
    "blob": "a25d0687ded07512248d3f0d712f4bfda034f16f",
    "content": "945aa0a2e7453c94d2f681f2ee7c60af63b53694a50afecc01a2ba2a5548982f",
@@ -1144,6 +1153,15 @@
    "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
    "verdict": "pass"
   },
+  "pilot-lifeless-town-coffin-trap-bounce": {
+   "blob": "5bc728956ed7f45c5a029f35743d538b643265ba",
+   "content": "d435f2802ceac76624389f597f1aa1fc0a67dc5f8a178f45a6ee0b7b470a0d91",
+   "notShown": [
+    "TetherActor_CreateAuxiliarySprite"
+   ],
+   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce poll for poll: Django drags the coffin onto 3161's floor trap and falls to 3154; the arrival procedure (slot 927, arg2 8) runs command 9BC7 (TetherActor_BeginDisplayPositionState, state 8) and command 3705 -e 0x3a1 (ScriptActor_StartActionFromScript -> PlayerCue_BeginMode28, player mode 28 timed by Player_UpdateTimedDirectionAction; its end script 0x3a1 finishes the arrival). Observer coffin-bounce-v1 reads gTetherActor (02000488) live: state +0x255, stateFrame +0x256, shakeX +0x37E, displayOffsetY +0x380, shakeZ +0x382, chargeReady +0x384, charge +0x386 (struct TetherActor), and gRandomIndex. Partial ledger: pass, ROM match, 1802 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDisplayPositionState state@9367, UpdateBounceReturn displayOffsetY@9367, EmitRingEffects randomIndex@9417; the three player functions charge@9445. Traced to the end (build/ledger14/chargeprobe.mjs, all four runs complete 9612 polls, no fault): unstubbed, player mode 28 ends at poll 9441 and the script control lock (gEngineFlags 0x200) is released the same poll; the coffin's charge (287 when it lands) decays only while the lock is clear (TetherActor_UpdateChargeAndCooldown). With any of the three stubbed the landing action never completes, its end script never runs, the lock stays set to the end of the movie and the charge stays 287. The functions gate the event the sample measures (control returning after the arrival), not a lag or unrelated knock-on: credited under DECISIONS row 12. Not shown: TetherActor_CreateAuxiliarySprite (1 hit): withheld (it stays staged).",
+   "verdict": "pass"
+  },
   "pilot-lifeless-town-count-bats": {
    "blob": "9e5c0a46eabafeafc606bfa3e79f3f2089685375",
    "content": "a54c0a4b3887e6668ed70799ba39d40320f6df3089398bc01291cd4ca7f941bb",
@@ -1154,6 +1172,18 @@
     "SceneActorState_HoldAnimation15"
    ],
    "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; the Count (step table kind 0, no story loss) starts his bat contact pool (SceneActorState_StartContactPool -> ContactActorPool_Start) while Django keeps clear; one bite (9 life, within the room budget: ContactActor_ApplyResourceContact -> SceneActors_AddResourceCost), the bats retreat, the Count is defeated (story 55). The bats' health side (ApplyHealthContact, AddHealthCost, RequestContactPoolClear) is not reached and not credited. Observer count-bats-v1 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, resourceCostAccumulator +0x39C, healthCostAccumulator +0x3A0, healthCostBaseline +0x3A4, include/bosses/count/scene_graphics_actor.h) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, struct ContactActorPool) live. Samples 2178, 7820 (pool state 1, baseline 503), 7989 (resourceCost 9), 11378. Partial ledger: pass, ROM match, 1712 entries; against ledger 12 it newly credits 7 (the rematch recipe credits the other 13 of the author's 20). All 20 author stub claims reproduce on a fresh stub build and cache: 16 shown (AddResourceCost and ApplyResourceContact outcome:resourceCost@7989; StartContactPool and UpdateImpactFinish projection@7821; ContactActorPool_Start and the five ContactActor updates projection@7990; StartDisappearEffect, UpdateLongRecovery, ResetActionState, UpdateImpactRelease, HideSlots, UpdateRetreat projection@8609); not shown, withheld: HoldAnimation15 (697 hits), ContactActor_HideSlot (16), SetDirectionalSequence (11100), UpdateAwaitHide (283). ContactActor_UpdateDisplay is shown here (projection@7990) although the rematch withholds it.",
+   "verdict": "pass"
+  },
+  "pilot-lifeless-town-count-bats-strike": {
+   "blob": "a3495d74fdffee3f0de68d511e132281cd1eb704",
+   "content": "f5d2590af59896afd3cfb57c96a6f8409e2ea01e8b0ac702f5647533b33b072c",
+   "notShown": [
+    "ContactActor_HideSlot",
+    "ContactActor_SetDirectionalSequence",
+    "ContactActor_UpdateAwaitHide",
+    "SceneActorState_HoldAnimation15"
+   ],
+   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; Django swings at the Count's bats while the pool flies (ContactActor_ApplyHealthContact -> SceneActors_AddHealthCost; ContactActor_UpdateReaction puts a struck bat in state 5), the Count calls the bats back (SceneActors_RequestContactPoolClear -> ContactActorPool_RequestClear, lifetime 600), and is defeated (story 55). Observer count-bats-v2 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, healthCost +0x3A0, baseline +0x3A4) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, lifetime +0x24, bat state +1 at stride 0x16C from +0x3C, struct ContactActorPool / ContactActor) live. Partial ledger: pass, ROM match, 1700 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ApplyHealthContact and AddHealthCost (projection@7901), RequestContactPoolClear and ContactActorPool_RequestClear (projection@7999), UpdateReaction (projection@7996). The other 14 play16 listed are already credited by pilot-lifeless-town-count-bats (ledger 13). Not shown: SceneActorState_HoldAnimation15 (236 hits), ContactActor_HideSlot (16), SetDirectionalSequence (3776), UpdateAwaitHide (305): withheld, as in the two earlier bats recipes.",
    "verdict": "pass"
   },
   "pilot-lifeless-town-knock-key-door": {
@@ -1230,6 +1260,16 @@
    "blob": "5cafd618a6bad0d0637d4feb04c4c2e7da7ddd04",
    "content": "3174b9610327546caa127a78827abfa234264eb4536dbe34cf4a98aa97fb77e7",
    "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0046 (4915, story 144) on the unchanged battery, button input only: the interior duel (ten Saber strikes, 0 damage), then 4859 where proc slot 4861 places the defeated Nidhoggr locked (`chara 917F 917F -i 1 -D 3`) and slot 1150 sends DDD0 to (0x917F, kind 4): command 17 with 1 and 18 (special action 8 -> state 17 TimedHide), then 17 with 0 and 0 (action 0 -> state 9 Hidden); story 146. Fresh take: quality pass, keyRuns and samples identical, ROM replay match. Observer nidhoggr-body-v1 reads the duel task (list 8, destroy NidhoggrDuel_Destroy 0802BF88: requested +0xAA, state +0xAB, action +0xAE, flags +0x9C, messageParameter +0x1A7, include/bosses/nidhoggr/nidhoggr_duel.h), gSparkParticlePool and gRandomIndex live; the mid-scene samples are the first polls that see states 17 and 9 and 10 frames later. Partial ledger: pass, ROM match, 1578 entries, 5 new. Stubs reproduce: EmitSpriteParticles outcome:sparkPool@1478, UpdateAnimationSeventeen outcome:requested@1467, UpdateTimedHideState outcome:flags@1478, UpdateStateNineAction outcome:requested@1530, UpdateHiddenState outcome:flags@1541.",
+   "verdict": "pass"
+  },
+  "pilot-nidhoggr-duel-burst-bite": {
+   "blob": "617f2b9c4a2ac20398595fab37e3d3e0bb60f0e6",
+   "content": "7fafb7a1d76578ed6e363d2654525d1b2015c577d47b8841b0abc4b86d36747c",
+   "notShown": [
+    "SpritePool_SetFrame",
+    "SpritePool_SetPalette"
+   ],
+   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0046 (4915, story 144) on the unchanged battery, button input only: the sword breaks the interior Nidhoggr's burst (NidhoggrDuelBurst_OnContact, contactTimer 18; ImpactFragment_Spawn/Update pieces; RandomParticleFrame advances gRandomIndex), then Django transforms and bites while flag 0x40 is open (NidhoggrDuel_OnDamage, state 5 UpdateDamageHold, state 6 UpdateDamageRecovery, UpdateAnimationFive, UpdateRecoveryAction). Observer nidhoggr-burst-v1 reads the duel task (list 8, destroy NidhoggrDuel_Destroy 0802BF88: health +0x94, flags +0x9C, requested +0xAA, state +0xAB, active +0xAC, action +0xAE, struct GridAttackActor), the burst (destroy NidhoggrDuelBurst_Destroy 0804822C: enabled +0x18, contactTimer +0x1A, struct ContactBurst), the minion pool (destroy 080465CC: activeCount +0x2C, struct ContactSequenceOwner) and the sprite pool (list 10, destroy SpritePool_Destroy 08019A78: slot active +4 at stride 0xB0 from +0x18) live. Partial ledger: pass, ROM match, 1333 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown (all nine claims): OnDamage and UpdateDamageHold projection@1570, UpdateDamageRecovery flags@1586, UpdateAnimationFive requested@1554, UpdateRecoveryAction requested@1586, ImpactFragment_Update piece0@1412, ImpactFragment_Spawn piece0@1396, OnContact contactTimer@1195, RandomParticleFrame randomIndex@1396. Not shown: SpritePool_SetFrame and SpritePool_SetPalette (8 hits each): withheld.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-full-battle": {
