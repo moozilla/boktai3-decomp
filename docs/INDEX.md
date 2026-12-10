@@ -395,6 +395,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/diff9_2026-12-09.md](../notes/diff9_2026-12-09.md) | diff9, 2026-12-09: the two differing ledger replays, and the 30 entered-without-agreement functions | #port #coverage #tooling | 9 |
 | [notes/directional-force_2026-10-14.md](../notes/directional-force_2026-10-14.md) | Directional force controller, 080510B8–080515C0 |  | 2 |
 | [notes/display-track_2026-10-14.md](../notes/display-track_2026-10-14.md) | Script-controlled display tracks | *#scripts* | 4 |
+| [notes/docs9_2026-12-09.md](../notes/docs9_2026-12-09.md) | Lane docs9, 2026-12-09: status documents measured again | #process #docs | 1 |
 | [notes/dog-contact-response_2026-10-30.md](../notes/dog-contact-response_2026-10-30.md) | Dog contact response | #matching #monster #dog #080E25FC #compiler | 1 |
 | [notes/dog-unit-blocker_2026-11-13.md](../notes/dog-unit-blocker_2026-11-13.md) | Dog consolidation blocker | *#text* | 2 |
 | [notes/dp-link_2026-11-12.md](../notes/dp-link_2026-11-12.md) | Link, hardware, and minigame concession removal, 2026-11-12 | #matching #phase3 #link #compiler | 4 |
