@@ -214,6 +214,9 @@ the same function wait for each other (`waiting: another scope command ...`).
   is for the hardest functions after the effort docs/WORKER.md describes.
   Remove the pins a draft already has (`pins` shows the cost of each).
 * Keep the C readable: names, struct fields, inline helpers are fine.
+  A helper or parameter that every caller passes the same constant is a dodge,
+  and a reviewer reverts it ([docs/WORKER.md](../../docs/WORKER.md) "Review
+  standard"). When no plain C matches, write a residue row instead.
 * Do not give up on a function. When progress stalls, the next step is
   more diagnosis (`why all`, `probe`, `hoist`, `giv`, `frame`, `spill`,
   `life`) or a different approach, not a different function. Naming the

@@ -37,7 +37,7 @@ with this project.
 | | |
 |---|---|
 | Matching | **every function matches**: all 11,810 compile from C to the original bytes, and the ROM rebuilds byte-identical ([PROGRESS.md](PROGRESS.md)) |
-| Concessions | none left in any function: no register pins, no `asm("")` barriers, no compiler overrides ([tools/concessions.py](tools/concessions.py)) |
+| Concessions | no register pins, no `asm("")` barriers, no compiler overrides. 20 functions still have a scored concession (single-use macros, statement-grouping loops, two `volatile` reads), counted since the linter got stricter ([tools/concessions.py](tools/concessions.py), [PROGRESS.md](PROGRESS.md)) |
 | Steering | some functions still match only through C nobody would write (a constant parked in a local, a loop that runs once, a branch that can never be taken); removing it is the current work ([PROGRESS.md](PROGRESS.md) has the counts) |
 | Data | every ROM pointer is a symbol, so all data can move or grow ([shiftability](docs/SHIFTABILITY.md)) |
 | Scripts | the scene scripts are compiled GCL, Konami's scripting language (documented by the Metal Gear Solid reverse-engineering community: [KCEJ wiki](https://github.com/metalgeardev/KCEJ_Wiki/tree/master/common/gcl), [mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing/tree/master/source/libgcl)); bytecode, interpreter and recovered names in [gcl/](gcl/README.md) |

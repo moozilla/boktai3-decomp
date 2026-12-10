@@ -20,7 +20,7 @@ threads (RAM and data annotation, Studio, translation, tooling).
 **Always aim for the final form.** When you touch a function, write C that matches
 with no register pins, barriers or compiler overrides and reads like the original
 authors wrote it. Pins and barriers are gone (phase 3a) and none comes back. The work now
-(phase 3b) is the linter's warnings, `python3 tools/concessions.py`: errors stay at zero,
+(phase 3b) is the linter's warnings, `python3 tools/concessions.py`: errors go to zero,
 warnings go down, and a change adds none (`scope.py land` prints the ones it adds).
 
 **Work systematically, and stay until it matches.** Go through a subsystem in ROM order.
@@ -32,98 +32,99 @@ stronger model), comes only after the extreme effort [WORKER.md](WORKER.md) "Sta
 until it matches" describes. Measure progress by exact matches and removed concessions,
 not by fuzzy scores. Blind spelling sweeps don't count.
 
-## Where things stand (2026-11-25)
+## Where things stand (2026-12-09)
 
-Source and headers use the reviewed placement tables in `symbols/`.
-[SOURCE_LAYOUT.md](SOURCE_LAYOUT.md) maps the directories and explains where
-new files belong and how to find a function.
-The [runtime layout audit](../notes/unit-identities_2026-11-25.md) ties the
-revised names to checkpoint replays and the Monster Book.
+Numbers come from the tools, not from this file: `python3 tools/done.py` prints the finish-line
+checklist ([DONE.md](DONE.md) explains each item), PROGRESS.md has the matching and data figures,
+and [coverage/SUMMARY.md](../coverage/SUMMARY.md) has the port ledger. The owner asked for
+provisional rulings on the open decisions; they are in [DECISIONS.md](DECISIONS.md), all
+unconfirmed. In short, on main at af50013b39:
 
-The [boss and effect minor review run](../notes/codex-minor-bosses-effects_2026-12-02.md)
-completed its queue with exact rewrites and recorded the remaining compiler differences.
-The changed rows are pending independent review.
+* **Matching:** every function matches; 20 functions still carry a scored concession (42 linter
+  errors: 22 grouping-only loops, 18 single-use macros, 2 `volatile`). The two newer kinds were
+  first scored on the evening of 2026-12-06.
+* **Source quality:** the reviewed rewrite pass is over. 291 group-A warning uses remain; 200 of
+  the 210 functions they name have a residue row in `notes/review/residue/*.tsv`. Group B is
+  frozen and under its ceilings.
+* **Port:** 8,569 functions agreed (ledger 10), 82.92% of the one-console reachable ones. The
+  number fell from 8,941 on purpose: the stub test replaced reading with measurement.
+* **Names and data:** no `sub_` or `gUnk_` RAM names left; 11 `gUnk_08` ROM tables; data without
+  scripts round-trips at 99.89%; 380 C units own their tables.
 
-The source port's [coverage ledger](../coverage/SUMMARY.md) records entries
-and ROM agreement from committed replay recipes. The [frontier](../coverage/FRONTIER.md)
-links unreached functions to callers and starting scenes.
-The [reviewed movie outcomes](../notes/port-coverage-movies_2026-12-02.md)
-record checkpoint, archived route and erased-EEPROM replay evidence.
+### What 2026-12-09 established
 
-Matching figures live only in [PROGRESS.md](../PROGRESS.md) (regenerated at batch integration) and
-the README badges. Use `python3 tools/progress.py` for the current figures and
-`python3 tools/concessions.py --summary` for the phase-3 list.
+* **Unit-owned data** (notes/rodata2 to rodata6_2026-12-09.md). A C unit defines the ROM tables
+  it reads, and `symbols/c_rodata.csv` records the range it owns (`tools/build.py` links it
+  there, `tools/check.py` compares it). Rules found:
+  * The ROM below `08603300` is `.rodata`; from `08603300` on it is the units' `.data`
+    (initialized non-const data). A `.data` table is non-const in C, so defining it never
+    changes the readers' code. Making it `const` can (agbcc folds constant-index reads).
+  * A const table is defined right after its last reader in the file; that is where the ROM
+    order puts it. The readers above it keep an `extern` declaration.
+  * A table of function addresses names the functions; `tools/check_rom_literals.py` (run by
+    `make`) fails on any initializer equal to a function address, byte arrays included.
+  * `tools/source_files.py` reads string copies, `__FILE__` names and table order to prove
+    where original source files began and ended (`--unit FILE.c` for one unit). Merge units
+    only when the data proves one file.
+* **The stub test** (notes/stubtest_2026-12-09.md). `tools/portcov/stubtest.py` replays a
+  recipe with one function stubbed out (`port/build_game.py --stub`; one build serves every
+  function). A function counts as shown only if some compared sample changes; a stall or desync
+  counts but is flagged. A function not shown goes into the recipe's `notShown` list. Verdicts
+  are recorded with `tools/portcov/judged.py --record`, which stores the recipe's blob and a
+  content fingerprint, so a renamed copy of a failed recipe still fails. `judged.py --check`
+  must be clean before a ledger rebuild.
+* **The review standard for rewrites** (notes/review/natreview-a, natreview-b and
+  helperreview_2026-12-09.md). An independent reviewer reads every claimed fix. A rewrite is a
+  dodge when it hides the steering instead of removing it: a `zero` parameter renamed and passed
+  the same literal at every call; a new helper whose only job is to carry one constant; a
+  function that uses a flag helper in one place and the plain operator on the same field next
+  to it. A helper is a real operation when its callers pass different values, or it mirrors an
+  existing operation whose arguments vary. Dodges are reverted. [WORKER.md](WORKER.md)
+  "Review standard" has examples.
 
-| | |
-|---|---|
-| Build | `make` rebuilds the ROM byte-identical (`build/boktai3.gba: OK`, SHA-1 `2651c5e6…`) |
-| Phase 1 | complete: every function has C |
-| Phase 2 | complete: every function matches; no `#ifdef NONMATCHING` drafts are left |
-| Phase 4 | the object model: [OBJECT_MODEL.md](OBJECT_MODEL.md) describes tasks, the registry actor and pool slots. Monsters derive from `struct RoomActor` (`include/link/session/room_actor.h`) or `struct ChaseActor` (`include/monsters/chase_actor.h`), with named and typed method slots and `enum MonsterCategory`; the per-header views and the `SCENE_ACTOR_CHASE_*` selector macros are gone. The eleven registry classes (Spider, Octopus, Ivy, Lun, Bat, Axe, Dog, Mummy, Vorn, Golem, Skeleton) are class units in `src/`; the functions that match only alone are explained in [notes/unit-context-sensitivity_2026-11-16.md](../notes/unit-context-sensitivity_2026-11-16.md) |
-| Object type recovery | The six-directory sweep consolidated measured private layouts and extended the scanner and merger for embedded objects, pointer views, and explicit overlays. The scene actor allocation and Ratatosk orb views have checked layouts. See the [sweep evidence](../notes/codex-object-type-sweep_2026-11-26.md). |
-| Phase 3 | 3b in progress: 2 linter errors (volatile: the two scene link-list insertions, [hard-sites](../notes/hard-sites_2026-11-23.md)) and a use-weighted steering-debt subtotal in the linter summary. The [flag-order survey](../notes/flag-accessors_2026-11-25.md) gives the evidence for accepting a shared flag operation. The 2026-11-22 run recovered boss, Player, monster and menu types by subsystem and cleared two hard sites; its [report](../notes/claude-warning-run_2026-11-22.md) says what worked (type recovery first, plain loops), what the count hides (constants moved into accessor arguments) and the leads not taken. Hard sites: [hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md). Earlier: the [round-15 report](../notes/round15-priority-recovery.md) and [union review](../notes/round15-union-review.md). A falling count is not evidence of plausible original source. The [story character pass](../notes/codex-story-character-recovery_2026-11-26.md) recovers the allocated actor display, shared script fields and direct state resets. The [platform and Otenko pass](../notes/codex-platform-and-otenko-recovery_2026-11-26.md) recovers terrain registrations, projection and transition effects. The [timed projectile pass](../notes/codex-projectile-task-recovery_2026-11-26.md) recovers trail and contact fields. The [remaining-monster pass](../notes/codex-remaining-monsters_2026-11-26.md) records stock matches across its full warning queue, including shared state transitions, size-checked task layouts, and the remaining pause and spark allocation decisions. The [UI pass](../notes/codex-ui-playback-and-layout_2026-11-26.md) records the dialogue layouts, shared tutorial playback, and the remaining widget initialization decisions. The [Player and minigame pass](../notes/codex-player-minigame-recovery_2026-11-26.md) records typed attack trails, Coffin Bike graphics and palette state, and the remaining registry and movement decisions. The [link and runtime pass](../notes/codex-link-system-engine-script_2026-11-26.md) recovers shared RFU, scene collider, and save layouts and records the remaining load-order decisions. |
-| Data | fully relocatable; `make shifttest` compares 35 emulator screenshots after moving data. decomp.dev's data measure is ROM data that round-trips through an editable form (`tools/data_roundtrip.py`), by kind ([DATA_TRACKING.md](DATA_TRACKING.md)); RAM is tracked in PROGRESS.md |
-| Report | every function in one of ~490 subsystem units under 11 categories plus Libraries ([REPORT_SUBSYSTEMS.md](REPORT_SUBSYSTEMS.md)); main-only CI publishes to decomp.dev |
-| Source port | The [coverage ledger](../coverage/SUMMARY.md) reports original bodies entered on the port and those in strict agreement with the ROM: a completed `portcov-v3` replay with equal observations at every input poll, a reviewed closing observation on both engines and a battery both load from the same bytes; it separates ordinary play from play staged on both engines and lists the distance to done by frontier class. Its headline figures are the current ones; don't copy them here. The [frontier](../coverage/FRONTIER.md) ranks recipe candidates. The [coverage plan](../notes/coverage-plan_2026-12-01.md) defines ordinary and staged replay evidence. Run `make port-verify` for the short recorded suite. [Reachability sample and paired replay recipes](../notes/port-reachability-sample_2026-12-01.md). [Paired GCL staging](../notes/paired-procedure-staging_2026-12-02.md) witnesses a Sealed Prison story change, boss arrivals and actor placement from bank batteries. [Native finance and boss outcome fixtures](../notes/real-scene-fixtures_2026-12-02.md) replay from ordinary bank checkpoints. [Earlier ABI and source conformance evidence](../notes/autopilot-port-conformance_2026-11-26.md). |
-| Pilot | Play bank saves with [the pad-only pilot](../tools/pilot/README.md). The Hresvelgr opening and Ancient Tree coffin crossing have input movies, port coverage, and captioned clips checked by ROM replay. [Pilot sessions and remaining encounters](../notes/pilot_2026-12-01.md). |
+### Open lanes and their hand-offs
 
-The plain literal probe records independent stock-compiler verdicts and typed ROM flag
-order. Its load-first single-use controls show why a direct-expression mismatch alone
-needs a ROM check before an accessor is recovered. [Plain literal probe](../notes/plainprobe_2026-11-27.md)
+| Lane | Note | Next step |
+|---|---|---|
+| Unit-owned data | [rodata6](../notes/rodata6_2026-12-09.md) | `08604998` (4 unread bytes) stays in asm; the file-boundary table there lists where cuts may fall; split a unit only on proof |
+| Ordinary-play recipes | [play13](../notes/play13_2026-12-09.md); play14 on branch `claude/wk-play14` | judge `pilot-white-forest-carmilla-blend`; rule on ImpactParticleGroup_UpdateFrozen as dead code; the Count's rematch route (play14 adds a story-loss fight to the pilot) |
+| Ledger | [ledger10](../notes/ledger10_2026-12-09.md) | judge the recipes merged since (batches 90 and 92 are unjudged) and rebuild; record the continuous pilot's closing sample one poll later |
+| Continuous playthrough | [pilot-continuous](../notes/pilot-continuous_2026-12-09.md) | head at story 80, 430,210 frames; carry on toward both endings |
+| Linter errors | notes/lint-errors_2026-12-09.md on branch `claude/wk-lint-errors` (not merged) | merge its one fix and 19 residue rows; its five closest functions are listed in order |
+| Flag helpers (decision 8) | [helperreview](../notes/review/helperreview_2026-12-09.md) | the owner rules on the 5 borderline functions; no new decision-8 call without a reviewer |
 
-The monster minor-review queue records the matched actor layouts and script fields,
-with the compiler decisions behind the remaining rows. [Monster review notes](../notes/codex-monster-minor_2026-12-02.md)
+### Setup traps workers hit today
 
-Recent (details in [docs/history/](history/README.md) and the notes they link):
+* **Stale ELF in the base clone.** `../b3-base` was built on 2026-12-06 and lacks names the
+  tools look up now (`unknown symbol Input_UpdatePadStates`). Before stub tests, pilot tests or
+  ledger work: `nice make -j4`, `make gen/code_sym.s`, then rebuild both port builds
+  (`port/build_game.py`, `port/build_game.py --stub -j4`).
+* **Saves and types for port-verify and the pilot.** `tools/assets/saves.py bank --make` (the
+  pilot tests skip silently without `build/saves/`), `port/agent/gametypes.py -j4` (the pilot
+  fails with `unknown symbol MessageWindow_ShowMessage` until it runs), and `saves.py bank --make
+  build/portcov/bank` for solar recordings.
+* **PROGRESS.json after unit merges.** `port/build_game.py` finds a function's unit through
+  `PROGRESS.json`. After units are merged, regenerate it locally
+  (`tools/progress.py --markdown PROGRESS.md`; do not commit it on a worker branch) before the
+  port build, or the hooks point at units that no longer exist.
+* **Script procedure numbers are off by one.** `tools/assets/gcx.py dis` numbers procedures by
+  table slot; calls and `gclview.py` use call ids, which are slot + 1.
 
-* **2026-11-22 to 23, Claude warning run** (PRs 1056 to 1060): subsystem workers recover
-  types (`struct Ratatosk`, Hresvelgr and Vanargand bodies, Player's embedded animation
-  channels, Dog, Axe, link panel), the mechanical tools `tools/inline_twins.py`,
-  `tools/rawfield.py` and `tools/fold_literals.py` land, two hard sites fall, and running the
-  port against the ROM finds 97 short calls and 28 missing returns (the `UBFIX` rule in
-  `CLAUDE.md`). New: `tools/recorder/` (a flight recorder with source-level `why`) and
-  `tools/autopilot/` (the game plays itself on the port, verified against the ROM). See the
-  [run report](../notes/claude-warning-run_2026-11-22.md).
-* **2026-11-17, round 15 extended continuation**: ordinary priority recoveries,
-  shared sequence/sprite APIs, native actor and HUD ownership, and three diagnostic
-  tool fixes preserve the exact ROM. The remaining priority/error proposals have
-  replayable source, hashes and explicit retained debt. See the
-  [maintained report](../notes/round15-priority-recovery.md) and
-  [union review](../notes/round15-union-review.md); allocation-only forms remain
-  concessions even where the earlier round-13 scan considered its queue complete.
-* **2026-11-16, round 14 batch 4**: indexed pool dispatch, shared downed/action
-  operations and player-array ownership preserve the exact ROM. Independent
-  review corrects the four Feather table interfaces; its scheduler boundary and
-  older private views remain explicit. Three proved-zero false positives are
-  explained without an exemption or count reduction. See the
-  [checkpoint report](../notes/round14-batch4_2026-11-16.md).
-* **2026-11-16, round 14 batch 3**: shared animation layouts, actual command
-  arrays, IRQ field assignments and ordinary source operations remove further
-  warning sites. The one new annotation is backed by the original libgcc source.
-  Combined stock ROM and every changed-header dependent match; see the
-  [checkpoint report](../notes/round14-batch3_2026-11-16.md).
-* **2026-11-16, round 14 batch 2**: direct values, real field types and ordinary
-  control flow replace more allocation scaffolding. Compiler diagnostic and
-  declaration-pattern false positives are corrected with regression tests and
-  unchanged code generation. The exact ROM is preserved; unresolved source
-  decisions remain in the [checkpoint report](../notes/round14-batch2_2026-11-16.md).
-* **2026-11-16, round 14 batch 1**: ordinary fields, shared manager layouts,
-  particle allocation, and directional input preserve the exact ROM while
-  removing file-level errors and warning sites. Remaining volatile declarations
-  and all compiler-warning work stay explicit in the [checkpoint notes](../notes/round14-batch1_2026-11-16.md).
-* **2026-11-15 to 16, the phase-3 pilot run** (PRs 1021 to 1039): pilot workers removed the
-  concessions from most remaining functions (concession-free 95.042% to 98.870%; functions
-  with a concession 219 to 36), and the object-model cleanup landed in the same batches
-  ([history](history/2026-11-16.md)).
-* **Cleanup tools**: `tools/retype_fields.py` rewrites member accesses after a struct's
-  members move or get names, replayed from steps files in `tools/retype/` (`room_actor.txt`,
-  `room_actor_names.txt`, `chase_group_names.txt`, in that order, on a branch that predates
-  them). `tools/unselect.py` replaces selector macros with a file's own copies of the
-  inlines. `tools/fold_views.py`, `tools/struct_views.py`, `tools/merge_resolve.py` and
-  `tools/header_dependents.py --since REV --check` support class folds and unit merges.
-* **ARM code**: `AnimSprite_QueuePiecesArm` (IWRAM, `src/engine/iwram_code.c`) matched without pinning
-  through an instrumented ARM compiler (`agbcc_arm`; [notes/arm-08000430.md](../notes/arm-08000430.md)).
-  scope compiles Thumb only.
+### Earlier threads still in use
+
+* [SOURCE_LAYOUT.md](SOURCE_LAYOUT.md) maps the source directories and where new files go.
+* [OBJECT_MODEL.md](OBJECT_MODEL.md) describes tasks, the registry actor and pool slots.
+  Monsters derive from `struct RoomActor` or `struct ChaseActor`.
+* The [flag-order survey](../notes/flag-accessors_2026-11-25.md) is the evidence behind
+  accepting a shared flag operation; [hard-sites](../notes/hard-sites_2026-11-23.md) covers the
+  `volatile` reads.
+* The [frontier](../coverage/FRONTIER.md) ranks recipe candidates; the
+  [pilot](../tools/pilot/README.md) plays bank saves and the continuous run with pad input.
+* `make shifttest` compares 35 emulator screenshots after moving data; data that round-trips is
+  tracked in [DATA_TRACKING.md](DATA_TRACKING.md).
+* ARM code: `AnimSprite_QueuePiecesArm` matched through an instrumented ARM compiler
+  ([notes/arm-08000430.md](../notes/arm-08000430.md)); scope compiles Thumb only.
+* Older recent-work lists are in [docs/history/](history/README.md).
 
 ## The tools that matter now
 
