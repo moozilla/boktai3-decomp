@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, four
+16 table rows cover 25 functions and callers, with one fix, five
 partial cleanups, four rows resolved by accepted main source, and
-16 remaining residues. The findings are appended to their original
+15 residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -32,7 +32,7 @@ Stock checks match all four changed C units and their data sections.
 The unit and header lint comparison reports 24 to 20 warning uses,
 all four removed uses from the parked Vanargand zero. Both Group B
 counts stay at their baseline and no error appears in the changed
-files. A combined ROM build remains a batch-integration check.
+files. The subsequent Route_Start header check refreshed the stale ELF and the combined ROM matched.
 
 Across the base-command show, defaults and hide callbacks, direct
 guards leave only the mask load late. In the two Hresvelgr bursts,
@@ -47,3 +47,10 @@ remaining tests and stores use the field directly. The registry wake
 path already calls that operation on the same field. A stock comparison
 matches all 720 text and 24 data bytes. The draft adds three literal-param
 warnings while removing four staged uses. These callbacks remain in residue.
+
+`Route_Start` names the cursor's first two byte fields from the existing
+registry reset callers. Both pass `routeId` and `parameterB` in the argument
+slots that the ROM stores at offsets 0 and 1. All 166 header dependents
+match after the ELF refresh, and the local-union warning remains. The
+additional guarded-lookup drafts retain differences in the definition
+copy and point-address calculation.
