@@ -1,5 +1,10 @@
 #include "bosses/vanargand/vanargand_projectiles.h"
 
+static inline void ContactCollider_SetContactFlags(struct ContactCollider *collider, u16 flags)
+{
+    collider->contactFlags = flags;
+}
+
 struct VanargandProjectile *
 VanargandProjectilePool_FindFreeSlot(struct VanargandProjectilePool *pool, s32 *slotIndex)
 {
@@ -248,19 +253,15 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
                                               s32 index)
 {
     struct ContactPosition delta;
-    struct ContactCollider *cc;
     s32 scale;
     struct ContactPosition *write;
     u32 direction;
     struct ContactPosition *position;
-    const struct ContactPosition *first;
     if (effect->entered) {
         s32 angle;
-        struct ContactCollider *c;
         s32 byte;
         effect->entered = 0;
-        c = &effect->healthCollider;
-        c->flags |= 4;
+        EffectCollision_Disable(&effect->healthCollider);
         effect->origin = effect->position;
         if (effect->targetSource)
             effect->target = effect->targetSource;
@@ -273,10 +274,8 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
             effect->direction = angle - 0x40;
         else
             effect->direction = angle + 0x40;
-        cc = &effect->collider;
-        cc->contactFlags = 1;
-        cc++;
-        (*(&cc))->contactFlags = 1;
+        ContactCollider_SetContactFlags(&effect->collider, 1);
+        ContactCollider_SetContactFlags(&effect->healthCollider, 1);
     }
     Vec16_Lerp(&effect->position, &effect->origin, effect->target, effect->timer, 5);
     scale = gSineTable[(effect->timer << 2) & 255] * 3 >> 5;
@@ -286,10 +285,7 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
     write->y = 0;
     write->z = VanargandProjectile_Scale(scale * gSineTable[direction]);
     position = &effect->position;
-    first = &delta;
-    effect->position.x += first->x;
-    position->y += delta.y;
-    position->z += delta.z;
+    AddOffset(position, &delta);
     Collider_SetPosition(&effect->collider, position, 0);
     Collider_SetPosition(&effect->healthCollider, position, 0);
     Collider_Refresh(&effect->collider);
@@ -467,8 +463,8 @@ initializeSprite:
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
-    attack->contactFlags = 16;
-    body->contactFlags = 16;
+    ContactCollider_SetContactFlags(attack, 16);
+    ContactCollider_SetContactFlags(body, 16);
     property = sVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, sVanargandProjectileProperties[projectile->type].reaction,
@@ -529,8 +525,8 @@ initialize_trail: {
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
-    attack->contactFlags = 16;
-    body->contactFlags = 16;
+    ContactCollider_SetContactFlags(attack, 16);
+    ContactCollider_SetContactFlags(body, 16);
     property = sVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, sVanargandProjectileProperties[projectile->type].reaction,

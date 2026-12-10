@@ -1,5 +1,4 @@
 #include "ui/pause/status_options.h"
-#include "system/game_state/game_state_text.h"
 
 s32 MessageWindow_SetDisplayMode(s32);
 s32 MessageWindow_Clear(void);
@@ -367,7 +366,10 @@ void StatusOptions_SaveOptions(struct SceneHudState *s)
     s32 mapped;
     gGameState->values08[4] = s->savedSettings[0];
     mapped = StatusOptions_MapSelectionMask(s->savedSettings[1]);
-    GameState_SetCharacterDelay(mapped);
+    {
+        u16 *option = &gGameState->unk12;
+        *option = mapped;
+    }
     {
         s16 *option = &gGameState->unk14;
         *option = s->savedSettings[2];

@@ -17,11 +17,6 @@ struct SessionSave {
 
 extern struct SessionSave gSessionSaveStorage;
 
-static inline void SessionSave_SetSolarBaseline(s32 baseline, struct SessionSave *session)
-{
-    session->solarBaseline = baseline;
-}
-
 typedef char SessionSaveSizeCheck[sizeof(struct SessionSave) == 0x28 ? 1 : -1];
 
 #endif

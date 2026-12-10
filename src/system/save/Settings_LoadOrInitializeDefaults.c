@@ -1,14 +1,17 @@
 #include "global.h"
 #include "link/session/session_save.h"
-#include "system/game_state/game_state_text.h"
+extern u8 *gGameState;
 u8 Save_ReadHeader(void);
 void Settings_LoadOrInitializeDefaults(void)
 {
     if (gSessionState) {
         u8 r = Save_ReadHeader();
         if (r == 0) {
-            GameState_SetCharacterDelay(5);
-            SessionSave_SetSolarBaseline(230, gSessionState);
+            u16 five = 5;
+            s32 limit;
+            *(u16 *)(gGameState + 0x12) = five;
+            limit = 0xe6;
+            gSessionState->solarBaseline = limit;
             gSessionState->selectedSlot = r;
             gSessionState->saveRequested = r;
             gSessionState->unknownA = r;

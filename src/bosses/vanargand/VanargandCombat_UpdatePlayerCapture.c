@@ -1,3 +1,4 @@
+#include "bosses/vanargand/capture_position.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 #include "global.h"
 #include "engine/video/display_animation.h"
@@ -5,7 +6,6 @@
 #include "player/player.h"
 #include "player/cutscene/player_cue_sequence.h"
 void MotionTrack_Update(void *);
-void Player_BeginPositionRequest(void *, const void *, u32, u32, u32, u32, u32, u32, u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttackPair *boss, u32 id,
                                 u32 options)
 {
@@ -19,10 +19,6 @@ static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
     p->x = x;
     p->y = y;
     p->z = z;
-}
-static inline u32 TestFlags(u32 *flags, u32 mask)
-{
-    return *flags & mask;
 }
 static inline u8 MotionEnded(struct PairedSceneHalf *p)
 {
@@ -70,18 +66,12 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                 out->y = position->y - 128;
                 out->z = position->z;
                 if (!p->mode) {
-                    u8 *player = (*(u8 **)gPlayers);
-                    u32 one = 1;
-                    if (TestFlags((u32 *)(player + 0x20), 0x40000))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 1, FALSE, 1))
                         goto complete;
-                    Player_BeginPositionRequest(player, &playerTarget, 0, 0, 1, currentState,
-                                                currentState, currentState, one);
                     motion = &p->motion;
                 } else {
-                    if (TestFlags((u32 *)((*(u8 **)gPlayers) + 0x20), 0x40000))
+                    if (!Vanargand_TryCapturePlayer(gPlayers[0], &playerTarget, 0, FALSE, 2))
                         goto complete;
-                    Player_BeginPositionRequest((*gPlayers), &playerTarget, 0, 0, currentState,
-                                                currentState, currentState, currentState, 2);
                     motion = &p->motion;
                 }
                 MotionTrack_Update(motion);

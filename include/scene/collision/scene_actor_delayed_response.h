@@ -11,17 +11,11 @@ struct SceneActorDelayedResponse {
     void *control;
 };
 
-static inline void SceneActorDelay_SetTimerAndControl(struct SceneActorDelayedResponse *response,
-                                                      void *control, s32 duration)
+static inline void SceneActorDelay_Prepare(struct SceneActorDelayedResponse *response,
+                                            void *control, u32 behavior, s32 duration)
 {
     response->delay = duration;
     response->control = control;
-}
-
-static inline void SceneActorDelay_Prepare(struct SceneActorDelayedResponse *response,
-                                           void *control, u32 behavior, s32 duration)
-{
-    SceneActorDelay_SetTimerAndControl(response, control, duration);
     response->state = 0;
     response->phase = 0;
     response->behavior = behavior;
@@ -31,7 +25,8 @@ static inline void SceneActorDelay_Configure(struct SceneActorDelayedResponse *r
                                              void *control, u8 state, u8 phase, u32 behavior,
                                              s32 duration)
 {
-    SceneActorDelay_SetTimerAndControl(response, control, duration);
+    response->delay = duration;
+    response->control = control;
     response->state = state;
     response->phase = phase;
     response->behavior = behavior;
