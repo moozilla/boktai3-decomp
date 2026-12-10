@@ -1130,6 +1130,14 @@ remains a candidate. Its address 0801E700 occurs unaligned at 08686467 in compre
 and the Thumb address 0801E701 occurs at +0x1647 of the decompressed map at 0879ED00. The
 resource rule keeps both windows.
 
+The two dead setters are also wrong (ROM check). `SetActive` stores variant 1 with
+`SlidingDoors_UpdateActiveIdle` and pose 0 (+0x39), `SetInactive` variant 0 with pose 2; every live
+path pairs them the other way (`SlidingDoors_InitPlacement`: variant 0 pose 0, variant 1 pose 2;
+`SlidingDoors_AnimateActive` ends on pose 2 as variant 1, `SlidingDoors_AnimateInactive` on pose 0
+as variant 0). Neither setter updates the door's terrain cell either, which the live paths do. A
+sent message 2 or 3 would show the opposite door frame and leave passability unchanged. A port
+that wires these messages up should swap the poses and set the cell as `InitPlacement` does.
+
 ### D23. `SlidingDoors_ClearSelection` (0801EBE4): nothing calls it
 
 The only address match is the unaligned word at 084749AF inside a DirectSound sample. Three
