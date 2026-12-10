@@ -1072,6 +1072,13 @@ nothing happens.
   with the Pile Driver drag (coffin state 17) as its only route.
 * **Trigger.** None in shipped play. **Reachable.** No (inferred from the code and the ROM's
   writers of the parameter). **Potential.** None: a feature that never switches on.
+* **Reviewed (ledger 16, independent read).** Confirmed. The parameter is the s16 at coffin +0x408
+  (`ldrsh`); its only writers are the -1 in `TetherActor_InitializeFromScript` (the coffin's only
+  initializer), the dead `SetParameter(slot->index)` above (slot indices 0-7) and
+  `ClearUnusedParameters(-1)`; no script value reaches it. `TetherActor_UpdateFollowingState`
+  itself runs (state table entry); only its `parameter >= 0` branch is dead. The spider's
+  `SceneActorPlacement_UpdateTetherTimer` reads the same parameter with `!= -1`, which supports
+  `== -1` as the intended test here.
 
 ## Checked, not bugs
 
