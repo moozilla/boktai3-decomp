@@ -45,7 +45,7 @@ a real console.
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
 | U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
-| U4 | `MessageWindow_SetBounds` and 8 more script commands | 08030F20 | undefined return | yes, result never read | none |
+| U4 | `MessageWindow_SetBounds` and 10 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
 | U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | undefined return (a void setter's leftover r0) | yes (verified in scene 3588) | none on GBA |
 | U7 | `Hresvelgr_InitHomingShotCollider`, `HresvelgrEffectPool_CreateEntries` | 081A3DA8 | undefined return (a void initializer's return address) | yes (verified in scene 3588) | none on GBA |
@@ -152,6 +152,10 @@ a real console.
 | L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | no (inferred: only challenge rooms respawn wrecks, and none places a Statue) | none in shipped play |
 | L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
+| L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
+| L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (inferred: Ratatosk's homing shots, the sun-orb link shots) | none: aim jitter |
+| L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no shipped script found sending three in one frame) | none known |
+| L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 
 ## Undefined return values
 
@@ -224,6 +228,8 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `Script_ConsumeOptionalKeywordValue` (A7CE, void) | 081D53A0 | 082255A7 (left by `Script_InvokeRegistryCommand`) |
 | `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
 | `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
+| `SlidingDoors_Append` (via D4E3 `SlidingDoors_ScriptAppend`, which returns its result; -1 only on failure) | 0801E184 | the placement initializer's r0 (`SlidingDoors_InitPlacement`, `InitLiftPlacement` or `InitSlotPlacement`; ROM check, not measured). The 3 shipped uses (procedures 1098, 1102, 1185) are statements |
+| `Actor_EndScriptControl` (command 43D6) | 0802E5E8 | the `-i` value (r0 from the last `Script_GetKeywordValue`, which neither store path touches; ROM check, not measured). The 2 shipped uses (procedures 1696 and 1815) are statements |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
@@ -973,6 +979,17 @@ unreachable even with every row a root. (Counts as of `claude/wk-dead3`: 58 and 
 `54ed80daea` they were 60 and 319, the difference being the checked resource rule.) It assumes the gcx image is the only bytecode the VM runs, as D1, D6
 and D8 do. Source: `notes/unreachable_2026-12-07.md`.
 
+One of the dead rows also turns the wrong way (ROM check, bugs5). 2D87's sample controller
+(`Actor_CreateControllerFromScript`) steps its facing toward its target with
+`Actor_StepFacingAngle` (0802CC94), which adds 4 when `targetAngleDelta > 3`, subtracts 4 when it is
+at most -4, and otherwise adds the delta itself: a step written for `delta = target - facing`.
+`Actor_RefreshTarget` and `Actor_FindTargetInFacingArc` store `facing - target` (+0x40:
+`subs r1, r1, r0`, the body direction byte minus `Math_Atan2`), and the body direction, the
+motion direction and `Math_Atan2` share one convention (`MotionPool_AdjustHeading` takes
+`desired - current` and steps toward it). So the controller turns away from its target and
+dithers 4 units either side of the opposite heading (with the default arc 0x80; a narrower `-E`
+arc loses the target). A port that wires the row up should negate the delta.
+
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
 
 `CollectionBook_UpdateMenu` (08213888) calls it only when its page-changed flag is nonzero. The
@@ -1129,6 +1146,14 @@ the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D6
 remains a candidate. Its address 0801E700 occurs unaligned at 08686467 in compressed map 4CC3,
 and the Thumb address 0801E701 occurs at +0x1647 of the decompressed map at 0879ED00. The
 resource rule keeps both windows.
+
+The two dead setters are also wrong (ROM check). `SetActive` stores variant 1 with
+`SlidingDoors_UpdateActiveIdle` and pose 0 (+0x39), `SetInactive` variant 0 with pose 2; every live
+path pairs them the other way (`SlidingDoors_InitPlacement`: variant 0 pose 0, variant 1 pose 2;
+`SlidingDoors_AnimateActive` ends on pose 2 as variant 1, `SlidingDoors_AnimateInactive` on pose 0
+as variant 0). Neither setter updates the door's terrain cell either, which the live paths do. A
+sent message 2 or 3 would show the opposite door frame and leave passability unchanged. A port
+that wires these messages up should swap the poses and set the cell as `InitPlacement` does.
 
 ### D23. `SlidingDoors_ClearSelection` (0801EBE4): nothing calls it
 
@@ -2037,6 +2062,98 @@ nothing happens.
   `-r arg5`, and both its callers (1591, 1592) pass the value list `text#1564`.
 * **Port and potential.** None in shipped play. A fixed port sets `countdown = 80` in both
   branches.
+
+### L31. `AnimatedHazard_WaitForPlayer` (08012138) and `AnimatedHazard_EmitWarning` (080121C4): the hazard timer advances twice per frame
+
+* **Code.** `src/objects/hazards/animated_hazard.c`: `AnimatedHazard_Update` (080125FC) calls
+  the state's callback and then does `p->timer += 1` for every state. Two callbacks also
+  increment the same timer themselves: the proximity wait (`++p->timer > p->duration`) and the
+  warning (`++p->timer > 89`). The hold state (`AnimatedHazard_AnimateHold`) compares
+  `p->timer >= p->hold` without its own increment, so only these two count at double speed.
+* **GBA (ROM instruction check).** `AnimatedHazard_Update` +0x14..+0x18 loads, increments and
+  stores hazard +0x8 after `sub_08249240` (the `bx r2` dispatcher); `WaitForPlayer` +0x30..+0x34
+  and `EmitWarning` +0x42..+0x46 increment the same word. The warning sees only even timer
+  values: its bursts (cases 0, 24, 48) fire on frames 0, 12 and 24, and the attack starts on
+  frame 45 rather than 90. The proximity mine fires after `duration / 2` frames when the player
+  stays away (Sabata's `delay 800`: 400 frames).
+* **Reachable.** Yes (verified for the warning). `AnimatedHazard_Create` (warning state) is
+  called by the Count boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`)
+  and `PileDriver_TickHazardSpawner` (the Count's purification only: the other vampires'
+  pile drivers schedule other actions, `PileDriver_InitScheduledAction`);
+  `AnimatedHazard_CreateProximity` by Sabata's combat state (`combat_states.c`, delay 800) and
+  `ProximityVolume_Update` (delay 8). Measured (bugs5): replay of
+  `tools/portcov/recipes/count-3247-bat-curtains.json` (checkpoint 0013) with harness probes on
+  `AnimatedHazard_Create`, `AnimatedHazard_SetState`, `AnimatedHazard_EmitWarning`,
+  `AnimatedHazard_AnimateHold` and `AnimatedHazard_Update`: the Count drops 4 hazards (video
+  frames 8081-8138, hold 60); each gets exactly 46 `EmitWarning` calls before `SetState(3)`,
+  against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
+  60 (the singly counted state, the control). The proximity mine's halving is inferred only
+  (no replay reaches Sabata's or a proximity volume's mine).
+* **Intended?** The code's own constants say 90: the bursts at 0, 24 and 48 inside a 60-tick
+  window are spaced for a counter that steps by one (with the double step they land on updates
+  0, 12 and 24 and the window ends at update 30), and the hold state beside it counts once.
+* **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
+  port keeps both increments. No exploit known.
+
+### L32. `Projectile_AdjustHeading` (081FD4C0) and `MotionPool_AdjustHeading` (08045984): a homing turn that never settles
+
+* **Code.** `src/effects/projectiles/projectile/scene_projectile_config.c` and
+  `src/scene/actor/actor_pool/pooled_motion.c`: with `delta = desired - current` (s8) and
+  `step = turnSpeed`, the turn is `delta > step` -> `current + step`, `delta < step` ->
+  `current - step`, else (only `delta == step`) snap to `desired`. The second test was plainly
+  meant as `delta < -step`: as written every error below `+step`, including 0 and small positive
+  ones, turns the heading by `-step`.
+* **GBA (ROM instruction check).** `Projectile_AdjustHeading` +0x44..+0x5E (the same at
+  `MotionPool_AdjustHeading` +0x48..+0x62): `ldrb r3, [r4, #7]` and `ldrsb r1, [r4, #7]` load the
+  turn speed, `cmp r0, r1; ble` then `cmp r0, r1; bge` against the same `r1`; no negation.
+  On target the heading alternates between `desired` and `desired - step` (delta 0 -> `-step`,
+  then delta `step` -> snap), so a shot zigzags by `step` units (1/256 turn each) and aims on
+  average `step / 2` units to the `-step` side of its target; a small positive error is first corrected
+  the wrong way.
+* **Reachable.** Yes (inferred, not measured). `Projectile_SetHomingParameters` is called by
+  `Ratatosk_FireTrackingShot` (step 1), `Ratatosk_UpdateHomingShot` (step 4) and the sun-orb link
+  shots in `src/effects/link_effect.c` (step 4); `Projectile_AdjustHeading` runs from the
+  projectile update (`src/effects/projectiles/scene_projectile.c`). Probes on the three branches
+  over `bank0064-ratatosk-live` and `bank0064-ratatosk-strike` caught no homing shot, so no
+  measurement. The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
+* **Port and potential.** A 1.4-5.6 degree wobble; the shipped tuning includes it, so a port
+  keeps the comparison. No exploit known.
+
+### L33. `Packet_QueueFromScript` (0802E3BC): the page-full test reads the wrong word
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: script command DDD0 refuses a packet when
+  `count[count[buffer]] >= 8`; it was meant to test `count[buffer]`. `count` is `u32[2]` at
+  manager +0x2C, followed by `packets[2][8]` at +0x34.
+* **GBA (ROM instruction check).** +0x0A..+0x1E: `ldr r3, [r6, #0x28]` (buffer), load
+  `count[buffer]` into r2, then `ldr r0, [r1 + r2*4]` and `cmp r0, #7`. With 0 or 1 packets
+  queued the test reads one of the two counts (both small, so it passes). With 2 it reads
+  `count[2]`, the first word of `packets[0][0]`: `id | kind << 16`. Shipped packets have kind 2,
+  4 or 5 (the 50 `command 0xddd0`; the one pass-through, procedure 1679, gets 5), so once page
+  0's first slot has ever held one, the word is at least 0x20000 and the third packet of a frame is refused (`return -1`, nothing sent). The
+  page holds 2 packets a frame, not 8. (`SceneActorManager_Update` flips `buffer` and clears its
+  count each frame.)
+* **Reachable.** Unknown (inferred, not measured). Shipped scripts send at most two DDD0 in a row
+  in one block (procedures 2266, 2485's two scheduled blocks); the runs of single-command
+  procedures (1978-1984, 2481-2484, 2267-2268) are separate procedures, and no caller was found
+  that runs three in one frame. A dropped packet would lose an NPC command.
+* **Port and potential.** A port should keep the cap of two to stay faithful; none known.
+
+### L34. `Actor_SetMirroredEightWayAnimation` (0802DC18): the keyframe branch scales the actor's facing, not the frame
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: for a drawable that is not a sequence
+  (`kind != 1`, the keyframe models) it mirrors `facing8` into `direction` and then writes
+  `actor->facing8 = actor->facing8 * stride`; its pooled-actor twin
+  `Actor_SetFacingAnimationEntry` does `direction *= stride` there.
+* **GBA (ROM instruction check).** +0x40..+0x44: `adds r0, r1, #0; muls r0, r5, r0; strb r0,
+  [r4, #0x1a]` (r1 the unmirrored `facing8`, r5 the stride, +0x1A `facing8`); `direction` (r2)
+  goes to `DisplayAnimation_SetEntry` unscaled.
+* **Reachable.** No. It runs for animation entries of kind 4 (`Actor_PlayAnimationEntry`). Every
+  kind-4 entry in `sSceneActorResourceTable` has stride 1, where both forms do nothing, except
+  0x97D3 (Otenko, created with a sequence drawable, `Otenko_CreateFromScript`) and 0x2499 (the
+  scene character `-k 0x2B`, which `SceneCharacter_PlaceFromScript` also gives a sequence
+  drawable); both take the `kind == 1` branch. A keyframe model with stride 0 would have its
+  facing zeroed each time.
+* **Port and potential.** None in shipped play; a port may write the intended form.
 
 ## Checked, not bugs
 
