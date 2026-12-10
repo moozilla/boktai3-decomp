@@ -166,6 +166,23 @@ test('the modeled Crossover child completes the first application handshake', {
   assert.ok(result.rom.entries.includes(0x08038764)); // WirelessGameMenu_UpdateSelection
 });
 
+test('the modeled Crossover child finishes a round and Boktai saves the result', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-round.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-round-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-round-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.ok(result.rom.entries.includes(0x08038AD4)); // WirelessGameMenu_UpdateActiveRound
+  assert.ok(result.rom.entries.includes(0x0803B314)); // WirelessResultPanel_UpdateDismissal
+  assert.ok(result.rom.entries.includes(0x08038F08)); // WirelessTradeMenu_UpdateSaveResult
+});
+
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
   execFileSync(process.env.PYTHON || 'python3', ['tools/assets/saves.py', 'derive',

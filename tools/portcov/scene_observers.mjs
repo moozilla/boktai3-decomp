@@ -111,6 +111,25 @@ const rfuAdapterFields = [
   { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
 ];
 
+const rfuCrossoverFields = [
+  // A request can be in flight at an input poll. The adapter-only
+  // replay checks individual STWI commands. Here check their effects.
+  ...rfuAdapterFields.filter(({ name }) => name !== 'request' && name !== 'acknowledgement'),
+  { name: 'acceptedSlots', at: RFU_MANAGER, bytes: 1, read: 'readUInt8' },
+  { name: 'controllerSlots', chain: [WIRELESS_CONTROLLER, 0x19], bytes: 1, read: 'readUInt8' },
+  { name: 'niFlags', chain: [WIRELESS_CONTROLLER, 0x22], bytes: 2, read: 'readUInt16LE' },
+  { name: 'getNameSlots', chain: [RFU_LINK_STATUS, 7], bytes: 1, read: 'readUInt8' },
+  { name: 'remoteAdapterId', chain: [RFU_LINK_STATUS, 0x14], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteSerial', chain: [RFU_LINK_STATUS, 0x18], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteGameName', chain: [RFU_LINK_STATUS, 0x1a], bytes: 4, read: 'readUInt32LE' },
+  { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
+  // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
+  { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
+  { name: 'receivedPacketHeader', chain: [WIRELESS_CONTROLLER, 0xc4], bytes: 2, read: 'readUInt16LE' },
+  { name: 'gameExchangeFlags', chain: [0x020000fc, 0x20], bytes: 4, read: 'readUInt32LE' },
+  { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
+];
+
 export const sceneObservers = {
   'bike-lobby-v1': [
     scene,
@@ -173,23 +192,17 @@ export const sceneObservers = {
       ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
   ],
   'rfu-adapter-v1': rfuAdapterFields,
-  'rfu-crossover-v1': [
-    // A request can be in flight at an input poll. The adapter-only
-    // replay checks individual STWI commands. Here check their effects.
-    ...rfuAdapterFields.filter(({ name }) => name !== 'request' && name !== 'acknowledgement'),
-    { name: 'acceptedSlots', at: RFU_MANAGER, bytes: 1, read: 'readUInt8' },
-    { name: 'controllerSlots', chain: [WIRELESS_CONTROLLER, 0x19], bytes: 1, read: 'readUInt8' },
-    { name: 'niFlags', chain: [WIRELESS_CONTROLLER, 0x22], bytes: 2, read: 'readUInt16LE' },
-    { name: 'getNameSlots', chain: [RFU_LINK_STATUS, 7], bytes: 1, read: 'readUInt8' },
-    { name: 'remoteAdapterId', chain: [RFU_LINK_STATUS, 0x14], bytes: 2, read: 'readUInt16LE' },
-    { name: 'remoteSerial', chain: [RFU_LINK_STATUS, 0x18], bytes: 2, read: 'readUInt16LE' },
-    { name: 'remoteGameName', chain: [RFU_LINK_STATUS, 0x1a], bytes: 4, read: 'readUInt32LE' },
-    { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
-    // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
-    { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
-    { name: 'receivedPacketHeader', chain: [WIRELESS_CONTROLLER, 0xc4], bytes: 2, read: 'readUInt16LE' },
-    { name: 'gameExchangeFlags', chain: [0x020000fc, 0x20], bytes: 4, read: 'readUInt32LE' },
-    { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
+  'rfu-crossover-v1': rfuCrossoverFields,
+  'rfu-crossover-round-v1': [
+    ...rfuCrossoverFields,
+    { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },
+    { name: 'roundTimeLeft', chain: [0x020000fc, 0x1c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'remoteHealth', chain: [0x020000fc, 0x4c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'remoteElapsed', chain: [0x020000fc, 0x50], bytes: 4, read: 'readUInt32LE' },
+    { name: 'outcome', chain: [0x020000fc, 0x2f], bytes: 1, read: 'readUInt8' },
+    { name: 'saveResult', chain: [0x020000fc, 0x36], bytes: 1, read: 'readUInt8' },
+    { name: 'points', chain: [0x030053f8, 0xc], bytes: 4, read: 'readUInt32LE' },
+    { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

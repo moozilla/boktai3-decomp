@@ -5,22 +5,29 @@
 
 enum RfuPeerKind { RFU_PEER_NONE, RFU_PEER_ADAPTER, RFU_PEER_CROSSOVER };
 
-enum RfuHandshakeStep {
-    RFU_HANDSHAKE_WAIT,
-    RFU_HANDSHAKE_CONTROL,
-    RFU_HANDSHAKE_DATA_FIRST,
-    RFU_HANDSHAKE_DATA_LAST,
-    RFU_HANDSHAKE_END,
-    RFU_HANDSHAKE_NULL,
-    RFU_HANDSHAKE_DONE
+enum RfuNiReplyStep {
+    RFU_NI_REPLY_IDLE,
+    RFU_NI_REPLY_CONTROL,
+    RFU_NI_REPLY_DATA_FIRST,
+    RFU_NI_REPLY_DATA_LAST,
+    RFU_NI_REPLY_END,
+    RFU_NI_REPLY_NULL
+};
+
+/* Application packet types from Boktai's WirelessGameNiPacket. */
+enum RfuCrossoverPacket {
+    RFU_CROSSOVER_STATUS, RFU_CROSSOVER_HANDSHAKE, RFU_CROSSOVER_SELECTION,
+    RFU_CROSSOVER_READY, RFU_CROSSOVER_RESULT, RFU_CROSSOVER_OUTCOME
 };
 
 struct RfuPeer {
     uint32_t response[4];
     uint32_t parent_frame;
+    uint32_t application_payload;
     uint8_t request_words, request_index;
     uint8_t response_words, response_index;
-    uint8_t command, notification, identity_step, handshake_step;
+    uint8_t command, notification, identity_step;
+    uint8_t application_step, application_sequence, application_type;
 };
 
 static inline void rfu_peer_reset(struct RfuPeer *peer)
@@ -73,34 +80,38 @@ static inline void rfu_peer_reply_subframe(struct RfuPeer *peer, uint16_t header
     peer->response_words = 1 + (size + 5) / 4;
 }
 
-static inline void rfu_peer_reply_handshake(struct RfuPeer *peer)
+static inline void rfu_peer_reply_application(struct RfuPeer *peer)
 {
-    /* The 12-byte application packet contains sequence 1, type 1
-     * (WIRELESS_PACKET_HANDSHAKE), and two zero payload words. The SDK
-     * transports it as ordinary NI data (control data type 0). */
-    static const uint8_t packet[12] = {1, 1};
+    /* The SDK transports the 12-byte application packet as ordinary NI
+     * data (control data type 0). */
+    uint32_t payload = peer->application_payload;
+    const uint8_t packet[12] = {
+        peer->application_sequence, peer->application_type, 0, 0,
+        (uint8_t)payload, (uint8_t)(payload >> 8), (uint8_t)(payload >> 16), (uint8_t)(payload >> 24)
+    };
     static const uint8_t control[7] = {0, 8, 0, sizeof(packet), 0, 0, 0};
 
-    switch (peer->handshake_step) {
-    case RFU_HANDSHAKE_CONTROL:
+    switch (peer->application_step) {
+    case RFU_NI_REPLY_CONTROL:
         rfu_peer_reply_subframe(peer, 1u << 10 | 1u << 7, control, sizeof(control));
         break;
-    case RFU_HANDSHAKE_DATA_FIRST:
+    case RFU_NI_REPLY_DATA_FIRST:
         rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7, packet, 8);
         break;
-    case RFU_HANDSHAKE_DATA_LAST:
+    case RFU_NI_REPLY_DATA_LAST:
         rfu_peer_reply_subframe(peer, 2u << 10 | 1u << 7 | 1u << 5, packet + 8, 4);
         break;
-    case RFU_HANDSHAKE_END:
+    case RFU_NI_REPLY_END:
         rfu_peer_reply_subframe(peer, 3u << 10, 0, 0);
         break;
-    case RFU_HANDSHAKE_NULL:
+    case RFU_NI_REPLY_NULL:
         rfu_peer_reply_subframe(peer, 0, 0, 0);
-        break;
+        peer->application_step = RFU_NI_REPLY_IDLE;
+        return;
     default:
         return;
     }
-    ++peer->handshake_step;
+    ++peer->application_step;
 }
 
 static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
@@ -134,8 +145,49 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
             unsigned sequence = (parent >> 11) & 3;
             rfu_peer_reply_subframe(peer, state << 10 | 1u << 9 | sequence << 7 | phase << 5, 0, 0);
         } else
-            rfu_peer_reply_handshake(peer);
+            rfu_peer_reply_application(peer);
     }
+}
+
+/* One scripted round. The first two status replies report health and
+ * one item. On the third, the child reports defeating its opponent
+ * in 120 ticks. Boktai computes its own outcome from the two records. */
+static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, uint8_t type,
+                                                     uint8_t parent_payload)
+{
+    uint8_t sequence = peer->application_sequence + 1;
+    uint32_t payload = 0;
+    switch (type) {
+    case RFU_CROSSOVER_HANDSHAKE:
+    case RFU_CROSSOVER_SELECTION:
+    case RFU_CROSSOVER_READY:
+        if (sequence != type)
+            return;
+        if (type == RFU_CROSSOVER_SELECTION)
+            payload = 1;
+        break;
+    case RFU_CROSSOVER_STATUS:
+        if (sequence < 4 || sequence > 6)
+            return;
+        if (sequence == 6) {
+            type = RFU_CROSSOVER_RESULT;
+            payload = 1u << 16 | 120;
+        } else
+            payload = 1u << 16 | 81u << 8 | 94;
+        break;
+    case RFU_CROSSOVER_OUTCOME:
+        if (sequence != 7)
+            return;
+        /* Outcome 0 wins, 1 loses and 2 ties, from the sender's side. */
+        payload = parent_payload < 2 ? 1 - parent_payload : parent_payload;
+        break;
+    default:
+        return;
+    }
+    peer->application_sequence = sequence;
+    peer->application_type = type;
+    peer->application_payload = payload;
+    peer->application_step = RFU_NI_REPLY_CONTROL;
 }
 
 static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind kind, uint32_t sent)
@@ -159,10 +211,9 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
                 peer->parent_frame = sent;
             /* Payload byte zero (the sequence) is in the high byte of
              * the preceding word, immediately after the parent header. */
-            else if (peer->request_index == 2 && peer->handshake_step == RFU_HANDSHAKE_WAIT &&
-                     (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12) &&
-                     (sent & 0xff) == 1)
-                peer->handshake_step = RFU_HANDSHAKE_CONTROL;
+            else if (peer->request_index == 2 && peer->application_step == RFU_NI_REPLY_IDLE &&
+                     (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12))
+                rfu_peer_queue_application_reply(peer, sent & 0xff, sent >> 24);
         }
         ++peer->request_index;
         --peer->request_words;

@@ -244,9 +244,10 @@ The `rfu-adapter` and `rfu-crossover` cable peer options attach a Wireless
 Adapter model at the console's serial connector. Both count as staged on
 both engines. The first supplies adapter identification, configuration and
 an empty search. The second supplies one synthetic child identity and SDK
-acknowledgements for Boktai's NI sends, then returns an application
-handshake packet. See `crossover-rfu-adapter.json` and
-`crossover-rfu-peer.json` for the observed checkpoints.
+acknowledgements for Boktai's NI sends. It carries one scripted application
+round from handshake to result. See `crossover-rfu-adapter.json`,
+`crossover-rfu-peer.json`, and `crossover-rfu-round.json` for the observed
+checkpoints.
 
 ### What a bank battery is
 
