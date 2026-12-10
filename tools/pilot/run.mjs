@@ -25,8 +25,15 @@ if (command === 'replay') {
   const attempts = 'build/pilot/attempts';
   fs.mkdirSync(attempts, { recursive: true });
   const attempt = fs.mkdtempSync(path.join(attempts, recipe.id + '-'));
+  // PILOT_SCHEDULE=RECIPE.json: take the segment again under the ROM's solar interrupt schedule and
+  // lag VBlanks recorded for an earlier take (tools/pilot/recipe.mjs). A sensor change then reaches
+  // the game at the poll it reaches it on the ROM, so marks and samples land where the replay
+  // puts them and the take's replay gate compares like with like (ledger 16, DECISIONS row 20).
+  const scheduled = process.env.PILOT_SCHEDULE ? JSON.parse(fs.readFileSync(process.env.PILOT_SCHEDULE, 'utf8')) : {};
+  const schedule = { ...(scheduled.solarIrqs && { solarIrqs: scheduled.solarIrqs }),
+    ...(scheduled.vblanks && { vblanks: scheduled.vblanks }) };
   const pilot = await openPilot({ save: recipe.save, out: attempt, wasm, rawBattery: recipe.rawBattery === true,
-  calibrateSensor: recipe.calibrateSensor === true, ...(recipe.time && { time: recipe.time }) });
+  calibrateSensor: recipe.calibrateSensor === true, ...(recipe.time && { time: recipe.time }), ...schedule });
   const result = pilot.run(recipe.play);
   const run = pilot.recording({ ...recipe, result });
   const movie = path.join(attempt, 'movie.json');
