@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,863 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,856 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,15 +12,15 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| never called | 1,174 |
-| needs real play | 942 |
-| near a save | 416 |
-| needs a peer or hardware | 315 |
+| never called | 1,180 |
+| needs real play | 941 |
+| near a save | 408 |
+| needs a peer or hardware | 311 |
 | stageable | 16 |
 
 ## Port entries awaiting ROM agreement
 
-358 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+363 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
@@ -227,10 +227,10 @@ TSV group `needs real play / Fragment burst / 081287D4`.
 ### 22. Link selection · 14 candidates
 
 Link and wireless / Link selection. Needs real play.
-Closest recorded recipe is `staged/1745`.
-Replay the nearest reached call site `ScriptPanel_WaitForSelectionData` and vary the input or state guarding the missing path.
+Closest recorded recipe is `auto/bike-lobby-cable-peer`.
+Replay the nearest reached call site `LinkMenu_WaitForReadyPeers` and vary the input or state guarding the missing path.
 Entries to check include `LinkSelection_WaitForEmptySlots` (0810A9D0), `SceneSelection_WaitForSlotTransition` (0810AACC), `LinkSession_OnStageIconComplete` (0810ABAC), `SessionMenu_CreateStageIconDisplay` (0810ABC0).
-TSV group `needs real play / Link selection / staged/1745 at 08109E98`.
+TSV group `needs real play / Link selection / auto/bike-lobby-cable-peer at 08109F1C`.
 
 ### 23. Radial burst effect · 14 candidates
 
@@ -314,15 +314,7 @@ Replay the nearest reached call site `Player_UpdateActionModeMovement` and vary 
 Entries to check include `ActionFlashBurst_RemoveGlowSprite` (0823669C), `ActionFlashBurst_InitGlowSprite` (082366A8), `TimedSprite_UpdateFrames` (0823674C), `ActionFlashBurst_UpdateGlowRise` (08236790).
 TSV group `needs real play / Action flash / 08236AD0`.
 
-### 32. Link session · 11 candidates
-
-Link and wireless / Link session. Needs real play.
-Closest recorded recipe is `staged/1745`.
-Replay the nearest reached call site `ScriptPanel_WaitForSelectionData` and vary the input or state guarding the missing path.
-Entries to check include `LinkSession_WaitForCompletionFlag` (0810B6DC), `LinkSession_EnterCompletedState` (0810B704), `LinkSelection_UpdateParticipantScores` (0810BBD4), `LinkSession_ClearParticipantCounters` (08138184).
-TSV group `needs real play / Link session / staged/1745 at 08109E98`.
-
-### 33. Hud · 10 candidates
+### 32. Hud · 10 candidates
 
 Menus, HUD and dialogue / HUD. Near a save.
 `auto/pilot-vanargand-first-break` entered `Hud_Create` on both engines with agreement through poll 1,496.
@@ -332,7 +324,7 @@ Recorded GCL procedures `1268`, `1271`, `1273`, `6338`.
 Entries to check include `SceneHud_RefreshActionKeyframes` (081785F4), `SceneHud_DrawSlotMarkers` (081786A0), `SceneHud_DrawSlotMeter` (0817871C), `SceneHud_RefreshGameplayDisplay` (08178820).
 TSV group `near a save / HUD / CC28`.
 
-### 34. Ivy · 10 candidates
+### 33. Ivy · 10 candidates
 
 Monsters / Ivy. Near a save.
 `auto/pilot-continuous` entered `Ivy_Create` on both engines with agreement through poll 430,181.
@@ -342,7 +334,7 @@ Recorded GCL procedures `1588`.
 Entries to check include `Ivy_OnSecondaryContact` (080ED39C), `Ivy_BeginRelease` (080EDEA8), `Ivy_UpdateRestartFlags` (080EE148), `Ivy_WaitForHold` (080EFEA0).
 TSV group `near a save / Ivy / 1744`.
 
-### 35. Mummy · 10 candidates
+### 34. Mummy · 10 candidates
 
 Monsters / Mummy. Near a save.
 `auto/reachability-vorn-hidden-recovery` entered `Mummy_Create` on both engines with agreement through poll 4,287.
@@ -352,13 +344,21 @@ Recorded GCL procedures `1502`, `1503`, `1504`.
 Entries to check include `Mummy_OnUnusedState` (080D0EB8), `Mummy_UpdateDeath` (080D211C), `Mummy_ResumeRouteAfterRecovery` (080D2194), `Mummy_UpdateDisplacementRecovery` (080D2584).
 TSV group `near a save / Mummy / 6913`.
 
-### 36. Link effect · 10 candidates
+### 35. Link effect · 10 candidates
 
 Effects and presentation / Link effect. Needs real play.
 Closest recorded recipe is `auto/b26`.
 Replay the nearest reached call site `PileDriver_InitScheduledAction` and vary the input or state guarding the missing path.
 Entries to check include `DirectionalActor_GetForwardPosition` (0819AAF4), `SceneOrbitHazard_SetState` (0819AB64), `SceneOrbitHazard_TransitionIfComplete` (0819AB78), `SceneOrbitHazard_UpdateOrbit` (0819AB90).
 TSV group `needs real play / Link effect / auto/b26 at 080592F4`.
+
+### 36. Link session · 10 candidates
+
+Link and wireless / Link session. Needs real play.
+Closest recorded recipe is `auto/bike-lobby-cable-peer`.
+Replay the nearest reached call site `LinkMenu_WaitForReadyPeers` and vary the input or state guarding the missing path.
+Entries to check include `LinkSession_WaitForCompletionFlag` (0810B6DC), `LinkSession_EnterCompletedState` (0810B704), `LinkSelection_UpdateParticipantScores` (0810BBD4), `LinkSession_ClearParticipantCounters` (08138184).
+TSV group `needs real play / Link session / auto/bike-lobby-cable-peer at 08109F1C`.
 
 ### 37. Linked effect · 10 candidates
 

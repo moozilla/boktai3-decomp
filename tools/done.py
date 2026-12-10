@@ -188,6 +188,9 @@ def port_figures(ledger: list[dict], frontier: list[dict]) -> dict:
             c["ordinary"] += 1
         elif kind == "staged-on-both":
             c["staged"] += 1
+        elif kind == "linked-scripted-peer":
+            # DECISIONS row 21: linked play is its own class, beside the agreed totals.
+            c["linked play, scripted peer"] += 1
         elif r["port_recipes"] and cls.get(r["address"]) != "never called":
             c["entered, no agreement"] += 1
         else:
@@ -338,9 +341,11 @@ def checklist(lint: dict, lint_source: str) -> list[tuple[str, list[tuple[str, s
          f"{p['agreed']:,} / {p['one_console']:,} ({100 * p['agreed'] / p['one_console']:.2f}%)",
          f"{p['one_console']:,} less the accepted residue"),
         ("INFO", "  of which ordinary play / staged on both", f"{c['ordinary']:,} / {c['staged']:,}", "-"),
-        ("INFO", "  left: entered no agreement / real play / near a save / stageable",
-         f"{c['entered, no agreement']:,} / {c['needs real play']:,} / {c['near a save']:,} / "
-         f"{c['stageable']:,} = {one_left:,}", "0"),
+        ("INFO", "linked play, scripted peer (own class, beside the totals; DECISIONS row 21)",
+         f"{c['linked play, scripted peer']:,} agreed only there", "-"),
+        ("INFO", "  left: entered no agreement / linked only / real play / near a save / stageable",
+         f"{c['entered, no agreement']:,} / {c['linked play, scripted peer']:,} / {c['needs real play']:,} / "
+         f"{c['near a save']:,} / {c['stageable']:,} = {one_left:,}", "0"),
         (st(diff is not None and diff[0] == diff[1]),
          "ledger replays that differ from the ROM, other than deliberate controls",
          f"{diff[0] - diff[1]} ({diff[0]} differ, {diff[1]} a control)" if diff else "?", "0"),

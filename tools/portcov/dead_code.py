@@ -208,6 +208,35 @@ GROUPS = {
         'TetherActor_InitKindFromScript calls it only when the creating `chara 0B50` gives no `-k`, '
         'and both do. docs/BUGS.md D30.',
         {'TetherActor_InitKindFromScript': 1}, 'coffin_kind_four'),
+    # ledger17, proposed by play20 (notes/ledger17_2026-12-10.md section 2).
+    'warp circle lift': (
+        ('WarpCircle_RaiseLift', 'WarpCircle_HoldLift'),
+        (),
+        'WarpCircle_ConsumeTriggers installs RaiseLift only for scene message command 5, and warp '
+        'circles register receiver kind 10. No C sender of SceneMessages_Send, `command DDD0` packet '
+        '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
+        'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
+        {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
+    'warp circle disabled': (
+        ('WarpCircle_TickDisabled',),
+        (),
+        'WarpCircle_Initialize installs it only under the `D` keyword. The only `chara A8F1` '
+        'sites (both in procedure 960) pass no -D, and the circle has no other creator. '
+        'docs/BUGS.md D42.',
+        {'WarpCircle_Initialize': 1}, 'warp_circle_no_disabled'),
+    'warp circle retract segments': (
+        ('WarpCircle_RetractSegments',),
+        (),
+        'No branch, literal or ROM word (any offset, Thumb bit or not) names 08052E04, and the '
+        'function before it returns (bx r0) without falling through. docs/BUGS.md D42.'),
+    'hit switch bobbing': (
+        ('HitSwitch_UpdateBobbing', 'HitSwitch_AnimateBobbingCompletion', 'HitSwitch_UpdateCompletedBobbing'),
+        (),
+        'HitSwitch_InitEntryFromScript installs UpdateBobbing (or UpdateCompletedBobbing for a '
+        'completed switch) only when the entry kind (`-t`) is nonzero. The only `command 1E98` '
+        '(procedure 1089) passes -t 0. The other two states follow only from UpdateBobbing. '
+        'docs/BUGS.md D43.',
+        {'HitSwitch_InitEntryFromScript': 2}, 'hit_switch_static'),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
@@ -1482,6 +1511,36 @@ def _sliding_doors_clear_selection(rom):
     return failures
 
 
+def _warp_circle_no_raise(rom, path=Path('gen/code.s')):
+    """WarpCircle_ConsumeTriggers selects RaiseLift only for scene message command 5. Warp circles
+    register receiver kind 10. No C sender, `command DDD0` packet or cutscene step sends command
+    5 to kind 10; the circle is created only through `chara A8F1`."""
+    return (scene_message_failures(rom, 10, {5}, _code_functions(path)) +
+            _entry_failures(rom, 'WarpCircle_ConsumeTriggers', ('WarpCircle_Tick',)) +
+            _entry_failures(rom, 'WarpCircle_Tick', ('WarpCircle_CreateFromScript',)) +
+            _entry_failures(rom, 'WarpCircle_Initialize', ('WarpCircle_CreateFromScript',)) +
+            _entry_failures(rom, 'WarpCircle_CreateFromScript', key=0xA8F1))
+
+
+def _warp_circle_no_disabled(rom):
+    """WarpCircle_Initialize installs TickDisabled only under the `D` keyword; no `chara A8F1`
+    passes one (a missing option counts as None)."""
+    values, failures = option_values(rom, 0xA8F1, 'D')
+    if not values:
+        failures.append('no `A8F1` found in the script image')
+    return (failures + [f'`A8F1` with -D {v}' for v in values if v is not None] +
+            _entry_failures(rom, 'WarpCircle_Initialize', ('WarpCircle_CreateFromScript',)) +
+            _entry_failures(rom, 'WarpCircle_CreateFromScript', key=0xA8F1))
+
+
+def _hit_switch_static(rom):
+    """HitSwitch_InitEntryFromScript selects the bobbing updates only for a nonzero `t` (entry
+    kind); every `command 1E98` passes `-t 0` (a missing `t` is 0 too)."""
+    return (_option_failures(rom, 0x1E98, 't', lambda v: v not in (None, 0)) +
+            _entry_failures(rom, 'HitSwitch_InitEntryFromScript', ('HitSwitch_AddFromScript',)) +
+            _entry_failures(rom, 'HitSwitch_AddFromScript', key=0x1E98))
+
+
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
           'nidhoggr_minion_states': _nidhoggr_minion_states, 'staged_effect_script': _staged_effect_script,
           'coffin_kind_four': _coffin_kind_four,
@@ -1490,7 +1549,9 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags,
           'screen_commands_2_4': _screen_commands_2_4, 'sliding_door_messages': _sliding_door_messages,
           'nidhoggr_duel_commands': _nidhoggr_duel_commands,
-          'sliding_doors_clear_selection': _sliding_doors_clear_selection}
+          'sliding_doors_clear_selection': _sliding_doors_clear_selection,
+          'warp_circle_no_raise': _warp_circle_no_raise, 'warp_circle_no_disabled': _warp_circle_no_disabled,
+          'hit_switch_static': _hit_switch_static}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):

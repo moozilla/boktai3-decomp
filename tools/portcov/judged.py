@@ -78,6 +78,14 @@ def not_shown(value):
     return sorted(extra.get('notShown') or [])
 
 
+def link_credited(value):
+    """The function names a `pass` of a link recipe credits in linked play (its `linkCredited`
+    list; docs/DECISIONS.md row 21: each met the five conditions). A link recipe credits nothing
+    else, and never in ordinary or staged play (rebuild.link_credit)."""
+    extra = value[2] if len(value) > 2 and isinstance(value[2], dict) else {}
+    return sorted(extra.get('linkCredited') or [])
+
+
 def known_functions():
     with Path('symbols/functions.csv').open(newline='') as source:
         return {row['name'] for row in csv.DictReader(source)}
@@ -160,6 +168,8 @@ def register_errors(reading, register, stems, known=None):
                           f'without being recorded (judged.py --record after a review)')
         if not_shown(verdicts[stem]) != sorted(entry.get('notShown') or []):
             errors.append(f'notShown list of `{stem}` changed without being recorded (judged.py --record)')
+        if link_credited(verdicts[stem]) != sorted(entry.get('linkCredited') or []):
+            errors.append(f'linkCredited list of `{stem}` changed without being recorded (judged.py --record)')
         if blobs.get(stem) != entry.get('blob'):
             errors.append(f'judged blob of `{stem}` changed {str(entry.get("blob"))[:10]} -> '
                           f'{str(blobs.get(stem))[:10]} without being recorded')
@@ -173,6 +183,11 @@ def register_errors(reading, register, stems, known=None):
             errors.append(f'judgment `{stem}` has a notShown list but is `{value[0]}`; only a pass or weak may')
         if known is not None and (unknown := [name for name in names if name not in known]):
             errors.append(f'notShown list of `{stem}` names unknown functions: {", ".join(unknown)}')
+        linked = link_credited(value)
+        if linked and value[0] != 'pass':
+            errors.append(f'judgment `{stem}` has a linkCredited list but is `{value[0]}`; only a pass may')
+        if known is not None and (unknown := [name for name in linked if name not in known]):
+            errors.append(f'linkCredited list of `{stem}` names unknown functions: {", ".join(unknown)}')
     for stem in sorted(set(verdicts) - set(judged)):
         where = 'retired' if stem in retired else 'not in the register'
         errors.append(f'judgment `{stem}` is {where}; record it (judged.py --record)')
@@ -192,6 +207,8 @@ def entry_for(stem, value, blob):
     entry = {'verdict': value[0], 'reason': value[1], 'blob': blob, 'content': None}
     if names := not_shown(value):
         entry['notShown'] = names
+    if linked := link_credited(value):
+        entry['linkCredited'] = linked
     if blob:
         shown = subprocess.run(['git', 'cat-file', '-p', blob], capture_output=True)
         if shown.returncode != 0:

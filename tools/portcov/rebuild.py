@@ -35,6 +35,12 @@ STOP = Path('build/STOP')
 PROJECTION = 'portcov-v3'
 # The power-on continuous playthrough (tools/pilot/continuous.mjs).
 CONTINUOUS = 'auto/pilot-continuous'
+# Linked play (docs/DECISIONS.md row 21): a movie with a `cablePeer` runs one console against a
+# scripted peer at the serial-register level. Its own class, reported beside the ordinary and
+# staged totals and never inside them; a function counts there only from a recipe a reviewer
+# passed under row 21's five conditions (a `pass` judgment for the current blob; unjudged or
+# changed link recipes credit nothing, see link_credit).
+LINK_PEER = 'linked-scripted-peer'
 # Targeted outcome observers (tools/portcov/conformance/) by recipe field.
 CONFORMANCE = {
     'armorApproachV1': 'armor-approach', 'armorLocomotionV1': 'armor-locomotion',
@@ -408,6 +414,7 @@ def recipes(bank):
             raise ValueError('A derived battery requires a paired stage witness')
         save = save_for(spec, bank) if spec else None
         yield {'id': f'auto/{path.stem}', 'kind': 'movie', 'movie': source,
+               **({'link': LINK_PEER} if source.get('cablePeer') else {}),
                'batteryStaged': bool(spec and ('solarBaseline' in spec or 'derivation' in spec)),
                'battery': battery_class(spec), 'recipe': str(path),
                'save': str(save) if save else None, 'checkpoint': spec.get('checkpoint') if spec else None}, [path, *([save] if save else [])]
@@ -712,7 +719,7 @@ def strict_interval(data):
     """The portcov-v3 replay completed and every poll agreed."""
     rom = data.get('rom', {})
     through = rom.get('through', -1)
-    return (data['status'] == 'pass' and data.get('kind') in {'play', 'staged-on-both'}
+    return (data['status'] == 'pass' and data.get('kind') in {'play', 'staged-on-both', LINK_PEER}
             and rom.get('status') == 'match' and rom.get('projection') == PROJECTION
             and through >= 1 and through + 1 == data.get('polls'))
 
@@ -737,6 +744,8 @@ def uncredited(data):
     if data.get('weak'):
         return 'weak outcome naming no function (withholds the credit only it gives)'
     if data.get('review'):
+        if data.get('kind') == LINK_PEER and data['review'].startswith('linked play'):
+            return 'linked play awaiting its row-21 review'
         return 'needs re-review (judged recipe changed since)'
     return None
 
@@ -875,6 +884,27 @@ def apply_judgment(recipe, data, verdicts=None, register=None):
     return data
 
 
+def link_credit(recipe, data, verdicts=None):
+    """A link recipe's measurement in its own class (LINK_PEER, docs/DECISIONS.md row 21).
+
+    The replay itself is unchanged (run.mjs reports `staged-on-both`); only the ledger's kind
+    changes. Credit needs a standing `pass` whose `linkCredited` list names the functions that
+    met row 21's five conditions; only they earn linked credit (never ordinary or staged).
+    Unjudged, `pending` or changed recipes earn nothing (`review`).
+    """
+    if not recipe.get('link'):
+        return data
+    data = {**data, 'kind': recipe['link']}
+    if data.get('reading') or data.get('review'):
+        return data
+    verdicts = read_json(READING) if verdicts is None else verdicts
+    verdict = verdicts.get(Path(recipe.get('recipe', '')).stem)
+    names = judged.link_credited(verdict) if verdict and verdict[0] == 'pass' else []
+    if not names:
+        return {**data, 'review': 'linked play: no row-21 review names a function (docs/DECISIONS.md row 21)'}
+    return {**data, 'linkCredited': names}
+
+
 def orphaned_judgments(stems, verdicts=None):
     """Judgments (verdict, recipe stem) whose recipe file no longer exists."""
     verdicts = read_json(READING) if verdicts is None else verdicts
@@ -981,7 +1011,7 @@ def outcome_controls(recipe, data, cache, options, fresh, cached_only=False, lay
 def calculate(functions, measurements, block_map, trace_entries):
     by_trace = {entry['trace']: entry for entry in trace_entries}
     entered, replacements = defaultdict(list), defaultdict(list)
-    shortest = {'ordinary': {}, 'staged': {}, 'projection': {}}
+    shortest = {'ordinary': {}, 'staged': {}, 'linked': {}, 'projection': {}}
     # Ordinary credit by where the play started: the battery class of every crediting
     # recipe (README "What a bank battery is"), and the power-on continuous playthrough.
     batteries = defaultdict(set)
@@ -996,10 +1026,12 @@ def calculate(functions, measurements, block_map, trace_entries):
             through = min(through, rom['close'])
         projected = strict_interval(data)
         credit = projected and uncredited(data) is None
-        kind = 'ordinary' if data.get('kind') == 'play' else 'staged'
+        kind = {'play': 'ordinary', LINK_PEER: 'linked'}.get(data.get('kind'), 'staged')
         shared = set(rom.get('entries', ())) if projected else set()
         # A reviewer's `pass` may list functions whose effect the outcome does not show.
         withheld = set(data.get('notShown', ()))
+        # A link recipe credits only the functions its row-21 review names (link_credit).
+        linked = set(data.get('linkCredited', ())) if kind == 'linked' else None
         for trace, first in data.get('firstTicks', []):
             entry = by_trace[trace]
             address = entry['rom']
@@ -1008,15 +1040,20 @@ def calculate(functions, measurements, block_map, trace_entries):
             elif address in functions:
                 entered[address].append(name)
                 if address in shared and first <= through:
-                    earns = credit and not (withheld and isinstance(functions, dict)
-                                            and getattr(functions[address], 'name', None) in withheld)
+                    fn_name = getattr(functions[address], 'name', None) if isinstance(functions, dict) else None
+                    earns = credit and not (withheld and fn_name in withheld)
+                    if linked is not None:
+                        earns = earns and fn_name in linked
                     if earns and kind == 'ordinary':
                         batteries[address].add(data.get('battery'))
                         if name == CONTINUOUS:
                             continuous.add(address)
                     candidate = (through, name)
-                    # The ordinary and staged unions are computed independently.
-                    target = shortest[kind] if earns else shortest['projection']
+                    # The ordinary, staged and linked unions are computed independently; linked
+                    # play enters neither the agreed set nor the equality-only count.
+                    target = shortest[kind] if earns else (None if kind == 'linked' else shortest['projection'])
+                    if target is None:
+                        continue
                     if address not in target or candidate < target[address]:
                         target[address] = candidate
         if block_map and (hits := data.get('blockHits')):
@@ -1031,6 +1068,8 @@ def calculate(functions, measurements, block_map, trace_entries):
     witnesses = {**shortest['staged'], **shortest['ordinary']}
     agreed = {address: f'{name}@{through}' for address, (through, name) in witnesses.items()}
     evidence = {'ordinary': set(shortest['ordinary']), 'staged': set(shortest['staged']),
+                # Beside the totals (docs/DECISIONS.md row 21): function -> its linked witness.
+                'linked': {address: f'{name}@{through}' for address, (through, name) in shortest['linked'].items()},
                 # The equality-only rule before 2026-12-06: any strict interval, reviewed or not.
                 'projection': set(witnesses) | set(shortest['projection']),
                 'batteries': dict(batteries), 'continuous': continuous}
@@ -1042,31 +1081,40 @@ def pct(count, total):
 
 
 def previous_split(revision='HEAD'):
-    """C progress counts from a committed ledger: entered, ordinary, staged."""
+    """C progress counts from a committed ledger: entered, ordinary, staged, linked only."""
     try:
         text = run('git', 'show', f'{revision}:coverage/ledger.tsv', capture_output=True, text=True).stdout
     except subprocess.CalledProcessError:
         return None
     rows = [r for r in csv.DictReader(io.StringIO(text), delimiter='\t') if r['in_progress'] == 'yes']
     kind = Counter(r['rom_agreement_kind'] for r in rows)
-    return sum(bool(r['port_recipes']) for r in rows), kind['play'], kind['staged-on-both']
+    return sum(bool(r['port_recipes']) for r in rows), kind['play'], kind['staged-on-both'], kind[LINK_PEER]
+
+
+def linked_only(evidence, progress):
+    """C progress functions agreed only in linked play (beside the totals, row 21)."""
+    return (set(evidence.get('linked', ())) & progress) - evidence['ordinary'] - evidence['staged']
 
 
 def evidence_table(progress, entered, evidence, previous):
     """The coverage plan's morning table, by evidence kind on the C progress inventory."""
     ordinary = evidence['ordinary'] & progress
     staged = (evidence['staged'] & progress) - ordinary
+    linked = linked_only(evidence, progress)
     port = progress & entered.keys()
     rows = [('Strict agreement in ordinary play', len(ordinary)),
             ('Additional strict agreement, staged on both engines', len(staged)),
-            ('Entered on the port only, no strict agreement', len(port - ordinary - staged)),
+            ('Agreement in linked play only, scripted peer (beside the totals; DECISIONS row 21)', len(linked)),
+            ('Entered on the port only, no strict agreement', len(port - ordinary - staged - linked)),
             ('**Entered on the port, all kinds**', len(port))]
     if previous:
-        before_port, before_ordinary, before_staged = previous
-        before = [before_ordinary, before_staged, before_port - before_ordinary - before_staged, before_port]
+        before_port, before_ordinary, before_staged, before_linked = (*previous, 0)[:4]
+        before = [before_ordinary, before_staged, before_linked,
+                  before_port - before_ordinary - before_staged - before_linked, before_port]
     lines = ['## Evidence by kind', '',
-             'C progress inventory. The first three rows partition the entered functions. A staged witness '
-             'later reached by ordinary play moves to the first row.', '',
+             'C progress inventory. The first four rows partition the entered functions. A staged witness '
+             'later reached by ordinary play moves to the first row. Linked play is its own class: it is '
+             'never added to the agreed totals.', '',
              '| Evidence | Unique addresses | Change vs the previous committed ledger |', '|---|---:|---:|']
     for i, (label, count) in enumerate(rows):
         change = f'{100 * (count - before[i]) / len(progress):+.2f} pp' if previous else 'pending'
@@ -1098,13 +1146,16 @@ def distance_block(functions, entered, evidence, frontier_tsv):
         classes = {int(row['address'], 16): row['class'] for row in csv.DictReader(f, delimiter='\t')}
     ordinary = evidence['ordinary'] & progress
     staged = (evidence['staged'] & progress) - ordinary
+    linked = linked_only(evidence, progress)
     # A port-only entry of a function proven dead in the ROM (dead_code.py) has a frontier row
     # with class "never called"; it counts there, not as awaiting agreement.
-    dead = {addr for addr in (progress & entered.keys()) - ordinary - staged if classes.get(addr) == 'never called'}
-    port = (progress & entered.keys()) - ordinary - staged - dead
+    dead = {addr for addr in (progress & entered.keys()) - ordinary - staged - linked
+            if classes.get(addr) == 'never called'}
+    port = (progress & entered.keys()) - ordinary - staged - linked - dead
     missing = Counter(classes.get(addr, 'no frontier row') for addr in (progress - entered.keys()) | dead)
     rows = [('Agreed in ordinary play', len(ordinary)),
             ('Agreed, staged on both engines only', len(staged)),
+            ('Agreed in linked play only, scripted peer (not agreed for done; DECISIONS row 21)', len(linked)),
             ('Entered on the port, no agreement yet', len(port)),
             *((f'Not entered: {name}' if name != 'never called' else
                'Never called in the ROM' + (f' ({len(dead)} entered on the port only)' if dead else ''), count)
@@ -1219,15 +1270,19 @@ def write_reports(out, functions, measurements, entered, agreed, blocks, blocks_
     rows.writerow(['address', 'function', 'category', 'unit', 'port_recipes',
                    'rom_agreement_through_tick', 'blocks_run', 'blocks_total', 'under_half_blocks',
                    'in_function_symbols', 'in_progress', 'evidence_kinds', 'rom_agreement_kind'])
+    linked = (evidence or {}).get('linked', {})
     for address, fn in functions.items():
         observed, total = blocks.get(address, ('', ''))
         witness = agreed.get(address, '')
         kinds = {measurements[r].get('kind', 'port-only') for r in entered.get(address, ())}
+        # A function agreed only in linked play keeps an empty agreement witness (it is not
+        # agreed; docs/DECISIONS.md row 21) and its class in the last column.
+        kind = measurements[witness.rsplit('@', 1)[0]]['kind'] if witness else (LINK_PEER if address in linked else 'none')
         rows.writerow([f'{address:08X}', fn.name, fn.category, fn.unit, ','.join(entered.get(address, ())),
                        witness, observed, total,
                        ('yes' if observed * 2 < total else 'no') if total else '',
                        'yes' if fn.symbol else 'no', 'yes' if fn.progress else 'no',
-                       ','.join(sorted(kinds)), measurements[witness.rsplit('@', 1)[0]]['kind'] if witness else 'none'])
+                       ','.join(sorted(kinds)), kind])
     atomic_write(out / 'ledger.tsv', stream.getvalue().encode())
     stream = io.StringIO(newline='')
     rows = csv.writer(stream, delimiter='\t', lineterminator='\n')
@@ -1505,7 +1560,8 @@ def main():
                 if data is None:
                     continue
                 for recipe in group:
-                    measurements[recipe['id']] = apply_judgment(recipe, data, verdicts, register)
+                    measurements[recipe['id']] = link_credit(recipe, apply_judgment(recipe, data, verdicts, register),
+                                                             verdicts)
                 cached += len(group) if seen else len(group) - 1
                 if not seen:
                     ids = ', '.join(recipe['id'] for recipe in group)
