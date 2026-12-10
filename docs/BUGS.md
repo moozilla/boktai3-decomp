@@ -111,6 +111,7 @@ a real console.
 | D37 | `SceneActorReaction_SetProfileEntries` | 080B7580 | the default Skeleton profiles retest a bit already clear | no (two alternate branches) | none |
 | D38 | `Golem_Init` | 080CFC14 | first route delay is overwritten before use | no (first value never used) | none |
 | D39 | `Golem_UpdateHitReaction` | 080C9C04 | response counter cannot reach its increment limit | no (limit branch) | none |
+| D40 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -123,6 +124,7 @@ a real console.
 | L11 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 | L12 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L13 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
+| L14 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 
 ## Undefined return values
 
@@ -1166,6 +1168,23 @@ sentinel.
 * **Port and potential.** Preserve the distinction between the first and
   subsequent successful responses and the reset to zero. No exploit is known.
 
+### D40. `Mummy_TryDirectPursuit` (080D6608): the same-cell route request is unreachable
+
+* **Code.** In `src/monsters/mummy/mummy_entry.c`, direct pursuit immediately
+  succeeds if the Mummy and its target occupy the same cell. After a
+  failed terrain scan it tries to start a straight route if the cooldown
+  is clear and those cells are equal.
+* **GBA (ROM instruction check).** The equality at +0x42 returns success
+  immediately. The terrain scan calls the cell traversal query, which has
+  no actor argument and does not update actor cells. The equality at
+  +0x1A2 compares the unchanged Mummy cell to the same saved goal.
+  The call to `Mummy_RequestStraightRoute` at +0x1A8 cannot run.
+* **Reachable.** `Mummy_TryEngageTarget` calls direct pursuit. The
+  `pilot-continuous` replay covers the function. The second equality
+  branch is dead for every cell and cooldown.
+* **Port and potential.** Preserve the immediate success when sharing a cell
+  and the ordinary fallback on a failed scan. No exploit is known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1389,6 +1408,29 @@ nothing happens.
   own charge state.
 * **Port and potential.** Preserve the equal nominal components and both
   random draws for faithful visuals and replay timing. No exploit is known.
+
+### L14. `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
+
+* **Code.** In `src/monsters/skeleton/skeleton_main.c`, the attack selector
+  takes the shortest absolute angle between facing and the target. It
+  compares that angle with the target's absolute map bearing at actor
+  offset 0xE9. The configured targeting tolerance is the next byte,
+  initialized by the second `-e` argument. The common targeting check
+  uses that tolerance, and the Skeleton's category-specific attack checks
+  use fixed limits of 12, 20 or 24.
+* **GBA (verified).** In the power-on `pilot-continuous` replay, on
+  harness frame 208,031 both the angle difference and the map bearing
+  were 3 at 080B6C42. The game took the branch to the fallback at
+  080B6C90, bypassing the category-specific checks. The same actor
+  reached the basic Skeleton check on frame 208,073 with difference 6
+  and bearing 16. A bearing of zero rules out the attack checks even
+  at zero difference.
+* **Reachable.** Yes. `SceneActorReaction_UpdateGate` can invoke the
+  selector during ordinary pursuit. The replay shows the compass
+  comparison rejecting differences within the basic Skeleton's 24-unit
+  angle limit. The attack checks also depend on range and cooldown.
+* **Port and potential.** Preserve the comparison with the bearing and
+  the strict inequality for faithful combat timing. No exploit is known.
 
 ## Checked, not bugs
 

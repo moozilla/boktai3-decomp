@@ -8,15 +8,15 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the Mummy route-resume unit (080D1784). Resume with
-`mummy_entry.c` (080D1A98).
+reached the end of the Mummy units (080D1A98). Resume with Dog
+(080DDD28).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39.
-- L (logic bugs): L10, L11, L12, L13.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40.
+- L (logic bugs): L10, L11, L12, L13, L14.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -111,16 +111,28 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   its charge-context view. That field is `pendingEvent` in the Golem view
   and `pendingHits` in the other view. A repeated-slide stale ID would
   require a path from the first slide to the second that skips windup.
+- L14 comes from replaying through movie frame 240000 with the fixed RTC,
+  solar changes, and `fasttick 8219b24`. Probes at 080B6C42, 080B6C90,
+  080B6C54, 080B6C62, 080B6C70 and 080B6CB0 logged 272 angle comparisons,
+  49 rejections, and 28 rejections with a difference through 24. On harness
+  frames 208031 and 208073 the same actor (r5=0200F474) went to the fallback
+  at (difference, bearing) (3, 3) and entered the basic category check at
+  (6, 16). No modified-ROM comparison was made.
 
 ## Open leads
 
-- `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): ROM compares
-  the absolute difference with bearing at actor +0xE9. The adjacent field
-  at +0xEA is the angle limit configured by `-e` and used by the shared
-  targeting check. The first power-on replay reached the compare with
-  (difference, bearing) = (4, 132) and (17, 120), both on the passing side.
-  A longer `pilot-continuous` sample is checking for ordinary frames
-  where a direction-dependent rejection changes the attack decision.
+- `Mummy_UpdateBurnDamage` (080D812C): on slot expiry the routine clears
+  the active bit and decrements the live count. The next instruction in
+  the C decrements the expired duration from zero. Its loop scans a prefix
+  bounded by the live count, so two occupied slots could leave slot 1
+  out of range of the scan as soon as slot 0 expires. Need a ROM check and
+  a shipped overlap of the two timers through `SceneActorReaction_ApplyEscalatingHit`.
+- The Mummy cardinal route scan starts the horizontal bound at the column
+  of the next cell. Moving out from the outermost column would wrap to
+  the neighboring row. Need to inspect the reachable edge-cell records
+  before attributing a shipped effect. Its shared terrain query
+  `SceneActorTerrain_CanTraverseCell` also appears to sample the slope
+  height from a stack position before filling its cell center.
 - `Golem_UpdateChargePursuit` (080CCD7C): the link-mode check can continue
   routing without a tracked target, and the route-completion side later
   dereferences that target. Both windup entry callers require a target.
@@ -349,3 +361,4 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080CC910 `src/monsters/golem/golem_main_2.c`
 - 080D0C30 `src/monsters/mummy/mummy.c`
 - 080D1784 `src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c`
+- 080D1A98 `src/monsters/mummy/mummy_entry.c`
