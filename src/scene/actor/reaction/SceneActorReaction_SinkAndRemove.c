@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "scene/actor/scene_actor_health.h"
 void SceneActorAttachment_ReplaceResponseSlot(struct ChaseActor *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, u32);
 void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *);
@@ -31,28 +32,27 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
         actor->base.hitLockTimer = 0;
         SceneActorChase_SetStatusFlags(actor, 0x20000);
     }
-    if (frame > 6) {
-        actor->base.body.position.y -= (u32)(frame - 6) * 30;
-        if (!actor->base.drawableKind)
-            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
-                actor->base.body.position;
-        else
-            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
-                actor->base.body.position;
-        if (frame > 8) {
-            u16 zeroWord = 0;
-            {
-                s16 health = zeroWord;
-                actor->base.health = health;
-            }
-            SceneActorChase_SetMotionFlags(actor, 8);
-            SceneActorChase_SetBehaviorFlags(actor, 0x400);
-            SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
-            SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
-            SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
-            SceneActorEffects_AdvanceSteps(actor, 4);
-            SceneActorTerrain_InstallControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
-            ActorStatus_SetDrawableFlags(actor, 1);
-        }
-    }
+    if (frame <= 6)
+        return;
+
+    actor->base.body.position.y -= (u32)(frame - 6) * 30;
+    if (!actor->base.drawableKind)
+        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
+    else
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
+
+    if (frame <= 8)
+        return;
+
+    SceneActorHealth_Set(actor, 0);
+    SceneActorChase_SetMotionFlags(actor, 8);
+    SceneActorChase_SetBehaviorFlags(actor, 0x400);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
+    SceneActorEffects_AdvanceSteps(actor, 4);
+    SceneActorTerrain_InstallControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
+    ActorStatus_SetDrawableFlags(actor, 1);
 }

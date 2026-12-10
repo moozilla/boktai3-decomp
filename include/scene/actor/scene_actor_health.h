@@ -3,7 +3,7 @@
 
 #include "scene/motion/scene_actor_chase_types.h"
 
-static inline void SceneActorHealth_Set(struct ChaseActor *actor, s32 health)
+static inline void SceneActorHealth_Set(struct ChaseActor *actor, s16 health)
 {
     if (health <= 0)
         health = 0;
