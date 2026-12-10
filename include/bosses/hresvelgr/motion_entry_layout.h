@@ -26,4 +26,8 @@ struct MotionEntry {
 
 typedef char MotionEntrySizeCheck[sizeof(struct MotionEntry) == 0x5c ? 1 : -1];
 
+struct MotionEntry *HresvelgrMotion_CreateWithDelta(struct ContactPosition *origin,
+                                                    struct ContactPosition *delta, u32 type,
+                                                    u32 lifetime);
+
 #endif
