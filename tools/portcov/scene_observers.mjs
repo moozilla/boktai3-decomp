@@ -419,6 +419,16 @@ export const sceneObservers = {
     ...[['timer', 6], ['parameter', 8]].map(([name, off]) =>
       ({ name, chain: [0x0200046c, 0x1c, off], bytes: 2, read: 'readUInt16LE' })),
   ],
+  // The object palette effect SceneCommands_BlendPalette starts (screen.blend_palette):
+  // gObjPaletteEffect (0x030051C8, 1 while the blend runs), gObjFadeLevel (0x030051D4) and
+  // gObjFadeFlags (0x03005210), with the story value (pilot white-forest-carmilla-blend).
+  'obj-palette-blend-v1': [
+    scene,
+    story,
+    { name: 'effect', at: 0x030051c8, bytes: 1, read: 'readUInt8' },
+    { name: 'level', at: 0x030051d4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'flags', at: 0x03005210, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
