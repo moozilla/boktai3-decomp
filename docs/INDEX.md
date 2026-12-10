@@ -801,6 +801,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/source-layout_2026-11-25.md](../notes/source-layout_2026-11-25.md) | Source directory migration | #tooling #process | 2 |
 | [notes/spread_shot_cleanup_draft.md](../notes/spread_shot_cleanup_draft.md) | Spread-shot cleanup and matching evidence | #matching #scene #particles #structs #compiler | 3 |
 | [notes/sprite-unit-revisit_2026-11-13.md](../notes/sprite-unit-revisit_2026-11-13.md) | Sprite unit cleanup | #assets #animation #matching #process | 4 |
+| [notes/srcfiles2_2026-12-09.md](../notes/srcfiles2_2026-12-09.md) | Code-side evidence for original source-file boundaries, lane srcfiles2 (2026-12-09) | *#tooling* | 8 |
 | [notes/stage-icon-display_2026-10-14.md](../notes/stage-icon-display_2026-10-14.md) | Staged keyframe icon display |  | 3 |
 | [notes/staged-actor-scenarios_2026-12-06.md](../notes/staged-actor-scenarios_2026-12-06.md) | Staged-on-both actor scenarios, 2026-12-06 | #port #coverage #testbench #ubfix | 10 |
 | [notes/staged-effect_2026-10-14.md](../notes/staged-effect_2026-10-14.md) | Contiguous staged effect subsection (Sol, 2026-10-14) | *#tooling* | 4 |
