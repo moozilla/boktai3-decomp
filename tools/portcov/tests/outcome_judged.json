@@ -1126,6 +1126,12 @@
    "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
    "verdict": "pass"
   },
+  "pilot-lifeless-town-knock-key-door": {
+   "blob": "b0690f7e7e291f4b9c6b3b2b48c8db1dec0484cc",
+   "content": "545b54b820e5d5d6484760c9c5be9d3af20b1000515d94d257fbcf9e79565870",
+   "reason": "Ledger 11 2026-12-09 (wk-ledger11): bank 0012 (story 49, 3154 Trinity Puzzle) on the unchanged battery, button input only: back to the wall west of the key door and A (Player_UpdateObjectPush sequence 4, knock: song 0xEC in music slot 20), then back to the key door (cell 18) and A: the knock and the locked-door sound 0x184 in slot 25, which Player_UpdateObjectPush plays only when SlidingDoors_HasTypeTwoResource finds a type-2 (key door) slot whose cellA is the knocked cell. Observer knock-sound-v1 reads gMusicSlotSongs (03005470, u16) slots 20 and 25 live, address checked against the ELF; nothing is computed from the input. Partial ledger: pass, ROM match, 1186 entries; new against the committed ledger: SlidingDoors_HasTypeTwoResource only. Stub re-measured: shown, state, outcome:song25@1952 (2 hits).",
+   "verdict": "pass"
+  },
   "pilot-lost-paradise-approach": {
    "blob": "b89d1ae42f75bd8c75a191ee31da3d499ea9f5ff",
    "content": "bb8d2e3cfb542b1a8ac3b800c504e4670c2b64c55d60b89907fce7dd07d8fba6",
@@ -1203,6 +1209,16 @@
    "blob": "37a784d6ae1f4907e633053e743d30e94c3b8620",
    "content": "a493ca198332bb304eee7b52f945abeafd9d69c69e50af1d35cb6719f8c79679",
    "reason": "Re-review 9 2026-12-09 (wk-rereview9): bank 0067 Continue, d-pad on the world map to entry 7, A; Paradise (6079). Observer scene-character-command-v1 reads the first scene actor command bytes and flags. Shown by stub: MessageActor_WaitForState5D (nextState at 2259), StoryCharacter_StartAnimStep (flags at 2259). WorldMap_ProcessConfirm is not sole; its stub changes the scene (projection at poll 1831). Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured.",
+   "verdict": "pass"
+  },
+  "pilot-paradise-phantom-sabata-rocks": {
+   "blob": "f36a158113657b45bf9037cb8601f740a8210819",
+   "content": "e49e4c5178ee38eda8a431804a3e00ec5a98d5502b5baaf605f331786e5c83d6",
+   "notShown": [
+    "SceneCharacter_FaceSceneTarget",
+    "SceneCharacter_UpdateAnimationSeven"
+   ],
+   "reason": "Ledger 11 2026-12-09 (wk-ledger11): bank 0067 (story 175, world map) on the unchanged battery, the world-map cursor to Paradise, story.mjs advance 6079 -> 6115 (story 182), Phantom Sabata's cutscene 126 drops type-1 rocks (proc 1768/1232) that land and run FallingObject_UpdateShatter (states 1-3 of row 1 of sFallingObjectStateCallbacks), story 184 at the close; life 440 throughout. Observer falling-object-v1 reads gFallingObjectManager (0200046C) head +0x1C live: type +2, state +4, timer +6, parameter +8, remove +0xD (offsets checked against struct FallingObject and struct Task, 0x18 bytes); the mid-cutscene sample is a fixed poll (22850) chosen from the unstubbed recording, the first poll showing a landed rock (parameter 30, written only by UpdateShatter). Partial ledger: pass, ROM match, 1455 entries. Stubs re-measured: FallingObject_UpdateShatter shown, state, outcome:timer@22850 (5151 hits); not shown: SceneCharacter_UpdateAnimationSeven (30 hits), SceneCharacter_FaceSceneTarget (27 hits).",
    "verdict": "pass"
   },
   "pilot-pause-items-escape": {
@@ -1961,6 +1977,17 @@
    "blob": "9df9cd27be340af6d933cb277aab4034de500d79",
    "content": "34c89d42225bddca246db63e13ca5e9b316200d728b5bb8b9710b144de498334",
    "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0032, 4217 CD22, 4192 CD24, 4205 CD23 to 4212; a Flame shot lights the candlestick (state 1 to 3 to 2), a Frost shot in state 2 enters LightFixture_Activate (state 4) and it returns to state 1. Observer light-fixture-state-v1 reads the first slot of gPooledInteractableManager (active, state, entered, flash, counter; offsets checked against struct PooledInteractable). Shown by stub: LightFixture_Activate (state at 2415). The pilot rule that counts a shot changing a fixture state as connected only scores the take; it does not affect credit. Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured.",
+   "verdict": "pass"
+  },
+  "pilot-white-forest-carmilla-blend": {
+   "blob": "67d2c77b2f1deb30d068d6c34458901a9585b4f1",
+   "content": "94ce5523bcb4986c4791466273009745b5a3394196ad4686293d25c6f52da8b9",
+   "notShown": [
+    "RepeatedEffect_TickLowerState",
+    "RepeatedEffect_TickLowerTransition",
+    "SceneAudioEvent_FadeInChannel10"
+   ],
+   "reason": "Ledger 11 2026-12-09 (wk-ledger11): bank 0030 (story 101) on the unchanged battery, the shipped white-forest-frost-armor segment (its own reviews dropped), story.mjs advance to the 4036 ice room, a hand route of seven slides through it with no damage, advance 4061 -> 4136, where trap 0x4CA7/8 starts cutscene 45/46 (Carmilla and Sabata) whose screen.blend_palette steps run SceneCommands_BlendPalette (the only writer of gObjPaletteEffect = 1); story 106 at the close, life 240 throughout. Observer obj-palette-blend-v1 reads gObjPaletteEffect (030051C8), gObjFadeLevel (030051D4) and gObjFadeFlags (03005210) live, addresses checked against the ELF; the two mid-cutscene samples are fixed polls (15108, 15169) chosen from the unstubbed recording. Partial ledger: pass, ROM match, 1928 entries. Stubs re-measured: SceneCommands_BlendPalette shown, state, outcome:effect@15108 (4 hits); not shown: RepeatedEffect_TickLowerState (63 hits), RepeatedEffect_TickLowerTransition (79 hits), SceneAudioEvent_FadeInChannel10 (1 hit).",
    "verdict": "pass"
   },
   "pilot-white-forest-fireball": {
