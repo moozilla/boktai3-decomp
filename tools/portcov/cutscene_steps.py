@@ -416,6 +416,9 @@ class Audit:
     callback_literals: dict = field(default_factory=dict)
     computed_targets: dict = field(default_factory=dict)
     actor_parameter_sources: dict = field(default_factory=dict)
+    callback_slots: set = field(default_factory=set)
+    callback_slot_writes: dict = field(default_factory=dict)
+    modeled_callback_writes: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -443,7 +446,7 @@ class Audit:
             rhs = self.value(right, env, proc, site, execute)
             if arg.value == 22:
                 if execute:
-                    self.store(left, rhs, env, proc, site, 'assignment')
+                    self.store(left, rhs, env, proc, site, 'assignment', source=right)
                 return rhs
             return op_values(arg.value, lhs, rhs)
         return UNKNOWN
@@ -464,7 +467,7 @@ class Audit:
         if (value := self.value(left, env, proc, site, False).within(lo, hi)) is not None:
             env[left] = value
 
-    def store(self, operand, value, env, proc, site, writer, extra=None, backup=False, reference=False):
+    def store(self, operand, value, env, proc, site, writer, extra=None, backup=False, reference=False, source=None):
         if operand.kind == 'local' and not reference and not backup:
             env[operand] = value
             return
@@ -483,6 +486,10 @@ class Audit:
         key = (proc, site, writer, region, offset, kind, bit)
         if operand.parts:
             self.indexed.setdefault(key, set()).add((index, operand.parts[1]))
+        for target, width in self.callback_slots:
+            if indices := overlapping_indices(var, index, target, width):
+                self.callback_slot_writes.setdefault((target, width, key), set()).add(
+                    (index, value, source, tuple(sorted(indices))))
         if hits := overlapping_indices(var, index, STEP):
             exact_step = (region + offset, kind, index.exact) == (STEP, 1, frozenset({0}))
             self.writes.setdefault(key, set()).add((index, cast(value, 16) if exact_step else UNKNOWN))
@@ -810,10 +817,26 @@ def actor_parameter_sources(audit, procedures, incoming, rom, names, bindings):
     }
 
 
+def callback_slots(procedures):
+    """Unindexed VM variables read as a call target or in its expression."""
+    return {
+        (region + offset, LAYOUT.get(kind, (1, 1))[1])
+        for block in procedures.values()
+        for ins, keyword, position, operand in packet_operands(block)
+        if ins.code == CALL and keyword is None and position == 0
+        and operand.kind == 'var' and not operand.parts
+        for region, offset, kind, _ in (operand.value,)
+    }
+
+
 def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
     writers = {key[0] for key, pairs in audit.writes.items()
                if not key[2].endswith('(map area)') and any(value.exact is None for _, value in pairs)}
+    slot_writers = {key[0] for (target, width, key), ranges in audit.callback_slot_writes.items()
+                    if key[3] + key[4] == target and LAYOUT.get(key[5], (1, 1))[1] == width
+                    and any(index == constant(0) for index, *_ in ranges)}
+    writers.update(slot_writers)
     holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
@@ -854,7 +877,8 @@ def inspect_writer_entries(audit, procedures):
         if frame in seen or target in ancestors:
             continue
         seen.add(frame)
-        replay = Audit(references=audit.references, procedure_returns=audit.procedure_returns)
+        replay = Audit(references=audit.references, procedure_returns=audit.procedure_returns,
+                       callback_slots=audit.callback_slots if target in slot_writers else set())
         replay.block(procedures[target], call_frame(args), target)
         for (parent, address, child, how), frames in replay.calls.items():
             queue.extend(((parent, address, child, how), values, ancestors | {target})
@@ -867,6 +891,9 @@ def inspect_writer_entries(audit, procedures):
                 hits = overlapping_indices((region, offset, kind, bit), index, STEP)
                 result = (caller, site, via, index, tuple(sorted(hits)))
                 audit.modeled_indices.setdefault(key, set()).add(result)
+        for key in replay.callback_slot_writes.keys() & audit.callback_slot_writes.keys():
+            for _, value, _, _ in replay.callback_slot_writes[key]:
+                audit.modeled_callback_writes.setdefault(key, set()).add((caller, site, via, value))
 
 
 def constant_returns(block):
@@ -944,6 +971,7 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     audit.procedure_returns = {proc: constant_returns(block) for proc, block in procedures.items()}
     audit.actor_parameter_sources = actor_parameter_sources(audit, procedures, incoming, rom, names, bindings)
     audit.scene_owners = literal_scene_owners(procedures)
+    audit.callback_slots = callback_slots(procedures)
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
     inspect_writer_entries(audit, procedures)
@@ -997,7 +1025,25 @@ def report(audit, rom):
                        'ranges': sorted(
                            [{'index': values_text(i), 'value': values_text(v)} for i, v in ranges], key=str)})
     indexed = []
+    callback_writes = []
     writers = {key[0] for key in audit.writes}
+    for (target, width, key), alternatives in sorted(audit.callback_slot_writes.items()):
+        proc, site, writer, region, offset, kind, _ = key
+        writers.add(proc)
+        entries = audit.modeled_callback_writes.get((target, width, key), ())
+        callback_writes.append({
+            'slot': f'0x{target:X}', 'width': width, 'site': location(proc, site),
+            'writer': writer, 'destination_base': f'0x{region + offset:X}', 'type': kind,
+            'ranges': sorted([
+                {'index': values_text(index), 'overlapping_indices': list(hits),
+                 'value': values_text(value), 'source': operand_text(source) if source is not None else None}
+                for index, value, source, hits in alternatives
+            ], key=str),
+            'modeled_entries': sorted([
+                {'site': location(caller, callsite), 'via': via, 'value': values_text(value)}
+                for caller, callsite, via, value in entries
+            ], key=str),
+        })
     calls = [
         {'site': location(proc, site), 'target': target, 'via': via,
          'arguments': sorted(([values_text(v) for v in args] for args in alternatives), key=str)}
@@ -1019,6 +1065,7 @@ def report(audit, rom):
             'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
             'writer_callback_literals': audit.callback_literals, 'unresolved_call_targets': computed,
             'registered_actor_parameter_sources': audit.actor_parameter_sources,
+            'callback_slot_writes': callback_writes,
             'failures': sorted(issues)}
 
 

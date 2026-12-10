@@ -164,6 +164,22 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(row['operand'], 'r700[0x24]:t2')
         self.assertEqual(row['range'], {'min': 0, 'max': 255})
 
+    def test_computed_callback_tracks_direct_and_cross_region_writes(self):
+        slot = variable(steps.LOCAL, 0x24, 9)
+        source = steps.Operand('arg', 1)
+        launch = steps.Instruction(steps.ROM, 6, steps.CALL, args=(slot,))
+        setter = assignment(steps.ROM + 1, slot, source)
+        hit = steps.LOCAL + 0x24 - steps.RUN
+        alias = assignment(steps.ROM + 2, variable(steps.RUN, 0, 2, number(hit)), number(9))
+        procedures = {1: (launch,), 2: (setter, alias)}
+        audit = steps.Audit(callback_slots=steps.callback_slots(procedures))
+        audit.block(procedures[2], steps.call_frame((steps.constant(128),)), 2)
+        direct, indexed = steps.report(audit, b'')['callback_slot_writes']
+        self.assertEqual(direct['slot'], '0x1E24')
+        self.assertEqual(direct['ranges'][0]['source'], 'arg1')
+        self.assertEqual(direct['ranges'][0]['value'], [128])
+        self.assertEqual(indexed['ranges'][0]['overlapping_indices'], [hit])
+
     def test_deferred_script_copies_at_most_eight_arguments(self):
         scheduled = command(steps.ROM, steps.DELAY_ONCE, options=(
             ('p', (steps.Operand('proc', 2),)), ('a', tuple(map(number, range(10)))),
@@ -224,6 +240,14 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
                           for row in actors['constructors'] if row['other_constructor_address_words']},
                          {'Golem_Create': ['084A640F']})
         self.assertTrue(all(row['third_g_range'] is None for row in actors['script_packets'] if row['key'] == 'F200'))
+        self.assertEqual({row['slot'] for row in result['callback_slot_writes']},
+                         {'0x1E24', '0x1E8C', '0x1E98', '0x1ED8', '0x1EDC', '0x1F54', '0x1F58'})
+        slot_setter = next(row for row in result['callback_slot_writes']
+                           if row['slot'] == row['destination_base'] == '0x1E8C')
+        self.assertEqual({value for frame in slot_setter['modeled_entries']
+                          if isinstance(frame['value'], list) for value in frame['value']},
+                         {4593, 4600, 4667, 4669, 4676, 4691, 4812, 4814})
+        self.assertTrue(any(isinstance(frame['value'], dict) for frame in slot_setter['modeled_entries']))
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
         self.assertEqual(start['literal_scene_owners'], [6201])
         self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])
