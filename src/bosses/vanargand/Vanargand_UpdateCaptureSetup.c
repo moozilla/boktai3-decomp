@@ -7,24 +7,27 @@ void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32)
 const void *Player_GetCollisionData(void);
 void CpuSet(const void *, void *, u32);
 s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
-static inline s32 SetPositionAndGetHeight(struct SceneVec *out, s32 x, s32 y, s32 z)
+static inline void Vanargand_SetCapturePosition(struct SceneVec *out, s32 x, s32 y, s32 z)
 {
-    union {
-        u32 value;
-        u16 halves[2];
-    } height;
-    height.halves[0] = y;
-    height.halves[1] = 0;
     out->x = x;
-    (&out->y)[0] = height.value;
+    out->y = y;
     out->z = z;
-    return height.value;
 }
+
 static inline void AddPosition(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
     out->z = b->z + a->z;
+}
+
+static inline bool32 Vanargand_TakeCaptureRequest(struct VanargandPairAttack *actor)
+{
+    if (actor->pending) {
+        actor->pending = FALSE;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 void Vanargand_UpdateCaptureSetup(struct VanargandPairAttack *p)
@@ -33,25 +36,23 @@ void Vanargand_UpdateCaptureSetup(struct VanargandPairAttack *p)
     struct SceneVec position;
     VanargandPairAttack_SetFlags(p, 4);
     Vanargand_SetPendingCue(p, 0);
-    if (p->pending) {
+    if (Vanargand_TakeCaptureRequest(p)) {
         void *animation;
         void *drawable;
         u32 two;
-        s32 animationFlags;
-        p->pending = 0;
-        animationFlags = SetPositionAndGetHeight(&position, 128, 0, 128);
+        Vanargand_SetCapturePosition(&position, 128, 0, 128);
         AddPosition(&position, &p->position, &position);
         animation = &p->animation;
         drawable = p->drawable;
         two = 2;
         switch (p->player->actionMode) {
             case 0:
-                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 2, animationFlags);
+                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 2, 0);
                 CpuSet(Player_GetCollisionData(), p->palettes[5], 0x4000008);
                 break;
 
             case 1:
-                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 2, animationFlags);
+                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 2, 0);
                 CpuSet(Player_GetCollisionData(), p->palettes[6], 0x4000008);
                 break;
 
