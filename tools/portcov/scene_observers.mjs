@@ -1121,6 +1121,46 @@ export const sceneObservers = {
       .map(([name, offset, bytes]) => ({ name, task: [8, 0x0818adb4], offset, bytes,
         read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
   ],
+  // The sprite-effect pool (gSpriteEffectControllerPool, EWRAM pointer 0x02000178;
+  // struct SpriteEffectControllerPool: used mask +0x18, slots +0x1c of 0x7c bytes) that
+  // SpriteEffectController_Create fills, as Armor_SpawnScatterEffect does with a random
+  // lifetime of 20-83: the pool pointer, the used mask and, for slots 0-7, the word at +0x70
+  // (flags, state, index) and the lifetime (+0x74), with the first live Armor's behavior and
+  // Django's life.
+  'sprite-effect-pool-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'behavior', task: [8, 0x0818adb4], offset: 0xb3c, bytes: 1, read: 'readUInt8' },
+    { name: 'pool', at: 0x02000178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'used', chain: [0x02000178, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `slot${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x70], bytes: 4, read: 'readUInt32LE' },
+      { name: `life${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x74], bytes: 2, read: 'readUInt16LE' },
+    ]).flat(),
+  ],
+  // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
+  // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
+  // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
+  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  'hresvelgr-action-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', chain: [0x020005ac, 0x94], bytes: 2, read: 'readUInt16LE' },
+    ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
+      .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
+  ],
+  // Vanargand's action state (the list-9 task whose destroy callback is SceneComposite_Destroy
+  // 081ADD9C, Vanargand_Create; struct VanargandPairAttack): health (+0x94), the action words
+  // (+0xac: mode, index, phase, finished; +0xb0: entered, pending) and the action timer (+0xc4),
+  // which action updates such as Vanargand_UpdateMode24Transition consume and count; with
+  // Django's life.
+  'vanargand-action-panel-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', task: [9, 0x081add9c], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    ...[['action', 0xac], ['entered', 0xb0], ['actionTimer', 0xc4]]
+      .map(([name, offset]) => ({ name, task: [9, 0x081add9c], offset, bytes: 4, read: 'readUInt32LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,

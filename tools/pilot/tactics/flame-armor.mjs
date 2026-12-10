@@ -42,3 +42,20 @@ export function* counterFlameArmor(p) {
   yield* p.hold('up+left', 52);
   return yield* p.until(() => flameArmor(p)?.mode === 27, 170);
 }
+
+// While the Flame Armor winds up its fire burst (behavior 3) within `reach`, step straight away
+// from it; otherwise stand. For `frames` frames.
+export function* evadeFlameArmorBurst(p, frames, { reach = 700 } = {}) {
+  for (let i = 0; i < frames; i++) {
+    const armor = flameArmor(p), pos = p.position;
+    const dx = pos.x - (armor?.x ?? pos.x), dz = pos.z - (armor?.z ?? pos.z);
+    if (!armor || armor.mode !== 3 || Math.hypot(dx, dz) > reach) {
+      yield* p.wait(1);
+      continue;
+    }
+    const dir = [dz < -60 ? 'up' : dz > 60 ? 'down' : '', dx < -60 ? 'left' : dx > 60 ? 'right' : '']
+      .filter(Boolean).join('+');
+    yield* p.hold(dir || 'up', 1);
+  }
+  return Boolean(flameArmor(p));
+}

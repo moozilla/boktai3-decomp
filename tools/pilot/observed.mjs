@@ -47,7 +47,9 @@ export function observed(segment, { id, title, observer, key = null, every = 60 
 // stands in `startScene` (the save's). The objective is `done(p)` at the end of the input (default: true).
 // For recipes whose segment no longer plays the same way on the current tactics: the inputs, not
 // the tactics, are what the ledger replays.
-export function replayed({ recipe, id, title, observer, startScene, key = null, every = 60, done = () => true, witnesses }) {
+// `polls`: replay only the first N inputs (a prefix of the movie).
+export function replayed({ recipe, id, title, observer, startScene, key = null, every = 60, done = () => true, witnesses,
+  polls = Infinity }) {
   const file = new URL(`../portcov/recipes/${recipe}.json`, import.meta.url);
   const movie = JSON.parse(fs.readFileSync(file, 'utf8'));
   return observed({
@@ -55,12 +57,12 @@ export function replayed({ recipe, id, title, observer, startScene, key = null, 
     rawBattery: true,
     ...(witnesses && { witnesses }),
     *play(p) {
-      let started = false;
+      let started = false, poll = 0;
       // A take's movie starts one frame before the generator's first input lands; wait one
       // frame first so each input lands on its original frame.
       yield* p.wait(1);
       for (const [mask, count] of movie.keyRuns) {
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < count && poll < polls; i++, poll++) {
           if (!started && p.position && p.scene === startScene) { p.beginSegment(); started = true; }
           yield* p.hold(mask, 1);
         }
