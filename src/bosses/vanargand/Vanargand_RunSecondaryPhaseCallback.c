@@ -7,7 +7,7 @@ void Vanargand_UpdateMode23Transition(struct VanargandPairAttack *p);
 void Vanargand_UpdateMode20(struct VanargandPairAttack *p);
 void Vanargand_UpdateMode24Transition(struct VanargandPairAttack *panel);
 void Vanargand_UpdateMode25Transition(struct VanargandPairAttack *p);
-void ActorSoundPhase_EnterPhase21(struct VanargandPairAttack *p);
+void Vanargand_BeginDefeatAnimation(struct VanargandPairAttack *p);
 static void *sVanargandSecondaryPhaseHandlers[] = {
     Vanargand_UpdateTimedAlternateTransition,
     Vanargand_UpdateQueuedActionTransition,
@@ -15,7 +15,7 @@ static void *sVanargandSecondaryPhaseHandlers[] = {
     Vanargand_UpdateMode20,
     Vanargand_UpdateMode24Transition,
     Vanargand_UpdateMode25Transition,
-    ActorSoundPhase_EnterPhase21,
+    Vanargand_BeginDefeatAnimation,
 };
 s32 Callback_InvokeActor(void *, void *);
 

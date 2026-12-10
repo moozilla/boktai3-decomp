@@ -7956,7 +7956,7 @@ addr,name,mode,confidence,source,notes
 081A8A74,Vanargand_UpdateMode20,thumb,low,src-alias,
 081A8AE4,Vanargand_UpdateMode24Transition,thumb,low,src-alias,
 081A8B28,Vanargand_UpdateMode25Transition,thumb,low,src-alias,
-081A8BA4,ActorSoundPhase_EnterPhase21,thumb,low,src-alias,
+081A8BA4,Vanargand_BeginDefeatAnimation,thumb,medium,src-alias,Requests defeat state 21 and grants the scripted experience reward on entry
 081A8C00,Vanargand_DispatchSecondaryState,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the second state table; secondary designation is tentative
 081A8C1C,Vanargand_RunSecondaryPhaseCallback,thumb,low,src-alias,Dispatches the secondary phase table using state byte AE; phase identity is tentative
 081A8C38,Vanargand_RunInterruptibleModeCallback,thumb,low,src-alias,Checks for a state override before dispatching the mode substate table
@@ -8006,7 +8006,7 @@ addr,name,mode,confidence,source,notes
 081ADD5C,Vanargand_DestroyAnimatedPart,thumb,low,src-alias,Removes a part animation and its sprite when present
 081ADD7C,Vanargand_DestroyPartSprites,thumb,low,src-alias,Removes active sprites from six consecutive part entries
 081ADD9C,SceneComposite_Destroy,thumb,low,src-alias,
-081ADDF0,HresvelgrChild_Init,thumb,low,src-alias,
+081ADDF0,Vanargand_InitChargeSprite,thumb,medium,src-alias,Initializes the sprite and offset used by Vanargand's charge sequence
 081ADEAC,Vanargand_InitBackgroundAttachment,thumb,low,src-alias,
 081ADF38,Vanargand_InitSpriteGroup,thumb,low,src-alias,
 081ADFB8,SceneBackdrop_Initialize,thumb,low,src-alias,
