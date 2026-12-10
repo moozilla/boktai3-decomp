@@ -373,6 +373,10 @@ void port_game_set_solar(uint32_t level)
     if (port_devices_hardware()) hw_set_solar(port_devices_hardware(), solar_level);
 }
 
+/* The replay attaches its cable before power-on. */
+static uint8_t bike_lobby_peer;
+void port_game_attach_bike_lobby_peer(void) { bike_lobby_peer = 1; }
+
 /* A faulty RTC (recipe "rtcFault", the harness's "rtcfault"): kind HW_RTC_STATUS sets the
  * status register the game reads at boot (value), HW_RTC_ABSENT removes the chip. */
 static uint32_t rtc_fault_kind, rtc_fault_value;
@@ -411,6 +415,7 @@ int port_game_run(uint32_t save_size)
     port_devices_hardware()->host.reset = soft_reset;
     hw_open_bus = port_bios_open_bus;
     hw_set_solar(port_devices_hardware(), solar_level);
+    port_devices_hardware()->bike_lobby_peer = bike_lobby_peer;
     hw_set_rtc_fault(port_devices_hardware(), rtc_fault_kind, rtc_fault_value);
     /* AgbMain's Eeprom_SetCapacity(64) keeps a save already configured. */
     hw_save_configure(port_devices_hardware(), HW_SAVE_EEPROM_8K);
