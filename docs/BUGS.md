@@ -78,6 +78,7 @@ a real console.
 | I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
+| I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -725,6 +726,22 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Port and potential.** Preserve the inherited values for ROM replay
   fidelity. A native `UBFIX` path needs defined coordinates for this
   vector. The intended initial position for the generic body is unknown.
+
+### I6. `DamageController_Update` (0800C878): the hit and defeat scripts get an unbuilt argument descriptor
+
+* **Code.** `src/objects/hazards/damage_controller.c`: when accumulated damage arrives, the update
+  copies the last hit position into `values[3]` and calls `Script_Call` (0821AD08) with `deathArgs` or `hitArgs`, two uninitialized
+  `struct ScriptUtilityArguments` locals. Nothing sets their `count` or points `values` at the
+  array, as every other `Script_Call` caller does (`Statue_RecordDefeat`, 08203660, for one).
+* **GBA (ROM instruction check).** At +0x5C..+0x70 the three coordinates go to sp, sp+4, sp+8;
+  +0x74 passes sp+0xC, which no instruction in the function writes. The procedure receives
+  whatever count and pointer the stack held, and never the hit position.
+* **Reachable.** No. The Damage Controller is actor 55C2 (`DamageController_Create`, 0800CB60);
+  no `chara`/`command` 0x55C2 appears in `gcx.py dis`, and the coverage notes list it as staged
+  only (`notes/staged-frontier_2026-12-06.md`).
+* **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
+  A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
+  unchanged.
 
 ## Dead code and unreachable states
 
