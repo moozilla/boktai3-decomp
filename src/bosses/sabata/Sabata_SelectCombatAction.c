@@ -556,7 +556,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
     zero = 0;
     *IndexAddress(q) = 0;
     q->control.bytes.transition = zero;
-    if (*(u16 *)&p->action == 0) {
+    if (p->action == 0 && p->subaction == 0) {
     callback:
         Callback_InvokeActor(p, sSabataCombatActions[p->choice]);
     }
