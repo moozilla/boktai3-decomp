@@ -225,6 +225,15 @@ that is a scope gap: record it (below) so the tool gets better.
   (`build/port/game/padded_calls.txt`).
 * No data definitions in drafts (initialized globals, `static const` tables, string
   literals): reference the ROM labels that exist. agbcc is C89 (declarations first).
+* Moving a table into its unit (a matched unit, not a draft) follows the rules in HANDOFF.md
+  "What 2026-12-09 established": `.data` from `08603300` on is non-const, a const table goes
+  right after its last reader, function addresses are written as function names, and the
+  range goes in `symbols/c_rodata.csv`. Before each push of a data move: `make -j4`
+  (`build/boktai3.gba: OK`), `make shifttest` (35/35), `tools/progress.py --markdown
+  PROGRESS.md` (not committed) then `port/build_game.py`, `make port-verify`, the
+  `axe-3998-sword-and-orbit` control (`tools/portcov/rebuild.py --entry-only --fresh --only
+  axe-3998-sword-and-orbit`), `tools/test_all.py`, `symbols/data_roundtrip.csv` regenerated,
+  and no new `tools/concessions.py` finding on a changed unit (notes/rodata6_2026-12-09.md).
 * One translation unit per change; a unit is a contiguous run of functions in ROM order.
 * Names: `Prefix_Action`, one prefix per object (`scope.py rename`, `land --name`).
   Provisional names are welcome; mark guesses `confidence=low`.
@@ -271,6 +280,27 @@ only reason there is, the warning stays.
 If you find a steering form the linter does not report, add a kind (its own commit, a test
 with the legitimate look-alike, counts before and after). Prefer detection from what the
 compiler does (`tools/deadcode.py`) over a regex.
+
+### Review standard
+
+Every claimed fix is read by an independent reviewer, and a dodge is reverted. A dodge hides the
+steering instead of removing it; the warning count falls but the C is no more natural. Three
+patterns from the 2026-12-09 reviews:
+
+* **A renamed constant parameter** (natreview-a): `NidhoggrDuel_StartActionMode` had a `zero`
+  parameter; renaming it `index` silenced the warning, but all 25 callers pass 0.
+* **A helper that only carries a constant** (natreview-b): `StateActor_SetCommandState(p, 1)`
+  replaced plain stores, but every caller passes 1. Its only job was to make the 1 an inline
+  argument.
+* **Two styles on one field** (helperreview): `flags |= 1` and `WordFlags_Set(1, &flags)` in the
+  same function. The helper sits only where the compiler needed it.
+
+A helper is a real operation when its callers pass different values, or it mirrors an existing
+operation whose arguments vary (a vector setter called with varying x and y is fine). An excuse
+must name evidence about the original source: natreview-b rejected a `concession-ok` on a
+zeroing local because the SDK's `ZeroFill8` matches. When no plain C matches, write a residue
+row (`notes/review/residue/*.tsv`: function, kind, the blocking compiler decision, what was
+tried) instead of a dodge.
 
 ### Mechanical cleanups
 
