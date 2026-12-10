@@ -8,13 +8,14 @@ enum RfuPeerKind {
     RFU_PEER_ADAPTER,
     RFU_PEER_CROSSOVER,
     RFU_PEER_CROSSOVER_WIN,
-    RFU_PEER_CROSSOVER_TIMEOUT
+    RFU_PEER_CROSSOVER_TIMEOUT,
+    RFU_PEER_CROSSOVER_FOUR_TIMEOUTS
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
 {
     return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
-           kind == RFU_PEER_CROSSOVER_TIMEOUT;
+           kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
 }
 
 enum RfuNiReplyStep {
@@ -178,19 +179,21 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
     }
 }
 
-/* The timeout scenario supplies health reports until Boktai's round
+/* The timeout scenarios supply health reports until Boktai's round
  * timer causes a new handshake. In a decisive round, the child adds
  * one item to the first two reports and sends the result on the third.
  * Result kind 1 identifies the defeated opponent and kind 2 the sender. */
 static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum RfuPeerKind kind,
                                                      uint8_t type, uint8_t parent_payload)
 {
-    int first_timeout_round = kind == RFU_PEER_CROSSOVER_TIMEOUT && peer->round == 1;
+    int timeout_rounds = kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ? 4 :
+                         kind == RFU_PEER_CROSSOVER_TIMEOUT ? 1 : 0;
+    int timeout_round = peer->round && peer->round <= timeout_rounds;
     uint32_t payload = 0;
     switch (type) {
     case RFU_CROSSOVER_HANDSHAKE:
         if (peer->application_phase != RFU_CROSSOVER_WAIT_HANDSHAKE &&
-            !(first_timeout_round && peer->application_phase == RFU_CROSSOVER_PLAYING &&
+            !(timeout_round && peer->application_phase == RFU_CROSSOVER_PLAYING &&
               peer->status_replies != 0))
             return;
         ++peer->round;
@@ -212,7 +215,7 @@ static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum R
         if (peer->application_phase != RFU_CROSSOVER_PLAYING)
             return;
         ++peer->status_replies;
-        if (first_timeout_round) {
+        if (timeout_round) {
             payload = 81u << 8 | 94;
         } else if (peer->status_replies == 3) {
             unsigned result = kind == RFU_PEER_CROSSOVER ? 1 : 2;

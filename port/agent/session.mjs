@@ -42,7 +42,8 @@ class Stop extends Error {}
 export function cablePeerLine(peer) {
   if (peer !== 'bike-lobby' && peer !== 'bike-race' && peer !== 'data-distribution' &&
       peer !== 'rfu-adapter' && peer !== 'rfu-crossover' &&
-      peer !== 'rfu-crossover-win' && peer !== 'rfu-crossover-timeout')
+      peer !== 'rfu-crossover-win' && peer !== 'rfu-crossover-timeout' &&
+      peer !== 'rfu-crossover-four-timeouts')
     throw new Error(`Unknown cable peer: ${peer}`);
   return `cable ${peer}`;
 }
@@ -240,11 +241,11 @@ export async function openSession(opts = {}) {
       if (opts.cablePeer === 'bike-race') ex.port_game_attach_bike_race_peer();
       else if (opts.cablePeer === 'data-distribution') ex.port_game_attach_distribution_peer();
       else if (opts.cablePeer === 'rfu-adapter') ex.port_game_attach_rfu_adapter();
-      else if (opts.cablePeer === 'rfu-crossover' || opts.cablePeer === 'rfu-crossover-win' ||
-               opts.cablePeer === 'rfu-crossover-timeout')
-        ex.port_game_attach_rfu_crossover(opts.cablePeer === 'rfu-crossover-win',
-                                         opts.cablePeer === 'rfu-crossover-timeout');
-      else ex.port_game_attach_bike_lobby_peer();
+      else if (opts.cablePeer.startsWith('rfu-crossover')) {
+        const timeoutRounds = opts.cablePeer === 'rfu-crossover-four-timeouts' ? 4 :
+                              opts.cablePeer === 'rfu-crossover-timeout' ? 1 : 0;
+        ex.port_game_attach_rfu_crossover(opts.cablePeer === 'rfu-crossover-win', timeoutRounds);
+      } else ex.port_game_attach_bike_lobby_peer();
     }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
