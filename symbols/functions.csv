@@ -3792,7 +3792,7 @@ addr,name,mode,confidence,source,notes
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
 080B5F38,Skeleton_ResetRouteReaction,thumb,low,src-alias,
 080B60A4,SceneActorControl_InitBehaviorColliders,thumb,low,src-alias,
-080B61C4,Vorn_SpawnHazard,thumb,low,src-alias,
+080B61C4,Skeleton_SetForwardAttackProperties,thumb,low,src-alias,Applies an attack profile to the Skeleton forward collider.
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
 080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
 080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
