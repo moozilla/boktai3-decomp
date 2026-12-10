@@ -204,3 +204,12 @@ crossover-rfu-decline	08246644	rfu_REQ_disconnect	2461	shown	timing	projection@2
 crossover-rfu-decline	082466D4	rfu_CB_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
 crossover-rfu-win	080397D4	WirelessGame_AddWeightedScore	2797	shown	state	outcome:points@3121
 crossover-rfu-timeout	08026908	SceneActorAnimation_UpdateFlashAlternatingRepeat	2801	shown	state	projection@2802, outcome-poll@2802
+crossover-rfu-selection	08039774	WirelessGame_ToggleItemMode	2501	shown	state	outcome:itemMode@2501
+crossover-rfu-selection	08169868	SceneHud_CyclePrimarySecondaryOptions	2476	shown	state	outcome:equipmentSlot@2481
+crossover-rfu-selection	081699BC	SceneHud_UpdateOptionControls	2476	shown	state	outcome:equipmentSlot@2481
+crossover-rfu-selection	08038170	WirelessGameMenu_InitItemChoices	2476	shown	state	outcome:firstTwoItemChoices@2476
+crossover-rfu-selection	08038448	WirelessGameMenu_InitEquipmentChoices	2476	shown	state	outcome:firstTwoEquipmentChoices@2476
+crossover-rfu-selection	08038634	WirelessGameMenu_ConsumeSelectedEquipment	2522	shown	state	outcome:equipmentMask@2522
+crossover-rfu-selection	080385E0	WirelessGameMenu_ConsumeSelectedItem	2522	shown	state	outcome:itemMask@2522
+crossover-rfu-selection	08037F5C	WirelessExchange_ApplyReceivedCounts	2532	shown	state	outcome:queuedItemCounts@2532
+crossover-rfu-selection	08159010	Player_SetTransitionMode	2634	shown	state	outcome:actionVariant@2634
