@@ -4,6 +4,26 @@ Tags: #phase3 #naturalize #decision-8 #review
 
 ## Hand-off
 
+**Integrator's ruling (applied):** only the 13 naturals are merged. The 5 borderlines were also
+reverted. Their residue rows are back to the origin/main text. The kept 17 calls are listed in
+`notes/review/decision8_calls.tsv`. `tools/done.py` subtracts exactly those listed sites from the
+frozen comparison and prints them on their own line. `tools/test_done_decision8.py` tests it. The
+`literal-param` count is now 2,877. That is 2,860 once the 17 listed calls are subtracted, so
+the check passes. The figures in the first-pass hand-off below describe the state before this
+ruling.
+
+### Borderline, reverted pending the owner
+
+| function | commit reverted | reason |
+|---|---|---|
+| Spider_UpdateIdleWander | `daf78edf20` | spider.c `HasFlag` is only ever called with 4. Only its same-body copies vary the mask |
+| SceneActorReaction_ReturnToRouteEntry | `80943215b9` | skeleton `OrFlags` always gets 4, and the linter does not count it, so the trade is invisible |
+| VanargandProjectile_OnContact | `3bd5bac741` | generic `Flags_MaskedWord` on a ContactCollider field with no typed accessor; 1 of about 50 sites |
+| Otenko_UpdateStopped | `bc4be87a44` | the only Otenko function that uses `HalfwordFlags_*` on commandFlags; its siblings keep mask locals |
+| WirelessObj_ApplyKnockback | `d6a8cee4b3` | borrows `ActorStats_SetDamageFlags` for an untyped overlay struct; the fix is to type the struct |
+
+### First-pass hand-off
+
 * Branch `claude/wk-helperreview`, cut from `origin/claude/wk-helper8`. It reviews all 23
   functions that branch converted (commits `decision-8:`).
 * **Verdicts: 13 natural, 5 borderline, 5 dodge.** The dodges were reverted with `git revert`:
