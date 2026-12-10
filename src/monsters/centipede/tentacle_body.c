@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_reaction.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "monsters/centipede/centipede_body.h"
 #include "monsters/scene_route_sample.h"
@@ -105,23 +106,11 @@ static inline u8 CentipedeBody_IsAnimationReady(struct ChaseActor *actor)
 void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
 {
     s32 health;
-    u16 one;
     struct DisplaySequenceState *sequence;
-    if (CentipedeSpread_Take(&actor->base.field2B2)) {
+    if (SceneActorReaction_TakePrepared(actor)) {
         ActorShadow_Enable(actor->base.shadow);
-        if (!actor->base.drawableKind) {
-            u32 *q = &((struct ActorSprite *)actor->base.drawable)->flags;
-            u32 mask = ~1;
-            *q = mask & *q;
-        } else {
-            struct AnimSprite *q =
-                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
-            u32 mask = ~1;
-            q->flags = mask & q->flags;
-        }
-        one = 1;
-        actor->base.health = one;
-        actor->base.colliderA.responseValue = 60;
+        ActorStatus_SetBodyBit(actor, 0);
+        SceneActorReaction_BeginRevival(&actor->base, 1);
     }
     sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     if (sequence->index == 3 && sequence->elapsed == 4)

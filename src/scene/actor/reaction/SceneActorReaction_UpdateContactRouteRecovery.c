@@ -6,6 +6,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "scene/actor/scene_actor_health.h"
 
 static inline void Reaction_SetDrawMode(struct ChaseActor *actor, u32 mode)
 {
@@ -20,7 +21,7 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactCollider *collider = &actor->base.colliderA;
     u8 prepared = SceneActorReaction_TakePrepared(actor);
-    u32 *motion = &actor->base.statusFlags;
+    u32 *status = &actor->base.statusFlags;
 
     if (prepared) {
         SceneActorReaction_ResetRouteControl(actor, &group->common.control);
@@ -34,32 +35,32 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x80000);
         HalfwordFlags_Clear(&actor->base.placementFlags, 0x20);
         SceneActorChase_ClearBehaviorFlags(actor, 0x400000);
-        motion = &actor->base.statusFlags;
+        status = &actor->base.statusFlags;
     }
-    if (Flags_MaskedWord(0x10, motion)) {
-        if (actor->base.health <= 1) {
-            s32 zero = 0;
-            actor->base.health = zero;
-            SceneActorChase_SetMotionFlags(actor, 8);
-            SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 0x11);
-            SceneActorTerrain_EnterState(actor, 3, 0, 0);
-        } else {
-            SceneActorChase_SetBehaviorFlags(actor, 0x400000);
-            SceneActorChase_ClearWordFlags(motion, 4);
-            collider->flags &= ~4;
-            Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
-            if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
-                                group->destination)) {
-                SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0);
-                SceneActorTerrain_EnterState(actor, 3, 0, 0);
-            } else {
-                group->destination->pad = 1;
-                SceneActorTerrain_EnterState(actor, 3, 1, 0);
-                SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-                SceneActorChase_SetBehaviorFlags(actor, 0x10);
-                actor->base.field2C2 = 0x40;
-                SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
-            }
-        }
+    if (!Flags_MaskedWord(0x10, status))
+        return;
+
+    if (actor->base.health <= 1) {
+        SceneActorHealth_Set(actor, 0);
+        SceneActorChase_SetMotionFlags(actor, 8);
+        SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 0x11);
+        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        return;
+    }
+
+    SceneActorChase_SetBehaviorFlags(actor, 0x400000);
+    SceneActorChase_ClearWordFlags(status, 4);
+    collider->flags &= ~4;
+    Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
+    if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
+        SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0);
+        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+    } else {
+        group->destination->pad = 1;
+        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+        SceneActorChase_SetBehaviorFlags(actor, 0x10);
+        actor->base.field2C2 = 0x40;
+        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
     }
 }
