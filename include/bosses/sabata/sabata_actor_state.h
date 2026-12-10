@@ -120,4 +120,11 @@ static inline void Sabata_SetControl(struct SabataActorState *actor, void *callb
     actor->stateReset = 0;
     actor->pendingAction = 0;
 }
+/* Consume the pending combat decision and its script phase together. */
+static inline void Sabata_ClearCombatRequest(struct SabataActorState *actor)
+{
+    actor->requestPhase = 0;
+    actor->request = 0;
+}
+
 #endif
