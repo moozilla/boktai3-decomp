@@ -32,7 +32,7 @@ export default {
       log('sample', p.tick, JSON.stringify(f));
     }
     let pending = null, watching = false;
-    const key = f => [f.scene, f.phase, f.animation, f.actionState, f.finished, f.shotsUsed].join();
+    const key = f => [f.scene, f.phase, f.animation, f.actionState, f.finished, f.shotsUsed, f.tetherMode, f.tetherPhase].join();
     p.onSample = () => {
       if (!watching) return;
       if (pending && p.frame <= pending.frame) pending = null;
