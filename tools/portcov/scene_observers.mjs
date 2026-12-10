@@ -1658,6 +1658,50 @@ export const sceneObservers = {
     { name: 'part0Thrust', task: [8, 0x080f6718], offset: 0x4bc + 0x178, bytes: 4, read: 'readUInt32LE' },
     { name: 'part0Lunge', task: [8, 0x080f6718], offset: 0x4bc + 0x17c, bytes: 4, read: 'readUInt32LE' },
   ],
+  // 4695's GUARD (category 6) and ARMED (category 7) Skeletons (recipe pilot-pirate-skeletons):
+  // the first three scene-actor registry nodes (gSceneActorRegistryNode 020004AC, {next, actor}),
+  // each RoomActor's category (+0x98), health (+0x9c), control kind (+0x2b5) and control
+  // callback (target, +0x21c), state/phase/behavior (+0x2a8..+0x2aa), the Skeleton's action
+  // flags (+0x6dc: 0x20 swing contact, 0x40 originally ARMED); Django's life; and
+  // the homing burst's projectile pool (gMovingSpritePool 0200016C, a TimedSpritePool:
+  // allocated mask +0x38, sprite 0's age +0x3c+0x98 and state +0x3c+0x9a). 22 chain fields: the
+  // harness dumps at most 32 regions.
+  'pirate-skeletons-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['category', 0x98, 1, 'readUInt8'], ['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'],
+        ['target', 0x21c, 4, 'readUInt32LE'], ['state', 0x2a8, 4, 'readUInt32LE'], ['actionFlags', 0x6dc, 4, 'readUInt32LE'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+    { name: 'shotsAllocated', chain: [0x0200016c, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Age', chain: [0x0200016c, 0x3c + 0x98], bytes: 2, read: 'readUInt16LE' },
+    { name: 'shot0State', chain: [0x0200016c, 0x3c + 0x9a], bytes: 1, read: 'readUInt8' },
+  ],
+  // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
+  // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
+  // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
+  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
+  // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
+  // Django's life and the Sword-beaten flag r708[0x14a].
+  'pirate-sword-exit-v1': [
+    scene,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    ...[['swordHealth', 0x7e, 2, 'readInt16LE'], ['swordUpdate', 0xcc8, 4, 'readUInt32LE'], ['transition', 0xcd8, 4, 'readUInt32LE'],
+      ['attackUpdate', 0xce8, 4, 'readUInt32LE'], ['phaseUpdate', 0xcf0, 4, 'readUInt32LE'], ['actionCompletions', 0xd53, 1, 'readInt8'],
+      ['turnFrames', 0x4b4, 2, 'readUInt16LE'], ['hiltX', 0xb84, 2, 'readInt16LE'], ['hiltY', 0xb86, 2, 'readInt16LE'],
+      ['hiltZ', 0xb88, 2, 'readInt16LE'], ['swordTicks', 0xd80, 4, 'readUInt32LE'],
+      ...[0, 1, 2, 3].map(i => [`part${i}Update`, 0x4bc + i * 0x194 + 0x164, 4, 'readUInt32LE'])]
+      .map(([name, offset, bytes, read]) => ({ name, task: [8, 0x080f6718], offset, bytes, read })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [

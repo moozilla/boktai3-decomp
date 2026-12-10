@@ -8,8 +8,11 @@
 //   hit:DIR      face DIR and strike once
 //   door:CDnn    navigate into that door box
 // STUDY=1 prints blocks, trap boxes and the grid by level (blocks included) and stops.
-import { untilControl, guardedNavigate, clearRoom, foes, rideLift, ridePlatform } from '../story.mjs';
+import { untilControl, guardedNavigate, clearRoom, foes, nearest, rideLift, ridePlatform } from '../story.mjs';
 import { lookaheadFight } from '../tactics/lookahead.mjs';
+import { toward } from '../pilot.mjs';
+
+import fs from 'node:fs';
 
 const OPS = (process.env.OPS ?? '').split(/\s+/).filter(Boolean);
 const center = c => c * 256 + 128;
@@ -19,9 +22,22 @@ export default {
   save: `build/saves/${process.env.BANK ?? '0042'}.sav`,
   rawBattery: true,
   *play(p) {
-    yield* p.continueSave();
-    p.beginSegment();
-    yield* p.wait(60);
+    if (process.env.PREFIX) {
+      // (play25) PREFIX=RECIPE PREFIX_SCENE=N: replay that recipe's pad input (from power-on)
+      // until Django stands in scene N, then the OPS.
+      const movie = JSON.parse(fs.readFileSync(`tools/portcov/recipes/${process.env.PREFIX}.json`));
+      const room = Number(process.env.PREFIX_SCENE);
+      for (const [mask, count] of movie.keyRuns) {
+        yield* p.hold(mask, count);
+        if (p.scene === room && p.position) break;
+      }
+      p.beginSegment();
+      yield* p.wait(30);
+    } else {
+      yield* p.continueSave();
+      p.beginSegment();
+      yield* p.wait(60);
+    }
     const u8 = a => (p.u16(a & ~1) >> ((a & 1) * 8)) & 0xff;
     const r708 = () => p.u32(0x02000708);
     const flags = () => { const r = r708(); return [u8(r + 0x14b), u8(r + 0x14c), u8(r + 0x14d), (u8(r + 0x6b) >> 7) & 1].join('/'); };
@@ -104,28 +120,115 @@ export default {
         const state = () => {
           const t = sword();
           if (!t) return 'none';
-          const parts = [0, 1, 2, 3].map(i => name(p.u32(t + 0x4bc + i * 0x194 + 0x164)).replace('Sword_', '') + '/' + name(p.u32(t + 0x4bc + i * 0x194 + 0x17c)).replace('Sword_', ''));
+          const parts = [0, 1, 2, 3].map(i => name(p.u32(t + 0x4bc + i * 0x194 + 0x164)).replace('Sword_', '') + '/' + name(p.u32(t + 0x4bc + i * 0x194 + 0x17c)).replace('Sword_', '') +
+            '/a' + (p.u16(t + 0x4bc + i * 0x194 + 0x11e) & 0xff));
           return `hp ${p.u16(t + 0x7e) << 16 >> 16} upd ${name(p.u32(t + 0xcc8))} atk ${name(p.u32(t + 0xce8))} parts ${parts.join(',')}`;
         };
-        let last = '';
-        const n = Number(a ?? 1200), end = p.tick + n;
-        const log = () => { const st = state(); if (st !== last) console.log('sword', p.tick, 'life', p.life, JSON.stringify(p.position), st); last = st; };
-        if (verb === 'watch') for (let i = 0; i < n; i += 4) { log(); yield* p.wait(4); }
+        // Committed events only: trial frames rewind (drop events at or after the tick).
+        const events = [];
+        const n = Number(a ?? 1200);
+        const hilt = q => q.observe().enemies.find(e => e.kind === 'Sword');
+        const log = () => {
+          while (events.length && events[events.length - 1].tick >= p.tick) events.pop();
+          const st = state(), h = hilt(p);
+          if (!events.length || events[events.length - 1].st !== st)
+            events.push({ tick: p.tick, st, text: `sword ${p.tick} life ${p.life} d ${h && p.position ? Math.round(Math.hypot(h.x - p.position.x, h.z - p.position.z)) : '-'} ${st}` });
+        };
+        p.onSample = () => log();
+        if (verb === 'watch') for (let i = 0; i < n; i += 4) yield* p.wait(4);
         else if (verb === 'evade') {
-          // Dodge only (the lookahead's safest move each step), no attack: the blades' lunges play out.
-          p.onSample = () => log();
+          // Dodge only (the lookahead's safest move each step), no attack; b = a distance: close
+          // in on the hilt on clear steps while farther than b.
+          const near = Number(b ?? 0);
           p.beginFight('Sword (evade)');
-          r = yield* lookaheadFight(p, { target: () => null, done: () => false, frames: n, horizon: 50 });
+          r = yield* lookaheadFight(p, { target: () => null, done: () => false, frames: n, horizon: 50,
+            approach: q => { const h = hilt(q); return near && h && q.position && Math.hypot(h.x - q.position.x, h.z - q.position.z) > near ? toward(q.position, h) : null; } });
           p.endFight(true);
-          p.onSample = null;
           r = JSON.stringify(r);
+        } else if (verb === 'blades') {
+          // Strike the armed blades (not the hilt) until none is left armed.
+          const blades = q => (hilt(q)?.blades ?? []).filter(x => x.armed && !/FlashingExit/.test(x.update ?? ''));
+          r = yield* clearRoom(p, { frames: n, done: q => !blades(q).length, target: q => nearest(q, blades(q)),
+            approach: q => { const t = nearest(q, blades(q)); return t && q.position ? toward(q.position, t) : null; } });
         }
-        else {
-          p.onSample = () => log();
-          r = yield* clearRoom(p, { frames: n });
-          p.onSample = null;
-        }
+        // fight:N[:HORIZON[:ATTACKHORIZON]]: clearRoom's lookahead horizons (defaults 50, 90).
+        else r = yield* clearRoom(p, { frames: n, ...(b && { horizon: Number(b) }), ...(op.split(':')[3] && { attackHorizon: Number(op.split(':')[3]) }) });
+        p.onSample = null;
+        for (const v of events) console.log(v.text);
         r = `${r} ${state()}`;
+      } else if (verb === 'foes') {
+        // (play25) Log every change of each enemy's control callback, mode/phase/behavior and
+        // life for a frames: b = stand (wait), evade (lookahead, no target), fight (clearRoom),
+        // near (stay about c units from the nearest foe, facing it, no attack).
+        const n = Number(a ?? 1200);
+        // Trial frames (the lookahead) rewind: drop events at or after the current tick before
+        // logging, print the committed ones at the end.
+        const events = [];
+        const log = () => {
+          while (events.length && events[events.length - 1].tick >= p.tick) events.pop();
+          for (const e of p.observe().enemies) {
+            const st = `${e.kind}/k${p.u16(e.id + 0x98) & 0xff} ${e.tell} m${e.mode}/${e.phase}/${e.behavior} c${e.control} hp ${e.life}`;
+            const last = events.findLast(v => v.id === e.id);
+            if (!last || last.st !== st) events.push({ tick: p.tick, id: e.id, st, text: `foe ${p.tick} ${e.id.toString(16)} (${e.x >> 8},${e.z >> 8}) ${st} life ${p.life} at (${p.position.x >> 8},${p.position.z >> 8})` });
+          }
+        };
+        p.onSample = () => log();
+        if (!['fight', 'half', 'kill'].includes(b)) p.beginFight(`foes ${b}`);
+        if (b === 'evade') r = JSON.stringify(yield* lookaheadFight(p, { target: () => null, done: () => false, frames: n, horizon: 50 }));
+        else if (b === 'fight') r = JSON.stringify(yield* clearRoom(p, { frames: n }));
+        else if (b === 'half') {
+          // Fight until every foe is at or below c life (default 209: half a Skeleton's 418).
+          const lim = Number(op.split(':')[3] ?? 209);
+          r = JSON.stringify(yield* clearRoom(p, { frames: n, done: q => foes(q).every(e => e.life <= lim),
+            target: q => nearest(q, foes(q).filter(e => e.life > lim)) }));
+        } else if (b === 'goto') {
+          const [x, z] = op.split(':')[3].split(',').map(Number);
+          r = JSON.stringify(yield* p.navigate([center(x), center(z)], { frames: n, tolerance: 40 }));
+        }
+        else if (b === 'kill') {
+          // Fight only the foes of category c until none is left.
+          const cat = Number(op.split(':')[3]);
+          const mine = q => foes(q).filter(e => (q.u16(e.id + 0x98) & 0xff) === cat);
+          r = JSON.stringify(yield* clearRoom(p, { frames: n, done: q => !mine(q).length, target: q => nearest(q, mine(q)) }));
+        } else if (b === 'bait') {
+          // Walk up to the nearest foe of category c until its control is the close swing
+          // (SceneActorReaction_TickQueuedContact), then d = retreat (walk 600 away for 40
+          // frames: the swing misses) or take (stand: the swing lands).
+          const [, , , cat, how = 'retreat'] = op.split(':');
+          const armed = q => nearest(q, foes(q).filter(e => (q.u16(e.id + 0x98) & 0xff) === Number(cat)));
+          const swinging = q => armed(q)?.tell === 'SceneActorReaction_TickQueuedContact';
+          // Close in only on steps the lookahead finds clear (no attack of Django's own).
+          const got = yield* lookaheadFight(p, { target: () => null, frames: n, horizon: 40, done: swinging,
+            approach: q => { const f = armed(q); return f && q.position && Math.hypot(f.x - q.position.x, f.z - q.position.z) > 200 ? toward(q.position, f) : null; } });
+          if (!got.done) r = 'no swing';
+          else if (how === 'retreat') {
+            // Straight back out of reach at once (the swing's collider is live from frame 3).
+            const f = armed(p), dx = p.position.x - f.x, dz = p.position.z - f.z, d = Math.hypot(dx, dz) || 1;
+            yield* p.walkTo(f.x + dx / d * 700, f.z + dz / d * 700, { frames: 40, tolerance: 24 });
+            yield* p.wait(30);
+            r = 'swing evaded';
+          }
+          else if (how === 'strike') { const f = armed(p); yield* p.strike(f); yield* p.wait(60); r = 'swing struck'; }
+          else { yield* p.wait(60); r = 'swing taken'; }
+        }
+        else if (b === 'near') {
+          // Stand about c units from the nearest foe of category d (any if absent), no attack.
+          const [, , , want = 400, cat] = op.split(':');
+          const end = p.tick + n;
+          while (p.tick < end) {
+            const list = foes(p).filter(e => cat === undefined || (p.u16(e.id + 0x98) & 0xff) === Number(cat));
+            const f = nearest(p, list);
+            const t0 = p.tick;
+            if (f) {
+              const dx = p.position.x - f.x, dz = p.position.z - f.z, d = Math.hypot(dx, dz) || 1;
+              yield* p.walkTo(f.x + dx / d * Number(want), f.z + dz / d * Number(want), { frames: 8, tolerance: 24 });
+            }
+            if (p.tick === t0) yield* p.wait(4);
+          }
+        } else for (let i = 0; i < n; i += 4) yield* p.wait(4);
+        if (!['fight', 'half', 'kill'].includes(b)) p.endFight(true);
+        p.onSample = null;
+        for (const v of events) console.log(v.text);
       } else if (verb === 'mark') { p.checkpoint('mark'); r = 'mark'; }
       else if (verb === 'back') { p.rewind('mark'); r = 'back'; }
       else if (verb === 'study') {
