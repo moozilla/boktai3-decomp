@@ -130,7 +130,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         actor->base.counter2AC++;
     }
 }
-void Dog_ResetIdleControl(struct ChaseActor *);
+void Mimic_ResetIdleControl(struct ChaseActor *);
 void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
 void SceneActor_UpdateAlternateEntryPhase(struct ChaseActor *);
 void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
@@ -139,11 +139,11 @@ void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
 void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
 void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
 void SceneActorControl_UpdateContactWait(struct ChaseActor *);
-void Dog_UpdateLeapControl(struct ChaseActor *);
-void Dog_UpdateShadowlessApproach(struct ChaseActor *);
+void Mimic_UpdateLeapControl(struct ChaseActor *);
+void Mimic_UpdateShadowlessApproach(struct ChaseActor *);
 void SceneActor_StartFlaggedAnimationPhase(struct Dog *);
 static void *sMimicActionHandlers[] = {
-    Dog_ResetIdleControl,
+    Mimic_ResetIdleControl,
     SceneActorRoute_UpdateTriggeredWaitPhase,
     SceneActor_UpdateAlternateEntryPhase,
     SceneActorRoute_UpdateTimedPhase,
@@ -158,8 +158,8 @@ static void *sMimicActionHandlers[] = {
     NULL,
     NULL,
     NULL,
-    Dog_UpdateLeapControl,
-    Dog_UpdateShadowlessApproach,
+    Mimic_UpdateLeapControl,
+    Mimic_UpdateShadowlessApproach,
     SceneActor_StartFlaggedAnimationPhase,
 };
 

@@ -4078,11 +4078,11 @@ addr,name,mode,confidence,source,notes
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation
 080E5744,Dog_Init,thumb,low,src-alias,Initializes a Dog actor and installs its behavior and resource callbacks.
 080E6814,Dog_Create,thumb,low,src-alias,Allocates and initializes the dog actor registered under GCL key F836
-080E6848,Dog_ResetIdleControl,thumb,low,src-alias,
+080E6848,Mimic_ResetIdleControl,thumb,low,src-alias,Mimic primary action 0 resets pursuit and selects idle control.
 080E696C,SceneActor_UpdateAlternateEntryPhase,thumb,low,src-alias,
 080E6A34,SceneActor_StartFlaggedAnimationPhase,thumb,low,src-alias,
-080E6B1C,Dog_UpdateLeapControl,thumb,low,src-alias,
-080E6BE4,Dog_UpdateShadowlessApproach,thumb,low,src-alias,
+080E6B1C,Mimic_UpdateLeapControl,thumb,low,src-alias,Mimic primary action 15 drives the leap control.
+080E6BE4,Mimic_UpdateShadowlessApproach,thumb,low,src-alias,Mimic primary action 16 advances the shadowless approach.
 080E6E08,Mimic_UpdateHitRecovery,thumb,low,src-alias,
 080E70B0,Mimic_InitBehaviorTable,thumb,low,src-alias,Installs the behavior callback table at actor offset 0x284
 080E70C0,Mimic_UpdateReactionState,thumb,low,src-alias,Runs the reaction state helper and returns success
