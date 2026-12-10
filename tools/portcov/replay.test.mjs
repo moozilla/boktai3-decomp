@@ -358,6 +358,47 @@ test('Boktai initiates the Crossover result when it loses all health', {
   assert.ok(result.rom.entries.includes(0x08038094)); // WirelessExchange_CaptureLocalResult
 });
 
+test('Boktai queues and applies three kinds of incoming Crossover fruit', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-fruit.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-fruit-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-fruit-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  const arrival = samples.get(2644);
+  assert.equal(arrival.receivedPayload, 0x1110515e);
+  assert.equal(arrival.incomingFruit1, 0x01000105);
+  assert.equal(arrival.incomingFruit2, 0x01000105);
+  assert.equal(arrival.incomingFruit3, 0x01000105);
+  assert.equal(samples.get(2677).effectRequest0, 0x10100);
+  assert.equal(samples.get(2745).effectRequest1, 0x10101);
+  assert.equal(samples.get(2780).effectRequest0, 0x10102);
+  for (const tick of [2678, 2746, 2781]) {
+    assert.equal(samples.get(tick).effectActorsUsed, 1);
+  }
+  assert.equal(samples.get(2746).effectActorState, 3);
+  assert.equal(samples.get(2781).effectActorState, 6);
+  const drained = samples.get(2843);
+  assert.equal(drained.currentFruitCounts, 0);
+  assert.equal(drained.effectReadIndex, drained.effectWriteIndex);
+  assert.equal(drained.effectActorsUsed, 0);
+  assert.equal(samples.get(3305).remoteElapsed, 660);
+  assert.equal(samples.get(3721).saveResult, 1);
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.points, 10);
+  assert.equal(closing.matchAndWinCounters, 0x10001);
+  assert.ok(result.rom.entries.includes(0x08199790)); // SceneEffectQueue_QueueTypeZeroEffect
+  assert.ok(result.rom.entries.includes(0x081998B0)); // SceneEffectQueue_QueueTypeOneEffect
+  assert.ok(result.rom.entries.includes(0x081999CC)); // SceneEffectQueue_QueueTypeTwoEffect
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

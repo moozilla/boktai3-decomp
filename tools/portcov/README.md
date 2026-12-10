@@ -265,6 +265,8 @@ and the resulting score.
 fifth round, then selects and applies a form unlocked after round four.
 `crossover-rfu-local-defeat.json` uses the same peer to observe Boktai
 running out of health and initiating the result exchange.
+`crossover-rfu-fruit.json` uses `rfu-crossover-fruit` to send three
+different fruit and check their scene effects through the result.
 
 ### What a bank battery is
 

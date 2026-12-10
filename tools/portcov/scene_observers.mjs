@@ -26,6 +26,7 @@ const LINK_PANEL = 0x020001c4;
 const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
 const WIRELESS_CONTROLLER = 0x02000484;
 const WIRELESS_GAME_ITEMS = 0x02000100;
+const SCENE_EFFECT_QUEUE = 0x02000218;
 const RFU_MANAGER = 0x03005390;
 const RFU_LINK_STATUS = 0x03006a80;
 const STWI_STATUS = 0x03006a50;
@@ -296,6 +297,27 @@ export const sceneObservers = {
     { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
     { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
     { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-fruit-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameMenuState', 'roundTimeLeft',
+        'receivedPayload', 'remoteHealth', 'remoteElapsed', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'currentFruitCounts', chain: [WIRELESS_GAME_ITEMS, 0x18], bytes: 4, read: 'readUInt32LE' },
+    // Incoming item slots 13 through 15 hold the state, entry flag, pending flag, and count.
+    ...[1, 2, 3].map(type => ({
+      name: `incomingFruit${type}`, chain: [WIRELESS_GAME_ITEMS, 0x5c + 0xb0 * (12 + type)],
+      bytes: 4, read: 'readUInt32LE',
+    })),
+    { name: 'effectActorsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'effectRingsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1d], bytes: 1, read: 'readUInt8' },
+    { name: 'effectWriteIndex', chain: [SCENE_EFFECT_QUEUE, 0x1e], bytes: 1, read: 'readUInt8' },
+    { name: 'effectReadIndex', chain: [SCENE_EFFECT_QUEUE, 0x1f], bytes: 1, read: 'readUInt8' },
+    // Each request packs its type, side, and remaining spawn count into three bytes.
+    { name: 'effectRequest0', chain: [SCENE_EFFECT_QUEUE, 0x2c], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectRequest1', chain: [SCENE_EFFECT_QUEUE, 0x30], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
