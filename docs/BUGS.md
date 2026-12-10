@@ -151,6 +151,7 @@ a real console.
 | L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
 | L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
+| L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (inferred: Ratatosk's homing shots, the sun-orb link shots) | none: aim jitter |
 
 ## Undefined return values
 
@@ -2061,6 +2062,30 @@ nothing happens.
   0, 12 and 24 and the window ends at update 30), and the hold state beside it counts once.
 * **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
   port keeps both increments. No exploit known.
+
+### L32. `Projectile_AdjustHeading` (081FD4C0) and `MotionPool_AdjustHeading` (08045984): a homing turn that never settles
+
+* **Code.** `src/effects/projectiles/projectile/scene_projectile_config.c` and
+  `src/scene/actor/actor_pool/pooled_motion.c`: with `delta = desired - current` (s8) and
+  `step = turnSpeed`, the turn is `delta > step` -> `current + step`, `delta < step` ->
+  `current - step`, else (only `delta == step`) snap to `desired`. The second test was plainly
+  meant as `delta < -step`: as written every error below `+step`, including 0 and small positive
+  ones, turns the heading by `-step`.
+* **GBA (ROM instruction check).** `Projectile_AdjustHeading` +0x44..+0x5E (the same at
+  `MotionPool_AdjustHeading` +0x48..+0x62): `ldrb r3, [r4, #7]` and `ldrsb r1, [r4, #7]` load the
+  turn speed, `cmp r0, r1; ble` then `cmp r0, r1; bge` against the same `r1`; no negation.
+  On target the heading alternates between `desired` and `desired - step` (delta 0 -> `-step`,
+  then delta `step` -> snap), so a shot zigzags by `step` units (1/256 turn each) and aims on
+  average `step / 2` units to the `-step` side of its target; a small positive error is first corrected
+  the wrong way.
+* **Reachable.** Yes (inferred, not measured). `Projectile_SetHomingParameters` is called by
+  `Ratatosk_FireTrackingShot` (step 1), `Ratatosk_UpdateHomingShot` (step 4) and the sun-orb link
+  shots in `src/effects/link_effect.c` (step 4); `Projectile_AdjustHeading` runs from the
+  projectile update (`src/effects/projectiles/scene_projectile.c`). Probes on the three branches
+  over `bank0064-ratatosk-live` and `bank0064-ratatosk-strike` caught no homing shot, so no
+  measurement. The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
+* **Port and potential.** A 1.4-5.6 degree wobble; the shipped tuning includes it, so a port
+  keeps the comparison. No exploit known.
 
 ## Checked, not bugs
 
