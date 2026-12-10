@@ -158,6 +158,7 @@ a real console.
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
 | L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
+| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown (shipped hits measured at a difference of 1) | low: a weapon of equal power cannot charge a generator |
 
 ## Undefined return values
 
@@ -2262,6 +2263,29 @@ nothing happens.
   The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
   `AreaEffect_UpdateLinkPlayerResources` (0804ECD0), has the same gain table and payout loop and
   no Sol Trance factor at all.
+
+### L37. `PileDriverSubject_ApplyContact` (0805CCF0): a hit of equal power makes no progress, a weaker one does
+
+* **Code.** `src/objects/pile_driver/PileDriverSubject_ApplyContact.c`, the contact callback of the
+  four Pile Driver generators (`PileDriverSubject_InitCollider`). While the generator is idle
+  (state 2) and off cooldown it adds `amount` = the attacker's base power (collider +0x3C) minus
+  the generator's own (`-g` second value) to its progress, and starts the generator (state 3) once
+  progress reaches the `-g` limit. A negative difference is raised to 1, so a weak hit still counts,
+  but a difference of exactly 0 is kept: that hit flashes the generator, plays sound 0x127, starts
+  the 12-frame cooldown and adds nothing. Its twin `PileDriverRig_ApplyContact` (08059428) clamps
+  its force to 0 with the same `< 0` test, where 0 is the intended floor.
+* **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
+  subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
+* **Reachable. Unknown.** Shipped scripts create the generators with `-g 1,1` (`-m 0`, procedure
+  6182: one hit of difference >= 1 starts each) and `-g 35..65, 10..30` (`-m 1`, procedure
+  6183, five difficulty rows). Replays of `pilot-pirate-pile-driver-generators` (checkpoint 0048) and
+  `pilot-ancient-tree-pile-driver-volley` (0025) with a probe on +0x2C: all 8 generator hits come
+  from the collider at 0200BB5C with a difference of 1 (power 2 against 1), and each starts its
+  generator. No attack of base power 1 against a mode-0 generator, and no hit on a mode-1
+  generator, was seen; which player attacks carry which base power was not enumerated.
+* **Port and potential.** Low: with an attack of exactly the generator's power the generator never
+  charges, while a weaker attack charges it 1 per hit. The intended test is probably `<= 0`; the
+  port keeps the ROM's.
 
 ## Checked, not bugs
 
