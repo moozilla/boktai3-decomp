@@ -215,6 +215,15 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertFalse(any('missing Script_Call in defeat handler' in row for row in result['failures']))
         defeats = next(row['modeled_entry_indices'] for row in result['writes'] if 'slot 1640)' in row['site'])
         self.assertEqual(sorted(entry['index'][0] for entry in defeats), [0, 1, 2, 3, 3, 3, 4, 5, 5])
+        actors = result['registered_actor_parameter_sources']
+        self.assertEqual(len(actors['constructors']), 18)
+        self.assertEqual(len(actors['script_packets']), 71)
+        self.assertFalse(actors['initializers_missing_parameter_load'])
+        self.assertFalse(actors['parameter_loaders_outside_registration'])
+        self.assertEqual({row['constructor']: row['other_constructor_address_words']
+                          for row in actors['constructors'] if row['other_constructor_address_words']},
+                         {'Golem_Create': ['084A640F']})
+        self.assertTrue(all(row['third_g_range'] is None for row in actors['script_packets'] if row['key'] == 'F200'))
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
         self.assertEqual(start['literal_scene_owners'], [6201])
         self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])

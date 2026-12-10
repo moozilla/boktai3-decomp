@@ -351,8 +351,7 @@ NATIVE_CALLERS = {
 }
 
 
-def native_bindings(rom, symbols):
-    names = {int(row['addr'], 16): row['name'] for row in csv.DictReader(symbols)}
+def native_bindings(rom, names):
     bindings = {key: names.get(callback & ~1, f'{callback:08X}')
                 for _, key, callback in dead_code.registry_rows(rom)}
     # Trap is dispatched by the command table, outside the actor registry.
@@ -376,7 +375,7 @@ def audit_native(audit, code, bindings):
         for line in lines:
             if any(token in line for token in ('@ =0x02000700', '@ =gScriptLocalVariables')):
                 pointer_users.add(caller)
-            if (match := runtime_refs.search(line)) and match[1] in NATIVE_CALLERS:
+            if match := runtime_refs.search(line):
                 incoming[match[1]].add(caller)
     for name, expected in NATIVE_CALLERS.items():
         found = incoming[name]
@@ -390,10 +389,11 @@ def audit_native(audit, code, bindings):
     audit.c_writers['gScriptLocalVariables'] = sorted(pointer_users)
     for name in ('Script_Call', 'Script_CallProcedureWrapper', 'Script_ExecuteBlock',
                  'Script_RunBlock', 'Script_ExecuteBlockWrapper'):
-        audit.native_entries[name] = sorted(dead_code._callers(code, name))
+        audit.native_entries[name] = sorted(incoming[name])
     for _, runner in DEFEAT_FACTORIES.values():
         if runner not in audit.native_entries['Script_Call']:
             audit.problems.add(f'{runner}: missing Script_Call in defeat handler')
+    return incoming
 
 
 @dataclass
@@ -415,6 +415,7 @@ class Audit:
     modeled_indices: dict = field(default_factory=dict)
     callback_literals: dict = field(default_factory=dict)
     computed_targets: dict = field(default_factory=dict)
+    actor_parameter_sources: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -755,6 +756,60 @@ def packet_operands(block):
                 pending.extend((key, i, part) for part in operand.parts)
 
 
+def actor_parameter_sources(audit, procedures, incoming, rom, names, bindings):
+    """Trace the third -G word that a later F200 takeover preserves."""
+    registration = incoming['SceneActorRegistry_LinkActor']
+    initialization = incoming['SceneActorTerrain_ReadScriptParameters']
+    addresses = {name: address for address, name in names.items()}
+    rows = defaultdict(dict)
+    for row, key, callback in dead_code.registry_rows(rom):
+        rows[names.get(callback & ~1)][key] = row + 4
+
+    def entry_words(name):
+        if name not in addresses:
+            return []
+        address = addresses[name]
+        return sorted(w for value in (address, address | 1) for w in dead_code._words(rom, value))
+
+    constructors, keys = [], {ACTOR_PROPERTIES}
+    without_callers = []
+    for init in sorted(registration | initialization):
+        callers = incoming[init]
+        if not callers:
+            without_callers.append(init)
+        for factory in sorted(callers):
+            registry = rows[factory]
+            keys.update(registry)
+            extra = set(entry_words(factory)) - set(registry.values())
+            constructors.append({
+                'initializer': init, 'constructor': factory, 'registry_keys': [f'{key:04X}' for key in sorted(registry)],
+                'constructor_code_callers': sorted(incoming[factory]),
+                'other_initializer_address_words': [f'{word:08X}' for word in entry_words(init)],
+                'other_constructor_address_words': [f'{word:08X}' for word in sorted(extra)],
+            })
+    packets = []
+    for proc, block in procedures.items():
+        # packet_operands includes nested callback blocks. The key is the
+        # first positional operand of the packet itself.
+        for ins, option, position, operand in packet_operands(block):
+            key = target_key(ins)
+            if key not in keys or option is not None or position != 0 or operand is not ins.args[0]:
+                continue
+            args = ins.option('G')
+            packets.append({
+                'site': location(proc, ins.address), 'routine': bindings.get(key), 'key': f'{key:04X}',
+                'third_g_operand': operand_text(args[2]) if len(args) > 2 else None,
+                'third_g_range': values_text(audit.value(args[2], {}, proc, ins.address, False))
+                if len(args) > 2 else None,
+            })
+    return {
+        'constructors': constructors, 'script_packets': packets,
+        'initializers_missing_parameter_load': sorted(registration - initialization),
+        'parameter_loaders_outside_registration': sorted(initialization - registration),
+        'initializers_without_code_callers': without_callers,
+    }
+
+
 def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
     writers = {key[0] for key, pairs in audit.writes.items()
@@ -880,11 +935,14 @@ def literal_scene_owners(procedures):
 def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.csv')):
     procedures = Decoder(rom).image()
     with symbol_path.open(newline='') as symbols:
-        bindings = native_bindings(rom, symbols)
+        names = {int(row['addr'], 16): row['name'] for row in csv.DictReader(symbols)}
+    bindings = native_bindings(rom, names)
     handlers = REFERENCE_WRITERS | {NATIVE_KEYS[key] for key in (WRITE, BACKUP, RESTORE)}
     audit = Audit({key: name for key, name in bindings.items() if name in handlers})
-    audit_native(audit, dead_code._code_functions(code_path), bindings)
+    code = dead_code._code_functions(code_path)
+    incoming = audit_native(audit, code, bindings)
     audit.procedure_returns = {proc: constant_returns(block) for proc, block in procedures.items()}
+    audit.actor_parameter_sources = actor_parameter_sources(audit, procedures, incoming, rom, names, bindings)
     audit.scene_owners = literal_scene_owners(procedures)
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
@@ -960,6 +1018,7 @@ def report(audit, rom):
     return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
             'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
             'writer_callback_literals': audit.callback_literals, 'unresolved_call_targets': computed,
+            'registered_actor_parameter_sources': audit.actor_parameter_sources,
             'failures': sorted(issues)}
 
 
