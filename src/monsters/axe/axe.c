@@ -1362,24 +1362,18 @@ void Axe_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
 
 void Axe_ClearForcedMovement(struct ChaseActor *actor)
 {
-    u16 *hp = &actor->base.motionFlags;
-    u32 hm = 0xFFFFFEFF;
     u32 *p;
     u32 m;
     struct SceneActorChaseTracking *t;
     u32 bm;
-    u16 zero;
-    u16 hv;
-    hv = *hp & hm;
-    zero = 0;
-    *hp = hv;
+    SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
     t = &actor->base.tracking;
     bm = ~8;
     t->flags &= bm;
     p = &((struct Axe *)actor->base.context)->flagsE4C;
     m = ~0x10;
     *p = *p & m;
-    actor->group.common.gate.counter = zero;
+    actor->group.common.gate.counter = 0;
 }
 
 void Axe_SelectRandomRoutePoint(struct S080FA7D0 *s);
