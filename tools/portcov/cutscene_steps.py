@@ -394,6 +394,12 @@ NATIVE_CALLERS = {
     'SlidingDoors_Append': {'SlidingDoors_ScriptAppend'},
     'Script_CreateDeferredTaskFromScript': {'Script_ScheduleOnceFromScript', 'Script_ScheduleRepeatingFromScript'},
     'DelayedScript_Update': {'DelayedScript_Create'},
+    'SceneMessages_RunScript': {'SceneMessages_Dispatch'},
+    'SceneMessages_Dispatch': {'SceneMessages_Update'},
+    'SceneMessages_Update': {'SceneMessages_Create'},
+    'SceneMessages_GetEventMessage': {'SceneMessages_Update'},
+    # The generated disassembly splits out the NPC dispatch arm that spawns a drop.
+    'SceneMessages_FindScript': {'SceneMessages_RunScript', 'sub_081CD4B0'},
     'Script_SetEntryProcedure': {
         'SceneLifecycle_LoadFromScript', 'SceneLifecycle_UpdateTask', 'GameStart_Update',
         'Script_InitRuntime',
@@ -473,6 +479,7 @@ class Audit:
     scene_entries: dict = field(default_factory=dict)
     scene_entry_writes: dict = field(default_factory=dict)
     modeled_scene_entries: dict = field(default_factory=dict)
+    cutscene_callbacks: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -687,6 +694,7 @@ class Audit:
             shared = bool(step_arg and step_arg[0].kind == 'var' and step_arg[0].value == (LOCAL, 0x2B0, 1, 0)
                           and not step_arg[0].parts and step_arg[0] not in env)
             self.starts.setdefault((proc, ins.address), set()).add((scene, step, shared))
+            self.cutscene_scripts(ins, env, proc)
         if target == REPEAT:
             args, code = ins.option('d'), ins.option('e')
             n, repeats = option('a', 0).exact, option('r', 0).exact
@@ -775,6 +783,32 @@ class Audit:
         # above, and do not run scripts. Preserve disjoint values across them in counted loops.
         if ins.code != PRINT and target not in (WRITE, BACKUP, 0x1E6E):
             forget_variables(env)
+
+    def cutscene_scripts(self, ins, env, proc):
+        ids, scripts, finish = ins.option('p')[:16], ins.option('P')[:16], ins.option('e')[:1]
+        options = self.callback_options(ins, env, proc, {'p': len(ids), 'P': len(scripts), 'e': 1})
+        callback = cast(options['e'][0], 16, unsigned=True)
+        if active := callback.without(0):
+            self.call(proc, ins.address, active, (), 'SceneMessages_Update (on finish)', finish[0] if finish else None)
+        mapping = []
+        seen = set()
+        for i, value in enumerate(options['p']):
+            message_id = cast(value, 16, unsigned=True)
+            if message_id.exact is not None and message_id.exact <= seen:
+                continue
+            if message_id.exact is not None and len(message_id.exact) == 1:
+                seen.update(message_id.exact)
+            # FindScript searches idCount slots. ScriptStart does not reset
+            # a slot left over when the new -P list is shorter than -p.
+            target = cast(options['P'][i], 16, unsigned=True) if i < len(scripts) else Values(0, 65535)
+            mapping.append((i, message_id, target))
+            if active := target.without(0):
+                # Script messages and NPC drops can reach the same table.
+                # This model bounds the selected procedure independently of its arguments.
+                self.call(proc, ins.address, active, (UNKNOWN,) * 8, 'SceneMessages_FindScript',
+                          scripts[i] if i < len(scripts) else None)
+        key = proc, ins.address
+        self.cutscene_callbacks.setdefault(key, set()).add((tuple(mapping), callback))
 
     def floor_switch(self, ins, env, proc):
         # FloorSwitch_Create fills optional S/W fields in order, and
@@ -1142,6 +1176,16 @@ def report(audit, rom):
                        'shared_step': shared_step, 'known_steps': sorted(steps),
                        'literal_scene_owners': sorted(owners),
                        'same_scene_literals': sorted(same_scene_literals) if shared_step and owners else []})
+    cutscene_callbacks = [
+        {'site': location(proc, site), 'tables': sorted([
+            {'script_slots': [
+                {'slot': i, 'message_id': values_text(message_id), 'procedure': values_text(target)}
+                for i, message_id, target in mapping
+             ], 'on_finish': values_text(finish)}
+            for mapping, finish in alternatives
+         ], key=str)}
+        for (proc, site), alternatives in sorted(audit.cutscene_callbacks.items())
+    ]
     writes = []
     for key, ranges in sorted(audit.writes.items()):
         proc, site, writer, region, offset, kind, bit = key
@@ -1223,6 +1267,7 @@ def report(audit, rom):
             'registered_actor_parameter_sources': audit.actor_parameter_sources,
             'callback_slot_writes': callback_writes,
             'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
+            'cutscene_callback_tables': cutscene_callbacks,
             'failures': sorted(issues)}
 
 

@@ -239,6 +239,27 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual({row['target'] for row in result['saved_scene_writes']},
                          {'active save field', 'backup save field'})
 
+    def test_cutscene_script_slots_use_first_matching_id_and_flag_reuse(self):
+        start = command(steps.ROM, steps.START, options=(
+            ('d', (number(9),)), ('c', (number(0),)),
+            ('p', tuple(map(number, (2, 2, 3, 4)))),
+            ('P', tuple(map(number, (0x10006, 7, 0)))),
+            ('e', (number(0x10008),)),
+        ))
+        audit = steps.Audit()
+        audit.block((start,), {}, 1)
+        report = steps.report(audit, b'')
+        table, = report['cutscene_callback_tables'][0]['tables']
+        self.assertEqual(table['script_slots'], [
+            {'slot': 0, 'message_id': [2], 'procedure': [6]},
+            {'slot': 2, 'message_id': [3], 'procedure': [0]},
+            {'slot': 3, 'message_id': [4], 'procedure': {'min': 0, 'max': 65535}},
+        ])
+        self.assertEqual(table['on_finish'], [8])
+        self.assertEqual(audit.calls[(1, steps.ROM, 8, 'SceneMessages_Update (on finish)')], {()})
+        self.assertEqual(audit.calls[(1, steps.ROM, 6, 'SceneMessages_FindScript')], {(steps.UNKNOWN,) * 8})
+        self.assertEqual({target for _, _, target, _ in audit.calls}, {6, 8, None})
+
     def test_computed_callback_tracks_direct_and_cross_region_writes(self):
         slot = variable(steps.LOCAL, 0x24, 9)
         source = steps.Operand('arg', 1)
@@ -285,6 +306,11 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         rom = Path('baserom.gba').read_bytes()
         result = steps.report(steps.scan(rom), rom)
         self.assertEqual(len(result['starts']), 230)
+        self.assertEqual(len(result['cutscene_callback_tables']), 230)
+        for row in result['cutscene_callback_tables']:
+            for table in row['tables']:
+                self.assertIsInstance(table['on_finish'], list)
+                self.assertTrue(all(isinstance(slot['procedure'], list) for slot in table['script_slots']))
         self.assertEqual(sum(row['shared_step'] for row in result['starts']), 10)
         self.assertEqual(sum(row['writer'] == 'assignment' and row['offset'] == '0x20B0'
                              for row in result['writes']), 20)
