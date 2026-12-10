@@ -589,6 +589,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play26_2026-12-10.md](../notes/play26_2026-12-10.md) | Lane play26: the Ivy grab (successor of play25) | #port #coverage #pilot #recipes | 8 |
 | [notes/play27_2026-12-10.md](../notes/play27_2026-12-10.md) | Lane play27: Ratatosk's cutscene commands and the Nidhoggr deck (successor of play26) | #port #coverage #pilot #recipes | 21 |
 | [notes/play28_2026-12-10.md](../notes/play28_2026-12-10.md) | play28 (2026-12-10): Nidhoggr remainder, Armor group |  | 8 |
+| [notes/play29_2026-12-10.md](../notes/play29_2026-12-10.md) | play29 (2026-12-10): the Flame Armor's scatter walk, Armor kinds 10/14/15, remaining groups | #port #coverage #pilot #recipes #deadcode | 10 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
