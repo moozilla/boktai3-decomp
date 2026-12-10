@@ -10,7 +10,7 @@ extern const struct Sequences gHresvelgrBurstSequences;
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void Sound_PlaySong(u32);
-void DirectionBurst_Emit(void *, u32, s32, s32);
+void DirectionBurst_Emit(const void *origin, u32 angle, u32 kind, u32 parameter);
 s32 Callback_InvokeActor(void *, void *);
 static inline s32 NextRandom(const u16 *table)
 {
@@ -19,14 +19,14 @@ static inline s32 NextRandom(const u16 *table)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + (u32)table);
 }
-static inline void AddOffset(struct SceneVec *out, struct HresvelgrTravelActor *actor, u32 side,
-                             struct SceneVec *origin)
+static inline void AddReactionVector(struct SceneVec *out, const struct SceneVec *a,
+                                     const struct SceneVec *b)
 {
-    struct SceneVec *offset = (struct SceneVec *)(((side << 3) + (u32)actor) + 0x338);
-    out->x = origin->x + offset->x;
-    out->y = origin->y + offset->y;
-    out->z = origin->z + offset->z;
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
 }
+
 void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
 {
     struct Sequences sequences = gHresvelgrBurstSequences;
@@ -43,16 +43,17 @@ void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
     if (actor->pulse) {
         struct SceneVec pos;
         s32 i;
-        AddOffset(&pos, actor, actor->side, &actor->position);
+        AddReactionVector(&pos, &actor->position, &actor->shotOffsets[actor->side]);
         Sound_PlaySong(0x3e2);
         for (i = 0; i < 4; i++) {
             union RandomTableView table = {gRandomTable};
             s32 random = NextRandom(table.samples);
             s32 base = saved->side << 6;
             s32 variation = (((random >> 3) % 9) << 4) - 64;
-            DirectionBurst_Emit(&pos, (base + variation) & 255,
-                                (NextRandom(table.samples) >> 3) % 16 + 8,
-                                (NextRandom(table.samples) >> 3) % 64 + 96);
+            s32 shotAngle = (base + variation) & 255;
+            s32 kind = (NextRandom(table.samples) >> 3) % 16 + 8;
+            s32 parameter = (NextRandom(table.samples) >> 3) % 64 + 96;
+            DirectionBurst_Emit(&pos, shotAngle, kind, parameter);
         }
         if (gHresvelgrVolleyCount > 15) {
             actor->finished = 1;
