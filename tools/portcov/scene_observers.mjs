@@ -542,6 +542,24 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // The coffin falling through a floor trap (gTetherActor, struct TetherActor): state (+0x255),
+  // stateFrame (+0x256), displayOffsetY (+0x380), position x/z (+0x50/+0x54); Django's x/z
+  // (gPlayers[0] +0x30/+0x34); the first floor trap's state (gTileTriggerManager 0x020001b8,
+  // tiles[0] at +0x38, struct TileTrigger state +0xbe). FloorTrap_ApplyContactEffects calls
+  // TetherActor_BeginDetachedState: state 6 (UpdateDescendingState) with the coffin alone in
+  // the trap's box, 7 (UpdateRapidDescendingState) with Django in it too (pilot
+  // lifeless-town-coffin-trap-fall, lifeless-town-coffin-trap-fall-together).
+  'coffin-trap-fall-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    ...[['stateFrame', 0x256, 'readUInt16LE'], ['displayOffsetY', 0x380, 'readInt16LE'],
+      ['x', 0x50, 'readInt16LE'], ['z', 0x54, 'readInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'trapState', chain: [0x020001b8, 0x38, 0xbe], bytes: 2, read: 'readInt16LE' },
+  ],
   // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
   // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
   // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
