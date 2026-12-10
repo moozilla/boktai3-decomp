@@ -65,6 +65,7 @@ a real console.
 | N16 | `SceneActorState_UpdatePassiveActions` | 08024CA0 | callback table overread | yes (inferred from shipped cutscene scripts) | none known: reads neighboring callbacks |
 | N17 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N18 | `Count_InitFromScript`, `Count_UpdateFrame` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
+| N19 | `Sword_InitAttackComponents`, `Sword_UpdateComponents` | 080F6F90 | unchecked script count can exceed the four Sword components | no (both shipped spawns default to 4) | none in shipped play |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -73,6 +74,7 @@ a real console.
 | I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | I3 | `NidhoggrDuel_SpawnGridContact` | 08029A78 | uninitialized reserved-cell coordinates | no (reserved cell omitted) | none |
 | I4 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
+| I5 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -114,6 +116,7 @@ a real console.
 | D39 | `Golem_UpdateHitReaction` | 080C9C04 | response counter cannot reach its increment limit | no (limit branch) | none |
 | D40 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
 | D41 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | no (additional slots) | none in single-player; link effect unknown |
+| D42 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -445,6 +448,26 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   the first position there as well. The four shipped `chara 917F` placements omit
   `-P` and therefore keep count 1.
 
+### N19. `Sword_InitAttackComponents` (080F6F90) and `Sword_UpdateComponents` (080F63C4): the scripted count can exceed four Sword components
+
+* **Code.** `src/monsters/sword/Sword_InitAttackComponents.c` stores `-n`
+  in a byte at object offset 0xD2C and initializes four component records.
+  `src/monsters/sword/Sword_UpdateComponents.c` visits the stored count,
+  using each component's active byte to index the two-entry handler table.
+  `Sword_DestroyTask` also walks the stored count when releasing resources.
+* **GBA (ROM instruction check).** The initializer stores the script
+  value or the default 4 at +0x1AA. The updater reads that byte at
+  +0x0A and +0x36 and uses a stride of 0x194. A count of 5 makes it
+  treat the next fields after the four components as a fifth record.
+  The putative active byte then comes from object offset 0xC2A.
+* **Reachable.** Latent. The two DB8D command forms, in procedures 1622
+  and 1623, specify `-P` for the visual phase parameters and omit `-n`.
+  Both therefore use the default component count of four.
+* **Port and potential.** Preserve the four-record layout and default.
+  A native port that accepts arbitrary scripts should reject counts
+  above four under `UBFIX` before dispatch or teardown. No shipped
+  exploit is known.
+
 ## Calls through bad pointers
 
 ### C1. `SceneActorRegistry_SetMovementMode` (08070070): movement setters on a Bat
@@ -593,6 +616,29 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   attack connects. A faithful native implementation should supply the
   inherited GBA value explicitly under `UBFIX` once the relevant stack
   states have been measured. No exploit is known.
+
+### I5. `ActorPhase_UpdateTimedFlicker` (080F7868) and `ActorPhase_UpdateReverseFlicker` (080F815C): Axe flicker reads an unset local flag
+
+* **Code.** In `src/monsters/axe/axe_contact.c` and
+  `src/monsters/axe/actor_phase.c`, each update passes the address of
+  an uninitialized local flag word to a flicker timer. On a toggle
+  frame the timer reads and inverts bit zero. On other frames it usually
+  leaves the word untouched. The caller uses the bit to choose the
+  auxiliary sprite's black or effect palette.
+* **GBA (ROM instruction check).** The forward and reverse calls at
+  080F78E0 and 080F81A6 pass the local at sp without writing it. At
+  frame zero the forward helper's modulo test is zero, so the helper
+  loads the unset word at 080FC4C0 before writing the toggle. The initial
+  stack bit has not been measured.
+* **Reachable.** The normal `pilot-axe-3998-fight` replay reaches the
+  forward control and its timer. `SceneActor_AdvanceOffsetApproach`
+  installs the forward control with elapsed frame zero. The reverse
+  controller is also installed by Axe attack exits, though its execution
+  was not verified in a normal replay.
+* **Port and potential.** This can affect the palette shown on individual
+  frames. A faithful native implementation should use `UBFIX` to
+  supply the measured GBA bit rather than read an uninitialized host
+  local. No exploit is known.
 
 ## Dead code and unreachable states
 
@@ -1228,6 +1274,25 @@ sentinel.
   can share a scene with multiple active link players is unverified.
 * **Port and potential.** Preserve selection from slot zero and keep
   the separate monster-target search. There is no single-player effect.
+
+### D42. `ActorPhase_UpdateAcceleratingTrail` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
+
+* **Code.** In `src/monsters/axe/actor_phase.c` and
+  `src/monsters/axe/axe.c`, the trail subtracts an unsigned byte speed
+  from its angle and stores the result back to an angle byte. The sound
+  condition compares the old angle against the wide result of the
+  subtraction. Since the speed is nonnegative, that result never exceeds
+  the old angle, even when the byte store wraps.
+* **GBA (ROM instruction check).** Both routines perform `strb` and
+  then signed-compare the untruncated result still in the same register.
+  The compares at 080F8094 and 080F9AD4 skip song 0x169 for every input.
+  Other Axe rotation controls compare the angle after reloading its byte.
+* **Reachable.** The `pilot-axe-3998-fight` replay covers the accelerating
+  trail control. The damage-spin control is installed as the held-control
+  callback. Its execution in ordinary play was not verified. Both sound
+  branches are dead for every input.
+* **Port and potential.** Preserve the wrapping angle and silence on
+  those two branches. The result affects only the rotation cue.
 
 ## Logic bugs
 

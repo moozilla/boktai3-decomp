@@ -8,14 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the end of the Ivy units (080F421C). Resume with Sword
-(080F4B94).
+reached the end of the Axe units (080F85B0). Resume with Sabata
+(08179B9C).
 
 ## Catalog tally
 
-- N (out-of-range reads or writes): N16, N17, N18.
-- I (uninitialized data): I2, I3, I4.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41.
+- N (out-of-range reads or writes): N16, N17, N18, N19.
+- I (uninitialized data): I2, I3, I4, I5.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42.
 - L (logic bugs): L10, L11, L12, L13, L14.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -135,9 +135,31 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - `SceneActor_GetDirectionFlags` has no default return statement. Its
   masked and shifted switch input is always 0 through 3, so every path
   returns a value.
+- Renamed `Sword_HandleUnusedComponentState` to
+  `Sword_UpdateInactiveComponent`. Sword initialization leaves all four
+  components inactive. Their update table dispatches this no-op before
+  launch. The two changed units match, and the review register retained
+  the old symbol's outcome judgment.
+- The short `SwordGroup` view in `child_group.c` declares three components
+  followed by padding. The backing `SwordTask` has four. The ROM's fourth
+  stride addresses the fourth component within the allocation. N19
+  concerns a count greater than four via `-n`, which both shipped DB8D
+  commands omit.
+- Both shipped Axe variants give positive approach divisors under `-O`,
+  30 and 10. The later timed flicker instead relies on the first local
+  stack word for a palette flag (I5). The spin sound in D42 compares an
+  untruncated temporary after the byte store.
 
 ## Open leads
 
+- The Sword body palette countdown at 080F6414 is decremented even while
+  inactive. ROM stores wrap modulo 65536. Need to establish what the
+  resulting palette write can alter after a long idle in a shipped room.
+- The Sword's wave, thrust and return updates use the timer before
+  decrementing it. The regular return starts with the outbound endpoint
+  plus one. The ROM runs those attacks only through particular component
+  transitions, which need shipped reachability before attributing a
+  one-frame overshoot to ordinary play.
 - `Ivy_UpdateAnchorApproach` (080F2538) uses drift X for both axes even
   though the collision response sets two components and the approach
   decays both. The regular route is through the Sword's inactive child
@@ -154,17 +176,18 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   that the normal target searches only select slot zero. A shipped binding
   to a different slot would be needed to exercise the timer discrepancy.
 - `Mummy_UpdateBurnDamage` (080D812C): on slot expiry the routine clears
-  the active bit and decrements the live count. The next instruction in
-  the C decrements the expired duration from zero. Its loop scans a prefix
+  the active bit and decrements the live count. The ROM at +0x16C–0x170
+  decrements the expired duration from zero. Its loop scans a prefix
   bounded by the live count, so two occupied slots could leave slot 1
-  out of range of the scan as soon as slot 0 expires. Need a ROM check and
-  a shipped overlap of the two timers through `SceneActorReaction_ApplyEscalatingHit`.
+  out of range of the scan as soon as slot 0 expires. Need a shipped
+  overlap through `SceneActorReaction_ApplyEscalatingHit`.
 - The Mummy cardinal route scan starts the horizontal bound at the column
   of the next cell. Moving out from the outermost column would wrap to
   the neighboring row. Need to inspect the reachable edge-cell records
-  before attributing a shipped effect. Its shared terrain query
-  `SceneActorTerrain_CanTraverseCell` also appears to sample the slope
-  height from a stack position before filling its cell center.
+  before attributing a shipped effect. In its shared terrain query
+  `SceneActorTerrain_CanTraverseCell` (0812E118), reads at +0x70 and +0x74
+  subtract a byte from the unset local center on slopes. X and Z are
+  stored at +0xA6 and +0xDA. The running probe is checking actual values.
 - `Golem_UpdateChargePursuit` (080CCD7C): the link-mode check can continue
   routing without a tracked target, and the route-completion side later
   dereferences that target. Both windup entry callers require a target.
@@ -415,3 +438,45 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080F3230 `src/monsters/ivy/PhaseObject_ConvergeEntries.c`
 - 080F33BC `src/monsters/ivy/child_group.c`
 - 080F421C `src/monsters/ivy/ivy_child.c`
+- 080F4B94 `src/monsters/sword/ActorPhase_OrbitParent.c`
+- 080F4CC4 `src/monsters/sword/Sword_InitWaveAttack.c`
+- 080F4CFC `src/monsters/sword/ActorPhase_BeginLunge.c`
+- 080F4E30 `src/monsters/sword/Sword_UpdateHorizontalWaveFlight.c`
+- 080F4EEC `src/monsters/sword/Sword_UpdateDepthWaveFlight.c`
+- 080F4FA8 `src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c`
+- 080F508C `src/monsters/sword/Sword_UpdateDepthWaveReturn.c`
+- 080F5170 `src/monsters/sword/Sword_DecelerateReturn.c`
+- 080F52C0 `src/monsters/sword/Sword_BeginTargetOrbit.c`
+- 080F542C `src/monsters/sword/ActorPhase_AccelerateTurn.c`
+- 080F54D4 `src/monsters/sword/Sword_UpdateThrustDelay.c`
+- 080F5504 `src/monsters/sword/Sword_UpdateThrustExtension.c`
+- 080F558C `src/monsters/sword/Sword_UpdateThrustRetraction.c`
+- 080F5620 `src/monsters/sword/Sword_AccelerateReturnTurn.c`
+- 080F56D8 `src/monsters/sword/ActorPhase_DampMovement.c`
+- 080F57E8 `src/monsters/sword/Sword_InitSpinningLunge.c`
+- 080F5964 `src/monsters/sword/Sword_UpdateLungeSpinup.c`
+- 080F59E0 `src/monsters/sword/Sword_UpdateSpinningLunge.c`
+- 080F5B68 `src/monsters/sword/TargetMotion_AdvanceFollowSegment.c`
+- 080F5C9C `src/monsters/sword/Sword_DampTargetReturn.c`
+- 080F5E74 `src/monsters/sword/Sword_UpdateComponentPaletteRestore.c`
+- 080F5EBC `src/monsters/sword/Sword_SetTrajectoryFromCurrentPosition.c`
+- 080F5F24 `src/monsters/sword/Sword_BeginRestOrbit.c`
+- 080F60B8 `src/monsters/sword/IvyChild_UpdateAfterBob.c`
+- 080F6118 `src/monsters/sword/Sword_UpdateWaveAttack.c`
+- 080F6170 `src/monsters/sword/Sword_UpdateThrustAttack.c`
+- 080F61C8 `src/monsters/sword/Sword_UpdateSpinningLungeAttack.c`
+- 080F6220 `src/monsters/sword/TargetMotion_UpdateFlashingExit.c`
+- 080F636C `src/monsters/sword/Sword_HandleUnusedComponentState.c`
+- 080F6370 `src/monsters/sword/Sword_UpdateComponentControl.c`
+- 080F63C4 `src/monsters/sword/Sword_UpdateComponents.c`
+- 080F6414 `src/monsters/sword/Sword_UpdateBodyPaletteRestore.c`
+- 080F645C `src/monsters/sword/Sword_UpdateDamage.c`
+- 080F669C `src/monsters/sword/Sword_UpdateTask.c`
+- 080F6718 `src/monsters/sword/Sword_DestroyTask.c`
+- 080F67AC `src/monsters/sword/Sword_InitTask.c`
+- 080F6F90 `src/monsters/sword/Sword_InitAttackComponents.c`
+- 080F7458 `src/monsters/sword/Sword_InitializeFromScript.c`
+- 080F752C `src/monsters/sword/Sword_Create.c`
+- 080F757C `src/monsters/axe/axe_contact.c`
+- 080F8010 `src/monsters/axe/actor_phase.c`
+- 080F85B0 `src/monsters/axe/axe.c`
