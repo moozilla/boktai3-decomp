@@ -1,22 +1,23 @@
 #include "npc/manager/scene_actor_lifecycle.h"
+#include "npc/story_character/entry_animation.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
+void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *actor, s32 a2)
 {
-    if (p->animationEntered) {
-        p->animationEntered = 0;
-        p->finished = 0;
-        Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
-        p->animationPhase = 0;
-        p->stateFrame = 0;
+    if (actor->animationEntered) {
+        actor->animationEntered = 0;
+        actor->finished = 0;
+        StoryCharacter_PlayEntryOnce(actor, 0, (struct StoryCharacterPlaybackFlags){0, 4});
+        actor->animationPhase = 0;
+        actor->stateFrame = 0;
     }
-    switch (p->animationPhase) {
+    switch (actor->animationPhase) {
         case 0: {
-            u32 r1;
-            if (p->stateFrame <= 10)
+            u32 entry;
+            if (actor->stateFrame <= 10)
                 break;
-            switch (p->variant) {
+            switch (actor->variant) {
                 case 27:
-                    r1 = 0x15;
+                    entry = 0x15;
                     break;
                 case 4:
                 case 5:
@@ -44,24 +45,23 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
                 case 28:
                 case 29:
                 default:
-                    r1 = 0;
+                    entry = 0;
                     break;
             }
-            Actor_PlayAnimationEntry(p, r1, 2, 0, 4);
-            p->animationPhase++;
+            StoryCharacter_PlayEntryOnce(actor, entry, (struct StoryCharacterPlaybackFlags){0, 4});
+            actor->animationPhase++;
             break;
         }
         case 1:
-            if (DisplayAnimation_TestFinished(&p->drawable.common)) {
-                u32 zero = 0;
-                Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
-                p->animationPhase++;
-                p->stateFrame = zero;
+            if (DisplayAnimation_TestFinished(&actor->drawable.common)) {
+                StoryCharacter_PlayEntryOnce(actor, 0, (struct StoryCharacterPlaybackFlags){0, 4});
+                actor->animationPhase++;
+                actor->stateFrame = 0;
             }
             break;
         case 2:
             if (a2 > 10) {
-                p->finished = 1;
+                actor->finished = 1;
             }
             break;
     }
