@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setFlagsFromString } from 'node:v8';
-import { openSession } from '../../port/agent/session.mjs';
+import { cablePeerLine, openSession } from '../../port/agent/session.mjs';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
 import { GAME_STATE, INPUT, ramSizes, sceneObservers as fields } from './scene_observers.mjs';
 
@@ -94,7 +94,8 @@ function check(engine, records) {
 setFlagsFromString('--wasm-enforce-bounds-checks');
 const port = Buffer.alloc((end - first) * width);
 let polls = 0;
-const session = await openSession({ wasm, save, time, solar, solarLog, movie,
+const session = await openSession({ wasm, save, time, solar, solarLog, movie, cablePeer: recipe.cablePeer,
+  solarIrqs: recipe.solarIrqs, vblanks: recipe.vblanks?.waits,
   print(line) {
     assert(!line.startsWith('[fatal]'), line);
   },
@@ -138,7 +139,7 @@ const regions = [
       `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
 ];
 const lines = [
-  'trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
+  'trace off', ...(recipe.cablePeer === undefined ? [] : [cablePeerLine(recipe.cablePeer)]), `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
   `fasttick ${INPUT.toString(16)}`, `tickdump outcome ${first}:${end} ${regions.join(',')}`,
 ];
 let start = 0;
@@ -153,5 +154,17 @@ const script = [...lines, ...holdTicks(keys.slice(start)), ''].join('\n');
 const scriptPath = path.join(out, 'harness.txt');
 fs.writeFileSync(scriptPath, script);
 runRom(scriptPath, out, { save, render: false, timeout: Math.max(45_000, movie.length * 20) });
-check('ROM', fs.readFileSync(path.join(out, 'outcome.bin')));
+const original = fs.readFileSync(path.join(out, 'outcome.bin'));
+check('ROM', original);
+if (outcome.observer === 'bike-lobby-v1') {
+  // The game allocates the session on each engine. Compare its fields at
+  // every poll in the witness, allowing the heap addresses to differ.
+  for (let tick = first; tick < end; tick++) {
+    const start = (tick - first) * width + 4 * bases.length;
+    const stop = (tick - first + 1) * width;
+    assert.deepEqual(port.subarray(start, stop), original.subarray(start, stop),
+      `Cable session differs at poll ${tick}`);
+  }
+  console.log(`Cable session matched on all ${end - first} polls from ${first} through ${end - 1}`);
+}
 console.log(`${outcome.observer}: both engines matched ${samples.length} reviewed observations through poll ${end - 1}`);

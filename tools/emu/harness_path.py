@@ -16,7 +16,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / 'build/emu/harness'
 SHARED = ROOT / 'tools/emu/harness'
-SOURCES = [ROOT / 'tools/emu/harness.c', ROOT / 'tools/emu/portcov_projection.h']
+SOURCES = [ROOT / 'tools/emu/harness.c', ROOT / 'tools/emu/portcov_projection.h',
+           ROOT / 'port/include/bike_lobby_peer.h']
 
 
 def is_fresh(binary=LOCAL):

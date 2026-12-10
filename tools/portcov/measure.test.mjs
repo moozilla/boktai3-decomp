@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { validatePort, validateRom } from './measure.mjs';
+import { scriptFor, validatePort, validateRom } from './measure.mjs';
 import { ACTOR_BYTES, ACTOR_HP_OFFSET, describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project } from './projection.mjs';
 
 function fixture() {
@@ -118,4 +118,15 @@ test('the actor list belongs to the live registry manager', () => {
   assert.deepEqual(describeSample(sample.subarray(0, size)).actors, []);
   memory.set(0x020004a8, 0x02002100);
   assert.equal(project(view, sample), 0);
+});
+
+
+test('the Bike Battle peer attaches at power-on only for a configured replay', () => {
+  const replay = { ticks: [0], time: '2005-10-01T07:00:00Z', solar: 100, solarLog: [] };
+  const script = (options) => scriptFor(options, [], 0x08219b24, [0], 'check');
+  assert.doesNotMatch(script(replay), /cable /);
+  const connected = script({ ...replay, cablePeer: 'bike-lobby' });
+  assert(connected.indexOf('cable bike-lobby\n') >= 0);
+  assert(connected.indexOf('cable bike-lobby\n') < connected.indexOf('holdt '));
+  assert.throws(() => script({ ...replay, cablePeer: 'unknown' }), /Unknown cable peer/);
 });

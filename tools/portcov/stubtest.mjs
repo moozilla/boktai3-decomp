@@ -97,7 +97,7 @@ async function movie(recipe, out) {
   let observer, fault, state;
   const session = await openSession({
     wasm: recipe.portcov.wasm, save: recipe.save, time: source.time ?? clock, runClock: source.clock === 'running',
-    vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault,
+    vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault, cablePeer: source.cablePeer,
     solar: source.initialSolar ?? lux, solarLog: source.solar ?? [], movie: keys,
     print: line => { if (line.startsWith('[fatal]')) fault ??= line; },
     onFrame: frame => stopWhenDiverged(state)(frame),

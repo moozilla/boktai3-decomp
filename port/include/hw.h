@@ -98,6 +98,9 @@ struct Hw {
     HwHost host;
     HwDma dma[4];
     HwTimer timers[4];
+    uint8_t bike_lobby_peer;
+    uint16_t sio_send_latch;
+    uint32_t sio_cycles_left;
     uint8_t io[0x400];
     uint8_t save[HW_SAVE_MAX];
     size_t save_size;

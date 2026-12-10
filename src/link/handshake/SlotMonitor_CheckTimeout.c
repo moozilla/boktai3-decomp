@@ -7,7 +7,7 @@ u8 SlotMonitor_CheckTimeout(struct SlotMonitor *obj)
     s32 i;
 
     if (obj->checkTimeouts & 1) {
-        if (obj->ticks58 > 0) {
+        if (obj->packetsReceived > 0) {
             count = 0;
             for (i = 0; i < 4; i++) {
                 if (obj->slots[i] != 0xFFFF)
@@ -24,7 +24,7 @@ u8 SlotMonitor_CheckTimeout(struct SlotMonitor *obj)
             return 0;
         } else {
             obj->activeTimer = 0;
-            if (obj->receiveResult < 0 || obj->receiveResult != obj->result ||
+            if (obj->receiveResult < 0 || obj->receiveResult != obj->role ||
                 obj->sendResult < 0) {
                 if (obj->idleTimer > 70)
                     return 1;

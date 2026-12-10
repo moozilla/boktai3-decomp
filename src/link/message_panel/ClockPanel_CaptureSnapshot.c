@@ -39,7 +39,7 @@ void ClockPanel_CaptureSnapshot(struct AreaEffectLinkState *p)
         dest[i] = src[i];
     for (i = 0; i < 5; i++)
         *values++ = GameState_GetChallengeBestScore(i + 6);
-    if (!p->exchangeBusy)
+    if (!p->cableRole)
         s->time = gSunClock.extra6 * 15 + gSunClock.extra7;
     else
         s->time = 0;

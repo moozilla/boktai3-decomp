@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "bike_lobby_peer.h"
 
 static Hw *bound_hw;
 
@@ -142,7 +143,7 @@ static void dma_control(Hw *hw, unsigned channel, uint16_t value)
 /* The serial port with no cable attached, as mGBA (the ROM harness) models it without an SIO
  * driver (src/gba/sio.c GBASIOWriteSIOCNT, GBASIOWriteRCNT): in multiplayer mode SIOCNT reads
  * SI = 1 (no parent on the line) and SD = 1 (ready), in normal mode SI = 1, and the clock line
- * in RCNT floats high. Transfers are not modeled (mGBA ends them after a delay with no data). */
+ * in RCNT floats high. A configured Bike Battle peer uses timed multiplayer transfers. */
 static unsigned sio_mode(uint16_t rcnt, uint16_t siocnt)
 {
     unsigned mode = ((rcnt & 0xc000u) | (siocnt & 0x3000u)) >> 12;
@@ -152,15 +153,31 @@ static unsigned sio_mode(uint16_t rcnt, uint16_t siocnt)
 static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
 {
     uint16_t rcnt = hw_get16(hw->io + 0x134);
+    if ((value ^ old) & 0x3000) hw->sio_cycles_left = 0;
     value &= 0x7fff;
     if ((value ^ old) & 0x3000) {
         old = value & 0x3000;
         if (sio_mode(rcnt, old) == 2) rcnt &= ~4u; /* multiplayer: RCNT SI = our id (0) */
     }
     switch (sio_mode(rcnt, old)) {
-    case 2: /* multiplayer: id 0, slave (no peer), the clock line high, ready */
-        value = (uint16_t)((value & 0xff83) | 4 | (old & 0x00fc) | 8);
-        rcnt |= 1;
+    case 2: /* multiplayer: local ID 0, ready */
+        value = (uint16_t)((value & 0xff83) | (old & 0x00fc) | 8);
+        if (hw->bike_lobby_peer) {
+            /* Two-console durations from mGBA's GBASIOTransferCycles. */
+            static const uint32_t cycles[4] = {63427, 16241, 10998, 5755};
+            value &= ~4u;
+            if ((value & 0x80) && !(old & 0x80)) {
+                hw->sio_cycles_left = cycles[value & 3];
+                hw->sio_send_latch = hw_get16(hw->io + 0x12a);
+                hw_put32(hw->io + 0x120, 0xffffffffu);
+                hw_put32(hw->io + 0x124, 0xffffffffu);
+                hw_publish_io(hw, 0x120, 8);
+            }
+        } else {
+            value |= 4;
+        }
+        if (hw->sio_cycles_left) rcnt &= ~1u;
+        else rcnt |= 1;
         break;
     case 0: case 1: /* normal 8/32-bit: the internal clock pulls SC up; SI reads high */
         if (value & 1) rcnt |= 1;
@@ -177,6 +194,7 @@ static uint16_t sio_write_rcnt(Hw *hw, uint16_t old, uint16_t value)
     uint16_t siocnt = hw_get16(hw->io + 0x128);
     uint16_t rcnt = (uint16_t)((old & 0x1ff) | (value & 0xc000));
     if (sio_mode(old, siocnt) != sio_mode(rcnt, siocnt) && sio_mode(rcnt, siocnt) == 2) rcnt &= ~4u;
+    if (sio_mode(rcnt, siocnt) != 2) hw->sio_cycles_left = 0;
     if (sio_mode(rcnt, siocnt) == 8) return (uint16_t)((rcnt & 0xc000) | (value & 0x1ff));
     return (uint16_t)((rcnt & 0xc00f) | (value & 0x1f0));
 }
@@ -345,6 +363,22 @@ void hw_step_cycles(Hw *hw, uint32_t cycles)
     uint32_t overflow = 0;
     unsigned i;
     hw->cycles += cycles;
+    if (hw->sio_cycles_left) {
+        if (cycles < hw->sio_cycles_left) {
+            hw->sio_cycles_left -= cycles;
+        } else {
+            uint16_t words[4];
+            uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
+            hw->sio_cycles_left = 0;
+            bike_lobby_exchange(hw->sio_send_latch, words);
+            for (i = 0; i < 4; ++i) hw_put16(hw->io + 0x120 + i * 2, words[i]);
+            hw_put16(hw->io + 0x128, control);
+            hw_put16(hw->io + 0x134, hw_get16(hw->io + 0x134) | 1);
+            hw_publish_io(hw, 0x120, 10);
+            hw_publish_io(hw, 0x134, 2);
+            if (control & 0x4000) hw_request_interrupt(hw, 0x80);
+        }
+    }
     for (i = 0; i < 4; ++i) {
         HwTimer *t = hw->timers + i;
         uint64_t ticks, total;

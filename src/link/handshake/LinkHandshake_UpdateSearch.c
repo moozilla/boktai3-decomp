@@ -16,17 +16,17 @@ void LinkHandshake_UpdateSearch(struct SlotMonitor *obj)
     s32 contiguous = TRUE;
 
     obj->receiveResult = Serial_ReceivePacket(obj->slots);
-    obj->sendResult = SerialLink_QueueSendWord(obj->flags);
-    if (!obj->finished && obj->result == 0)
+    obj->sendResult = SerialLink_QueueSendWord(obj->sendWord);
+    if (!obj->finished && obj->role == 0)
         SerialLink_StartTransferIfIdle();
     if (SlotMonitor_CheckTimeout(obj)) {
         obj->succeeded = FALSE;
         obj->finished = TRUE;
-        obj->f20 = 0;
+        obj->canceled = 0;
         return;
     }
     if (obj->receiveResult >= 0) {
-        obj->ticks58++;
+        obj->packetsReceived++;
         for (i = 0; i < 4; i++) {
             if (obj->slots[i] != HANDSHAKE_NO_WORD) {
                 if (contiguous) {
@@ -48,7 +48,7 @@ void LinkHandshake_UpdateSearch(struct SlotMonitor *obj)
         if (count == 2 && matches == 2) {
             obj->readyFrames++;
             if (obj->readyFrames >= obj->limit)
-                obj->flags = HANDSHAKE_READY | obj->mode;
+                obj->sendWord = HANDSHAKE_READY | obj->mode;
             obj->elapsed = 0;
         } else {
             if (LinkHandshake_AdvanceTimeout(obj))
@@ -61,9 +61,9 @@ void LinkHandshake_UpdateSearch(struct SlotMonitor *obj)
         }
         obj->errorFrames = 0;
     } else {
-        obj->flags = HANDSHAKE_SEARCH | obj->config;
+        obj->sendWord = HANDSHAKE_SEARCH | obj->config;
         if (obj->receiveResult == -3) {
-            obj->field4c++;
+            obj->emptyReceivePolls++;
             if (obj->errorFrames > 29) {
                 Serial_StopCommunication();
                 obj->callback = LinkHandshake_UpdateRestartState;

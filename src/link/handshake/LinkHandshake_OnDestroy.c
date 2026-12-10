@@ -6,7 +6,7 @@ void Serial_StopCommunication(void);
 
 s32 LinkHandshake_OnDestroy(struct SlotMonitor *p)
 {
-    if (p->f30 == 0) {
+    if (p->serialStopped == 0) {
         Serial_StopCommunication();
     }
     gSlotMonitor = 0;

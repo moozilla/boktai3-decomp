@@ -21,9 +21,9 @@ static inline u8 valid(s32 index)
     return 1;
 }
 
-static inline u8 connected(void)
+static inline u8 IsCableChild(void)
 {
-    if (gLinkSession && gLinkSession->exchangeBusy)
+    if (gLinkSession && gLinkSession->cableRole)
         return 1;
     return 0;
 }
@@ -106,7 +106,7 @@ s32 LinkPanel_GetConnectionStatus(struct LinkPanel *panel)
     state = LinkSession_GetSessionState();
     if (state >= 5 && state <= 6)
         return 4;
-    if (connected() && state == 8)
+    if (IsCableChild() && state == 8)
         return 6;
     switch (peerStatus(panel->role)) {
         case 0:
@@ -151,7 +151,7 @@ void LinkPanel_UpdateStatusMessage(struct LinkPanel *panel)
         panel->message = 4;
         return;
     }
-    if (connected() && state == 8) {
+    if (IsCableChild() && state == 8) {
         if ((s8)panel->message == 6)
             return;
         if (delayMessage(panel))
