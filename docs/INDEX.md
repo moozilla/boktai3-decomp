@@ -576,6 +576,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play21_2026-12-10.md](../notes/play21_2026-12-10.md) | Lane play21: ordinary-input recipes for open functions (successor of play20) | #port #coverage #pilot #recipes #deadcode | 13 |
 | [notes/play22_2026-12-10.md](../notes/play22_2026-12-10.md) | Lane play22: ordinary-input recipes for open functions (successor of play21) | #port #coverage #pilot #recipes #deadcode | 22 |
 | [notes/play23_2026-12-10.md](../notes/play23_2026-12-10.md) | Lane play23: the Sword and Axe routes (successor of play22) | #port #coverage #pilot #recipes | 9 |
+| [notes/play24_2026-12-10.md](../notes/play24_2026-12-10.md) | Lane play24: the green key and the Sword (successor of play23) | #port #coverage #pilot #recipes | 18 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
