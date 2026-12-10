@@ -4,6 +4,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/collision/scene_actor_contact_list.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_contact_response.h"
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
@@ -34,10 +35,10 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
     struct SceneActorChaseGroup *group = &a->group;
     struct RoomActor *actor;
     u32 slot;
-    u32 zero;
-    zero = SceneActorChase_TrackingFlags(&a->base.tracking, 8);
-    if (zero)
+
+    if (SceneActorChase_TrackingFlags(&a->base.tracking, 8))
         return;
+
     {
         u32 mask = 0x1000;
         u32 bits = a->base.motionFlags;
@@ -45,46 +46,33 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
         if (bits) {
             SceneActorContacts_ReleaseNode(a->group.contactNode);
             a->base.motionFlags &= ~mask;
-            a->group.contactNode = (void *)zero;
+            a->group.contactNode = NULL;
         }
     }
     {
         struct SceneActorRegistryControl *control = &group->common.control;
         SceneActorChase_AndWordFlags(&a->base.behaviorFlags, ~0x141C0);
-        control->targetId = zero;
-        control->field14 = zero;
-        control->timer = zero;
+        control->targetId = 0;
+        control->field14 = 0;
+        control->timer = 0;
     }
     SceneActorReaction_ResetResponseState(&group->saved, "eneex.c", 0x60D);
     {
         void *control = SceneActorControl_OnIdle;
         u32 kind = 16;
-        u32 one;
         u32 clearMask;
-        {
-            u8 *field = &a->base.field2B2;
-            one = 1;
-            *field = one;
-        }
+        a->base.field2B2 = 1;
         a->base.stepDone = 0;
         a->base.controlKind = kind;
         a->base.target = control;
-        a->base.field2C8 = zero;
+        a->base.field2C8 = 0;
         {
             u32 *field = &a->base.pendingControlFlags;
             clearMask = ~1;
             *field &= clearMask;
         }
-        a->base.pendingControl = zero;
-        {
-            u32 state = 3;
-            u8 *field = &a->base.state2A8;
-            *field = state;
-        }
-        a->base.phase2A9 = one;
-        a->base.behavior2AA = 0;
-        a->base.counter2AC = zero;
-        a->base.field2B1 = one;
+        a->base.pendingControl = 0;
+        SceneActorTerrain_EnterState(a, 3, 1, 0);
         {
             u32 mask = ~0x80;
             a->base.behaviorFlags &= mask;
