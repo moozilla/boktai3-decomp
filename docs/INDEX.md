@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 77 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 80 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -456,6 +456,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger11_2026-12-09.md](../notes/ledger11_2026-12-09.md) | Ledger 11, 2026-12-09: play12's and play13's recipes, six dead-code rows, the rebuild | #port #coverage #review #deadcode | 9 |
 | [notes/ledger12_2026-12-09.md](../notes/ledger12_2026-12-09.md) | Ledger 12, 2026-12-09: the Count rematch recipe, the story-loss rule, the stubtest cache audit, the rebuild | #port #coverage #review #pilot | 11 |
 | [notes/ledger13_2026-12-09.md](../notes/ledger13_2026-12-09.md) | Ledger 13, 2026-12-09: play15's three recipes, the NidhoggrDuel dead-code proposal, the rebuild | #port #coverage #review #deadcode #pilot | 12 |
+| [notes/ledger14_2026-12-09.md](../notes/ledger14_2026-12-09.md) | Ledger 14, 2026-12-09: the replay cache fix, play16/play17's four recipes, four dead-code groups | #port #coverage #review #deadcode #pilot #tooling | 12 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
