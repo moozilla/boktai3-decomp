@@ -147,6 +147,14 @@ GROUPS = {
         'other writer (the state functions, AnimatedHazardManager_RetractAll) sets 3, 4 or 5. '
         'Code-only argument. docs/BUGS.md D20.',
         {'AnimatedHazard_Update': 1}),
+    'sliding door messages 2, 3 and 5': (
+        ('SlidingDoors_SetActive', 'SlidingDoors_SetInactive', 'SlidingDoors_Unlock'),
+        (),
+        'SlidingDoors_UpdateController calls them for a queued message to its chara name whose first '
+        'value is 2, 3 or 5. Both controllers (`chara 6D69`) are named 0x6D69, the queue\'s posters are '
+        '`mesg` (command 22FF) and the scene effect queue (id 0x382F), and every `mesg 0x6d69` sends 0 '
+        'or 1 first. docs/BUGS.md D22.',
+        {'SlidingDoors_UpdateController': 3}, 'sliding_door_messages'),
 }
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
@@ -178,6 +186,54 @@ CANDIDATES = {
         (),
         'No call, branch or code address load names it; EffectManager_DestroyManager clears the '
         'global itself. docs/BUGS.md D21.'),
+    # ledger11 (notes/ledger11_2026-12-09.md), proposed by play12. The same argument as the
+    # group 'sliding door messages 2, 3 and 5'; the address 0801E700 occurs unaligned at 08686467
+    # and in decompressed entry 0879ED00 (+1647), data the resource rule keeps.
+    'sliding door lock message': (
+        ('SlidingDoors_Lock',),
+        (),
+        'SlidingDoors_UpdateController calls it for message value 4, which no `mesg 0x6d69` sends. '
+        'docs/BUGS.md D22.',
+        {'SlidingDoors_UpdateController': 1}, 'sliding_door_messages'),
+    # ledger11, proposed by play12: no code reference, not a registry callback; 0801EBE5 occurs
+    # once, unaligned, at 084749AF.
+    'sliding doors clear selection': (
+        ('SlidingDoors_ClearSelection',),
+        (),
+        'No call, branch or code address load names it. docs/BUGS.md D23.'),
+    # ledger11, proposed by play12. The data check passes, with the hole of 'player cues 41 and
+    # 42': cutscene starts from the variable r700[0x2b0] are walked only from the values their own
+    # procedures assign (an out-of-range start would read past a step list).
+    'screen commands 2 and 4': (
+        ('SceneCommands_CreateOrbitingParticles', 'SceneCommands_FadePalette'),
+        (),
+        'SceneCommands_Dispatch (the only receiver of kind 7) calls them for commands 2 and 4; no '
+        'cutscene step, `command DDD0` packet or C sender sends either to kind 7. docs/BUGS.md D24.',
+        {'SceneCommands_Dispatch': 2}, 'screen_commands_2_4'),
+    # ledger11, proposed by play12 (weak, code only): FloatingEffect_Wait enters state 5 for a
+    # mode-0 effect whose player slot is empty. Single-player play never empties gPlayers[0] while
+    # the manager runs (both tasks die in the same scene-change pass), but link play clears a
+    # remote player's slot in Player_OnDestroy (src/link/player), which is not ruled out.
+    'floating effect rise and shrink': (
+        ('FloatingEffect_RiseAndShrink',),
+        # Entry 5 of sFloatingEffectStateCallbacks (08604C64); FloatingEffectManager_Update loads its base.
+        ((0x08604C78, 0x08604C7C),),
+        'Entered only when a mode-0 floating item effect outlives its player\'s slot: single-player '
+        'play cannot, link play is not ruled out. docs/BUGS.md D25.'),
+    # ledger11, proposed by play13. ImpactParticleManager_Update is the update of a list-10 task,
+    # and TaskSystem_RunFrame skips list 10 while any of the low four pause bits is set; every
+    # store to gEnginePauseFlags sets one or clears. Open: eight other list-10 tasks run scripts
+    # synchronously in their updates (LightFixture_RunScript, AnimatedTile_TickFadeOut,
+    # RouteSpriteActor_RunEventScript, FragmentBurst_RunCompletionScript), and a script can set a
+    # pause bit at once (`command 6206`, ScriptUtility_SetControlFlagFromScript); such a task linked
+    # ahead of the manager would set it in the same pass. Not found, not ruled out.
+    'impact particles frozen update': (
+        ('ImpactParticleGroup_UpdateFrozen',),
+        (),
+        'ImpactParticleManager_Update calls it only while gEnginePauseFlags is nonzero, and its '
+        'task list (10, pause mask 0xF) is skipped whenever a pause bit is set at the start of the '
+        'list. docs/BUGS.md D26.',
+        {'ImpactParticleManager_Update': 1}),
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
@@ -519,28 +575,34 @@ def cue_global_walk(rom, values):
     return sorted(scenes), out
 
 
-def _player_cue_motion17(rom, path=Path('gen/code.s')):
+def _callers(code, name):
+    return {f for f, lines in code.items() for line in lines
+            if re.fullmatch(rf'(?:b|bl)\s+{name}', line) or re.search(rf'@ ={name}\b', line)}
+
+
+def scene_message_failures(rom, receiver, commands, code, noun='command'):
+    """Failures unless no scene message to receiver kind `receiver` carries a command in
+    `commands`: (1) the reviewed C senders (CUE_SENDERS) are the only paths into
+    SceneMessages_Enqueue besides the cutscene steps of SceneMessages_Update; (2) no `command DDD0`
+    packet can go to that kind with one of the commands; (3) no cutscene step a `command 7348`
+    starts from (the variable r700[0x2b0] walked from the values its own procedure and the next
+    slot assign, and 0: CANDIDATES notes why that is not yet a proof) sends one."""
     failures = []
-    code = _code_functions(path)
     # 1. The only enqueuers: SceneMessages_Update and SceneMessages_Send; Send's callers are reviewed.
-    def callers(name):
-        found = {f for f, lines in code.items() for line in lines
-                 if re.fullmatch(rf'(?:b|bl)\s+{name}', line) or re.search(rf'@ ={name}\b', line)}
-        return found
-    if (found := callers('SceneMessages_Enqueue')) != {'SceneMessages_Update', 'SceneMessages_Send'}:
+    if (found := _callers(code, 'SceneMessages_Enqueue')) != {'SceneMessages_Update', 'SceneMessages_Send'}:
         failures.append(f'SceneMessages_Enqueue referenced by {sorted(found)}')
-    if (found := callers('SceneMessages_Send')) != set(CUE_SENDERS) - {'Player_SendSceneMessage'} | (
+    if (found := _callers(code, 'SceneMessages_Send')) != set(CUE_SENDERS) - {'Player_SendSceneMessage'} | (
             {'Player_SendSceneMessage'} & set(code)):
         failures.append(f'SceneMessages_Send referenced by {sorted(found)}')
     for sender, rule in CUE_SENDERS.items():
         lines = code.get(sender, [])
         if rule == 'r1':
             calls = [(f, i) for f, ls in code.items() for i, line in enumerate(ls) if line == f'bl {sender}']
-            if callers(sender) != {f for f, _ in calls} or not calls:
-                failures.append(f'{sender} referenced other than by bl: {sorted(callers(sender))}')
+            if _callers(code, sender) != {f for f, _ in calls} or not calls:
+                failures.append(f'{sender} referenced other than by bl: {sorted(_callers(code, sender))}')
             for f, i in calls:
                 value = _constant_in(code[f], i, 'r1')
-                if value is None or value in CUE_COMMANDS:
+                if value is None or value in commands:
                     failures.append(f'{f} calls {sender} with command {value}')
         elif rule == 'kind':
             stores = [i for i, line in enumerate(lines) if re.fullmatch(r'strb (r\d), \[r\d, #2\]', line)]
@@ -548,37 +610,18 @@ def _player_cue_motion17(rom, path=Path('gen/code.s')):
                 failures.append(f'{sender}: {len(stores)} receiver-kind stores, expected 1')
             for i in stores:
                 value = _constant_in(lines, i, lines[i].split()[1].rstrip(','))
-                if value is None or value == 2:
+                if value is None or value == receiver:
                     failures.append(f'{sender} sends to receiver kind {value}')
         elif rule == 'uncalled' and sender in code:
-            if callers(sender):
-                failures.append(f'{sender} referenced by {sorted(callers(sender))}')
-    # 1b. PlayerCue_Dispatch reaches the two calls only through jump-table cases 41 and 42: each
-    # call's block starts at a label that only its own case entry names (no fallthrough into it).
-    lines = code.get('PlayerCue_Dispatch', [])
-    # The outer switch: the command byte (message + 6) bounded, then the first jump table.
-    switch = [i for i in range(1, len(lines)) if re.fullmatch(r'ldrb r0, \[r\d, #6\]', lines[i - 1])
-              and re.fullmatch(r'cmp r0, #(0x[0-9a-f]+|\d+)', lines[i])]
-    tables = [(i, int(m[1], 16)) for i, line in enumerate(lines) if (m := re.search(r'@ =_([0-9A-F]{8})$', line))]
-    if len(switch) != 1 or not tables or tables[0][0] < switch[0]:
-        failures.append(f'PlayerCue_Dispatch: no switch on the command byte found')
-    else:
-        bound = int(lines[switch[0]].split('#')[1], 0)
-        cases = struct.unpack_from(f'<{bound + 1}I', rom, tables[0][1] - ROM)
-        for case, callee in zip(CUE_COMMANDS, ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2')):
-            calls = [i for i, line in enumerate(lines) if line == f'bl {callee}']
-            label = f'_{cases[case]:08X}:'
-            start = lines.index(label) if label in lines else None
-            others = [k for k, c in enumerate(cases) if c == cases[case] and k != case]
-            named = [line for line in lines if line.split()[-1] == label[:-1] and not line.endswith(':')]
-            if len(calls) != 1 or start is None or others or named or \
-                    any(line.endswith(':') for line in lines[start + 1:calls[0]]) or \
-                    not re.match(r'(?:b|pop|bx|mov pc)\b', lines[start - 1]):
-                failures.append(f'PlayerCue_Dispatch: {callee} not only behind case {case}')
-    # 2. `command DDD0` (Packet_QueueFromScript): every `-a` is a constant other than 41 and 42.
-    values, problems = option_values(rom, PACKET_COMMAND, 'a')
-    failures += [f'command DDD0: {p}' for p in problems]
-    failures += [f'command DDD0 sends command {v}' for v in values if v in CUE_COMMANDS]
+            if _callers(code, sender):
+                failures.append(f'{sender} referenced by {sorted(_callers(code, sender))}')
+    # 2. `command DDD0` (Packet_QueueFromScript): it fails only if some packet may go to this
+    # receiver kind (`-k` equal to it, or absent) and some packet carries one of the commands.
+    kinds, problems = option_values(rom, PACKET_COMMAND, 'k')
+    values, more = option_values(rom, PACKET_COMMAND, 'a')
+    failures += [f'command DDD0: {p}' for p in dict.fromkeys(problems + more)]
+    if any(k is None or k == receiver for k in kinds):
+        failures += [f'command DDD0 sends command {v}' for v in values if v in commands]
     # 3. Cutscenes: every `command 7348` names a constant scene `d` and a constant first step `c`,
     # or the variable r700[0x2b0], walked from every value the scripts assign it and 0 (cleared).
     variable = 'r700[0x2b0]:t1'
@@ -604,9 +647,112 @@ def _player_cue_motion17(rom, path=Path('gen/code.s')):
     for scene, first in sorted(pairs):
         messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
         failures += [f'{p} (from step {first})' for p in problems]
-        failures += [f'cutscene {scene} message {a:08X} sends player cue {c}'
-                     for a, kind, c in messages if kind == 2 and c in CUE_COMMANDS]
+        failures += [f'cutscene {scene} message {a:08X} sends {noun} {c}'
+                     for a, kind, c in messages if kind == receiver and c in commands]
     return failures
+
+
+def switch_case_failures(rom, code, dispatcher, cases):
+    """Failures unless each callee of `cases` ({callee: case}) is called once in `dispatcher`, in a
+    block that only its own entry of the jump table on the command byte (message + 6) names (no
+    fallthrough into it, no other case sharing it)."""
+    failures = []
+    lines = code.get(dispatcher, [])
+    # The outer switch: the command byte (message + 6) bounded, then the first jump table.
+    switch = [i for i in range(1, len(lines)) if re.fullmatch(r'ldrb r0, \[r\d, #6\]', lines[i - 1])
+              and re.fullmatch(r'cmp r0, #(0x[0-9a-f]+|\d+)', lines[i])]
+    tables = [(i, int(m[1], 16)) for i, line in enumerate(lines) if (m := re.search(r'@ =_([0-9A-F]{8})$', line))]
+    if len(switch) != 1 or not tables or tables[0][0] < switch[0]:
+        return [f'{dispatcher}: no switch on the command byte found']
+    bound = int(lines[switch[0]].split('#')[1], 0)
+    entries = struct.unpack_from(f'<{bound + 1}I', rom, tables[0][1] - ROM)
+    for callee, case in cases.items():
+        if case > bound:
+            failures.append(f'{dispatcher}: case {case} past the bound {bound}')
+            continue
+        calls = [i for i, line in enumerate(lines) if line == f'bl {callee}']
+        label = f'_{entries[case]:08X}:'
+        start = lines.index(label) if label in lines else None
+        others = [k for k, c in enumerate(entries) if c == entries[case] and k != case]
+        named = [line for line in lines if line.split()[-1] == label[:-1] and not line.endswith(':')]
+        if len(calls) != 1 or start is None or others or named or \
+                any(line.endswith(':') for line in lines[start + 1:calls[0]]) or \
+                not re.match(r'(?:b|pop|bx|mov pc)\b', lines[start - 1]):
+            failures.append(f'{dispatcher}: {callee} not only behind case {case}')
+    return failures
+
+
+def _player_cue_motion17(rom, path=Path('gen/code.s')):
+    code = _code_functions(path)
+    # PlayerCue_Dispatch reaches the two calls only through jump-table cases 41 and 42.
+    return (scene_message_failures(rom, 2, CUE_COMMANDS, code, 'player cue') +
+            switch_case_failures(rom, code, 'PlayerCue_Dispatch',
+                                 dict(zip(('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2'), CUE_COMMANDS))))
+
+
+# Screen commands 2 and 4 of SceneCommands_Dispatch (the receiver kind 7 task, ledger11).
+SCREEN_COMMANDS = {'SceneCommands_CreateOrbitingParticles': 2, 'SceneCommands_FadePalette': 4}
+
+
+def _screen_commands_2_4(rom, path=Path('gen/code.s')):
+    code = _code_functions(path)
+    # Only SceneCommands_TaskInit registers a receiver of kind 7 (r2 of each registration).
+    registrations = sorted(f for f, ls in code.items() for i, line in enumerate(ls)
+                           if line == 'bl SceneMessages_RegisterReceiver' and _constant_in(ls, i, 'r2') in (None, 7))
+    failures = [] if registrations == ['SceneCommands_TaskInit'] else [f'kind-7 registrations: {registrations}']
+    return (failures + scene_message_failures(rom, 7, tuple(SCREEN_COMMANDS.values()), code, 'screen command') +
+            switch_case_failures(rom, code, 'SceneCommands_Dispatch', SCREEN_COMMANDS))
+
+
+# Sliding doors controller messages (ledger11): SlidingDoors_UpdateController reads the queued
+# messages to its chara name (SlidingDoors_Init stores the creator's first argument, which
+# Script_CreateActorFromRegistry passes as the `chara` name); value 0 or 1 first selects
+# BeginActivation or BeginDeactivation, 2-5 SetActive, SetInactive, Lock and Unlock.
+SLIDING_DOORS_KEY = 0x6D69
+SLIDING_DOORS_MESSAGES = (0, 1)
+SEND_MESSAGE_COMMAND = 0x22FF        # `mesg`: Script_SendMessage
+SCENE_EFFECT_MESSAGE = 0x382F        # the id scene_effect_queue.c posts
+
+
+def _sliding_door_messages(rom, path=Path('gen/code.s')):
+    code = _code_functions(path)
+    failures, names, sends = [], set(), []
+    constant = re.compile(r'0x[0-9a-f]+|\d+')
+    for label, lines in script_blocks(rom):
+        for _, text in lines:
+            for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745|22FF) ([^\s;}]+)([^;}]*)', text):
+                if match[1] == '22FF':
+                    sends.append((label, match[2], match[3].split()))
+                elif constant.fullmatch(match[2]) and int(match[2], 0) == SLIDING_DOORS_KEY:
+                    name = match[3].split()[0] if match[1] == '9906' and match[3].split() else ''
+                    if constant.fullmatch(name):
+                        names.add(int(name, 0))
+                    else:
+                        failures.append(f'{label}: controller without a constant name: {text.strip()}')
+    if not names:
+        failures.append('no sliding doors controller in the script image')
+    if SCENE_EFFECT_MESSAGE in names:
+        failures.append('a controller is named 0x382F, the scene effect queue message id')
+    for label, target, values in sends:
+        if not constant.fullmatch(target):
+            failures.append(f'{label}: mesg target not constant: {target}')
+        elif int(target, 0) in names:
+            first = values[0] if values else '<none>'
+            if not constant.fullmatch(first) or int(first, 0) not in SLIDING_DOORS_MESSAGES:
+                failures.append(f'{label}: mesg {target} sends {first}')
+    # The message queue's posters: the `mesg` command and the scene effect queue (id 0x382F).
+    posters = _callers(code, 'MessageQueue_PostMessage')
+    expected = {'Script_SendMessage', 'SceneEffectQueue_PostTypeZeroMessage',
+                'SceneEffectQueue_PostTypeOneMessage', 'SceneEffectQueue_PostTypeThreeMessage'}
+    if posters != expected:
+        failures.append(f'MessageQueue_PostMessage referenced by {sorted(posters)}')
+    rows = [base + 8 * k for base, count in COMMAND_TABLES for k in range(count)
+            if struct.unpack_from('<I', rom, base + 8 * k - ROM)[0] == SEND_MESSAGE_COMMAND]
+    if len(rows) != 1:
+        failures.append(f'command {SEND_MESSAGE_COMMAND:04X} rows: {[f"{r:08X}" for r in rows]}')
+    send = [f for f in _entry_failures(rom, 'Script_SendMessage')
+            if not any(f.endswith(f'at {row + 4:08X} outside the script registry') for row in rows)]
+    return failures + send + _entry_failures(rom, 'SlidingDoors_CreateController', key=SLIDING_DOORS_KEY)
 
 
 # --- Field accesses by offset ---------------------------------------------------------------------
@@ -1008,7 +1154,8 @@ def _falling_object_flags(rom):
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
           'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16,
           'terrain_render_mode': _terrain_render_mode, 'puzzle_block_flags': _puzzle_block_flags,
-          'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags}
+          'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags,
+          'screen_commands_2_4': _screen_commands_2_4, 'sliding_door_messages': _sliding_door_messages}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):

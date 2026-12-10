@@ -92,20 +92,20 @@ functions closes this item.
 
 ## 3. Source port
 
-`tools/done.py` and `coverage/SUMMARY.md` (ledger 10, 2026-12-09) give these numbers. 1,164 of
+`tools/done.py` and `coverage/SUMMARY.md` (ledger 11, 2026-12-09) give these numbers. 1,167 of
 the 11,810 C functions are never called in the ROM (no branch, no pointer word, or a reviewed
-dead-code group), so 10,646 are reachable. 312 more need a link peer or hardware and were never
-entered, leaving **10,334 reachable on one console**.
+dead-code group), so 10,643 are reachable. 312 more need a link peer or hardware and were never
+entered, leaving **10,331 reachable on one console**.
 
 | From `coverage/SUMMARY.md` "Distance to done" | Today |
 |---|---:|
-| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,569 (72.56%) |
-| Agreed, of the 10,334 one-console reachable (`done.py`) | 82.92% |
-| of which ordinary play / staged on both engines | 7,669 / 900 |
+| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,572 (72.58%) |
+| Agreed, of the 10,331 one-console reachable (`done.py`) | 82.97% |
+| of which ordinary play / staged on both engines | 7,672 / 900 |
 | ordinary play only from built bank batteries / from power-on / from the continuous playthrough | 2,478 / 5,191 / 4,802 |
 | of which credited only through a stall or desync pair (flagged, DECISIONS.md row 11) | 45 |
-| Left: entered without agreement / needs real play / near a save / stageable | 367 / 936 / 446 / 16 = 1,765 |
-| Never called in the ROM / needs a peer or hardware (not entered) | 1,164 / 312 |
+| Left: entered without agreement / needs real play / near a save / stageable | 367 / 935 / 441 / 16 = 1,759 |
+| Never called in the ROM / needs a peer or hardware (not entered) | 1,167 / 312 |
 | Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 (PASS) |
 | Reviewer register (`build/venv/bin/python tools/portcov/judged.py --check`) | clean: 226 judged recipes (221 pass, 4 weak, 1 fail), 14 retired |
 | Dead-code register (`tools/portcov/dead_code.py`) | 11 proven groups (88 functions), 5 candidates (12 functions) |
@@ -117,7 +117,8 @@ stubbed out and records whether any compared sample changes. Of 2,838 measured p
 shown, 87 stalled and 1,839 showed nothing. A function the stub does not show goes in its
 recipe's `notShown` list, and the register records each verdict with the recipe's blob and a
 content fingerprint, so a renamed copy cannot earn the credit back. 414 functions lost credit
-and 24 gained (8,941 to 8,551). Ledger 10 (notes/ledger10_2026-12-09.md) added 18 (8,569).
+and 24 gained (8,941 to 8,551). Ledger 10 (notes/ledger10_2026-12-09.md) added 18 (8,569) and ledger 11
+(notes/ledger11_2026-12-09.md) added 3 (8,572).
 The new number is lower and more trustworthy.
 
 **The stub-test rule** (DECISIONS.md rows 11 to 13): a recipe credits a function only if
