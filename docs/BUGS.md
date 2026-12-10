@@ -45,7 +45,7 @@ a real console.
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
 | U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
-| U4 | `MessageWindow_SetBounds` and 10 more script commands | 08030F20 | undefined return | yes, result never read | none |
+| U4 | `MessageWindow_SetBounds` and 11 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
 | U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | undefined return (a void setter's leftover r0) | yes (verified in scene 3588) | none on GBA |
 | U7 | `Hresvelgr_InitHomingShotCollider`, `HresvelgrEffectPool_CreateEntries` | 081A3DA8 | undefined return (a void initializer's return address) | yes (verified in scene 3588) | none on GBA |
@@ -232,6 +232,7 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
 | `SlidingDoors_Append` (via D4E3 `SlidingDoors_ScriptAppend`, which returns its result; -1 only on failure) | 0801E184 | the placement initializer's r0 (`SlidingDoors_InitPlacement`, `InitLiftPlacement` or `InitSlotPlacement`; ROM check, not measured). The 3 shipped uses (procedures 1098, 1102, 1185) are statements |
 | `Actor_EndScriptControl` (command 43D6) | 0802E5E8 | the `-i` value (r0 from the last `Script_GetKeywordValue`, which neither store path touches; ROM check, not measured). The 2 shipped uses (procedures 1696 and 1815) are statements |
+| `HitSwitch_AddFromScript` (command 1E98, declared with a result) | 08054B64 | 08054B77: `HitSwitch_InitEntryFromScript` (void) ends in `pop {r0}; bx r0`, leaving its own return address (ROM check, not measured). The one shipped use (procedure 1090) is a statement |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
