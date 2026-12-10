@@ -1,3 +1,4 @@
+// MATCHING_CONCESSION: register-pinning
 #include "scene/actor/scene_actor_part_burst.h"
 #include "scene/actor/scene_actor_palette.h"
 #include "engine/engine.h"
@@ -8,6 +9,7 @@
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "scene/actor/scene_actor_health.h"
 void Heap_Free(void *);
 
 static inline u8 RemovalRequested(struct ChaseActor *p)
@@ -197,10 +199,7 @@ next:
             actor->base.colliderA.responseValue = 0;
             ClearField2B8(actor);
             ActorStatus_ClearDrawableFlags(actor, 1);
-            {
-                s16 zero = 0;
-                actor->base.health = zero;
-            }
+            SceneActorHealth_Set(actor, 0);
             if (SceneActorTurn_Flags(motion, partMask))
                 UpdateActors_SpawnContactParts(actor);
             *motion = ClearMaskedValue(*motion, 0x2000);
