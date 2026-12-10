@@ -1,5 +1,5 @@
 import { untilControl } from '../story.mjs';
-import { armGenerators, dockCoffin, enterPurification, holdPurification } from '../tactics/pile-driver.mjs';
+import { armGenerators, dockCoffin, dodgeVisibleStrikes, enterPurification } from '../tactics/pile-driver.mjs';
 
 // The Count's purification: story 59 -> 63 (and cutscene 29 to 64).
 //
@@ -55,7 +55,10 @@ export default {
     if (!(yield* enterPurification(p))) return false;
     log({ entered: p.scene, darkness: p.observe().pileDriver?.darkness, life: p.life });
     p.beginFight('The purification');
-    const ok = yield* holdPurification(p, { log, done: () => p.story >= 63 });
+    // Recorded (2026-12-07) with holdPurification, which read the rig's hidden scheduledFrame;
+    // replaced in ledger 17 (DECISIONS row 19). PURIFY_REACT: the reaction delay (probe only).
+    const ok = yield* dodgeVisibleStrikes(p, { log, done: () => p.story >= 63,
+      react: Number(process.env.PURIFY_REACT ?? 18) });
     p.endFight(ok);
     log({ purified: ok, story: p.story, life: p.life });
     return ok && (yield* untilControl(p, { log })) && p.story >= 63;
