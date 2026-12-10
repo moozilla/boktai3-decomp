@@ -4124,7 +4124,7 @@ addr,name,mode,confidence,source,notes
 080E98B4,Octopus_UpdateActiveCollider,thumb,low,src-alias,
 080E990C,SceneActor_BeginReactionAnimation,thumb,low,src-alias,
 080E99F4,Octopus_UpdateIdleState,thumb,low,src-alias,
-080E99F8,Ivy_ApplyHeldTargetDamage,thumb,low,src-alias,
+080E99F8,Octopus_ApplyHeldTargetDamage,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
 080E9B8C,SceneActor_EndReactionAnimation,thumb,low,src-alias,
 080E9C20,Octopus_UpdateCaptureAttack,thumb,low,src-alias,
 080E9F88,SceneActorReaction_PlayEntry17,thumb,low,src-alias,

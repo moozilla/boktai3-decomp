@@ -117,7 +117,7 @@ static inline void HideCollider(struct ChaseActor *actor)
 
 // confidence=low: applies a contact effect to the held player and waits before release.
 
-void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
+void Octopus_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
         struct SceneActorBody *target = (void *)actor->base.tracking.target;
@@ -1000,7 +1000,7 @@ void SceneActorReaction_ReacquireAdjacentTarget(struct ChaseActor *a)
 
 void *SceneActorTarget_FindNearbyPlayer(struct ChaseActor *actor);
 
-void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame);
+void Octopus_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame);
 
 static inline u8 TakeReset(struct ChaseActor *actor)
 {
@@ -1019,7 +1019,7 @@ void SceneActorReaction_AwaitTargetControl(struct ChaseActor *actor)
     target = SceneActorTarget_FindNearbyPlayer(actor);
     if (target) {
         actor->base.tracking.target = target;
-        SceneActorChase_SetControl(actor, Ivy_ApplyHeldTargetDamage, 45);
+        SceneActorChase_SetControl(actor, Octopus_ApplyHeldTargetDamage, 45);
         SceneActorChase_SetState(actor, 3, 0, 0);
     } else {
         if ((s32)actor->base.counter2AC > 300 || SceneActorReaction_FindAdjacentTarget(actor, 1)) {
