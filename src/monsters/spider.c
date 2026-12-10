@@ -786,6 +786,14 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
 
 void Spider_SelectRecoveryRoute();
 
+static inline u8 HasPendingAction(struct Spider *p)
+{
+    u32 mask = 4;
+    if (mask & p->flags62C)
+        return 1;
+    return 0;
+}
+
 void Spider_UpdateIdleWander(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
@@ -796,8 +804,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
         actor->base.field2C2 = 0x40;
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) == 0) {
-        u32 four = 4;
-        if (SceneActorChase_Test(context->flags62C, four)) {
+        if (HasPendingAction(context)) {
             if ((u8)SceneActor_IsWithinTetherRange(actor, 0x40, 0x40)) {
                 actor->base.field2C2 = 0x40;
                 Spider_SelectRandomEntry(&group->homeRoute);
@@ -1114,14 +1121,6 @@ s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *actor)
 s32 TetherActor_GetParameter(void);
 
 u32 TetherActor_IsStateOne(void);
-
-static inline u8 HasPendingAction(struct Spider *p)
-{
-    u32 mask = 4;
-    if (mask & p->flags62C)
-        return 1;
-    return 0;
-}
 
 void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *actor)
 {

@@ -520,59 +520,53 @@ static inline s32 RingProjectionScale(s32 v)
 void SceneEffectRing_Update(void *param)
 {
     struct SceneEffectRing *ring = param;
-    s16 screen[3];
-    s16 *out = screen;
-    s16 *position = &ring->sprite.position.x;
-    s32 x = position[0], z = position[2], a, c, y;
-    u8 *mode;
-    struct ContactPosition *worldPosition;
-    u32 zero;
-    out[0] = RingProjectionScale(3 * (x - z));
-    c = RingProjectionScale(3 * (x + z));
-    y = RingProjectionScale(3 * position[1]);
-    a = c - y;
-    zero = 0;
-    c = c + y;
-    out[0] = out[0] - gCameraOrigin[0] + 120;
-    out[1] = a - gCameraOrigin[1] + 80;
-    c = c - gCameraOrigin[2];
-    out[2] = c;
-    if ((u16)(screen[0] + 0x20) > 0x130) {
-        ring->update = zero;
+    struct ContactPosition screen;
+    struct ContactPosition *out = &screen;
+    struct ContactPosition *position = &ring->sprite.position;
+    s32 x = position->x, z = position->z;
+    s32 depth, height;
+    out->x = RingProjectionScale(3 * (x - z));
+    depth = RingProjectionScale(3 * (x + z));
+    height = RingProjectionScale(3 * position->y);
+    out->y = depth - height;
+    out->z = depth + height;
+    out->x = out->x - gCameraOrigin[0] + 120;
+    out->y = out->y - gCameraOrigin[1] + 80;
+    out->z -= gCameraOrigin[2];
+    if (screen.x < -0x20 || screen.x > 0x110) {
+        ring->update = NULL;
         if (ring->destroy) {
             Callback_InvokeActor(ring, ring->destroy);
-            ring->destroy = zero;
+            ring->destroy = NULL;
         }
         return;
     }
-    mode = &ring->mode;
-    switch (*mode) {
+    switch (ring->mode) {
         default:
-            worldPosition = &ring->sprite.position;
             break;
         case 0:
             if (ring->animationEnded != 0) {
-                Anim_RestartSequence(&ring->sequence, SceneEffect_LoadRingAnimation(), 1, 0, zero);
-                (*mode)++;
+                Anim_RestartSequence(&ring->sequence, SceneEffect_LoadRingAnimation(), 1, 0, 0);
+                ring->mode++;
             }
+            // Fall through to advance the ring along its current heading.
         case 1:
             ring->sprite.position.x += 0x50;
             ring->sprite.position.z -= 0x50;
-            worldPosition = &ring->sprite.position;
             break;
         case 0x10:
             if (ring->animationEnded != 0) {
-                Anim_RestartSequence(&ring->sequence, SceneEffect_LoadRingAnimation(), 1, 0, zero);
-                (*mode)++;
+                Anim_RestartSequence(&ring->sequence, SceneEffect_LoadRingAnimation(), 1, 0, 0);
+                ring->mode++;
             }
+            // Fall through to advance the ring along its current heading.
         case 0x11:
             ring->sprite.position.x -= 0x50;
             ring->sprite.position.z += 0x50;
-            worldPosition = &ring->sprite.position;
             break;
     }
     Collider_Refresh(&ring->collider);
-    Collider_SetPosition(&ring->collider, worldPosition, 0);
+    Collider_SetPosition(&ring->collider, &ring->sprite.position, 0);
 }
 
 void SceneEffect_DestroyRing(void *arg)

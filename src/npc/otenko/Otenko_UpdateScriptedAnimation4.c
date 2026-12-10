@@ -41,15 +41,9 @@ void Otenko_UpdateScriptedAnimation4(void *ctx, struct OtenkoActor *npc)
         one = 1;
         npc->displayFlags |= 1;
         if (DisplayAnimation_TestFinished(&npc->display)) {
-            void (*cb)(void);
             npc->done = 1;
             Actor_PlayAnimationEntry(npc, 0, 1, 0, 4);
-            cb = Actor_OnIdleUpdate;
-            npc->prevState = 2;
-            npc->stateCallback = cb;
-            npc->stateFrame = 0;
-            npc->animationEntered = 1;
-            npc->animationPhase = 0;
+            OtenkoActor_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             if (!(npc->commandFlags & one)) {
                 Sound_PlaySong(0x120);
                 npc->commandFlags = ~one & npc->commandFlags;

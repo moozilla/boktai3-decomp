@@ -341,11 +341,6 @@ void SceneActorPhase_UpdateConditionalMotion(struct ChaseActor *p)
 
 void Vorn_UpdateApproachRange(struct ChaseActor *);
 
-static inline u8 PhaseComplete(struct ChaseActor *p)
-{
-    return p->base.stepDone;
-}
-
 void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
@@ -356,39 +351,11 @@ void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
         if (SceneActorReaction_BeginContactResponse(actor))
             return;
     }
-    if (PhaseComplete(actor)) {
-        u32 state = 3;
-        u16 one = 1;
-        actor->base.state2A8 = state;
-        actor->base.phase2A9 = one;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
-        actor->base.field2B1 = one;
-        {
-            void *control = actor->base.onStanding;
-            u32 *flags;
-            actor->base.field2B2 = one;
-            actor->base.stepDone = 0;
-            actor->base.controlKind = 0;
-            actor->base.target = control;
-            actor->base.field2C8 = 0;
-            flags = &actor->base.pendingControlFlags;
-            {
-                s32 mask = -2;
-                *flags &= mask;
-            }
-            {
-                u16 duration;
-                u32 *word104 = &actor->base.pendingControl;
-                u32 handler = (u32)Vorn_UpdateApproachRange;
-                duration = 40;
-                *word104 = handler;
-                actor->base.pendingControlData = 0;
-                actor->base.pendingControlRelease = 0;
-                actor->base.pendingControlKind = duration;
-                *flags = one;
-            }
-        }
+    if (actor->base.stepDone) {
+        SceneActorChase_SelectState(actor, 3, 1, 0);
+        SceneActorChase_ResetStateEntry(actor);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
+        MonsterInit_SetMotionControl(actor, Vorn_UpdateApproachRange, 40);
     } else
         ++actor->base.counter2AC;
 }

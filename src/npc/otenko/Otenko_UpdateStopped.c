@@ -19,13 +19,7 @@ void Otenko_UpdateStopped(void *unused, struct OtenkoActor *npc)
     npc->displayFlags |= 1;
     if ((u8)Callback_InvokeActor(npc, npc->animationCallback) != 1 &&
         DisplayAnimation_TestFinished(&npc->display)) {
-        void (*next)(void);
         npc->done = 1;
-        next = Actor_OnHiddenIdleUpdate;
-        npc->prevState = 1;
-        npc->stateCallback = next;
-        npc->stateFrame = 0;
-        npc->animationEntered = 1;
-        npc->animationPhase = 0;
+        OtenkoActor_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
     }
 }
