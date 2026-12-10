@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, seven
+16 table rows cover 25 functions and callers, with one fix, eight
 partial cleanups, four rows resolved by accepted main source, and
-13 residue-only outcomes. The findings are appended to their original
+12 residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -68,3 +68,8 @@ inputs and a `ContactPosition` damage-number offset. The collision response
 definition and the power-floor callback corroborate the collider type.
 The recovery and callback-installation units match with unchanged lint.
 The local union and the separate control-state view remain.
+
+`Count_UpdatePresentation` uses the actual palette blend bytes and a signed
+amount field. The three interpolation paths can address that field directly
+and pass its signed value without conversion casts. All three header
+dependents match. The staged zero and all 15 warning uses remain.
