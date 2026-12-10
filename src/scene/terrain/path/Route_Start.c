@@ -7,28 +7,28 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 po
 {
     struct PathResource *resource = gTerrainMap->routes;
     struct SceneActorRouteDefinition *definition;
-    union {
-        struct SceneActorRouteDefinition *definition;
-        u32 pointCount;
-        struct SceneActorRoutePoint *points;
-    } record;
+    u8 *cursor;
+    struct SceneActorRoutePoint *points;
 
     if (route >= resource->count)
         return 0;
-    record.definition = &resource->definitions[route];
-    definition = record.definition;
-    if (!definition->pointCount)
+
+    definition = &resource->definitions[route];
+    cursor = &definition->pointCount;
+    if (!*cursor)
         return 0;
-    record.pointCount = record.definition->pointCount;
-    if (point >= record.pointCount)
+    if (point >= *cursor)
         point = 0;
 
-    record.points = (void *)((u8 *)resource + definition->pointOffset);
+    /* Point offsets are relative to the start of the path resource. */
+    cursor = (u8 *)resource;
+    cursor += definition->pointOffset;
+    points = (void *)cursor;
     state->unknown0[0] = route;
     state->unknown0[1] = mode;
     state->pointIndex = point;
     state->unknown3 = 0;
     state->definition = definition;
-    state->point = &record.points[state->pointIndex];
+    state->point = &points[state->pointIndex];
     return 1;
 }
