@@ -2249,7 +2249,9 @@ nothing happens.
   even with the sensor lit from poll 8000).
 * **Port and potential.** Medium: an energy refill of about one unit a frame for the rest of a
   Sol Trance, without light, once a remainder is carried in. The intended form is probably to
-  quadruple the frame's gain; the port keeps the ROM's.
+  quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
+  `AreaEffect_UpdateLinkPlayerResources` (0804ECD0), has the same gain table and payout loop and
+  no Sol Trance factor at all.
 
 ## Checked, not bugs
 
