@@ -494,7 +494,8 @@
   "bike-lobby-cable-peer": "b100c5f4694f9c4d42e4333efdc63045006b319b",
   "pilot-dark-castle-trinity-lift": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
   "pilot-dark-castle-circle-return": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
-  "pilot-dark-castle-paradise-circle": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d"
+  "pilot-dark-castle-paradise-circle": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
+  "pilot-pirate-green-key-sword": "3ec3a11c1a46397f06c5b2634ff25989227784b3"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3984,6 +3985,36 @@
     "PlasmaCannon_InitializeFromScript",
     "FeatherEffectPool_Init",
     "FeatherEffectPool_DestroyTask"
+   ]
+  }
+ ],
+ "pilot-pirate-green-key-sword": [
+  "pass",
+  "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18).",
+  {
+   "notShown": [
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "ColorPulse_UnpackColor",
+    "Ivy_OnDestroy",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForRetarget",
+    "ChildGroup_ShowDamageNumber",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_SetSegmentProperties",
+    "ChildGroup_BeginInactiveState",
+    "Ivy_OnUpdateIdle",
+    "Ivy_OnChildDestroy",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateInactiveComponent",
+    "Sword_UpdateBodyPaletteRestore",
+    "PoisonHand_InitCollider",
+    "PoisonHand_Destroy",
+    "PoisonHand_InitializeFromScript",
+    "PoisonHand_Create",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach"
    ]
   }
  ]

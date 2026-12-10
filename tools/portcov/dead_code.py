@@ -208,15 +208,6 @@ GROUPS = {
         'TetherActor_InitKindFromScript calls it only when the creating `chara 0B50` gives no `-k`, '
         'and both do. docs/BUGS.md D30.',
         {'TetherActor_InitKindFromScript': 1}, 'coffin_kind_four'),
-    # ledger17, proposed by play20 (notes/ledger17_2026-12-10.md section 2).
-    'warp circle lift': (
-        ('WarpCircle_RaiseLift', 'WarpCircle_HoldLift'),
-        (),
-        'WarpCircle_ConsumeTriggers installs RaiseLift only for scene message command 5, and warp '
-        'circles register receiver kind 10. No C sender of SceneMessages_Send, `command DDD0` packet '
-        '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
-        'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
-        {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
     'warp circle disabled': (
         ('WarpCircle_TickDisabled',),
         (),
@@ -238,6 +229,11 @@ GROUPS = {
         'docs/BUGS.md D43.',
         {'HitSwitch_InitEntryFromScript': 2}, 'hit_switch_static'),
 }
+
+# DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts (cutscene_starts,
+# directly or through scene_message_failures) inherits the open start-variable hole r700[0x2b0]
+# (see 'player cues 41 and 42' below), so its group stays a candidate until that hole is closed.
+START_VARIABLE_HOLE = ('scene_message_failures', 'cutscene_starts')
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
 # data the resource rule does not exclude. They are checked and printed, never counted; one becomes
@@ -386,6 +382,19 @@ CANDIDATES = {
         'PlayerCue_Dispatch calls it only for message command 25; no cutscene message, `command '
         'DDD0` packet (paired -k/-a) or C sender of SceneMessages_Send sends 25 to the player (kind 2).',
         {'PlayerCue_Dispatch': 1}, 'player_cue_aim_hold'),
+    # ledger17, proposed by play20 (notes/ledger17_2026-12-10.md section 2); counted there. Demoted
+    # in ledger 19 (DECISIONS row 22): its data check rests on scene_message_failures, whose cutscene
+    # part has the start-variable hole of 'player cues 41 and 42' (an all-steps scan covers every
+    # step list, not a walk off one from an unbounded r700[0x2b0]). The same rule keeps the three
+    # message groups above and the Nidhoggr duel group candidates; it is enforced by test_message_groups_wait_for_the_start_variable.
+    'warp circle lift': (
+        ('WarpCircle_RaiseLift', 'WarpCircle_HoldLift'),
+        (),
+        'WarpCircle_ConsumeTriggers installs RaiseLift only for scene message command 5, and warp '
+        'circles register receiver kind 10. No C sender of SceneMessages_Send, `command DDD0` packet '
+        '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
+        'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
+        {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')

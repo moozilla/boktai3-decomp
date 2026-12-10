@@ -748,6 +748,26 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_candidate_table_stops_at_the_next_data_object(self):
+        # Ledger 18: the two-entry Ivy array at 08606434 was walked on through the Sword's
+        # (0860643C) into sAxeActionHandlers (08606444), so frontier.tsv gave Axe_UpdatePursuit
+        # the evidence "table 08606434". The walk now ends at the next data label.
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / 'data.s'
+            data.write_text('@ c_rodata 08606434 0860643C src/monsters/ivy/ivy_child.c\ngUnk_08606434:\n'
+                            '\t.4byte Ivy_OnUpdateIdle\n\t.4byte Ivy_UpdateActions\n@ c_rodata end\n'
+                            'gUnk_0860643C:\n\t.4byte Sword_UpdateInactiveComponent\n'
+                            'sAxeActionHandlers_08606444:\n\t.4byte SceneActorControl_UpdatePausePhase\n')
+            starts = frontier.data_starts(data)
+        self.assertEqual(starts, [0x08606434, 0x0860643C, 0x08606444])
+        pointers = set(range(0x08606434, 0x08606458, 4))
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, starts)), [0x08606434, 0x08606438])
+        self.assertEqual(list(frontier.table_slots(0x08606444, pointers, starts)),
+                         list(range(0x08606444, 0x08606458, 4)))
+        # Unbounded by labels, the old walk: to the first gap.
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, [])), list(range(0x08606434, 0x08606458, 4)))
+        self.assertEqual(list(frontier.table_slots(0x08606400, pointers, starts)), [])
+
     def test_creator_witness_requires_strict_entry(self):
         functions = {address: rebuild.Function(name, 'Actors', 'Example', True, True)
                      for address, name in [(1, 'Actor_Create'), (2, 'Actor_Update'),
@@ -791,6 +811,26 @@ class FrontierTests(unittest.TestCase):
                 rows = {r['function']: r['class'] for r in csv.DictReader(source, delimiter='\t')}
             self.assertEqual(rows, {'Pool_Create': 'never called', 'Pool_Update': 'never called'})
             self.assertIn('| Effects | Pool | 1 |', (out / 'FRONTIER.md').read_text())
+
+    def test_message_groups_wait_for_the_start_variable(self):
+        # DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts, directly or
+        # through a helper of dead_code.py, has the open r700[0x2b0] hole; its group is a candidate.
+        import ast
+        import inspect
+        import dead_code
+        tree = ast.parse(inspect.getsource(dead_code))
+        calls = {node.name: {n.func.id for n in ast.walk(node) if isinstance(n, ast.Call)
+                             and isinstance(n.func, ast.Name)}
+                 for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+        def reaches_hole(name, seen=()):
+            return name in dead_code.START_VARIABLE_HOLE or any(
+                reaches_hole(c, seen + (name,)) for c in calls.get(name, ()) if c not in seen)
+        holed = {g for g, (_, _, _, *rest) in {**dead_code.GROUPS, **dead_code.CANDIDATES}.items()
+                 if len(rest) > 1 and reaches_hole(dead_code.CHECKS[rest[1]].__name__)}
+        self.assertEqual(holed - set(dead_code.CANDIDATES), set())
+        self.assertTrue({'warp circle lift', 'player cues 41 and 42', 'screen commands 2 and 4',
+                         'player cue aim hold', 'nidhoggr duel unselected handlers'} <= holed)
 
     def test_dead_code_group_fails_on_an_outside_reference(self):
         import dead_code
