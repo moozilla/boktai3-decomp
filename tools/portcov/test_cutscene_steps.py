@@ -89,6 +89,29 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(steps.overlapping_indices(var, steps.constant(1 + (1 << 30)),
                                                    steps.LOCAL + 6, 1), {1 + (1 << 30)})
 
+    def test_ewram_mirrors_include_32_bit_wrap_and_exclude_the_next_region(self):
+        var = (steps.LOCAL, 0, 8, 0)
+        stride = steps.EWRAM_BANK_SIZE // 4
+        indices = {1, 1 + stride, 1 + 63 * stride, 1 + stride - (1 << 30)}
+        outside = {1 - stride, 1 + 64 * stride}
+        self.assertEqual(steps.overlapping_indices(var, steps.Values.of(indices | outside),
+                                                   steps.LOCAL + 6, 1), indices)
+
+    def test_indexed_bit_applies_descriptor_offset_in_each_ewram_mirror(self):
+        var = (steps.LOCAL, 0, 4, 7)
+        base = steps.EWRAM_BANK_SIZE * 8
+        self.assertEqual(steps.overlapping_indices(var, steps.Values(base - 8, base + 1),
+                                                   steps.LOCAL, 1), set(range(base - 7, base + 1)))
+
+    def test_native_halfword_and_word_stores_align_down_in_a_mirror(self):
+        for kind, offset, stride in ((1, 1, 2), (6, 1, 2), (9, 3, 4)):
+            index = steps.EWRAM_BANK_SIZE // stride
+            var = (steps.LOCAL, offset, kind, 0)
+            self.assertEqual(steps.overlapping_indices(var, steps.constant(index), steps.LOCAL, 1), {index})
+        byte_writes = (steps.LOCAL, 3, 8, 0)
+        self.assertFalse(steps.overlapping_indices(byte_writes, steps.constant(steps.EWRAM_BANK_SIZE // 4),
+                                                   steps.LOCAL, 1))
+
     def test_partial_step_write_reports_its_operand_separately_from_the_halfword(self):
         dest = variable(steps.RUN, 0, 2, number(steps.STEP - steps.RUN))
         audit = steps.Audit()
