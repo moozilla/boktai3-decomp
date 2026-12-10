@@ -490,6 +490,30 @@ export const sceneObservers = {
     { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
     { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The interior Nidhoggr (list 8, destroy NidhoggrDuel_Destroy 0802BF88): health (+0x94),
+  // flags (+0x9C; 4 closes the damage collider, 0x40 lets Dark Fang take hold), requested
+  // (+0xAA), state (+0xAB: 5 NidhoggrDuel_UpdateDamageHold, 6 UpdateDamageRecovery), active
+  // (+0xAC, the controller: 1 runs the reaction actions) and action (+0xAE); his burst
+  // (NidhoggrDuelBurst_Create: list 8, destroy NidhoggrDuelBurst_Destroy 0804822C) enabled
+  // (+0x18) and contactTimer (+0x1A, NidhoggrDuelBurst_OnContact sets 18); the minion pool
+  // (list 8, destroy NidhoggrDuelMinionPool_Destroy 080465CC) activeCount (+0x2C); the sprite
+  // pool (SpritePool_Create: list 10, destroy SpritePool_Destroy 08019A78) slots 0-7 active
+  // (0x18 + 0xB0 i + 4, ImpactFragment_Spawn's pieces until ImpactFragment_Update ends them)
+  // and gRandomIndex (03005308) (pilot nidhoggr-duel-burst-bite).
+  'nidhoggr-burst-v1': [
+    scene,
+    story,
+    { name: 'health', task: [8, 0x0802bf88], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    { name: 'flags', task: [8, 0x0802bf88], offset: 0x9c, bytes: 4, read: 'readUInt32LE' },
+    ...[['requested', 0xaa], ['state', 0xab], ['active', 0xac], ['action', 0xae]].map(([name, offset]) =>
+      ({ name, task: [8, 0x0802bf88], offset, bytes: 1, read: 'readUInt8' })),
+    { name: 'burst', task: [8, 0x0804822c], offset: 0x18, bytes: 1, read: 'readUInt8' },
+    { name: 'contactTimer', task: [8, 0x0804822c], offset: 0x1a, bytes: 1, read: 'readUInt8' },
+    { name: 'minions', task: [8, 0x080465cc], offset: 0x2c, bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 8 }, (_, i) =>
+      ({ name: `piece${i}`, task: [10, 0x08019a78], offset: 0x18 + 0xb0 * i + 4, bytes: 1, read: 'readUInt8' })),
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
