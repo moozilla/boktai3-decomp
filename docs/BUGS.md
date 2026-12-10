@@ -85,6 +85,13 @@ a real console.
 | D17 | `LightFixture_UpdateRouteMotion` | 08008F00 | unused light fixture motions (`-r`, `-t`; 2 functions; candidate, not counted) | no | none |
 | D18 | `FallingObject_ReceiveHit` | 0800CBAC | unused falling object collider (`-f` bit 0) | no | none |
 | D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (no reference; candidate, not counted) | no | none |
+| D20 | `AnimatedHazard_Noop` | 08012134 | dead table entry (hazard state 0 never dispatched) | no | none |
+| D21 | `EffectManager_ClearGlobal` | 0800A800 | dead code (no reference; candidate, not counted) | no | none |
+| D22 | `SlidingDoors_SetActive` and 3 more | 0801E630 | unused sliding door messages 2-5 (3 counted; `Lock` a candidate) | no | none |
+| D23 | `SlidingDoors_ClearSelection` | 0801EBE4 | dead code (no reference; candidate, not counted) | no | none |
+| D24 | `SceneCommands_CreateOrbitingParticles`, `SceneCommands_FadePalette` | 08020FE4 | unused screen commands 2 and 4 (candidate, not counted) | no (inferred) | none |
+| D25 | `FloatingEffect_RiseAndShrink` | 08016B78 | unreachable state in single-player play (candidate, not counted) | no in single-player; link play unknown | none |
+| D26 | `ImpactParticleGroup_UpdateFrozen` | 08014330 | paused branch of a list-10 task (candidate, not counted) | unknown (a same-pass pause not ruled out) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -92,6 +99,7 @@ a real console.
 | L5 | `Solar_OnTimerInterrupt` | 08243D28 | race (handler not reentrant, but nests) | yes (verified) | none: the sun intensity reads 1-2 off |
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
 | L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
+| L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
 
 ## Undefined return values
 
@@ -781,6 +789,58 @@ No call, branch or code address load names it; `EffectManager_DestroyManager` cl
 occurs as an unaligned byte window at 08C62BEB (a run of halfword pairs) and as four windows in
 decompressed entry 086F2C7C, data the resource rule keeps.
 
+### D22. `SlidingDoors_SetActive` (0801E630) and three more: sliding door messages 2-5 are never sent
+
+`SlidingDoors_UpdateController` reads the queued messages addressed to its chara name and calls
+`SlidingDoors_BeginActivation`, `BeginDeactivation`, `SetActive`, `SetInactive`, `Lock` or `Unlock`
+for a first value of 0-5. The queue has two posters: `mesg` (command 22FF, `Script_SendMessage`) and
+the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedure slots
+1093 and 1094) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
+(slots 1720-1724) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
+"sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock` is a
+**candidate** ("sliding door lock message", not counted): its address 0801E700 occurs as
+unaligned byte windows at 08686467 and in decompressed entry 0879ED00 (+1647), data the resource
+rule keeps.
+
+### D23. `SlidingDoors_ClearSelection` (0801EBE4): nothing calls it
+
+No call, branch or code address load names it, and it is not a script registry callback.
+**Candidate** ("sliding doors clear selection", not counted): 0801EBE5 occurs unaligned at 084749AF.
+
+### D24. `SceneCommands_CreateOrbitingParticles` (08020FE4) and `SceneCommands_FadePalette` (080210B0): screen commands 2 and 4 are never sent
+
+`SceneCommands_Dispatch`, the only receiver of kind 7 (`SceneCommands_TaskInit`), calls them for
+commands 2 and 4 (jump-table cases of their own). No cutscene step sends either to kind 7 (the
+screen commands sent are fade, particles_at, quake, quake_stop, particles_stop, blend_palette,
+flash and done), no `command DDD0` packet goes to kind 7 (every `-k` is 2, 4 or 5), and the C
+senders of `SceneMessages_Send` send other kinds or other commands. **Candidate** ("screen commands
+2 and 4", not counted; data check `screen_commands_2_4` passes): it shares the open input of
+"player cues 41 and 42", the cutscene starts from the variable r700[0x2b0], which are walked only
+from the values their own procedures assign.
+
+### D25. `FloatingEffect_RiseAndShrink` (08016B78): a floating item effect whose player is gone
+
+`FloatingEffect_Wait` enters state 5 (entry 5 of `sFloatingEffectStateCallbacks`, 08604C78) when a
+mode-0 effect (an item flying to the player who collected it) ends its wait and `gPlayers[index]`
+is NULL. In single-player play the slot is cleared only when the player task is destroyed, which
+happens in the scene-change pass that also kills the floating effect manager, so the manager never
+updates with the slot empty. Link play clears a remote player's slot (`Player_OnDestroy`,
+src/link/player) and is not ruled out. **Candidate** ("floating effect rise and shrink", not counted).
+
+### D26. `ImpactParticleGroup_UpdateFrozen` (08014330): impact particles paused
+
+`ImpactParticleManager_Update` calls it for every live group while `gEnginePauseFlags` is nonzero.
+The manager is a task of list 10, whose pause mask is 0xF (`sTaskListsInit`), and
+`TaskSystem_RunFrame` skips the whole list while any of those bits is set; every store to the flags
+sets a bit of 0xF or clears them. So the branch runs only if a pause bit is set during list 10's
+own pass, before the manager's turn. That is possible in principle: eight list-10 tasks run scripts
+synchronously in their updates (`LightFixture_RunScript`, `AnimatedTile_TickFadeOut` via the ice
+boulder and loot deposit pools, `RouteSpriteActor_RunEventScript`, `FragmentBurst_RunCompletionScript`),
+a script sets bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFromScript`), and a
+task created after the manager is linked ahead of it. The light fixture scripts reach `command 6206`
+only inside a deferred `e:` block (procedure slot 4545); the other runners' scripts were not traced.
+**Candidate** ("impact particles frozen update", not counted).
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -908,6 +968,20 @@ nothing happens.
 * **Trigger.** A script that creates a story character by command with `-i 2`; which shipped
   scripts do this is not checked.
 * **Reachable.** Unknown. **Potential.** Low.
+
+### L9. `FloatingItemEffect_Spawn` (08017044): reusing a slot clears the wrong active bit
+
+* **Code.** With a nonzero id, the slot search stops at a free slot whose key equals the new key
+  (an earlier effect from the same source), resets it, and clears `1 << item` (the second
+  argument, `lsls r1, r5` at 080170B8) from the manager's active mask instead of `1 << slot`. The
+  slot's own bit is already clear (the search takes only free slots), so the statement does nothing
+  for the slot and may clear another slot's bit.
+* **GBA (inferred).** When the second argument is below 8 and that slot holds a live effect, the
+  live effect stops updating and its slot counts as free; a value of
+  32 or more shifts to 0 and changes nothing.
+* **Trigger.** A source spawning a second floating effect after its first one finished, with a
+  matching slot free (item containers pass the container as the id). Not measured.
+* **Reachable.** Unknown. **Potential.** None known: cosmetic.
 
 ## Checked, not bugs
 
