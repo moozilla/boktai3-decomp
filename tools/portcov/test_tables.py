@@ -217,6 +217,28 @@ class CueTests(unittest.TestCase):
         self.assertTrue(any('Rogue' in f for f in failures))
 
 
+class SlidingDoorMessageTests(unittest.TestCase):
+    """ledger11: the sliding door message check fails on a planted message 2-5 or an unknown target."""
+
+    def failures(self, blocks):
+        rom = bytes(0x08E8791C - ROM + 0x80)
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(dead_code, 'script_blocks', return_value=blocks):
+            path = Path(folder) / 'code.s'
+            path.write_text('')
+            return [f for f in dead_code._sliding_door_messages(rom, path)
+                    if 'mesg' in f or 'controller' in f]
+
+    def test_messages(self):
+        door = (0, 'cmd_9906 0x6d69 0x6d69 m: arg1')
+        self.assertEqual(self.failures([('proc slot 1', [door, (0, 'cmd_22FF 0x6d69 0x1 local1')])]), [])
+        self.assertTrue(self.failures([('proc slot 1', [door, (0, 'cmd_22FF 0x6d69 0x4 local1')])]))
+        self.assertTrue(self.failures([('proc slot 1', [door, (0, 'cmd_22FF local2 0x0')])]))
+        renamed = (0, 'cmd_9906 0x6d69 0x1234 m: arg1')
+        self.assertTrue(self.failures([('proc slot 1', [renamed, (0, 'cmd_22FF 0x1234 0x2')])]))
+        self.assertTrue(self.failures([('proc slot 1', [(0, 'cmd_9906 0x6d69 local3')])]))
+
+
 class AuditTwoTests(unittest.TestCase):
     """notes/audit-reach-2_2026-12-07.md: each fix fails on its planted error."""
 
