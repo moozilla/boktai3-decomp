@@ -256,6 +256,8 @@ without a Wireless Adapter. `crossover-rfu-win.json` records the
 winning round. `crossover-rfu-timeout.json` uses the
 `rfu-crossover-timeout` profile, which lets Boktai's timer end the first
 round before it exchanges the handshake for the second.
+`crossover-rfu-selection.json` uses the winning child and changes the
+local equipment, item and item mode through the HUD controls.
 
 ### What a bank battery is
 

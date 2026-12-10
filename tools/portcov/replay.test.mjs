@@ -224,6 +224,29 @@ test('a Crossover timeout advances to a second round and shows both total times'
   assert.equal(movie.outcome.samples.at(-1).matchAndWinCounters, 0x10001);
 });
 
+test('Crossover applies the selected equipment and item mode', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-selection.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-selection-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-selection-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.equal(samples.get(2481).equipmentSlot, 1);
+  assert.equal(samples.get(2491).itemSlot, 1);
+  assert.equal(samples.get(2501).itemMode, 1);
+  assert.equal(samples.get(2522).equipmentMask, 0xecf);
+  assert.equal(samples.get(2522).itemMask, 0x5111);
+  assert.equal(samples.get(2634).actionVariant, 6);
+  assert.equal(samples.get(2704).queuedItemCounts, 3);
+  assert.equal(samples.get(3181).saveResult, 1);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

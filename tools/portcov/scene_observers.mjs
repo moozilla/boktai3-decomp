@@ -210,6 +210,22 @@ export const sceneObservers = {
     { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
   ],
   'rfu-crossover-round-v1': rfuCrossoverRoundFields,
+  'rfu-crossover-selection-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'controllerOperation', 'acceptedSlots', 'receivedPacketHeader',
+        'receivedPayload', 'gameExchangeFlags', 'gameMenuState', 'roundTimeLeft', 'remoteHealth',
+        'remoteElapsed', 'saveResult', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'itemSlot', offset: 0x50, bytes: 2, read: 'readInt16LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    { name: 'firstTwoItemChoices', offset: 0x68, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstTwoEquipmentChoices', offset: 0x88, bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemModeEnabled', chain: [0x020000fc, 0x32], bytes: 1, read: 'readUInt8' },
+    { name: 'itemMode', chain: [0x020000fc, 0x42], bytes: 1, read: 'readUInt8' },
+    { name: 'queuedItemCounts', chain: [0x020000fc, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemMask', chain: [0x020000fc, 0x70], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'actionVariant', chain: [PLAYER0, 0xac9], bytes: 1, read: 'readUInt8' },
+  ],
   'rfu-crossover-timeout-v1': [
     ...rfuCrossoverRoundFields.filter(({ name }) =>
       !['candidateParents', 'localSerial', 'remoteGameName', 'remoteGameId'].includes(name)),
