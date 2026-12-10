@@ -213,3 +213,9 @@ crossover-rfu-selection	08038634	WirelessGameMenu_ConsumeSelectedEquipment	2522	
 crossover-rfu-selection	080385E0	WirelessGameMenu_ConsumeSelectedItem	2522	shown	state	outcome:itemMask@2522
 crossover-rfu-selection	08037F5C	WirelessExchange_ApplyReceivedCounts	2532	shown	state	outcome:queuedItemCounts@2532
 crossover-rfu-selection	08159010	Player_SetTransitionMode	2634	shown	state	outcome:actionVariant@2634
+crossover-rfu-combat	080395D4	WirelessGame_AddItem	2824	shown	state	outcome:localItemCounts@2824 (full run), projection@2931
+crossover-rfu-combat	08039920	WirelessGameItem_SetRandomArcVelocity	2825	shown	state	outcome:mergingFruitPosition@2826 (full run), projection@2931
+crossover-rfu-combat	08039CB0	WirelessGameItems_UpdateItemMerge	2825	shown	state	outcome:mergingFruitPosition@2825 (full run), projection@2931
+crossover-rfu-combat	08039DE4	WirelessGameItems_UpdateOutgoingItem	2889	shown	state	outcome:outgoingFruitPosition@2896 (full run), projection@3144
+crossover-rfu-combat	0803A514	WirelessGameItems_QueueLocalItem	2824	shown	state	outcome:mergingFruitState@2824 (full run), projection@2931
+crossover-rfu-combat	0813B3E8	Player_GetSelectedSlotActionScale	2824	shown	state	outcome:playerEnergy@2824 (full run)
