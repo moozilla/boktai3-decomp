@@ -4,8 +4,8 @@
   stages.py show SCENE...          readable summary of scenes
   stages.py json [OUT]             every scene (default build/assets/stages.json)
 
-A scene is a script procedure (tools/mgba/scenes.py; call IDs, one more than
-the headers `gcx.py dis` prints). Its setup calls scene-local procedures that
+A scene is a script procedure (tools/mgba/scenes.py; call IDs, as the
+headers `gcx.py dis` prints). Its setup calls scene-local procedures that
 use library procedures, decoded here by argument position:
 
   stage     proc_884(map, tileset, hp) (also proc_885 and the loader they

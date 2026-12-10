@@ -68,6 +68,8 @@ a real console.
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
+| N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
+| N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -77,6 +79,7 @@ a real console.
 | I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
+| I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -144,6 +147,9 @@ a real console.
 | L25 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
 | L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
 | L27 | `SpriteTrail_InitPassiveCollider` | 081F2838 | recycling a trail adds another collision-list link | yes (verified in scene 6322) | collision scheduling and memory overhead |
+| L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | no (inferred: only challenge rooms respawn wrecks, and none places a Statue) | none in shipped play |
+| L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
+| L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
 
 ## Undefined return values
 
@@ -215,6 +221,7 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `GameState_HasEquipmentFromScript` | 0822E530 | 0 (the failed `Script_SeekToKeyword` result: correct by luck) |
 | `Script_ConsumeOptionalKeywordValue` (A7CE, void) | 081D53A0 | 082255A7 (left by `Script_InvokeRegistryCommand`) |
 | `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
+| `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
@@ -403,7 +410,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **GBA (verified, staged).** Adds `gSceneCamera->x` (read at 081D07F8); the camera panel exists
   only in the best ending's Coffin Bike scene. Elsewhere it reads the latch word and places
   Otenko far off (x 25922).
-* **Reachable.** Staged only: procedure 6316 always runs in that scene. **Potential.** None.
+* **Reachable.** Staged only: the shipped Otenko 0xBB34 creation (procedure 6317; slot 6316) always has the panel. **Potential.** None.
 
 ### N12. `BgGfx_LoadTilemap` (08216584) and `FloorTrapPool_FindByName` (081081F0): BIOS word as a pointer
 
@@ -472,7 +479,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   the second position is non-NULL, the second squared-distance write lands at +0xCC,
   overwriting the first bearing it just stored there.
 * **Reachable.** Latent. The five direct Vampire placements in the shipped GCL
-  specify `-P 1`. The remaining placement, ambient procedure slot 1679, omits `-P`.
+  specify `-P 1`. The remaining placement, ambient procedure 1680 (slot 1679), omits `-P`.
 * **Potential and port.** None with shipped scripts. A port can restrict the count to one.
   Supporting more requires separate storage for each player's pointer, position and
   target metrics.
@@ -529,6 +536,43 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   those callbacks directly.
 * **Port and potential.** Under `UBFIX`, reject 39 before fetching a
   callback. No shipped request selects the out-of-range entry.
+
+### N20. `Ratatosk_InitRequestedState` (081F63D0): the reaction table admits index 37
+
+* **Code.** `src/bosses/ratatosk/Ratatosk_InitRequestedState.c` rejects a request when
+  `(u8)(actionAnimation - 1) > 0x24`, so it accepts 1 through 37. `sRatatoskReactionHandlers`
+  has 37 entries (0 reserved, 1 through 36).
+* **GBA (ROM instruction and data check).** The guard at +0x10 is `cmp r0, #0x24; bhi`. The
+  table is at 08613E14; entry 37 is the next word, 081F71D9, the first entry of the following
+  table (`SceneActor_UpdateState29Command`, 081F71D8, in `sRatatoskScriptedStateHandlers`).
+  Request 37 would install that scripted-state handler as the reaction callback.
+* **Reachable.** Latent. Every writer of `actionAnimation` (+0xAA) in `src/bosses/ratatosk/`
+  stores a constant from 0 to 0x13, and the debug key cycle in `AnimationActor_ProcessKeys`
+  (081F7AA4) wraps after 36, which shows the authors' own bound.
+* **Port and potential.** Reject 37 (`> 0x23`) in a port that wants the fix; nothing shipped
+  sends it. Same family as N15, N16, N18, N19.
+
+### N21. `PuzzleBlock_Update` (08005498): the break-effect table stops at type 4
+
+* **Code.** `src/objects/puzzle_blocks.c`: an object leaving with `mode == 3` (its health ran
+  out, or command 0293 stopped it) runs `sPuzzleBlockTypeCallbacks[p->type]` when that entry is
+  not NULL. The table has 5 entries (break, splash, impact, NULL, NULL for types 0-4), but the
+  same file creates types 5 (the limited-push block) and 6 (the palette switch):
+  `PuzzleBlock_CreateFromScript` (08005B8C) picks a resource and palette for each, and
+  `PuzzleBlock_CreateObject` sets `pushLimited` for 5 and starts the palette fade for 6. The
+  table was not extended with the two types; nothing bounds the index.
+* **GBA (ROM instruction and data check).** +0x32..+0x42 index the table at 086049B4 by the type
+  byte with no compare. Entries 5 and 6 are the first rodata words of `light_fixtures.c`:
+  B991F099 and 0000999B, both nonzero, so `Callback_InvokeActor` would branch to 0B991F098 or
+  0000999A, neither of them code (past the 16 MB ROM in the wait-state mirror; past the 16 KB
+  BIOS). Not run.
+* **Reachable.** No (inferred from the scripts). Shipped `command E02A` creations (procedures
+  1060 and 4943, through 1059, 1061, 1062, 4941, 5236) use types 0, 1, 2, 4 and 6, never 5.
+  The type-6 switches (procedures 1062 and 4943) all have `-l 9999`; `PuzzleBlock_ApplyTerrainInteraction`
+  damages only types 0-2, and the four `command 0293` stops target ids 0xEEC, 0xEED, 0x4EFC and
+  0x4EFD, all type 0 (procedures 3953, 4211). So no type 5 or 6 object reaches mode 3.
+* **Port and potential.** A port can treat types 5 and 6 as NULL entries (no effect), which is
+  what the NULLs for 3 and 4 suggest. Same family as N15-N20.
 
 ## Calls through bad pointers
 
@@ -706,6 +750,22 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Port and potential.** Preserve the inherited values for ROM replay
   fidelity. A native `UBFIX` path needs defined coordinates for this
   vector. The intended initial position for the generic body is unknown.
+
+### I6. `DamageController_Update` (0800C878): the hit and defeat scripts get an unbuilt argument descriptor
+
+* **Code.** `src/objects/hazards/damage_controller.c`: when accumulated damage arrives, the update
+  copies the last hit position into `values[3]` and calls `Script_Call` (0821AD08) with `deathArgs` or `hitArgs`, two uninitialized
+  `struct ScriptUtilityArguments` locals. Nothing sets their `count` or points `values` at the
+  array, as every other `Script_Call` caller does (`Statue_RecordDefeat`, 08203660, for one).
+* **GBA (ROM instruction check).** At +0x5C..+0x70 the three coordinates go to sp, sp+4, sp+8;
+  +0x74 passes sp+0xC, which no instruction in the function writes. The procedure receives
+  whatever count and pointer the stack held, and never the hit position.
+* **Reachable.** No. The Damage Controller is actor 55C2 (`DamageController_Create`, 0800CB60);
+  no `chara`/`command` 0x55C2 appears in `gcx.py dis`, and the coverage notes list it as staged
+  only (`notes/staged-frontier_2026-12-06.md`).
+* **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
+  A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
+  unchanged.
 
 ## Dead code and unreachable states
 
@@ -1060,9 +1120,9 @@ decompressed entry 086F2C7C, data the resource rule keeps.
 `SlidingDoors_UpdateController` reads the queued messages addressed to its chara name and calls
 `SlidingDoors_BeginActivation`, `BeginDeactivation`, `SetActive`, `SetInactive`, `Lock` or `Unlock`
 for a first value of 0-5. The queue has two posters: `mesg` (command 22FF, `Script_SendMessage`) and
-the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedure slots
-1093 and 1094) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
-(slots 1720-1724) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
+the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedures
+1094 and 1095) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
+(procedures 1721-1725) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
 "sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock`
 remains a candidate. Its address 0801E700 occurs unaligned at 08686467 in compressed map 4CC3,
 and the Thumb address 0801E701 occurs at +0x1647 of the decompressed map at 0879ED00. The
@@ -1121,8 +1181,8 @@ The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimation
 (`NidhoggrDuel_UpdateRandomAnimationState`, `UpdateAnimationThreeState`,
 `UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
 (`NidhoggrDuel_UpdateIdleState`) only by `-D 0` on a locked actor. The actor's receiver is
-(its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedure slots 4338,
-4861, 4917, 6424): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
+(its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedures 4339,
+4862, 4918, 6425): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
 (0x917F, kind 4) sends 0, 17 or 18 (the two with a variable receiver take it from `proc_1154`,
 whose ids exclude 0x917F); the C senders use kind 5, kind 4 with id 0x7C56 and command 0x41, or
 (result game) kind 5; no walked cutscene message and no ROM bytes at any offset form a message to
@@ -1148,7 +1208,7 @@ starts cleared (`Task_Create`), `NidhoggrDuelMinion_Initialize` sets `active = 0
 `sStagedEffectStateHandlers`, 08605A58, which polls `CheckScriptCompletion`) only for a nonzero
 keyword `O`; otherwise in state 1, and every later state change moves forward from 1. StagedEffect
 is created only by `chara 28CB` (`StagedEffect_CreateFromScript`, its registry row; no C caller),
-and the three `chara 0x28cb` lines (procedure slot 1150) pass `-p`, `-h`, `-m` and `-e`, never
+and the three `chara 0x28cb` lines (procedure 1151) pass `-p`, `-h`, `-m` and `-e`, never
 `-O`. **Verified** by group "staged effect script wait" (data check `staged_effect_script`).
 
 ### D30. `TetherActor_BeginKindFourStateTen` (0804A0A4) and three more: coffin kind 4 and the default kind are unused
@@ -1157,8 +1217,8 @@ The coffin's display states 9 (`TetherActor_UpdateDisplayDeparture`, 0804C5B4) a
 (`TetherActor_UpdateDisplayReturn`, 0804C658) are entered only through
 `TetherActor_BeginKindFourStateNine` / `Ten`, which return 0 unless the coffin's `kind` is 4. The
 kind is written only by `TetherActor_InitKindFromScript`, from the creating `chara 0B50`'s `-k` or,
-without one, `TetherActor_GetConfiguredKind` (0804A418). The two coffin `chara` lines (procedure
-slots 836 and 3587) pass `-k 8` and `-k 9`, and their `-a` (the initial state) is absent or 0; the
+without one, `TetherActor_GetConfiguredKind` (0804A418). The two coffin `chara` lines (procedures
+837 and 3588) pass `-k 8` and `-k 9`, and their `-a` (the initial state) is absent or 0; the
 other state writers use constants other than 9 and 10. `WarpCircle_Initialize` calls
 `BeginKindFourStateTen` only for a nonzero `-w`, which neither `chara A8F1` (slot 960) passes.
 **Verified** by groups "coffin kind-4 display states" (BeginKindFourStateTen and the two state
@@ -1537,8 +1597,8 @@ nothing happens.
   (0, 0, 32) the tangent alone adds 64 position units to x at the midpoint,
   before the final fixed-point truncation. The waypoint followers use x and z
   and the exact endpoint is still written.
-* **Reachable (inferred).** Shipped GCL creates Bees with E131 (procedure slots
-  1556–1558) and Ghosts with CCD3. The wander followers save their planar
+* **Reachable (inferred).** Shipped GCL creates Bees with E131 (procedures
+  1557–1559) and Ghosts with CCD3. The wander followers save their planar
   movement while advancing toward waypoints and build another curve without
   a zero-motion precondition. The ledger records both builders in ordinary
   play, including `auto/pilot-continuous`. No replay was sampled at the malformed
@@ -1878,6 +1938,76 @@ nothing happens.
 * **Port and potential.** Preserve the duplicate links and occupancy
   effects for replay fidelity. A robust native index should track
   each live collider's registration and remove it on destruction.
+
+### L28. `Statue_InitializeFromScript` (08204230): a Statue spawned destroyed keeps attacking
+
+* **Code.** `src/monsters/statue/Statue_InitializeFromScript.c`: a negative `-l` health sets
+  `initialDead`; the initializer then sets `dead`, picks the wrecked sequence 1 and skips the
+  collider and terrain cell, but it installs `Statue_UpdateAttack` (08203CA0) as the update
+  either way. `Statue_UpdateDamageState` (08203DF4) runs `update` every frame whether or not the
+  Statue is dead, and `Statue_UpdateAttack` has no dead test, so `Statue_SpawnProjectile`
+  (08203B54) fires on the `-r` schedule. Every sibling with the same `initialDead` field switches
+  to its defeat state instead: `AxeArmor_InitializeFromScript` (0820539C, `AxeArmor_UpdateDeath`),
+  `MuspellHead_InitializeFromScript` (0820212C), `VulcanCannon_InitializeFromScript` (08207A00),
+  `GarmrStatue_InitializeFromScript` (08208BE4), `PoisonHand_InitializeFromScript` (0820E724),
+  `PlasmaCannon_InitializeFromScript` (0820F830), `WindCannon_CreateFromScript` (0820A5CC),
+  `Popbud_InitFromScript` (08210654), `DragonPuppy_InitializeFromScript` (0820B7E0).
+* **GBA (inferred from the matched C).** The wrecked Statue sprite stays on screen with no
+  collider, and its projectiles (graphics 0x7E7C, sound 0x515) are fired from it with the
+  scripted attack values; they can hit the player. It cannot be damaged.
+* **Trigger.** The Statue spawner, procedure 1590 (procedure numbers here are call ids), passes
+  `-l -1` when procedure 1212 returns 1: challenge mode 0 is on (`r708[0x6e.2]` bit 0, tested by
+  procedure 1200) and this placement's bit in the 256-bit array at `r708[0x256]` is set. The bit
+  index is `r700[0xf4] + r700[0xef]`: procedure 1204 (`proc_1204 ROOM`) sets `r700[0xf4]` to the
+  room's first placement number from the run's persistent room list, and procedure 1206 counts
+  placements up from there, so a placement keeps its number when its room is entered again.
+  The defeat script `-D 0x4BA` (procedure 1210) sets the bit and counts the kill. So, by design,
+  an enemy cleared during a challenge run comes back as a wreck when its room is re-entered; the
+  same `-l -1` path serves the nine siblings above, which handle it. Mode 0 is the first entry
+  of the challenge menu (`chara 44BC`, `ChallengeMenu`, procedures 2580-2584, `-e 0xa1b..0xa1e`):
+  procedure 2588 sets it and warps to appearance points 125-129; procedure 1193 clears the
+  array at the start of a run; procedure 585 clears the mode (from 1214 after the result and
+  1014).
+* **Reachable.** No (inferred from the scripts; not run). The rooms that run procedure 1204 (89
+  callers, the challenge courses) reach procedure 1211 with enemy kinds that include 52 and
+  55-57, 59-62 but never 51 (the Statue), and none reaches procedure 1590. The four Statue
+  placements (procedure 1589, called from scenes 3182, 5148, 5297 and 5836) are in story rooms
+  that never run procedure 1204, outside the challenge. So no shipped placement spawns a Statue
+  with `-l -1`.
+* **Port and potential.** None in shipped play. A wrecked turret that still shoots and cannot be
+  hit would appear only if a challenge course placed a Statue. A fixed port installs
+  `Statue_UpdateDeath` (08203D6C) for `initialDead`, as the siblings do.
+
+### L29. `ProjectileEmitter_UpdateAttack` (08210180): the Popbud's middle pulse speed is unreachable
+
+* **Code.** `src/monsters/popbud/ProjectileEmitter_UpdateAttack.c` (the Popbud's armed state)
+  sets the sequence speed from `remaining = near - distance` and `span = near - far`:
+  `remaining > span * 9 / 16` gives 0x20 (fastest), else `remaining < span * 3 / 4` gives 0x80,
+  else 0x40. For a positive span every `remaining` that fails the first test is at most
+  `9/16 span`, below `3/4 span`, so the 0x40 arm never runs: the thresholds are in the wrong
+  order (a three-step ramp needs the larger fraction first).
+* **GBA (inferred from the matched C).** The bud pulses at 0x20 when the player is inside the
+  inner 7/16 of the ring and at 0x80 elsewhere; the middle speed 0x40 is never selected.
+* **Reachable.** Yes. The only shipped spawner (procedure 1598, called only by 1597, from
+  procedures 3399, 3451 and 3605) passes `-r 512,256`, and the defaults are 768 and 256: both give a positive span. The middle arm is
+  reachable only with `far > near`, which no script sends.
+* **Port and potential.** None: animation speed only. Keep the two-step behavior for fidelity.
+
+### L30. `AxeArmor_UpdateAttackTiming` (08204D84): without a schedule the Axe Armor never throws
+
+* **Code.** `src/monsters/axe_armor/AxeArmor_UpdateAttackTiming.c`: with an `-r` schedule the
+  attack branch restarts sequence 3, sets `countdown = 80`, resets `timer` and switches to
+  `AxeArmor_UpdateCountdown` (08204E5C), which throws at `countdown == 40`. The periodic branch
+  (no schedule, every `interval` frames) restarts sequence 3 and switches state but sets neither
+  `countdown` nor `timer`. `countdown` is then 0 (never written before, or run down by the last
+  attack), so the countdown state returns to idle on its first frame without calling
+  `AxeArmor_FireProjectile` (08204C3C).
+* **GBA (inferred from the matched C).** An Axe Armor without `-r` shows one frame of the attack
+  sequence every `interval` frames and never throws its axe.
+* **Reachable.** No: both shipped `chara 0xD459` sites (spawner procedure 1593) pass
+  `-r arg5`, and both its callers (1591, 1592) pass the value list `text#1564`.
+* **Port and potential.** None in shipped play. A fixed port sets `countdown = 80` in both
+  branches.
 
 ## Checked, not bugs
 

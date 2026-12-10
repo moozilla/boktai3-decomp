@@ -194,7 +194,8 @@ the generated disassembly (`gen/code.s`), the script image and the text bank.
   9838 to an enemy kind is not found (see `actors.py`'s docstring for what was
   ruled out).
 * **Scripts**: every procedure in the gcx image, numbered as calls use them
-  (one above `gcx.py dis` headers). Each shows callers and callees, the scenes
+  (as `gcx.py dis` headers print them; before
+  2026-12-10 those headers were one lower). Each shows callers and callees, the scenes
   that reach it, the actors it creates, its strings (opening in the text
   editor) and debug prints, and the body with procedures, strings and actor
   keys linked; label/notes kind `script`. Enemy spawner procedures (flags 5
@@ -288,8 +289,8 @@ Verified headlessly with `callproc(1437, {})`, which prints
 number, looked up by `sub_0821ACDC`), which returns to RunFrame's entry, where
 the second breakpoint hit restores the real return address. Arguments are
 built at `0x0203FF00`. Verified headlessly: procedure 916 ran exactly once and
-the game continued. Procedure numbers are the ones calls use (one more than
-`gcx.py dis` headers).
+the game continued. Procedure numbers are the ones calls use (the ids
+`gcx.py dis` headers print).
 
 ## Debug scenarios
 
