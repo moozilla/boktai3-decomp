@@ -30,8 +30,7 @@ struct Axe {
      * white; the white one is followed by the original palette it fades back to. */
     u16 blackPalette[16];
     u16 redPalette[32];
-    u16 whitePalette[16];
-    u16 originalEffectPalette[16];
+    u16 whitePalette[32];
     struct ContactCollider auxiliaryAttack[3];
     struct ContactPosition trailPosition, trailVelocity;
     u8 trailAngle, trailHeading, trailSpinRate, unknownA37;
@@ -103,5 +102,11 @@ struct Axe {
     } target;
 };
 typedef char AxeSize[(sizeof(struct Axe) == 0xF24) ? 1 : -1];
+
+static inline u16 *Axe_GetOriginalEffectPalette(struct Axe *axe)
+{
+    return &axe->whitePalette[16];
+}
+
 
 #endif // GUARD_AXE_H
