@@ -70,6 +70,7 @@ a real console.
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
+| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it reads `gPlayers[4]` | unknown (needs four players; one-player play reads a NULL slot, measured) | none known |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -587,6 +588,26 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   0x4EFD, all type 0 (procedures 3953, 4211). So no type 5 or 6 object reaches mode 3.
 * **Port and potential.** A port can treat types 5 and 6 as NULL entries (no effect), which is
   what the NULLs for 3 and 4 suggest. Same family as N15-N20.
+
+### N22. `SceneActorBehavior_IsNearParticipant` (08078078): the player loop runs to `gPlayerCount` inclusive
+
+* **Code.** `src/scene/actor/behavior/SceneActorBehavior_IsNearParticipant.c` tests whether a
+  monster is within 255 units (x and z) of any player, then of the kind-4 contact node. The loop
+  is `for (i = 0; i <= gPlayerCount; i++)` over `gPlayers[4]`, one more pass than there are
+  players; the other loop over the player count (`SceneActorRegistry_TestNearestPlayerBounds`)
+  uses `<`, and most player loops use `i < 4`.
+* **GBA (ROM instruction check).** +0x0A..+0x10: `ldrh` of `gPlayerCount` (02000544), `cmp r6, r0`,
+  `bgt` to the exit, so the body runs for i = count. With four players it loads 02000590 as
+  `gPlayers[4]`: `gPlayerEffectPendingCount` and the halfword after it, read as a `struct Player *`;
+  zero is skipped by the NULL test, anything else is dereferenced at +0x30/+0x34 (low memory).
+* **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
+  (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
+  nothing happens. The out-of-range read needs four players with registry monsters present;
+  callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802) and
+  `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). Whether a four-player mode has monsters is
+  unknown.
+* **Port and potential.** None known. A bounds-checked port should stop at `gPlayerCount - 1`
+  (identical results whenever `gPlayers[count]` is NULL, as in all observed play).
 
 ## Calls through bad pointers
 
