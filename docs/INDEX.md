@@ -563,6 +563,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play17_2026-12-09.md](../notes/play17_2026-12-09.md) | Lane play17: ordinary-input recipes for open functions (successor of play16) | #port #coverage #pilot #recipes #deadcode | 14 |
 | [notes/play18_2026-12-09.md](../notes/play18_2026-12-09.md) | Lane play18: ordinary-input recipes for open functions (successor of play17) | #port #coverage #pilot #recipes #deadcode | 15 |
 | [notes/play19_2026-12-09.md](../notes/play19_2026-12-09.md) | Lane play19: ordinary-input recipes for open functions (successor of play18) | #port #coverage #pilot #recipes #deadcode | 12 |
+| [notes/play20_2026-12-10.md](../notes/play20_2026-12-10.md) | Lane play20: ordinary-input recipes for open functions (successor of play19) | #port #coverage #pilot #recipes #deadcode | 11 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
