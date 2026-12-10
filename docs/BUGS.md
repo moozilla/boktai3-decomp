@@ -81,7 +81,7 @@ a real console.
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
-| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged) | unknown for the Spider (not replayed); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
+| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged); two shared reaction handlers do the same for the Spider, Octopus, Ivy and Axe | unknown (not replayed for any of them); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -858,7 +858,10 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   `Ivy_Init` and `Axe_Init` (categories 2, 14, 0x18, 12/13, none listed) as well as the listed
   families. Its sound switch has no case for them either. The coverage ledger has this function only
   in `pilot-continuous`, `t77` and staged registry recipes for listed families; what triggers it and
-  whether those four reach it was not established. `SceneActorReaction_SinkAndRemove` skips the
+  whether those four reach it was not established. The next handler in the same tables,
+  `SceneActorReaction_TryResumeRoute` (08082184, literal 08082185 in the same eleven inits), sends
+  the kind 0, event 2 bubble with the category after 60 frames; the ledger has it only in
+  `pilot-white-forest-vorn-dark-fang` (Vorn), `staged-registry-vorn`, `pilot-continuous` and `t77`. `SceneActorReaction_SinkAndRemove` skips the
   bubble for categories 2 and 22, another sign the authors knew those two have no offsets.
 * **Reachable.** Spider: unknown. The entry function `SceneActorReaction_BeginTargetRecovery` runs
   in ordinary play for a Dog (`pilot-dark-castle-paradise-circle`, frame 5553), which then spends 7
