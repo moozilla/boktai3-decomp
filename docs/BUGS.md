@@ -121,6 +121,7 @@ a real console.
 | D42 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D43 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D44 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
+| D45 | `Nidhoggr_UpdateFlybyProjectile` | 081903FC | the flyby projectile expires before its distance limit | no (distance-limited exit) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -1376,6 +1377,25 @@ sentinel.
 * **Port and potential.** Keep mode 3 as the group default and preserve
   the separate falling-part action. No shipped effect from the unused
   selector cases is known.
+
+### D45. `Nidhoggr_UpdateFlybyProjectile` (081903FC): the distance cutoff is unreachable
+
+* **Code.** `src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c`
+  can end a projectile when X advances by more than 4096, or when its
+  timed phases expire. `Nidhoggr_CreateFlybyProjectile` (08190498)
+  starts it at 38 X units per update with no anchor. The speed only
+  decreases once the last phase begins.
+* **GBA (ROM bytes and instruction check).** The compare at +0x1A tests
+  4096. The phase table at 0824F292 supplies durations 1, 1, 2, 3, 4, 6
+  and 30. The pool moves the projectile and increments its age after
+  each live update. Those durations allow 47 moves. Even at full speed
+  that covers only 1786 units. With the actual deceleration it covers
+  1351, calculated from the ROM schedule.
+* **Reachable.** Phase 5 of `Nidhoggr_UpdateEffectAttack` spawns these
+  projectiles. The `pilot-nidhoggr-deck-flyby` replay reaches the update.
+  Its timed exit prevents the distance exit for every shipped spawn.
+* **Port and potential.** Preserve the phase durations, deceleration
+  and timed removal. No shipped effect from the distance cutoff is known.
 
 ## Logic bugs
 

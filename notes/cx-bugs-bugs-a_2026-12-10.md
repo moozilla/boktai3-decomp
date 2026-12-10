@@ -8,13 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Armor's falling-parts queue (0818EA90). Resume at 0818EBF4.
+reached Nidhoggr's slot-frame helper (08190E8C). Resume the next unit,
+`large_scene_animation_controller.c` (08190EEC), at line 2231.
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21.
 - I (uninitialized data): I2, I3, I4, I5.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45.
 - L (logic bugs): L10, L11, L12, L13, L14, L15, L16.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -204,6 +205,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   arguments and an unset values pointer. Its shipped procedure IDs 0x035C,
   0x0C1E and 0x2262 consume no incoming positional arguments. The rendered
   procedure at call ID 0x035C is empty.
+- Nidhoggr's flyby effect starts with speed 38. The ROM's durations
+  at 0824F292 permit 47 live physics steps. Summing the speed over its
+  phases gives 1351, well below the comparator value 4096. Renamed the
+  initializer and updater for the flyby attack. All three changed units
+  matched both code and data. The existing coverage verdict was retained.
+- `Nidhoggr_ClearEffectPools` clears callbacks and leaves occupancy masks.
+  Both callers are task destructors and release the pool. The large
+  colliders at slot +0xCC are on the transient priority list, which
+  `PositionQueue_FlushPending` clears. The destroy callbacks remove the
+  persistent colliders at +0x120.
 
 ## Open leads
 
@@ -281,6 +292,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   appears in Sword. Verify a shipped lunge trajectory and whether the
   extra step changes its collision window. Armor states 2 and 4 are
   excluded from orbit by D44, so the analogous wave path remains dormant.
+- `Nidhoggr_InitParts` assigns row 21's palette pointer to actor +0x723C,
+  in the blink and status region. `TimePalette_InitTransition` places
+  the interpolated colors at +0x72DC. The ROM confirms both offsets.
+  Trace whether the renderer consumes this pointer for bank 0xF1A3 and
+  whether any keyframe update replaces it.
+- `Nidhoggr_UpdateOneShotAnimation15` uses resource sequence 0x15 in
+  row state 0x42. The surrounding state entries select 0x37 and 0x39,
+  and the asset contains a different three-frame sequence 0x38. The
+  candidate turns on selecting state 0x42 in a shipped scene and checking
+  which row and animation are observed.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -706,3 +727,41 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 0818EA1C `src/monsters/armor/Armor_IsSequenceIncomplete.c`
 - 0818EA3C `src/monsters/armor/SpriteColliderGroup_ResetActiveParts.c`
 - 0818EA90 `src/monsters/armor/Armor_QueueFallingParts.c`
+- 0818EBF4 `src/bosses/nidhoggr/NidhoggrEffect_InitPool.c`
+- 0818ECAC `src/bosses/nidhoggr/Nidhoggr_ClearEffectPools.c`
+- 0818ECFC `src/bosses/nidhoggr/NidhoggrEffect_UpdatePool.c`
+- 0818EE38 `src/bosses/nidhoggr/Nidhoggr_StepPoolAnimation.c`
+- 0818EF58 `src/bosses/nidhoggr/Nidhoggr_DestroySpriteEffect.c`
+- 0818EF64 `src/bosses/nidhoggr/Nidhoggr_StepMovingSpriteEffect.c`
+- 0818F0FC `src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c`
+- 0818F218 `src/bosses/nidhoggr/EffectPool_AllocateSlot.c`
+- 0818F24C `src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c`
+- 0818F2C0 `src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c`
+- 0818F334 `src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c`
+- 0818F38C `src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c`
+- 0818F3D8 `src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c`
+- 0818F424 `src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c`
+- 0818F444 `src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c`
+- 0818F50C `src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c`
+- 0818F588 `src/bosses/nidhoggr/SceneEffect_ResetState.c`
+- 0818F5D0 `src/bosses/nidhoggr/Nidhoggr_DestroyCollidableEffect.c`
+- 0818F5EC `src/bosses/nidhoggr/Nidhoggr_DestroyShadowedEffect.c`
+- 0818F610 `src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c`
+- 0818F66C `src/bosses/nidhoggr/Nidhoggr_OnEffectCollision.c`
+- 0818F678 `src/bosses/nidhoggr/SceneAnimation_OnEffectContact.c`
+- 0818F6A4 `src/bosses/nidhoggr/Nidhoggr_UpdateFallingAttackEffect.c`
+- 0818FA54 `src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackEffect.c`
+- 0818FC00 `src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c`
+- 0818FD9C `src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c`
+- 0818FEE4 `src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c`
+- 08190274 `src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c`
+- 081903FC `src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c`
+- 08190498 `src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c`
+- 081905F0 `src/bosses/nidhoggr/BossAttack_ActivateCollider.c`
+- 08190670 `src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c`
+- 081906E4 `src/bosses/nidhoggr/effect_pool.c`
+- 08190C98 `src/bosses/nidhoggr/Nidhoggr_ChangeCompletedPartState.c`
+- 08190CE4 `src/bosses/nidhoggr/SceneAnimation_SetSlotState.c`
+- 08190D1C `src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourReveal.c`
+- 08190DCC `src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c`
+- 08190E8C `src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirteen.c`
