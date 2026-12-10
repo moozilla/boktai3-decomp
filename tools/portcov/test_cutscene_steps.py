@@ -178,6 +178,15 @@ class CutsceneStepsTests(unittest.TestCase):
                          {tuple(map(steps.constant, range(8)))})
         self.assertEqual(audit.calls[(1, steps.ROM + 2, 3, 'inline')], {(steps.constant(7),)})
 
+    def test_defeat_frame_distinguishes_a_placement_from_an_actor_lookup(self):
+        callback = steps.Operand('proc', 2)
+        placement = command(steps.ROM, 0x05A5, options=(('D', (callback,)), ('G', tuple(map(number, (4, 5, 6))))))
+        setter = command(steps.ROM + 1, steps.ACTOR_PROPERTIES, options=(('D', (callback,)),))
+        audit = steps.Audit()
+        audit.block((placement, setter), {}, 1)
+        args, = audit.calls[(1, steps.ROM, 2, 'Bat_UpdateDefeat (initial placement)')]
+        self.assertEqual(args[3:6], tuple(map(steps.constant, (4, 5, 6))))
+        self.assertEqual(audit.calls[(1, steps.ROM + 1, 2, 'F200 actor lookup')], {(steps.UNKNOWN,) * 8})
 
 @unittest.skipUnless(Path('baserom.gba').exists() and Path('gen/code.s').exists(), 'needs the local ROM and disassembly')
 class ShippedCutsceneStepsTests(unittest.TestCase):
@@ -203,6 +212,9 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
                             any(entry['via'] == 'SlidingDoors_UpdateController' and not entry['hits']
                                 for entry in row['modeled_entry_indices'])
                             for row in result['writes']))
+        self.assertFalse(any('missing Script_Call in defeat handler' in row for row in result['failures']))
+        defeats = next(row['modeled_entry_indices'] for row in result['writes'] if 'slot 1640)' in row['site'])
+        self.assertEqual(sorted(entry['index'][0] for entry in defeats), [0, 1, 2, 3, 3, 3, 4, 5, 5])
         start = next(row for row in result['starts'] if row['shared_step'] and row['scenes'] == [239])
         self.assertEqual(start['literal_scene_owners'], [6201])
         self.assertEqual(start['same_scene_literals'], [0, 4, 6, 8, 10])

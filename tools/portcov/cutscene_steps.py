@@ -38,6 +38,7 @@ REPEAT, START, BACKUP, WRITE, RESTORE = 0x7636, 0x7348, 0x5C9E, 0x7935, 0x3C8D
 TRAP, FLOOR_SWITCH, LIGHT_FIXTURE = 0xD4CB, 0xAB8E, 0x2E1C
 SLIDING_DOOR = 0xD4E3
 DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
+ACTOR_PROPERTIES = 0xF200
 
 
 def signed(value, bits=32):
@@ -305,6 +306,29 @@ NATIVE_KEYS = {
     SLIDING_DOOR: 'SlidingDoors_ScriptAppend',
     DELAY_ONCE: 'Script_ScheduleOnceFromScript',
     DELAY_REPEAT: 'Script_ScheduleRepeatingFromScript',
+    ACTOR_PROPERTIES: 'SceneActorScript_SetPropertiesFromScript',
+}
+# For these placements the defeat runner passes the third -G field as arg6.
+# This inventories the initial frames. F200 can change the procedure on an
+# existing actor and needs a separate proof of the selected actor's lifetime.
+DEFEAT_FACTORIES = {
+    0x01A2: ('PlasmaCannon_Create', 'PlasmaCannon_RecordDefeat'),
+    0x056E: ('WindCannon_CreateFromScript', 'CombatActor_RecordDefeat'),
+    0x05A5: ('Ghoul_Create', 'Bat_UpdateDefeat'),
+    0x3D38: ('DragonPuppy_Create', 'DragonPuppy_HandleDefeat'),
+    0x4CD8: ('GarmrStatue_Create', 'GarmrStatue_HandleDefeat'),
+    0x5153: ('MuspellHead_CreateFromScript', 'MuspellHead_RecordDefeat'),
+    0x6913: ('Mummy_Create', 'Mummy_UpdateDefeat'),
+    0x84CF: ('Screamer_Create', 'Screamer_HandleDefeat'),
+    0x98EC: ('Golem_Create', 'Golem_UpdateDefeat'),
+    0xAD03: ('Skeleton_Create', 'Skeleton_UpdateDefeat'),
+    0xD459: ('AxeArmor_Create', 'AxeArmor_RecordDefeat'),
+    0xDFDC: ('Vorn_Create', 'Vorn_UpdateDefeat'),
+    0xF083: ('VulcanCannon_Create', 'VulcanCannon_RecordDefeat'),
+    0xF426: ('Statue_Create', 'Statue_RecordDefeat'),
+    0xF639: ('Popbud_Create', 'Popbud_RecordDefeat'),
+    0xF836: ('Dog_Create', 'SceneActorControl_CompleteBlinkOut'),
+    0xFE92: ('PoisonHand_Create', 'PoisonHand_RecordDefeat'),
 }
 NATIVE_CALLERS = {
     'Script_WriteTypedVariable': {
@@ -341,7 +365,8 @@ def native_bindings(rom, symbols):
 
 def audit_native(audit, code, bindings):
     """Check the C entry points underlying the bytecode transfer rules."""
-    for key, expected in NATIVE_KEYS.items():
+    expected_bindings = NATIVE_KEYS | {key: factory for key, (factory, _) in DEFEAT_FACTORIES.items()}
+    for key, expected in expected_bindings.items():
         if bindings.get(key) != expected:
             audit.problems.add(f'native {key:04X}: expected {expected}, got {bindings.get(key)}')
     runtime_refs = re.compile(r'(?:^(?:bl?|blx) |@ =)(\w+)\b')
@@ -366,6 +391,9 @@ def audit_native(audit, code, bindings):
     for name in ('Script_Call', 'Script_CallProcedureWrapper', 'Script_ExecuteBlock',
                  'Script_RunBlock', 'Script_ExecuteBlockWrapper'):
         audit.native_entries[name] = sorted(dead_code._callers(code, name))
+    for _, runner in DEFEAT_FACTORIES.values():
+        if runner not in audit.native_entries['Script_Call']:
+            audit.problems.add(f'{runner}: missing Script_Call in defeat handler')
 
 
 @dataclass
@@ -610,6 +638,15 @@ class Audit:
             self.trap(ins, env, proc)
         if target in (DELAY_ONCE, DELAY_REPEAT):
             self.deferred(ins, env, proc)
+        if target in DEFEAT_FACTORIES and ins.option('D'):
+            self.defeat_placement(ins, env, proc, DEFEAT_FACTORIES[target][1])
+        if target == ACTOR_PROPERTIES and ins.option('D'):
+            # F200 changes the procedure on a live actor selected by -N.
+            # The installed procedure's inputs depend on that actor's state.
+            operand = ins.option('D')[0]
+            callback = self.callback_options(ins, env, proc, {'D': 1})['D'][0]
+            self.call(proc, ins.address, cast(callback, 16, unsigned=True), (UNKNOWN,) * 8,
+                      'F200 actor lookup', operand)
         # Native keyword and positional blocks are not evaluated by DecodeOperand.
         # Scan them separately with unknown globals because many run later under C.
         modeled_block = ins.code == TRAP or target in (DELAY_ONCE, DELAY_REPEAT)
@@ -661,6 +698,17 @@ class Audit:
         elif body:
             self.problems.add(f'{location(proc, ins.address)}: deferred block is not a literal')
 
+    def defeat_placement(self, ins, env, proc, runner):
+        callback = ins.option('D')[0]
+        if callback.kind not in ('proc', 'int') or callback.value == 0:
+            return
+        frame = env.copy()
+        forget_variables(frame)
+        args = [self.value(arg, frame, proc, ins.address, False) for arg in ins.option('G')[:3]]
+        args.extend([UNKNOWN] * (3 - len(args)))
+        self.call(proc, ins.address, constant(callback.value), (UNKNOWN,) * 3 + tuple(args) + (UNKNOWN,) * 2,
+                  f'{runner} (initial placement)')
+
     def callback_options(self, ins, env, proc, counts):
         frame = env.copy()
         forget_variables(frame)
@@ -710,7 +758,7 @@ def packet_operands(block):
 def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
     writers = {key[0] for key, pairs in audit.writes.items()
-               if key[3] + key[4] != AREA and any(value.exact is None for _, value in pairs)}
+               if not key[2].endswith('(map area)') and any(value.exact is None for _, value in pairs)}
     holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
@@ -757,7 +805,7 @@ def inspect_writer_entries(audit, procedures):
             queue.extend(((parent, address, child, how), values, ancestors | {target})
                          for values in frames if relevant_frame(child, values))
         for key, pairs in replay.indexed.items():
-            if key not in audit.writes or key[3] + key[4] == AREA:
+            if key not in audit.writes or key[2].endswith('(map area)'):
                 continue
             region, offset, kind, bit = key[3:]
             for index, _ in pairs:
