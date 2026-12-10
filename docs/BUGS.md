@@ -915,6 +915,33 @@ functions) and "coffin configured kind" (data check `coffin_kind_four`).
 when Django steps onto a circle with the coffin nearby, and it returns 0 for kinds 8 and 9 (so no
 recipe can show it, but it runs).
 
+### D31. `WarpCircle_RaiseLift` (08052660) and three more: the warp circle's raise, disabled and retract states
+
+`WarpCircle_ConsumeTriggers` installs `RaiseLift` only for scene message command 5 (6 gives
+`LowerLift`); a warp circle registers receiver kind 10 with its tag as the id, and
+`SceneMessages_Enqueue` delivers only to an exact id and kind. No C caller of `SceneMessages_Send`
+sends to kind 10, the 51 `command DDD0` packets use `-k` 2, 4 or 5 (procedure 1678 passes its
+argument, and both callers pass 5), and of the 240 cutscenes' kind-10 messages (every step
+scanned) none carries command 5 (demo 93 sends command 6 to circle 0x1acf). `WarpCircle_HoldLift` (08052744)
+is installed only by `RaiseLift`. `WarpCircle_TickDisabled` (08052640) is installed by
+`WarpCircle_Initialize` only under keyword `D`; the circle is created only by `chara A8F1`
+(registry row, no C caller), and its two sites (procedure 960) pass no `-D` (the option letters are
+fixed bytes; only values come from arguments). `WarpCircle_RetractSegments` (08052E04) has no
+branch, literal or ROM word naming it, and the function before it ends in `bx r0`. No link-only
+path sends or creates any of these. **Verified** by groups "warp circle lift" (data check
+`warp_circle_no_raise`), "warp circle disabled" (`warp_circle_no_disabled`) and "warp circle
+retract segments" (ledger 17, proposed by play20).
+
+### D32. `HitSwitch_UpdateBobbing` (08054410) and two more: the bobbing hit switch is unused
+
+`HitSwitch_InitEntryFromScript` installs `UpdateBobbing` (or `UpdateCompletedBobbing` for a switch
+already completed) only when the entry kind, read from the creating `command 1E98`'s `-t`, is
+nonzero; the kind is read only there. The only `command 1E98` (procedure 1089) passes `-t 0 -W 0`
+(static), and `HitSwitch_AddFromScript` is reached only through that registry row.
+`AnimateBobbingCompletion` follows only from `UpdateBobbing`, and `UpdateCompletedBobbing` only
+from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
+`hit_switch_static`; ledger 17, proposed by play20).
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
