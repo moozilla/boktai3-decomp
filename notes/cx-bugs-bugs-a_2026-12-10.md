@@ -8,16 +8,16 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Vanargand's offset motion (081AB438), unit 774. Resume with
-`Vanargand_RunDefeatSequence.c` (081AB50C).
+reached Vanargand's flanking strike (081B1B90), unit 831. Resume with
+`vanargand_parts.c` (081B1E24).
 
 ## Catalog tally
 
 - U (undefined return): U6, U7.
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21, N22.
 - I (uninitialized data): I2, I3, I4, I5.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -371,6 +371,23 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   once, advances its phase and clears the next update's finished
   signal through the callback runner. The unchecked script-array
   read is controlled by these entry and completion conditions.
+- A second stock save-0070 replay measured three charge completions
+  immediately followed by the debug transform (L23). The first changed
+  (550, 768, 878) to (549, 768, 869), matching the neutral integer
+  project/unproject calculation. The debug button branch was not taken.
+- Vanargand's blue palette flash restore and its default branch are
+  unreachable (D48). Initialization can select bank 0x82 independently.
+  The two intro modes' stores to +0x5C2 are overwritten by the common
+  return path (D49). Script procedures 6160 and 6557 supply the intro
+  options.
+- Renamed Vanargand's charge-sprite initializer, defeat-entry callback
+  and experience reward. The five changed units matched and 101 of 101
+  header dependents matched. Historical filenames were kept.
+- The attack counter at +0x574 increments twice in the ROM. It clocks
+  presentation oscillation. The pair-transition timeout at +0x5C0 is
+  a different field. The measured part-damage defeat can leave a
+  negative internal HP. The presentation code writes zero to the HUD
+  health field whenever internal HP is nonpositive.
 - Nidhoggr's slow and fast returns set a positive X velocity for an
   initially positive offset, then clear both variables on the first
   update. Slow Return's ordinary flyby trace entered with offset
@@ -1169,3 +1186,60 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 081AB078 `src/bosses/vanargand/Vanargand_UpdatePaletteLeap.c`
 - 081AB3DC `src/bosses/vanargand/ActorSoundPhase_StartTimedAnimation.c`
 - 081AB438 `src/bosses/vanargand/Vanargand_UpdateOffsetMotion.c`
+- 081AB50C `src/bosses/vanargand/Vanargand_RunDefeatSequence.c`
+- 081AB904 `src/bosses/vanargand/Vanargand_UpdatePartDebugControls.c`
+- 081ABA64 `src/bosses/vanargand/Vanargand_UpdateChargeSequence.c`
+- 081AC954 `src/bosses/vanargand/Vanargand_OnPrimaryStopState.c`
+- 081AC9A8 `src/bosses/vanargand/ActorSoundPhase_StartAnimation15.c`
+- 081ACA10 `src/bosses/vanargand/ActorSoundPhase_StartAnimation4.c`
+- 081ACA78 `src/bosses/vanargand/Vanargand_OnAlternateStopState.c`
+- 081ACAC4 `src/bosses/vanargand/Vanargand_WaitForActionRelease.c`
+- 081ACB60 `src/bosses/vanargand/Vanargand_UpdateDelayedPartAnimation.c`
+- 081ACC24 `src/bosses/vanargand/Vanargand_ApplyPendingDamage.c`
+- 081AD0D0 `src/bosses/vanargand/Vanargand_ApplyRequestedMode.c`
+- 081AD3C0 `src/bosses/vanargand/Vanargand_UpdateStateCallback.c`
+- 081AD3E8 `src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c`
+- 081AD564 `src/bosses/vanargand/Vanargand_UpdatePresentation.c`
+- 081ADBB8 `src/bosses/vanargand/Vanargand_CycleDebugAnimation.c`
+- 081ADBF8 `src/bosses/vanargand/Vanargand_OnDamage.c`
+- 081ADD0C `src/bosses/vanargand/Vanargand_Update.c`
+- 081ADD5C `src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c`
+- 081ADD7C `src/bosses/vanargand/Vanargand_DestroyPartSprites.c`
+- 081ADD9C `src/bosses/vanargand/SceneComposite_Destroy.c`
+- 081ADDF0 `src/bosses/vanargand/HresvelgrChild_Init.c`
+- 081ADEAC `src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c`
+- 081ADF38 `src/bosses/vanargand/Vanargand_InitSpriteGroup.c`
+- 081ADFB8 `src/bosses/vanargand/SceneBackdrop_Initialize.c`
+- 081AE008 `src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c`
+- 081AE0C0 `src/bosses/vanargand/Vanargand_Init.c`
+- 081AF488 `src/bosses/vanargand/Vanargand_Create.c`
+- 081AF4F4 `src/bosses/vanargand/Vanargand_ResetFromScript.c`
+- 081AF540 `src/bosses/vanargand/Vanargand_ProjectEffectOffset.c`
+- 081AF5A0 `src/bosses/vanargand/SceneAnimation_SelectSequence.c`
+- 081AF5EC `src/bosses/vanargand/Vanargand_UpdateTransientEffect.c`
+- 081AF628 `src/bosses/vanargand/Vanargand_DestroyTransientEffect.c`
+- 081AF640 `src/bosses/vanargand/Vanargand_InitTransientEffect.c`
+- 081AF6F4 `src/bosses/vanargand/Vanargand_CreateTransientEffect.c`
+- 081AF738 `src/bosses/vanargand/PairedSceneActor_ShowDamageNumber.c`
+- 081AF76C `src/bosses/vanargand/Vanargand_ResetState.c`
+- 081AF7F4 `src/bosses/vanargand/PairedSceneActor_ApplyHalfDamage.c`
+- 081AF9E8 `src/bosses/vanargand/Vanargand_EmitPartTrail.c`
+- 081AFA28 `src/bosses/vanargand/VanargandCombat_BeginTimedState.c`
+- 081AFABC `src/bosses/vanargand/VanargandCombat_OnColliderEventNoOp.c`
+- 081AFAC0 `src/bosses/vanargand/VanargandCombat_InitializeContact.c`
+- 081AFB94 `src/bosses/vanargand/VanargandCombat_InitializeCollider.c`
+- 081AFC50 `src/bosses/vanargand/VanargandCombat_InitializeBodyCollider.c`
+- 081AFD04 `src/bosses/vanargand/Vanargand_ClearPartContact.c`
+- 081AFD10 `src/bosses/vanargand/PairedSceneActor_UpdateHalfPresentation.c`
+- 081AFF98 `src/bosses/vanargand/PairedSceneActor_ReenterHalfState.c`
+- 081B0018 `src/bosses/vanargand/PairedSceneActor_InitializeHalf.c`
+- 081B019C `src/bosses/vanargand/VanargandCombat_Deactivate.c`
+- 081B0244 `src/bosses/vanargand/Vanargand_OnPartIdle.c`
+- 081B0248 `src/bosses/vanargand/Vanargand_SpawnPartEmergenceEffects.c`
+- 081B03C0 `src/bosses/vanargand/PairedSceneActor_UpdatePlayerCapture.c`
+- 081B08B8 `src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c`
+- 081B0F34 `src/bosses/vanargand/VanargandCombat_UpdatePlayerCapture.c`
+- 081B118C `src/bosses/vanargand/VanargandCombat_BeginPlayerRelease.c`
+- 081B1334 `src/bosses/vanargand/VanargandCombat_UpdateGuardedApproach.c`
+- 081B18C8 `src/bosses/vanargand/VanargandCombat_UpdateRisingStrike.c`
+- 081B1B90 `src/bosses/vanargand/VanargandCombat_UpdateFlankingStrike.c`

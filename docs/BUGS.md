@@ -127,6 +127,8 @@ a real console.
 | D45 | `Nidhoggr_UpdateFlybyProjectile` | 081903FC | the flyby projectile expires before its distance limit | no (distance-limited exit) | none |
 | D46 | `ActorAction_PlayTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
 | D47 | `Hresvelgr_UpdateRandomBurstPhase`, `Hresvelgr_UpdateAdjacentRandomBurstPhase` | 0819F0D4 | the range of burst counts excludes the single-shot fallback | no (fallback branch) | none |
+| D48 | `Vanargand_UpdatePresentation` | 081AD564 | two palette restore paths have no matching selector | no (0x82 and default restores) | none |
+| D49 | `Vanargand_Init` | 081AE0C0 | the two intro modes' field assignments are overwritten | no (initial value 1 has no surviving use) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -148,6 +150,7 @@ a real console.
 | L20 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
 | L21 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
 | L22 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
+| L23 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
 
 ## Undefined return values
 
@@ -1508,6 +1511,35 @@ sentinel.
 * **Port and potential.** Preserve the bounded draw and the multi-shot
   angle spacing. No shipped effect from the fallback is known.
 
+### D48. `Vanargand_UpdatePresentation` (081AD564): the flash restore cannot select two of its palettes
+
+* **Code.** In `src/bosses/vanargand/Vanargand_UpdatePresentation.c`,
+  the hit-flash restore chooses 0x6F or 0x7F from the actor's variant
+  flag. The same switch retains copies for bank 0x82 and a default bank.
+* **GBA (ROM instruction check).** The selector at +0x276 through
+  +0x282 is assigned only 0x6F or 0x7F. The ROM retains the comparison
+  against 0x82 at +0x2A0 and the default branch to +0x494.
+* **Reachable.** Every flash restore uses one of the two variant values.
+  The separate initialization path in `Vanargand_Init` can load bank
+  0x82 for scene mode 3. That path uses its own selector.
+* **Port and potential.** Preserve the two flash restores and the bank
+  selection on scene initialization. The unused copies have no effect.
+
+### D49. `Vanargand_Init` (081AE0C0): the intro mode field is overwritten before the first update
+
+* **Code.** The `-D 1` and `-D 3` cases in
+  `src/bosses/vanargand/Vanargand_Init.c` start different intro actions
+  and set the body mode field to 1. Common initialization later resets
+  that field to 0. The action and animation selectors are separate fields.
+* **GBA (ROM instruction check).** The two intro branches write 1 to
+  actor +0x5C2 at +0xC0A and +0x11D8. The remaining setup goes through
+  the same child and pool initialization and writes zero to +0x5C2 at
+  +0x135C. The actor's first update sees zero.
+* **Reachable.** Shipped 7C56 scene spawns include both `-D 1` and
+  `-D 3`. The value 1 is overwritten before an actor update can use it.
+* **Port and potential.** Preserve the chosen intro action and the
+  body mode of zero on the first update.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1923,6 +1955,26 @@ nothing happens.
   number of active halves.
 * **Port and potential.** Preserve the unadvanced cursor and the
   resulting selection order. No exploit is known.
+
+### L23. `Vanargand_UpdateChargeSequence` (081ABA64): a finished charge runs the debug-position update
+
+* **Code.** In `src/bosses/vanargand/Vanargand_UpdateChargeSequence.c`,
+  the last charge phase sets the finished flag and resets its local
+  phase to zero. Phase zero runs `Vanargand_NudgeWorldPositionWithA`
+  before checking for debug input. That helper projects and unprojects
+  the position through integer screen coordinates even when no nudge
+  is requested.
+* **GBA (verified).** A stock save-0070 ROM replay with
+  `pilot-vanargand-defeat` inputs reached the completion at 081AC92E
+  on harness frames 2953, 7092 and 12758. Each next frame reached the
+  debug call at 081ABB24 before a new animation replaced the callback.
+  On frame 2954 the helper changed `(550, 768, 878)` to `(549, 768, 869)`.
+  The debug key check read zero on all three visits.
+* **Reachable.** These are ordinary completed charges in scene 6165.
+  The position writes occur without entering the debug-key branch.
+  The effect of pressing the debug key during the window was not tested.
+* **Port and potential.** Preserve the extra position update for
+  replay accuracy. No exploit is known.
 
 ## Checked, not bugs
 
