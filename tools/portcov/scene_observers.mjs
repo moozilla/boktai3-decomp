@@ -1711,5 +1711,29 @@ export const sceneObservers = {
     { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
     { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
   ],
+  // The Ivy grab of 3377 (recipe pilot-ancient-tree-ivy-grab; src/monsters/ivy/ivy.c): Django's
+  // life, position, mode, the struggle counter Ivy_UpdateHold compares (+0x4f4) and his base
+  // animation (+0x3a0: the held pose plus Ivy_GetAnimationStatus's frame); the first
+  // three registry actors (the room's Ivies): health, control kind (+0x2b5), state word (+0x2a8),
+  // control frame counter (+0x2ac), capture flags (struct Ivy +0x62c) and the counter value the
+  // hold started from (+0x63c).
+  'ancient-tree-ivy-grab-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'struggle', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    { name: 'animation', chain: [PLAYER0, 0x3a0], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'], ['state', 0x2a8, 4, 'readUInt32LE'],
+        ['counter', 0x2ac, 4, 'readUInt32LE'], ['capture', 0x62c, 1, 'readUInt8'], ['startTick', 0x63c, 1, 'readUInt8'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+  ],
 };
 

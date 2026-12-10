@@ -8,6 +8,7 @@ import { clearIvy, ivies, nearestIvy, takeControl } from '../tactics/ivy.mjs';
 export default {
   id: 'probe-ivy-grab',
   save: 'build/saves/0019.sav',
+  rawBattery: true,
   *play(p) {
     yield* p.continueSave();
     if (!(yield* takeControl(p, q => q.scene === 3363))) return false;
@@ -20,7 +21,7 @@ export default {
     const log = () => {
       while (events.length && events[events.length - 1].tick >= p.tick) events.pop();
       for (const e of ivies(p)) {
-        const st = `${e.tell} m${e.mode}/${e.phase}/${e.behavior} c${e.control} cap ${p.u16(e.id + 0x62c) & 0xff} hp ${e.life}`;
+        const st = `${e.tell} m${e.mode}/${e.phase}/${e.behavior} c${e.control} cap ${p.u16(e.id + 0x62c) & 0xff} hp ${e.life} L${p.life} k${p.u16(0x0 + p.u32(0x02000580) + 0x4f4) & 0xff} iv${p.u16(e.id + 0x63c).toString(16)}/${p.u16(e.id + 0x63e).toString(16)}`;
         const last = events.findLast(v => v.id === e.id);
         if (!last || last.st !== st) events.push({ tick: p.tick, id: e.id, st, text: `ivy ${p.tick} ${e.id.toString(16)} (${e.x >> 8},${e.z >> 8}) ${st} life ${p.life} at (${p.position.x >> 8},${p.position.z >> 8})` });
       }
@@ -34,7 +35,12 @@ export default {
     const held = () => ivies(p).some(e => /UpdateHold/.test(e.tell ?? ''));
     const stand = Number(process.env.STAND ?? 600), mash = Number(process.env.MASH ?? 0);
     for (let i = 0; i < stand; i += 2) {
-      if (held() && mash) { for (let k = 0; k < mash; k++) { yield* p.tap(k & 1 ? 'left' : 'right', 2); yield* p.wait(2); } break; }
+      if (held() && mash) {
+        const tap = Number(process.env.TAP ?? 2), gap = Number(process.env.GAP ?? 2);
+        const dirs = process.env.ROT ? ['up', 'right', 'down', 'left'] : ['right', 'left'];
+        for (let k = 0; k < mash && held(); k++) { yield* p.tap(dirs[k % dirs.length], tap); if (gap) yield* p.wait(gap); }
+        break;
+      }
       yield* p.wait(2);
     }
     yield* p.wait(300);
