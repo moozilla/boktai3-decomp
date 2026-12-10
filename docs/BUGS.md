@@ -65,7 +65,7 @@ a real console.
 | N16 | `SceneActorState_UpdatePassiveActions` | 08024CA0 | callback table overread | yes (inferred from shipped cutscene scripts) | none known: reads neighboring callbacks |
 | N17 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N18 | `Count_InitFromScript`, `Count_UpdateFrame` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
-| C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
+| C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
@@ -112,6 +112,7 @@ a real console.
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
 | L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
+| L10 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed) | none known |
 
 ## Undefined return values
 
@@ -446,9 +447,11 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   game state is lost either way.
 * **Trigger.** Staged block at poll 2449 of bank 0019's saved room
   (`tools/portcov/tests/bat_movement_crash.json`).
-* **Reachable.** Staged only. Whether any shipped script sends 60FB or 4E22 to a Bat was not
-  checked (`tools/assets/gcx.py dis` over the procedures that name a Bat would answer it).
-* **Potential.** A crash. If a shipped path exists, it is a reset or freeze, not code execution.
+* **Reachable.** Staged only. The GCL decoder walked all 5,615 populated procedure slots,
+  including nested blocks. Every `command` and `chara` registry key was a constant.
+  Neither 60FB nor 4E22 occurred as a registry key or a direct command.
+* **Potential.** A reset or freeze from the staged call. A port should reject movement
+  modes the actor's callback table cannot serve.
 
 ## Buffer overflows
 
@@ -1176,6 +1179,29 @@ nothing happens.
 * **Trigger.** A source spawning a second floating effect after its first one finished, with a
   matching slot free (item containers pass the container as the id). Not measured.
 * **Reachable.** Unknown. **Potential.** None known: cosmetic.
+
+### L10. `Bee_BuildMovementCurve` (0809345C) and `Ghost_BuildMovementCurve` (08098344): the Z tangent also offsets X
+
+* **Code.** Both `src/monsters/bee.c` and `src/monsters/ghost.c` build a curve
+  from the actor's position, a destination and saved motion. They load both x
+  and z motion, then compute a tangent term from z alone and add it to all
+  three components. The other motion term multiplies x motion by a component
+  of the zero-filled `acc`, so it contributes nothing. The horizontal route
+  therefore gains an x offset from z motion and loses the x-motion tangent.
+* **GBA (ROM instructions).** In both builders, the multiply at function +0x100
+  takes the scaled z motion. The same product in r5 is added to the x, y and z
+  calculations at +0x124, +0x166 and +0x1A0. For a Bee with saved motion
+  (0, 0, 32) the tangent alone adds 64 position units to x at the midpoint,
+  before the final fixed-point truncation. The waypoint followers use x and z
+  and the exact endpoint is still written.
+* **Reachable (inferred).** Shipped GCL creates Bees with E131 (procedure slots
+  1556–1558) and Ghosts with CCD3. The wander followers save their planar
+  movement while advancing toward waypoints and build another curve without
+  a zero-motion precondition. The ledger records both builders in ordinary
+  play, including `auto/pilot-continuous`. No replay was sampled at the malformed
+  waypoint itself.
+* **Potential and port.** None known. Preserve the route drift for compatible
+  replays. A gameplay fix should use each axis's own tangent.
 
 ## Checked, not bugs
 

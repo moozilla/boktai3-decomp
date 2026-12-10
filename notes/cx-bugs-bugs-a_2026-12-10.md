@@ -8,13 +8,16 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The next unit is the
-Bat initializer (08084F44), followed by Ghoul states (08085D58).
+Ghost (08095574), followed by Lun (0809AE0C). The Ghost curve was
+read for L10, and the rest of its unit still needs review.
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
 - D (dead code): D31, D32.
+- L (logic bugs): L10.
+- Updated existing C1 reachability evidence.
 - Other classes: zero.
 
 I2 uses a ROM instruction check for the two reads and the box helper. Confirmed
@@ -49,6 +52,29 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   Three Nidhoggr units have const declaration mismatches under Clang that
   are covered by decision 15. Its automatic diagnostics did not find the
   Count stack reads, which needed caller and ROM inspection.
+
+- C1: parsed all 5,615 populated GCL slots with `gcx.Image` and
+  `gclview.block`. Recursively counted 12,734 command nodes. All registry
+  keys were constants and none was 60FB or 4E22. The Bat failure remains
+  staged only.
+- A source argument-count scan against C definitions reported one literal
+  arity shortfall across the lane after filtering character-literal false
+  positives, the Hresvelgr call already in L2. The scan covers named direct
+  C calls and is a lead for the manual pass over function-pointer dispatch.
+
+## Open leads
+
+- `Ghoul_SelectRetreatRoutePoint` (0808AF38): skip-current-waypoint branch
+  +0x10C jumps past the pointer advance at +0x120, so an eligible current
+  point causes the remaining scan to reread it and fall back to random.
+  The call from `Ghoul_BeginAlternateRoute` has no known caller. The other
+  branch, via `Ghoul_UpdateProbeApproach` and `Bat_UpdateProbeReaction`,
+  lacks an ordinary-play replay. Resolve whether a shipped Ghoul can
+  enter primary behavior 15 with a later eligible route point.
+- `Slime_ResolveBodyContact` (0808E2CC): angles 224–255 round into quarter
+  4 and miss the four-case displacement switch. The bit-0x800 source is a
+  moving puzzle block's step collider. Check a shipped block and Slime
+  collision at that bearing before asserting ordinary reachability.
 
 ## Units swept in ROM order
 
@@ -142,3 +168,9 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08045D18 `src/bosses/nidhoggr/duel_minions.c`
 - 08046880 `src/bosses/nidhoggr/duel_orbs.c`
 - 08047F68 `src/bosses/nidhoggr/duel_bursts.c`
+- 08084F44 `src/monsters/bat.c`
+- 08085D58 `src/monsters/ghoul_states.c`
+- 08086C1C `src/monsters/bat_restore.c`
+- 08089168 `src/monsters/ghoul.c`
+- 0808E208 `src/monsters/slime.c`
+- 08091E54 `src/monsters/bee.c`
