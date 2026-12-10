@@ -83,6 +83,14 @@ static inline s32 RandomValue(void)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + RANDOM_TABLE_ADDR);
 }
+static inline void SelectAction(struct DecisionActor *p, u32 zero, u32 choice)
+{
+    p->action = zero;
+    p->subaction = zero;
+    p->choice = choice;
+    p->timer = zero;
+    p->queued = 1;
+}
 static inline void FaceTarget(struct DecisionActor *p)
 {
     p->direction = p->requestedDirection;
@@ -99,17 +107,22 @@ static inline void FaceTarget(struct DecisionActor *p)
         p->direction8 = mask;
     }
 }
-static inline u8 Sabata_GetCombatRequestPhase(const struct SabataActorState *actor)
+static inline u8 *IndexAddress(struct DecisionActor *p)
 {
-    return actor->requestPhase;
+    struct DecisionBytes *bytes = &p->control.bytes;
+    return &bytes->index;
 }
 static inline void SetSpecial(struct DecisionActor *p, u32 value)
 {
     p->special = value;
 }
-static inline void RequestSummon(struct DecisionActor *p)
+static inline void RequestSummon(struct DecisionActor *p, u32 action)
 {
-    Sabata_TriggerVariant((struct SabataActorState *)p, 2, 0, 0);
+    p->action = action;
+    p->subaction = 0;
+    p->choice = 0;
+    p->timer = 0;
+    p->queued = 1;
     p->state = 1;
 }
 static inline u16 *ThresholdAddress(struct DecisionActor *p, u32 phase)
@@ -125,7 +138,8 @@ static inline u32 *SummonAddress(struct DecisionActor *p, u32 phase)
 // confidence=low: selects phase-dependent attacks from the preceding choice and event index
 void Sabata_SelectCombatAction(struct DecisionActor *p)
 {
-    struct SabataActorState *actorState = (struct SabataActorState *)p;
+    struct DecisionActor *q = p;
+    u32 zero;
     if (SceneActors_ConsumePendingSignal(p))
         Sabata_BeginCombatPhase(p, 4);
     if (!(p->control.word & 0xFF0000FF))
@@ -135,151 +149,151 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             if (p->vitality < *ThresholdAddress(p, 0)) {
                 if (*SummonAddress(p, 0)) {
                     SetSpecial(p, 1);
-                    RequestSummon(p);
+                    RequestSummon(p, 2);
                 } else {
                     p->control.bytes.mode = 1;
-                    Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 8);
+                    SelectAction(p, 0, 8);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
                     case 0: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if (index == 1) {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
                         } else if (index == 2) {
                             FaceTarget(p);
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else if (index == 3) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                            SelectAction(p, 0, 5);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     } break;
                     case 1: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if (index) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                            SelectAction(p, index, 4);
                         }
                     } break;
                     case 2: {
-                        s32 result = Sabata_CanStartAttack(actorState);
+                        s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 12);
+                            SelectAction(p, 0, 12);
                         } else {
-                            u32 index = Sabata_GetCombatRequestPhase(actorState);
+                            u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                                SelectAction(p, result, 4);
                             } else if (index == 2) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 14);
+                                SelectAction(p, result, 14);
                             }
                         }
                     } break;
                     case 3: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if (index == 1) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else if (index == 3) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                            SelectAction(p, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     } break;
                     case 4: {
-                        s16 index = Sabata_GetCombatRequestPhase(actorState);
+                        s16 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if ((u8)(index - 1) <= 1) {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
                         } else if (index == 3) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                            SelectAction(p, 0, 5);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     } break;
                     case 5: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if (index == 1) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else if (index == 3) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                            SelectAction(p, 0, 5);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 7);
+                            SelectAction(p, 0, 7);
                         }
                     } break;
                     case 6: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
                         }
                     } break;
                     case 7: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                            SelectAction(p, 0, 11);
                         } else if (index == 1) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else if (index == 3) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                            SelectAction(p, 0, 5);
                         } else if (index == 2) {
                             FaceTarget(p);
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                            SelectAction(p, 0, 6);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                            SelectAction(p, 0, 4);
                         }
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     } break;
                     case 12: {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 13);
+                        SelectAction(p, 0, 13);
                     } break;
                     case 13: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 14);
+                            SelectAction(p, index, 14);
                         }
                     } break;
                     case 14: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     } break;
                 }
@@ -291,10 +305,10 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 AnimatedHazardManager_RetractAll();
                 if (*SummonAddress(p, 1)) {
                     p->special = 1;
-                    RequestSummon(p);
+                    RequestSummon(p, 2);
                 } else {
                     p->control.bytes.mode = 2;
-                    Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 10);
+                    SelectAction(p, 0, 10);
                 }
             } else {
                 switch (p->control.bytes.previousChoice) {
@@ -303,71 +317,71 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 3:
                     case 6:
                     case 7:
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 8);
+                        SelectAction(p, 0, 8);
                         break;
                     case 13: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 8);
+                            SelectAction(p, index, 8);
                         }
                     } break;
                     case 2: {
-                        s32 result = Sabata_CanStartAttack(actorState);
+                        s32 result = Sabata_CanStartAttack(q);
                         if (result) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 12);
+                            SelectAction(p, 0, 12);
                         } else {
-                            u32 index = Sabata_GetCombatRequestPhase(actorState);
+                            u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 8);
+                                SelectAction(p, result, 8);
                             } else if (index == 2) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 14);
+                                SelectAction(p, result, 14);
                             }
                         }
                     } break;
                     case 8: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
-                            ProximityVolume_ClearLatch(actorState->proximityVolume);
+                            ProximityVolume_ClearLatch(q->latch);
                             AnimatedHazardManager_RetractAll();
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 9);
+                            SelectAction(p, 0, 9);
                         }
                     } break;
                     case 9: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 13);
+                            SelectAction(p, 0, 13);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 8);
+                            SelectAction(p, 0, 8);
                         }
-                        ProximityVolume_ClearLatch(actorState->proximityVolume);
+                        ProximityVolume_ClearLatch(q->latch);
                         AnimatedHazardManager_RetractAll();
                     } break;
                     case 11: {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     } break;
                     case 12: {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 13);
+                        SelectAction(p, 0, 13);
                     } break;
                     case 14: {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 2) {
                             if (p->distance <= 0x23FFF) {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                                SelectAction(p, 0, 2);
                             } else {
-                                Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                                SelectAction(p, 0, 1);
                             }
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     } break;
                 }
@@ -376,162 +390,162 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
         case 2:
             switch (p->control.bytes.previousChoice) {
                 case 0: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 1) {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     } else if (index == 2) {
                         FaceTarget(p);
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else if (index == 3) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                        SelectAction(p, 0, 5);
                     } else {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                        SelectAction(p, 0, 3);
                     }
                 } break;
                 case 1: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else if (index) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                        SelectAction(p, 0, 2);
                     } else {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                        SelectAction(p, index, 4);
                     }
                 } break;
                 case 2: {
-                    s32 result = Sabata_CanStartAttack(actorState);
+                    s32 result = Sabata_CanStartAttack(q);
                     if (result) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 12);
+                        SelectAction(p, 0, 12);
                     } else {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                            SelectAction(p, result, 4);
                         } else if (index == 2) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 14);
+                            SelectAction(p, result, 14);
                         }
                     }
                 } break;
                 case 3: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else if (index == 1) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else if (index == 3) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                        SelectAction(p, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else {
                         u32 random = (RandomValue() >> 8) & 7;
                         if (random == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 10);
+                            SelectAction(p, random, 10);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     }
                 } break;
                 case 4: {
-                    s16 index = Sabata_GetCombatRequestPhase(actorState);
+                    s16 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else if ((u8)(index - 1) <= 1) {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     } else if (index == 3) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                        SelectAction(p, 0, 5);
                     } else {
                         goto random_fallback;
                     }
                 } break;
                 case 5: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else if (index == 1) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else if (index == 3) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                        SelectAction(p, 0, 5);
                     } else {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 7);
+                        SelectAction(p, 0, 7);
                     }
                 } break;
                 case 6: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     }
                 } break;
                 case 7: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 11);
+                        SelectAction(p, 0, 11);
                     } else if (index == 1) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else if (index == 3) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 5);
+                        SelectAction(p, 0, 5);
                     } else if (index == 2) {
                         FaceTarget(p);
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 6);
+                        SelectAction(p, 0, 6);
                     } else {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 4);
+                        SelectAction(p, 0, 4);
                     }
                 } break;
                 case 11: {
                     if (p->distance <= 0x23FFF) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                        SelectAction(p, 0, 2);
                     } else {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                        SelectAction(p, 0, 1);
                     }
                 } break;
                 case 10: {
-                    if (Sabata_CanStartAttack(actorState)) {
+                    if (Sabata_CanStartAttack(q)) {
                         SceneSteeringActor_RequestRemovalAll();
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 12);
+                        SelectAction(p, 0, 12);
                     } else {
-                        u32 index = Sabata_GetCombatRequestPhase(actorState);
+                        u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, index, 3);
                         }
                     }
                 } break;
                 case 12: {
-                    Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 13);
+                    SelectAction(p, 0, 13);
                 } break;
                 case 13: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 0) {
-                        Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 0);
+                        SelectAction(p, index, 0);
                     }
                 } break;
                 case 14: {
-                    u32 index = Sabata_GetCombatRequestPhase(actorState);
+                    u32 index = *IndexAddress(q);
                     if (index == 2) {
                         if (p->distance <= 0x23FFF) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 2);
+                            SelectAction(p, 0, 2);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 1);
+                            SelectAction(p, 0, 1);
                         }
                     } else {
                     random_fallback: {
                         u32 random = (RandomValue() >> 8) & 1;
                         if (random == 0) {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 10);
+                            SelectAction(p, random, 10);
                         } else {
-                            Sabata_TriggerVariant((struct SabataActorState *)p, 0, 0, 3);
+                            SelectAction(p, 0, 3);
                         }
                     }
                     }
@@ -539,7 +553,9 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             }
             break;
     }
-    Sabata_ClearCombatRequest(actorState);
+    zero = 0;
+    *IndexAddress(q) = 0;
+    q->control.bytes.transition = zero;
     if (*(u16 *)&p->action == 0) {
     callback:
         Callback_InvokeActor(p, sSabataCombatActions[p->choice]);

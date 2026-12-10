@@ -228,6 +228,14 @@ static inline void SceneActorState_EnterAction(struct StateActor *actor,
     SceneActorState_EnterReactionPhase(actor, 0);
 }
 
+/* Enter a command state with a fresh timer and mark its first update. */
+static inline void SceneActorState_EnterCommand(struct StateActor *actor, u8 state)
+{
+    actor->state = state;
+    actor->timer = 0;
+    actor->enterCommand = 1;
+}
+
 u32 Trigger_ConsumePending(void *receiver, u32 count);
 
 /* On entry select the next state, then consume a message once done. */
@@ -292,10 +300,7 @@ u32 Trigger_ConsumePending(void *receiver, u32 count);
             p->nextState = next;                                                                   \
         }                                                                                          \
         if (p->done != 0) {                                                                        \
-            u32 o = 1;                                                                             \
-            p->state = o;                                                                          \
-            p->timer = 0;                                                                          \
-            p->enterCommand = o;                                                                   \
+            SceneActorState_EnterCommand(p, 1);                                                    \
             Trigger_ConsumePending(p->receiver, 1);                                                \
         }                                                                                          \
     }

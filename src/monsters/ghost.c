@@ -102,33 +102,32 @@ void Ghost_NoOp(void)
 {
 }
 
+static inline void Ghost_AdjustPlayerSlowdown(struct Player *player, s32 adjustment)
+{
+    player->movementSpeedReduction += adjustment;
+}
+
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
-    if (!SceneActor_ActionsBlocked(actor)) {
-        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-            contact->contactFlags == 1) {
-            struct Ghost *context = actor->base.context;
-            u8 linked;
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(actor, 0, 2, 0);
-            EffectCollision_Disable(&actor->base.colliderB);
-            EffectCollision_Disable(&actor->base.colliderA);
-            SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x180);
-            /* The linked flag is read here, but the result goes unused. */
-            linked = Ghost_TestFlags(context, 0x80);
-            {
-                struct Player *player = gPlayers[0];
-                u32 three;
-                three = 3;
-                player->movementSpeedReduction += 3;
-                Ghost_SetFlags(context, 0x80);
-                context->revealTicks = three;
-            }
-            Sound_PlaySong(0x3CB);
-        }
+    if (!SceneActor_ActionsBlocked(actor) &&
+        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
+        contact->contactFlags == 1) {
+        struct Ghost *context = actor->base.context;
+        u8 linked;
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetState(actor, 0, 2, 0);
+        EffectCollision_Disable(&actor->base.colliderB);
+        EffectCollision_Disable(&actor->base.colliderA);
+        SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x180);
+        /* The linked flag is read here, but the result goes unused. */
+        linked = Ghost_TestFlags(context, 0x80);
+        Ghost_AdjustPlayerSlowdown(gPlayers[0], 3);
+        Ghost_SetFlags(context, 0x80);
+        context->revealTicks = 3;
+        Sound_PlaySong(0x3CB);
     }
 }
 
@@ -1168,7 +1167,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
     {
         u32 mask = 0x80;
         if (SceneActorChase_Test(state->flags, mask)) {
-            gPlayers[0]->movementSpeedReduction -= 3;
+            Ghost_AdjustPlayerSlowdown(gPlayers[0], -3);
             {
                 u32 *flags = &state->flags;
                 u32 mask = ~0x80;
@@ -1670,7 +1669,7 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 {
 
     if (Ghost_TestFlags(actor->base.context, 0x80)) {
-        gPlayers[0]->movementSpeedReduction -= 3;
+        Ghost_AdjustPlayerSlowdown(gPlayers[0], -3);
         {
             u32 *f = &((struct Ghost *)actor->base.context)->flags;
             u32 m = ~0x80;
