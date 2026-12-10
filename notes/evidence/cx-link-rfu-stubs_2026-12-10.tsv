@@ -254,3 +254,23 @@ crossover-rfu-form	08158F70	Player_NotifyActionInterruption	6186	not-shown	-	-
 crossover-rfu-form	08158FC0	Player_EnterStateEleven	6186	shown	state	outcome:playerSequence@6186 (full run), projection@6326
 crossover-rfu-local-defeat	080396D8	WirelessGame_NotifyPlayerDefeated	5053	shown	state	outcome:playerDefeated@5053 (full run), projection@5086, outcome-poll@5086
 crossover-rfu-local-defeat	081281CC	FragmentBurst_OnContact	4902	not-shown	-	-
+crossover-rfu-fruit	0819804C	ShadowActor_UpdateTransition	2678	shown	state	projection@2687
+crossover-rfu-fruit	081980FC	SceneEffect_UpdateFinishAnimation	2739	shown	state	projection@2757
+crossover-rfu-fruit	08198158	SceneActor_SetSavedPositionOffset	2678	shown	state	projection@2687
+crossover-rfu-fruit	081981C8	ShadowActor_UpdateThreeStageAction	2685	shown	state	projection@2687
+crossover-rfu-fruit	081982A0	SceneEffect_SetScreenEdgePosition	2746	shown	state	projection@2757
+crossover-rfu-fruit	081983FC	SceneEffect_UpdateRingSpawn	2753	shown	state	projection@2757
+crossover-rfu-fruit	08198678	SceneEffect_UpdateArrival	2781	shown	state	projection@2810, outcome-poll@2810
+crossover-rfu-fruit	081988A8	SceneEffect_UpdateRecoil	2794	shown	state	projection@2810, outcome-poll@2810
+crossover-rfu-fruit	08198B08	SceneEffect_UpdateActor	2678	shown	state	projection@2687
+crossover-rfu-fruit	08198B44	SceneEffect_DestroyActor	2745	stall	-	stop: timeout after 60 s
+crossover-rfu-fruit	08198B70	SceneEffect_InitActor	2678	shown	state	projection@2687
+crossover-rfu-fruit	08198D58	SceneEffect_AllocateActor	2678	shown	state	projection@2687
+crossover-rfu-fruit	08198DC0	SceneEffect_LoadRingAnimation	2753	not-shown	-	-
+crossover-rfu-fruit	08198DD8	SceneEffectRing_Update	2753	shown	state	projection@2757
+crossover-rfu-fruit	08198F24	SceneEffect_DestroyRing	2768	not-shown	-	-
+crossover-rfu-fruit	08198F3C	SceneEffect_InitializeRing	2753	shown	state	projection@2757
+crossover-rfu-fruit	08199034	SceneEntryPool_CreateEntry	2753	shown	state	projection@2757
+crossover-rfu-fruit	08199790	SceneEffectQueue_QueueTypeZeroEffect	2677	shown	state	outcome:currentFruitCounts@2677 (full run), projection@2687
+crossover-rfu-fruit	081998B0	SceneEffectQueue_QueueTypeOneEffect	2677	shown	state	outcome:currentFruitCounts@2745 (full run), projection@2757
+crossover-rfu-fruit	081999CC	SceneEffectQueue_QueueTypeTwoEffect	2677	shown	state	outcome:currentFruitCounts@2780 (full run), projection@2810, outcome-poll@2810
