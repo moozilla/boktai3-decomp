@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 198 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 202 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -298,6 +298,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bugs11_2026-12-10.md](../notes/bugs11_2026-12-10.md) | bugs11: independent check of L39 and L11's third copy; review from queue row 496 | #bugs #review | 9 |
 | [notes/bugs12_2026-12-10.md](../notes/bugs12_2026-12-10.md) | bugs12: independent check of N22 and D44-D47; bugs11's two leads; review from queue row 560 | #bugs #review | 8 |
 | [notes/bugs13_2026-12-10.md](../notes/bugs13_2026-12-10.md) | bugs13: independent check and measurement of L40; review from queue row 613, then src/player/ | #bugs #review | 8 |
+| [notes/bugs14_2026-12-10.md](../notes/bugs14_2026-12-10.md) | bugs14: independent check of I7 and L41; review from queue row 653, then src/player/ | #bugs #review | 5 |
 | [notes/bugs2_2026-12-10.md](../notes/bugs2_2026-12-10.md) | bugs2: original-game bug review, continued (monsters, bosses, then objects/scene/npc) | #bugs #review #actors | 5 |
 | [notes/bugs3_2026-12-10.md](../notes/bugs3_2026-12-10.md) | bugs3: independent check of bugs2's entries, gcx numbering fix, objects queue continued | #bugs #review #gcl #tools | 9 |
 | [notes/bugs4_2026-12-10.md](../notes/bugs4_2026-12-10.md) | bugs4: independent check of N21 and the B76C U4 row, objects queue continued | #bugs #review #gcl | 8 |
