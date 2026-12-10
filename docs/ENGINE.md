@@ -367,9 +367,10 @@ scene are tables played by SceneMessages: [CUTSCENES](CUTSCENES.md). Writing the
 spawn the player; ordinary doors pass an entrance as well: the door's event
 sets the entrance number in `r708[0x70]` (`proc_953`) and the destination's
 entrance procedures (`proc_909`, `proc_916`, ...) test it to place the player
-(ASSETS.md, "Stage scripts"; `tools/assets/stages.py`). Note that
-`tools/assets/gcx.py` prints procedure headers one lower than the numbers
-calls use.
+(ASSETS.md, "Stage scripts"; `tools/assets/stages.py`). `tools/assets/gcx.py dis`
+headers print the call id (`proc 1212 (slot 1211, ...)`); before 2026-12-10 they
+printed the table slot, one lower, so older notes quoting `gcx.py dis` headers
+are one low.
 
 The 722-entry table at `08603300` (`data/actor_registry.csv`) has the same
 layout. It is the script command table, which `chara` and `command` both search:

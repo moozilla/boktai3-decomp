@@ -306,8 +306,8 @@ scenes: 1,057 doors, 1,223 entrances, 185 items, 598 enemy spawners). Each
 record keeps the conditions it sits under (`progress` = `r708[0x3c]`, the
 story counter; `entrance` = `r708[0x70]`, the entrance used to arrive).
 A scene's setup runs inside `if (proc_872() == 0)` and calls scene-local
-procedures that use these library ones (call IDs; `gcx.py dis` prints one
-less):
+procedures that use these library ones (call IDs, as `gcx.py dis` headers
+print them since 2026-12-10):
 
 | Procedures | Arguments | Meaning |
 |---|---|---|
@@ -367,7 +367,8 @@ to its script (`/scripts#file=scene_NNNN`), map (`/gfx#maps/...`) and capture.
 
 ## The script image (`gcx`)
 
-`tools/assets/gcx.py info | dis [PROC...] | chara` decodes it.
+`tools/assets/gcx.py info | dis [ID...] | chara` decodes it (procedure numbers are call ids;
+`Script_GetProcedure` reads slot id - 1).
 `sub_0821AE04` loads the image: a u32 timestamp (`0x42A05217`, 2005-06-03),
 a procedure table of u32 words ending in `0xFFFFFFFF` (16,992 slots, 5,615
 used; low 24 bits = offset from the body, top byte = a flag 0-14), then four

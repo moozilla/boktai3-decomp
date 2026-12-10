@@ -39,14 +39,14 @@ CACHE = os.path.join(ROOT, "build", "cache", "tilesets.json")
 
 
 def script_stages():
-    """Stage loads in the scripts: [{map, tileset, hp, procs}] for every distinct
+    """Stage loads in the scripts: [{map, tileset, hp, procs (call ids)}] for every distinct
     proc_884(map, tileset, hp) (or proc_885, or the loader both wrap, proc_876)."""
     out = subprocess.run([sys.executable, os.path.join(HERE, "gcx.py"), "dis"],
                          cwd=ROOT, capture_output=True, text=True).stdout
     found, proc = {}, None
     for ln in out.split("\n"):
         if ln.startswith("proc "):
-            proc = int(ln.split()[1])
+            proc = int(ln.split()[1])  # call id (gcx.py dis header)
             continue
         f = ln.split()
         if (f and f[0] in ("proc_884", "proc_885", "proc_876") and len(f) >= 4

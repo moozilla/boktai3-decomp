@@ -108,8 +108,10 @@ unconfirmed. In short, on main at af50013b39:
   `PROGRESS.json`. After units are merged, regenerate it locally
   (`tools/progress.py --markdown PROGRESS.md`; do not commit it on a worker branch) before the
   port build, or the hooks point at units that no longer exist.
-* **Script procedure numbers are off by one.** `tools/assets/gcx.py dis` numbers procedures by
-  table slot; calls and `gclview.py` use call ids, which are slot + 1.
+* **Script procedure numbers in older notes may be off by one.** Since 2026-12-10
+  `tools/assets/gcx.py dis` headers print the call id (as calls and `gclview.py` use it) and
+  the table slot after it (`proc 1212 (slot 1211, flag 0):`). Notes from before that which
+  quote `gcx.py dis` headers give the slot, one lower than the id.
 
 ### Earlier threads still in use
 

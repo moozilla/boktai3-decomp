@@ -668,10 +668,10 @@ SPECS['registry-tentacle'] = registry_spec('0024', [(9, 7761)], 'pilot-ancient-t
 SPECS['registry-mimic'] = registry_spec('0042', [(10, 26411)], 'reachability-screamer-defeat', 2560)
 
 
-# Script menus and panels with the settings a shipped script passes (tools/assets/gcx.py dis):
-# TimeResult (proc 1213: -A category, -l left, -r right, -e proc 7720), OptionMenu (F86E,
-# proc 1434's chara without callbacks), the results screen (proc 1467: 6A0F -e proc 1432,
-# then 1C82), TextSequence (proc 6597: -t text 9968 -c text 9969) and the Dark Generator panel
+# Script menus and panels with the settings a shipped script passes (tools/assets/gcx.py dis;
+# procedure numbers are call ids): TimeResult (proc 1214: -A category, -l left, -r right,
+# -e proc 7720), OptionMenu (F86E, proc 1434's chara without callbacks), the results screen
+# (proc 1468: 6A0F -e proc 1432, then 1C82), TextSequence (proc 6598: -t text 9968 -c text 9969) and the Dark Generator panel
 # (-r 100 -a 10800,1000,proc 1004 -p 0 -e proc 1006, as shipped). The script prompt (A67B,
 # settings CC8D) and the password display (2C8A, settings 6E11) have no shipped caller; they
 # get synthesized text settings (without them they read a NULL script pc and spin). One object

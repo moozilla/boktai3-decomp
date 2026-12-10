@@ -30,9 +30,9 @@ def scenes():
                          cwd=ROOT, capture_output=True, text=True).stdout
     body, cur = {}, None
     for ln in out.split("\n"):
-        m = re.match(r"proc (\d+) \(flag (\d+)\)", ln)
+        m = re.match(r"proc (\d+) \(slot \d+, flag (\d+)\)", ln)
         if m:
-            cur = int(m.group(1)) + 1  # call ID = printed header + 1
+            cur = int(m.group(1))  # the header prints the call ID
             body[cur] = []
             continue
         if cur:

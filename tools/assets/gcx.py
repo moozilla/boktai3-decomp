@@ -2,13 +2,22 @@
 """Disassemble the compiled script image (the `gcx` resource, 08D5A85C).
 
   gcx.py info                 image layout
-  gcx.py dis [PROC...]        disassemble procedures (default: all), with
+  gcx.py dis [ID...]          disassemble procedures (default: all), with
                               recovered names (gcl/names) and English comments
-  gcx.py chara                every `chara` command: procedure, key, callback
+  gcx.py dis --slot [SLOT...] the same, selected by raw table slot (ID - 1)
+  gcx.py chara                every `chara` command: procedure id, key, callback
                               (from the script command table, data/actor_registry.csv)
 
+Procedure numbers. A call `proc_N`, a script id (`-D 0x4BA`) and gclview.py all
+use the call id N; Script_GetProcedure (0821ACDC) reads table slot N - 1. The
+`dis` header prints the call id first and the slot after it:
+`proc 1212 (slot 1211, flag 0):` is the body `proc_1212` runs. (Until
+2026-12-10 the header printed the slot alone, one less than the id; notes
+older than that quote slots.) The Python API (`disassemble`, `print_args`,
+`Image.proc_address`) still takes the slot.
+
 Layout (loaded by sub_0821AE04): a u32 timestamp, a procedure table of u32
-words ending in 0xFFFFFFFF (index = procedure id; low 24 bits = block offset
+words ending in 0xFFFFFFFF (slot = procedure id - 1; low 24 bits = block offset
 from the body, top byte = a flag; 0 = unused), then a section header of four
 u32 offsets: body, string offsets (Text_LookupString's table), string data,
 and a fourth. The body starts with its u32 size.
@@ -421,6 +430,21 @@ def print_args(img, pid):
             _collect = None
 
 
+def dis_lines(img, ids=None, names=True):
+    """Text of `gcx.py dis`: for each call id (default: all), a header
+    `proc ID (slot ID-1, flag F):` and the indented body."""
+    out = []
+    for cid in ids if ids is not None else range(1, len(img.procs) + 1):
+        slot = cid - 1
+        if not 0 <= slot < len(img.procs):
+            continue
+        lines = disassemble(img, slot, names=names)
+        if lines:
+            out.append(f"proc {cid} (slot {slot}, flag {img.procs[slot] >> 24}):")
+            out += ["    " * (d + 1) + t for d, t in lines]
+    return out
+
+
 def main():
     rom = load_rom()
     img = Image(rom)
@@ -431,13 +455,12 @@ def main():
               f"body {img.body + ROM_BASE:08X} ({img.body_size:#x} bytes); sections "
               + ", ".join(f"{img.base + s + ROM_BASE:08X}" for s in img.sections))
     elif cmd == "dis":
-        pids = [int(x, 0) for x in sys.argv[2:]] or range(len(img.procs))
-        for pid in pids:
-            lines = disassemble(img, pid, names=True)
-            if lines:
-                print(f"proc {pid} (flag {img.procs[pid] >> 24}):")
-                for d, t in lines:
-                    print("    " * (d + 1) + t)
+        args = sys.argv[2:]
+        slots = "--slot" in args
+        nums = [int(x, 0) for x in args if x != "--slot"]
+        ids = [n + 1 for n in nums] if slots else nums
+        for line in dis_lines(img, ids or None):
+            print(line)
     elif cmd == "chara":
         reg = {}
         with open(os.path.join(ROOT, "data", "actor_registry.csv")) as f:
@@ -449,7 +472,7 @@ def main():
                     k = m.group(1)
                     key = int(k, 0) if k.startswith("0x") or k.isdigit() else None
                     cb = reg.get(key, ("?", "?")) if key is not None else ("?", "?")
-                    print(f"{pid}\t{m.group(0).strip()}\t{cb[0]}\t{cb[1]}")
+                    print(f"{pid + 1}\t{m.group(0).strip()}\t{cb[0]}\t{cb[1]}")
 
 
 if __name__ == "__main__":
