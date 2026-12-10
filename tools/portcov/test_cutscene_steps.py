@@ -1,7 +1,9 @@
 """Value bounds for the cutscene step audit."""
 from pathlib import Path
+import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cutscene_steps as steps
@@ -233,6 +235,21 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertFalse(audit.modeled_call_targets)
         self.assertIn((1, steps.ROM + 1, 0, 'inline'), audit.calls)
 
+    def test_choice_message_walk_reports_all_three_candidate_command_kinds(self):
+        rom = bytearray(0x70)
+        struct.pack_into('<I', rom, 0x00, steps.ROM + 0x10)
+        struct.pack_into('<I', rom, 0x10, steps.ROM + 0x20)
+        struct.pack_into('<III', rom, 0x20, steps.ROM + 0x40, steps.ROM + 0x48, steps.ROM + 0x50)
+        for offset, kind, command in ((0x40, 2, 41), (0x48, 7, 4), (0x50, 4, 30), (0x58, 4, 12)):
+            struct.pack_into('<HBxxxB', rom, offset, 0x917F, kind, command)
+        struct.pack_into('<I', rom, 0x2C, steps.ROM + 0x58)
+        with mock.patch.object(steps.dead_code, 'CUTSCENE_TABLE', steps.ROM):
+            walk, = steps.choice_message_walks(rom, steps.constant(0), steps.constant(0))
+        self.assertFalse(walk['failures'])
+        self.assertEqual(walk['message_count'], 4)
+        self.assertEqual([(r['receiver_kind'], r['command'], r['receiver_id'])
+                          for r in walk['candidate_commands']], [(2, 41, 0x917F), (7, 4, 0x917F), (4, 30, 0x917F)])
+
     def test_scene_entry_command_replays_u16_id_and_tracks_backup(self):
         scene = steps.Operand('arg', 1)
         entry = steps.Instruction(steps.ROM, 7, 1, (number(0x10023),))
@@ -382,14 +399,10 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertTrue({2891, 2917, 3310, 3331, 3814, 4315, 4317, 4319, 5017, 12016} <= text_targets)
         for row in result['choice_step_routes']:
             self.assertFalse(row['unknown'], row)
-            scene, = row['scene']
-            first, = row['step']
-            messages, failures = steps.dead_code.cutscene_messages(
-                rom, steps.dead_code.CUTSCENE_TABLE, scene, first)
-            self.assertFalse(failures, row)
-            self.assertTrue(messages, row)
-            self.assertTrue({(kind, cmd) for _, kind, cmd in messages}.isdisjoint(
-                {(2, 41), (2, 42), (7, 2), (7, 4)}), row)
+            walk, = row['message_walks']
+            self.assertFalse(walk['failures'], row)
+            self.assertGreater(walk['message_count'], 0, row)
+            self.assertFalse(walk['candidate_commands'], row)
         self.assertEqual(sum(row['shared_step'] for row in result['starts']), 10)
         self.assertEqual(sum(row['writer'] == 'assignment' and row['offset'] == '0x20B0'
                              for row in result['writes']), 20)

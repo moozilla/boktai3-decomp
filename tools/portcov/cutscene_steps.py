@@ -1314,6 +1314,28 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     return audit
 
 
+def choice_message_walks(rom, scene, step):
+    """Inspect the packet kinds and commands relevant to the three candidate groups."""
+    commands = {
+        2: dead_code.CUE_COMMANDS,
+        7: dead_code.SCREEN_COMMANDS.values(),
+        dead_code.SCENE_ACTOR_RECEIVER: dead_code.NIDHOGGR_DUEL_COMMANDS,
+    }
+    walks = []
+    for scene_id in sorted(scene.exact or ()):
+        for first in sorted(step.exact or ()):
+            messages, failures = dead_code.cutscene_messages(rom, dead_code.CUTSCENE_TABLE, scene_id, first)
+            walks.append({
+                'scene': scene_id, 'first_step': first, 'message_count': len(messages), 'failures': failures,
+                'candidate_commands': [
+                    {'address': f'{address:08X}', 'receiver_kind': kind, 'command': command,
+                     'receiver_id': struct.unpack_from('<H', rom, address - ROM)[0]}
+                    for address, kind, command in messages if command in commands.get(kind, ())
+                ],
+            })
+    return walks
+
+
 def report(audit, rom):
     def halfword_ranges(writes):
         return sorted([
@@ -1388,9 +1410,15 @@ def report(audit, rom):
     ]
     choice_step_routes = [
         {'choice': location(proc, handoff), 'selection': selection, 'start': location(owner, site),
-         'scene': values_text(scene), 'step': values_text(value), 'unknown': shared or value.exact is None}
+         'scene': values_text(scene), 'step': values_text(value),
+         'unknown': shared or scene.exact is None or value.exact is None,
+         'message_walks': [] if shared else choice_message_walks(rom, scene, value)}
         for proc, selection, handoff, owner, site, scene, value, shared in audit.choice_step_routes
     ]
+    for route in choice_step_routes:
+        for walk in route['message_walks']:
+            issues.update(f"{route['start']}: menu step {walk['first_step']}: {failure}"
+                          for failure in walk['failures'])
     writes = []
     for key, ranges in sorted(audit.writes.items()):
         proc, site, writer, region, offset, kind, bit = key
