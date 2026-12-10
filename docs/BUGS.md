@@ -81,6 +81,7 @@ a real console.
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
+| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | Spider, Slime and Tentacle emote bubbles get unset stack offsets | unknown (path in their behavior tables; not replayed) | none: cosmetic |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -811,6 +812,30 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
   A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
   unchanged.
+
+### I7. `SceneActorAttachment_SelectOffsets` (0807C644): Spider, Slime and Tentacle emote bubbles get unset offsets
+
+* **Code.** `src/scene/actor/attachment/SceneActorAttachment_SelectOffsets.c` switches on the
+  monster category and writes the bubble's height and depth offsets only for categories 1, 3, 4,
+  5-8, 10, 0x15, 0x17 and 0x19 (Mummy, Golem, Ghoul, Skeletons, Mimic, Dog, Ghost, Vorn); there is no
+  default. Its caller `SceneActorAttachment_ReplaceResponseSlot` (0807C72C) declares `y` and `z`
+  without a value and passes them to `ActorAttachment_CreateSpriteSlot` (kind 0) or
+  `ActorAttachment_CreateValueSpriteSlot` (kind 1), which store them as the slot's position offset;
+  kinds 2 and 3 use `z` the same way.
+* **GBA (ROM instruction check).** `y` and `z` are sp+0x1C and sp+0x20 (+0xDE/+0xD8 and
+  +0x1B8/+0x1B2 pass their addresses); no instruction of the function stores to them. For an
+  unlisted category the bubble gets whatever an earlier call left in those stack words.
+* **Who reaches it.** `SceneActorReaction_UpdateRouteRecovery` (kind 0, event 2, after
+  `counter2AC` passes 60, the "gave up the chase" bubble) is in the behavior tables of the Spider
+  (`spider.c`, category 2), the Slime (`slime.c`, 0x16) and the centipede body
+  (`CentipedeBody_InitBehaviorTable`, Tentacle category 9), none of which the switch lists. The
+  sound side (`SceneActorEffect_PlayCategorySound`) has no case for them either, which is harmless.
+* **Measured.** Only the listed side: the `pilot-axe-3998-fight` and `pilot-white-forest-ghoul`
+  replays (probes at both functions) call it 25 times with categories 1, 4, 5 and 0x15. No replay
+  with a Spider, Slime or Tentacle chase was found (`staged-registry-slimes` stages its Slimes).
+* **Reachable.** Unknown (inferred likely: three ordinary monsters carry the path).
+* **Port and potential.** Cosmetic on the GBA (a misplaced bubble, if the garbage is not already a
+  plausible offset). A port can zero `y` and `z` under `UBFIX`; the matching unit is unchanged.
 
 ## Dead code and unreachable states
 
