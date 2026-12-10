@@ -1866,6 +1866,14 @@ static inline void Axe_GetPaletteUpdateHandles(s16 **deltas, u32 **flags, s16 **
     *deltas = transition->deltaRed;
 }
 
+/* Palette entries store three five-bit channels. */
+static inline u32 Axe_PackPaletteColor(u32 red, u32 green, u32 blue)
+{
+    u32 color = red;
+    color |= green * 32;
+    return color | (blue * 1024);
+}
+
 // confidence=low: advances the palette transition and binds its colors when the actor flags allow it.
 
 u32 Axe_UpdatePaletteTransition(struct ChaseActor *actor)
@@ -1893,8 +1901,9 @@ u32 Axe_UpdatePaletteTransition(struct ChaseActor *actor)
         redSlot = Axe_UpdateRedSlot(&red, &deltaRed, i);
         p->green[i] += p->deltaGreen[i];
         p->blue[i] += p->deltaBlue[i];
-        p->colors[i] = (Axe_ChannelValue(*redSlot)) | ((Axe_ChannelValue(p->green[i])) << 5) |
-                       ((Axe_ChannelValue(p->blue[i])) << 10);
+        p->colors[i] = Axe_PackPaletteColor(Axe_ChannelValue(*redSlot),
+                                           Axe_ChannelValue(p->green[i]),
+                                           Axe_ChannelValue(p->blue[i]));
     }
     p->remaining--;
     if (!Axe_ReadBindingFlags(&actorFlags, 0x02008000))
@@ -1912,24 +1921,21 @@ void Axe_InitEffectPalettes(struct ChaseActor *actor)
     const u16 *src = drawable->graphics.palette;
     u16 *red = context->redPalette;
     u16 *black = context->blackPalette;
-    u32 zero = 0;
-    u32 full = 0x7fff;
+    u16 blackColor = Axe_PackPaletteColor(0, 0, 0);
+    u16 whiteColor = Axe_PackPaletteColor(31, 31, 31);
     u16 *white = context->whitePalette;
 
-loop: {
-    u32 color;
-    black[0] = zero;
-    red[0] = 0x1f;
-    color = 0x7c00;
-    red[16] = color;
-    white[0] = full;
+fillEntry:
+    black[0] = blackColor;
+    red[0] = Axe_PackPaletteColor(31, 0, 0);
+    red[16] = Axe_PackPaletteColor(0, 0, 31);
+    white[0] = whiteColor;
     white[16] = *src++;
     red++;
     black++;
     white++;
-}
     if (++i < 16)
-        goto loop;
+        goto fillEntry;
 }
 
 void Axe_SetAuxiliarySpriteResource(struct ChaseActor *actor, const void *palette)
