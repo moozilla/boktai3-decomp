@@ -16,6 +16,8 @@ static void (*sPlayerAttackParticleHandlers[])(u8 *) = {
     PlayerAttackEffect_EmitPaletteThreeTrail, PlayerAttackEffect_EmitPaletteFourTrail,
 };
 extern s16 gSineTable[];
+
+enum { DISPLAY_SPRITE_HIDDEN = 1 };
 static inline s32 Divide4096(s32 x)
 {
     if (x >= 0)
@@ -42,7 +44,7 @@ static inline u32 AddParticleFrame(u32 base, u32 frame)
     return frame + base;
 }
 static inline u32 StepParticles(struct DisplaySequenceSprite *owner,
-                                struct DisplaySequenceState *state, u32 one)
+                                struct DisplaySequenceState *state)
 {
     u32 ended;
     const u16 *command;
@@ -54,12 +56,8 @@ static inline u32 StepParticles(struct DisplaySequenceSprite *owner,
     }
     owner->frame = *command >> 6;
     {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = state->flags;
-        bit = one;
-        first = (u8)(control.raw & bit);
-        if (first != (((*command & 0x30) >> 4) & bit))
+        u32 first = state->flags & 1;
+        if (first != (((*command & 0x30) >> 4) & 1))
             owner->flags |= 4;
         else
             owner->flags &= ~4;
@@ -105,30 +103,28 @@ static inline u32 StepParticles(struct DisplaySequenceSprite *owner,
         state->frameWeight = DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 15);
         state->duration = (state->frameWeight * (s32)state->speed) >> 6;
         if (state->duration == 0)
-            state->duration = one;
+            state->duration = 1;
     } else {
         ended = 0;
     }
     return ended;
 }
+
 void PlayerAttackEffect_UpdateParticles(struct AttackParticleEffect *p)
 {
     struct ContactPosition delta;
     s32 i;
-    struct ContactPosition *motion;
-    struct DisplaySequenceSprite *sprite;
-    u32 one;
+    struct DisplaySequenceSprite *spriteCursor;
     Callback_InvokeActor(p, sPlayerAttackParticleHandlers[p->element]);
     p->previous = p->current;
     p->current = 0;
     i = 0;
-    one = 1;
-    motion = &delta;
-    for (sprite = p->sprites; i < 16; sprite++, i++) {
+    for (spriteCursor = p->sprites; i < 16; ++spriteCursor, ++i) {
         struct AttackParticleSlot *slot = &p->slots[i];
         u32 old = slot->life;
+        struct DisplaySequenceSprite *sprite = spriteCursor;
         if (old == 0)
-            sprite->flags |= one;
+            sprite->flags |= DISPLAY_SPRITE_HIDDEN;
         else {
             u32 time = old - 1;
             slot->life = time;
@@ -136,27 +132,26 @@ void PlayerAttackEffect_UpdateParticles(struct AttackParticleEffect *p)
                 u32 frame = 0;
                 if (time == 0) {
                     slot->life = frame;
-                    sprite->flags |= one;
+                    sprite->flags |= DISPLAY_SPRITE_HIDDEN;
                 } else {
                     frame = old - 2;
                     if (frame > 2)
                         frame = 2;
                     sprite->frame = AddParticleFrame(slot->sequence, frame);
                 }
-            } else if (StepParticles(SpriteRef_FromSprite(sprite).sprite, &p->sequences[i], one)) {
-                sprite->flags |= one;
+            } else if (StepParticles(SpriteRef_FromSprite(sprite).sprite, &p->sequences[i])) {
+                sprite->flags |= DISPLAY_SPRITE_HIDDEN;
                 slot->life = 0;
             } else {
-
                 slot->life = 5;
                 if (*p->side)
                     slot->angle -= 60;
                 else
                     slot->angle += 60;
                 CircleVector(&delta, slot->angle, 16);
-                sprite->position.x += motion->x;
-                sprite->position.y += motion->y;
-                sprite->position.z += motion->z;
+                sprite->position.x += delta.x;
+                sprite->position.y += delta.y;
+                sprite->position.z += delta.z;
             }
         }
     }
