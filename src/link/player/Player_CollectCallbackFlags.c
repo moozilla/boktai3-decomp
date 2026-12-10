@@ -4,15 +4,14 @@
 
 u32 Player_CollectCallbackFlags(struct Player *p)
 {
-    u32 flags = 0;
+    u32 result = 0;
     s32 i = 0;
     void **callback = p->flagCallbacks;
-    do {
-        void *cb = *callback;
-        if (cb != NULL)
-            flags |= Callback_InvokeActor(p, cb);
+    for (;;) {
+        if (*callback)
+            result |= Callback_InvokeActor(p, *callback);
         callback++;
-        (*(&i))++;
-    } while (i <= 2);
-    return flags;
+        if (++i > 2)
+            return result;
+    }
 }
