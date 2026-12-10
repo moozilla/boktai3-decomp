@@ -158,7 +158,8 @@ a real console.
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
 | L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
-| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown (shipped hits measured at a difference of 1) | low: a weapon of equal power cannot charge a generator |
+| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
+| L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so x and z cancel when a bomb travels along one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb on that diagonal stops a bounce or two early |
 
 ## Undefined return values
 
@@ -1477,7 +1478,7 @@ path sends or creates any of these. **Verified** by groups "warp circle disabled
 
 `HitSwitch_InitEntryFromScript` installs `UpdateBobbing` (or `UpdateCompletedBobbing` for a switch
 already completed) only when the entry kind, read from the creating `command 1E98`'s `-t`, is
-nonzero; the kind is read only there. The only `command 1E98` (procedure 1089) passes `-t 0 -W 0`
+nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, slot 1089) passes `-t 0 -W 0`
 (static), and `HitSwitch_AddFromScript` is reached only through that registry row.
 `AnimateBobbingCompletion` follows only from `UpdateBobbing`, and `UpdateCompletedBobbing` only
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
@@ -2258,6 +2259,18 @@ nothing happens.
   with a carried remainder, energy refilled in the dark) was seen only with the staged remainder
   above: the Count rematch trance has no light and remainder 0, and in the Sabata arena the sun
   level stays above 0 for the whole trance.
+* **Checked again (bugs9), still unknown.** Three more replays of `pilot-sabata-solar-flare` with
+  probes on +0xDC, the payout and `Player_AddEnergy`, and a `watch` on the energy word (0200AE8C).
+  (1) With 15 taps each of A, R and B in the trance and 1,100 idle frames after: the trance runs
+  frames 4158-5300, mode 1 and gain 10 on every one of its 1,031 probed frames, so no frame has
+  gain 0. The energy word is written only by `Player_AddEnergy` in the whole run (155 of 230 when
+  the battery loads, full from frame 3159); nothing in the trance spends energy, so every trance
+  payout finds 230 of 230 and the overpayment never shows. (2) No input after the recipe: the
+  accumulator returns early from frame 4563 to the end of the run (7020), so the idle limit (900
+  frames without input) never cuts the gain inside a trance. (3) Keeping the sensor dark until
+  frame 3698 (or 4163) so the trance would start below full energy changes the fight: no trance
+  happens. A gain of 0 with a carried remainder (sun level 0, shade, or the idle limit in a
+  trance) and a visible refill remain unshown in shipped play.
 * **Port and potential.** Medium: in a Sol Trance energy refills at about 4/3 a frame at any sun
   level (measured at levels 10 and 4), and in the staged case about one a frame without light.
   The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
@@ -2280,16 +2293,56 @@ nothing happens.
   non-monotonic in the attacker's power (difference -1 gives 1, 0 gives 0).
 * **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
   subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
-* **Reachable. Unknown.** Shipped scripts create the generators with `-g 1,1` (`-m 0`, procedure
-  6182: one hit of difference >= 1 starts each) and `-g 35..65, 10..30` (`-m 1`, procedure
-  6183, five difficulty rows). Replays of `pilot-pirate-pile-driver-generators` (checkpoint 0048) and
-  `pilot-ancient-tree-pile-driver-volley` (0025) with a probe on +0x2C: all 8 generator hits come
-  from the collider at 0200BB5C with a difference of 1 (power 2 against 1), and each starts its
-  generator. No attack of base power 1 against a mode-0 generator, and no hit on a mode-1
-  generator, was seen; which player attacks carry which base power was not enumerated.
+* **Intent (bugs9).** The engine's own damage routines subtract the defender's power from the
+  attacker's in the same way and floor the result with `<= 0` (`Collision_CalculateElementalResponse`,
+  `Collision_CalculateDamageResponse`, `PlayerContact_ComputeCost`: `if (dmg <= 0) dmg = 1`), so
+  an equal hit there does 1. Here the floor of 1 for a weaker hit shows the generator is meant to
+  charge from any hit; only the equal case is left out. The six other `< 0` sites do not decide
+  it: four (`script_record.c`) scale or offset a value by a modifier, and the two contact-scale
+  sites start at 64 or above and subtract 13 at most once or twice, so their clamp never runs.
+* **Reachable. Unknown; staged only.** Shipped scripts create the generators with `-g 1,1`
+  (`-m 0`, procedure 6182, the four story Pile Drivers: power 1, one hit) and, in `-m 1`
+  (procedure 6183, chosen in procedure 1151), `-g 25,10`, `35,15`, `45,20`, `55,25`, `65,30` for
+  difficulty rows 0-4 (default `10,10`): limit, then the generator's collider power. The hits that
+  charge them are the player's gun shots (`TimedEffect_SpawnProjectile` sets the shot collider's
+  power through `Collider_SetAttackProperties`, watched on 0200BB98), whose power
+  `Player_SpawnSelectedAttackProjectile` computes as P + P/10 minus up to P/2 scaled by the life
+  missing (P = level + the shot descriptor's power): it takes most integer values between about
+  0.6 P and 1.1 P as life changes. Measured: `pilot-pirate-pile-driver-generators` (checkpoint
+  0048) hits at power 55 against 1 (difference 54) and `pilot-ancient-tree-pile-driver-volley`
+  (0025) at 28 against 1 (difference 27); bugs8 read the generator's power (r0) at +0x2C as the
+  difference. A story generator (power 1) would need a shot of power 1; the `-m 1` generators
+  (power 10-30) meet a mid-game shot range such as 0025's (about 16-28), but no checkpoint or
+  recipe reaches procedure 6183, so an equal shipped hit is unmeasured. Staged: the 0048 replay
+  with the four generator colliders' power frozen at 55 (+0x3C of 0200FE7C, 0200F78C, 0200FC2C,
+  0200F9DC from poll 1950): the four hits compute 0 and no generator leaves state 2; frozen at 56
+  (difference -1, raised to 1) each hit starts its generator (`PileDriverSubject_SetState` 3, then
+  4 after 28 frames).
 * **Port and potential.** Low: with an attack of exactly the generator's power the generator never
   charges, while a weaker attack charges it 1 per hit. The intended test is probably `<= 0`; the
   port keeps the ROM's.
+
+### L38. `BouncingBomb_TickActive` (08068BE4): bomb speed is the signed sum of its velocity components
+
+* **Code.** `src/objects/bouncing_bombs/BouncingBomb_TickActive.c`, the per-frame tick of the
+  bouncing bombs thrown by the mummies and Nidhoggr (`BouncingBomb_Spawn`, callers in
+  `mummy_entry.c`, `nidhoggr/duel.c`, `HomingProjectile_UpdateDefaultState`). On landing it damps
+  the velocity (x and z by 6/10, y by -4/10) and then stops the bomb when
+  `|x + z + y| <= 2` (`SumVelocity`); the whole move step is also skipped when `x + z + y == 0`.
+  A speed test wants `|x| + |y| + |z|`: with the signed sum, x and z cancel for a bomb travelling
+  along the x = -z diagonal, and a bomb moving (k, 0, -k) counts as at rest.
+* **GBA (ROM instruction check).** +0x210..+0x228: `ldrsh` of x, z, y, two `adds`, one
+  `rsbs` if negative, `cmp r0, #2; bgt`; +0x1C0..+0x1CE: `adds` of x and z, then `cmn r0, r1` with y.
+* **Reachable. Yes (verified).** Replay of `bank0046-nidhoggr-duel` (checkpoint 0046, battery
+  SHA-256 as the recipe) with a probe on +0x21C (r0 = x, r1 = z, r2 = y after the damping): the bomb
+  at 0200F900 lands with (7, 12, -7), (4, 4, -4) and (2, 1, -2); the last sums to 1, so it is
+  stopped with |x| + |y| + |z| = 5. The bomb at 0200FA4C ends at (0, 3, -1): sum 2, stopped with
+  4. Of the five stops among the run's 19 landings, these two differ from a magnitude test; the
+  other three end at (0, 2, 0), where both agree. The frozen-on-the-ground case (y = 0,
+  x = -z) is inferred only.
+* **Port and potential.** Low: a bomb thrown or knocked along that diagonal stops sliding a
+  bounce or two early, so where it rests (and explodes) depends on its heading. The port keeps
+  the ROM's.
 
 ## Checked, not bugs
 
