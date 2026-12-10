@@ -42,7 +42,7 @@ static inline s32 cellIndex_0804B6A4(s32 x, s32 z)
 {
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
-    return gTerrainMap->rows[z] + x;
+    return gTerrainMap->rows[(s16)z] + x;
 }
 
 static inline s32 surfaceHeight(const struct ContactPosition *position)
@@ -852,17 +852,11 @@ void TetherActor_SelectInteractionState(struct TetherActor *actor)
 
 void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 {
-    struct ContactPosition *position;
-    s32 cell;
     actor->auxiliaryOrigin = actor->position;
     actor->auxiliaryOrigin.y += 384;
     TetherActor_CreateAuxiliarySprite(actor);
     actor->auxiliarySprite.position = actor->position;
-    position = &actor->auxiliarySprite.position;
-    do {
-        cell = SceneActorTerrain_GetCellIndex(position);
-    } while (0);
-    actor->auxiliarySprite.position.y = SceneActorTerrain_GetHeight(cell, position);
+    actor->auxiliarySprite.position.y = surfaceHeight(&actor->auxiliarySprite.position);
     if (actor->auxiliaryRegistered) {
         SceneActorContacts_RemoveNode(actor->auxiliaryRegistration);
         actor->auxiliaryRegistered = 0;
