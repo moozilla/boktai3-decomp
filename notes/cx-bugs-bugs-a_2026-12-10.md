@@ -8,14 +8,15 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the end of Vorn (080B197C). Resume with Skeleton (080B551C).
+reached the first Golem unit (080C47B8). Resume with `golem_2.c`
+(080C9844).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
-- D (dead code): D31, D32, D33, D34, D35.
-- L (logic bugs): L10, L11, L12.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37.
+- L (logic bugs): L10, L11, L12, L13.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -41,7 +42,12 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   or 1023. The dead terms only affect
   allocation of those values in the decompilation. At the cooldown test
   the ROM uses only flag 8. See `notes/review/residue/nat2-monsters-b.tsv`.
-- The remaining seven sites are still ahead in the queue.
+- `Skeleton_UpdateDefeat.c:346,352,406` (one proved-zero and two dead-code):
+  all three are matching workarounds. The three original sound calls use
+  immediate song 0xE5 at +0x462 and +0x1E7C, and literal 0x3AD at +0x70E.
+  The ROM has no song call using the random table address. See the
+  register-allocation breakdown in `notes/review/residue/nat2-monsters-b.tsv`.
+- The remaining four sites are still ahead in the queue.
 
 ## Checked leads
 
@@ -89,9 +95,28 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   Thus direction (−10, −1) gives −2314 at the skipped HP DE25 path-1 point 4.
   The full probe window logged 34 scans. Twelve had a repeated candidate with
   a later qualifying waypoint on decoded path 1.
+- The Vorn retry byte at context +0x696 is zeroed on animation entry.
+  `Vorn_SelectHitRecovery` does not change it. A repository search found
+  no other field or literal-offset writes aside from the dead decrement.
+  `SceneActor_UpdateDelayedAnimation` reads the adjacent timer and flags.
+- Renamed `Vorn_SpawnHazard` at 080B61C4 to
+  `Skeleton_SetForwardAttackProperties`. Its four calls all come from
+  Skeleton approach actions. The callee only sets properties on the
+  already initialized forward attack collider. Both units match code and
+  data. The portcoverage judgment register has no entry for the old name.
+- The Golem windup calls the dust burst with equal X and Z components.
+  The ROM instruction check and frame-zero dispatch support L13. No
+  rendered dust comparison was made.
 
 ## Open leads
 
+- `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): ROM compares
+  the absolute difference with bearing at actor +0xE9. The adjacent field
+  at +0xEA is the angle limit configured by `-e` and used by the shared
+  targeting check. The first power-on replay reached the compare with
+  (difference, bearing) = (4, 132) and (17, 120), both on the passing side.
+  A longer `pilot-continuous` sample is checking for ordinary frames
+  where a direction-dependent rejection changes the attack decision.
 - `Ghoul_SelectRetreatRoutePoint` (0808AF38): skip-current-waypoint branch
   +0x10C jumps past the pointer advance at +0x120, so an eligible current
   point causes the remaining scan to reread it and fall back to random.
@@ -305,3 +330,9 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080AF1E0 `src/monsters/vorn/vorn_find.c`
 - 080AFBF4 `src/monsters/vorn/vorn_think.c`
 - 080B197C `src/monsters/vorn/vorn_common.c`
+- 080B551C `src/monsters/skeleton/skeleton_main.c`
+- 080BD1F0 `src/monsters/skeleton/Skeleton_UpdateDefeat.c`
+- 080BF0E4 `src/monsters/skeleton/skeleton_rise.c`
+- 080C0668 `src/monsters/skeleton/scene_actor_approach.c`
+- 080C12FC `src/monsters/skeleton/skeleton.c`
+- 080C47B8 `src/monsters/golem/golem_main.c`

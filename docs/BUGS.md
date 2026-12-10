@@ -107,6 +107,8 @@ a real console.
 | D33 | `CentipedeBody_InitSegmentAnimations` | 080A8D50 | an initializer counter can never advance | no (increment branch) | none known |
 | D34 | `Centipede_AlignSegmentsToTerrain` | 080AA8C4 | duplicate uphill height comparison | no (second branch) | none |
 | D35 | `SceneActor_TryLaunchItem13` | 080B0E5C | three item cases cannot follow a successful item-13 search | no (non-13 cases) | none |
+| D36 | `Vorn_UpdateAnimationRetries` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
+| D37 | `SceneActorReaction_SetProfileEntries` | 080B7580 | the default Skeleton profiles retest a bit already clear | no (two alternate branches) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -118,6 +120,7 @@ a real console.
 | L10 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed) | none known |
 | L11 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 | L12 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
+| L13 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 
 ## Undefined return values
 
@@ -1094,6 +1097,42 @@ sentinel.
 * **Port and potential.** Preserve the sound on successful launches. The
   routine's caller ignores its result. No exploit is known.
 
+### D36. `Vorn_UpdateAnimationRetries` (080AFBF4): the delayed animation never retries
+
+* **Code.** In `src/monsters/vorn/vorn_think.c`, the phase starts an animation
+  and sets the retry counter at context offset 0x696 to zero. Completion
+  checks the counter and would restart the animation, decrement the count
+  and increment its animation flags if the count were positive.
+* **GBA (ROM instruction check).** The initial store at 080AFC66 writes zero.
+  The completed animation loads the byte at 080AFCAC and branches past the
+  repeat at 080AFCB0 if it is zero. The only other writer decrements it
+  inside that repeat. The object is cleared on creation. The intervening
+  contact and animation callbacks use other fields, including the adjacent
+  timer at 0x697.
+* **Reachable.** The handler is in the Vorn's phase-0 action table. The
+  ordinary `t77` replay covers it. The repeat branch has no producer for a
+  positive retry count in shipped behavior.
+* **Port and potential.** Preserve the single animation and transition to
+  response pursuit. Removing the dead repeat preserves the random draw
+  count. No exploit is known.
+
+### D37. `SceneActorReaction_SetProfileEntries` (080B7580): two Skeleton profile branches never run
+
+* **Code.** In `src/monsters/skeleton/skeleton_main.c`, the guard and armed
+  Skeleton cases test motion flag 0x200 after entering a branch that
+  requires both 0x80 and 0x200 to be clear. Both inner true arms duplicate
+  the profile entries already selected by the outer true arm.
+* **GBA (ROM instruction check).** The routine loads the flags at 080B75AA
+  and tests them against 0x280. It enters the default branch only on a zero
+  result. The masks at 080B7622 and 080B764C use the same loaded flags.
+  The guard gets profile entries 2, 8 and 0x1B, and the armed Skeleton
+  gets 4, 0xA and 0x21 whenever the default branch is taken.
+* **Reachable.** `SceneActorReaction_TickHiddenResponse` calls the profile
+  setter during ordinary updates. The `pilot-skeleton-3232-fight` replay
+  covers the setter. The two duplicate arms are dead for every input.
+* **Port and potential.** Preserve the outer flag selection and default
+  profile entries for each category. No exploit is known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1299,6 +1338,24 @@ nothing happens.
 * **Port and potential.** Preserve the random fallback and its RNG draw when
   the scan stalls. The wrong waypoint can change the Spider's movement.
   No exploit is known.
+
+### L13. `Golem_UpdateChargeWindup` (080C6F58): charge dust moves along a fixed diagonal
+
+* **Code.** In `src/monsters/golem/golem_main.c`, the charge windup draws a
+  random heading for its dust burst. Both horizontal components use the
+  sine-table entry a quarter turn ahead of that heading. The nominal
+  dust velocity is always of the form `(v, 0, v)`.
+* **GBA (ROM instruction check).** The table lookups at 080C7112 and
+  080C7156 use the same index. Both components are scaled by 1/256 with
+  truncation toward zero. The burst call at 080C71B6 receives that vector
+  and a separate horizontal spread of 48 on each axis.
+* **Reachable.** The ordinary `pilot-continuous` replay covers the windup.
+  `Golem_ChargeOrApproach` installs this control with frame counter zero,
+  and the burst emits on frame zero and every fourth frame thereafter.
+  The component error affects the dust. The Golem's movement uses its
+  own charge state.
+* **Port and potential.** Preserve the equal nominal components and both
+  random draws for faithful visuals and replay timing. No exploit is known.
 
 ## Checked, not bugs
 
