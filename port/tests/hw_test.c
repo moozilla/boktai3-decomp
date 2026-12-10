@@ -864,6 +864,33 @@ static int rfu_recovery_tests(void)
     return 0;
 }
 
+static int rfu_request_error_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_REQUEST_ERROR;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    /* An NI frame containing the first status packet and health 100/100. */
+    const uint32_t status[] = {0x99660524, 15, 0x0404800c, 0x64000000, 0x64, 0};
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        for (unsigned i = 0; i < sizeof(status) / sizeof(status[0]); ++i)
+            CHECK(rfu_peer_exchange(&peer, kind, status[i]) == ready);
+        if (pass == 0) {
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996601ee);
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 1);
+            CHECK(peer.application_step == RFU_NI_REPLY_IDLE);
+            CHECK(peer.status_replies == 0);
+        } else {
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a4);
+            CHECK(peer.application_step == RFU_NI_REPLY_CONTROL);
+            CHECK(peer.status_replies == 1);
+        }
+    }
+    CHECK(!peer.child_disconnected);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -884,6 +911,7 @@ int hw_test_run(void)
     result = rfu_fruit_tests(); if (result) return result;
     result = rfu_signal_loss_tests(); if (result) return result;
     result = rfu_recovery_tests(); if (result) return result;
+    result = rfu_request_error_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

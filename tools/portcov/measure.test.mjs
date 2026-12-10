@@ -138,5 +138,6 @@ test('the Bike Battle peer attaches at power-on only for a configured replay', (
   assert.match(script({ ...replay, cablePeer: 'rfu-crossover-fruit' }), /^cable rfu-crossover-fruit$/m);
   assert.match(script({ ...replay, cablePeer: 'rfu-crossover-signal-loss' }), /^cable rfu-crossover-signal-loss$/m);
   assert.match(script({ ...replay, cablePeer: 'rfu-crossover-recovery' }), /^cable rfu-crossover-recovery$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-request-error' }), /^cable rfu-crossover-request-error$/m);
   assert.throws(() => script({ ...replay, cablePeer: 'unknown' }), /Unknown cable peer/);
 });

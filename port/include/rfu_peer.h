@@ -12,7 +12,8 @@ enum RfuPeerKind {
     RFU_PEER_CROSSOVER_FOUR_TIMEOUTS,
     RFU_PEER_CROSSOVER_FRUIT,
     RFU_PEER_CROSSOVER_SIGNAL_LOSS,
-    RFU_PEER_CROSSOVER_RECOVERY
+    RFU_PEER_CROSSOVER_RECOVERY,
+    RFU_PEER_CROSSOVER_REQUEST_ERROR
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
@@ -20,7 +21,7 @@ static inline int rfu_peer_has_child(enum RfuPeerKind kind)
     return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
            kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ||
            kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS ||
-           kind == RFU_PEER_CROSSOVER_RECOVERY;
+           kind == RFU_PEER_CROSSOVER_RECOVERY || kind == RFU_PEER_CROSSOVER_REQUEST_ERROR;
 }
 
 enum { RFU_PEER_RECOVERY_ZERO_REPORTS = 32 };
@@ -56,7 +57,7 @@ struct RfuPeer {
     uint8_t application_step, application_sequence, application_type;
     uint8_t application_phase, round, status_replies;
     uint8_t decline_reply, child_disconnected;
-    uint8_t zero_strength_replies;
+    uint8_t zero_strength_replies, request_error_sent;
 };
 
 static inline void rfu_peer_reset(struct RfuPeer *peer)
@@ -307,9 +308,17 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
                  * type, two reserved bytes, and the low byte of payload[0]. */
                 if (peer->request_index == 2)
                     peer->parent_application_word = sent;
-                else if (peer->request_index == 3)
-                    rfu_peer_queue_application_reply(peer, kind, peer->parent_application_word & 0xff,
-                                                     (sent << 8) | (peer->parent_application_word >> 24));
+                else if (peer->request_index == 3) {
+                    uint8_t type = peer->parent_application_word;
+                    if (kind == RFU_PEER_CROSSOVER_REQUEST_ERROR && !peer->request_error_sent &&
+                        peer->application_phase == RFU_CROSSOVER_PLAYING && type == RFU_CROSSOVER_STATUS) {
+                        peer->request_error_sent = 1;
+                        peer->command = 0xee; /* reject the transfer before delivering it */
+                    } else {
+                        rfu_peer_queue_application_reply(peer, kind, type,
+                                                         (sent << 8) | (peer->parent_application_word >> 24));
+                    }
+                }
             }
         }
         if (peer->command == 0x30 && (sent != 1 || peer->child_disconnected))

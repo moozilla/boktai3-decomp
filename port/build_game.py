@@ -74,6 +74,7 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_attach_rfu_crossover', 'port_game_attach_rfu_crossover_fruit',
            'port_game_attach_rfu_crossover_signal_loss',
            'port_game_attach_rfu_crossover_recovery',
+           'port_game_attach_rfu_crossover_request_error',
            'port_game_set_rtc_fault',
            'port_game_reset_pending', 'port_game_resume',
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',

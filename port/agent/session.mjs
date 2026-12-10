@@ -44,7 +44,8 @@ export function cablePeerLine(peer) {
       peer !== 'rfu-adapter' && peer !== 'rfu-crossover' &&
       peer !== 'rfu-crossover-win' && peer !== 'rfu-crossover-timeout' &&
       peer !== 'rfu-crossover-four-timeouts' && peer !== 'rfu-crossover-fruit' &&
-      peer !== 'rfu-crossover-signal-loss' && peer !== 'rfu-crossover-recovery')
+      peer !== 'rfu-crossover-signal-loss' && peer !== 'rfu-crossover-recovery' &&
+      peer !== 'rfu-crossover-request-error')
     throw new Error(`Unknown cable peer: ${peer}`);
   return `cable ${peer}`;
 }
@@ -245,6 +246,7 @@ export async function openSession(opts = {}) {
       else if (opts.cablePeer === 'rfu-crossover-fruit') ex.port_game_attach_rfu_crossover_fruit();
       else if (opts.cablePeer === 'rfu-crossover-signal-loss') ex.port_game_attach_rfu_crossover_signal_loss();
       else if (opts.cablePeer === 'rfu-crossover-recovery') ex.port_game_attach_rfu_crossover_recovery();
+      else if (opts.cablePeer === 'rfu-crossover-request-error') ex.port_game_attach_rfu_crossover_request_error();
       else if (opts.cablePeer.startsWith('rfu-crossover')) {
         const timeoutRounds = opts.cablePeer === 'rfu-crossover-four-timeouts' ? 4 :
                               opts.cablePeer === 'rfu-crossover-timeout' ? 1 : 0;
