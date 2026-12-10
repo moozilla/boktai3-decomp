@@ -488,7 +488,10 @@
   "pilot-solar-stand-withdraw": "a93aaa20c8c439e32e4d91f9ab36662aa885614f",
   "pilot-ancient-tree-pile-driver-volley": "4631399dacdc47901c80562d0ed881fa4135f682",
   "pilot-white-forest-puddle-freeze-thaw": "23a08098d8d077ed98db3d4c09fe7fe6f414ec72",
-  "pilot-full-moon-patch-charge": "61c5ba0ffd98f0c05f771739fcc3c635e3648a24"
+  "pilot-full-moon-patch-charge": "61c5ba0ffd98f0c05f771739fcc3c635e3648a24",
+  "pilot-lifeless-town-redshroom-cell-gates": "c2663aa8826928ced2dacd8a44511bc57b89fd1f",
+  "pilot-lifeless-town-skylight-orbit": "a13c55feeebcd03a040ab331eb39d88767e0df8f",
+  "bike-lobby-cable-peer": "b100c5f4694f9c4d42e4333efdc63045006b319b"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3905,6 +3908,33 @@
    "notShown": [
     "AreaEffect_FindContainingEntry",
     "EffectManager_SpawnParticles"
+   ]
+  }
+ ],
+ "pilot-lifeless-town-redshroom-cell-gates": [
+  "pass",
+  "Ledger 17 2026-12-10 (wk-ledger17): Bank 0013 (3238, story 53) on the unchanged battery, cartridge clock 2025-11-13 21:00 (the night phase that puts the traveling merchant in 3227, procedure 1792/1783). Route over 19 room entries (3238 3232 3199 3192 3219 3227 [shop 1811] 3227 3219 3148 3141 3124 3112 3107 3095 3091 3035 3073 3078): quality pass with no failures, 0 damage in every room, 0 attack-area frames, no healing item, the only item use the Redshroom itself (3078). The Black Wings/Mummy room uses story.mjs guardedNavigate (the continuous playthrough's reviewed walk). Purchase: funds 5974 at the first sample (read from the loaded battery on both engines, before any action) -> 5924 after buying item 23 (price 50, gItemActionDefinitions[23].baseValue) in bag slot 16. Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the fixed-clock schedule differs at sync 6475 under a running RTC) passes with a ROM match, the same 2,023 agreed and TestPlayerEdge credited. Observer cell-gates-v1 offsets checked (bag +0xA0, funds +0x7B0, gPlayerPassageState, gPlayerInteractionMode, Player +0x534/+0x538/+0x424, gate task +0x1D/+0x1E). Partial ledger: pass, ROM match, 2061 entries, 2,023 agreed. A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: PassageBarrier_TestPlayerEdge projection@9519 (Django falls on entering the first gate), none -> ordinary. Not shown: Vorn_TryRestorePatrolRoute (1 hit, no sample changes): notShown.",
+  {
+   "notShown": [
+    "Vorn_TryRestorePatrolRoute"
+   ]
+  }
+ ],
+ "pilot-lifeless-town-skylight-orbit": [
+  "pass",
+  "Ledger 17 2026-12-10 (wk-ledger17): Bank 0012 (3154, story 49) on the unchanged battery, sensor calibrated in the title Options; button input only. Into 3148 in the dark (vignette enabled 1), out through CD23 with setSunWhenIdle(64) (applied while gSolarEnabled is off for the transition), back into 3148 in the sun: the trap runs OrbitBackground_Disable (enabled 0). The idle-time sun is a recording-schedule matter (DECISIONS row 20), not a hidden port difference: a variant with setSun(64) mid-room in 3148 taken live (no ROM schedule) fails the replay gate at tick 2258 (sun: port 0x0A00, ROM 0), and solar_irqs.mjs record shows the sensor reading differs at 9 polls without the schedule and at 0 with it; re-taken under that schedule (PILOT_SCHEDULE) the mid-room variant is kept with a ROM match. The few frames are the port's live sensor conversion running ahead of the ROM's (22.3 against 20-21 timer-3 handler calls a frame). Partial ledger: pass, ROM match, 1388 entries, 1,351 agreed. Observer orbit-background-v1 offsets checked against types.json (gOrbitBackground id +0x1C, enabled +0x1F, specialMode +0x37; gGameState +0x876). A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: OrbitBackground_Disable outcome:enabled@2514, none -> ordinary."
+ ],
+ "bike-lobby-cable-peer": [
+  "pass",
+  "Ledger 17 2026-12-10 (wk-ledger17): Linked play, scripted peer (DECISIONS row 21): credited only in that class, never ordinary or staged (rebuild.LINK_PEER; linkCredited below). Five conditions, each function: (a) port/include/bike_lobby_peer.h fills the four receive slots from the send word and constants (0x049C, 0xFFFF); it reads no game RAM and writes no game state. (b) The same header drives the ROM harness (tools/emu/harness.c, mGBA finishMultiplayer) and the port (port/hw/devices.c). (c) The recipe with cablePeer removed (same buttons) does not complete the poll interval (port 1831 of 1833 polls); the disconnected diagnostic (bike-lobby-disconnected.diagnostic) shows participants 0, slots 0xFFFF, state back to 2. (d) Stubs (fresh stub build): Serial_StartTransfer, SerialLink_StartTransferIfIdle and Serial_ServiceInterrupt outcome:state@1739 (stop changes too); LinkMenu_WaitForReadyPeers and LinkSession_HasParticipantCount parentWord@1743; LinkPanelSlots_ShowSlotReadyFrame parentGlyph@1772. (e) Port-only mutation of LinkSession_HasParticipantCount (0xFFFF -> 0xFFFE, ROM untouched) fails the replay at poll 1743 (parentWord, ready counts); restored, the replay matches all 97 observations again (the first review mutated LinkMenu_WaitForReadyPeers' threshold, also failing). Partial ledger: pass, ROM match, 699 entries. The peer is static (never acknowledges, never starts): nothing of the record exchange or race is credited.",
+  {
+   "linkCredited": [
+    "Serial_StartTransfer",
+    "SerialLink_StartTransferIfIdle",
+    "LinkMenu_WaitForReadyPeers",
+    "LinkSession_HasParticipantCount",
+    "LinkPanelSlots_ShowSlotReadyFrame",
+    "Serial_ServiceInterrupt"
    ]
   }
  ]
