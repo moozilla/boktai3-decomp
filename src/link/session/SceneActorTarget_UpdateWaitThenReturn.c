@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_chase.h"
 #include "scene/collision/scene_actor_contact_entry.h"
 #include "scene/actor/scene_actor_control_begin.h"
 #include "scene/actor/scene_actor_control_phase.h"
@@ -9,25 +10,6 @@
 s32 Callback_InvokeActor(void *, void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorTarget_ClearTrackingTarget(struct ChaseActor *, struct SceneActorRegistryControl *);
-
-#define GROUP_FIELD(g, off, T) (*(T *)((u8 *)(g) + (off)))
-
-static inline u8 MoveTo(struct ChaseActor *actor, struct SceneActorChaseGroup *group, u32 blocked)
-{
-    void *shape = group->route;
-    struct ContactPosition *position = &actor->base.body.position;
-    void *destination = GROUP_FIELD(group, blocked, void *);
-    if (Nav_IsPositionInMesh(shape, position, destination)) {
-        s32 result = Terrain_ApplyBlocked(shape, position, destination);
-        if (result) {
-            if (result != 2)
-                Memory_Clear(&actor->base.body.motion, 8);
-            return 1;
-        }
-    }
-    actor->base.motionFlags &= ~blocked;
-    return 0;
-}
 
 // confidence=low: scene actor wait state: on entry clears mode flags; after 60 idle frames walks to the state5D4 destination.
 void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
@@ -43,16 +25,11 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
             SceneActorTarget_ClearTrackingTarget(actor, &group->common.control);
         }
         if ((s32)actor->base.counter2AC > 60) {
-            u32 bit;
             SceneActorTerrain_EnterState(actor, 0, 0, 7);
             SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1);
-            // The loop around this assignment doubles bit's use weight in
-            // global allocation, which gives it r8 ahead of group (rasolve).
-            do {
-                bit = 0x200;
-            } while (0);
             group->destination->pad = 1;
-            if (!MoveTo(actor, group, bit)) {
+            if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
+                                group->destination)) {
                 Callback_InvokeActor(actor, group->fallback);
             } else {
                 struct SceneActorRegistryControl *control = &group->common.control;

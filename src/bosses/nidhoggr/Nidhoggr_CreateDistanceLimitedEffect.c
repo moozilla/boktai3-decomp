@@ -6,11 +6,11 @@ static const struct ContactPosition sNidhoggrDistanceEffectColliderBounds = {96,
 static const struct ContactPosition sNidhoggrDistanceEffectColliderOffset = {0};
 struct NidhoggrOwnedEffect *SceneEffectPool_AllocateSlot(struct NidhoggrEffectPool *);
 void SceneEffect_ResetState(struct NidhoggrOwnedEffect *);
-void Nidhoggr_UpdateDistanceLimitedEffect(void *);
+void Nidhoggr_UpdateFlybyProjectile(void *);
 void Nidhoggr_DestroyCollidableEffect(void *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 
-void Nidhoggr_CreateDistanceLimitedEffect(struct NidhoggrEffectPool *pool,
+void Nidhoggr_CreateFlybyProjectile(struct NidhoggrEffectPool *pool,
                                           struct ContactPosition *anchor,
                                           struct ContactPosition *offset, struct Nidhoggr *boss)
 {
@@ -27,7 +27,7 @@ void Nidhoggr_CreateDistanceLimitedEffect(struct NidhoggrEffectPool *pool,
         return;
     SceneEffect_ResetState(effect);
     {
-        void (*update)(void *) = Nidhoggr_UpdateDistanceLimitedEffect;
+        void (*update)(void *) = Nidhoggr_UpdateFlybyProjectile;
         void (*destroy)(void *) = Nidhoggr_DestroyCollidableEffect;
 
         effect->update = update;

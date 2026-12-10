@@ -2769,7 +2769,7 @@ static inline void clearRouteFlag(u32 *flags)
     *flags &= mask;
 }
 
-void Dog_ResetIdleControl(struct ChaseActor *actor)
+void Mimic_ResetIdleControl(struct ChaseActor *actor)
 {
     u32 mask;
     if (Chase_TakeArrived(actor)) {
@@ -2849,7 +2849,7 @@ void SceneActor_StartFlaggedAnimationPhase(struct Dog *actor)
 
 void SceneActor_LeapTowardTarget(void);
 
-void Dog_UpdateLeapControl(struct ChaseActor *actor)
+void Mimic_UpdateLeapControl(struct ChaseActor *actor)
 {
     if (Chase_TakeArrived(actor))
         Chase_SetCtl(actor, SceneActor_LeapTowardTarget, 0x23);
@@ -2884,7 +2884,7 @@ static inline u8 Dog_TestApproachFlag(struct DogApproachContext *context, u32 ma
     return 0;
 }
 
-void Dog_UpdateShadowlessApproach(struct ChaseActor *actor)
+void Mimic_UpdateShadowlessApproach(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct DogApproachContext *context = actor->base.context;

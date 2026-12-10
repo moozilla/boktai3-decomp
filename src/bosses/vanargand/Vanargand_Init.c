@@ -181,7 +181,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         p->variant = Script_GetValue();
     else
         p->variant = 1;
-    p->attachment = Script_GetKeywordValue('E', 0);
+    p->experienceReward = Script_GetKeywordValue('E', 0);
     mode = Script_GetKeywordValue('D', 0);
     if (Script_SeekToKeyword('e')) {
         for (i = 0; i < 3; i++)

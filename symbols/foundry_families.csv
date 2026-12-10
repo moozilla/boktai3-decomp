@@ -944,7 +944,7 @@ addr,function,name,family,note
 0818F588,sub_0818F588,SceneEffect_ResetState,"SceneEffect","clears effect state fields at offsets 0x174 through 0x184"
 0818F610,sub_0818F610,SceneEffectPool_AllocateSlot,"SceneEffectPool","claims the first free slot in a 48-entry scene effect pool"
 0818FD9C,sub_0818FD9C,Nidhoggr_CreateAttachedAttackEffect,"Nidhoggr collidable effects","creates an anchored sprite effect with attack collision"
-08190498,sub_08190498,Nidhoggr_CreateDistanceLimitedEffect,"Nidhoggr collidable effects","creates a phased attack effect with randomized depth velocity"
+08190498,sub_08190498,Nidhoggr_CreateFlybyProjectile,"Nidhoggr collidable effects","creates a phased attack effect with randomized depth velocity"
 081905F0,sub_081905F0,BossAttack_ActivateCollider,"BossAttack","starts a timed attack collider and plays its sound"
 0819117C,sub_0819117C,SceneAnimation_UpdateSlotSequenceSevenEffect,"Scene animation (tentative)","updates slot sequence seven and triggers its delayed effect"
 08191508,sub_08191508,Nidhoggr_HidePartWithExplosion,"Nidhoggr part animation","hides a part, creates an offset explosion, and resets its state"

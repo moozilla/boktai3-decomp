@@ -21,7 +21,7 @@ void SpriteTrail_UpdateLaunch(void *unused, struct SpriteTrail *p)
     s32 mask;
     if (p->entered) {
         p->entered = 0;
-        flags = &((struct SpatialEntry *)p->renderCollider)->flags;
+        flags = &((struct SpatialEntry *)p->passiveCollider)->flags;
         mask = ~1;
         *flags &= mask;
     }
@@ -35,7 +35,7 @@ void SpriteTrail_UpdateLaunch(void *unused, struct SpriteTrail *p)
     Vector3_AddComponents(&p->position, &p->position, &step);
     for (i = 0; i < 4; i++)
         p->history[i].x += p->style;
-    Collider_SetFixedPositionWithYOffset((struct SpatialEntry *)p->renderCollider, &p->position, 0);
+    Collider_SetFixedPositionWithYOffset((struct SpatialEntry *)p->passiveCollider, &p->position, 0);
     Collider_SetFixedPositionWithYOffset((struct SpatialEntry *)p->collider, &p->position, 0);
     SpatialIndex_InsertEntry((struct SpatialEntry *)p->collider);
     SpriteTrail_UpdatePositions(p);
