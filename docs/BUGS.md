@@ -113,6 +113,7 @@ a real console.
 | L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
 | L10 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed) | none known |
+| L11 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 
 ## Undefined return values
 
@@ -1202,6 +1203,27 @@ nothing happens.
   waypoint itself.
 * **Potential and port.** None known. Preserve the route drift for compatible
   replays. A gameplay fix should use each axis's own tangent.
+
+### L11. `Ghost_UpdateFacingTrigger` (080997F8): an octant seam blocks dialogue
+
+* **Code.** In `src/monsters/ghost.c`, the A-button interaction points the Ghost
+  toward the player, quantizes both headings to octants, then rotates the Ghost's
+  octant by four. The test accepts an absolute difference of at most one. It
+  treats octants 7 and 0 as seven apart even though they share a boundary.
+* **GBA (ROM instruction check).** At 080998B2–080998C2, the routine wraps the
+  Ghost's rotated octant, subtracts the player's octant and takes the absolute
+  value. The following compare branches past `Script_Call` for both seam pairs.
+* **Reachable (inferred).** Scene 5279 calls 5271, which creates Johnny via
+  procedure 1156 while `r708[0x154] < 3`. The CCD3 spawn sets `-d 5274,256` and
+  requests scripted state 2, phase 0, behavior 0. At that state the Ghost's
+  effect table dispatches the facing trigger. Terrain resource 0980 puts Johnny
+  at (1792, 2176). For example, the nearby flat floor at (1760, 2240) gives
+  squared range 5120 against the limit of 65536 and Ghost heading 82. Its
+  opposite quantizes to 7. If Django faces 224 (octant 0) and presses A, the
+  facing comparison rejects the interaction. Scene data and code establish
+  the inputs. The missed interaction has no recorded replay.
+* **Port and potential.** Preserve the linear octant comparison in a faithful
+  port. Turning one octant can restore dialogue. No exploit is known.
 
 ## Checked, not bugs
 

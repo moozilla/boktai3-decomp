@@ -7,16 +7,15 @@ Tags: #bugs #actors
 The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
-stale build queue has 1,082 paths and starts too late. The next unit is the
-Ghost (08095574), followed by Lun (0809AE0C). The Ghost curve was
-read for L10, and the rest of its unit still needs review.
+stale build queue has 1,082 paths and starts too late. Ghost, Lun and Crow
+are reviewed. Resume with Spider (080A2048), then the Centipede units.
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
 - D (dead code): D31, D32.
-- L (logic bugs): L10.
+- L (logic bugs): L10, L11.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -61,6 +60,14 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   arity shortfall across the lane after filtering character-literal false
   positives, the Hresvelgr call already in L2. The scan covers named direct
   C calls and is a lead for the manual pass over function-pointer dispatch.
+- Ghost dialogue: traced the effect callback through GCL 1156 and the
+  state-2 dispatch. Decoded terrain 0980 for L11. The octant seam is in the
+  ROM. The test case uses decoded floor and heading arithmetic.
+- Ghost and Lun: drain/follow completion sends behavior 3 to phase 0, the
+  five-entry primary table. The shorter drain/follow table belongs to phase 2.
+  All four CCD3 forms and all three 680E forms supply a positive `-P` divisor.
+- `Ghost_NoOp` (08095574) has no branch reference or embedded ROM word with
+  either Thumb address spelling. It is covered by D3's general never-called class.
 
 ## Open leads
 
@@ -174,3 +181,6 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08089168 `src/monsters/ghoul.c`
 - 0808E208 `src/monsters/slime.c`
 - 08091E54 `src/monsters/bee.c`
+- 08095574 `src/monsters/ghost.c`
+- 0809AE0C `src/monsters/lun.c`
+- 0809ED00 `src/monsters/crow.c`
