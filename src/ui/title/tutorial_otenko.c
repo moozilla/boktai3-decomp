@@ -49,7 +49,7 @@ static inline void TutorialOtenko_SetPhase(struct ActorAnimController *p, u32 ph
 }
 
 // Enter MODE at PHASE, keeping the previous mode, and flag the state change.
-static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mode, u32 phase)
+static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mode, u16 phase)
 {
     g->oldMode = g->mode;
     g->mode = mode;
@@ -885,23 +885,12 @@ void TutorialOtenko_BeginPositionedEffect(void)
 void TutorialOtenko_BeginRadialBurst(void)
 {
     struct ActorAnimController *g = gScriptedActorController;
-    u32 mode = 2;
     if (g == 0) {
         g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
-    g->oldMode = g->mode;
-    g->mode = mode;
-    g->phase = 15;
-    if (g->oldMode == 3 && g->mode == 3) {
-        g->savedFrame = g->anim.index;
-        g->savedTimer = g->anim.elapsed;
-    }
-    {
-        u8 one = 1;
-        g->flags |= one;
-    }
+    TutorialOtenko_SetState(g, 2, 15);
 }
 
 struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
