@@ -64,7 +64,12 @@ export function* disableLeftClaw(p) {
 // 96 frames and take the farthest one that is never caught or hit.
 // Otherwise the lookahead bites only when the trial lowers Vanargand's or a
 // claw's HP; homing volleys get two-leg continuations.
-export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } = {}) {
+//
+// `each`, if given, is a generator run at the top of every round; when it
+// returns true the round is skipped (it has played frames of its own).
+// `interrupt`, if given, also ends a round of the lookahead when it holds;
+// `until` ends the fight early (the result is then whether it holds).
+export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {}, each = null, interrupt = null, until = null } = {}) {
   const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Vanargand');
   const dirs = ['down+right', 'down', 'down+left', 'left', 'up+left', 'up', 'up+right', 'right'];
   const cost = () => {
@@ -160,7 +165,7 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
     const danger = new Set([3, 6, 9, 11, 16, 19]);
     const end = p.frame + frames;
     let dashSeen = false, lowest = health(), seen = p.frame, idle = 0;
-    while (p.frame < end && boss() && p.life > 0) {
+    while (p.frame < end && boss() && p.life > 0 && !until?.()) {
       // Any HP lost by the center or a claw counts; claws regrow between phases.
       // Only frames with an open target count toward a stall; the flying
       // phases leave nothing to hit for a long time.
@@ -169,6 +174,7 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
       lowest = health();
       seen = p.frame;
       if (idle > stall) { log('stall', lowest); return false; }
+      if (each && (yield* each())) continue;
       if (grabbing()) {
         p.caption('A claw locked onto this spot. Leave it');
         yield* escape();
@@ -194,7 +200,7 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
       const attack = dark ? fangOptions : { attack: null, shotWait: 26, tolerance: 64, commit: true };
       yield* lookaheadFight(p, { ...attack, target, effect: health, frames: 100, horizon: wary ? 120 : 90,
         prefer: inward, rescue: dodge,
-        done: () => !boss() || p.life <= 0 || grabbing() || (dashing() && !dashSeen),
+        done: () => !boss() || p.life <= 0 || grabbing() || (dashing() && !dashSeen) || Boolean(interrupt?.()),
         approach: q => {
           const t = target();
           return t && Math.hypot(t.x - q.position.x, t.z - q.position.z) > 220 ? toward(q.position, t) : null;
@@ -206,5 +212,6 @@ export function* darkFight(p, { frames = 30000, stall = 2500, log = () => {} } =
   } finally {
     setTwoLegContinuations(false);
   }
+  if (until) return Boolean(until()) && p.life > 0;
   return !boss() && p.life > 0;
 }

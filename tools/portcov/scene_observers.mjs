@@ -445,6 +445,49 @@ export const sceneObservers = {
     { name: 'timer', task: [8, 0x08028f48], offset: 0xc4, bytes: 4, read: 'readUInt32LE' },
     { name: 'sequence', task: [8, 0x08028f48], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Count (list 8, destroy Count_Destroy) and his bat contact pool (ContactActorPool_Create:
+  // list 8, destroy ContactActorPool_Destroy 08043C24): health (+0x94), resourceCost
+  // (+0x39C, SceneActors_AddResourceCost), healthCost (+0x3A0, SceneActors_AddHealthCost),
+  // baseline (+0x3A4, health when the pool started); the pool's state (+0x18, 1 while the
+  // bats fly) and clearRequested (+0x1E, ContactActorPool_RequestClear) (pilot
+  // lifeless-town-count-bats).
+  'count-bats-v1': [
+    scene,
+    story,
+    { name: 'health', task: [8, 0x08028f48], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    { name: 'poolState', task: [8, 0x08043c24], offset: 0x18, bytes: 4, read: 'readUInt32LE' },
+    { name: 'resourceCost', task: [8, 0x08028f48], offset: 0x39c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'healthCost', task: [8, 0x08028f48], offset: 0x3a0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'baseline', task: [8, 0x08028f48], offset: 0x3a4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'clearRequested', task: [8, 0x08043c24], offset: 0x1e, bytes: 1, read: 'readUInt8' },
+  ],
+  // The interior Nidhoggr (NidhoggrDuel_Create: list 8, destroy NidhoggrDuel_Destroy
+  // 0802BF88): requested (+0xAA), state (+0xAB), action (+0xAE), flags (+0x9C),
+  // messageParameter (+0x1A7, scene command 17); gSparkParticlePool (02000168, created by
+  // the first SparkParticle_Spawn) and gRandomIndex (03005308) (pilot nidhoggr-duel-body).
+  'nidhoggr-body-v1': [
+    scene,
+    story,
+    ...[['requested', 0xaa], ['state', 0xab], ['action', 0xae], ['messageParameter', 0x1a7]].map(([name, offset]) =>
+      ({ name, task: [8, 0x0802bf88], offset, bytes: 1, read: 'readUInt8' })),
+    { name: 'flags', task: [8, 0x0802bf88], offset: 0x9c, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
+  // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
+  // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
+  // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
+  // in state 1; on that state's first frame a projectile with no targetSource aims at
+  // SceneActors_GetAvailablePosition() (pilot vanargand-reflect).
+  'vanargand-projectile-v1': [
+    scene,
+    story,
+    { name: 'activeMask', task: [9, 0x081b6ffc], offset: 0x18, bytes: 1, read: 'readUInt8' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `state${i}`, task: [9, 0x081b6ffc], offset: 0x24 + 0x234 * i + 1, bytes: 1, read: 'readUInt8' },
+      { name: `target${i}`, task: [9, 0x081b6ffc], offset: 0x24 + 0x234 * i + 0x54, bytes: 4, read: 'readUInt32LE' },
+    ]).flat(),
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
