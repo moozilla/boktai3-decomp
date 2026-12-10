@@ -157,6 +157,7 @@ a real console.
 | L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
+| L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so a leftover remainder refills energy in the dark | unknown (measured with a staged remainder; needs sunlight gathered in the scene before the trance) | medium: free energy refill (1 per frame) during the Sol Trance |
 
 ## Undefined return values
 
@@ -2214,6 +2215,41 @@ nothing happens.
   `-k 8` / `-k 9`; D30), so the animation half is latent.
 * **Port and potential.** Cosmetic: no drag dust or sound while Django pulls the escaping coffin.
   The port should keep the ROM's order.
+
+### L36. `AreaEffect_AccumulatePlayerResource` (0804E618): the Sol Trance multiplier scales the stored remainder
+
+* **Code.** `src/scene/areas/AreaEffect_AccumulatePlayerResource.c`, called once a frame by the
+  area-effect manager's tick (`AreaEffect_ShowEnabledSprites`, `AreaEffect_HideSprites`,
+  `AreaEffect_UpdateActionParticles`, `AreaEffect_UpdateResourceFromPlayerFlags`). It adds the
+  frame's solar gain to `manager->resourceFraction` (+0x1E: the sun level `gGameState->unk876`
+  in sunlight, 8 x level in a lit patch, 40 or 5 in action mode 6), then, if the player's
+  `actionMode` (+0x418) is 2 (the Sol Trance; `notes/ledger12_2026-12-09.md`),
+  `resourceFraction <<= 2`, and then pays out one energy (`Player_AddEnergy`, +0x428) per whole
+  120 and keeps the remainder. The shift applies to the remainder carried from earlier frames as
+  well as to this frame's gain, and it runs on frames with no gain at all.
+* **GBA (ROM instruction check).** +0xCE..+0xDE: `ldrb` of player +0x418, `cmp r0, #2`, then
+  `ldrh r0, [r4, #0x1e]; lsls r0, r0, #2; strh r0, [r4, #0x1e]` (r4 the manager) after the gain
+  is stored at +0xCC; the payout loop follows at +0xE0. With no gain the remainder c becomes
+  4c mod 120 each frame: it dies only if c is a multiple of 15; otherwise it cycles with period 2
+  and pays out energy every other frame (from c = 1: 4, 16, 64, 16, 64, ..., 2 energy per two
+  frames).
+* **Measured (staged).** Replay of `pilot-ancient-tree-count-rematch` (checkpoint 0026; the
+  sensor stays dark): probes on +0xDC (0804E6F4) and the `Player_AddEnergy` call (0804E718).
+  Unchanged, the player is in the Sol Trance on frames 9725-13927, the remainder is 0 on all 4,201
+  shifted frames and no energy is paid. With `poke 02002402:2 1` (the manager at 020023E4) at poll
+  10000 the remainder runs 1, 4, 16, 64, 16, 64, ... from frame 10384 and `Player_AddEnergy(2)`
+  runs every second frame until the trance ends (1,770 calls). With the player's energy also
+  poked to 100 (of 190) at that poll, it reads 100 at polls 10020-10290 without the remainder and
+  118, 148, 178, 190 at polls 10020, 10050, 10080, 10110 with it, in a dark room.
+* **Reachable. Unknown.** A shipped game gets a nonzero remainder from any solar gain in the
+  current scene (the manager is created per scene) that is not a whole multiple of 120 and not a
+  multiple of 15 when the trance starts or after it gains in the trance; a sun level of 10 in
+  sunlight leaves multiples of 10, of which 10, 20, 40, 50, 70, 80, 100 and 110 survive. No replay
+  with sunlight and the Sol Trance in one scene was found (the Count rematch arena gains nothing
+  even with the sensor lit from poll 8000).
+* **Port and potential.** Medium: an energy refill of about one unit a frame for the rest of a
+  Sol Trance, without light, once a remainder is carried in. The intended form is probably to
+  quadruple the frame's gain; the port keeps the ROM's.
 
 ## Checked, not bugs
 
