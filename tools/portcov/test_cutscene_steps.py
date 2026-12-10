@@ -58,6 +58,17 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(steps.overlapping_indices(var, steps.constant(1 + (1 << 30)),
                                                    steps.LOCAL + 6, 1), {1 + (1 << 30)})
 
+    def test_partial_step_write_reports_its_operand_separately_from_the_halfword(self):
+        dest = variable(steps.RUN, 0, 2, number(steps.STEP - steps.RUN))
+        audit = steps.Audit()
+        audit.block((assignment(steps.ROM, dest, number(9)),), {}, 1)
+        write, = steps.report(audit, b'')['writes']
+        bounds, = write['ranges']
+        self.assertEqual(bounds['overlapping_indices'], [steps.STEP - steps.RUN])
+        self.assertEqual(bounds['source'], '9')
+        self.assertEqual(bounds['operand_value'], [9])
+        self.assertEqual(bounds['value'], {'min': -32768, 'max': 32767})
+
     def test_backup_uses_unsigned_reference_index_and_backup_base(self):
         offset = 0xA0
         index = (steps.STEP - steps.BACKUP_GS - offset) // 2
@@ -163,6 +174,23 @@ class CutsceneStepsTests(unittest.TestCase):
         row, = steps.report(audit, b'')['unresolved_call_targets']
         self.assertEqual(row['operand'], 'r700[0x24]:t2')
         self.assertEqual(row['range'], {'min': 0, 'max': 255})
+
+    def test_computed_vm_target_replays_forwarded_argument_and_masks_mode_bit(self):
+        argument = steps.Operand('arg', 1)
+        entry = steps.Instruction(steps.ROM, 7, 1, (number(steps.S32[0] + 3),))
+        wrapper = steps.Instruction(steps.ROM + 1, 7, 2, (argument,))
+        call = steps.Instruction(steps.ROM + 2, 6, steps.CALL, args=(argument,))
+        procedures = {0: (entry,), 1: (wrapper,), 2: (call,), 3: ()}
+        audit = steps.Audit()
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        result = steps.report(audit, b'')
+        unresolved, = result['unresolved_call_targets']
+        replay, = result['modeled_call_targets']
+        self.assertEqual(replay['site'], unresolved['site'])
+        self.assertEqual({tuple(frame['target_ids']) for frame in replay['entries'] if 'target_ids' in frame}, {(3,)})
+        self.assertTrue(any('raw_target_range' in frame for frame in replay['entries']))
 
     def test_computed_callback_tracks_direct_and_cross_region_writes(self):
         slot = variable(steps.LOCAL, 0x24, 9)

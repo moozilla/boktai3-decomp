@@ -209,6 +209,15 @@ class Values:
         return Values.of([lo]) if lo == hi else Values(lo, hi)
 
 
+@dataclass(frozen=True)
+class HalfwordWrite:
+    index: Values
+    overlapping_indices: tuple
+    result: Values
+    operand_value: Values
+    source: Operand | None
+
+
 UNKNOWN = Values(*S32)
 
 
@@ -419,6 +428,7 @@ class Audit:
     callback_slots: set = field(default_factory=set)
     callback_slot_writes: dict = field(default_factory=dict)
     modeled_callback_writes: dict = field(default_factory=dict)
+    modeled_call_targets: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -490,16 +500,19 @@ class Audit:
             if indices := overlapping_indices(var, index, target, width):
                 self.callback_slot_writes.setdefault((target, width, key), set()).add(
                     (index, value, source, tuple(sorted(indices))))
-        if hits := overlapping_indices(var, index, STEP):
-            exact_step = (region + offset, kind, index.exact) == (STEP, 1, frozenset({0}))
-            self.writes.setdefault(key, set()).add((index, cast(value, 16) if exact_step else UNKNOWN))
-            if not exact_step or value.exact is None:
+        for target in (STEP, AREA):
+            hits = overlapping_indices(var, index, target)
+            if not hits:
+                continue
+            full = (region + offset, kind, index.exact) == (target, 1, frozenset({0}))
+            result = cast(value, 16) if full else Values(*STORAGE[1])
+            label = key if target == STEP else (proc, site, f'{writer} (map area)', region, offset, kind, bit)
+            write = HalfwordWrite(index, tuple(sorted(hits)), result, value, source)
+            self.writes.setdefault(label, set()).add(write)
+            if target == STEP and result.exact is None:
                 self.problems.add(f'{location(proc, site)}: {writer} at base+0x{region + offset:X} '
                                   f'type {kind}, index {values_text(index)}, may write the step '
                                   f'with index {sorted(hits)}')
-        if overlapping_indices(var, index, AREA):
-            key = (proc, site, f'{writer} (map area)', region, offset, kind, bit)
-            self.writes.setdefault(key, set()).add((index, cast(value, 16)))
         # A store may alias any previously narrowed variable. Keep frame locals
         # and arguments, which are separate, and the exact destination if known.
         for arg in tuple(env):
@@ -605,7 +618,7 @@ class Audit:
             if handler == 'ScriptUtility_WriteValuesToReference' and args:
                 for i, value in enumerate(args[1:]):
                     self.store(args[0], evaluate(value, False), env, proc, ins.address,
-                               handler, extra=constant(i), reference=True)
+                               handler, extra=constant(i), reference=True, source=value)
             else:
                 for arg in args:
                     if arg.kind != 'var':
@@ -619,7 +632,7 @@ class Audit:
                                    backup=handler == 'Script_SaveVariables', reference=True)
         if target == 0x82B3 and ins.option('s'):
             self.store(Operand('var', (GS, AREA, 1, 0)), option('s', 0), env, proc, ins.address,
-                       'GameState_SetAreaFromScript')
+                       'GameState_SetAreaFromScript', source=ins.option('s')[0])
         if target in (0x0BFD, 0x0C1B) and ins.option('i'):
             area = option('s', 0) if ins.option('s') else Values(-32768, 32767)
             if overlapping_indices((GS, 0x5C0, 9, 0), area, STEP):
@@ -831,17 +844,20 @@ def callback_slots(procedures):
 
 def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
-    writers = {key[0] for key, pairs in audit.writes.items()
-               if not key[2].endswith('(map area)') and any(value.exact is None for _, value in pairs)}
+    writers = {key[0] for key, writes in audit.writes.items()
+               if not key[2].endswith('(map area)') and any(write.result.exact is None for write in writes)}
     slot_writers = {key[0] for (target, width, key), ranges in audit.callback_slot_writes.items()
                     if key[3] + key[4] == target and LAYOUT.get(key[5], (1, 1))[1] == width
                     and any(index == constant(0) for index, *_ in ranges)}
     writers.update(slot_writers)
+    watched = writers | {proc for proc, _, _ in audit.computed_targets}
     holders = set()
     for proc, block in procedures.items():
         for ins, key, position, op in packet_operands(block):
-            if op.kind == 'proc' and op.value in writers:
-                holders.add(proc)
+            if op.kind != 'proc' or op.value not in watched:
+                continue
+            holders.add(proc)
+            if op.value in writers:
                 audit.callback_literals.setdefault(op.value, []).append({
                     'site': location(proc, ins.address), 'command': f'{ins.code:04X}',
                     'registry_key': f'{target_key(ins):04X}' if target_key(ins) is not None else None,
@@ -851,7 +867,7 @@ def inspect_writer_entries(audit, procedures):
     parents = defaultdict(set)
     for caller, _, target, _ in audit.calls:
         parents[target].add(caller)
-    relevant = writers | holders
+    relevant = watched | holders
     pending = list(relevant)
     while pending:
         more = parents[pending.pop()] - relevant
@@ -859,10 +875,10 @@ def inspect_writer_entries(audit, procedures):
         pending.extend(more)
 
     def relevant_frame(target, args):
-        # A wrapper can receive the writer as a callback argument and install
+        # A wrapper can receive a watched procedure as an argument and install
         # it through a registry packet even without a known outgoing edge yet.
         return target in procedures and (target in relevant or any(
-            arg.exact is not None and arg.exact & writers for arg in args))
+            arg.exact is not None and arg.exact & watched for arg in args))
 
     queue = deque(((caller, site, target, via), args, frozenset({caller}))
                   for (caller, site, target, via), frames in audit.calls.items()
@@ -881,8 +897,14 @@ def inspect_writer_entries(audit, procedures):
                        callback_slots=audit.callback_slots if target in slot_writers else set())
         replay.block(procedures[target], call_frame(args), target)
         for (parent, address, child, how), frames in replay.calls.items():
+            key = parent, address, how
+            if child is not None and key in audit.computed_targets:
+                audit.modeled_call_targets.setdefault(key, set()).add((caller, site, via, constant(child)))
             queue.extend(((parent, address, child, how), values, ancestors | {target})
                          for values in frames if relevant_frame(child, values))
+        for key in replay.computed_targets.keys() & audit.computed_targets.keys():
+            for value, _ in replay.computed_targets[key]:
+                audit.modeled_call_targets.setdefault(key, set()).add((caller, site, via, value))
         for key, pairs in replay.indexed.items():
             if key not in audit.writes or key[2].endswith('(map area)'):
                 continue
@@ -983,10 +1005,10 @@ def report(audit, rom):
     scene_literals = defaultdict(set)
     for key, writes in audit.writes.items():
         if not key[2].endswith('(map area)'):
-            for _, value in writes:
-                exact.update(value.exact or ())
+            for write in writes:
+                exact.update(write.result.exact or ())
                 for scene in audit.scene_owners.get(key[0], ()):
-                    scene_literals[scene].update(value.exact or ())
+                    scene_literals[scene].update(write.result.exact or ())
     starts = []
     issues = set(audit.problems)
     shared_range = Values(*STORAGE[1]) if audit.problems else Values.of(exact)
@@ -1022,8 +1044,12 @@ def report(audit, rom):
         writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
                        'type': kind, 'bit': bit, 'literal_scene_owners': sorted(audit.scene_owners.get(proc, ())),
                        'modeled_entry_indices': sorted(modeled, key=str),
-                       'ranges': sorted(
-                           [{'index': values_text(i), 'value': values_text(v)} for i, v in ranges], key=str)})
+                       'ranges': sorted([
+                           {'index': values_text(write.index), 'overlapping_indices': list(write.overlapping_indices),
+                            'value': values_text(write.result), 'operand_value': values_text(write.operand_value),
+                            'source': operand_text(write.source) if write.source is not None else None}
+                           for write in ranges
+                       ], key=str)})
     indexed = []
     callback_writes = []
     writers = {key[0] for key in audit.writes}
@@ -1056,6 +1082,14 @@ def report(audit, rom):
         for (proc, site, via), alternatives in sorted(audit.computed_targets.items())
         for value, operand in sorted(alternatives, key=repr)
     ]
+    modeled_targets = [
+        {'site': location(proc, address), 'via': how, 'entries': sorted([
+            {'site': location(caller, site), 'via': via,
+             'target_ids' if value.exact is not None else 'raw_target_range': values_text(value)}
+            for caller, site, via, value in entries
+        ], key=str)}
+        for (proc, address, how), entries in sorted(audit.modeled_call_targets.items())
+    ]
     for (proc, site, writer, region, offset, kind, bit), ranges in sorted(audit.indexed.items()):
         inputs = [(operand_text(expr), values_text(value)) for value, expr in ranges]
         indexed.append({'site': location(proc, site), 'writer': writer,
@@ -1064,6 +1098,7 @@ def report(audit, rom):
     return {'starts': starts, 'writes': writes, 'indexed_writes': indexed, 'c_writers': audit.c_writers,
             'literal_or_vm_call_sites': calls, 'native_script_entry_callers': audit.native_entries,
             'writer_callback_literals': audit.callback_literals, 'unresolved_call_targets': computed,
+            'modeled_call_targets': modeled_targets,
             'registered_actor_parameter_sources': audit.actor_parameter_sources,
             'callback_slot_writes': callback_writes,
             'failures': sorted(issues)}

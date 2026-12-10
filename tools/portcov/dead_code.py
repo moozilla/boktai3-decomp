@@ -215,11 +215,9 @@ GROUPS = {
 # a group when a rule that a tool can check shows those words are not read as code pointers.
 CANDIDATES = {
     # rereview10 (notes/rereview10_2026-12-09.md): no code path or script value reaches these,
-    # but their addresses (without the Thumb bit) occur as byte windows in data the resource
-    # rule does not exclude: LightFixture_UpdateRouteMotion at 08761A47, 08DD6425 and three
-    # windows of decompressed entry 087AC560; FallingObjectManager_ClearGlobal at 08692CA5. The
-    # register counts even and odd windows alike; a rule for which data words are read as code
-    # pointers would promote both.
+    # but LightFixture_UpdateRouteMotion's address occurs at 08761A47, 08DD6425 and in three
+    # windows of decompressed entry 087AC560. Those windows remain in the graph until their
+    # readers are bounded. FallingObjectManager_ClearGlobal has its own proven map rule.
     'light fixture motion': (
         ('LightFixture_UpdateRouteMotion', 'LightFixture_UpdateFollowMotion'),
         (),
