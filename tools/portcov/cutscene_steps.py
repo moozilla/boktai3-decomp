@@ -43,6 +43,7 @@ DELAY_ONCE, DELAY_REPEAT = 0x430D, 0x8B1E
 ACTOR_PROPERTIES = 0xF200
 LOAD_SCENE, SAVE_SCENE = 0xC8BB, 0x5CC4
 CHOICE_MENU, CHOICE_RELOAD = 0x9531, 0x71E7
+MESSAGE_CLEAR, HUD_MODE = 0xC556, 0xC6AA
 
 
 def signed(value, bits=32):
@@ -55,6 +56,9 @@ class Operand:
     kind: str
     value: int | tuple | None = None
     parts: tuple = ()
+
+
+STEP_OPERAND = Operand('var', (LOCAL, 0x2B0, 1, 0))
 
 
 @dataclass(frozen=True)
@@ -356,6 +360,8 @@ NATIVE_KEYS = {
     SAVE_SCENE: 'GameState_SetSavedSceneFromScript',
     CHOICE_MENU: 'ChoiceMenu_CreateFromScript',
     CHOICE_RELOAD: 'ChoiceMenu_ReloadFromScript',
+    MESSAGE_CLEAR: 'MessageWindow_ClearFromScript',
+    HUD_MODE: 'Hud_SetModeFromScript',
 }
 # For these placements the defeat runner passes the third -G field as arg6.
 # This inventories the initial frames. F200 can change the procedure on an
@@ -488,6 +494,9 @@ class Audit:
     cutscene_callbacks: dict = field(default_factory=dict)
     choice_callbacks: dict = field(default_factory=dict)
     modeled_choice_callbacks: dict = field(default_factory=dict)
+    step_preserving_calls: frozenset = frozenset()
+    step_handoffs: dict | None = None
+    choice_step_routes: set = field(default_factory=set)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -643,7 +652,12 @@ class Audit:
             if ins.kind == 7:
                 args = tuple(self.value(arg, env, proc, ins.address) for arg in ins.args)
                 self.call(proc, ins.address, constant(ins.code), args, 'inline')
+                step = env.get(STEP_OPERAND)
+                if step is not None and self.step_handoffs is not None:
+                    self.step_handoffs.setdefault((ins.address, ins.code), set()).add((args, step))
                 forget_variables(env)
+                if step is not None and ins.code in self.step_preserving_calls:
+                    env[STEP_OPERAND] = step
                 continue
             self.command(ins, env, proc)
             if ins.code == RETURN:
@@ -699,8 +713,7 @@ class Audit:
             # the stored (c - 1), so it reads the sign-extended low halfword of c.
             scene, step = cast(option('d', -1), 16), cast(option('c', -1), 16)
             step_arg = ins.option('c')
-            shared = bool(step_arg and step_arg[0].kind == 'var' and step_arg[0].value == (LOCAL, 0x2B0, 1, 0)
-                          and not step_arg[0].parts and step_arg[0] not in env)
+            shared = bool(step_arg and step_arg[0] == STEP_OPERAND and STEP_OPERAND not in env)
             self.starts.setdefault((proc, ins.address), set()).add((scene, step, shared))
             self.cutscene_scripts(ins, env, proc)
         if target == REPEAT:
@@ -1104,6 +1117,92 @@ def constant_returns(block):
     return Values.of(values)
 
 
+def preserves_step_through_ui(procedures, bindings):
+    """Recognize synchronous script tails made from the reviewed UI-only operations."""
+    reviewed = {
+        MESSAGE_CLEAR: (),
+        HUD_MODE: (('m', (Operand('int', 7),)),),
+    }
+    reviewed = {key: options for key, options in reviewed.items() if bindings.get(key) == NATIVE_KEYS[key]}
+    checked = {}
+
+    def read_only(arg):
+        if arg.kind == 'block' or arg.kind == 'expr' and arg.value == 22:
+            return False
+        return all(read_only(part) for part in arg.parts)
+
+    def block_preserves(block, ancestors):
+        for ins in block:
+            if ins.kind == 3:
+                expr, = ins.args
+                if expr.kind != 'expr' or expr.value != 22:
+                    if not read_only(expr):
+                        return False
+                    continue
+                dest, value = expr.parts
+                if not read_only(value) or dest.parts or dest.kind not in ('var', 'local'):
+                    return False
+                if dest.kind == 'var' and overlapping_indices(dest.value, constant(0), STEP):
+                    return False
+            elif ins.kind == 7:
+                if not all(read_only(arg) for arg in ins.args) or not procedure_preserves(ins.code, ancestors):
+                    return False
+            elif ins.code in (IF, SWITCH, RETURN):
+                args = (*ins.args, *(arg for _, operands in ins.options for arg in operands))
+                for arg in args:
+                    safe = block_preserves(arg.parts, ancestors) if arg.kind == 'block' else read_only(arg)
+                    if not safe:
+                        return False
+            else:
+                key = target_key(ins)
+                if key not in reviewed or len(ins.args) != 1 or ins.options != reviewed[key]:
+                    return False
+        return True
+
+    def procedure_preserves(proc, ancestors):
+        if proc in ancestors or proc not in procedures:
+            return False
+        if proc not in checked:
+            checked[proc] = block_preserves(procedures[proc], ancestors | {proc})
+        return checked[proc]
+
+    return frozenset(proc for proc in procedures if procedure_preserves(proc, set()))
+
+
+def inspect_choice_step_routes(audit, procedures, bindings):
+    """Replay the first two selections from a recorded menu frame through its direct continuation."""
+    preserving = preserves_step_through_ui(procedures, bindings)
+    starts = {proc for proc, _ in audit.starts}
+    writers = {proc for proc, _, writer, region, offset, kind, _ in audit.writes
+               if writer == 'assignment' and (region + offset, kind) == (STEP, 1)}
+    frames = defaultdict(set)
+    for entries in audit.modeled_choice_callbacks.values():
+        for _, _, _, target, arguments in entries:
+            for proc in {number & 0x7FFFFFFF for number in target.exact or ()} & writers:
+                frames[proc].add(arguments)
+    for proc, arguments_set in sorted(frames.items()):
+        for args in sorted(arguments_set, key=repr):
+            for selection in range(2):
+                if args[0].within(selection, selection) is None:
+                    continue
+                source = Audit(references=audit.references, procedure_returns=audit.procedure_returns, step_handoffs={})
+                source.block(procedures[proc], call_frame((constant(selection), *args[1:])), proc)
+                for (handoff, target), entries in sorted(source.step_handoffs.items()):
+                    if target not in starts:
+                        continue
+                    for call_args, step in entries:
+                        resume = Audit(references=audit.references, procedure_returns=audit.procedure_returns,
+                                       step_preserving_calls=preserving)
+                        env = call_frame(call_args)
+                        env[STEP_OPERAND] = step
+                        resume.block(procedures[target], env, target)
+                        for (owner, site), alternatives in sorted(resume.starts.items()):
+                            for scene, value, shared in alternatives:
+                                if (owner, site) in audit.starts and any(row[2] for row in audit.starts[owner, site]):
+                                    audit.choice_step_routes.add(
+                                        (proc, selection, handoff, owner, site, scene, value, shared))
+
+
 def literal_scene_owners(procedures):
     """Scenes that can name a procedure through inline calls or type-8 literals.
 
@@ -1158,6 +1257,7 @@ def scan(rom, code_path=Path('gen/code.s'), symbol_path=Path('symbols/functions.
     for proc, block in procedures.items():
         audit.block(block, {}, proc)
     inspect_writer_entries(audit, procedures)
+    inspect_choice_step_routes(audit, procedures, bindings)
     return audit
 
 
@@ -1223,6 +1323,11 @@ def report(audit, rom):
             for caller, site, via, target, args in audit.modeled_choice_callbacks.get((proc, address), ())
          ], key=str)}
         for (proc, address), frames in sorted(audit.choice_callbacks.items())
+    ]
+    choice_step_routes = [
+        {'choice': location(proc, handoff), 'selection': selection, 'start': location(owner, site),
+         'scene': values_text(scene), 'step': values_text(value), 'unknown': shared or value.exact is None}
+        for proc, selection, handoff, owner, site, scene, value, shared in audit.choice_step_routes
     ]
     writes = []
     for key, ranges in sorted(audit.writes.items()):
@@ -1307,6 +1412,7 @@ def report(audit, rom):
             'scene_entry_commands': scene_entries, 'saved_scene_writes': scene_accesses,
             'cutscene_callback_tables': cutscene_callbacks,
             'choice_callbacks': choice_callbacks,
+            'choice_step_routes': sorted(choice_step_routes, key=str),
             'failures': sorted(issues)}
 
 

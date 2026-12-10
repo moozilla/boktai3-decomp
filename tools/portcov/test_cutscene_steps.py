@@ -277,6 +277,16 @@ class CutsceneStepsTests(unittest.TestCase):
             {'min': -1, 'max': 127}, [0], [0], [0], [0],
         ]}])
 
+    def test_step_preserving_ui_tail_rejects_other_modes_and_overlapping_writes(self):
+        clear = command(steps.ROM, steps.MESSAGE_CLEAR)
+        hud = command(steps.ROM + 1, steps.HUD_MODE, options=(('m', (number(7),)),))
+        other = command(steps.ROM + 2, steps.HUD_MODE, options=(('m', (number(6),)),))
+        call = steps.Instruction(steps.ROM + 3, 7, 1)
+        overlap = assignment(steps.ROM + 4, variable(steps.LOCAL, 0x2B1, 2), number(1))
+        procedures = {1: (clear,), 2: (call, hud), 3: (call, other), 4: (clear, overlap)}
+        self.assertEqual(steps.preserves_step_through_ui(procedures, steps.NATIVE_KEYS), {1, 2})
+        self.assertFalse(steps.preserves_step_through_ui(procedures, {}))
+
     def test_computed_callback_tracks_direct_and_cross_region_writes(self):
         slot = variable(steps.LOCAL, 0x24, 9)
         source = steps.Operand('arg', 1)
@@ -331,6 +341,20 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         lesson_choice = next(frame for row in result['choice_callbacks'] for frame in row['modeled_entries']
                              if frame['target'] == [12017])
         self.assertEqual(lesson_choice['arguments'], [{'min': 0, 'max': 127}, [0], [0], [0], [0]])
+        lesson_start = [row for row in result['choice_step_routes'] if row['scene'] == [239]]
+        self.assertEqual({(row['selection'], tuple(row['step']), row['unknown']) for row in lesson_start},
+                         {(0, (4,), False), (1, (8,), False)})
+        self.assertEqual(len(result['choice_step_routes']), 20)
+        for row in result['choice_step_routes']:
+            self.assertFalse(row['unknown'], row)
+            scene, = row['scene']
+            first, = row['step']
+            messages, failures = steps.dead_code.cutscene_messages(
+                rom, steps.dead_code.CUTSCENE_TABLE, scene, first)
+            self.assertFalse(failures, row)
+            self.assertTrue(messages, row)
+            self.assertTrue({(kind, cmd) for _, kind, cmd in messages}.isdisjoint(
+                {(2, 41), (2, 42), (7, 2), (7, 4)}), row)
         self.assertEqual(sum(row['shared_step'] for row in result['starts']), 10)
         self.assertEqual(sum(row['writer'] == 'assignment' and row['offset'] == '0x20B0'
                              for row in result['writes']), 20)
