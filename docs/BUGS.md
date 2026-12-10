@@ -47,6 +47,7 @@ a real console.
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
 | U4 | `MessageWindow_SetBounds` and 8 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
+| U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | the manager initializer returns a void setter's leftover register | yes (verified in scene 3588) | none on GBA |
 | N1 | `Inventory_GetItemUseCondition` | 0816CEA0 | out-of-range read | yes (verified) | none: the result is ignored |
 | N2 | `TerrainOverlay_Update` | 08003C20 | stale pointer (use after free) | yes | unknown |
 | N3 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | NULL read | yes | unknown: deterministic spider route choice |
@@ -68,6 +69,7 @@ a real console.
 | N19 | `Sword_InitAttackComponents`, `Sword_UpdateComponents` | 080F6F90 | unchecked script count can exceed the four Sword components | no (both shipped spawns default to 4) | none in shipped play |
 | N20 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N21 | `Armor_DispatchTypeUpdate` | 0818A4C8 | unchecked scripted kind can index past the Armor decision table | no (shipped kinds fit) | none in shipped play |
+| N22 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -230,6 +232,26 @@ targets shifted (`notes/port-differences_2026-12-06.md` section 1). Notable memb
 `MuspellHead_InitializeFromScript` (0820212C), `ModifierMenu_CreateTextWindows` (080413E0,
 r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller reads it),
 `Wireless_EnqueuePacket` (08224E0C, `CpuSet`'s leftover), `ColliderSprite_Destroy` (082323DC).
+
+### U6. `Hresvelgr_BindSolarRootManager` (081A32E0) and `SolarRoot_InitManager` (081B8098): the manager's status comes from a setter
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c` defines a
+  void setter for Hresvelgr's Solar Root manager pointer. The initializer
+  in `src/objects/solar_roots/SolarRoot_InitManager.c` declares the setter
+  as returning a signed status and returns that result. Its caller
+  `SolarRoot_CreateManager` (081B80BC) kills the task if the result is negative.
+* **GBA (verified).** The ROM adds 0x420 to the actor pointer in r0,
+  stores the manager through it and returns with r0 still holding the
+  address of that field. In the stock save-0023 replay with
+  `pilot-hresvelgr-full-battle` inputs, the setter left 0200D8E4 in r0
+  at harness frame 1464. The creator compared the same positive value
+  against zero and kept manager 02011474.
+* **Reachable.** The first shipped Solar Root placement in the fight
+  in scene 3588 binds the manager through this path. The GBA field address
+  is positive for the live actor.
+* **Port and potential.** Under `UBFIX`, give the call the setter's
+  actual void signature and return an explicit success status after
+  binding. This preserves the creator's branch for a live actor.
 
 ## NULL, wild and out-of-range reads and writes
 
@@ -466,6 +488,13 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   at +0xC8 and bearing at +0xCC. The second squared distance overlaps
   the first bearing. Both shipped EC71 forms in procedures 4235 and 6415
   omit `-P` and use the default count of 1.
+* **Hresvelgr.** `Hresvelgr_InitFromScript` (081A2C80) likewise writes
+  the player and position to adjacent words at +0x10C and +0x110 and
+  advances both stores by one word per player. In its namesake C file,
+  `Hresvelgr_UpdateAnimationAndTargets` (081A26D8) uses the same
+  overlapping distance and bearing storage at +0xC8 and +0xCC. The
+  C077 combat spawns in procedures 6409 and 12942 specify `-P 1`.
+  Procedure 1681's cutscene spawn uses the default of one.
 
 ### N19. `Sword_InitAttackComponents` (080F6F90) and `Sword_UpdateComponents` (080F63C4): the scripted count can exceed four Sword components
 
@@ -522,6 +551,22 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   replace the kind byte. D6 covers the unused in-range kinds.
 * **Port and potential.** Under `UBFIX`, reject the invalid kind before
   constructing the actor. No shipped script produces this read.
+
+### N22. `Hresvelgr_ApplyRequestedAction` (081A1EA4): the reaction table admits index 39
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c`
+  accepts requests from 1 through 39. The table has 39 entries, with
+  index 0 reserved and index 38 assigned the defeat reaction.
+* **GBA (ROM instruction and data check).** The guard at +0x10 accepts
+  `requestedAnimation - 1` through 0x26. Request 39 reads 00000002
+  at 08611EB8, the first word of the neighboring effect-variant table.
+  The dispatch stores that value as the actor's reaction callback.
+* **Reachable.** Latent. The behavior callbacks request at most 38.
+  The animation cycle helper uses modulo 39. The shipped scene-message
+  handler chooses reaction IDs 28–31 through fixed cases and sets up
+  those callbacks directly.
+* **Port and potential.** Under `UBFIX`, reject 39 before fetching a
+  callback. No shipped request selects the out-of-range entry.
 
 ## Calls through bad pointers
 
@@ -1416,7 +1461,8 @@ sentinel.
   in slot 7, and `Hresvelgr_SelectNextBehavior` requests a fresh entry
   when selecting each behavior. A save-0023 ROM replay with
   `pilot-hresvelgr-full-battle` inputs entered the handler 2,100 times.
-  The state chart has no incoming transition to state 3.
+  The ROM probe recorded 890 visits to state 0, 490 to state 1, 715 to
+  state 2 and five to state 4. State 3 has no incoming transition.
 * **Port and potential.** Preserve the direct advance to state 4 and
   the resulting timing of the next behavior.
 

@@ -7800,7 +7800,7 @@ addr,name,mode,confidence,source,notes
 081A2C80,Hresvelgr_InitFromScript,thumb,low,src-alias,
 081A3270,Hresvelgr_Create,thumb,medium,gcl-name,name from GCL key C077 フレスベルグ (Hresvelgr); registry callback
 081A32CC,Hresvelgr_GetAnimationIdentifier,thumb,low,src-alias,Returns the halfword at animation offset 0x64; identifier interpretation is tentative
-081A32E0,Hresvelgr_SetLinkedActor,thumb,low,src-alias,Stores an actor pointer at offset 0x420; caller registers itself with Hresvelgr
+081A32E0,Hresvelgr_BindSolarRootManager,thumb,medium,src-alias,Stores the Solar Root manager at offset 0x420 and leaves the field address in r0
 081A32EC,EffectVariant_SetProperties,thumb,low,src-alias,
 081A3340,Hresvelgr_FindInactiveShot,thumb,low,src-alias,Finds an unused entry in the thirty-two-slot moving projectile pool
 081A3380,Hresvelgr_ReleaseShot,thumb,low,src-alias,Decrements the active shot count and clears lifetime and display flags

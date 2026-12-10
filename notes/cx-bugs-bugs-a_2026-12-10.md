@@ -8,12 +8,13 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Hresvelgr's facing action (0819F9FC), unit 567. Resume at
-`Hresvelgr_UpdateMotionPhase.c` (0819FADC).
+reached Hresvelgr's homing effect update (081A39E0), unit 626. Resume at
+queue row 627.
 
 ## Catalog tally
 
-- N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21.
+- U (undefined return): U6.
+- N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21, N22.
 - I (uninitialized data): I2, I3, I4, I5.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47.
 - L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19.
@@ -51,7 +52,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   keeps the sine-table load inside the particle loop. The ROM at +0x5A
   loads 086149C4 directly and uses the unadjusted table twice. See the
   loop-hoisting comparison in `notes/review/residue/nat2-bosses-a.tsv`.
-- The remaining three sites are still ahead in the queue.
+- `Hresvelgr_UpdateBoundaryBarrage.c:107` (proved-zero): matching
+  workaround. The ROM loads the facing byte at +0x264, shifts it right
+  by one, then tests the result without the palette term. The term keeps
+  0x2F0 live through the random draw. See
+  `notes/review/residue/nat2-bosses-a.tsv`.
+- `Hresvelgr_PlayDefeatSequence.c:120` (dead-code): matching workaround.
+  The ROM's rising spray at +0x398 has the only motion construction
+  call in the function. It uses the tree's live path with lifetime 64.
+  The signed-side fallback only shapes register allocation in C.
+- The Ratatosk site is still ahead in the queue.
 
 ## Checked leads
 
@@ -317,6 +327,21 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   registered contact with a nonzero stat reward.
 - Both random fan callbacks initialize the shot count to 3–9 (D47).
   The renderer and the remaining Hresvelgr controller are still in review.
+- A second Hresvelgr replay probes the Solar Root binding result
+  (U6), the four tether substates (D46), the reward and the environment
+  damage replacement. The reward call passed zero at frame 11846,
+  consistent with the shipped spawns omitting `-E`. Renamed the reward
+  field and entry callback. The three changed units and all 74
+  header dependents matched. Renamed the Solar Root binder and matched
+  its two affected units. Historical filenames were kept.
+- At 081A1FF0, all 21 environment hits replaced zero prior damage
+  with 50. A contact hit concurrent with that pulse remains unverified.
+  The initialized table bound admits 39 (N22), but the largest internal
+  request is 38. Added Hresvelgr's dormant two-target overlap to N18.
+- `Hresvelgr_PlayNearestPointTravel` is already cataloged in L2.
+  The save-0023 replay passed the snap call twice, on frames 1833
+  and 2538. The probe was after the call and did not capture its
+  incoming r3.
 - Nidhoggr's slow and fast returns set a positive X velocity for an
   initially positive offset, then clear both variables on the first
   update. Slow Return's ordinary flyby trace entered with offset
@@ -908,3 +933,62 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 0819F788 `src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c`
 - 0819F954 `src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c`
 - 0819F9FC `src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c`
+- 0819FADC `src/bosses/hresvelgr/Hresvelgr_UpdateMotionPhase.c`
+- 0819FB4C `src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c`
+- 0819FC34 `src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c`
+- 0819FE9C `src/bosses/hresvelgr/Hresvelgr_UpdatePlayerRelease.c`
+- 081A04B8 `src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c`
+- 081A0558 `src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c`
+- 081A063C `src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingMotion.c`
+- 081A06E4 `src/bosses/hresvelgr/Hresvelgr_PlaySideTargetSequence.c`
+- 081A07AC `src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c`
+- 081A0888 `src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c`
+- 081A0954 `src/bosses/hresvelgr/Hresvelgr_PlayDelayedReposition.c`
+- 081A09C4 `src/bosses/hresvelgr/Hresvelgr_PlayDescent.c`
+- 081A0A88 `src/bosses/hresvelgr/Hresvelgr_PlayTargetedTravel.c`
+- 081A0B20 `src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c`
+- 081A0BC8 `src/bosses/hresvelgr/Hresvelgr_UpdateBoundaryBarrage.c`
+- 081A0EA4 `src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c`
+- 081A0FF0 `src/bosses/hresvelgr/Hresvelgr_UpdateOscillatingMotionBurst.c`
+- 081A1138 `src/bosses/hresvelgr/Hresvelgr_OnActionTwentyEight.c`
+- 081A117C `src/bosses/hresvelgr/Hresvelgr_UpdateRandomAnimation.c`
+- 081A1244 `src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c`
+- 081A12DC `src/bosses/hresvelgr/Hresvelgr_UpdateRisingProjectile.c`
+- 081A14FC `src/bosses/hresvelgr/Hresvelgr_PlayDefeatSequence.c`
+- 081A1BE0 `src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c`
+- 081A1CBC `src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c`
+- 081A1D18 `src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c`
+- 081A1E5C `src/bosses/hresvelgr/ActorReaction_UpdateCallbackGate.c`
+- 081A1EA4 `src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c`
+- 081A1EFC `src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c`
+- 081A2378 `src/bosses/hresvelgr/Hresvelgr_InitializeRadialOffsets.c`
+- 081A2430 `src/bosses/hresvelgr/Hresvelgr_DispatchSceneMessages.c`
+- 081A26D8 `src/bosses/hresvelgr/Hresvelgr_UpdateAnimationAndTargets.c`
+- 081A2858 `src/bosses/hresvelgr/Hresvelgr_UpdateCollisionPresentation.c`
+- 081A2BBC `src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c`
+- 081A2BD4 `src/bosses/hresvelgr/ActorReaction_Tick.c`
+- 081A2C3C `src/bosses/hresvelgr/Hresvelgr_Destroy.c`
+- 081A2C80 `src/bosses/hresvelgr/Hresvelgr_InitFromScript.c`
+- 081A3270 `src/bosses/hresvelgr/Hresvelgr_Create.c`
+- 081A32CC `src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c`
+- 081A32E0 `src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c`
+- 081A32EC `src/bosses/hresvelgr/EffectVariant_SetProperties.c`
+- 081A3340 `src/bosses/hresvelgr/Hresvelgr_FindInactiveShot.c`
+- 081A3380 `src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c`
+- 081A33B8 `src/bosses/hresvelgr/Hresvelgr_TickShot.c`
+- 081A3430 `src/bosses/hresvelgr/Hresvelgr_UpdateShots.c`
+- 081A3468 `src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c`
+- 081A349C `src/bosses/hresvelgr/Hresvelgr_OnShotCollision.c`
+- 081A34B4 `src/bosses/hresvelgr/Hresvelgr_InitShotCollider.c`
+- 081A3554 `src/bosses/hresvelgr/Hresvelgr_InitializeShots.c`
+- 081A3600 `src/bosses/hresvelgr/Hresvelgr_InitShotPool.c`
+- 081A3634 `src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c`
+- 081A36FC `src/bosses/hresvelgr/Hresvelgr_KillShotPoolTask.c`
+- 081A3710 `src/bosses/hresvelgr/Hresvelgr_CreateShotPool.c`
+- 081A376C `src/bosses/hresvelgr/DirectionBurst_Emit.c`
+- 081A37BC `src/bosses/hresvelgr/Hresvelgr_GetHomingShotTargetAngle.c`
+- 081A37E0 `src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c`
+- 081A3828 `src/bosses/hresvelgr/EffectEntry_Release.c`
+- 081A388C `src/bosses/hresvelgr/HresvelgrEffectPool_AllocateEntry.c`
+- 081A398C `src/bosses/hresvelgr/HresvelgrEffectPool_ReleaseTetherNearAnchor.c`
+- 081A39E0 `src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c`
