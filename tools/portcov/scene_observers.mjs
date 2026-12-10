@@ -20,6 +20,7 @@ const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
 const LINK_SESSION = 0x020004b4;
+const LINK_PANEL = 0x020001c4;
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
@@ -78,7 +79,8 @@ export function readCustomField(memory, { at, chain, task, taskCount, offset, by
   return inRam(address, bytes) ? get(address) : 0;
 }
 export const ramSizes = new Map([
-  [LINK_SESSION, 0x268], [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+  [LINK_SESSION, 0x268], [LINK_PANEL, 0xf78], [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400],
+  [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
   [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [PLAYER0, 0xcac], [SCRIPTED_ACTOR_CONTROLLER, 0xfa4], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
@@ -98,6 +100,9 @@ export const sceneObservers = {
     { name: 'slot3Word', base: LINK_SESSION, offset: 0x6e, bytes: 2, read: 'readUInt16LE' },
     { name: 'parentReady', base: LINK_SESSION, offset: 0x70, bytes: 1, read: 'readUInt8' },
     { name: 'childReady', base: LINK_SESSION, offset: 0x71, bytes: 1, read: 'readUInt8' },
+    // AnimSprite.glyphKind in the first two entries of LinkPanel.animations.
+    { name: 'parentGlyph', base: LINK_PANEL, offset: 0x20, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childGlyph', base: LINK_PANEL, offset: 0x80, bytes: 2, read: 'readUInt16LE' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
