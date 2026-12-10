@@ -17,6 +17,33 @@ import { enterCloudArmorRoom } from './tactics/cloud-armor.mjs';
 import { firstGust } from './tactics/hresvelgr.mjs';
 import { counterOrbit } from './tactics/ratatosk.mjs';
 
+// Ledger 16: a tactic decides from what a player sees. HIDDEN_FIELDS (tools/pilot/tactics/
+// pile-driver.mjs) names game state that is not on screen; no exported tactic may name one,
+// except the readers listed in HIDDEN_READERS with a reason (each of which must still read one).
+test('tactics read no hidden game state', async () => {
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), 'tactics');
+  const { HIDDEN_FIELDS, HIDDEN_READERS } = await import('./tactics/pile-driver.mjs');
+  const hidden = new RegExp(`\\b(${HIDDEN_FIELDS.join('|')})\\b`);
+  const readers = new Set();
+  const offenders = [];
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.mjs')).sort()) {
+    const code = fs.readFileSync(path.join(dir, file), 'utf8')
+      .replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    // Each top-level declaration runs to the next one.
+    const parts = code.split(/^(?=(?:export\s+)?(?:async\s+)?(?:function\*?|const|let|class)\s)/m);
+    for (const part of parts) {
+      const name = part.match(/^(?:export\s+)?(?:async\s+)?(?:function\*?\s*|const\s+|let\s+|class\s+)(\w+)/)?.[1];
+      if (!name || name === 'HIDDEN_FIELDS' || name === 'HIDDEN_READERS') continue;
+      const hit = part.match(hidden);
+      if (!hit) continue;
+      if (name in HIDDEN_READERS) readers.add(name);
+      else offenders.push(`${file}: ${name} reads ${hit[1]}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+  assert.deepEqual([...readers].sort(), Object.keys(HIDDEN_READERS).sort());
+});
+
 test('world axes map to isometric pad directions', () => {
   const origin = { x: 0, z: 0 };
   assert.equal(toward(origin, { x: 0, z: -50 }), 'up+right');

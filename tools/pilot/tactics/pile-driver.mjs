@@ -180,22 +180,35 @@ export function* holdPurification(p, { log = () => {}, done, frames = 6000 } = {
   return done();
 }
 
-// Ancient Tree purification (6195 from 6211, probe tools/pilot/probes/pile-escape.mjs). Its rig's
-// scheduled action is PileDriver_TickAngleBurst (resourceIndex 1):
-// every 600 frames it aims at Django from the rig origin and fires five DirectionBursts 16 angle units
-// (22.5 degrees) apart, the middle one at him. Stand far from the origin; when it aims, step to
-// the nearest open spot about 11 degrees off the aimed line (between two rays).
-export function* holdBetweenRays(p, { log = () => {}, done, home = [2100, 4150] } = {}) {
-  const D = () => p.$.gPileDriver;
-  const O = { x: D().origin.x, z: D().origin.z };
+// Ancient Tree purification (6195 from 6211, probes tools/pilot/probes/pile-escape.mjs and
+// pile-volley.mjs). Its rig's scheduled action is PileDriver_TickAngleBurst (resourceIndex 1):
+// every 600 frames it aims at Django from the rig origin and, from the next frame, fires five
+// DirectionBursts 16 angle units (22.5 degrees) apart, one a frame, the middle one at him, with
+// song 994. Stand far from the rig; when the first ray of a volley is on screen, wait `react`
+// frames (a player's reaction), then step to the nearest open spot about 11 degrees off the line
+// from where that ray was seen to Django (between two rays): at speed 12 from at least 700 away
+// the rays need about 58 frames to arrive.
+//
+// Reads (what a player sees): p.position (Django) and p.observe().hazards (the rays: attack
+// colliders on screen, with their positions). Nothing of the rig's schedule: those fields are
+// hidden (HIDDEN_FIELDS below, enforced by tools/pilot/test.mjs). Replaces holdBetweenRays
+// (ledger 16), which read scheduledFrame and moved on the aim frame, one frame before anything
+// was visible or audible.
+const RAY = 'Hresvelgr_OnShotCollision';
+export function* dodgeVisibleVolleys(p, { log = () => {}, done, home = [2100, 4150], react = 18 } = {}) {
   // 6195's open cells are x 2-8, z 10-16
   const inField = (x, z) => x >= 576 && x <= 2240 && z >= 2624 && z <= 4288;
+  const rays = () => p.observe().hazards.filter(c => c.callback === RAY);
   yield* p.walkTo(home[0], home[1], { frames: 300, tolerance: 20 });
-  let aimed = false;
+  // A volley's rays last about 100 frames and volleys come 600 apart: a ray after 120 clear
+  // frames starts a new volley.
+  let clear = 120;
   while (!done()) {
-    const d = D();
-    if (d && d.scheduledFrame >= d.scheduledInterval && !aimed) {
-      aimed = true;
+    const seen = rays();
+    if (seen.length && clear >= 120) {
+      clear = 0;
+      const O = { x: seen[0].pos.x, z: seen[0].pos.z }, first = p.frame;
+      yield* p.wait(react);
       const P = p.position, a0 = Math.atan2(P.z - O.z, P.x - O.x);
       let best = null;
       for (let r = 40; r <= 420 && !best; r += 20) {
@@ -207,10 +220,23 @@ export function* holdBetweenRays(p, { log = () => {}, done, home = [2100, 4150] 
           if (da >= 9.5 && da <= 13) { best = [Math.round(x), Math.round(z)]; break; }
         }
       }
-      log({ aim: p.frame, at: [P.x, P.z], to: best });
+      log({ volley: first, from: [O.x, O.z], at: [P.x, P.z], to: best, moved: p.frame });
       if (best) yield* p.walkTo(best[0], best[1], { frames: 120, tolerance: 12 });
-    } else if (d && d.scheduledFrame < d.scheduledInterval) aimed = false;
+    } else clear = seen.length ? 0 : clear + 1;
     yield* p.wait(1);
   }
   return true;
 }
+
+// Fields of game state a player cannot see or infer from the screen when a tactic reads them
+// (schedule counters, aims). A tactic must not read them to decide when or where to move;
+// a segment's observer may record them. tools/pilot/test.mjs fails on any tactic in this
+// directory that names one, except a reader listed in HIDDEN_READERS with its reason.
+export const HIDDEN_FIELDS = ['scheduledFrame', 'scheduledInterval', 'scheduledStep', 'scheduledAngle'];
+export const HIDDEN_READERS = {
+  // Open (ledger 16): holdPurification steps away on the frame the counter resets, the frame the
+  // rig drops its AnimatedHazard on Django (visible from then on), with no reaction delay. It is
+  // used by the continuous playthrough's Count purification (tools/pilot/continuous/purify.mjs),
+  // recorded before this list; not re-recorded here.
+  holdPurification: 'reacts on the hazard-drop frame with no delay (continuous playthrough; open)',
+};
