@@ -92,23 +92,23 @@ functions closes this item.
 
 ## 3. Source port
 
-`tools/done.py` and `coverage/SUMMARY.md` (ledger 12, 2026-12-09) give these numbers. 1,167 of
+`tools/done.py` and `coverage/SUMMARY.md` (ledger 13, 2026-12-09) give these numbers. 1,167 of
 the 11,810 C functions are never called in the ROM (no branch, no pointer word, or a reviewed
 dead-code group), so 10,643 are reachable. 312 more need a link peer or hardware and were never
 entered, leaving **10,331 reachable on one console**.
 
 | From `coverage/SUMMARY.md` "Distance to done" | Today |
 |---|---:|
-| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,593 (72.76%) |
-| Agreed, of the 10,331 one-console reachable (`done.py`) | 83.18% |
-| of which ordinary play / staged on both engines | 7,693 / 900 |
-| ordinary play only from built bank batteries / from power-on / from the continuous playthrough | 2,502 / 5,191 / 4,802 |
+| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,603 (72.85%) |
+| Agreed, of the 10,331 one-console reachable (`done.py`) | 83.27% |
+| of which ordinary play / staged on both engines | 7,703 / 900 |
+| ordinary play only from built bank batteries / from power-on / from the continuous playthrough | 2,512 / 5,191 / 4,802 |
 | of which credited only through a stall or desync pair (flagged, DECISIONS.md row 11) | 45 |
-| Left: entered without agreement / needs real play / near a save / stageable | 374 / 907 / 441 / 16 = 1,738 |
+| Left: entered without agreement / needs real play / near a save / stageable | 372 / 904 / 436 / 16 = 1,728 |
 | Never called in the ROM / needs a peer or hardware (not entered) | 1,167 / 312 |
 | Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 (PASS) |
-| Reviewer register (`build/venv/bin/python tools/portcov/judged.py --check`) | clean: 230 judged recipes (225 pass, 4 weak, 1 fail), 14 retired |
-| Dead-code register (`tools/portcov/dead_code.py`) | 11 proven groups (88 functions), 5 candidates (12 functions) |
+| Reviewer register (`build/venv/bin/python tools/portcov/judged.py --check`) | clean: 233 judged recipes (228 pass, 4 weak, 1 fail), 14 retired |
+| Dead-code register (`tools/portcov/dead_code.py`) | 11 proven groups (88 functions), 11 candidates (28 functions) |
 
 **The agreed count fell, and why.** The ledger before the stub test credited 8,941. Ledger 9
 (notes/ledger9_2026-12-09.md) replaced reading with measurement: the stub test
@@ -119,7 +119,8 @@ recipe's `notShown` list, and the register records each verdict with the recipe'
 content fingerprint, so a renamed copy cannot earn the credit back. 414 functions lost credit
 and 24 gained (8,941 to 8,551). Ledger 10 (notes/ledger10_2026-12-09.md) added 18 (8,569) and ledger 11
 (notes/ledger11_2026-12-09.md) added 3 (8,572) and ledger 12
-(notes/ledger12_2026-12-09.md) added 21 (8,593).
+(notes/ledger12_2026-12-09.md) added 21 (8,593) and ledger 13
+(notes/ledger13_2026-12-09.md) added 10 (8,603).
 The new number is lower and more trustworthy.
 
 **The stub-test rule** (DECISIONS.md rows 11 to 13): a recipe credits a function only if
@@ -138,7 +139,7 @@ The continuous playthrough is at story 80 (430,210 frames; notes/pilot-continuou
 **Measured rates (2026-12-06 weekend):** staged agreement rose about 680 in six hours of staged
 lanes; ordinary agreement about 10 newly agreed per pilot worker-hour. Today's play lanes added
 1 to 8 functions per recipe (ledger 10).
-**Cost:** the 907 that need real play at 10 to 23 per hour is about 40 to 95 worker-hours.
+**Cost:** the 904 that need real play at 10 to 23 per hour is about 40 to 90 worker-hours.
 **Stopping rule:** a frontier class closes when two consecutive lanes of at least one
 worker-hour each add fewer than 10 agreed functions per worker-hour; its remainder becomes
 residue.

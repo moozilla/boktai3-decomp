@@ -1144,6 +1144,18 @@
    "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
    "verdict": "pass"
   },
+  "pilot-lifeless-town-count-bats": {
+   "blob": "9e5c0a46eabafeafc606bfa3e79f3f2089685375",
+   "content": "a54c0a4b3887e6668ed70799ba39d40320f6df3089398bc01291cd4ca7f941bb",
+   "notShown": [
+    "ContactActor_HideSlot",
+    "ContactActor_SetDirectionalSequence",
+    "ContactActor_UpdateAwaitHide",
+    "SceneActorState_HoldAnimation15"
+   ],
+   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; the Count (step table kind 0, no story loss) starts his bat contact pool (SceneActorState_StartContactPool -> ContactActorPool_Start) while Django keeps clear; one bite (9 life, within the room budget: ContactActor_ApplyResourceContact -> SceneActors_AddResourceCost), the bats retreat, the Count is defeated (story 55). The bats' health side (ApplyHealthContact, AddHealthCost, RequestContactPoolClear) is not reached and not credited. Observer count-bats-v1 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, resourceCostAccumulator +0x39C, healthCostAccumulator +0x3A0, healthCostBaseline +0x3A4, include/bosses/count/scene_graphics_actor.h) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, struct ContactActorPool) live. Samples 2178, 7820 (pool state 1, baseline 503), 7989 (resourceCost 9), 11378. Partial ledger: pass, ROM match, 1712 entries; against ledger 12 it newly credits 7 (the rematch recipe credits the other 13 of the author's 20). All 20 author stub claims reproduce on a fresh stub build and cache: 16 shown (AddResourceCost and ApplyResourceContact outcome:resourceCost@7989; StartContactPool and UpdateImpactFinish projection@7821; ContactActorPool_Start and the five ContactActor updates projection@7990; StartDisappearEffect, UpdateLongRecovery, ResetActionState, UpdateImpactRelease, HideSlots, UpdateRetreat projection@8609); not shown, withheld: HoldAnimation15 (697 hits), ContactActor_HideSlot (16), SetDirectionalSequence (11100), UpdateAwaitHide (283). ContactActor_UpdateDisplay is shown here (projection@7990) although the rematch withholds it.",
+   "verdict": "pass"
+  },
   "pilot-lifeless-town-knock-key-door": {
    "blob": "b0690f7e7e291f4b9c6b3b2b48c8db1dec0484cc",
    "content": "545b54b820e5d5d6484760c9c5be9d3af20b1000515d94d257fbcf9e79565870",
@@ -1212,6 +1224,12 @@
    "blob": "2b948b9a1e96a5a39e24d0ddc13f5c28fef37113",
    "content": "7886c770321ee81a3baa30363e3b98de5bd270a2a50b3e7b29340ae17c24a728",
    "reason": "Re-review 4 2026-12-07 (wk-rereview4): Re-taken on the raw battery of checkpoint 0045 (no solarBaseline; keys, time and solar sensor only, no memory writes). Under portcov-v3 the boss sample reads Nidhoggr HP 5154 at 1990 and 2535 at 3721 at full player life 320: the second-phase hits between the samples. A damage path that did nothing leaves 5154. The part-HP samples of the old version are gone, so per-part damage is no longer shown. The ledger lists no function this recipe alone credits.",
+   "verdict": "pass"
+  },
+  "pilot-nidhoggr-duel-body": {
+   "blob": "5cafd618a6bad0d0637d4feb04c4c2e7da7ddd04",
+   "content": "3174b9610327546caa127a78827abfa234264eb4536dbe34cf4a98aa97fb77e7",
+   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0046 (4915, story 144) on the unchanged battery, button input only: the interior duel (ten Saber strikes, 0 damage), then 4859 where proc slot 4861 places the defeated Nidhoggr locked (`chara 917F 917F -i 1 -D 3`) and slot 1150 sends DDD0 to (0x917F, kind 4): command 17 with 1 and 18 (special action 8 -> state 17 TimedHide), then 17 with 0 and 0 (action 0 -> state 9 Hidden); story 146. Fresh take: quality pass, keyRuns and samples identical, ROM replay match. Observer nidhoggr-body-v1 reads the duel task (list 8, destroy NidhoggrDuel_Destroy 0802BF88: requested +0xAA, state +0xAB, action +0xAE, flags +0x9C, messageParameter +0x1A7, include/bosses/nidhoggr/nidhoggr_duel.h), gSparkParticlePool and gRandomIndex live; the mid-scene samples are the first polls that see states 17 and 9 and 10 frames later. Partial ledger: pass, ROM match, 1578 entries, 5 new. Stubs reproduce: EmitSpriteParticles outcome:sparkPool@1478, UpdateAnimationSeventeen outcome:requested@1467, UpdateTimedHideState outcome:flags@1478, UpdateStateNineAction outcome:requested@1530, UpdateHiddenState outcome:flags@1541.",
    "verdict": "pass"
   },
   "pilot-nidhoggr-full-battle": {
@@ -1986,6 +2004,16 @@
     "GameOver_UpdateExitDelay"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-vanargand-reflect": {
+   "blob": "828cbae11c0d5390da9ae53648be343f33792ba4",
+   "content": "248151fcea3b156daff5ab10436f2e40a282d293a126268b404a59efde44b804",
+   "notShown": [
+    "Vanargand_NudgeScreenPositionWithA",
+    "Vanargand_UpdateMode24Transition"
+   ],
+   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0070 (story 187, 6165) on the unchanged battery, button input only (the segment rewinds trials, the take plays one): the opening break and the left claw with the sword, Dark Trance, then a plain sword swing (trance over, no damage) turns a sweep projectile created without a targetSource (VanargandProjectile_Create); VanargandProjectile_UpdateApproachLaunch aims it at SceneActors_GetAvailablePosition() (Vanargand's scene-actor target). Fresh take of the segment: quality pass, 0 damage in every fight, keyRuns and samples identical to the recipe, ROM replay match. Observer vanargand-projectile-v1 reads the pool task (list 9, destroy VanargandProjectilePool_Destroy 081B6FFC) live: activeMask +0x18, slot state +1 and target +0x54 at stride 0x234 from +0x24 (struct VanargandProjectilePool). Samples 998, 3229 (slot 0 in state 1, target 0200A3A4), 3240 (target 0200D288), 3301. Partial ledger: pass, ROM match, 1303 entries; new: GetAvailablePosition, VanargandProjectile_Create, Vanargand_NudgeScreenPositionWithA, Vanargand_UpdateMode24Transition. Stubs (fresh stub build and cache): GetAvailablePosition and VanargandProjectile_Create shown, projection@3256, as the author reported. The stubbed run stops at its first changed poll, so the outcome is not compared; replayed to the end without a baseline, both runs complete (3302 polls, no fault) and the outcome fails at 3240 target0 = 0 (GetAvailablePosition) and at 3229 activeMask = 0 (Create). At 3256 Vanargand's hp falls 6341 -> 6270 on both engines (the reflected projectile reaches him); with the stub it does not. Shown by a changed sampled value, not by a stall. NudgeScreenPositionWithA (1 hit) and UpdateMode24Transition (164 hits) are not shown: withheld.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {

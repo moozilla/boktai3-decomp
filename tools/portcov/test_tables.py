@@ -423,6 +423,44 @@ class ScriptOptionCheckTests(unittest.TestCase):
                                                            table=table)), 1)
 
 
+class NidhoggrDuelCommandTests(unittest.TestCase):
+    """ledger13: the NidhoggrDuel command check fails on a planted packet, an unbounded receiver,
+    a locked `-D 0`, an unnamed actor or ROM bytes that form a message to it."""
+    START = (0, 'cmd_B745 0x7348 d: 0 c: 0')
+    IDS = ('proc slot 1153', [(0, 'cmd_4A6F (arg1)'), (0, 'c: 1 {'), (1, 'local1 = 0x48c6'), (0, '}'),
+                              (0, 'cmd_CD3A (local1)')])
+    DUEL = (0, 'cmd_9906 0x917f 0x917f i: 1 D: 3 t: 3')
+
+    def failures(self, lines, message=None):
+        rom = bytearray(CueTests().rom())
+        if message:
+            struct.pack_into('<HBBHBB', rom, 0x1100, 0x917F, 4, 0, 0, message, 0)
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(dead_code, 'script_blocks', return_value=[('proc slot 1', [self.START, *lines]), self.IDS]), \
+                patch.object(dead_code, '_entry_failures', return_value=[]):
+            path = Path(folder) / 'code.s'
+            path.write_text('')
+            return [f for f in dead_code._nidhoggr_duel_commands(bytes(rom), path)
+                    if 'Enqueue' not in f and 'review stale' not in f]
+
+    def test_the_shipped_shape_passes(self):
+        lines = [self.DUEL, (0, 'cmd_B745 0xddd0 n: 0x917f k: 4 a: 18'),
+                 (0, 'local1 = { proc_1154 100 <end> }'), (0, 'cmd_B745 0xddd0 n: local1 k: 4 a: 10')]
+        self.assertEqual(self.failures(lines), [])
+
+    def test_planted_violations_fail(self):
+        self.assertTrue(self.failures([self.DUEL, (0, 'cmd_B745 0xddd0 n: 0x917f k: 4 a: 10')]))
+        self.assertTrue(self.failures([self.DUEL, (0, 'cmd_B745 0xddd0 n: local2 k: 4 a: 31')]))
+        self.assertTrue(self.failures([self.DUEL, (0, 'cmd_B745 0xddd0 n: 0x917f a: 1 k: arg1'),
+                                         (0, 'proc_2 local3 <end>')]))
+        self.assertEqual(self.failures([self.DUEL, (0, 'cmd_B745 0xddd0 n: 0x917f a: 1 k: arg1'),
+                                         (0, 'proc_2 5 <end>')]), [])
+        self.assertTrue(self.failures([(0, 'cmd_9906 0x917f 0x917f i: 1 t: 3')]))
+        self.assertTrue(self.failures([(0, 'cmd_9906 0x917f local1 i: 0')]))
+        self.assertTrue(self.failures([self.DUEL], message=30))
+        self.assertEqual(self.failures([self.DUEL], message=17), [])
+
+
 class GuardedTableBaseTests(unittest.TestCase):
     """A group may hold entry 0 of a table whose base a guarded caller loads (ledger10,
     AnimatedHazard_Noop): that caller's literal-pool word is allowed, any other word naming the
