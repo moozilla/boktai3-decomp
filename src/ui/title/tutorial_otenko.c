@@ -1164,13 +1164,8 @@ void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
         AnimData_SelectPaletteBank(p->effect, 343);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
-    if (p->done) {
-        TutorialOtenko_SetPhase(p, 8);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
-    }
+    if (p->done)
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_KEEP_MODE, 8);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
