@@ -5,6 +5,7 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/engine_pause.h"
 #include "minigames/coffin_bike/coffin_bike.h"
+#include "minigames/coffin_bike/coffin_bike_recoil.h"
 // Requested state: on entry runs the result script and stops ride sounds; keeps the bike moving until 128 units past the origin then hands off to the pe
 
 struct LinkMenu {
@@ -48,11 +49,11 @@ static inline s32 LinkParticipant(void)
         return -1;
     return ((struct LinkMenu *)gLinkSession)->participant;
 }
-static inline void SetCallback(struct CoffinBike *p, void (*callback)(void *), u32 zero)
+static inline void CoffinBike_BeginScriptCallback(struct CoffinBike *p, void (*callback)(void *))
 {
     p->active = 1;
     p->update = callback;
-    p->timer = zero;
+    p->timer = 0;
 }
 // confidence=low: per-frame glove update: runs its entry script, steps the motion, or switches to a delayed callback when far from its origin.
 static inline s32 CoffinBike_Participant(struct CoffinBike *actor)
@@ -107,16 +108,9 @@ void CoffinBike_UpdateFinishDeparture(struct CoffinBike *p)
         flags = &self->motionFlags;
         *flags = bit | *flags;
     }
-    {
-        u8 *flags = &self->damageFlags;
-        s32 mask = ~1;
-        u32 zero;
-        mask &= *flags;
-        zero = 0;
-        *flags = mask;
-        self->damageTimer = zero;
-        self->palette.pendingDamage = zero;
-    }
+    self->damageFlags = CoffinBike_DamageFlagsWithoutRecoil(&self->damageFlags);
+    self->damageTimer = 0;
+    self->palette.pendingDamage = 0;
     {
         u32 mask = 4;
         mask |= p->flags;
@@ -192,11 +186,10 @@ void CoffinBike_UpdateFinishDeparture(struct CoffinBike *p)
         if (self->flags40 & 1)
             *vertical = 0;
     } else {
-        u32 flags = Engine_PauseBits(0x800);
-        if (flags)
-            SetCallback(p, MotionActor_RunPendingScript, 0);
+        if (Engine_PauseBits(0x800))
+            CoffinBike_BeginScriptCallback(p, MotionActor_RunPendingScript);
         else
-            SetCallback(p, MotionActor_RunDelayedScript, flags);
+            CoffinBike_BeginScriptCallback(p, MotionActor_RunDelayedScript);
         return;
     }
     CharacterModel_UpdateAccessoryAnimations(&p->model);
