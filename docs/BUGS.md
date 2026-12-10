@@ -766,7 +766,7 @@ an unaligned byte window in data at 08692CA5 that the resource rule keeps.
 
 ### D20. `AnimatedHazard_Noop` (08012134): hazard state 0 is never dispatched
 
-It is entry 0 of `sAnimatedHazardStateCallbacks` (08604B6C), which `AnimatedHazard_Update` calls by
+It is entry 0 of `sAnimatedHazardStateCallbacks` (at 08604B6C), which `AnimatedHazard_Update` calls by
 `state`; `AnimatedHazardManager_Update` calls that only for active hazards. State 0 is set only by
 `AnimatedHazard_Deactivate`, which clears `active` in the same call; `AnimatedHazard_Create` and
 `AnimatedHazard_CreateProximity` set state 2 or 1 before `active = 1`; every other writer sets 3,
