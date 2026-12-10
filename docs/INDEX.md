@@ -469,6 +469,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger15_2026-12-09.md](../notes/ledger15_2026-12-09.md) | Ledger 15, 2026-12-09: play18's six recipes, the clock and sensor rulings, a cached rebuild | #port #coverage #review #pilot #tooling | 8 |
 | [notes/ledger16_2026-12-09.md](../notes/ledger16_2026-12-09.md) | Ledger 16, 2026-12-09: the visible-volley tactic, play19's three recipes, the puddle upper half | #port #coverage #review #pilot #tooling #deadcode | 13 |
 | [notes/ledger17_2026-12-10.md](../notes/ledger17_2026-12-10.md) | Ledger 17, 2026-12-10: play20's two recipes, seven dead-code rows, the linked-play class, the purification tactic | #port #coverage #review #pilot #tooling #deadcode #link | 13 |
+| [notes/ledger18_2026-12-10.md](../notes/ledger18_2026-12-10.md) | Ledger 18, 2026-12-10: the three Dark Castle warp-circle recipes, three dead-code proposals | #port #coverage #review #pilot #tooling #deadcode | 10 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
