@@ -1,0 +1,13 @@
+address	function	first_port_poll	verdict	kind	first_observed_effect
+08109578	MessagePanel_HideTextWindow	2271	not-shown		
+0810963C	MessagePanel_RunOutcomeScript	1844	shown	timing	projection@2086, outcome-poll@2086
+081096B0	MessagePanel_GetErrorMessageIndex	1844	not-shown		
+081096CC	MessagePanel_ShowNotice	1844	shown	timing	projection@2086, outcome-poll@2086
+08109738	MessagePanel_ShowFollowup	1966	shown	timing	projection@2086, outcome-poll@2086
+081097A8	MessagePanel_SelectNextState	2087	shown	timing	projection@2270, outcome-poll@2270
+081097E0	MessagePanel_WaitForDismiss	2088	shown	scene	projection@2270, outcome-poll@2270
+081099E4	MessagePanel_OnDestroy	2271	not-shown		
+08222D60	Serial_ServiceInterrupt	1718	shown	timing	projection@2086, outcome-poll@2086
+0822BB60	Save_SnapshotContinuation	2086	not-shown		
+0822BE78	Save_CopySelectedStateToAlternateSlot	2086	shown	timing	projection@2086, outcome-poll@2086
+0822BEC0	Save_ToggleSelectedSlot	2087	shown	timing	projection@2270, outcome-poll@2270

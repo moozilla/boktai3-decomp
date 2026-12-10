@@ -1,10 +1,13 @@
 """Value bounds for the cutscene step audit."""
 from pathlib import Path
+import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cutscene_steps as steps
+import script_arguments
 
 
 def number(n):
@@ -87,6 +90,29 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(steps.overlapping_indices(var, steps.constant(1 + (1 << 30)),
                                                    steps.LOCAL + 6, 1), {1 + (1 << 30)})
 
+    def test_ewram_mirrors_include_32_bit_wrap_and_exclude_the_next_region(self):
+        var = (steps.LOCAL, 0, 8, 0)
+        stride = steps.EWRAM_BANK_SIZE // 4
+        indices = {1, 1 + stride, 1 + 63 * stride, 1 + stride - (1 << 30)}
+        outside = {1 - stride, 1 + 64 * stride}
+        self.assertEqual(steps.overlapping_indices(var, steps.Values.of(indices | outside),
+                                                   steps.LOCAL + 6, 1), indices)
+
+    def test_indexed_bit_applies_descriptor_offset_in_each_ewram_mirror(self):
+        var = (steps.LOCAL, 0, 4, 7)
+        base = steps.EWRAM_BANK_SIZE * 8
+        self.assertEqual(steps.overlapping_indices(var, steps.Values(base - 8, base + 1),
+                                                   steps.LOCAL, 1), set(range(base - 7, base + 1)))
+
+    def test_native_halfword_and_word_stores_align_down_in_a_mirror(self):
+        for kind, offset, stride in ((1, 1, 2), (6, 1, 2), (9, 3, 4)):
+            index = steps.EWRAM_BANK_SIZE // stride
+            var = (steps.LOCAL, offset, kind, 0)
+            self.assertEqual(steps.overlapping_indices(var, steps.constant(index), steps.LOCAL, 1), {index})
+        byte_writes = (steps.LOCAL, 3, 8, 0)
+        self.assertFalse(steps.overlapping_indices(byte_writes, steps.constant(steps.EWRAM_BANK_SIZE // 4),
+                                                   steps.LOCAL, 1))
+
     def test_partial_step_write_reports_its_operand_separately_from_the_halfword(self):
         dest = variable(steps.RUN, 0, 2, number(steps.STEP - steps.RUN))
         audit = steps.Audit()
@@ -131,6 +157,92 @@ class CutsceneStepsTests(unittest.TestCase):
         result = steps.report(audit, b'')
         self.assertEqual(result['starts'][0]['steps'], [4])
         self.assertEqual(result['starts'][1]['steps'], {'min': -32768, 'max': 32767})
+
+    def test_argument_start_reports_observed_values_and_unrestricted_range(self):
+        step = steps.Operand('arg', 1)
+        start = command(steps.ROM + 1, steps.START, options=(('d', (number(86),)), ('c', (step,))))
+        call = steps.Instruction(steps.ROM, 7, 2, (number(12),))
+        procedures = {1: (call,), 2: (start,)}
+        audit = steps.Audit()
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        row, = steps.report(audit, b'')['starts']
+        self.assertEqual(row['steps'], {'min': -32768, 'max': 32767})
+        self.assertEqual(row['modeled_entries'][0]['step'], [12])
+
+    def test_story_writer_reports_argument_across_deferred_block_and_wrapper(self):
+        value = steps.Operand('arg', 1)
+        story = variable(steps.RUN, 0x3C, 1)
+        setter = assignment(steps.ROM + 3, story, value)
+        delayed_call = steps.Instruction(steps.ROM + 2, 7, 875, (value,))
+        wrapper = command(steps.ROM + 1, steps.DELAY_ONCE, options=(
+            ('a', (value,)), ('e', (steps.Operand('block', parts=(delayed_call,)),)),
+        ))
+        procedures = {5075: (steps.Instruction(steps.ROM, 7, 5079, (number(157),)),),
+                      5079: (wrapper,), 875: (setter,)}
+        audit = steps.Audit(callback_slots={(script_arguments.STORY_STEP, 2)})
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        row, = script_arguments.story_writes(audit)['direct_script_writes']
+        self.assertEqual(row['unrestricted'], [{'source': 'arg1', 'value': {'min': -32768, 'max': 32767}}])
+        self.assertIn([157], [entry['value'] for entry in row['modeled_entries']])
+
+    def test_regression_detects_a_forbidden_keyword_supplied_through_a_wrapper(self):
+        value = steps.Operand('arg', 1)
+        constructor = command(steps.ROM + 2, 0xE02A, options=(('f', (value,)),))
+        procedures = {1: (steps.Instruction(steps.ROM, 7, 2, (number(4),)),),
+                      2: (steps.Instruction(steps.ROM + 1, 7, 3, (value,)),), 3: (constructor,)}
+        audit = steps.Audit(watched_operands=script_arguments.WATCHED)
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        check = script_arguments.regressions(audit)['puzzle block flash']
+        self.assertEqual(len(check['unrestricted_intervals']), 1)
+        self.assertEqual(len(check['unexpected']), 1)
+        self.assertIn('[[4]]', check['unexpected'][0])
+
+    def test_loot_callbacks_preserve_saved_argument_positions(self):
+        deposit = command(steps.ROM, steps.LOOT_DEPOSIT, options=(
+            ('P', (number(1554),)), ('I', (number(1133),)), ('G', (number(7), number(-1))),
+        ))
+        audit = steps.Audit()
+        audit.block((deposit,), {}, 1552)
+        spawn, = audit.calls[(1552, steps.ROM, 1554, 'LootDepositFeedback_SetState')]
+        member, = audit.calls[(1552, steps.ROM, 1133, 'LootDeposit_CallMemberScript')]
+        self.assertEqual(spawn[3], steps.Values(0, 255))
+        self.assertEqual(member[3:], tuple(map(steps.constant, (7, -1, 0, -1, 0, 0, 0, 0, -1))))
+
+    def test_pause_setter_keeps_known_bits_from_a_procedure_argument(self):
+        value = steps.Operand('arg', 1)
+        pause = command(steps.ROM + 1, 0x6206, options=(('p', (expr(18, value, number(1)),)),))
+        audit = steps.Audit(watched_operands=script_arguments.WATCHED)
+        audit.block((pause,), steps.call_frame((steps.Values.of((2, 5)),)), 1016)
+        ranges, = audit.operand_ranges.values()
+        _, values = next(iter(ranges))
+        self.assertEqual(values, (steps.Values.of((0, 1)),))
+
+    def test_constant_switch_writing_return_local_requires_a_total_assignment(self):
+        selected = steps.Operand('local', 1)
+        body = (('c', (number(1), steps.Operand('block', parts=(assignment(steps.ROM + 1, selected, number(4)),)))),
+                ('d', (steps.Operand('block', parts=(assignment(steps.ROM + 2, selected, number(7)),)),)))
+        ret = steps.Instruction(steps.ROM + 3, 6, steps.RETURN, (selected,))
+        switch = steps.Instruction(steps.ROM, 6, steps.SWITCH, (steps.Operand('arg', 1),), body)
+        self.assertEqual(steps.constant_returns((switch, ret)), steps.Values.of((4, 7)))
+        switch = steps.Instruction(steps.ROM, 6, steps.SWITCH, (steps.Operand('arg', 1),), body[:1])
+        self.assertEqual(steps.constant_returns((switch, ret)), steps.UNKNOWN)
+
+    def test_possible_duel_send_requires_receiver_id_as_well_as_command(self):
+        packet = command(steps.ROM, 0xDDD0, options=(
+            ('n', (steps.Operand('arg', 1),)), ('k', (number(4),)), ('a', (number(10),)),
+        ))
+        audit = steps.Audit(watched_operands=script_arguments.WATCHED)
+        audit.block((packet,), steps.call_frame((steps.constant(12345),)), 1)
+        audit.block((packet,), steps.call_frame((steps.constant(0x917F),)), 2)
+        rows = script_arguments.candidate_packet_sends(audit)['nidhoggr duel unselected handlers']
+        self.assertEqual(len(rows['unrestricted']), 1)
+        self.assertEqual(rows['unrestricted'][0]['values'], [[0x917F], [4], [10]])
 
     def test_new_native_writer_is_reported(self):
         code = {'NewHandler': ['bl Script_WriteReferenceValue']}
@@ -232,6 +344,21 @@ class CutsceneStepsTests(unittest.TestCase):
         steps.inspect_writer_entries(audit, procedures)
         self.assertFalse(audit.modeled_call_targets)
         self.assertIn((1, steps.ROM + 1, 0, 'inline'), audit.calls)
+
+    def test_choice_message_walk_reports_all_three_candidate_command_kinds(self):
+        rom = bytearray(0x70)
+        struct.pack_into('<I', rom, 0x00, steps.ROM + 0x10)
+        struct.pack_into('<I', rom, 0x10, steps.ROM + 0x20)
+        struct.pack_into('<III', rom, 0x20, steps.ROM + 0x40, steps.ROM + 0x48, steps.ROM + 0x50)
+        for offset, kind, command in ((0x40, 2, 41), (0x48, 7, 4), (0x50, 4, 30), (0x58, 4, 12)):
+            struct.pack_into('<HBxxxB', rom, offset, 0x917F, kind, command)
+        struct.pack_into('<I', rom, 0x2C, steps.ROM + 0x58)
+        with mock.patch.object(steps.dead_code, 'CUTSCENE_TABLE', steps.ROM):
+            walk, = steps.choice_message_walks(rom, steps.constant(0), steps.constant(0))
+        self.assertFalse(walk['failures'])
+        self.assertEqual(walk['message_count'], 4)
+        self.assertEqual([(r['receiver_kind'], r['command'], r['receiver_id'])
+                          for r in walk['candidate_commands']], [(2, 41, 0x917F), (7, 4, 0x917F), (4, 30, 0x917F)])
 
     def test_scene_entry_command_replays_u16_id_and_tracks_backup(self):
         scene = steps.Operand('arg', 1)
@@ -382,14 +509,10 @@ class ShippedCutsceneStepsTests(unittest.TestCase):
         self.assertTrue({2891, 2917, 3310, 3331, 3814, 4315, 4317, 4319, 5017, 12016} <= text_targets)
         for row in result['choice_step_routes']:
             self.assertFalse(row['unknown'], row)
-            scene, = row['scene']
-            first, = row['step']
-            messages, failures = steps.dead_code.cutscene_messages(
-                rom, steps.dead_code.CUTSCENE_TABLE, scene, first)
-            self.assertFalse(failures, row)
-            self.assertTrue(messages, row)
-            self.assertTrue({(kind, cmd) for _, kind, cmd in messages}.isdisjoint(
-                {(2, 41), (2, 42), (7, 2), (7, 4)}), row)
+            walk, = row['message_walks']
+            self.assertFalse(walk['failures'], row)
+            self.assertGreater(walk['message_count'], 0, row)
+            self.assertFalse(walk['candidate_commands'], row)
         self.assertEqual(sum(row['shared_step'] for row in result['starts']), 10)
         self.assertEqual(sum(row['writer'] == 'assignment' and row['offset'] == '0x20B0'
                              for row in result['writes']), 20)

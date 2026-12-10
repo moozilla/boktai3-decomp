@@ -28,6 +28,19 @@ static uint8_t *map(void *context, uint32_t address, size_t size)
     return port_memory_pointer(address, size);
 }
 static int64_t now(void *context) { (void)context; return unix_seconds; }
+static uint32_t irq_spin_cycles(void *context, uintptr_t address)
+{
+    (void)context;
+    /* The SDK clock-slave ISR waits for timer 0 to wrap before
+     * acknowledging the adapter's next word. IME is off during the wait. */
+    if (rfu_peer_has_child(hardware.rfu_kind) && address == HW_IO_BASE + 0x100) {
+        const HwTimer *timer = &hardware.timers[0];
+        static const uint16_t prescalers[] = {1, 64, 256, 1024};
+        if (timer->control & 0x80)
+            return prescalers[timer->control & 3] - timer->fraction;
+    }
+    return hardware.rfu_cycles_left;
+}
 static void step(void *context, uint32_t cycles)
 {
     (void)context;
@@ -90,6 +103,7 @@ void port_devices_init(PortIrqHandler (*resolver)(void *, uint32_t), void *conte
     hooks.scanline = scanline;
     hooks.blank = blank;
     hooks.acknowledge = acknowledge;
+    hooks.irq_spin_cycles = irq_spin_cycles;
     port_set_hooks(&hooks);
     port_timing_reset();
 }

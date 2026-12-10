@@ -1,8 +1,8 @@
 #include "global.h"
 #include "engine/engine.h"
+#include "engine/math/math_shift.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
-#include "bosses/vanargand/vanargand_projectiles.h"
 #include "effects/healing/flicker_particle_layout.h"
 
 struct FlickerParticlePool {
@@ -14,53 +14,40 @@ struct FlickerParticlePool {
 extern s16 gSineTable[];
 void FlickerParticle_UpdateSecondaryMotion(struct FlickerParticle *);
 
-#define FLICKER_CAPTURE_LOOKUP(out_, value_)                                                       \
-    do {                                                                                           \
-        (out_) = (value_);                                                                         \
-    } while (0)
-
-static inline s32 NextRandom(const u16 *table, s32 mask)
-{
-    s32 sample;
-    gRandomIndex = (gRandomIndex + 1) & mask;
-    PARTICLE_RANDOM_READ_SAMPLE(sample, table, gRandomIndex);
-    return sample;
-}
-
 void FlickerParticle_StartSecondaryBurst(struct FlickerParticlePool *s)
 {
     s32 i = 0;
+    u32 *randomIndex;
+    struct FlickerParticlePool *cursor;
     s32 randomMask;
     const s16 *sine;
-    struct FlickerParticlePool *cursor;
     u32 offset;
     const u16 *table;
 
-    FLICKER_CAPTURE_LOOKUP(randomMask, 1023);
-    FLICKER_CAPTURE_LOOKUP(sine, gSineTable);
+    randomIndex = &gRandomIndex;
+    randomMask = 1023;
+    sine = gSineTable;
     cursor = s;
     offset = 0;
     table = gRandomTable;
     for (; i < 8; i++) {
-        s32 angle, radius;
-        union {
-            s32 sample;
-            u16 phaseMask;
-            s16 amplitude;
-        } polar;
+        s32 angle;
+        s32 radius;
+        s32 sample;
+        s16 amplitude;
+        s16 phase;
         cursor->particles[0].x = s->x + 8;
         cursor->particles[0].y = s->y + 8;
-        angle = i * 32 + ((NextRandom(table, randomMask) >> 3) & 15) - 8;
-        polar.sample = NextRandom(table, randomMask);
-        radius = ((polar.sample >> 3) & 3) + 4;
-        {
-            s32 cosineAngle = angle + 64;
-            FLICKER_CAPTURE_LOOKUP(polar.phaseMask, 255);
-            cosineAngle &= polar.phaseMask;
-            polar.amplitude = sine[cosineAngle];
-            cursor->particles[0].velocityX = VanargandProjectile_Scale(polar.amplitude * radius);
-        }
-        cursor->particles[0].velocityY = VanargandProjectile_Scale(sine[angle & 255] * radius);
+        angle = i * 32 +
+                (((s32)ParticleRandom_NextSample(table, randomIndex, randomMask) >> 3) & 15) - 8;
+        sample = ParticleRandom_NextSample(table, randomIndex, randomMask);
+        radius = ((s16)(sample >> 3) & 3) + 4;
+        phase = (angle + 64) & 255;
+        amplitude = sine[phase];
+        cursor->particles[0].velocityX = Math_ShiftTowardZero(amplitude * radius, 12);
+        phase = angle & 255;
+        amplitude = sine[phase];
+        cursor->particles[0].velocityY = Math_ShiftTowardZero(amplitude * radius, 12);
         {
             u8 *base = (u8 *)s->particles;
             struct FlickerParticle *particle;

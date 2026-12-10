@@ -33,19 +33,22 @@ s32 MenuCursor_SelectNearestEnabledEntry(struct MenuCursor *cursor)
     s32 nearest = 0;
     s32 dx = x - cursor->entries[0].x;
     s32 dy = y - cursor->entries[0].y;
-    s32 distance = dx * dx + dy * dy;
+    s32 bestDistance = dx * dx + dy * dy;
     s32 i;
+
     for (i = 1; i < cursor->entryCount; i++) {
-        u16 one = 1;
-        if (!(cursor->entries[i].bounds.flags & one)) {
-            s32 candidate;
-            dx = x - cursor->entries[i].x;
-            dy = y - cursor->entries[i].y;
-            candidate = dx * dx + dy * dy;
-            if (candidate < distance) {
-                distance = candidate;
-                nearest = i;
-            }
+        const struct MenuCursorEntry *entry = &cursor->entries[i];
+        u16 flags = entry->bounds.flags;
+        s32 distance;
+
+        if (flags & 1)
+            continue;
+        dx = x - entry->x;
+        dy = y - entry->y;
+        distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            nearest = i;
         }
     }
     return nearest;

@@ -29,7 +29,18 @@
 //   poke ADDR[:SIZE] V  write V (hex) to memory once (SIZE 1/2/4, default 4)
 //   freeze ADDR[:SIZE] V  same, rewritten before every frame; "unfreeze" clears
 //   lux N               solar sensor reading (0-255, game treats lower as brighter)
-//   cable bike-lobby    attach one scripted multiplayer child before running the game (mGBA 0.11)
+//   cable bike-lobby|bike-race|data-distribution  attach a modeled multiplayer peer (mGBA 0.11)
+//   cable rfu-adapter   attach a modeled Wireless Adapter with an empty peer list (mGBA 0.11)
+//   cable rfu-crossover attach a modeled RFU child to the Wireless Adapter
+//   cable rfu-crossover-win uses the same model with a loss on the child's side
+//   cable rfu-crossover-timeout allows the first round to time out before a decisive second round
+//   cable rfu-crossover-four-timeouts allows four rounds to time out before the decisive fifth
+//   cable rfu-crossover-fruit sends three different fruit to Boktai during the round
+//   cable rfu-crossover-signal-loss reports zero slot strength after the first round status
+//   cable rfu-crossover-recovery restores slot strength after a bounded run of zero reports
+//   cable rfu-crossover-request-error rejects the first round status transfer
+//   cable rfu-crossover-wrong-serial advertises a child with RFU serial 0x002A
+//   cable rfu-crossover-oversize-status appends a byte to the first child status packet
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
 //   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
 //                       at boot, or no chip (an input pin keeps the level last driven onto it)
@@ -106,8 +117,11 @@
 #if __has_include(<mgba-util/image.h>)  // mGBA 0.11 (tools/mgba/build_mgba.sh): savestates match Centaur's
 #include <mgba-util/image.h>
 #include <mgba/internal/gba/io.h>
-#include "../../port/include/bike_lobby_peer.h"
-#define HAS_BIKE_LOBBY_PEER 1
+#include "../../port/include/bike_peer.h"
+#include "../../port/include/distribution_peer.h"
+#include "../../port/include/rfu_code.h"
+#include "../../port/include/rfu_peer.h"
+#define HAS_CABLE_PEER 1
 typedef mColor color_t;
 #define desiredVideoDimensions baseVideoSize
 #endif
@@ -131,34 +145,100 @@ typedef mColor color_t;
 #define ROM_SIZE 0x1000000
 
 static struct mCore* core;
-#ifdef HAS_BIKE_LOBBY_PEER
+#ifdef HAS_CABLE_PEER
 static uint16_t bike_parent_word;
+static enum BikePeerKind bike_peer_kind;
+static struct BikeRacePeer bike_race_peer;
+static bool distribution_parent;
+static enum RfuPeerKind rfu_kind;
+static struct RfuPeer rfu_peer;
+static uint32_t rfu_send_word;
+static struct mTimingEvent distribution_event;
 
-static bool bike_handles(struct GBASIODriver* driver, enum GBASIOMode mode) {
+static void cable_reset(struct GBASIODriver* driver) {
+	bike_race_peer = (struct BikeRacePeer) {0};
+	rfu_peer_reset(&rfu_peer);
+	if (driver->p)
+		mTimingDeschedule(&driver->p->p->timing, &distribution_event);
+}
+
+static void distribution_finish(struct mTiming* timing, void* context, uint32_t late) {
+	struct GBASIO* sio = context;
+	uint16_t words[4];
+	if (sio->mode != GBA_SIO_MULTI || !GBASIOMultiplayerIsIrq(sio->siocnt)) return;
+	distribution_exchange(sio->p->memory.io[GBA_REG(SIOMLT_SEND)], words);
+	GBASIOMultiplayerFinishTransfer(sio, words, late);
+	mTimingSchedule(timing, &distribution_event, DISTRIBUTION_TRANSFER_PERIOD - late % DISTRIBUTION_TRANSFER_PERIOD);
+}
+
+static void cable_mode(struct GBASIODriver* driver, enum GBASIOMode mode) {
+	if (mode != GBA_SIO_MULTI)
+		mTimingDeschedule(&driver->p->p->timing, &distribution_event);
+	if (rfu_kind && mode == GBA_SIO_GPIO)
+		rfu_peer_reset(&rfu_peer);
+}
+
+static int cable_device_id(struct GBASIODriver* driver) {
 	(void) driver;
-	return mode == GBA_SIO_MULTI;
+	return distribution_parent ? 1 : 0;
 }
 
-static int bike_connected(struct GBASIODriver* driver) {
-	return driver->p->mode == GBA_SIO_MULTI;
+static uint16_t cable_write_control(struct GBASIODriver* driver, uint16_t value) {
+	struct GBASIO* sio = driver->p;
+	if (rfu_kind && sio->mode == GBA_SIO_NORMAL_32)
+		return rfu_peer_control(value);
+	if (distribution_parent) {
+		if (!GBASIOMultiplayerIsIrq(value)) {
+			mTimingDeschedule(&sio->p->timing, &distribution_event);
+		} else if (!GBASIOMultiplayerIsIrq(sio->siocnt)) {
+			distribution_event.context = sio;
+			distribution_event.callback = distribution_finish;
+			distribution_event.name = "Data Distribution transfer";
+			distribution_event.priority = 0x80;
+			mTimingSchedule(&sio->p->timing, &distribution_event, DISTRIBUTION_TRANSFER_PERIOD);
+		}
+	}
+	return GBASIOMultiplayerFillReady(value);
 }
 
-static bool bike_start(struct GBASIODriver* driver) {
-	if (driver->p->mode == GBA_SIO_MULTI)
+static bool cable_handles(struct GBASIODriver* driver, enum GBASIOMode mode) {
+	(void) driver;
+	return rfu_kind ? mode == GBA_SIO_NORMAL_32 : mode == GBA_SIO_MULTI;
+}
+
+static int cable_connected(struct GBASIODriver* driver) {
+	return cable_handles(driver, driver->p->mode);
+}
+
+static bool cable_start(struct GBASIODriver* driver) {
+	if (rfu_kind && driver->p->mode == GBA_SIO_NORMAL_32)
+		rfu_send_word = driver->p->p->memory.io[GBA_REG(SIODATA32_LO)] |
+			((uint32_t)driver->p->p->memory.io[GBA_REG(SIODATA32_HI)] << 16);
+	else if (driver->p->mode == GBA_SIO_MULTI)
 	    bike_parent_word = driver->p->p->memory.io[GBA_REG(SIOMLT_SEND)];
 	return true; /* Schedule the core's normal completion event and IRQ. */
 }
 
 static void bike_finish(struct GBASIODriver* driver, uint16_t words[4]) {
 	(void) driver;
-	bike_lobby_exchange(bike_parent_word, words);
+	bike_peer_exchange(bike_peer_kind, &bike_race_peer, bike_parent_word, words);
 }
 
-static struct GBASIODriver bike_driver = {
-	.handlesMode = bike_handles,
-	.connectedDevices = bike_connected,
-	.start = bike_start,
+static uint32_t rfu_finish(struct GBASIODriver* driver) {
+	(void) driver;
+	return rfu_peer_exchange(&rfu_peer, rfu_kind, rfu_send_word);
+}
+
+static struct GBASIODriver cable_driver = {
+	.reset = cable_reset,
+	.setMode = cable_mode,
+	.handlesMode = cable_handles,
+	.connectedDevices = cable_connected,
+	.deviceId = cable_device_id,
+	.writeSIOCNT = cable_write_control,
+	.start = cable_start,
 	.finishMultiplayer = bike_finish,
+	.finishNormal32 = rfu_finish,
 };
 #endif
 #ifdef USE_FFMPEG
@@ -552,6 +632,14 @@ static void note_exec(uint32_t pc) {
 		if (seg_exec) seg_exec[o >> 1] |= bit;
 	} else if (pc >= 0x03000000 && pc < 0x03008000) {
 		iwram_exec[(pc - 0x03000000) >> 1] |= bit;
+#ifdef HAS_CABLE_PEER
+		if (rfu_kind) {
+			uint32_t source = rfu_copied_rom_pc(pc);
+			if (source && ((bit == 1 && core->rawRead16(core, pc, -1) == core->rawRead16(core, source, -1)) ||
+			               (bit == 2 && core->rawRead32(core, pc, -1) == core->rawRead32(core, source, -1))))
+				rom_exec[(source - 0x08000000) >> 1] |= bit;
+		}
+#endif
 	} else if (pc >= 0x02000000 && pc < 0x02040000) {
 		ewram_exec[(pc - 0x02000000) >> 1] |= bit;
 	}
@@ -1512,9 +1600,26 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "unfreeze")) nfreeze = 0;
 		else if (!strcmp(cmd, "cable")) {
-#ifdef HAS_BIKE_LOBBY_PEER
-			if (strcmp(a1, "bike-lobby")) { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
-			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &bike_driver);
+#ifdef HAS_CABLE_PEER
+			distribution_parent = false;
+			rfu_kind = RFU_PEER_NONE;
+			if (!strcmp(a1, "bike-lobby")) bike_peer_kind = BIKE_PEER_LOBBY;
+			else if (!strcmp(a1, "bike-race")) bike_peer_kind = BIKE_PEER_RACE;
+			else if (!strcmp(a1, "data-distribution")) distribution_parent = true;
+			else if (!strcmp(a1, "rfu-adapter")) rfu_kind = RFU_PEER_ADAPTER;
+			else if (!strcmp(a1, "rfu-crossover")) rfu_kind = RFU_PEER_CROSSOVER;
+			else if (!strcmp(a1, "rfu-crossover-win")) rfu_kind = RFU_PEER_CROSSOVER_WIN;
+			else if (!strcmp(a1, "rfu-crossover-timeout")) rfu_kind = RFU_PEER_CROSSOVER_TIMEOUT;
+			else if (!strcmp(a1, "rfu-crossover-four-timeouts")) rfu_kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
+			else if (!strcmp(a1, "rfu-crossover-fruit")) rfu_kind = RFU_PEER_CROSSOVER_FRUIT;
+			else if (!strcmp(a1, "rfu-crossover-signal-loss")) rfu_kind = RFU_PEER_CROSSOVER_SIGNAL_LOSS;
+			else if (!strcmp(a1, "rfu-crossover-recovery")) rfu_kind = RFU_PEER_CROSSOVER_RECOVERY;
+			else if (!strcmp(a1, "rfu-crossover-request-error")) rfu_kind = RFU_PEER_CROSSOVER_REQUEST_ERROR;
+			else if (!strcmp(a1, "rfu-crossover-wrong-serial")) rfu_kind = RFU_PEER_CROSSOVER_WRONG_SERIAL;
+			else if (!strcmp(a1, "rfu-crossover-oversize-status")) rfu_kind = RFU_PEER_CROSSOVER_OVERSIZE_STATUS;
+			else { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
+			cable_reset(&cable_driver);
+			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &cable_driver);
 #else
 			fprintf(stderr, "The cable peer requires the mGBA 0.11 SIO driver API\n");
 			return 1;

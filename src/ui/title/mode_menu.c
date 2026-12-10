@@ -9,29 +9,25 @@
 #include "engine/runtime.h"
 #include "engine/engine.h"
 
+static inline void ModeMenu_SetDescriptionText(const void *text, s32 selection)
+{
+    ScrollingDialogue_SetScript(Text_LookupString(Script_ParseStringRef(text) + selection));
+}
+
 void ModeMenu_ShowDescription(struct ModeMenu *menu)
 {
-    union {
-        struct ModeMenu *menu;
-        s32 index;
-    } value;
-    value.menu = menu;
+    s32 selection;
+
     if (gScreenTextParameters.mode != 2) {
-        const void *text = gScreenTextParameters.text;
-        value.index = value.menu->selection;
-        ScrollingDialogue_SetScript(Text_LookupString(Script_ParseStringRef(text) + value.index));
-    } else {
-        value.index = value.menu->selection;
-        if (value.index > 0) {
-            const void *text = gScreenTextParameters.text;
-            value.index++;
-            ScrollingDialogue_SetScript(
-                Text_LookupString(Script_ParseStringRef(text) + value.index));
-        } else {
-            ScrollingDialogue_SetScript(
-                Text_LookupString(Script_ParseStringRef(gScreenTextParameters.text) + value.index));
-        }
+        ModeMenu_SetDescriptionText(gScreenTextParameters.text, menu->selection);
+        return;
     }
+
+    selection = menu->selection;
+    if (selection > 0)
+        ModeMenu_SetDescriptionText(gScreenTextParameters.text, selection + 1);
+    else
+        ModeMenu_SetDescriptionText(gScreenTextParameters.text, selection);
 }
 
 u8 Save_LoadSelectedSlot(void);
