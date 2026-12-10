@@ -155,3 +155,5 @@ staged/70B6	SceneActorSequence_UpdateFirstWaypointMotion	shown	scene	projection@
 staged/70B6	SceneActorSequence_UpdateSecondWaypointMotion	shown	scene	projection@2225
 staged/82B7	BlendTransition_Create	stall		stop: BlendTransition_Create did not yield an observed live allocation
 staged/B426	ScanlinePresentation_Create	stall		stop: ScanlinePresentation_Create did not yield an observed live allocation
+auto/pilot-pirate-sword-exit	PoisonHand_Destroy	stall		stop: timeout after 60 s
+auto/pilot-pirate-sword-exit	PoisonHand_InitializeFromScript	stall		stop: unreachable
