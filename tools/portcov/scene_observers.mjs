@@ -1121,6 +1121,23 @@ export const sceneObservers = {
       .map(([name, offset, bytes]) => ({ name, task: [8, 0x0818adb4], offset, bytes,
         read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
   ],
+  // The sprite-effect pool (gSpriteEffectControllerPool, EWRAM pointer 0x02000178;
+  // struct SpriteEffectControllerPool: used mask +0x18, slots +0x1c of 0x7c bytes) that
+  // SpriteEffectController_Create fills, as Armor_SpawnScatterEffect does with a random
+  // lifetime of 20-83: the pool pointer, the used mask and, for slots 0-7, the word at +0x70
+  // (flags, state, index) and the lifetime (+0x74), with the first live Armor's behavior and
+  // Django's life.
+  'sprite-effect-pool-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'behavior', task: [8, 0x0818adb4], offset: 0xb3c, bytes: 1, read: 'readUInt8' },
+    { name: 'pool', at: 0x02000178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'used', chain: [0x02000178, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `slot${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x70], bytes: 4, read: 'readUInt32LE' },
+      { name: `life${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x74], bytes: 2, read: 'readUInt16LE' },
+    ]).flat(),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
