@@ -227,11 +227,29 @@ def address_of(function):
     return original_addresses()[function]
 
 
-def recipe_digest(recipe_id):
-    """The recipe's content: a cached unstubbed run is reused only for the same recipe (an edited
-    recipe kept its ID and was compared with the old take's baseline, play14)."""
+# The node code a stub replay runs besides the wasm: the replay, projection, outcome and observer
+# definitions. A change to any of them (an observer field fixed, as in play14) changes what the
+# baseline records, so it is part of the baseline's key.
+REPLAY_CODE = 'tools/portcov/*.mjs'
+
+
+@functools.lru_cache(maxsize=1)
+def code_digest():
     import hashlib
-    return hashlib.sha256(json.dumps(recipe_table()[recipe_id], sort_keys=True, default=str).encode()).hexdigest()
+    digest = hashlib.sha256()
+    for path in sorted(ROOT.glob(REPLAY_CODE)):
+        if not path.name.endswith('.test.mjs'):
+            digest.update(path.name.encode() + b'\0' + path.read_bytes() + b'\0')
+    return digest.hexdigest()
+
+
+def recipe_digest(recipe_id):
+    """The key of a cached unstubbed run: the recipe's content and the replay code. A baseline is
+    reused only for the same recipe (an edited recipe kept its ID and was compared with the old
+    take's baseline, play14) replayed by the same code (ledger 12)."""
+    import hashlib
+    recipe = json.dumps(recipe_table()[recipe_id], sort_keys=True, default=str)
+    return hashlib.sha256((recipe + code_digest()).encode()).hexdigest()
 
 
 def replay(recipe_id, stub=None, timeout=None):
