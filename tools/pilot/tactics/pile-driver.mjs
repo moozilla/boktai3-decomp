@@ -179,3 +179,38 @@ export function* holdPurification(p, { log = () => {}, done, frames = 6000 } = {
   }
   return done();
 }
+
+// Ancient Tree purification (6195 from 6211, probe tools/pilot/probes/pile-escape.mjs). Its rig's
+// scheduled action is PileDriver_TickAngleBurst (resourceIndex 1):
+// every 600 frames it aims at Django from the rig origin and fires five DirectionBursts 16 angle units
+// (22.5 degrees) apart, the middle one at him. Stand far from the origin; when it aims, step to
+// the nearest open spot about 11 degrees off the aimed line (between two rays).
+export function* holdBetweenRays(p, { log = () => {}, done, home = [2100, 4150] } = {}) {
+  const D = () => p.$.gPileDriver;
+  const O = { x: D().origin.x, z: D().origin.z };
+  // 6195's open cells are x 2-8, z 10-16
+  const inField = (x, z) => x >= 576 && x <= 2240 && z >= 2624 && z <= 4288;
+  yield* p.walkTo(home[0], home[1], { frames: 300, tolerance: 20 });
+  let aimed = false;
+  while (!done()) {
+    const d = D();
+    if (d && d.scheduledFrame >= d.scheduledInterval && !aimed) {
+      aimed = true;
+      const P = p.position, a0 = Math.atan2(P.z - O.z, P.x - O.x);
+      let best = null;
+      for (let r = 40; r <= 420 && !best; r += 20) {
+        for (let k = 0; k < 32; k++) {
+          const x = P.x + r * Math.cos(k * Math.PI / 16), z = P.z + r * Math.sin(k * Math.PI / 16);
+          if (!inField(x, z) || Math.hypot(x - O.x, z - O.z) < 700) continue;
+          let da = Math.abs(Math.atan2(z - O.z, x - O.x) - a0) * 180 / Math.PI;
+          if (da > 180) da = 360 - da;
+          if (da >= 9.5 && da <= 13) { best = [Math.round(x), Math.round(z)]; break; }
+        }
+      }
+      log({ aim: p.frame, at: [P.x, P.z], to: best });
+      if (best) yield* p.walkTo(best[0], best[1], { frames: 120, tolerance: 12 });
+    } else if (d && d.scheduledFrame < d.scheduledInterval) aimed = false;
+    yield* p.wait(1);
+  }
+  return true;
+}
