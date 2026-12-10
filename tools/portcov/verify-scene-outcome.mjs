@@ -156,7 +156,7 @@ fs.writeFileSync(scriptPath, script);
 runRom(scriptPath, out, { save, render: false, timeout: Math.max(45_000, movie.length * 20) });
 const original = fs.readFileSync(path.join(out, 'outcome.bin'));
 check('ROM', original);
-if (recipe.cablePeer) {
+if (outcome.observer === 'bike-lobby-v1') {
   // The game allocates the session on each engine. Compare its fields at
   // every poll in the witness, allowing the heap addresses to differ.
   for (let tick = first; tick < end; tick++) {
@@ -165,5 +165,6 @@ if (recipe.cablePeer) {
     assert.deepEqual(port.subarray(start, stop), original.subarray(start, stop),
       `Cable session differs at poll ${tick}`);
   }
+  console.log(`Cable session matched on all ${end - first} polls from ${first} through ${end - 1}`);
 }
 console.log(`${outcome.observer}: both engines matched ${samples.length} reviewed observations through poll ${end - 1}`);

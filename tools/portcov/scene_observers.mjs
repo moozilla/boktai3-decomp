@@ -94,6 +94,8 @@ export const sceneObservers = {
     { name: 'participants', base: LINK_SESSION, offset: 0x1a, bytes: 2, read: 'readUInt16LE' },
     { name: 'parentWord', base: LINK_SESSION, offset: 0x68, bytes: 2, read: 'readUInt16LE' },
     { name: 'childWord', base: LINK_SESSION, offset: 0x6a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot2Word', base: LINK_SESSION, offset: 0x6c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot3Word', base: LINK_SESSION, offset: 0x6e, bytes: 2, read: 'readUInt16LE' },
     { name: 'parentReady', base: LINK_SESSION, offset: 0x70, bytes: 1, read: 'readUInt8' },
     { name: 'childReady', base: LINK_SESSION, offset: 0x71, bytes: 1, read: 'readUInt8' },
   ],
