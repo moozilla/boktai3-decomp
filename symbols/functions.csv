@@ -3557,7 +3557,7 @@ addr,name,mode,confidence,source,notes
 080A2AEC,Spider_UpdateLandingMotion,thumb,low,src-alias,
 080A2CEC,Spider_UpdateDefeat,thumb,low,src-alias,
 080A2F04,Spider_UpdatePreAction,thumb,low,src-alias,Runs three Spider update helpers and emits timed particles before action dispatch
-080A2F28,Spider_HandleUnusedAction,thumb,low,src-alias,
+080A2F28,Spider_WaitForContactWindup,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
 080A2F2C,Spider_ApproachRouteProbe,thumb,low,src-alias,
 080A30C0,Spider_UpdateProbeNavigation,thumb,low,src-alias,
 080A32A4,SceneActorControl_UpdateEntryWait,thumb,low,src-alias,

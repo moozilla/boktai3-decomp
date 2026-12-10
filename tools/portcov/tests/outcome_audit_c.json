@@ -1354,7 +1354,7 @@
     "SceneColliderEffect_SpawnAimedSprite",
     "SceneColliderEffect_UpdateFallingSprite",
     "SlotRegistry_RemoveSprite",
-    "Spider_HandleUnusedAction",
+    "Spider_WaitForContactWindup",
     "SpriteDrop_OnDeactivate"
    ]
   }
