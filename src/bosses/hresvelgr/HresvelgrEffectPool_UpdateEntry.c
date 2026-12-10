@@ -2,6 +2,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "scene/collision/contact_collider.h"
 #include "ui/hud/scene_indicator.h"
 
 // confidence=low: updates homing effect entries, animation, trails and lifetime.
@@ -17,7 +18,8 @@ struct Entry {
     struct Vec position;
     u8 pad24[8];
     struct DisplaySequenceState animation;
-    u8 collider[0xa8];
+    struct ContactCollider collider;
+    u8 pad90[0x54];
     struct Vec velocity;
     u8 padEC[0x6c];
     u8 frame, speed, trailCount;
@@ -71,35 +73,45 @@ static inline u32 Frame(struct Entry *entry)
 {
     return entry->frame;
 }
+
+static inline void ContactCollider_RefreshWithDirection(struct ContactCollider *collider,
+                                                        u32 direction)
+{
+    collider->direction = direction;
+    Collider_Refresh(collider);
+}
+
 void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
 {
     s32 reverse = 0;
-    u32 zero;
     s32 loaded;
     if (sub_08249350(entry->frame, entry->homingInterval) == 0) {
         s32 diff = Hresvelgr_GetHomingShotTargetAngle(entry, Player_GetEffectivePosition(0));
         u32 angleMask;
+        s32 turn;
+        s32 heading;
         diff -= entry->heading;
         angleMask = 255;
-        *(&diff) &= 255;
+        diff &= 255;
         if (diff > 128) {
             diff = 255 - diff;
             reverse = 1;
         }
-        diff >>= entry->turnShift;
-        if (reverse == 1)
-            diff = entry->heading - diff;
-        else
-            diff = entry->heading + diff;
-        entry->heading = diff & angleMask;
+        turn = diff >> entry->turnShift;
+        if (reverse == 1) {
+            heading = entry->heading;
+            heading -= turn;
+        } else {
+            heading = entry->heading;
+            heading += turn;
+        }
+        entry->heading = heading & angleMask;
     }
     SetVelocity(&entry->velocity, entry->heading, entry->speed);
     AddVelocity(&entry->position, &entry->position, &entry->velocity);
     PlayerCue_StepSequence((struct ContactSwarmSprite *)entry, &entry->animation);
-    Collider_SetPosition(entry->collider, &entry->position, 0);
-    zero = 0;
-    entry->collider[0x42] = zero;
-    Collider_Refresh(entry->collider);
+    Collider_SetPosition(&entry->collider, &entry->position, 0);
+    ContactCollider_RefreshWithDirection(&entry->collider, 0);
     if (entry->trailCount <= 3 && !(Frame(entry) & 31)) {
         s32 index;
         struct Types types;
