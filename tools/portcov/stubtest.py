@@ -227,6 +227,13 @@ def address_of(function):
     return original_addresses()[function]
 
 
+def recipe_digest(recipe_id):
+    """The recipe's content: a cached unstubbed run is reused only for the same recipe (an edited
+    recipe kept its ID and was compared with the old take's baseline, play14)."""
+    import hashlib
+    return hashlib.sha256(json.dumps(recipe_table()[recipe_id], sort_keys=True, default=str).encode()).hexdigest()
+
+
 def replay(recipe_id, stub=None, timeout=None):
     """One port replay; stub is (address, mode) or None. Returns stubtest.mjs's JSON."""
     recipe = recipe_table()[recipe_id]
@@ -236,7 +243,7 @@ def replay(recipe_id, stub=None, timeout=None):
     result = out / 'stubtest.json'
     if stub is None and result.exists():
         cached = json.loads(result.read_text())
-        if cached.get('wasm') == stub_digest() and 'frameList' in cached:
+        if cached.get('wasm') == stub_digest() and cached.get('recipe') == recipe_digest(recipe_id) and 'frameList' in cached:
             return cached
     result.unlink(missing_ok=True)
     env = dict(os.environ)
@@ -260,6 +267,7 @@ def replay(recipe_id, stub=None, timeout=None):
     data['wall'] = time.monotonic() - started
     if stub is None:
         data['wasm'] = stub_digest()
+        data['recipe'] = recipe_digest(recipe_id)
         result.write_text(json.dumps(data) + '\n')
     else:
         result.unlink()  # keep only verdicts; the baseline is the one reused
@@ -326,7 +334,7 @@ def observe_once(recipe_id, stub=None, timeout=None):
     memo = out / 'result.json'
     if stub is None and memo.exists():
         cached = json.loads(memo.read_text())
-        if cached.get('wasm') == stub_digest():
+        if cached.get('wasm') == stub_digest() and cached.get('recipe') == recipe_digest(recipe_id):
             return cached['result']
     env = dict(os.environ)
     env.pop('PORT_STUB', None)
@@ -346,7 +354,7 @@ def observe_once(recipe_id, stub=None, timeout=None):
     except subprocess.TimeoutExpired:
         result = 'timeout'
     if stub is None:
-        memo.write_text(json.dumps({'wasm': stub_digest(), 'result': result}) + '\n')
+        memo.write_text(json.dumps({'wasm': stub_digest(), 'recipe': recipe_digest(recipe_id), 'result': result}) + '\n')
     return result
 
 

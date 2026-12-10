@@ -59,6 +59,25 @@ test('healing cannot erase damage and incomplete fights fail their own gate', ()
   ]);
 });
 
+test('a story-loss fight keeps its damage outside the budgets but must move the story on', () => {
+  const state = newMetrics(12, 6231, { life: 200 });
+  state.activeFight = 0;
+  state.fights.push({ name: 'first half', maxLife: 200, frames: 0, damage: 0, attackAreaFrames: 0, completed: false,
+    storyLoss: true, storyLossDamage: 0, storyLossAttackAreaFrames: 0 });
+  for (const [frame, life] of [[13, 120], [14, 60], [15, 42]]) sampleFrame(state, frame, 6231, { life, maxLife: 200 }, true);
+  state.activeFight = null;
+  sampleFrame(state, 16, 6231, { life: 30, maxLife: 200 }, false);
+  const report = summarize(state);
+  assert.equal(report.storyLossDamage, 158);
+  assert.equal(report.fights[0].storyLossDamage, 158);
+  assert.equal(report.fights[0].damage, 0);
+  assert.equal(report.rooms[0].damage, 12);
+  assert.equal(report.rooms[0].attackAreaFrames, 0);
+  assert.deepEqual(assess(report).failures, ['first half: the story did not move on']);
+  state.fights[0].completed = true;
+  assert.deepEqual(assess(summarize(state)).failures, []);
+});
+
 test('every life gain is recorded with its cause and checked by the policy', () => {
   const state = newMetrics(0, 3000, { life: 100 });
   const steps = [

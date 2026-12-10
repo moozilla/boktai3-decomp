@@ -429,6 +429,22 @@ export const sceneObservers = {
     { name: 'level', at: 0x030051d4, bytes: 4, read: 'readUInt32LE' },
     { name: 'flags', at: 0x03005210, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The Count (the task of list 8 whose destroy is Count_Destroy, 08028F48; struct StateActor
+  // from the task): health +0x94 and the recovery pipeline SceneActorState_UpdateActionController
+  // runs, actionAnimation +0xAA (the phase handlers' SceneActorState_SetAnimation), actionMode
+  // +0xAC, actionIndex +0xAD, actionPhase +0xAE, actionTimer +0xC4 and animationSequence +0xB8
+  // (the sprite sequence the requested state starts); all 0 with no Count. With
+  // the story value and the cutscene step (pilot ancient-tree-count-rematch).
+  'count-action-v1': [
+    scene,
+    story,
+    cutsceneStep,
+    { name: 'health', task: [8, 0x08028f48], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    ...[['animation', 0xaa], ['mode', 0xac], ['index', 0xad], ['phase', 0xae]].map(([name, offset]) =>
+      ({ name, task: [8, 0x08028f48], offset, bytes: 1, read: 'readUInt8' })),
+    { name: 'timer', task: [8, 0x08028f48], offset: 0xc4, bytes: 4, read: 'readUInt32LE' },
+    { name: 'sequence', task: [8, 0x08028f48], offset: 0xb8, bytes: 2, read: 'readUInt16LE' },
+  ],
   // Ratatosk (scene actor slot 4, 0x020000c8): selectedPoint (+0xe4c, his own orb's slot),
   // selectedTarget (+0xe4e, the placement orb's slot, which Ratatosk_GetSelectedTargetIndex
   // returns), transferDelay (+0xe7e), interruptLock (+0xe80) and transferArmed (+0xe82) of
