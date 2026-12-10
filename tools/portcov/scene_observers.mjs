@@ -969,6 +969,111 @@ export const sceneObservers = {
       ['interruptLock', 0xe80], ['transferArmed', 0xe82]].map(([name, off]) =>
       ({ name, chain: [0x020000c8, off], bytes: 2, read: 'readInt16LE' })),
   ],
+  // Ratatosk as a cutscene actor (cutscene 107 in 5934, pilot ratatosk-trinity-cutscene): the
+  // scripted state (actionPhase +0xae, Ratatosk_UpdateScriptedState's index), the reaction it
+  // requests (actionAnimation +0xaa, actionState +0xab, actionFinished +0xaf, actionChanged +0xb1),
+  // facing, the action timer and counter, the directional animation's first words (+0x32c, written
+  // by SceneActors_StartDirectionalAnimation), the sprite scale (+0xe52/+0xe54/+0xe58), the shot
+  // target (+0xf10, command 49) and position; then the scene projectile pool
+  // (gSceneProjectilePool 020001e8: used mask, the first two slots' age and flags), which the
+  // tracking shot and the spread fill (commands 47 and 48).
+  'ratatosk-cutscene-v1': [
+    scene,
+    story,
+    entrance,
+    // Django: position, tether mode and phase (the cutscene's motion38_to dash, PlayerCue_Motion38To).
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['animation', 0xaa, 1], ['actionState', 0xab, 1], ['finished', 0xaf, 1],
+      ['changed', 0xb1, 1], ['facing', 0xa8, 1], ['timer', 0xc4, 4], ['counter', 0x17c, 4],
+      ['anim0', 0x32c, 4], ['anim1', 0x330, 4], ['scaleX', 0xe52, 2], ['scaleZ', 0xe54, 2],
+      ['scaleMode', 0xe58, 2], ['shotX', 0xf10, 2], ['shotZ', 0xf14, 2], ['x', 0x54, 2], ['z', 0x58, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'shotsUsed', chain: [0x020001e8, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1].flatMap(i => [
+      { name: `shot${i}Age`, chain: [0x020001e8, 0x20 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+      { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+    ]),
+  ],
+  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with Django caught
+  // (pilot ratatosk-orbit-struggle): Ratatosk's phase (+0xae), sequence (+0x180), health (+0x94),
+  // hitTimer (+0xe74), previousAngle (+0xe8a), ended (+0xe8c), waitTimer (+0xede) and orbit center
+  // (+0xe64/+0xe68); Django's life, x/z, tether mode and phase (+0x457/+0x458, 0x19 while held,
+  // Player_EndState25 begins sequence 0) and facing-change counter (+0x4f4).
+  'ratatosk-orbit-struggle-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'facingChanges', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['sequence', 0x180, 4], ['health', 0x94, 2], ['hitTimer', 0xe74, 2],
+      ['previousAngle', 0xe8a, 2], ['ended', 0xe8c, 2], ['waitTimer', 0xede, 2], ['centerX', 0xe64, 2],
+      ['centerZ', 0xe68, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // Ratatosk's damage reactions under Dark Fang bites (pilot ratatosk-dark-fang-reaction): the
+  // behavior mode (+0xac: 1 inactive after a bite, Ratatosk_ApplyDamageReaction), its state index
+  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateTimedState16), the requested reaction
+  // (+0xaa), reaction state (+0xab), finished (+0xaf), action entry (+0xb0), changed (+0xb1),
+  // reaction phase and timer (+0xa2, +0xa4), callback frame (+0x90), action timer (+0xc4),
+  // health (+0x94) and flags (+0x9c); Django's life, tether mode and phase.
+  'ratatosk-reaction-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['mode', 0xac, 1], ['index', 0xad, 1], ['phase', 0xae, 1], ['animation', 0xaa, 1],
+      ['actionState', 0xab, 1], ['finished', 0xaf, 1], ['enter', 0xb0, 1], ['changed', 0xb1, 1],
+      ['reactionPhase', 0xa2, 1], ['reactionTimer', 0xa4, 4], ['callbackFrame', 0x90, 4],
+      ['actionTimer', 0xc4, 4], ['health', 0x94, 2], ['flags', 0x9c, 4]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // The deck Nidhoggr (Nidhoggr_Create: list 8, destroy Nidhoggr_Destroy 0819744C) during the
+  // bridge and fly-by (pilot nidhoggr-deck-flyby-parts): mode (+0x7249), state, background mode
+  // (+0x724b: 1 while it flies the other way), life (+0x7276) and the two groups' health
+  // (+0x728a/+0x728c); for rows 22 and 23 (the two weak points' bodies) the part state
+  // (+0x71c2 + i, the gNidhoggrPartStateCallbacks index) and the init and done flags
+  // (+0x71dc + i, +0x7210 + i), which the one-shot and part animation handlers set. (The rows'
+  // AnimSprite fields made the outcome's tickdump command longer than the harness's 512 bytes.)
+  'nidhoggr-deck-parts-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['bgMode', 0x724b, 1], ['bossLife', 0x7276, 2],
+      ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    ...[22, 23].flatMap(i => [[`part${i}State`, 0x71c2 + i], [`part${i}Init`, 0x71dc + i], [`part${i}Done`, 0x7210 + i]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0819744c], offset, bytes: 1, read: 'readUInt8' }))),
+  ],
+  // The deck Nidhoggr's weak points hit by the gun with lens 4 (pilot nidhoggr-deck-weak-point-sparks):
+  // mode, state, the two groups' health, rows 22/23's part state, the two weak-point colliders'
+  // calculated damage and cost flags (colliders +0x66d8, stride 0x54: cost +0x3e, costFlags +0x43;
+  // Collision_CalculateDamageResponse sets 4 when the attack's element meets the part's
+  // statRewardFlags 16, and only then does a hit call Nidhoggr_EmitSparks), gSparkParticlePool
+  // (02000168) and the monster particle random index (03005308) that SparkParticle_Spawn draws from.
+  'nidhoggr-deck-sparks-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2],
+      ['part22State', 0x71d8, 1], ['part23State', 0x71d9, 1],
+      ['cost0', 0x66d8 + 0x3e, 2], ['costFlags0', 0x66d8 + 0x43, 1],
+      ['cost1', 0x66d8 + 0x54 + 0x3e, 2], ['costFlags1', 0x66d8 + 0x54 + 0x43, 1]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
