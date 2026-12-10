@@ -1138,6 +1138,17 @@ export const sceneObservers = {
       { name: `life${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x74], bytes: 2, read: 'readUInt16LE' },
     ]).flat(),
   ],
+  // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
+  // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
+  // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
+  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  'hresvelgr-action-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', chain: [0x020005ac, 0x94], bytes: 2, read: 'readUInt16LE' },
+    ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
+      .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
