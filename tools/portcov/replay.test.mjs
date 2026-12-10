@@ -399,6 +399,42 @@ test('Boktai queues and applies three kinds of incoming Crossover fruit', {
   assert.ok(result.rom.entries.includes(0x081999CC)); // SceneEffectQueue_QueueTypeTwoEffect
 });
 
+test('Boktai dismisses the Crossover error after RFU link recovery expires', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-signal-loss.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-signal-loss-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-signal-loss-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  assert.equal(samples.get(2634).gameMenuState, 7);
+  assert.equal(samples.get(2634).slotStrength, 0xff);
+  for (const [i, tick] of [2638, 2642, 2646, 2650].entries()) {
+    assert.equal(samples.get(tick).slotStrength, 0);
+    assert.equal(samples.get(tick).missedStrengthChecks, i + 1);
+  }
+  assert.equal(samples.get(2650).missingSlots, 1);
+  assert.equal(samples.get(2650).recoveringSlots, 1);
+  assert.equal(samples.get(2889).recoveryTimer, 0);
+  assert.equal(samples.get(2890).controllerStatus, 2);
+  assert.equal(samples.get(2890).statusMenuState, 2);
+  assert.equal(samples.get(2890).statusWindow, 1);
+  assert.equal(samples.get(2995).statusMenuState, 3);
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.controllerActive, 0);
+  assert.equal(closing.statusMenuActive, 0);
+  assert.equal(closing.matchAndWinCounters, 0);
+  assert.ok(result.rom.entries.includes(0x082239E0)); // RfuManager_UpdateLinkRecovery
+  assert.ok(result.rom.entries.includes(0x08036FC8)); // WirelessStatusMenu_UpdateDismissibleMessageState
+  assert.ok(result.rom.entries.includes(0x08037064)); // WirelessStatusMenu_UpdateExitState
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

@@ -23,6 +23,7 @@ const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads i
 const LINK_SESSION = 0x020004b4;
 const SLOT_MONITOR = 0x020004b0;
 const LINK_PANEL = 0x020001c4;
+const WIRELESS_STATUS_MENU = 0x020000f8;
 const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
 const WIRELESS_CONTROLLER = 0x02000484;
 const WIRELESS_GAME_ITEMS = 0x02000100;
@@ -318,6 +319,23 @@ export const sceneObservers = {
     { name: 'effectRequest0', chain: [SCENE_EFFECT_QUEUE, 0x2c], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
     { name: 'effectRequest1', chain: [SCENE_EFFECT_QUEUE, 0x30], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
     { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-signal-loss-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'controllerOperation', 'adapterPower', 'acceptedSlots',
+        'connectedSlots', 'gameMenuState', 'roundTimeLeft', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'slotStrength', chain: [RFU_LINK_STATUS, 0xa], bytes: 1, read: 'readUInt8' },
+    { name: 'missingSlots', chain: [RFU_LINK_STATUS, 3], bytes: 1, read: 'readUInt8' },
+    { name: 'missedStrengthChecks', chain: [0x03006a84, 0xa], bytes: 1, read: 'readUInt8' },
+    { name: 'recoveringSlots', at: RFU_MANAGER + 0x30, bytes: 1, read: 'readUInt8' },
+    { name: 'recoveryTimer', at: RFU_MANAGER + 0x34, bytes: 2, read: 'readUInt16LE' },
+    { name: 'controllerStatus', chain: [WIRELESS_CONTROLLER, 0x33], bytes: 1, read: 'readUInt8' },
+    { name: 'lastStatus', at: 0x020000f0, bytes: 4, read: 'readUInt32LE' },
+    { name: 'statusMenuActive', pointer: WIRELESS_STATUS_MENU, bytes: 4, read: 'readUInt32LE' },
+    { name: 'statusMenuState', chain: [WIRELESS_STATUS_MENU, 0x18], bytes: 1, read: 'readUInt8' },
+    { name: 'statusMenuTimer', chain: [WIRELESS_STATUS_MENU, 0x1c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'statusWindow', chain: [WIRELESS_STATUS_MENU, 0x20], bytes: 4, read: 'readInt32LE' },
+    { name: 'pauseFlags', at: 0x0300523c, bytes: 4, read: 'readUInt32LE' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

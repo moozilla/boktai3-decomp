@@ -267,6 +267,9 @@ fifth round, then selects and applies a form unlocked after round four.
 running out of health and initiating the result exchange.
 `crossover-rfu-fruit.json` uses `rfu-crossover-fruit` to send three
 different fruit and check their scene effects through the result.
+`crossover-rfu-signal-loss.json` lowers the child's signal strength
+during play and follows Boktai's recovery timer and wireless error
+screen through dismissal.
 
 ### What a bank battery is
 
