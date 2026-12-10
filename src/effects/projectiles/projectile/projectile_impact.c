@@ -1,4 +1,5 @@
 #include "effects/projectiles/projectile_impact.h"
+#include "engine/word_flags.h"
 #include "engine/math/monster_particle_random.h"
 
 // Drawable layout shared with ActorDisplay_UpdateForegroundSprite.
@@ -42,8 +43,7 @@ s32 Projectile_InitResetDelay(struct Task4E01Projectile *projectile)
 
 s32 Projectile_UpdateResetDelay(struct Task4E01Projectile *projectile)
 {
-    u32 two = 2;
-    projectile->flags |= two;
+    WordFlags_Set(2, &projectile->flags);
     if (projectile->frame >= projectile->params.lifetime) {
         projectile->params.flags |= 0x40;
         ProjectileTask_BeginImpactAnimation(projectile);

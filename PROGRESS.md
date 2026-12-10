@@ -12,20 +12,20 @@ Without concessions: **99.624%**. With concessions (register pins, asm barriers 
 | `volatile` | 2 (+17 excused) |
 | `cflags` | 0 (+50 excused) |
 | `grouping-loop` | 22 (+1 excused) |
-| `goto` (tracked, not scored) | 824 |
+| `goto` (tracked, not scored) | 823 |
 
 | Warnings (`python3 tools/concessions.py`; not scored) | |
 |---|---:|
 | `dead-code` | 9 (+3 excused) |
 | `proved-zero` | 14 |
 | `stmt-expr` | 1 |
-| `const-local` | 220 (+17 excused) |
+| `const-local` | 203 (+17 excused) |
 | `literal-local` | 1,643 (+33 excused) |
 | `addr-deref` | 8 |
 | `subtract-negative` | 1 |
 | `duplicate-branches` | 3 (+21 excused) |
 | `local-union` | 52 (+2 excused) |
-| `literal-param` | 2,860 (+204 excused) |
+| `literal-param` | 2,877 (+204 excused) |
 | total | 4,811 |
 
 Steering debt (parked constant uses and unresolved inline constant arguments): **4,723**.

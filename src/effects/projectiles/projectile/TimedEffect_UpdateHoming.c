@@ -1,4 +1,5 @@
 #include "scene/collision/contact_collider_manager.h"
+#include "engine/word_flags.h"
 #include "effects/projectiles/projectile_task.h"
 
 s32 Mod(s32, s32);
@@ -29,8 +30,7 @@ u32 TimedEffect_UpdateHoming(struct Task4E01Projectile *effect)
         s32 count;
         scan.manager = Collider_GetManager();
         if (scan.manager == NULL) {
-            u32 two = 2;
-            effect->flags |= two;
+            WordFlags_Set(2, &effect->flags);
             if (effect->frame >= config->lifetime)
                 goto expired;
             goto active;
@@ -39,8 +39,7 @@ u32 TimedEffect_UpdateHoming(struct Task4E01Projectile *effect)
         collider = scan.manager->source;
         collider = collider->next;
         if (collider == NULL) {
-            u32 two = 2;
-            effect->flags |= two;
+            WordFlags_Set(2, &effect->flags);
             if (effect->frame >= config->lifetime)
                 goto expired;
             goto active;
@@ -105,18 +104,11 @@ u32 TimedEffect_UpdateHoming(struct Task4E01Projectile *effect)
             config->direction = angle;
         if (Mod(effect->frame, 10) == 1)
             config->speed += 2;
-        {
-            u32 one = 1;
-            effect->flags |= one;
-        }
+        WordFlags_Set(1, &effect->flags);
     }
-    {
-        u32 two = 2;
-        effect->flags |= two;
-        if (effect->frame >= config->lifetime)
-            goto expired;
-        goto active;
-    }
+    WordFlags_Set(2, &effect->flags);
+    if (effect->frame >= config->lifetime)
+        goto expired;
 active:
     return 0;
 expired:

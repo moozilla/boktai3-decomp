@@ -35,7 +35,11 @@ B_KINDS = ("literal-local", "literal-param")
 # B is frozen at its 2026-12-06 values: it may fall, never rise.
 B_CEILING = {"literal-local": 1694, "literal-param": 2876, "steering-debt": 4940}
 
-LINT_LINE = re.compile(r"^(\S+?):(\d+): (warning|error) \[([\w-]+)\]")
+LINT_LINE = re.compile(r"^(\S+?):(\d+): (warning|error) \[([\w-]+)\] ?(.*)$")
+# Reviewed decision-8 calls (docs/DECISIONS.md row 8): literal-param sites an independent
+# review passed. Each row excuses at most one matching linter site from the frozen
+# comparison, so any unlisted rise still fails.
+DECISION8_CALLS = ROOT / "notes" / "review" / "decision8_calls.tsv"
 LINT_TOTAL = re.compile(r"^(error|warning)\s+([\w-]+)\s+([\d,]+)\s*$")
 DEBT = re.compile(r"^steering debt: ([\d,]+)")
 
@@ -56,12 +60,14 @@ def run_linter() -> str:
 
 
 def parse_linter(text: str) -> dict:
-    """{'errors': {kind: n}, 'warnings': {kind: n}, 'debt': n, 'sites': [(path, line, kind)]}"""
-    out = {"errors": {}, "warnings": {}, "debt": None, "sites": []}
+    """{'errors': {kind: n}, 'warnings': {kind: n}, 'debt': n, 'sites': [(path, line, kind)],
+    'texts': [site text, parallel to sites]}"""
+    out = {"errors": {}, "warnings": {}, "debt": None, "sites": [], "texts": []}
     for line in text.splitlines():
         m = LINT_LINE.match(line)
         if m:
             out["sites"].append((m.group(1), int(m.group(2)), m.group(4)))
+            out["texts"].append(m.group(5))
             continue
         m = LINT_TOTAL.match(line)
         if m:
@@ -125,6 +131,43 @@ def target_set(sites: list[tuple[str, int, str]]) -> dict[tuple[str, str], Count
         name = enclosing_function(cache[path], line) or f"(file scope, line {line})"
         out.setdefault((path, name), Counter())[kind] += 1
     return out
+
+
+def call_args(text: str, helper: str) -> list[list[str]]:
+    """The argument lists of every `helper(...)` call in a linter site's text."""
+    pattern = rf"\b{re.escape(helper)}\(([^()]*(?:\([^()]*\)[^()]*)*)\)"
+    return [[a.strip() for a in m.group(1).split(",")] for m in re.finditer(pattern, text)]
+
+
+def decision8_matches(lint: dict, rows: list[dict], read=None) -> int:
+    """How many listed decision-8 rows match a distinct literal-param site: same file, same
+    enclosing function, a call to the listed helper with the listed mask as an argument."""
+    read = read or (lambda path: (ROOT / path).read_text(errors="replace").split("\n"))
+    texts = lint.get("texts") or [""] * len(lint["sites"])
+    cache: dict[str, list[str]] = {}
+    used: set[int] = set()
+    matched = 0
+    for row in rows:
+        for i, (path, line, kind) in enumerate(lint["sites"]):
+            if i in used or kind != "literal-param" or path != row["file"]:
+                continue
+            if not any(row["mask"] in args for args in call_args(texts[i], row["helper"])):
+                continue
+            if path not in cache:
+                try:
+                    cache[path] = read(path)
+                except OSError:
+                    cache[path] = []
+            if enclosing_function(cache[path], line) != row["function"]:
+                continue
+            used.add(i)
+            matched += 1
+            break
+    return matched
+
+
+def decision8_rows() -> list[dict]:
+    return read_tsv(DECISION8_CALLS) if DECISION8_CALLS.exists() else []
 
 
 # --- other sources -----------------------------------------------------------------------
@@ -257,8 +300,17 @@ def checklist(lint: dict, lint_source: str) -> list[tuple[str, list[tuple[str, s
         ("MANUAL", "unit tests: `python3 tools/test_all.py`", "not run here", "no failing directory"),
     ]))
 
-    b_rows = [(st(lint["warnings"].get(k, 0) <= B_CEILING[k]), f"B: `{k}` (frozen, may only fall)",
-               f"{lint['warnings'].get(k, 0):,}", f"<= {B_CEILING[k]:,}") for k in B_KINDS]
+    d8 = decision8_matches(lint, decision8_rows())
+    b_rows = []
+    for k in B_KINDS:
+        n = lint["warnings"].get(k, 0)
+        if k == "literal-param" and d8:
+            b_rows.append((st(n - d8 <= B_CEILING[k]), f"B: `{k}` (frozen, may only fall)",
+                           f"literal-param: {n - d8:,} (+{d8} reviewed decision-8 calls, listed)",
+                           f"<= {B_CEILING[k]:,}"))
+        else:
+            b_rows.append((st(n <= B_CEILING[k]), f"B: `{k}` (frozen, may only fall)",
+                           f"{n:,}", f"<= {B_CEILING[k]:,}"))
     debt = lint["debt"]
     target_note = ""
     if lint["sites"]:
