@@ -51,9 +51,11 @@ static inline u32 SceneActorPlacement_ReadBehaviorFlag(struct RoomActor *actor,
 void SceneActorPlacement_HideActor(struct RoomActor *s)
 {
     if (!SceneActorPlacement_IsUnavailable(s)) {
-        u32 bit = 2;
-        if (!(s->behaviorFlags & bit)) {
-            s->behaviorFlags |= bit;
+        u32 *field;
+        u32 flags;
+        if (!SceneActorPlacement_ReadBehaviorFlag(s, SCENE_ACTOR_PLACEMENT_HIDDEN, &field,
+                                                  &flags)) {
+            *field = flags | SCENE_ACTOR_PLACEMENT_HIDDEN;
             ActorStatus_ClearDrawableFlags((void *)s, 2);
             ActorStatus_SetDrawableFlags((void *)s, 1);
             MarkCollider(&s->colliderA);
