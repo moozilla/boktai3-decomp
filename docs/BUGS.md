@@ -105,6 +105,7 @@ a real console.
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
 | L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
+| L10 | `SceneActorControl_TryActivateNearby` | 080674F0 | logic (coffin test `parameter < -1`, never true) | no (inferred) | none: a coffin never rides a control slot |
 
 ## Undefined return values
 
@@ -1055,6 +1056,22 @@ nothing happens.
 * **Trigger.** A source spawning a second floating effect after its first one finished, with a
   matching slot free (item containers pass the container as the id). Not measured.
 * **Reachable.** Unknown. **Potential.** None known: cosmetic.
+
+### L10. `SceneActorControl_TryActivateNearby` (080674F0): a coffin can never take a control slot
+
+* **Code.** After the player test, a slot near a coffin in state 1 is handed to the coffin
+  (`TetherActor_SetParameter(slot->index)`, slot flag 0x40, sound 0x115) only when
+  `TetherActor_GetParameter() < -1`. The coffin's parameter is -1 from creation
+  (`TetherActor_InitializeFromScript`) and is otherwise set only by this
+  call and by `SceneActorControl_ClearUnusedParameters` (to -1), and `TetherActor_GetParameter`
+  returns -1 without a coffin; so the test never holds. The ROM has the same compare (`movs r1, #1;
+  rsbs r1, r1; cmp r0, r1; bge`): the intended test was probably `== -1` or `< 0`.
+* **GBA (inferred).** The branch never runs. With it, the coffin's following state
+  (`TetherActor_UpdateFollowingState`, 0804BB30, which needs a parameter of 0 or more) never calls
+  `TetherActor_LimitPlayerDistance`, so `TetherActor_BlockPlayerAcrossTerrain` (0804B6A4) is left
+  with the Pile Driver drag (coffin state 17) as its only route.
+* **Trigger.** None in shipped play. **Reachable.** No (inferred from the code and the ROM's
+  writers of the parameter). **Potential.** None: a feature that never switches on.
 
 ## Checked, not bugs
 
