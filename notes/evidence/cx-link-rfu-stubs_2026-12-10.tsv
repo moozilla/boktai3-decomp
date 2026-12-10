@@ -203,3 +203,4 @@ crossover-rfu-decline	08246594	rfu_STC_removeLinkData	2461	shown	timing	projecti
 crossover-rfu-decline	08246644	rfu_REQ_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
 crossover-rfu-decline	082466D4	rfu_CB_disconnect	2461	shown	timing	projection@2630, outcome-poll@2630
 crossover-rfu-win	080397D4	WirelessGame_AddWeightedScore	2797	shown	state	outcome:points@3121
+crossover-rfu-timeout	08026908	SceneActorAnimation_UpdateFlashAlternatingRepeat	2801	shown	state	projection@2802, outcome-poll@2802
