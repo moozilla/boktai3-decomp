@@ -10,7 +10,8 @@ import { lookaheadFight } from '../tactics/lookahead.mjs';
 //   frames after 780 whether life < max / 5, then makes Django kneel): the story lets
 //   Django only lose. He stands still; the Count's charge shots and his flash windup's
 //   bat layer take him to the threshold. That fight is begun with `storyLoss`
-//   (tools/pilot/standards.mjs): its damage is reported outside the budgets.
+//   'count-first-half' (tools/pilot/standards.mjs storyLossFights: the evidence and a
+//   per-frame guard that he cannot be damaged): its damage is reported outside the budgets.
 // * Cutscene 39 (story 88 -> 89, Sol Trance learned) and cutscene 40 (story 89 -> 90),
 //   whose step 4 sends the Count kind-4 command 21: SceneActors_DispatchCommands maps it
 //   to phase 13 of the passive mode, SceneActorState_Hold (animation 0x22).
@@ -86,7 +87,7 @@ export default {
         pending = { f, tick: p.tick, frame: p.frame };
     };
 
-    p.beginFight('Count, first half (the story\'s loss)', { storyLoss: true });
+    p.beginFight('Count, first half (the story\'s loss)', { storyLoss: 'count-first-half' });
     p.caption('The first half: the story lets the Count win');
     yield* p.until(() => p.story >= 88, 3000);
     p.endFight(p.story >= 88);

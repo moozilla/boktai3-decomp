@@ -32,6 +32,7 @@ overtaken by work), *no action* (the ruling is to leave things as they are).
 | 13 | Reviewers' reading-only "not shown" verdicts (about 2,257 functions in `notes/audit7/`) | **Applied only where the stub test confirms them.** Reading alone withholds nothing. | in force, waits for the stub-test results |
 | 14 | Emulator clock default for recordings | **Keep the running clock as the default**; recipes that need a fixed clock say so. | no action |
 | 15 | Three Nidhoggr / effect_pool tables match only with a non-const declaration before the const definition (batch 78); the port's const declaration is under UBFIX | **Keep** (the original header plausibly lacked const). | in force |
+| 16 | Play standard: may a scripted fight Django cannot win keep its damage outside the budgets (`beginFight(name, { storyLoss })`, play14) | **Yes, per fight, with evidence and a live guard** (ledger 12). The fight must be an entry of `storyLossFights` in `tools/pilot/standards.mjs` naming its scene, story, the story value the loss reaches and the script and code evidence; its `guard` reads the state that evidence rests on on every frame (for the Count's first half: his kind 1, `actionMode != 2`, damageGuard > 0, no pending player effect, no area effect). `assess` fails the fight if the guard fails on any frame, the enemy's health falls, or the story does not reach the entry's value. Only the Count's first half (6231, story 87) is listed. | in force |
 
 ## How to overrule
 
