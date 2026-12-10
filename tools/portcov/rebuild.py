@@ -1391,7 +1391,7 @@ def main():
     verdicts, register = read_json(READING), read_json(judged.REGISTER)
     if errors := judged.register_errors(verdicts, register,
                                         {Path(r['recipe']).stem if 'recipe' in r else r['id'] for r, _ in all_recipes},
-                                        {f.name for f in funcs.values()}):
+                                        {f.name for f in funcs.values()}, judged.recipe_contents()):
         parser.error('judgment register mismatch:\n  ' + '\n  '.join(errors))
     if args.only:
         all_recipes = [(r, d) for r, d in all_recipes if re.search(args.only, r['id'])]
