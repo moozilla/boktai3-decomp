@@ -3,7 +3,6 @@
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
 #include "scene/motion/scene_actor_terrain.h"
-#include "scene/terrain/terrain_sampling.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
@@ -853,13 +852,17 @@ void TetherActor_SelectInteractionState(struct TetherActor *actor)
 
 void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 {
-    s16 height;
+    struct ContactPosition *position;
+    s32 cell;
     actor->auxiliaryOrigin = actor->position;
     actor->auxiliaryOrigin.y += 384;
     TetherActor_CreateAuxiliarySprite(actor);
     actor->auxiliarySprite.position = actor->position;
-    height = Terrain_SampleHeight(&actor->auxiliarySprite.position);
-    actor->auxiliarySprite.position.y = height;
+    position = &actor->auxiliarySprite.position;
+    do {
+        cell = SceneActorTerrain_GetCellIndex(position);
+    } while (0);
+    actor->auxiliarySprite.position.y = SceneActorTerrain_GetHeight(cell, position);
     if (actor->auxiliaryRegistered) {
         SceneActorContacts_RemoveNode(actor->auxiliaryRegistration);
         actor->auxiliaryRegistered = 0;
