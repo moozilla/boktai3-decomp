@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,921 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,918 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -12,9 +12,9 @@ An empty caller or creator indicates missing static evidence.
 
 | Class | Functions |
 |---|---:|
-| never called | 1,164 |
-| needs real play | 983 |
-| near a save | 446 |
+| never called | 1,167 |
+| needs real play | 982 |
+| near a save | 441 |
 | needs a peer or hardware | 312 |
 | stageable | 16 |
 

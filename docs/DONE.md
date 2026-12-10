@@ -70,18 +70,19 @@ callers are link code, and 6 as replaced by the port hardware layer (the EEPROM 
 can credit them). Its split of the 371 into adapter alone (54) and needs a partner (317) is an
 estimate, not a proof.
 
-| From `coverage/SUMMARY.md` "Distance to done" (ledger 10, 2026-12-09) | Today |
+| From `coverage/SUMMARY.md` "Distance to done" (ledger 11, 2026-12-09) | Today |
 |---|---:|
-| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,569 (72.56%) |
-| of which ordinary play / staged on both engines | 7,669 / 900 |
+| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,572 (72.58%) |
+| of which ordinary play / staged on both engines | 7,672 / 900 |
 | of which credited only through a stall or desync pair (flagged, DECISIONS row 11) | 45 |
-| Left: entered without agreement / needs real play / near a save / stageable | 367 / 936 / 446 / 16 = 1,765 |
-| Never called in the ROM / needs a peer or hardware (not agreed) | 1,164 / 312 |
+| Left: entered without agreement / needs real play / near a save / stageable | 367 / 935 / 441 / 16 = 1,759 |
+| Never called in the ROM / needs a peer or hardware (not agreed) | 1,167 / 312 |
 | Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 |
 
 Ledger 9 (notes/ledger9_2026-12-09.md) applied the stub test's measured `notShown` lists: 414
 functions lost credit, 24 gained. Ledger 10 (notes/ledger10_2026-12-09.md) fixed the continuous
-playthrough's story-75 sample and judged five new recipes: 18 gained, none lost. The agreed count above is not comparable with the 8,677 of
+playthrough's story-75 sample and judged five new recipes: 18 gained, none lost. Ledger 11
+(notes/ledger11_2026-12-09.md) judged three more and added one dead-code group: 3 gained, none lost. The agreed count above is not comparable with the 8,677 of
 10,708 quoted before; that row excluded the dead and peer functions from its denominator.
 
 **Target:** every one-console reachable function agreed, less an accepted residue. The ordinary
@@ -144,8 +145,8 @@ that every name is certain, or that the scripts decompile.
 4. Ordinary play: one continuous playthrough to both endings plus a frozen side list, **or**
    accept staged agreement for everything the bank saves do not reach.
    Bank batteries are built by `saves.py write_sav` from mid-room savestates, not saved
-   by the game (`tools/portcov/README.md`). Of the 7,669 functions agreed in ordinary
-   play (ledger 10, 2026-12-09), 2,478 have that evidence only from built bank batteries and
+   by the game (`tools/portcov/README.md`). Of the 7,672 functions agreed in ordinary
+   play (ledger 11, 2026-12-09), 2,481 have that evidence only from built bank batteries and
    5,191 have it from an erased battery (power-on); the continuous playthrough (to story 80)
    credits 4,802. The
    ledger still counts play from a bank battery as ordinary; the ruling is open.
