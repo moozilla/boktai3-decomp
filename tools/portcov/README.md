@@ -263,6 +263,8 @@ attack. It checks the damage, fruit animations, outgoing status packet
 and the resulting score.
 `crossover-rfu-form.json` uses `rfu-crossover-four-timeouts` to reach the
 fifth round, then selects and applies a form unlocked after round four.
+`crossover-rfu-local-defeat.json` uses the same peer to observe Boktai
+running out of health and initiating the result exchange.
 
 ### What a bank battery is
 

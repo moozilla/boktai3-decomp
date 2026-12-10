@@ -326,6 +326,38 @@ test('four Crossover timeouts unlock and apply a form on round five', {
   assert.ok(result.rom.entries.includes(0x08146EAC)); // Player_UpdateAlternateFormCue
 });
 
+test('Boktai initiates the Crossover result when it loses all health', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-local-defeat.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-local-defeat-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-local-defeat-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  assert.equal(samples.get(5053).playerHealth, 0);
+  assert.equal(samples.get(5053).playerDefeated, 1);
+  assert.equal(samples.get(5055).localResult, 2);
+  assert.equal(samples.get(5055).sentPacketHeader, 0x042d);
+  assert.equal(samples.get(5055).sentPayload, 0x20283);
+  assert.equal(samples.get(5064).remoteElapsed, 643);
+  assert.equal(samples.get(5064).remoteResult, 0);
+  assert.equal(samples.get(5086).outcome, 1);
+  assert.equal(samples.get(5222).localResultTime, 0x472200);
+  assert.equal(samples.get(5222).remoteResultTime, 0x472200);
+  assert.equal(samples.get(5471).saveResult, 1);
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.points, 0);
+  assert.equal(closing.matchAndWinCounters, 1);
+  assert.ok(result.rom.entries.includes(0x080396D8)); // WirelessGame_NotifyPlayerDefeated
+  assert.ok(result.rom.entries.includes(0x08038094)); // WirelessExchange_CaptureLocalResult
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
