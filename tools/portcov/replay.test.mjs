@@ -132,6 +132,19 @@ test('the modeled Data Distribution parent grants Astro', {
   assert.ok(result.rom.entries.includes(0x0822EA14)); // GameState_InsertUniqueListEntry
 });
 
+// verify-scene-outcome.mjs reads chained-pointer and task observer fields (scene_observers.mjs
+// `chain`/`task`/`at`) the way the ledger does; before ledger 20 it read them as GAME_STATE
+// offsets and failed both link recipes at their first sample (race poll 1830, distribution 1687).
+test('the standalone scene verifier reads chained observer fields of the link recipes', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, 'build/portcov/bank', `${cableSaveSpec.checkpoint}.sav`)),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/data-distribution-astro.json');
+  const output = execFileSync(process.execPath, ['tools/portcov/verify-scene-outcome.mjs', file, wasm], {
+    cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness }, timeout: 120_000, encoding: 'utf8',
+  });
+  assert.match(output, /data-distribution-v1: both engines matched 97 reviewed observations through poll 2352/);
+});
+
 test('the modeled RFU adapter starts an empty Crossover search on both engines', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
