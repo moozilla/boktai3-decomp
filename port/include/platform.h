@@ -59,6 +59,8 @@ struct PortPlatformHooks {
     /* Optional: call a handler by its GBA code address (full-game link).
      * Takes precedence over resolve; returns 0 on success. */
     int (*invoke)(void *context, uint32_t gba_address);
+    /* A pending serial completion can unblock a wait inside a serial IRQ. */
+    uint32_t (*serial_cycles_left)(void *context);
 };
 void port_set_hooks(const struct PortPlatformHooks *hooks);
 void port_irq_raise(uint16_t mask);

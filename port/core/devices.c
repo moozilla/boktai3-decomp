@@ -28,6 +28,11 @@ static uint8_t *map(void *context, uint32_t address, size_t size)
     return port_memory_pointer(address, size);
 }
 static int64_t now(void *context) { (void)context; return unix_seconds; }
+static uint32_t serial_cycles_left(void *context)
+{
+    (void)context;
+    return hardware.rfu_cycles_left;
+}
 static void step(void *context, uint32_t cycles)
 {
     (void)context;
@@ -90,6 +95,7 @@ void port_devices_init(PortIrqHandler (*resolver)(void *, uint32_t), void *conte
     hooks.scanline = scanline;
     hooks.blank = blank;
     hooks.acknowledge = acknowledge;
+    hooks.serial_cycles_left = serial_cycles_left;
     port_set_hooks(&hooks);
     port_timing_reset();
 }

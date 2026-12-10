@@ -156,6 +156,7 @@ static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
     if ((value ^ old) & 0x3000) {
         hw->sio_cycles_left = 0;
         hw->distribution_cycles_left = 0;
+        hw->rfu_cycles_left = 0;
     }
     value &= 0x7fff;
     if ((value ^ old) & 0x3000) {
@@ -189,7 +190,18 @@ static uint16_t sio_write_siocnt(Hw *hw, uint16_t old, uint16_t value)
         if (hw->sio_cycles_left) rcnt &= ~1u;
         else rcnt |= 1;
         break;
-    case 0: case 1: /* normal 8/32-bit: the internal clock pulls SC up; SI reads high */
+    case 1: /* normal 32-bit */
+        if (hw->rfu_adapter) {
+            if (value & 1) rcnt |= 1;
+            value = rfu_peer_control(value);
+            if ((value & 0x80) && !(old & 0x80)) {
+                hw->rfu_send_latch = hw_get32(hw->io + 0x120);
+                hw->rfu_cycles_left = value & 2 ? 256 : 2048;
+            }
+            break;
+        }
+        /* fall through */
+    case 0: /* normal 8-bit: the internal clock pulls SC up; SI reads high */
         if (value & 1) rcnt |= 1;
         value |= 4;
         break;
@@ -211,6 +223,9 @@ static uint16_t sio_write_rcnt(Hw *hw, uint16_t old, uint16_t value)
         hw->sio_cycles_left = 0;
         hw->distribution_cycles_left = 0;
     }
+    if (sio_mode(rcnt, siocnt) != 1) hw->rfu_cycles_left = 0;
+    if (hw->rfu_adapter && sio_mode(rcnt, siocnt) == 8 && sio_mode(old, siocnt) != 8)
+        rfu_peer_reset(&hw->rfu_peer);
     if (sio_mode(rcnt, siocnt) == 8) return (uint16_t)((rcnt & 0xc000) | (value & 0x1ff));
     return (uint16_t)((rcnt & 0xc00f) | (value & 0x1f0));
 }
@@ -411,6 +426,20 @@ void hw_step_cycles(Hw *hw, uint32_t cycles)
             hw->distribution_cycles_left = DISTRIBUTION_TRANSFER_PERIOD - late % DISTRIBUTION_TRANSFER_PERIOD;
             distribution_exchange(hw_get16(hw->io + 0x12a), words);
             sio_complete_multiplayer(hw, words);
+        }
+    }
+    if (hw->rfu_cycles_left) {
+        if (cycles < hw->rfu_cycles_left) {
+            hw->rfu_cycles_left -= cycles;
+        } else {
+            uint16_t control = hw_get16(hw->io + 0x128) & ~0x80u;
+            uint32_t response = rfu_peer_exchange(&hw->rfu_peer, hw->rfu_send_latch);
+            hw->rfu_cycles_left = 0;
+            hw_put32(hw->io + 0x120, response);
+            hw_put16(hw->io + 0x128, control);
+            hw_publish_io(hw, 0x120, 4);
+            hw_publish_io(hw, 0x128, 2);
+            if (control & 0x4000) hw_request_interrupt(hw, 0x80);
         }
     }
     for (i = 0; i < 4; ++i) {

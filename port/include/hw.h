@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "bike_peer.h"
+#include "rfu_peer.h"
 
 /* Hardware is independent of the host UI and renderer. Addresses passed to the
  * bus are GBA addresses; pointers passed to BIOS routines are host pointers. */
@@ -103,6 +104,9 @@ struct Hw {
     struct BikeRacePeer bike_race;
     uint8_t distribution_peer;
     uint32_t distribution_cycles_left;
+    uint8_t rfu_adapter;
+    struct RfuPeer rfu_peer;
+    uint32_t rfu_cycles_left, rfu_send_latch;
     uint16_t sio_send_latch;
     uint32_t sio_cycles_left;
     uint8_t io[0x400];

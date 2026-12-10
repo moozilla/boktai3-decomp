@@ -656,6 +656,43 @@ static int distribution_peer_tests(void)
     return 0;
 }
 
+static int rfu_adapter_tests(void)
+{
+    Hw *adapter = &machine;
+    HwHost host = adapter->host;
+    uint32_t data = HW_IO_BASE + 0x120;
+    uint32_t control = HW_IO_BASE + 0x128;
+    uint32_t irq = HW_IO_BASE + 0x202;
+
+    hw_init(adapter, &host);
+    adapter->rfu_adapter = 1;
+    hw_write32(adapter, data, 0xb6b1494e);
+    hw_write16(adapter, control, 0x5083);
+    hw_step_cycles(adapter, 255);
+    CHECK(hw_read32(adapter, data) == 0xb6b1494e);
+    CHECK(!(hw_read16(adapter, irq) & 0x80));
+    hw_step_cycles(adapter, 1);
+    CHECK(hw_read32(adapter, data) == 0x494eb6b1);
+    CHECK(hw_read16(adapter, control) == 0x5007);
+    CHECK(hw_read16(adapter, irq) & 0x80);
+    hw_write16(adapter, control, 0x500b);
+    CHECK(!(hw_read16(adapter, control) & 4));
+
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x99660117) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x0000013c) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x99660097);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x99660013) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x99660193);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x00001234);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x9966001a) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x9966009a);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x9966003e) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 0x996601ee);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, 0x80000000) == 1);
+    hw_init(adapter, &host);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -669,6 +706,7 @@ int hw_test_run(void)
     result = bike_lobby_cable_tests(); if (result) return result;
     result = bike_race_peer_tests(); if (result) return result;
     result = distribution_peer_tests(); if (result) return result;
+    result = rfu_adapter_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

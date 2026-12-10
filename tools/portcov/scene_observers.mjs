@@ -23,6 +23,10 @@ const LINK_SESSION = 0x020004b4;
 const SLOT_MONITOR = 0x020004b0;
 const LINK_PANEL = 0x020001c4;
 const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
+const WIRELESS_CONTROLLER = 0x02000484;
+const RFU_MANAGER = 0x03005390;
+const RFU_LINK_STATUS = 0x03006a80;
+const STWI_STATUS = 0x03006a50;
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
@@ -151,6 +155,21 @@ export const sceneObservers = {
     { name: 'astroFlag', offset: 0x820, bytes: 4, read: 'readUInt32LE', mask: 1 << 3 },
     ...Array.from({ length: 8 }, (_, i) =>
       ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
+  ],
+  'rfu-adapter-v1': [
+    scene,
+    { name: 'controllerActive', pointer: WIRELESS_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+    { name: 'controllerOperation', chain: [WIRELESS_CONTROLLER, 0x38], bytes: 2, read: 'readUInt16LE' },
+    { name: 'adapterId', at: 0x03006a9a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'adapterPower', at: RFU_MANAGER + 8, bytes: 1, read: 'readUInt8' },
+    { name: 'managerState', at: RFU_MANAGER + 4, bytes: 1, read: 'readUInt8' },
+    { name: 'request', chain: [STWI_STATUS, 6], bytes: 1, read: 'readUInt8' },
+    { name: 'acknowledgement', chain: [STWI_STATUS, 9], bytes: 1, read: 'readUInt8' },
+    { name: 'serialError', chain: [STWI_STATUS, 0x12], bytes: 2, read: 'readUInt16LE' },
+    { name: 'localId', chain: [RFU_LINK_STATUS, 0x94], bytes: 2, read: 'readUInt16LE' },
+    { name: 'localSerial', chain: [RFU_LINK_STATUS, 0x98], bytes: 2, read: 'readUInt16LE' },
+    { name: 'connectedSlots', chain: [RFU_LINK_STATUS, 2], bytes: 1, read: 'readUInt8' },
+    { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

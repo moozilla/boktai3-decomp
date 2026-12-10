@@ -103,9 +103,15 @@ int port_run_scanline(void)
 }
 
 /* Game code polls memory that only an interrupt or the display changes.
- * Outside timing callbacks, let one scanline elapse. */
+ * Outside timing callbacks, let one scanline elapse. An RFU IRQ can issue
+ * a synchronous command of its own. Complete that pending serial word
+ * without recursively advancing the active scanline. */
 int port_spin_advance(void)
 {
+    if (dispatch_depth && platform.serial_cycles_left) {
+        uint32_t cycles = platform.serial_cycles_left(platform.context);
+        if (cycles) return advance(cycles);
+    }
     if (running || dispatch_depth) return 0;
     return port_run_scanline();
 }
