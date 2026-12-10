@@ -106,7 +106,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
 | [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
-| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 158 |
+| [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 184 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
 | [docs/CANDIDATES.md](../docs/CANDIDATES.md) | Compact checking and candidate checkpoints | *#tooling* | 3 |
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
@@ -115,7 +115,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 12 |
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
-| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 12 |
+| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 14 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 14 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
@@ -250,7 +250,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-11-27.md](../docs/history/2026-11-27.md) | Work log, 2026-11-27 | #compiler #phase3 #tooling | 1 |
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
 | [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #armor #axe #bestiary #bosses #count #coverage #credits #dark-castle #darkgenerator #dialogue #effects #finance #forging #ghoul #hardware #hresvelgr #inventory #kuro #link #matching #menu #menus #minigames #monsters #naturalize #nidhoggr #npc #octopus #otenko #palette #paradise #particles #phase3 #piletrap #pirate-island #play #player #player-cues #port #process #ratatosk #rtc #sabata #save #scene #scripts #skeleton #storage #tether #tooling #tutorial #vanargand #verification #white-forest #wireless | 72 |
-| [docs/history/2026-12-10.md](../docs/history/2026-12-10.md) | December 10 | #actors #bugs #concessions #coverage #deadcode #hardware #link #matching #phase3 #port #scripts #tooling #types #verification #wireless | 23 |
+| [docs/history/2026-12-10.md](../docs/history/2026-12-10.md) | December 10 | #actors #bugs #coverage #deadcode #hardware #link #matching #port #scripts #tooling #types #verification #wireless | 18 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -294,10 +294,16 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
 | [notes/breakable-prop_2026-10-14.md](../notes/breakable-prop_2026-10-14.md) | Breakable prop, 080515C0–08051A3C | *#particles* | 2 |
+| [notes/bugs10_2026-12-10.md](../notes/bugs10_2026-12-10.md) | bugs10: independent check of L38; queue rows 414-495; first src/player/ units | #bugs #review | 8 |
+| [notes/bugs11_2026-12-10.md](../notes/bugs11_2026-12-10.md) | bugs11: independent check of L39 and L11's third copy; review from queue row 496 | #bugs #review | 9 |
 | [notes/bugs2_2026-12-10.md](../notes/bugs2_2026-12-10.md) | bugs2: original-game bug review, continued (monsters, bosses, then objects/scene/npc) | #bugs #review #actors | 5 |
 | [notes/bugs3_2026-12-10.md](../notes/bugs3_2026-12-10.md) | bugs3: independent check of bugs2's entries, gcx numbering fix, objects queue continued | #bugs #review #gcl #tools | 9 |
 | [notes/bugs4_2026-12-10.md](../notes/bugs4_2026-12-10.md) | bugs4: independent check of N21 and the B76C U4 row, objects queue continued | #bugs #review #gcl | 8 |
 | [notes/bugs5_2026-12-10.md](../notes/bugs5_2026-12-10.md) | bugs5: independent check of L31, the D4E3 U4 row and the D22 addendum; queue rows 70-72 | #bugs #review #gcl | 8 |
+| [notes/bugs6_2026-12-10.md](../notes/bugs6_2026-12-10.md) | bugs6: independent check of L32, L33, L34, the 43D6 U4 row and the D10 addendum; queue from row 72 line 902 | #bugs #review #gcl | 8 |
+| [notes/bugs7_2026-12-10.md](../notes/bugs7_2026-12-10.md) | bugs7: code review from tether_actor.c line 1730 through the AreaEffect units to queue row 215 | #bugs #review | 6 |
+| [notes/bugs8_2026-12-10.md](../notes/bugs8_2026-12-10.md) | bugs8: independent check of L35 and L36; queue rows 216-339 | #bugs #review | 8 |
+| [notes/bugs9_2026-12-10.md](../notes/bugs9_2026-12-10.md) | bugs9: independent check of L37 and the 1E98 U4 row; L36 re-check; queue from row 340 | #bugs #review | 8 |
 | [notes/cell-gates_2026-10-14.md](../notes/cell-gates_2026-10-14.md) | Cell-based traversal gates and the preceding script entry | *#scripts* | 4 |
 | [notes/cgb.md](../notes/cgb.md) | CgbSound (0x08230AC8) | *#sound* | 3 |
 | [notes/claude-warning-run_2026-11-22.md](../notes/claude-warning-run_2026-11-22.md) | Claude warning run, 2026-11-22 to 23 | #process #phase3 | 6 |
@@ -374,8 +380,9 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cx-cl-bosses_cleanup_2026-11-13.md](../notes/cx-cl-bosses_cleanup_2026-11-13.md) | Bosses, Player and Engine core cleanup, 2026-11-13 | #matching #actors #tooling #process | 26 |
 | [notes/cx-cl-field-effects_2026-11-13.md](../notes/cx-cl-field-effects_2026-11-13.md) | Field objects and presentation cleanup | #matching #animation #particles #scene #assets #tooling | 14 |
 | [notes/cx-dp-field_2026-11-13.md](../notes/cx-dp-field_2026-11-13.md) | Field concession removal, 2026-11-13 | #matching #phase3 #field | 2 |
-| [notes/cx-link_2026-12-10.md](../notes/cx-link_2026-12-10.md) | A link partner for the ROM and port | #link #wireless #port #hardware #verification | 22 |
-| [notes/cx-lint_2026-12-10.md](../notes/cx-lint_2026-12-10.md) | Linter residue, 2026-12-10 | #matching #phase3 #concessions | 33 |
+| [notes/cx-link_2026-12-10.md](../notes/cx-link_2026-12-10.md) | A link partner for the ROM and port | #link #wireless #port #hardware #verification | 72 |
+| [notes/cx-lint-siblings_2026-12-10.md](../notes/cx-lint-siblings_2026-12-10.md) | Grouping-loop sibling inventory, 2026-12-10 | #matching #phase3 #concessions | 15 |
+| [notes/cx-lint_2026-12-10.md](../notes/cx-lint_2026-12-10.md) | Linter residue, 2026-12-10 | #matching #phase3 #concessions | 133 |
 | [notes/cx-sol01.md](../notes/cx-sol01.md) | cx-sol01 campaign | #player #matching | 19 |
 | [notes/cx-sol02.md](../notes/cx-sol02.md) | Campaign worker sol02 | #matching #vanargand | 23 |
 | [notes/cx-sol03.md](../notes/cx-sol03.md) | cx-sol03 campaign | #matching #armor #campaign | 19 |
@@ -387,7 +394,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/cx-sol09.md](../notes/cx-sol09.md) | Campaign worker sol09 | #matching #axe #scene-actor | 16 |
 | [notes/cx-sol10.md](../notes/cx-sol10.md) | cx-sol10 campaign notes | #matching #scene-actors #register-pinning | 14 |
 | [notes/cx-sol11.md](../notes/cx-sol11.md) | Campaign worker sol11 | #matching #actors | 13 |
-| [notes/cx-step_2026-12-10.md](../notes/cx-step_2026-12-10.md) | Cutscene step and dead-code audit, 2026-12-10 | #port #coverage #deadcode #scripts #tooling | 48 |
+| [notes/cx-step_2026-12-10.md](../notes/cx-step_2026-12-10.md) | Cutscene step and dead-code audit, 2026-12-10 | #port #coverage #deadcode #scripts #tooling | 64 |
 | [notes/cx-xhigh.md](../notes/cx-xhigh.md) | Campaign worker xhigh | #matching #monsters #compiler #register-pinning | 9 |
 | [notes/data-roundtrip-gfx_2026-12-09.md](../notes/data-roundtrip-gfx_2026-12-09.md) | Data round-trip: graphics (2026-12-09, lane data-gfx) | *#sound #tooling* | 3 |
 | [notes/data-roundtrip-snd_2026-12-09.md](../notes/data-roundtrip-snd_2026-12-09.md) | ROM data round-trip: sound and code tables (lane data-snd, 2026-12-09) | *#scripts #sound* | 9 |
@@ -469,6 +476,10 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger15_2026-12-09.md](../notes/ledger15_2026-12-09.md) | Ledger 15, 2026-12-09: play18's six recipes, the clock and sensor rulings, a cached rebuild | #port #coverage #review #pilot #tooling | 8 |
 | [notes/ledger16_2026-12-09.md](../notes/ledger16_2026-12-09.md) | Ledger 16, 2026-12-09: the visible-volley tactic, play19's three recipes, the puddle upper half | #port #coverage #review #pilot #tooling #deadcode | 13 |
 | [notes/ledger17_2026-12-10.md](../notes/ledger17_2026-12-10.md) | Ledger 17, 2026-12-10: play20's two recipes, seven dead-code rows, the linked-play class, the purification tactic | #port #coverage #review #pilot #tooling #deadcode #link | 13 |
+| [notes/ledger18_2026-12-10.md](../notes/ledger18_2026-12-10.md) | Ledger 18, 2026-12-10: the three Dark Castle warp-circle recipes, three dead-code proposals | #port #coverage #review #pilot #tooling #deadcode | 10 |
+| [notes/ledger19_2026-12-10.md](../notes/ledger19_2026-12-10.md) | Ledger 19, 2026-12-10: the green key and the Sword, the start-variable rule, the table walker | #port #coverage #review #pilot #tooling #deadcode | 11 |
+| [notes/ledger20_2026-12-10.md](../notes/ledger20_2026-12-10.md) | Ledger 20, 2026-12-10: linked-play verdicts for the race, Data Distribution and RFU; the verifier's chained fields | #port #coverage #review #link #wireless #tooling | 13 |
+| [notes/ledger21_2026-12-10.md](../notes/ledger21_2026-12-10.md) | Ledger 21, 2026-12-10: the Skeleton, Sword exit and Ivy grab recipes; the 13 other RFU recipes; two readings of the one-console share | #port #coverage #review #link #wireless #pilot #tooling | 3 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -574,6 +585,12 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play21_2026-12-10.md](../notes/play21_2026-12-10.md) | Lane play21: ordinary-input recipes for open functions (successor of play20) | #port #coverage #pilot #recipes #deadcode | 13 |
 | [notes/play22_2026-12-10.md](../notes/play22_2026-12-10.md) | Lane play22: ordinary-input recipes for open functions (successor of play21) | #port #coverage #pilot #recipes #deadcode | 22 |
 | [notes/play23_2026-12-10.md](../notes/play23_2026-12-10.md) | Lane play23: the Sword and Axe routes (successor of play22) | #port #coverage #pilot #recipes | 9 |
+| [notes/play24_2026-12-10.md](../notes/play24_2026-12-10.md) | Lane play24: the green key and the Sword (successor of play23) | #port #coverage #pilot #recipes | 18 |
+| [notes/play25_2026-12-10.md](../notes/play25_2026-12-10.md) | Lane play25: Skeletons, Ivy and the Sword's exit (successor of play24) | #port #coverage #pilot #recipes | 14 |
+| [notes/play26_2026-12-10.md](../notes/play26_2026-12-10.md) | Lane play26: the Ivy grab (successor of play25) | #port #coverage #pilot #recipes | 8 |
+| [notes/play27_2026-12-10.md](../notes/play27_2026-12-10.md) | Lane play27: Ratatosk's cutscene commands and the Nidhoggr deck (successor of play26) | #port #coverage #pilot #recipes | 21 |
+| [notes/play28_2026-12-10.md](../notes/play28_2026-12-10.md) | play28 (2026-12-10): Nidhoggr remainder, Armor group |  | 8 |
+| [notes/play29_2026-12-10.md](../notes/play29_2026-12-10.md) | play29 (2026-12-10): the Flame Armor's scatter walk, Armor kinds 10/14/15, remaining groups | #port #coverage #pilot #recipes #deadcode | 10 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |

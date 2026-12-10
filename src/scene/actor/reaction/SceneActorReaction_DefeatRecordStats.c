@@ -70,12 +70,19 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
     u32 kind;
     ActorStatus_ReleaseContact(actor);
     if (actor->base.health <= 0) {
-        actor->base.reactionFlags = SceneActorReaction_FlagsAfterEnd(&actor->base.reactionFlags,
-                                                                     SCENE_ACTOR_REACTION_DEFEAT);
-        actor->base.hitLockTimer = 0;
-        if (TestPlacementFlags(&placementFlags, actor, 0x200))
-            SceneActorPlacement_SetContactGate(&group->common.placement,
-                                               SCENE_ACTOR_CONTACT_BLOCKED);
+        {
+            u16 *reactionFlags = &actor->base.reactionFlags;
+            u32 clear = ~0x49CB;
+            u16 value = clear & *reactionFlags;
+            u32 zero = 0;
+            *reactionFlags = value;
+            actor->base.hitLockTimer = zero;
+        }
+        if (TestPlacementFlags(&placementFlags, actor, 0x200)) {
+            struct SceneActorChasePlacement *link = &group->common.placement;
+            u32 one = 1;
+            link->flags |= one;
+        }
         SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         if (SceneActorChase_Test(gEngineFlags, 0x4800)) {

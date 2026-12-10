@@ -1,0 +1,222 @@
+recipe	function	claimed	ledger20	kind	changed	cmp
+bike-race-cable-peer	LinkSession_RequestHandshakeContinue	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	LinkSession_RequestHandshakeFinish	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	LinkMenu_WaitForReadyPeers	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_ExchangeSessionRecords	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	SessionMenu_WaitForSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_UpdateSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_ExchangeChoices	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_ShowChoiceMessage	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	SessionMenu_RunEventScript	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_ShowReadyMessage	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkMenu_ExchangePayload	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkSelection_WaitForEmptySlots	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	SceneSelection_WaitForSlotTransition	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	LinkSession_OnStageIconComplete	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	SessionMenu_CreateStageIconDisplay	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	LinkSelection_RecordSlotState	shown	shown	state	outcome:parentKeys@3200	AGREE
+bike-race-cable-peer	LinkSelection_AdvanceBitExchange	shown	shown	state	outcome:sendBit@3200	AGREE
+bike-race-cable-peer	LinkSelection_ExchangeParticipantInput	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	LinkSelection_WaitForInputCompletion	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	LinkSelection_WaitForReadyParticipants	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	LinkSelection_WaitForParticipantChoices	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	SessionMenu_ShowTimedMessage	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+bike-race-cable-peer	SceneMenu_WaitForAcknowledgements	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+bike-race-cable-peer	LinkSession_WaitForReadyFlag	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	SceneMenu_WaitForConfirmation	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	LinkSession_WaitForCompletionFlag	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	LinkSession_EnterCompletedState	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	LinkSelection_UpdateParticipantScores	shown	shown	state	outcome:parentPoints@7342	AGREE
+bike-race-cable-peer	SlotState_ResetInactiveMode	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkPanel_SetTimeFromScript	shown	shown	state	outcome:childFinish@7180	AGREE
+bike-race-cable-peer	SlotText_CopySelectedString	shown	shown	state	outcome:choiceTextWord@2300	AGREE
+bike-race-cable-peer	LinkPanel_SelectActiveAnimation	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkPanelSlots_ShowSlotReadyFrame	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkPanelSlots_Close	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkRecordPanel_RemoveWidgets	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkRecordPanel_Destroy	not-shown	not-shown			AGREE
+bike-race-cable-peer	SelectionPanel_Close	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	SelectionPanel_CommitSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	SelectionPanel_OnCloseRequested	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkLobbyPanel_RemoveSprites	stall	stall			AGREE
+bike-race-cable-peer	LinkLobbyPanel_OnTaskDestroy	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkScorePanel_HideSprites	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkScorePanel_RemoveSprites	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkScorePanel_SetNumber	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkMenu_DrawRandomizedFourDigitNumber	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkScorePanel_UpdateRollingNumber	not-shown	not-shown			AGREE
+bike-race-cable-peer	SaveMenu_UpdateSaveDelay	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+bike-race-cable-peer	SaveMenu_WaitForSaveTransition	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	SaveMenu_UpdateSlotCommit	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	SaveMenu_UpdateExitDelay	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+bike-race-cable-peer	SaveMenu_Destroy	not-shown	not-shown			AGREE
+bike-race-cable-peer	ProjectileEffect_DestroyManager	not-shown	not-shown			AGREE
+bike-race-cable-peer	SlotRegistry_RemoveSprite	not-shown	not-shown			AGREE
+bike-race-cable-peer	ProjectileMote_DestroyManager	not-shown	not-shown			AGREE
+bike-race-cable-peer	MotionActor_RunPendingScript	not-shown	not-shown			AGREE
+bike-race-cable-peer	CoffinBike_UpdateLaunchSlowdown	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+bike-race-cable-peer	Modifier_ScaleDefaultStat	shown	shown	state	outcome:childX@3540	AGREE
+bike-race-cable-peer	LinkSession_ClearParticipantCounters	shown	shown	scene	projection@2904	AGREE
+bike-race-cable-peer	LinkSession_ToggleConnectionRole	shown	shown	state	outcome:selectionPage@3205	AGREE
+bike-race-cable-peer	LinkSession_UpdatePlayerValueAverage	not-shown	not-shown			AGREE
+bike-race-cable-peer	LinkSession_HasParticipantCount	shown	shown	timing	projection@2033	AGREE
+bike-race-cable-peer	LinkSession_CheckSessionReady	not-shown	not-shown			AGREE
+bike-race-cable-peer	ByteSequence_AdvanceEncodedValue	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	LinkSession_ReceiveSelectionByte	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	ScriptNotifier_CallWithValue	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+bike-race-cable-peer	Serial_StartTransfer	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+bike-race-cable-peer	Serial_ServiceInterrupt	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+bike-race-cable-peer	SerialLink_StartTransferIfIdle	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+bike-race-cable-peer	Save_SnapshotContinuation	not-shown	not-shown			AGREE
+bike-race-cable-peer	Save_CopySelectedStateToAlternateSlot	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+bike-race-cable-peer	Save_ToggleSelectedSlot	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+data-distribution-astro	MessagePanel_HideTextWindow	not-shown	not-shown			AGREE
+data-distribution-astro	MessagePanel_RunOutcomeScript	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+data-distribution-astro	MessagePanel_GetErrorMessageIndex	not-shown	not-shown			AGREE
+data-distribution-astro	MessagePanel_ShowNotice	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+data-distribution-astro	MessagePanel_ShowFollowup	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+data-distribution-astro	MessagePanel_SelectNextState	shown	shown	timing	projection@2270,outcome-poll@2270	AGREE
+data-distribution-astro	MessagePanel_WaitForDismiss	shown	shown	scene	projection@2270,outcome-poll@2270	AGREE
+data-distribution-astro	MessagePanel_OnDestroy	not-shown	not-shown			AGREE
+data-distribution-astro	Serial_ServiceInterrupt	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+data-distribution-astro	Save_SnapshotContinuation	not-shown	not-shown			AGREE
+data-distribution-astro	Save_CopySelectedStateToAlternateSlot	shown	shown	timing	projection@2086,outcome-poll@2086	AGREE
+data-distribution-astro	Save_ToggleSelectedSlot	shown	shown	timing	projection@2270,outcome-poll@2270	AGREE
+crossover-rfu-adapter	WirelessController_ConsumePeerRefreshRequest	shown	shown	state	outcome:controllerOperation@2423	AGREE
+crossover-rfu-adapter	WirelessController_StartConfiguredLink	shown	shown	state	outcome:controllerOperation@2416	AGREE
+crossover-rfu-adapter	Wireless_ClearIdleEntry	not-shown	not-shown			AGREE
+crossover-rfu-adapter	Wireless_StartChildSearch	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	Wireless_UpdatePeerHandshake	not-shown	not-shown			AGREE
+crossover-rfu-adapter	WirelessText_FindCharacterIndex	not-shown	not-shown			AGREE
+crossover-rfu-adapter	WirelessText_EncodeString	not-shown	not-shown			AGREE
+crossover-rfu-adapter	WirelessPeerMenu_UpdatePeerConfirmation	not-shown	not-shown			AGREE
+crossover-rfu-adapter	RfuManager_StartConfiguration	shown	shown	state	outcome:managerState@2416	AGREE
+crossover-rfu-adapter	RfuManager_StartConnect	shown	shown	state	outcome:managerState@2420	AGREE
+crossover-rfu-adapter	RfuManager_ApplyRequestResult	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	Wireless_InitSessionConfig	shown	shown	state	outcome:localSerial@2420	AGREE
+crossover-rfu-adapter	STWI_read_status	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	STWI_send_ResetREQ	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	STWI_send_SystemStatusREQ	shown	shown	state	outcome:request@2422	AGREE
+crossover-rfu-adapter	STWI_send_GameConfigREQ	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	STWI_send_SystemConfigREQ	shown	shown	state	outcome:managerState@2419	AGREE
+crossover-rfu-adapter	STWI_send_SC_StartREQ	shown	shown	state	outcome:managerState@2421	AGREE
+crossover-rfu-adapter	STWI_send_SC_PollingREQ	shown	shown	state	outcome:request@2422	AGREE
+crossover-rfu-adapter	STWI_init	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	STWI_start_Command	shown	shown	state	outcome:scene@2418	AGREE
+crossover-rfu-adapter	IntrSIO32	shown	shown	state	outcome:controllerOperation@2356	AGREE
+crossover-rfu-adapter	sio32intr_clock_master	shown	shown	state	outcome:scene@2418	AGREE
+crossover-rfu-adapter	handshake_wait	shown	shown	state	outcome:controllerOperation@2418	AGREE
+crossover-rfu-adapter	STWI_set_timer_in_RAM	not-shown	not-shown			AGREE
+crossover-rfu-adapter	STWI_stop_timer_in_RAM	not-shown	not-shown			AGREE
+crossover-rfu-adapter	rfu_STC_REQ_callback	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	rfu_CB_defaultCallback	not-shown	not-shown			AGREE
+crossover-rfu-adapter	rfu_REQ_reset	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	rfu_CB_reset	shown	shown	state	outcome:managerState@2418	AGREE
+crossover-rfu-adapter	rfu_REQ_configSystem	shown	shown	state	outcome:managerState@2419	AGREE
+crossover-rfu-adapter	rfu_REQ_configGameData	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	rfu_CB_configGameData	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	rfu_REQ_startSearchChild	shown	shown	state	outcome:managerState@2421	AGREE
+crossover-rfu-adapter	rfu_CB_startSearchChild	shown	shown	state	outcome:managerState@2421	AGREE
+crossover-rfu-adapter	rfu_STC_clearLinkStatus	not-shown	not-shown			AGREE
+crossover-rfu-adapter	rfu_REQ_pollSearchChild	shown	shown	state	outcome:request@2422	AGREE
+crossover-rfu-adapter	rfu_CB_pollAndEndSearchChild	shown	shown	state	outcome:request@2422	AGREE
+crossover-rfu-adapter	rfu_STC_readChildList	not-shown	not-shown			AGREE
+crossover-rfu-adapter	rfu_getMasterSlave	shown	shown	state	outcome:controllerOperation@2420	AGREE
+crossover-rfu-adapter	rfu_setRecvBuffer	not-shown	not-shown			AGREE
+crossover-rfu-adapter	Sio32IDIntr	shown	shown	state	outcome:controllerOperation@2356	AGREE
+crossover-rfu-peer	WirelessController_BuildPeerRosterPacket	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	WirelessController_OnReceiveRequest	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	Wireless_WaitForParentTransfer	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	Wireless_OnParentNiSessionEvent	shown	shown	state	outcome:scene@2459	AGREE
+crossover-rfu-peer	Wireless_OnParentNiSendComplete	shown	shown	state	outcome:scene@2459	AGREE
+crossover-rfu-peer	Wireless_BeginParentNiSession	shown	shown	scene	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	Wireless_TryStartParentNiSend	shown	shown	state	outcome:niFlags@2465	AGREE
+crossover-rfu-peer	Wireless_PollParentNiSend	shown	shown	state	outcome:niFlags@2471	AGREE
+crossover-rfu-peer	Wireless_PollParentNiReceive	shown	shown	state	outcome:gameExchangeFlags@2474	AGREE
+crossover-rfu-peer	Wireless_UpdateParentNiSession	shown	shown	state	outcome:niFlags@2465	AGREE
+crossover-rfu-peer	Wireless_SetTransferCallbacks	shown	shown	state	outcome:gameExchangeFlags@2471	AGREE
+crossover-rfu-peer	Wireless_QueueNiPacket	shown	shown	state	outcome:niFlags@2465	AGREE
+crossover-rfu-peer	WirelessText_GetCharacterCode	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessText_DecodeString	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessPeerPanel_SetNameFromPacket	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessPeerMenu_UpdateStatusNotice	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessExchange_OnPacketReceived	shown	shown	state	outcome:gameExchangeFlags@2474	AGREE
+crossover-rfu-peer	WirelessExchange_OnPacketSent	shown	shown	state	outcome:gameExchangeFlags@2471	AGREE
+crossover-rfu-peer	WirelessExchange_SendPacket	shown	shown	state	outcome:niFlags@2465	AGREE
+crossover-rfu-peer	WirelessGameMenu_SetStatusPanelState	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameMenu_SignalStatusPanel	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameMenu_InitItemChoices	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameMenu_InitEquipmentChoices	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameMenu_UpdateStartupDelay	shown	shown	state	projection@2466,outcome-poll@2466	AGREE
+crossover-rfu-peer	WirelessGameMenu_UpdateRoundHandshake	shown	shown	state	projection@2466,outcome-poll@2466	AGREE
+crossover-rfu-peer	WirelessGameMenu_UpdateSelection	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGame_GetRemotePlayerHealthPercent	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGame_GetRemoteOpponentHealthPercent	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGame_IsItemToggleEnabled	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGame_InitDisplayAndLinkCallbacks	shown	shown	state	outcome:gameExchangeFlags@2471	AGREE
+crossover-rfu-peer	WirelessGame_RestartSession	shown	shown	state	projection@2466,outcome-poll@2466	AGREE
+crossover-rfu-peer	WirelessGame_GetSelectedEquipmentEffect	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_UpdateHiddenItem	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_UpdateSteadyItem	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_InitItem	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_PublishPendingEffects	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_Update	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_Init	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_Create	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameItems_StartOutgoingItems	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_UpdateHidden	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_UpdateStaticNotice	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_UpdateAlternatingNotice	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_Update	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_Init	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_Create	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_SetState	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessGameDisplay_RequestCompletion	not-shown	not-shown			AGREE
+crossover-rfu-peer	WirelessLinkIndicator_SelectStrengthFrame	not-shown	not-shown			AGREE
+crossover-rfu-peer	Player_UpdateLinkModeMovement	not-shown	not-shown			AGREE
+crossover-rfu-peer	ScriptActor_ClearTimedEventCounter	not-shown	not-shown			AGREE
+crossover-rfu-peer	ScriptActor_ResetCountersFromScript	not-shown	not-shown			AGREE
+crossover-rfu-peer	SceneHud_CyclePrimarySecondaryOptions	not-shown	not-shown			AGREE
+crossover-rfu-peer	SceneHud_UpdateOptionControls	not-shown	not-shown			AGREE
+crossover-rfu-peer	StatusPanel_DrawDecimalValue	not-shown	not-shown			AGREE
+crossover-rfu-peer	StatusPanel_DrawFirstValue	not-shown	not-shown			AGREE
+crossover-rfu-peer	StatusPanel_DrawSecondValue	not-shown	not-shown			AGREE
+crossover-rfu-peer	StatusPanel_ClearLowerRows	not-shown	not-shown			AGREE
+crossover-rfu-peer	PauseMenu_RefreshStatusPanel	not-shown	not-shown			AGREE
+crossover-rfu-peer	Hud_OnUnpausedRefresh	not-shown	not-shown			AGREE
+crossover-rfu-peer	SceneHud_EnterOptionControls	not-shown	not-shown			AGREE
+crossover-rfu-peer	InterruptsAndVideo_WaitFrames	stall	stall			AGREE
+crossover-rfu-peer	String_CopyPadded	not-shown	not-shown			AGREE
+crossover-rfu-peer	RfuManager_SendData	shown	shown	state	outcome:scene@2459	AGREE
+crossover-rfu-peer	RfuManager_UpdateLinkRecovery	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	Rfu_ReqCallback	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	RfuManager_FinishSlotReception	not-shown	not-shown			AGREE
+crossover-rfu-peer	RfuManager_SetMscCallback	not-shown	not-shown			AGREE
+crossover-rfu-peer	RfuManager_SetEventCallback	not-shown	not-shown			AGREE
+crossover-rfu-peer	Wireless_InitPacketQueue	not-shown	not-shown			AGREE
+crossover-rfu-peer	SolarFruit_ClearEquippedSlot	not-shown	not-shown			AGREE
+crossover-rfu-peer	STWI_send_LinkStatusREQ	not-shown	not-shown			AGREE
+crossover-rfu-peer	STWI_send_DataTxAndChangeREQ	shown	shown	state	outcome:scene@2427	AGREE
+crossover-rfu-peer	STWI_send_DataRxREQ	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	sio32intr_clock_slave	shown	shown	state	outcome:scene@2427	AGREE
+crossover-rfu-peer	rfu_UNI_PARENT_getDRAC_ACK	not-shown	not-shown			AGREE
+crossover-rfu-peer	rfu_getSTWIRecvBuffer	not-shown	not-shown			AGREE
+crossover-rfu-peer	rfu_REQBN_watchLink	not-shown	not-shown			AGREE
+crossover-rfu-peer	rfu_STC_fastCopy	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_releaseFrame	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_clearSlot	shown	shown	state	outcome:receivedPacketHeader@2471	AGREE
+crossover-rfu-peer	rfu_NI_setSendData	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_setSendData_org	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_REQ_sendData	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	rfu_CB_sendData	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_CB_sendData3	not-shown	not-shown			AGREE
+crossover-rfu-peer	rfu_constructSendLLFrame	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_NI_constructLLSF	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_REQ_recvData	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	rfu_CB_recvData	shown	shown	state	outcome:scene@2426	AGREE
+crossover-rfu-peer	rfu_STC_PARENT_analyzeRecvPacket	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_analyzeLLSF	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_NI_receive_Sender	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_NI_receive_Receiver	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_NI_initSlot_asRecvControllData	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE
+crossover-rfu-peer	rfu_STC_NI_initSlot_asRecvDataEntity	shown	shown	timing	projection@2457,outcome-poll@2457	AGREE

@@ -257,6 +257,54 @@
    "reason": "Ledger 17 2026-12-10 (wk-ledger17): Linked play, scripted peer (DECISIONS row 21): credited only in that class, never ordinary or staged (rebuild.LINK_PEER; linkCredited below). Five conditions, each function: (a) port/include/bike_lobby_peer.h fills the four receive slots from the send word and constants (0x049C, 0xFFFF); it reads no game RAM and writes no game state. (b) The same header drives the ROM harness (tools/emu/harness.c, mGBA finishMultiplayer) and the port (port/hw/devices.c). (c) The recipe with cablePeer removed (same buttons) does not complete the poll interval (port 1831 of 1833 polls); the disconnected diagnostic (bike-lobby-disconnected.diagnostic) shows participants 0, slots 0xFFFF, state back to 2. (d) Stubs (fresh stub build): Serial_StartTransfer, SerialLink_StartTransferIfIdle and Serial_ServiceInterrupt outcome:state@1739 (stop changes too); LinkMenu_WaitForReadyPeers and LinkSession_HasParticipantCount parentWord@1743; LinkPanelSlots_ShowSlotReadyFrame parentGlyph@1772. (e) Port-only mutation of LinkSession_HasParticipantCount (0xFFFF -> 0xFFFE, ROM untouched) fails the replay at poll 1743 (parentWord, ready counts); restored, the replay matches all 97 observations again (the first review mutated LinkMenu_WaitForReadyPeers' threshold, also failing). Partial ledger: pass, ROM match, 699 entries. The peer is static (never acknowledges, never starts): nothing of the record exchange or race is credited.",
    "verdict": "pass"
   },
+  "bike-race-cable-peer": {
+   "blob": "fa9f3768fe9056655e5ce34d9f937587514aacfe",
+   "content": "4ca45049e07281ed3b40cd7f94c836aadea4079d3eee830206348d12076460f4",
+   "linkCredited": [
+    "ByteSequence_AdvanceEncodedValue",
+    "LinkLobbyPanel_RemoveSprites",
+    "LinkMenu_ExchangeChoices",
+    "LinkMenu_ShowChoiceMessage",
+    "LinkMenu_ShowReadyMessage",
+    "LinkMenu_UpdateSelection",
+    "LinkMenu_WaitForReadyPeers",
+    "LinkSelection_AdvanceBitExchange",
+    "LinkSelection_WaitForEmptySlots",
+    "LinkSelection_WaitForReadyParticipants",
+    "LinkSession_ClearParticipantCounters",
+    "LinkSession_EnterCompletedState",
+    "LinkSession_HasParticipantCount",
+    "LinkSession_OnStageIconComplete",
+    "LinkSession_RequestHandshakeContinue",
+    "LinkSession_RequestHandshakeFinish",
+    "LinkSession_ToggleConnectionRole",
+    "LinkSession_WaitForCompletionFlag",
+    "LinkSession_WaitForReadyFlag",
+    "SaveMenu_UpdateExitDelay",
+    "SaveMenu_UpdateSaveDelay",
+    "SaveMenu_UpdateSlotCommit",
+    "SaveMenu_WaitForSaveTransition",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "SceneMenu_WaitForAcknowledgements",
+    "SceneMenu_WaitForConfirmation",
+    "SceneSelection_WaitForSlotTransition",
+    "ScriptNotifier_CallWithValue",
+    "SelectionPanel_Close",
+    "SelectionPanel_CommitSelection",
+    "SelectionPanel_OnCloseRequested",
+    "SerialLink_StartTransferIfIdle",
+    "Serial_ServiceInterrupt",
+    "Serial_StartTransfer",
+    "SessionMenu_CreateStageIconDisplay",
+    "SessionMenu_RunEventScript",
+    "SessionMenu_ShowTimedMessage",
+    "SessionMenu_WaitForSelection",
+    "SlotText_CopySelectedString"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/bike_peer.h: input only the parent's send word; slot 0 = that word (what every console receives from the parent on hardware), slot 1 = 0x049C, then the echo, scripted active-low keys in input words; 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: staged-on-both, match through 8568, 1,202 entries; verify-scene-outcome 357/357. (c) without cablePeer: port 8494 of 8569 polls; first sample 1830 differs (state 4->2, parentMode/childMode 1024->15360). (d) all 71 stubs rerun, 71/71 agree with cxreview3 (50 shown, 1 stall, 20 not shown). (e) port-only LinkSelection_UpdateParticipantScores +40 -> +41: outcome-failed at 7342 (childPoints 91 vs 90); restored: match. Credited: the 40 shown functions whose path and sampled effect rest on the local console, slot 0 and the protocol's presence, mode and timing words. Not credited, needs two consoles (row 21 as amended by ledger 20): the 11 listed in needsTwoConsoles with their reasons. The 20 not shown earn nothing.",
+   "verdict": "pass"
+  },
   "bike-shop-custom-rename-race": {
    "blob": "d658860eae97665cc03c858eb8d7006bd2e4e0d1",
    "content": "f266cf5606809e850cfb3fba2c54e9e11ae06437694d2f09b7b142a77f002609",
@@ -274,6 +322,240 @@
     "Modifier_ScaleKindFourStat"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-adapter": {
+   "blob": "ccaa40451542951188ec0909857b6aa87eaa37ae",
+   "content": "88cd25514f9c88a539079fb913c90e1ef7b2b5feadab8225aab37b20a70039a3",
+   "linkCredited": [
+    "IntrSIO32",
+    "RfuManager_ApplyRequestResult",
+    "RfuManager_StartConfiguration",
+    "RfuManager_StartConnect",
+    "STWI_init",
+    "STWI_read_status",
+    "STWI_send_GameConfigREQ",
+    "STWI_send_ResetREQ",
+    "STWI_send_SC_PollingREQ",
+    "STWI_send_SC_StartREQ",
+    "STWI_send_SystemConfigREQ",
+    "STWI_send_SystemStatusREQ",
+    "STWI_start_Command",
+    "Sio32IDIntr",
+    "WirelessController_ConsumePeerRefreshRequest",
+    "WirelessController_StartConfiguredLink",
+    "Wireless_InitSessionConfig",
+    "Wireless_StartChildSearch",
+    "handshake_wait",
+    "rfu_CB_configGameData",
+    "rfu_CB_pollAndEndSearchChild",
+    "rfu_CB_reset",
+    "rfu_CB_startSearchChild",
+    "rfu_REQ_configGameData",
+    "rfu_REQ_configSystem",
+    "rfu_REQ_pollSearchChild",
+    "rfu_REQ_reset",
+    "rfu_REQ_startSearchChild",
+    "rfu_STC_REQ_callback",
+    "rfu_getMasterSlave",
+    "sio32intr_clock_master"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h: rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word sent and answers as the adapter; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: match through 2661, 792 entries. (c) without cablePeer: port 2634 of 2662 polls; first sample 2356 differs (controllerOperation 3->27, adapterId 0x8001->0). (d) all 42 stubs rerun, 42/42 agree with the link lane (31 shown, 11 not shown). (e) port-only WirelessController_StartConfiguredLink `operationFrame > 59` -> `> 60`: outcome-failed at 2416 (controllerOperation 3 vs 4); restored: match. No child is attached (empty search), so nothing depends on a partner: all 31 shown are credited.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-combat": {
+   "blob": "5ed0812d6d2d556782575c37793aed16aa22c8d4",
+   "content": "66d0aff0c96c0d4f8d6162d4b5979791ac4b418662473a070f3b19bf41d6bca1",
+   "linkCredited": [
+    "Player_GetSelectedSlotActionScale",
+    "WirelessGameItem_SetRandomArcVelocity",
+    "WirelessGameItems_QueueLocalItem",
+    "WirelessGameItems_UpdateItemMerge",
+    "WirelessGameItems_UpdateOutgoingItem",
+    "WirelessGame_AddItem",
+    "WirelessGame_AddWeightedScore"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-timeout); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 4212 of 4274 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 75 samples match. (d) 7 stubs rerun here (7 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only the local-hit WirelessGame_AddWeightedScore(2, 1) -> (3, 1): outcome-failed 2824 (matchScore; roster: match); restored: match. Credited: 7 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-decline": {
+   "blob": "d43c905a53a5d78322357c31b1a9ba1856892612",
+   "content": "47c87f17473a88c938e5a4e9ccf15112523ef508f8a9eec75386f2f2bc056ba2",
+   "linkCredited": [
+    "STWI_send_DisconnectREQ",
+    "WirelessController_ResetPeerExchange",
+    "Wireless_RequestDisconnectPeer",
+    "Wireless_ResetControllerAndSlots",
+    "Wireless_UpdateSearchRestartDelay",
+    "rfu_CB_disconnect",
+    "rfu_REQ_disconnect",
+    "rfu_STC_removeLinkData"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2587 of 2642 polls; first reviewed sample 2356 differs (controllerOperation 3->27, adapterId 32769->0); with the peer all 42 samples match. (d) 12 stubs rerun here (8 shown, 0 stall, 4 not shown; the link lane's pairs all agree). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed 2432 (rosterHeader); Wireless_UpdateSearchRestartDelay `> 89` -> `> 90`: outcome-failed 2551 (controllerOperation 7 vs 11); restored: match. Credited: 8 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-form": {
+   "blob": "39f30699bb24c181c5007c4b63337c243800a998",
+   "content": "c3b545151c14792b5771ff5e9a3b0dbf3798d10546ffb155ce617031f3fcc4a6",
+   "linkCredited": [
+    "FragmentBurst_AllocateSlot",
+    "FragmentBurst_AllocateSpriteGroup",
+    "FragmentBurst_Create",
+    "FragmentBurst_EnsurePool",
+    "FragmentBurst_UpdateImpactAnimation",
+    "FragmentBurst_UpdateRadialAnimation",
+    "Player_EnterStateEleven",
+    "RouteSpriteActor_Create",
+    "RouteSpriteActor_PlanWanderPath",
+    "RouteSpriteActor_TickEmitting",
+    "RouteSpriteActor_TickHopToRandomPoint",
+    "RouteSpriteActor_TickPausing",
+    "RouteSpriteActor_TickWandering",
+    "RouteSpritePool_AllocateSlot",
+    "RouteSpritePool_TryAllocateSlot",
+    "SceneActorState_UpdateAction20Recovery",
+    "SceneActorState_UpdateAction21Recovery",
+    "SceneActors_UpdateRouteProjectileAttack",
+    "SceneActors_UpdateTravelProjectileAttack",
+    "SpriteGroup_Release",
+    "SpritePool4_UpdateActive"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-four-timeouts); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 6839 of 6939 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 107 samples match. (d) 33 stubs rerun here (21 shown, 0 stall, 12 not shown; the link lane's pairs all agree). (e) port-only WirelessGameMenu_InitEquipmentChoices `round > 3` -> `> 4`: projection differs 6326 (roster: match); restored: match. Credited: 21 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-fruit": {
+   "blob": "b4a76d5d329d3ea5c8fc2ceab12232836fb11438",
+   "content": "0d895120ae5d9a1fe4051cbdce511499067ad6d14ba31d5043b1ff73ebe72d71",
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-fruit); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3826 of 3926 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 63 samples match. (d) 20 stubs rerun here (17 shown, 1 stall, 2 not shown; the link lane's pairs all agree). (e) port-only SceneEffectQueue_QueueTypeZeroEffect request type 0 -> 1: projection differs 2687 (life 600 vs 590; roster: match); restored: match. Credited: 0 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 18, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-local-defeat": {
+   "blob": "722d478e463bc67fe233e462784c216a46571b5f",
+   "content": "b2366539548fcaff0fcd0e11d8f65ea3f83c0edf5897e69dc4b1e1311441c262",
+   "linkCredited": [
+    "WirelessGameMenu_UpdateActiveRound",
+    "WirelessGameMenu_UpdateRoundResultExchange",
+    "WirelessGame_NotifyPlayerDefeated"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-four-timeouts); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 5576 of 5676 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 70 samples match. (d) 4 stubs rerun here (3 shown, 0 stall, 1 not shown; the link lane's pairs all agree). (e) port-only WirelessGame_NotifyPlayerDefeated `playerDefeated = 1` -> `2`: outcome-failed 5053; UpdateResultsDelay `> 120`: projection differs 5217 (the roster mutation is not sampled here: match); restored: match. Credited: 3 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-peer": {
+   "blob": "d32f44e203008ac9f60f075174f37f0de5b419e9",
+   "content": "bdb8d18ca7265bd050be3db522fba9bcf2424758f0f48841b2534abf0a004215",
+   "linkCredited": [
+    "InterruptsAndVideo_WaitFrames",
+    "Rfu_ReqCallback",
+    "STWI_send_DataRxREQ",
+    "STWI_send_DataTxAndChangeREQ",
+    "rfu_CB_sendData",
+    "rfu_REQ_recvData",
+    "rfu_REQ_sendData",
+    "sio32intr_clock_slave"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) rfu_peer.h as for crossover-rfu-adapter, here with the modeled Rockman EXE6 child. (b) same. Replay: match through 2661, 1,313 entries. (c) without cablePeer: port 2614 of 2662 polls; first sample 2356 differs (adapterId 0x8001->0). (d) all 96 stubs rerun, 96/96 agree with the link lane (42 shown, 1 stall, 53 not shown). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed at 2432 (rosterHeader); restored: match. Credited: the adapter-command layer only (STWI/rfu REQ and send callbacks, the slave clock interrupt, the request callback, and InterruptsAndVideo_WaitFrames by stall, row 11), which talks to the adapter device as Serial_* does to the cable. Not credited, needs two consoles: the other 35, which process or answer the partner's frames (needsTwoConsoles).",
+   "verdict": "pass"
+  },
+  "crossover-rfu-recovery": {
+   "blob": "753062a3daa53592868906992b4193042f1041e7",
+   "content": "88515bcea8f5659fa4271bf2f4b7d377e7e99f6094d47699c15a139e963cd42d",
+   "linkCredited": [
+    "RfuManager_UpdateLinkRecovery",
+    "STWI_send_LinkStatusREQ",
+    "rfu_REQBN_watchLink"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-recovery); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 66 samples match. (d) 4 stubs rerun here (3 shown, 0 stall, 1 not shown; the link lane's pairs all agree). (e) port-only RfuManager_UpdateLinkRecovery `count[i] = 0` -> `1` on recovery: outcome-failed 2666 (recoveryTimer; `reason == 0` -> `== 1` and the roster mutation: match); restored: match. Credited: 3 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-request-error": {
+   "blob": "b9b7bf439ddfa6919b221f7beb8e65d210087500",
+   "content": "19c0cc6116fc017af4f8abea4fc813dab0abf284144857ef5db5d3922e17ffac",
+   "linkCredited": [
+    "WirelessStatusMenu_UpdateDisconnectState",
+    "Wireless_ResetAfterError"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-request-error); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2717 of 2764 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 44 samples match. (d) 2 stubs rerun here (2 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only Wireless_ResetAfterError `Wireless_SetStatus(1)` -> `(2)`: incomplete (2763 of 2764 polls; roster: match); restored: match. Credited: 2 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-round": {
+   "blob": "3d201cbec6aeec9555b044c215a7ff17384b4a40",
+   "content": "bf96fefc6d8ba05a19e117f3e5cd757002c3d8c72306429541f93a1a557a9746",
+   "linkCredited": [
+    "RfuManager_ClearState",
+    "RfuManager_RequestStopMode",
+    "STWI_send_StopModeREQ",
+    "STWI_stop_timer_in_RAM",
+    "WirelessGameMenu_OnResultPanelClosed",
+    "WirelessGameMenu_UpdateReadyExchange",
+    "WirelessGameMenu_UpdateResultsDelay",
+    "WirelessGameMenu_UpdateRoundPreparation",
+    "WirelessGameMenu_UpdateSelection",
+    "WirelessGameMenu_UpdateSelectionExchange",
+    "WirelessResultPanel_UpdateDismissal",
+    "WirelessTradeMenu_UpdateExit",
+    "Wireless_RequestAdapterStop",
+    "rfu_CB_stopMode",
+    "rfu_setRecvBuffer"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 60 samples match. (d) 112 stubs rerun here (30 shown, 0 stall, 82 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed 2512 (rosterHeader); WirelessGameMenu_UpdateResultsDelay `timer > 119` -> `> 120`: projection differs 2928 (scene 1656 vs 1657); restored: match. Credited: 15 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 15, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-selection": {
+   "blob": "18087d055734048d8f717595461db79910997726",
+   "content": "9824a6c06cd0eb7e86cb736bd9be3ab6519367a75179f97c6cfa7a3eb256b6ca",
+   "linkCredited": [
+    "Player_SetTransitionMode",
+    "SceneHud_CyclePrimarySecondaryOptions",
+    "SceneHud_UpdateOptionControls",
+    "WirelessGameMenu_ConsumeSelectedEquipment",
+    "WirelessGameMenu_ConsumeSelectedItem",
+    "WirelessGameMenu_InitEquipmentChoices",
+    "WirelessGameMenu_InitItemChoices",
+    "WirelessGame_ToggleItemMode"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-win); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2475 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 78 samples match. (d) 9 stubs rerun here (9 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only WirelessGame_ToggleItemMode `1 - itemMode` -> `2 - itemMode`: outcome-failed 2501 (itemMode; the roster mutation is not sampled here: match); restored: match. Credited: 8 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-signal-loss": {
+   "blob": "64aab462f13a445016a7b647e89ff83633a71489",
+   "content": "75230ba5c3a3f1e3587be1eb6062b42956413d80a7710eb080078d8822fab956",
+   "linkCredited": [
+    "RfuManager_DisconnectAndWait",
+    "STWI_send_LinkStatusREQ",
+    "WirelessStatusMenu_InitDisplay",
+    "WirelessStatusMenu_LoadStatusBackground",
+    "WirelessStatusMenu_UpdateDismissibleMessageState",
+    "WirelessStatusMenu_UpdateExitState",
+    "Wireless_RemoveConnectedSlots",
+    "Wireless_RequestDisconnectMode",
+    "Wireless_SetStatus"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-signal-loss); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2986 of 3032 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 59 samples match. (d) 12 stubs rerun here (9 shown, 0 stall, 3 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2889; Wireless_RequestDisconnectMode `disconnectMode = 1` -> `2`: outcome-failed 2890; restored: match. Credited: 9 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-timeout": {
+   "blob": "e6fd3d0432d043c3de531ce17b4620f5f5023f80",
+   "content": "c4fc884bdc059e5f8ee473fc6b5bcda0f30c56ef50e2a1e443c9033f34833357",
+   "linkCredited": [
+    "SceneActorAnimation_UpdateFlashAlternatingRepeat",
+    "WirelessGameMenu_UpdateActiveRound"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-timeout); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 4174 of 4274 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 63 samples match. (d) 3 stubs rerun here (3 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2512 (rosterHeader); UpdateResultsDelay `> 120`: projection differs 3816; restored: match. Credited: 2 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-win": {
+   "blob": "16b40970ce19b5730ffcb8aad218b14ef36cd971",
+   "content": "35e4e4073e2930dda5a88d3cd06f0dda28044d14b49ff4bab6f43c8699d2758c",
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-win); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 62 samples match. (d) 1 stubs rerun here (1 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2512 (rosterHeader); restored: match. Credited: 0 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-wrong-serial": {
+   "blob": "572fee24e6a2614c6c5c6236e26fbc3cdb3c55d4",
+   "content": "89b5d91eb370c28d41f6df003502b0d9e16a7803cecef2ea3ee23ec7de2bee82",
+   "linkCredited": [
+    "RfuManager_DisconnectAndWait"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-wrong-serial); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2435 of 2490 polls; first reviewed sample 2356 differs (controllerOperation 3->27, adapterId 32769->0); with the peer all 25 samples match. (d) 2 stubs rerun here (2 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only RfuManager_UpdateChildAdmissions `dataType == 1` -> `== 2`: outcome-failed 2432 (connectedSlots; roster: match); restored: match. Credited: 1 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
    "verdict": "pass"
   },
   "dark-loan-2391-overdue-balance": {
@@ -305,6 +587,22 @@
     "m4aMPlayTempoControl"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "data-distribution-astro": {
+   "blob": "b7dca83bdb066618f18dd5ec8924cd4bd1475c9f",
+   "content": "4ca7d0600f0d589802101e7f76621497f5e24e95fc1882bb6b37c2f04041a6f9",
+   "linkCredited": [
+    "MessagePanel_RunOutcomeScript",
+    "MessagePanel_SelectNextState",
+    "MessagePanel_ShowFollowup",
+    "MessagePanel_ShowNotice",
+    "MessagePanel_WaitForDismiss",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "Serial_ServiceInterrupt"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/distribution_peer.h: input only the guest's send word; slot 0 = 0x2FC3 or 0x1BF6, slot 1 = the guest's word, 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/hw/devices.c. Replay: match through 2352, 638 entries; verify-scene-outcome 97/97. (c) without cablePeer: port 2328 of 2353 polls; first differing sample 1721 (matchingPackets 1->0, parentWord 7158->65535). (d) all 12 stubs rerun, 12/12 agree with cxreview3 (8 shown, 4 not shown). (e) port-only LinkHandshake_UpdateSearch `matches == 2` -> `== 3`: the port runs 2380 polls instead of 2353 (no match); restored: match. The partner is a distribution service whose words are fixed, so no function here depends on a partner's own content: all 8 shown are credited.",
    "verdict": "pass"
   },
   "encoded-record-message-menu": {
@@ -1001,6 +1299,15 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-ancient-tree-ivy-grab": {
+   "blob": "1addb28edea67ddce449cb2a2724a4a814eaa021",
+   "content": "cb4b835a372d3bf7f3e28ef91b03396dd92c54a65d5e16d48739b4bc58db6e37",
+   "notShown": [
+    "Ivy_WaitThenBeginRelease"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Bank 0019 (3363, story 66) on the unchanged battery: ancient-tree-ivy's route to 3377, stand beside an Ivy until it holds Django, turn the D-pad round until released. Fresh take: kept, quality pass, ROM replay match; keys, 37 samples, bank sha256 identical. Damage 14 in 3373 (budget 19) and 9 in 3377 (fight 'Ivy grab' 9 of 19), no healing. Pilot test: the hold is read from the vine's visible grab (tell UpdateHold). Row 17: running-clock copy, own schedule: pass, same 1,521 agreed. Row 20: 0 of 5,104 polls differ with the schedule. Partial ledger: pass, ROM match, 1560 entries, 1,521 agreed; 2 newly agreed. Stubs: Ivy_GetAnimationStatus shown (animation@4832), Ivy_WaitThenBeginRelease not shown (withheld).",
+   "verdict": "pass"
+  },
   "pilot-ancient-tree-pile-driver-escape": {
    "blob": "c612232738c7a8b83de13295cb55630ace5d8586",
    "content": "449ffddc17681bd3eb8c808a53bae8a31e0075d905f8f4de4bc1301a591e38d7",
@@ -1096,6 +1403,12 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
    "verdict": "pass"
   },
+  "pilot-dark-castle-circle-return": {
+   "blob": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
+   "content": "75f21f6ec9e114f6972f2a31c8f068ded9bcd358cc4467600fb87cd0d1d887d7",
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0054 (5111, story 156). The Earth Armor by armor-break (0 damage), the hub's point-95 circle to 5279, CD25 -> 5344, its kind-2 circle back to 5082 point 96 (a kind-3 arrival circle, removeAfterUse). Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1466 entries, 1,427 agreed; exactly 1 newly agreed. A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown: WarpCircle_Disappear outcome:circles@4555 (stubbed, the arrival circle task is never killed: 5 live circles instead of 4), none -> ordinary.",
+   "verdict": "pass"
+  },
   "pilot-dark-castle-destruction-demo": {
    "blob": "975ddeceebb8d936af60ccba46c476512d277078",
    "content": "4f8e1761fa57c1deef28b85e178b39270c2e225e95cb9b49957d6f6ceab88f10",
@@ -1119,6 +1432,48 @@
     "Armor_StartSlowWhiteFade"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-paradise-circle": {
+   "blob": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
+   "content": "37dd63a2d019504b6030cc91249764a5adb20592a18d37c318cdc15f2e266a99",
+   "notShown": [
+    "DebrisMote_CreateWithOptions",
+    "FeatherEffectPool_DestroyTask",
+    "FeatherEffectPool_Init",
+    "MoveSequence_Destroy",
+    "OrbitMotion_BeginArc",
+    "PlasmaCannon_Create",
+    "PlasmaCannon_FireProjectile",
+    "PlasmaCannon_InitCollider",
+    "PlasmaCannon_InitializeFromScript",
+    "PlasmaCannon_OnTaskDestroy",
+    "PlasmaCannon_TryFireAtPlayer",
+    "PlasmaCannon_UpdateDamageState",
+    "PlasmaCannon_UpdateRecoveryDelay",
+    "PopInSprite_ClearState",
+    "PopInSprite_OnTaskDestroy",
+    "SceneActorReaction_UpdateRouteRecovery",
+    "SceneryMotion_CalculateArcCenter",
+    "SceneryMotion_UpdateAngle",
+    "WarpCircle_RetractToIdle",
+    "WindCannonManager_DestroySlot",
+    "WindCannonManager_InitSlot",
+    "WindCannon_InitBodyCollider",
+    "WindCannon_UpdateInactive"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-trinity-lift": {
+   "blob": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
+   "content": "84c4d8a7b63cbf344c5cc313d613cf58cb105210158ad5f03e35b350ee47a566",
+   "notShown": [
+    "Actor_OnDescendingFadeUpdate",
+    "DisplayAnimation_SetPalette",
+    "SceneCharacter_UpdateAlternateOneShotActionState"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0060 (5524, story 165). The hall Armor by armor-break (0 damage), three sword hits break 5514's seal (the destruction demo, 5070 entrance 62, story 166), the floor-24 panel, CD23 -> 5056 entrance 58: cutscene 93 sends the circle the kind-6 message. Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1560 entries, 1,520 agreed; against the committed ledger exactly 8 newly agreed in play (5 none, 3 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, each by the circle field it writes: WarpCircle_LowerLift outcome:lift@6778, ExtendSegments height@6789, WaitForParticles circleFrame@6831, EmitFallingParticles circleFrame@6870, RetractToIdle height@6907. Not shown (no variant changes a sample): Actor_OnDescendingFadeUpdate, SceneCharacter_UpdateAlternateOneShotActionState, DisplayAnimation_SetPalette (zero and first-arg): notShown, they stay staged.",
    "verdict": "pass"
   },
   "pilot-full-bag-chest-refused": {
@@ -1465,6 +1820,36 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-pirate-green-key-sword": {
+   "blob": "3ec3a11c1a46397f06c5b2634ff25989227784b3",
+   "content": "432d9e4edd7200103c5e5fed56eb29b21211f6fa900b41a06a51c2570ff406a4",
+   "notShown": [
+    "ChildGroup_BeginInactiveState",
+    "ChildGroup_ShowDamageNumber",
+    "ColorPulse_UnpackColor",
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_OnChildDestroy",
+    "Ivy_OnDestroy",
+    "Ivy_OnUpdateIdle",
+    "Ivy_SetSegmentProperties",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForRetarget",
+    "PoisonHand_Create",
+    "PoisonHand_Destroy",
+    "PoisonHand_InitCollider",
+    "PoisonHand_InitializeFromScript",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateBodyPaletteRestore",
+    "Sword_UpdateInactiveComponent"
+   ],
+   "reason": "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18).",
+   "verdict": "pass"
+  },
   "pilot-pirate-island-coffin": {
    "blob": "63e45354f48bbedf69f71d9cbe61f43ee0ee4414",
    "content": "ae945d12a2c55f5fd79e2fbd04c608a703d7ec7bf02b8d4fd4016c78223e5c8a",
@@ -1514,6 +1899,44 @@
     "String_Hash"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-pirate-skeletons": {
+   "blob": "eca379f9911eaccc8200cc16a7511bd51aaa15f3",
+   "content": "1ff2a058973d84e6f9c55ba3c3452186dcb2ccdcde9a27d037e2ebfa810eebed",
+   "notShown": [
+    "DirectionalProjectile_DestroyPool",
+    "TimedSprite_InitCollider"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes), the route to 4695 and its GUARD and ARMED Skeletons. Fresh take (run.mjs play): kept, quality pass, ROM replay match; keys, 152 samples and bank sha256 identical to the recipe. Damage 30 of floor(280 x 0.12) = 33 (standards.mjs fightDamageFraction, unchanged since 99b249a23b, no segment policy), all in one hit at frame 4922: the ARMED Skeleton's swing (Skeleton_OnContactEvent, the Skeleton in Skeleton_ShedBones), the hit Skeleton_ShedBones and Skeleton_InitializeCategoryProfile need (their stubs change 4907 / 5071); no other life loss, no healing. Pilot test: inputs from Django, foes' positions, life, script category (GUARD/ARMED look) and tell (the swing's wind-up); no hidden scheduler field. Row 17: a running-clock copy with its own recorded schedule (2 rounds) passes with a ROM match and the same 1,652 agreed. Row 20: solar []; with the schedule 0 of 5,623 polls differ, without it only the handler counter (216 vs 215 at poll 45), never the reading. Partial ledger: pass, ROM match, 1691 entries, 1,652 agreed; 26 newly agreed (22 none, 4 staged). Stubs rerun for all 26: 24 shown, 2 not shown (TimedSprite_InitCollider, DirectionalProjectile_DestroyPool), as play25 measured.",
+   "verdict": "pass"
+  },
+  "pilot-pirate-sword-exit": {
+   "blob": "0bfaa38d2e0e05bf8223d572ff5ddced65801ac4",
+   "content": "789a573b2f7b6776e458f85f314017637e5df38735ac254a95f4634990212d1e",
+   "notShown": [
+    "ChildGroup_ShowDamageNumber",
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_OnChildDestroy",
+    "Ivy_OnDestroy",
+    "Ivy_OnUpdateIdle",
+    "Ivy_SetSegmentProperties",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForColorRelease",
+    "PhaseObject_GrowCountdown",
+    "PoisonHand_Create",
+    "PoisonHand_InitCollider",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach",
+    "Sword_DestroyTask",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateBodyPaletteRestore",
+    "Sword_UpdateInactiveComponent"
+   ],
+   "reason": "Ledger 21 2026-12-10 (wk-ledger21): Bank 0042 on the unchanged battery: pilot-pirate-green-key-sword's pad input to 4649, 700 frames of dodging, clearRoom on the hilt, out by CD22. Fresh take: kept, quality pass, ROM replay match; keys, 84 samples, bank sha256 identical. Damage 0. Row 17: running-clock copy, own schedule (2 rounds): pass, same 1,962 agreed. Row 20: 0 of 24,712 polls differ with the schedule; without it only the handler counter. Partial ledger: pass, ROM match, 2001 entries, 1,962 agreed; 29 newly agreed against main's ledger (play25 stub-tested 8: the other 21 are those ledger 19 withheld from pilot-pirate-green-key-sword, which this recipe would now credit alone). All 29 stub-tested here: 11 shown, 2 stalls, 16 not shown. Shown and new: Ivy_WaitForRetarget and ChildGroup_BeginInactiveState (Django's position at 24548, as the near-approach functions: the Sword's own placement). Withheld (ledger 18's shared-resource ruling, as ledger 19): PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach, shown at 23099 only by a blade hit on Django (life 280 -> 264); with Create stubbed gRandomIndex is 203 instead of 927 at frame 22920 and the hilt's path differs from 22980. Credited by stall (row 11, flagged in notes/stubtest/shown_by_stall.tsv): PoisonHand_InitializeFromScript (stop: unreachable) and PoisonHand_Destroy (timeout, reproduced alone). Sword_DestroyTask and the other 15 not shown are withheld.",
    "verdict": "pass"
   },
   "pilot-ratatosk-dark-fang": {
@@ -2495,11 +2918,11 @@
     "Ivy_SetSegmentProperties",
     "Ivy_UpdateBobbing",
     "Ivy_UpdateGroundHeight",
-    "Sword_UpdateInactiveComponent",
     "Sword_InitAttackComponents",
     "Sword_UpdateBodyPaletteRestore",
     "Sword_UpdateComponents",
-    "Sword_UpdateDamage"
+    "Sword_UpdateDamage",
+    "Sword_UpdateInactiveComponent"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

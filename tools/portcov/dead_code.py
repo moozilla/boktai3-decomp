@@ -208,15 +208,6 @@ GROUPS = {
         'TetherActor_InitKindFromScript calls it only when the creating `chara 0B50` gives no `-k`, '
         'and both do. docs/BUGS.md D30.',
         {'TetherActor_InitKindFromScript': 1}, 'coffin_kind_four'),
-    # ledger17, proposed by play20 (notes/ledger17_2026-12-10.md section 2).
-    'warp circle lift': (
-        ('WarpCircle_RaiseLift', 'WarpCircle_HoldLift'),
-        (),
-        'WarpCircle_ConsumeTriggers installs RaiseLift only for scene message command 5, and warp '
-        'circles register receiver kind 10. No C sender of SceneMessages_Send, `command DDD0` packet '
-        '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
-        'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
-        {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
     'warp circle disabled': (
         ('WarpCircle_TickDisabled',),
         (),
@@ -238,6 +229,11 @@ GROUPS = {
         'docs/BUGS.md D43.',
         {'HitSwitch_InitEntryFromScript': 2}, 'hit_switch_static'),
 }
+
+# DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts (cutscene_starts,
+# directly or through scene_message_failures) inherits the open start-variable hole r700[0x2b0]
+# (see 'player cues 41 and 42' below), so its group stays a candidate until that hole is closed.
+START_VARIABLE_HOLE = ('scene_message_failures', 'cutscene_starts')
 
 # Groups whose data check passes but whose functions' addresses also occur as four-byte words in
 # data the resource rule does not exclude. They are checked and printed, never counted; one becomes
@@ -375,6 +371,30 @@ CANDIDATES = {
         '`command DDD0` packet or C sender of SceneMessages_Send sends either to the player (kind 2). '
         'The animation action is installed only by the two.',
         {'PlayerCue_Dispatch': 2}, 'player_cue_motion17'),
+    # ledger18 (notes/ledger18_2026-12-10.md section 2), proposed by play22. The same evidence and
+    # the same hole as 'player cues 41 and 42' (the start variable r700[0x2b0]); the packet part
+    # needed pairing: three packets carry `-a 25`, all to kind 5 (1844, 1977, 2482), and
+    # proc_1679's two calls pass kind 5. An all-steps scan of the 240 cutscenes (every step, not
+    # only the walked starts) finds no kind-2 message with command 25 (23 and 24 occur).
+    'player cue aim hold': (
+        ('PlayerCue_AimHold',),
+        (),
+        'PlayerCue_Dispatch calls it only for message command 25; no cutscene message, `command '
+        'DDD0` packet (paired -k/-a) or C sender of SceneMessages_Send sends 25 to the player (kind 2).',
+        {'PlayerCue_Dispatch': 1}, 'player_cue_aim_hold'),
+    # ledger17, proposed by play20 (notes/ledger17_2026-12-10.md section 2); counted there. Demoted
+    # in ledger 19 (DECISIONS row 22): its data check rests on scene_message_failures, whose cutscene
+    # part has the start-variable hole of 'player cues 41 and 42' (an all-steps scan covers every
+    # step list, not a walk off one from an unbounded r700[0x2b0]). The same rule keeps the three
+    # message groups above and the Nidhoggr duel group candidates; it is enforced by test_message_groups_wait_for_the_start_variable.
+    'warp circle lift': (
+        ('WarpCircle_RaiseLift', 'WarpCircle_HoldLift'),
+        (),
+        'WarpCircle_ConsumeTriggers installs RaiseLift only for scene message command 5, and warp '
+        'circles register receiver kind 10. No C sender of SceneMessages_Send, `command DDD0` packet '
+        '(-k is 2, 4 or 5, procedure 1678\'s argument included) or cutscene step sends command 5 to '
+        'kind 10. HoldLift is installed only by RaiseLift. docs/BUGS.md D42.',
+        {'WarpCircle_ConsumeTriggers': 1}, 'warp_circle_no_raise'),
 }
 
 BRANCH = re.compile(r'^\s*(?:blx?|b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?)\s+(\w+)(?:\s|$)')
@@ -719,13 +739,14 @@ def scene_message_failures(rom, receiver, commands, code, noun='command'):
         elif rule == 'uncalled' and sender in code:
             if _callers(code, sender):
                 failures.append(f'{sender} referenced by {sorted(_callers(code, sender))}')
-    # 2. `command DDD0` (Packet_QueueFromScript): it fails only if some packet may go to this
-    # receiver kind (`-k` equal to it, or absent) and some packet carries one of the commands.
-    kinds, problems = option_values(rom, PACKET_COMMAND, 'k')
-    values, more = option_values(rom, PACKET_COMMAND, 'a')
-    failures += [f'command DDD0: {p}' for p in dict.fromkeys(problems + more)]
-    if any(k is None or k == receiver for k in kinds):
-        failures += [f'command DDD0 sends command {v}' for v in values if v in commands]
+    # 2. `command DDD0` (Packet_QueueFromScript): it fails only if one packet may go to this
+    # receiver kind (`-k` equal to it, or absent) with one of the commands (ledger18: paired per
+    # packet, an `argN` operand per call of its procedure; a procedure that holds both takes
+    # them from the same call).
+    pairs, problems = packet_pairs(rom)
+    failures += [f'command DDD0: {p}' for p in dict.fromkeys(problems)]
+    failures += [f'command DDD0 sends command {a} to kind {k}' for k, a in pairs
+                 if (k is None or k == receiver) and a in commands]
     # 3. Cutscenes.
     pairs, problems = cutscene_starts(rom)
     failures += problems
@@ -735,6 +756,49 @@ def scene_message_failures(rom, receiver, commands, code, noun='command'):
         failures += [f'cutscene {scene} message {a:08X} sends {noun} {c}'
                      for a, kind, c in messages if kind == receiver and c in commands]
     return failures
+
+
+def packet_pairs(rom, key=PACKET_COMMAND, options=('k', 'a')):
+    """(pairs, failures): the (`-k`, `-a`) values of every `command DDD0` in the script image, one
+    pair per packet site, or per call of the holding procedure when an operand is `argN` (each
+    call must pass constants; the procedure's id may appear nowhere but in calls). A missing
+    option is None."""
+    lines = [(int(label.split()[-1]) if label.startswith('proc') else None, text)
+             for label, block in script_blocks(rom) for _, text in block]
+    pairs, failures = [], []
+    constant = re.compile(r'-?\d+|0x[0-9a-f]+')
+    for pid, text in lines:
+        for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745) (0x[0-9a-f]+)([^;}]*)', text):
+            if int(match[2], 16) != key:
+                continue
+            tokens = match[3].split()
+            operands = [tokens[tokens.index(f'{o}:') + 1] if f'{o}:' in tokens else None for o in options]
+            if all(v is None or constant.fullmatch(v) for v in operands):
+                pairs.append(tuple(None if v is None else int(v, 0) for v in operands))
+                continue
+            if pid is None or not all(v is None or constant.fullmatch(v) or re.fullmatch(r'arg\d+', v)
+                                      for v in operands):
+                failures.append(f'proc slot {pid}: {text.strip()}')
+                continue
+            proc = pid + 1                     # calls use slot + 1
+            for caller, other in lines:
+                for call in re.finditer(rf'\bproc_{proc} ([^;}}]*)', other):
+                    arguments = call[1].split()
+                    values = []
+                    for v in operands:
+                        if v is not None and v.startswith('arg'):
+                            n = int(v[3:])
+                            v = arguments[n - 1] if n <= len(arguments) else '<end>'
+                            if not constant.fullmatch(v):
+                                failures.append(f'slot {caller} passes {v} to proc_{proc}')
+                                break
+                        values.append(None if v is None else int(v, 0))
+                    else:
+                        pairs.append(tuple(values))
+                rest = re.sub(rf'\bproc_{proc}\b', '', other)
+                if re.search(rf'(?<![\w#]){proc}(?!\w)|(?<!\w){proc:#x}(?!\w)', rest):
+                    failures.append(f'procedure {proc} named outside a call in slot {caller}: {other.strip()}')
+    return pairs, failures
 
 
 def cutscene_starts(rom):
@@ -1511,6 +1575,14 @@ def _sliding_doors_clear_selection(rom):
     return failures
 
 
+def _player_cue_aim_hold(rom, path=Path('gen/code.s')):
+    """PlayerCue_Dispatch calls PlayerCue_AimHold only in jump-table case 25; no scene message to
+    the player (kind 2) carries command 25."""
+    code = _code_functions(path)
+    return (scene_message_failures(rom, 2, (25,), code, 'player cue') +
+            switch_case_failures(rom, code, 'PlayerCue_Dispatch', {'PlayerCue_AimHold': 25}))
+
+
 def _warp_circle_no_raise(rom, path=Path('gen/code.s')):
     """WarpCircle_ConsumeTriggers selects RaiseLift only for scene message command 5. Warp circles
     register receiver kind 10. No C sender, `command DDD0` packet or cutscene step sends command
@@ -1551,7 +1623,7 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'nidhoggr_duel_commands': _nidhoggr_duel_commands,
           'sliding_doors_clear_selection': _sliding_doors_clear_selection,
           'warp_circle_no_raise': _warp_circle_no_raise, 'warp_circle_no_disabled': _warp_circle_no_disabled,
-          'hit_switch_static': _hit_switch_static}
+          'hit_switch_static': _hit_switch_static, 'player_cue_aim_hold': _player_cue_aim_hold}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):

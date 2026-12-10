@@ -1,0 +1,72 @@
+function	claimed	mine	kind	changed	cmp
+LinkSession_RequestHandshakeContinue	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+LinkSession_RequestHandshakeFinish	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+LinkMenu_WaitForReadyPeers	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_ExchangeSessionRecords	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+SessionMenu_WaitForSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_UpdateSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_ExchangeChoices	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_ShowChoiceMessage	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+SessionMenu_RunEventScript	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_ShowReadyMessage	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkMenu_ExchangePayload	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkSelection_WaitForEmptySlots	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+SceneSelection_WaitForSlotTransition	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+LinkSession_OnStageIconComplete	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+SessionMenu_CreateStageIconDisplay	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+LinkSelection_RecordSlotState	shown	shown	state	outcome:parentKeys@3200	AGREE
+LinkSelection_AdvanceBitExchange	shown	shown	state	outcome:sendBit@3200	AGREE
+LinkSelection_ExchangeParticipantInput	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+LinkSelection_WaitForInputCompletion	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+LinkSelection_WaitForReadyParticipants	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+LinkSelection_WaitForParticipantChoices	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+SessionMenu_ShowTimedMessage	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+SceneMenu_WaitForAcknowledgements	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+LinkSession_WaitForReadyFlag	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+SceneMenu_WaitForConfirmation	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+LinkSession_WaitForCompletionFlag	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+LinkSession_EnterCompletedState	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+LinkSelection_UpdateParticipantScores	shown	shown	state	outcome:parentPoints@7342	AGREE
+SlotState_ResetInactiveMode	not-shown	not-shown			AGREE
+LinkPanel_SetTimeFromScript	shown	shown	state	outcome:childFinish@7180	AGREE
+SlotText_CopySelectedString	shown	shown	state	outcome:choiceTextWord@2300	AGREE
+LinkPanel_SelectActiveAnimation	not-shown	not-shown			AGREE
+LinkPanelSlots_ShowSlotReadyFrame	not-shown	not-shown			AGREE
+LinkPanelSlots_Close	not-shown	not-shown			AGREE
+LinkRecordPanel_RemoveWidgets	not-shown	not-shown			AGREE
+LinkRecordPanel_Destroy	not-shown	not-shown			AGREE
+SelectionPanel_Close	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+SelectionPanel_CommitSelection	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+SelectionPanel_OnCloseRequested	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkLobbyPanel_RemoveSprites	stall	stall		stop: timeout after 60 s	AGREE
+LinkLobbyPanel_OnTaskDestroy	not-shown	not-shown			AGREE
+LinkScorePanel_HideSprites	not-shown	not-shown			AGREE
+LinkScorePanel_RemoveSprites	not-shown	not-shown			AGREE
+LinkScorePanel_SetNumber	not-shown	not-shown			AGREE
+LinkMenu_DrawRandomizedFourDigitNumber	not-shown	not-shown			AGREE
+LinkScorePanel_UpdateRollingNumber	not-shown	not-shown			AGREE
+SaveMenu_UpdateSaveDelay	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+SaveMenu_WaitForSaveTransition	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+SaveMenu_UpdateSlotCommit	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE
+SaveMenu_UpdateExitDelay	shown	shown	scene	projection@8344,outcome-poll@8344	AGREE
+SaveMenu_Destroy	not-shown	not-shown			AGREE
+ProjectileEffect_DestroyManager	not-shown	not-shown			AGREE
+SlotRegistry_RemoveSprite	not-shown	not-shown			AGREE
+ProjectileMote_DestroyManager	not-shown	not-shown			AGREE
+MotionActor_RunPendingScript	not-shown	not-shown			AGREE
+CoffinBike_UpdateLaunchSlowdown	shown	shown	scene	projection@7343,outcome-poll@7343	AGREE
+Modifier_ScaleDefaultStat	shown	shown	state	outcome:childX@3540	AGREE
+LinkSession_ClearParticipantCounters	shown	shown	scene	projection@2904	AGREE
+LinkSession_ToggleConnectionRole	shown	shown	state	outcome:selectionPage@3205	AGREE
+LinkSession_UpdatePlayerValueAverage	not-shown	not-shown			AGREE
+LinkSession_HasParticipantCount	shown	shown	timing	projection@2033	AGREE
+LinkSession_CheckSessionReady	not-shown	not-shown			AGREE
+ByteSequence_AdvanceEncodedValue	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+LinkSession_ReceiveSelectionByte	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+ScriptNotifier_CallWithValue	shown	shown	scene	projection@2942,outcome-poll@2942	AGREE
+Serial_StartTransfer	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+Serial_ServiceInterrupt	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+SerialLink_StartTransferIfIdle	shown	shown	timing	projection@1831,outcome-poll@1831	AGREE
+Save_SnapshotContinuation	not-shown	not-shown			AGREE
+Save_CopySelectedStateToAlternateSlot	shown	shown	timing	projection@8194,outcome-poll@8194	AGREE
+Save_ToggleSelectedSlot	shown	shown	timing	projection@8344,outcome-poll@8344	AGREE

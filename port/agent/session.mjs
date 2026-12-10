@@ -40,8 +40,15 @@ class Stop extends Error {}
 
 // The same peer selector drives the port and the ROM harness script.
 export function cablePeerLine(peer) {
-  if (peer !== 'bike-lobby') throw new Error(`Unknown cable peer: ${peer}`);
-  return 'cable bike-lobby';
+  if (peer !== 'bike-lobby' && peer !== 'bike-race' && peer !== 'data-distribution' &&
+      peer !== 'rfu-adapter' && peer !== 'rfu-crossover' &&
+      peer !== 'rfu-crossover-win' && peer !== 'rfu-crossover-timeout' &&
+      peer !== 'rfu-crossover-four-timeouts' && peer !== 'rfu-crossover-fruit' &&
+      peer !== 'rfu-crossover-signal-loss' && peer !== 'rfu-crossover-recovery' &&
+      peer !== 'rfu-crossover-request-error' && peer !== 'rfu-crossover-wrong-serial' &&
+      peer !== 'rfu-crossover-oversize-status')
+    throw new Error(`Unknown cable peer: ${peer}`);
+  return `cable ${peer}`;
 }
 
 // A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
@@ -234,7 +241,20 @@ export async function openSession(opts = {}) {
     ex.port_game_set_solar(solar);
     if (opts.cablePeer !== undefined) {
       cablePeerLine(opts.cablePeer);
-      ex.port_game_attach_bike_lobby_peer();
+      if (opts.cablePeer === 'bike-race') ex.port_game_attach_bike_race_peer();
+      else if (opts.cablePeer === 'data-distribution') ex.port_game_attach_distribution_peer();
+      else if (opts.cablePeer === 'rfu-adapter') ex.port_game_attach_rfu_adapter();
+      else if (opts.cablePeer === 'rfu-crossover-fruit') ex.port_game_attach_rfu_crossover_fruit();
+      else if (opts.cablePeer === 'rfu-crossover-signal-loss') ex.port_game_attach_rfu_crossover_signal_loss();
+      else if (opts.cablePeer === 'rfu-crossover-recovery') ex.port_game_attach_rfu_crossover_recovery();
+      else if (opts.cablePeer === 'rfu-crossover-request-error') ex.port_game_attach_rfu_crossover_request_error();
+      else if (opts.cablePeer === 'rfu-crossover-wrong-serial') ex.port_game_attach_rfu_crossover_wrong_serial();
+      else if (opts.cablePeer === 'rfu-crossover-oversize-status') ex.port_game_attach_rfu_crossover_oversize_status();
+      else if (opts.cablePeer.startsWith('rfu-crossover')) {
+        const timeoutRounds = opts.cablePeer === 'rfu-crossover-four-timeouts' ? 4 :
+                              opts.cablePeer === 'rfu-crossover-timeout' ? 1 : 0;
+        ex.port_game_attach_rfu_crossover(opts.cablePeer === 'rfu-crossover-win', timeoutRounds);
+      } else ex.port_game_attach_bike_lobby_peer();
     }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);

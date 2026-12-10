@@ -491,7 +491,31 @@
   "pilot-full-moon-patch-charge": "61c5ba0ffd98f0c05f771739fcc3c635e3648a24",
   "pilot-lifeless-town-redshroom-cell-gates": "c2663aa8826928ced2dacd8a44511bc57b89fd1f",
   "pilot-lifeless-town-skylight-orbit": "a13c55feeebcd03a040ab331eb39d88767e0df8f",
-  "bike-lobby-cable-peer": "b100c5f4694f9c4d42e4333efdc63045006b319b"
+  "bike-lobby-cable-peer": "b100c5f4694f9c4d42e4333efdc63045006b319b",
+  "pilot-dark-castle-trinity-lift": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
+  "pilot-dark-castle-circle-return": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
+  "pilot-dark-castle-paradise-circle": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
+  "pilot-pirate-green-key-sword": "3ec3a11c1a46397f06c5b2634ff25989227784b3",
+  "bike-race-cable-peer": "fa9f3768fe9056655e5ce34d9f937587514aacfe",
+  "data-distribution-astro": "b7dca83bdb066618f18dd5ec8924cd4bd1475c9f",
+  "crossover-rfu-adapter": "ccaa40451542951188ec0909857b6aa87eaa37ae",
+  "crossover-rfu-peer": "d32f44e203008ac9f60f075174f37f0de5b419e9",
+  "crossover-rfu-decline": "d43c905a53a5d78322357c31b1a9ba1856892612",
+  "crossover-rfu-round": "3d201cbec6aeec9555b044c215a7ff17384b4a40",
+  "crossover-rfu-timeout": "e6fd3d0432d043c3de531ce17b4620f5f5023f80",
+  "crossover-rfu-win": "16b40970ce19b5730ffcb8aad218b14ef36cd971",
+  "crossover-rfu-local-defeat": "722d478e463bc67fe233e462784c216a46571b5f",
+  "crossover-rfu-selection": "18087d055734048d8f717595461db79910997726",
+  "crossover-rfu-combat": "5ed0812d6d2d556782575c37793aed16aa22c8d4",
+  "crossover-rfu-form": "39f30699bb24c181c5007c4b63337c243800a998",
+  "crossover-rfu-fruit": "b4a76d5d329d3ea5c8fc2ceab12232836fb11438",
+  "crossover-rfu-signal-loss": "64aab462f13a445016a7b647e89ff83633a71489",
+  "crossover-rfu-recovery": "753062a3daa53592868906992b4193042f1041e7",
+  "crossover-rfu-request-error": "b9b7bf439ddfa6919b221f7beb8e65d210087500",
+  "crossover-rfu-wrong-serial": "572fee24e6a2614c6c5c6236e26fbc3cdb3c55d4",
+  "pilot-pirate-skeletons": "eca379f9911eaccc8200cc16a7511bd51aaa15f3",
+  "pilot-pirate-sword-exit": "0bfaa38d2e0e05bf8223d572ff5ddced65801ac4",
+  "pilot-ancient-tree-ivy-grab": "1addb28edea67ddce449cb2a2724a4a814eaa021"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3935,6 +3959,528 @@
     "LinkSession_HasParticipantCount",
     "LinkPanelSlots_ShowSlotReadyFrame",
     "Serial_ServiceInterrupt"
+   ]
+  }
+ ],
+ "pilot-dark-castle-trinity-lift": [
+  "pass",
+  "Ledger 18 2026-12-10 (wk-ledger18): Bank 0060 (5524, story 165). The hall Armor by armor-break (0 damage), three sword hits break 5514's seal (the destruction demo, 5070 entrance 62, story 166), the floor-24 panel, CD23 -> 5056 entrance 58: cutscene 93 sends the circle the kind-6 message. Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1560 entries, 1,520 agreed; against the committed ledger exactly 8 newly agreed in play (5 none, 3 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, each by the circle field it writes: WarpCircle_LowerLift outcome:lift@6778, ExtendSegments height@6789, WaitForParticles circleFrame@6831, EmitFallingParticles circleFrame@6870, RetractToIdle height@6907. Not shown (no variant changes a sample): Actor_OnDescendingFadeUpdate, SceneCharacter_UpdateAlternateOneShotActionState, DisplayAnimation_SetPalette (zero and first-arg): notShown, they stay staged.",
+  {
+   "notShown": [
+    "Actor_OnDescendingFadeUpdate",
+    "SceneCharacter_UpdateAlternateOneShotActionState",
+    "DisplayAnimation_SetPalette"
+   ]
+  }
+ ],
+ "pilot-dark-castle-circle-return": [
+  "pass",
+  "Ledger 18 2026-12-10 (wk-ledger18): Bank 0054 (5111, story 156). The Earth Armor by armor-break (0 damage), the hub's point-95 circle to 5279, CD25 -> 5344, its kind-2 circle back to 5082 point 96 (a kind-3 arrival circle, removeAfterUse). Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1466 entries, 1,427 agreed; exactly 1 newly agreed. A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown: WarpCircle_Disappear outcome:circles@4555 (stubbed, the arrival circle task is never killed: 5 live circles instead of 4), none -> ordinary."
+ ],
+ "pilot-dark-castle-paradise-circle": [
+  "pass",
+  "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect.",
+  {
+   "notShown": [
+    "WarpCircle_RetractToIdle",
+    "DebrisMote_CreateWithOptions",
+    "SceneActorReaction_UpdateRouteRecovery",
+    "SceneryMotion_UpdateAngle",
+    "SceneryMotion_CalculateArcCenter",
+    "OrbitMotion_BeginArc",
+    "PopInSprite_ClearState",
+    "PopInSprite_OnTaskDestroy",
+    "MoveSequence_Destroy",
+    "WindCannon_InitBodyCollider",
+    "WindCannonManager_InitSlot",
+    "WindCannon_UpdateInactive",
+    "PlasmaCannon_InitCollider",
+    "PlasmaCannon_FireProjectile",
+    "PlasmaCannon_TryFireAtPlayer",
+    "PlasmaCannon_UpdateRecoveryDelay",
+    "PlasmaCannon_UpdateDamageState",
+    "PlasmaCannon_Create",
+    "WindCannonManager_DestroySlot",
+    "PlasmaCannon_OnTaskDestroy",
+    "PlasmaCannon_InitializeFromScript",
+    "FeatherEffectPool_Init",
+    "FeatherEffectPool_DestroyTask"
+   ]
+  }
+ ],
+ "pilot-pirate-green-key-sword": [
+  "pass",
+  "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18).",
+  {
+   "notShown": [
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "ColorPulse_UnpackColor",
+    "Ivy_OnDestroy",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForRetarget",
+    "ChildGroup_ShowDamageNumber",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_SetSegmentProperties",
+    "ChildGroup_BeginInactiveState",
+    "Ivy_OnUpdateIdle",
+    "Ivy_OnChildDestroy",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateInactiveComponent",
+    "Sword_UpdateBodyPaletteRestore",
+    "PoisonHand_InitCollider",
+    "PoisonHand_Destroy",
+    "PoisonHand_InitializeFromScript",
+    "PoisonHand_Create",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach"
+   ]
+  }
+ ],
+ "bike-race-cable-peer": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/bike_peer.h: input only the parent's send word; slot 0 = that word (what every console receives from the parent on hardware), slot 1 = 0x049C, then the echo, scripted active-low keys in input words; 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: staged-on-both, match through 8568, 1,202 entries; verify-scene-outcome 357/357. (c) without cablePeer: port 8494 of 8569 polls; first sample 1830 differs (state 4->2, parentMode/childMode 1024->15360). (d) all 71 stubs rerun, 71/71 agree with cxreview3 (50 shown, 1 stall, 20 not shown). (e) port-only LinkSelection_UpdateParticipantScores +40 -> +41: outcome-failed at 7342 (childPoints 91 vs 90); restored: match. Credited: the 40 shown functions whose path and sampled effect rest on the local console, slot 0 and the protocol's presence, mode and timing words. Not credited, needs two consoles (row 21 as amended by ledger 20): the 11 listed in needsTwoConsoles with their reasons. The 20 not shown earn nothing.",
+  {
+   "linkCredited": [
+    "ByteSequence_AdvanceEncodedValue",
+    "LinkLobbyPanel_RemoveSprites",
+    "LinkMenu_ExchangeChoices",
+    "LinkMenu_ShowChoiceMessage",
+    "LinkMenu_ShowReadyMessage",
+    "LinkMenu_UpdateSelection",
+    "LinkMenu_WaitForReadyPeers",
+    "LinkSelection_AdvanceBitExchange",
+    "LinkSelection_WaitForEmptySlots",
+    "LinkSelection_WaitForReadyParticipants",
+    "LinkSession_ClearParticipantCounters",
+    "LinkSession_EnterCompletedState",
+    "LinkSession_HasParticipantCount",
+    "LinkSession_OnStageIconComplete",
+    "LinkSession_RequestHandshakeContinue",
+    "LinkSession_RequestHandshakeFinish",
+    "LinkSession_ToggleConnectionRole",
+    "LinkSession_WaitForCompletionFlag",
+    "LinkSession_WaitForReadyFlag",
+    "SaveMenu_UpdateExitDelay",
+    "SaveMenu_UpdateSaveDelay",
+    "SaveMenu_UpdateSlotCommit",
+    "SaveMenu_WaitForSaveTransition",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "SceneMenu_WaitForAcknowledgements",
+    "SceneMenu_WaitForConfirmation",
+    "SceneSelection_WaitForSlotTransition",
+    "ScriptNotifier_CallWithValue",
+    "SelectionPanel_Close",
+    "SelectionPanel_CommitSelection",
+    "SelectionPanel_OnCloseRequested",
+    "SerialLink_StartTransferIfIdle",
+    "Serial_ServiceInterrupt",
+    "Serial_StartTransfer",
+    "SessionMenu_CreateStageIconDisplay",
+    "SessionMenu_RunEventScript",
+    "SessionMenu_ShowTimedMessage",
+    "SessionMenu_WaitForSelection",
+    "SlotText_CopySelectedString"
+   ],
+   "needsTwoConsoles": {
+    "CoffinBike_UpdateLaunchSlowdown": "runs for both bikes; its change (race end, 7343) does not separate the parent bike from the scripted one",
+    "LinkMenu_ExchangePayload": "receives each participant's 0x24-byte payload (equipment, selections); the child's is the parent's echo",
+    "LinkMenu_ExchangeSessionRecords": "stores and CRCs each participant's 0x40-byte session record; the child's record here is the parent's own echoed back",
+    "LinkPanel_SetTimeFromScript": "its change is childFinish@7180, the scripted bike's time",
+    "LinkSelection_ExchangeParticipantInput": "the race-input exchange: both bikes are simulated from the exchanged keys, the child half scripted",
+    "LinkSelection_RecordSlotState": "records every slot's keys and solar bit (childKeys is the scripted pad)",
+    "LinkSelection_UpdateParticipantScores": "points from both finish times; the child's time comes from the scripted input (mutation: childPoints 91 vs 90)",
+    "LinkSelection_WaitForInputCompletion": "ends the race when every slot sends the leave word; the child's leave timing is the script's",
+    "LinkSelection_WaitForParticipantChoices": "branches on whether each participant chose (slot & 0x3f); the child's choice is the echo",
+    "LinkSession_ReceiveSelectionByte": "decodes each slot's byte stream, the child's record and payload included; the stub's change (poll 2942) does not separate the slot-0 call from the slot-1 calls",
+    "Modifier_ScaleDefaultStat": "its change is childX@3540: the child bike's stats from the echoed equipment"
+   }
+  }
+ ],
+ "data-distribution-astro": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/distribution_peer.h: input only the guest's send word; slot 0 = 0x2FC3 or 0x1BF6, slot 1 = the guest's word, 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/hw/devices.c. Replay: match through 2352, 638 entries; verify-scene-outcome 97/97. (c) without cablePeer: port 2328 of 2353 polls; first differing sample 1721 (matchingPackets 1->0, parentWord 7158->65535). (d) all 12 stubs rerun, 12/12 agree with cxreview3 (8 shown, 4 not shown). (e) port-only LinkHandshake_UpdateSearch `matches == 2` -> `== 3`: the port runs 2380 polls instead of 2353 (no match); restored: match. The partner is a distribution service whose words are fixed, so no function here depends on a partner's own content: all 8 shown are credited.",
+  {
+   "linkCredited": [
+    "MessagePanel_RunOutcomeScript",
+    "MessagePanel_SelectNextState",
+    "MessagePanel_ShowFollowup",
+    "MessagePanel_ShowNotice",
+    "MessagePanel_WaitForDismiss",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "Serial_ServiceInterrupt"
+   ]
+  }
+ ],
+ "crossover-rfu-adapter": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h: rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word sent and answers as the adapter; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: match through 2661, 792 entries. (c) without cablePeer: port 2634 of 2662 polls; first sample 2356 differs (controllerOperation 3->27, adapterId 0x8001->0). (d) all 42 stubs rerun, 42/42 agree with the link lane (31 shown, 11 not shown). (e) port-only WirelessController_StartConfiguredLink `operationFrame > 59` -> `> 60`: outcome-failed at 2416 (controllerOperation 3 vs 4); restored: match. No child is attached (empty search), so nothing depends on a partner: all 31 shown are credited.",
+  {
+   "linkCredited": [
+    "IntrSIO32",
+    "RfuManager_ApplyRequestResult",
+    "RfuManager_StartConfiguration",
+    "RfuManager_StartConnect",
+    "STWI_init",
+    "STWI_read_status",
+    "STWI_send_GameConfigREQ",
+    "STWI_send_ResetREQ",
+    "STWI_send_SC_PollingREQ",
+    "STWI_send_SC_StartREQ",
+    "STWI_send_SystemConfigREQ",
+    "STWI_send_SystemStatusREQ",
+    "STWI_start_Command",
+    "Sio32IDIntr",
+    "WirelessController_ConsumePeerRefreshRequest",
+    "WirelessController_StartConfiguredLink",
+    "Wireless_InitSessionConfig",
+    "Wireless_StartChildSearch",
+    "handshake_wait",
+    "rfu_CB_configGameData",
+    "rfu_CB_pollAndEndSearchChild",
+    "rfu_CB_reset",
+    "rfu_CB_startSearchChild",
+    "rfu_REQ_configGameData",
+    "rfu_REQ_configSystem",
+    "rfu_REQ_pollSearchChild",
+    "rfu_REQ_reset",
+    "rfu_REQ_startSearchChild",
+    "rfu_STC_REQ_callback",
+    "rfu_getMasterSlave",
+    "sio32intr_clock_master"
+   ]
+  }
+ ],
+ "crossover-rfu-peer": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) rfu_peer.h as for crossover-rfu-adapter, here with the modeled Rockman EXE6 child. (b) same. Replay: match through 2661, 1,313 entries. (c) without cablePeer: port 2614 of 2662 polls; first sample 2356 differs (adapterId 0x8001->0). (d) all 96 stubs rerun, 96/96 agree with the link lane (42 shown, 1 stall, 53 not shown). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed at 2432 (rosterHeader); restored: match. Credited: the adapter-command layer only (STWI/rfu REQ and send callbacks, the slave clock interrupt, the request callback, and InterruptsAndVideo_WaitFrames by stall, row 11), which talks to the adapter device as Serial_* does to the cable. Not credited, needs two consoles: the other 35, which process or answer the partner's frames (needsTwoConsoles).",
+  {
+   "linkCredited": [
+    "InterruptsAndVideo_WaitFrames",
+    "Rfu_ReqCallback",
+    "STWI_send_DataRxREQ",
+    "STWI_send_DataTxAndChangeREQ",
+    "rfu_CB_sendData",
+    "rfu_REQ_recvData",
+    "rfu_REQ_sendData",
+    "sio32intr_clock_slave"
+   ],
+   "needsTwoConsoles": {
+    "RfuManager_SendData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "RfuManager_UpdateLinkRecovery": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessController_BuildPeerRosterPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessController_OnReceiveRequest": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_OnPacketReceived": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_OnPacketSent": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_SendPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGameMenu_UpdateRoundHandshake": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGameMenu_UpdateStartupDelay": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGame_InitDisplayAndLinkCallbacks": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGame_RestartSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_BeginParentNiSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_OnParentNiSendComplete": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_OnParentNiSessionEvent": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_PollParentNiReceive": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_PollParentNiSend": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_QueueNiPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_SetTransferCallbacks": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_TryStartParentNiSend": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_UpdateParentNiSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_WaitForParentTransfer": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_CB_recvData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_NI_setSendData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_constructLLSF": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_initSlot_asRecvControllData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_initSlot_asRecvDataEntity": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_receive_Receiver": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_receive_Sender": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_PARENT_analyzeRecvPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_analyzeLLSF": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_fastCopy": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_releaseFrame": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_setSendData_org": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_clearSlot": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_constructSendLLFrame": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core"
+   }
+  }
+ ],
+ "crossover-rfu-decline": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2587 of 2642 polls; first reviewed sample 2356 differs (controllerOperation 3->27, adapterId 32769->0); with the peer all 42 samples match. (d) 12 stubs rerun here (8 shown, 0 stall, 4 not shown; the link lane's pairs all agree). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed 2432 (rosterHeader); Wireless_UpdateSearchRestartDelay `> 89` -> `> 90`: outcome-failed 2551 (controllerOperation 7 vs 11); restored: match. Credited: 8 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "STWI_send_DisconnectREQ",
+    "WirelessController_ResetPeerExchange",
+    "Wireless_RequestDisconnectPeer",
+    "Wireless_ResetControllerAndSlots",
+    "Wireless_UpdateSearchRestartDelay",
+    "rfu_CB_disconnect",
+    "rfu_REQ_disconnect",
+    "rfu_STC_removeLinkData"
+   ]
+  }
+ ],
+ "crossover-rfu-round": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 60 samples match. (d) 112 stubs rerun here (30 shown, 0 stall, 82 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed 2512 (rosterHeader); WirelessGameMenu_UpdateResultsDelay `timer > 119` -> `> 120`: projection differs 2928 (scene 1656 vs 1657); restored: match. Credited: 15 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 15, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "RfuManager_ClearState",
+    "RfuManager_RequestStopMode",
+    "STWI_send_StopModeREQ",
+    "STWI_stop_timer_in_RAM",
+    "WirelessGameMenu_OnResultPanelClosed",
+    "WirelessGameMenu_UpdateReadyExchange",
+    "WirelessGameMenu_UpdateResultsDelay",
+    "WirelessGameMenu_UpdateRoundPreparation",
+    "WirelessGameMenu_UpdateSelection",
+    "WirelessGameMenu_UpdateSelectionExchange",
+    "WirelessResultPanel_UpdateDismissal",
+    "WirelessTradeMenu_UpdateExit",
+    "Wireless_RequestAdapterStop",
+    "rfu_CB_stopMode",
+    "rfu_setRecvBuffer"
+   ],
+   "needsTwoConsoles": {
+    "WirelessExchange_ResolveOutcome": "computes the outcome from the partner's round result",
+    "WirelessGameMenu_UpdateActiveRound": "here the round ends on the partner's result report (its stub's change, 2802); credited from crossover-rfu-timeout instead",
+    "WirelessGameMenu_UpdateOutcomeExchange": "stores the outcome resolved from the partner's result",
+    "WirelessGameMenu_UpdateRoundResultExchange": "here entered on the partner's result report; credited from crossover-rfu-local-defeat instead",
+    "WirelessGame_BeginResults": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessPeerMenu_UpdatePeerConfirmation": "decodes and shows the partner's name (gname) from its record",
+    "WirelessResultPanel_Show": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessResultPanel_UpdateOutcomeReveal": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessResultPanel_UpdatePointsReveal": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessResultPanel_UpdatePointsTransfer": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessResultPanel_UpdateRollingNumbers": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessTradeMenu_UpdateResultsPanel": "shows, stores or saves points, times or the outcome computed from the partner's round result",
+    "WirelessTradeMenu_UpdateSaveResult": "shows, stores or saves points, times or the outcome computed from the partner's round result (adds the outcome total to the session points)",
+    "Wireless_UpdatePeerHandshake": "processes the partner's handshake frames",
+    "rfu_STC_readChildList": "reads the child list: the partner's id and serial"
+   }
+  }
+ ],
+ "crossover-rfu-timeout": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-timeout); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 4174 of 4274 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 63 samples match. (d) 3 stubs rerun here (3 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2512 (rosterHeader); UpdateResultsDelay `> 120`: projection differs 3816; restored: match. Credited: 2 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "SceneActorAnimation_UpdateFlashAlternatingRepeat",
+    "WirelessGameMenu_UpdateActiveRound"
+   ],
+   "needsTwoConsoles": {
+    "WirelessGameMenu_UpdateRoundResultExchange": "first change at 3670, round two's end on the partner's defeat report (round one returns to selection without it)"
+   }
+  }
+ ],
+ "crossover-rfu-win": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-win); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 62 samples match. (d) 1 stubs rerun here (1 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2512 (rosterHeader); restored: match. Credited: 0 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [],
+   "needsTwoConsoles": {
+    "WirelessGame_AddWeightedScore": "here the award for the win the partner reported (credited from crossover-rfu-combat's local hit instead)"
+   }
+  }
+ ],
+ "crossover-rfu-local-defeat": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-four-timeouts); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 5576 of 5676 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 70 samples match. (d) 4 stubs rerun here (3 shown, 0 stall, 1 not shown; the link lane's pairs all agree). (e) port-only WirelessGame_NotifyPlayerDefeated `playerDefeated = 1` -> `2`: outcome-failed 5053; UpdateResultsDelay `> 120`: projection differs 5217 (the roster mutation is not sampled here: match); restored: match. Credited: 3 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "WirelessGameMenu_UpdateActiveRound",
+    "WirelessGameMenu_UpdateRoundResultExchange",
+    "WirelessGame_NotifyPlayerDefeated"
+   ]
+  }
+ ],
+ "crossover-rfu-selection": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-win); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2475 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 78 samples match. (d) 9 stubs rerun here (9 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only WirelessGame_ToggleItemMode `1 - itemMode` -> `2 - itemMode`: outcome-failed 2501 (itemMode; the roster mutation is not sampled here: match); restored: match. Credited: 8 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "Player_SetTransitionMode",
+    "SceneHud_CyclePrimarySecondaryOptions",
+    "SceneHud_UpdateOptionControls",
+    "WirelessGameMenu_ConsumeSelectedEquipment",
+    "WirelessGameMenu_ConsumeSelectedItem",
+    "WirelessGameMenu_InitEquipmentChoices",
+    "WirelessGameMenu_InitItemChoices",
+    "WirelessGame_ToggleItemMode"
+   ],
+   "needsTwoConsoles": {
+    "WirelessExchange_ApplyReceivedCounts": "applies the partner's item counts from its selection packet"
+   }
+  }
+ ],
+ "crossover-rfu-combat": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-timeout); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 4212 of 4274 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 75 samples match. (d) 7 stubs rerun here (7 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only the local-hit WirelessGame_AddWeightedScore(2, 1) -> (3, 1): outcome-failed 2824 (matchScore; roster: match); restored: match. Credited: 7 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "Player_GetSelectedSlotActionScale",
+    "WirelessGameItem_SetRandomArcVelocity",
+    "WirelessGameItems_QueueLocalItem",
+    "WirelessGameItems_UpdateItemMerge",
+    "WirelessGameItems_UpdateOutgoingItem",
+    "WirelessGame_AddItem",
+    "WirelessGame_AddWeightedScore"
+   ]
+  }
+ ],
+ "crossover-rfu-form": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-four-timeouts); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 6839 of 6939 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 107 samples match. (d) 33 stubs rerun here (21 shown, 0 stall, 12 not shown; the link lane's pairs all agree). (e) port-only WirelessGameMenu_InitEquipmentChoices `round > 3` -> `> 4`: projection differs 6326 (roster: match); restored: match. Credited: 21 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "FragmentBurst_AllocateSlot",
+    "FragmentBurst_AllocateSpriteGroup",
+    "FragmentBurst_Create",
+    "FragmentBurst_EnsurePool",
+    "FragmentBurst_UpdateImpactAnimation",
+    "FragmentBurst_UpdateRadialAnimation",
+    "Player_EnterStateEleven",
+    "RouteSpriteActor_Create",
+    "RouteSpriteActor_PlanWanderPath",
+    "RouteSpriteActor_TickEmitting",
+    "RouteSpriteActor_TickHopToRandomPoint",
+    "RouteSpriteActor_TickPausing",
+    "RouteSpriteActor_TickWandering",
+    "RouteSpritePool_AllocateSlot",
+    "RouteSpritePool_TryAllocateSlot",
+    "SceneActorState_UpdateAction20Recovery",
+    "SceneActorState_UpdateAction21Recovery",
+    "SceneActors_UpdateRouteProjectileAttack",
+    "SceneActors_UpdateTravelProjectileAttack",
+    "SpriteGroup_Release",
+    "SpritePool4_UpdateActive"
+   ]
+  }
+ ],
+ "crossover-rfu-fruit": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-fruit); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3826 of 3926 polls; first reviewed sample 2432 differs (acceptedSlots 1->0); with the peer all 63 samples match. (d) 20 stubs rerun here (17 shown, 1 stall, 2 not shown; the link lane's pairs all agree). (e) port-only SceneEffectQueue_QueueTypeZeroEffect request type 0 -> 1: projection differs 2687 (life 600 vs 590; roster: match); restored: match. Credited: 0 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 18, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [],
+   "needsTwoConsoles": {
+    "SceneActor_SetSavedPositionOffset": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffectQueue_QueueTypeOneEffect": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffectQueue_QueueTypeTwoEffect": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffectQueue_QueueTypeZeroEffect": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffectRing_Update": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_AllocateActor": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_DestroyActor": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_InitActor": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_InitializeRing": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_SetScreenEdgePosition": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_UpdateActor": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_UpdateArrival": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_UpdateFinishAnimation": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_UpdateRecoil": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEffect_UpdateRingSpawn": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "SceneEntryPool_CreateEntry": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "ShadowActor_UpdateThreeStageAction": "an effect of the fruit the partner sends (types 1-3 in its first status packet)",
+    "ShadowActor_UpdateTransition": "an effect of the fruit the partner sends (types 1-3 in its first status packet)"
+   }
+  }
+ ],
+ "crossover-rfu-signal-loss": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-signal-loss); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2986 of 3032 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 59 samples match. (d) 12 stubs rerun here (9 shown, 0 stall, 3 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2889; Wireless_RequestDisconnectMode `disconnectMode = 1` -> `2`: outcome-failed 2890; restored: match. Credited: 9 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "RfuManager_DisconnectAndWait",
+    "STWI_send_LinkStatusREQ",
+    "WirelessStatusMenu_InitDisplay",
+    "WirelessStatusMenu_LoadStatusBackground",
+    "WirelessStatusMenu_UpdateDismissibleMessageState",
+    "WirelessStatusMenu_UpdateExitState",
+    "Wireless_RemoveConnectedSlots",
+    "Wireless_RequestDisconnectMode",
+    "Wireless_SetStatus"
+   ]
+  }
+ ],
+ "crossover-rfu-recovery": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-recovery); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 3286 of 3386 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 66 samples match. (d) 4 stubs rerun here (3 shown, 0 stall, 1 not shown; the link lane's pairs all agree). (e) port-only RfuManager_UpdateLinkRecovery `count[i] = 0` -> `1` on recovery: outcome-failed 2666 (recoveryTimer; `reason == 0` -> `== 1` and the roster mutation: match); restored: match. Credited: 3 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "RfuManager_UpdateLinkRecovery",
+    "STWI_send_LinkStatusREQ",
+    "rfu_REQBN_watchLink"
+   ]
+  }
+ ],
+ "crossover-rfu-request-error": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-request-error); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2717 of 2764 polls; first reviewed sample 2432 differs (controllerOperation 7->0, adapterPower 1->0, connectedSlots 1->0); with the peer all 44 samples match. (d) 2 stubs rerun here (2 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only Wireless_ResetAfterError `Wireless_SetStatus(1)` -> `(2)`: incomplete (2763 of 2764 polls; roster: match); restored: match. Credited: 2 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 0, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "WirelessStatusMenu_UpdateDisconnectState",
+    "Wireless_ResetAfterError"
+   ]
+  }
+ ],
+ "crossover-rfu-wrong-serial": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-wrong-serial); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 2435 of 2490 polls; first reviewed sample 2356 differs (controllerOperation 3->27, adapterId 32769->0); with the peer all 25 samples match. (d) 2 stubs rerun here (2 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only RfuManager_UpdateChildAdmissions `dataType == 1` -> `== 2`: outcome-failed 2432 (connectedSlots; roster: match); restored: match. Credited: 1 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
+  {
+   "linkCredited": [
+    "RfuManager_DisconnectAndWait"
+   ],
+   "needsTwoConsoles": {
+    "RfuManager_UpdateChildAdmissions": "branches on the partner's serial from its name packet (the partner's id, as the handshake verdict withheld)"
+   }
+  }
+ ],
+ "pilot-pirate-skeletons": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes), the route to 4695 and its GUARD and ARMED Skeletons. Fresh take (run.mjs play): kept, quality pass, ROM replay match; keys, 152 samples and bank sha256 identical to the recipe. Damage 30 of floor(280 x 0.12) = 33 (standards.mjs fightDamageFraction, unchanged since 99b249a23b, no segment policy), all in one hit at frame 4922: the ARMED Skeleton's swing (Skeleton_OnContactEvent, the Skeleton in Skeleton_ShedBones), the hit Skeleton_ShedBones and Skeleton_InitializeCategoryProfile need (their stubs change 4907 / 5071); no other life loss, no healing. Pilot test: inputs from Django, foes' positions, life, script category (GUARD/ARMED look) and tell (the swing's wind-up); no hidden scheduler field. Row 17: a running-clock copy with its own recorded schedule (2 rounds) passes with a ROM match and the same 1,652 agreed. Row 20: solar []; with the schedule 0 of 5,623 polls differ, without it only the handler counter (216 vs 215 at poll 45), never the reading. Partial ledger: pass, ROM match, 1691 entries, 1,652 agreed; 26 newly agreed (22 none, 4 staged). Stubs rerun for all 26: 24 shown, 2 not shown (TimedSprite_InitCollider, DirectionalProjectile_DestroyPool), as play25 measured.",
+  {
+   "notShown": [
+    "DirectionalProjectile_DestroyPool",
+    "TimedSprite_InitCollider"
+   ]
+  }
+ ],
+ "pilot-pirate-sword-exit": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Bank 0042 on the unchanged battery: pilot-pirate-green-key-sword's pad input to 4649, 700 frames of dodging, clearRoom on the hilt, out by CD22. Fresh take: kept, quality pass, ROM replay match; keys, 84 samples, bank sha256 identical. Damage 0. Row 17: running-clock copy, own schedule (2 rounds): pass, same 1,962 agreed. Row 20: 0 of 24,712 polls differ with the schedule; without it only the handler counter. Partial ledger: pass, ROM match, 2001 entries, 1,962 agreed; 29 newly agreed against main's ledger (play25 stub-tested 8: the other 21 are those ledger 19 withheld from pilot-pirate-green-key-sword, which this recipe would now credit alone). All 29 stub-tested here: 11 shown, 2 stalls, 16 not shown. Shown and new: Ivy_WaitForRetarget and ChildGroup_BeginInactiveState (Django's position at 24548, as the near-approach functions: the Sword's own placement). Withheld (ledger 18's shared-resource ruling, as ledger 19): PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach, shown at 23099 only by a blade hit on Django (life 280 -> 264); with Create stubbed gRandomIndex is 203 instead of 927 at frame 22920 and the hilt's path differs from 22980. Credited by stall (row 11, flagged in notes/stubtest/shown_by_stall.tsv): PoisonHand_InitializeFromScript (stop: unreachable) and PoisonHand_Destroy (timeout, reproduced alone). Sword_DestroyTask and the other 15 not shown are withheld.",
+  {
+   "notShown": [
+    "ChildGroup_ShowDamageNumber",
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_OnChildDestroy",
+    "Ivy_OnDestroy",
+    "Ivy_OnUpdateIdle",
+    "Ivy_SetSegmentProperties",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForColorRelease",
+    "PhaseObject_GrowCountdown",
+    "PoisonHand_Create",
+    "PoisonHand_InitCollider",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach",
+    "Sword_DestroyTask",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateBodyPaletteRestore",
+    "Sword_UpdateInactiveComponent"
+   ]
+  }
+ ],
+ "pilot-ancient-tree-ivy-grab": [
+  "pass",
+  "Ledger 21 2026-12-10 (wk-ledger21): Bank 0019 (3363, story 66) on the unchanged battery: ancient-tree-ivy's route to 3377, stand beside an Ivy until it holds Django, turn the D-pad round until released. Fresh take: kept, quality pass, ROM replay match; keys, 37 samples, bank sha256 identical. Damage 14 in 3373 (budget 19) and 9 in 3377 (fight 'Ivy grab' 9 of 19), no healing. Pilot test: the hold is read from the vine's visible grab (tell UpdateHold). Row 17: running-clock copy, own schedule: pass, same 1,521 agreed. Row 20: 0 of 5,104 polls differ with the schedule. Partial ledger: pass, ROM match, 1560 entries, 1,521 agreed; 2 newly agreed. Stubs: Ivy_GetAnimationStatus shown (animation@4832), Ivy_WaitThenBeginRelease not shown (withheld).",
+  {
+   "notShown": [
+    "Ivy_WaitThenBeginRelease"
    ]
   }
  ]

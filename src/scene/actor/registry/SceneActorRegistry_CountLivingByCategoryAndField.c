@@ -16,7 +16,7 @@ s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 category, s32 paletteOf
         if (actor->base.health > 0 &&
             !(MonsterInit_GetStatusFlags(actor) & ROOM_ACTOR_STATUS_INACTIVE) &&
             actor->base.category == category &&
-            (s32)MonsterInit_GetPaletteOffset(actor) == paletteOffset)
+            MonsterInit_GetPaletteOffset(actor) == paletteOffset)
             count++;
         node = node->next;
         actor = node->actor;

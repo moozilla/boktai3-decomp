@@ -573,7 +573,7 @@ static int bike_lobby_cable_tests(void)
     hw_write16(cable, control, 0x6003);
     CHECK(hw_read16(cable, control) == 0x600f);
     hw_init(cable, &host);
-    cable->bike_lobby_peer = 1;
+    cable->bike_peer = BIKE_PEER_LOBBY;
     hw_write16(cable, control, 0x6003);
     CHECK(hw_read16(cable, control) == 0x600b);
     hw_write16(cable, send, 0x4000);
@@ -597,6 +597,352 @@ static int bike_lobby_cable_tests(void)
     return 0;
 }
 
+static int bike_race_peer_tests(void)
+{
+    struct BikeRacePeer race = {0};
+    uint16_t words[4];
+    unsigned turn;
+
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0000, words);
+    CHECK(words[0] == 0x0000 && words[1] == 0x049c);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x1400, words);
+    CHECK(words[1] == 0x1400);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0856, words);
+    CHECK(words[1] == 0x0856);
+    for (turn = 1; turn <= 380; turn++) {
+        uint16_t child_keys = turn <= 105 ? 0x0ff7 : 0x0ff6;
+        if (turn >= 340 && turn < 380)
+            child_keys &= ~0x100u;
+        bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0fff, words);
+        CHECK(words[0] == 0x0fff && words[1] == child_keys);
+        CHECK(words[2] == 0xffff && words[3] == 0xffff);
+    }
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x3400, words);
+    CHECK(words[1] == 0x3400);
+    bike_peer_exchange(BIKE_PEER_RACE, &race, 0x0400, words);
+    CHECK(words[1] == 0x049c && race.input_transfers == 0);
+    return 0;
+}
+
+static int distribution_peer_tests(void)
+{
+    Hw *cable = &machine;
+    HwHost host = cable->host;
+    uint32_t control = HW_IO_BASE + 0x128;
+    uint32_t send = HW_IO_BASE + 0x12a;
+    uint32_t irq = HW_IO_BASE + 0x202;
+
+    hw_init(cable, &host);
+    cable->distribution_peer = 1;
+    hw_write16(cable, control, 0x6003);
+    CHECK(hw_read16(cable, control) == 0x601f);
+    hw_write16(cable, send, 0x1bf6);
+    hw_step_cycles(cable, 280895);
+    CHECK(!(hw_read16(cable, irq) & 0x80));
+    hw_step_cycles(cable, 1);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x1bf61bf6);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x124) == 0xffffffffu);
+    CHECK(hw_read16(cable, irq) & 0x80);
+    hw_write16(cable, irq, 0x80);
+    hw_write16(cable, send, 0x2fc0);
+    hw_step_cycles(cable, 280896);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x2fc02fc3);
+    CHECK(hw_read16(cable, irq) & 0x80);
+    hw_write16(cable, irq, 0x80);
+    hw_write16(cable, control, 0x2003);
+    hw_step_cycles(cable, 280896);
+    CHECK(!(hw_read16(cable, irq) & 0x80));
+    hw_init(cable, &host);
+    return 0;
+}
+
+static int rfu_adapter_tests(void)
+{
+    Hw *adapter = &machine;
+    HwHost host = adapter->host;
+    uint32_t data = HW_IO_BASE + 0x120;
+    uint32_t control = HW_IO_BASE + 0x128;
+    uint32_t irq = HW_IO_BASE + 0x202;
+
+    hw_init(adapter, &host);
+    adapter->rfu_kind = RFU_PEER_ADAPTER;
+    hw_write32(adapter, data, 0xb6b1494e);
+    hw_write16(adapter, control, 0x5083);
+    hw_step_cycles(adapter, 255);
+    CHECK(hw_read32(adapter, data) == 0xb6b1494e);
+    CHECK(!(hw_read16(adapter, irq) & 0x80));
+    hw_step_cycles(adapter, 1);
+    CHECK(hw_read32(adapter, data) == 0x494eb6b1);
+    CHECK(hw_read16(adapter, control) == 0x5007);
+    CHECK(hw_read16(adapter, irq) & 0x80);
+    hw_write16(adapter, control, 0x500b);
+    CHECK(!(hw_read16(adapter, control) & 4));
+
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x99660117) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x0000013c) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x99660097);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x99660013) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x99660193);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x00001234);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x9966001a) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x9966009a);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x9966003e) == 0x80000000);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 0x996601ee);
+    CHECK(rfu_peer_exchange(&adapter->rfu_peer, adapter->rfu_kind, 0x80000000) == 1);
+    hw_init(adapter, &host);
+    return 0;
+}
+
+static int rfu_crossover_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER;
+    const uint32_t ready = 0x80000000;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966019a);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x2b01);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660026) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996604a6);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x900);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x08010487);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x00001a00);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0);
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660027) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a7);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660028);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x996600a8) == ready);
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 2) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996601ee);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 1);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 1) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600b0);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966009a);
+
+    rfu_peer_reset(&peer);
+    CHECK(peer.identity_step == 0 && !peer.notification);
+    return 0;
+}
+
+static int rfu_four_timeout_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
+    CHECK(rfu_peer_has_child(kind));
+    for (unsigned round = 1; round <= 5; ++round) {
+        rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_HANDSHAKE, 0);
+        CHECK(peer.application_type == RFU_CROSSOVER_HANDSHAKE);
+        CHECK(peer.round == round && peer.status_replies == 0);
+        rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_SELECTION, 0);
+        rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_READY, 0);
+        const unsigned reports = round <= 4 ? 12 : 2;
+        for (unsigned n = 0; n < reports; ++n) {
+            rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+            CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+            CHECK(peer.application_payload == (round <= 4 ? 0x515e : 0x1515e));
+        }
+        CHECK(peer.application_phase == RFU_CROSSOVER_PLAYING);
+    }
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x20078);
+    CHECK(peer.application_phase == RFU_CROSSOVER_WAIT_OUTCOME);
+    return 0;
+}
+
+static int rfu_parent_result_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    /* The parent reports self defeat (2) at 643 ticks (0x283). */
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660524) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 15) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x2d04800c) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x83000004) == ready);
+    CHECK(peer.application_phase == RFU_CROSSOVER_PLAYING);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x00000202) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a4);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x283);
+    CHECK(peer.application_phase == RFU_CROSSOVER_WAIT_OUTCOME);
+    CHECK(peer.application_step == RFU_NI_REPLY_CONTROL);
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_RESULT, 0x20283);
+    CHECK(peer.application_sequence == 1);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_OUTCOME, 1);
+    CHECK(peer.application_type == RFU_CROSSOVER_OUTCOME);
+    CHECK(peer.application_payload == 0);
+    CHECK(peer.application_phase == RFU_CROSSOVER_FINISHED);
+    return 0;
+}
+
+static int rfu_fruit_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_FRUIT;
+    CHECK(rfu_peer_has_child(kind));
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x1110515e);
+    for (unsigned report = 2; report < 12; ++report) {
+        rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+        CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+        CHECK(peer.application_payload == 0x515e);
+    }
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x20294);
+    CHECK(peer.application_phase == RFU_CROSSOVER_WAIT_OUTCOME);
+    return 0;
+}
+
+static int rfu_signal_loss_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_SIGNAL_LOSS;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0xff);
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x515e);
+    for (unsigned poll = 0; poll < 4; ++poll) {
+        CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0);
+    }
+    CHECK(!peer.child_disconnected);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 1) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600b0);
+    CHECK(peer.child_disconnected);
+    return 0;
+}
+
+static int rfu_recovery_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_RECOVERY;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0xff);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x515e);
+    for (unsigned poll = 0; poll < RFU_PEER_RECOVERY_ZERO_REPORTS; ++poll) {
+        CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0);
+    }
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0xff);
+    CHECK(!peer.child_disconnected);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x4e5a);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x20078);
+    return 0;
+}
+
+static int rfu_request_error_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_REQUEST_ERROR;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    /* An NI frame containing the first status packet and health 100/100. */
+    const uint32_t status[] = {0x99660524, 15, 0x0404800c, 0x64000000, 0x64, 0};
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        for (unsigned i = 0; i < sizeof(status) / sizeof(status[0]); ++i)
+            CHECK(rfu_peer_exchange(&peer, kind, status[i]) == ready);
+        if (pass == 0) {
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996601ee);
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 1);
+            CHECK(peer.application_step == RFU_NI_REPLY_IDLE);
+            CHECK(peer.status_replies == 0);
+        } else {
+            CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a4);
+            CHECK(peer.application_step == RFU_NI_REPLY_CONTROL);
+            CHECK(peer.status_replies == 1);
+        }
+    }
+    CHECK(!peer.child_disconnected);
+    return 0;
+}
+
+static int rfu_wrong_serial_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_WRONG_SERIAL;
+    const uint32_t ready = 0x80000000;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966019a);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x2b01);
+
+    /* Read the first NI data subframe, after the identity control subframe. */
+    for (unsigned step = 0; step < 2; ++step) {
+        CHECK(rfu_peer_exchange(&peer, kind, 0x99660026) == ready);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996604a6);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == (step ? 0xa00 : 0x900));
+        uint32_t payload = rfu_peer_exchange(&peer, kind, ready);
+        if (step)
+            CHECK((payload >> 16) == 0x002a);
+        rfu_peer_exchange(&peer, kind, ready);
+        rfu_peer_exchange(&peer, kind, ready);
+    }
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660130) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 1) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600b0);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x9966001a) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x9966009a);
+    return 0;
+}
+
+static int rfu_oversize_status_tests(void)
+{
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_OVERSIZE_STATUS;
+    struct RfuPeer peer = {0};
+
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[2] == 13u << 8); /* advertised data size */
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[0] == 10u << 8); /* header and eight data bytes */
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[0] == 7u << 8); /* header and five data bytes */
+    rfu_peer_reply_application(&peer, kind);
+    rfu_peer_reply_application(&peer, kind);
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[2] == 12u << 8);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -608,6 +954,18 @@ int hw_test_run(void)
     result = decoder_fuzz_tests(); if (result) return result;
     result = device_tests(); if (result) return result;
     result = bike_lobby_cable_tests(); if (result) return result;
+    result = bike_race_peer_tests(); if (result) return result;
+    result = distribution_peer_tests(); if (result) return result;
+    result = rfu_adapter_tests(); if (result) return result;
+    result = rfu_crossover_tests(); if (result) return result;
+    result = rfu_four_timeout_tests(); if (result) return result;
+    result = rfu_parent_result_tests(); if (result) return result;
+    result = rfu_fruit_tests(); if (result) return result;
+    result = rfu_signal_loss_tests(); if (result) return result;
+    result = rfu_recovery_tests(); if (result) return result;
+    result = rfu_request_error_tests(); if (result) return result;
+    result = rfu_wrong_serial_tests(); if (result) return result;
+    result = rfu_oversize_status_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

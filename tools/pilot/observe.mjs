@@ -135,6 +135,16 @@ export function enemies(g) {
         interruptible: Boolean(a.flags & 16) || a.interruptLock > 0, flags: a.flags,
         tell: name(g, callback) });
     }
+    if (task.update === 'Sword_UpdateTask') {
+      // The Sword mini-boss (DB8D, 4649): its body (the hilt) takes the hits; its four blades
+      // (components) fly the attacks.
+      const a = g.at(id, 'struct SwordTask');
+      if (a.health <= 0) continue;
+      out.set(id, { id, kind: 'Sword', ...point(a.body.position), life: a.health,
+        vulnerable: !(a.body.flags & 4), update: name(g, a.update), tell: name(g, a.attackUpdate),
+        blades: Array.from({ length: a.count }, (_, i) => a.components[i]).map(c => ({ ...point(c.attack.position),
+          update: name(g, c.update), armed: !(c.attack.flags & 4) })) });
+    }
     if (task.update === 'Vanargand_Update') {
       const a = g.at(id, 'struct VanargandPairAttack');
       if (a.health <= 0 || (a.flags & 2)) continue;
