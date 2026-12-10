@@ -8,8 +8,8 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-finished Hresvelgr at its damage-number wrapper (081A5360), unit 674.
-Resume with Vanargand's first debug nudge (081A5394).
+reached Vanargand's offset motion (081AB438), unit 774. Resume with
+`Vanargand_RunDefeatSequence.c` (081AB50C).
 
 ## Catalog tally
 
@@ -17,7 +17,7 @@ Resume with Vanargand's first debug nudge (081A5394).
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21, N22.
 - I (uninitialized data): I2, I3, I4, I5.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -361,6 +361,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   pool runs before the older shot pool in the same priority list.
   Probe the first render and the next update before recording an
   observable stale-position result.
+- A raw save-0070 replay with `pilot-vanargand-defeat` controller
+  input showed ten pair-transition fallback reads. In seven,
+  the following selection repeated the same row's first entry
+  (L22). The trace reached the defeat window in scene 6165.
+- The body-stage script selection was never entered in that replay.
+  Its only entry gate tests the stage <= 2 with a nonzero script and
+  an unbroken part. The state-30 completion marks the action finished
+  once, advances its phase and clears the next update's finished
+  signal through the callback runner. The unchecked script-array
+  read is controlled by these entry and completion conditions.
 - Nidhoggr's slow and fast returns set a positive X velocity for an
   initially positive offset, then clear both variables on the first
   update. Slow Return's ordinary flyby trace entered with offset
@@ -1059,3 +1069,103 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 081A522C `src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c`
 - 081A5314 `src/bosses/hresvelgr/Hresvelgr_CreateMovingProjectile.c`
 - 081A5360 `src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c`
+- 081A5394 `src/bosses/vanargand/Vanargand_NudgeScreenPositionWithA.c`
+- 081A53E8 `src/bosses/vanargand/Vanargand_NudgeScreenPositionWithB.c`
+- 081A543C `src/bosses/vanargand/Vanargand_NudgeWorldPositionWithA.c`
+- 081A54F0 `src/bosses/vanargand/Vanargand_NudgeWorldPositionWithB.c`
+- 081A55A4 `src/bosses/vanargand/Vanargand_ResetPaletteTransition.c`
+- 081A55D4 `src/bosses/vanargand/Vanargand_BlendPaletteBanks.c`
+- 081A5614 `src/bosses/vanargand/Vanargand_UpdatePaletteTransition.c`
+- 081A6104 `src/bosses/vanargand/positioned_effect.c`
+- 081A681C `src/bosses/vanargand/ScreenPalette_UpdateTransition.c`
+- 081A68CC `src/bosses/vanargand/Vanargand_StopActionSequence.c`
+- 081A68E4 `src/bosses/vanargand/Vanargand_StartActionSequence.c`
+- 081A68F8 `src/bosses/vanargand/Vanargand_AdvanceEffectStageOne.c`
+- 081A690C `src/bosses/vanargand/Vanargand_AdvanceEffectStageThree.c`
+- 081A6920 `src/bosses/vanargand/ScreenPalette_UpdateState.c`
+- 081A6A08 `src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c`
+- 081A6AEC `src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c`
+- 081A6C24 `src/bosses/vanargand/Vanargand_UpdateCameraOffset.c`
+- 081A6D0C `src/bosses/vanargand/Camera_UpdatePlayerBlendOffset.c`
+- 081A6DCC `src/bosses/vanargand/Camera_BlendOffset.c`
+- 081A6E9C `src/bosses/vanargand/Vanargand_SetPendingCue.c`
+- 081A6EBC `src/bosses/vanargand/Vanargand_OnPartTrigger.c`
+- 081A6EF8 `src/bosses/vanargand/Vanargand_OnPartContact.c`
+- 081A6F34 `src/bosses/vanargand/Vanargand_InitPartCollider.c`
+- 081A6FC8 `src/bosses/vanargand/Vanargand_RemovePartSprites.c`
+- 081A6FF4 `src/bosses/vanargand/VanargandPair_InitAuxiliarySprite.c`
+- 081A7040 `src/bosses/vanargand/Vanargand_InitPart.c`
+- 081A70F8 `src/bosses/vanargand/Vanargand_UpdatePartCollision.c`
+- 081A7204 `src/bosses/vanargand/Vanargand_ApplyPartDamage.c`
+- 081A72E8 `src/bosses/vanargand/Vanargand_UpdatePartAnimation.c`
+- 081A7454 `src/bosses/vanargand/Vanargand_UpdateMode26.c`
+- 081A74A4 `src/bosses/vanargand/Vanargand_UpdateMode27.c`
+- 081A74F4 `src/bosses/vanargand/Vanargand_UpdateMode2.c`
+- 081A7574 `src/bosses/vanargand/Vanargand_UpdateMode28.c`
+- 081A75C4 `src/bosses/vanargand/Vanargand_UpdateMode16.c`
+- 081A7614 `src/bosses/vanargand/Vanargand_UpdateMode13.c`
+- 081A7664 `src/bosses/vanargand/VanargandPair_RunSelectionScript.c`
+- 081A76C8 `src/bosses/vanargand/Vanargand_BeginExitTransition.c`
+- 081A770C `src/bosses/vanargand/VanargandPair_UpdateTimedExit.c`
+- 081A7760 `src/bosses/vanargand/Vanargand_UpdateIdleTransition.c`
+- 081A77B0 `src/bosses/vanargand/Vanargand_UpdateActiveExitTransition.c`
+- 081A780C `src/bosses/vanargand/Vanargand_DispatchPrimaryState.c`
+- 081A7828 `src/bosses/vanargand/VanargandPair_DispatchTransitionCommands.c`
+- 081A7A0C `src/bosses/vanargand/VanargandPair_AdvancePairState.c`
+- 081A7AD0 `src/bosses/vanargand/VanargandPair_AdvanceConditionalPairState.c`
+- 081A7BE0 `src/bosses/vanargand/Vanargand_UpdateModeEffect.c`
+- 081A7C10 `src/bosses/vanargand/VanargandPair_SelectPairTransition.c`
+- 081A7C94 `src/bosses/vanargand/VanargandPair_UpdatePairConditions.c`
+- 081A7D80 `src/bosses/vanargand/VanargandPair_ApplyPairTransition.c`
+- 081A7EA0 `src/bosses/vanargand/VanargandPair_RequestPairReaction.c`
+- 081A7FC0 `src/bosses/vanargand/Vanargand_UpdatePairEntry.c`
+- 081A8044 `src/bosses/vanargand/VanargandPair_UpdateDelayedPairState.c`
+- 081A809C `src/bosses/vanargand/VanargandPair_UpdateActiveTransition.c`
+- 081A8100 `src/bosses/vanargand/Vanargand_UpdateTimedMode4.c`
+- 081A815C `src/bosses/vanargand/Vanargand_UpdateTimedMode5.c`
+- 081A81B8 `src/bosses/vanargand/Vanargand_UpdateTimedMode6.c`
+- 081A8214 `src/bosses/vanargand/Vanargand_UpdateModeCycle.c`
+- 081A82C4 `src/bosses/vanargand/Vanargand_UpdateTimedMode10.c`
+- 081A8320 `src/bosses/vanargand/VanargandPair_UpdateActivePairState.c`
+- 081A8378 `src/bosses/vanargand/Vanargand_UpdateVariantEntry.c`
+- 081A8408 `src/bosses/vanargand/Vanargand_UpdateMode9Transition.c`
+- 081A84B0 `src/bosses/vanargand/Vanargand_UpdateMode3Transition.c`
+- 081A8550 `src/bosses/vanargand/Vanargand_UpdateEntryTransition.c`
+- 081A85AC `src/bosses/vanargand/Vanargand_UpdateTargetFlagTransition.c`
+- 081A8638 `src/bosses/vanargand/Vanargand_UpdateProximityTransition.c`
+- 081A8718 `src/bosses/vanargand/Vanargand_UpdateTimedMode13.c`
+- 081A8774 `src/bosses/vanargand/VanargandPair_ResetPairMode.c`
+- 081A87D0 `src/bosses/vanargand/ActorSoundPhase_UpdateStop.c`
+- 081A8820 `src/bosses/vanargand/ActorSoundPhase_UpdateConditionalStop.c`
+- 081A8888 `src/bosses/vanargand/Vanargand_UpdateTimedAlternateTransition.c`
+- 081A8938 `src/bosses/vanargand/Vanargand_UpdateQueuedActionTransition.c`
+- 081A8A0C `src/bosses/vanargand/Vanargand_UpdateMode23Transition.c`
+- 081A8A74 `src/bosses/vanargand/Vanargand_UpdateMode20.c`
+- 081A8AE4 `src/bosses/vanargand/Vanargand_UpdateMode24Transition.c`
+- 081A8B28 `src/bosses/vanargand/Vanargand_UpdateMode25Transition.c`
+- 081A8BA4 `src/bosses/vanargand/ActorSoundPhase_EnterPhase21.c`
+- 081A8C00 `src/bosses/vanargand/Vanargand_DispatchSecondaryState.c`
+- 081A8C1C `src/bosses/vanargand/Vanargand_RunSecondaryPhaseCallback.c`
+- 081A8C38 `src/bosses/vanargand/Vanargand_RunInterruptibleModeCallback.c`
+- 081A8C64 `src/bosses/vanargand/Vanargand_RunSecondaryModeCallback.c`
+- 081A8C80 `src/bosses/vanargand/Vanargand_RunSharedModeCallback.c`
+- 081A8C9C `src/bosses/vanargand/Vanargand_RunModeCallback.c`
+- 081A8CC0 `src/bosses/vanargand/ActorSoundPhase_StartFlaggedAnimation.c`
+- 081A8D2C `src/bosses/vanargand/Vanargand_UpdateMotionTrack.c`
+- 081A8E08 `src/bosses/vanargand/Vanargand_UpdateCaptureSetup.c`
+- 081A8F48 `src/bosses/vanargand/Vanargand_UpdatePlayerDrain.c`
+- 081A9178 `src/bosses/vanargand/Vanargand_UpdateTargetDash.c`
+- 081A93A0 `src/bosses/vanargand/Vanargand_UpdateMovingPairAttack.c`
+- 081A95A8 `src/bosses/vanargand/Vanargand_UpdatePairedAttack.c`
+- 081A96E0 `src/bosses/vanargand/Vanargand_UpdateSequencedPairAttack.c`
+- 081A9910 `src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c`
+- 081A9BB4 `src/bosses/vanargand/Vanargand_UpdateFacingPairAttack.c`
+- 081A9DDC `src/bosses/vanargand/Vanargand_UpdateAlternatingPairAttack.c`
+- 081A9F88 `src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c`
+- 081AA178 `src/bosses/vanargand/Vanargand_UpdateRepeatedPairAttack.c`
+- 081AA330 `src/bosses/vanargand/vanargand_actions.c`
+- 081AAE10 `src/bosses/vanargand/Vanargand_UpdateLeapTrack.c`
+- 081AAFC0 `src/bosses/vanargand/Vanargand_UpdateAnimationGate.c`
+- 081AB078 `src/bosses/vanargand/Vanargand_UpdatePaletteLeap.c`
+- 081AB3DC `src/bosses/vanargand/ActorSoundPhase_StartTimedAnimation.c`
+- 081AB438 `src/bosses/vanargand/Vanargand_UpdateOffsetMotion.c`

@@ -147,6 +147,7 @@ a real console.
 | L19 | `Math_ClampShortArrayAroundCenters` | 0819B410 | the range pointer is replaced with the center pointer | no (unused helper) | none |
 | L20 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
 | L21 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
+| L22 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
 
 ## Undefined return values
 
@@ -1900,6 +1901,28 @@ nothing happens.
   The trace measured the offset arithmetic before the explosion call.
 * **Port and potential.** Preserve the bit test, both random draws and
   the resulting blast placements. Any effect on dodging is unverified.
+
+### L22. `VanargandPair_SelectPairTransition` (081A7C10): the fallback leaves an already selected entry as next
+
+* **Code.** In `src/bosses/vanargand/VanargandPair_SelectPairTransition.c`,
+  the normal scan advances the cursor after reading each table entry.
+  If the row ends in a zero entry, the function resets the cursor,
+  updates the pair state and reads the new row's first transition.
+  This fallback leaves the cursor at zero. The caller applies the
+  fallback transition just as it applies a normal selection.
+* **GBA (verified).** The ROM resets the cursor at +0x50 and stores
+  the fallback transition at +0x74 without another cursor write.
+  In a stock save-0070 replay with `pilot-vanargand-defeat` inputs,
+  frame 5108 exhausted row 12 and selected transition 1 from row 0.
+  At frame 5457 the same actor selected transition 1 from row 0,
+  column 0, again. The trace recorded seven consecutive duplicate
+  selections after ten fallback reads.
+* **Reachable.** The observed selections occur during the ordinary
+  fight in scene 6165. The repeated value is a transition ID. The
+  resulting animation can also depend on the health band and the
+  number of active halves.
+* **Port and potential.** Preserve the unadvanced cursor and the
+  resulting selection order. No exploit is known.
 
 ## Checked, not bugs
 
