@@ -1,12 +1,12 @@
 #include "global.h"
-#include "engine/engine.h"
-#include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
+#include "player/effects/player_particle_cloud.h"
 #include "ui/books/bestiary_homing_sprite.h"
-// Turns a particle toward its target by at most the emitter turn rate while weaving with random alternating turn counters; moves it and eases its height
 
 struct TurnTarget {
     s16 x, y, z;
 };
+
 struct TurnParticle {
     u8 state;
     u8 pad1[2];
@@ -21,67 +21,41 @@ struct TurnParticle {
     struct TurnTarget *target;
     struct BestiaryHomingSprite sprite_at20;
 };
+
 extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
-/* Turns the particle toward its target by at most the emitter's turn rate while
- * it moves there, weaving the other way while turn is negative. */
-void Particle_UpdateWeavingHoming(u8 *actor, struct TurnParticle *p)
+
+void Particle_UpdateWeavingHoming(u8 *actor, struct TurnParticle *particle)
 {
-    struct TurnTarget *target = p->target;
-    struct BestiaryHomingSprite *sprite = &p->sprite_at20;
-    u8 *angle = &p->angle;
-    s32 diff;
-    s32 magnitude;
-    s32 vx;
+    const struct CloudTask *emitter = (const void *)actor;
+    struct TurnTarget *target = particle->target;
+    struct BestiaryHomingSprite *sprite = &particle->sprite_at20;
+    u8 *angle = &particle->angle;
+    s32 difference;
     s32 height;
-    u8 current;
-    s32 heading = Math_Atan2(target->x - sprite->x, target->z - sprite->z);
-    if (p) {
-        current = p->angle;
-        diff = heading - current;
-    } else {
-        current = p->angle;
-        diff = heading - current;
-    }
-    if (p->turn < 0) {
-        magnitude = diff;
-        if (diff < 0)
-            magnitude = -diff;
-        if (magnitude > actor[0x1e]) {
-            *angle = current;
-            *angle = (*angle) + actor[0x1e];
-        } else {
-            *angle = current + diff;
-        }
-        p->turn++;
-        if (p->turn == 0) {
-            u32 random;
 
-            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-            random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            p->turn = (random & 0x3F) + 0x40;
+    difference = Math_Atan2(target->x - sprite->x, target->z - sprite->z) - particle->angle;
+    if (particle->turn < 0) {
+        s32 magnitude = difference < 0 ? -difference : difference;
+        *angle += magnitude > emitter->duration ? emitter->duration : difference;
+        if (++particle->turn == 0) {
+            s8 durationJitter =
+                ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
+            particle->turn = durationJitter + 64;
         }
     } else {
-        magnitude = diff;
-        if (diff < 0)
-            magnitude = -diff;
-        if (magnitude > actor[0x1e])
-            *angle = current - actor[0x1e];
-        else
-            *angle = current - diff;
-        p->turn--;
-        if (p->turn == 0) {
-            u32 random;
-
-            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-            random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            p->turn = -(random & 0x3F) - 0x40;
+        s32 magnitude = difference < 0 ? -difference : difference;
+        *angle -= magnitude > emitter->duration ? emitter->duration : difference;
+        if (--particle->turn == 0) {
+            s8 durationJitter =
+                ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
+            particle->turn = -durationJitter - 64;
         }
     }
-    vx = (gSineTable[(*angle + 0x40) & 0xFF] * p->speed) >> 12;
-    p->vx = vx;
-    p->vz = (gSineTable[*angle] * p->speed) >> 12;
-    sprite->x += vx;
+
+    particle->vx = (gSineTable[(*angle + 64) & 255] * particle->speed) >> 12;
+    particle->vz = (gSineTable[*angle] * particle->speed) >> 12;
+    sprite->x += particle->vx;
     height = target->y - sprite->y;
     if (height > 8)
         sprite->y += 8;
@@ -89,5 +63,5 @@ void Particle_UpdateWeavingHoming(u8 *actor, struct TurnParticle *p)
         sprite->y -= 8;
     else
         sprite->y = target->y;
-    sprite->z += p->vz;
+    sprite->z += particle->vz;
 }
