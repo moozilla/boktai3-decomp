@@ -6,9 +6,9 @@ Tags: #matching #phase3 #concessions #review
 
 The follow-up is complete for the rejection tables from PRs 1249
 and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
-16 table rows cover 25 functions and callers, with one fix, five
+16 table rows cover 25 functions and callers, with one fix, six
 partial cleanups, four rows resolved by accepted main source, and
-15 residue-only outcomes. The findings are appended to their original
+14 residue-only outcomes. The findings are appended to their original
 rows in `notes/review/residue/cxreview4.tsv` and
 `notes/review/residue/cxreview5.tsv`.
 
@@ -32,7 +32,8 @@ Stock checks match all four changed C units and their data sections.
 The unit and header lint comparison reports 24 to 20 warning uses,
 all four removed uses from the parked Vanargand zero. Both Group B
 counts stay at their baseline and no error appears in the changed
-files. The subsequent Route_Start header check refreshed the stale ELF and the combined ROM matched.
+files. The subsequent Route_Start header check refreshed the stale ELF
+and the combined ROM matched.
 
 Across the base-command show, defaults and hide callbacks, direct
 guards leave only the mask load late. In the two Hresvelgr bursts,
@@ -54,3 +55,10 @@ slots that the ROM stores at offsets 0 and 1. All 166 header dependents
 match after the ELF refresh, and the local-union warning remains. The
 additional guarded-lookup drafts retain differences in the definition
 copy and point-address calculation.
+
+`SceneHud_LayoutActionGrid` now declares the origin as the widget's own
+`ContactPosition` and copies it by direct assignment. The unit still matches
+all 244 bytes with four warning uses. The first y write continues to use the
+existing halfword view. Replacing that write with an ordinary member store
+changes both stack addressing and loop allocation. This check ran after the
+combined build for the route header change.
