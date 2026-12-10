@@ -288,3 +288,5 @@ crossover-rfu-recovery	082239E0	RfuManager_UpdateLinkRecovery	2425	shown	state	o
 crossover-rfu-recovery	082461D8	rfu_REQBN_watchLink	2425	shown	state	outcome:slotStrength@2638
 crossover-rfu-request-error	0803524C	Wireless_ResetAfterError	2638	shown	timing	outcome:controllerStatus@2638 (full run), projection@2640, outcome-poll@2640
 crossover-rfu-request-error	08036F48	WirelessStatusMenu_UpdateDisconnectState	2639	shown	state	outcome:controllerDisconnectMode@2639 (full run), projection@2640, outcome-poll@2640
+crossover-rfu-wrong-serial	082245A8	RfuManager_UpdateChildAdmissions	2356	shown	state	outcome:connectedSlots@2432
+crossover-rfu-wrong-serial	082249A8	RfuManager_DisconnectAndWait	2432	shown	state	outcome:connectedSlots@2432
