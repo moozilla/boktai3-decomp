@@ -515,7 +515,18 @@
   "crossover-rfu-wrong-serial": "572fee24e6a2614c6c5c6236e26fbc3cdb3c55d4",
   "pilot-pirate-skeletons": "eca379f9911eaccc8200cc16a7511bd51aaa15f3",
   "pilot-pirate-sword-exit": "0bfaa38d2e0e05bf8223d572ff5ddced65801ac4",
-  "pilot-ancient-tree-ivy-grab": "1addb28edea67ddce449cb2a2724a4a814eaa021"
+  "pilot-ancient-tree-ivy-grab": "1addb28edea67ddce449cb2a2724a4a814eaa021",
+  "pilot-ratatosk-trinity-cutscene": "79b975022a1973ef8b024c8ae204d9a9abb8fac7",
+  "pilot-ratatosk-orbit-struggle": "d6dd972a3e1128a8b28646ef9d823b3e8ad2b21d",
+  "pilot-ratatosk-dark-fang-reaction": "664e2389ea90b078333558e800476a6f24c9cdc6",
+  "pilot-nidhoggr-deck-flyby-parts": "199e87cf5517c3bc70367165bfce2657e6a61f44",
+  "pilot-nidhoggr-deck-weak-point-sparks": "32950f48592f75034c61664fcfc03ce740f7be25",
+  "pilot-nidhoggr-cutscene-trinity": "23ba661ab1e531509c6e531fba18ee440ef00963",
+  "pilot-ancient-tree-earth-armor-parts": "7d45244036fe03b8ca79b24fc24e8e40db4e0c7f",
+  "pilot-dark-castle-dual-armor-fade": "55a894716f903e21c088a7743090df7a75e65a2b",
+  "pilot-pirate-flame-armor-scatter": "2d32c7a58ee7e60a492989db03d006ca1947d6df",
+  "pilot-hresvelgr-dark-fang-actions": "e985048b3cf23c07c30564eb907555724be61ed3",
+  "pilot-vanargand-mode24-panel": "b66a22c5ed46107c4a196fe75a2009e3903f1752"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3979,7 +3990,7 @@
  ],
  "pilot-dark-castle-paradise-circle": [
   "pass",
-  "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect.",
+  "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect. Amended by ledger 22 (one stall rule, DECISIONS row 11): WindCannonManager_DestroySlot, PlasmaCannon_OnTaskDestroy, PlasmaCannon_InitializeFromScript reproduced alone as stalls (the two destroy callbacks time out at 67 s against a 6 s baseline; InitializeFromScript stops unreachable at poll 5319) and are credited by stall, flagged in notes/stubtest/shown_by_stall.tsv, as ledger 21 credited PoisonHand's stalls.",
   {
    "notShown": [
     "WarpCircle_RetractToIdle",
@@ -4000,9 +4011,6 @@
     "PlasmaCannon_UpdateRecoveryDelay",
     "PlasmaCannon_UpdateDamageState",
     "PlasmaCannon_Create",
-    "WindCannonManager_DestroySlot",
-    "PlasmaCannon_OnTaskDestroy",
-    "PlasmaCannon_InitializeFromScript",
     "FeatherEffectPool_Init",
     "FeatherEffectPool_DestroyTask"
    ]
@@ -4010,7 +4018,7 @@
  ],
  "pilot-pirate-green-key-sword": [
   "pass",
-  "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18).",
+  "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18). Amended by ledger 22 (one stall rule, DECISIONS row 11): PoisonHand_InitializeFromScript reproduced alone as stalls (unreachable at poll 21318) and are credited by stall, flagged in notes/stubtest/shown_by_stall.tsv, as ledger 21 credited PoisonHand's stalls.",
   {
    "notShown": [
     "FloatingEffect_Bob",
@@ -4030,7 +4038,6 @@
     "Sword_UpdateBodyPaletteRestore",
     "PoisonHand_InitCollider",
     "PoisonHand_Destroy",
-    "PoisonHand_InitializeFromScript",
     "PoisonHand_Create",
     "PoisonHand_Update",
     "PoisonHand_UpdateEmergence",
@@ -4482,6 +4489,91 @@
    "notShown": [
     "Ivy_WaitThenBeginRelease"
    ]
+  }
+ ],
+ "pilot-ratatosk-trinity-cutscene": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: not measurable, the running copy's ROM schedule does not settle on this long run (the port's solar syncs leave the ROM's late; the comparison stops at the lag-VBlank schedule before any sample); the recipe chooses no clock setting, so row 17 itself does not apply. Bank 0061 on the unchanged battery; button input only (to CD23, A at each message) through cutscene 107 back to 5994 at story 168. Damage 0, no life gain. Cutscene 107's two Player.motion38_to dashes are set apart as scripted strikes (frames 4633 and 5034, gEngineFlags 0x200, no B/R/L read in the 30 frames before: row 23 (a)). Partial ledger: pass, ROM match, 1,511 entries, 1,472 agreed; 26 newly agreed (17 none, 9 staged). Stubs rerun for all 26: 21 shown (all state), 5 not shown: DisplayAnimation_SetPalette, Projectile_SetTrackingTarget, Ratatosk_FireTrackingShot, SceneActors_FireTrackingProjectileSpread, SunOrb_CreatePlayerTargeted (the shot and spread end in a failed scene projectile pool, play27 section 2). Withheld: those 5.",
+  {
+   "notShown": [
+    "DisplayAnimation_SetPalette",
+    "Projectile_SetTrackingTarget",
+    "Ratatosk_FireTrackingShot",
+    "SceneActors_FireTrackingProjectileSpread",
+    "SunOrb_CreatePlayerTargeted"
+   ]
+  }
+ ],
+ "pilot-ratatosk-orbit-struggle": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,260 agreed. Bank 0065 on the unchanged battery: the first volley, stand at (2050, 2800) until held by the orbit, turn the D-pad round until free. Damage 30 (the catching shot the function needs), fight 'Ratatosk orbit' 30 of floor(410 x 0.12) = 49: the standing budget, no segment policy. No life gain. Partial: pass, ROM match, 1,260 agreed; 1 newly agreed. Stub: Player_EndState25 shown (projection@1841, 1 hit).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-ratatosk-dark-fang-reaction": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,316 agreed. Bank 0065 on the unchanged battery: the first volley, transformWhenSafe, Dark Fang via lookaheadFight until three bites put Ratatosk in inactive state 2. Damage 0. Policy drain 3 / +129 under row 23 (b): the take has 1 drain gain (+38, life capped at 410) against 3 connected Dark Fang strikes; no other class. 9 strikes, 9 connected. Partial: pass, ROM match, 1,316 agreed; 1 newly agreed. Stub: Ratatosk_UpdateTimedState16 shown (outcome:animation@2055, 492 hits).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-nidhoggr-deck-flyby-parts": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: not measurable, the running copy's ROM schedule does not settle on this long run (the port's solar syncs leave the ROM's late; the comparison stops at the lag-VBlank schedule before any sample); the recipe chooses no clock setting, so row 17 itself does not apply. Bank 0045 on the unchanged battery: nidhoggr-deck-flyby's play with observer nidhoggr-deck-parts-v1 (rows 22/23 part state, init and done flags). Damage 0 in every fight, no life gain. Partial: pass, ROM match, 1,413 agreed; 22 newly agreed (all none). Stubs rerun for all 22: all shown. Credited: the 21 part animations, each by its own row's init flag at the first sample of its state. Withheld: Nidhoggr_CreateFlybyProjectile, shown only through part23State@5427 because it advances the shared gEffectRandomTableIndex, which moves the later random part picks: the change is the selectors', reached through a shared resource (ledger 18 and 19's ruling).",
+  {
+   "notShown": [
+    "Nidhoggr_CreateFlybyProjectile"
+   ]
+  }
+ ],
+ "pilot-nidhoggr-deck-weak-point-sparks": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,238 agreed. Bank 0045 on the unchanged battery: the second cannon phase, lens 4 from the pause menu (owned by the bank), one gun shot on the first weak point, back to the deck. Damage 0, no life gain. Partial: pass, ROM match, 1,238 agreed; 1 newly agreed. Stub: Nidhoggr_EmitSparks shown (outcome:sparkPool@4552: no call creates the spark pool).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-nidhoggr-cutscene-trinity": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: not measurable, the running copy's ROM schedule does not settle on this long run (the port's solar syncs leave the ROM's late; the comparison stops at the lag-VBlank schedule before any sample); the recipe chooses no clock setting, so row 17 itself does not apply. Bank 0044 on the unchanged battery: walk 4855 -> 4859 -> 4868, A at the Trinity trigger and the messages, through cutscene 85 to 4906 at story 143. Damage 0, no life gain. Partial: pass, ROM match, 1,630 agreed; 1 newly agreed. Stub: Nidhoggr_DestroyCutscene shown (outcome:spriteHead0@7439: its sprite rows stay linked after the scene reset). Rests on the observer, not on play28's ram-diff addresses.",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-ancient-tree-earth-armor-parts": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,301 agreed. Bank 0021: ancient-tree-earth-armor's play with observer armor-parts-v1. Damage 24, fight 'Earth Armor' 24 of floor(220 x 0.12) = 26: the standing fightDamageFraction, no segment policy, not a budget set to fit (the same rule as ledger 21's Skeletons); attack area 92/2339 frames (under 0.08). No life gain. Partial: pass, ROM match, 1,301 agreed; 6 newly agreed. Stubs: all 6 shown (part 0's update, y and the death sequence's phases).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-dark-castle-dual-armor-fade": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,333 agreed. Bank 0062: replays pilot-dark-castle-dual-armor-break's committed input frame for frame (replayed()) with observer armor-palette-v1. The input is an accepted recipe's; this replay passes today's gate by itself (damage 0, quality pass); that the segment's tactics would now play differently does not matter (row 19: a verdict rests on the committed movie). Partial: pass, ROM match, 1,333 agreed; 2 newly agreed. Stubs: Armor_StartSlowWhiteFade (palUpdate@2849) and ActorPalette_FadeWhite (palTimer@2849) shown.",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-pirate-flame-armor-scatter": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,382 agreed. Bank 0039 on the unchanged battery: pirate-flame-armor's opening, then stand and step away only while the Armor winds up a visible fire burst (evadeFlameArmorBurst reads its position and behavior, as the opening does). Damage 0, attack area 1 frame, no life gain. Partial: pass, ROM match, 1,382 agreed; 1 newly agreed. Stub: Armor_SpawnScatterEffect shown (outcome:pool@2879).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-hresvelgr-dark-fang-actions": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,172 agreed. Bank 0023: the first 1,206 polls of pilot-hresvelgr-dark-fang's input (replayed() prefix) with observer hresvelgr-action-v1. Damage 0, no life gain: the prefix ends before the bite's drain (+75 at 1207). Accepted under row 23's prefix rule: the prefix passes every rule by itself, and what it cuts off is a connected bite's drain, which row 23 (b) would allow anyway. Partial: pass, ROM match, 1,172 agreed; 1 newly agreed. Stub: ActorAction_WaitThenChangeBehavior shown (outcome:animation@1175, 16 hits).",
+  {
+   "notShown": []
+  }
+ ],
+ "pilot-vanargand-mode24-panel": [
+  "pass",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,223 agreed. Bank 0070: the first 2,001 polls of pilot-vanargand-defeat's input (replayed() prefix) with observer vanargand-action-panel-v1 (found with play29's fixed ram-dump; the credit rests on the observer and the stub). Damage 0, no life gain. Partial: pass, ROM match, 1,223 agreed; 1 newly agreed. Stub: Vanargand_UpdateMode24Transition shown (outcome:entered@1874, 112 hits).",
+  {
+   "notShown": []
   }
  ]
 }
