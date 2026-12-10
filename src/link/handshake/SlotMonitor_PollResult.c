@@ -7,18 +7,18 @@ void SerialLink_ResetMultiplayer(void);
 void SlotMonitor_PollResult(struct SlotMonitor *obj)
 {
     obj->ticks++;
-    obj->result = Serial_DetectRoleAndEnableInterrupt();
-    if (obj->result < 0) {
+    obj->role = Serial_DetectRoleAndEnableInterrupt();
+    if (obj->role < 0) {
         if (obj->roleRetryTimer > 29) {
             SerialLink_ResetMultiplayer();
-            obj->result = Serial_DetectRoleAndEnableInterrupt();
+            obj->role = Serial_DetectRoleAndEnableInterrupt();
             obj->roleRetryTimer = 0;
         } else {
             obj->roleRetryTimer++;
         }
     } else {
         obj->callback = LinkHandshake_UpdateSearch;
-        obj->flags = HANDSHAKE_SEARCH | obj->config;
+        obj->sendWord = HANDSHAKE_SEARCH | obj->config;
         obj->errorFrames = 0;
         obj->readyFrames = 0;
         obj->roleRetryTimer = 0;

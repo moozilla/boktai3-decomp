@@ -4,7 +4,7 @@
 void Solar_PauseMeasurement(void);
 void Serial_InitMultiplayer(void);
 void SerialLink_Open(void);
-s32 SlotMonitor_Initialize(struct SlotMonitor *obj, s32 timeout, u32 param, u32 setting, s32 config,
+s32 SlotMonitor_Initialize(struct SlotMonitor *obj, s32 timeout, u32 cancellable, u32 setting, s32 config,
                            u32 mode)
 {
     gSlotMonitor = obj;
@@ -19,19 +19,19 @@ s32 SlotMonitor_Initialize(struct SlotMonitor *obj, s32 timeout, u32 param, u32 
     LinkConnection_SetRetryOptions(obj, setting);
     obj->config = (config + (config >> 8)) & 0x3f;
     obj->mode = mode & 0x3f;
-    obj->param = param;
-    obj->f20 = 0;
-    obj->result = -1;
+    obj->cancellable = cancellable;
+    obj->canceled = 0;
+    obj->role = -1;
     obj->succeeded = 0;
     obj->finished = 0;
-    obj->f30 = 0;
+    obj->serialStopped = 0;
     obj->elapsed = 0;
     obj->readyFrames = 0;
     obj->activeTimer = 0;
     obj->idleTimer = 0;
     obj->sendResult = -1;
     obj->receiveResult = -1;
-    obj->flags = 0;
+    obj->sendWord = 0;
     obj->slots[0] = 0xffff;
     obj->slots[1] = 0xffff;
     obj->slots[2] = 0xffff;

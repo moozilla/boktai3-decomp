@@ -13,25 +13,25 @@
 struct SlotMonitor {
     u8 pad0[0x18];
     s32 timeout;
-    u32 param;
-    u32 f20;       /* confidence=low */
-    s32 result;    /* confidence=low */
+    u32 cancellable;
+    u32 canceled;
+    s32 role;
     u32 succeeded; /* confidence=low */
     u32 finished;  /* confidence=low */
-    u32 f30;
+    u32 serialStopped;
     s32 elapsed;        /* confidence=low; counts toward timeout */
     s32 readyFrames;    /* confidence=low */
     s32 errorFrames;    /* confidence=low */
     s32 roleRetryTimer; /* confidence=low; frames without a serial role */
     s32 sendResult;     /* confidence=low */
     s32 receiveResult;  /* confidence=low */
-    s32 field4c;        /* confidence=low */
+    s32 emptyReceivePolls;        /* confidence=low */
     s32 retryTimer;
     s32 ticks;
-    s32 ticks58; /* confidence=low */
+    s32 packetsReceived; /* confidence=low */
     u16 idleTimer;
     u16 activeTimer;
-    u16 flags;    /* confidence=low */
+    u16 sendWord;
     u16 slots[4]; /* confidence=low */
     u16 limit;    /* confidence=low */
     u16 config;
