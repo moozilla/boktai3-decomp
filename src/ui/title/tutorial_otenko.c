@@ -48,11 +48,15 @@ static inline void TutorialOtenko_SetPhase(struct ActorAnimController *p, u32 ph
     }
 }
 
-// Enter MODE at PHASE, keeping the previous mode, and flag the state change.
-static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mode, u16 phase)
+enum { TUTORIAL_OTENKO_KEEP_MODE = -1 };
+
+// Enter the phase and flag the state change. KEEP_MODE preserves both mode fields.
+static inline void TutorialOtenko_SetState(struct ActorAnimController *g, s32 mode, u16 phase)
 {
-    g->oldMode = g->mode;
-    g->mode = mode;
+    if (mode != TUTORIAL_OTENKO_KEEP_MODE) {
+        g->oldMode = g->mode;
+        g->mode = mode;
+    }
     g->phase = phase;
     if (g->oldMode == 3 && g->mode == 3) {
         g->savedFrame = g->anim.index;
@@ -1095,11 +1099,7 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->done) {
         ActorShadow_Enable(p->p2);
-        TutorialOtenko_SetPhase(p, 0);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_KEEP_MODE, 0);
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
         if (p->handle) {
             u32 h = p->handle;
