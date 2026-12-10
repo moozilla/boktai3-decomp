@@ -13,12 +13,24 @@ const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B 
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const BIKE_MARKER_POOL = 0x020004d8; // gCompactSpritePool (PositionLinkedSprite_EnsureManager): charge marker
+const SCENE_ACTOR_SLOT0 = 0x020000b8; // gSceneActorRegistry[0], the Count in Crossover
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
 const HUD_STATE = 0x02000214;
 const PLAYER0 = 0x02000580; // gPlayers[0]
 const MESSAGE_WINDOW = 0x020000dc; // as tools/portcov/lane9_observe.mjs reads it
+const LINK_SESSION = 0x020004b4;
+const SLOT_MONITOR = 0x020004b0;
+const LINK_PANEL = 0x020001c4;
+const WIRELESS_STATUS_MENU = 0x020000f8;
+const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
+const WIRELESS_CONTROLLER = 0x02000484;
+const WIRELESS_GAME_ITEMS = 0x02000100;
+const SCENE_EFFECT_QUEUE = 0x02000218;
+const RFU_MANAGER = 0x03005390;
+const RFU_LINK_STATUS = 0x03006a80;
+const STWI_STATUS = 0x03006a50;
 const MODE_MENU = 0x030052d8; // gTaskLists[11].head, as tools/portcov/lane9_observe.mjs reads it
 export const INPUT = 0x08219b24;
 const TASK_LISTS = 0x03005280; // gTaskLists[n]: head at +8n; a task links next at +4, flags at +0x12
@@ -77,7 +89,8 @@ export function readCustomField(memory, { at, chain, task, taskCount, offset, by
   return inRam(address, bytes) ? get(address) : 0;
 }
 export const ramSizes = new Map([
-  [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400], [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
+  [LINK_SESSION, 0x268], [LINK_PANEL, 0xf78], [GAME_STATE, 0x898], [SCRIPT_LOCALS, 0x400],
+  [GAME_VARIABLES, 0x400], [FLOOR_SWITCH_MANAGER, 0x49c],
   [SOLAR_ROOT_MANAGER, 0x4c0], [PILE_DRIVER, 0x17e4], [BIKE_SHOT_POOL, 0x1c8], [BIKE_MINE_POOL, 0x1c8],
   [BIKE_SPREAD_POOL, 0x1c8], [SCENE_ACTOR_SLOT7, 0x630], [PLAYER0, 0xcac], [SCRIPTED_ACTOR_CONTROLLER, 0xfa4], [HUD_STATE, 0x48c0], [MESSAGE_WINDOW, 0x1a8], [MODE_MENU, 0x210],
 ]);
@@ -86,7 +99,271 @@ const cutsceneStep = { name: 'cutsceneStep', base: SCRIPT_LOCALS, offset: 0x119,
 const entrance = { name: 'entrance', base: GAME_VARIABLES, offset: 0x70, bytes: 1, read: 'readUInt8' };
 const story = { name: 'story', base: GAME_VARIABLES, offset: 0x3c, bytes: 2, read: 'readUInt16LE' };
 const endingFlags = { name: 'endingFlags', offset: 0x75e, bytes: 1, read: 'readUInt8', mask: 0x0f };
+const rfuAdapterFields = [
+  scene,
+  { name: 'controllerActive', pointer: WIRELESS_CONTROLLER, bytes: 4, read: 'readUInt32LE' },
+  { name: 'controllerOperation', chain: [WIRELESS_CONTROLLER, 0x38], bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterId', at: 0x03006a9a, bytes: 2, read: 'readUInt16LE' },
+  { name: 'adapterPower', at: RFU_MANAGER + 8, bytes: 1, read: 'readUInt8' },
+  { name: 'managerState', at: RFU_MANAGER + 4, bytes: 1, read: 'readUInt8' },
+  { name: 'request', chain: [STWI_STATUS, 6], bytes: 1, read: 'readUInt8' },
+  { name: 'acknowledgement', chain: [STWI_STATUS, 9], bytes: 1, read: 'readUInt8' },
+  { name: 'serialError', chain: [STWI_STATUS, 0x12], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localId', chain: [RFU_LINK_STATUS, 0x94], bytes: 2, read: 'readUInt16LE' },
+  { name: 'localSerial', chain: [RFU_LINK_STATUS, 0x98], bytes: 2, read: 'readUInt16LE' },
+  { name: 'connectedSlots', chain: [RFU_LINK_STATUS, 2], bytes: 1, read: 'readUInt8' },
+  { name: 'candidateParents', chain: [RFU_LINK_STATUS, 8], bytes: 1, read: 'readUInt8' },
+];
+
+const rfuCrossoverFields = [
+  // A request can be in flight at an input poll. The adapter-only
+  // replay checks individual STWI commands. Here check their effects.
+  ...rfuAdapterFields.filter(({ name }) => name !== 'request' && name !== 'acknowledgement'),
+  { name: 'acceptedSlots', at: RFU_MANAGER, bytes: 1, read: 'readUInt8' },
+  { name: 'controllerSlots', chain: [WIRELESS_CONTROLLER, 0x19], bytes: 1, read: 'readUInt8' },
+  { name: 'niFlags', chain: [WIRELESS_CONTROLLER, 0x22], bytes: 2, read: 'readUInt16LE' },
+  { name: 'getNameSlots', chain: [RFU_LINK_STATUS, 7], bytes: 1, read: 'readUInt8' },
+  { name: 'remoteAdapterId', chain: [RFU_LINK_STATUS, 0x14], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteSerial', chain: [RFU_LINK_STATUS, 0x18], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteGameName', chain: [RFU_LINK_STATUS, 0x1a], bytes: 4, read: 'readUInt32LE' },
+  { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
+  // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
+  { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
+  { name: 'receivedPacketHeader', chain: [WIRELESS_CONTROLLER, 0xc4], bytes: 2, read: 'readUInt16LE' },
+  { name: 'gameExchangeFlags', chain: [0x020000fc, 0x20], bytes: 4, read: 'readUInt32LE' },
+  { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
+];
+
+const rfuCrossoverRoundFields = [
+  ...rfuCrossoverFields,
+  { name: 'receivedPayload', chain: [WIRELESS_CONTROLLER, 0xc8], bytes: 4, read: 'readUInt32LE' },
+  { name: 'roundTimeLeft', chain: [0x020000fc, 0x1c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteHealth', chain: [0x020000fc, 0x4c], bytes: 2, read: 'readUInt16LE' },
+  { name: 'remoteElapsed', chain: [0x020000fc, 0x50], bytes: 4, read: 'readUInt32LE' },
+  { name: 'outcome', chain: [0x020000fc, 0x2f], bytes: 1, read: 'readUInt8' },
+  { name: 'saveResult', chain: [0x020000fc, 0x36], bytes: 1, read: 'readUInt8' },
+  { name: 'points', chain: [0x030053f8, 0xc], bytes: 4, read: 'readUInt32LE' },
+  { name: 'matchAndWinCounters', chain: [0x030053f8, 0x14], bytes: 4, read: 'readUInt32LE' },
+];
+
+const rfuLinkRecoveryFields = [
+  ...rfuCrossoverRoundFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterPower', 'acceptedSlots',
+      'connectedSlots', 'gameMenuState', 'roundTimeLeft', 'points', 'matchAndWinCounters'].includes(name)),
+  { name: 'slotStrength', chain: [RFU_LINK_STATUS, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'missingSlots', chain: [RFU_LINK_STATUS, 3], bytes: 1, read: 'readUInt8' },
+  { name: 'missedStrengthChecks', chain: [0x03006a84, 0xa], bytes: 1, read: 'readUInt8' },
+  { name: 'recoveringSlots', at: RFU_MANAGER + 0x30, bytes: 1, read: 'readUInt8' },
+  { name: 'recoveryTimer', at: RFU_MANAGER + 0x34, bytes: 2, read: 'readUInt16LE' },
+  { name: 'controllerStatus', chain: [WIRELESS_CONTROLLER, 0x33], bytes: 1, read: 'readUInt8' },
+  { name: 'controllerDisconnectMode', chain: [WIRELESS_CONTROLLER, 0x3f], bytes: 1, read: 'readUInt8' },
+  { name: 'lastStatus', at: 0x020000f0, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuActive', pointer: WIRELESS_STATUS_MENU, bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusMenuState', chain: [WIRELESS_STATUS_MENU, 0x18], bytes: 1, read: 'readUInt8' },
+  { name: 'statusMenuTimer', chain: [WIRELESS_STATUS_MENU, 0x1c], bytes: 4, read: 'readUInt32LE' },
+  { name: 'statusWindow', chain: [WIRELESS_STATUS_MENU, 0x20], bytes: 4, read: 'readInt32LE' },
+  { name: 'hudControlMode', chain: [HUD_STATE, 0xa5e], bytes: 1, read: 'readUInt8' },
+  { name: 'backgroundPaletteColor', at: 0x03004fc2, bytes: 2, read: 'readUInt16LE' },
+  { name: 'pauseFlags', at: 0x0300523c, bytes: 4, read: 'readUInt32LE' },
+];
+
 export const sceneObservers = {
+  'bike-lobby-v1': [
+    scene,
+    { name: 'state', base: LINK_SESSION, offset: 0x1c, bytes: 1, read: 'readUInt8' },
+    { name: 'participants', base: LINK_SESSION, offset: 0x1a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentWord', base: LINK_SESSION, offset: 0x68, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childWord', base: LINK_SESSION, offset: 0x6a, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot2Word', base: LINK_SESSION, offset: 0x6c, bytes: 2, read: 'readUInt16LE' },
+    { name: 'slot3Word', base: LINK_SESSION, offset: 0x6e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentReady', base: LINK_SESSION, offset: 0x70, bytes: 1, read: 'readUInt8' },
+    { name: 'childReady', base: LINK_SESSION, offset: 0x71, bytes: 1, read: 'readUInt8' },
+    // AnimSprite.glyphKind in the first two entries of LinkPanel.animations.
+    { name: 'parentGlyph', base: LINK_PANEL, offset: 0x20, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childGlyph', base: LINK_PANEL, offset: 0x80, bytes: 2, read: 'readUInt16LE' },
+  ],
+  'bike-race-v1': [
+    scene,
+    { name: 'sessionActive', pointer: LINK_SESSION, bytes: 4, read: 'readUInt32LE' },
+    { name: 'state', chain: [LINK_SESSION, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'participants', chain: [LINK_SESSION, 0x1a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentMode', chain: [LINK_SESSION, 0x68], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'childMode', chain: [LINK_SESSION, 0x6a], bytes: 2, read: 'readUInt16LE', mask: 0x3c00 },
+    { name: 'sentBytes', chain: [LINK_SESSION, 0x7a], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentReceivedBytes', chain: [LINK_SESSION, 0x7c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'childReceivedBytes', chain: [LINK_SESSION, 0x7e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'selectionPage', chain: [LINK_SESSION, 0x4c], bytes: 1, read: 'readUInt8' },
+    { name: 'sendBit', chain: [LINK_SESSION, 0x4e], bytes: 1, read: 'readUInt8' },
+    { name: 'playerValueSum', chain: [LINK_SESSION, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'choiceTextWord', chain: [LINK_SESSION, 0x214], bytes: 4, read: 'readUInt32LE' },
+    { name: 'parentPoints', chain: [LINK_SESSION, 0x84], bytes: 2, read: 'readInt16LE' },
+    { name: 'childPoints', chain: [LINK_SESSION, 0x86], bytes: 2, read: 'readInt16LE' },
+    { name: 'parentFinish', chain: [LINK_SESSION, 0x24c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'childFinish', chain: [LINK_SESSION, 0x250], bytes: 4, read: 'readUInt32LE' },
+    { name: 'raceCount', offset: 0x7b4, bytes: 2, read: 'readInt16LE' },
+    { name: 'parentKeys', at: 0x03005274, bytes: 2, read: 'readUInt16LE' },
+    { name: 'childKeys', at: 0x03005276, bytes: 2, read: 'readUInt16LE' },
+    ...['parent', 'child'].flatMap((rider, i) => [
+      { name: `${rider}X`, chain: [BIKE_RIDERS + 4 * i, 0x28], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Y`, chain: [BIKE_RIDERS + 4 * i, 0x2c], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Z`, chain: [BIKE_RIDERS + 4 * i, 0x30], bytes: 4, read: 'readInt32LE' },
+      { name: `${rider}Weapon`, chain: [BIKE_RIDERS + 4 * i, 0x2cd], bytes: 1, read: 'readUInt8' },
+      { name: `${rider}Charge`, chain: [BIKE_RIDERS + 4 * i, 0x2d6], bytes: 2, read: 'readUInt16LE' },
+    ]),
+    { name: 'shotActive', chain: [BIKE_SHOT_POOL, 0xe7], bytes: 1, read: 'readUInt8' },
+  ],
+  'data-distribution-v1': [
+    scene,
+    { name: 'monitorActive', pointer: SLOT_MONITOR, bytes: 4, read: 'readUInt32LE' },
+    { name: 'localRole', chain: [SLOT_MONITOR, 0x24], bytes: 4, read: 'readInt32LE' },
+    { name: 'matchingPackets', chain: [SLOT_MONITOR, 0x38], bytes: 4, read: 'readInt32LE' },
+    { name: 'sendWord', chain: [SLOT_MONITOR, 0x60], bytes: 2, read: 'readUInt16LE' },
+    { name: 'parentWord', chain: [SLOT_MONITOR, 0x62], bytes: 2, read: 'readUInt16LE' },
+    { name: 'localWord', chain: [SLOT_MONITOR, 0x64], bytes: 2, read: 'readUInt16LE' },
+    { name: 'rewardMode', chain: [SLOT_MONITOR, 0x6f], bytes: 1, read: 'readUInt8' },
+    // The message task shows the prize notice and drives the normal save.
+    { name: 'noticeMode', task: [11, 0x081099e4], offset: 0x34, bytes: 1, read: 'readUInt8' },
+    { name: 'noticeResult', task: [11, 0x081099e4], offset: 0x38, bytes: 4, read: 'readUInt32LE' },
+    { name: 'astroFlag', offset: 0x820, bytes: 4, read: 'readUInt32LE', mask: 1 << 3 },
+    ...Array.from({ length: 8 }, (_, i) =>
+      ({ name: `lens${i}`, offset: 0x828 + 2 * i, bytes: 2, read: 'readInt16LE' })),
+  ],
+  'rfu-adapter-v1': rfuAdapterFields,
+  'rfu-crossover-v1': rfuCrossoverFields,
+  'rfu-crossover-wrong-serial-v1': rfuCrossoverFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterId', 'adapterPower', 'managerState',
+      'connectedSlots', 'acceptedSlots', 'controllerSlots', 'getNameSlots', 'remoteAdapterId',
+      'remoteSerial', 'remoteGameName', 'remoteGameId', 'rosterHeader'].includes(name)),
+  'rfu-crossover-decline-v1': [
+    ...rfuCrossoverFields,
+    { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-round-v1': rfuCrossoverRoundFields,
+  'rfu-crossover-selection-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'controllerOperation', 'acceptedSlots', 'receivedPacketHeader',
+        'receivedPayload', 'gameExchangeFlags', 'gameMenuState', 'roundTimeLeft', 'remoteHealth',
+        'remoteElapsed', 'saveResult', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'itemSlot', offset: 0x50, bytes: 2, read: 'readInt16LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    { name: 'firstTwoItemChoices', offset: 0x68, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstTwoEquipmentChoices', offset: 0x88, bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemModeEnabled', chain: [0x020000fc, 0x32], bytes: 1, read: 'readUInt8' },
+    { name: 'itemMode', chain: [0x020000fc, 0x42], bytes: 1, read: 'readUInt8' },
+    { name: 'queuedItemCounts', chain: [0x020000fc, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'itemMask', chain: [0x020000fc, 0x70], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'actionVariant', chain: [PLAYER0, 0xac9], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-timeout-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      !['candidateParents', 'localSerial', 'remoteGameName', 'remoteGameId'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'roundActive', chain: [0x020000fc, 0x37], bytes: 1, read: 'readUInt8' },
+    // Three time digits each (minutes, seconds, centiseconds) in the results panel.
+    { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-combat-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerEnergy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
+    { name: 'countX', chain: [SCENE_ACTOR_SLOT0, 0x260], bytes: 2, read: 'readInt16LE' },
+    { name: 'countZ', chain: [SCENE_ACTOR_SLOT0, 0x264], bytes: 2, read: 'readInt16LE' },
+    { name: 'countHealth', chain: [SCENE_ACTOR_SLOT0, 0x94], bytes: 2, read: 'readInt16LE' },
+    { name: 'localItemCounts', chain: [0x020000fc, 0x3c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'matchScore', chain: [0x020000fc, 0xdc], bytes: 4, read: 'readInt32LE' },
+    // Fruit type 3 moves through the merge slot (7), then the outgoing slot (3).
+    ...[['mergingFruit', 7], ['outgoingFruit', 3]].flatMap(([name, slot]) => {
+      const item = 0x5c + 0xb0 * slot;
+      return [
+        { name: `${name}State`, chain: [WIRELESS_GAME_ITEMS, item], bytes: 1, read: 'readUInt8' },
+        { name: `${name}Position`, chain: [WIRELESS_GAME_ITEMS, item + 0x70], bytes: 4, read: 'readUInt32LE' },
+      ];
+    }),
+    { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
+  ],
+  'rfu-crossover-form-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'remoteElapsed', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'form', chain: [0x020000fc, 0xec], bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    ...Array.from({ length: 4 }, (_, slot) =>
+      ({ name: `equipmentChoice${slot}`, offset: 0x88 + 2 * slot, bytes: 2, read: 'readInt16LE' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'playerSequence', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-local-defeat-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'remoteElapsed', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerSequence', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'playerDefeated', chain: [0x020000fc, 0x2d], bytes: 1, read: 'readUInt8' },
+    { name: 'localResult', chain: [0x020000fc, 0x43], bytes: 1, read: 'readUInt8' },
+    { name: 'localElapsed', chain: [0x020000fc, 0x44], bytes: 4, read: 'readUInt32LE' },
+    { name: 'remoteResult', chain: [0x020000fc, 0x4f], bytes: 1, read: 'readUInt8' },
+    { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
+    { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-fruit-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameMenuState', 'roundTimeLeft',
+        'receivedPayload', 'remoteHealth', 'remoteElapsed', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'currentFruitCounts', chain: [WIRELESS_GAME_ITEMS, 0x18], bytes: 4, read: 'readUInt32LE' },
+    // Incoming item slots 13 through 15 hold the state, entry flag, pending flag, and count.
+    ...[1, 2, 3].map(type => ({
+      name: `incomingFruit${type}`, chain: [WIRELESS_GAME_ITEMS, 0x5c + 0xb0 * (12 + type)],
+      bytes: 4, read: 'readUInt32LE',
+    })),
+    { name: 'effectActorsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1c], bytes: 1, read: 'readUInt8' },
+    { name: 'effectRingsUsed', chain: [SCENE_EFFECT_QUEUE, 0x1d], bytes: 1, read: 'readUInt8' },
+    { name: 'effectWriteIndex', chain: [SCENE_EFFECT_QUEUE, 0x1e], bytes: 1, read: 'readUInt8' },
+    { name: 'effectReadIndex', chain: [SCENE_EFFECT_QUEUE, 0x1f], bytes: 1, read: 'readUInt8' },
+    // Each request packs its type, side, and remaining spawn count into three bytes.
+    { name: 'effectRequest0', chain: [SCENE_EFFECT_QUEUE, 0x2c], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectRequest1', chain: [SCENE_EFFECT_QUEUE, 0x30], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+    { name: 'effectActorState', chain: [SCENE_EFFECT_QUEUE, 0x18b], bytes: 1, read: 'readUInt8' },
+  ],
+  'rfu-crossover-signal-loss-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-request-error-v1': rfuLinkRecoveryFields,
+  'rfu-crossover-oversize-status-v1': [
+    ...rfuLinkRecoveryFields.filter(({ name }) =>
+      ['scene', 'controllerOperation', 'controllerStatus', 'connectedSlots', 'acceptedSlots',
+        'gameMenuState', 'roundTimeLeft', 'slotStrength', 'statusMenuState', 'statusWindow',
+        'pauseFlags', 'points', 'matchAndWinCounters'].includes(name)),
+    { name: 'niReceiveState', chain: [0x03006a70, 0x34], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niReceiveError', chain: [0x03006a70, 0x4c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'niDeclaredBytes', chain: [0x03006a70, 0x64], bytes: 4, read: 'readUInt32LE' },
+    { name: 'niBufferBytes', chain: [0x03006a70, 0x6c], bytes: 4, read: 'readUInt32LE' },
+    ...rfuCrossoverRoundFields.filter(({ name }) => ['receivedPayload', 'remoteHealth'].includes(name)),
+  ],
+  'rfu-crossover-recovery-v1': [
+    ...rfuLinkRecoveryFields,
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['receivedPacketHeader', 'receivedPayload', 'remoteHealth', 'remoteElapsed',
+        'outcome', 'saveResult'].includes(name)),
+  ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
   'solar-sensor-v1': [
@@ -615,6 +892,37 @@ export const sceneObservers = {
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
     { name: 'trapState', chain: [0x020001b8, 0x38, 0xbe], bytes: 2, read: 'readInt16LE' },
   ],
+  // A puddle (gRepeatedEffectManager 0x02000110, struct RepeatedEffectManager; the first entry
+  // at +0x1C, struct RepeatedEffect): state (+0xE4), balance (+0xF4), stateFrame (+0xF6) and
+  // sprite frame (+0x10); the sun level (gGameState +0x876); Django's x/z. In the dark,
+  // RepeatedEffect_TickNeutral counts balance down and at -301 starts TickLowerTransition
+  // (frames 3, 4, 5), then TickLowerState; in sunlight TickLowerState counts it up and at 300
+  // starts TickLowerRecovery (frames 4, 3, 2) (pilot white-forest-puddle-freeze-thaw).
+  'puddle-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    { name: 'state', chain: [0x02000110, 0x1c + 0xe4], bytes: 1, read: 'readUInt8' },
+    ...[['balance', 0xf4, 'readInt16LE'], ['stateFrame', 0xf6, 'readUInt16LE'],
+      ['spriteFrame', 0x10, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000110, 0x1c + off], bytes: 2, read })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The Ancient Tree Pile Driver's scheduled action (gPileDriver 0x020004A4, struct PileDriver;
+  // resourceIndex 1: PileDriver_TickAngleBurst): effectState (+0x4FC), scheduledFrame (+0x134C,
+  // counted up to scheduledInterval +0x134E), then scheduledStep (+0x1350, five
+  // DirectionBursts) and scheduledAngle (+0x1356, aimed at Django minus 32, then 16 more per
+  // burst); Django's x/z (pilot ancient-tree-pile-driver-volley).
+  'pile-volley-v1': [
+    scene,
+    story,
+    ...[['pilePhase', 0x4fc], ['scheduledFrame', 0x134c], ['scheduledInterval', 0x134e],
+      ['scheduledStep', 0x1350], ['scheduledAngle', 0x1356]].map(([name, off]) =>
+      ({ name, chain: [PILE_DRIVER, off], bytes: 2, read: 'readUInt16LE' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
   // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
   // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
@@ -660,6 +968,111 @@ export const sceneObservers = {
     ...[['selectedPoint', 0xe4c], ['selectedTarget', 0xe4e], ['transferDelay', 0xe7e],
       ['interruptLock', 0xe80], ['transferArmed', 0xe82]].map(([name, off]) =>
       ({ name, chain: [0x020000c8, off], bytes: 2, read: 'readInt16LE' })),
+  ],
+  // Ratatosk as a cutscene actor (cutscene 107 in 5934, pilot ratatosk-trinity-cutscene): the
+  // scripted state (actionPhase +0xae, Ratatosk_UpdateScriptedState's index), the reaction it
+  // requests (actionAnimation +0xaa, actionState +0xab, actionFinished +0xaf, actionChanged +0xb1),
+  // facing, the action timer and counter, the directional animation's first words (+0x32c, written
+  // by SceneActors_StartDirectionalAnimation), the sprite scale (+0xe52/+0xe54/+0xe58), the shot
+  // target (+0xf10, command 49) and position; then the scene projectile pool
+  // (gSceneProjectilePool 020001e8: used mask, the first two slots' age and flags), which the
+  // tracking shot and the spread fill (commands 47 and 48).
+  'ratatosk-cutscene-v1': [
+    scene,
+    story,
+    entrance,
+    // Django: position, tether mode and phase (the cutscene's motion38_to dash, PlayerCue_Motion38To).
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['animation', 0xaa, 1], ['actionState', 0xab, 1], ['finished', 0xaf, 1],
+      ['changed', 0xb1, 1], ['facing', 0xa8, 1], ['timer', 0xc4, 4], ['counter', 0x17c, 4],
+      ['anim0', 0x32c, 4], ['anim1', 0x330, 4], ['scaleX', 0xe52, 2], ['scaleZ', 0xe54, 2],
+      ['scaleMode', 0xe58, 2], ['shotX', 0xf10, 2], ['shotZ', 0xf14, 2], ['x', 0x54, 2], ['z', 0x58, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'shotsUsed', chain: [0x020001e8, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1].flatMap(i => [
+      { name: `shot${i}Age`, chain: [0x020001e8, 0x20 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+      { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
+    ]),
+  ],
+  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with Django caught
+  // (pilot ratatosk-orbit-struggle): Ratatosk's phase (+0xae), sequence (+0x180), health (+0x94),
+  // hitTimer (+0xe74), previousAngle (+0xe8a), ended (+0xe8c), waitTimer (+0xede) and orbit center
+  // (+0xe64/+0xe68); Django's life, x/z, tether mode and phase (+0x457/+0x458, 0x19 while held,
+  // Player_EndState25 begins sequence 0) and facing-change counter (+0x4f4).
+  'ratatosk-orbit-struggle-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'facingChanges', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    ...[['phase', 0xae, 1], ['sequence', 0x180, 4], ['health', 0x94, 2], ['hitTimer', 0xe74, 2],
+      ['previousAngle', 0xe8a, 2], ['ended', 0xe8c, 2], ['waitTimer', 0xede, 2], ['centerX', 0xe64, 2],
+      ['centerZ', 0xe68, 2]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // Ratatosk's damage reactions under Dark Fang bites (pilot ratatosk-dark-fang-reaction): the
+  // behavior mode (+0xac: 1 inactive after a bite, Ratatosk_ApplyDamageReaction), its state index
+  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateTimedState16), the requested reaction
+  // (+0xaa), reaction state (+0xab), finished (+0xaf), action entry (+0xb0), changed (+0xb1),
+  // reaction phase and timer (+0xa2, +0xa4), callback frame (+0x90), action timer (+0xc4),
+  // health (+0x94) and flags (+0x9c); Django's life, tether mode and phase.
+  'ratatosk-reaction-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    ...[['mode', 0xac, 1], ['index', 0xad, 1], ['phase', 0xae, 1], ['animation', 0xaa, 1],
+      ['actionState', 0xab, 1], ['finished', 0xaf, 1], ['enter', 0xb0, 1], ['changed', 0xb1, 1],
+      ['reactionPhase', 0xa2, 1], ['reactionTimer', 0xa4, 4], ['callbackFrame', 0x90, 4],
+      ['actionTimer', 0xc4, 4], ['health', 0x94, 2], ['flags', 0x9c, 4]]
+      .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // The deck Nidhoggr (Nidhoggr_Create: list 8, destroy Nidhoggr_Destroy 0819744C) during the
+  // bridge and fly-by (pilot nidhoggr-deck-flyby-parts): mode (+0x7249), state, background mode
+  // (+0x724b: 1 while it flies the other way), life (+0x7276) and the two groups' health
+  // (+0x728a/+0x728c); for rows 22 and 23 (the two weak points' bodies) the part state
+  // (+0x71c2 + i, the gNidhoggrPartStateCallbacks index) and the init and done flags
+  // (+0x71dc + i, +0x7210 + i), which the one-shot and part animation handlers set. (The rows'
+  // AnimSprite fields made the outcome's tickdump command longer than the harness's 512 bytes.)
+  'nidhoggr-deck-parts-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['bgMode', 0x724b, 1], ['bossLife', 0x7276, 2],
+      ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    ...[22, 23].flatMap(i => [[`part${i}State`, 0x71c2 + i], [`part${i}Init`, 0x71dc + i], [`part${i}Done`, 0x7210 + i]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0819744c], offset, bytes: 1, read: 'readUInt8' }))),
+  ],
+  // The deck Nidhoggr's weak points hit by the gun with lens 4 (pilot nidhoggr-deck-weak-point-sparks):
+  // mode, state, the two groups' health, rows 22/23's part state, the two weak-point colliders'
+  // calculated damage and cost flags (colliders +0x66d8, stride 0x54: cost +0x3e, costFlags +0x43;
+  // Collision_CalculateDamageResponse sets 4 when the attack's element meets the part's
+  // statRewardFlags 16, and only then does a hit call Nidhoggr_EmitSparks), gSparkParticlePool
+  // (02000168) and the monster particle random index (03005308) that SparkParticle_Spawn draws from.
+  'nidhoggr-deck-sparks-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2],
+      ['part22State', 0x71d8, 1], ['part23State', 0x71d9, 1],
+      ['cost0', 0x66d8 + 0x3e, 2], ['costFlags0', 0x66d8 + 0x43, 1],
+      ['cost1', 0x66d8 + 0x54 + 0x3e, 2], ['costFlags1', 0x66d8 + 0x54 + 0x43, 1]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
+    { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
   'consumable-bag-v1': [
     scene,
@@ -1221,6 +1634,179 @@ export const sceneObservers = {
     ...[['labelTile', 4], ['hourTile', 16], ['minuteTile', 22]].map(([name, x]) => (
       { name, chain: [0x03004c5c, 2 * (x + 480)], bytes: 2, read: 'readUInt16LE' })),
   ],
+  // Cell gates and the Redshroom (pilot lifeless-town-redshroom-cell-gates): the first twelve
+  // consumable bag slots (gGameState +0xA0, s16 each, read as six words) and funds (+0x7B0);
+  // gPlayerPassageState (0x02000534) and gPlayerInteractionMode
+  // (0x02000500), the globals PassageBarrier_IsSpecialMode reads, copied every frame from
+  // gPlayers[0]'s `active` timer (+0x538) and sceneMode (+0x534; 5 while the Redshroom lasts);
+  // Django's life (+0x424) and x/y/z; the cell gates (list 8, PassageBarrier_Destroy): how many
+  // are live, and the first one's cell (+0x1E) and registered flag (+0x1D: its floor is there;
+  // PassageBarrier_UpdatePassageBarrier clears it under Django when PassageBarrier_TestPassage
+  // fails, and he falls).
+  'cell-gates-v1': [
+    scene,
+    story,
+    ...[['bag0', 0xa0], ['bag4', 0xa4], ['bag8', 0xa8], ['bag12', 0xac], ['bag16', 0xb0], ['bag20', 0xb4]]
+      .map(([name, offset]) => ({ name, chain: [GAME_STATE, offset], bytes: 4, read: 'readUInt32LE' })),
+    { name: 'funds', chain: [GAME_STATE, 0x7b0], bytes: 2, read: 'readInt16LE' },
+    { name: 'passageState', at: 0x02000534, bytes: 2, read: 'readUInt16LE' },
+    { name: 'interactionMode', at: 0x02000500, bytes: 2, read: 'readUInt16LE' },
+    { name: 'sceneMode', chain: [PLAYER0, 0x534], bytes: 2, read: 'readUInt16LE' },
+    { name: 'active', chain: [PLAYER0, 0x538], bytes: 2, read: 'readUInt16LE' },
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'gates', taskCount: [8, 0x080506b8], bytes: 1, read: 'readUInt8' },
+    { name: 'gateCell', task: [8, 0x080506b8], offset: 0x1e, bytes: 2, read: 'readUInt16LE' },
+    { name: 'gateRegistered', task: [8, 0x080506b8], offset: 0x1d, bytes: 1, read: 'readUInt8' },
+  ],
+  // The vision spot's dark vignette (gOrbitBackground 0x0200048C, struct OrbitBackground): id
+  // (+0x1C, nonzero while it exists), enabled (+0x1F: OrbitBackground_Enable sets it,
+  // OrbitBackground_Disable clears it; OrbitBackground_UpdateVisibility shows BG1 only while it
+  // is set) and specialMode (+0x37); the sun level (gGameState +0x876) that the skylight trap
+  // of procedure 1170 compares with 1; Django's x/z (pilot lifeless-town-skylight-orbit).
+  'orbit-background-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    { name: 'orbitId', chain: [0x0200048c, 0x1c], bytes: 2, read: 'readUInt16LE' },
+    { name: 'enabled', chain: [0x0200048c, 0x1f], bytes: 1, read: 'readUInt8' },
+    { name: 'specialMode', chain: [0x0200048c, 0x37], bytes: 1, read: 'readUInt8' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The scene's warp circle (gWarpCircle 0x02000118, struct WarpCircle): its update callback
+  // (+0x384), lift (+0x368: LowerLift and Disappear lower it by 2), segment height (+0x1C0:
+  // ExtendSegments raises it to 7, RetractToIdle lowers it to 0), state frame circleFrame (+0x382),
+  // sprite flags/render mode/y (+0x50, +0x57, +0x6E) and shadow flags (+0xA0), and the
+  // enabled/life bytes and y of falling particles 0 and 7 (+0x1C8 + 52n: +0x28, +0x29, +0x1A;
+  // EmitFallingParticles starts one every four frames); the elevator floor (gGameVariables
+  // +0x17B) and Django's x/z (pilot dark-castle-trinity-lift).
+  'warp-circle-v1': [
+    scene,
+    story,
+    { name: 'floor', chain: [GAME_VARIABLES, 0x17b], bytes: 1, read: 'readUInt8' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'lift', chain: [0x02000118, 0x368], bytes: 1, read: 'readUInt8' },
+    { name: 'height', chain: [0x02000118, 0x1c0], bytes: 2, read: 'readUInt16LE' },
+    { name: 'circleFrame', chain: [0x02000118, 0x382], bytes: 2, read: 'readUInt16LE' },
+    { name: 'spriteFlags', chain: [0x02000118, 0x50], bytes: 4, read: 'readUInt32LE' },
+    { name: 'renderMode', chain: [0x02000118, 0x57], bytes: 1, read: 'readUInt8' },
+    { name: 'spriteY', chain: [0x02000118, 0x6e], bytes: 2, read: 'readInt16LE' },
+    { name: 'shadowFlags', chain: [0x02000118, 0xa0], bytes: 4, read: 'readUInt32LE' },
+    ...[0, 7].flatMap(n => [
+      { name: `particle${n}Enabled`, chain: [0x02000118, 0x1c8 + 52 * n + 0x28], bytes: 1, read: 'readUInt8' },
+      { name: `particle${n}Life`, chain: [0x02000118, 0x1c8 + 52 * n + 0x29], bytes: 1, read: 'readUInt8' },
+      { name: `particle${n}Y`, chain: [0x02000118, 0x1c8 + 52 * n + 0x1a], bytes: 2, read: 'readInt16LE' },
+    ]),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The live warp circles (list 9, destroy WarpCircle_Destroy 080531BC: WarpCircle_Disappear
+  // kills its circle when it has shrunk away) and gWarpCircle (0x02000118: the last circle
+  // built, cleared by WarpCircle_Destroy): its update callback (+0x384), lift (+0x368), state
+  // frame (+0x382) and sprite flags (+0x50); Django's x/y/z (pilot
+  // dark-castle-circle-return).
+  'warp-circle-return-v1': [
+    scene,
+    story,
+    { name: 'circles', taskCount: [9, 0x080531bc], bytes: 1, read: 'readUInt8' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'lift', chain: [0x02000118, 0x368], bytes: 1, read: 'readUInt8' },
+    { name: 'circleFrame', chain: [0x02000118, 0x382], bytes: 2, read: 'readUInt16LE' },
+    { name: 'spriteFlags', chain: [0x02000118, 0x50], bytes: 4, read: 'readUInt32LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // The live warp circles (list 9, destroy WarpCircle_Destroy 080531BC) and the first of them
+  // (a new circle goes to the head of the list): its update callback (+0x384), segment height
+  // (+0x1c0), state frame (+0x382) and sprite y (+0x6e); gWarpCircle's update; Django's x/y/z
+  // (pilot dark-castle-paradise-circle: 5952's circle runs RequestRetraction's RetractToIdle).
+  'warp-circle-paradise-v1': [
+    scene,
+    story,
+    { name: 'circles', taskCount: [9, 0x080531bc], bytes: 1, read: 'readUInt8' },
+    { name: 'firstUpdate', task: [9, 0x080531bc], offset: 0x384, bytes: 4, read: 'readUInt32LE' },
+    { name: 'firstHeight', task: [9, 0x080531bc], offset: 0x1c0, bytes: 2, read: 'readUInt16LE' },
+    { name: 'firstFrame', task: [9, 0x080531bc], offset: 0x382, bytes: 2, read: 'readUInt16LE' },
+    { name: 'firstSpriteY', task: [9, 0x080531bc], offset: 0x6e, bytes: 2, read: 'readInt16LE' },
+    { name: 'circleUpdate', chain: [0x02000118, 0x384], bytes: 4, read: 'readUInt32LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
+  // Pirate Island from bank 0042 to the Sword (pilot pirate-green-key-sword): 4729's staged block
+  // puzzle (r708[0x14b], [0x14c], [0x14d] stages, [0x6b] bit 7 solved), the green key door
+  // (r708[0x62] bit 15), the Sword beaten (r708[0x14a] bit 4), and the Sword (DB8D, list 8,
+  // Sword_DestroyTask 080F6718): health, update, attackUpdate, tick count, and each of its four
+  // components (+0x4bc, stride 0x194): update (+0x164) and component 0's wave, thrust and lunge
+  // states (+0x174, +0x178, +0x17c).
+  'pirate-green-key-sword-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'blockStage1', base: GAME_VARIABLES, offset: 0x14b, bytes: 1, read: 'readUInt8' },
+    { name: 'blockStage2', base: GAME_VARIABLES, offset: 0x14c, bytes: 1, read: 'readUInt8' },
+    { name: 'blockStage3', base: GAME_VARIABLES, offset: 0x14d, bytes: 1, read: 'readUInt8' },
+    { name: 'puzzleFlags', base: GAME_VARIABLES, offset: 0x6b, bytes: 1, read: 'readUInt8' },
+    { name: 'keyDoors', base: GAME_VARIABLES, offset: 0x62, bytes: 4, read: 'readUInt32LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
+    { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordTicks', task: [8, 0x080f6718], offset: 0xd80, bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1, 2, 3].map(i => ({ name: `part${i}Update`, task: [8, 0x080f6718], offset: 0x4bc + i * 0x194 + 0x164, bytes: 4, read: 'readUInt32LE' })),
+    { name: 'part0Wave', task: [8, 0x080f6718], offset: 0x4bc + 0x174, bytes: 4, read: 'readUInt32LE' },
+    { name: 'part0Thrust', task: [8, 0x080f6718], offset: 0x4bc + 0x178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'part0Lunge', task: [8, 0x080f6718], offset: 0x4bc + 0x17c, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // 4695's GUARD (category 6) and ARMED (category 7) Skeletons (recipe pilot-pirate-skeletons):
+  // the first three scene-actor registry nodes (gSceneActorRegistryNode 020004AC, {next, actor}),
+  // each RoomActor's category (+0x98), health (+0x9c), control kind (+0x2b5) and control
+  // callback (target, +0x21c), state/phase/behavior (+0x2a8..+0x2aa), the Skeleton's action
+  // flags (+0x6dc: 0x20 swing contact, 0x40 originally ARMED); Django's life; and
+  // the homing burst's projectile pool (gMovingSpritePool 0200016C, a TimedSpritePool:
+  // allocated mask +0x38, sprite 0's age +0x3c+0x98 and state +0x3c+0x9a). 22 chain fields: the
+  // harness dumps at most 32 regions.
+  'pirate-skeletons-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['category', 0x98, 1, 'readUInt8'], ['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'],
+        ['target', 0x21c, 4, 'readUInt32LE'], ['state', 0x2a8, 4, 'readUInt32LE'], ['actionFlags', 0x6dc, 4, 'readUInt32LE'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
+    { name: 'shotsAllocated', chain: [0x0200016c, 0x38], bytes: 4, read: 'readUInt32LE' },
+    { name: 'shot0Age', chain: [0x0200016c, 0x3c + 0x98], bytes: 2, read: 'readUInt16LE' },
+    { name: 'shot0State', chain: [0x0200016c, 0x3c + 0x9a], bytes: 1, read: 'readUInt8' },
+  ],
+  // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
+  // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
+  // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
+  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
+  // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
+  // Django's life and the Sword-beaten flag r708[0x14a].
+  'pirate-sword-exit-v1': [
+    scene,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    ...[['swordHealth', 0x7e, 2, 'readInt16LE'], ['swordUpdate', 0xcc8, 4, 'readUInt32LE'], ['transition', 0xcd8, 4, 'readUInt32LE'],
+      ['attackUpdate', 0xce8, 4, 'readUInt32LE'], ['phaseUpdate', 0xcf0, 4, 'readUInt32LE'], ['actionCompletions', 0xd53, 1, 'readInt8'],
+      ['turnFrames', 0x4b4, 2, 'readUInt16LE'], ['hiltX', 0xb84, 2, 'readInt16LE'], ['hiltY', 0xb86, 2, 'readInt16LE'],
+      ['hiltZ', 0xb88, 2, 'readInt16LE'], ['swordTicks', 0xd80, 4, 'readUInt32LE'],
+      ...[0, 1, 2, 3].map(i => [`part${i}Update`, 0x4bc + i * 0x194 + 0x164, 4, 'readUInt32LE'])]
+      .map(([name, offset, bytes, read]) => ({ name, task: [8, 0x080f6718], offset, bytes, read })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
@@ -1229,6 +1815,30 @@ export const sceneObservers = {
     { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
     { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
     { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The Ivy grab of 3377 (recipe pilot-ancient-tree-ivy-grab; src/monsters/ivy/ivy.c): Django's
+  // life, position, mode, the struggle counter Ivy_UpdateHold compares (+0x4f4) and his base
+  // animation (+0x3a0: the held pose plus Ivy_GetAnimationStatus's frame); the first
+  // three registry actors (the room's Ivies): health, control kind (+0x2b5), state word (+0x2a8),
+  // control frame counter (+0x2ac), capture flags (struct Ivy +0x62c) and the counter value the
+  // hold started from (+0x63c).
+  'ancient-tree-ivy-grab-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'struggle', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
+    { name: 'animation', chain: [PLAYER0, 0x3a0], bytes: 2, read: 'readUInt16LE' },
+    ...[0, 1, 2].flatMap(n => {
+      const node = [0x020004ac, ...Array(n).fill(0), 4];
+      return [['health', 0x9c, 2, 'readInt16LE'], ['control', 0x2b5, 1, 'readUInt8'], ['state', 0x2a8, 4, 'readUInt32LE'],
+        ['counter', 0x2ac, 4, 'readUInt32LE'], ['capture', 0x62c, 1, 'readUInt8'], ['startTick', 0x63c, 1, 'readUInt8'],
+      ].map(([name, off, bytes, read]) => (
+        { name: `a${n}${name[0].toUpperCase()}${name.slice(1)}`, chain: [...node, off], bytes, read }));
+    }),
   ],
 };
 

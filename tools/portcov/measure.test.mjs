@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { validatePort, validateRom } from './measure.mjs';
+import { scriptFor, validatePort, validateRom } from './measure.mjs';
 import { ACTOR_BYTES, ACTOR_HP_OFFSET, describeSample, HEADER_BYTES, KEYS_OFFSET, MAX_SAMPLE_BYTES, project } from './projection.mjs';
 
 function fixture() {
@@ -118,4 +118,28 @@ test('the actor list belongs to the live registry manager', () => {
   assert.deepEqual(describeSample(sample.subarray(0, size)).actors, []);
   memory.set(0x020004a8, 0x02002100);
   assert.equal(project(view, sample), 0);
+});
+
+
+test('the Bike Battle peer attaches at power-on only for a configured replay', () => {
+  const replay = { ticks: [0], time: '2005-10-01T07:00:00Z', solar: 100, solarLog: [] };
+  const script = (options) => scriptFor(options, [], 0x08219b24, [0], 'check');
+  assert.doesNotMatch(script(replay), /cable /);
+  const connected = script({ ...replay, cablePeer: 'bike-lobby' });
+  assert(connected.indexOf('cable bike-lobby\n') >= 0);
+  assert(connected.indexOf('cable bike-lobby\n') < connected.indexOf('holdt '));
+  assert.match(script({ ...replay, cablePeer: 'bike-race' }), /^cable bike-race$/m);
+  assert.match(script({ ...replay, cablePeer: 'data-distribution' }), /^cable data-distribution$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-adapter' }), /^cable rfu-adapter$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover' }), /^cable rfu-crossover$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-win' }), /^cable rfu-crossover-win$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-timeout' }), /^cable rfu-crossover-timeout$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-four-timeouts' }), /^cable rfu-crossover-four-timeouts$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-fruit' }), /^cable rfu-crossover-fruit$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-signal-loss' }), /^cable rfu-crossover-signal-loss$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-recovery' }), /^cable rfu-crossover-recovery$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-request-error' }), /^cable rfu-crossover-request-error$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-wrong-serial' }), /^cable rfu-crossover-wrong-serial$/m);
+  assert.match(script({ ...replay, cablePeer: 'rfu-crossover-oversize-status' }), /^cable rfu-crossover-oversize-status$/m);
+  assert.throws(() => script({ ...replay, cablePeer: 'unknown' }), /Unknown cable peer/);
 });

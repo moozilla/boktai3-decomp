@@ -106,7 +106,6 @@ static inline u32 Lun_CapturePalette(struct ChaseActor *actor, u16 **entry)
 void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *object)
 {
     struct ChaseActor *actor;
-    u8 phase;
     u16 *palette;
     s32 limit;
     s32 distance;
@@ -128,21 +127,20 @@ void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *
         return;
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    phase = 2;
-    Lun_SetState(actor, 0, phase, 0);
+    Lun_SetState(actor, 0, 2, 0);
     EffectCollision_Disable(&actor->base.colliderB);
     EffectCollision_Disable(&actor->base.colliderA);
     Lun_SetContactFlag(actor, 0x800);
     Lun_ClearReactionFlags(actor, 0x180);
     if (Lun_CapturePalette(actor, &palette) == 0) {
-        if (Lun_ReadContextFlags(actor, phase))
+        if (Lun_ReadContextFlags(actor, 2))
             DEBUG_PRINT();
         Player_IncrementActionSpeedBonus(gPlayers[0], 0);
         Lun_ApplyContactFlag(actor->base.context);
         Sound_PlaySong(0x2AD);
         return;
     }
-    if (Lun_ReadContextFlags(actor, phase))
+    if (Lun_ReadContextFlags(actor, 2))
         DEBUG_PRINT();
     Lun_ApplyContactFlag(actor->base.context);
     if (*palette == 1) {

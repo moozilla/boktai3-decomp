@@ -243,6 +243,68 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "bike-lobby-cable-peer": {
+   "blob": "b100c5f4694f9c4d42e4333efdc63045006b319b",
+   "content": "42f20b07296e27f2fb4931b6c7eb82db4ad61efb0c65bbf58ac5f1795666db67",
+   "linkCredited": [
+    "LinkMenu_WaitForReadyPeers",
+    "LinkPanelSlots_ShowSlotReadyFrame",
+    "LinkSession_HasParticipantCount",
+    "SerialLink_StartTransferIfIdle",
+    "Serial_ServiceInterrupt",
+    "Serial_StartTransfer"
+   ],
+   "reason": "Ledger 17 2026-12-10 (wk-ledger17): Linked play, scripted peer (DECISIONS row 21): credited only in that class, never ordinary or staged (rebuild.LINK_PEER; linkCredited below). Five conditions, each function: (a) port/include/bike_lobby_peer.h fills the four receive slots from the send word and constants (0x049C, 0xFFFF); it reads no game RAM and writes no game state. (b) The same header drives the ROM harness (tools/emu/harness.c, mGBA finishMultiplayer) and the port (port/hw/devices.c). (c) The recipe with cablePeer removed (same buttons) does not complete the poll interval (port 1831 of 1833 polls); the disconnected diagnostic (bike-lobby-disconnected.diagnostic) shows participants 0, slots 0xFFFF, state back to 2. (d) Stubs (fresh stub build): Serial_StartTransfer, SerialLink_StartTransferIfIdle and Serial_ServiceInterrupt outcome:state@1739 (stop changes too); LinkMenu_WaitForReadyPeers and LinkSession_HasParticipantCount parentWord@1743; LinkPanelSlots_ShowSlotReadyFrame parentGlyph@1772. (e) Port-only mutation of LinkSession_HasParticipantCount (0xFFFF -> 0xFFFE, ROM untouched) fails the replay at poll 1743 (parentWord, ready counts); restored, the replay matches all 97 observations again (the first review mutated LinkMenu_WaitForReadyPeers' threshold, also failing). Partial ledger: pass, ROM match, 699 entries. The peer is static (never acknowledges, never starts): nothing of the record exchange or race is credited.",
+   "verdict": "pass"
+  },
+  "bike-race-cable-peer": {
+   "blob": "fa9f3768fe9056655e5ce34d9f937587514aacfe",
+   "content": "4ca45049e07281ed3b40cd7f94c836aadea4079d3eee830206348d12076460f4",
+   "linkCredited": [
+    "ByteSequence_AdvanceEncodedValue",
+    "LinkLobbyPanel_RemoveSprites",
+    "LinkMenu_ExchangeChoices",
+    "LinkMenu_ShowChoiceMessage",
+    "LinkMenu_ShowReadyMessage",
+    "LinkMenu_UpdateSelection",
+    "LinkMenu_WaitForReadyPeers",
+    "LinkSelection_AdvanceBitExchange",
+    "LinkSelection_WaitForEmptySlots",
+    "LinkSelection_WaitForReadyParticipants",
+    "LinkSession_ClearParticipantCounters",
+    "LinkSession_EnterCompletedState",
+    "LinkSession_HasParticipantCount",
+    "LinkSession_OnStageIconComplete",
+    "LinkSession_RequestHandshakeContinue",
+    "LinkSession_RequestHandshakeFinish",
+    "LinkSession_ToggleConnectionRole",
+    "LinkSession_WaitForCompletionFlag",
+    "LinkSession_WaitForReadyFlag",
+    "SaveMenu_UpdateExitDelay",
+    "SaveMenu_UpdateSaveDelay",
+    "SaveMenu_UpdateSlotCommit",
+    "SaveMenu_WaitForSaveTransition",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "SceneMenu_WaitForAcknowledgements",
+    "SceneMenu_WaitForConfirmation",
+    "SceneSelection_WaitForSlotTransition",
+    "ScriptNotifier_CallWithValue",
+    "SelectionPanel_Close",
+    "SelectionPanel_CommitSelection",
+    "SelectionPanel_OnCloseRequested",
+    "SerialLink_StartTransferIfIdle",
+    "Serial_ServiceInterrupt",
+    "Serial_StartTransfer",
+    "SessionMenu_CreateStageIconDisplay",
+    "SessionMenu_RunEventScript",
+    "SessionMenu_ShowTimedMessage",
+    "SessionMenu_WaitForSelection",
+    "SlotText_CopySelectedString"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/bike_peer.h: input only the parent's send word; slot 0 = that word (what every console receives from the parent on hardware), slot 1 = 0x049C, then the echo, scripted active-low keys in input words; 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: staged-on-both, match through 8568, 1,202 entries; verify-scene-outcome 357/357. (c) without cablePeer: port 8494 of 8569 polls; first sample 1830 differs (state 4->2, parentMode/childMode 1024->15360). (d) all 71 stubs rerun, 71/71 agree with cxreview3 (50 shown, 1 stall, 20 not shown). (e) port-only LinkSelection_UpdateParticipantScores +40 -> +41: outcome-failed at 7342 (childPoints 91 vs 90); restored: match. Credited: the 40 shown functions whose path and sampled effect rest on the local console, slot 0 and the protocol's presence, mode and timing words. Not credited, needs two consoles (row 21 as amended by ledger 20): the 11 listed in needsTwoConsoles with their reasons. The 20 not shown earn nothing.",
+   "verdict": "pass"
+  },
   "bike-shop-custom-rename-race": {
    "blob": "d658860eae97665cc03c858eb8d7006bd2e4e0d1",
    "content": "f266cf5606809e850cfb3fba2c54e9e11ae06437694d2f09b7b142a77f002609",
@@ -260,6 +322,61 @@
     "Modifier_ScaleKindFourStat"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-adapter": {
+   "blob": "ccaa40451542951188ec0909857b6aa87eaa37ae",
+   "content": "88cd25514f9c88a539079fb913c90e1ef7b2b5feadab8225aab37b20a70039a3",
+   "linkCredited": [
+    "IntrSIO32",
+    "RfuManager_ApplyRequestResult",
+    "RfuManager_StartConfiguration",
+    "RfuManager_StartConnect",
+    "STWI_init",
+    "STWI_read_status",
+    "STWI_send_GameConfigREQ",
+    "STWI_send_ResetREQ",
+    "STWI_send_SC_PollingREQ",
+    "STWI_send_SC_StartREQ",
+    "STWI_send_SystemConfigREQ",
+    "STWI_send_SystemStatusREQ",
+    "STWI_start_Command",
+    "Sio32IDIntr",
+    "WirelessController_ConsumePeerRefreshRequest",
+    "WirelessController_StartConfiguredLink",
+    "Wireless_InitSessionConfig",
+    "Wireless_StartChildSearch",
+    "handshake_wait",
+    "rfu_CB_configGameData",
+    "rfu_CB_pollAndEndSearchChild",
+    "rfu_CB_reset",
+    "rfu_CB_startSearchChild",
+    "rfu_REQ_configGameData",
+    "rfu_REQ_configSystem",
+    "rfu_REQ_pollSearchChild",
+    "rfu_REQ_reset",
+    "rfu_REQ_startSearchChild",
+    "rfu_STC_REQ_callback",
+    "rfu_getMasterSlave",
+    "sio32intr_clock_master"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h: rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word sent and answers as the adapter; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: match through 2661, 792 entries. (c) without cablePeer: port 2634 of 2662 polls; first sample 2356 differs (controllerOperation 3->27, adapterId 0x8001->0). (d) all 42 stubs rerun, 42/42 agree with the link lane (31 shown, 11 not shown). (e) port-only WirelessController_StartConfiguredLink `operationFrame > 59` -> `> 60`: outcome-failed at 2416 (controllerOperation 3 vs 4); restored: match. No child is attached (empty search), so nothing depends on a partner: all 31 shown are credited.",
+   "verdict": "pass"
+  },
+  "crossover-rfu-peer": {
+   "blob": "d32f44e203008ac9f60f075174f37f0de5b419e9",
+   "content": "bdb8d18ca7265bd050be3db522fba9bcf2424758f0f48841b2534abf0a004215",
+   "linkCredited": [
+    "InterruptsAndVideo_WaitFrames",
+    "Rfu_ReqCallback",
+    "STWI_send_DataRxREQ",
+    "STWI_send_DataTxAndChangeREQ",
+    "rfu_CB_sendData",
+    "rfu_REQ_recvData",
+    "rfu_REQ_sendData",
+    "sio32intr_clock_slave"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) rfu_peer.h as for crossover-rfu-adapter, here with the modeled Rockman EXE6 child. (b) same. Replay: match through 2661, 1,313 entries. (c) without cablePeer: port 2614 of 2662 polls; first sample 2356 differs (adapterId 0x8001->0). (d) all 96 stubs rerun, 96/96 agree with the link lane (42 shown, 1 stall, 53 not shown). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed at 2432 (rosterHeader); restored: match. Credited: the adapter-command layer only (STWI/rfu REQ and send callbacks, the slave clock interrupt, the request callback, and InterruptsAndVideo_WaitFrames by stall, row 11), which talks to the adapter device as Serial_* does to the cable. Not credited, needs two consoles: the other 35, which process or answer the partner's frames (needsTwoConsoles).",
    "verdict": "pass"
   },
   "dark-loan-2391-overdue-balance": {
@@ -291,6 +408,22 @@
     "m4aMPlayTempoControl"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "data-distribution-astro": {
+   "blob": "b7dca83bdb066618f18dd5ec8924cd4bd1475c9f",
+   "content": "4ca7d0600f0d589802101e7f76621497f5e24e95fc1882bb6b37c2f04041a6f9",
+   "linkCredited": [
+    "MessagePanel_RunOutcomeScript",
+    "MessagePanel_SelectNextState",
+    "MessagePanel_ShowFollowup",
+    "MessagePanel_ShowNotice",
+    "MessagePanel_WaitForDismiss",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "Serial_ServiceInterrupt"
+   ],
+   "reason": "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/distribution_peer.h: input only the guest's send word; slot 0 = 0x2FC3 or 0x1BF6, slot 1 = the guest's word, 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/hw/devices.c. Replay: match through 2352, 638 entries; verify-scene-outcome 97/97. (c) without cablePeer: port 2328 of 2353 polls; first differing sample 1721 (matchingPackets 1->0, parentWord 7158->65535). (d) all 12 stubs rerun, 12/12 agree with cxreview3 (8 shown, 4 not shown). (e) port-only LinkHandshake_UpdateSearch `matches == 2` -> `== 3`: the port runs 2380 polls instead of 2353 (no match); restored: match. The partner is a distribution service whose words are fixed, so no function here depends on a partner's own content: all 8 shown are credited.",
    "verdict": "pass"
   },
   "encoded-record-message-menu": {
@@ -987,6 +1120,22 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-ancient-tree-pile-driver-escape": {
+   "blob": "c612232738c7a8b83de13295cb55630ace5d8586",
+   "content": "449ffddc17681bd3eb8c808a53bae8a31e0075d905f8f4de4bc1301a591e38d7",
+   "notShown": [
+    "PileDriver_TickAngleBurst",
+    "TetherActor_BlockPlayerAcrossTerrain"
+   ],
+   "reason": "Ledger 16 2026-12-09 (wk-ledger16): RE-RECORDED with dodgeVisibleVolleys (replacing holdBetweenRays, which read scheduledFrame and moved one frame before the volley was visible; ledger 15 passed it on an uncommitted variant). bank 0025 (6211, story 84) on the unchanged battery, sensor calibrated in the title Options, sun raised to 64 (recorded solar schedule, DECISIONS rows 4b and 18); button input only. Django drags the coffin south (story 85, the rig), docks it, arms the generators and enters the purification in 6195. The shadow breaks the generators, PileDriver_WaitRigRelease stops the rig and PileDriver_WaitRigIdle sends the coffin crawling (TetherActor_BeginDirectedState, states 15/16); Django takes hold (state 17, UpdateReverseDirectedState/Movement, LimitPlayerDistance drags him) and pulls it back within 70 of the center (WaitTetherReturn, phase 10). The rays are dodged by tools/pilot/tactics/pile-driver.mjs dodgeVisibleVolleys, committed: it waits for the first ray on screen (p.observe().hazards) plus 18 frames and reads nothing of the rig's schedule (DECISIONS row 19; tools/pilot/test.mjs fails on a tactic that names a hidden field). Three volleys, 0 damage. Observer pile-escape-v1 (offsets checked against types.json) and its five samples are unchanged from the ledger-15 recipe; only key runs and the solar schedule changed. Partial ledger: pass, ROM match, 1519 entries. A second fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown, as in ledger 15 (same samples, same hits): UpdateReverseDirectedState, UpdateReverseDirectedMovement, LimitPlayerDistance, BeginDirectedState, UpdateDirectedEntryTransition, UpdateDirectedMovement, UpdateDirectedState, PileDriver_IsTetherDistant (projection@5349); PileDriverRig_TickReturn, PileDriver_WaitRigIdle (projection@5247); PileDriver_WaitTetherReturn (outcome:state@5604). Not shown: TetherActor_BlockPlayerAcrossTerrain (46 hits), PileDriver_TickAngleBurst (1993): withheld here (pilot-ancient-tree-pile-driver-volley shows TickAngleBurst).",
+   "verdict": "pass"
+  },
+  "pilot-ancient-tree-pile-driver-volley": {
+   "blob": "4631399dacdc47901c80562d0ed881fa4135f682",
+   "content": "f0097420458e97e912fd03448705cfaaa8d7367558927612a0ad1d27173b54a7",
+   "reason": "Ledger 16 2026-12-09 (wk-ledger16): RE-RECORDED with dodgeVisibleVolleys (the play19 take used holdBetweenRays). bank 0025 (6211, story 84) on the unchanged battery, sensor calibrated in the title Options, sun raised to 64 (recorded solar schedule, DECISIONS rows 4b and 18); button input only. Django drags the coffin south (story 85, the rig), docks it, arms the generators and enters the purification in 6195. There the rig's scheduled action is PileDriver_TickAngleBurst (resourceIndex 1): scheduledFrame counts to 600, the rig aims at Django minus 32 and over five frames emits five DirectionBursts 16 apart with song 994. The rays are dodged by tools/pilot/tactics/pile-driver.mjs dodgeVisibleVolleys, committed: it waits for the first ray on screen (p.observe().hazards) plus 18 frames and reads nothing of the rig's schedule (DECISIONS row 19; tools/pilot/test.mjs fails on a tactic that names a hidden field). 0 damage. Observer pile-volley-v1 (new, offsets checked against struct PileDriver: effectState +0x4FC, scheduledFrame +0x134C, scheduledInterval +0x134E, scheduledStep +0x1350, scheduledAngle +0x1356; gPlayers[0] +0x30/+0x34) by chain, live. Samples 1316 start, 3382 (frame 300), 3685 (step 3; Django has not moved yet), 3718 (next count, frame 30, Django between the rays), 3739 close. Partial ledger: pass, ROM match, 1504 entries. A second fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: PileDriver_TickAngleBurst outcome:scheduledFrame@3382 (658 hits), staged -> ordinary; this recipe is its only ordinary credit (the escape recipe withholds it). No other function changes kind.",
+   "verdict": "pass"
+  },
   "pilot-axe-fade-attack-cycle": {
    "blob": "c321427d58abc9a0d4e26d1ffb47357f41f2e646",
    "content": "2a99aa6cbd48fbb1b456f0fa6fc21444f6197f68dbaacc37ca1ffe53aebf5932",
@@ -1060,10 +1209,16 @@
     "SceneColliderEffect_SpawnAimedSprite",
     "SceneColliderEffect_UpdateFallingSprite",
     "SlotRegistry_RemoveSprite",
-    "Spider_HandleUnusedAction",
+    "Spider_WaitForContactWindup",
     "SpriteDrop_OnDeactivate"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-circle-return": {
+   "blob": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
+   "content": "75f21f6ec9e114f6972f2a31c8f068ded9bcd358cc4467600fb87cd0d1d887d7",
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0054 (5111, story 156). The Earth Armor by armor-break (0 damage), the hub's point-95 circle to 5279, CD25 -> 5344, its kind-2 circle back to 5082 point 96 (a kind-3 arrival circle, removeAfterUse). Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1466 entries, 1,427 agreed; exactly 1 newly agreed. A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown: WarpCircle_Disappear outcome:circles@4555 (stubbed, the arrival circle task is never killed: 5 live circles instead of 4), none -> ordinary.",
    "verdict": "pass"
   },
   "pilot-dark-castle-destruction-demo": {
@@ -1091,6 +1246,48 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-dark-castle-paradise-circle": {
+   "blob": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
+   "content": "37dd63a2d019504b6030cc91249764a5adb20592a18d37c318cdc15f2e266a99",
+   "notShown": [
+    "DebrisMote_CreateWithOptions",
+    "FeatherEffectPool_DestroyTask",
+    "FeatherEffectPool_Init",
+    "MoveSequence_Destroy",
+    "OrbitMotion_BeginArc",
+    "PlasmaCannon_Create",
+    "PlasmaCannon_FireProjectile",
+    "PlasmaCannon_InitCollider",
+    "PlasmaCannon_InitializeFromScript",
+    "PlasmaCannon_OnTaskDestroy",
+    "PlasmaCannon_TryFireAtPlayer",
+    "PlasmaCannon_UpdateDamageState",
+    "PlasmaCannon_UpdateRecoveryDelay",
+    "PopInSprite_ClearState",
+    "PopInSprite_OnTaskDestroy",
+    "SceneActorReaction_UpdateRouteRecovery",
+    "SceneryMotion_CalculateArcCenter",
+    "SceneryMotion_UpdateAngle",
+    "WarpCircle_RetractToIdle",
+    "WindCannonManager_DestroySlot",
+    "WindCannonManager_InitSlot",
+    "WindCannon_InitBodyCollider",
+    "WindCannon_UpdateInactive"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0067 (World Map, story 175): the map's Dark Castle entry, the floor-24 panel, 26 door steps to 5952 (story.mjs guardedNavigate/clearRoom in 5875 and 5898), A on the kind-9 circle at point 92: its particle script runs command 0xB49 (RequestRetraction), a MoveSequence walks Django out to Paradise (6079). Observer warp-circle-paradise-v1 (first live circle task of list 9 and gWarpCircle, offsets as struct WarpCircle). Partial ledger: pass, ROM match, 2005 entries, 1,963 agreed; exactly 59 newly agreed (15 none, 44 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, 36: WarpCircle_RequestRetraction outcome:firstUpdate@20956 (its own write: gWarpCircle's update is still EmitScriptParticles); the 11 wind-cannon functions (WindCannon_CreateFromScript, Update, UpdateActive, IsPathToPlayerClear, ToggleActiveState, WindCannonManager_Create, Init, IsCreated, FindFreeSlot, Update, Destroy) projection@10712: Django x 1653 -> 1664, the cannon's push on him in 5987 on the way back from 5894 (play22 said 5940); Destroy gates it (stubbed, the stale manager keeps its occupied slots and the re-entered room's cannons find none free); the warp-out chain (MoveSequence_Create, Update, UpdateOpeningDelay, UpdateFirstMovement, UpdateRepositioning, UpdateSecondMovement, UpdateFinalMovement, UpdateClosingDelay, UpdateClosingFade, SceneFade_Initialize, BeginSoundFade, BeginTargetMove, BeginSecondMove, BeginFinalMove, SceneTransition_StartChildTransition, StartFadeOut, StartCompletionDelay, Finish, PopInSprite_CreateHidden, GetStateResult, ContactImpactEffect_UpdateContact, UpdateShakingPosition, SceneTarget_BeginMove) scene 6079 -> 5952 at 21358 (row 12: each gates the transition), ContactImpactEffect_BeginTimedPosition scene 5952 -> 6079 at 21268 (the transition comes 90 polls early: it times the walk). No stub moved the timing before its change and none faulted. Withheld (notShown), 23: 18 whose stub changes no sample (zero and first-arg; WarpCircle_RetractToIdle is shown by trinity-lift instead); 3 stalls, which this review does not take as evidence (WindCannonManager_DestroySlot and PlasmaCannon_OnTaskDestroy time out alone at 110 s, PlasmaCannon_InitializeFromScript traps at poll 5319); FeatherEffectPool_Init (Django's life 440 -> 430 at 9160) and FeatherEffectPool_DestroyTask (room actor type 23 position at 11622): the pool only draws feathers (its one creator is in dog.c), so these are knock-ons of the missing or stale pool task, not its effect.",
+   "verdict": "pass"
+  },
+  "pilot-dark-castle-trinity-lift": {
+   "blob": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
+   "content": "84c4d8a7b63cbf344c5cc313d613cf58cb105210158ad5f03e35b350ee47a566",
+   "notShown": [
+    "Actor_OnDescendingFadeUpdate",
+    "DisplayAnimation_SetPalette",
+    "SceneCharacter_UpdateAlternateOneShotActionState"
+   ],
+   "reason": "Ledger 18 2026-12-10 (wk-ledger18): Bank 0060 (5524, story 165). The hall Armor by armor-break (0 damage), three sword hits break 5514's seal (the destruction demo, 5070 entrance 62, story 166), the floor-24 panel, CD23 -> 5056 entrance 58: cutscene 93 sends the circle the kind-6 message. Observer warp-circle offsets checked against types.json (struct WarpCircle update +0x384, frame +0x382, lift +0x368, height +0x1C0, sprite +0x50 (renderMode +0x57, y +0x6E), shadow +0xA0, particles +0x1C8 stride 52 (enabled +0x28, life +0x29, y +0x1A)). Partial ledger: pass, ROM match, 1560 entries, 1,520 agreed; against the committed ledger exactly 8 newly agreed in play (5 none, 3 staged). A fresh take (no schedule) is identical to the recipe: kept, quality pass, 0 damage, ROM replay match, same keys and observer samples; bank save sha256 equal to the recipe's. Ordinary input only: rawBattery (battery unchanged), no memory writes, no sun change (solar [], sensor state agrees at every poll with the schedule; without it only the handler counter differs, never the reading: row 20 does not arise). Segment reads of hidden state (the circle task's update callback, the floor byte) only place samples or wait; inputs follow visible state (dialogue, doors, enemies, the reviewed armor-break / story.mjs tactics). Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the running RTC moves the resyncs) passes with a ROM match and the identical agreed set. Stubs on a fresh stub build with an empty stubtest cache, every function the recipe newly credits. Shown, each by the circle field it writes: WarpCircle_LowerLift outcome:lift@6778, ExtendSegments height@6789, WaitForParticles circleFrame@6831, EmitFallingParticles circleFrame@6870, RetractToIdle height@6907. Not shown (no variant changes a sample): Actor_OnDescendingFadeUpdate, SceneCharacter_UpdateAlternateOneShotActionState, DisplayAnimation_SetPalette (zero and first-arg): notShown, they stay staged.",
+   "verdict": "pass"
+  },
   "pilot-full-bag-chest-refused": {
    "blob": "166811b1542b498bfa378abaa984b91cc3d5e384",
    "content": "9da68663d4aced05947ba6f4209211e0131625dd143fc3031377c7cb2788f3a5",
@@ -1099,6 +1296,22 @@
     "FloatingEffect_ShrinkAway"
    ],
    "reason": "Re-review 10 2026-12-09 (wk-rereview10): bank 0044 (16 consumables), walk to the closed chest of item 12 in 4855, A. Observer chest-open-refused-v1 reads the first trigger of gTriggerManager (opener +4, flags +6, started +9, timer +0x18; offsets checked against struct Trigger) and bag slot 15. Shown by stub: Trigger_UpdateLockedPause (timer at 2322), Trigger_UpdateLockedRecovery (timer at 2345). Port and ROM agree through the close in a partial ledger on main at 099e609b5d (rebuild.py --entry-only --fresh --only). Stubs: stubtest.py pair on the --stub build; every function the recipe credits alone measured. Ledger 10 2026-12-09 (wk-ledger10): verdict unchanged; this recipe is now the only credited one for FloatingEffect_Bob and FloatingEffect_ShrinkAway, and a stub of either changes no sample: withheld.",
+   "verdict": "pass"
+  },
+  "pilot-full-moon-night-patches": {
+   "blob": "829a2c3dc13beaa88ddd81577d695d423cfa20ce",
+   "content": "747655e64d4e054ffd73ad41ea3fd5f9fd806fabdedbfeda1e72b402eda9e6b0",
+   "reason": "Ledger 15 2026-12-09 (wk-ledger15): bank 0011 (3095, story 45) on the unchanged battery, no sun, clock fixed at 2025-11-05 22:00 (a full moon). A chosen clock is ordinary play (DECISIONS row 17): the game's own date menu (DateMenu_Update -> SunClock_SetDateTime mode 1 writes the RTC) sets any date, hour and minute. The same recipe with a running clock (`\"clock\": \"running\"`, both engines) also passes with a ROM match, 1110 entries, 1075 agreed, AreaEffect_UpdateActionParticles agreed. AreaEffect_Tick picks AreaEffect_UpdateActionParticles (moon phase 4, a night phase): the patches are drawn. Observer moonlit-patch-v1 reads gSunClock (0x03005430: baseHour +4, moonPhase +0x16) and gAreaEffectManager by chain (unknown1C/particle mode +0x1C, resourceFraction +0x1E, actionFrame +0x22, count +0x26, visible +0x28, entries[0].spriteFlags +0x34, entries[0].enabled +0xC6) live. Partial ledger: pass, ROM match, 1110 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: AreaEffect_UpdateActionParticles outcome:visible@998 (774 hits).",
+   "verdict": "pass"
+  },
+  "pilot-full-moon-patch-charge": {
+   "blob": "61c5ba0ffd98f0c05f771739fcc3c635e3648a24",
+   "content": "21964a4dd249f3f24c702e42684149acb7ad9d3e432dbabc6e08e0f19e01c5c3",
+   "notShown": [
+    "AreaEffect_FindContainingEntry",
+    "EffectManager_SpawnParticles"
+   ],
+   "reason": "Ledger 16 2026-12-09 (wk-ledger16): bank 0011 (3095, story 45) on the unchanged battery, no sun, clock fixed at 2025-11-05 22:00 (a full moon; DECISIONS row 17). Row 17 equivalence checked: the same recipe with `\"clock\": \"running\"` (temporary commit, not pushed) passes a partial ledger with a ROM match, 1133 entries, the same 1,098 agreed functions and the same entered set. Button input only: Django walks into the patch at (1136,1418) and holds A (Player_SelectActionSequence sequence 7, tetherMode 7, phase 3); AreaEffect_UpdateActionParticles counts the manager's actionFrame to 63 and spawns moonlight particles every eighth frame; letting go resets it. Observer moonlit-patch-v1 (as reviewed in ledger 15) live; samples 998, 1630 (actionFrame 0), 1663 (20), 1706 (63), 1791 (0 after letting go), 1822. Partial ledger: pass, ROM match, 1133 entries. A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and samples); bank sha256 equal. Stub (fresh stub build, empty cache): AreaEffect_UpdateActionParticles shown outcome:visible@998 (845 hits), the first sample, as in pilot-full-moon-night-patches. The ledger credits functions, not branches: this recipe credits no function that another recipe does not already credit (AreaEffect_UpdateActionParticles is full-moon-night-patches's, ledger 15), so it moves no count. Kept as the one recipe whose samples check the charge branch on both engines (actionFrame 20, 63, reset to 0). Measured not shown here: EffectManager_SpawnParticles (8 hits; the particles are not sampled), AreaEffect_FindContainingEntry (412).",
    "verdict": "pass"
   },
   "pilot-hresvelgr-boundary-pass": {
@@ -1162,6 +1375,23 @@
    "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce poll for poll: Django drags the coffin onto 3161's floor trap and falls to 3154; the arrival procedure (slot 927, arg2 8) runs command 9BC7 (TetherActor_BeginDisplayPositionState, state 8) and command 3705 -e 0x3a1 (ScriptActor_StartActionFromScript -> PlayerCue_BeginMode28, player mode 28 timed by Player_UpdateTimedDirectionAction; its end script 0x3a1 finishes the arrival). Observer coffin-bounce-v1 reads gTetherActor (02000488) live: state +0x255, stateFrame +0x256, shakeX +0x37E, displayOffsetY +0x380, shakeZ +0x382, chargeReady +0x384, charge +0x386 (struct TetherActor), and gRandomIndex. Partial ledger: pass, ROM match, 1802 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDisplayPositionState state@9367, UpdateBounceReturn displayOffsetY@9367, EmitRingEffects randomIndex@9417; the three player functions charge@9445. Traced to the end (build/ledger14/chargeprobe.mjs, all four runs complete 9612 polls, no fault): unstubbed, player mode 28 ends at poll 9441 and the script control lock (gEngineFlags 0x200) is released the same poll; the coffin's charge (287 when it lands) decays only while the lock is clear (TetherActor_UpdateChargeAndCooldown). With any of the three stubbed the landing action never completes, its end script never runs, the lock stays set to the end of the movie and the charge stays 287. The functions gate the event the sample measures (control returning after the arrival), not a lag or unrelated knock-on: credited under DECISIONS row 12. Not shown: TetherActor_CreateAuxiliarySprite (1 hit): withheld (it stays staged).",
    "verdict": "pass"
   },
+  "pilot-lifeless-town-coffin-trap-fall": {
+   "blob": "2c55b5eae2acc06cac73eddc34069211c52f92ba",
+   "content": "ff16a14bb350b379a1269a5887680796dd5718dced7c410d379f9fab7f55b469",
+   "reason": "Ledger 15 2026-12-09 (wk-ledger15): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce to poll 9148 (the coffin let go by 3161's door), drags it round the trap-free loop to (5,4) and lets go; its counter runs out and TetherActor_UpdateRoamingState walks it along row 3 into the trap at (4,3) (FloorTrap_TickIdle arms it, state 2; the coffin on the trap is visible). Observer coffin-trap-fall-v1 reads gTetherActor (state +0x255, stateFrame +0x256, displayOffsetY +0x380, position +0x50/+0x54), gPlayers[0] +0x30/+0x34 and gTileTriggerManager tiles[0] state (+0x38, +0xBE, struct TileTrigger) live. Django stands away: FloorTrap_ApplyContactEffects calls TetherActor_BeginDetachedState(0), state 6 (UpdateDescendingState). Partial ledger: pass, ROM match, 1790 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDetachedState outcome:state@10789 (32 hits), UpdateDescendingState outcome:stateFrame@10789 (63).",
+   "verdict": "pass"
+  },
+  "pilot-lifeless-town-coffin-trap-fall-together": {
+   "blob": "8f010f11d440667bd2d6641b4ce870b6cff3c55f",
+   "content": "85af88d73bf8a69a20d91bc84ac616d8e1b051314eb1effc430c2673823d5950",
+   "notShown": [
+    "PlayerCue_BeginMode28",
+    "Player_UpdateTimedDirectionAction",
+    "ScriptActor_StartActionFromScript"
+   ],
+   "reason": "Ledger 15 2026-12-09 (wk-ledger15): bank 0015 on the unchanged battery, button input only; replays reachability-coffin-trap-bounce to poll 9148 (the coffin let go by 3161's door), drags it round the trap-free loop to (5,4) and lets go; its counter runs out and TetherActor_UpdateRoamingState walks it along row 3 into the trap at (4,3) (FloorTrap_TickIdle arms it, state 2; the coffin on the trap is visible). Observer coffin-trap-fall-v1 reads gTetherActor (state +0x255, stateFrame +0x256, displayOffsetY +0x380, position +0x50/+0x54), gPlayers[0] +0x30/+0x34 and gTileTriggerManager tiles[0] state (+0x38, +0xBE, struct TileTrigger) live. Django waits by the box and steps in when the coffin reaches the trap: BeginDetachedState(1), state 7 (UpdateRapidDescendingState), both fall to 3154. Partial ledger: pass, ROM match, 1801 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: BeginDetachedState outcome:state@10789 (1 hit), UpdateRapidDescendingState outcome:stateFrame@10789 (35). Not shown (each replay ran to the end): Player_UpdateTimedDirectionAction (4), PlayerCue_BeginMode28 (1), ScriptActor_StartActionFromScript (1): withheld here (pilot-lifeless-town-coffin-trap-bounce credits them, ledger 14).",
+   "verdict": "pass"
+  },
   "pilot-lifeless-town-count-bats": {
    "blob": "9e5c0a46eabafeafc606bfa3e79f3f2089685375",
    "content": "a54c0a4b3887e6668ed70799ba39d40320f6df3089398bc01291cd4ca7f941bb",
@@ -1186,10 +1416,34 @@
    "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; Django swings at the Count's bats while the pool flies (ContactActor_ApplyHealthContact -> SceneActors_AddHealthCost; ContactActor_UpdateReaction puts a struck bat in state 5), the Count calls the bats back (SceneActors_RequestContactPoolClear -> ContactActorPool_RequestClear, lifetime 600), and is defeated (story 55). Observer count-bats-v2 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, healthCost +0x3A0, baseline +0x3A4) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, lifetime +0x24, bat state +1 at stride 0x16C from +0x3C, struct ContactActorPool / ContactActor) live. Partial ledger: pass, ROM match, 1700 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ApplyHealthContact and AddHealthCost (projection@7901), RequestContactPoolClear and ContactActorPool_RequestClear (projection@7999), UpdateReaction (projection@7996). The other 14 play16 listed are already credited by pilot-lifeless-town-count-bats (ledger 13). Not shown: SceneActorState_HoldAnimation15 (236 hits), ContactActor_HideSlot (16), SetDirectionalSequence (3776), UpdateAwaitHide (305): withheld, as in the two earlier bats recipes.",
    "verdict": "pass"
   },
+  "pilot-lifeless-town-ghosts-in-sunlight": {
+   "blob": "8e79f3309801e13f62defbfe30fbe168093ced70",
+   "content": "1cfeba84661079239d2ad8fd13372bfcb554c5f69bb2ca1ec64d68708f789a60",
+   "notShown": [
+    "OrbitBackground_Disable"
+   ],
+   "reason": "Ledger 15 2026-12-09 (wk-ledger15): bank 0012 (3154, story 49) on the unchanged battery, sensor calibrated in the title Options, sun raised to 64 at the segment start (recorded solar schedule, DECISIONS rows 4b and 18); button input only. Django crosses to 3148 and stands in its sunlit patch; each Ghost following him is burnt on entering it (SceneActorReaction_ApplyAreaDamage -> AreaEffect_ScaleGainAtPosition -> AreaEffect_ScaleResourceGain, defaultHealth * level / 10 = 56). Observer sunlit-actors-v1 reads gGameState +0x876 (sun level), the first two gSceneActorRegistryNode actors by chain (health +0x9C, colliderA.cost +0x172, reactionSoundVariant +0x2E4, body position +0x5C/+0x60, struct RoomActor) and gPlayers[0] live. Partial ledger: pass, ROM match, 1428 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: AreaEffect_ScaleResourceGain projection@2587 and outcome-poll@2587 (2 hits). Not shown: OrbitBackground_Disable (1): withheld.",
+   "verdict": "pass"
+  },
   "pilot-lifeless-town-knock-key-door": {
    "blob": "b0690f7e7e291f4b9c6b3b2b48c8db1dec0484cc",
    "content": "545b54b820e5d5d6484760c9c5be9d3af20b1000515d94d257fbcf9e79565870",
    "reason": "Ledger 11 2026-12-09 (wk-ledger11): bank 0012 (story 49, 3154 Trinity Puzzle) on the unchanged battery, button input only: back to the wall west of the key door and A (Player_UpdateObjectPush sequence 4, knock: song 0xEC in music slot 20), then back to the key door (cell 18) and A: the knock and the locked-door sound 0x184 in slot 25, which Player_UpdateObjectPush plays only when SlidingDoors_HasTypeTwoResource finds a type-2 (key door) slot whose cellA is the knocked cell. Observer knock-sound-v1 reads gMusicSlotSongs (03005470, u16) slots 20 and 25 live, address checked against the ELF; nothing is computed from the input. Partial ledger: pass, ROM match, 1186 entries; new against the committed ledger: SlidingDoors_HasTypeTwoResource only. Stub re-measured: shown, state, outcome:song25@1952 (2 hits).",
+   "verdict": "pass"
+  },
+  "pilot-lifeless-town-redshroom-cell-gates": {
+   "blob": "c2663aa8826928ced2dacd8a44511bc57b89fd1f",
+   "content": "9a6a2bbc6c38629a2de152fd037cb4867194ba66e2451d3f234650182e70c8b3",
+   "notShown": [
+    "Vorn_TryRestorePatrolRoute"
+   ],
+   "reason": "Ledger 17 2026-12-10 (wk-ledger17): Bank 0013 (3238, story 53) on the unchanged battery, cartridge clock 2025-11-13 21:00 (the night phase that puts the traveling merchant in 3227, procedure 1792/1783). Route over 19 room entries (3238 3232 3199 3192 3219 3227 [shop 1811] 3227 3219 3148 3141 3124 3112 3107 3095 3091 3035 3073 3078): quality pass with no failures, 0 damage in every room, 0 attack-area frames, no healing item, the only item use the Redshroom itself (3078). The Black Wings/Mummy room uses story.mjs guardedNavigate (the continuous playthrough's reviewed walk). Purchase: funds 5974 at the first sample (read from the loaded battery on both engines, before any action) -> 5924 after buying item 23 (price 50, gItemActionDefinitions[23].baseValue) in bag slot 16. Row 17: a copy with \"clock\": \"running\" from the same time (its own recorded ROM solar schedule: the fixed-clock schedule differs at sync 6475 under a running RTC) passes with a ROM match, the same 2,023 agreed and TestPlayerEdge credited. Observer cell-gates-v1 offsets checked (bag +0xA0, funds +0x7B0, gPlayerPassageState, gPlayerInteractionMode, Player +0x534/+0x538/+0x424, gate task +0x1D/+0x1E). Partial ledger: pass, ROM match, 2061 entries, 2,023 agreed. A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: PassageBarrier_TestPlayerEdge projection@9519 (Django falls on entering the first gate), none -> ordinary. Not shown: Vorn_TryRestorePatrolRoute (1 hit, no sample changes): notShown.",
+   "verdict": "pass"
+  },
+  "pilot-lifeless-town-skylight-orbit": {
+   "blob": "a13c55feeebcd03a040ab331eb39d88767e0df8f",
+   "content": "01fbff0e780f5ec84a271da75a0cd54e91197da41ae818e63830a121c8fbbaf3",
+   "reason": "Ledger 17 2026-12-10 (wk-ledger17): Bank 0012 (3154, story 49) on the unchanged battery, sensor calibrated in the title Options; button input only. Into 3148 in the dark (vignette enabled 1), out through CD23 with setSunWhenIdle(64) (applied while gSolarEnabled is off for the transition), back into 3148 in the sun: the trap runs OrbitBackground_Disable (enabled 0). The idle-time sun is a recording-schedule matter (DECISIONS row 20), not a hidden port difference: a variant with setSun(64) mid-room in 3148 taken live (no ROM schedule) fails the replay gate at tick 2258 (sun: port 0x0A00, ROM 0), and solar_irqs.mjs record shows the sensor reading differs at 9 polls without the schedule and at 0 with it; re-taken under that schedule (PILOT_SCHEDULE) the mid-room variant is kept with a ROM match. The few frames are the port's live sensor conversion running ahead of the ROM's (22.3 against 20-21 timer-3 handler calls a frame). Partial ledger: pass, ROM match, 1388 entries, 1,351 agreed. Observer orbit-background-v1 offsets checked against types.json (gOrbitBackground id +0x1C, enabled +0x1F, specialMode +0x37; gGameState +0x876). A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: OrbitBackground_Disable outcome:enabled@2514, none -> ordinary.",
    "verdict": "pass"
   },
   "pilot-lost-paradise-approach": {
@@ -1224,7 +1478,7 @@
    "blob": "fc2eb6da1d579d5df59912b591dd15ebb6b22b39",
    "content": "7d972a9ba219e64eac4777b4ec84194bdef845b81a5d14728d8ce00ce92193a1",
    "notShown": [
-    "Nidhoggr_CreateDistanceLimitedEffect",
+    "Nidhoggr_CreateFlybyProjectile",
     "Nidhoggr_UpdateOneShotAnimation15",
     "Nidhoggr_UpdateOneShotAnimation18",
     "Nidhoggr_UpdateOneShotAnimation19",
@@ -1376,6 +1630,36 @@
     "Lun_Destroy"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
+   "verdict": "pass"
+  },
+  "pilot-pirate-green-key-sword": {
+   "blob": "3ec3a11c1a46397f06c5b2634ff25989227784b3",
+   "content": "432d9e4edd7200103c5e5fed56eb29b21211f6fa900b41a06a51c2570ff406a4",
+   "notShown": [
+    "ChildGroup_BeginInactiveState",
+    "ChildGroup_ShowDamageNumber",
+    "ColorPulse_UnpackColor",
+    "FloatingEffect_Bob",
+    "FloatingEffect_ShrinkAway",
+    "Ivy_InitPaletteBuffers",
+    "Ivy_OnChildDestroy",
+    "Ivy_OnDestroy",
+    "Ivy_OnUpdateIdle",
+    "Ivy_SetSegmentProperties",
+    "Ivy_UpdateGroundHeight",
+    "Ivy_WaitForRetarget",
+    "PoisonHand_Create",
+    "PoisonHand_Destroy",
+    "PoisonHand_InitCollider",
+    "PoisonHand_InitializeFromScript",
+    "PoisonHand_Update",
+    "PoisonHand_UpdateEmergence",
+    "PoisonHand_WaitForPlayerApproach",
+    "Sword_SetTrajectoryFromCurrentPosition",
+    "Sword_UpdateBodyPaletteRestore",
+    "Sword_UpdateInactiveComponent"
+   ],
+   "reason": "Ledger 19 2026-12-10 (wk-ledger19): Bank 0042 (4729, story 131) on the unchanged battery (rawBattery, no memory writes): 4729's staged block puzzle (stages 2/0/2 -> 3/2, [0x6b] bit 7), the green key in 4780, back through 4679's moving floor and 4637 (two Golems, clearRoom, 0 damage), the key door (r708[0x62] bit 15), 4649's Sword (variant 0) dodged 2,400 frames (lookahead, no target) then beaten (health 0, r708[0x14a] bit 4). A fresh take (no schedule) is identical to the recipe: kept, quality pass, ROM replay match, same keys and all observer samples, bank sha256 equal. Damage: 32 in 4649 only (two blade hits, frames 23166 and 23213, collider of the Sword's components), fight \"Sword\" 32 against floor(280 x 0.12) = 33: the standing fightDamageFraction and roomDamageFraction of tools/pilot/standards.mjs (0.12 since the pilot's first commit 2026-12-01, no segment policy), not a budget set to fit; attack area 66/3250; no life gain of any class, no healing item. Pilot test: the tactics read Django, enemy positions and life (the new Sword entry of observe.mjs: hilt position, health; its tell/blades are only logged), door boxes, crate cells and platform routes; the segment's hidden reads (task list, r708 stages, Sword fields) only sample, wait or abort. Observer offsets checked against types.json (struct SwordTask health +0x7e, components +0x4bc stride 0x194 with update +0x164, waveUpdate +0x174, thrustUpdate +0x178, lungeUpdate +0x17c; update +0xcc8, attackUpdate +0xce8, ticks +0xd80; Sword_DestroyTask 080F6718). Row 17: a copy with \"clock\": \"running\" (its own recorded schedule, settled in 2 rounds) passes with a ROM match and the identical 1,965 agreed. Row 20: solar [] (no sun change); solar_irqs diff: 0 polls differ with the schedule, without it only the handler counter (216 vs 215), never the reading. Partial ledger: pass, ROM match, 2004 entries, 1,965 agreed; exactly 80 newly agreed in play (35 none, 45 staged), the same 80 play24 lists. Stubs (fresh stub build, every one of the 80): 62 shown, 17 not shown, 1 stall, identical to play24 (samples and hits). Accepted, 58: every shown change is Django's life or an observer field of the Sword, and each function is the Sword's own code (Sword_*, the Ivy action/phase/child-group framework it runs, Armor_UpdateOrbitingColliders installed by Sword_InitTask): its construction, action sequence (e.g. ColorPulse_FadeRed stubbed: the Sword never leaves 2315,2290 and launches no blade, row 12), blade motion and damage; MovingPlatformActor_SetFlag20FromScript projection@17647: named object FF0E in 4663 at x 2176 instead of 2179, the one-shot jitter flag 0x20 it sets (MovingPlatform_ApplyVerticalImpulseAndJitter). Withheld (notShown), 22: the 17 not shown; PoisonHand_InitializeFromScript (stall, not evidence); PoisonHand_Create, Update, UpdateEmergence, WaitForPlayerApproach: their stubs make a Sword blade hit Django at frame 23060, but the hands draw from the shared random index (ParticleRandom_ReadSample/ReadBankSample, gRandomIndex 928 base vs 204 stubbed at frame 22960, before the Sword acts) that Sword_BeginRestOrbit reads for its orbit direction: the Sword's path changes, not anything the hands do (as FeatherEffectPool, ledger 18).",
    "verdict": "pass"
   },
   "pilot-pirate-island-coffin": {
@@ -1561,6 +1845,12 @@
     "ScriptActor_SetFacingFromScript"
    ],
    "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. The outcome is honest about what it shows (the recipe note says so): cameraOffsetActive goes 0 to 1 while R is held at the wall, which is Player_BeginDirectionalCameraOffset (called from Player_UpdateCameraInput). The Solar Station hold transfers nothing (energy full at 150, wallet 500 throughout), the crate pushes and the Otenko/message/script calls change no sampled field. Every other function this recipe alone credits is withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (9 withheld; lifted, shown by a stub: Camera_ConsumePendingMessage, Camera_SetMessageCompletionMode, MessageWindow_UpdateFastPlayback, Otenko_StopFromScript, Player_BeginResourceStationInteraction, Player_UpdateHeldInteraction, SceneMessages_ConsumeSignal).",
+   "verdict": "pass"
+  },
+  "pilot-solar-stand-withdraw": {
+   "blob": "a93aaa20c8c439e32e4d91f9ab36662aa885614f",
+   "content": "8d2acd1ebe4323681248773aee6f9c87eae7859e13aef452d0aacf688352e347",
+   "reason": "Ledger 15 2026-12-09 (wk-ledger15): bank 0013 (3238, story 53; energy 168, solar bank 500) on the unchanged battery, default clock, no sun needed; button input only: Django holds A at the Solar Stand (ResourceStation_CheckInteraction, sequence 8) and ResourceStation_TransferStoredResource moves the bank into the energy one a frame (180, bank 488). Observer solar-stand-v1 reads the stand task (list 8, destroy ResourceStation_Destroy 0804F418: state +0x262, nearby +0x264), gGameState +0x77C (balance) and gPlayers[0] (statusFlags +0x20, currentStatB +0x428, tetherMode/Phase +0x457/+0x458, position) live. Partial ledger: pass, ROM match, 1218 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ResourceStation_TransferStoredResource outcome:balance@2375 (92 hits).",
    "verdict": "pass"
   },
   "pilot-vanargand-defeat": {
@@ -2118,6 +2408,12 @@
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
   },
+  "pilot-white-forest-puddle-freeze-thaw": {
+   "blob": "23a08098d8d077ed98db3d4c09fe7fe6f414ec72",
+   "content": "5e00c3e0521fd8ec8fce8776b5178a72046a80ec7e246fbd49eda1e1d1127140",
+   "reason": "Ledger 16 2026-12-09 (wk-ledger16): RE-TAKEN under the ROM's solar schedule (run.mjs PILOT_SCHEDULE, new): the play19 recipe had three samples moved +8 polls by hand because the live recording ran without the ROM's timer-3 schedule (solar_irqs.mjs diff: with no schedule the port reads the sun level at poll 2312, the ROM 8 polls later; with the recorded schedule the sensor state agrees at all 2,689 polls). The scheduled take hits the same marks at the same polls by itself (2419, 2627, 2635); its close is 2696 (was 2688). DECISIONS row 20. Bank 0034 (4025, story 114) on the unchanged battery, sensor calibrated in the title Options; button input only. West through CD23 to 4031, CD23 to 4036, slide across the ice to 4061 (one puddle, `command 1DBE` from procedure 1167, behavior 1). In the dark (level 0) RepeatedEffect_TickNeutral counts balance down and at -301 starts TickLowerTransition (state 1), then TickLowerState; setSun(64) (level 10) counts it up and at 300 starts TickLowerRecovery (state 0). Observer puddle-v1 (new; offsets checked: gGameState +0x876, gRepeatedEffectManager 0x02000110 entries +0x1C, struct RepeatedEffect state +0xE4, balance +0xF4, stateFrame +0xF6, sprite.frame +0x10; gPlayers[0] +0x30/+0x34) live. Partial ledger: pass, ROM match. A second fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: TickLowerTransition outcome:stateFrame@2249 (456 hits), TickLowerState outcome:balance@2419 (440), TickLowerRecovery outcome:stateFrame@2627 (78); all three none -> ordinary.",
+   "verdict": "pass"
+  },
   "pilot-white-forest-side-door": {
    "blob": "81684bad30315c0f4646961330091fb970de343f",
    "content": "c75855300b7619a5982f41ea62d6c722311f9124f19019321097d6abea3e9efa",
@@ -2396,11 +2692,11 @@
     "Ivy_SetSegmentProperties",
     "Ivy_UpdateBobbing",
     "Ivy_UpdateGroundHeight",
-    "Sword_HandleUnusedComponentState",
     "Sword_InitAttackComponents",
     "Sword_UpdateBodyPaletteRestore",
     "Sword_UpdateComponents",
-    "Sword_UpdateDamage"
+    "Sword_UpdateDamage",
+    "Sword_UpdateInactiveComponent"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

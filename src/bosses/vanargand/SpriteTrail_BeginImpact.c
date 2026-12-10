@@ -14,7 +14,7 @@ void SpriteTrail_BeginImpact(void *unused, struct SpriteTrail *p)
     u32 one;
     if (p->entered) {
         p->entered = 0;
-        collider = (void *)p->renderCollider;
+        collider = (void *)p->passiveCollider;
         one = 1;
         collider->flags |= one;
     }

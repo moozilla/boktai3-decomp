@@ -45,8 +45,10 @@ a real console.
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
 | U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
-| U4 | `MessageWindow_SetBounds` and 8 more script commands | 08030F20 | undefined return | yes, result never read | none |
+| U4 | `MessageWindow_SetBounds` and 12 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
+| U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | undefined return (a void setter's leftover r0) | yes (verified in scene 3588) | none on GBA |
+| U7 | `Hresvelgr_InitHomingShotCollider`, `HresvelgrEffectPool_CreateEntries` | 081A3DA8 | undefined return (a void initializer's return address) | yes (verified in scene 3588) | none on GBA |
 | N1 | `Inventory_GetItemUseCondition` | 0816CEA0 | out-of-range read | yes (verified) | none: the result is ignored |
 | N2 | `TerrainOverlay_Update` | 08003C20 | stale pointer (use after free) | yes | unknown |
 | N3 | `Spider_SelectRouteEntryAwayFromTarget` | 080A4798 | NULL read | yes | unknown: deterministic spider route choice |
@@ -62,11 +64,23 @@ a real console.
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
 | N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
-| C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
+| N16 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
+| N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
+| N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
+| N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
+| N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
+| N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
+| N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it reads `gPlayers[4]` | unknown (needs four players; one-player play reads a NULL slot, measured) | none known |
+| C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
+| I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
+| I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
+| I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
+| I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
+| I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -85,7 +99,7 @@ a real console.
 | D16 | `PuzzleBlock_PlayObjectSplashEffect` | 08004A34 | dead table entry (type 1 never reaches mode 3) | no | none |
 | D17 | `LightFixture_UpdateRouteMotion` | 08008F00 | unused light fixture motions (`-r`, `-t`; 2 functions; candidate, not counted) | no | none |
 | D18 | `FallingObject_ReceiveHit` | 0800CBAC | unused falling object collider (`-f` bit 0) | no | none |
-| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (no reference; candidate, not counted) | no | none |
+| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (verified) | no | none |
 | D20 | `AnimatedHazard_Noop` | 08012134 | dead table entry (hazard state 0 never dispatched) | no | none |
 | D21 | `EffectManager_ClearGlobal` | 0800A800 | dead code (no reference; candidate, not counted) | no | none |
 | D22 | `SlidingDoors_SetActive` and 3 more | 0801E630 | unused sliding door messages 2-5 (3 counted; `Lock` a candidate) | no | none |
@@ -97,6 +111,19 @@ a real console.
 | D28 | `NidhoggrDuelMinion_UpdateInactive` | 08045F44 | dead table entry (minion state 0 never dispatched) | no | none |
 | D29 | `StagedEffect_WaitForScript`, `StagedEffect_CheckScriptCompletion` | 0804D910 | unused staged effect `-O` script wait | no | none |
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
+| D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
+| D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
+| D33 | `Vorn_UpdateAnimationRetries` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
+| D34 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
+| D35 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
+| D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
+| D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
+| D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
+| D39 | `ActorAction_PlayTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
+| D40 | `Vanargand_Init` | 081AE0C0 | the two intro modes' field assignments are overwritten | no (initial value 1 has no surviving use) | none |
+| D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
+| D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
+| D43 | `HitSwitch_UpdateBobbing` and 2 more | 08054410 | unused bobbing hit switch (`-t` always 0) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -105,6 +132,36 @@ a real console.
 | L6 | `SceneHud_BeginRandomActionReturn` | 0816DC78 | logic (two random draws for one result) | yes (code run in ordinary play; mismatch inferred) | none: the icon can show the other stick |
 | L7 | `TetherActor_UpdateFollowingState` | 0804BB30 | logic (x compared with the home's z) | yes (inferred from the code; the coffin escort) | low: when a left coffin starts its crawl-home countdown |
 | L9 | `FloatingItemEffect_Spawn` | 08017044 | logic (clears bit `item` instead of the slot's) | unknown | none known: cosmetic |
+| L10 | `SceneActorControl_TryActivateNearby` | 080674F0 | logic (coffin test `parameter < -1`, never true) | no (inferred) | none: a coffin never rides a control slot |
+| L11 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` (and `RouteSpriteActor_PlanWanderPath`) | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed; the third copy measured in Crossover Battle 2) | none known |
+| L12 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
+| L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
+| L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
+| L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
+| L16 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
+| L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
+| L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
+| L19 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
+| L20 | `Math_ClampShortArrayAroundCenters` | 0819B410 | the range pointer is replaced with the center pointer | no (unused helper) | none |
+| L21 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
+| L22 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
+| L23 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
+| L24 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
+| L25 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
+| L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
+| L27 | `SpriteTrail_InitPassiveCollider` | 081F2838 | recycling a trail adds another collision-list link | yes (verified in scene 6322) | collision scheduling and memory overhead |
+| L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | no (inferred: only challenge rooms respawn wrecks, and none places a Statue) | none in shipped play |
+| L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
+| L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
+| L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (verified: Count, recipe `count-3247-bat-curtains`) | none: timing |
+| L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading`, `OrbitEffect_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (verified: Ratatosk's homing shot, recipe `ratatosk-defeat`) | none: aim jitter |
+| L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
+| L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
+| L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
+| L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
+| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
+| L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
+| L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
 
 ## Undefined return values
 
@@ -176,6 +233,10 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `GameState_HasEquipmentFromScript` | 0822E530 | 0 (the failed `Script_SeekToKeyword` result: correct by luck) |
 | `Script_ConsumeOptionalKeywordValue` (A7CE, void) | 081D53A0 | 082255A7 (left by `Script_InvokeRegistryCommand`) |
 | `PileDriver_WriteScriptStatus` (1722, void) | 0805C564 | 082255A7 |
+| `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
+| `SlidingDoors_Append` (via D4E3 `SlidingDoors_ScriptAppend`, which returns its result; -1 only on failure) | 0801E184 | the placement initializer's r0 (`SlidingDoors_InitPlacement`, `InitLiftPlacement` or `InitSlotPlacement`; ROM check, not measured). The 3 shipped uses (procedures 1098, 1102, 1185) are statements |
+| `Actor_EndScriptControl` (command 43D6) | 0802E5E8 | the `-i` value (r0 from the last `Script_GetKeywordValue`, which neither store path touches; ROM check, not measured). The 2 shipped uses (procedures 1696 and 1815) are statements |
+| `HitSwitch_AddFromScript` (command 1E98, declared with a result) | 08054B64 | 08054B77: `HitSwitch_InitEntryFromScript` (void) ends in `pop {r0}; bx r0`, leaving its own return address (ROM check, not measured). The one shipped use (procedure 1090) is a statement |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
@@ -193,6 +254,46 @@ targets shifted (`notes/port-differences_2026-12-06.md` section 1). Notable memb
 `MuspellHead_InitializeFromScript` (0820212C), `ModifierMenu_CreateTextWindows` (080413E0,
 r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller reads it),
 `Wireless_EnqueuePacket` (08224E0C, `CpuSet`'s leftover), `ColliderSprite_Destroy` (082323DC).
+
+### U6. `Hresvelgr_BindSolarRootManager` (081A32E0) and `SolarRoot_InitManager` (081B8098): the manager's status comes from a setter
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c` defines a
+  void setter for Hresvelgr's Solar Root manager pointer. The initializer
+  in `src/objects/solar_roots/SolarRoot_InitManager.c` declares the setter
+  as returning a signed status and returns that result. Its caller
+  `SolarRoot_CreateManager` (081B80BC) kills the task if the result is negative.
+* **GBA (verified).** The ROM adds 0x420 to the actor pointer in r0,
+  stores the manager through it and returns with r0 still holding the
+  address of that field. In the stock save-0023 replay with
+  `pilot-hresvelgr-full-battle` inputs, the setter left 0200D8E4 in r0
+  at harness frame 1464. The creator compared the same positive value
+  against zero and kept manager 02011474.
+* **Reachable.** The first shipped Solar Root placement in the fight
+  in scene 3588 binds the manager through this path. The GBA field address
+  is positive for the live actor.
+* **Port and potential.** Under `UBFIX`, give the call the setter's
+  actual void signature and return an explicit success status after
+  binding. This preserves the creator's branch for a live actor.
+
+### U7. `Hresvelgr_InitHomingShotCollider` (081A3DA8) and `HresvelgrEffectPool_CreateEntries` (081A3E48): the pool checks an incidental return address
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c`
+  defines a void collider initializer. The entry loop in
+  `src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntries.c` calls it
+  with a signed return type and passes the last slot's result back.
+  `HresvelgrEffectPool_Initialize` (081A3F04) treats a negative value
+  as setup failure.
+* **GBA (verified).** The collider initializer ends with `pop {r0}` and
+  `bx r0` at +0x8C. During the save-0023 ROM replay with
+  `pilot-hresvelgr-full-battle` inputs, the pool check at 081A3F4C
+  compared 081A3ED3 against zero at harness frame 1463. This is the
+  Thumb return address from the last slot's collider setup.
+* **Reachable.** The shipped boss initializes this pool in scene 3588.
+  The adjacent address within the entry initializer is positive, so
+  the pool survives. The signed result has no other consumer.
+* **Port and potential.** Under `UBFIX`, call the void initializer with
+  its declared signature and make successful entry initialization
+  explicitly return zero.
 
 ## NULL, wild and out-of-range reads and writes
 
@@ -324,7 +425,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **GBA (verified, staged).** Adds `gSceneCamera->x` (read at 081D07F8); the camera panel exists
   only in the best ending's Coffin Bike scene. Elsewhere it reads the latch word and places
   Otenko far off (x 25922).
-* **Reachable.** Staged only: procedure 6316 always runs in that scene. **Potential.** None.
+* **Reachable.** Staged only: the shipped Otenko 0xBB34 creation (procedure 6317; slot 6316) always has the panel. **Potential.** None.
 
 ### N12. `BgGfx_LoadTilemap` (08216584) and `FloorTrapPool_FindByName` (081081F0): BIOS word as a pointer
 
@@ -365,6 +466,149 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
 
+### N16. `SceneActors_TryApplyRequestedState` (080283BC): the Count's bound admits animation 40
+
+* **Code.** In `src/bosses/count/SceneActors_TryApplyRequestedState.c`, the unsigned byte
+  check `(u8)(actionAnimation - 1) <= 39` admits values 1 through 40. The table at 08604F08
+  has 40 entries, including the unused index 0. The ROM subtracts 1 for the test, then
+  indexes with the original byte.
+* **GBA (ROM bytes and code).** Index 40 fetches 00000000 at 08604FA8, the first word of
+  the Nidhoggr duel's table. The transition updates the state and clears the previous
+  callback. `SceneActors_RunStateCallback` skips a NULL callback.
+* **Reachable.** Latent. `Count_InitFromScript` is the installer. Each frame resets the
+  request to zero in `SceneActors_UpdateTargetMetrics` and the Count's action handlers
+  request fixed animations through 39. Scene commands pick those handlers and phases
+  through a fixed switch, with no script argument passed through as an animation index.
+* **Potential and port.** None in shipped play. Reject 40 before accessing the table in a
+  native port.
+
+### N17. `Count_InitFromScript` (08028F78) and `Count_UpdateFrame`: two targets overlap
+
+* **Code.** In `src/bosses/count/Count_InitFromScript.c`, keyword `-P` is the target
+  count, default 1. Each iteration writes a player pointer followed by its position
+  pointer at actor +0x10C, but advances by only one word. With two players, the second
+  player pointer lands on the first position pointer. An empty second slot also replaces
+  the first position pointer with NULL.
+* **GBA (inferred from ROM loads and stores).** `Count_UpdateFrame` in its namesake C file
+  reads the first position from +0x110, now either NULL or the start of a Player. When
+  the second position is non-NULL, the second squared-distance write lands at +0xCC,
+  overwriting the first bearing it just stored there.
+* **Reachable.** Latent. The five direct Vampire placements in the shipped GCL
+  specify `-P 1`. The remaining placement, ambient procedure 1680 (slot 1679), omits `-P`.
+* **Potential and port.** None with shipped scripts. A port can restrict the count to one.
+  Supporting more requires separate storage for each player's pointer, position and
+  target metrics.
+* **Related.** `NidhoggrDuel_Initialize` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
+  indexes the player and position arrays separately, but they start one word apart,
+  at the same +0x10C and +0x110 offsets. With count 2, the second player overwrites
+  the first position there as well. The four shipped `chara 917F` placements omit
+  `-P` and therefore keep count 1.
+* **Sabata.** `Sabata_InitFromScript` (0817FDE0) in
+  `src/bosses/sabata/Sabata_InitFromScript.c` uses Count's one-word stride
+  for two adjacent stores. `Sabata_UpdateFrame` (0817F734) in its namesake
+  file reads position pointers from +0x110 and stores squared distance
+  at +0xC8 and bearing at +0xCC. The second squared distance overlaps
+  the first bearing. Both shipped EC71 forms in procedures 4235 and 6415
+  omit `-P` and use the default count of 1.
+* **Hresvelgr.** `Hresvelgr_InitFromScript` (081A2C80) likewise writes
+  the player and position to adjacent words at +0x10C and +0x110 and
+  advances both stores by one word per player. In its namesake C file,
+  `Hresvelgr_UpdateAnimationAndTargets` (081A26D8) uses the same
+  overlapping distance and bearing storage at +0xC8 and +0xCC. The
+  C077 combat spawns in procedures 6409 and 12942 specify `-P 1`.
+  Procedure 1681's cutscene spawn uses the default of one.
+
+### N18. `Sabata_InitStateDispatch` (0817F444): the state bound admits index 17
+
+* **Code.** `src/bosses/sabata/Sabata_InitStateDispatch.c` tests
+  `(u8)(state - 1) > 16` before loading `table[state]`. The table has
+  indices 0–16, including the unused slot zero. The guard also accepts 17.
+* **GBA (ROM bytes and instruction check).** The bounds check at +0x10
+  uses the decremented byte. The load at +0x1C uses the original byte.
+  Index 17 reads 00000000 at 08611D14, slot zero of the following Armor
+  update table. The setup records the new state and installs the NULL
+  callback. `SceneActors_RunStateCallback` skips it.
+* **Reachable.** Latent. `SceneActors_UpdateTargetMetrics` clears the
+  requested state each frame. Sabata's combat and scripted transition
+  handlers only write fixed states through 16. The scene command receiver
+  selects action and choice via a switch. The script's 4EC9 command
+  selects among three action phases without writing this byte.
+* **Port and potential.** Reject 17 under `UBFIX` before indexing the
+  table. No effect in shipped play.
+
+### N19. `Hresvelgr_ApplyRequestedAction` (081A1EA4): the reaction table admits index 39
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c`
+  accepts requests from 1 through 39. The table has 39 entries, with
+  index 0 reserved and index 38 assigned the defeat reaction.
+* **GBA (ROM instruction and data check).** The guard at +0x10 accepts
+  `requestedAnimation - 1` through 0x26. Request 39 reads 00000002
+  at 08611EB8, the first word of the neighboring effect-variant table.
+  The dispatch stores that value as the actor's reaction callback.
+* **Reachable.** Latent. The behavior callbacks request at most 38.
+  The animation cycle helper uses modulo 39. The shipped scene-message
+  handler chooses reaction IDs 28–31 through fixed cases and sets up
+  those callbacks directly.
+* **Port and potential.** Under `UBFIX`, reject 39 before fetching a
+  callback. No shipped request selects the out-of-range entry.
+
+### N20. `Ratatosk_InitRequestedState` (081F63D0): the reaction table admits index 37
+
+* **Code.** `src/bosses/ratatosk/Ratatosk_InitRequestedState.c` rejects a request when
+  `(u8)(actionAnimation - 1) > 0x24`, so it accepts 1 through 37. `sRatatoskReactionHandlers`
+  has 37 entries (0 reserved, 1 through 36).
+* **GBA (ROM instruction and data check).** The guard at +0x10 is `cmp r0, #0x24; bhi`. The
+  table is at 08613E14; entry 37 is the next word, 081F71D9, the first entry of the following
+  table (`SceneActor_UpdateState29Command`, 081F71D8, in `sRatatoskScriptedStateHandlers`).
+  Request 37 would install that scripted-state handler as the reaction callback.
+* **Reachable.** Latent. Every writer of `actionAnimation` (+0xAA) in `src/bosses/ratatosk/`
+  stores a constant from 0 to 0x13, and the debug key cycle in `AnimationActor_ProcessKeys`
+  (081F7AA4) wraps after 36, which shows the authors' own bound.
+* **Port and potential.** Reject 37 (`> 0x23`) in a port that wants the fix; nothing shipped
+  sends it. Same family as N15, N16, N18, N19.
+
+### N21. `PuzzleBlock_Update` (08005498): the break-effect table stops at type 4
+
+* **Code.** `src/objects/puzzle_blocks.c`: an object leaving with `mode == 3` (its health ran
+  out, or command 0293 stopped it) runs `sPuzzleBlockTypeCallbacks[p->type]` when that entry is
+  not NULL. The table has 5 entries (break, splash, impact, NULL, NULL for types 0-4), but the
+  same file creates types 5 (the limited-push block) and 6 (the palette switch):
+  `PuzzleBlock_CreateFromScript` (08005B8C) picks a resource and palette for each, and
+  `PuzzleBlock_CreateObject` sets `pushLimited` for 5 and starts the palette fade for 6. The
+  table was not extended with the two types; nothing bounds the index.
+* **GBA (ROM instruction and data check).** +0x32..+0x42 index the table at 086049B4 by the type
+  byte with no compare. Entries 5 and 6 are the first rodata words of `light_fixtures.c`:
+  B991F099 and 0000999B, both nonzero, so `Callback_InvokeActor` would branch to 0B991F098 or
+  0000999A, neither of them code (past the 16 MB ROM in the wait-state mirror; past the 16 KB
+  BIOS). Not run.
+* **Reachable.** No (inferred from the scripts). Shipped `command E02A` creations (procedures
+  1060 and 4943, through 1059, 1061, 1062, 4941, 5236) use types 0, 1, 2, 4 and 6, never 5.
+  The type-6 switches (procedures 1062 and 4943) all have `-l 9999`; `PuzzleBlock_ApplyTerrainInteraction`
+  damages only types 0-2, and the four `command 0293` stops target ids 0xEEC, 0xEED, 0x4EFC and
+  0x4EFD, all type 0 (procedures 3953, 4211). So no type 5 or 6 object reaches mode 3.
+* **Port and potential.** A port can treat types 5 and 6 as NULL entries (no effect), which is
+  what the NULLs for 3 and 4 suggest. Same family as N15-N20.
+
+### N22. `SceneActorBehavior_IsNearParticipant` (08078078): the player loop runs to `gPlayerCount` inclusive
+
+* **Code.** `src/scene/actor/behavior/SceneActorBehavior_IsNearParticipant.c` tests whether a
+  monster is within 255 units (x and z) of any player, then of the kind-4 contact node. The loop
+  is `for (i = 0; i <= gPlayerCount; i++)` over `gPlayers[4]`, one more pass than there are
+  players; the other loop over the player count (`SceneActorRegistry_TestNearestPlayerBounds`)
+  uses `<`, and most player loops use `i < 4`.
+* **GBA (ROM instruction check).** +0x0A..+0x10: `ldrh` of `gPlayerCount` (02000544), `cmp r6, r0`,
+  `bgt` to the exit, so the body runs for i = count. With four players it loads 02000590 as
+  `gPlayers[4]`: `gPlayerEffectPendingCount` and the halfword after it, read as a `struct Player *`;
+  zero is skipped by the NULL test, anything else is dereferenced at +0x30/+0x34 (low memory).
+* **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
+  (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
+  nothing happens. The out-of-range read needs four players with registry monsters present;
+  callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802) and
+  `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). Whether a four-player mode has monsters is
+  unknown.
+* **Port and potential.** None known. A bounds-checked port should stop at `gPlayerCount - 1`
+  (identical results whenever `gPlayers[count]` is NULL, as in all observed play).
+
 ## Calls through bad pointers
 
 ### C1. `SceneActorRegistry_SetMovementMode` (08070070): movement setters on a Bat
@@ -381,9 +625,11 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   game state is lost either way.
 * **Trigger.** Staged block at poll 2449 of bank 0019's saved room
   (`tools/portcov/tests/bat_movement_crash.json`).
-* **Reachable.** Staged only. Whether any shipped script sends 60FB or 4E22 to a Bat was not
-  checked (`tools/assets/gcx.py dis` over the procedures that name a Bat would answer it).
-* **Potential.** A crash. If a shipped path exists, it is a reset or freeze, not code execution.
+* **Reachable.** Staged only. The GCL decoder walked all 5,615 populated procedure slots,
+  including nested blocks. Every `command` and `chara` registry key was a constant.
+  Neither 60FB nor 4E22 occurred as a registry key or a direct command.
+* **Potential.** A reset or freeze from the staged call. A port should reject movement
+  modes the actor's callback table cannot serve.
 
 ## Buffer overflows
 
@@ -457,6 +703,104 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   stack bytes.
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
+
+### I2. `SceneActorState_ScanForPlayerAhead` (08023FE8): grab-box heights are uninitialized
+
+* **Code.** In `src/bosses/count/actor_graphics_and_basic_states.c`, the Count's grab scan
+  initializes only the x and z of its local `min` and `max` bounds. The inlined
+  `ProbeAdd` also reads and adds their y components.
+* **GBA (ROM instructions).** The loads at 080240BE and 080240EC read the uninitialized
+  height halfwords. The sums stay in the stack boxes. Their only consumer,
+  `SceneActors_FindPlayerInBox` (08022624), compares x and z at offsets 0 and 4.
+* **Reachable (inferred).** Entry 3 of the Count's primary-action table runs the scan,
+  and the branch needs `particleFlag == 1`. The reaction picker sets that flag when
+  a kind other than 3 selects step value 2 at half health or lower. The kind-0 step
+  table supplies 2, and shipped kind-0 fights can pass half health. Existing
+  `auto/pilot-lifeless-town-count` coverage records the scan function. The specific
+  stack loads were checked in disassembly, without a branch-level replay measurement.
+* **Potential and port.** None on the GBA. Initialize both y components before the
+  addition in a native port, or add only the x and z components the test uses.
+
+### I3. `Dog_UpdateCollisionBounds` (080DEA7C): a wide attack box inherits its height from the stack
+
+* **Code.** In `src/monsters/dog.c`, the Dog fills horizontal extents for
+  its wide and narrow attack boxes. The vertical extent of 100 is
+  assigned only to the narrow box. The wide branch copies its entire box
+  to the forward attack collider.
+* **GBA (ROM instruction check).** The wide branch loads the word at
+  `sp+8` at 080DED02 and stores it to the collider extent at 080DED14.
+  The X-coordinate stores preserve the upper halfword, which is the
+  vertical extent at `sp+0xA`. The ROM makes no assignment to that
+  halfword. Collision processing uses the signed vertical extent in its
+  overlap test. The stack value and its hit outcome have not been measured.
+* **Reachable.** `Dog_UpdateTrailAttack` sets the wide-box flag. On each
+  update, `Dog_FinishFrame` rebuilds the bounds. The trail attack schedules
+  `SceneActorAnimation_RefreshTimedAttackCollider`, which refreshes the
+  wide collider on animation ticks 13 through 23. The ordinary
+  `white-forest-axe-defeat` replay covers both trail controls.
+* **Port and potential.** The vertical extent can affect whether the trail
+  attack connects. A faithful native implementation should supply the
+  inherited GBA value explicitly under `UBFIX` once the relevant stack
+  states have been measured. No exploit is known.
+
+### I4. `ActorPhase_UpdateTimedFlicker` (080F7868) and `ActorPhase_UpdateReverseFlicker` (080F815C): Axe flicker reads an unset local flag
+
+* **Code.** In `src/monsters/axe/axe_contact.c` and
+  `src/monsters/axe/actor_phase.c`, each update passes the address of
+  an uninitialized local flag word to a flicker timer. On a toggle
+  frame the timer reads and inverts bit zero. On other frames it usually
+  leaves the word untouched. The caller uses the bit to choose the
+  auxiliary sprite's black or effect palette.
+* **GBA (ROM instruction check).** The forward and reverse calls at
+  080F78E0 and 080F81A6 pass the local at sp without writing it. At
+  frame zero the forward helper's modulo test is zero, so the helper
+  loads the unset word at 080FC4C0 before writing the toggle. The initial
+  stack bit has not been measured.
+* **Reachable.** The normal `pilot-axe-3998-fight` replay reaches the
+  forward control and its timer. `SceneActor_AdvanceOffsetApproach`
+  installs the forward control with elapsed frame zero. The reverse
+  controller is also installed by Axe attack exits, though its execution
+  was not verified in a normal replay.
+* **Port and potential.** This can affect the palette shown on individual
+  frames. A faithful native implementation should use `UBFIX` to
+  supply the measured GBA bit rather than read an uninitialized host
+  local. No exploit is known.
+
+### I5. `VanargandHead_InitFromScript` (081F1C2C): the registered body copies unset stack coordinates
+
+* **Code.** `src/bosses/vanargand/VanargandHead_InitFromScript.c`
+  passes an uninitialized local vector to `SceneActors_Initialize`.
+  The body initializer copies it into the registered body. The head's
+  scrolling position and the scripted `-w` position are separate fields.
+  The per-frame target metrics read X and Z from the registered body.
+* **GBA (verified).** The ROM supplies `sp + 4` at +0x116 without
+  writing the eight-byte vector. In the stock save-0071 chase,
+  `SceneBody_Init` (08225AB4) had words 0200CC64 and 00000630 at its
+  position write on harness frame 2687. The resulting body retained
+  `(-13212, 512, 1584)` in scene 6322. With a zero target position,
+  the end-of-replay RAM dump held squared distance 177066000.
+* **Reachable.** `VanargandHead_Create` starts this initializer during
+  the ordinary head chase. The replay measured the copied words and
+  the target metric. It did not establish a change to the chase outcome.
+* **Port and potential.** Preserve the inherited values for ROM replay
+  fidelity. A native `UBFIX` path needs defined coordinates for this
+  vector. The intended initial position for the generic body is unknown.
+
+### I6. `DamageController_Update` (0800C878): the hit and defeat scripts get an unbuilt argument descriptor
+
+* **Code.** `src/objects/hazards/damage_controller.c`: when accumulated damage arrives, the update
+  copies the last hit position into `values[3]` and calls `Script_Call` (0821AD08) with `deathArgs` or `hitArgs`, two uninitialized
+  `struct ScriptUtilityArguments` locals. Nothing sets their `count` or points `values` at the
+  array, as every other `Script_Call` caller does (`Statue_RecordDefeat`, 08203660, for one).
+* **GBA (ROM instruction check).** At +0x5C..+0x70 the three coordinates go to sp, sp+4, sp+8;
+  +0x74 passes sp+0xC, which no instruction in the function writes. The procedure receives
+  whatever count and pointer the stack held, and never the hit position.
+* **Reachable.** No. The Damage Controller is actor 55C2 (`DamageController_Create`, 0800CB60);
+  no `chara`/`command` 0x55C2 appears in `gcx.py dis`, and the coverage notes list it as staged
+  only (`notes/staged-frontier_2026-12-06.md`).
+* **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
+  A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
+  unchanged.
 
 ## Dead code and unreachable states
 
@@ -662,6 +1006,23 @@ unreachable even with every row a root. (Counts as of `claude/wk-dead3`: 58 and 
 `54ed80daea` they were 60 and 319, the difference being the checked resource rule.) It assumes the gcx image is the only bytecode the VM runs, as D1, D6
 and D8 do. Source: `notes/unreachable_2026-12-07.md`.
 
+One of the dead rows also turns the wrong way (ROM check, bugs5). 2D87's sample controller
+(`Actor_CreateControllerFromScript`) steps its facing toward its target with
+`Actor_StepFacingAngle` (0802CC94), which adds 4 when `targetAngleDelta > 3`, subtracts 4 when it is
+at most -4, and otherwise adds the delta itself: a step written for `delta = target - facing`.
+`Actor_RefreshTarget` and `Actor_FindTargetInFacingArc` store `facing - target` (+0x40:
+`subs r1, r1, r0`, the body direction byte minus `Math_Atan2`), and the body direction, the
+motion direction and `Math_Atan2` share one convention (`MotionPool_AdjustHeading` takes
+`desired - current` and steps toward it). So the controller turns away from its target and
+dithers 4 units either side of the opposite heading (with the default arc 0x80; a narrower `-E`
+arc loses the target). A port that wires the row up should negate the delta. (bugs6: the
+inconsistency is certain, which half is wrong is not quite. The controller's shot,
+`Actor_OnTrackingAction`, launches at `body.direction + 0x80`, which aims at the target only
+with the facing settled opposite it; if this family's body direction were the reverse of
+`Math_Atan2`'s convention, the step and the shot would be right and the arc test in
+`Actor_FindTargetInFacingArc` would be the half that is wrong, picking targets behind the actor.
+Nothing ships that runs it.)
+
 ### D11. `CollectionBook_RefreshPage` (08213508): the collection book never changes page
 
 `CollectionBook_UpdateMenu` (08213888) calls it only when its page-changed flag is nonzero. The
@@ -784,8 +1145,10 @@ caller is `FallingObject_CreateFromScript` (`command 2B8C`); the script image pa
 ### D19. `FallingObjectManager_ClearGlobal` (0800CBA0): nothing calls it
 
 No call, branch or code address load names it; `FallingObjectManager_Destroy` clears the global
-itself. **Candidate** ("falling object manager clear", not counted): its address 0800CBA0 occurs as
-an unaligned byte window in data at 08692CA5 that the resource rule keeps.
+itself. Its address occurs at 08692CA5 in compressed map 5524. The only aligned word into that
+stream is in compressed map 3334. Both maps enter through the cached map loader, which passes
+the compressed bytes to the BIOS decoder. The resource rule verifies those inputs and still
+scans the decompressed bytes. **Verified** by group "falling object manager clear".
 
 ### D20. `AnimatedHazard_Noop` (08012134): hazard state 0 is never dispatched
 
@@ -809,18 +1172,28 @@ decompressed entry 086F2C7C, data the resource rule keeps.
 `SlidingDoors_UpdateController` reads the queued messages addressed to its chara name and calls
 `SlidingDoors_BeginActivation`, `BeginDeactivation`, `SetActive`, `SetInactive`, `Lock` or `Unlock`
 for a first value of 0-5. The queue has two posters: `mesg` (command 22FF, `Script_SendMessage`) and
-the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedure slots
-1093 and 1094) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
-(slots 1720-1724) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
-"sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock` is a
-**candidate** ("sliding door lock message", not counted): its address 0801E700 occurs as
-unaligned byte windows at 08686467 and in decompressed entry 0879ED00 (+1647), data the resource
-rule keeps.
+the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedures
+1094 and 1095) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
+(procedures 1721-1725) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
+"sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock`
+remains a candidate. Its address 0801E700 occurs unaligned at 08686467 in compressed map 4CC3,
+and the Thumb address 0801E701 occurs at +0x1647 of the decompressed map at 0879ED00. The
+resource rule keeps both windows.
+
+The two dead setters are also wrong (ROM check). `SetActive` stores variant 1 with
+`SlidingDoors_UpdateActiveIdle` and pose 0 (+0x39), `SetInactive` variant 0 with pose 2; every live
+path pairs them the other way (`SlidingDoors_InitPlacement`: variant 0 pose 0, variant 1 pose 2;
+`SlidingDoors_AnimateActive` ends on pose 2 as variant 1, `SlidingDoors_AnimateInactive` on pose 0
+as variant 0). Neither setter updates the door's terrain cell either, which the live paths do. A
+sent message 2 or 3 would show the opposite door frame and leave passability unchanged. A port
+that wires these messages up should swap the poses and set the cell as `InitPlacement` does.
 
 ### D23. `SlidingDoors_ClearSelection` (0801EBE4): nothing calls it
 
-No call, branch or code address load names it, and it is not a script registry callback.
-**Candidate** ("sliding doors clear selection", not counted): 0801EBE5 occurs unaligned at 084749AF.
+The only address match is the unaligned word at 084749AF inside a DirectSound sample. Three
+aligned words that look like references into the wave cross into a GCX keyword and its u16
+callback operand. The `sliding_doors_clear_selection` check verifies the sample and those
+boundaries. See the [wave audit](../notes/cx-step_2026-12-10.md).
 
 ### D24. `SceneCommands_CreateOrbitingParticles` (08020FE4) and `SceneCommands_FadePalette` (080210B0): screen commands 2 and 4 are never sent
 
@@ -839,8 +1212,9 @@ from the values their own procedures assign.
 mode-0 effect (an item flying to the player who collected it) ends its wait and `gPlayers[index]`
 is NULL. In single-player play the slot is cleared only when the player task is destroyed, which
 happens in the scene-change pass that also kills the floating effect manager, so the manager never
-updates with the slot empty. Link play clears a remote player's slot (`Player_OnDestroy`,
-src/link/player) and is not ruled out. **Candidate** ("floating effect rise and shrink", not counted).
+updates with the slot empty. The previously proposed link slot clearer, `Player_OnDestroy`,
+is installed only by `LinkPlayer_CreateTask`, which has no ROM entry reference. The group
+remains a **candidate** pending a lifetime proof for the ordinary player task in link play.
 
 ### D26. `ImpactParticleGroup_UpdateFrozen` (08014330): impact particles paused
 
@@ -848,13 +1222,12 @@ src/link/player) and is not ruled out. **Candidate** ("floating effect rise and 
 The manager is a task of list 10, whose pause mask is 0xF (`sTaskListsInit`), and
 `TaskSystem_RunFrame` skips the whole list while any of those bits is set; every store to the flags
 sets a bit of 0xF or clears them. So the branch runs only if a pause bit is set during list 10's
-own pass, before the manager's turn. That is possible in principle: eight list-10 tasks run scripts
-synchronously in their updates (`LightFixture_RunScript`, `AnimatedTile_TickFadeOut` via the ice
-boulder and loot deposit pools, `RouteSpriteActor_RunEventScript`, `FragmentBurst_RunCompletionScript`),
-a script sets bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFromScript`), and a
-task created after the manager is linked ahead of it. The light fixture scripts reach `command 6206`
-only inside a deferred `e:` block (procedure slot 4545); the other runners' scripts were not traced.
-**Candidate** ("impact particles frozen update", not counted).
+own pass, before the manager's turn. A task created after the manager links ahead of it, and a
+script can set bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFromScript`).
+The checked light-fixture script defers that command to list 3 or 5. The list-10 task audit
+found zero route and fragment callbacks, distinct state tables for the other effect pools,
+and item and bee callbacks for loot deposits. The group remains a **candidate** while the
+other list-10 callback edges are open. See the [runner audit](../notes/cx-step_2026-12-10.md#same-pass-pause-in-task-list-10).
 
 ### D27. `NidhoggrDuel_UpdateIdleState` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
 
@@ -868,8 +1241,8 @@ The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimation
 (`NidhoggrDuel_UpdateRandomAnimationState`, `UpdateAnimationThreeState`,
 `UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
 (`NidhoggrDuel_UpdateIdleState`) only by `-D 0` on a locked actor. The actor's receiver is
-(its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedure slots 4338,
-4861, 4917, 6424): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
+(its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedures 4339,
+4862, 4918, 6425): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
 (0x917F, kind 4) sends 0, 17 or 18 (the two with a variable receiver take it from `proc_1154`,
 whose ids exclude 0x917F); the C senders use kind 5, kind 4 with id 0x7C56 and command 0x41, or
 (result game) kind 5; no walked cutscene message and no ROM bytes at any offset form a message to
@@ -895,7 +1268,7 @@ starts cleared (`Task_Create`), `NidhoggrDuelMinion_Initialize` sets `active = 0
 `sStagedEffectStateHandlers`, 08605A58, which polls `CheckScriptCompletion`) only for a nonzero
 keyword `O`; otherwise in state 1, and every later state change moves forward from 1. StagedEffect
 is created only by `chara 28CB` (`StagedEffect_CreateFromScript`, its registry row; no C caller),
-and the three `chara 0x28cb` lines (procedure slot 1150) pass `-p`, `-h`, `-m` and `-e`, never
+and the three `chara 0x28cb` lines (procedure 1151) pass `-p`, `-h`, `-m` and `-e`, never
 `-O`. **Verified** by group "staged effect script wait" (data check `staged_effect_script`).
 
 ### D30. `TetherActor_BeginKindFourStateTen` (0804A0A4) and three more: coffin kind 4 and the default kind are unused
@@ -904,8 +1277,8 @@ The coffin's display states 9 (`TetherActor_UpdateDisplayDeparture`, 0804C5B4) a
 (`TetherActor_UpdateDisplayReturn`, 0804C658) are entered only through
 `TetherActor_BeginKindFourStateNine` / `Ten`, which return 0 unless the coffin's `kind` is 4. The
 kind is written only by `TetherActor_InitKindFromScript`, from the creating `chara 0B50`'s `-k` or,
-without one, `TetherActor_GetConfiguredKind` (0804A418). The two coffin `chara` lines (procedure
-slots 836 and 3587) pass `-k 8` and `-k 9`, and their `-a` (the initial state) is absent or 0; the
+without one, `TetherActor_GetConfiguredKind` (0804A418). The two coffin `chara` lines (procedures
+837 and 3588) pass `-k 8` and `-k 9`, and their `-a` (the initial state) is absent or 0; the
 other state writers use constants other than 9 and 10. `WarpCircle_Initialize` calls
 `BeginKindFourStateTen` only for a nonzero `-w`, which neither `chara A8F1` (slot 960) passes.
 **Verified** by groups "coffin kind-4 display states" (BeginKindFourStateTen and the two state
@@ -913,6 +1286,225 @@ functions) and "coffin configured kind" (data check `coffin_kind_four`).
 `TetherActor_BeginKindFourStateNine` itself is live: `WarpCircle_BeginPlayerInteraction` calls it
 when Django steps onto a circle with the coffin nearby, and it returns 0 for kinds 8 and 9 (so no
 recipe can show it, but it runs).
+
+### D31. `ContactActor_UpdateRandomWalk` (0804331C) and `ContactActor_UpdateInactive` (08043A98): two Count contact-pool states never dispatch
+
+The state table at 086058FC in `src/bosses/count/ContactActorPool_Update.c` contains
+random walk at index 3 and inactive at index 8. The only state writers are the
+initializer, pool start, damage callback, and the local state handlers. None stores 3.
+`ContactActor_UpdateAwaitHide` is the sole writer of 8 and requires `hideRequested`.
+The pool update checks that flag before the slot loop and instead calls
+`ContactActorPool_HideSlots`, which clears the pool's state. The only other
+non-initialization store to the flag comes after the entire slot loop. The flag
+is clear throughout every dispatch pass. Shipped scripts cannot set either state.
+**Reachability** inferred from the state writers and the ROM dispatch. A port can retain
+the handlers for completeness. Neither is needed to replay the shipped pool lifecycle.
+
+### D32. `CountBats_UpdateIdle` (080441CC): active bats never dispatch state 0
+
+In `src/bosses/count/CountBats_UpdateIdle.c` this no-op is the first entry in the
+pool's state table. `CountBats_Update` calls it only through slots with their
+`activeMask` bit set. Initialization clears the mask and writes state 0.
+Both paired spawners set state 1 before setting the bit, and the charge spawner
+sets 3. The other transitions write 2, 3 or 4, and hiding a slot clears the bit.
+Shipped scripts do not write these slots. **Reachability** inferred from the
+state and mask writers. A port can leave the entry in place as an inactive-slot
+sentinel.
+
+### D33. `Vorn_UpdateAnimationRetries` (080AFBF4): the delayed animation never retries
+
+* **Code.** In `src/monsters/vorn/vorn_think.c`, the phase starts an animation
+  and sets the retry counter at context offset 0x696 to zero. Completion
+  checks the counter and would restart the animation, decrement the count
+  and increment its animation flags if the count were positive.
+* **GBA (ROM instruction check).** The initial store at 080AFC66 writes zero.
+  The completed animation loads the byte at 080AFCAC and branches past the
+  repeat at 080AFCB0 if it is zero. The only other writer decrements it
+  inside that repeat. The object is cleared on creation. The intervening
+  contact and animation callbacks use other fields, including the adjacent
+  timer at 0x697.
+* **Reachable.** The handler is in the Vorn's phase-0 action table. The
+  ordinary `t77` replay covers it. The repeat branch has no producer for a
+  positive retry count in shipped behavior.
+* **Port and potential.** Preserve the single animation and transition to
+  response pursuit. Removing the dead repeat preserves the random draw
+  count. No exploit is known.
+
+### D34. `Mummy_TryDirectPursuit` (080D6608): the same-cell route request is unreachable
+
+* **Code.** In `src/monsters/mummy/mummy_entry.c`, direct pursuit immediately
+  succeeds if the Mummy and its target occupy the same cell. After a
+  failed terrain scan it tries to start a straight route if the cooldown
+  is clear and those cells are equal.
+* **GBA (ROM instruction check).** The equality at +0x42 returns success
+  immediately. The terrain scan calls the cell traversal query, which has
+  no actor argument and does not update actor cells. The equality at
+  +0x1A2 compares the unchanged Mummy cell to the same saved goal.
+  The call to `Mummy_RequestStraightRoute` at +0x1A8 cannot run.
+* **Reachable.** `Mummy_TryEngageTarget` calls direct pursuit. The
+  `pilot-continuous` replay covers the function. The second equality
+  branch is dead for every cell and cooldown.
+* **Port and potential.** Preserve the immediate success when sharing a cell
+  and the ordinary fallback on a failed scan. No exploit is known.
+
+### D35. `SceneActorTarget_FindNearbyPlayer` (080EC024) and `SceneActor_FindNearbyPlayerTarget` (080F0840): two player scans stop after slot zero
+
+* **Code.** In `src/monsters/octopus.c` and `src/monsters/ivy/ivy.c`, the
+  capture target search increments the player pointer and decrements a
+  signed loop counter. It starts that counter at zero and continues only
+  while the counter is nonnegative, so it examines `gPlayers[0]` only.
+  It reads like a `for (i = PLAYERS - 1; i >= 0; i--)` loop built with a
+  player count of one. Other reactions do target `gPlayers[1]`–`[3]`
+  (`SceneActorReaction_HandleColliderContact`), so whether the one-slot
+  scan was intended is unknown.
+* **GBA (ROM instruction check).** The Octopus function initializes r7
+  to zero at +0x5A and decrements it at +0xAA. The Ivy counterpart uses
+  the same initialization at +0x5A and decrement at +0xB6. The signed
+  continuation fails after the first iteration even if slot zero is
+  empty or its actor is filtered out.
+* **Reachable.** The `octopus-4855-capture-throw` and `pilot-continuous`
+  replays reach both searches in single-player, where slot zero is the
+  only player and the result is the same as a full scan. With link play
+  (needs a peer, not tested) the scan would ignore players in slots 1–3;
+  whether link play puts an Octopus or Ivy in a shared scene is unknown.
+* **Port and potential.** Preserve selection from slot zero. There is no
+  single-player effect; the link effect is unknown.
+
+### D36. `ActorPhase_UpdateAcceleratingTrail` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
+
+* **Code.** In `src/monsters/axe/actor_phase.c` and
+  `src/monsters/axe/axe.c`, the trail subtracts an unsigned byte speed
+  from its angle and stores the result back to an angle byte. The sound
+  condition compares the old angle against the wide result of the
+  subtraction. Since the speed is nonnegative, that result never exceeds
+  the old angle, even when the byte store wraps.
+* **GBA (ROM instruction check).** Both routines perform `strb` and
+  then signed-compare the untruncated result still in the same register.
+  The compares at 080F8094 and 080F9AD4 skip song 0x169 for every input.
+  Other Axe rotation controls compare the angle after reloading its byte.
+* **Reachable.** The `pilot-axe-3998-fight` replay covers the accelerating
+  trail control. The damage-spin control is installed as the held-control
+  callback. Its execution in ordinary play was not verified. Both sound
+  branches are dead for every input.
+* **Port and potential.** Preserve the wrapping angle and silence on
+  those two branches. The result affects only the rotation cue.
+
+### D37. `Sabata_UpdatePresentation` (0817F9C0): alternate hit palette restores are unreachable
+
+* **Code.** In `src/bosses/sabata/Sabata_UpdatePresentation.c`, expiry of
+  the hit palette timer selects three alternate banks for values 0, 1
+  and 2, with a fourth bank as the default. The selector
+  `ActorProperty_GetConstant34` (0817A234) in `position_search.c` returns
+  0x34 for every actor.
+* **GBA (ROM instruction check).** The call at +0x29E returns immediate
+  0x34. The comparisons at +0x2A2, +0x2C0 and +0x2D0 cannot reach their
+  alternate banks. The store at +0x2EC always uses the default bank when
+  the hit palette delay expires.
+* **Reachable.** The timer is set to 10 by `Sabata_ApplyPendingDamage`.
+  The alternate arms are dead for every timer value and script input.
+* **Port and potential.** Use the default bank on expiry. No exploit is
+  known.
+
+### D38. `Armor_UpdatePartOrbit` (0818CB30): the orbit timer can only select the lunge
+
+* **Code.** In `src/monsters/armor/Armor_UpdatePartOrbit.c`, expiry of
+  the orbit timer dispatches the group's mode. Modes 2, 3 and 4 select
+  the wave, lunge and spinning approach respectively. The group
+  initializer `Armor_InitParts` (0818E5E4) finishes with mode 3 for every
+  Armor kind. The group queues never set that mode to another value.
+* **GBA (ROM instruction check).** The orbit update reads group +0x5C0
+  at +0x92 and tests 3, 2 and 4. At +0xC2 it copies the selected value
+  to the part's state byte at +0x11F. The falling-part queue sets a
+  part's state to 6 directly. It leaves the shared selector at +0x5C0.
+* **Reachable.** The transitions from orbit to states 2 and 4 are dead.
+  No scripted kind or scene message sets their selector values. This
+  finding concerns the route from the orbit timer.
+* **Port and potential.** Keep mode 3 as the group default and preserve
+  the separate falling-part action. No shipped effect from the unused
+  selector cases is known.
+
+### D39. `ActorAction_PlayTetherSequence` (0819D84C): the tether action skips its fourth animation
+
+* **Code.** `src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c`
+  resets its behavior state to 0 on entry. States 0 and 1 advance
+  to 1 and 2. When animation 0xD ends or a tether request is pending,
+  state 2 goes directly to terminal state 4. State 3 would request
+  animation 0x18 and wait for it to finish.
+* **GBA (ROM instruction check).** The state-2 exit loads immediate
+  4 at +0x9A before calling `ActionState_SetState`. The retained
+  jump-table row for state 3 reads the timer and selects 0x18 at +0xA8.
+* **Reachable.** `Hresvelgr_UpdatePrimaryBehavior` selects the handler
+  in slot 7, and `Hresvelgr_SelectNextBehavior` requests a fresh entry
+  when selecting each behavior. A save-0023 ROM replay with
+  `pilot-hresvelgr-full-battle` inputs entered the handler 2,100 times.
+  The ROM probe recorded 890 visits to state 0, 490 to state 1, 715 to
+  state 2 and five to state 4. State 3 has no incoming transition.
+* **Port and potential.** Preserve the direct advance to state 4 and
+  the resulting timing of the next behavior.
+
+### D40. `Vanargand_Init` (081AE0C0): the intro mode field is overwritten before the first update
+
+* **Code.** The `-D 1` and `-D 3` cases in
+  `src/bosses/vanargand/Vanargand_Init.c` start different intro actions
+  and set the body mode field to 1. Common initialization later resets
+  that field to 0. The action and animation selectors are separate fields.
+* **GBA (ROM instruction check).** The two intro branches write 1 to
+  actor +0x5C2 at +0xC0A and +0x11D8. The remaining setup goes through
+  the same child and pool initialization and writes zero to +0x5C2 at
+  +0x135C. The actor's first update sees zero.
+* **Reachable.** Shipped 7C56 scene spawns include both `-D 1` and
+  `-D 3`. The value 1 is overwritten before an actor update can use it.
+* **Port and potential.** Preserve the chosen intro action and the
+  body mode of zero on the first update.
+
+### D41. `Vanargand_UpdatePartPairedStrike` (081B1F74): the paired strike skips phases 3 through 5
+
+* **Code.** In `src/bosses/vanargand/vanargand_parts.c`, outer action
+  5 starts at local phase 0 and advances through 1 and 2. Both
+  impact branches in phase 2 set phase 6 and mark the part finished.
+  The two-part branch also initializes a retreat track. Phases 3,
+  4 and 5 retain repeated impact bursts, retreat motion and a wait.
+  Phase 3 has no incoming transition, and phases 4 and 5 can only
+  follow it inside this action.
+* **GBA (verified).** The ROM selects phase 6 at +0x406 and +0x43E.
+  In the stock save-0070 replay with `pilot-vanargand-defeat` inputs,
+  the probes recorded 8 two-part impact branches and 5 single-part
+  impact branches, with 13 phase-6 visits and no hits in phases 3–5.
+* **Reachable.** The paired strike runs in scene 6165. A new request
+  from the sequenced or synchronized pair attack starts this action
+  at phase 0. Damage can replace the outer action but supplies no
+  entry into the skipped phases. The synchronized attack separately
+  requests outer action 6 for its timed burst.
+* **Port and potential.** Preserve the direct return to readiness
+  after the impact and the separate timed burst when requested.
+
+### D42. `WarpCircle_RaiseLift` (08052660) and three more: the warp circle's raise, disabled and retract states
+
+`WarpCircle_ConsumeTriggers` installs `RaiseLift` only for scene message command 5 (6 gives
+`LowerLift`); a warp circle registers receiver kind 10 with its tag as the id, and
+`SceneMessages_Enqueue` delivers only to an exact id and kind. No C caller of `SceneMessages_Send`
+sends to kind 10, the 51 `command DDD0` packets use `-k` 2, 4 or 5 (procedure 1678 passes its
+argument, and both callers pass 5), and of the 240 cutscenes' kind-10 messages (every step
+scanned) none carries command 5 (demo 93 sends command 6 to circle 0x1acf). `WarpCircle_HoldLift` (08052744)
+is installed only by `RaiseLift`. `WarpCircle_TickDisabled` (08052640) is installed by
+`WarpCircle_Initialize` only under keyword `D`; the circle is created only by `chara A8F1`
+(registry row, no C caller), and its two sites (procedure 960) pass no `-D` (the option letters are
+fixed bytes; only values come from arguments). `WarpCircle_RetractSegments` (08052E04) has no
+branch, literal or ROM word naming it, and the function before it ends in `bx r0`. No link-only
+path sends or creates any of these. **Verified** by groups "warp circle disabled"
+(`warp_circle_no_disabled`) and "warp circle retract segments" (ledger 17, proposed by play20).
+"warp circle lift" (data check `warp_circle_no_raise`, passes) is a candidate since ledger 19
+(DECISIONS row 22): its cutscene part shares the r700[0x2b0] start-variable hole.
+
+### D43. `HitSwitch_UpdateBobbing` (08054410) and two more: the bobbing hit switch is unused
+
+`HitSwitch_InitEntryFromScript` installs `UpdateBobbing` (or `UpdateCompletedBobbing` for a switch
+already completed) only when the entry kind, read from the creating `command 1E98`'s `-t`, is
+nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, slot 1089) passes `-t 0 -W 0`
+(static), and `HitSwitch_AddFromScript` is reached only through that registry row.
+`AnimateBobbingCompletion` follows only from `UpdateBobbing`, and `UpdateCompletedBobbing` only
+from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
+`hit_switch_static`; ledger 17, proposed by play20).
 
 ## Logic bugs
 
@@ -1055,6 +1647,797 @@ nothing happens.
 * **Trigger.** A source spawning a second floating effect after its first one finished, with a
   matching slot free (item containers pass the container as the id). Not measured.
 * **Reachable.** Unknown. **Potential.** None known: cosmetic.
+
+### L10. `SceneActorControl_TryActivateNearby` (080674F0): a coffin can never take a control slot
+
+* **Code.** After the player test, a slot near a coffin in state 1 is handed to the coffin
+  (`TetherActor_SetParameter(slot->index)`, slot flag 0x40, sound 0x115) only when
+  `TetherActor_GetParameter() < -1`. The coffin's parameter is -1 from creation
+  (`TetherActor_InitializeFromScript`) and is otherwise set only by this
+  call and by `SceneActorControl_ClearUnusedParameters` (to -1), and `TetherActor_GetParameter`
+  returns -1 without a coffin; so the test never holds. The ROM has the same compare (`movs r1, #1;
+  rsbs r1, r1; cmp r0, r1; bge`): the intended test was probably `== -1` or `< 0`.
+* **GBA (inferred).** The branch never runs. With it, the coffin's following state
+  (`TetherActor_UpdateFollowingState`, 0804BB30, which needs a parameter of 0 or more) never calls
+  `TetherActor_LimitPlayerDistance`, so `TetherActor_BlockPlayerAcrossTerrain` (0804B6A4) is left
+  with the Pile Driver drag (coffin state 17) as its only route.
+* **Trigger.** None in shipped play. **Reachable.** No (inferred from the code and the ROM's
+  writers of the parameter). **Potential.** None: a feature that never switches on.
+* **Reviewed (ledger 16, independent read).** Confirmed. The parameter is the s16 at coffin +0x408
+  (`ldrsh`); its only writers are the -1 in `TetherActor_InitializeFromScript` (the coffin's only
+  initializer), the dead `SetParameter(slot->index)` above (slot indices 0-7) and
+  `ClearUnusedParameters(-1)`; no script value reaches it. `TetherActor_UpdateFollowingState`
+  itself runs (state table entry); only its `parameter >= 0` branch is dead. The spider's
+  `SceneActorPlacement_UpdateTetherTimer` reads the same parameter with `!= -1`, which supports
+  `== -1` as the intended test here.
+
+### L11. `Bee_BuildMovementCurve` (0809345C) and `Ghost_BuildMovementCurve` (08098344): the Z tangent also offsets X
+
+* **Code.** Both `src/monsters/bee.c` and `src/monsters/ghost.c` build a curve
+  from the actor's position, a destination and saved motion. They load both x
+  and z motion, then compute a tangent term from z alone and add it to all
+  three components. The other motion term multiplies x motion by a component
+  of the zero-filled `acc`, so it contributes nothing. The horizontal route
+  therefore gains an x offset from z motion and loses the x-motion tangent.
+* **GBA (ROM instructions).** In both builders, the multiply at function +0x100
+  takes the scaled z motion. The same product in r5 is added to the x, y and z
+  calculations at +0x124, +0x166 and +0x1A0. For a Bee with saved motion
+  (0, 0, 32) the tangent alone adds 64 position units to x at the midpoint,
+  before the final fixed-point truncation. The waypoint followers use x and z
+  and the exact endpoint is still written.
+* **Reachable (inferred).** Shipped GCL creates Bees with E131 (procedures
+  1557–1559) and Ghosts with CCD3. The wander followers save their planar
+  movement while advancing toward waypoints and build another curve without
+  a zero-motion precondition. The ledger records both builders in ordinary
+  play, including `auto/pilot-continuous`. No replay was sampled at the malformed
+  waypoint itself.
+* **Third copy (bugs10).** `RouteSpriteActor_PlanWanderPath` (0806D438,
+  `src/scene/actor/route_sprite_actor/`), the wander path of the Count's route projectiles
+  (`RouteSpriteActor_Create`, called only from `SceneActors_UpdateRouteProjectileAttack`), builds
+  its 12 waypoints with the same curve: in the ROM loop the product at +0x220 (`h10 * tz`, tz =
+  `target.z << 7`) and the unscaled `t3 - t2` at [sp+0x48] are added to x, y and z (+0x244/+0x248,
+  +0x286/+0x28A, +0x2C0/+0x2C4), and tx multiplies the zero-filled start offset (+0x236). Its
+  tangent is a radius-24 vector at a random angle (`RouteSpriteActor_TickWandering`), so near
+  t = 1/3 x carries up to about 455 units of z's tangent and lacks up to 455 of its own.
+  **Reachable: yes, only in Crossover Battle 2** (bugs11). The attack is the Count's action 20,
+  entered from phase 15, which `SceneActorState_SelectReactionPhase` picks for step value 5; only
+  the kind-3 step table holds a 5, and only GCL 1656 (the wireless crossover round, `-B 3`)
+  creates a kind-3 Count. The story Counts are `-B 0` or `-B 1`, which is why the three Count
+  replays above never enter the planner. Measured with
+  `crossover-rfu-local-defeat` (modeled crossover peer; battery 0086, SHA-256 as the recipe):
+  2 `RouteSpriteActor_Create` calls, 8 plans. A watch on the first plan (frame 4929, actor
+  0x020121B4, tangent (-20, 0, 12), start (1735, 1047), end (2539, 2064)) logged all 12 waypoints;
+  a model of the ROM formula reproduces each exactly, and the same Hermite curve with x's own
+  tangent puts x 283, 471, 575, 611, 583, ... 27 units lower (z identical). The projectile's
+  path bends the wrong way in x by up to 611 units in that plan.
+* **Potential and port.** None known. Preserve the route drift for compatible
+  replays. A gameplay fix should use each axis's own tangent.
+
+### L12. `Ghost_UpdateFacingTrigger` (080997F8): an octant seam blocks dialogue
+
+* **Code.** In `src/monsters/ghost.c`, the A-button interaction points the Ghost
+  toward the player, quantizes both headings to octants, then rotates the Ghost's
+  octant by four. The test accepts an absolute difference of at most one. It
+  treats octants 7 and 0 as seven apart even though they share a boundary.
+* **GBA (ROM instruction check).** At 080998B2–080998C2, the routine wraps the
+  Ghost's rotated octant, subtracts the player's octant and takes the absolute
+  value. The following compare branches past `Script_Call` for both seam pairs.
+* **Reachable (inferred).** Scene 5279 calls 5271, which creates Johnny via
+  procedure 1156 while `r708[0x154] < 3`. The CCD3 spawn sets `-d 5274,256` and
+  requests scripted state 2, phase 0, behavior 0. At that state the Ghost's
+  effect table dispatches the facing trigger. Terrain resource 0980 puts Johnny
+  at (1792, 2176). For example, the nearby flat floor at (1760, 2240) gives
+  squared range 5120 against the limit of 65536 and Ghost heading 82. Its
+  opposite quantizes to 7. If Django faces 224 (octant 0) and presses A, the
+  facing comparison rejects the interaction. Scene data and code establish
+  the inputs. The missed interaction has no recorded replay.
+* **Port and potential.** Preserve the linear octant comparison in a faithful
+  port. Turning one octant can restore dialogue. No exploit is known.
+
+### L13. `Spider_SelectRouteEntryAwayFromTarget` (080A4798): the scan sticks on the current waypoint
+
+* **Code.** In `src/monsters/spider.c`, the scan looks for a waypoint on the
+  side away from the target. When a candidate passes the direction test but
+  has the current waypoint's x and z, `continue` advances the loop index and
+  skips the pointer advance. Every remaining iteration tests that same point.
+* **GBA (verified).** In the power-on `pilot-continuous` replay, a probe on
+  harness frame 396,570 saw `Spider_ApproachRouteProbe` call the scan at
+  position (2919, 2416). All five iterations checked waypoint 0 at
+  (2944, 2432) and got a dot product of −266. At 080A4896, the equality
+  branch bypasses the pointer step at 080A48A8. The scan then called
+  `Spider_SelectRandomEntry`.
+* **Reachable.** Yes, in room 3498. Path 1 in shipped terrain DE25 has a
+  later waypoint at (3200, 1920). Its dot product with the sampled direction
+  (−10, −1) is −2314, so the scan could have selected it had the pointer
+  advanced. This is separate from the missing target described in N3.
+* **Vorn (`Vorn_SelectRouteAwayFromTarget`, 080B1FA8).** The copy in
+  `src/monsters/vorn/vorn_common.c` skips the `+0x120` pointer advance on
+  the same equality branch. In the same ordinary movie on harness frames
+  225,297 and 225,530, iterations 2–12 all compared waypoint `(896, 2176)`
+  at pointer 02030760, then entered the random fallback at 080B20E2.
+  Shipped terrain 6E11, loaded by procedure 3191, has this point at index 2
+  on its 13-point path 3. On frame 225,297 the traced actor position was
+  `(1342, 1438)` and the direction was `(8, −6)`. The omitted next point
+  `(896, 1408)` has dot product −3388 and would have passed. It also passes
+  on frame 225,530 with dot product −5809. A third stall on frame 225,776
+  skipped the end of the same route, where no later point qualified for
+  that frame's direction test.
+* **Port and potential.** Preserve the random fallback and its RNG draw when
+  the scan stalls. The wrong waypoint can change the Spider's movement.
+  No exploit is known.
+
+### L14. `Golem_UpdateChargeWindup` (080C6F58): charge dust moves along a fixed diagonal
+
+* **Code.** In `src/monsters/golem/golem_main.c`, the charge windup draws a
+  random heading for its dust burst. Both horizontal components use the
+  sine-table entry a quarter turn ahead of that heading. The nominal
+  dust velocity is always of the form `(v, 0, v)`.
+* **GBA (ROM instruction check).** The table lookups at 080C7112 and
+  080C7156 use the same index. Both components are scaled by 1/256 with
+  truncation toward zero. The burst call at 080C71B6 receives that vector
+  and a separate horizontal spread of 48 on each axis.
+* **Reachable.** The ordinary `pilot-continuous` replay covers the windup.
+  `Golem_ChargeOrApproach` installs this control with frame counter zero,
+  and the burst emits on frame zero and every fourth frame thereafter.
+  The component error affects the dust. The Golem's movement uses its
+  own charge state.
+* **Port and potential.** Preserve the equal nominal components and both
+  random draws for faithful visuals and replay timing. No exploit is known.
+
+### L15. `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
+
+* **Code.** In `src/monsters/skeleton/skeleton_main.c`, the attack selector
+  takes the shortest absolute angle between facing and the target. It
+  compares that angle with the target's absolute map bearing at actor
+  offset 0xE9. The configured targeting tolerance is the next byte,
+  initialized by the second `-e` argument. The common targeting check
+  uses that tolerance, and the Skeleton's category-specific attack checks
+  use fixed limits of 12, 20 or 24.
+* **GBA (verified).** In the power-on `pilot-continuous` replay, on
+  harness frame 208,031 both the angle difference and the map bearing
+  were 3 at 080B6C42. The game took the branch to the fallback at
+  080B6C90, bypassing the category-specific checks. The same actor
+  reached the basic Skeleton check on frame 208,073 with difference 6
+  and bearing 16. A bearing of zero rules out the attack checks even
+  at zero difference.
+* **Reachable.** Yes. `SceneActorReaction_UpdateGate` can invoke the
+  selector during ordinary pursuit. The replay shows the compass
+  comparison rejecting differences within the basic Skeleton's 24-unit
+  angle limit. The attack checks also depend on range and cooldown.
+* **Port and potential.** Preserve the comparison with the bearing and
+  the strict inequality for faithful combat timing. No exploit is known.
+
+### L16. `Sabata_UpdateHitJitter` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
+
+* **Code.** The hit-state update in `src/bosses/sabata/reactions.c` starts
+  a six-tick jitter timer, draws a random offset and decrements the timer
+  when nonzero. The presentation update in its namesake file checks and
+  decrements the same timer after the state update in
+  `SceneActor_UpdateUnlessPaused`.
+* **GBA (ROM instruction check).** The reaction initializes actor +0x511
+  to 6 at +0x38 and decrements it at +0x6A. Presentation decrements
+  actor +0x511 at +0x278. On a frame that starts the hit jitter the value
+  therefore goes 6 → 5 → 4. Later frames can spend two ticks whenever the
+  hit state runs and the first decrement leaves a positive value.
+* **Reachable (inferred).** `SabataPosition_BeginReaction` installs the
+  hit state for damage kind zero. The `pilot-sabata-dark-fang` replay
+  covers `Sabata_UpdateHitJitter`, and the same actor update then runs
+  presentation. The replay did not observe the timer or measure how
+  many frames the jitter remained visible.
+* **Port and potential.** Preserve both decrements and the original RNG
+  draw in the hit state. The shortened timer affects visuals. No exploit
+  is known.
+
+### L17. `ActorMarker_InitMovingSprite` (081811F0): the defeat marker drops without its upward kick
+
+* **Code.** In `src/monsters/armor/actor_marker.c`, the initializer
+  clears all three velocity components of the facing marker. It sets
+  one of the marker's horizontal components from the Armor's heading.
+  The vertical value 30 lands on `looseParticles[1]`, a different
+  particle. The facing marker starts with zero vertical velocity.
+* **GBA (verified).** In the power-on `pilot-continuous` replay on
+  harness frame 61,937, `Armor_UpdateDefeatSequence` called the
+  initializer for actor 0200E3A4. The store at 0818126C wrote 30 to
+  0200E76A (actor +0x3C6). `SceneParticle_UpdateBounce` then read zero
+  vertical velocity for the facing marker at 0200E774 and applied
+  gravity. The next update read −1. The trace had no further updates
+  of the loose particle after the misplaced store.
+* **Reachable.** The observed call occurs during the Bronze Armor's
+  defeat in scene 2803. The other call, from
+  `ActorController_UpdateBreakApartTransition`, uses the same initializer.
+  Kinds 3, 5, 7, 9, 13 and 15 skip this marker setup.
+* **Port and potential.** Preserve the zero initial vertical velocity
+  and the separate write to the loose particle. The effect is cosmetic.
+
+### L18. `Nidhoggr_CreateCutscene` (08197890): all three camera coordinates go to X
+
+* **Code.** In `src/bosses/nidhoggr/large_scene_animation_controller.c`,
+  `Nidhoggr_ReadOptions` reads an XY offset from `-c` or an XYZ camera
+  position from `-f`. The cutscene constructor assigns each coordinate
+  to `cameraPos.x`, then copies `cameraPos` to `cameraTarget`.
+* **GBA (ROM instruction check).** The stores at +0x56, +0x5E and +0x66
+  all use the pointer to actor +0x7290. Both camera vectors were cleared
+  by `Nidhoggr_Init`. The resulting camera position and target are
+  `(configured Z, 0, 0)`. With `-c` alone all three components stay zero.
+* **Reachable.** Registry key 24E1 invokes this constructor in the deck
+  arrival cutscene, as seen in `bank0044-nidhoggr-deck`. The only shipped
+  24E1 command, in procedure 1686, omits both options, so all three coordinates
+  are zero. The live fight uses a different constructor, through key B06E.
+* **Port and potential.** Preserve the shipped initialization. The
+  overwritten coordinates matter only if a modified script supplies them.
+
+### L19. `Nidhoggr_UpdateOneShotAnimation15` (0819272C): a flyby effect uses the other row's foreground sequence
+
+* **Code.** In `src/bosses/nidhoggr/large_scene_animation_controller.c`,
+  `Nidhoggr_SelectRandomPart22Animation` can choose row 22 state 0x42
+  while the actor uses background mode 1. This state plays sequence
+  0x15. The neighboring states 0x41 and 0x43 play 0x37 and 0x39.
+  Row 23's foreground choice for the same random index already plays 0x15.
+* **GBA (verified).** A raw save-0045 run with the
+  `pilot-nidhoggr-deck-flyby` inputs logged six calls from r14
+  081932CF to the sequence setter at 08192768 with row 22 and sequence
+  0x15. The first was at harness frame 5644. Resource CB05/546B assigns
+  frames 80–82 to sequence 0x15 and frames 159–161 to 0x38. Both sets
+  have three one-tick keys, but the latter three pieces sit 240 sprite
+  coordinate units to the right at the same Y positions.
+* **Reachable.** The ordinary deck fight enters background mode during
+  the flyby. A partially damaged weak point enables the random row 22
+  effect. The replay used a checksummed stock battery and controller
+  input, with no stage commands. The on-screen appearance was not recorded.
+* **Port and potential.** Preserve sequence 0x15 and its key timing for
+  this state. The choice affects the rendered effect.
+
+### L20. `Math_ClampShortArrayAroundCenters` (0819B410): it reads centers for both bounds
+
+* **Code.** `src/bosses/hresvelgr/Math_ClampShortArrayAroundCenters.c`
+  sets both the center and the deviation iterator from the `centers`
+  argument. For a positive center `c` the effective bounds are 0 and
+  `2*c`, independent of the caller's `ranges` argument. For example,
+  a value of −5, center 10 and range 2 yield 0 instead of 8.
+* **GBA (ROM instruction check).** The prologue copies r1 to r6 and r7
+  and uses r3 for the element count. The `ldrsh` instructions at +0x12
+  and +0x16 read both operands from the copied center pointer. The
+  incoming range pointer in r2 has already been overwritten.
+* **Reachable.** The helper has no source caller, ROM branch reference
+  or ROM word with its ARM or Thumb entry address. It does not run in
+  the shipped game.
+* **Port and potential.** A compatibility implementation of the
+  dormant helper should preserve the two reads from `centers`.
+
+### L21. `HresvelgrEffectPool_UpdateEntry` (081A39E0): the homing turn loses one unit before scaling
+
+* **Code.** `src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c`
+  reduces the bearing difference modulo 256. On the negative-turn
+  side it takes `255 - diff` as the magnitude before right shifting.
+  The shortest turn has magnitude `256 - diff`. At a shift of two,
+  a four-unit negative difference is reduced to three and produces
+  no turn. The corresponding positive difference turns one unit.
+* **GBA (verified).** The ROM subtracts from 255 at +0x48. In a stock
+  save-0023 replay with `pilot-hresvelgr-full-battle` inputs, harness
+  frame 5071 used heading 65, negative-turn magnitude 3 and shift 2.
+  The heading store kept 65. The encoded target bearing was 61,
+  which would produce heading 64 with a symmetric turn. Ten of 328
+  sampled homing updates changed by one unit in this comparison.
+* **Reachable.** The homing shot used this turn during the ordinary
+  fight in scene 3588. The probe measured headings. A change to the
+  hit or dodge outcome was not measured.
+* **Port and potential.** Preserve the subtracted unit and subsequent
+  truncation for the shipped trajectories.
+
+### L22. `Hresvelgr_EmitImpactExplosions` (081A4AB4): the offset mask confines the Z scatter
+
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c`
+  emits a central explosion and seven offset explosions. X uses
+  `(sample >> 3) % 512 - 256`, spanning −256 through 255. Z instead
+  uses `(sample >> 3) & 512` before subtracting 256, selecting only
+  −256 or +256.
+* **GBA (verified).** At +0x68 the ROM masks with 0x200. In the
+  stock save-0023 replay with `pilot-hresvelgr-full-battle` inputs,
+  the first impact at harness frame 4371 produced X offsets 159, −36,
+  190, −252, 110, 187 and −83. All seven used Z offset −256. All
+  147 offset explosions across the 21 sampled impacts used that Z offset.
+* **Reachable.** `Hresvelgr_UpdateFallingProjectile` calls this burst
+  when a projectile hits terrain in the ordinary fight in scene 3588.
+  The trace measured the offset arithmetic before the explosion call.
+* **Port and potential.** Preserve the bit test, both random draws and
+  the resulting blast placements. Any effect on dodging is unverified.
+
+### L23. `VanargandPair_SelectPairTransition` (081A7C10): the fallback leaves an already selected entry as next
+
+* **Code.** In `src/bosses/vanargand/VanargandPair_SelectPairTransition.c`,
+  the normal scan advances the cursor after reading each table entry.
+  If the row ends in a zero entry, the function resets the cursor,
+  updates the pair state and reads the new row's first transition.
+  This fallback leaves the cursor at zero. The caller applies the
+  fallback transition just as it applies a normal selection.
+* **GBA (verified).** The ROM resets the cursor at +0x50 and stores
+  the fallback transition at +0x74 without another cursor write.
+  In a stock save-0070 replay with `pilot-vanargand-defeat` inputs,
+  frame 5108 exhausted row 12 and selected transition 1 from row 0.
+  At frame 5457 the same actor selected transition 1 from row 0,
+  column 0, again. The trace recorded seven consecutive duplicate
+  selections after ten fallback reads.
+* **Reachable.** The observed selections occur during the ordinary
+  fight in scene 6165. The repeated value is a transition ID. The
+  resulting animation can also depend on the health band and the
+  number of active halves.
+* **Port and potential.** Preserve the unadvanced cursor and the
+  resulting selection order. No exploit is known.
+
+### L24. `Vanargand_UpdateChargeSequence` (081ABA64): a finished charge runs the debug-position update
+
+* **Code.** In `src/bosses/vanargand/Vanargand_UpdateChargeSequence.c`,
+  the last charge phase sets the finished flag and resets its local
+  phase to zero. Phase zero runs `Vanargand_NudgeWorldPositionWithA`
+  before checking for debug input. That helper projects and unprojects
+  the position through integer screen coordinates even when no nudge
+  is requested.
+* **GBA (verified).** A stock save-0070 ROM replay with
+  `pilot-vanargand-defeat` inputs reached the completion at 081AC92E
+  on harness frames 2953, 7092 and 12758. Each next frame reached the
+  debug call at 081ABB24 before a new animation replaced the callback.
+  On frame 2954 the helper changed `(550, 768, 878)` to `(549, 768, 869)`.
+  The debug key check read zero on all three visits.
+* **Reachable.** These are ordinary completed charges in scene 6165.
+  The position writes occur without entering the debug-key branch.
+  The effect of pressing the debug key during the window was not tested.
+* **Port and potential.** Preserve the extra position update for
+  replay accuracy. No exploit is known.
+
+### L25. `Vanargand_UpdatePartLeap` (081B4DA4): the descent reports completion before landing
+
+* **Code.** In `src/bosses/vanargand/vanargand_parts.c`, phase 0
+  raises a part and phase 1 moves it back to terrain height. Phase 1
+  sets phase 2 on landing but falls through to phase 2 on every update.
+  The fallthrough suppresses the shadow and marks the part finished
+  while the descent is still active.
+* **GBA (verified).** At +0x340 a track that is still active branches
+  directly to the completion block at +0x362. In a stock save-0070
+  replay with `pilot-vanargand-defeat` inputs, both parts wrote 1 to
+  their finished bytes at 081B511C on harness frame 20418. Both tracks
+  had status 1 (moving). The parent's completion test at 081AB6E2
+  returned 1 that frame. Frame 20419 still had two moving tracks when
+  the parent requested action 0x18 for the flash.
+* **Reachable.** The ordinary defeat sequence in scene 6165 requests
+  the leap for both living parts. The trace saw two descent updates
+  per part and neither reached the landing branch before the flash.
+* **Port and potential.** Preserve the fallthrough and the early flash
+  for the shipped defeat timing. No exploit is known.
+
+### L26. `SpriteTrail_InitPassiveCollider` (081F2838): all three spawn coordinates come from X
+
+* **Code.** In `src/bosses/vanargand/SpriteTrail_InitRenderCollider.c`,
+  the passive collider initializer takes all three coordinates from the
+  trail's X. The active collider initializer reads each axis, and
+  `SpriteTrail_UpdateLaunch` updates both colliders from the actual
+  position on the next trail update.
+* **GBA (verified).** The ROM reads only X at +0x10 and stores that
+  converted halfword in all three stack slots. In the stock save-0071
+  replay with `reachability-vanargand-head-sprite-trail` inputs, the
+  first spawn at harness frame 7365 used world position
+  `(17363, -64, 28)` and passive collider position `(17363, 17363, 17363)`.
+  All five measured launches copied X this way.
+* **Reachable.** The ordinary head chase in scene 6322 spawned these
+  trailing projectiles. The incorrect position was present at the
+  next input poll, before the trail update. No changed contact was measured.
+* **Port and potential.** Preserve the initial collider coordinates
+  and their replacement on the first trail update for replay accuracy.
+
+### L27. `SpriteTrail_InitPassiveCollider` (081F2838): the recycled collider is registered again
+
+* **Code.** In `src/bosses/vanargand/SpriteTrail_InitRenderCollider.c`,
+  both trail constructors initialize and insert the slot's passive
+  collider. `SpriteTrail_InitializeEntry` already inserted it when
+  the pool was created. Expiry disables the collider and frees the
+  pool slot, leaving the passive list link in place. A later spawn
+  allocates another link. The scheduler counts links toward its
+  per-bucket update quota and stores state in the shared collider.
+* **GBA (verified).** At +0x6A the initializer resets the entry and
+  +0x70 calls `SpatialIndex_InsertEntry`, which allocates a fresh
+  link. The stock save-0071 replay with
+  `reachability-vanargand-head-sprite-trail` inputs reused the same
+  collider at 0200D38C five times. At harness frame 7650 six links
+  still pointed to it, spread across buckets 0, 4 and 5. The
+  cell at bucket 5 had five passive links, three for this collider.
+* **Reachable.** The duplicate links persist during ordinary combat
+  in scene 6322. This run ended in the chase. It did not measure a
+  contact change or a read after the pool was freed.
+* **Port and potential.** Preserve the duplicate links and occupancy
+  effects for replay fidelity. A robust native index should track
+  each live collider's registration and remove it on destruction.
+
+### L28. `Statue_InitializeFromScript` (08204230): a Statue spawned destroyed keeps attacking
+
+* **Code.** `src/monsters/statue/Statue_InitializeFromScript.c`: a negative `-l` health sets
+  `initialDead`; the initializer then sets `dead`, picks the wrecked sequence 1 and skips the
+  collider and terrain cell, but it installs `Statue_UpdateAttack` (08203CA0) as the update
+  either way. `Statue_UpdateDamageState` (08203DF4) runs `update` every frame whether or not the
+  Statue is dead, and `Statue_UpdateAttack` has no dead test, so `Statue_SpawnProjectile`
+  (08203B54) fires on the `-r` schedule. Every sibling with the same `initialDead` field switches
+  to its defeat state instead: `AxeArmor_InitializeFromScript` (0820539C, `AxeArmor_UpdateDeath`),
+  `MuspellHead_InitializeFromScript` (0820212C), `VulcanCannon_InitializeFromScript` (08207A00),
+  `GarmrStatue_InitializeFromScript` (08208BE4), `PoisonHand_InitializeFromScript` (0820E724),
+  `PlasmaCannon_InitializeFromScript` (0820F830), `WindCannon_CreateFromScript` (0820A5CC),
+  `Popbud_InitFromScript` (08210654), `DragonPuppy_InitializeFromScript` (0820B7E0).
+* **GBA (inferred from the matched C).** The wrecked Statue sprite stays on screen with no
+  collider, and its projectiles (graphics 0x7E7C, sound 0x515) are fired from it with the
+  scripted attack values; they can hit the player. It cannot be damaged.
+* **Trigger.** The Statue spawner, procedure 1590 (procedure numbers here are call ids), passes
+  `-l -1` when procedure 1212 returns 1: challenge mode 0 is on (`r708[0x6e.2]` bit 0, tested by
+  procedure 1200) and this placement's bit in the 256-bit array at `r708[0x256]` is set. The bit
+  index is `r700[0xf4] + r700[0xef]`: procedure 1204 (`proc_1204 ROOM`) sets `r700[0xf4]` to the
+  room's first placement number from the run's persistent room list, and procedure 1206 counts
+  placements up from there, so a placement keeps its number when its room is entered again.
+  The defeat script `-D 0x4BA` (procedure 1210) sets the bit and counts the kill. So, by design,
+  an enemy cleared during a challenge run comes back as a wreck when its room is re-entered; the
+  same `-l -1` path serves the nine siblings above, which handle it. Mode 0 is the first entry
+  of the challenge menu (`chara 44BC`, `ChallengeMenu`, procedures 2580-2584, `-e 0xa1b..0xa1e`):
+  procedure 2588 sets it and warps to appearance points 125-129; procedure 1193 clears the
+  array at the start of a run; procedure 585 clears the mode (from 1214 after the result and
+  1014).
+* **Reachable.** No (inferred from the scripts; not run). The rooms that run procedure 1204 (89
+  callers, the challenge courses) reach procedure 1211 with enemy kinds that include 52 and
+  55-57, 59-62 but never 51 (the Statue), and none reaches procedure 1590. The four Statue
+  placements (procedure 1589, called from scenes 3182, 5148, 5297 and 5836) are in story rooms
+  that never run procedure 1204, outside the challenge. So no shipped placement spawns a Statue
+  with `-l -1`.
+* **Port and potential.** None in shipped play. A wrecked turret that still shoots and cannot be
+  hit would appear only if a challenge course placed a Statue. A fixed port installs
+  `Statue_UpdateDeath` (08203D6C) for `initialDead`, as the siblings do.
+
+### L29. `ProjectileEmitter_UpdateAttack` (08210180): the Popbud's middle pulse speed is unreachable
+
+* **Code.** `src/monsters/popbud/ProjectileEmitter_UpdateAttack.c` (the Popbud's armed state)
+  sets the sequence speed from `remaining = near - distance` and `span = near - far`:
+  `remaining > span * 9 / 16` gives 0x20 (fastest), else `remaining < span * 3 / 4` gives 0x80,
+  else 0x40. For a positive span every `remaining` that fails the first test is at most
+  `9/16 span`, below `3/4 span`, so the 0x40 arm never runs: the thresholds are in the wrong
+  order (a three-step ramp needs the larger fraction first).
+* **GBA (inferred from the matched C).** The bud pulses at 0x20 when the player is inside the
+  inner 7/16 of the ring and at 0x80 elsewhere; the middle speed 0x40 is never selected.
+* **Reachable.** Yes. The only shipped spawner (procedure 1598, called only by 1597, from
+  procedures 3399, 3451 and 3605) passes `-r 512,256`, and the defaults are 768 and 256: both give a positive span. The middle arm is
+  reachable only with `far > near`, which no script sends.
+* **Port and potential.** None: animation speed only. Keep the two-step behavior for fidelity.
+
+### L30. `AxeArmor_UpdateAttackTiming` (08204D84): without a schedule the Axe Armor never throws
+
+* **Code.** `src/monsters/axe_armor/AxeArmor_UpdateAttackTiming.c`: with an `-r` schedule the
+  attack branch restarts sequence 3, sets `countdown = 80`, resets `timer` and switches to
+  `AxeArmor_UpdateCountdown` (08204E5C), which throws at `countdown == 40`. The periodic branch
+  (no schedule, every `interval` frames) restarts sequence 3 and switches state but sets neither
+  `countdown` nor `timer`. `countdown` is then 0 (never written before, or run down by the last
+  attack), so the countdown state returns to idle on its first frame without calling
+  `AxeArmor_FireProjectile` (08204C3C).
+* **GBA (inferred from the matched C).** An Axe Armor without `-r` shows one frame of the attack
+  sequence every `interval` frames and never throws its axe.
+* **Reachable.** No: both shipped `chara 0xD459` sites (spawner procedure 1593) pass
+  `-r arg5`, and both its callers (1591, 1592) pass the value list `text#1564`.
+* **Port and potential.** None in shipped play. A fixed port sets `countdown = 80` in both
+  branches.
+
+### L31. `AnimatedHazard_WaitForPlayer` (08012138) and `AnimatedHazard_EmitWarning` (080121C4): the hazard timer advances twice per frame
+
+* **Code.** `src/objects/hazards/animated_hazard.c`: `AnimatedHazard_Update` (080125FC) calls
+  the state's callback and then does `p->timer += 1` for every state. Two callbacks also
+  increment the same timer themselves: the proximity wait (`++p->timer > p->duration`) and the
+  warning (`++p->timer > 89`). The hold state (`AnimatedHazard_AnimateHold`) compares
+  `p->timer >= p->hold` without its own increment, so only these two count at double speed.
+* **GBA (ROM instruction check).** `AnimatedHazard_Update` +0x14..+0x18 loads, increments and
+  stores hazard +0x8 after `sub_08249240` (the `bx r2` dispatcher); `WaitForPlayer` +0x30..+0x34
+  and `EmitWarning` +0x42..+0x46 increment the same word. The warning sees only even timer
+  values: its bursts (cases 0, 24, 48) fire on frames 0, 12 and 24, and the attack starts on
+  frame 45 rather than 90. The proximity mine fires after `duration / 2` frames when the player
+  stays away (Sabata's `delay 800`: 400 frames).
+* **Reachable.** Yes (verified for the warning). `AnimatedHazard_Create` (warning state) is
+  called by the Count boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`)
+  and `PileDriver_TickHazardSpawner` (the Count's purification only: the other vampires'
+  pile drivers schedule other actions, `PileDriver_InitScheduledAction`);
+  `AnimatedHazard_CreateProximity` by Sabata's combat state (`combat_states.c`, delay 800) and
+  `ProximityVolume_Update` (delay 8). Measured (bugs5): replay of
+  `tools/portcov/recipes/count-3247-bat-curtains.json` (checkpoint 0013) with harness probes on
+  `AnimatedHazard_Create`, `AnimatedHazard_SetState`, `AnimatedHazard_EmitWarning`,
+  `AnimatedHazard_AnimateHold` and `AnimatedHazard_Update`: the Count drops 4 hazards (video
+  frames 8081-8138, hold 60); each gets exactly 46 `EmitWarning` calls before `SetState(3)`,
+  against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
+  60 (the singly counted state, the control). Proximity mine (bugs6): replays of
+  `pilot-sabata-ice-lanes`, `pilot-sabata-orb-volleys` and `pilot-sabata-defeat` (checkpoint
+  0033) lay 6 mines each (`Sabata_FollowHazardPath`, delay 800, hold 60); a probe after the
+  increment in `WaitForPlayer` (+0x38, 08012170) reads timer values 1, 3, 5, ... against the duration 800,
+  so the mine's counter also steps by two. No mine reached its timeout: Sabata sets all of them off
+  with `AnimatedHazardManager_RetractAll` (08012A88) when she picks her next action (at most 101
+  updates, timer 203, in these replays), so whether the halved 400-frame timeout ever decides a
+  mine in play is unknown. The proximity volume's mine (delay 8) was not reached.
+* **Intended?** The code's own constants say 90: the bursts at 0, 24 and 48 inside a 60-tick
+  window are spaced for a counter that steps by one (with the double step they land on updates
+  0, 12 and 24 and the window ends at update 30), and the hold state beside it counts once.
+* **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
+  port keeps both increments. No exploit known.
+
+### L32. `Projectile_AdjustHeading` (081FD4C0), `MotionPool_AdjustHeading` (08045984) and `OrbitEffect_AdjustHeading` (081FD664): a homing turn that never settles
+
+* **Code.** `src/effects/projectiles/projectile/scene_projectile_config.c`,
+  `src/scene/actor/actor_pool/pooled_motion.c` and
+  `src/effects/orbits/orbit_effect/OrbitEffect_AdjustHeading.c` (its far branch): with
+  `delta = desired - current` (s8) and `step = turnSpeed`, the turn is `delta > step` ->
+  `current + step`, `delta < step` -> `current - step`, else (only `delta == step`) snap to
+  `desired`. The second test was plainly meant as `delta < -step`: as written every error below
+  `+step`, including 0 and small positive ones, turns the heading by `-step`.
+* **GBA (ROM instruction check).** `Projectile_AdjustHeading` +0x44..+0x5E (the same at
+  `MotionPool_AdjustHeading` +0x48..+0x62): `ldrb r3, [r4, #7]` and `ldrsb r1, [r4, #7]` load the
+  turn speed, `cmp r0, r1; ble` then `cmp r0, r1; bge` against the same `r1`; no negation.
+  `OrbitEffect_AdjustHeading` +0x74..+0x82: `ldrb r0, [r5, #0xc]`, `cmp r1, r0; ble`, `cmp r1, r0;
+  bge`. Near its target the heading alternates instead of settling: delta 0 or any error inside
+  `(-step, step)` turns by `-step`, the next update turns back by `+step` (or snaps when the error is
+  exactly `step`). The projectile's step is not constant: `SceneProjectile_UpdatePulse`
+  (081FC6BC), the homing shots' update, divides it by 4 at age 1 (minimum 1), multiplies it by 4 at
+  age 30 and halves it at ages 90 and 120, and calls the turn on even ages only.
+* **Reachable.** Yes (verified, bugs6). Replay of `tools/portcov/recipes/ratatosk-defeat.json`
+  (checkpoint 0065) with a harness probe on the compare (+0x4A, 081FD50A: r0 error, r1 step, r2
+  heading, r6 desired): 17 homing shots, all from `Ratatosk_UpdateHomingShot` (081F467C, step 4),
+  1270 turns, 15 with the error inside `(-step, step)`. Two stretches show the oscillation: at
+  video frames 4781-4793 (step 2) the heading goes 61, 63, 61, 63 with the target at 64 (it
+  never reaches it), at 4803-4815 and 6046-6074 (step 1) it alternates between the target and one
+  unit below. `pilot-ratatosk-full-battle` (one shot, 90 turns) enters the window once (error 0 at
+  frame 2922, turned by -1). Most turns have a large error because the shot flies past the
+  player, so the jitter is short-lived: at most `step` units (2.8 degrees at step 2) to the
+  `-step` side. `Ratatosk_FireTrackingShot` (step 1) and the sun-orb link shots in
+  `src/effects/link_effect.c` (step 4) were not seen in the two replays. `OrbitEffect_AdjustHeading`
+  runs in the same Ratatosk replay (Ratatosk's orbit volley, 15 far-branch turns, none inside the
+  window). The `MotionPool` copy is reached only from 2D87's dead controller (D10 addendum).
+* **Port and potential.** A wobble of one or two turn steps; the shipped tuning includes it, so a
+  port keeps the comparison. No exploit known.
+
+### L33. `Packet_QueueFromScript` (0802E3BC): the page-full test reads the wrong word
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: script command DDD0 refuses a packet when
+  `count[count[buffer]] >= 8`; it was meant to test `count[buffer]`. `count` is `u32[2]` at
+  manager +0x2C, followed by `packets[2][8]` at +0x34.
+* **GBA (ROM instruction check).** +0x0A..+0x1E: `ldr r3, [r6, #0x28]` (buffer), load
+  `count[buffer]` into r2, then `ldr r0, [r1 + r2*4]` and `cmp r0, #7`. With 0 or 1 packets
+  queued the test reads one of the two counts (both small, so it passes). With 2 it reads
+  `count[2]`, the first word of `packets[0][0]`: `id | kind << 16`. Shipped packets have kind 2,
+  4 or 5 (the 50 `command 0xddd0`; the one pass-through, procedure 1679, gets 5), so once page
+  0's first slot has ever held one, the word is at least 0x20000 and the third packet of a frame is refused (`return -1`, nothing sent). The
+  page holds 2 packets a frame, not 8. (`SceneActorManager_Update` flips `buffer` and clears its
+  count each frame.)
+* **Reachable.** Unknown; no case found. Statically (bugs6: every procedure's call tree followed,
+  branches taking the larger side, scheduled `-e` bodies counted apart), no procedure sends more
+  than two DDD0 in one run: procedure 2266 (Kuro, `-a 40` then `-a 3`, also reached from 2235 and
+  2236), 6591 (the Vanargand head: procedure 1679 then `-a 63` when the appearance point is 48)
+  and procedure 1151's scheduled pairs (`-t 60`, `-t 186`: different frames). Three in a frame
+  would need two script threads (or scheduled bodies) to send in the same frame. Measured (bugs6,
+  harness probe on the test, 0802E3DA): 22 replays of NPC, Otenko, Kuro, Nidhoggr and Vanargand
+  recipes queue 2 packets in all (`san-miguel-kuro-conversation`, `san-miguel-kuro-pile-parts`,
+  one each, count 0). A dropped packet would lose an NPC command.
+* **Port and potential.** A port should keep the cap of two to stay faithful; none known.
+
+### L34. `Actor_SetMirroredEightWayAnimation` (0802DC18): the keyframe branch scales the actor's facing, not the frame
+
+* **Code.** `src/npc/manager/scene_actor_animation.c`: for a drawable that is not a sequence
+  (`kind != 1`, the keyframe models) it mirrors `facing8` into `direction` and then writes
+  `actor->facing8 = actor->facing8 * stride`; its pooled-actor twin
+  `Actor_SetFacingAnimationEntry` does `direction *= stride` there.
+* **GBA (ROM instruction check).** +0x40..+0x44: `adds r0, r1, #0; muls r0, r5, r0; strb r0,
+  [r4, #0x1a]` (r1 the unmirrored `facing8`, r5 the stride, +0x1A `facing8`); `direction` (r2)
+  goes to `DisplayAnimation_SetEntry` unscaled.
+* **Reachable.** No. It runs for animation entries of kind 4 (`Actor_PlayAnimationEntry`). Every
+  kind-4 entry in `sSceneActorResourceTable` has stride 1, where both forms do nothing, except
+  0x97D3 (Otenko, created with a sequence drawable, `Otenko_CreateFromScript`) and 0x2499 (the
+  scene character `-k 0x2B`, which `SceneCharacter_PlaceFromScript` also gives a sequence
+  drawable); both take the `kind == 1` branch. A keyframe model with stride 0 would have its
+  facing zeroed each time.
+* **Port and potential.** None in shipped play; a port may write the intended form.
+
+### L35. `TetherActor_UpdateReverseDirectedState` (0804D270): the drag test runs after the copy it tests
+
+* **Code.** `src/objects/coffin/tether_actor.c`, coffin state 17 (Django holds the coffin while it
+  tries to walk away after the Pile Driver lets go: `PileDriver_WaitRigIdle` ->
+  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `tetherMode == 6`). It does
+  `actor->position = actor->targetPosition;` and then sets `moving` if `position` and
+  `targetPosition` differ by more than 2 in x or z, which they cannot. Its twin for the ordinary
+  drag, `TetherActor_UpdateFollowingState` (state 1), runs the same test first and copies x and z
+  after it. `targetPosition` is what the player code writes through
+  `TetherActor_SetInteractionTarget` (08049B3C) while dragging; otherwise it is the previous
+  frame's position (`TetherActor_UpdateWorldPosition`).
+* **GBA (ROM instruction check).** +0x1E..+0x2A copy the 8 bytes at +0x3F0 to +0x50; the
+  compares at +0x2C..+0x60 reload both and subtract them, so the branch to the `moving = 1` store
+  at +0x62 is never taken. `TetherActor_Tick` clears `moving` each frame, so in state 17 it is set
+  only by `TetherActor_UpdateReverseDirectedMovement` on the frames the coffin walks by itself
+  (`directedTimer <= 29`), and after the kind-5 animation choice, which therefore never sees it.
+  `moving` drives `TetherActor_UpdateMovingEffects` (drag sound 0xD2/0xD3 and the dust of
+  `TetherActor_EmitDirectionalEffect` every 8 frames).
+* **Reachable. Yes (verified).** Replay of `pilot-ancient-tree-pile-driver-escape` (checkpoint
+  0025, battery SHA-256 as in the recipe) with probes on 0804D29C (after the copy: r0/r1 the drag
+  target), `TetherActor_LimitPlayerDistance` (0804B964, called only on self-walk frames here) and
+  `TetherActor_EmitDirectionalEffect` (080489A0): state 17 runs on frames 5620-5810 (191), the
+  coffin walks itself on 56 of them, and on 47 of the others the drag moved the target more than
+  2 (frames 5756-5770 move it 4-8 units per frame on both axes). The dust ran on frames
+  5620-5644 and 5723-5747, all self-walk frames, never on a drag frame. During the state-1
+  drags of the same replay (frames 1511-2268) it ran every 8 frames (1513, 1521, 1529, ...).
+  Kind 5, the only kind with the walk animation, is never created (both shipped coffins are
+  `-k 8` / `-k 9`; D30), so the animation half is latent.
+* **Port and potential.** Cosmetic: no drag dust or sound while Django pulls the escaping coffin.
+  The port should keep the ROM's order.
+
+### L36. `AreaEffect_AccumulatePlayerResource` (0804E618): the Sol Trance multiplier scales the stored remainder
+
+* **Code.** `src/scene/areas/AreaEffect_AccumulatePlayerResource.c`, called once a frame by the
+  area-effect manager's tick (`AreaEffect_ShowEnabledSprites`, `AreaEffect_HideSprites`,
+  `AreaEffect_UpdateActionParticles`, `AreaEffect_UpdateResourceFromPlayerFlags`). It adds the
+  frame's solar gain to `manager->resourceFraction` (+0x1E: the sun level `gGameState->unk876`
+  in sunlight, 8 x level in a lit patch, 40 or 5 in action mode 6), then, if the player's
+  `actionMode` (+0x418) is 2 (the Sol Trance; `notes/ledger12_2026-12-09.md`),
+  `resourceFraction <<= 2`, and then pays out one energy (`Player_AddEnergy`, +0x428) per whole
+  120 and keeps the remainder. The shift applies to the remainder carried from earlier frames as
+  well as to this frame's gain, and it runs on frames with no gain at all.
+* **GBA (ROM instruction check).** +0xCE..+0xDE: `ldrb` of player +0x418, `cmp r0, #2`, then
+  `ldrh r0, [r4, #0x1e]; lsls r0, r0, #2; strh r0, [r4, #0x1e]` (r4 the manager) after the gain
+  is stored at +0xCC; the payout loop follows at +0xE0. With no gain the remainder c becomes
+  4c mod 120 each frame: it dies only if c is a multiple of 15; otherwise it cycles with period 2
+  and pays out energy every other frame (from c = 1: 4, 16, 64, 16, 64, ..., 2 energy per two
+  frames).
+* **Measured (staged).** Replay of `pilot-ancient-tree-count-rematch` (checkpoint 0026; the
+  sensor stays dark): probes on +0xDC (0804E6F4) and the `Player_AddEnergy` call (0804E718).
+  Unchanged, the player is in the Sol Trance on frames 9725-13927, the remainder is 0 on all 4,201
+  shifted frames and no energy is paid. With `poke 02002402:2 1` (the manager at 020023E4) at poll
+  10000 the remainder runs 1, 4, 16, 64, 16, 64, ... from frame 10384 and `Player_AddEnergy(2)`
+  runs every second frame until the trance ends (1,770 calls). With the player's energy also
+  poked to 100 (of 190) at that poll, it reads 100 at polls 10020-10290 without the remainder and
+  118, 148, 178, 190 at polls 10020, 10050, 10080, 10110 with it, in a dark room.
+* **Reachable. Yes (verified, bugs8).** Replay of `pilot-sabata-solar-flare` (checkpoint 0033,
+  battery SHA-256 as in the recipe; the recipe's own sensor change to 64 lights the arena at sun
+  level 10) with probes on +0xDC, +0xE4 and the `Player_AddEnergy` call: before the trance the
+  remainder steps by 10 and pays 1 energy every 12 frames; from the trance's first frame (4158)
+  the value before the shift runs 80, 90, 10, 50, 90, 10, 50, ... and the payout 2, 3, 0, 1, 3,
+  0, 1, ... (4 energy per 3 frames; quadrupling the gain would pay 1 per 3). A second run with
+  the sensor darkened (`lux 232`, the recipe's own initial reading) from the trance's first poll
+  and, after the recipe, three B taps (the accumulator returns early on frames 4563-4768 until
+  they are pressed): the gain falls to 4 and stays there until the trance ends (frame 5403); the
+  shift still pays 800 energy over frames 4800-5399 (4/3 a frame; the intended form gives 80).
+  The visible effect needs energy below its maximum: in this replay it is full (230 of 230) on
+  every payout, so `Player_AddEnergy` clamps and nothing shows. The pure no-light case (gain 0
+  with a carried remainder, energy refilled in the dark) was seen only with the staged remainder
+  above: the Count rematch trance has no light and remainder 0, and in the Sabata arena the sun
+  level stays above 0 for the whole trance.
+* **Checked again (bugs9), still unknown.** Three more replays of `pilot-sabata-solar-flare` with
+  probes on +0xDC, the payout and `Player_AddEnergy`, and a `watch` on the energy word (0200AE8C).
+  (1) With 15 taps each of A, R and B in the trance and 1,100 idle frames after: the trance runs
+  frames 4158-5300, mode 1 and gain 10 on every one of its 1,031 probed frames, so no frame has
+  gain 0. The energy word is written only by `Player_AddEnergy` in the whole run (155 of 230 when
+  the battery loads, full from frame 3159); nothing in the trance spends energy, so every trance
+  payout finds 230 of 230 and the overpayment never shows. (2) No input after the recipe: the
+  accumulator returns early from frame 4563 to the end of the run (7020), so the idle limit (900
+  frames without input) never cuts the gain inside a trance. (3) Keeping the sensor dark until
+  frame 3698 (or 4163) so the trance would start below full energy changes the fight: no trance
+  happens. A gain of 0 with a carried remainder (sun level 0, shade, or the idle limit in a
+  trance) and a visible refill remain unshown in shipped play.
+* **Port and potential.** Medium: in a Sol Trance energy refills at about 4/3 a frame at any sun
+  level (measured at levels 10 and 4), and in the staged case about one a frame without light.
+  The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
+  `AreaEffect_UpdateLinkPlayerResources` (0804ECD0), has the same gain table and payout loop and
+  no Sol Trance factor at all.
+
+### L37. `PileDriverSubject_ApplyContact` (0805CCF0): a hit of equal power makes no progress, a weaker one does
+
+* **Code.** `src/objects/pile_driver/PileDriverSubject_ApplyContact.c`, the contact callback of the
+  four Pile Driver generators (`PileDriverSubject_InitCollider`). While the generator is idle
+  (state 2) and off cooldown it adds `amount` = the attacker's base power (collider +0x3C) minus
+  the generator's own (`-g` second value) to its progress, and starts the generator (state 3) once
+  progress reaches the `-g` limit. A negative difference is raised to 1, so a weak hit still counts,
+  but a difference of exactly 0 is kept: that hit flashes the generator, plays sound 0x127, starts
+  the 12-frame cooldown and adds nothing. Its twin `PileDriverRig_ApplyContact` (08059428) clamps
+  its force to 0 with the same `< 0` test, where 0 is the intended floor.
+  The `if (x < 0) x = 1;` form recurs in six other places (`Player_ComputeActionScale`,
+  `player_cue_dispatch.c`, four in `script_record.c`), so it is a house idiom and each of those
+  also lets an exact 0 through; whether 0 matters there was not checked. Here it makes progress
+  non-monotonic in the attacker's power (difference -1 gives 1, 0 gives 0).
+* **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
+  subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
+* **Intent (bugs9).** The engine's own damage routines subtract the defender's power from the
+  attacker's in the same way and floor the result with `<= 0` (`Collision_CalculateElementalResponse`,
+  `Collision_CalculateDamageResponse`, `PlayerContact_ComputeCost`: `if (dmg <= 0) dmg = 1`), so
+  an equal hit there does 1. Here the floor of 1 for a weaker hit shows the generator is meant to
+  charge from any hit; only the equal case is left out. The six other `< 0` sites do not decide
+  it: four (`script_record.c`) scale or offset a value by a modifier, and the two contact-scale
+  sites start at 64 or above and subtract 13 at most once or twice, so their clamp never runs.
+* **Reachable. Unknown; staged only.** Shipped scripts create the generators with `-g 1,1`
+  (`-m 0`, procedure 6182, the four story Pile Drivers: power 1, one hit) and, in `-m 1`
+  (procedure 6183, chosen in procedure 1151), `-g 25,10`, `35,15`, `45,20`, `55,25`, `65,30` for
+  difficulty rows 0-4 (default `10,10`): limit, then the generator's collider power. The hits that
+  charge them are the player's gun shots (`TimedEffect_SpawnProjectile` sets the shot collider's
+  power through `Collider_SetAttackProperties`, watched on 0200BB98), whose power
+  `Player_SpawnSelectedAttackProjectile` computes as P + P/10 minus up to P/2 scaled by the life
+  missing (P = level + the shot descriptor's power): it takes most integer values between about
+  0.6 P and 1.1 P as life changes. Measured: `pilot-pirate-pile-driver-generators` (checkpoint
+  0048) hits at power 55 against 1 (difference 54) and `pilot-ancient-tree-pile-driver-volley`
+  (0025) at 28 against 1 (difference 27); bugs8 read the generator's power (r0) at +0x2C as the
+  difference. A story generator (power 1) would need a shot of power 1; the `-m 1` generators
+  (power 10-30) meet a mid-game shot range such as 0025's (about 16-28), but no checkpoint or
+  recipe reaches procedure 6183, so an equal shipped hit is unmeasured. Staged: the 0048 replay
+  with the four generator colliders' power frozen at 55 (+0x3C of 0200FE7C, 0200F78C, 0200FC2C,
+  0200F9DC from poll 1950): the four hits compute 0 and no generator leaves state 2; frozen at 56
+  (difference -1, raised to 1) each hit starts its generator (`PileDriverSubject_SetState` 3, then
+  4 after 28 frames).
+* **Port and potential.** Low: with an attack of exactly the generator's power the generator never
+  charges, while a weaker attack charges it 1 per hit. The intended test is probably `<= 0`; the
+  port keeps the ROM's.
+
+### L38. `BouncingBomb_TickActive` (08068BE4): bomb speed is the signed sum of its velocity components
+
+* **Code.** `src/objects/bouncing_bombs/BouncingBomb_TickActive.c`, the per-frame tick of the
+  bouncing bombs thrown by the mummies and Nidhoggr (`BouncingBomb_Spawn`, callers in
+  `mummy_entry.c`, `nidhoggr/duel.c`, `HomingProjectile_UpdateDefaultState`). On landing it damps
+  the velocity (x and z by 6/10, y by -4/10) and then stops the bomb when
+  `|x + z + y| <= 2` (`SumVelocity`); the whole move step is also skipped when `x + z + y == 0`.
+  A speed test wants `|x| + |y| + |z|`: with the signed sum, x and z cancel for a bomb travelling
+  along the x = -z diagonal, and a bomb moving (k, 0, -k) counts as at rest. After the damping y
+  is normally positive (it was falling, and is negated), so it cancels a negative x or z: the
+  stop test depends on the heading, not only on the speed. The twin of this bounce,
+  `DebrisMote_Update`'s `Move` (`src/effects/particles/debris_motes.c`, the same 6/10, -4/10 and
+  -5/10 factors and the same discarded `Math_Atan2` call), gates its move on
+  `x*x + y*y + z*z == 0`, a test with no cancellation.
+* **GBA (ROM instruction check).** +0x210..+0x228: `ldrsh` of x, z, y, two `adds`, one
+  `rsbs` if negative, `cmp r0, #2; bgt`; +0x1C0..+0x1CE: `adds` of x and z, then `cmn r0, r1` with y.
+* **Reachable. Yes (verified).** Replay of `bank0046-nidhoggr-duel` (checkpoint 0046, battery
+  SHA-256 as the recipe) with a probe on +0x21C (r0 = x, r1 = z, r2 = y after the damping): the bomb
+  at 0200F900 lands with (7, 12, -7), (4, 4, -4) and (2, 1, -2); the last sums to 1, so it is
+  stopped with |x| + |y| + |z| = 5. The bomb at 0200FA4C ends at (0, 3, -1): sum 2, stopped with
+  4. Of the five stops among the run's 19 landings, these two differ from a magnitude test; the
+  other three end at (0, 2, 0), where both agree. Re-measured independently (bugs10, same
+  recipe, probes at +0x1CC, +0x21C, +0x22A, +0x232 and +0x1D0): the same 19 landings, 5 stops and
+  values. The same run also shows the "still moving" gate: at frames 1919, 1931 and 1936 the bomb
+  at 0200F900 is at a bounce's apex with (12, 0, -12), (7, 0, -7) and (4, 0, -4), the sum is 0 and
+  the whole move step is skipped, so it hangs in the air for one frame each time. The
+  frozen-on-the-ground case (y = 0 at rest on the ground, x = -z) is inferred only.
+* **Port and potential.** Low: a bomb thrown or knocked along that diagonal stops sliding a
+  bounce or two early, so where it rests (and explodes) depends on its heading. The port keeps
+  the ROM's.
+
+### L39. `SceneActorQuery_FindNextInBox` (0806F06C): a skipped actor stalls the scan
+
+* **Code.** `src/scene/room_queries/SceneActorQuery_FindNextInBox.c`, the "next actor inside a
+  box" query of the floor switches (`FloorTrap_ApplyContactEffects` loops it with a cursor;
+  `FloorTrap_TickIdle` calls it once from cursor 0 to decide whether an actor presses the
+  switch). Each pass asks `SceneActorRegistry_FindAvailableAfterId(*cursor)` for the actor after
+  the cursor, skips it when its status has bit 0x400, and only then stores its id in `*cursor`.
+  A skipped actor therefore leaves the cursor where it was: the next pass returns the same actor,
+  and after 20 passes the query returns NULL. Every other rejection in the function (down,
+  outside the box) comes after the cursor store, and the sibling
+  `SceneActorQuery_FindInRectangle` (0806EFB8, no caller in the ROM) stores the cursor before any test.
+* **GBA (ROM instruction check).** +0x1E..+0x2E: `ldr r0, [actor + 0x2D0]`, `ands` with 0x400,
+  `bne +0xC0` (the loop counter); the cursor store `str r0, [r8]` is at +0x36, after it.
+* **Who has the bit.** The monster initializers that set status bits including 0x400 in the mask: Ghost, Lun
+  (0x02100400), Bat, Bee, Crow, Axe (0x02100408), Ivy and Octopus (0x408): monsters that fly or do
+  not walk, which a floor switch is meant to ignore.
+* **Effect.** When such a monster is the next available actor in the registry list, every actor
+  after it is invisible to the switch: a ground monster standing on a floor switch is not caught
+  by `FloorTrap_ApplyContactEffects` (which sinks and removes it) and does not press it in
+  `FloorTrap_TickIdle`, if a flier precedes it in the list. Django is not affected: the players
+  are tested separately (`SceneActorQuery_FindPlayerInBounds`), and only monsters are linked into
+  the registry.
+* **Callers.** A ROM `bl` scan finds exactly two, at 08107108 (`FloorTrap_ApplyContactEffects`)
+  and 08107374 (`FloorTrap_TickIdle`); no word in the ROM holds the address. The sibling
+  `SceneActorQuery_FindInRectangle` has no reference at all.
+* **Shipped rooms (bugs11).** `FloorTrapPool_Create` (chara C419) appears in four procedures, each
+  called once by a room's entry procedure: 3163 (scene 3161), 3612 (scene 3611), 5876 (scene 5875)
+  and 5899 (scene 5898). Following every `proc_N` call from those rooms, minus the shared setup
+  procedures, the monsters are: scene 3161 none; scene 3611 eight Bats (procedure 3610, eight
+  `proc_1537` placements, all `Bat` through 1541/1542); scenes 5875 and 5898 Dogs only (`proc_1521`
+  to 1522-1525, all `Dog`). No room has a flier and a walker together, so the hidden-walker case
+  cannot arise from shipped data; in scene 3611 the stall happens but the intended scan (skip all
+  eight Bats) would also return NULL.
+* **Reachable. Yes, the stall; no effect.** Measured (bugs11) in scene 3611 (battery from bank
+  0022 with `saves.py set ... story=80 scene=3611 entrance=7`, Continue, 795 frames): both traps
+  call `FloorTrap_TickIdle` every frame (1,588 calls, 1,588 queries), and each query called
+  `SceneActorRegistry_FindAvailableAfterId` 20 times (31,746), got the same Bat (0x02012574) every
+  time, took the bit-0x400 branch at +0x2E every time and returned NULL from the loop end (1,587
+  returns, the last cut by the run's end). The other Bats were never examined. The cost is 20
+  registry walks per trap per frame while the room is loaded. Earlier probes (bugs10) over the four
+  scene 3161 coffin-trap recipes found no actor in any scan, as expected for a room without
+  monsters.
+* **Port and potential.** None in shipped data; a cost of 40 list walks a frame in scene 3611. A
+  room with a flier ahead of a walker on a trap would show it. The port keeps the ROM's.
 
 ## Checked, not bugs
 

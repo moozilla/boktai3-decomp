@@ -231,6 +231,56 @@ EEPROM supplies ordinary play evidence. A `solarBaseline` header edit or a
 named derivation makes it staged on both, even with no commands. Testbench operations that execute only
 on the port are port-only evidence.
 
+A movie with `"cablePeer": "bike-lobby"` is staged on both. It attaches a
+scripted child on the SIO multiplayer bus. The game still performs the
+transfers, handles serial interrupts, and admits the participant through its
+original title and lobby code. Use the `bike-lobby-v1` outcome to check the
+session state, participant count, all four slot words, and both ready
+counters and panel glyphs. The ROM side needs the mGBA 0.11 SIO driver API.
+The companion `bike-lobby-disconnected.diagnostic` uses the same input
+poll keys with no peer and checks that the lobby stays empty.
+
+The `rfu-adapter` and `rfu-crossover` cable peer options attach a Wireless
+Adapter model at the console's serial connector. Both count as staged on
+both engines. The first supplies adapter identification, configuration and
+an empty search. The second supplies one synthetic child identity and SDK
+acknowledgements for Boktai's NI sends. It carries one scripted application
+round from handshake to result. The `rfu-crossover-win` option uses
+the same child and has it report its own defeat. The corresponding
+replay checks Boktai's awarded points and win counter. See `crossover-rfu-adapter.json`,
+`crossover-rfu-peer.json`, and `crossover-rfu-round.json` for the observed
+checkpoints. `crossover-rfu-decline.json` declines the child, resumes
+search with zero connected slots, then powers the adapter down. The
+`crossover-rfu-no-adapter.diagnostic` control enters the same menu
+without a Wireless Adapter. `crossover-rfu-win.json` records the
+winning round. `crossover-rfu-timeout.json` uses the
+`rfu-crossover-timeout` profile, which lets Boktai's timer end the first
+round before it exchanges the handshake for the second.
+`crossover-rfu-selection.json` uses the winning child and changes the
+local equipment, item and item mode through the HUD controls.
+`crossover-rfu-combat.json` uses the timeout profile and drives a local
+attack. It checks the damage, fruit animations, outgoing status packet
+and the resulting score.
+`crossover-rfu-form.json` uses `rfu-crossover-four-timeouts` to reach the
+fifth round, then selects and applies a form unlocked after round four.
+`crossover-rfu-local-defeat.json` uses the same peer to observe Boktai
+running out of health and initiating the result exchange.
+`crossover-rfu-fruit.json` uses `rfu-crossover-fruit` to send three
+different fruit and check their scene effects through the result.
+`crossover-rfu-signal-loss.json` lowers the child's signal strength
+during play and follows Boktai's recovery timer and wireless error
+screen through dismissal.
+`crossover-rfu-recovery.json` restores the child's strength during
+the recovery interval and checks the next status report and save.
+`crossover-rfu-request-error.json` rejects the first round status
+transfer and follows Boktai to its controller error screen.
+`crossover-rfu-wrong-serial.json` presents an otherwise identical
+child with RFU serial 0x002A and checks that Boktai disconnects the
+slot without admitting it to the lobby.
+`crossover-rfu-oversize-status.diagnostic` records that the port
+rejects a 13-byte NI status packet one input poll after the ROM.
+The strict comparison exposes the resulting position difference.
+
 ### What a bank battery is
 
 An "ordinary battery" here is almost always a bank battery (`"checkpoint"` in the

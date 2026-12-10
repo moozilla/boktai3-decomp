@@ -38,21 +38,10 @@ void TutorialOtenkoPalette_BeginFade(struct ActorAnimController *p)
 
 s32 Div(s32, s32);
 
-// Set the phase; a controller leaving mode 3 for mode 3 keeps its animation frame.
-static inline void TutorialOtenko_SetPhase(struct ActorAnimController *p, u32 phase)
+// Set the phase and flag the state change; a controller leaving mode 3 for mode 3 keeps
+// its animation frame.
+static inline void TutorialOtenko_EnterPhase(struct ActorAnimController *g, u16 phase)
 {
-    p->phase = phase;
-    if (p->oldMode == 3 && p->mode == 3) {
-        p->savedFrame = p->anim.index;
-        p->savedTimer = p->anim.elapsed;
-    }
-}
-
-// Enter MODE at PHASE, keeping the previous mode, and flag the state change.
-static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mode, u32 phase)
-{
-    g->oldMode = g->mode;
-    g->mode = mode;
     g->phase = phase;
     if (g->oldMode == 3 && g->mode == 3) {
         g->savedFrame = g->anim.index;
@@ -62,6 +51,14 @@ static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mo
         u8 one = 1;
         g->flags |= one;
     }
+}
+
+// Enter MODE at PHASE, keeping the previous mode, and flag the state change.
+static inline void TutorialOtenko_SetState(struct ActorAnimController *g, u32 mode, u16 phase)
+{
+    g->oldMode = g->mode;
+    g->mode = mode;
+    TutorialOtenko_EnterPhase(g, phase);
 }
 
 // Interpolate the actor palette over fifty updates, then restore its asset palette.
@@ -478,11 +475,7 @@ void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
         if (p->done) {
             p->interrupted = 0;
             p->savedPhase = p->phase;
-            TutorialOtenko_SetPhase(p, 5);
-            {
-                u8 one = 1;
-                p->flags |= one;
-            }
+            TutorialOtenko_EnterPhase(p, 5);
             p->fn = TutorialOtenko_UpdateIdlePhaseRestoration;
             p->count = 0;
             p->savedY2 = p->obj.position.y;
@@ -885,23 +878,12 @@ void TutorialOtenko_BeginPositionedEffect(void)
 void TutorialOtenko_BeginRadialBurst(void)
 {
     struct ActorAnimController *g = gScriptedActorController;
-    u32 mode = 2;
     if (g == 0) {
         g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
-    g->oldMode = g->mode;
-    g->mode = mode;
-    g->phase = 15;
-    if (g->oldMode == 3 && g->mode == 3) {
-        g->savedFrame = g->anim.index;
-        g->savedTimer = g->anim.elapsed;
-    }
-    {
-        u8 one = 1;
-        g->flags |= one;
-    }
+    TutorialOtenko_SetState(g, 2, 15);
 }
 
 struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
@@ -1106,11 +1088,7 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->done) {
         ActorShadow_Enable(p->p2);
-        TutorialOtenko_SetPhase(p, 0);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
+        TutorialOtenko_EnterPhase(p, 0);
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
         if (p->handle) {
             u32 h = p->handle;
@@ -1175,13 +1153,8 @@ void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
         AnimData_SelectPaletteBank(p->effect, 343);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
-    if (p->done) {
-        TutorialOtenko_SetPhase(p, 8);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
-    }
+    if (p->done)
+        TutorialOtenko_EnterPhase(p, 8);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -1207,13 +1180,8 @@ void TutorialOtenko_UpdateSilentProjectedEntryAnimation(struct ActorAnimControll
         AnimData_SelectPaletteBank(p->effect, 343);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
-    if (p->done) {
-        TutorialOtenko_SetPhase(p, 8);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
-    }
+    if (p->done)
+        TutorialOtenko_EnterPhase(p, 8);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -1232,11 +1200,7 @@ void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
         ActorShadow_Enable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
-        TutorialOtenko_SetPhase(p, 0);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
+        TutorialOtenko_EnterPhase(p, 0);
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
@@ -1260,11 +1224,7 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
         ActorShadow_Disable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
-        TutorialOtenko_SetPhase(p, 0);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
+        TutorialOtenko_EnterPhase(p, 0);
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);

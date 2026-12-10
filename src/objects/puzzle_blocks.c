@@ -542,7 +542,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
             case 0: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
                 {
-                    u32 value = dustScatter((const u8 *)ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
                                             &particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
@@ -550,7 +550,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
                 {
-                    u32 value = frontEdge(*ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = frontEdge(table[sampleIndex],
                                           (u16)point.position.z);
                     u32 low = (u16)value;
                     point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
@@ -560,7 +560,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
             case 1: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
                 {
-                    u32 value = backEdge(*ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = backEdge(table[sampleIndex],
                                          (u16)particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
@@ -568,7 +568,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
                 {
-                    u32 value = dustScatter((const u8 *)ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
                                             &point.position.z);
                     u32 low = (u16)value;
                     point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
@@ -578,7 +578,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
             case 2: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
                 {
-                    u32 value = dustScatter((const u8 *)ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
                                             &particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
@@ -586,7 +586,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
                 {
-                    u32 value = backEdge(*ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = backEdge(table[sampleIndex],
                                          (u16)point.position.z);
                     u32 low = (u16)value;
                     point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
@@ -596,7 +596,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
             case 3: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
                 {
-                    u32 value = frontEdge(*ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = frontEdge(table[sampleIndex],
                                           (u16)particle->position.x);
                     u32 low = (u16)value;
                     point.words.xy = (point.words.xy & 0xFFFF0000) | low;
@@ -604,7 +604,7 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
                 {
-                    u32 value = dustScatter((const u8 *)ParticleRandom_SampleAddress(table, sampleIndex),
+                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
                                             &point.position.z);
                     u32 low = (u16)value;
                     point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;

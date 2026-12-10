@@ -1,6 +1,7 @@
 """Checks for the data-selected table proofs of dead_code.py: the field-access tracker, player
 sequence 16 (the charged burst) and the player-cue 41/42 candidate. Each test plants a violation
 and expects the check to fail."""
+import csv
 from pathlib import Path
 import struct
 import sys
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dead_code
+import map_payloads
 
 ROM = 0x08000000
 
@@ -204,6 +206,20 @@ class CueTests(unittest.TestCase):
         self.assertTrue(self.script_failures(self.rom(), sent))
         variable = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: local1')])]
         self.assertTrue(self.script_failures(self.rom(), variable))
+
+    def test_packets_pair_kind_and_command(self):
+        """ledger18: a cue command sent only to another kind passes; the pair of one call fails."""
+        start = (0, 'cmd_B745 0x7348 d: 0 c: 0')
+        apart = [('proc slot 1', [start, (0, 'cmd_B745 0xddd0 n: 5 k: 5 a: 41'),
+                                  (0, 'cmd_B745 0xddd0 n: 5 k: 2 a: 40')])]
+        self.assertEqual(self.script_failures(self.rom(), apart), [])
+        held = [('proc slot 1000', [start, (0, 'cmd_B745 0xddd0 n: 5 k: arg1 a: arg2')]),
+                ('proc slot 3', [(0, 'proc_1001 5 41'), (0, 'proc_1001 2 40')])]
+        self.assertEqual(self.script_failures(self.rom(), held), [])
+        held[1][1][1] = (0, 'proc_1001 2 41')
+        self.assertTrue(self.script_failures(self.rom(), held))
+        held[1][1][1] = (0, 'proc_1001 local1 41')
+        self.assertTrue(self.script_failures(self.rom(), held))
 
     def test_an_unbounded_write_of_the_start_variable_fails(self):
         blocks = [('proc slot 1', [(0, 'cmd_B745 0x7348 d: 0 c: r700[0x2b0]:t1 p: 1')]),
@@ -526,6 +542,52 @@ class GuardedTableBaseTests(unittest.TestCase):
 
     def test_another_word_naming_the_entry_fails(self):
         self.assertEqual(len(self.run_check(0x50)), 1)
+
+
+
+@unittest.skipUnless(Path('baserom.gba').exists(), 'needs the local ROM')
+class SlidingDoorsWaveTests(unittest.TestCase):
+    def test_wave_windows_are_script_bytes_and_a_new_reference_fails(self):
+        rom = bytearray(Path('baserom.gba').read_bytes())
+        fake_refs = dead_code._coffin_bike_option_words(rom)
+        self.assertTrue({0x08DE8B94, 0x08DE8BEC, 0x08E573B0} <= fake_refs)
+        self.assertEqual(dead_code._sliding_doors_clear_selection(rom), [])
+        rom[0x200:0x204] = (0x084749AC).to_bytes(4, 'little')
+        self.assertIn('aligned reference into the wave at 08000200',
+                      dead_code._sliding_doors_clear_selection(rom))
+
+
+@unittest.skipUnless(Path('baserom.gba').exists() and Path('gen/code.s').exists(),
+                     'needs the local ROM and disassembly')
+class FallingObjectMapTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rom = Path('baserom.gba').read_bytes()
+        cls.entries = dead_code.lz77_entries(cls.rom)
+        cls.code = dead_code._code_functions(Path('gen/code.s'))
+        with Path('symbols/functions.csv').open(newline='') as stream:
+            cls.names = {r['name']: int(r['addr'], 16) for r in csv.DictReader(stream)}
+
+    def test_compressed_map_has_no_external_reader(self):
+        spans, failures = map_payloads.exclusions(self.rom, self.entries, self.code, self.names)
+        self.assertEqual(failures, [])
+        self.assertTrue(any(start <= 0x08692CA5 and 0x08692CA9 <= end for start, end, _ in spans))
+        self.assertFalse(any(start <= 0x08686467 < end for start, end, _ in spans))
+
+    def test_new_aligned_map_pointer_invalidates_the_exclusion(self):
+        rom = bytearray(self.rom)
+        struct.pack_into('<I', rom, 0x200, 0x08692CA4)
+        spans, failures = map_payloads.exclusions(rom, self.entries, self.code, self.names)
+        self.assertEqual(spans, [])
+        self.assertIn('new aligned pointer into the reviewed compressed maps', failures)
+
+    def test_direct_raw_map_option_invalidates_the_exclusion(self):
+        script = map_payloads.script
+        packet = script.Instruction(ROM, 6, dead_code.COMMAND,
+                                    (script.Operand('int', 0x7806),),
+                                    (('b', (script.Operand('int', 0x5524),)),))
+        bindings = map_payloads.DIRECT_MAP_OPTIONS | {map_payloads.PILE_DRIVER: 'PileDriver_Create'}
+        self.assertEqual(len(map_payloads.option_failures({1: (packet,)}, bindings)), 1)
 
 
 if __name__ == '__main__':

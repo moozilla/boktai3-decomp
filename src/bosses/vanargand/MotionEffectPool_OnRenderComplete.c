@@ -1,5 +1,5 @@
 #include "global.h"
 
-void MotionEffectPool_OnRenderComplete(void)
+void SpriteTrail_IgnorePassiveContact(void)
 {
 }

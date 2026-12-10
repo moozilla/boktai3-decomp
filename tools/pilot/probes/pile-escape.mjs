@@ -4,9 +4,10 @@
 // generators and the coffin until the coffin crawls off (state 15/16). Then grab it and log
 // states 16/17 and Django's position each frame for a while.
 //   node tools/pilot/probes/probe.mjs tools/pilot/probes/pile-escape.mjs
-// Env: UNTIL (frame cap after the purification starts, default 9000), GRAB=0 to watch only.
+// Env: UNTIL (frame cap after the purification starts, default 9000), GRAB=0 to watch only,
+// HOLD (frames held, default 120), SIDE (a direction pressed with A while held).
 import { untilControl } from '../story.mjs';
-import { armGenerators, dockCoffin, enterPurification, holdBetweenRays } from '../tactics/pile-driver.mjs';
+import { armGenerators, dockCoffin, enterPurification, dodgeVisibleVolleys } from '../tactics/pile-driver.mjs';
 import { grabCoffin } from '../tactics/carry.mjs';
 
 const log = e => process.stderr.write(JSON.stringify(e) + '\n');
@@ -16,6 +17,16 @@ export default {
   save: 'build/saves/0025.sav',
   rawBattery: true,
   calibrateSensor: true,
+  // TetherActor_BlockPlayerAcrossTerrain: Django's position before and after each call that moves him.
+  onBoot(g) {
+    let before = null;
+    const at = () => { const q = g.$.gPlayers[0].position; return [q.x, q.z]; };
+    g.on('TetherActor_BlockPlayerAcrossTerrain', () => { before = at(); });
+    g.on('TetherActor_BlockPlayerAcrossTerrain', () => {
+      const after = at();
+      if (before && (after[0] !== before[0] || after[1] !== before[1])) log({ block: before, to: after });
+    }, { exit: true });
+  },
   *play(p) {
     yield* p.continueSave();
     yield* p.wait(24);
@@ -67,7 +78,7 @@ export default {
       p.setSun(232);
       log({ shade: p.frame });
     }
-    yield* holdBetweenRays(p, { log, done: watch });
+    yield* dodgeVisibleVolleys(p, { log, done: watch });
     log({ crawl: snap(), rooms: JSON.stringify(p.summary().rooms).slice(0, 1500) });
     if (process.env.GRAB === '0') { yield* p.wait(600); log({ after: snap() }); return true; }
     for (let k = 0; k < 400 && !(t()?.state === 16 && t().directedTimer !== 29); k++) {
@@ -86,7 +97,9 @@ export default {
     log({ grabbed: t()?.state, s: snap() });
     const n = Number(process.env.HOLD ?? 120);
     for (let i = 0; i < n; i++) {
-      yield* p.hold('a', 1);
+      // SIDE=left|right|up|down (play22): press a direction too, to walk Django sideways
+      // while the coffin drags him (TetherActor_BlockPlayerAcrossTerrain needs him in a wall cell).
+      yield* p.hold(process.env.SIDE ? `a+${process.env.SIDE}` : 'a', 1);
       const s = snap();
       if (i % 4 === 0 || s.coffin?.[0] !== 17) log(s);
     }

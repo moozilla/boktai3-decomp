@@ -79,7 +79,7 @@ export async function record(recipePath, { write, wasm, log: print = console.log
     const port = [], functions = [];
     session = await openSession({
       wasm, save, time, runClock: recipe.clock === 'running', vblanks: vblanks?.waits, solarIrqs: schedule ?? undefined,
-      rtcFault: recipe.rtcFault,
+      rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer,
       solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [], movie, print: () => {},
       onBoot: (g, s) => {
         obs = monitor(session, [], movie.length, null, commands);
@@ -95,7 +95,7 @@ export async function record(recipePath, { write, wasm, log: print = console.log
     for (let t = 0; t < N; t++) used += sampleSize(o.samples, used);
     fs.writeFileSync(path.join(out, 'portcov-expected.bin'), o.samples.subarray(0, used));
     const keys = o.frames.map((f) => movie[f]);
-    const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, rtcFault: recipe.rtcFault, vblanks, solarIrqs: true,
+    const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer, vblanks, solarIrqs: true,
       solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [] },
     commands.filter((c) => c.afterTick < N - 1), o.input, keys, 'check');
     // The sensor state at every poll, beside the projection check.
@@ -203,7 +203,7 @@ export async function order(recipePath, { wasm, out, frames } = {}) {
   let pending = null, obs, session;
   session = await openSession({
     wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits,
-    solarIrqs: recipe.solarIrqs, rtcFault: recipe.rtcFault,
+    solarIrqs: recipe.solarIrqs, rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer,
     solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [], movie,
     print: (line) => {
       const m = /^\[game\] solar call (accesses|hash) 0x([0-9a-f]+)$/.exec(line);
@@ -220,7 +220,7 @@ export async function order(recipePath, { wasm, out, frames } = {}) {
   const o = obs.observations();
   const N = o.frames.length;
   const keys = o.frames.map((f) => movie[f]);
-  const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, rtcFault: recipe.rtcFault, vblanks: recipe.vblanks,
+  const script = scriptFor({ ticks: o.frames, time, clock: recipe.clock, rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer, vblanks: recipe.vblanks,
     solarIrqs: true, solar: recipe.initialSolar ?? lux, solarLog: recipe.solar ?? [] },
   commands.filter((c) => c.afterTick < N - 1), o.input, keys, 'check').split('\n');
   script.splice(script.findIndex((l) => l.startsWith('solarirqs ')) + 1, 0, 'solartrace');
@@ -360,7 +360,7 @@ function describe(b, o) {
 }
 
 export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out } = {}) {
-  const { openSession } = await import('../../port/agent/session.mjs');
+  const { openSession, cablePeerLine } = await import('../../port/agent/session.mjs');
   const { clock, holdTicks, lux, runRom } = await import('../autopilot/lib/rom.mjs');
   const { recipe, save, movie } = load(recipePath);
   out ??= path.join(ROOT, 'build/portcov/solar-irqs', path.basename(recipePath, '.json') + '-diff');
@@ -368,7 +368,7 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
   const time = recipe.time ?? clock;
   const frames = [], port = [];
   const session = await openSession({
-    wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits, rtcFault: recipe.rtcFault,
+    wasm, save, time, runClock: recipe.clock === 'running', vblanks: recipe.vblanks?.waits, rtcFault: recipe.rtcFault, cablePeer: recipe.cablePeer,
     solarIrqs: noSchedule ? undefined : recipe.solarIrqs, solar: recipe.initialSolar ?? lux,
     solarLog: recipe.solar ?? [], movie, print: () => {}, lib: [],
     onBoot(g, s) {
@@ -391,7 +391,8 @@ export async function diff(recipePath, { wasm, noSchedule = false, from = 0, out
   });
   try { session.run(function* () {}); } catch { /* the port's polls end here */ }
   const keys = frames.map((f) => movie[f]);
-  const lines = ['trace off', `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+  const lines = ['trace off', ...(recipe.cablePeer === undefined ? [] : [cablePeerLine(recipe.cablePeer)]),
+    `${recipe.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
     `lux ${recipe.initialSolar ?? lux}`, `fasttick ${(session.g.addr('Input_UpdatePadStates') & ~1).toString(16)}`,
     ...(recipe.vblanks ? ['vblanks 8213f80 8213fd8'] : []), HARNESS_LINE,
     `tickdump solar 0:${keys.length} ${REGIONS.map(([spec, size]) => `${spec}:${size.toString(16)}`).join(',')}`];

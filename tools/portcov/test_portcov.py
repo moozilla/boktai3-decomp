@@ -134,6 +134,29 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(repeated[1], agreed)
         self.assertEqual(rebuild.calculate({1, 2, 3}, {'unverified': unverified}, None, trace)[1], {})
 
+    def test_linked_play_is_its_own_class(self):
+        # DECISIONS row 21: a cablePeer recipe credits only the functions its pass names, in the
+        # linked class, never in ordinary or staged play, and nothing while unjudged.
+        trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
+        functions = {k: SimpleNamespace(name=f'Fn_{k}') for k in (1, 2, 3)}
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2, 3],
+               'reviewed': ['outcome:bike-lobby-v1']}
+        data = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 4, 'battery': 'bank',
+                'firstTicks': [[1, 0], [2, 1], [3, 1]], 'rom': rom}
+        recipe = {'id': 'auto/link', 'recipe': 'tools/portcov/recipes/link.json', 'link': rebuild.LINK_PEER}
+        unjudged = rebuild.link_credit(recipe, data, {})
+        self.assertEqual(unjudged['kind'], rebuild.LINK_PEER)
+        self.assertEqual(rebuild.uncredited(unjudged), 'linked play awaiting its row-21 review')
+        _, agreed, *_, evidence = rebuild.calculate(functions, {'auto/link': unjudged}, None, trace)
+        self.assertEqual((agreed, evidence['linked'], evidence['projection']), ({}, {}, set()))
+        passed = rebuild.link_credit(recipe, data, {'link': ['pass', 'row 21', {'linkCredited': ['Fn_2']}]})
+        ordinary = {**data, 'kind': 'play', 'rom': {**rom, 'entries': [3]}, 'firstTicks': [[3, 0]]}
+        _, agreed, *_, evidence = rebuild.calculate(functions, {'auto/link': passed, 'o': ordinary}, None, trace)
+        self.assertEqual(agreed, {3: 'o@3'})
+        self.assertEqual(evidence['linked'], {2: 'auto/link@3'})
+        self.assertEqual(rebuild.linked_only(evidence, {1, 2, 3}), {2})
+        self.assertEqual(rebuild.link_credit({'id': 'auto/plain'}, data, {}), data)
+
     def test_reviewed_outcome_and_battery_are_required(self):
         trace = [{'trace': 1, 'rom': 1, 'original': True}]
         rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}
@@ -725,6 +748,26 @@ class LedgerTests(unittest.TestCase):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_candidate_table_stops_at_the_next_data_object(self):
+        # Ledger 18: the two-entry Ivy array at 08606434 was walked on through the Sword's
+        # (0860643C) into sAxeActionHandlers (08606444), so frontier.tsv gave Axe_UpdatePursuit
+        # the evidence "table 08606434". The walk now ends at the next data label.
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / 'data.s'
+            data.write_text('@ c_rodata 08606434 0860643C src/monsters/ivy/ivy_child.c\ngUnk_08606434:\n'
+                            '\t.4byte Ivy_OnUpdateIdle\n\t.4byte Ivy_UpdateActions\n@ c_rodata end\n'
+                            'gUnk_0860643C:\n\t.4byte Sword_UpdateInactiveComponent\n'
+                            'sAxeActionHandlers_08606444:\n\t.4byte SceneActorControl_UpdatePausePhase\n')
+            starts = frontier.data_starts(data)
+        self.assertEqual(starts, [0x08606434, 0x0860643C, 0x08606444])
+        pointers = set(range(0x08606434, 0x08606458, 4))
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, starts)), [0x08606434, 0x08606438])
+        self.assertEqual(list(frontier.table_slots(0x08606444, pointers, starts)),
+                         list(range(0x08606444, 0x08606458, 4)))
+        # Unbounded by labels, the old walk: to the first gap.
+        self.assertEqual(list(frontier.table_slots(0x08606434, pointers, [])), list(range(0x08606434, 0x08606458, 4)))
+        self.assertEqual(list(frontier.table_slots(0x08606400, pointers, starts)), [])
+
     def test_creator_witness_requires_strict_entry(self):
         functions = {address: rebuild.Function(name, 'Actors', 'Example', True, True)
                      for address, name in [(1, 'Actor_Create'), (2, 'Actor_Update'),
@@ -768,6 +811,26 @@ class FrontierTests(unittest.TestCase):
                 rows = {r['function']: r['class'] for r in csv.DictReader(source, delimiter='\t')}
             self.assertEqual(rows, {'Pool_Create': 'never called', 'Pool_Update': 'never called'})
             self.assertIn('| Effects | Pool | 1 |', (out / 'FRONTIER.md').read_text())
+
+    def test_message_groups_wait_for_the_start_variable(self):
+        # DECISIONS row 22 (ledger 19): a data check that walks the cutscene starts, directly or
+        # through a helper of dead_code.py, has the open r700[0x2b0] hole; its group is a candidate.
+        import ast
+        import inspect
+        import dead_code
+        tree = ast.parse(inspect.getsource(dead_code))
+        calls = {node.name: {n.func.id for n in ast.walk(node) if isinstance(n, ast.Call)
+                             and isinstance(n.func, ast.Name)}
+                 for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+        def reaches_hole(name, seen=()):
+            return name in dead_code.START_VARIABLE_HOLE or any(
+                reaches_hole(c, seen + (name,)) for c in calls.get(name, ()) if c not in seen)
+        holed = {g for g, (_, _, _, *rest) in {**dead_code.GROUPS, **dead_code.CANDIDATES}.items()
+                 if len(rest) > 1 and reaches_hole(dead_code.CHECKS[rest[1]].__name__)}
+        self.assertEqual(holed - set(dead_code.CANDIDATES), set())
+        self.assertTrue({'warp circle lift', 'player cues 41 and 42', 'screen commands 2 and 4',
+                         'player cue aim hold', 'nidhoggr duel unselected handlers'} <= holed)
 
     def test_dead_code_group_fails_on_an_outside_reference(self):
         import dead_code

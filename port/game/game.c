@@ -373,6 +373,30 @@ void port_game_set_solar(uint32_t level)
     if (port_devices_hardware()) hw_set_solar(port_devices_hardware(), solar_level);
 }
 
+/* The replay attaches its cable before power-on. */
+static enum BikePeerKind bike_peer;
+static uint8_t distribution_peer;
+static enum RfuPeerKind rfu_kind;
+void port_game_attach_bike_lobby_peer(void) { bike_peer = BIKE_PEER_LOBBY; }
+void port_game_attach_bike_race_peer(void) { bike_peer = BIKE_PEER_RACE; }
+void port_game_attach_distribution_peer(void) { distribution_peer = 1; }
+void port_game_attach_rfu_adapter(void) { rfu_kind = RFU_PEER_ADAPTER; }
+void port_game_attach_rfu_crossover_fruit(void) { rfu_kind = RFU_PEER_CROSSOVER_FRUIT; }
+void port_game_attach_rfu_crossover_signal_loss(void) { rfu_kind = RFU_PEER_CROSSOVER_SIGNAL_LOSS; }
+void port_game_attach_rfu_crossover_recovery(void) { rfu_kind = RFU_PEER_CROSSOVER_RECOVERY; }
+void port_game_attach_rfu_crossover_request_error(void) { rfu_kind = RFU_PEER_CROSSOVER_REQUEST_ERROR; }
+void port_game_attach_rfu_crossover_wrong_serial(void) { rfu_kind = RFU_PEER_CROSSOVER_WRONG_SERIAL; }
+void port_game_attach_rfu_crossover_oversize_status(void) { rfu_kind = RFU_PEER_CROSSOVER_OVERSIZE_STATUS; }
+void port_game_attach_rfu_crossover(int player_wins, int timeout_rounds)
+{
+    if (timeout_rounds == 4)
+        rfu_kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
+    else if (timeout_rounds)
+        rfu_kind = RFU_PEER_CROSSOVER_TIMEOUT;
+    else
+        rfu_kind = player_wins ? RFU_PEER_CROSSOVER_WIN : RFU_PEER_CROSSOVER;
+}
+
 /* A faulty RTC (recipe "rtcFault", the harness's "rtcfault"): kind HW_RTC_STATUS sets the
  * status register the game reads at boot (value), HW_RTC_ABSENT removes the chip. */
 static uint32_t rtc_fault_kind, rtc_fault_value;
@@ -411,6 +435,9 @@ int port_game_run(uint32_t save_size)
     port_devices_hardware()->host.reset = soft_reset;
     hw_open_bus = port_bios_open_bus;
     hw_set_solar(port_devices_hardware(), solar_level);
+    port_devices_hardware()->bike_peer = bike_peer;
+    port_devices_hardware()->distribution_peer = distribution_peer;
+    port_devices_hardware()->rfu_kind = rfu_kind;
     hw_set_rtc_fault(port_devices_hardware(), rtc_fault_kind, rtc_fault_value);
     /* AgbMain's Eeprom_SetCapacity(64) keeps a save already configured. */
     hw_save_configure(port_devices_hardware(), HW_SAVE_EEPROM_8K);

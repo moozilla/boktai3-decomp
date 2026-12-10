@@ -13,7 +13,7 @@ void SceneActorReaction_TickQueuedContact(void);
 
 void SceneActorReaction_TickContactAnimation(void);
 
-void Vorn_SpawnHazard(struct ChaseActor *, s32);
+void Skeleton_SetForwardAttackProperties(struct ChaseActor *, s32);
 
 void Skeleton_SelectDistanceReaction(struct ChaseActor *);
 
@@ -26,7 +26,7 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
             SceneActorChase_SetControl(actor, SceneActorReaction_TickQueuedContact, 3);
         else
             SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
-        Vorn_SpawnHazard(actor, 1);
+        Skeleton_SetForwardAttackProperties(actor, 1);
         context->pursuitTimer = context->parameters6F8[0];
     }
     if (actor->base.stepDone) {
@@ -45,7 +45,7 @@ void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, Skeleton_UpdateAttackWindup, 0x27);
         context->timer6F2 = context->parameters6F8[1];
-        Vorn_SpawnHazard(actor, 2);
+        Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
@@ -63,7 +63,7 @@ void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, SceneActorReaction_TickMultiHitAnimation, 0x2B);
         context->timer6F4 = context->parameters6F8[2];
-        Vorn_SpawnHazard(actor, 3);
+        Skeleton_SetForwardAttackProperties(actor, 3);
     }
     if (actor->base.stepDone) {
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
@@ -82,7 +82,7 @@ void SceneActorApproach_CaptureTargetAndRunAction(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Skeleton_BeginHomingBurst, 0x2C);
         context->capturedTargetPosition = actor->base.tracking.target->position;
         context->timer6F2 = context->parameters6F8[1];
-        Vorn_SpawnHazard(actor, 2);
+        Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);

@@ -38,6 +38,19 @@ const COVERAGE_TICKS_BASE = 0x03800000; // port/game/hooks.c
 
 class Stop extends Error {}
 
+// The same peer selector drives the port and the ROM harness script.
+export function cablePeerLine(peer) {
+  if (peer !== 'bike-lobby' && peer !== 'bike-race' && peer !== 'data-distribution' &&
+      peer !== 'rfu-adapter' && peer !== 'rfu-crossover' &&
+      peer !== 'rfu-crossover-win' && peer !== 'rfu-crossover-timeout' &&
+      peer !== 'rfu-crossover-four-timeouts' && peer !== 'rfu-crossover-fruit' &&
+      peer !== 'rfu-crossover-signal-loss' && peer !== 'rfu-crossover-recovery' &&
+      peer !== 'rfu-crossover-request-error' && peer !== 'rfu-crossover-wrong-serial' &&
+      peer !== 'rfu-crossover-oversize-status')
+    throw new Error(`Unknown cable peer: ${peer}`);
+  return `cable ${peer}`;
+}
+
 // A movie's "rtcFault" field: {"status": N} (the status register the game reads at boot) or
 // {"absent": true} (no clock chip), as port_game_set_rtc_fault takes it (HW_RTC_STATUS = 1,
 // HW_RTC_ABSENT = 2) and the harness's "rtcfault" command.
@@ -226,6 +239,23 @@ export async function openSession(opts = {}) {
     ex.port_game_set_time(time);
     solar = solarAt.has(0) ? solarAt.get(0) : solar0;
     ex.port_game_set_solar(solar);
+    if (opts.cablePeer !== undefined) {
+      cablePeerLine(opts.cablePeer);
+      if (opts.cablePeer === 'bike-race') ex.port_game_attach_bike_race_peer();
+      else if (opts.cablePeer === 'data-distribution') ex.port_game_attach_distribution_peer();
+      else if (opts.cablePeer === 'rfu-adapter') ex.port_game_attach_rfu_adapter();
+      else if (opts.cablePeer === 'rfu-crossover-fruit') ex.port_game_attach_rfu_crossover_fruit();
+      else if (opts.cablePeer === 'rfu-crossover-signal-loss') ex.port_game_attach_rfu_crossover_signal_loss();
+      else if (opts.cablePeer === 'rfu-crossover-recovery') ex.port_game_attach_rfu_crossover_recovery();
+      else if (opts.cablePeer === 'rfu-crossover-request-error') ex.port_game_attach_rfu_crossover_request_error();
+      else if (opts.cablePeer === 'rfu-crossover-wrong-serial') ex.port_game_attach_rfu_crossover_wrong_serial();
+      else if (opts.cablePeer === 'rfu-crossover-oversize-status') ex.port_game_attach_rfu_crossover_oversize_status();
+      else if (opts.cablePeer.startsWith('rfu-crossover')) {
+        const timeoutRounds = opts.cablePeer === 'rfu-crossover-four-timeouts' ? 4 :
+                              opts.cablePeer === 'rfu-crossover-timeout' ? 1 : 0;
+        ex.port_game_attach_rfu_crossover(opts.cablePeer === 'rfu-crossover-win', timeoutRounds);
+      } else ex.port_game_attach_bike_lobby_peer();
+    }
     if (opts.rtcFault) ex.port_game_set_rtc_fault(...rtcFaultArgs(opts.rtcFault));
     if (ex.port_video_set_enabled) ex.port_video_set_enabled(render ? 1 : 0);
     g = createGame({ memory, exports: ex, types, print: out, onWrite: opts.onWrite, onCall: opts.onCall });
@@ -341,7 +371,8 @@ export async function openSession(opts = {}) {
       if (!Number.isInteger(v) || v < 0 || v > 255) throw new RangeError('solar threshold must be an integer from 0 to 255');
       if (v === solar) return;
       solar = v;
-      ex.port_game_set_solar(v);
+      // Under a recorded schedule the change reaches the game at the ROM's handler count.
+      if (!opts.solarIrqs) ex.port_game_set_solar(v);
       solarAt.set(frameNo, v);
     },
     // Lag VBlank replay: waits, VBlank handler entries, extra frames run, waits where the

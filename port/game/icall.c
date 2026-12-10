@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "host.h"
 #include "platform.h"
+#include "rfu_code.h"
 
 typedef int64_t (*PortThunk)(uint32_t, uint32_t, uint32_t, uint32_t,
                              uint32_t, uint32_t, uint32_t, uint32_t,
@@ -26,6 +27,15 @@ static PortThunk lookup(uint32_t address)
     address &= ~1u;
     if (address - IWRAM_CODE < IWRAM_CODE_SIZE)
         address = address - IWRAM_CODE + IWRAM_CODE_ROM;
+    else {
+        uint32_t origin = rfu_copied_rom_pc(address);
+        if (origin) {
+            const uint16_t *copy = port_memory_pointer(address, 4);
+            const uint16_t *source = port_memory_pointer(origin, 4);
+            if (copy && source && copy[0] == source[0] && copy[1] == source[1])
+                address = origin;
+        }
+    }
     while (lo < hi) {
         uint32_t mid = (lo + hi) / 2;
         uint32_t key = port_code_table[mid].address;

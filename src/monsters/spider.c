@@ -592,9 +592,9 @@ u32 Spider_UpdatePreAction(struct ChaseActor *actor)
     return 1;
 }
 
-/* Spider_HandleUnusedAction: Empty unreferenced handler within the Spider action routines */
+/* Behavior 16 waits for the contact windup control to finish. */
 
-void Spider_HandleUnusedAction(void)
+void Spider_WaitForContactWindup(void)
 {
 }
 
@@ -877,7 +877,7 @@ static void *sSpiderActionHandlers[] = {
     SceneActorControl_UpdateRouteResponse,
     NULL,
     Spider_TickActionUntilComplete,
-    Spider_HandleUnusedAction,
+    Spider_WaitForContactWindup,
 };
 
 void SceneActorControl_EnterTimedState(struct ChaseActor *);

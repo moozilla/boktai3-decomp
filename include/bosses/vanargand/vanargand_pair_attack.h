@@ -126,7 +126,7 @@ struct VanargandPairAttack {
     u32 stageQueued
         [3]; /* 0xF28: per stage (indexed by transition), tested by the queued action state. */
     s32 transition;
-    s32 attachment; /* 0xF38: passed to Player_AddExperience on entering state 21. */
+    s32 experienceReward; /* 0xF38: -E, awarded on defeat. */
     u16 flash;
     u16 pendingCue;
     s32 debugValue; /* 0xF40 */

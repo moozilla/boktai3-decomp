@@ -147,12 +147,19 @@ export function* enterPurification(p) {
   return false;
 }
 
-// Wait out the purification away from the rig. PileDriver_TickHazardSpawner
-// drops an AnimatedHazard on Django's position every scheduledInterval frames
-// (600); it strikes about 47 frames later where it was dropped (power 15).
-// Stand on the open cell farthest from the generators and the center, and on
-// each drop walk to a second cell 380-640 units away (and back on the next).
-export function* holdPurification(p, { log = () => {}, done, frames = 6000 } = {}) {
+// Wait out the Count's purification away from the rig (continuous/purify.mjs). Every
+// scheduledInterval frames (600) PileDriver_TickHazardSpawner drops an AnimatedHazard on Django's
+// spot in its warning state (2); AnimatedHazard_EmitWarning emits an ImpactBurst there on that
+// same frame and 12 and 24 frames later (the dust a player sees at his feet; its timer counts 2 a
+// frame), and the strike comes 46 frames after the drop (state 3, song 0x34D, power 15).
+// Stand on the open cell farthest from the generators and the center; on each new warning wait
+// `react` frames (a player's reaction), then walk to whichever of that cell and a second one
+// 380-640 units away is farther from the spot. Reads (what a player sees): an active hazard slot
+// in state 2 and its spot (the burst on screen) and p.position; nothing of the rig's schedule.
+// Replaces holdPurification (ledger 17), which read scheduledFrame and stepped away on the drop
+// frame with no delay; probe tools/pilot/probes/purify-react.mjs (react 18: 0 damage, Django 336
+// from the spot at each strike).
+export function* dodgeVisibleStrikes(p, { log = () => {}, done, frames = 6000, react = 18 } = {}) {
   const D = p.observe().pileDriver, homes = D.subjects.map(s => s.home);
   const far = (x, z) => Math.min(...homes.map(h => Math.hypot(h.x - x, h.z - z)), Math.hypot(D.center.x - x, D.center.z - z));
   const cells = p.lib.grid().cells.filter(c => c.open).map(c => ({ x: c.x * 256 + 128, z: c.z * 256 + 128 }))
@@ -165,37 +172,63 @@ export function* holdPurification(p, { log = () => {}, done, frames = 6000 } = {
   if (!second) return false;
   p.caption('Out of the way while the generators burn the darkness off');
   yield* p.navigate([best.x, best.z], { frames: 400, tolerance: 20 });
-  const sched = () => p.$.gPileDriver?.scheduledFrame ?? 0;
-  const end = p.frame + frames;
-  let at = best;
-  while (!done() && p.frame < end) {
-    const f0 = sched();
-    yield* p.wait(1);
-    if (sched() < f0) {
-      at = at === best ? second : best;
-      p.caption('A strike marked where Django stands: step away');
-      yield* p.walkTo(at.x, at.z, { frames: 150, tolerance: 24 });
+  const warnings = () => {
+    const m = p.$.gAnimatedHazardManager, seen = [];
+    if (!m) return seen;
+    for (let i = 0; i < 8; i++) {
+      const h = m.hazards[i];
+      if (h.active && h.state === 2) seen.push({ slot: i, x: h.sprite.position.x, z: h.sprite.position.z });
     }
+    return seen;
+  };
+  const end = p.frame + frames;
+  let known = new Set();
+  while (!done() && p.frame < end) {
+    const now = warnings(), fresh = now.filter(w => !known.has(w.slot));
+    known = new Set(now.map(w => w.slot));
+    if (fresh.length) {
+      const w = fresh[0], seen = p.frame;
+      yield* p.wait(react);
+      const dist = c => Math.hypot(c.x - w.x, c.z - w.z), at = dist(best) > dist(second) ? best : second;
+      log({ warning: seen, spot: [w.x, w.z], moved: p.frame, to: [at.x, at.z] });
+      p.caption('Dust at Django\'s feet: a strike is coming, step away');
+      yield* p.walkTo(at.x, at.z, { frames: 150, tolerance: 24 });
+      known = new Set(warnings().map(w2 => w2.slot));
+    }
+    yield* p.wait(1);
   }
   return done();
 }
 
-// Ancient Tree purification (6195 from 6211, probe tools/pilot/probes/pile-escape.mjs). Its rig's
-// scheduled action is PileDriver_TickAngleBurst (resourceIndex 1):
-// every 600 frames it aims at Django from the rig origin and fires five DirectionBursts 16 angle units
-// (22.5 degrees) apart, the middle one at him. Stand far from the origin; when it aims, step to
-// the nearest open spot about 11 degrees off the aimed line (between two rays).
-export function* holdBetweenRays(p, { log = () => {}, done, home = [2100, 4150] } = {}) {
-  const D = () => p.$.gPileDriver;
-  const O = { x: D().origin.x, z: D().origin.z };
+// Ancient Tree purification (6195 from 6211, probes tools/pilot/probes/pile-escape.mjs and
+// pile-volley.mjs). Its rig's scheduled action is PileDriver_TickAngleBurst (resourceIndex 1):
+// every 600 frames it aims at Django from the rig origin and, from the next frame, fires five
+// DirectionBursts 16 angle units (22.5 degrees) apart, one a frame, the middle one at him, with
+// song 994. Stand far from the rig; when the first ray of a volley is on screen, wait `react`
+// frames (a player's reaction), then step to the nearest open spot about 11 degrees off the line
+// from where that ray was seen to Django (between two rays): at speed 12 from at least 700 away
+// the rays need about 58 frames to arrive.
+//
+// Reads (what a player sees): p.position (Django) and p.observe().hazards (the rays: attack
+// colliders on screen, with their positions). Nothing of the rig's schedule: those fields are
+// hidden (HIDDEN_FIELDS below, enforced by tools/pilot/test.mjs). Replaces holdBetweenRays
+// (ledger 16), which read scheduledFrame and moved on the aim frame, one frame before anything
+// was visible or audible.
+const RAY = 'Hresvelgr_OnShotCollision';
+export function* dodgeVisibleVolleys(p, { log = () => {}, done, home = [2100, 4150], react = 18 } = {}) {
   // 6195's open cells are x 2-8, z 10-16
   const inField = (x, z) => x >= 576 && x <= 2240 && z >= 2624 && z <= 4288;
+  const rays = () => p.observe().hazards.filter(c => c.callback === RAY);
   yield* p.walkTo(home[0], home[1], { frames: 300, tolerance: 20 });
-  let aimed = false;
+  // A volley's rays last about 100 frames and volleys come 600 apart: a ray after 120 clear
+  // frames starts a new volley.
+  let clear = 120;
   while (!done()) {
-    const d = D();
-    if (d && d.scheduledFrame >= d.scheduledInterval && !aimed) {
-      aimed = true;
+    const seen = rays();
+    if (seen.length && clear >= 120) {
+      clear = 0;
+      const O = { x: seen[0].pos.x, z: seen[0].pos.z }, first = p.frame;
+      yield* p.wait(react);
       const P = p.position, a0 = Math.atan2(P.z - O.z, P.x - O.x);
       let best = null;
       for (let r = 40; r <= 420 && !best; r += 20) {
@@ -207,10 +240,20 @@ export function* holdBetweenRays(p, { log = () => {}, done, home = [2100, 4150] 
           if (da >= 9.5 && da <= 13) { best = [Math.round(x), Math.round(z)]; break; }
         }
       }
-      log({ aim: p.frame, at: [P.x, P.z], to: best });
+      log({ volley: first, from: [O.x, O.z], at: [P.x, P.z], to: best, moved: p.frame });
       if (best) yield* p.walkTo(best[0], best[1], { frames: 120, tolerance: 12 });
-    } else if (d && d.scheduledFrame < d.scheduledInterval) aimed = false;
+    } else clear = seen.length ? 0 : clear + 1;
     yield* p.wait(1);
   }
   return true;
 }
+
+// Fields of game state a player cannot see or infer from the screen when a tactic reads them
+// (schedule counters, aims). A tactic must not read them to decide when or where to move;
+// a segment's observer may record them. tools/pilot/test.mjs fails on any tactic in this
+// directory that names one, except a reader listed in HIDDEN_READERS with its reason.
+export const HIDDEN_FIELDS = ['scheduledFrame', 'scheduledInterval', 'scheduledStep', 'scheduledAngle'];
+// Ledger 17 closed the last exception: holdPurification (read scheduledFrame) was replaced by
+// dodgeVisibleStrikes; the continuous segments from purify-count on are to be re-taken with it
+// (notes/ledger17_2026-12-10.md section 4).
+export const HIDDEN_READERS = {};

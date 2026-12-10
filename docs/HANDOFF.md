@@ -89,6 +89,7 @@ unconfirmed. In short, on main at af50013b39:
 | Unit-owned data | [rodata6](../notes/rodata6_2026-12-09.md) | `08604998` (4 unread bytes) stays in asm; the file-boundary table there lists where cuts may fall; split a unit only on proof |
 | Ordinary-play recipes | [play13](../notes/play13_2026-12-09.md); play14 on branch `claude/wk-play14` | judge `pilot-white-forest-carmilla-blend`; rule on ImpactParticleGroup_UpdateFrozen as dead code; the Count's rematch route (play14 adds a story-loss fight to the pilot) |
 | Ledger | [ledger10](../notes/ledger10_2026-12-09.md) | judge the recipes merged since (batches 90 and 92 are unjudged) and rebuild; record the continuous pilot's closing sample one poll later |
+| Cutscene steps and dead code | [cutscene step audit](../notes/cx-step_2026-12-10.md) | close computed callback inputs to indexed writers and their scene ownership, then recheck the three cutscene receiver groups |
 | Continuous playthrough | [pilot-continuous](../notes/pilot-continuous_2026-12-09.md) | head at story 80, 430,210 frames; carry on toward both endings |
 | Linter errors | notes/lint-errors_2026-12-09.md on branch `claude/wk-lint-errors` (not merged) | merge its one fix and 19 residue rows; its five closest functions are listed in order |
 | Flag helpers (decision 8) | [helperreview](../notes/review/helperreview_2026-12-09.md) | the owner rules on the 5 borderline functions; no new decision-8 call without a reviewer |
@@ -107,8 +108,10 @@ unconfirmed. In short, on main at af50013b39:
   `PROGRESS.json`. After units are merged, regenerate it locally
   (`tools/progress.py --markdown PROGRESS.md`; do not commit it on a worker branch) before the
   port build, or the hooks point at units that no longer exist.
-* **Script procedure numbers are off by one.** `tools/assets/gcx.py dis` numbers procedures by
-  table slot; calls and `gclview.py` use call ids, which are slot + 1.
+* **Script procedure numbers in older notes may be off by one.** Since 2026-12-10
+  `tools/assets/gcx.py dis` headers print the call id (as calls and `gclview.py` use it) and
+  the table slot after it (`proc 1212 (slot 1211, flag 0):`). Notes from before that which
+  quote `gcx.py dis` headers give the slot, one lower than the id.
 
 ### Earlier threads still in use
 

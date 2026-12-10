@@ -25,7 +25,7 @@ void FlickerParticle_StartSecondaryBurst(struct FlickerParticlePool *s)
     const u16 *table;
 
     randomIndex = &gRandomIndex;
-    randomMask = sizeof(gRandomTable) / sizeof(gRandomTable[0]) - 1;
+    randomMask = 1023;
     sine = gSineTable;
     cursor = s;
     offset = 0;

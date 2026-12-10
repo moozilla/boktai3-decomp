@@ -10,7 +10,7 @@ u32 VanargandHead_DestroyEffectPool(struct SpriteTrailPool *pool)
     for (i = 0; i < 4; i++, trail++) {
         if (pool->activeMask & (1 << i))
             SpriteGroup_RemoveSlot(pool, trail, i);
-        SpatialIndex_RemoveEntry((void *)trail->renderCollider);
+        SpatialIndex_RemoveEntry((void *)trail->passiveCollider);
     }
     return 0;
 }

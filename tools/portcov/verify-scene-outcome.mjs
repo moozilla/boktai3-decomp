@@ -5,9 +5,10 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setFlagsFromString } from 'node:v8';
-import { openSession } from '../../port/agent/session.mjs';
+import { cablePeerLine, openSession } from '../../port/agent/session.mjs';
 import { holdTicks, runRom } from '../autopilot/lib/rom.mjs';
-import { GAME_STATE, INPUT, ramSizes, sceneObservers as fields } from './scene_observers.mjs';
+import { GAME_STATE, INPUT, customRegion, isCustomField, ramSizes, readCustomField, sceneObservers as fields }
+  from './scene_observers.mjs';
 
 function expand(runs) {
   assert(Array.isArray(runs) && runs.length, 'Expected controller input runs');
@@ -49,7 +50,10 @@ for (let i = 0; i < solarLog.length; i++) {
 
 const samples = outcome.samples;
 assert(Array.isArray(samples) && samples.length >= 2, 'The outcome needs an initial and final state');
-const bases = [...new Set(layout.filter(field => !field.pointer).map(({ base = GAME_STATE }) => base))];
+// Chained-pointer, task and fixed-address fields (scene_observers.mjs) have a harness region of
+// their own and no base pointer; both engines store their raw bytes, zeros when a link is absent.
+const bases = [...new Set(layout.filter(field => !field.pointer && !isCustomField(field))
+  .map(({ base = GAME_STATE }) => base))];
 const width = bases.length * 4 + layout.reduce((size, field) => size + field.bytes, 0);
 for (let i = 0; i < samples.length; i++) {
   const { tick, ...values } = samples[i];
@@ -76,9 +80,10 @@ function check(engine, records) {
       off += 4;
     }
     const actual = { tick };
-    for (const { name, bytes, read, mask, pointer } of layout) {
+    for (const field of layout) {
+      const { name, bytes, read, mask, pointer } = field;
       const value = records[read](off);
-      if (pointer) {
+      if (pointer && !isCustomField(field)) {
         assert(value === 0 || (value >= 0x02000000 && value <= 0x0203ffe8 && value % 4 === 0),
           `${engine} invalid task pointer at poll ${tick}`);
         actual[name] = Number(value !== 0);
@@ -94,12 +99,14 @@ function check(engine, records) {
 setFlagsFromString('--wasm-enforce-bounds-checks');
 const port = Buffer.alloc((end - first) * width);
 let polls = 0;
-const session = await openSession({ wasm, save, time, solar, solarLog, movie,
+const session = await openSession({ wasm, save, time, solar, solarLog, movie, cablePeer: recipe.cablePeer,
+  solarIrqs: recipe.solarIrqs, vblanks: recipe.vblanks?.waits,
   print(line) {
     assert(!line.startsWith('[fatal]'), line);
   },
   onBoot(g, host) {
     const memory = Buffer.from(host.memory.buffer);
+    const view = new DataView(host.memory.buffer);
     g.on(INPUT, () => {
       const tick = polls++;
       assert.equal((~memory.readUInt16LE(0x04000130)) & 1023, keys[tick], `Port input differs at poll ${tick}`);
@@ -112,8 +119,11 @@ const session = await openSession({ wasm, save, time, solar, solarLog, movie,
         port.writeUInt32LE(pointer, off);
         off += 4;
       }
-      for (const { base = GAME_STATE, offset, bytes, pointer } of layout) {
-        if (pointer) {
+      for (const field of layout) {
+        const { base = GAME_STATE, offset, bytes, pointer } = field;
+        if (isCustomField(field)) {
+          port.writeUIntLE(readCustomField(view, field), off, bytes);
+        } else if (pointer) {
           memory.copy(port, off, pointer, pointer + bytes);
         } else {
           const root = pointers.get(base);
@@ -133,12 +143,15 @@ const out = path.join('build/portcov/scene-outcomes', path.basename(recipePath, 
 fs.mkdirSync(out, { recursive: true });
 const regions = [
   ...bases.map(base => `${base.toString(16)}:4`),
-  ...layout.map(({ base = GAME_STATE, offset, bytes, pointer }) =>
-    pointer ? `${pointer.toString(16)}:${bytes.toString(16)}` :
-      `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`),
+  ...layout.map(field => {
+    const { base = GAME_STATE, offset, bytes, pointer } = field;
+    if (isCustomField(field)) return customRegion(field);
+    return pointer ? `${pointer.toString(16)}:${bytes.toString(16)}` :
+      `${base.toString(16)}+${offset.toString(16)}:${bytes.toString(16)}`;
+  }),
 ];
 const lines = [
-  'trace off', `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
+  'trace off', ...(recipe.cablePeer === undefined ? [] : [cablePeerLine(recipe.cablePeer)]), `rtc ${Math.floor(Date.parse(time) / 1000)}`, `lux ${solar}`,
   `fasttick ${INPUT.toString(16)}`, `tickdump outcome ${first}:${end} ${regions.join(',')}`,
 ];
 let start = 0;
@@ -153,5 +166,17 @@ const script = [...lines, ...holdTicks(keys.slice(start)), ''].join('\n');
 const scriptPath = path.join(out, 'harness.txt');
 fs.writeFileSync(scriptPath, script);
 runRom(scriptPath, out, { save, render: false, timeout: Math.max(45_000, movie.length * 20) });
-check('ROM', fs.readFileSync(path.join(out, 'outcome.bin')));
+const original = fs.readFileSync(path.join(out, 'outcome.bin'));
+check('ROM', original);
+if (outcome.observer === 'bike-lobby-v1') {
+  // The game allocates the session on each engine. Compare its fields at
+  // every poll in the witness, allowing the heap addresses to differ.
+  for (let tick = first; tick < end; tick++) {
+    const start = (tick - first) * width + 4 * bases.length;
+    const stop = (tick - first + 1) * width;
+    assert.deepEqual(port.subarray(start, stop), original.subarray(start, stop),
+      `Cable session differs at poll ${tick}`);
+  }
+  console.log(`Cable session matched on all ${end - first} polls from ${first} through ${end - 1}`);
+}
 console.log(`${outcome.observer}: both engines matched ${samples.length} reviewed observations through poll ${end - 1}`);
