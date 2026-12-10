@@ -35,18 +35,13 @@ static inline s32 groundHeight(struct ContactPosition *position)
     }
     return height;
 }
-static inline void ClearMotion(void *dest)
-{
-    u32 zero = 0;
-    CpuSet(&zero, dest, 0x05000002);
-}
 void LootDeposit_UpdateMemberFall(void *unused, struct CallbackPoolEntry *entry)
 {
     s32 i;
     if (entry->defeated) {
         entry->ground = groundHeight(&entry->sprite.position);
         entry->defeated = 0;
-        ClearMotion(&entry->motion);
+        ZeroFill8(&entry->motion);
     } else {
         entry->sprite.position.y -= entry->motion.y;
         entry->motion.y += 2;
