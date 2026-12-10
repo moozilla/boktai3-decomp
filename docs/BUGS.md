@@ -81,6 +81,7 @@ a real console.
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
+| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | Spider, Slime and Tentacle emote bubbles get unset stack offsets | unknown (path in their behavior tables; not replayed) | none: cosmetic |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -166,7 +167,8 @@ a real console.
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
-| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | unknown (one shipped one-axis mover found: a puzzle block pushing a Slime) | none known |
+| L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
+| L41 | `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 08220204 | "facing the same way" test compares two byte angles without the wrap at 0 | link copy: link battles only; monster copy: unknown (not reached in a 46-contact replay) | the 1.5x back-hit bonus and a stun are missed across angle 0 |
 
 ## Undefined return values
 
@@ -811,6 +813,30 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Port and potential.** Unknown in a staged block (garbage arguments; not measured).
   A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
   unchanged.
+
+### I7. `SceneActorAttachment_SelectOffsets` (0807C644): Spider, Slime and Tentacle emote bubbles get unset offsets
+
+* **Code.** `src/scene/actor/attachment/SceneActorAttachment_SelectOffsets.c` switches on the
+  monster category and writes the bubble's height and depth offsets only for categories 1, 3, 4,
+  5-8, 10, 0x15, 0x17 and 0x19 (Mummy, Golem, Ghoul, Skeletons, Mimic, Dog, Ghost, Vorn); there is no
+  default. Its caller `SceneActorAttachment_ReplaceResponseSlot` (0807C72C) declares `y` and `z`
+  without a value and passes them to `ActorAttachment_CreateSpriteSlot` (kind 0) or
+  `ActorAttachment_CreateValueSpriteSlot` (kind 1), which store them as the slot's position offset;
+  kinds 2 and 3 use `z` the same way.
+* **GBA (ROM instruction check).** `y` and `z` are sp+0x1C and sp+0x20 (+0xDE/+0xD8 and
+  +0x1B8/+0x1B2 pass their addresses); no instruction of the function stores to them. For an
+  unlisted category the bubble gets whatever an earlier call left in those stack words.
+* **Who reaches it.** `SceneActorReaction_UpdateRouteRecovery` (kind 0, event 2, after
+  `counter2AC` passes 60, the "gave up the chase" bubble) is in the behavior tables of the Spider
+  (`spider.c`, category 2), the Slime (`slime.c`, 0x16) and the centipede body
+  (`CentipedeBody_InitBehaviorTable`, Tentacle category 9), none of which the switch lists. The
+  sound side (`SceneActorEffect_PlayCategorySound`) has no case for them either, which is harmless.
+* **Measured.** Only the listed side: the `pilot-axe-3998-fight` and `pilot-white-forest-ghoul`
+  replays (probes at both functions) call it 25 times with categories 1, 4, 5 and 0x15. No replay
+  with a Spider, Slime or Tentacle chase was found (`staged-registry-slimes` stages its Slimes).
+* **Reachable.** Unknown (inferred likely: three ordinary monsters carry the path).
+* **Port and potential.** Cosmetic on the GBA (a misplaced bubble, if the garbage is not already a
+  plausible offset). A port can zero `y` and `z` under `UBFIX`; the matching unit is unchanged.
 
 ## Dead code and unreachable states
 
@@ -2525,13 +2551,52 @@ nothing happens.
   cannot both be what was meant.
 * **Effect of the inverted copy (inferred).** A standing monster gets the bit every frame:
   `Obj_StepPosition` with zero motion, the terrain block with an unchanged cell (no pit or hazard
-  can fire), and the category-3 `RepeatedEffect_RequestNearby` path (status bit 0x10000). A monster moved without motion (any
+  can fire), and the `RepeatedEffect_RequestNearby` path (status bit 0x10000, set by category 3 or
+  by the monster's own animation keyframes). A monster moved without motion (any
   teleport or push) skips the pit and hazard checks for that cell change.
-* **Reachable. Unknown.** The one-axis case needs a block pushed into a Slime that is not walking
-  that frame, next to a pit or hazard cell at the same ground height (the push is refused when the
-  target cell's height differs). For the inverted copy, a monster of those kinds displaced onto a
-  pit without `body.motion`; no such mover was found. Neither copy measured.
+* **Not a misnamed "blocked" test.** The same bit is set unconditionally by the motion branch just
+  above and is the only gate for `Obj_StepPosition` and the terrain block in both copies, which are
+  otherwise instruction for instruction the same; it cannot mean "moving" on one branch and
+  "standing" on the other.
+* **Measured (bugs13).** Replay of `pilot-white-forest-ghoul` (checkpoint 0029, 5,817 polls) with
+  harness probes at the tests of both copies. Inverted copy (three monsters on that path): 1,316
+  frames took the no-motion branch; on all 1,313 where the position was unchanged the bit was set
+  and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
+  position still 0,0) and got neither the step nor the terrain checks. 93 calls of
+  `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
+  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  footstep request through, which the other copy only does for a moving monster. That room has no
+  repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
+  check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,
+  4063, 4097, 4128 via 1167) were not checked for these monsters. `!=`/`!=` copy: 959 no-motion
+  frames, 5 displacements, all on both axes (four first updates and one knockback at frame 5593),
+  so the one-axis case was not exercised.
+* **Reachable.** Inverted copy: *yes* for the bit (every standing frame, every spawn frame of the
+  Ghoul-path monsters, measured above); a visible effect is unknown. One-axis case: unknown; it needs
+  a block pushed into a Slime that is not walking that frame, next to a pit or hazard cell at the
+  same ground height (the push is refused when the target cell's height differs).
 * **Port and potential.** None known. The port keeps the ROM's tests.
+
+### L41. `Collision_CalculateElementalResponse` (08220204) and `SceneActorReaction_HandleColliderContact` (0807E9D0): the "same facing" test ignores the wrap at angle 0
+
+* **Code.** Both compare an attacker's and a defender's collider `direction` (a byte, 256 per turn)
+  with `abs(a - b) <= 32` when both colliders carry flag 0x100. In `src/scene/collision/collider.c`
+  (`Collision_CalculateElementalResponse`, the damage formula used when `gEngineFlags & 0x4800`, link
+  mode) a pass multiplies the cost by 1.5 and sets cost flag 8: a hit on a defender facing the same
+  way as the attacker, from behind. In `SceneActorReaction_HandleColliderContact` (the Ghoul, Vorn
+  and Mummy path with status bit 0x8000000, a contact without collider flag 1) a pass sets the hit
+  lock timer and returns early.
+* **GBA (ROM instruction check).** Elemental +0xEE..+0xFE: two `ldrb` of +0x42, `subs`, `bge`/`rsbs`,
+  `cmp r0, #0x20`. HandleColliderContact +0xF8..+0x10A: the same. No sign-extension of the difference,
+  so 0xF0 against 0x10 (32 apart) gives 224 and fails, while 0x10 against 0x30 passes. With
+  eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
+  such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
+  `Ratatosk_UpdateTurnToSavedAngle`).
+* **Reachable.** Link copy: only in link battles (not replayed). Monster copy: unknown; probes in the
+  `pilot-axe-3998-fight` replay saw 46 calls of `SceneActorReaction_HandleColliderContact`, none on
+  this path, and which attack colliders carry flag 0x100 without flag 1 was not established.
+* **Port and potential.** The back-hit bonus (link) and the monster stun are not granted across
+  angle 0. The port keeps the ROM's test.
 
 ## Checked, not bugs
 
