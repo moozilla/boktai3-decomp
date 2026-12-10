@@ -528,5 +528,19 @@ class GuardedTableBaseTests(unittest.TestCase):
         self.assertEqual(len(self.run_check(0x50)), 1)
 
 
+
+@unittest.skipUnless(Path('baserom.gba').exists(), 'needs the local ROM')
+class SlidingDoorsWaveTests(unittest.TestCase):
+    def test_wave_windows_are_script_bytes_and_a_new_reference_fails(self):
+        rom = bytearray(Path('baserom.gba').read_bytes())
+        fake_refs = dead_code._coffin_bike_option_words(rom)
+        self.assertTrue({0x08DE8B94, 0x08DE8BEC, 0x08E573B0} <= fake_refs)
+        self.assertEqual(dead_code._sliding_doors_clear_selection(rom), [])
+        rom[0x200:0x204] = (0x084749AC).to_bytes(4, 'little')
+        self.assertIn('aligned reference into the wave at 08000200',
+                      dead_code._sliding_doors_clear_selection(rom))
+
+
+
 if __name__ == '__main__':
     unittest.main()
