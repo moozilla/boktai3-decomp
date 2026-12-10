@@ -4297,7 +4297,7 @@ addr,name,mode,confidence,source,notes
 080F6170,Sword_UpdateThrustAttack,thumb,low,src-alias,Attack callback initializes the thrust state on a consumed trigger then dispatches its active state handler
 080F61C8,Sword_UpdateSpinningLungeAttack,thumb,low,src-alias,Attack callback initializes the spinning lunge on a consumed trigger then dispatches its active state handler
 080F6220,TargetMotion_UpdateFlashingExit,thumb,low,src-alias,
-080F636C,Sword_HandleUnusedComponentState,thumb,low,src-alias,
+080F636C,Sword_UpdateInactiveComponent,thumb,low,src-alias,No-op dispatch for an allocated Sword component while inactive.
 080F6370,Sword_UpdateComponentControl,thumb,low,src-alias,
 080F63C4,Sword_UpdateComponents,thumb,low,src-alias,Iterates the active sword components and invokes the handler selected by each component state
 080F6414,Sword_UpdateBodyPaletteRestore,thumb,low,src-alias,Timed body callback restores the saved palette bank and local palette pointer then clears the effect state

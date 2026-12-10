@@ -1,9 +1,9 @@
 #include "monsters/sword/sword_task.h"
 
-void Sword_HandleUnusedComponentState(void);
+void Sword_UpdateInactiveComponent(void);
 void Sword_UpdateComponentControl(struct SwordComponent *);
 static void (*sSwordComponentHandlers[])() = {
-    Sword_HandleUnusedComponentState,
+    Sword_UpdateInactiveComponent,
     Sword_UpdateComponentControl,
 };
 

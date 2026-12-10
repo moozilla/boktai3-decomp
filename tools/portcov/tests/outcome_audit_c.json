@@ -2493,7 +2493,7 @@
     "Ivy_SetSegmentProperties",
     "Ivy_UpdateBobbing",
     "Ivy_UpdateGroundHeight",
-    "Sword_HandleUnusedComponentState",
+    "Sword_UpdateInactiveComponent",
     "Sword_InitAttackComponents",
     "Sword_UpdateBodyPaletteRestore",
     "Sword_UpdateComponents",
