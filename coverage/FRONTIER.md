@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,918 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,890 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -13,14 +13,14 @@ An empty caller or creator indicates missing static evidence.
 | Class | Functions |
 |---|---:|
 | never called | 1,167 |
-| needs real play | 982 |
+| needs real play | 954 |
 | near a save | 441 |
 | needs a peer or hardware | 312 |
 | stageable | 16 |
 
 ## Port entries awaiting ROM agreement
 
-367 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
+374 entered originals still need a strict witness. Each listed recipe reaches the most gaps on the port for its unit.
 Find the individual functions in [ledger.tsv](ledger.tsv) by filtering to rows with a port recipe and an empty ROM agreement cutoff.
 
 | Category | Unit | Functions awaiting agreement | Port recipe and its entries |
@@ -102,15 +102,7 @@ Recorded GCL procedures `1626`, `1627`.
 Entries to check include `Axe_OnSecondaryColliderContact` (080F757C), `Axe_OnAnimationReset` (080F9374), `Axe_UpdateTurnAnimation` (080F93E0), `Axe_UpdateWaitingAnimation` (080F9694).
 TSV group `near a save / Axe / 2D30`.
 
-### 8. Actor graphics and basic states (tentative) · 24 candidates
-
-Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
-Closest recorded recipe is `auto/count-3247-bat-curtains`.
-Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
-Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
-TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
-
-### 9. Wireless Trade Menu · 22 candidates
+### 8. Wireless Trade Menu · 22 candidates
 
 Link and wireless / Wireless trade and selection menu (tentative). Needs a peer or hardware.
 `auto/lane9-rfu-cancel` entered `WirelessTradeMenu_Create` on both engines with agreement through poll 2,599.
@@ -120,7 +112,7 @@ Recorded GCL procedures `1658`.
 Entries to check include `WirelessGameMenu_LoadBackground` (080380C4), `WirelessGameMenu_SetStatusPanelState` (08038128), `WirelessGameMenu_SignalStatusPanel` (08038138), `WirelessGameMenu_UpdateHealthIndicators` (08038148).
 TSV group `needs a peer or hardware / Wireless trade and selection menu (tentative) / AF33`.
 
-### 10. Grid Attack Actor · 21 candidates
+### 9. Grid Attack Actor · 21 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
 `auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,580.
@@ -130,15 +122,7 @@ Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
 Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuel_OnDamage` (08029CC0), `NidhoggrDuel_EmitSpriteParticles` (08029EB4), `NidhoggrDuel_UpdateDamageHold` (0802A4F4).
 TSV group `near a save / Grid attack actor (tentative) / 917F`.
 
-### 11. Player cue · 20 candidates
-
-Player / Player cue. Needs real play.
-Closest recorded recipe is `bank/0000`.
-Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
-Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
-TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
-
-### 12. Hresvelgr · 18 candidates
+### 10. Hresvelgr · 18 candidates
 
 Bosses / Hresvelgr. Near a save.
 `auto/bank0023-continue` entered `Hresvelgr_Create` on both engines with agreement through poll 1,841.
@@ -147,6 +131,22 @@ Trigger `Hresvelgr` through its native encounter and record inputs for the missi
 Recorded GCL procedures `1681`, `6409`, `12942`.
 Entries to check include `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_UpdateTerrainManeuver` (0819D4D8), `Hresvelgr_UpdateOpeningAttackCycle` (0819DAB4).
 TSV group `near a save / Hresvelgr / C077`.
+
+### 11. Actor graphics and basic states (tentative) · 18 candidates
+
+Scene actors and NPCs / Actor graphics and basic states (tentative). Needs real play.
+Closest recorded recipe is `auto/count-3247-bat-curtains`.
+Replay the nearest reached call site `SceneActorState_DispatchPhaseHandler` and vary the input or state guarding the missing path.
+Entries to check include `SceneActors_SpawnGrabParticles` (08022694), `SceneActorState_Acknowledge` (080236C0), `SceneActorState_AdvanceToState1C` (08023770), `SceneActorState_AdvanceToState1E` (0802383C).
+TSV group `needs real play / Actor graphics and basic states (tentative) / auto/count-3247-bat-curtains at 08023D5C`.
+
+### 12. Player cue · 18 candidates
+
+Player / Player cue. Needs real play.
+Closest recorded recipe is `bank/0000`.
+Replay the nearest reached call site `PlayerCue_Dispatch` and vary the input or state guarding the missing path.
+Entries to check include `PlayerCue_UpdateAim` (08151484), `PlayerCue_UpdateRunTo` (081516C0), `PlayerCue_UpdateRunOverlay` (0815196C), `Player_UpdateThreePhaseBaseAnimationAction` (08151988).
+TSV group `needs real play / Player cue / bank/0000 at 0815D6B0`.
 
 ### 13. Armor · 17 candidates
 

@@ -5,7 +5,7 @@ import { clock, lux, root } from '../autopilot/lib/rom.mjs';
 import { readPressedKeys } from '../autopilot/lib/tick-samples.mjs';
 import { WARM_POLL, libraries, prepareBattery } from './record.mjs';
 import { activeColliders, collider, dialogue, enemies, overlaps, pileDriver, player, sceneProps } from './observe.mjs';
-import { assess, lifeGainCauses, limits, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import { assess, lifeGainCauses, limits, newMetrics, recordStoryLossFrame, sampleFrame, storyLossFights, summarize } from './standards.mjs';
 
 const directions = [
   ['down+right', 1, 0], ['down', 1, 1], ['down+left', 0, 1], ['left', -1, 1],
@@ -455,6 +455,9 @@ class Pilot {
   sample(frame) {
     this.#applySun();
     const p = this.#g.$.gPlayers[0];
+    const fight = this.metrics?.fights[this.metrics.activeFight];
+    if (fight?.storyLoss && p && frame > this.metrics.start)
+      recordStoryLossFrame(fight, frame, storyLossFights[fight.storyLoss].guard(this.#memoryReader()));
     if (this.metrics && p)
       sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
         this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200), [...this.#lifeWriters],
@@ -541,19 +544,39 @@ class Pilot {
     this.#strikes = { combo: -1, swing: null, shots: new Map(), contact: null };
   }
 
-  // `storyLoss`: a fight the story requires Django to lose (standards.mjs).
-  beginFight(name, { storyLoss = false } = {}) {
+  // `storyLoss`: the key of a fight the story requires Django to lose
+  // (standards.mjs storyLossFights: its evidence and its per-frame guard).
+  beginFight(name, { storyLoss = null } = {}) {
     if (!this.metrics || this.metrics.activeFight !== null) throw new Error('Begin one fight inside a segment');
+    if (storyLoss !== null && !Object.hasOwn(storyLossFights, storyLoss))
+      throw new Error(`storyLoss must name an entry of storyLossFights (standards.mjs), not ${storyLoss}`);
     this.metrics.activeFight = this.metrics.fights.length;
     this.metrics.fights.push({ name, maxLife: player(this.#g).maxLife, frames: 0, damage: 0,
       attackAreaFrames: 0, completed: false,
-      ...(storyLoss && { storyLoss: true, storyLossDamage: 0, storyLossAttackAreaFrames: 0 }) });
+      ...(storyLoss && { storyLoss, startScene: this.scene, startStory: this.story,
+        storyLossDamage: 0, storyLossAttackAreaFrames: 0 }) });
   }
 
   endFight(completed) {
     if (this.metrics?.activeFight == null) throw new Error('No active fight');
-    this.metrics.fights[this.metrics.activeFight].completed = completed;
+    const fight = this.metrics.fights[this.metrics.activeFight];
+    fight.completed = completed;
+    if (fight.storyLoss) fight.endStory = this.story;
     this.metrics.activeFight = null;
+  }
+
+  // Game memory for a story-loss guard (standards.mjs).
+  #memoryReader() {
+    const g = this.#g;
+    const u32 = a => g.u32(a);
+    return {
+      u8: a => g.u8(a), u16: a => g.u16(a), u32,
+      task(list, destroy) {
+        for (let t = u32(0x03005280 + list * 8), n = 0; t && n < 1024; t = u32(t + 4), n++)
+          if (!(g.u16(t + 0x12) & 1) && ((u32(t + 0xc) & ~1) >>> 0) === ((destroy & ~1) >>> 0)) return t;
+        return 0;
+      },
+    };
   }
 
   summary() { return summarize(this.metrics); }

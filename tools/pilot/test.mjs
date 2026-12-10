@@ -6,7 +6,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
-import { assess, limits, newMetrics, sampleFrame, summarize } from './standards.mjs';
+import { assess, limits, newMetrics, recordStoryLossFrame, sampleFrame, storyLossFights, summarize } from './standards.mjs';
 import cloudArmorTake from './segments/dark-castle-cloud-armor.mjs';
 import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
 import pirateShadow from './segments/pirate-pile-driver-shadow.mjs';
@@ -59,23 +59,65 @@ test('healing cannot erase damage and incomplete fights fail their own gate', ()
   ]);
 });
 
-test('a story-loss fight keeps its damage outside the budgets but must move the story on', () => {
+// A Count in fake memory for the story-loss guard: { kind, mode, guard, pending, areas, health }.
+function countMemory({ kind = 1, mode = 0, guard = 4, pending = 0, areas = 0, health = 1000 } = {}) {
+  const task = 0x02010000, player = 0x02020000, areaManager = 0x02030000;
+  const bytes = new Map();
+  const put = (address, value, size) => { for (let i = 0; i < size; i++) bytes.set(address + i, (value >>> (8 * i)) & 0xff); };
+  put(task + 0x94, health, 2); put(task + 0x358, kind, 4); put(task + 0x384, guard, 1);
+  put(0x02000580, player, 4); put(player + 0x418, mode, 1);
+  put(0x02000590, pending, 2); put(0x0200010c, areaManager, 4); put(areaManager + 0x26, areas, 1);
+  const get = (address, size) => { let v = 0; for (let i = 0; i < size; i++) v |= (bytes.get(address + i) ?? 0) << (8 * i); return v >>> 0; };
+  return { u8: a => get(a, 1), u16: a => get(a, 2), u32: a => get(a, 4),
+    task: (list, destroy) => (list === 8 && destroy === 0x08028f48 ? task : 0) };
+}
+
+function storyLossFight(frames, { key = 'count-first-half', startStory = 87, endStory = 88, completed = true } = {}) {
   const state = newMetrics(12, 6231, { life: 200 });
   state.activeFight = 0;
   state.fights.push({ name: 'first half', maxLife: 200, frames: 0, damage: 0, attackAreaFrames: 0, completed: false,
-    storyLoss: true, storyLossDamage: 0, storyLossAttackAreaFrames: 0 });
-  for (const [frame, life] of [[13, 120], [14, 60], [15, 42]]) sampleFrame(state, frame, 6231, { life, maxLife: 200 }, true);
+    storyLoss: key, startScene: 6231, startStory, storyLossDamage: 0, storyLossAttackAreaFrames: 0 });
+  let frame = 13;
+  for (const [life, memory] of frames) {
+    const fight = state.fights[0];
+    if (storyLossFights[key]) recordStoryLossFrame(fight, frame, storyLossFights[key].guard(memory));
+    sampleFrame(state, frame++, 6231, { life, maxLife: 200 }, true);
+  }
+  Object.assign(state.fights[0], { completed, endStory });
   state.activeFight = null;
-  sampleFrame(state, 16, 6231, { life: 30, maxLife: 200 }, false);
-  const report = summarize(state);
+  sampleFrame(state, frame, 6231, { life: frames.at(-1)[0] - 12, maxLife: 200 }, false);
+  return state;
+}
+
+test('a story-loss fight keeps its damage outside the budgets but must move the story on', () => {
+  const losing = [[120, countMemory()], [60, countMemory()], [42, countMemory()]];
+  const report = summarize(storyLossFight(losing));
   assert.equal(report.storyLossDamage, 158);
   assert.equal(report.fights[0].storyLossDamage, 158);
   assert.equal(report.fights[0].damage, 0);
   assert.equal(report.rooms[0].damage, 12);
   assert.equal(report.rooms[0].attackAreaFrames, 0);
-  assert.deepEqual(assess(report).failures, ['first half: the story did not move on']);
-  state.fights[0].completed = true;
-  assert.deepEqual(assess(summarize(state)).failures, []);
+  assert.deepEqual(assess(report).failures, []);
+  assert.deepEqual(assess(summarize(storyLossFight(losing, { endStory: 87, completed: false }))).failures,
+    ['first half: the story did not move on (story 87)']);
+});
+
+test('a story-loss fight fails when the enemy could be damaged, its health fell, or it is not a listed fight', () => {
+  const fail = (frames, options) => assess(summarize(storyLossFight(frames, options))).failures;
+  // The Sol Trance (actionMode 2) can hurt a kind-1 Count: the fight is winnable on that frame.
+  assert.match(fail([[120, countMemory()], [60, countMemory({ mode: 2 })]])[0],
+    /could be damaged on 1 frames \(first 14: player actionMode 2/);
+  assert.match(fail([[120, countMemory({ kind: 0 })]])[0], /Count kind 0/);
+  assert.match(fail([[120, countMemory({ guard: 0 })]])[0], /damageGuard 0/);
+  assert.match(fail([[120, countMemory({ pending: 1 })]])[0], /gPlayerEffectPendingCount/);
+  assert.match(fail([[120, countMemory({ areas: 2 })]])[0], /2 area effects/);
+  assert.deepEqual(fail([[120, countMemory()], [60, countMemory({ health: 823 })]]),
+    ['first half: enemy health fell 1000 -> 823']);
+  assert.deepEqual(fail([[120, countMemory()]], { startStory: 90 }),
+    ['first half: began in scene 6231 story 90, not 6231/87']);
+  assert.deepEqual(fail([[120, countMemory()]], { key: 'any-fight' }),
+    ['first half: story-loss key any-fight is not in storyLossFights']);
+  assert.ok(storyLossFights['count-first-half'].evidence.length >= 3);
 });
 
 test('every life gain is recorded with its cause and checked by the policy', () => {

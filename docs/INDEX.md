@@ -454,6 +454,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger-rebuild_2026-12-06.md](../notes/ledger-rebuild_2026-12-06.md) | Ledger rebuild, controls and rebuild speed (2026-12-06) | #port #coverage #tooling | 6 |
 | [notes/ledger10_2026-12-09.md](../notes/ledger10_2026-12-09.md) | Ledger 10, 2026-12-09: play11's recipes, the continuous playthrough's story-75 sample, two register rows | #port #coverage #review #deadcode | 9 |
 | [notes/ledger11_2026-12-09.md](../notes/ledger11_2026-12-09.md) | Ledger 11, 2026-12-09: play12's and play13's recipes, six dead-code rows, the rebuild | #port #coverage #review #deadcode | 9 |
+| [notes/ledger12_2026-12-09.md](../notes/ledger12_2026-12-09.md) | Ledger 12, 2026-12-09: the Count rematch recipe, the story-loss rule, the stubtest cache audit, the rebuild | #port #coverage #review #pilot | 11 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |

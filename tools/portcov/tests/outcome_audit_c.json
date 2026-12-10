@@ -471,7 +471,8 @@
   "pilot-ratatosk-second-orb-transfer": "787ba0cd91dc57f9c6c4bf95337bb16d335b80b2",
   "pilot-lifeless-town-knock-key-door": "b0690f7e7e291f4b9c6b3b2b48c8db1dec0484cc",
   "pilot-paradise-phantom-sabata-rocks": "f36a158113657b45bf9037cb8601f740a8210819",
-  "pilot-white-forest-carmilla-blend": "67d2c77b2f1deb30d068d6c34458901a9585b4f1"
+  "pilot-white-forest-carmilla-blend": "67d2c77b2f1deb30d068d6c34458901a9585b4f1",
+  "pilot-ancient-tree-count-rematch": "a25d0687ded07512248d3f0d712f4bfda034f16f"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3744,6 +3745,24 @@
   {
    "notShown": [
     "Player_UpdateScaleTransition"
+   ]
+  }
+ ],
+ "pilot-ancient-tree-count-rematch": [
+  "pass",
+  "Ledger 12 2026-12-09 (wk-ledger12): bank 0026 (story 86, 6211) on the unchanged battery, button input only: into CD22 (trap, proc 6212) -> cutscene 38, story 87 in 6231; the Count's first half, which the story only lets Django lose (proc 6231 at story < 88: from frame 780 a check every 6 frames of life < max / 5, then the kneel and cutscene 39; the Count is placed by proc 6226 with -B 1, so SceneActorGraphics_OnDamageContact zeroes contact damage unless actionMode is 2, the Sol Trance learned in cutscene 39); cutscenes 39-40 (story 90; cutscene 40 step 4 command 21: phase 13 SceneActorState_Hold); the rematch with the Sol Trance (Count health 1000 -> 0 in six hits), cutscene 41 in 6211 (command 10: phase 8 AdvanceToState23; command 18: phase 20 PlayAnimation37ThenResume), story 92. Probe of the replay (port): through the first half the Count's kind is 1, actionMode 0, damageGuard 4, gPlayerEffectPendingCount 0, no area effect, health 1000; actionMode becomes 2 only at poll 7984 (cutscene 39). The play standard's storyLoss rule is accepted with an evidence table and a per-frame guard (DECISIONS row 16). Observer count-action-v1 reads the Count's task (list 8, destroy Count_Destroy 08028F48) live: health +0x94, actionAnimation +0xAA, mode +0xAC, index +0xAD, phase +0xAE, timer +0xC4, sequence +0xB8, plus scene, story and the cutscene step through the script-locals pointer; the mid-cutscene samples are fixed polls chosen from the unstubbed recording. Partial ledger: pass, ROM match, 1644 entries, 1,603 agreed; 29 new against the committed ledger. Stubs re-measured on a fresh stub build and cache (21 shown, all as the author reported: the three phase handlers outcome:animation@8546/13805/14469, the three reactions outcome:sequence@8557/13816/14480, PlayerCue_Motion11 projection@8345, ImpactFinish and StartContactPool @11687, the twelve bat-attack functions @12499 (the Count's height 512 -> 514 as he rises after the attack, both engines), SpawnDestructionParticles @12854); not shown (8, as reported): AdvanceToState02, HoldAnimation15, ContactActor_HideSlot, SetDirectionalSequence, UpdateDisplay, UpdateAwaitHide, SpawnAmbientParticlePair, PlayerCue_StandVariant3. The recipe would also move PlayerCue_Motion29B and PopInSprite_OnTaskDestroy from staged to ordinary; neither stub shows anything here (1 hit each), so they are withheld too.",
+  {
+   "notShown": [
+    "ContactActor_HideSlot",
+    "ContactActor_SetDirectionalSequence",
+    "ContactActor_UpdateAwaitHide",
+    "ContactActor_UpdateDisplay",
+    "PlayerCue_Motion29B",
+    "PlayerCue_StandVariant3",
+    "PopInSprite_OnTaskDestroy",
+    "SceneActorState_AdvanceToState02",
+    "SceneActorState_HoldAnimation15",
+    "SceneActors_SpawnAmbientParticlePair"
    ]
   }
  ]
