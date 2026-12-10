@@ -263,6 +263,23 @@ export const sceneObservers = {
     { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
     { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
   ],
+  'rfu-crossover-form-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'remoteElapsed', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'form', chain: [0x020000fc, 0xec], bytes: 1, read: 'readUInt8' },
+    { name: 'equipmentMask', chain: [0x020000fc, 0x74], bytes: 4, read: 'readUInt32LE' },
+    { name: 'equipmentSlot', offset: 0x52, bytes: 2, read: 'readInt16LE' },
+    ...Array.from({ length: 4 }, (_, slot) =>
+      ({ name: `equipmentChoice${slot}`, offset: 0x88 + 2 * slot, bytes: 2, read: 'readInt16LE' })),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerMode', chain: [PLAYER0, 0x418], bytes: 1, read: 'readUInt8' },
+    { name: 'playerSequence', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+  ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
   'solar-sensor-v1': [

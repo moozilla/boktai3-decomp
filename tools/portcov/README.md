@@ -261,6 +261,8 @@ local equipment, item and item mode through the HUD controls.
 `crossover-rfu-combat.json` uses the timeout profile and drives a local
 attack. It checks the damage, fruit animations, outgoing status packet
 and the resulting score.
+`crossover-rfu-form.json` uses `rfu-crossover-four-timeouts` to reach the
+fifth round, then selects and applies a form unlocked after round four.
 
 ### What a bank battery is
 

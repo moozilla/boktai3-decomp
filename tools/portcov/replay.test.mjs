@@ -293,6 +293,39 @@ test('a Crossover attack damages the Count and sends the earned fruit count', {
   assert.equal(rejected.observed, 12);
 });
 
+test('four Crossover timeouts unlock and apply a form on round five', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-form.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-form-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-form-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  for (const [index, tick] of [3354, 4242, 5130, 6018].entries()) {
+    assert.equal(samples.get(tick).roundCount, index + 1);
+    assert.equal(samples.get(tick).roundTimeLeft, 0);
+    assert.equal(samples.get(tick).gameMenuState, 2);
+  }
+  assert.equal(samples.get(6030).equipmentChoice3, 1);
+  assert.equal(samples.get(6053).equipmentSlot, 3);
+  assert.equal(samples.get(6074).equipmentMask, 0xc09);
+  assert.equal(samples.get(6186).form, 2);
+  assert.equal(samples.get(6186).playerSequence, 11);
+  assert.equal(samples.get(6208).playerMode, 2);
+  assert.equal(samples.get(6733).saveResult, 1);
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.points, 10);
+  assert.equal(closing.matchAndWinCounters, 0x10001);
+  assert.ok(result.rom.entries.includes(0x08158FC0)); // Player_EnterStateEleven
+  assert.ok(result.rom.entries.includes(0x08146EAC)); // Player_UpdateAlternateFormCue
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
