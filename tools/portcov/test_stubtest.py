@@ -190,6 +190,26 @@ class ConformanceTest(unittest.TestCase):
         self.assertEqual(self.pair({1: 'failed: Port movie ended early'})[0]['verdict'], 'stall')
 
 
+class BaselineKeyTest(unittest.TestCase):
+    """A cached unstubbed baseline is reused only for the same recipe and the same replay code."""
+
+    def key(self, recipe, code):
+        from unittest.mock import patch
+        with patch.object(stubtest, 'recipe_table', return_value={'r': recipe}), \
+                patch.object(stubtest, 'code_digest', return_value=code):
+            return stubtest.recipe_digest('r')
+
+    def test_key_changes_with_the_recipe_and_the_replay_code(self):
+        base = self.key({'keyRuns': [[0, 10]], 'outcome': {'samples': [{'tick': 5}]}}, 'code-a')
+        self.assertEqual(base, self.key({'outcome': {'samples': [{'tick': 5}]}, 'keyRuns': [[0, 10]]}, 'code-a'))
+        self.assertNotEqual(base, self.key({'keyRuns': [[0, 10]], 'outcome': {'samples': [{'tick': 6}]}}, 'code-a'))
+        self.assertNotEqual(base, self.key({'keyRuns': [[0, 10]], 'outcome': {'samples': [{'tick': 5}]}}, 'code-b'))
+
+    def test_code_digest_covers_the_observers(self):
+        names = {p.name for p in stubtest.ROOT.glob(stubtest.REPLAY_CODE)}
+        self.assertTrue({'scene_observers.mjs', 'stubtest.mjs', 'projection.mjs'} <= names)
+
+
 class PairsTest(unittest.TestCase):
     def test_sole_pairs_from_ledger_and_summary(self):
         ledger = ('address\tfunction\tport_recipes\trom_agreement_kind\n'

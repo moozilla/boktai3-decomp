@@ -81,7 +81,7 @@ export function assess(metrics, policy = limits) {
   }
   for (const fight of metrics.fights) {
     if (fight.storyLoss) {
-      if (fight.completed !== true) failures.push(`${fight.name}: the story did not move on`);
+      failures.push(...storyLossFailures(fight));
       continue;
     }
     if (fight.damage > Math.floor(fight.maxLife * policy.fightDamageFraction))
@@ -108,6 +108,76 @@ export function assess(metrics, policy = limits) {
   if (!metrics.frames) failures.push('empty segment');
   if (metrics.died) failures.push('Django fell');
   return { pass: failures.length === 0, failures };
+}
+
+// Fights the story requires Django to lose. A segment marks one with
+// `p.beginFight(name, { storyLoss: KEY })`; KEY must name an entry here, so a
+// new story-loss fight is a reviewed change to this table with its evidence
+// (ledger 12, DECISIONS row 16). Each entry gives the scene and story the
+// fight starts in, the story value the loss must reach, the evidence from the
+// game's scripts and code that the fight cannot be won, and `guard`, a live
+// reading of the state that evidence depends on. The pilot runs the guard on
+// every frame of the fight; assess fails the fight if the guard ever fails,
+// if the enemy's health ever falls below its value on the first frame, or if
+// the story did not reach `storyAfter` when the fight ended.
+//
+// `guard(read)`: read = { u8, u16, u32, task(list, destroy) } over game memory;
+// returns { ok, health, reason }.
+const TASK_LIST_COUNT = 8, COUNT_DESTROY = 0x08028f48, PLAYERS = 0x02000580,
+  PLAYER_EFFECT_PENDING = 0x02000590, AREA_EFFECT_MANAGER = 0x0200010c;
+export const storyLossFights = Object.freeze({
+  'count-first-half': Object.freeze({
+    scene: 6231,
+    story: 87,
+    storyAfter: 88,
+    evidence: [
+      'Script: proc 6231 at story < 88 schedules, from frame 780, a check every 6 frames of gs[0x28] < gs[0x2a] / 5 (life under a fifth of the maximum); only then does it set the first half\'s end (story 88 via the kneel, cutscene 39). Proc 6226 places the Count with -B 1 (kind, +0x358) and -s 1000.',
+      'Contact damage: SceneActorGraphics_OnDamageContact (the overlay collider\'s callback) sets the cost to 0 when kind == 1 and gPlayers[0]->actionMode != 2; SceneActors_HandleDamageReaction shows 0 likewise. actionMode 2 is the Sol Trance (Player_UpdateAlternateFormCue), learned in cutscene 39, after this fight.',
+      'Other damage in Count_ApplyPendingDamage: the forced hit needs damageGuard (+0x384, 4 at creation, lowered only by breakable_barrier through Count_DecrementBarrierCount) at 0; the effect hit needs SceneActorGraphics_GetEffectState: gPlayerEffectPendingCount (raised only by the Sol Trance transformation and RadialBurstEffect_DrainEnergyAndStartCue) or an area effect covering him.',
+      'A health of 0 would run the Count\'s first event script, proc 6228 (story 91), the rematch\'s ending: winning would skip the story, which is why the guard below must hold on every frame.',
+    ],
+    guard(read) {
+      const count = read.task(TASK_LIST_COUNT, COUNT_DESTROY);
+      if (!count) return { ok: false, health: null, reason: 'no Count task' };
+      const health = read.u16(count + 0x94);
+      const player = read.u32(PLAYERS);
+      const reasons = [];
+      if (read.u32(count + 0x358) !== 1) reasons.push(`Count kind ${read.u32(count + 0x358)}`);
+      if (!player || read.u8(player + 0x418) === 2) reasons.push('player actionMode 2 (Sol Trance)');
+      if (read.u8(count + 0x384) === 0) reasons.push('Count damageGuard 0 (forced hit possible)');
+      if (read.u16(PLAYER_EFFECT_PENDING) !== 0) reasons.push('gPlayerEffectPendingCount set');
+      const areas = read.u32(AREA_EFFECT_MANAGER);
+      if (areas && read.u8(areas + 0x26) !== 0) reasons.push(`${read.u8(areas + 0x26)} area effects`);
+      return { ok: reasons.length === 0, health, reason: reasons.join(', ') };
+    },
+  }),
+});
+
+// One frame of a story-loss fight: the pilot's guard reading.
+export function recordStoryLossFrame(fight, frame, { ok, health, reason }) {
+  if (fight.enemyHealthStart === undefined) fight.enemyHealthStart = health;
+  if (health !== null && (fight.enemyHealthMin === undefined || health < fight.enemyHealthMin))
+    fight.enemyHealthMin = health;
+  if (!ok) {
+    fight.guardFailures = (fight.guardFailures ?? 0) + 1;
+    fight.firstGuardFailure ??= { frame, reason };
+  }
+}
+
+function storyLossFailures(fight) {
+  const entry = storyLossFights[fight.storyLoss];
+  if (!entry) return [`${fight.name}: story-loss key ${fight.storyLoss} is not in storyLossFights`];
+  const failures = [];
+  if (fight.startScene !== entry.scene || fight.startStory !== entry.story)
+    failures.push(`${fight.name}: began in scene ${fight.startScene} story ${fight.startStory}, not ${entry.scene}/${entry.story}`);
+  if (!fight.frames || fight.enemyHealthStart === undefined) failures.push(`${fight.name}: no guarded frame`);
+  if (fight.guardFailures)
+    failures.push(`${fight.name}: the enemy could be damaged on ${fight.guardFailures} frames (first ${fight.firstGuardFailure.frame}: ${fight.firstGuardFailure.reason})`);
+  if (fight.enemyHealthStart !== null && fight.enemyHealthMin < fight.enemyHealthStart)
+    failures.push(`${fight.name}: enemy health fell ${fight.enemyHealthStart} -> ${fight.enemyHealthMin}`);
+  if (!(fight.endStory >= entry.storyAfter) || fight.completed !== true)
+    failures.push(`${fight.name}: the story did not move on (story ${fight.endStory})`);
+  return failures;
 }
 
 export function newMetrics(frame, scene, player) {
@@ -137,13 +207,15 @@ function recordGain(metrics, frame, scene, from, to, routines) {
 // to 1), not a fight's: it is kept in `scriptedDamage` and reported, outside
 // the room and fight budgets.
 //
-// A fight begun with `{ storyLoss: true }` (pilot beginFight) is one the
-// story only lets Django lose: its script moves on only once his life is low
-// (the Count's first half in 6231, story 87: proc 6230's 780-frame check
-// `life < max / 5`, then cutscene 39). Its damage is kept in
-// `storyLossDamage` (fight, room and segment) and its frames count no attack
-// area; assess requires only that the story moved on (the segment's
-// `completed`) and, as everywhere, that Django did not fall.
+// A fight begun with `{ storyLoss: KEY }` (pilot beginFight; KEY names an
+// entry of storyLossFights) is one the story only lets Django lose: its
+// script moves on only once his life is low (the Count's first half in 6231,
+// story 87: proc 6231's 780-frame check `life < max / 5`, then cutscene 39).
+// Its damage is kept in `storyLossDamage` (fight, room and segment) and its
+// frames count no attack area; assess requires the entry's guard on every
+// frame, an enemy whose health never fell, the story at the entry's
+// `storyAfter` when the fight ended, the segment's `completed` and, as
+// everywhere, that Django did not fall.
 //
 // `routines`: the life writers (lifeGainCauses) that ran since the previous
 // frame. Every frame whose life is above the previous frame's is recorded in
