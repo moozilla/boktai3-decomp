@@ -542,6 +542,24 @@ export const sceneObservers = {
       ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
   ],
+  // Enemies burnt in a sunlit patch (SceneActorReaction_ApplyAreaDamage: with the sun level
+  // gGameState+0x876 nonzero and the actor inside an enabled area-effect entry,
+  // AreaEffect_ScaleGainAtPosition -> AreaEffect_ScaleResourceGain gives defaultHealth * level
+  // / 10, written to colliderA.cost (+0x172) and reactionSoundVariant (+0x2E4) and taken from
+  // health (+0x9C)). The first two actors of the scene-actor registry
+  // (gSceneActorRegistryNode 0x020004AC: node {next, actor}): health, cost, sound variant and
+  // x/z (+0x5C/+0x60); Django's x/z; the sun level (pilot lifeless-town-ghosts-in-sunlight).
+  'sunlit-actors-v1': [
+    scene,
+    story,
+    { name: 'sunLevel', chain: [GAME_STATE, 0x876], bytes: 2, read: 'readUInt16LE' },
+    ...[['a', [4]], ['b', [0, 4]]].flatMap(([who, links]) =>
+      [['Health', 0x9c, 'readInt16LE'], ['Cost', 0x172, 'readUInt16LE'],
+        ['Variant', 0x2e4, 'readUInt16LE'], ['X', 0x5c, 'readInt16LE'], ['Z', 0x60, 'readInt16LE']]
+        .map(([name, off, read]) => ({ name: who + name, chain: [0x020004ac, ...links, off], bytes: 2, read }))),
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+  ],
   // The coffin falling through a floor trap (gTetherActor, struct TetherActor): state (+0x255),
   // stateFrame (+0x256), displayOffsetY (+0x380), position x/z (+0x50/+0x54); Django's x/z
   // (gPlayers[0] +0x30/+0x34); the first floor trap's state (gTileTriggerManager 0x020001b8,
