@@ -139,7 +139,7 @@ addr,name,size,kind,confidence,source,notes
 0824F584,gNidhoggrPartAnimationDelays,4,table,low,large_scene_animation_controller.c,"Four bytes indexed by a part animation selector, copied into flags[5]/flags[6]"
 0824F588,gNidhoggrDamageFlashAlphas,10,table,high,large_scene_animation_controller.c,Sixteen blend alpha values indexed by the damage flash countdown
 0824F598,gNidhoggrBasePosition,8,table,high,large_scene_animation_controller.c,Base position vector restored by the effect attack and used for player depth tracking
-0824F5A0,gNidhoggrEffectAttackOffset,8,table,high,large_scene_animation_controller.c,Offset passed to Nidhoggr_CreateDistanceLimitedEffect by the effect attack
+0824F5A0,gNidhoggrEffectAttackOffset,8,table,high,large_scene_animation_controller.c,Offset passed to Nidhoggr_CreateFlybyProjectile by the effect attack
 0824F5A8,gNidhoggrEffectAttackPositionA,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (first choice)
 0824F5B0,gNidhoggrEffectAttackPositionB,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (second choice)
 0824F5B8,gNidhoggrEffectAttackPositionC,8,table,low,large_scene_animation_controller.c,Position set by the effect attack (third choice)

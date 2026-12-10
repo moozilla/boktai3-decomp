@@ -1224,7 +1224,7 @@
    "blob": "fc2eb6da1d579d5df59912b591dd15ebb6b22b39",
    "content": "7d972a9ba219e64eac4777b4ec84194bdef845b81a5d14728d8ce00ce92193a1",
    "notShown": [
-    "Nidhoggr_CreateDistanceLimitedEffect",
+    "Nidhoggr_CreateFlybyProjectile",
     "Nidhoggr_UpdateOneShotAnimation15",
     "Nidhoggr_UpdateOneShotAnimation18",
     "Nidhoggr_UpdateOneShotAnimation19",

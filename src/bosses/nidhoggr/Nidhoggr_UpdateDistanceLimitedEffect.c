@@ -27,7 +27,7 @@ static inline void Nidhoggr_EndDistanceEffect(struct NidhoggrDistanceEffect *eff
     }
 }
 
-void Nidhoggr_UpdateDistanceLimitedEffect(struct NidhoggrDistanceEffect *effect)
+void Nidhoggr_UpdateFlybyProjectile(struct NidhoggrDistanceEffect *effect)
 {
     if (effect->x - effect->startX > 0x1000) {
         Nidhoggr_EndDistanceEffect(effect);

@@ -7384,8 +7384,8 @@ addr,name,mode,confidence,source,notes
 0818FD9C,Nidhoggr_CreateAttachedAttackEffect,thumb,low,src-alias,
 0818FEE4,Nidhoggr_UpdateSeekingAttackEffect,thumb,low,src-alias,
 08190274,Nidhoggr_CreateSeekingAttackEffect,thumb,low,src-alias,
-081903FC,Nidhoggr_UpdateDistanceLimitedEffect,thumb,low,src-alias,
-08190498,Nidhoggr_CreateDistanceLimitedEffect,thumb,low,src-alias,
+081903FC,Nidhoggr_UpdateFlybyProjectile,thumb,low,src-alias,Advances the flyby projectile and slows it for its final timed phase
+08190498,Nidhoggr_CreateFlybyProjectile,thumb,low,src-alias,Spawns a flyby projectile with a randomized depth component
 081905F0,BossAttack_ActivateCollider,thumb,low,src-alias,
 08190670,SceneAnimation_InitTimedCollider,thumb,low,src-alias,Initializes a collider with a 30-tick countdown and plays its activation sound
 081906E4,NidhoggrEffect_UpdateTask,thumb,low,src-alias,Task update callback that advances the embedded effect pool
