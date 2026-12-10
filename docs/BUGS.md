@@ -64,8 +64,9 @@ a real console.
 | N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | N16 | `SceneActorState_UpdatePassiveActions` | 08024CA0 | callback table overread | yes (inferred from shipped cutscene scripts) | none known: reads neighboring callbacks |
 | N17 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
-| N18 | `Count_InitFromScript`, `Count_UpdateFrame` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
+| N18 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N19 | `Sword_InitAttackComponents`, `Sword_UpdateComponents` | 080F6F90 | unchecked script count can exceed the four Sword components | no (both shipped spawns default to 4) | none in shipped play |
+| N20 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -117,6 +118,7 @@ a real console.
 | D40 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
 | D41 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | no (additional slots) | none in single-player; link effect unknown |
 | D42 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
+| D43 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -130,6 +132,7 @@ a real console.
 | L12 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L13 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L14 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
+| L15 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 
 ## Undefined return values
 
@@ -447,6 +450,13 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   at the same +0x10C and +0x110 offsets. With count 2, the second player overwrites
   the first position there as well. The four shipped `chara 917F` placements omit
   `-P` and therefore keep count 1.
+* **Sabata.** `Sabata_InitFromScript` (0817FDE0) in
+  `src/bosses/sabata/Sabata_InitFromScript.c` uses Count's one-word stride
+  for two adjacent stores. `Sabata_UpdateFrame` (0817F734) in its namesake
+  file reads position pointers from +0x110 and stores squared distance
+  at +0xC8 and bearing at +0xCC. The second squared distance overlaps
+  the first bearing. Both shipped EC71 forms in procedures 4234 and 6414
+  omit `-P` and use the default count of 1.
 
 ### N19. `Sword_InitAttackComponents` (080F6F90) and `Sword_UpdateComponents` (080F63C4): the scripted count can exceed four Sword components
 
@@ -467,6 +477,24 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   A native port that accepts arbitrary scripts should reject counts
   above four under `UBFIX` before dispatch or teardown. No shipped
   exploit is known.
+
+### N20. `Sabata_InitStateDispatch` (0817F444): the state bound admits index 17
+
+* **Code.** `src/bosses/sabata/Sabata_InitStateDispatch.c` tests
+  `(u8)(state - 1) > 16` before loading `table[state]`. The table has
+  indices 0–16, including the unused slot zero. The guard also accepts 17.
+* **GBA (ROM bytes and instruction check).** The bounds check at +0x10
+  uses the decremented byte. The load at +0x1C uses the original byte.
+  Index 17 reads 00000000 at 08611D14, slot zero of the following Armor
+  update table. The setup records the new state and installs the NULL
+  callback. `SceneActors_RunStateCallback` skips it.
+* **Reachable.** Latent. `SceneActors_UpdateTargetMetrics` clears the
+  requested state each frame. Sabata's combat and scripted transition
+  handlers only write fixed states through 16. The scene command receiver
+  selects action and choice via a switch. The script's 4EC9 command
+  selects among three action phases without writing this byte.
+* **Port and potential.** Reject 17 under `UBFIX` before indexing the
+  table. No effect in shipped play.
 
 ## Calls through bad pointers
 
@@ -1294,6 +1322,22 @@ sentinel.
 * **Port and potential.** Preserve the wrapping angle and silence on
   those two branches. The result affects only the rotation cue.
 
+### D43. `Sabata_UpdatePresentation` (0817F9C0): alternate hit palette restores are unreachable
+
+* **Code.** In `src/bosses/sabata/Sabata_UpdatePresentation.c`, expiry of
+  the hit palette timer selects three alternate banks for values 0, 1
+  and 2, with a fourth bank as the default. The selector
+  `ActorProperty_GetConstant34` (0817A234) in `position_search.c` returns
+  0x34 for every actor.
+* **GBA (ROM instruction check).** The call at +0x29E returns immediate
+  0x34. The comparisons at +0x2A2, +0x2C0 and +0x2D0 cannot reach their
+  alternate banks. The store at +0x2EC always uses the default bank when
+  the hit palette delay expires.
+* **Reachable.** The timer is set to 10 by `Sabata_ApplyPendingDamage`.
+  The alternate arms are dead for every timer value and script input.
+* **Port and potential.** Use the default bank on expiry. No exploit is
+  known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1549,6 +1593,27 @@ nothing happens.
   angle limit. The attack checks also depend on range and cooldown.
 * **Port and potential.** Preserve the comparison with the bearing and
   the strict inequality for faithful combat timing. No exploit is known.
+
+### L15. `Sabata_UpdateHitJitter` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
+
+* **Code.** The hit-state update in `src/bosses/sabata/reactions.c` starts
+  a six-tick jitter timer, draws a random offset and decrements the timer
+  when nonzero. The presentation update in its namesake file checks and
+  decrements the same timer after the state update in
+  `SceneActor_UpdateUnlessPaused`.
+* **GBA (ROM instruction check).** The reaction initializes actor +0x511
+  to 6 at +0x38 and decrements it at +0x6A. Presentation decrements
+  actor +0x511 at +0x278. On a frame that starts the hit jitter the value
+  therefore goes 6 → 5 → 4. Later frames can spend two ticks whenever the
+  hit state runs and the first decrement leaves a positive value.
+* **Reachable (inferred).** `SabataPosition_BeginReaction` installs the
+  hit state for damage kind zero. The `pilot-sabata-dark-fang` replay
+  covers `Sabata_UpdateHitJitter`, and the same actor update then runs
+  presentation. The replay did not observe the timer or measure how
+  many frames the jitter remained visible.
+* **Port and potential.** Preserve both decrements and the original RNG
+  draw in the hit state. The shortened timer affects visuals. No exploit
+  is known.
 
 ## Checked, not bugs
 

@@ -8,14 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Sabata's flag-clear state (0817C390). Resume at 0817C3F4.
+reached Armor's palette unit (08181634). Resume at 08182454.
 
 ## Catalog tally
 
-- N (out-of-range reads or writes): N16, N17, N18, N19.
+- N (out-of-range reads or writes): N16, N17, N18, N19, N20.
 - I (uninitialized data): I2, I3, I4, I5.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42.
-- L (logic bugs): L10, L11, L12, L13, L14.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43.
+- L (logic bugs): L10, L11, L12, L13, L14, L15.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -163,6 +163,16 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - All callers of `ActorExtension_ResetState` ignore its result. Its C
   definition falls through, and some units declare it `void`. There is
   no caller consuming an indeterminate return value.
+- Sabata shares N18. The ROM stores at +0x7C, +0x94 and +0x96 and
+  advances only one word at +0x98. Both shipped placements omit `-P`.
+  The state-table read in N20 would read the Armor table's initial zero.
+  Only fixed states through 16 are requested by Sabata's controllers.
+- The D43 palette selector is a two-instruction constant routine. The
+  code retains three unused options. The ROM and source do not establish
+  why the selector was specialized.
+- The L15 timer's writers are 0817E3B0, 0817E3E2 and 0817FC38. The
+  ordinary Dark Fang trace counted an entry to the hit state. The timer
+  and the number of frames of visible jitter were outside its projection.
 
 ## Open leads
 
@@ -225,8 +235,19 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   and distance predicates would pass. The same-cell path bypasses the test.
 - `ActorEffect_UpdateIdleScript` (0817B3EC) fills four stack words, then
   passes sp+0x20 as the argument descriptor of `Script_Call`. Trace the
-  dispatch and the `-A` script slots at actor +0xC60. Reachability turns
-  on populating one of those slots while the idle effect runs.
+  dispatch and the `-e` script slots at actor +0xC60. Procedure 4234
+  supplies 0xEF9 and 0xEFA, and procedure 6414 omits the slots. The VM's
+  `Script_GetCallArgument` reads descriptor +4 only for positive argument
+  numbers. The two root procedures do not read positional arguments.
+  Verify whether any inline blocks of those procedures consume one.
+- `Sabata_FollowHazardPath` first picks indices 0–3 and 0–4, then can
+  advance the point index through 8 without checking the route. Verify
+  the loaded terrain for both boss placements and whether the path
+  action runs in either one with an out-of-range index.
+- `ActorMarker_InitMovingSprite` (081811F0) clears the facing marker's
+  velocity, then writes 30 to the loose particle's vertical component.
+  The ROM identifies the stores at actor +0x406 and +0x3C6. Verify which
+  Armor kinds enter the relevant defeat stages in a shipped encounter.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -533,3 +554,26 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 0817C318 `src/bosses/sabata/SabataState_HoldAnimation13.c`
 - 0817C358 `src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c`
 - 0817C390 `src/bosses/sabata/SceneActorState_WaitForFlagClear.c`
+- 0817C3F4 `src/bosses/sabata/Sabata_SelectCombatAction.c`
+- 0817D530 `src/bosses/sabata/Sabata_RunVariantCallback.c`
+- 0817D54C `src/bosses/sabata/Sabata_RunGuardedPhaseCallback.c`
+- 0817D588 `src/bosses/sabata/Sabata_RunPhaseEntryCallback.c`
+- 0817D5A4 `src/bosses/sabata/Sabata_RunPhaseExitCallback.c`
+- 0817D5C0 `src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c`
+- 0817D5E4 `src/bosses/sabata/ActorAnimation_UpdateDirectional.c`
+- 0817D67C `src/bosses/sabata/attacks.c`
+- 0817E378 `src/bosses/sabata/reactions.c`
+- 0817F330 `src/bosses/sabata/Sabata_UpdateTurnToAlternateDirection.c`
+- 0817F41C `src/bosses/sabata/Sabata_RunUnpausedStateCallback.c`
+- 0817F444 `src/bosses/sabata/Sabata_InitStateDispatch.c`
+- 0817F49C `src/bosses/sabata/Sabata_ApplyPendingDamage.c`
+- 0817F734 `src/bosses/sabata/Sabata_UpdateFrame.c`
+- 0817F9C0 `src/bosses/sabata/Sabata_UpdatePresentation.c`
+- 0817FD50 `src/bosses/sabata/SceneActor_UpdateUnlessPaused.c`
+- 0817FDA0 `src/bosses/sabata/SceneActor_DestroyComponents.c`
+- 0817FDE0 `src/bosses/sabata/Sabata_InitFromScript.c`
+- 08180380 `src/bosses/sabata/Sabata_CreateFromScript.c`
+- 081803D8 `src/bosses/sabata/Sabata_AdvanceStepFromScript.c`
+- 08180898 `src/monsters/armor/scene_combat_actor.c`
+- 08181134 `src/monsters/armor/actor_marker.c`
+- 08181634 `src/monsters/armor/actor_palette.c`
