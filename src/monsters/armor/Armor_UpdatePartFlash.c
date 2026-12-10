@@ -1,21 +1,21 @@
 #include "monsters/armor/armor_part_queue.h"
 
-static inline u8 reset(u8 *p)
+static inline u8 ArmorLaunchPart_TakeEntry(struct ArmorLaunchPart *part)
 {
-    s32 one = 1;
-    struct F {
-        u8 flags;
-    } *flag = (struct F *)(p + 0x119);
-    u8 old = flag->flags;
-    if (old & one) {
-        s32 value = ~1;
-        value &= old;
-        flag->flags = value;
-        p[0x12e] = 0;
+    u32 pending = ARMOR_PART_ENTRY_PENDING;
+    u8 flags = part->flags;
+
+    pending &= flags;
+    if (pending) {
+        u32 remaining = ~ARMOR_PART_ENTRY_PENDING;
+        remaining &= flags;
+        part->flags = remaining;
+        part->motionPhase = 0;
         return 1;
     }
     return 0;
 }
+
 s32 Sprite_BlinkUntilExpired(u32 *, s32, s32, s32);
 void AnimData_SelectPaletteBank(struct SpriteRenderResource *, s32);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
@@ -23,7 +23,7 @@ void Sound_PlaySongChecked(u32);
 void Armor_UpdatePartFlash(struct ArmorLaunchPart *p)
 {
     struct ArmorLaunchGroup *parent = p->parent;
-    if (reset((u8 *)p)) {
+    if (ArmorLaunchPart_TakeEntry(p)) {
         p->attackFlags |= 4;
         p->bodyFlags |= 4;
         p->blinkElapsed = 0;
