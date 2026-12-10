@@ -525,8 +525,8 @@ initialize_trail: {
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
-    attack->contactFlags = 16;
-    body->contactFlags = 16;
+    ContactCollider_SetContactFlags(attack, 16);
+    ContactCollider_SetContactFlags(body, 16);
     property = sVanargandProjectileProperties[projectile->type].reaction;
     Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, sVanargandProjectileProperties[projectile->type].reaction,
