@@ -1,0 +1,42 @@
+# Source-quality review follow-up, 2026-12-10
+
+Tags: #matching #phase3 #concessions #review
+
+## Hand-off
+
+The follow-up is complete for the rejection tables from PRs 1249
+and 1254, using PR 1254 (`aae630b649`) as the source baseline. The
+16 table rows cover 25 functions and callers, with one fix, four
+partial cleanups, four rows resolved by accepted main source, and
+16 remaining residues. The findings are appended to their original
+rows in `notes/review/residue/cxreview4.tsv` and
+`notes/review/residue/cxreview5.tsv`.
+
+`Vanargand_RequestAction` now clears the finished flag, timer and
+counters with literal zeros. This follows the guarded-approach
+sibling's stores and keeps the request checks. All 25 header
+dependents match. `Vanargand_UpdatePartRecovery` has a different
+instruction order in its request path and retains its original form.
+
+The other four source changes retain the warning counts at their
+sites. `HresvelgrEffectPool_UpdateEntry` uses the real collider and
+its direction field. `Hresvelgr_UpdateAlternatingVolley` uses the
+random-volley sibling's typed shot offsets and expresses its three
+sample draws in ROM order. `Settings_LoadOrInitializeDefaults`
+uses the real character-delay halfword and the correct word return
+of `Save_ReadHeader`. `Sabata_SelectCombatAction` tests the action
+and subaction bytes separately in C, which compiles to the original
+halfword test.
+
+Stock checks match all four changed C units and their data sections.
+The unit and header lint comparison reports 24 to 20 warning uses,
+all four removed uses from the parked Vanargand zero. Both Group B
+counts stay at their baseline and no error appears in the changed
+files. A combined ROM build remains a batch-integration check.
+
+Across the base-command show, defaults and hide callbacks, direct
+guards leave only the mask load late. In the two Hresvelgr bursts,
+a single diagnostic inhibition of table hoisting gives an exact
+match, with the ordinary C forms still missing. Both observations
+narrow the remaining compiler decisions without requiring a new
+flag-reading helper or an advanced sample pointer.
