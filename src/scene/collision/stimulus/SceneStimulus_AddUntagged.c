@@ -1,6 +1,6 @@
-#include "global.h"
-void SceneStimulus_Post(s16, s16, s16, s16, u8, u32);
-void SceneStimulus_AddUntagged(s16 a, s16 b, s16 c, s16 d, u8 e)
+#include "scene/collision/scene_stimulus_untagged.h"
+
+void SceneStimulus_AddUntagged(s16 x, s16 z, s16 id, s16 range, u8 flags)
 {
-    SceneStimulus_Post(a, b, c, d, e, 0);
+    SceneStimulus_PostUntagged(x, z, id, range, flags);
 }

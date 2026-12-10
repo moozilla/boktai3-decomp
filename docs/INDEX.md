@@ -479,6 +479,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/ledger18_2026-12-10.md](../notes/ledger18_2026-12-10.md) | Ledger 18, 2026-12-10: the three Dark Castle warp-circle recipes, three dead-code proposals | #port #coverage #review #pilot #tooling #deadcode | 10 |
 | [notes/ledger19_2026-12-10.md](../notes/ledger19_2026-12-10.md) | Ledger 19, 2026-12-10: the green key and the Sword, the start-variable rule, the table walker | #port #coverage #review #pilot #tooling #deadcode | 11 |
 | [notes/ledger20_2026-12-10.md](../notes/ledger20_2026-12-10.md) | Ledger 20, 2026-12-10: linked-play verdicts for the race, Data Distribution and RFU; the verifier's chained fields | #port #coverage #review #link #wireless #tooling | 13 |
+| [notes/ledger21_2026-12-10.md](../notes/ledger21_2026-12-10.md) | Ledger 21, 2026-12-10: the Skeleton, Sword exit and Ivy grab recipes; the 13 other RFU recipes; two readings of the one-console share | #port #coverage #review #link #wireless #pilot #tooling | 3 |
 | [notes/ledger9_2026-12-09.md](../notes/ledger9_2026-12-09.md) | Ledger 9, 2026-12-09: verdicts from the stub test, and the rebuild | #port #coverage #review | 6 |
 | [notes/link-field2.md](../notes/link-field2.md) | Field objects and hazards: open near misses (wip/field2) | *#particles #animation #assets* | 3 |
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
@@ -588,6 +589,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play25_2026-12-10.md](../notes/play25_2026-12-10.md) | Lane play25: Skeletons, Ivy and the Sword's exit (successor of play24) | #port #coverage #pilot #recipes | 14 |
 | [notes/play26_2026-12-10.md](../notes/play26_2026-12-10.md) | Lane play26: the Ivy grab (successor of play25) | #port #coverage #pilot #recipes | 8 |
 | [notes/play27_2026-12-10.md](../notes/play27_2026-12-10.md) | Lane play27: Ratatosk's cutscene commands and the Nidhoggr deck (successor of play26) | #port #coverage #pilot #recipes | 21 |
+| [notes/play28_2026-12-10.md](../notes/play28_2026-12-10.md) | play28 (2026-12-10): Nidhoggr remainder, Armor group |  | 8 |
+| [notes/play29_2026-12-10.md](../notes/play29_2026-12-10.md) | play29 (2026-12-10): the Flame Armor's scatter walk, Armor kinds 10/14/15, remaining groups | #port #coverage #pilot #recipes #deadcode | 10 |
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |

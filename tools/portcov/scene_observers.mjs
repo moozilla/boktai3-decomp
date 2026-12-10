@@ -1074,6 +1074,93 @@ export const sceneObservers = {
     { name: 'sparkPool', at: 0x02000168, bytes: 4, read: 'readUInt32LE' },
     { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
+  // Cutscene 85's Nidhoggr (Nidhoggr_CreateCutscene, list 8, destroy Nidhoggr_DestroyCutscene
+  // 081975B0) and what its destroy writes when the scene reset kills it: Nidhoggr_DestroyParts
+  // unlinks the 26 part rows from the sprite render list (gMainSpriteListHeads[0..1], 030042C8)
+  // and the 26 part targets from gSceneLinkList (02000598, first at +0x18); the deck Nidhoggr
+  // (destroy Nidhoggr_Destroy 0819744C) that the reset creates next. Plus the collider manager.
+  'nidhoggr-cutscene-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'cutsceneCount', taskCount: [8, 0x081975b0], bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneMode', task: [8, 0x081975b0], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'cutsceneState', task: [8, 0x081975b0], offset: 0x724a, bytes: 1, read: 'readUInt8' },
+    { name: 'deckMode', task: [8, 0x0819744c], offset: 0x7249, bytes: 1, read: 'readUInt8' },
+    { name: 'spriteHead0', at: 0x030042c8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'spriteHead1', at: 0x030042cc, bytes: 4, read: 'readUInt32LE' },
+    { name: 'linkFirst', chain: [0x02000598, 0x18], bytes: 4, read: 'readUInt32LE' },
+    { name: 'colliders', at: 0x03001688, bytes: 4, read: 'readUInt32LE' },
+  ],
+  // The first live Armor (list 8, destroy Armor_Destroy 0818ADB4; struct SceneCombatActor):
+  // behavior (+0xb3c, sArmorBehaviorCallbacks), its phase, the action and action phase, and its
+  // three embedded parts (ArmorLaunchGroup +0xb58, stride 0x1e4): each part's update callback
+  // (+0x1d0), height (+0x1e) and queued action (+0x11f), which Armor_QueueFallingParts,
+  // Armor_InitPartDescent, Armor_UpdatePartDescent and Armor_UpdatePartRebound write.
+  'armor-parts-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c], ['behaviorPhase', 0xb3d], ['action', 0xb3f], ['actionPhase', 0xb40]]
+      .map(([name, offset]) => ({ name, task: [8, 0x0818adb4], offset, bytes: 1, read: 'readUInt8' })),
+    ...[0, 1, 2].flatMap(i => [
+      { name: `part${i}Update`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1d0, bytes: 4, read: 'readUInt32LE' },
+      { name: `part${i}Y`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x1e, bytes: 2, read: 'readInt16LE' },
+      { name: `part${i}Action`, task: [8, 0x0818adb4], offset: 0xb58 + 0x1e4 * i + 0x11f, bytes: 1, read: 'readUInt8' },
+    ]),
+  ],
+  // The first live Armor's palette controller (struct SceneCombatActor +0x650,
+  // ArmorPaletteController): its update effect (ActorPalette_FadeWhite after
+  // Armor_StartSlowWhiteFade), timer (+0x488), banks (+0x48a/+0x48b) and the first colors of
+  // working bank 0 (+0x208), which the fade blends toward white; with the behavior and phase.
+  'armor-palette-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['behavior', 0xb3c, 1], ['behaviorPhase', 0xb3d, 1], ['palUpdate', 0x650, 4], ['palTimer', 0x650 + 0x488, 2],
+      ['palBank', 0x650 + 0x48a, 1], ['palOther', 0x650 + 0x48b, 1],
+      ['work01', 0x650 + 0x208 + 2, 4], ['work03', 0x650 + 0x208 + 6, 4]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0818adb4], offset, bytes,
+        read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+  ],
+  // The sprite-effect pool (gSpriteEffectControllerPool, EWRAM pointer 0x02000178;
+  // struct SpriteEffectControllerPool: used mask +0x18, slots +0x1c of 0x7c bytes) that
+  // SpriteEffectController_Create fills, as Armor_SpawnScatterEffect does with a random
+  // lifetime of 20-83: the pool pointer, the used mask and, for slots 0-7, the word at +0x70
+  // (flags, state, index) and the lifetime (+0x74), with the first live Armor's behavior and
+  // Django's life.
+  'sprite-effect-pool-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'behavior', task: [8, 0x0818adb4], offset: 0xb3c, bytes: 1, read: 'readUInt8' },
+    { name: 'pool', at: 0x02000178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'used', chain: [0x02000178, 0x18], bytes: 4, read: 'readUInt32LE' },
+    ...Array.from({ length: 8 }, (_, i) => [
+      { name: `slot${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x70], bytes: 4, read: 'readUInt32LE' },
+      { name: `life${i}`, chain: [0x02000178, 0x1c + 0x7c * i + 0x74], bytes: 2, read: 'readUInt16LE' },
+    ]).flat(),
+  ],
+  // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
+  // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
+  // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
+  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  'hresvelgr-action-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', chain: [0x020005ac, 0x94], bytes: 2, read: 'readUInt16LE' },
+    ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
+      .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
+  ],
+  // Vanargand's action state (the list-9 task whose destroy callback is SceneComposite_Destroy
+  // 081ADD9C, Vanargand_Create; struct VanargandPairAttack): health (+0x94), the action words
+  // (+0xac: mode, index, phase, finished; +0xb0: entered, pending) and the action timer (+0xc4),
+  // which action updates such as Vanargand_UpdateMode24Transition consume and count; with
+  // Django's life.
+  'vanargand-action-panel-v1': [
+    scene,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'health', task: [9, 0x081add9c], offset: 0x94, bytes: 2, read: 'readUInt16LE' },
+    ...[['action', 0xac], ['entered', 0xb0], ['actionTimer', 0xc4]]
+      .map(([name, offset]) => ({ name, task: [9, 0x081add9c], offset, bytes: 4, read: 'readUInt32LE' })),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
