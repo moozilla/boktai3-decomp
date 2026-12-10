@@ -150,6 +150,7 @@ a real console.
 | L28 | `Statue_InitializeFromScript` | 08204230 | a Statue spawned already destroyed still runs its attack state | no (inferred: only challenge rooms respawn wrecks, and none places a Statue) | none in shipped play |
 | L29 | `ProjectileEmitter_UpdateAttack` | 08210180 | swapped thresholds leave the middle pulse speed unreachable | yes (inferred from the shipped spawn values) | none: cosmetic |
 | L30 | `AxeArmor_UpdateAttackTiming` | 08204D84 | without a schedule the attack never reaches its firing frame | no (every shipped Axe Armor has a schedule) | none in shipped play |
+| L31 | `AnimatedHazard_WaitForPlayer`, `AnimatedHazard_EmitWarning` | 08012138 | the state and the update both advance the hazard timer | yes (inferred: Count, Sabata, pile driver) | none: timing |
 
 ## Undefined return values
 
@@ -2008,6 +2009,26 @@ nothing happens.
   `-r arg5`, and both its callers (1591, 1592) pass the value list `text#1564`.
 * **Port and potential.** None in shipped play. A fixed port sets `countdown = 80` in both
   branches.
+
+### L31. `AnimatedHazard_WaitForPlayer` (08012138) and `AnimatedHazard_EmitWarning` (080121C4): the hazard timer advances twice per frame
+
+* **Code.** `src/objects/hazards/animated_hazard.c`: `AnimatedHazard_Update` (080125FC) calls
+  the state's callback and then does `p->timer += 1` for every state. Two callbacks also
+  increment the same timer themselves: the proximity wait (`++p->timer > p->duration`) and the
+  warning (`++p->timer > 89`). The hold state (`AnimatedHazard_AnimateHold`) compares
+  `p->timer >= p->hold` without its own increment, so only these two count at double speed.
+* **GBA (ROM instruction check).** `AnimatedHazard_Update` +0x14..+0x18 loads, increments and
+  stores hazard +0x8 after `sub_08249240` (the `bx r2` dispatcher); `WaitForPlayer` +0x30..+0x34
+  and `EmitWarning` +0x42..+0x46 increment the same word. The warning sees only even timer
+  values: its bursts (cases 0, 24, 48) fire on frames 0, 12 and 24, and the attack starts on
+  frame 45 rather than 90. The proximity mine fires after `duration / 2` frames when the player
+  stays away (Sabata's `delay 800`: 400 frames).
+* **Reachable.** Yes (inferred). `AnimatedHazard_Create` (warning state) is called by the Count
+  boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`) and
+  `PileDriver_TickHazardSpawner`; `AnimatedHazard_CreateProximity` by Sabata's combat state
+  (`combat_states.c`, delay 800) and `ProximityVolume_Update` (delay 8). Not measured.
+* **Port and potential.** Timing only: the shipped game was tuned against the doubled rate, so a
+  port keeps both increments. No exploit known.
 
 ## Checked, not bugs
 
