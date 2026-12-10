@@ -134,6 +134,29 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(repeated[1], agreed)
         self.assertEqual(rebuild.calculate({1, 2, 3}, {'unverified': unverified}, None, trace)[1], {})
 
+    def test_linked_play_is_its_own_class(self):
+        # DECISIONS row 21: a cablePeer recipe credits only the functions its pass names, in the
+        # linked class, never in ordinary or staged play, and nothing while unjudged.
+        trace = [{'trace': k, 'rom': k, 'original': True} for k in (1, 2, 3)]
+        functions = {k: SimpleNamespace(name=f'Fn_{k}') for k in (1, 2, 3)}
+        rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 3, 'entries': [1, 2, 3],
+               'reviewed': ['outcome:bike-lobby-v1']}
+        data = {'status': 'pass', 'kind': 'staged-on-both', 'polls': 4, 'battery': 'bank',
+                'firstTicks': [[1, 0], [2, 1], [3, 1]], 'rom': rom}
+        recipe = {'id': 'auto/link', 'recipe': 'tools/portcov/recipes/link.json', 'link': rebuild.LINK_PEER}
+        unjudged = rebuild.link_credit(recipe, data, {})
+        self.assertEqual(unjudged['kind'], rebuild.LINK_PEER)
+        self.assertEqual(rebuild.uncredited(unjudged), 'linked play awaiting its row-21 review')
+        _, agreed, *_, evidence = rebuild.calculate(functions, {'auto/link': unjudged}, None, trace)
+        self.assertEqual((agreed, evidence['linked'], evidence['projection']), ({}, {}, set()))
+        passed = rebuild.link_credit(recipe, data, {'link': ['pass', 'row 21', {'linkCredited': ['Fn_2']}]})
+        ordinary = {**data, 'kind': 'play', 'rom': {**rom, 'entries': [3]}, 'firstTicks': [[3, 0]]}
+        _, agreed, *_, evidence = rebuild.calculate(functions, {'auto/link': passed, 'o': ordinary}, None, trace)
+        self.assertEqual(agreed, {3: 'o@3'})
+        self.assertEqual(evidence['linked'], {2: 'auto/link@3'})
+        self.assertEqual(rebuild.linked_only(evidence, {1, 2, 3}), {2})
+        self.assertEqual(rebuild.link_credit({'id': 'auto/plain'}, data, {}), data)
+
     def test_reviewed_outcome_and_battery_are_required(self):
         trace = [{'trace': 1, 'rom': 1, 'original': True}]
         rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}
