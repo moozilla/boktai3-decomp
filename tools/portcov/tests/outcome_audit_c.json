@@ -495,7 +495,11 @@
   "pilot-dark-castle-trinity-lift": "27ee28e73ba2b98ce559c2da7a257ae93ca2963f",
   "pilot-dark-castle-circle-return": "10cda0d3dc1c0864af21f49747beea12a353bf6d",
   "pilot-dark-castle-paradise-circle": "0cd534ed777329da9fc7c14ab05e6a7e01f8e31d",
-  "pilot-pirate-green-key-sword": "3ec3a11c1a46397f06c5b2634ff25989227784b3"
+  "pilot-pirate-green-key-sword": "3ec3a11c1a46397f06c5b2634ff25989227784b3",
+  "bike-race-cable-peer": "fa9f3768fe9056655e5ce34d9f937587514aacfe",
+  "data-distribution-astro": "b7dca83bdb066618f18dd5ec8924cd4bd1475c9f",
+  "crossover-rfu-adapter": "ccaa40451542951188ec0909857b6aa87eaa37ae",
+  "crossover-rfu-peer": "d32f44e203008ac9f60f075174f37f0de5b419e9"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -4016,6 +4020,175 @@
     "PoisonHand_UpdateEmergence",
     "PoisonHand_WaitForPlayerApproach"
    ]
+  }
+ ],
+ "bike-race-cable-peer": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/bike_peer.h: input only the parent's send word; slot 0 = that word (what every console receives from the parent on hardware), slot 1 = 0x049C, then the echo, scripted active-low keys in input words; 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: staged-on-both, match through 8568, 1,202 entries; verify-scene-outcome 357/357. (c) without cablePeer: port 8494 of 8569 polls; first sample 1830 differs (state 4->2, parentMode/childMode 1024->15360). (d) all 71 stubs rerun, 71/71 agree with cxreview3 (50 shown, 1 stall, 20 not shown). (e) port-only LinkSelection_UpdateParticipantScores +40 -> +41: outcome-failed at 7342 (childPoints 91 vs 90); restored: match. Credited: the 40 shown functions whose path and sampled effect rest on the local console, slot 0 and the protocol's presence, mode and timing words. Not credited, needs two consoles (row 21 as amended by ledger 20): the 11 listed in needsTwoConsoles with their reasons. The 20 not shown earn nothing.",
+  {
+   "linkCredited": [
+    "ByteSequence_AdvanceEncodedValue",
+    "LinkLobbyPanel_RemoveSprites",
+    "LinkMenu_ExchangeChoices",
+    "LinkMenu_ShowChoiceMessage",
+    "LinkMenu_ShowReadyMessage",
+    "LinkMenu_UpdateSelection",
+    "LinkMenu_WaitForReadyPeers",
+    "LinkSelection_AdvanceBitExchange",
+    "LinkSelection_WaitForEmptySlots",
+    "LinkSelection_WaitForReadyParticipants",
+    "LinkSession_ClearParticipantCounters",
+    "LinkSession_EnterCompletedState",
+    "LinkSession_HasParticipantCount",
+    "LinkSession_OnStageIconComplete",
+    "LinkSession_RequestHandshakeContinue",
+    "LinkSession_RequestHandshakeFinish",
+    "LinkSession_ToggleConnectionRole",
+    "LinkSession_WaitForCompletionFlag",
+    "LinkSession_WaitForReadyFlag",
+    "SaveMenu_UpdateExitDelay",
+    "SaveMenu_UpdateSaveDelay",
+    "SaveMenu_UpdateSlotCommit",
+    "SaveMenu_WaitForSaveTransition",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "SceneMenu_WaitForAcknowledgements",
+    "SceneMenu_WaitForConfirmation",
+    "SceneSelection_WaitForSlotTransition",
+    "ScriptNotifier_CallWithValue",
+    "SelectionPanel_Close",
+    "SelectionPanel_CommitSelection",
+    "SelectionPanel_OnCloseRequested",
+    "SerialLink_StartTransferIfIdle",
+    "Serial_ServiceInterrupt",
+    "Serial_StartTransfer",
+    "SessionMenu_CreateStageIconDisplay",
+    "SessionMenu_RunEventScript",
+    "SessionMenu_ShowTimedMessage",
+    "SessionMenu_WaitForSelection",
+    "SlotText_CopySelectedString"
+   ],
+   "needsTwoConsoles": {
+    "CoffinBike_UpdateLaunchSlowdown": "runs for both bikes; its change (race end, 7343) does not separate the parent bike from the scripted one",
+    "LinkMenu_ExchangePayload": "receives each participant's 0x24-byte payload (equipment, selections); the child's is the parent's echo",
+    "LinkMenu_ExchangeSessionRecords": "stores and CRCs each participant's 0x40-byte session record; the child's record here is the parent's own echoed back",
+    "LinkPanel_SetTimeFromScript": "its change is childFinish@7180, the scripted bike's time",
+    "LinkSelection_ExchangeParticipantInput": "the race-input exchange: both bikes are simulated from the exchanged keys, the child half scripted",
+    "LinkSelection_RecordSlotState": "records every slot's keys and solar bit (childKeys is the scripted pad)",
+    "LinkSelection_UpdateParticipantScores": "points from both finish times; the child's time comes from the scripted input (mutation: childPoints 91 vs 90)",
+    "LinkSelection_WaitForInputCompletion": "ends the race when every slot sends the leave word; the child's leave timing is the script's",
+    "LinkSelection_WaitForParticipantChoices": "branches on whether each participant chose (slot & 0x3f); the child's choice is the echo",
+    "LinkSession_ReceiveSelectionByte": "decodes each slot's byte stream, the child's record and payload included; the stub's change (poll 2942) does not separate the slot-0 call from the slot-1 calls",
+    "Modifier_ScaleDefaultStat": "its change is childX@3540: the child bike's stats from the echoed equipment"
+   }
+  }
+ ],
+ "data-distribution-astro": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/distribution_peer.h: input only the guest's send word; slot 0 = 0x2FC3 or 0x1BF6, slot 1 = the guest's word, 2-3 = 0xFFFF; no RAM. (b) the same header in tools/emu/harness.c and port/hw/devices.c. Replay: match through 2352, 638 entries; verify-scene-outcome 97/97. (c) without cablePeer: port 2328 of 2353 polls; first differing sample 1721 (matchingPackets 1->0, parentWord 7158->65535). (d) all 12 stubs rerun, 12/12 agree with cxreview3 (8 shown, 4 not shown). (e) port-only LinkHandshake_UpdateSearch `matches == 2` -> `== 3`: the port runs 2380 polls instead of 2353 (no match); restored: match. The partner is a distribution service whose words are fixed, so no function here depends on a partner's own content: all 8 shown are credited.",
+  {
+   "linkCredited": [
+    "MessagePanel_RunOutcomeScript",
+    "MessagePanel_SelectNextState",
+    "MessagePanel_ShowFollowup",
+    "MessagePanel_ShowNotice",
+    "MessagePanel_WaitForDismiss",
+    "Save_CopySelectedStateToAlternateSlot",
+    "Save_ToggleSelectedSlot",
+    "Serial_ServiceInterrupt"
+   ]
+  }
+ ],
+ "crossover-rfu-adapter": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h: rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word sent and answers as the adapter; no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay: match through 2661, 792 entries. (c) without cablePeer: port 2634 of 2662 polls; first sample 2356 differs (controllerOperation 3->27, adapterId 0x8001->0). (d) all 42 stubs rerun, 42/42 agree with the link lane (31 shown, 11 not shown). (e) port-only WirelessController_StartConfiguredLink `operationFrame > 59` -> `> 60`: outcome-failed at 2416 (controllerOperation 3 vs 4); restored: match. No child is attached (empty search), so nothing depends on a partner: all 31 shown are credited.",
+  {
+   "linkCredited": [
+    "IntrSIO32",
+    "RfuManager_ApplyRequestResult",
+    "RfuManager_StartConfiguration",
+    "RfuManager_StartConnect",
+    "STWI_init",
+    "STWI_read_status",
+    "STWI_send_GameConfigREQ",
+    "STWI_send_ResetREQ",
+    "STWI_send_SC_PollingREQ",
+    "STWI_send_SC_StartREQ",
+    "STWI_send_SystemConfigREQ",
+    "STWI_send_SystemStatusREQ",
+    "STWI_start_Command",
+    "Sio32IDIntr",
+    "WirelessController_ConsumePeerRefreshRequest",
+    "WirelessController_StartConfiguredLink",
+    "Wireless_InitSessionConfig",
+    "Wireless_StartChildSearch",
+    "handshake_wait",
+    "rfu_CB_configGameData",
+    "rfu_CB_pollAndEndSearchChild",
+    "rfu_CB_reset",
+    "rfu_CB_startSearchChild",
+    "rfu_REQ_configGameData",
+    "rfu_REQ_configSystem",
+    "rfu_REQ_pollSearchChild",
+    "rfu_REQ_reset",
+    "rfu_REQ_startSearchChild",
+    "rfu_STC_REQ_callback",
+    "rfu_getMasterSlave",
+    "sio32intr_clock_master"
+   ]
+  }
+ ],
+ "crossover-rfu-peer": [
+  "pass",
+  "Ledger 20 2026-12-10 (wk-ledger20): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) rfu_peer.h as for crossover-rfu-adapter, here with the modeled Rockman EXE6 child. (b) same. Replay: match through 2661, 1,313 entries. (c) without cablePeer: port 2614 of 2662 polls; first sample 2356 differs (adapterId 0x8001->0). (d) all 96 stubs rerun, 96/96 agree with the link lane (42 shown, 1 stall, 53 not shown). (e) port-only WirelessController_BuildPeerRosterPacket `count = 1` -> `2`: outcome-failed at 2432 (rosterHeader); restored: match. Credited: the adapter-command layer only (STWI/rfu REQ and send callbacks, the slave clock interrupt, the request callback, and InterruptsAndVideo_WaitFrames by stall, row 11), which talks to the adapter device as Serial_* does to the cable. Not credited, needs two consoles: the other 35, which process or answer the partner's frames (needsTwoConsoles).",
+  {
+   "linkCredited": [
+    "InterruptsAndVideo_WaitFrames",
+    "Rfu_ReqCallback",
+    "STWI_send_DataRxREQ",
+    "STWI_send_DataTxAndChangeREQ",
+    "rfu_CB_sendData",
+    "rfu_REQ_recvData",
+    "rfu_REQ_sendData",
+    "sio32intr_clock_slave"
+   ],
+   "needsTwoConsoles": {
+    "RfuManager_SendData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "RfuManager_UpdateLinkRecovery": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessController_BuildPeerRosterPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessController_OnReceiveRequest": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_OnPacketReceived": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_OnPacketSent": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessExchange_SendPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGameMenu_UpdateRoundHandshake": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGameMenu_UpdateStartupDelay": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGame_InitDisplayAndLinkCallbacks": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "WirelessGame_RestartSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_BeginParentNiSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_OnParentNiSendComplete": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_OnParentNiSessionEvent": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_PollParentNiReceive": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_PollParentNiSend": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_QueueNiPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_SetTransferCallbacks": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_TryStartParentNiSend": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_UpdateParentNiSession": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "Wireless_WaitForParentTransfer": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_CB_recvData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_NI_setSendData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_constructLLSF": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_initSlot_asRecvControllData": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_initSlot_asRecvDataEntity": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_receive_Receiver": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_NI_receive_Sender": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_PARENT_analyzeRecvPacket": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_analyzeLLSF": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_fastCopy": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_releaseFrame": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_STC_setSendData_org": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_clearSlot": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core",
+    "rfu_constructSendLLFrame": "processes or answers the modeled Rockman EXE6 child's frames (NI/LLSF receive, roster with the partner's name and id, the game exchange); the partner is another game, so two instances means a Boktai and an EXE6 core"
+   }
   }
  ]
 }
