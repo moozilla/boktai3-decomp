@@ -81,7 +81,7 @@ a real console.
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
-| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | Spider, Slime and Tentacle emote bubbles get unset stack offsets | unknown (path in their behavior tables; not replayed) | none: cosmetic |
+| I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged) | unknown for the Spider (not replayed); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -168,7 +168,7 @@ a real console.
 | L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
 | L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
-| L41 | `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 08220204 | "facing the same way" test compares two byte angles without the wrap at 0 | link copy: link battles only; monster copy: unknown (not reached in a 46-contact replay) | the 1.5x back-hit bonus and a stun are missed across angle 0 |
+| L41 | `Collision_CalculateDamageResponse`, `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 0821FF8C | "facing the same way" test compares two byte angles without the wrap at 0 | ordinary damage copy: yes, the test runs (42 compares, 21 bonuses in `pilot-axe-3998-fight`), a pair across 0 not observed; link copy: link battles only; monster copy: unknown | the back-hit bonus (+25%, link 1.5x) and a stun are missed across angle 0 |
 
 ## Undefined return values
 
@@ -814,7 +814,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   A port builds `{3, values}` under `UBFIX` if it wants the evident intent; the matching unit is
   unchanged.
 
-### I7. `SceneActorAttachment_SelectOffsets` (0807C644): Spider, Slime and Tentacle emote bubbles get unset offsets
+### I7. `SceneActorAttachment_SelectOffsets` (0807C644): the Spider's emote bubble gets unset offsets
 
 * **Code.** `src/scene/actor/attachment/SceneActorAttachment_SelectOffsets.c` switches on the
   monster category and writes the bubble's height and depth offsets only for categories 1, 3, 4,
@@ -826,17 +826,39 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **GBA (ROM instruction check).** `y` and `z` are sp+0x1C and sp+0x20 (+0xDE/+0xD8 and
   +0x1B8/+0x1B2 pass their addresses); no instruction of the function stores to them. For an
   unlisted category the bubble gets whatever an earlier call left in those stack words.
-* **Who reaches it.** `SceneActorReaction_UpdateRouteRecovery` (kind 0, event 2, after
-  `counter2AC` passes 60, the "gave up the chase" bubble) is in the behavior tables of the Spider
+* **Who reaches it.** Only the Spider. `SceneActorReaction_UpdateRouteRecovery` (kind 0, event 2,
+  once `counter2AC` passes 60: the "gave up the chase" bubble) is behavior 9 of the Spider
   (`spider.c`, category 2), the Slime (`slime.c`, 0x16) and the centipede body
-  (`CentipedeBody_InitBehaviorTable`, Tentacle category 9), none of which the switch lists. The
-  sound side (`SceneActorEffect_PlayCategorySound`) has no case for them either, which is harmless.
-* **Measured.** Only the listed side: the `pilot-axe-3998-fight` and `pilot-white-forest-ghoul`
-  replays (probes at both functions) call it 25 times with categories 1, 4, 5 and 0x15. No replay
-  with a Spider, Slime or Tentacle chase was found (`staged-registry-slimes` stages its Slimes).
-* **Reachable.** Unknown (inferred likely: three ordinary monsters carry the path).
-* **Port and potential.** Cosmetic on the GBA (a misplaced bubble, if the garbage is not already a
-  plausible offset). A port can zero `y` and `z` under `UBFIX`; the matching unit is unchanged.
+  (`CentipedeBody_InitBehaviorTable`, Tentacle category 9). Behavior 9 is entered only through
+  `SceneActorReaction_BeginTargetRecovery` (0812EED8 schedules it with
+  `SceneActorDelay_Prepare(..., 9, 30)`), the Vorn's copy of it, and the Axe's own
+  `EnterState(actor, 0, 2, 9)`. The Spider installs `SceneActorReaction_BeginTargetRecovery` in
+  `Spider_Init` (080A4AFC); the Slime and the Tentacle do not, and no other store of 9 to their
+  behavior exists (their writers store 0, 1, 2, 4-8 or 0xF, or restore a behavior saved from the
+  actor itself), so their table entries are dead (inferred from the C).
+  The Slime's entry 5 (`SceneActorRoute_UpdateContactRecovery`, which also sends event 2) is dead the
+  same way. The authors did leave the Spider out of the bubble elsewhere:
+  `SceneActor_UpdateStatus` (its recover-and-release path) skips categories 2 and 0x19 before
+  sending event 2, so the missing case reads as an oversight in the recovery path, not a design. The
+  sound side (`SceneActorEffect_PlayCategorySound`) has no case for the Spider either (harmless).
+* **Measured (staged).** `bank0002-skeleton-encounter` (checkpoint 0002) spawns two Spiders at frame
+  21863 (probe on `Spider_Init`); in that replay they never enter behavior 9 and never send any
+  bubble. With the Spider at 0200E3A4 forced to behavior 9 and `counter2AC` 100 by a RAM poke at
+  tick 23000 (its natural call chain otherwise: Spider update, behavior dispatch,
+  `SceneActorReaction_UpdateRouteRecovery`), a probe at `SceneActorAttachment_ReplaceResponseSlot`
+  +0x10E (the loads of the two locals for `ActorAttachment_CreateSpriteSlot`) read y = 0xAC and
+  z = 0x080A4689, a return address into `SceneActorPlacement_BeginNearbyPlayerContact`; the other
+  Spider in a second run read y = 0x60, same z. The slot is created (0x02010680). With the category
+  byte (+0x98) poked to 4 for the same frame the probe reads the Ghoul's 0x190 and 0x140. The
+  listed categories in ordinary replays: the `pilot-axe-3998-fight`, `pilot-white-forest-ghoul` and
+  `pilot-dark-castle-paradise-circle` replays call it with categories 1, 4, 5, 0x15 and 0x19 only.
+* **Reachable.** Spider: unknown. The entry function `SceneActorReaction_BeginTargetRecovery` runs
+  in ordinary play for a Dog (`pilot-dark-castle-paradise-circle`, frame 5553), which then spends 7
+  frames in behavior 9 and resumes the chase before the bubble; no replay with a Spider losing its
+  target was found. Slime and Tentacle: no.
+* **Port and potential.** Cosmetic on the GBA (the bubble's stored offset is a code address; where
+  it is drawn was not established). A port can zero `y` and `z` under `UBFIX`; the matching unit is
+  unchanged.
 
 ## Dead code and unreachable states
 
@@ -2577,7 +2599,7 @@ nothing happens.
   same ground height (the push is refused when the target cell's height differs).
 * **Port and potential.** None known. The port keeps the ROM's tests.
 
-### L41. `Collision_CalculateElementalResponse` (08220204) and `SceneActorReaction_HandleColliderContact` (0807E9D0): the "same facing" test ignores the wrap at angle 0
+### L41. `Collision_CalculateDamageResponse` (0821FF8C), `Collision_CalculateElementalResponse` (08220204) and `SceneActorReaction_HandleColliderContact` (0807E9D0): the "same facing" test ignores the wrap at angle 0
 
 * **Code.** Both compare an attacker's and a defender's collider `direction` (a byte, 256 per turn)
   with `abs(a - b) <= 32` when both colliders carry flag 0x100. In `src/scene/collision/collider.c`
@@ -2592,11 +2614,26 @@ nothing happens.
   eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
   such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
   `Ratatosk_UpdateTurnToSavedAngle`).
-* **Reachable.** Link copy: only in link battles (not replayed). Monster copy: unknown; probes in the
-  `pilot-axe-3998-fight` replay saw 46 calls of `SceneActorReaction_HandleColliderContact`, none on
-  this path, and which attack colliders carry flag 0x100 without flag 1 was not established.
-* **Port and potential.** The back-hit bonus (link) and the monster stun are not granted across
-  angle 0. The port keeps the ROM's test.
+* **Third copy (bugs14).** `Collision_CalculateDamageResponse` (0821FF8C, same file, 41 call sites:
+  the ordinary damage formula) has the same test in a helper inlined three times (+0x84..+0x8C,
+  +0x11E..+0x126, +0x1D6..+0x1DE, each `subs`, `bge`/`rsbs`, `cmp #0x20`): with flag 0x100 on both
+  colliders a pass adds a quarter of the damage and sets cost flag 8. The link copy's flag matters
+  as well: `Player_ApplyContactCosts` (the link attack collider's callback, which calls
+  `Collision_CalculateElementalResponse`) quarters a hit that lacks flag 8 in one action mode.
+* **Measured.** Probes on the three compares: `pilot-axe-3998-fight` (0029) reaches the third one
+  42 times in 203 calls; the byte pairs are 32/64 (18, bonus), 192/194 (3) and 192/224 (2, bonus),
+  the rest 64 or more apart. `pilot-white-forest-ghoul`: 9 compares, 0xC0 against 0x40/0x44 (no
+  bonus). No pair straddling 0 occurred, so the loss is shown by the arithmetic only (0xE0 against
+  0x00 is 32 apart and refused; 0xC0 against 0xE0 passes).
+* **Sibling.** `Centipede_ResolveBlockedMovement` wraps its turn difference into -128..128 before
+  `abs`, the form these tests lack.
+* **Reachable.** Ordinary damage copy: the test runs in ordinary play (above); a hit across angle 0
+  needs the attacker and defender on opposite sides of heading 0, not observed. Link copy: only in
+  link battles (not replayed). Monster copy: unknown; the `pilot-axe-3998-fight` replay calls
+  `SceneActorReaction_HandleColliderContact` 46 times, none on this path, and which attack colliders
+  carry flag 0x100 without flag 1 was not established.
+* **Port and potential.** The back-hit bonus and the monster stun are not granted across angle 0.
+  The port keeps the ROM's test.
 
 ## Checked, not bugs
 
