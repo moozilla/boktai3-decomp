@@ -509,6 +509,61 @@ test('a rejected Crossover status transfer opens the controller error screen', {
   assert.ok(result.rom.entries.includes(0x08036F48)); // WirelessStatusMenu_UpdateDisconnectState
 });
 
+test('Crossover disconnects a child whose RFU serial fails admission', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-wrong-serial.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-wrong-serial-test-'));
+  const replay = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' });
+  const result = replay(movie, path.join(out, 'rejected-child'));
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.status, 'pass');
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.through, closing.tick);
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-wrong-serial-v1']);
+  assert.ok(result.rom.entries.includes(0x082245A8)); // RfuManager_UpdateChildAdmissions
+  assert.ok(result.rom.entries.includes(0x082249A8)); // RfuManager_DisconnectAndWait
+  assert.equal(samples.get(2425).remoteAdapterId, 0x2b01);
+  assert.equal(samples.get(2427).remoteSerial, 0x002a);
+  assert.equal(samples.get(2431).connectedSlots, 1);
+  assert.equal(samples.get(2432).connectedSlots, 0);
+  assert.ok(movie.outcome.samples.every(sample => sample.acceptedSlots === 0));
+  assert.equal(closing.scene, 1486);
+  assert.equal(closing.controllerActive, 0);
+
+  // End the control at the serial observation. The accepted child keeps the
+  // lobby open after B and has a different poll schedule from then on.
+  const controlSamples = movie.outcome.samples.filter(sample => sample.tick <= 2427);
+  const controlPolls = controlSamples.at(-1).tick + 1;
+  let controlFrames = controlPolls;
+  for (const frame of movie.skipPollFrames) {
+    if (frame < controlFrames) ++controlFrames;
+  }
+  const prefix = (runs, remaining) => {
+    const result = [];
+    for (const [key, count] of runs) {
+      if (!remaining) break;
+      const length = Math.min(count, remaining);
+      result.push([key, length]);
+      remaining -= length;
+    }
+    return result;
+  };
+  const accepted = replay({
+    ...movie, cablePeer: 'rfu-crossover', keyRuns: prefix(movie.keyRuns, controlFrames),
+    skipPollFrames: movie.skipPollFrames.filter(frame => frame < controlFrames),
+    tickKeyRuns: prefix(movie.tickKeyRuns, controlPolls),
+    outcome: { ...movie.outcome, samples: controlSamples },
+  }, path.join(out, 'allowed-child')).rom;
+  assert.equal(accepted.status, 'outcome-failed');
+  assert.equal(accepted.tick, 2427);
+  assert.equal(accepted.field, 'remoteSerial');
+  assert.equal(accepted.observed, 0x002b);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

@@ -274,6 +274,9 @@ screen through dismissal.
 the recovery interval and checks the next status report and save.
 `crossover-rfu-request-error.json` rejects the first round status
 transfer and follows Boktai to its controller error screen.
+`crossover-rfu-wrong-serial.json` presents an otherwise identical
+child with RFU serial 0x002A and checks that Boktai disconnects the
+slot without admitting it to the lobby.
 
 ### What a bank battery is
 

@@ -230,6 +230,10 @@ export const sceneObservers = {
   ],
   'rfu-adapter-v1': rfuAdapterFields,
   'rfu-crossover-v1': rfuCrossoverFields,
+  'rfu-crossover-wrong-serial-v1': rfuCrossoverFields.filter(({ name }) =>
+    ['scene', 'controllerActive', 'controllerOperation', 'adapterId', 'adapterPower', 'managerState',
+      'connectedSlots', 'acceptedSlots', 'controllerSlots', 'getNameSlots', 'remoteAdapterId',
+      'remoteSerial', 'remoteGameName', 'remoteGameId', 'rosterHeader'].includes(name)),
   'rfu-crossover-decline-v1': [
     ...rfuCrossoverFields,
     { name: 'lostSlots', chain: [WIRELESS_CONTROLLER, 0x35], bytes: 1, read: 'readUInt8' },
