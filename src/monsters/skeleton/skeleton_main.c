@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_health.h"
 #include "monsters/scene_actor_init_group.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -3223,9 +3224,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
                 actor->base.body.position;
         if (frame > 8) {
-            u32 zeroWord = 0;
-            s16 health = zeroWord;
-            actor->base.health = health;
+            SceneActorHealth_Set(actor, 0);
             {
                 u32 mask = 8;
                 mask |= actor->base.motionFlags;
