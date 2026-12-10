@@ -7,6 +7,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "monsters/skeleton/skeleton.h"
 #include "scene/actor/scene_actor_reaction.h"
+#include "scene/actor/scene_actor_health.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_route.h"
 #include "player/player.h"
@@ -3165,30 +3166,20 @@ void SceneActorEffects_AdvanceSteps(void *, u32);
 
 void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *);
 
-static inline u8 ContextFlag(u8 *context)
+static inline u8 Skeleton_ShouldSkipSinkEntrySetup(const struct Skeleton *context)
 {
     u32 mask = 0x10;
-    if (*(u32 *)(context + 0x6DC) & mask)
+    if (context->actionFlags & mask)
         return 1;
     return 0;
 }
 
-static inline void ClearRoute(struct ChaseActor *a, struct SceneActorRegistryControlGroup *group)
-{
-    struct SceneActorRegistryControl *route = &group->control;
-    SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x141C0);
-    route->targetId = 0;
-    route->field14 = 0;
-    route->timer = 0;
-}
-
 void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
 {
-    u32 state;
     struct SceneActorRegistryControlGroup *group = &actor->group.common;
     if (SceneActorReaction_TakePrepared(actor)) {
-        ClearRoute(actor, group);
-        if (!ContextFlag(actor->base.context)) {
+        SceneActorReaction_ResetRouteControl(actor, &group->control);
+        if (!Skeleton_ShouldSkipSinkEntrySetup(actor->base.context)) {
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
         }
@@ -3199,12 +3190,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             actor->base.colliderA.flags = mask;
         }
         ActorStatus_ClearDrawableFlags(actor, 1);
-        state = 3;
-        actor->base.state2A8 = state;
-        actor->base.phase2A9 = 0;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
-        actor->base.field2B1 = 1;
+        SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.attachmentTimer = 0;
         actor->base.restart = 0;
         actor->base.colliderA.responseValue = 0;
@@ -3214,32 +3200,33 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             actor->base.statusFlags |= mask;
         }
     }
-    if (frame > 6) {
-        actor->base.body.position.y -= (u32)(frame - 6) * 30;
-        if (!actor->base.drawableKind)
-            ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
-                actor->base.body.position;
-        else
-            ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
-                actor->base.body.position;
-        if (frame > 8) {
-            u32 zeroWord = 0;
-            s16 health = zeroWord;
-            actor->base.health = health;
-            {
-                u32 mask = 8;
-                mask |= actor->base.motionFlags;
-                actor->base.motionFlags = mask;
-            }
-            {
-                u32 mask = 0x400;
-                actor->base.behaviorFlags |= mask;
-            }
-            SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
-            SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
-            SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
-            SceneActorEffects_AdvanceSteps(actor, 4);
-            SceneActorChase_SetControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
-        }
+    if (frame <= 6)
+        return;
+
+    actor->base.body.position.y -= (u32)(frame - 6) * 30;
+    if (!actor->base.drawableKind)
+        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
+    else
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
+
+    if (frame <= 8)
+        return;
+
+    SceneActorHealth_Set(actor, 0);
+    {
+        u32 mask = 8;
+        mask |= actor->base.motionFlags;
+        actor->base.motionFlags = mask;
     }
+    {
+        u32 mask = 0x400;
+        actor->base.behaviorFlags |= mask;
+    }
+    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
+    SceneActorEffects_AdvanceSteps(actor, 4);
+    SceneActorChase_SetControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
 }
