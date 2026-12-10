@@ -17,7 +17,7 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "objects/hazards/animated_hazard.h"
 #include "scene/actor/scene_actor_palette.h"
-#include "scene/actor/scene_actor_profile.h"
+#include "scene/actor/scene_actor_profile_entry.h"
 #include "engine/math/rotation_phase.h"
 #include "scene/actor/scene_actor_script.h"
 #include "scene/collision/scene_actor_contact_response.h"
@@ -1081,12 +1081,6 @@ void Skeleton_InitVariantMotion(void *pIn)
     }
 }
 
-static inline void SetEntry(u32 value, u32 flags, struct SceneActorProfileEntry *entry)
-{
-    entry->value = value;
-    entry->flags = flags;
-}
-
 // confidence=low: writes the animation/action profile shared by the three Skeleton categories
 
 void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor)
@@ -1098,85 +1092,117 @@ void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor)
         return;
     switch (category) {
         case MONSTER_CATEGORY_SKELETON:
-            SetEntry(SKELETON_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
-            SetEntry(SKELETON_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
-            SetEntry(SKELETON_ANIM_CONTACT_ATTACK, 0, &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
-            SetEntry(SKELETON_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
-            SetEntry(SKELETON_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
-            SetEntry(SKELETON_ANIM_HOP_LAND, 0, &entry[SKELETON_PROFILE_HOP_LAND]);
-            SetEntry(SKELETON_ANIM_HOP_FOLLOWUP, 0, &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
-            SetEntry(SKELETON_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
-                     &entry[SKELETON_PROFILE_REACTION]);
-            SetEntry(SKELETON_ANIM_SETTLE_DISPLACEMENT, 0,
-                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
-            SetEntry(SKELETON_ANIM_REACTION, 0, &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
-            SetEntry(SKELETON_ANIM_SETTLE_DISPLACEMENT, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
-                     &entry[SKELETON_PROFILE_REVIVE]);
-            SetEntry(SKELETON_ANIM_STAGGER, 0, &entry[SKELETON_PROFILE_STAGGER]);
-            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0, &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
-            SetEntry(SKELETON_ANIM_KNOCKBACK, 0, &entry[SKELETON_PROFILE_KNOCKBACK]);
-            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0, &entry[SKELETON_PROFILE_HURT_TRANSITION]);
-            SetEntry(SKELETON_ANIM_RESTORE, 0, &entry[SKELETON_PROFILE_RESTORE]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_CONTACT_ATTACK, 0,
+                                       &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HOP_LAND, 0,
+                                       &entry[SKELETON_PROFILE_HOP_LAND]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HOP_FOLLOWUP, 0,
+                                       &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                                       &entry[SKELETON_PROFILE_REACTION]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_SETTLE_DISPLACEMENT, 0,
+                                       &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_REACTION, 0,
+                                       &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SceneActorProfile_SetEntry(
+                SKELETON_ANIM_SETTLE_DISPLACEMENT, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                &entry[SKELETON_PROFILE_REVIVE]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_STAGGER, 0, &entry[SKELETON_PROFILE_STAGGER]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                                       &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                                       &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                                       &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_RESTORE, 0, &entry[SKELETON_PROFILE_RESTORE]);
             break;
         case MONSTER_CATEGORY_SKELETON_GUARD:
-            SetEntry(SKELETON_GUARD_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
-            SetEntry(SKELETON_GUARD_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
-            SetEntry(SKELETON_GUARD_ANIM_CONTACT_ATTACK, 0,
-                     &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
-            SetEntry(SKELETON_GUARD_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
-            SetEntry(SKELETON_GUARD_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
-            SetEntry(SKELETON_GUARD_ANIM_HOP_LAND, 0, &entry[SKELETON_PROFILE_HOP_LAND]);
-            SetEntry(SKELETON_GUARD_ANIM_HOP_FOLLOWUP, 0, &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
-            SetEntry(SKELETON_GUARD_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
-                     &entry[SKELETON_PROFILE_REACTION]);
-            SetEntry(SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT, 0,
-                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
-            SetEntry(SKELETON_GUARD_ANIM_REACTION, 0, &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
-            SetEntry(SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT,
-                     SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME, &entry[SKELETON_PROFILE_REVIVE]);
-            SetEntry(SKELETON_GUARD_ANIM_STAGGER, 0, &entry[SKELETON_PROFILE_STAGGER]);
-            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0, &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
-            SetEntry(SKELETON_GUARD_ANIM_ATTACK_WINDUP, 0, &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
-            SetEntry(SKELETON_GUARD_ANIM_ATTACK_START, 0, &entry[SKELETON_PROFILE_ATTACK_START]);
-            SetEntry(SKELETON_GUARD_ANIM_ATTACK_FOLLOW_THROUGH, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
-            SetEntry(SKELETON_GUARD_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
-            SetEntry(SKELETON_GUARD_ANIM_ATTACK_RECOVERY, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
-            SetEntry(SKELETON_ANIM_KNOCKBACK, 0, &entry[SKELETON_PROFILE_KNOCKBACK]);
-            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0, &entry[SKELETON_PROFILE_HURT_TRANSITION]);
-            SetEntry(SKELETON_GUARD_ANIM_RESTORE, 0, &entry[SKELETON_PROFILE_RESTORE]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_CONTACT_ATTACK, 0,
+                                       &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_HOP_LAND, 0,
+                                       &entry[SKELETON_PROFILE_HOP_LAND]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_HOP_FOLLOWUP, 0,
+                                       &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SceneActorProfile_SetEntry(
+                SKELETON_GUARD_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                &entry[SKELETON_PROFILE_REACTION]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT, 0,
+                                       &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_REACTION, 0,
+                                       &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SceneActorProfile_SetEntry(
+                SKELETON_GUARD_ANIM_SETTLE_DISPLACEMENT, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                &entry[SKELETON_PROFILE_REVIVE]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_STAGGER, 0,
+                                       &entry[SKELETON_PROFILE_STAGGER]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                                       &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_ATTACK_WINDUP, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_ATTACK_START, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_START]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_ATTACK_FOLLOW_THROUGH, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_ATTACK_RECOVERY, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                                       &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                                       &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SceneActorProfile_SetEntry(SKELETON_GUARD_ANIM_RESTORE, 0,
+                                       &entry[SKELETON_PROFILE_RESTORE]);
             break;
         case MONSTER_CATEGORY_SKELETON_ARMED:
-            SetEntry(SKELETON_ARMED_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
-            SetEntry(SKELETON_ARMED_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
-            SetEntry(SKELETON_ARMED_ANIM_CONTACT_ATTACK, 0,
-                     &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
-            SetEntry(SKELETON_ARMED_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
-            SetEntry(SKELETON_ARMED_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
-            SetEntry(SKELETON_ARMED_ANIM_HOP_LAND, 0, &entry[SKELETON_PROFILE_HOP_LAND]);
-            SetEntry(SKELETON_ARMED_ANIM_HOP_FOLLOWUP, 0, &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
-            SetEntry(SKELETON_ARMED_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
-                     &entry[SKELETON_PROFILE_REACTION]);
-            SetEntry(SKELETON_ARMED_ANIM_SETTLE_DISPLACEMENT, 0,
-                     &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
-            SetEntry(SKELETON_ARMED_ANIM_REVIVE, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
-                     &entry[SKELETON_PROFILE_REVIVE]);
-            SetEntry(SKELETON_ARMED_ANIM_REACTION, 0, &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
-            SetEntry(SKELETON_ARMED_ANIM_STAGGER, 0, &entry[SKELETON_PROFILE_STAGGER]);
-            SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0, &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
-            SetEntry(SKELETON_ARMED_ANIM_ATTACK_WINDUP, 0, &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
-            SetEntry(SKELETON_ARMED_ANIM_ATTACK_START, 0, &entry[SKELETON_PROFILE_ATTACK_START]);
-            SetEntry(SKELETON_ARMED_ANIM_ATTACK_FOLLOW_THROUGH, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
-            SetEntry(SKELETON_ARMED_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
-            SetEntry(SKELETON_ARMED_ANIM_ATTACK_RECOVERY, 0,
-                     &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
-            SetEntry(SKELETON_ANIM_KNOCKBACK, 0, &entry[SKELETON_PROFILE_KNOCKBACK]);
-            SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0, &entry[SKELETON_PROFILE_HURT_TRANSITION]);
-            SetEntry(SKELETON_ARMED_ANIM_RESTORE, 0, &entry[SKELETON_PROFILE_RESTORE]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_IDLE, 0, &entry[SKELETON_PROFILE_IDLE]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_WALK, 0, &entry[SKELETON_PROFILE_WALK]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_CONTACT_ATTACK, 0,
+                                       &entry[SKELETON_PROFILE_CONTACT_ATTACK]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_TURN, 0, &entry[SKELETON_PROFILE_TURN]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_HOP, 0, &entry[SKELETON_PROFILE_HOP]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_HOP_LAND, 0,
+                                       &entry[SKELETON_PROFILE_HOP_LAND]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_HOP_FOLLOWUP, 0,
+                                       &entry[SKELETON_PROFILE_HOP_FOLLOWUP]);
+            SceneActorProfile_SetEntry(
+                SKELETON_ARMED_ANIM_REACTION, SCENE_ACTOR_PROFILE_FORCE_RESTART,
+                &entry[SKELETON_PROFILE_REACTION]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_SETTLE_DISPLACEMENT, 0,
+                                       &entry[SKELETON_PROFILE_SETTLE_DISPLACEMENT]);
+            SceneActorProfile_SetEntry(
+                SKELETON_ARMED_ANIM_REVIVE, SCENE_ACTOR_PROFILE_START_AT_LAST_FRAME,
+                &entry[SKELETON_PROFILE_REVIVE]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_REACTION, 0,
+                                       &entry[SKELETON_PROFILE_RETURN_TO_ROUTE]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_STAGGER, 0,
+                                       &entry[SKELETON_PROFILE_STAGGER]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_FINAL_DEFEAT, 0,
+                                       &entry[SKELETON_PROFILE_FINAL_DEFEAT]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_ATTACK_WINDUP, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_WINDUP]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_ATTACK_START, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_START]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_ATTACK_FOLLOW_THROUGH, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_FOLLOW_THROUGH]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_ATTACK_ALTERNATE_RECOVERY, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_ALTERNATE_RECOVERY]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_ATTACK_RECOVERY, 0,
+                                       &entry[SKELETON_PROFILE_ATTACK_RECOVERY]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_KNOCKBACK, 0,
+                                       &entry[SKELETON_PROFILE_KNOCKBACK]);
+            SceneActorProfile_SetEntry(SKELETON_ANIM_HURT_TRANSITION, 0,
+                                       &entry[SKELETON_PROFILE_HURT_TRANSITION]);
+            SceneActorProfile_SetEntry(SKELETON_ARMED_ANIM_RESTORE, 0,
+                                       &entry[SKELETON_PROFILE_RESTORE]);
             break;
     }
 }
