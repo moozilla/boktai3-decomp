@@ -1,0 +1,223 @@
+Address	Function	Entered on port	Strict agreement witness	Current class	Recommended class	Static code callers or address users	Raw ROM address-match locations	Ledger replay kinds for port entries	Port replay IDs for entries without strict agreement	Named table or C data owner of address-match windows
+08002E7C	Palette_NoOpCallback	no	—	never called	never called	—	—	—	—	—
+080046EC	PuzzleBlock_NoOpUpdate	yes	auto/pilot-white-forest-ice-plate@14117	agreed in ordinary play	agreed, empty body (entry only)	08005830 PuzzleBlock_CreateObject (load)	—	play,staged-on-both	—	—
+08008C18	LightFixture_NullCallback	no	—	near a save	near a save	—	086049E0	—	—	086049E0 src/objects/light_fixtures.c
+0800B3DC	EffectParticle_UpdateNone	yes	auto/pilot-sealed-prison-crystal-particles@2882	agreed in ordinary play	agreed, empty body (entry only)	—	08604A78; 08604A8C; 08604AA0	play,port-only,staged-on-both	—	08604A78 src/effects/orbits/homing_effect.c; 08604A8C src/effects/orbits/homing_effect.c; 08604AA0 src/effects/orbits/homing_effect.c
+0800CBDC	FallingObject_ReceiveAttackHit	yes	staged/2B8C@1712	agreed, staged on both engines only	agreed, empty body (entry only)	0800CC98 FallingObject_Create (load)	—	play,port-only,staged-on-both	—	—
+08012134	AnimatedHazard_Noop	no	—	never called	never called	—	08604B6C	—	—	08604B6C src/objects/hazards/animated_hazard.c
+08013454	ActorShadow_UpdateNone	yes	auto/story-actor-3254-dialogue-advance@1589	agreed in ordinary play	agreed, empty body (entry only)	08013440 ActorShadow_Disable (load); 080135E8 Shadow_Initialize (load)	—	play,port-only,staged-on-both	—	—
+0801373C	ScaledShadow_UpdateNoOp	yes	auto/octopus-4855-missed-grab@1695	agreed in ordinary play	agreed, empty body (entry only)	08013728 ScaledShadow_Disable (load); 08013930 ScaledShadow_Initialize (load)	—	play,port-only,staged-on-both	—	—
+0801EF58	SlidingDoors_UpdateInactiveIdle	yes	auto/pilot-screamer-mimic@3171	agreed in ordinary play	agreed, empty body (entry only)	0801E698 SlidingDoors_SetInactive (load); 0801EC4C SlidingDoors_InitPlacement (load); 0801EF60 SlidingDoors_AnimateInactive (load)	—	play,staged-on-both	—	—
+0801EF5C	SlidingDoors_UpdateActiveIdle	yes	auto/pilot-screamer-mimic@3171	agreed in ordinary play	agreed, empty body (entry only)	0801E630 SlidingDoors_SetActive (load); 0801EC4C SlidingDoors_InitPlacement (load); 0801EFDC SlidingDoors_AnimateActive (load)	—	play,staged-on-both	—	—
+0801F934	SlidingDoors_UpdateIdleA	yes	auto/pilot-lifeless-town-knock-key-door@1952	agreed in ordinary play	agreed, empty body (entry only)	0801F5EC SlidingDoors_InitSlotPlacement (load)	—	play,staged-on-both	—	—
+0801F938	SlidingDoors_UpdateIdleB	yes	auto/bank0010-iron-fight@4008	agreed in ordinary play	agreed, empty body (entry only)	0801F5EC SlidingDoors_InitSlotPlacement (load)	—	play,staged-on-both	—	—
+080221D8	SceneActorGraphics_InitBodyNoOp	yes	auto/count-3247-bat-curtains@8378	agreed in ordinary play	agreed, empty body (entry only)	080221DC SceneActorGraphics_InitializeBody (load)	—	play	—	—
+08029904	NidhoggrDuel_OnBodyCollision	no	—	near a save	near a save	08029908 NidhoggrDuel_InitBodyCollider (load)	08705357	—	—	—
+0802CF40	Actor_PrepareStateUpdate	yes	auto/staged-pooled-actor@2572	agreed, staged on both engines only	agreed, empty body (entry only)	0802D1E4 Actor_DispatchStateHandler (call)	—	staged-on-both	—	—
+0802D1C8	Actor_OnColliderContact	yes	—	never called (port entry, no ROM agreement)	never called (port entry, no ROM agreement)	0802D44C Actor_InitializeControllerFromScript (load)	—	staged-on-both	auto/staged-pooled-actor	—
+0802DB14	Actor_NoopUpdate	no	—	never called	never called	—	—	—	—	—
+0802DB18	Actor_NoopRender	no	—	never called	never called	—	—	—	—	—
+080317D4	MessageWindow_UpdateIdle	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	080317D8 MessageWindow_UpdateImmediatePlayback (load)	—	play,port-only,staged-on-both	—	—
+08033B40	TextWindow_OnPlaybackComplete	yes	auto/lane9-bike-local@1735	agreed in ordinary play	agreed, empty body (entry only)	08033AF8 TextWindow_OnPlayback (load)	—	play,port-only,staged-on-both	—	—
+0803EE58	SceneArc_HandleCollision	yes	auto/t77@732877	agreed in ordinary play	agreed, empty body (entry only)	0803EE5C SceneArc_InitializeSlot (load)	—	play	—	—
+0803F64C	GroundEffect_IgnoreUpdate	yes	auto/t77@732877	agreed in ordinary play	agreed, empty body (entry only)	0803F638 GroundEffect_DisableProjection (load); 0803F730 GroundEffect_Initialize (load)	—	play	—	—
+08041904	ModifierMenu_IgnoreUpdate	no	—	needs real play	needs real play	—	086058F8	—	—	086058F8 src/ui/modifier_menu/ModifierMenu_UpdateTask.c
+08042314	SceneActorRegistry_IgnoreEntry1B77	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	—	0860353C	play,port-only,staged-on-both	—	—
+08042318	SceneActorRegistry_IgnoreScriptEntry	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	—	086045BC	play,port-only,staged-on-both	—	—
+0804231C	SceneActorRegistry_IgnoreEntry3D0C	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	—	0860384C	play,port-only,staged-on-both	—	—
+08043FAC	CountBats_IgnoreResourceContact	yes	auto/count-3247-bat-curtains@8378	agreed in ordinary play	agreed, empty body (entry only)	08043FB0 CountBats_InitializeSlot (load)	—	play,port-only,staged-on-both	—	—
+080441CC	CountBats_UpdateIdle	no	—	needs real play	needs real play	—	08605920	—	—	08605920 src/bosses/count/CountBats_Update.c
+08045F44	NidhoggrDuelMinion_UpdateInactive	no	—	never called	never called	—	086059A4	—	—	086059A4 src/bosses/nidhoggr/duel_minions.c
+0804EDCC	AreaEffect_KeepLinkVisibility	no	—	near a save	near a save	0804EE94 AreaEffect_TickLink (call)	—	—	—	—
+08053AAC	InteractionMarker_TickDormant	yes	—	never called (port entry, no ROM agreement)	never called (port entry, no ROM agreement)	080539F4 InteractionMarker_TickInteraction (load)	—	staged-on-both	auto/staged-field-object-destroys	—
+08053FF4	SavedPositionMarker_TickDormant	yes	—	never called (port entry, no ROM agreement)	never called (port entry, no ROM agreement)	08053F48 SavedPositionMarker_TickInteraction (load)	—	staged-on-both	auto/staged-field-object-destroys	—
+0805440C	HitSwitch_TickCompletedStatic	yes	auto/ancient-tree-inventory-glyph-outcome@1750	agreed in ordinary play	agreed, empty body (entry only)	08054394 HitSwitch_AnimateStaticCompletion (load); 08054834 HitSwitch_InitEntryFromScript (load)	—	play,staged-on-both	—	—
+08059098	PileDriver_NoOpAction	yes	auto/ratatosk-pile-driver@21551	agreed in ordinary play	agreed, empty body (entry only)	0805C8D8 PileDriver_TickLifecycle (call)	—	play,staged-on-both	—	—
+0805BCE8	PileDriver_HoldInteraction	yes	auto/ratatosk-pile-driver@21551	agreed in ordinary play	agreed, empty body (entry only)	—	08605AF4	play,staged-on-both	—	08605AF4 src/objects/pile_driver/control_and_lifecycle.c
+0805CD60	PileDriverSubject_TickInactive	yes	auto/pilot-pirate-pile-driver-generators@2344	agreed in ordinary play	agreed, empty body (entry only)	—	08605AF8	play,port-only,staged-on-both	—	08605AF8 src/objects/pile_driver/PileDriverSubject_SetState.c
+0805F900	Shop_PrepareEquipmentDescriptor	yes	auto/reachability-weapon-shop-transactions@3117	agreed in ordinary play	agreed, empty body (entry only)	0805F904 Shop_ShowEquipmentDescription (call); 08062414 Shop_TickPurchaseTransition (call)	08280C7C; 083D9F09; 08441F6D; 08466A90	play	—	—
+08064D3C	ActorAttachment_NoOp	yes	auto/pilot-nidhoggr-duel-burst-bite@1651	agreed in ordinary play	agreed, empty body (entry only)	—	08605B34	play,port-only,staged-on-both	—	08605B34 src/scene/actor/attachment/ActorAttachment_TickManager.c
+08067014	SceneActorControl_NoOp	no	—	needs real play	needs real play	—	08605B44	—	—	08605B44 src/scene/actor/control/SceneActorControl_Update.c
+08067C0C	SceneActorControl_ReturnImmediately	no	—	needs real play	needs real play	—	08605B50	—	—	08605B50 src/effects/particles/hit_effects/SceneParticleBurst_Update.c
+080682CC	SceneParticleBurst_NoOp	no	—	needs real play	needs real play	—	08605B5C	—	—	08605B5C src/effects/particles/hit_effects/SceneParticlePool_Update.c
+080688CC	SceneParticlePool_NoOp	no	—	needs real play	needs real play	—	08605B6C	—	—	08605B6C gBouncingObjectStateCallbacks
+08069C94	SparkExplosion_StateIdle	no	—	near a save	near a save	—	08605B78	—	—	08605B78 gSparkExplosionStateHandlers
+08069F30	SparkExplosion_ResetPool	yes	auto/pilot-sabata-orb-volleys@6684	agreed in ordinary play	agreed, empty body (entry only)	08069F34 SparkExplosion_InitPool (call)	—	play,port-only,staged-on-both	—	—
+0806A6CC	SpriteEffectController_IgnoreContact	yes	auto/pilot-axe-fade-attack-cycle@32428	agreed in ordinary play	agreed, empty body (entry only)	0806A6D0 SpriteEffectController_InitCollider (load)	—	play,port-only,staged-on-both	—	—
+0806A784	SpriteEffectController_StateIdle	no	—	near a save	near a save	—	08605B84	—	—	08605B84 src/effects/sprites/sprite_effect_controller/SpriteEffectController_UpdatePool.c
+0806BE80	SceneSteeringActor_NoOp	no	—	needs real play	needs real play	—	08605B98	—	—	08605B98 src/scene/actor/steering_actor/SceneSteeringActor_UpdatePool.c
+0806CFFC	RouteSpriteActor_TickInactive	no	—	needs real play	needs real play	—	08605BB0	—	—	08605BB0 src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c
+0807006C	SceneActorRegistry_NoOp	no	—	never called	never called	—	—	—	—	—
+0808AE40	Ghoul_OnLifecycleEvent	no	—	near a save	near a save	0808D1D8 Ghoul_Init (load)	—	—	—	—
+0808EC7C	Slime_OnUnusedControlEvent	no	—	never called	never called	—	—	—	—	—
+0808F9E4	Slime_OnUnusedEvent	no	—	never called	never called	—	—	—	—	—
+08091E54	Bee_OnAttackCollision	yes	staged/E131@1762	agreed, staged on both engines only	agreed, empty body (entry only)	08093000 Bee_InitColliders (load)	—	play,port-only,staged-on-both	—	—
+08095574	Ghost_NoOp	no	—	never called	never called	—	—	—	—	—
+0809803C	Ghost_OnControlCleanup	no	—	near a save	near a save	08099B44 Ghost_Init (load)	—	—	—	—
+080A28A0	Spider_OnSecondaryColliderContact	no	—	near a save	near a save	080A4AFC Spider_Init (load)	—	—	—	—
+080A28A4	Spider_OnActionEvent	no	—	near a save	near a save	080A4AFC Spider_Init (load)	—	—	—	—
+080A2F28	Spider_HandleUnusedAction	yes	auto/t77@732877	agreed in ordinary play	agreed, empty body (entry only)	—	08605F20	play,staged-on-both	—	08605F20 src/monsters/spider.c
+080A5FB8	CentipedeBody_OnIdleState	no	—	needs real play	needs real play	080ABDCC Centipede_Init (load)	—	—	—	—
+080A5FBC	CentipedeBody_UpdateInactiveState	no	—	never called	never called	—	—	—	—	—
+080AAC8C	Centipede_OnSegmentAttackCollision	yes	auto/pilot-vorn-3984-fight@19468	agreed in ordinary play	agreed, empty body (entry only)	080AAE64 Centipede_InitSegmentColliders (load)	—	play,port-only,staged-on-both	—	—
+080AD10C	Vorn_OnReactionNoOp	no	—	near a save	near a save	080B43BC Vorn_Init (load)	—	—	—	—
+080AD110	Vorn_OnUnusedNoOp	no	—	never called	never called	—	—	—	—	—
+080B1EE8	Vorn_OnAnimationCleanup	no	—	near a save	near a save	080B43BC Vorn_Init (load)	—	—	—	—
+080C9844	Golem_OnUnusedState	no	—	near a save	near a save	080CFC14 Golem_Init (load)	—	—	—	—
+080D0EB8	Mummy_OnUnusedState	no	—	near a save	near a save	080DCC98 Mummy_Init (load)	—	—	—	—
+080E038C	Dog_OnReactionCleanup	no	—	near a save	near a save	080E5744 Dog_Init (load)	—	—	—	—
+080E1F4C	Dog_OnSecondaryReactionCleanup	no	—	near a save	near a save	080E5744 Dog_Init (load)	—	—	—	—
+080E81FC	Mimic_UpdateIdleState	no	—	never called	never called	—	—	—	—	—
+080E98B0	Octopus_OnAttackContact	no	—	near a save	near a save	080EBE5C SceneActorCollision_InitCompactBody (load)	—	—	—	—
+080E99F4	Octopus_UpdateIdleState	no	—	never called	never called	—	—	—	—	—
+080ED39C	Ivy_OnSecondaryContact	no	—	near a save	near a save	080F0738 Ivy_InitializeContactColliders (load)	—	—	—	—
+080ED480	Ivy_UpdateInactiveState	no	—	never called	never called	—	—	—	—	—
+080F231C	Ivy_OnDestroy	no	—	needs real play	needs real play	080F67AC Sword_InitTask (load)	—	—	—	—
+080F469C	Ivy_OnUpdateIdle	yes	—	entered on port, no agreement	entered on port, no agreement	—	08606434	port-only,staged-on-both	actor/DB8D,staged/DB8D	08606434 src/monsters/ivy/ivy_child.c
+080F4704	Ivy_OnChildDestroy	no	—	needs real play	needs real play	080F6F90 Sword_InitAttackComponents (load)	—	—	—	—
+080F636C	Sword_HandleUnusedComponentState	yes	staged/DB8D@2358	agreed, staged on both engines only	agreed, empty body (entry only)	—	0860643C	port-only,staged-on-both	—	0860643C src/monsters/sword/Sword_UpdateComponents.c
+080F757C	Axe_OnSecondaryColliderContact	no	—	near a save	near a save	080FC4F4 Axe_InitAttackTrail (load)	—	—	—	—
+080F75BC	Axe_OnAttackColliderContact	yes	auto/pilot-axe-fade-attack-cycle@32428	agreed in ordinary play	agreed, empty body (entry only)	080FA830 Axe_InitColliders (load); 080FC8D4 ActorCollision_InitThreeAuxiliaryAttacks (load)	—	play,port-only,staged-on-both	—	—
+080FB308	Axe_OnReaction	no	—	near a save	near a save	080FE68C Axe_Init (load)	—	—	—	—
+080FFDD0	WoodenCrate_UpdateIdleState	no	—	near a save	near a save	—	0829C803; 0860649C	—	—	0860649C src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c
+080FFF74	WoodenCrate_UpdateInactiveState	no	—	near a save	near a save	—	086064A8	—	—	086064A8 src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c
+08100388	FloorSwitch_InitHooks	no	—	near a save	near a save	—	086064AC	—	—	086064AC src/objects/floor_switch/SpriteSlots_UpdateActive.c
+081010DC	MovingPlatformActor_InitMovementHooks	no	—	near a save	near a save	—	086064CC	—	—	086064CC src/objects/moving_platforms/MovingPlatform_UpdatePool.c
+08101A34	MovingPlatform_InitLookupHooks	no	—	near a save	near a save	—	086064E0	—	—	086064E0 src/objects/moving_platforms/MovingPlatform_UpdatePool.c
+08101A38	MovingPlatform_InitFollowHooks	no	—	near a save	near a save	—	086064E4	—	—	086064E4 src/objects/moving_platforms/MovingPlatform_UpdatePool.c
+081047B0	LootDepositPool_OnStateNoOp	no	—	near a save	near a save	—	086064E8	—	—	086064E8 src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c
+08105A40	IceBoulderPool_OnStateNoOp	yes	auto/pilot-axe-fade-attack-cycle@32428	agreed in ordinary play	agreed, empty body (entry only)	—	086064FC	play,staged-on-both	—	086064FC src/objects/ice_boulders.c
+0810731C	FloorTrapPool_UpdateIdleState	no	—	needs real play	needs real play	—	08606510	—	—	08606510 src/objects/floor_traps.c
+0810874C	AnimatedTile_UpdateIdleState	yes	auto/t77@732877	agreed in ordinary play	agreed, empty body (entry only)	—	08606534	play,port-only,staged-on-both	—	08606534 src/objects/animated_tile.c
+08108968	AnimatedTile_OnStateComplete	no	—	near a save	near a save	—	08606530	—	—	08606530 src/objects/animated_tile.c
+0810D1B4	LinkRecordPanel_OnIdle	no	—	never called	never called	—	—	—	—	—
+0810E4D8	SelectionPanel_OnTransitionIdle	yes	auto/course-selection-panel@1746	agreed, staged on both engines only	agreed, empty body (entry only)	0810E284 SelectionPanel_RunSelectionScript (load); 0810E30C SelectionPanel_RunCancelScript (load)	—	port-only,staged-on-both	—	—
+0810F264	LinkLobbyPanel_OnIdle	no	—	never called	never called	—	—	—	—	—
+0811455C	ProjectileEffect_OnColliderIgnore	no	—	needs real play	needs real play	08114928 ProjectileEffect_CreateFromProfile (load)	—	—	—	—
+08114CAC	ProjectileMote_IgnoreUpdate	no	—	needs real play	needs real play	—	086106B4	—	—	086106B4 src/effects/particles/projectile_motes.c
+0811B150	Collider_OnContactDefault	no	—	needs real play	needs real play	0811B278 SpatialIndex_InitEntry (load)	—	—	—	—
+0811DEDC	Modifier_OnTableTaskUpdate	yes	auto/bank0000-intro-npc@3807	agreed in ordinary play	agreed, empty body (entry only)	0811E330 Modifier_CreateTableTask (load)	—	play,staged-on-both	—	—
+081213B0	SceneColliderEffect_OnCollision	no	—	needs real play	needs real play	081213B4 ActorCollider_Init (load)	—	—	—	—
+08121454	SceneColliderEffect_ResetState	no	—	needs real play	needs real play	—	086106C8	—	—	086106C8 src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c
+08121B98	SpriteEffectSet_ResetState	no	—	needs real play	needs real play	—	086106D4	—	—	086106D4 src/effects/sprites/sprite_effect/SpriteGroup_UpdateEntries.c
+08121F7C	SceneSpriteBurst_Shutdown	no	—	needs real play	needs real play	—	086106E4	—	—	086106E4 src/effects/sprites/sprite_effect/sprite_effect.c
+08121F80	SpriteEffectSet_OnColliderContact	yes	auto/bank0044-third-ship-passage@4493	agreed in ordinary play	agreed, empty body (entry only)	08121F84 SpriteEffect_InitCollider (load)	—	play,port-only,staged-on-both	—	—
+08122668	SpriteEffectSet_Shutdown	no	—	needs real play	needs real play	—	08610704	—	—	08610704 src/effects/scene/scene_scheduled_effect.c
+08122868	SceneScheduledEffect_FinalizeEntry	no	—	needs real play	needs real play	—	0861070C	—	—	0861070C src/effects/scene/scene_scheduled_effect.c
+081229E0	SceneScheduledEffect_OnColliderContact	no	—	needs real play	needs real play	081229E4 StateSprite_InitCollider (load)	—	—	—	—
+08122DF0	SceneScheduledEffect_Shutdown	no	—	needs real play	needs real play	—	08610728	—	—	08610728 src/effects/scene/sprite_notice.c
+08125498	SpreadShot_NoopCollisionHook	no	—	never called	never called	08125928 SpreadShot_Create (load)	—	—	—	—
+08125524	SpreadShot_NoopTrailHook	no	—	needs real play	needs real play	—	08610734	—	—	08610734 src/effects/particles/spread_shot.c
+08125B64	DebrisMote_NoopHook	no	—	needs real play	needs real play	—	08610740	—	—	08610740 src/effects/particles/debris_motes.c
+08126140	SceneMovingParticle_NoopHook	no	—	needs real play	needs real play	—	0861074C	—	—	0861074C src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c
+0812665C	ScriptedParticle_RunIdleHook	no	—	needs real play	needs real play	—	08610758	—	—	08610758 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c
+081269E0	BlinkingEffect_RunIdleHook	no	—	needs real play	needs real play	—	08610764	—	—	08610764 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c
+08126D38	BurstSpark_RunIdleHook	no	—	needs real play	needs real play	—	08610770	—	—	08610770 src/effects/projectiles/sprite_projectile/StateSlotPool_Update.c
+081274F0	SpriteProjectile_OnContact	yes	—	entered on port, no agreement	entered on port, no agreement	081274F4 SpriteProjectile_InitCollider (load)	—	play	auto/reachability-dark-castle-purification-orb	—
+08127994	TimedSprite_OnContact	no	—	needs real play	needs real play	08127998 TimedSprite_InitCollider (load)	—	—	—	—
+08127A34	DirectionalProjectile_NoOpState	no	—	needs real play	needs real play	—	08610784	—	—	08610784 src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c
+081281CC	FragmentBurst_OnContact	no	—	needs real play	needs real play	081281D0 FragmentBurst_InitCollider (load)	—	—	—	—
+08128264	FragmentBurst_NoOpState	no	—	needs real play	needs real play	—	08610790	—	—	08610790 src/effects/bursts/fragment_burst/SpritePool4_UpdateActive.c
+08128B48	FeatherEffectPool_NoOpState	no	—	needs real play	needs real play	—	086107A0	—	—	086107A0 gFeatherEffectStateHandlers
+081298F0	SunDiscPool_InitModule	no	—	needs real play	needs real play	—	086107B4	—	—	086107B4 src/effects/sun_discs/EffectPool_UpdateSlots.c
+0812A7B4	FragmentProjectilePool_InitModule	no	—	needs real play	needs real play	—	086107C8	—	—	086107C8 src/effects/bursts/linked_effect/ActorEffect_UpdatePool.c
+0812B918	PursuingActor_NoOp	no	—	needs real play	needs real play	—	086107D8	—	—	086107D8 src/effects/projectiles/pursuing_actor.c
+0812C310	FragmentEffect_OnColliderContact	no	—	never called	never called	0812C314 FragmentEffect_InitCollider (load)	—	—	—	—
+0812C4E4	FragmentEffect_NoOp	no	—	needs real play	needs real play	—	086107E8	—	—	086107E8 src/effects/bursts/fragment_effect/FragmentEffect_UpdateManager.c
+0812CE90	LargeFragmentEffect_OnCollision	no	—	never called	never called	0812CE94 LargeFragmentEffect_InitCollider (load)	—	—	—	—
+0812D17C	LargeFragmentEffect_RunIdleHook	no	—	needs real play	needs real play	—	086107F8	—	—	086107F8 src/effects/bursts/large_fragment_effect.c
+0812D66C	ScriptedColliderPool_RunIdleHook	no	—	never called	never called	—	08610808	—	—	08610808 src/effects/particles/linear_motes.c
+0812EED0	SceneActorReaction_RunUnusedHook	no	—	never called	never called	—	—	—	—	—
+0812F5C4	SceneActorTarget_RunUnusedInitHook	no	—	never called	never called	—	—	—	—	—
+0812F5C8	SceneActorTarget_RunUnusedUpdateHook	no	—	never called	never called	—	—	—	—	—
+0812F5CC	SceneActorTarget_RunUnusedDestroyHook	no	—	never called	never called	—	—	—	—	—
+0812F5D0	SceneActorTarget_OnBindingChanged	yes	auto/octopus-4855-missed-grab@1695	agreed in ordinary play	agreed, empty body (entry only)	080C30CC Skeleton_UpdateBehaviorCallbacks (call); 0812F12C SceneActor_UpdateActiveCallbacks (call); 0812F270 SceneActor_UpdateBehaviorCallbacks (call)	—	play,port-only,staged-on-both	—	—
+08130B20	SceneActorState_OnIdle	yes	auto/octopus-4855-missed-grab@1695	agreed in ordinary play	agreed, empty body (entry only)	—	086108A8	play,port-only,staged-on-both	—	086108A8 src/scene/actor/behavior/SceneActorBehavior_InstallCallbackTables.c
+08139428	BallisticSpriteEffect_OnAnimationComplete	no	—	needs real play	needs real play	081394B4 SceneProcSprites_CreateEntry (load)	—	—	—	—
+0813A418	FollowingSpriteEffect_OnAnimationComplete	yes	—	entered on port, no agreement	entered on port, no agreement	0813A4C8 SpritePairPool_StartEntry (load)	—	play	auto/reachability-coffin-bike-spread	—
+0813A9D4	SpriteParticle_InitSystem	no	—	needs real play	needs real play	—	086108EC	—	—	086108EC src/effects/sprites/bike_charge_and_following_effects.c
+0813F780	Player_InitEquipmentHook	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	0815F2C8 Player_InitializeFromScript (call)	—	play,port-only,staged-on-both	—	—
+08144D60	Player_OnChargeMotionExit	yes	auto/reachability-ratatosk-sun-orb@10015	agreed in ordinary play	agreed, empty body (entry only)	08144D64 Player_UpdateChargeMotion (load)	—	play,staged-on-both	—	—
+08151308	PlayerCue_UpdateAimHoldA	yes	—	entered on port, no agreement	entered on port, no agreement	0815BB54 PlayerCue_AimSteady (load); 0815BB9C PlayerCue_AimSteadyVariant2 (load)	08E46037	staged-on-both	auto/staged-player-cues	—
+0815130C	PlayerCue_UpdateAimHoldB	yes	—	entered on port, no agreement	entered on port, no agreement	0815BBE4 PlayerCue_SetAimPose (load); 0815BC2C PlayerCue_SetFiringPose (load)	08508193	staged-on-both	auto/staged-player-cues	—
+08158EC8	SceneActorControl_OnJitterPosition	yes	auto/bank0002-skeleton-encounter@35376	agreed in ordinary play	agreed, empty body (entry only)	08067258 SceneActorControl_TickActive (call)	—	play	—	—
+08162A4C	PileTrap_OnCollision	no	—	needs real play	needs real play	08162A50 SceneMarker_InitSprites (load)	—	—	—	—
+081792F8	FieldHud_OnUnusedUpdate	no	—	never called	never called	—	—	—	—	—
+081792FC	FieldHud_OnUnusedCleanup	no	—	never called	never called	—	—	—	—	—
+08179CFC	SabataImpact_NoOp	no	—	needs real play	needs real play	08179D00 SabataImpact_InitAttackCollider (load)	—	—	—	—
+08180810	ProximityVolume_IdleCallback	no	—	needs real play	needs real play	08180814 ProximityVolume_InitializeCallbacks (load)	—	—	—	—
+0818243C	ActorPalette_ReturnImmediately	yes	auto/dark-castle-armor-combat-palette@1676	agreed, staged on both engines only	agreed, empty body (entry only)	08182440 ActorPalette_DisableCallbacks (load)	—	port-only,staged-on-both	—	—
+08197F64	KeyTrigger_Destroy	yes	auto/bank0044-nidhoggr-deck@10755	agreed in ordinary play	agreed, empty body (entry only)	08198008 KeyTrigger_Create (load)	—	play	—	—
+0819C024	Collider_IgnoreCallback	yes	—	entered on port, no agreement	entered on port, no agreement	0819C028 Hresvelgr_InitializeCollider (load)	—	play	auto/reachability-hresvelgr-collider-contact	—
+081A6104	PositionedEffect_OnAttackContact	yes	auto/bank0070-vanargand-drain@3154	agreed in ordinary play	agreed, empty body (entry only)	081A61EC PositionedEffect_InitAttackCollider (load); 081A6284 PositionedEffect_InitRadialAttackColliders (load)	—	play,port-only,staged-on-both	—	—
+081A6458	Vanargand_RunUnusedHook	no	—	never called	never called	—	—	—	—	—
+081AFABC	VanargandCombat_OnColliderEventNoOp	yes	auto/bank0070-continue@1841	agreed in ordinary play	agreed, empty body (entry only)	081AFB94 VanargandCombat_InitializeCollider (load)	—	play,staged-on-both	—	—
+081B0244	Vanargand_OnPartIdle	no	—	never called	never called	—	—	—	—	—
+081B6884	VanargandProjectile_IgnoreContact	yes	auto/bank0070-vanargand-drain@3154	agreed in ordinary play	agreed, empty body (entry only)	081B6888 VanargandProjectile_Initialize (load)	—	play	—	—
+081B9ECC	WorldMap_OnUnusedTransition	no	—	never called	never called	—	—	—	—	—
+081BCB14	DarkLoan_UpdateHidden	yes	auto/tether-ring-3107-box-edge@1540	agreed in ordinary play	agreed, empty body (entry only)	081BCAF8 DarkLoan_HideDisplay (load); 081BD914 ScriptPanel_IsCallbackActive (load)	—	play,port-only,staged-on-both	—	—
+081BE150	Storage_StrippedStub	no	—	never called	never called	—	—	—	—	—
+081C0604	ScenePaletteFade_Destroy	yes	—	entered on port, no agreement	entered on port, no agreement	081C065C ScenePaletteFade_Create (load)	08372979	staged-on-both	auto/staged-field-object-destroys	—
+081C0A9C	SceneActorSequence_OnDestroy	yes	—	entered on port, no agreement	entered on port, no agreement	081C0B94 SceneActorSequence_CreateFromScript (load)	—	port-only,staged-on-both	actor/70B6,staged/70B6	—
+081C1F1C	DarkGenerator_UpdateIdle	yes	auto/dark-loans-generator-arrival@1820	agreed, staged on both engines only	agreed, empty body (entry only)	081C1F20 DarkGenerator_BeginIdle (load); 081C2570 DarkGenerator_InitializeFromScript (load)	—	port-only,staged-on-both	—	—
+081C2BB8	CutsceneSparkle_OnUpdateHook	yes	auto/pilot-white-forest-ice-plate@14117	agreed in ordinary play	agreed, empty body (entry only)	081C2D0C CutsceneSparkle_OnTaskUpdate (call)	—	play,port-only,staged-on-both	—	—
+081C3A1C	SpriteController_UpdateStopped	yes	auto/reachability-count-threshold-transition@9208	agreed in ordinary play	agreed, empty body (entry only)	081C39F8 PopInSprite_SetHidden (load)	—	play,port-only,staged-on-both	—	—
+081C3EEC	ContactImpactEffect_OnUnusedHook	no	—	never called	never called	—	—	—	—	—
+081C46D0	MagicCannonDeparture_OnDestroy	yes	—	entered on port, no agreement	entered on port, no agreement	081C47EC MagicCannonDeparture_Create (load)	—	port-only,staged-on-both	actor/6A37,staged/6A37	—
+081C4EEC	MoveSequence_Destroy	yes	auto/lost-paradise-move-sequence@1806	agreed, staged on both engines only	agreed, empty body (entry only)	081C5000 MoveSequence_Create (load)	—	port-only,staged-on-both	—	—
+081D31D8	SabataFrost_InitModule	no	—	never called	never called	—	—	—	—	—
+081D31DC	SabataFrost_ShutdownModule	no	—	never called	never called	—	—	—	—	—
+081D374C	PlayerParticleCloud_ShutdownModule	no	—	needs real play	needs real play	—	086126BC	—	—	086126BC src/player/effects/particle_cloud/PlayerParticleCloud_Update.c
+081D3A94	SceneDisplay_Idle	no	—	never called	never called	—	—	—	—	—
+081D7508	OptionMenu_OnDestroy	yes	—	entered on port, no agreement	entered on port, no agreement	081D75AC OptionMenu_Create (load)	—	staged-on-both	auto/staged-menu-destroys	—
+081E0DD4	GameStart_RunInitHook	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	081E15C8 GameStart_Init (call)	—	play,port-only,staged-on-both	—	—
+081E5604	TutorialOtenko_OnControllerIdle	no	—	near a save	near a save	081EA4DC TutorialOtenko_InitializeController (load)	—	—	—	—
+081E8370	TutorialOtenko_OnAnimationNoOp	no	—	near a save	near a save	—	08613D34	—	—	08613D34 src/ui/title/tutorial_otenko.c
+081E9BA0	TutorialOtenko_UpdateInactiveAnimation	no	—	near a save	near a save	—	08613D70	—	—	08613D70 src/ui/title/tutorial_otenko.c
+081ED89C	VanargandHead_UpdateUnusedState	no	—	never called	never called	—	—	—	—	—
+081EE12C	VanargandHead_UpdateDepartureNoOp	no	—	never called	never called	—	—	—	—	—
+081EEE30	VanargandHead_UpdateEndingIdle	no	—	near a save	near a save	081EF4D8 VanargandHead_UpdateEndingTransition (load)	—	—	—	—
+081EEEBC	VanargandHead_UpdateFinalIdle	no	—	near a save	near a save	081EF880 VanargandHead_BeginFinalTransition (load)	—	—	—	—
+081F21F4	MotionEffectPool_OnRenderComplete	yes	auto/reachability-coffin-bike-fairy-tail@7336	agreed in ordinary play	agreed, empty body (entry only)	081F2208 SpriteTrail_InitializeEntry (load); 081F2838 SpriteTrail_InitRenderCollider (load)	—	play,staged-on-both	—	—
+081F9E0C	Ratatosk_OnBodyCollision	yes	auto/ratatosk-moving-exchange@3499	agreed in ordinary play	agreed, empty body (entry only)	081FA070 Ratatosk_InitBodyCollider (load)	—	play,port-only,staged-on-both	—	—
+081F9E1C	Ratatosk_OnOuterCollision	no	—	near a save	near a save	081FA2DC Ratatosk_InitOuterCollider (load)	—	—	—	—
+081FF450	HomingProjectile_OnSecondaryCollision	yes	auto/ratatosk-moving-exchange@3499	agreed in ordinary play	agreed, empty body (entry only)	081FF948 HomingProjectile_InitializeSlot (load)	—	play	—	—
+082003B8	PlayerClone_OnPassiveColliderContact	yes	auto/reachability-dark-castle-purification-orb@12871	agreed in ordinary play	agreed, empty body (entry only)	08200A10 PlayerClone_InitSlot (load)	—	play	—	—
+082015D0	MuspellHead_OnPassiveColliderContact	no	—	near a save	near a save	08201784 MuspellHead_InitializeColliders (load)	—	—	—	—
+08205944	Ooze_OnCollision	yes	auto/staged-fight-ooze@2518	agreed, staged on both engines only	agreed, empty body (entry only)	08205948 Ooze_InitAttackCollider (load)	—	port-only,staged-on-both	—	—
+082094D0	WindCannonManager_InitSlot	yes	staged/056E@1690	agreed, staged on both engines only	agreed, empty body (entry only)	0820A3AC WindCannonManager_Init (call)	—	port-only,staged-on-both	—	—
+0820BF6C	Screamer_OnColliderContact	yes	—	entered on port, no agreement	entered on port, no agreement	0820C120 Screamer_InitColliders (load)	—	port-only,staged-on-both	actor/84CF,auto/staged-fight-screamer,staged/84CF	—
+08210F00	CollectionMenu_FinalizeState	yes	auto/catalog-collection-menu@1729	agreed, staged on both engines only	agreed, empty body (entry only)	08211588 CollectionMenu_OnTaskDestroy (call)	—	port-only,staged-on-both	—	—
+082124D4	ForgingBook_ReleaseBackgrounds	yes	—	entered on port, no agreement	entered on port, no agreement	08212D64 ForgingBook_OnTaskDestroy (call)	—	port-only,staged-on-both	actor/7CA2,auto/forging-book-navigation,staged/7CA2	—
+08213588	CollectionBook_FinalizeState	yes	auto/lane9-clock-doll-full-moon@2780	agreed in ordinary play	agreed, empty body (entry only)	08213B50 CollectionBook_OnTaskDestroy (call)	—	play,port-only,staged-on-both	—	—
+082141B4	InterruptsAndVideo_RunIdleHook	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	—	0824FFB4	play,port-only,staged-on-both	—	0824FFB4 src/engine/video/interrupts_video.c
+082141B8	InterruptsAndVideo_RunFrameHook	no	—	needs real play	needs real play	—	0824FFD8	—	—	0824FFD8 src/engine/video/interrupts_video.c
+082141BC	InterruptsAndVideo_OnUnusedInterrupt	no	—	needs real play	needs real play	082225AC Serial_DisableTimer3Polling (load); 08222784 Serial_DisableReceiveInterrupt (load); 08222D18 Serial_ResetTransferHardware (load); 08243CDC Solar_ShutdownTimer (load)	0824FFAC; 0824FFB0; 0824FFBC; 0824FFC0; 0824FFC4; 0824FFC8; 0824FFCC; 0824FFD0; 0824FFD4	—	—	0824FFAC src/engine/video/interrupts_video.c; 0824FFB0 src/engine/video/interrupts_video.c; 0824FFBC src/engine/video/interrupts_video.c; 0824FFC0 src/engine/video/interrupts_video.c; 0824FFC4 src/engine/video/interrupts_video.c; 0824FFC8 src/engine/video/interrupts_video.c; 0824FFCC src/engine/video/interrupts_video.c; 0824FFD0 src/engine/video/interrupts_video.c; 0824FFD4 src/engine/video/interrupts_video.c
+08214584	Sprite_SetOriginStub	yes	auto/options-tutorial-otenko@2546	agreed in ordinary play	agreed, empty body (entry only)	080488B8 TetherActor_CreateAuxiliarySprite (call); 081EA4DC TutorialOtenko_InitializeController (call)	—	play,staged-on-both	—	—
+08215114	Video_OnRenderNoOp	yes	auto/lane9-rfu-cancel@2599	agreed in ordinary play	agreed, empty body (entry only)	08036E14 WirelessStatusMenu_InitDisplay (load); 08039568 WirelessExit_Init (load); 08109C80 ScriptPanel_OpenTextWindow (load)	—	play,port-only,staged-on-both	—	—
+08218B30	Video_OnFrameNoOp	yes	auto/lane9-rfu-cancel@2599	agreed in ordinary play	agreed, empty body (entry only)	08036E14 WirelessStatusMenu_InitDisplay (load); 08039568 WirelessExit_Init (load); 08109C80 ScriptPanel_OpenTextWindow (load)	—	play,port-only,staged-on-both	—	—
+08219054	TextWindow_InitializeGraphics	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	0803198C MessageWindow_Initialize (call)	—	play,port-only,staged-on-both	—	—
+082199C4	Sprite_OnRenderPhase	yes	auto/lane9-rfu-cancel@2599	agreed in ordinary play	agreed, empty body (entry only)	08039568 WirelessExit_Init (load); 08109C80 ScriptPanel_OpenTextWindow (load)	—	play,port-only,staged-on-both	—	—
+082215B4	Math_InitHooks	no	—	never called	never called	—	—	—	—	—
+082215B8	Math_ShutdownHooks	no	—	never called	never called	—	—	—	—	—
+08222A00	Serial_RunIdleHook	no	—	never called	never called	—	—	—	—	—
+082250D8	SceneLifecycle_OnTransitionCleanup	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	082250FC SceneLifecycle_UpdateTask (call)	—	play,port-only,staged-on-both	—	—
+08225324	SceneLifecycle_DestroyTask	no	—	needs real play	needs real play	08225328 SceneLifecycle_InitManager (load)	—	—	—	—
+08225620	Script_HandleMapCommand	no	—	never called	never called	—	08E87950	—	—	08E87950 gScriptEngineCommands
+082257E0	Script_InitEngineCommandHook	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	082257E4 Script_RegisterEngineCommands (call)	—	play,port-only,staged-on-both	—	—
+08225840	Script_ShutdownActorRegistryStub	no	—	never called	never called	—	—	—	—	—
+08227E8C	Engine_UnusedStub	no	—	never called	never called	—	—	—	—	—
+08228364	DelayedScript_OnDestroy	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	08228368 DelayedScript_Create (load)	—	play,port-only,staged-on-both	—	—
+0822906C	Clock_RunReservedHook	yes	auto/storage-2538-equipped-guard@2178	agreed in ordinary play	agreed, empty body (entry only)	—	086034EC	play,staged-on-both	—	—
+08229070	SunClock_RunReservedHook	yes	auto/storage-2538-equipped-guard@2178	agreed in ordinary play	agreed, empty body (entry only)	—	086036EC	play,staged-on-both	—	—
+08229074	SunClock_RunReservedMoonHook	no	—	never called	never called	—	08604034	—	—	—
+0822BEE0	Save_OnShutdown	no	—	never called	never called	—	—	—	—	—
+0822FE18	UnusedDummyFunc	no	—	never called	never called	—	—	—	—	—
+08231434	DummyFunc	no	—	needs real play	needs real play	08230288 SoundInit (load)	—	—	—	—
+08231444	SceneActorEffects_OnInactiveSlot	yes	auto/pilot-white-forest-side-door@1518	agreed in ordinary play	agreed, empty body (entry only)	08231568 EffectGroup_Reset (load); 082315A8 EffectGroup_Spawn (load); 08232264 SceneActorEffects_InitGroup (load)	—	play,port-only,staged-on-both	—	—
+0823179C	SceneActorEffects_OnPrimarySequenceIdle	yes	auto/nidhoggr-duel-exchange-outcome@2398	agreed in ordinary play	agreed, empty body (entry only)	—	08E879A8	play,port-only,staged-on-both	—	08E879A8 gEffectGroupPrimaryPartHandlers
+08231A08	SceneActorEffects_OnSecondarySequenceIdle	yes	auto/sabata-dream-vanargand-timeout@10312	agreed in ordinary play	agreed, empty body (entry only)	—	08E879B4	play,port-only,staged-on-both	—	08E879B4 gEffectGroupSecondaryPartHandlers
+08231C80	SceneActorEffects_OnTertiarySequenceIdle	no	—	needs real play	needs real play	—	08E879C0	—	—	08E879C0 gEffectGroupTertiaryPartHandlers
+082323A0	TimedHazard_OnAttackContact	no	—	needs real play	needs real play	08232420 TimedHazard_Create (load)	—	—	—	—
+0823ACCC	LinkPlayer_InitOptionalPlayerState	no	—	never called	never called	0823ADB4 LinkPlayer_InitSessionState (call)	—	—	—	—
+0823B304	Player_InitOptionalComponents	no	—	never called	never called	08243A50 Player_OnCreate (call)	—	—	—	—

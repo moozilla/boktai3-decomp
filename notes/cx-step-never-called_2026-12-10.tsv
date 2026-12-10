@@ -1,0 +1,61 @@
+Address	Sampled function	Decompressed address matches	Raw address matches	Raw decoded incoming edges	Result
+08006EF4	TriggerManager_Reset	none	none	—	No shipped path found
+0801958C	PaletteFrames_Destroy	none	080195D0	—	No shipped path found
+080199C4	TileAnimation_Stop	none	08604304	—	No shipped path found
+0802CED0	Actor_InitializeSequenceDrawable	none	none	—	No shipped path found
+0802D43C	Actor_OnControllerDestroy	none	0802D5A0	—	No shipped path found
+0802DB18	Actor_NoopRender	none	none	—	No shipped path found
+08030EDC	MessageWindow_SetTextCursor	none	none	—	No shipped path found
+080310D8	MessageWindow_SetArgumentFromScript	none	0860497C	—	No shipped path found
+08045F44	NidhoggrDuelMinion_UpdateInactive	none	086059A4	—	No shipped path found
+0805C614	PileDriver_BeginArrivalRamp	none	08603694	—	No shipped path found
+0805C754	PileDriver_ClearGlobal	none	none	—	No shipped path found
+0806E7CC	SceneGrid_ScanColumns	none	none	0806EB70 SceneGrid_FindPathStep (bl, dead caller)	No shipped path found
+080762A8	SceneActorAnimation_SelectDirectionalExtraFlags	none	none	—	No shipped path found
+08083F3C	SceneActorControl_ClearCollisionLatch	none	none	—	No shipped path found
+080A68B0	CentipedeBody_UpdateSpreadPreparation	none	none	—	No shipped path found
+080B1F48	Vorn_SelectRandomBehavior	none	none	—	No shipped path found
+080FC1F8	Axe_SpawnSparks	none	none	—	No shipped path found
+081081F0	FloorTrapPool_FindByName	none	none	08108244 Tile_SetEnabledFromScript (bl, dead caller); 081082A8 FloorTrapPool_IsReadyFromScript (bl, other caller); 081082DC FloorTrap_SetStateFromScript (bl, dead caller)	BL from a staged-only query; registry key 3215 absent from shipped commands
+08109090	LinkSession_ClearFirstPlayerKind	none	none	08109264 LinkSession_ClearSlotValueFromScript (bl, dead caller); 08243090 Player_ApplyContact (bl, dead caller)	No shipped path found
+081091AC	LinkSession_GetLocalPlayerFromScript	none	none	—	No shipped path found
+0810D1B8	LinkRecordPanel_RunExitScript	none	none	—	No shipped path found
+0810D548	Registry30AC_ResetInstance	none	none	—	No shipped path found
+08113638	SceneDebrisPool_ResetSingleton	none	none	—	No shipped path found
+08125498	SpreadShot_NoopCollisionHook	none	08125A8C	—	No shipped path found
+08138630	LinkSession_CopyParticipantSlots	none	none	08138664 LinkSession_InitRound (bl, dead caller)	No shipped path found
+0813E1B8	Player_GetLifeRatioModifier	none	none	—	No shipped path found
+0813F828	Player_SpendEnchantmentEnergy	none	none	—	No shipped path found
+08158C14	Player_ResetLinkState	none	none	—	No shipped path found
+0815A73C	ScriptActor_ApplyItemFromScript	none	0860479C	—	No shipped path found
+0816A1E0	StatusPanel_UpdateGaugePosition	none	none	0816A280 PauseMenu_UpdateQuantityInput (bl, dead caller); 0816A5A8 StatusPanel_BeginDetail (bl, dead caller)	No shipped path found
+08172094	PauseMenu_IsGridSlotEmpty	none	none	—	No shipped path found
+0819B37C	Math_ApproachShortArrayBySixteenth	none	none	—	No shipped path found
+081AB904	Vanargand_UpdatePartDebugControls	none	none	—	No shipped path found
+081BEBE0	Storage_WaitForCategoryConfirmInput	none	none	—	No shipped path found
+081C0A24	SceneActorSequence_UpdateActorAnimation	none	none	—	No shipped path found
+081D3A94	SceneDisplay_Idle	none	none	—	No shipped path found
+081DCF78	NameEntry_CopyNameBuffer	none	none	—	No shipped path found
+081E09A8	ScriptPrompt_Update	none	081E0D48	—	No shipped path found
+081E34C4	Actor_ClearSingletonInstance	none	none	—	No shipped path found
+081EC4AC	ActorEffect_SpawnBurstAtAnchor	none	none	081EC5F8 VanargandHead_EmitPeriodicBursts (bl, dead caller)	No shipped path found
+081ED89C	VanargandHead_UpdateUnusedState	none	none	—	No shipped path found
+081F3450	Ratatosk_FindPointNearestReferenceExcept	none	none	—	No shipped path found
+08202F40	ProjectileConfig_EnableOption58	none	none	—	No shipped path found
+08214344	Effect_SetCurrentListHead	none	none	—	No shipped path found
+08216ED0	Video_SaveWindowBounds	none	none	—	No shipped path found
+08218254	SpriteOam_QueueCameraRelativeSprites	none	08225D90, 08225E0C	—	No shipped path found
+0821AF04	Script_RestoreContext	none	none	—	No shipped path found
+0821E158	Trap_FindBySerial	none	none	0821DE0C Trap_FindProbeSerials (bl, dead caller)	No shipped path found
+0821FC34	NavMesh_SteerOctant	none	none	—	No shipped path found
+082207DC	Collider_TestSegmentCollision	none	08083BBB	—	No shipped path found
+082250AC	SceneLifecycle_TogglePause	none	none	—	No shipped path found
+08225504	Script_HandleCommand0BB3	none	08E87948	—	No shipped path found
+082260D8	Camera_StopShake	none	none	—	No shipped path found
+08227E8C	Engine_UnusedStub	none	none	—	No shipped path found
+0822B760	SceneStimulus_AddWithDefaultFlags	none	none	—	No shipped path found
+0822D730	Inventory_GetEquipmentValueStub	none	none	08174AD8 SceneHud_GetEquipmentActionFlags (bl, dead caller)	No shipped path found
+082329D4	ScreenOrbitEffect_InitSlot	none	none	08232ED4 ScreenOrbitEffect_Init (bl, dead caller)	No shipped path found
+08235174	FlickerParticle_StartSecondaryBurst	none	none	08235794 HealthBurstEffect_UpdateIconShake (bl, dead caller)	No shipped path found
+08243428	Player_ApplyTerrainDamage	none	none	082438F4 Player_UpdateLinkCore (bl, dead caller)	No shipped path found
+0824A9A8	__nesf2	none	none	—	No shipped path found

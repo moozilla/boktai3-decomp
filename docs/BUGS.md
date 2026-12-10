@@ -85,7 +85,7 @@ a real console.
 | D16 | `PuzzleBlock_PlayObjectSplashEffect` | 08004A34 | dead table entry (type 1 never reaches mode 3) | no | none |
 | D17 | `LightFixture_UpdateRouteMotion` | 08008F00 | unused light fixture motions (`-r`, `-t`; 2 functions; candidate, not counted) | no | none |
 | D18 | `FallingObject_ReceiveHit` | 0800CBAC | unused falling object collider (`-f` bit 0) | no | none |
-| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (no reference; candidate, not counted) | no | none |
+| D19 | `FallingObjectManager_ClearGlobal` | 0800CBA0 | dead code (verified) | no | none |
 | D20 | `AnimatedHazard_Noop` | 08012134 | dead table entry (hazard state 0 never dispatched) | no | none |
 | D21 | `EffectManager_ClearGlobal` | 0800A800 | dead code (no reference; candidate, not counted) | no | none |
 | D22 | `SlidingDoors_SetActive` and 3 more | 0801E630 | unused sliding door messages 2-5 (3 counted; `Lock` a candidate) | no | none |
@@ -785,8 +785,10 @@ caller is `FallingObject_CreateFromScript` (`command 2B8C`); the script image pa
 ### D19. `FallingObjectManager_ClearGlobal` (0800CBA0): nothing calls it
 
 No call, branch or code address load names it; `FallingObjectManager_Destroy` clears the global
-itself. **Candidate** ("falling object manager clear", not counted): its address 0800CBA0 occurs as
-an unaligned byte window in data at 08692CA5 that the resource rule keeps.
+itself. Its address occurs at 08692CA5 in compressed map 5524. The only aligned word into that
+stream is in compressed map 3334. Both maps enter through the cached map loader, which passes
+the compressed bytes to the BIOS decoder. The resource rule verifies those inputs and still
+scans the decompressed bytes. **Verified** by group "falling object manager clear".
 
 ### D20. `AnimatedHazard_Noop` (08012134): hazard state 0 is never dispatched
 
@@ -813,15 +815,17 @@ for a first value of 0-5. The queue has two posters: `mesg` (command 22FF, `Scri
 the scene effect queue, which posts only id 0x382F. Both controllers (`chara 6D69`, procedure slots
 1093 and 1094) are named 0x6D69, every `mesg` names a constant target, and the five `mesg 0x6d69`
 (slots 1720-1724) send 0 or 1 first. **Verified** for `SetActive`, `SetInactive` and `Unlock` by group
-"sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock` is a
-**candidate** ("sliding door lock message", not counted): its address 0801E700 occurs as
-unaligned byte windows at 08686467 and in decompressed entry 0879ED00 (+1647), data the resource
-rule keeps.
+"sliding door messages 2, 3 and 5" (data check `sliding_door_messages`). `SlidingDoors_Lock`
+remains a candidate. Its address 0801E700 occurs unaligned at 08686467 in compressed map 4CC3,
+and the Thumb address 0801E701 occurs at +0x1647 of the decompressed map at 0879ED00. The
+resource rule keeps both windows.
 
 ### D23. `SlidingDoors_ClearSelection` (0801EBE4): nothing calls it
 
-No call, branch or code address load names it, and it is not a script registry callback.
-**Candidate** ("sliding doors clear selection", not counted): 0801EBE5 occurs unaligned at 084749AF.
+The only address match is the unaligned word at 084749AF inside a DirectSound sample. Three
+aligned words that look like references into the wave cross into a GCX keyword and its u16
+callback operand. The `sliding_doors_clear_selection` check verifies the sample and those
+boundaries. See the [wave audit](../notes/cx-step_2026-12-10.md).
 
 ### D24. `SceneCommands_CreateOrbitingParticles` (08020FE4) and `SceneCommands_FadePalette` (080210B0): screen commands 2 and 4 are never sent
 
@@ -840,8 +844,9 @@ from the values their own procedures assign.
 mode-0 effect (an item flying to the player who collected it) ends its wait and `gPlayers[index]`
 is NULL. In single-player play the slot is cleared only when the player task is destroyed, which
 happens in the scene-change pass that also kills the floating effect manager, so the manager never
-updates with the slot empty. Link play clears a remote player's slot (`Player_OnDestroy`,
-src/link/player) and is not ruled out. **Candidate** ("floating effect rise and shrink", not counted).
+updates with the slot empty. The previously proposed link slot clearer, `Player_OnDestroy`,
+is installed only by `LinkPlayer_CreateTask`, which has no ROM entry reference. The group
+remains a **candidate** pending a lifetime proof for the ordinary player task in link play.
 
 ### D26. `ImpactParticleGroup_UpdateFrozen` (08014330): impact particles paused
 
@@ -849,13 +854,12 @@ src/link/player) and is not ruled out. **Candidate** ("floating effect rise and 
 The manager is a task of list 10, whose pause mask is 0xF (`sTaskListsInit`), and
 `TaskSystem_RunFrame` skips the whole list while any of those bits is set; every store to the flags
 sets a bit of 0xF or clears them. So the branch runs only if a pause bit is set during list 10's
-own pass, before the manager's turn. That is possible in principle: eight list-10 tasks run scripts
-synchronously in their updates (`LightFixture_RunScript`, `AnimatedTile_TickFadeOut` via the ice
-boulder and loot deposit pools, `RouteSpriteActor_RunEventScript`, `FragmentBurst_RunCompletionScript`),
-a script sets bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFromScript`), and a
-task created after the manager is linked ahead of it. The light fixture scripts reach `command 6206`
-only inside a deferred `e:` block (procedure slot 4545); the other runners' scripts were not traced.
-**Candidate** ("impact particles frozen update", not counted).
+own pass, before the manager's turn. A task created after the manager links ahead of it, and a
+script can set bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFromScript`).
+The checked light-fixture script defers that command to list 3 or 5. The list-10 task audit
+found zero route and fragment callbacks, distinct state tables for the other effect pools,
+and item and bee callbacks for loot deposits. The group remains a **candidate** while the
+other list-10 callback edges are open. See the [runner audit](../notes/cx-step_2026-12-10.md#same-pass-pause-in-task-list-10).
 
 ### D27. `NidhoggrDuel_UpdateIdleState` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
 

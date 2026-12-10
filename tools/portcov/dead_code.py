@@ -29,6 +29,7 @@ is the review, so every guarded group cites its BUGS.md entry.
 
     build/venv/bin/python tools/portcov/dead_code.py      # print the groups and their proofs
 """
+import csv
 from pathlib import Path
 import re
 import struct
@@ -39,6 +40,13 @@ ROM = 0x08000000
 # name: (functions, tables as (start, end) ROM ranges, note[, {guarded caller: reference count}
 #        [, data check: a function of CHECKS, run on the ROM, that returns the failures]])
 GROUPS = {
+    'sliding doors clear selection': (
+        ('SlidingDoors_ClearSelection',),
+        ((0x084749AF, 0x084749B3),),
+        'The sole address word overlaps four signed PCM samples. The three aligned words into '
+        'that wave straddle adjacent GCX values and keywords at CoffinBike_CreateFromScript '
+        'calls. The wave check verifies the word and its reader evidence.',
+        {}, 'sliding_doors_clear_selection'),
     'scene particle pool': (
         ('LinearMote_CreateDefaultMode', 'LinearMote_CreateWithMode', 'LinearMote_Create',
          'SceneMovingParticle_AllocateEntry', 'LinearMote_UpdateAlternatingFrame', 'LinearMote_UpdateMotion',
@@ -137,6 +145,12 @@ GROUPS = {
         'allocates the collider and sets this callback only for `-f` bit 0, which no 2B8C passes. '
         'docs/BUGS.md D18.',
         {'FallingObject_Create': 1}, 'falling_object_flags'),
+    'falling object manager clear': (
+        ('FallingObjectManager_ClearGlobal',),
+        (),
+        'No call, branch or code address load names it. FallingObjectManager_Destroy clears the '
+        'global itself. The resource rule verifies its only address window lies in LZ77 map input '
+        'and checks the decoded resources separately. docs/BUGS.md D19.'),
     'animated hazard state 0': (
         ('AnimatedHazard_Noop',),
         # Entry 0 of the six-word state table at 08604B6C; AnimatedHazard_Update loads its base.
@@ -201,11 +215,9 @@ GROUPS = {
 # a group when a rule that a tool can check shows those words are not read as code pointers.
 CANDIDATES = {
     # rereview10 (notes/rereview10_2026-12-09.md): no code path or script value reaches these,
-    # but their addresses (without the Thumb bit) occur as byte windows in data the resource
-    # rule does not exclude: LightFixture_UpdateRouteMotion at 08761A47, 08DD6425 and three
-    # windows of decompressed entry 087AC560; FallingObjectManager_ClearGlobal at 08692CA5. The
-    # register counts even and odd windows alike; a rule for which data words are read as code
-    # pointers would promote both.
+    # but LightFixture_UpdateRouteMotion's address occurs at 08761A47, 08DD6425 and in three
+    # windows of decompressed entry 087AC560. Those windows remain in the graph until their
+    # readers are bounded. FallingObjectManager_ClearGlobal has its own proven map rule.
     'light fixture motion': (
         ('LightFixture_UpdateRouteMotion', 'LightFixture_UpdateFollowMotion'),
         (),
@@ -213,11 +225,6 @@ CANDIDATES = {
         '(`command 2E1C`) sets, for `-r` and `-t`; no 2E1C in the script image passes either. '
         'docs/BUGS.md D17.',
         {'LightFixture_UpdateAll': 2}, 'light_fixture_motion'),
-    'falling object manager clear': (
-        ('FallingObjectManager_ClearGlobal',),
-        (),
-        'No call, branch or code address load names it; FallingObjectManager_Destroy clears the '
-        'global itself. docs/BUGS.md D19.'),
     # ledger10 (notes/ledger10_2026-12-09.md), proposed by play11: no code reference; its address
     # 0800A800 occurs once, unaligned, at 08C62BEB in a run of halfword pairs the resource rule keeps.
     'homing effect global clear': (
@@ -226,20 +233,14 @@ CANDIDATES = {
         'No call, branch or code address load names it; EffectManager_DestroyManager clears the '
         'global itself. docs/BUGS.md D21.'),
     # ledger11 (notes/ledger11_2026-12-09.md), proposed by play12. The same argument as the
-    # group 'sliding door messages 2, 3 and 5'; the address 0801E700 occurs unaligned at 08686467
-    # and in decompressed entry 0879ED00 (+1647), data the resource rule keeps.
+    # group 'sliding door messages 2, 3 and 5'; 0801E700 occurs at 08686467 in map 4CC3's
+    # compressed bytes. 0801E701 occurs at +0x1647 in decompressed map EDD6 (entry 0879ED00).
     'sliding door lock message': (
         ('SlidingDoors_Lock',),
         (),
         'SlidingDoors_UpdateController calls it for message value 4, which no `mesg 0x6d69` sends. '
         'docs/BUGS.md D22.',
         {'SlidingDoors_UpdateController': 1}, 'sliding_door_messages'),
-    # ledger11, proposed by play12: no code reference, not a registry callback; 0801EBE5 occurs
-    # once, unaligned, at 084749AF.
-    'sliding doors clear selection': (
-        ('SlidingDoors_ClearSelection',),
-        (),
-        'No call, branch or code address load names it. docs/BUGS.md D23.'),
     # ledger11, proposed by play12. The data check passes, with the hole of 'player cues 41 and
     # 42': cutscene starts from the variable r700[0x2b0] are walked only from the values their own
     # procedures assign (an out-of-range start would read past a step list).
@@ -251,8 +252,9 @@ CANDIDATES = {
         {'SceneCommands_Dispatch': 2}, 'screen_commands_2_4'),
     # ledger11, proposed by play12 (weak, code only): FloatingEffect_Wait enters state 5 for a
     # mode-0 effect whose player slot is empty. Single-player play never empties gPlayers[0] while
-    # the manager runs (both tasks die in the same scene-change pass), but link play clears a
-    # remote player's slot in Player_OnDestroy (src/link/player), which is not ruled out.
+    # the manager runs (both tasks die in the same scene-change pass). The proposed link writer
+    # Player_OnDestroy is installed by LinkPlayer_CreateTask, which has no ROM entry reference.
+    # Independent teardown of an ordinary Player_Create task in link play remains open.
     'floating effect rise and shrink': (
         ('FloatingEffect_RiseAndShrink',),
         # Entry 5 of sFloatingEffectStateCallbacks (08604C64); FloatingEffectManager_Update loads its base.
@@ -261,11 +263,12 @@ CANDIDATES = {
         'play cannot, link play is not ruled out. docs/BUGS.md D25.'),
     # ledger11, proposed by play13. ImpactParticleManager_Update is the update of a list-10 task,
     # and TaskSystem_RunFrame skips list 10 while any of the low four pause bits is set; every
-    # store to gEnginePauseFlags sets one or clears. Open: eight other list-10 tasks run scripts
-    # synchronously in their updates (LightFixture_RunScript, AnimatedTile_TickFadeOut,
-    # RouteSpriteActor_RunEventScript, FragmentBurst_RunCompletionScript), and a script can set a
-    # pause bit at once (`command 6206`, ScriptUtility_SetControlFlagFromScript); such a task linked
-    # ahead of the manager would set it in the same pass. Not found, not ruled out.
+    # store to gEnginePauseFlags sets one or clears. A same-list task can set a pause bit at
+    # once (`command 6206`, ScriptUtility_SetControlFlagFromScript) while ahead of the manager.
+    # The audited runner paths have no such synchronous call. Light fixtures defer the pause
+    # to list 3/5, the route and fragment callbacks are zero, and LootDeposit uses its own
+    # item and bee callbacks. Closure across other list-10 callback edges is still open.
+    # notes/cx-step_2026-12-10.md records the reviewed tables.
     'impact particles frozen update': (
         ('ImpactParticleGroup_UpdateFrozen',),
         (),
@@ -334,6 +337,8 @@ CANDIDATES = {
     # the writers indexed by an argument that some caller passes unbounded or that is also reached
     # through `-p`/`call` (call form: proc_907, 1085, 1086, 1088, 1120, 1122, 1170, 1171, 1175,
     # 1185, 1186, 1210, 1247, 1641, 3678, 4944, 4945, 10421); (b) liveness, as above.
+    # cutscene_steps.py now lists the 38 open stores, including indices from the decoded
+    # callback frames. See notes/cx-step_2026-12-10.md for the remaining entry and liveness gaps.
     'player cues 41 and 42': (
         ('PlayerCue_Motion17', 'PlayerCue_Motion17Variant2', 'Player_UpdateThreePhaseBaseAnimationAction'),
         (),
@@ -1411,6 +1416,72 @@ def _coffin_kind_four(rom):
             _entry_failures(rom, 'WarpCircle_CreateFromScript', key=0xA8F1))
 
 
+def _coffin_bike_option_words(rom):
+    """Aligned windows that cross into the G keyword's u16 callback operand in E881."""
+    from cutscene_steps import Decoder, gcx
+
+    def visit(block):
+        for ins in block:
+            if ins.kind == 6 and ins.code == COMMAND and ins.args and ins.args[0].kind == 'int' and \
+                    ins.args[0].value == 0xE881:
+                payload, size = gcx.length(rom, ins.address - ROM)
+                args, length = gcx.arglist(rom, payload + 2)
+                cursor = args + length
+                while cursor < payload + size and rom[cursor] >> 4 == 5:
+                    option, length = gcx.length(rom, cursor)
+                    if length == 4 and rom[option:option + 2] == b'G\x08' and (cursor - 1) % 4 == 0:
+                        yield ROM + cursor - 1
+                    cursor = option + length
+            pending = list(ins.args) + [arg for _, args in ins.options for arg in args]
+            while pending:
+                operand = pending.pop()
+                if operand.kind == 'block':
+                    yield from visit(operand.parts)
+                else:
+                    pending.extend(operand.parts)
+
+    return {word for block in Decoder(rom).image().values() for word in visit(block)}
+
+
+def _sliding_doors_clear_selection(rom):
+    """Check the PCM exclusion for the one word the group owns."""
+    import numpy as np
+
+    window = 0x084749AF
+    waves = [(start, end) for start, end in sample_bodies(rom) if start <= window and window + 4 <= end]
+    if len(waves) != 1:
+        return [f'{window:08X} is not inside one DirectSound wave body']
+    start, end = waves[0]
+    words = np.frombuffer(rom[:len(rom) // 4 * 4], dtype='<u4')
+    refs = {ROM + 4 * int(i) for i in np.flatnonzero((start <= words) & (words < end))
+            if not start <= ROM + 4 * int(i) < end}
+    failures = [f'aligned reference into the wave at {address:08X}'
+                for address in sorted(refs - _coffin_bike_option_words(rom))]
+    for address in pointer_facts():
+        if start <= address < end:
+            failures.append(f'pointer fact at {address:08X} in the wave')
+        elif ROM <= address <= ROM + len(rom) - 4:
+            value, = struct.unpack_from('<I', rom, address - ROM)
+            if start <= value < end and address not in refs:
+                failures.append(f'pointer fact at {address:08X} into the wave')
+    for _, lines in script_blocks(rom):
+        for _, line in lines:
+            for value in re.findall(r'\b0x[0-9a-f]{7,8}\b', line):
+                if start <= int(value, 16) < end:
+                    failures.append(f'GCX operand {value} points into the wave')
+    for _, _, address, _, data, _ in lz77_entries(rom):
+        if data is None:
+            continue
+        for phase in range(4):
+            count = (len(data) - phase) // 4
+            if count <= 0:
+                continue
+            words = np.frombuffer(data, dtype='<u4', count=count, offset=phase)
+            if np.any((start <= words) & (words < end)):
+                failures.append(f'decompressed entry {address:08X} refers into the wave')
+    return failures
+
+
 CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _collection_book_page_flag,
           'nidhoggr_minion_states': _nidhoggr_minion_states, 'staged_effect_script': _staged_effect_script,
           'coffin_kind_four': _coffin_kind_four,
@@ -1418,7 +1489,8 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'terrain_render_mode': _terrain_render_mode, 'puzzle_block_flags': _puzzle_block_flags,
           'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags,
           'screen_commands_2_4': _screen_commands_2_4, 'sliding_door_messages': _sliding_door_messages,
-          'nidhoggr_duel_commands': _nidhoggr_duel_commands}
+          'nidhoggr_duel_commands': _nidhoggr_duel_commands,
+          'sliding_doors_clear_selection': _sliding_doors_clear_selection}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):
@@ -1604,9 +1676,9 @@ def unreachable(functions, rom, dead, graph=None, resources=None, rows_as_roots=
 # Checked here on every build: the entries decode, nothing else names the type or archive key,
 # the reader calls are as described, and no aligned word anywhere in the ROM points into an
 # excluded body (the bytes are reached only through the sample header or the archive lookup).
-# The map archive (C091) is not excluded: some of its readers hand the entry to Bg_SetupLayers
-# without decompressing (see the note). The decompressed output of every LZ77 archive entry (all
-# types) is scanned as data instead: a word there equal to a function start is a root.
+# Two map streams have a separate reader check in map_payloads.py. Some other entries of the
+# map archive (C091) reach Bg_SetupLayers without decompression.
+# The decompressed output of every LZ77 archive entry (all types) is scanned as data.
 
 TERRAIN_TYPE, TERRAIN_KEY = 0xAE6C, 0xAF05
 POINTER_MAPS = (Path('symbols/pointers.txt'), Path('gen/pointers.txt'))
@@ -2185,6 +2257,12 @@ def resource_rules(rom, path=Path('gen/code.s')):
         else:
             excluded.append((address, address + used, f'terrain entry {name:04X} (LZ77)'))
     failures += _terrain_reader_failures(rom, path)
+    import map_payloads
+    with Path('symbols/functions.csv').open(newline='') as stream:
+        names = {r['name']: int(r['addr'], 16) for r in csv.DictReader(stream)}
+    map_spans, map_failures = map_payloads.exclusions(rom, entries, _code_functions(path), names)
+    excluded += map_spans
+    failures += map_failures
     # The only BIOS decompression the code uses is LZ77 to WRAM (svc 0x11): no Huffman (0x13), RLE
     # (0x14, 0x15) or VRAM LZ77 (0x12) data can hide pointers that the LZ77 scan below misses.
     other = sorted(set(re.findall(r'\bsvc #(0x1[2-8])\b', path.read_text() if path.exists() else '')))
