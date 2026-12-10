@@ -1211,11 +1211,7 @@ void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
         ActorShadow_Enable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
-        TutorialOtenko_SetPhase(p, 0);
-        {
-            u8 one = 1;
-            p->flags |= one;
-        }
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_KEEP_MODE, 0);
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
