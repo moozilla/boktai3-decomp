@@ -41,6 +41,7 @@ enum RfuCrossoverPhase {
 struct RfuPeer {
     uint32_t response[4];
     uint32_t parent_frame;
+    uint32_t parent_application_word;
     uint32_t application_payload;
     uint8_t request_words, request_index;
     uint8_t response_words, response_index;
@@ -184,7 +185,7 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
  * one item to the first two reports and sends the result on the third.
  * Result kind 1 identifies the defeated opponent and kind 2 the sender. */
 static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum RfuPeerKind kind,
-                                                     uint8_t type, uint8_t parent_payload)
+                                                     uint8_t type, uint32_t parent_payload)
 {
     int timeout_rounds = kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ? 4 :
                          kind == RFU_PEER_CROSSOVER_TIMEOUT ? 1 : 0;
@@ -225,13 +226,26 @@ static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum R
         } else
             payload = 1u << 16 | 81u << 8 | 94;
         break;
-    case RFU_CROSSOVER_OUTCOME:
+    case RFU_CROSSOVER_RESULT: {
+        unsigned parent_result = (parent_payload >> 16) & 3;
+        if (peer->application_phase != RFU_CROSSOVER_PLAYING ||
+            (parent_result != 1 && parent_result != 2))
+            return;
+        /* The model has neither defeat to report. Use the round-ending time
+         * Boktai sent so both sides describe the same stopping point. */
+        payload = parent_payload & 0xffff;
+        peer->application_phase = RFU_CROSSOVER_WAIT_OUTCOME;
+        break;
+    }
+    case RFU_CROSSOVER_OUTCOME: {
+        uint8_t outcome = parent_payload;
         if (peer->application_phase != RFU_CROSSOVER_WAIT_OUTCOME)
             return;
         /* Outcome 0 wins, 1 loses and 2 ties, from the sender's side. */
-        payload = parent_payload < 2 ? 1 - parent_payload : parent_payload;
+        payload = outcome < 2 ? 1 - outcome : outcome;
         peer->application_phase = RFU_CROSSOVER_FINISHED;
         break;
+    }
     default:
         return;
     }
@@ -267,13 +281,17 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
                     peer->decline_reply = 1;
                     peer->application_step = RFU_NI_REPLY_CONTROL;
                 }
-            }
-            /* Payload byte zero (the sequence) is in the high byte of
-             * the preceding word, immediately after the parent header. */
-            else if (peer->request_index == 2 && peer->application_step == RFU_NI_REPLY_IDLE &&
+            } else if (peer->application_step == RFU_NI_REPLY_IDLE &&
                      !peer->decline_reply &&
-                     (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12))
-                rfu_peer_queue_application_reply(peer, kind, sent & 0xff, sent >> 24);
+                     (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12)) {
+                /* The NI header takes three bytes. The next word holds
+                 * type, two reserved bytes, and the low byte of payload[0]. */
+                if (peer->request_index == 2)
+                    peer->parent_application_word = sent;
+                else if (peer->request_index == 3)
+                    rfu_peer_queue_application_reply(peer, kind, peer->parent_application_word & 0xff,
+                                                     (sent << 8) | (peer->parent_application_word >> 24));
+            }
         }
         if (peer->command == 0x30 && (sent != 1 || peer->child_disconnected))
             peer->command = 0xee;

@@ -755,6 +755,36 @@ static int rfu_four_timeout_tests(void)
     return 0;
 }
 
+static int rfu_parent_result_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_FOUR_TIMEOUTS;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    /* The parent reports self defeat (2) at 643 ticks (0x283). */
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660524) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 15) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x2d04800c) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x83000004) == ready);
+    CHECK(peer.application_phase == RFU_CROSSOVER_PLAYING);
+    CHECK(rfu_peer_exchange(&peer, kind, 0x00000202) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, 0) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x996600a4);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x283);
+    CHECK(peer.application_phase == RFU_CROSSOVER_WAIT_OUTCOME);
+    CHECK(peer.application_step == RFU_NI_REPLY_CONTROL);
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_RESULT, 0x20283);
+    CHECK(peer.application_sequence == 1);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_OUTCOME, 1);
+    CHECK(peer.application_type == RFU_CROSSOVER_OUTCOME);
+    CHECK(peer.application_payload == 0);
+    CHECK(peer.application_phase == RFU_CROSSOVER_FINISHED);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -771,6 +801,7 @@ int hw_test_run(void)
     result = rfu_adapter_tests(); if (result) return result;
     result = rfu_crossover_tests(); if (result) return result;
     result = rfu_four_timeout_tests(); if (result) return result;
+    result = rfu_parent_result_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;
