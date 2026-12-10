@@ -2374,7 +2374,7 @@ nothing happens.
   A skipped actor therefore leaves the cursor where it was: the next pass returns the same actor,
   and after 20 passes the query returns NULL. Every other rejection in the function (down,
   outside the box) comes after the cursor store, and the sibling
-  `SceneActorQuery_FindInRectangle` stores the cursor before any test.
+  `SceneActorQuery_FindInRectangle` (0806EFB8, no caller in the ROM) stores the cursor before any test.
 * **GBA (ROM instruction check).** +0x1E..+0x2E: `ldr r0, [actor + 0x2D0]`, `ands` with 0x400,
   `bne +0xC0` (the loop counter); the cursor store `str r0, [r8]` is at +0x36, after it.
 * **Who has the bit.** The monster initializers that set status bits including 0x400 in the mask: Ghost, Lun
