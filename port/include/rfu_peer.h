@@ -11,15 +11,19 @@ enum RfuPeerKind {
     RFU_PEER_CROSSOVER_TIMEOUT,
     RFU_PEER_CROSSOVER_FOUR_TIMEOUTS,
     RFU_PEER_CROSSOVER_FRUIT,
-    RFU_PEER_CROSSOVER_SIGNAL_LOSS
+    RFU_PEER_CROSSOVER_SIGNAL_LOSS,
+    RFU_PEER_CROSSOVER_RECOVERY
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
 {
     return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN ||
            kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ||
-           kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS;
+           kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS ||
+           kind == RFU_PEER_CROSSOVER_RECOVERY;
 }
+
+enum { RFU_PEER_RECOVERY_ZERO_REPORTS = 32 };
 
 enum RfuNiReplyStep {
     RFU_NI_REPLY_IDLE,
@@ -52,6 +56,7 @@ struct RfuPeer {
     uint8_t application_step, application_sequence, application_type;
     uint8_t application_phase, round, status_replies;
     uint8_t decline_reply, child_disconnected;
+    uint8_t zero_strength_replies;
 };
 
 static inline void rfu_peer_reset(struct RfuPeer *peer)
@@ -234,6 +239,9 @@ static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum R
             payload = 81u << 8 | 94;
             if (peer->status_replies == 1)
                 payload |= 0x1110u << 16; /* a count nibble for each fruit type */
+        } else if (kind == RFU_PEER_CROSSOVER_RECOVERY) {
+            /* Change the second health report so receipt after recovery is observable. */
+            payload = peer->status_replies == 1 ? 81u << 8 | 94 : 78u << 8 | 90;
         } else
             payload = 1u << 16 | 81u << 8 | 94;
         break;
@@ -332,6 +340,11 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
         switch (command) {
         case 0x11: { /* signal strength of slot zero */
             int lost_signal = kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS && peer->status_replies;
+            if (kind == RFU_PEER_CROSSOVER_RECOVERY && peer->status_replies &&
+                peer->zero_strength_replies < RFU_PEER_RECOVERY_ZERO_REPORTS) {
+                ++peer->zero_strength_replies;
+                lost_signal = 1;
+            }
             peer->response[peer->response_words++] =
                 rfu_peer_has_child(kind) && !peer->child_disconnected && !lost_signal ? 0xff : 0;
             break;

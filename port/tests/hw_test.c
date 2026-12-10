@@ -833,6 +833,37 @@ static int rfu_signal_loss_tests(void)
     return 0;
 }
 
+static int rfu_recovery_tests(void)
+{
+    struct RfuPeer peer = {0};
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_RECOVERY;
+    const uint32_t ready = 0x80000000;
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0xff);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x515e);
+    for (unsigned poll = 0; poll < RFU_PEER_RECOVERY_ZERO_REPORTS; ++poll) {
+        CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+        CHECK(rfu_peer_exchange(&peer, kind, ready) == 0);
+    }
+    CHECK(rfu_peer_exchange(&peer, kind, 0x99660011) == ready);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0x99660191);
+    CHECK(rfu_peer_exchange(&peer, kind, ready) == 0xff);
+    CHECK(!peer.child_disconnected);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_STATUS);
+    CHECK(peer.application_payload == 0x4e5a);
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    CHECK(peer.application_type == RFU_CROSSOVER_RESULT);
+    CHECK(peer.application_payload == 0x20078);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -852,6 +883,7 @@ int hw_test_run(void)
     result = rfu_parent_result_tests(); if (result) return result;
     result = rfu_fruit_tests(); if (result) return result;
     result = rfu_signal_loss_tests(); if (result) return result;
+    result = rfu_recovery_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;
