@@ -487,7 +487,8 @@
   "pilot-full-moon-night-patches": "829a2c3dc13beaa88ddd81577d695d423cfa20ce",
   "pilot-solar-stand-withdraw": "a93aaa20c8c439e32e4d91f9ab36662aa885614f",
   "pilot-ancient-tree-pile-driver-volley": "4631399dacdc47901c80562d0ed881fa4135f682",
-  "pilot-white-forest-puddle-freeze-thaw": "23a08098d8d077ed98db3d4c09fe7fe6f414ec72"
+  "pilot-white-forest-puddle-freeze-thaw": "23a08098d8d077ed98db3d4c09fe7fe6f414ec72",
+  "pilot-full-moon-patch-charge": "61c5ba0ffd98f0c05f771739fcc3c635e3648a24"
  },
  "_about_blobs": "Recipe file blobs as read for each verdict; any verdict (pass, weak or fail) applies while the recipe is that blob (or differs only in the top-level timing fields), and any other change makes the recipe need re-review. Blobs of the 2026-12-06 audit verdicts were filled in on 2026-12-07 from the recipe as it stood in the commit that wrote the verdict.",
  "pilot-sealed-prison-solar-station": [
@@ -3896,5 +3897,15 @@
  "pilot-white-forest-puddle-freeze-thaw": [
   "pass",
   "Ledger 16 2026-12-09 (wk-ledger16): RE-TAKEN under the ROM's solar schedule (run.mjs PILOT_SCHEDULE, new): the play19 recipe had three samples moved +8 polls by hand because the live recording ran without the ROM's timer-3 schedule (solar_irqs.mjs diff: with no schedule the port reads the sun level at poll 2312, the ROM 8 polls later; with the recorded schedule the sensor state agrees at all 2,689 polls). The scheduled take hits the same marks at the same polls by itself (2419, 2627, 2635); its close is 2696 (was 2688). DECISIONS row 20. Bank 0034 (4025, story 114) on the unchanged battery, sensor calibrated in the title Options; button input only. West through CD23 to 4031, CD23 to 4036, slide across the ice to 4061 (one puddle, `command 1DBE` from procedure 1167, behavior 1). In the dark (level 0) RepeatedEffect_TickNeutral counts balance down and at -301 starts TickLowerTransition (state 1), then TickLowerState; setSun(64) (level 10) counts it up and at 300 starts TickLowerRecovery (state 0). Observer puddle-v1 (new; offsets checked: gGameState +0x876, gRepeatedEffectManager 0x02000110 entries +0x1C, struct RepeatedEffect state +0xE4, balance +0xF4, stateFrame +0xF6, sprite.frame +0x10; gPlayers[0] +0x30/+0x34) live. Partial ledger: pass, ROM match. A second fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and observer samples); bank save sha256 equal to the recipe's. Stubs on a fresh stub build with an empty stubtest cache. Shown: TickLowerTransition outcome:stateFrame@2249 (456 hits), TickLowerState outcome:balance@2419 (440), TickLowerRecovery outcome:stateFrame@2627 (78); all three none -> ordinary."
+ ],
+ "pilot-full-moon-patch-charge": [
+  "pass",
+  "Ledger 16 2026-12-09 (wk-ledger16): bank 0011 (3095, story 45) on the unchanged battery, no sun, clock fixed at 2025-11-05 22:00 (a full moon; DECISIONS row 17). Row 17 equivalence checked: the same recipe with `\"clock\": \"running\"` (temporary commit, not pushed) passes a partial ledger with a ROM match, 1133 entries, the same 1,098 agreed functions and the same entered set. Button input only: Django walks into the patch at (1136,1418) and holds A (Player_SelectActionSequence sequence 7, tetherMode 7, phase 3); AreaEffect_UpdateActionParticles counts the manager's actionFrame to 63 and spawns moonlight particles every eighth frame; letting go resets it. Observer moonlit-patch-v1 (as reviewed in ledger 15) live; samples 998, 1630 (actionFrame 0), 1663 (20), 1706 (63), 1791 (0 after letting go), 1822. Partial ledger: pass, ROM match, 1133 entries. A fresh take is identical to the recipe (kept, quality pass, 0 damage, ROM replay match, same keys and samples); bank sha256 equal. Stub (fresh stub build, empty cache): AreaEffect_UpdateActionParticles shown outcome:visible@998 (845 hits), the first sample, as in pilot-full-moon-night-patches. The ledger credits functions, not branches: this recipe credits no function that another recipe does not already credit (AreaEffect_UpdateActionParticles is full-moon-night-patches's, ledger 15), so it moves no count. Kept as the one recipe whose samples check the charge branch on both engines (actionFrame 20, 63, reset to 0). Measured not shown here: EffectManager_SpawnParticles (8 hits; the particles are not sampled), AreaEffect_FindContainingEntry (412).",
+  {
+   "notShown": [
+    "AreaEffect_FindContainingEntry",
+    "EffectManager_SpawnParticles"
+   ]
+  }
  ]
 }
