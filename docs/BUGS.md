@@ -1506,6 +1506,44 @@ nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, s
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
 `hit_switch_static`; ledger 17, proposed by play20).
 
+### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
+
+`Armor_DispatchTypeUpdate` runs sArmorTypeUpdateCallbacks[kind] (0824F0CC) with the kind at
++0xB38. The kind is stored only by `Armor_InitFromScript` (zero, then the spawn's `-t`), which only
+`Armor_Create` calls, which only `chara E043`'s registry row creates. The 13 E043 spawns (procedures
+1628-1639, 7698) pass constant `-t` 0-9, 11, 12 and 13; no procedure passes it as an argument. The
+other store at +0xB38 in the code (`ScriptActor_SetActionFlagsFromScript`) writes a `struct Player`.
+So entries 10 (`Armor_UpdateAlignedStrikeDecision`), 14 (`Armor_UpdatePrimaryBehaviorByInverseFlag`)
+and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by group "armor kinds
+10, 14 and 15" (data check `armor_kinds`; ledger 22, proposed by play29).
+
+### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused
+
+Behavior 7 of gNidhoggrBehaviorCallbacks (0824F5C0). The behavior byte (+0x7249) is stored only by
+`Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. **Verified** by group
+"nidhoggr behavior 7" (data check `nidhoggr_behavior_7`; ledger 22, proposed by play28).
+
+### D46. `Nidhoggr_UpdatePartAnimation1E` (08192C18) and three more: part states 0x28, 0x29, 0x30 and 0x31
+
+gNidhoggrPartStateCallbacks (0824F364) entries 0x28, 0x29 (`1E`, `1F`), 0x30 and 0x31 (`26`, `27`).
+A part state is stored only by `Nidhoggr_ChangeCompletedPartState` and `SceneAnimation_SetSlotState`.
+Their callers pass constants (0-4, 6-9, 11-14, 0x10-0x15, 0x32-0x38, slot states 0, 5, 10, 15), the
+initial table (0, 0x10, 0x11, 0x12, 0x14) or a random selector's counter plus a base. The counters
+(flags[7], flags[8]) are reset to 0 above 5, so the selectors reach 0x16-0x1b, 0x1c-0x21, 0x22-0x27,
+0x2a-0x2f, 0x39-0x3e and 0x3f-0x44: the four states fall in the gaps. **Verified** by group
+"nidhoggr part states 0x28-0x31" (data check `nidhoggr_part_states`; ledger 22, proposed by play27
+and play28).
+
+### D47. `Nidhoggr_ApplyPartDamage` (08193D34): the deck parts' grab callback (candidate)
+
+`Nidhoggr_InitParts` registers it as every part's `onTarget` and sets the target's flag bit 0 in the
+same loop; every later write ORs bit 0 in, none clears it. `onTarget` is called by Dark Fang
+(PlayerGrab_Hit, inlined in `Player_UpdateGrabMotion`) on a target from `Player_FindNearestVisibleTarget`, which skips flag bit 0, as
+do `Player_SelectNearestMotionTarget` and `TargetRegistry_FindById`; `TargetRegistry_FindNearestInCone`
+(flag-1 targets only) has no caller. A probe (play28, bank 0045, full trance gauge) found no bite
+start at three spots. Held as a candidate (ledger 22): no ROM check yet bounds every indirect call
+through the interworking veneer that could reach `onTarget`.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month

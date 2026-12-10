@@ -6,7 +6,7 @@ import { openSession } from '../../port/agent/session.mjs';
 import { openPilot, toward } from './pilot.mjs';
 import { overlaps } from './observe.mjs';
 import { romScript } from './record.mjs';
-import { assess, limits, newMetrics, recordStoryLossFrame, sampleFrame, storyLossFights, summarize } from './standards.mjs';
+import { assess, limits, newMetrics, recordStoryLossFrame, sampleFrame, scriptedStrike, storyLossFights, summarize } from './standards.mjs';
 import cloudArmorTake from './segments/dark-castle-cloud-armor.mjs';
 import pirateGenerators from './segments/pirate-pile-driver-generators.mjs';
 import pirateShadow from './segments/pirate-pile-driver-shadow.mjs';
@@ -158,6 +158,7 @@ test('every life gain is recorded with its cause and checked by the policy', () 
   ];
   for (const [frame, life, routines, scene = 3000] of steps)
     sampleFrame(state, frame, scene, { life, maxLife: 200 }, false, false, routines);
+  state.strikes.push({ kind: 'dark fang', frame: 4, hit: true }, { kind: 'dark fang', frame: 7, hit: true });
   const report = summarize(state);
   assert.deepEqual(report.lifeGains.map(g => [g.class, g.from, g.to]),
     [['item', 90, 120], ['drain', 110, 114], ['scene', 114, 150], ['drain', 150, 151]]);
@@ -181,6 +182,58 @@ test('a life-gain limit written in life points is checked in life points (audit 
     ['+44 life from drain (1 gains), +43 allowed']);
   // The ambiguous old key is refused rather than read either way.
   assert.throws(() => assess(bites(1), { ...limits, lifeGains: { drain: 43 } }), /ambiguous/);
+});
+
+test('a drain allowance covers Dark Fang bites only (ledger 22, DECISIONS row 23)', () => {
+  const policy = { ...limits, lifeGainEvents: { drain: 3 }, lifeGainLife: { drain: 129 } };
+  const take = (gains, attacks) => {
+    const state = newMetrics(0, 5965, { life: 300 });
+    let frame = 1, life = 300;
+    for (const routine of gains) {
+      sampleFrame(state, frame++, 5965, { life, maxLife: 410 });
+      sampleFrame(state, frame++, 5965, { life: (life += 43), maxLife: 410 }, false, false, [].concat(routine));
+    }
+    state.strikes.push(...attacks);
+    return assess(summarize(state), policy).failures;
+  };
+  const bite = { kind: 'dark fang', hit: true };
+  // Three bites, three drains: allowed.
+  assert.deepEqual(take(Array(3).fill('Player_UpdateGrabMotion'), [bite, bite, bite]), []);
+  // A drain gain with no bite that latched (a missed fang, a sword swing) fails.
+  assert.deepEqual(take(Array(3).fill('Player_UpdateGrabMotion'), [bite, bite, { kind: 'dark fang', hit: false }, { kind: 'sword', hit: true }]),
+    ['3 drain gains but 2 connected Dark Fang bites']);
+  // Contact drain (the accessory) is its own class: a bite allowance does not cover it.
+  assert.deepEqual(take(['Player_UpdateGrabMotion', 'Player_RestoreHealthFromContact'], [bite, bite]),
+    ['1 life gains from contact (+43), 0 allowed', '+43 life from contact (1 gains), +0 allowed']);
+  // A frame running both counts as contact, the stricter class.
+  assert.deepEqual(take([['Player_UpdateGrabMotion', 'Player_RestoreHealthFromContact']], [bite]),
+    ['1 life gains from contact (+43), 0 allowed', '+43 life from contact (1 gains), +0 allowed']);
+  // Nor can a segment allow it.
+  assert.throws(() => assess({ frames: 1, rooms: [], fights: [] }, { ...limits, lifeGainEvents: { contact: 1 } }), /never allowed/);
+  // Other healing stays at zero whatever the drain allowance.
+  assert.deepEqual(take(['Player_UpdateGrabMotion', 'Player_RestoreLifeWithModifier'], [bite, bite]),
+    ['1 life gains from pickup (+43), 0 allowed', '+43 life from pickup (1 gains), +0 allowed']);
+});
+
+test('a strike under the script lock is set apart only with no attack button read before it (ledger 22)', () => {
+  const lock = 0x200;
+  // No lock: always scored.
+  assert.equal(scriptedStrike(0, 100, [90, 95, 99], [0, 0, 0]), false);
+  // Locked, only A (message advance) and directions read: the script's.
+  assert.equal(scriptedStrike(lock, 100, [80, 90, 99], [0x1, 0x10, 0x1]), true);
+  // Locked, but B read within the window: scored as the player's.
+  assert.equal(scriptedStrike(lock, 100, [72, 90, 99], [0, 0x2, 0]), false);
+  assert.equal(scriptedStrike(lock | 0x400, 100, [99], [0x100]), false);
+  // B read before the window does not count.
+  assert.equal(scriptedStrike(lock, 100, [60, 69, 99], [0x2, 0x2, 0]), true);
+  // The summary reports the set-apart strikes; damage is untouched by them.
+  const state = newMetrics(0, 5934, { life: 100 });
+  state.scriptedStrikes = [{ kind: 'solar trance', frame: 5 }];
+  sampleFrame(state, 1, 5934, { life: 100, maxLife: 200 });
+  sampleFrame(state, 2, 5934, { life: 60, maxLife: 200 });
+  const report = summarize(state);
+  assert.equal(report.scriptedStrikes.length, 1);
+  assert.deepEqual(assess(report).failures, ['scene 5934: room damage 40']);
 });
 
 test('damage on a flagged walk needs a recorded cause (audit 5)', () => {
