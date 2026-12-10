@@ -156,6 +156,7 @@ a real console.
 | L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading`, `OrbitEffect_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (verified: Ratatosk's homing shot, recipe `ratatosk-defeat`) | none: aim jitter |
 | L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
+| L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
 
 ## Undefined return values
 
@@ -2182,6 +2183,37 @@ nothing happens.
   drawable); both take the `kind == 1` branch. A keyframe model with stride 0 would have its
   facing zeroed each time.
 * **Port and potential.** None in shipped play; a port may write the intended form.
+
+### L35. `TetherActor_UpdateReverseDirectedState` (0804D270): the drag test runs after the copy it tests
+
+* **Code.** `src/objects/coffin/tether_actor.c`, coffin state 17 (Django holds the coffin while it
+  tries to walk away after the Pile Driver lets go: `PileDriver_WaitRigIdle` ->
+  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `tetherMode == 6`). It does
+  `actor->position = actor->targetPosition;` and then sets `moving` if `position` and
+  `targetPosition` differ by more than 2 in x or z, which they cannot. Its twin for the ordinary
+  drag, `TetherActor_UpdateFollowingState` (state 1), runs the same test first and copies x and z
+  after it. `targetPosition` is what the player code writes through
+  `TetherActor_SetInteractionTarget` (08049B3C) while dragging; otherwise it is the previous
+  frame's position (`TetherActor_UpdateWorldPosition`).
+* **GBA (ROM instruction check).** +0x1E..+0x2A copy the 8 bytes at +0x3F0 to +0x50; the
+  compares at +0x2C..+0x60 reload both and subtract them, so the branch to the `moving = 1` store
+  at +0x62 is never taken. `TetherActor_Tick` clears `moving` each frame, so in state 17 it is set
+  only by `TetherActor_UpdateReverseDirectedMovement` on the frames the coffin walks by itself
+  (`directedTimer <= 29`), and after the kind-5 animation choice, which therefore never sees it.
+  `moving` drives `TetherActor_UpdateMovingEffects` (drag sound 0xD2/0xD3 and the dust of
+  `TetherActor_EmitDirectionalEffect` every 8 frames).
+* **Reachable. Yes (verified).** Replay of `pilot-ancient-tree-pile-driver-escape` (checkpoint
+  0025, battery SHA-256 as in the recipe) with probes on 0804D29C (after the copy: r0/r1 the drag
+  target), `TetherActor_LimitPlayerDistance` (0804B964, called only on self-walk frames here) and
+  `TetherActor_EmitDirectionalEffect` (080489A0): state 17 runs on frames 5620-5810 (191), the
+  coffin walks itself on 56 of them, and on 47 of the others the drag moved the target more than
+  2 (frames 5756-5770 move it 4-8 units per frame on both axes). The dust ran on frames
+  5620-5644 and 5723-5747, all self-walk frames, never on a drag frame. During the state-1
+  drags of the same replay (frames 1511-2268) it ran every 8 frames (1513, 1521, 1529, ...).
+  Kind 5, the only kind with the walk animation, is never created (both shipped coffins are
+  `-k 8` / `-k 9`; D30), so the animation half is latent.
+* **Port and potential.** Cosmetic: no drag dust or sound while Django pulls the escaping coffin.
+  The port should keep the ROM's order.
 
 ## Checked, not bugs
 
