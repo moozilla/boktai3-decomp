@@ -1,7 +1,6 @@
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-#include "monsters/scene_actor_init_primitives.h"
 #include "objects/loot_deposits/callback_pool.h"
 #include "scene/motion/scene_actor_terrain.h"
 
@@ -36,26 +35,23 @@ static inline s32 groundHeight(struct ContactPosition *position)
     }
     return height;
 }
-
 void LootDeposit_UpdateMemberFall(void *unused, struct CallbackPoolEntry *entry)
 {
     s32 i;
     if (entry->defeated) {
-        u32 fill;
-
         entry->ground = groundHeight(&entry->sprite.position);
         entry->defeated = 0;
-        MonsterInit_ClearPosition(&fill, &entry->motion);
-        return;
-    }
-    entry->sprite.position.y -= entry->motion.y;
-    entry->motion.y += 2;
-    if (entry->ground >= entry->sprite.position.y) {
-        entry->sprite.position.y = entry->ground;
-        entry->callbackIndex = 4;
-        entry->defeated = 1;
-        for (i = 0; i < 8; i++)
-            TrapSpellParticles_CreateDefaultBurst(&entry->sprite.position, 8, 16, 4, 12, 18, i << 5,
-                                                  8, 64, 1, 1, 0);
+        ZeroFill8(&entry->motion);
+    } else {
+        entry->sprite.position.y -= entry->motion.y;
+        entry->motion.y += 2;
+        if (entry->ground >= entry->sprite.position.y) {
+            entry->sprite.position.y = entry->ground;
+            entry->callbackIndex = 4;
+            entry->defeated = 1;
+            for (i = 0; i < 8; i++)
+                TrapSpellParticles_CreateDefaultBurst(&entry->sprite.position, 8, 16, 4, 12, 18,
+                                                      i << 5, 8, 64, 1, 1, 0);
+        }
     }
 }

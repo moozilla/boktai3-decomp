@@ -1,4 +1,5 @@
 #include "global.h"
+#include "bosses/vanargand/part_animation.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sequence_inline.h"
@@ -88,13 +89,6 @@ static inline u8 Vg_TrackEnded(struct VanargandPairAttack *actor)
     if (actor->track.active == 2)
         ended = 1;
     return ended;
-}
-static inline void Vg_RestartSecondary(struct VanargandPairAttack *actor, u32 flags)
-{
-    struct VanargandDamagePart *part = &actor->part;
-    Anim_SetSequence(&part->sequence, (void *)part->sequenceResource, 0, 0, flags);
-    actor->part.animation = 1;
-    part->sequenceId = 0;
 }
 static inline void Vg_SetPosition(struct SceneVec *out, s32 x, s32 y, s32 z)
 {
@@ -189,9 +183,6 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
     s32 z;
     struct MotionTrack *track;
     u32 mode;
-    struct VanargandDamagePart *part;
-    u32 zero;
-    u32 flags;
 
     VanargandPairAttack_SetFlags(p, 8);
     Vanargand_SetPendingCue(p, 1);
@@ -235,7 +226,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 MotionTrack_Initialize(&self->track, &p->position,
                                        (const struct MotionTrackVector *)&org, 0, 4);
                 p->timer++;
-                Vg_RestartSecondary(self, 0);
+                Vanargand_StartPartAnimation(&self->part, 0, 0, 0);
             }
             MotionTrack_Update(&self->track);
             if (Vg_TrackEnded(self)) {
@@ -408,12 +399,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 } else {
                     Vg_SetPalette(self, 5, 5, 0);
                 }
-                part = &self->part;
-                zero = 0;
-                flags = 4;
-                Anim_SetSequence(&part->sequence, (void *)part->sequenceResource, 0, 0, flags);
-                self->part.animation = 1;
-                part->sequenceId = zero;
+                Vanargand_StartPartAnimation(&self->part, 0, 4, 0);
             }
             if (p->timer == 3)
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 0);

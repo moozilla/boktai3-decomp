@@ -269,9 +269,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 Vanargand_MakeVector(&delta, Vanargand_AimAngle(p), 256);
                 Vanargand_AddVectorReversedValue(&delta, &p->offset, &delta);
                 {
-                    void *data = boss->effectResource;
-                    u32 flip = 4;
-                    Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, flip);
+                    Vanargand_SetPartSequence(p, boss->effectResource, 7, 4);
                     Vanargand_StepSequenceEnded(p);
                 }
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 2);
@@ -1189,8 +1187,6 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
 {
     struct ContactPosition projected;
     u8 *enter;
-    struct AnimSpriteResource *keyframes;
-    struct AnimSprite *animation;
     u32 entering;
     u32 mask = 12;
     p->actionFlags |= mask;
@@ -1206,12 +1202,8 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
             boss->animSprite.flags |= 4;
         else
             boss->animSprite.flags &= ~4;
-        {
-            void *data = boss->effectResource;
-            u32 zero = 0;
-            Anim_SetSequence(&p->graphics.sequence, data, 9, (u8)p->mode, zero);
-        }
-        PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
+        Vanargand_SetPartSequence(p, boss->effectResource, 9, 0);
+        Vanargand_StepSequence(p);
         CpuSet(p->palettes[0], p->graphics.palette, 0x04000008);
         PairedSceneHalf_BeginActionPhase(p, 0);
     }
@@ -1219,14 +1211,12 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
         case 0:
             entering = p->actionEntered;
             enter = &p->actionEntered;
-            animation = &boss->animSprite;
-            keyframes = &boss->resource;
             if (entering) {
                 p->actionEntered = 0;
-                Anim_SetKeyframes(animation, keyframes, 0, 2, 0);
+                Anim_SetKeyframes(&boss->animSprite, &boss->resource, 0, 2, 0);
                 Sound_PlaySong(0x58d);
             }
-            if (Anim_Step(animation, keyframes)) {
+            if (Anim_Step(&boss->animSprite, &boss->resource)) {
                 Vanargand_SetState(p, 1);
                 *enter = 1;
             }
@@ -1236,13 +1226,11 @@ void Vanargand_UpdatePartEmergence(struct VanargandAttackPair *boss, struct Pair
         case 1:
             entering = p->actionEntered;
             enter = &p->actionEntered;
-            animation = &boss->animSprite;
-            keyframes = &boss->resource;
             if (entering) {
                 p->actionEntered = 0;
-                Anim_SetKeyframes(animation, keyframes, 1, 2, 0);
+                Anim_SetKeyframes(&boss->animSprite, &boss->resource, 1, 2, 0);
             }
-            if (Anim_Step(animation, keyframes)) {
+            if (Anim_Step(&boss->animSprite, &boss->resource)) {
                 Vanargand_SetState(p, 2);
                 *enter = 1;
                 boss->animSprite.flags |= 1;

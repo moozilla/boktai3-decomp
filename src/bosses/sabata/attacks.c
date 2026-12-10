@@ -1,5 +1,6 @@
 #include "bosses/sabata/sabata_attack_state.h"
 #include "effects/particles/scene_particle_burst_api.h"
+#include "scene/motion/scene_actor_charge_offset.h"
 
 void Projectile_InitializeParams(struct Task4E01Params *);
 
@@ -400,15 +401,6 @@ static inline int TerrainHeight(s16 *position)
     return height;
 }
 
-static inline void SetVelocity(s16 *velocity, u32 angle, s32 speed)
-{
-    s32 x = ScaleQ12(gSineTable[(angle + 64) & 255] * speed);
-    s32 zero = 0;
-    velocity[0] = x;
-    velocity[1] = zero;
-    velocity[2] = ScaleQ12(gSineTable[angle] * speed);
-}
-
 // confidence=low: decays impact velocity and height before landing animations
 
 void Sabata_UpdateKnockbackLanding(struct SabataAttackActor *actor, s32 elapsed)
@@ -439,7 +431,8 @@ void Sabata_UpdateKnockbackLanding(struct SabataAttackActor *actor, s32 elapsed)
             }
             break;
         case 1:
-            SetVelocity(actor->velocity, volume->impactDirection, volume->speed);
+            SceneActor_SetChargeOffset(volume->impactDirection,
+                                       (struct ContactPosition *)actor->velocity, volume->speed);
             actor->position[1] = volume->height + TerrainHeight(actor->position);
             volume->speed = (volume->speed * 3) >> 2;
             if (elapsed > 3) {

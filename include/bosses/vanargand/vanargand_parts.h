@@ -112,6 +112,13 @@ static inline void Vanargand_OffsetTarget(struct ContactPosition *v, u32 variant
         v->z += 128;
 }
 
+static inline void Vanargand_SetPartSequence(struct PairedSceneHalf *part, const void *resource,
+                                             u32 sequence, u32 playbackOptions)
+{
+    Anim_SetSequence(&part->graphics.sequence, (void *)resource, sequence, (u8)part->mode,
+                     playbackOptions);
+}
+
 static inline void Vanargand_StepSequence(struct PairedSceneHalf *part)
 {
     PlayerCue_StepSequence(&part->sprite, &part->graphics.sequence);

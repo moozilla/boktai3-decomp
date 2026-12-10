@@ -211,13 +211,6 @@ void SceneMessages_RegisterReceiver(u8 *, u32, u32);
 void SceneCharacter_DispatchCommandState(void *ctx, struct StateActor *p);
 void SceneCharacter_UpdateCommands(void *ctx, struct StateActor *p);
 
-static inline void StateActor_EnterCommandState(struct StateActor *actor, u8 state)
-{
-    actor->state = state;
-    actor->timer = 0;
-    actor->enterCommand = 1;
-}
-
 void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p)
 {
     if (p->enterCommand) {
@@ -226,10 +219,10 @@ void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p)
         p->nextState = 14;
     }
     if (p->done) {
-        StateActor_EnterCommandState(p, 1);
+        SceneActorState_EnterCommand(p, 1);
         Trigger_ConsumePending(p->receiver, 1);
     }
-    p->timer++;
+    p->timer += 1;
 }
 
 /* Command 0x0E: make the current position the walk target. */
@@ -321,7 +314,7 @@ void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p)
     if (p->done) {
         void (*next)(void);
         Trigger_ConsumePending(p->receiver, 1);
-        StateActor_EnterCommandState(p, 0);
+        SceneActorState_EnterCommand(p, 0);
         next = Actor_OnHiddenIdleUpdate;
         p->prevState = 1;
         p->stateCallback.raw = next;
