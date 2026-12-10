@@ -1,25 +1,22 @@
 #include "ui/hud/stage_icon_display.h"
 void StageIconDisplay_TickReveal(struct StageIconDisplay *display)
 {
-    do {
-        if (!display->stateFrame)
-            Sound_PlaySong(706);
-    } while (0);
-    if (++display->stateFrame > 60) {
-        s32 *revealed = &display->revealedCount;
-        if (*revealed > 2) {
+    if (!display->stateFrame)
+        Sound_PlaySong(706);
+    display->stateFrame++;
+    if (display->stateFrame > 60) {
+        if (display->revealedCount > 2) {
             s32 i;
+            struct ProjectedDisplayEntry *indicators = display->indicators;
             Anim_LoadKeyframe(&display->icon, &display->resource, 50, 0);
-            for (i = 0; i < 3; i++)
-                display->indicators[i].flags |= 1;
+            for (i = 0; i < 3; ++i)
+                indicators[i].flags |= 1;
             StageIconDisplay_SetUpdate(display, StageIconDisplay_TickShake);
             StageIconDisplay_NotifyCompletion(display);
         } else {
             Sound_PlaySong(540);
-            {
-                (*revealed + display->indicators)->flags &= ~1;
-            }
-            (*revealed)++;
+            (display->revealedCount + display->indicators)->flags &= ~1;
+            display->revealedCount++;
             display->stateFrame = 1;
         }
     }
