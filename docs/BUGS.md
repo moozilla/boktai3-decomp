@@ -157,7 +157,7 @@ a real console.
 | L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
-| L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so a leftover remainder refills energy in the dark | unknown (measured with a staged remainder; needs sunlight gathered in the scene before the trance) | medium: free energy refill (1 per frame) during the Sol Trance |
+| L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
 
 ## Undefined return values
 
@@ -2241,15 +2241,24 @@ nothing happens.
   runs every second frame until the trance ends (1,770 calls). With the player's energy also
   poked to 100 (of 190) at that poll, it reads 100 at polls 10020-10290 without the remainder and
   118, 148, 178, 190 at polls 10020, 10050, 10080, 10110 with it, in a dark room.
-* **Reachable. Unknown.** A shipped game gets a nonzero remainder from any solar gain in the
-  current scene (the manager is created per scene) that is not a whole multiple of 120 and not a
-  multiple of 15 when the trance starts or after it gains in the trance; a sun level of 10 in
-  sunlight leaves multiples of 10, of which 10, 20, 40, 50, 70, 80, 100 and 110 survive. No replay
-  with sunlight and the Sol Trance in one scene was found (the Count rematch arena gains nothing
-  even with the sensor lit from poll 8000).
-* **Port and potential.** Medium: an energy refill of about one unit a frame for the rest of a
-  Sol Trance, without light, once a remainder is carried in. The intended form is probably to
-  quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
+* **Reachable. Yes (verified, bugs8).** Replay of `pilot-sabata-solar-flare` (checkpoint 0033,
+  battery SHA-256 as in the recipe; the recipe's own sensor change to 64 lights the arena at sun
+  level 10) with probes on +0xDC, +0xE4 and the `Player_AddEnergy` call: before the trance the
+  remainder steps by 10 and pays 1 energy every 12 frames; from the trance's first frame (4158)
+  the value before the shift runs 80, 90, 10, 50, 90, 10, 50, ... and the payout 2, 3, 0, 1, 3,
+  0, 1, ... (4 energy per 3 frames; quadrupling the gain would pay 1 per 3). A second run with
+  the sensor darkened (`lux 232`, the recipe's own initial reading) from the trance's first poll
+  and, after the recipe, three B taps (the accumulator returns early on frames 4563-4768 until
+  they are pressed): the gain falls to 4 and stays there until the trance ends (frame 5403); the
+  shift still pays 800 energy over frames 4800-5399 (4/3 a frame; the intended form gives 80).
+  The visible effect needs energy below its maximum: in this replay it is full (230 of 230) on
+  every payout, so `Player_AddEnergy` clamps and nothing shows. The pure no-light case (gain 0
+  with a carried remainder, energy refilled in the dark) was seen only with the staged remainder
+  above: the Count rematch trance has no light and remainder 0, and in the Sabata arena the sun
+  level stays above 0 for the whole trance.
+* **Port and potential.** Medium: in a Sol Trance energy refills at about 4/3 a frame at any sun
+  level (measured at levels 10 and 4), and in the staged case about one a frame without light.
+  The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
   `AreaEffect_UpdateLinkPlayerResources` (0804ECD0), has the same gain table and payout loop and
   no Sol Trance factor at all.
 
