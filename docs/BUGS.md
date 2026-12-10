@@ -67,6 +67,7 @@ a real console.
 | N18 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N19 | `Sword_InitAttackComponents`, `Sword_UpdateComponents` | 080F6F90 | unchecked script count can exceed the four Sword components | no (both shipped spawns default to 4) | none in shipped play |
 | N20 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
+| N21 | `Armor_DispatchTypeUpdate` | 0818A4C8 | unchecked scripted kind can index past the Armor decision table | no (shipped kinds fit) | none in shipped play |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -119,6 +120,7 @@ a real console.
 | D41 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | no (additional slots) | none in single-player; link effect unknown |
 | D42 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D43 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
+| D44 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -456,7 +458,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   for two adjacent stores. `Sabata_UpdateFrame` (0817F734) in its namesake
   file reads position pointers from +0x110 and stores squared distance
   at +0xC8 and bearing at +0xCC. The second squared distance overlaps
-  the first bearing. Both shipped EC71 forms in procedures 4234 and 6414
+  the first bearing. Both shipped EC71 forms in procedures 4235 and 6415
   omit `-P` and use the default count of 1.
 
 ### N19. `Sword_InitAttackComponents` (080F6F90) and `Sword_UpdateComponents` (080F63C4): the scripted count can exceed four Sword components
@@ -471,8 +473,8 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   +0x0A and +0x36 and uses a stride of 0x194. A count of 5 makes it
   treat the next fields after the four components as a fifth record.
   The putative active byte then comes from object offset 0xC2A.
-* **Reachable.** Latent. The two DB8D command forms, in procedures 1622
-  and 1623, specify `-P` for the visual phase parameters and omit `-n`.
+* **Reachable.** Latent. The two DB8D command forms, in procedures 1623
+  and 1624, specify `-P` for the visual phase parameters and omit `-n`.
   Both therefore use the default component count of four.
 * **Port and potential.** Preserve the four-record layout and default.
   A native port that accepts arbitrary scripts should reject counts
@@ -496,6 +498,24 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   selects among three action phases without writing this byte.
 * **Port and potential.** Reject 17 under `UBFIX` before indexing the
   table. No effect in shipped play.
+
+### N21. `Armor_DispatchTypeUpdate` (0818A4C8): the script kind has no table bound
+
+* **Code.** `Armor_InitFromScript` (0818C0BC) in its namesake file under
+  `src/monsters/armor/` stores the `-t` operand as a byte. In
+  `src/monsters/armor/Armor_DispatchTypeUpdate.c`, that byte directly
+  indexes the 16-entry decision table during combat.
+* **GBA (ROM bytes and instruction check).** The constructor narrows
+  `-t` at +0x12A. The dispatcher loads the byte at +0x18, fetches a word
+  at +0x1E and passes it to `Callback_InvokeActor`. Kind 16 reads
+  00E6FFE8 at 0824F10C, the X and Y halfwords of the first collider
+  offset in `Armor_InitCombatColliders`, as a callback address.
+* **Reachable.** Latent. The recursive GCL scan found thirteen E043
+  spawns, in procedures 1628–1639 and 7698. Their kinds are exactly
+  0–9, 11, 12 and 13. Scripted scene messages select actions and never
+  replace the kind byte. D6 covers the unused in-range kinds.
+* **Port and potential.** Under `UBFIX`, reject the invalid kind before
+  constructing the actor. No shipped script produces this read.
 
 ## Calls through bad pointers
 
@@ -1339,6 +1359,24 @@ sentinel.
 * **Port and potential.** Use the default bank on expiry. No exploit is
   known.
 
+### D44. `Armor_UpdatePartOrbit` (0818CB30): the orbit timer can only select the lunge
+
+* **Code.** In `src/monsters/armor/Armor_UpdatePartOrbit.c`, expiry of
+  the orbit timer dispatches the group's mode. Modes 2, 3 and 4 select
+  the wave, lunge and spinning approach respectively. The group
+  initializer `Armor_InitParts` (0818E5E4) finishes with mode 3 for every
+  Armor kind. The group queues never set that mode to another value.
+* **GBA (ROM instruction check).** The orbit update reads group +0x5C0
+  at +0x92 and tests 3, 2 and 4. At +0xC2 it copies the selected value
+  to the part's state byte at +0x11F. The falling-part queue sets a
+  part's state to 6 directly. It leaves the shared selector at +0x5C0.
+* **Reachable.** The transitions from orbit to states 2 and 4 are dead.
+  No scripted kind or scene message sets their selector values. This
+  finding concerns the route from the orbit timer.
+* **Port and potential.** Keep mode 3 as the group default and preserve
+  the separate falling-part action. No shipped effect from the unused
+  selector cases is known.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1546,7 +1584,7 @@ nothing happens.
   the same equality branch. In the same ordinary movie on harness frames
   225,297 and 225,530, iterations 2–12 all compared waypoint `(896, 2176)`
   at pointer 02030760, then entered the random fallback at 080B20E2.
-  Shipped terrain 6E11, loaded by procedure 3190, has this point at index 2
+  Shipped terrain 6E11, loaded by procedure 3191, has this point at index 2
   on its 13-point path 3. On frame 225,297 the traced actor position was
   `(1342, 1438)` and the direction was `(8, −6)`. The omitted next point
   `(896, 1408)` has dot product −3388 and would have passed. It also passes

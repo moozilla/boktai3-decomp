@@ -8,13 +8,13 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached Armor's aligned charge with recovery (081885BC). Resume at 08188B7C.
+reached Armor's falling-parts queue (0818EA90). Resume at 0818EBF4.
 
 ## Catalog tally
 
-- N (out-of-range reads or writes): N16, N17, N18, N19, N20.
+- N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21.
 - I (uninitialized data): I2, I3, I4, I5.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44.
 - L (logic bugs): L10, L11, L12, L13, L14, L15, L16.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -103,7 +103,7 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   and 225530, 080B20B4 compared equal waypoint words 08800380 and then
   repeated the read at 02030760 through index 12. Both entered the random
   path at 080B20E2. HP 6E11 path 3 is the only decoded 13-point path with
-  the observed points at indices 2 and 3. Procedure 3190 loads it. A
+  the observed points at indices 2 and 3. Procedure 3191 loads it. A
   second run at 080B2096, 080B20A2 and 080B20A6 measured the dot product
   operands. At frame 225297, point 2 minus actor was (−446, 738), with
   direction (8, −6) and dot −7996. Point 3 then gives −3388. At frame
@@ -191,6 +191,19 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - `ArmorEffect_Stop` (08180898) has no direct call found in the ROM
   disassembly and no embedded pointer under either address spelling.
   Its omitted return value has no known consumer.
+- The recursive GCL scan verified the thirteen Armor command forms and
+  their literal `-t` options for N21. It also confirmed the Sword and
+  Sabata procedure call IDs. `gcx.py dis` prints zero-based table slots
+  in its headers. `gclview.procedure` takes the ID a script passes to the
+  VM, which is one greater than that slot.
+- D44's orbit selector is initialized to 3 at `Armor_InitParts` +0x2DE.
+  The effect pool steps the three embedded records and increments +0x5C2.
+  Launch and reset helpers write the individual part flags and the active
+  count at +0x5C4. This leaves +0x5C0 unchanged once initialized.
+- `Armor_ReceiveColliderContact` can call its `-f` hook with zero
+  arguments and an unset values pointer. Its shipped procedure IDs 0x035C,
+  0x0C1E and 0x2262 consume no incoming positional arguments. The rendered
+  procedure at call ID 0x035C is empty.
 
 ## Open leads
 
@@ -253,8 +266,8 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   and distance predicates would pass. The same-cell path bypasses the test.
 - `ActorEffect_UpdateIdleScript` (0817B3EC) fills four stack words, then
   passes sp+0x20 as the argument descriptor of `Script_Call`. Trace the
-  dispatch and the `-e` script slots at actor +0xC60. Procedure 4234
-  supplies 0xEF9 and 0xEFA, and procedure 6414 omits the slots. The VM's
+  dispatch and the `-e` script slots at actor +0xC60. Procedure 4235
+  supplies 0xEF9 and 0xEFA, and procedure 6415 omits the slots. The VM's
   `Script_GetCallArgument` reads descriptor +4 only for positive argument
   numbers. The two root procedures do not read positional arguments.
   Verify whether any inline blocks of those procedures consume one.
@@ -262,6 +275,12 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   advance the point index through 8 without checking the route. Verify
   the loaded terrain for both boss placements and whether the path
   action runs in either one with an out-of-range index.
+- The Armor lunge enters `Armor_UpdatePartRetraction` with timer 21 after
+  setting the endpoint at 20. Its first return step extrapolates one
+  increment past the endpoint before moving inward. The same formula
+  appears in Sword. Verify a shipped lunge trajectory and whether the
+  extra step changes its collision window. Armor states 2 and 4 are
+  excluded from orbit by D44, so the analogous wave path remains dormant.
 - `CentipedeBody_ConvergeReactionMotion` (080A71A0) and
   `Centipede_RecoverFromSegmentLoss` (080ABB18) both advance the target count
   while `ActorTrail_RemoveLastSegment` decrements the live count. Starting
@@ -618,3 +637,72 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 081879A8 `src/monsters/armor/Armor_UpdateMeleeDecision.c`
 - 08187F44 `src/monsters/armor/Armor_UpdateCloseCombatDecision.c`
 - 081885BC `src/monsters/armor/Armor_UpdateAlignedChargeWithRecovery.c`
+- 08188B7C `src/monsters/armor/Armor_UpdateAlignedChargeWithDistantStrike.c`
+- 0818911C `src/monsters/armor/Armor_UpdateTimedAttackMode.c`
+- 081896D0 `src/monsters/armor/Armor_UpdateFacingDecision.c`
+- 08189C54 `src/monsters/armor/Armor_UpdatePrimaryBehaviorByFlag.c`
+- 08189C80 `src/monsters/armor/Armor_UpdateSecondaryBehaviorByFlag.c`
+- 08189CAC `src/monsters/armor/Armor_UpdatePrimaryBehaviorByInverseFlag.c`
+- 08189CD8 `src/monsters/armor/Armor_UpdateSecondaryBehaviorByInverseFlag.c`
+- 08189D04 `src/monsters/armor/Armor_UpdateAlignedStrikeDecision.c`
+- 08189FF8 `src/monsters/armor/Armor_UpdateModeAttackDecision.c`
+- 0818A4C8 `src/monsters/armor/Armor_DispatchTypeUpdate.c`
+- 0818A500 `src/monsters/armor/Armor_ApplySceneCommands.c`
+- 0818A820 `src/monsters/armor/Armor_Update.c`
+- 0818ADB4 `src/monsters/armor/Armor_Destroy.c`
+- 0818AEC8 `src/monsters/armor/Armor_InitExtendedCollider.c`
+- 0818AF30 `src/monsters/armor/Armor_InitCollider.c`
+- 0818AF78 `src/monsters/armor/Armor_SetPlanarVelocity.c`
+- 0818AFEC `src/monsters/armor/Armor_UpdateContactBoost.c`
+- 0818B178 `src/monsters/armor/Armor_UpdateAccumulatedBehavior.c`
+- 0818B2A0 `src/monsters/armor/Armor_UpdateBehaviorAfterContact.c`
+- 0818B7AC `src/monsters/armor/Armor_ReceiveColliderContact.c`
+- 0818BCB4 `src/monsters/armor/Armor_ReceiveTargetEvent.c`
+- 0818BDAC `src/monsters/armor/Armor_TriggerBehavior35.c`
+- 0818BE30 `src/monsters/armor/Armor_InitCombatColliders.c`
+- 0818C0BC `src/monsters/armor/Armor_InitFromScript.c`
+- 0818C674 `src/monsters/armor/Armor_Create.c`
+- 0818C6DC `src/monsters/armor/Armor_OnPartStateSound.c`
+- 0818C6F8 `src/monsters/armor/Armor_OnPartDamageCollision.c`
+- 0818C974 `src/monsters/armor/Armor_UpdatePartBobbing.c`
+- 0818C9C4 `src/monsters/armor/Armor_BeginPartStretch.c`
+- 0818CA04 `src/monsters/armor/Armor_UpdatePartStretch.c`
+- 0818CA6C `src/monsters/armor/Armor_RetractPartStretch.c`
+- 0818CAF0 `src/monsters/armor/Armor_InitPartOrbitTimer.c`
+- 0818CB30 `src/monsters/armor/Armor_UpdatePartOrbit.c`
+- 0818CC10 `src/monsters/armor/Armor_BeginPartSpinup.c`
+- 0818CC48 `src/monsters/armor/Armor_BeginPartTravelToPlayer.c`
+- 0818CD80 `src/monsters/armor/Armor_UpdatePartTravelXWave.c`
+- 0818CE48 `src/monsters/armor/Armor_UpdatePartTravelZWave.c`
+- 0818CF10 `src/monsters/armor/Armor_UpdatePartWaveXReturn.c`
+- 0818CFEC `src/monsters/armor/Armor_UpdatePartWaveZReturn.c`
+- 0818D0C8 `src/monsters/armor/Armor_DampPartWaveReturn.c`
+- 0818D21C `src/monsters/armor/Armor_InitPartLunge.c`
+- 0818D384 `src/monsters/armor/Armor_AcceleratePartTurn.c`
+- 0818D430 `src/monsters/armor/Armor_UpdatePartLungeDelay.c`
+- 0818D460 `src/monsters/armor/Armor_UpdatePartLunge.c`
+- 0818D4F4 `src/monsters/armor/Armor_UpdatePartRetraction.c`
+- 0818D590 `src/monsters/armor/Armor_AcceleratePartReturnTurn.c`
+- 0818D640 `src/monsters/armor/Armor_DampPartMovement.c`
+- 0818D754 `src/monsters/armor/spinning_approach.c`
+- 0818DC50 `src/monsters/armor/SpinningApproach_DampReturnMovement.c`
+- 0818DE44 `src/monsters/armor/Armor_UpdatePartDescent.c`
+- 0818DEBC `src/monsters/armor/Armor_UpdatePartRebound.c`
+- 0818DF50 `src/monsters/armor/Armor_UpdatePartPaletteRestore.c`
+- 0818DF90 `src/monsters/armor/Armor_CapturePartMotionEndpoint.c`
+- 0818DFF8 `src/monsters/armor/Armor_InitPartStretch.c`
+- 0818E170 `src/monsters/armor/Armor_StartPartOrbitMotion.c`
+- 0818E1BC `src/monsters/armor/Armor_StartPartSpinMotion.c`
+- 0818E200 `src/monsters/armor/Armor_StartPartReturnMotion.c`
+- 0818E244 `src/monsters/armor/Armor_StartPartApproachMotion.c`
+- 0818E288 `src/monsters/armor/Armor_UpdatePartFlash.c`
+- 0818E3F4 `src/monsters/armor/Armor_InitPartDescent.c`
+- 0818E4BC `src/monsters/armor/Armor_UpdatePartColliders.c`
+- 0818E574 `src/monsters/armor/Armor_UpdatePart.c`
+- 0818E5E4 `src/monsters/armor/Armor_InitParts.c`
+- 0818E910 `src/monsters/armor/SceneEffectPool_Update.c`
+- 0818E98C `src/monsters/armor/Armor_DestroySpriteColliders.c`
+- 0818E9B8 `src/monsters/armor/SpriteColliderGroup_ActivateParts.c`
+- 0818EA1C `src/monsters/armor/Armor_IsSequenceIncomplete.c`
+- 0818EA3C `src/monsters/armor/SpriteColliderGroup_ResetActiveParts.c`
+- 0818EA90 `src/monsters/armor/Armor_QueueFallingParts.c`
