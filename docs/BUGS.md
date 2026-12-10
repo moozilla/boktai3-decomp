@@ -159,7 +159,7 @@ a real console.
 | L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
 | L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
 | L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown: staged only (equal power measured with the generator's power poked); shipped hits measured at differences of 27 and 54 | low: a shot of exactly the generator's power never charges it |
-| L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so x and z cancel when a bomb travels along one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb on that diagonal stops a bounce or two early |
+| L38 | `BouncingBomb_TickActive` | 08068BE4 | the bounce's stop test and the "still moving" test add the signed velocity components (`|x + y + z|`), so the rising y cancels a negative x or z, and x cancels z on one diagonal | yes (verified, `bank0046-nidhoggr-duel`) | low: a bomb heading toward -x or -z stops a bounce early; at a bounce's apex on the diagonal it hangs a frame |
 
 ## Undefined return values
 
@@ -2330,7 +2330,12 @@ nothing happens.
   the velocity (x and z by 6/10, y by -4/10) and then stops the bomb when
   `|x + z + y| <= 2` (`SumVelocity`); the whole move step is also skipped when `x + z + y == 0`.
   A speed test wants `|x| + |y| + |z|`: with the signed sum, x and z cancel for a bomb travelling
-  along the x = -z diagonal, and a bomb moving (k, 0, -k) counts as at rest.
+  along the x = -z diagonal, and a bomb moving (k, 0, -k) counts as at rest. After the damping y
+  is normally positive (it was falling, and is negated), so it cancels a negative x or z: the
+  stop test depends on the heading, not only on the speed. The twin of this bounce,
+  `DebrisMote_Update`'s `Move` (`src/effects/particles/debris_motes.c`, the same 6/10, -4/10 and
+  -5/10 factors and the same discarded `Math_Atan2` call), gates its move on
+  `x*x + y*y + z*z == 0`, a test with no cancellation.
 * **GBA (ROM instruction check).** +0x210..+0x228: `ldrsh` of x, z, y, two `adds`, one
   `rsbs` if negative, `cmp r0, #2; bgt`; +0x1C0..+0x1CE: `adds` of x and z, then `cmn r0, r1` with y.
 * **Reachable. Yes (verified).** Replay of `bank0046-nidhoggr-duel` (checkpoint 0046, battery
@@ -2338,8 +2343,12 @@ nothing happens.
   at 0200F900 lands with (7, 12, -7), (4, 4, -4) and (2, 1, -2); the last sums to 1, so it is
   stopped with |x| + |y| + |z| = 5. The bomb at 0200FA4C ends at (0, 3, -1): sum 2, stopped with
   4. Of the five stops among the run's 19 landings, these two differ from a magnitude test; the
-  other three end at (0, 2, 0), where both agree. The frozen-on-the-ground case (y = 0,
-  x = -z) is inferred only.
+  other three end at (0, 2, 0), where both agree. Re-measured independently (bugs10, same
+  recipe, probes at +0x1CC, +0x21C, +0x22A, +0x232 and +0x1D0): the same 19 landings, 5 stops and
+  values. The same run also shows the "still moving" gate: at frames 1919, 1931 and 1936 the bomb
+  at 0200F900 is at a bounce's apex with (12, 0, -12), (7, 0, -7) and (4, 0, -4), the sum is 0 and
+  the whole move step is skipped, so it hangs in the air for one frame each time. The
+  frozen-on-the-ground case (y = 0 at rest on the ground, x = -z) is inferred only.
 * **Port and potential.** Low: a bomb thrown or knocked along that diagonal stops sliding a
   bounce or two early, so where it rests (and explodes) depends on its heading. The port keeps
   the ROM's.
