@@ -1422,6 +1422,26 @@ export const sceneObservers = {
     { name: 'shot0Age', chain: [0x0200016c, 0x3c + 0x98], bytes: 2, read: 'readUInt16LE' },
     { name: 'shot0State', chain: [0x0200016c, 0x3c + 0x9a], bytes: 1, read: 'readUInt8' },
   ],
+  // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
+  // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
+  // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
+  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
+  // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
+  // Django's life and the Sword-beaten flag r708[0x14a].
+  'pirate-sword-exit-v1': [
+    scene,
+    entrance,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    ...[['swordHealth', 0x7e, 2, 'readInt16LE'], ['swordUpdate', 0xcc8, 4, 'readUInt32LE'], ['transition', 0xcd8, 4, 'readUInt32LE'],
+      ['attackUpdate', 0xce8, 4, 'readUInt32LE'], ['phaseUpdate', 0xcf0, 4, 'readUInt32LE'], ['actionCompletions', 0xd53, 1, 'readInt8'],
+      ['turnFrames', 0x4b4, 2, 'readUInt16LE'], ['hiltX', 0xb84, 2, 'readInt16LE'], ['hiltY', 0xb86, 2, 'readInt16LE'],
+      ['hiltZ', 0xb88, 2, 'readInt16LE'], ['swordTicks', 0xd80, 4, 'readUInt32LE'],
+      ...[0, 1, 2, 3].map(i => [`part${i}Update`, 0x4bc + i * 0x194 + 0x164, 4, 'readUInt32LE'])]
+      .map(([name, offset, bytes, read]) => ({ name, task: [8, 0x080f6718], offset, bytes, read })),
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [

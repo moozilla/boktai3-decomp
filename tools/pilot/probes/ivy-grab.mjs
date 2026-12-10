@@ -1,0 +1,48 @@
+// Probe (play25): let an Ivy of 3377 grab Django (bank 0019, ancient-tree-ivy's route) and log every
+// change of each Ivy's control callback, state word, capture flags (+0x62c) and Django's life.
+// node tools/pilot/probes/probe.mjs tools/pilot/probes/ivy-grab.mjs
+// Env: MASH=N (tap the D-pad N times once held; 0 = wait the hold out), STAND=frames (default 600),
+// AFTER=clear (clearIvy afterwards).
+import { clearIvy, ivies, nearestIvy, takeControl } from '../tactics/ivy.mjs';
+
+export default {
+  id: 'probe-ivy-grab',
+  save: 'build/saves/0019.sav',
+  *play(p) {
+    yield* p.continueSave();
+    if (!(yield* takeControl(p, q => q.scene === 3363))) return false;
+    p.beginSegment();
+    yield* p.walkTo(1664, 1400, { frames: 400 });
+    if (!(yield* takeControl(p, q => q.scene === 3373))) return false;
+    const route = yield* p.navigate('CD23', { frames: 1500, eventWait: 40 });
+    if (!route.reached || !(yield* takeControl(p, q => q.scene === 3377 && ivies(q).length === 3))) return false;
+    const events = [];
+    const log = () => {
+      while (events.length && events[events.length - 1].tick >= p.tick) events.pop();
+      for (const e of ivies(p)) {
+        const st = `${e.tell} m${e.mode}/${e.phase}/${e.behavior} c${e.control} cap ${p.u16(e.id + 0x62c) & 0xff} hp ${e.life}`;
+        const last = events.findLast(v => v.id === e.id);
+        if (!last || last.st !== st) events.push({ tick: p.tick, id: e.id, st, text: `ivy ${p.tick} ${e.id.toString(16)} (${e.x >> 8},${e.z >> 8}) ${st} life ${p.life} at (${p.position.x >> 8},${p.position.z >> 8})` });
+      }
+    };
+    p.onSample = () => log();
+    p.beginFight('Ivy grab');
+    const ivy = nearestIvy(p);
+    console.log('target', ivy.id.toString(16), ivy.x, ivy.z, 'me', p.position.x, p.position.z);
+    // Walk to the cell next to it (same height), then stand.
+    yield* p.navigate([ivy.x + 256, ivy.z], { frames: 600, tolerance: 64 });
+    const held = () => ivies(p).some(e => /UpdateHold/.test(e.tell ?? ''));
+    const stand = Number(process.env.STAND ?? 600), mash = Number(process.env.MASH ?? 0);
+    for (let i = 0; i < stand; i += 2) {
+      if (held() && mash) { for (let k = 0; k < mash; k++) { yield* p.tap(k & 1 ? 'left' : 'right', 2); yield* p.wait(2); } break; }
+      yield* p.wait(2);
+    }
+    yield* p.wait(300);
+    p.endFight(true);
+    if (process.env.AFTER === 'clear') console.log('clear', yield* clearIvy(p));
+    p.onSample = null;
+    for (const v of events) console.log(v.text);
+    console.log('life', p.life);
+    return true;
+  },
+};

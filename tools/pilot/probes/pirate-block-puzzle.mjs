@@ -151,7 +151,8 @@ export default {
           r = yield* clearRoom(p, { frames: n, done: q => !blades(q).length, target: q => nearest(q, blades(q)),
             approach: q => { const t = nearest(q, blades(q)); return t && q.position ? toward(q.position, t) : null; } });
         }
-        else r = yield* clearRoom(p, { frames: n });
+        // fight:N[:HORIZON[:ATTACKHORIZON]]: clearRoom's lookahead horizons (defaults 50, 90).
+        else r = yield* clearRoom(p, { frames: n, ...(b && { horizon: Number(b) }), ...(op.split(':')[3] && { attackHorizon: Number(op.split(':')[3]) }) });
         p.onSample = null;
         for (const v of events) console.log(v.text);
         r = `${r} ${state()}`;
