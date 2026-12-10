@@ -1,5 +1,6 @@
 #include "engine/math/hit_spark_random.h"
 #include "bosses/nidhoggr/nidhoggr_duel.h"
+#include "bosses/state_actor_action_entry.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
@@ -185,16 +186,6 @@ static inline void NidhoggrDuel_SetState(struct GridAttackActor *p, void (*fn)(v
     p->pending = 0;
 }
 
-static inline void NidhoggrDuel_StartActionMode(struct GridAttackActor *p, int mode, int zero,
-                                                int id)
-{
-    p->active = mode;
-    p->actionReset = zero;
-    p->action = id;
-    p->actionTimer = zero;
-    p->entered = 1;
-}
-
 void *BouncingBomb_Spawn(void *, void *, void *, s32, s32, s32, s32);
 static inline u32 NidhoggrDuel_RandomValue(void)
 {
@@ -245,18 +236,18 @@ int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
                 DamageNumberDisplay_Show(&p->damageCollider, damage, 0, &position->position, &size,
                                          1);
             }
-            NidhoggrDuel_StartActionMode(p, 1, 0, 0);
+            SceneActorState_StartAction((struct StateActor *)p, 1, 0, 0);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDamageHold, 5);
             break;
         case 2:
-            NidhoggrDuel_StartActionMode(p, 1, 0, 1);
+            SceneActorState_StartAction((struct StateActor *)p, 1, 0, 1);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDamageRecovery, 6);
             p->damageAngle = position->direction;
             break;
         case 1: {
             p->damageAngle = p->players[0]->unk2D;
             NidhoggrDuel_AddFlags(p, 2);
-            NidhoggrDuel_StartActionMode(p, 1, 0, 3);
+            SceneActorState_StartAction((struct StateActor *)p, 1, 0, 3);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDeathState, 8);
         } break;
     }
@@ -861,7 +852,7 @@ static inline u8 NidhoggrDuel_TakeActionEntry(struct GridAttackActor *p)
 
 static inline void NidhoggrDuel_BeginIdleWait(struct GridAttackActor *actor, u16 duration)
 {
-    NidhoggrDuel_StartActionMode(actor, 0, 0, 0);
+    SceneActorState_StartAction((struct StateActor *)actor, 0, 0, 0);
     actor->actionDuration = duration;
 }
 
@@ -882,40 +873,40 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->kind) {
                 case 0:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 0);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 0);
                     break;
 
                 case 1:
                     p->savedAngle = (command->value + 5) << 5;
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 1);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 1);
                     break;
 
                 case 10:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 2);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 2);
                     break;
 
                 case 11:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 3);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 3);
                     break;
 
                 case 29:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 4);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
                     break;
 
                 case 30:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 5);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 5);
                     break;
 
                 case 31:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 6);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 6);
                     break;
 
                 case 32:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 7);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 7);
                     break;
 
                 case 18:
-                    NidhoggrDuel_StartActionMode(p, 2, 0, 8);
+                    SceneActorState_StartAction((struct StateActor *)p, 2, 0, 8);
                     break;
 
                 case 9:
@@ -992,7 +983,7 @@ void NidhoggrDuel_UpdateStateElevenAction(struct GridAttackActor *p)
         NidhoggrDuel_RequestAnimation(p, 11);
     }
     if (p->finished) {
-        NidhoggrDuel_StartActionMode(p, 2, 0, 4);
+        SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
         Trigger_ConsumePending(&p->receiver, 1);
     } else
         p->actionTimer++;
@@ -1026,7 +1017,7 @@ void NidhoggrDuel_UpdateAnimationFourteen(struct GridAttackActor *p)
         NidhoggrDuel_RequestAnimation(p, 14);
     }
     if (p->finished) {
-        NidhoggrDuel_StartActionMode(p, 2, 0, 4);
+        SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
         Trigger_ConsumePending(&p->receiver, 1);
     } else
         p->actionTimer++;
@@ -1049,7 +1040,7 @@ void NidhoggrDuel_UpdateAnimationSixteen(struct GridAttackActor *p)
         NidhoggrDuel_RequestAnimation(p, 16);
     }
     if (p->finished) {
-        NidhoggrDuel_StartActionMode(p, 2, 0, 4);
+        SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
         Trigger_ConsumePending(&p->receiver, 1);
     } else
         p->actionTimer++;
@@ -1061,7 +1052,7 @@ void NidhoggrDuel_UpdateAnimationSeventeen(struct GridAttackActor *p)
         NidhoggrDuel_RequestAnimation(p, 0x11);
     }
     if (p->finished) {
-        NidhoggrDuel_StartActionMode(p, 2, 0, 0);
+        SceneActorState_StartAction((struct StateActor *)p, 2, 0, 0);
         Trigger_ConsumePending(&p->receiver, 1);
     } else
         p->actionTimer++;
@@ -1088,10 +1079,10 @@ int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p)
     }
     p->healthCheck = 0;
     if (NidhoggrDuel_TestFlags(p, 2)) {
-        NidhoggrDuel_StartActionMode(p, 1, 0, 3);
+        SceneActorState_StartAction((struct StateActor *)p, 1, 0, 3);
         return 1;
     } else if (p->flags & 1) {
-        NidhoggrDuel_StartActionMode(p, 1, 0, 2);
+        SceneActorState_StartAction((struct StateActor *)p, 1, 0, 2);
         return 1;
     }
     return 0;
@@ -1610,19 +1601,19 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     if (*locked) {
         switch (Script_GetKeywordValue(0x44, 0)) {
             case 0:
-                NidhoggrDuel_StartActionMode(actor, 2, 0, 1);
+                SceneActorState_StartAction((struct StateActor *)actor, 2, 0, 1);
                 NidhoggrDuel_SetState(actor, (void *)NidhoggrDuel_UpdateIdleState, 10);
                 break;
             case 1:
-                NidhoggrDuel_StartActionMode(actor, 2, 0, 0);
+                SceneActorState_StartAction((struct StateActor *)actor, 2, 0, 0);
                 NidhoggrDuel_SetState(actor, (void *)NidhoggrDuel_UpdateHiddenState, 9);
                 break;
             case 2:
-                NidhoggrDuel_StartActionMode(actor, 2, 0, 4);
+                SceneActorState_StartAction((struct StateActor *)actor, 2, 0, 4);
                 NidhoggrDuel_SetState(actor, (void *)NidhoggrDuel_UpdateAlternateIdleState, 13);
                 break;
             case 3:
-                NidhoggrDuel_StartActionMode(actor, 2, 0, 3);
+                SceneActorState_StartAction((struct StateActor *)actor, 2, 0, 3);
                 NidhoggrDuel_SetState(actor, (void *)NidhoggrDuel_UpdateAnimationElevenState, 12);
                 break;
         }

@@ -28,6 +28,14 @@ struct SpriteTrailPool {
     struct SpriteTrail entries[4];
 };
 
+/* Queue the state entry and restart its frame counter. */
+static inline void SpriteTrail_SetState(struct SpriteTrail *p, u8 state)
+{
+    p->state = state;
+    p->entered = 1;
+    p->frame = 0;
+}
+
 struct SpriteTrail *MotionEffectPool_FindFreeEntry(struct SpriteTrailPool *, s32 *);
 void SpriteTrail_InitCollider(struct SpriteTrail *);
 void SpriteTrail_InitPassiveCollider(struct SpriteTrail *);

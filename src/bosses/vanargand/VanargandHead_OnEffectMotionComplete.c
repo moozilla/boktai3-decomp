@@ -3,9 +3,5 @@
 
 void SpriteTrail_OnImpactContact(void *owner, struct SpatialEntry *other)
 {
-    struct SpriteTrail *trail = owner;
-    u8 one = 1;
-    trail->state = 1;
-    trail->entered = one;
-    trail->frame = 0;
+    SpriteTrail_SetState(owner, 1);
 }

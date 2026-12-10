@@ -5,12 +5,6 @@
 void Vector3_CopyComponents(struct TrailVector *, struct TrailVector *);
 void Vector3_AddComponents(struct TrailVector *, struct TrailVector *, struct TrailVector *);
 void SpriteTrail_UpdatePositions(struct SpriteTrail *);
-static inline void SpriteTrail_SetState(struct SpriteTrail *p, u8 state)
-{
-    p->state = state;
-    p->entered = 1;
-    p->frame = 0;
-}
 // confidence=low: moves a falling trail (slowly for its first 32 frames) and its points with
 // the scroll; it bursts after 120 frames or lands once y turns positive.
 void SpriteTrail_UpdateLaunch(void *unused, struct SpriteTrail *p)
