@@ -36,6 +36,13 @@ PEER_ONLY = {
 }
 
 
+def needs_peer(fn):
+    """The "needs a peer or hardware" class by name and unit (link, RFU, cartridge hardware)."""
+    return bool(fn.name in PEER_ONLY or HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or
+                fn.category == 'Link and wireless' and re.search(
+                    r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name))
+
+
 def rows(path):
     with path.open(newline='') as source:
         return list(csv.DictReader(source))
@@ -339,8 +346,7 @@ def write_frontier(out, functions, measurements, entered, agreed, bank, recipes,
             recipe = min(entered[source], key=lambda r: (r.startswith('auto/'), r.startswith('actor/'), r))
         if address in dead:
             category = 'never called'
-        elif fn.name in PEER_ONLY or HARDWARE.match(fn.name) or fn.unit.startswith('RFU SDK') or fn.category == 'Link and wireless' and re.search(
-                r'(?:Handshake|Peer|Exchange|SendPacket|RecvPacket|Disconnect)', fn.name):
+        elif needs_peer(fn):
             category = 'needs a peer or hardware'
         elif route and len(route) <= 3:
             category = 'near a save'

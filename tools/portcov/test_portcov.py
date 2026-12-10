@@ -157,6 +157,24 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rebuild.linked_only(evidence, {1, 2, 3}), {2})
         self.assertEqual(rebuild.link_credit({'id': 'auto/plain'}, data, {}), data)
 
+    def test_distance_block_reads_one_console_reachable_both_ways(self):
+        # Ledger 21: a link recipe that enters a peer-class function without agreement moves it out
+        # of "needs a peer" and into the first reading's denominator; the second keeps it set aside.
+        fn = lambda name, category='Menus': SimpleNamespace(name=name, unit='u', category=category, progress=True)
+        functions = {1: fn('Menu_Open'), 2: fn('Menu_Close'), 3: fn('Dead_Code'), 4: fn('Serial_Send', 'Link and wireless'),
+                     5: fn('Serial_Receive', 'Link and wireless'), 6: fn('Menu_Wait')}
+        with tempfile.TemporaryDirectory() as tmp:
+            frontier = Path(tmp) / 'frontier.tsv'
+            frontier.write_text('address\tclass\n00000003\tnever called\n00000005\tneeds a peer or hardware\n'
+                                '00000006\tneeds real play\n')
+            entered = {1: ['o'], 2: ['o'], 4: ['auto/link']}
+            evidence = {'ordinary': {1, 2}, 'staged': set(), 'linked': {}}
+            lines = '\n'.join(rebuild.distance_block(functions, entered, evidence, frontier))
+        # 2 agreed; reachable 5; first: 5 - 1 (5, not entered) = 4; second: 5 - 2 (4 and 5) = 3.
+        self.assertIn('| Set aside: needs a peer, not entered (tools/done.py) | 50.00% (2 / 4) |', lines)
+        self.assertIn('| Set aside: every unagreed function of the peer class, entered or not | 66.67% (2 / 3) |', lines)
+        self.assertIn('no function loses credit', lines)
+
     def test_reviewed_outcome_and_battery_are_required(self):
         trace = [{'trace': 1, 'rom': 1, 'original': True}]
         rom = {'status': 'match', 'projection': rebuild.PROJECTION, 'through': 1, 'entries': [1]}
