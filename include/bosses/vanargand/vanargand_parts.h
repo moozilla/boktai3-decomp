@@ -194,24 +194,18 @@ static inline void Vanargand_AddPlanar(struct ContactPosition *v, struct Contact
     v->z = v->z + origin->z;
 }
 
-static inline void Vanargand_ApplyActionRequest(struct PairedSceneHalf *p, u8 action, u32 blocked)
+static inline void Vanargand_ChangeAction(struct PairedSceneHalf *p, u8 action)
 {
-    if (blocked)
-        return;
+    u32 zero = 0;
     if ((u8)(p->requestedState - 25) <= 1 && !p->finished)
         return;
     p->requestedState = action;
     p->state = action;
     p->entered = 1;
-    p->finished = blocked;
-    p->stateTimer = blocked;
-    p->actionCounters[0] = blocked;
-    p->actionCounters[1] = blocked;
-}
-
-static inline void Vanargand_ChangeAction(struct PairedSceneHalf *p, u8 action, u32 flags)
-{
-    Vanargand_ApplyActionRequest(p, action, flags & 0x100);
+    p->finished = zero;
+    p->stateTimer = zero;
+    p->actionCounters[0] = zero;
+    p->actionCounters[1] = zero;
 }
 
 static inline s32 Vanargand_TerrainHeight(struct ContactPosition *v)
@@ -276,7 +270,18 @@ static inline u32 Vanargand_MaskedFlags(u32 *flags, u32 mask)
 
 static inline void Vanargand_RequestAction(struct PairedSceneHalf *p, u32 action)
 {
-    Vanargand_ApplyActionRequest(p, action, Vanargand_MaskedFlags(&p->actionFlags, 0x100));
+    u32 zero = 0;
+    if (Vanargand_MaskedFlags(&p->actionFlags, 0x100))
+        return;
+    if ((u8)(p->requestedState - 25) <= 1 && !p->finished)
+        return;
+    p->requestedState = action;
+    p->state = action;
+    p->entered = 1;
+    p->finished = zero;
+    p->stateTimer = zero;
+    p->actionCounters[0] = zero;
+    p->actionCounters[1] = zero;
 }
 
 #endif

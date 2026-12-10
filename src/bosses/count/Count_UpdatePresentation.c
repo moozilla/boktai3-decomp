@@ -21,16 +21,6 @@ void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
 void SceneActors_SpawnAmbientParticlePair(void *);
 void SceneActors_StopBackgroundFlash(void *);
 
-enum CountPaletteBlendDirection {
-    COUNT_PALETTE_BLEND_ASCENDING,
-    COUNT_PALETTE_BLEND_DESCENDING,
-};
-
-struct CountPaletteBlendEndpoint {
-    s8 amount;
-    u8 descending;
-};
-
 void Count_UpdatePresentation(void *arg0)
 {
     struct Count *base = arg0;
@@ -95,7 +85,8 @@ void Count_UpdatePresentation(void *arg0)
         SceneActorState_SetFlags((struct StateActor *)base, 0x20000);
     }
     if ((s16)p->paletteRestoreTimer > 0) {
-        if (--p->paletteRestoreTimer == 0) {
+        p->paletteRestoreTimer--;
+        if (p->paletteRestoreTimer == 0) {
             s32 res = SceneActorGraphics_GetResourceId(p);
             if (res == 0) {
                 p->animation.palette = p->paletteNormal;
@@ -106,7 +97,7 @@ void Count_UpdatePresentation(void *arg0)
             }
         }
     } else {
-        const struct CountPaletteBlendEndpoint lower = {0, COUNT_PALETTE_BLEND_ASCENDING};
+        int zero = 0;
         s32 def = SceneActorGraphics_GetDefaultResourceId(p);
         s32 res = p->blend.resource;
         if (p->blend.mode == 1) {
@@ -125,7 +116,7 @@ void Count_UpdatePresentation(void *arg0)
         } else if (p->blend.mode == 2) {
             void *dst;
             u8 *amountByte = (u8 *)&p->blend;
-            if ((s8)*amountByte > lower.amount) {
+            if ((s8)*amountByte > 0) {
                 u8 *a;
                 u8 *b;
                 *amountByte -= 1;
@@ -138,7 +129,6 @@ void Count_UpdatePresentation(void *arg0)
                 SceneActorGraphics_SelectResource(p);
             }
         } else if (p->blend.mode == 3) {
-            const struct CountPaletteBlendEndpoint upper = {32, COUNT_PALETTE_BLEND_DESCENDING};
             void *dst;
             u8 *amountByte;
             u8 *a = gPaletteBankData + (def << 5);
@@ -147,17 +137,17 @@ void Count_UpdatePresentation(void *arg0)
             amountByte = (u8 *)&p->blend;
             Palette_InterpolateBanks(dst, a, b, (s8)*amountByte, p->blend.shift);
             p->animation.palette = dst;
-            if (p->blend.descending == lower.descending) {
+            if (p->blend.descending == 0) {
                 *amountByte += 1;
-                if ((s8)*amountByte > 31) {
-                    p->blend.amount = upper.amount;
-                    p->blend.descending = upper.descending;
+                if ((s8)*amountByte > 0x1f) {
+                    *amountByte = 0x20;
+                    p->blend.descending = 1;
                 }
             } else {
                 *amountByte -= 1;
-                if ((s8)*amountByte <= lower.amount) {
-                    p->blend.amount = lower.amount;
-                    p->blend.descending = lower.descending;
+                if ((s8)*amountByte <= 0) {
+                    *amountByte = 0;
+                    p->blend.descending = zero;
                 }
             }
         }

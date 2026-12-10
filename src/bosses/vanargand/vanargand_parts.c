@@ -1007,10 +1007,14 @@ void Vanargand_UpdatePartRecovery(struct VanargandAttackPair *boss, struct Paire
         PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
     }
     if (frame > 180) {
-        u32 *flags = &p->actionFlags;
-        u32 mask = ~0x100;
-        *flags &= mask;
-        Vanargand_ChangeAction(p, 22, *flags);
+        {
+            u32 *flags;
+            u32 mask;
+            flags = &p->actionFlags;
+            mask = ~0x100;
+            *flags &= mask;
+        }
+        Vanargand_ChangeAction(p, 22);
     }
 }
 
