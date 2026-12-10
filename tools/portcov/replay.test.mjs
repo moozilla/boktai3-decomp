@@ -425,6 +425,8 @@ test('Boktai dismisses the Crossover error after RFU link recovery expires', {
   assert.equal(samples.get(2890).controllerStatus, 2);
   assert.equal(samples.get(2890).statusMenuState, 2);
   assert.equal(samples.get(2890).statusWindow, 1);
+  assert.equal(samples.get(2890).hudControlMode, 7);
+  assert.equal(samples.get(2890).backgroundPaletteColor, 0x35b4);
   assert.equal(samples.get(2995).statusMenuState, 3);
   assert.equal(closing.scene, 1486);
   assert.equal(closing.controllerActive, 0);
