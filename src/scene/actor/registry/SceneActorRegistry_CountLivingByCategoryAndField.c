@@ -1,10 +1,9 @@
+#include "scene/actor/scene_actor_init_actor.h"
 #include "scene/actor/scene_actor_registry.h"
-/* SceneActorRegistry_CountLivingByCategoryAndField: Counts living actors matching category and halfword 1E6 while excluding status flag 0x20000; field meaning remains tentative */
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
-/* Byte98 and halfword1E6 are caller-supplied classification filters; the
- * field1E6 interpretation remains tentative. The registry has a NULL-actor
- * terminal node and requires an allocated head. */
-s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 category, s32 field)
+
+/* Count living actors with the requested category and palette offset, excluding inactive actors. */
+s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 category, s32 paletteOffset)
 {
     struct SceneActorRegistryNode *node;
     struct ChaseActor *actor;
@@ -13,24 +12,14 @@ s32 SceneActorRegistry_CountLivingByCategoryAndField(s32 category, s32 field)
     node = gSceneActorRegistryNode;
     actor = node->actor;
     count = 0;
-    if (actor) {
-        u32 mask = ROOM_ACTOR_STATUS_INACTIVE;
-        do {
-            if (actor->base.health > 0) {
-                u32 offset = 0x2d0;
-                if (!(actor->base.statusFlags & mask) && actor->base.category == category) {
-                    offset -= 0xea;
-                    {
-                        u16 *criterion = (void *)(((u8 *)actor) - (-offset));
-                        if ((*criterion) == field) {
-                            count++;
-                        }
-                    }
-                }
-            }
-            node = node->next;
-            actor = node->actor;
-        } while (actor);
+    while (actor) {
+        if (actor->base.health > 0 &&
+            !(MonsterInit_GetStatusFlags(actor) & ROOM_ACTOR_STATUS_INACTIVE) &&
+            actor->base.category == category &&
+            MonsterInit_GetPaletteOffset(actor) == paletteOffset)
+            count++;
+        node = node->next;
+        actor = node->actor;
     }
     return count;
 }
