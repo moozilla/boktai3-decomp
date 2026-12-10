@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setFlagsFromString } from 'node:v8';
-import { openSession } from '../../../port/agent/session.mjs';
+import { cablePeerLine, openSession } from '../../../port/agent/session.mjs';
 import { holdTicks, runRom, clock, lux } from '../../autopilot/lib/rom.mjs';
 import { monitor, witnessValue } from '../measure.mjs';
 import { describeSample, sampleSize, PROJECTION } from '../projection.mjs';
@@ -214,6 +214,8 @@ async function runPort(job, variant, terms, close) {
   let observer, fault;
   const session = await openSession({
     wasm: job.portcov.wasm, save: job.save, time: job.movie.time ?? clock, solar: job.movie.initialSolar ?? lux,
+    // Input and command controls keep the recipe's cable connection.
+    cablePeer: job.movie.cablePeer,
     // A running clock is part of the recipe's setup, so every control has it too. The recorded
     // lag VBlanks and solar timer interrupts belong to the recipe's own program on the ROM: only
     // the recipe run replays them.
@@ -252,7 +254,9 @@ function runRomCheck(job, variant, port, terms, close, out) {
   const defs = memoryDefs(terms);
   const special = terms.find(t => t.kind === 'witness')?.special ?? {};
   const time = job.movie.time ?? clock;
-  const lines = ['trace off', `${job.movie.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
+  const lines = ['trace off',
+    ...(job.movie.cablePeer === undefined ? [] : [cablePeerLine(job.movie.cablePeer)]),
+    `${job.movie.clock === 'running' ? 'rtcrun' : 'rtc'} ${Math.floor(Date.parse(time) / 1000)}`,
     `lux ${job.movie.initialSolar ?? lux}`,
     `fasttick ${port.obs.input.toString(16)}`, `${PROJECTION} ${polls} check`,
     ...variant.commands.map(({ afterTick, op, procedure, args = [], address, bytes }) => (op === 'runblock'

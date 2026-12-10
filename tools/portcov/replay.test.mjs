@@ -18,18 +18,53 @@ const fixture = path.join(root, 'port/tests/verify-movies.json');
 fs.mkdirSync(path.join(root, 'build/portcov'), { recursive: true });
 const haveRuntime = [wasm, trace, harness, path.join(root, 'build/port/agent/types.json')].every(file => fs.existsSync(file));
 
-function movieRunner(out, save) {
+function replayOptions(out) {
   const functions = path.join(out, 'functions.json');
   fs.writeFileSync(functions, JSON.stringify(JSON.parse(fs.readFileSync(trace)).entries.map(e => e.trace)));
+  return { wasm, trace, functions };
+}
+
+function movieRunner(out, save) {
+  const portcov = replayOptions(out);
   return (movie, dir = out) => {
     execFileSync(process.execPath, ['tools/portcov/run.mjs', 'run', dir], {
       cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
-      input: JSON.stringify({ kind: 'movie', movie, save, portcov: { wasm, trace, functions } }),
+      input: JSON.stringify({ kind: 'movie', movie, save, portcov }),
       timeout: 45_000,
     });
     return JSON.parse(fs.readFileSync(path.join(dir, 'measurement.json')));
   };
 }
+
+test('the outcome audit preserves the Bike Battle cable peer on both engines', {
+  skip: !haveRuntime || !fs.existsSync(path.join(root, bank, '0086.sav')),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/bike-lobby-cable-peer.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/cable-audit-test-'));
+  execFileSync(process.execPath, ['tools/portcov/tests/outcome_audit.mjs', out, '--rom'], {
+    cwd: root, env: { ...process.env, BOKTAI3_HARNESS: harness },
+    input: JSON.stringify({ movie, save, portcov: replayOptions(out) }),
+    timeout: 45_000,
+  });
+  const audit = JSON.parse(fs.readFileSync(path.join(out, 'audit.json')));
+  assert.equal(audit.polls, movie.outcome.samples.at(-1).tick + 1);
+  assert.equal(audit.portFault, null);
+  assert.equal(audit.port.first.value, false);
+  assert.equal(audit.port.load.value, false);
+  assert.equal(audit.port.close.value, true);
+  assert.equal(audit.rom.recipe.agree, true);
+  assert.equal(audit.rom.recipe.close.value, true);
+  for (const name of ['B0', 'B1']) {
+    assert.equal(audit.controls[name].fault, null);
+    assert.equal(audit.controls[name].reached, true);
+    assert.equal(audit.controls[name].close.value, false);
+    assert.equal(audit.rom[name].agree, true);
+    assert.equal(audit.rom[name].close.value, false);
+    assert.match(fs.readFileSync(path.join(out, name, 'harness.txt'), 'utf8'), /^cable bike-lobby$/m);
+  }
+});
 
 function deriveBattery(spec, out) {
   const save = path.join(out, 'battery.sav');
