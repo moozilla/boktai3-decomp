@@ -129,6 +129,7 @@ a real console.
 | D47 | `Hresvelgr_UpdateRandomBurstPhase`, `Hresvelgr_UpdateAdjacentRandomBurstPhase` | 0819F0D4 | the range of burst counts excludes the single-shot fallback | no (fallback branch) | none |
 | D48 | `Vanargand_UpdatePresentation` | 081AD564 | two palette restore paths have no matching selector | no (0x82 and default restores) | none |
 | D49 | `Vanargand_Init` | 081AE0C0 | the two intro modes' field assignments are overwritten | no (initial value 1 has no surviving use) | none |
+| D50 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -151,6 +152,7 @@ a real console.
 | L21 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
 | L22 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
 | L23 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
+| L24 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
 
 ## Undefined return values
 
@@ -1540,6 +1542,27 @@ sentinel.
 * **Port and potential.** Preserve the chosen intro action and the
   body mode of zero on the first update.
 
+### D50. `Vanargand_UpdatePartPairedStrike` (081B1F74): the paired strike skips phases 3 through 5
+
+* **Code.** In `src/bosses/vanargand/vanargand_parts.c`, outer action
+  5 starts at local phase 0 and advances through 1 and 2. Both
+  impact branches in phase 2 set phase 6 and mark the part finished.
+  The two-part branch also initializes a retreat track. Phases 3,
+  4 and 5 retain repeated impact bursts, retreat motion and a wait.
+  Phase 3 has no incoming transition, and phases 4 and 5 can only
+  follow it inside this action.
+* **GBA (verified).** The ROM selects phase 6 at +0x406 and +0x43E.
+  In the stock save-0070 replay with `pilot-vanargand-defeat` inputs,
+  the probes recorded 8 two-part impact branches and 5 single-part
+  impact branches, with 13 phase-6 visits and no hits in phases 3–5.
+* **Reachable.** The paired strike runs in scene 6165. A new request
+  from the sequenced or synchronized pair attack starts this action
+  at phase 0. Damage can replace the outer action but supplies no
+  entry into the skipped phases. The synchronized attack separately
+  requests outer action 6 for its timed burst.
+* **Port and potential.** Preserve the direct return to readiness
+  after the impact and the separate timed burst when requested.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -1975,6 +1998,26 @@ nothing happens.
   The effect of pressing the debug key during the window was not tested.
 * **Port and potential.** Preserve the extra position update for
   replay accuracy. No exploit is known.
+
+### L24. `Vanargand_UpdatePartLeap` (081B4DA4): the descent reports completion before landing
+
+* **Code.** In `src/bosses/vanargand/vanargand_parts.c`, phase 0
+  raises a part and phase 1 moves it back to terrain height. Phase 1
+  sets phase 2 on landing but falls through to phase 2 on every update.
+  The fallthrough suppresses the shadow and marks the part finished
+  while the descent is still active.
+* **GBA (verified).** At +0x340 a track that is still active branches
+  directly to the completion block at +0x362. In a stock save-0070
+  replay with `pilot-vanargand-defeat` inputs, both parts wrote 1 to
+  their finished bytes at 081B511C on harness frame 20418. Both tracks
+  had status 1 (moving). The parent's completion test at 081AB6E2
+  returned 1 that frame. Frame 20419 still had two moving tracks when
+  the parent requested action 0x18 for the flash.
+* **Reachable.** The ordinary defeat sequence in scene 6165 requests
+  the leap for both living parts. The trace saw two descent updates
+  per part and neither reached the landing branch before the flash.
+* **Port and potential.** Preserve the fallthrough and the early flash
+  for the shipped defeat timing. No exploit is known.
 
 ## Checked, not bugs
 
