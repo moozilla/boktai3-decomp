@@ -8,16 +8,16 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the Vanargand head's target registration, unit 921. Resume with
-row 922 in the ROM-order queue.
+finished Vanargand and reached Ratatosk's timed pose, unit 1009.
+Resume with row 1010 in the ROM-order queue.
 
 ## Catalog tally
 
 - U (undefined return): U6, U7.
 - N (out-of-range reads or writes): N16, N17, N18, N19, N20, N21, N22.
-- I (uninitialized data): I2, I3, I4, I5.
+- I (uninitialized data): I2, I3, I4, I5, I6.
 - D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50.
-- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24.
+- L (logic bugs): L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
 
@@ -396,6 +396,36 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - The Vanargand part constructor's 32-word BIOS copies fill two banks at
   each destination. Banks 3 and 6 are populated by the copies starting at
   banks 2 and 5. The first per-part palette restore is initialized.
+- The stock head chase registered a generic scene body using an
+  unset stack vector. Generic target metrics still read its inherited
+  coordinates after the separate scrolling position is set (I6).
+- The first five trail spawns in the head chase copied X into the
+  passive collider's Y and Z until its first update (L25). A RAM
+  dump showed six passive links for the same collider across three
+  buckets (L26). A second X-for-all-axes copy in the head's dampening
+  collider was measured with all zeros. The head task is cleared by
+  `Task_Create`, the constructor sets scrolling position after collider
+  setup, and all shipped spawns start with `-i 1`.
+- Renamed the trail's passive collider, its initializer and its
+  no-op contact callback. The active collider's contact callback now
+  describes the impact it starts. All 12 changed units and all 20
+  header dependents matched. Historical filenames were kept.
+- The head registers an extra body collider in the persistent contact
+  manager. Its destructor removes the passive spatial entry and
+  generic actor body, with no call to remove the extra contact
+  collider. Trace the destruction and collision manager to establish
+  whether a reference survives a shipped departure. The trail pool's
+  own destructor also removes at most one link for each collider.
+- Ratatosk's random movement selector is bounded below index 8 while
+  the unlocked initializer loads nine entries. Check the live point
+  coordinates before classifying the last index as omitted: a repeated
+  endpoint or a distinct center point may be intentional.
+- Ratatosk's projectile volley reverses the intended direction of
+  a positive bearing difference greater than 128. The first full
+  battle sample had differences 23, 41 and -12. A qualifying ordinary
+  volley is still needed. Its homing shot has no facing-3 direction
+  assignment but does have a facing-3 launch offset. The probe's one
+  launch used the default direction. Its exact facing is unverified.
 - The attack counter at +0x574 increments twice in the ROM. It clocks
   presentation oscillation. The pair-transition timeout at +0x5C0 is
   a different field. The measured part-damage defeat can leave a
@@ -1346,3 +1376,91 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 081F053C `src/bosses/vanargand/VanargandHead_InitContactCollider.c`
 - 081F05D0 `src/bosses/vanargand/VanargandHead_OnTargetContact.c`
 - 081F065C `src/bosses/vanargand/VanargandHead_RegisterRenderCallback.c`
+- 081F0678 `src/bosses/vanargand/VanargandHead_IgnoreResponse.c`
+- 081F067C `src/bosses/vanargand/VanargandHead_SetMotionMode.c`
+- 081F0734 `src/bosses/vanargand/VanargandHead_DispatchPendingCommands.c`
+- 081F0E24 `src/bosses/vanargand/VanargandHead_InitBackgroundAndMotion.c`
+- 081F0F68 `src/bosses/vanargand/VanargandHead_InitDisplaySprites.c`
+- 081F1240 `src/bosses/vanargand/VanargandHead_RemoveSprites.c`
+- 081F1260 `src/bosses/vanargand/VanargandHead_ResetDisplayState.c`
+- 081F1274 `src/bosses/vanargand/VanargandHead_UpdatePresentation.c`
+- 081F1B14 `src/bosses/vanargand/VanargandHead_Update.c`
+- 081F1BF8 `src/bosses/vanargand/VanargandHead_OnDestroy.c`
+- 081F1C2C `src/bosses/vanargand/VanargandHead_InitFromScript.c`
+- 081F2034 `src/bosses/vanargand/VanargandHead_Create.c`
+- 081F2084 `src/bosses/vanargand/VanargandHead_ReturnZero.c`
+- 081F2088 `src/bosses/vanargand/VanargandHead_SetMotionModeFromScript.c`
+- 081F213C `src/bosses/vanargand/VanargandHead_SetTimerFromScript.c`
+- 081F2190 `src/bosses/vanargand/Vector3_AddComponents.c`
+- 081F21B0 `src/bosses/vanargand/Vector3_CopyComponents.c`
+- 081F21C0 `src/bosses/vanargand/MotionEffectPool_FindFreeEntry.c`
+- 081F21F4 `src/bosses/vanargand/MotionEffectPool_OnRenderComplete.c`
+- 081F21F8 `src/bosses/vanargand/VanargandHead_OnEffectMotionComplete.c`
+- 081F2208 `src/bosses/vanargand/SpriteTrail_InitializeEntry.c`
+- 081F23A0 `src/bosses/vanargand/SpriteGroup_RemoveSlot.c`
+- 081F2404 `src/bosses/vanargand/SpriteTrail_UpdatePositions.c`
+- 081F2534 `src/bosses/vanargand/SpriteTrail_BeginImpact.c`
+- 081F25A4 `src/bosses/vanargand/SpriteTrail_UpdateLaunch.c`
+- 081F2678 `src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c`
+- 081F26BC `src/bosses/vanargand/SpriteGroup_UpdateSlots.c`
+- 081F2700 `src/bosses/vanargand/VanargandHead_DestroyEffectPool.c`
+- 081F273C `src/bosses/vanargand/VanargandHead_InitEffectPool.c`
+- 081F2764 `src/bosses/vanargand/VanargandHead_CreateEffectPool.c`
+- 081F27A4 `src/bosses/vanargand/SpriteTrail_InitCollider.c`
+- 081F2838 `src/bosses/vanargand/SpriteTrail_InitRenderCollider.c`
+- 081F28C4 `src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c`
+- 081F2A08 `src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c`
+- 081F2B70 `src/bosses/vanargand/SpriteTrail_ExpireIdleEntries.c`
+- 081F2BB0 `src/bosses/vanargand/VanargandHead_UpdateImpactSprite.c`
+- 081F2BFC `src/bosses/vanargand/VanargandHead_DestroyImpactSprite.c`
+- 081F2C0C `src/bosses/vanargand/VanargandHead_InitImpactSprite.c`
+- 081F2C64 `src/bosses/vanargand/TimedSprite_Init.c`
+- 081F2C8C `src/bosses/vanargand/VanargandHead_CreateImpactSprite.c`
+- 081F2CD4 `src/bosses/ratatosk/ActorResource_GetFixedId.c`
+- 081F2CE4 `src/bosses/ratatosk/Ratatosk_GetDefaultPaletteIndex.c`
+- 081F2CEC `src/bosses/ratatosk/PaletteEffect_RefreshPalette.c`
+- 081F2D80 `src/bosses/ratatosk/Ratatosk_OscillateScale.c`
+- 081F2DE8 `src/bosses/ratatosk/ActorProximity_UpdateSquaredDistances.c`
+- 081F2E34 `src/bosses/ratatosk/Ratatosk_UpdatePointDistancesToPlayer.c`
+- 081F2E88 `src/bosses/ratatosk/SceneDistance_UpdateLinkedDistances.c`
+- 081F2EE0 `src/bosses/ratatosk/SceneDistance_UpdateLinkedTargetDistances.c`
+- 081F2F38 `src/bosses/ratatosk/Ratatosk_FindPointNearestPlayer.c`
+- 081F2F64 `src/bosses/ratatosk/Ratatosk_FindPointNearestReference.c`
+- 081F2F90 `src/bosses/ratatosk/Ratatosk_FindPointFarthestFromPlayer.c`
+- 081F3084 `src/bosses/ratatosk/Ratatosk_FindPointFarthestFromPosition.c`
+- 081F30F0 `src/bosses/ratatosk/Ratatosk_GetRandomMovementPoint.c`
+- 081F3130 `src/bosses/ratatosk/ratatosk_player_offsets.c`
+- 081F32C8 `src/bosses/ratatosk/Ratatosk_IsPositionOutsideArena.c`
+- 081F330C `src/bosses/ratatosk/Ratatosk_FindActiveTargetNearestPlayer.c`
+- 081F333C `src/bosses/ratatosk/Ratatosk_FindActiveTargetNearestReference.c`
+- 081F336C `src/bosses/ratatosk/Ratatosk_FindActiveTargetFarthestFromPlayer.c`
+- 081F339C `src/bosses/ratatosk/Ratatosk_FindActiveTargetFarthestFromReference.c`
+- 081F33CC `src/bosses/ratatosk/Ratatosk_ClearOrbPointActive.c`
+- 081F33F0 `src/bosses/ratatosk/SceneDistance_ClearLinkedEntry.c`
+- 081F3414 `src/bosses/ratatosk/Ratatosk_FindNearestPointExcept.c`
+- 081F3450 `src/bosses/ratatosk/Ratatosk_FindPointNearestReferenceExcept.c`
+- 081F348C `src/bosses/ratatosk/Ratatosk_GetOrbPointPosition.c`
+- 081F34C8 `src/bosses/ratatosk/Ratatosk_GetPosition.c`
+- 081F34D8 `src/bosses/ratatosk/Ratatosk_GetSelectedPointIndex.c`
+- 081F34F0 `src/bosses/ratatosk/Ratatosk_GetSelectedTargetIndex.c`
+- 081F3508 `src/bosses/ratatosk/Ratatosk_UpdateDirectionalAnimation.c`
+- 081F3618 `src/bosses/ratatosk/Ratatosk_UpdateEightDirectionAnimation.c`
+- 081F3720 `src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopMotion.c`
+- 081F3960 `src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopApproach.c`
+- 081F3AE4 `src/bosses/ratatosk/SceneActorAnimation_UpdateDiveApproach.c`
+- 081F3C68 `src/bosses/ratatosk/Ratatosk_UpdateRadialSummonAttack.c`
+- 081F4184 `src/bosses/ratatosk/Ratatosk_UpdateTimedAttack.c`
+- 081F423C `src/bosses/ratatosk/ActorMotion_UpdateTimedPaletteAnimation.c`
+- 081F4378 `src/bosses/ratatosk/Ratatosk_UpdateProjectileVolley.c`
+- 081F467C `src/bosses/ratatosk/Ratatosk_UpdateHomingShot.c`
+- 081F48AC `src/bosses/ratatosk/Ratatosk_UpdateSunOrbSummon.c`
+- 081F4A6C `src/bosses/ratatosk/Ratatosk_UpdatePointEffectAnimation.c`
+- 081F4B24 `src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c`
+- 081F4C08 `src/bosses/ratatosk/Ratatosk_UpdateFadeIn.c`
+- 081F4CF8 `src/bosses/ratatosk/Ratatosk_UpdateDefeatSequence.c`
+- 081F5120 `src/bosses/ratatosk/Ratatosk_BeginDirectionalReaction.c`
+- 081F51D8 `src/bosses/ratatosk/Ratatosk_UpdateDirectionalRecovery.c`
+- 081F5290 `src/bosses/ratatosk/Ratatosk_UpdateKnockbackRecovery.c`
+- 081F55B0 `src/bosses/ratatosk/Ratatosk_UpdateOrbitingParticlePose.c`
+- 081F56F0 `src/bosses/ratatosk/Ratatosk_UpdateLongTimedPose.c`
+- 081F5748 `src/bosses/ratatosk/Ratatosk_UpdateTimedPose.c`

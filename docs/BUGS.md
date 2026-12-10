@@ -80,6 +80,7 @@ a real console.
 | I3 | `NidhoggrDuel_SpawnGridContact` | 08029A78 | uninitialized reserved-cell coordinates | no (reserved cell omitted) | none |
 | I4 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
 | I5 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
+| I6 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | D1 | `BatFlock_CreateTask` | 080111A8 | unused object | no | none |
 | D2 | `TextSequence_OnDestroy` | 081D7290 | unreachable state | no | none |
 | D3 | 750 functions never called | | dead code | no | none |
@@ -153,6 +154,8 @@ a real console.
 | L22 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
 | L23 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
 | L24 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
+| L25 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
+| L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | recycling a trail adds another collision-list link | yes (verified in scene 6322) | collision scheduling and memory overhead |
 
 ## Undefined return values
 
@@ -768,6 +771,26 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   frames. A faithful native implementation should use `UBFIX` to
   supply the measured GBA bit rather than read an uninitialized host
   local. No exploit is known.
+
+### I6. `VanargandHead_InitFromScript` (081F1C2C): the registered body copies unset stack coordinates
+
+* **Code.** `src/bosses/vanargand/VanargandHead_InitFromScript.c`
+  passes an uninitialized local vector to `SceneActors_Initialize`.
+  The body initializer copies it into the registered body. The head's
+  scrolling position and the scripted `-w` position are separate fields.
+  The per-frame target metrics read X and Z from the registered body.
+* **GBA (verified).** The ROM supplies `sp + 4` at +0x116 without
+  writing the eight-byte vector. In the stock save-0071 chase,
+  `SceneBody_Init` (08225AB4) had words 0200CC64 and 00000630 at its
+  position write on harness frame 2687. The resulting body retained
+  `(-13212, 512, 1584)` in scene 6322. With a zero target position,
+  the end-of-replay RAM dump held squared distance 177066000.
+* **Reachable.** `VanargandHead_Create` starts this initializer during
+  the ordinary head chase. The replay measured the copied words and
+  the target metric. It did not establish a change to the chase outcome.
+* **Port and potential.** Preserve the inherited values for ROM replay
+  fidelity. A native `UBFIX` path needs defined coordinates for this
+  vector. The intended initial position for the generic body is unknown.
 
 ## Dead code and unreachable states
 
@@ -2018,6 +2041,48 @@ nothing happens.
   per part and neither reached the landing branch before the flash.
 * **Port and potential.** Preserve the fallthrough and the early flash
   for the shipped defeat timing. No exploit is known.
+
+### L25. `SpriteTrail_InitPassiveCollider` (081F2838): all three spawn coordinates come from X
+
+* **Code.** In `src/bosses/vanargand/SpriteTrail_InitRenderCollider.c`,
+  the passive collider initializer takes all three coordinates from the
+  trail's X. The active collider initializer reads each axis, and
+  `SpriteTrail_UpdateLaunch` updates both colliders from the actual
+  position on the next trail update.
+* **GBA (verified).** The ROM reads only X at +0x10 and stores that
+  converted halfword in all three stack slots. In the stock save-0071
+  replay with `reachability-vanargand-head-sprite-trail` inputs, the
+  first spawn at harness frame 7365 used world position
+  `(17363, -64, 28)` and passive collider position `(17363, 17363, 17363)`.
+  All five measured launches copied X this way.
+* **Reachable.** The ordinary head chase in scene 6322 spawned these
+  trailing projectiles. The incorrect position was present at the
+  next input poll, before the trail update. No changed contact was measured.
+* **Port and potential.** Preserve the initial collider coordinates
+  and their replacement on the first trail update for replay accuracy.
+
+### L26. `SpriteTrail_InitPassiveCollider` (081F2838): the recycled collider is registered again
+
+* **Code.** In `src/bosses/vanargand/SpriteTrail_InitRenderCollider.c`,
+  both trail constructors initialize and insert the slot's passive
+  collider. `SpriteTrail_InitializeEntry` already inserted it when
+  the pool was created. Expiry disables the collider and frees the
+  pool slot, leaving the passive list link in place. A later spawn
+  allocates another link. The scheduler counts links toward its
+  per-bucket update quota and stores state in the shared collider.
+* **GBA (verified).** At +0x6A the initializer resets the entry and
+  +0x70 calls `SpatialIndex_InsertEntry`, which allocates a fresh
+  link. The stock save-0071 replay with
+  `reachability-vanargand-head-sprite-trail` inputs reused the same
+  collider at 0200D38C five times. At harness frame 7650 six links
+  still pointed to it, spread across buckets 0, 4 and 5. The
+  cell at bucket 5 had five passive links, three for this collider.
+* **Reachable.** The duplicate links persist during ordinary combat
+  in scene 6322. This run ended in the chase. It did not measure a
+  contact change or a read after the pool was freed.
+* **Port and potential.** Preserve the duplicate links and occupancy
+  effects for replay fidelity. A robust native index should track
+  each live collider's registration and remove it on destruction.
 
 ## Checked, not bugs
 
