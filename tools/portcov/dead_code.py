@@ -234,6 +234,28 @@ CANDIDATES = {
         'task list (10, pause mask 0xF) is skipped whenever a pause bit is set at the start of the '
         'list. docs/BUGS.md D26.',
         {'ImpactParticleManager_Update': 1}),
+    # ledger13 (notes/ledger13_2026-12-09.md), proposed by play15. The data check passes and is
+    # stronger than the two above (the receiver is kind 4, so a message must also carry the id, and
+    # no ROM bytes at any offset form a message to 0x917F with one of the commands), but it keeps
+    # their hole: a cutscene started from r700[0x2b0] with a value the scripts' unbounded indexed
+    # writes may leave there reads its step and message pointers from arbitrary words, some of them
+    # RAM addresses, which no ROM scan bounds.
+    'nidhoggr duel unselected handlers': (
+        ('NidhoggrDuel_UpdateIdleState', 'NidhoggrDuel_UpdateAnimationNineState',
+         'NidhoggrDuel_UpdateRandomAnimationState', 'NidhoggrDuel_UpdateAnimationThreeState',
+         'NidhoggrDuel_UpdateFastAnimationThreeState', 'NidhoggrDuel_UpdateIdleAction',
+         'NidhoggrDuel_UpdateStateElevenAction', 'NidhoggrDuel_UpdateAnimationFourteen',
+         'NidhoggrDuel_UpdateAnimationFifteen', 'NidhoggrDuel_UpdateAnimationSixteen'),
+        # Entries 10-11 and 14-16 of sNidhoggrDuelRequestedStateHandlers (08604FA8) and 1-2 and
+        # 5-7 of sNidhoggrDuelSpecialAnimationHandlers (08604FF0); the dispatchers load the bases.
+        ((0x08604FD0, 0x08604FD8), (0x08604FE0, 0x08604FEC), (0x08604FF4, 0x08604FFC),
+         (0x08605004, 0x08605010)),
+        'NidhoggrDuel_ProcessMessages starts special actions 1, 2, 5, 6 and 7 only for scene '
+        'commands 1, 10, 30, 31 and 32, and only those actions request states 11 and 14-16; '
+        'NidhoggrDuel_Initialize starts action 1 and state 10 only for a locked actor with `-D 0`. '
+        'Every `chara 917F` is named 0x917F and locked ones pass -D 2 or 3; every packet, C sender '
+        'and walked cutscene message to (0x917F, kind 4) sends 0, 17 or 18. docs/BUGS.md D27.',
+        {'NidhoggrDuel_Initialize': 1}, 'nidhoggr_duel_commands'),
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
@@ -622,8 +644,23 @@ def scene_message_failures(rom, receiver, commands, code, noun='command'):
     failures += [f'command DDD0: {p}' for p in dict.fromkeys(problems + more)]
     if any(k is None or k == receiver for k in kinds):
         failures += [f'command DDD0 sends command {v}' for v in values if v in commands]
-    # 3. Cutscenes: every `command 7348` names a constant scene `d` and a constant first step `c`,
-    # or the variable r700[0x2b0], walked from every value the scripts assign it and 0 (cleared).
+    # 3. Cutscenes.
+    pairs, problems = cutscene_starts(rom)
+    failures += problems
+    for scene, first in sorted(pairs):
+        messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
+        failures += [f'{p} (from step {first})' for p in problems]
+        failures += [f'cutscene {scene} message {a:08X} sends {noun} {c}'
+                     for a, kind, c in messages if kind == receiver and c in commands]
+    return failures
+
+
+def cutscene_starts(rom):
+    """({(scene, first step)}, failures): every `command 7348` names a constant scene `d` and a
+    constant first step `c`, or the variable r700[0x2b0], walked from every value the starting
+    procedure and the next slot assign it and 0 (cleared); CANDIDATES notes why that is not yet a
+    proof."""
+    failures = []
     variable = 'r700[0x2b0]:t1'
     assigned, problems = _script_assignments(rom, variable)
     failures += [f'{variable}: {p}' for p in problems]
@@ -644,12 +681,7 @@ def scene_message_failures(rom, receiver, commands, code, noun='command'):
                     pairs.add((int(scene), start))
     if not pairs:
         failures.append('no cutscene start found in the script image')
-    for scene, first in sorted(pairs):
-        messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
-        failures += [f'{p} (from step {first})' for p in problems]
-        failures += [f'cutscene {scene} message {a:08X} sends {noun} {c}'
-                     for a, kind, c in messages if kind == receiver and c in commands]
-    return failures
+    return pairs, failures
 
 
 def switch_case_failures(rom, code, dispatcher, cases):
@@ -753,6 +785,149 @@ def _sliding_door_messages(rom, path=Path('gen/code.s')):
     send = [f for f in _entry_failures(rom, 'Script_SendMessage')
             if not any(f.endswith(f'at {row + 4:08X} outside the script registry') for row in rows)]
     return failures + send + _entry_failures(rom, 'SlidingDoors_CreateController', key=SLIDING_DOORS_KEY)
+
+
+# NidhoggrDuel scene commands (ledger13, proposed by play15). NidhoggrDuel_Initialize registers the
+# actor's message receiver through SceneActors_Initialize: id = the `chara` name, kind 4 (shared by
+# every scene actor, so a message must also carry the id). NidhoggrDuel_ProcessMessages starts
+# special actions 1, 2, 5, 6 and 7 (IdleAction, StateElevenAction, AnimationFourteen, Fifteen and
+# Sixteen) only for message commands 1, 10, 30, 31 and 32; for a locked actor (`-i` nonzero)
+# NidhoggrDuel_Initialize starts action 1 and state 10 (IdleState) only for `-D 0`.
+NIDHOGGR_DUEL_KEY = 0x917F
+NIDHOGGR_DUEL_COMMANDS = (1, 10, 30, 31, 32)
+SCENE_ACTOR_RECEIVER = 4
+SCENE_ID_SLOT = 1153                 # proc_1154: a character number -> its scene id (`return (local1)`)
+# Senders of SceneMessages_Send whose receiver kind is not a constant store in the sender itself,
+# reviewed: {sender: why it never reaches a kind-4 receiver}.
+NIDHOGGR_REVIEWED_SENDERS = {
+    'ResultMenu_SendCommand': 'sends to (menu->receiverId, menu->receiverKind); ResultMenu_ReadScript, '
+                              'the only writer of receiverKind, stores 5',
+}
+_CONSTANT = re.compile(r'-?\d+|0x[0-9a-f]+')
+
+
+def _scene_id_values(blocks):
+    """(values, failures): every scene id proc_1154 can return: its slot must be one switch on arg1
+    (`cmd_4A6F`, cases `c:` and default `d:`) whose cases each assign a constant to local1, then
+    `return (local1)` (`cmd_CD3A`)."""
+    lines = dict(blocks).get(f'proc slot {SCENE_ID_SLOT}', [])
+    values, failures = set(), []
+    for _, text in lines:
+        text = text.strip()
+        if m := re.fullmatch(r'local1 = (0x[0-9a-f]+|\d+)', text):
+            values.add(int(m[1], 0))
+        elif not re.fullmatch(r'cmd_4A6F \(arg1\)|c: -?\d+ \{|d: \{|\}|cmd_CD3A \(local1\)', text):
+            failures.append(f'proc slot {SCENE_ID_SLOT}: {text}')
+    if not values:
+        failures.append(f'proc slot {SCENE_ID_SLOT}: no scene id found')
+    return values, failures
+
+
+def _packet_values(blocks, label, lines, token, scene_ids):
+    """The set of values a DDD0 operand may take, or None if not bounded: a constant; an absent
+    option (0); `argN` from every call of the holding procedure (constants only, and the
+    procedure named nowhere else); `localN` assigned only from `{ proc_1154 ... }` (a scene id)."""
+    if token is None:
+        return {0}
+    if _CONSTANT.fullmatch(token):
+        return {int(token, 0)}
+    if m := re.fullmatch(r'arg(\d+)', token):
+        if not label.startswith('proc slot '):
+            return None
+        proc, n, values = int(label.split()[-1]) + 1, int(m[1]), set()
+        for _, block in blocks:
+            for _, text in block:
+                for call in re.finditer(rf'\bproc_{proc} ([^;}}]*)', text):
+                    args = call[1].split()
+                    if n > len(args) or not _CONSTANT.fullmatch(args[n - 1]):
+                        return None
+                    values.add(int(args[n - 1], 0))
+                rest = re.sub(rf'\bproc_{proc}\b', '', text)
+                if re.search(rf'(?<![\w#]){proc}(?!\w)|(?<!\w){proc:#x}(?!\w)', rest):
+                    return None
+        return values
+    if re.fullmatch(r'local\d+', token):
+        writes = [text.strip() for _, text in lines if re.match(rf'\s*{token} =', text)]
+        if writes and all(re.fullmatch(rf'{token} = \{{ proc_{SCENE_ID_SLOT + 1} [^}}]*\}}', w) for w in writes):
+            return scene_ids
+    return None
+
+
+def _nidhoggr_duel_commands(rom, path=Path('gen/code.s')):
+    code = _code_functions(path)
+    commands = set(NIDHOGGR_DUEL_COMMANDS)
+    blocks = script_blocks(rom)
+    failures, names = [], set()
+    # The actors: every `chara`/`command 917F` names a constant receiver id, and a locked one
+    # (`-i` not 0) a constant `-D` other than 0.
+    for label, lines in blocks:
+        for _, text in lines:
+            for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(9906|B745) (0x[0-9a-f]+)([^;}]*)', text):
+                if int(match[2], 16) != NIDHOGGR_DUEL_KEY:
+                    continue
+                tokens = match[3].split()
+                option = {o: tokens[tokens.index(f'{o}:') + 1] if f'{o}:' in tokens else None for o in 'iD'}
+                name = tokens[0] if match[1] == '9906' and tokens else None
+                if name is None or not _CONSTANT.fullmatch(name):
+                    failures.append(f'{label}: NidhoggrDuel without a constant name: {text.strip()}')
+                    continue
+                names.add(int(name, 0))
+                locked = option['i']
+                if locked is not None and (not _CONSTANT.fullmatch(locked) or int(locked, 0)):
+                    if option['D'] is None or not _CONSTANT.fullmatch(option['D']) or not int(option['D'], 0):
+                        failures.append(f'{label}: locked NidhoggrDuel with -D {option["D"]}: {text.strip()}')
+    if not names:
+        failures.append('no NidhoggrDuel in the script image')
+    # `command DDD0` (Packet_QueueFromScript: -n id, -k kind, -a command), line by line.
+    scene_ids, problems = _scene_id_values(blocks)
+    failures += problems
+    if scene_ids & names:
+        failures.append(f'proc_{SCENE_ID_SLOT + 1} returns a NidhoggrDuel id')
+    for label, lines in blocks:
+        for _, text in lines:
+            for match in re.finditer(r'(?:^|(?<=\{ )|(?<=; ))cmd_(?:9906|B745) 0xddd0([^;}]*)', text):
+                tokens = match[1].split()
+                value = {o: _packet_values(blocks, label, lines,
+                                           tokens[tokens.index(f'{o}:') + 1] if f'{o}:' in tokens else None,
+                                           scene_ids) for o in 'nka'}
+                if (value['k'] is None or SCENE_ACTOR_RECEIVER in value['k']) and \
+                        (value['n'] is None or value['n'] & names) and \
+                        (value['a'] is None or value['a'] & commands):
+                    failures.append(f'{label}: DDD0 may send a NidhoggrDuel command: {text.strip()}')
+    # C senders: SceneMessages_Enqueue only from SceneMessages_Update and Send; each caller of Send
+    # stores a constant receiver kind other than 4 or a constant command outside the set, or is reviewed.
+    if (found := _callers(code, 'SceneMessages_Enqueue')) != {'SceneMessages_Update', 'SceneMessages_Send'}:
+        failures.append(f'SceneMessages_Enqueue referenced by {sorted(found)}')
+    for sender in sorted(_callers(code, 'SceneMessages_Send')):
+        if sender in NIDHOGGR_REVIEWED_SENDERS or sender == 'Packet_QueueFromScript':
+            continue
+        lines = code[sender]
+        kinds = [_constant_in(lines, i, line.split()[1].rstrip(',')) for i, line in enumerate(lines)
+                 if re.fullmatch(r'strb (r\d), \[r\d, #2\]', line)]
+        sent = [_constant_in(lines, i, line.split()[1].rstrip(',')) for i, line in enumerate(lines)
+                if re.fullmatch(r'strb (r\d), \[r\d, #6\]', line)]
+        if len(kinds) == 1 and kinds[0] is not None and kinds[0] != SCENE_ACTOR_RECEIVER:
+            continue
+        if len(sent) == 1 and sent[0] is not None and sent[0] not in commands:
+            continue
+        failures.append(f'{sender} may send a NidhoggrDuel command (kinds {kinds}, commands {sent})')
+    for sender in sorted(set(NIDHOGGR_REVIEWED_SENDERS) - _callers(code, 'SceneMessages_Send')):
+        failures.append(f'{sender} no longer calls SceneMessages_Send (review stale)')
+    # Cutscenes: the walked starts, and every ROM byte offset that could be such a message at all.
+    pairs, problems = cutscene_starts(rom)
+    failures += problems
+    for scene, first in sorted(pairs):
+        messages, problems = cutscene_messages(rom, CUTSCENE_TABLE, scene, first)
+        failures += [f'{p} (from step {first})' for p in problems]
+        failures += [f'cutscene {scene} message {a:08X} sends NidhoggrDuel command {c}'
+                     for a, kind, c in messages if kind == SCENE_ACTOR_RECEIVER and c in commands and
+                     struct.unpack_from('<H', rom, a - ROM)[0] in names]
+    for name in names:
+        needle, i = struct.pack('<HB', name, SCENE_ACTOR_RECEIVER), -1
+        while (i := rom.find(needle, i + 1)) >= 0:
+            if i + 6 < len(rom) and rom[i + 6] in commands:
+                failures.append(f'ROM bytes at {ROM + i:08X} form a message to {name:04X} with command {rom[i + 6]}')
+    return failures + _entry_failures(rom, 'NidhoggrDuel_Create', key=NIDHOGGR_DUEL_KEY)
 
 
 # --- Field accesses by offset ---------------------------------------------------------------------
@@ -1155,7 +1330,8 @@ CHECKS = {'cell_gate_flags': _cell_gate_flags, 'collection_book_page_flag': _col
           'player_cue_motion17': _player_cue_motion17, 'player_sequence_16': _player_sequence_16,
           'terrain_render_mode': _terrain_render_mode, 'puzzle_block_flags': _puzzle_block_flags,
           'light_fixture_motion': _light_fixture_motion, 'falling_object_flags': _falling_object_flags,
-          'screen_commands_2_4': _screen_commands_2_4, 'sliding_door_messages': _sliding_door_messages}
+          'screen_commands_2_4': _screen_commands_2_4, 'sliding_door_messages': _sliding_door_messages,
+          'nidhoggr_duel_commands': _nidhoggr_duel_commands}
 
 
 def check(functions, names, code, rom, candidates=None, excluded=(), blobs=()):

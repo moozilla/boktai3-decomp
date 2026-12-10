@@ -61,6 +61,7 @@ a real console.
 | N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
+| N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only (shipped: unknown) | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -92,6 +93,7 @@ a real console.
 | D24 | `SceneCommands_CreateOrbitingParticles`, `SceneCommands_FadePalette` | 08020FE4 | unused screen commands 2 and 4 (candidate, not counted) | no (inferred) | none |
 | D25 | `FloatingEffect_RiseAndShrink` | 08016B78 | unreachable state in single-player play (candidate, not counted) | no in single-player; link play unknown | none |
 | D26 | `ImpactParticleGroup_UpdateFrozen` | 08014330 | paused branch of a list-10 task (candidate, not counted) | unknown (a same-pass pause not ruled out) | none |
+| D27 | `NidhoggrDuel_UpdateIdleState` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -349,6 +351,16 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Trigger.** Any frame the chain wave runs. **Reachable.** Unknown: it is called through a
   handler table (`.data` near 086126xx); not measured. **Potential.** None on the GBA. A port with another data layout reads whatever
   follows the table; `#ifdef UBFIX` uses (0, 0).
+
+### N15. `NidhoggrDuel_ApplyRequestedState` (0802AAF4): the bound admits state 18
+
+* **Code.** It rejects `requested` 0 and anything above 18, then installs
+  `sNidhoggrDuelRequestedStateHandlers[requested]`, a table of 18 entries (0-17, `.rodata`
+  08604FA8). State 18 would read the word after the table, 08604FF0, the first entry of
+  `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuel_UpdateStateNineAction`), and run that
+  action handler as a state handler.
+* **Reachable.** No: every writer of `requested` (`NidhoggrDuel_RequestAnimation` and the direct
+  stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
 
 ## Calls through bad pointers
 
@@ -840,6 +852,28 @@ a script sets bit 8 at once with `command 6206` (`ScriptUtility_SetControlFlagFr
 task created after the manager is linked ahead of it. The light fixture scripts reach `command 6206`
 only inside a deferred `e:` block (procedure slot 4545); the other runners' scripts were not traced.
 **Candidate** ("impact particles frozen update", not counted).
+
+### D27. `NidhoggrDuel_UpdateIdleState` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
+
+The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimationHandlers`
+(08604FF0) by `action`, which `NidhoggrDuel_ProcessMessages` sets from a scene command (0 -> 0,
+1 -> 1, 10 -> 2, 11 -> 3, 29 -> 4, 30 -> 5, 31 -> 6, 32 -> 7, 18 -> 8) and
+`NidhoggrDuel_Initialize` from `-D` for a locked actor (0 -> 1 with state 10, 1 -> 0, 2 -> 4,
+3 -> 3). Actions 1 (`NidhoggrDuel_UpdateIdleAction`), 2 (`NidhoggrDuel_UpdateStateElevenAction`),
+5, 6 and 7 (`NidhoggrDuel_UpdateAnimationFourteen`, `Fifteen`, `Sixteen`) need commands 1, 10, 30,
+31 or 32; states 11 (`NidhoggrDuel_UpdateAnimationNineState`) and 14-16
+(`NidhoggrDuel_UpdateRandomAnimationState`, `UpdateAnimationThreeState`,
+`UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
+(`NidhoggrDuel_UpdateIdleState`) only by `-D 0` on a locked actor. The actor's receiver is
+(its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedure slots 4338,
+4861, 4917, 6424): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
+(0x917F, kind 4) sends 0, 17 or 18 (the two with a variable receiver take it from `proc_1154`,
+whose ids exclude 0x917F); the C senders use kind 5, kind 4 with id 0x7C56 and command 0x41, or
+(result game) kind 5; no walked cutscene message and no ROM bytes at any offset form a message to
+(0x917F, 4) with one of the five commands. Data check `nidhoggr_duel_commands`.
+**Candidate** ("nidhoggr duel unselected handlers", not counted): the cutscene walk shares the hole
+of the player cue and screen command candidates (D24), a start variable that unbounded script
+writes may leave at a value whose walk reads RAM pointers.
 
 ## Logic bugs
 
