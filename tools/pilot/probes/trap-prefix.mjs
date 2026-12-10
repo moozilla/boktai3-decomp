@@ -2,10 +2,11 @@
 // and every coffin state change (state, position, display offset, state frame).
 // node tools/pilot/probes/probe.mjs tools/pilot/probes/trap-prefix.mjs   (UNTIL=poll to stop early)
 import fs from 'node:fs';
-const movie = JSON.parse(fs.readFileSync(new URL('../../portcov/recipes/reachability-coffin-trap-bounce.json', import.meta.url)));
+const name = process.env.RECIPE ?? 'reachability-coffin-trap-bounce';
+const movie = JSON.parse(fs.readFileSync(new URL(`../../portcov/recipes/${name}.json`, import.meta.url)));
 export const coffin = p => { const a = p.u32('gTetherActor'); return a ? p.read(a, 'struct TetherActor') : null; };
 export default {
-  save: 'build/saves/0015.sav', rawBattery: true,
+  save: `build/saves/${movie.save.checkpoint}.sav`, rawBattery: true,
   *play(p) {
     let scene = -1, state = -1, poll = 0;
     const until = Number(process.env.UNTIL ?? Infinity);

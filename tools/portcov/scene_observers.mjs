@@ -529,6 +529,19 @@ export const sceneObservers = {
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
     { name: 'randomIndex', at: 0x03005308, bytes: 2, read: 'readUInt16LE' },
   ],
+  // The coffin left alone (gTetherActor, struct TetherActor): state (+0x255), position x/z
+  // (+0x50/+0x54), heading (+0x260), glowMode (+0x38a), roamFrame (+0x420), turnAfterBlock
+  // (+0x422). TetherActor_UpdateWanderingState (state 4) turns it at roamFrame 90 and walks it
+  // 3 a frame after that (pilot ancient-tree-coffin-wander).
+  'coffin-wander-v1': [
+    scene,
+    story,
+    { name: 'state', chain: [0x02000488, 0x255], bytes: 1, read: 'readUInt8' },
+    { name: 'heading', chain: [0x02000488, 0x260], bytes: 1, read: 'readUInt8' },
+    ...[['x', 0x50, 'readInt16LE'], ['z', 0x54, 'readInt16LE'], ['glowMode', 0x38a, 'readUInt16LE'],
+      ['roamFrame', 0x420, 'readUInt16LE'], ['turnAfterBlock', 0x422, 'readUInt16LE']].map(([name, off, read]) =>
+      ({ name, chain: [0x02000488, off], bytes: 2, read })),
+  ],
   // Vanargand's projectile pool (VanargandProjectilePool_Create: list 9, destroy
   // VanargandProjectilePool_Destroy 081B6FFC): activeMask (+0x18) and, for each of the eight
   // 0x234-byte slots from +0x24, state (+1) and target (+0x54). A sword reflection puts a slot
