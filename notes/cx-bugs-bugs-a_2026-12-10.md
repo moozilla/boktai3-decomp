@@ -8,14 +8,14 @@ The current queue contains 1,296 C units, 2,929 functions and 115,788 source
 lines. It was generated with `tools/source_files.py`'s `load_units`, sorted
 by first function address, and checked against both source directories. The
 stale build queue has 1,082 paths and starts too late. The latest sweep
-reached the first Golem unit (080C47B8). Resume with `golem_2.c`
-(080C9844).
+reached the Mummy route-resume unit (080D1784). Resume with
+`mummy_entry.c` (080D1A98).
 
 ## Catalog tally
 
 - N (out-of-range reads or writes): N16, N17, N18.
 - I (uninitialized data): I2, I3.
-- D (dead code): D31, D32, D33, D34, D35, D36, D37.
+- D (dead code): D31, D32, D33, D34, D35, D36, D37, D38, D39.
 - L (logic bugs): L10, L11, L12, L13.
 - Updated existing C1 reachability evidence.
 - Other classes: zero.
@@ -107,6 +107,10 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - The Golem windup calls the dust burst with equal X and Z components.
   The ROM instruction check and frame-zero dispatch support L13. No
   rendered dust comparison was made.
+- `Golem_UpdateChargeWindup` clears the contact latch at +0x634 through
+  its charge-context view. That field is `pendingEvent` in the Golem view
+  and `pendingHits` in the other view. A repeated-slide stale ID would
+  require a path from the first slide to the second that skips windup.
 
 ## Open leads
 
@@ -117,6 +121,11 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
   (difference, bearing) = (4, 132) and (17, 120), both on the passing side.
   A longer `pilot-continuous` sample is checking for ordinary frames
   where a direction-dependent rejection changes the attack decision.
+- `Golem_UpdateChargePursuit` (080CCD7C): the link-mode check can continue
+  routing without a tracked target, and the route-completion side later
+  dereferences that target. Both windup entry callers require a target.
+  A shipped way to lose the binding during pursuit and still finish that
+  route is unverified.
 - `Ghoul_SelectRetreatRoutePoint` (0808AF38): skip-current-waypoint branch
   +0x10C jumps past the pointer advance at +0x120, so an eligible current
   point causes the remaining scan to reread it and fall back to random.
@@ -336,3 +345,7 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 080C0668 `src/monsters/skeleton/scene_actor_approach.c`
 - 080C12FC `src/monsters/skeleton/skeleton.c`
 - 080C47B8 `src/monsters/golem/golem_main.c`
+- 080C9844 `src/monsters/golem/golem_2.c`
+- 080CC910 `src/monsters/golem/golem_main_2.c`
+- 080D0C30 `src/monsters/mummy/mummy.c`
+- 080D1784 `src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c`

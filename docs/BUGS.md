@@ -109,6 +109,8 @@ a real console.
 | D35 | `SceneActor_TryLaunchItem13` | 080B0E5C | three item cases cannot follow a successful item-13 search | no (non-13 cases) | none |
 | D36 | `Vorn_UpdateAnimationRetries` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
 | D37 | `SceneActorReaction_SetProfileEntries` | 080B7580 | the default Skeleton profiles retest a bit already clear | no (two alternate branches) | none |
+| D38 | `Golem_Init` | 080CFC14 | first route delay is overwritten before use | no (first value never used) | none |
+| D39 | `Golem_UpdateHitReaction` | 080C9C04 | response counter cannot reach its increment limit | no (limit branch) | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -1132,6 +1134,37 @@ sentinel.
   covers the setter. The two duplicate arms are dead for every input.
 * **Port and potential.** Preserve the outer flag selection and default
   profile entries for each category. No exploit is known.
+
+### D38. `Golem_Init` (080CFC14): two initial delays are written to one timer
+
+* **Code.** In `src/monsters/golem/golem_main_2.c`, the initializer sets
+  `routeDelay` to 120, initializes several other fields, and then assigns
+  160 to `routeDelay` before linking the actor.
+* **GBA (ROM instruction check).** The halfword stores at 080D0B36 and
+  080D0B50 both target actor offset 0x680. The intervening instructions
+  only write other fields and do not read the timer or call another routine.
+* **Reachable.** Both stores run for every Golem spawn from GCL key 98EC.
+  The `pilot-continuous` replay covers the initializer. No Golem observes
+  the first value before it is replaced.
+* **Port and potential.** Initialize the timer to 160. Later controls
+  assign 120 independently. The redundant store has no visible effect.
+
+### D39. `Golem_UpdateHitReaction` (080C9C04): the response count stops after one
+
+* **Code.** In `src/monsters/golem/golem_2.c`, the first successful ordinary
+  hit reaction can increment `responseCount` if it is at most two. That
+  code belongs to the branch entered only when the count is zero.
+  Subsequent visits with a nonzero count go to a different reaction.
+* **GBA (ROM instruction check).** The branch at +0x12CA enters the
+  first-response path on zero. After route setup succeeds, the same byte
+  at context offset 0x624 is read and compared with two at +0x19EC.
+  The route setup does not write the byte. The initializer and the combat
+  reset write zero, and only this branch increments it. The counter
+  therefore has values zero and one in shipped code.
+* **Reachable.** The `pilot-continuous` replay covers the hit dispatcher.
+  The limit branch cannot be taken through the shipped update paths.
+* **Port and potential.** Preserve the distinction between the first and
+  subsequent successful responses and the reset to zero. No exploit is known.
 
 ## Logic bugs
 
