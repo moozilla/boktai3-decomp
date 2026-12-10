@@ -41,7 +41,7 @@ struct AreaEffectLinkState {
     s16 localPlayer;
     u16 participantCount; /* 0x1A */
     u8 unknown1C;
-    u8 exchangeBusy; /* 0x1D */
+    u8 cableRole;    /* 0x1D: 0 for the parent, 1 for a child */
     u8 finished;      /* 0x1E: the session task is killed after this frame */
     u8 lostFrames;    /* 0x1F: consecutive frames without a packet */
     u8 shutdownState; /* 0x20: state when shutdown began */
@@ -70,7 +70,7 @@ struct AreaEffectLinkState {
     u8 sendBit;     /* 0x4E */
     u8 receiveBit;  /* 0x4F */
     u8 receiveBits; /* 0x50 */
-    u8 unknown51;
+    u8 disconnectWindowOpened; /* 0x51 */
     u8 unknown52; /* 0x52: set when the timed message starts */
     u8 unavailable;      /* 0x53 */
     u8 selectionBits[8]; /* 0x54: two pages of four participants */
@@ -82,8 +82,10 @@ struct AreaEffectLinkState {
     u8 readyFrames[2]; /* 0x70: confidence=low */
     u8 unknown72[2];
     u8 missedFrames[2]; /* 0x74: confidence=low */
-    u8 unknown76[4];
-    u16 unknown7A;
+    u8 unknown76[2];
+    u8 disconnectHudRefreshed; /* 0x78 */
+    u8 unknown79;
+    u16 sendByteIndex; /* 0x7A: next byte to send in a sequence */
     u16 receivedByteCounts[4]; /* +0x7C: per-participant assembly cursors, 08138300. */
     s16 actorValues[4];        /* 0x84: drawn on the link lobby panel; confidence=low */
     s16 menuResults[2]; /* 0x8C: selected local result in 081100A0 */
@@ -100,7 +102,7 @@ struct AreaEffectLinkState {
     u32 shutdownScript; /* 0xCC */
     u32 confirmScript; /* 0xD0 */
     u32 unknownD4;
-    u8 *unknownD8; /* text source */
+    const u8 *disconnectMessageScript; /* 0xD8 */
     u8 unknownDC[4];
     u8 sessionData[0x84]; /* 0xE0 */
     s8 playerKinds[5];    /* 0x164 */
@@ -126,7 +128,7 @@ struct AreaEffectLinkState {
             u8 unknown248[4];
             u32 recordTicks[2];            /* 0x24C: each player's time, in frames; confidence=low */
             const u8 *choiceMessageScript; /* 0x254 */
-            u8 *unknown258; /* script */
+            u8 *choiceStringRef; /* 0x258: first string in the choice list */
             const u8 *menuMessageScript; /* 0x25C */
             u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
             u32 positionScript; /* 0x2E0 */

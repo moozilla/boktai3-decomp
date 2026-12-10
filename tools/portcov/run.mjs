@@ -69,7 +69,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
     before: witness.before, after: witness.after } : controlReview;
   let observer, fault;
   const session = await openSession({
-    wasm: recipe.portcov.wasm, save, time, runClock: source.clock === 'running', vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault, solar, solarLog, movie, print: line => {
+    wasm: recipe.portcov.wasm, save, time, runClock: source.clock === 'running', vblanks: source.vblanks?.waits, solarIrqs: source.solarIrqs, rtcFault: source.rtcFault, cablePeer: source.cablePeer, solar, solarLog, movie, print: line => {
       if (line.startsWith('[fatal]')) fault ??= line;
       console.error(line);
     },
@@ -86,7 +86,7 @@ async function runMovie(recipe, runOut = out, controlReview) {
   const romTicks = ticks ?? observations.frames;
   const complete = !fault && session.frame === movie.length;
   let rom = verifyStrict(observations, {
-    movie, ticks: romTicks, save, time, clock: source.clock, rtcFault: source.rtcFault, vblanks: source.vblanks, lag: session.lagStats(), solarIrqs: source.solarIrqs, solarPrefix: source.solarPrefix, solarStats: session.solarStats(), solar, solarLog, expected, commands, outcome, review,
+    movie, ticks: romTicks, save, time, clock: source.clock, rtcFault: source.rtcFault, cablePeer: source.cablePeer, vblanks: source.vblanks, lag: session.lagStats(), solarIrqs: source.solarIrqs, solarPrefix: source.solarPrefix, solarStats: session.solarStats(), solar, solarLog, expected, commands, outcome, review,
     expectedOutcome: controlReview === undefined ? source.expectedOutcome : undefined,
     actorOutcome: controlReview === undefined ? actorOutcome : undefined,
     controlOnly: controlReview !== undefined,
@@ -102,6 +102,6 @@ async function runMovie(recipe, runOut = out, controlReview) {
       reason: 'The command-omitted control failed', control: control.rom };
   }
   return { status: complete ? 'pass' : 'fault', fault,
-    kind: commands.length || recipe.batteryStaged ? 'staged-on-both' : 'play',
+    kind: commands.length || recipe.batteryStaged || source.cablePeer ? 'staged-on-both' : 'play',
     ...coverage, rom, frames: session.frame, polls: observations.frames.length };
 }

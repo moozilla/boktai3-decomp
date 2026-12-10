@@ -561,6 +561,42 @@ static int sound_routing_tests(void)
     return 0;
 }
 
+/* A Bike Battle parent at 115200 baud. Exercise the MMIO path used by the
+ * game, including a write to the transmit register while the wire is busy. */
+static int bike_lobby_cable_tests(void)
+{
+    Hw *cable = &machine;
+    HwHost host = machine.host;
+    uint32_t control = HW_IO_BASE + 0x128;
+    uint32_t send = HW_IO_BASE + 0x12a;
+    hw_init(cable, &host);
+    hw_write16(cable, control, 0x6003);
+    CHECK(hw_read16(cable, control) == 0x600f);
+    hw_init(cable, &host);
+    cable->bike_lobby_peer = 1;
+    hw_write16(cable, control, 0x6003);
+    CHECK(hw_read16(cable, control) == 0x600b);
+    hw_write16(cable, send, 0x4000);
+    hw_write16(cable, control, 0x6083);
+    hw_write16(cable, send, 0x049c);
+    hw_step_cycles(cable, 5754);
+    CHECK(hw_read16(cable, control) & 0x80);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0xffffffffu);
+    CHECK(!(hw_read16(cable, HW_IO_BASE + 0x202) & 0x80));
+    hw_step_cycles(cable, 1);
+    CHECK(hw_read16(cable, control) == 0x600b);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x049c4000);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x124) == 0xffffffffu);
+    CHECK(hw_read16(cable, HW_IO_BASE + 0x202) & 0x80);
+    hw_write16(cable, HW_IO_BASE + 0x202, 0x80);
+    hw_write16(cable, control, 0x2083);
+    hw_step_cycles(cable, 5755);
+    CHECK(hw_read32(cable, HW_IO_BASE + 0x120) == 0x049c049c);
+    CHECK(!(hw_read16(cable, HW_IO_BASE + 0x202) & 0x80));
+    hw_init(cable, &host);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -571,6 +607,7 @@ int hw_test_run(void)
     result = bios_tests(); if (result) return result;
     result = decoder_fuzz_tests(); if (result) return result;
     result = device_tests(); if (result) return result;
+    result = bike_lobby_cable_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

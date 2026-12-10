@@ -1,25 +1,25 @@
 #include "global.h"
-#include "link/link_script_panel.h"
+#include "link/session/link_session_state.h"
 
-u8 LinkSession_ConsumeStateEntry(struct LinkScriptPanel *);
-void LinkSession_SetState(struct LinkScriptPanel *, u32, void (*)(void));
+u8 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *);
+void LinkSession_SetState(struct AreaEffectLinkState *, u32, void (*)(void));
 void LinkSession_SetMenuRequest(u32);
 void Script_Call(u32, void *);
 void ScriptPanel_PollSelection(void);
-s32 ScriptPanel_ConfirmSelection(struct LinkScriptPanel *p)
+s32 ScriptPanel_ConfirmSelection(struct AreaEffectLinkState *p)
 {
     if (LinkSession_ConsumeStateEntry(p)) {
         s32 i;
-        p->selection = 0;
+        p->menuEvent = 0;
         for (i = 0; i < 4; i++)
-            p->buttons[i] = 0;
+            p->peerStates[i] = 0;
     }
-    if (p->counter > 10)
+    if (p->menuElapsed > 10)
         LinkSession_SetMenuRequest(3);
-    if (p->selection == 3) {
-        Script_Call(p->script, NULL);
+    if (p->menuEvent == 3) {
+        Script_Call(p->confirmScript, NULL);
         LinkSession_SetState(p, 2, ScriptPanel_PollSelection);
-        p->selection = 0;
+        p->menuEvent = 0;
         return 0;
     }
     return 0;

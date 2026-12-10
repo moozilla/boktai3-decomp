@@ -231,6 +231,15 @@ EEPROM supplies ordinary play evidence. A `solarBaseline` header edit or a
 named derivation makes it staged on both, even with no commands. Testbench operations that execute only
 on the port are port-only evidence.
 
+A movie with `"cablePeer": "bike-lobby"` is staged on both. It attaches a
+scripted child on the SIO multiplayer bus. The game still performs the
+transfers, handles serial interrupts, and admits the participant through its
+original title and lobby code. Use the `bike-lobby-v1` outcome to check the
+session state, participant count, all four slot words, and both ready
+counters and panel glyphs. The ROM side needs the mGBA 0.11 SIO driver API.
+The companion `bike-lobby-disconnected.diagnostic` uses the same input
+poll keys with no peer and checks that the lobby stays empty.
+
 ### What a bank battery is
 
 An "ordinary battery" here is almost always a bank battery (`"checkpoint"` in the
