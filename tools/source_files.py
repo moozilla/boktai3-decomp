@@ -4,6 +4,7 @@
   source_files.py                    every finding, by the first unit it touches, ROM order
   source_files.py --unit FILE.c      the findings that touch one unit, and what it owns
   source_files.py --dump START END   the evidence objects between two addresses (either section)
+  source_files.py --validate         each code-side evidence kind against the known boundaries
 
 The original link put every object's `.rodata`, then every object's `.data`, in the order of
 the objects' code (docs/DATA_TRACKING.md 2.3). So each original file owns one contiguous run of
@@ -36,6 +37,24 @@ What follows, at function granularity:
 * `owner order`: two units' `symbols/c_rodata.csv` ranges in a section are in the opposite
   order from their code (a misassigned table, or one file).
 
+Code-side evidence:
+
+* **`__LINE__` numbers.** The enemy code reports with a `__FILE__` name and a line
+  (`"bokucom.c", 146`); `call_lines` finds each call in the ROM (27 calls, 11 names). Within one
+  name the lines rise with the code address (a fall is a `line order` finding). The code between
+  two calls of one file, at least LINE_SPAN lines apart, measures how many bytes a line compiles
+  to (4.2 to 12.1). A call on line L at A has L - 1 lines before it, so with no line above
+  LINE_MARGIN times the most measured, the file starts at or after A - (L - 1) * that rate, and
+  after the reader of what precedes its name in `.rodata`. `line budget split`: no unit starts
+  in that window, so the unit holding the call starts before its file does and holds two files;
+  the text gives the rate at which it would be one file. `line budget bound` otherwise. Lines
+  bound a file's start from below only (a line can compile to nothing).
+* **Measured and not used** (`--validate` prints the numbers): identical functions (one copy of
+  a header's static helper per file) also occur twice within one file, a copy and paste;
+  padding: every function is word-aligned and padded with zeros, so a file start looks like any
+  other function start; RAM order: one-unit RAM objects lie in code order only about three
+  times in four.
+
 Library units (`src/lib/`, whose float constants look like pointers) and the data-only ranges
 (`data/manifest.csv`, and units without functions in `symbols/c_rodata.csv`) are left out.
 """
@@ -55,7 +74,10 @@ RODATA = ((0x0824DAFC, 0x08250674), (0x08602C8C, 0x08603300))
 DATA = ((0x08603300, 0x08614DCC),)
 STRING = re.compile(rb"[\x20-\x7e]{2,}\x00")
 FILE_NAME = re.compile(r"^[A-Za-z0-9_]+\.c$")
-LONG_ORDER = 40  # an order range over more units than this is listed only with --all
+CODE_END_RAM = 0x0824DAFA  # progress.CODE_END: the code scanned for RAM addresses
+LONG_ORDER = 40
+LINE_MARGIN = 2.0  # a line may compile to this many times the most code measured per line
+LINE_SPAN = 20  # rates are measured over at least this many lines (a few lines can be one macro)  # an order range over more units than this is listed only with --all
 
 
 def section_of(addr):
@@ -116,6 +138,7 @@ class Model:
     unit_of: dict  # function address -> unit index
     items: list  # Item, by address
     owned: list = field(default_factory=list)  # (start, end, unit index) from c_rodata.csv
+    lines: list = field(default_factory=list)  # LineCall, by address
 
     def name(self, addr):
         return self.names.get(addr, f"sub_{addr:08X}")
@@ -172,6 +195,142 @@ def scan_items(rom, starts, code_end, skip=()):
     return sorted(items.values(), key=lambda item: item.addr)
 
 
+@dataclass
+class LineCall:
+    """A call that passes a __FILE__ name and a __LINE__ constant (an assert-like report)."""
+    func: int  # the calling function
+    addr: int  # the BL
+    name: str  # the file name
+    line: int
+
+
+def _thumb_writes(h):
+    """The registers a Thumb instruction may write, as a set; None when every register is lost
+    (an unconditional branch, swi, or a form not decoded here)."""
+    if h < 0x2000:  # shift by immediate, add/sub
+        return {h & 7}
+    if h < 0x4000:  # mov/cmp/add/sub #imm8
+        return set() if (h >> 11) & 3 == 1 else {(h >> 8) & 7}
+    if h < 0x4400:  # ALU; tst, cmp, cmn write nothing
+        return set() if (h >> 6) & 0xF in (8, 0xA, 0xB) else {h & 7}
+    if h < 0x4800:  # hi-register add/cmp/mov/bx
+        op, rd = (h >> 8) & 3, ((h >> 4) & 8) | (h & 7)
+        if op == 3 or rd == 15:
+            return None
+        return {rd} if op != 1 else set()
+    if h < 0x5000:  # ldr rd, [pc, #imm]
+        return {(h >> 8) & 7}
+    if h < 0x6000:  # register offset; loads are the upper five
+        return {h & 7} if (h >> 9) & 7 >= 3 else set()
+    if h < 0x9000:  # immediate offset; bit 11 is load
+        return {h & 7} if h & 0x800 else set()
+    if h < 0xA000:  # sp-relative
+        return {(h >> 8) & 7} if h & 0x800 else set()
+    if h < 0xB000:  # add rd, pc/sp, #imm
+        return {(h >> 8) & 7}
+    if h < 0xC000:  # misc: pop writes its list, pop {pc} returns
+        if (h >> 8) == 0xBD:
+            return None
+        return {r for r in range(8) if h >> r & 1} if (h >> 9) == 0x5E else set()
+    if h < 0xD000:  # ldm/stm: the base, and ldm's list
+        return {(h >> 8) & 7} | ({r for r in range(8) if h >> r & 1} if h & 0x800 else set())
+    if h < 0xDF00:  # conditional branch
+        return set()
+    return None
+
+
+def call_lines(rom, funcs, code_end):
+    """Every BL whose argument registers hold a pointer to a `.rodata` file-name string and,
+    in the next register, a constant: [LineCall]. FUNCS: [(name, address)]. A linear scan
+    over each function tracks constants set by mov, ldr from the pool, lsl, add and mov
+    between registers; it forgets everything after an unconditional branch."""
+    addrs = sorted(a for _, a in funcs)
+    out = []
+    for start, end in zip(addrs, addrs[1:] + [code_end]):
+        regs = {}
+        off, stop = start - ROM_BASE, end - ROM_BASE
+        while off < stop - 1:
+            h = int.from_bytes(rom[off:off + 2], "little")
+            pc = off + ROM_BASE
+            if h >> 11 == 0x1E and off + 3 < stop:  # BL prefix
+                low = int.from_bytes(rom[off + 2:off + 4], "little")
+                if low >> 11 == 0x1F:
+                    for r in range(3):
+                        text = (string_at(rom, regs[r]) if r in regs and regs[r] is not None
+                                and section_of(regs[r]) == ".rodata" else None)
+                        if text and FILE_NAME.match(text) and regs.get(r + 1) is not None:
+                            out.append(LineCall(start, pc, text, regs[r + 1]))
+                    for r in range(4):
+                        regs.pop(r, None)
+                    off += 4
+                    continue
+            top = h >> 11
+            if top == 0x04:  # mov rd, #imm
+                regs[(h >> 8) & 7] = h & 0xFF
+            elif top == 0x09:  # ldr rd, [pc, #imm]
+                at = ((pc + 4) & ~3) + (h & 0xFF) * 4 - ROM_BASE
+                regs[(h >> 8) & 7] = int.from_bytes(rom[at:at + 4], "little")
+            elif top == 0x00 and regs.get((h >> 3) & 7) is not None:  # lsl rd, rs, #imm
+                regs[h & 7] = (regs[(h >> 3) & 7] << ((h >> 6) & 31)) & 0xFFFFFFFF
+            elif top == 0x06 and regs.get((h >> 8) & 7) is not None:  # add rd, #imm
+                regs[(h >> 8) & 7] += h & 0xFF
+            elif (h >> 9) == 0x0E and regs.get((h >> 3) & 7) is not None:  # add rd, rs, #imm3
+                regs[h & 7] = regs[(h >> 3) & 7] + ((h >> 6) & 7)
+            elif (h >> 8) == 0x46 and not h & 0x80 and not h & 0x40:  # mov rd, rs (low regs)
+                regs[h & 7] = regs.get((h >> 3) & 7)
+            else:
+                written = _thumb_writes(h)
+                if written is None:
+                    regs = {}
+                else:
+                    for r in written:
+                        regs.pop(r, None)
+            off += 2
+    return out
+
+
+def twin_families(rom, funcs, code_end, min_size=12):
+    """[[function address...]]: functions whose code is identical with each BL resolved to its
+    target and trailing alignment dropped, so the same calls and the same pool words. A static
+    helper a header defines is compiled once per file that uses it, so its copies would lie in
+    different files; but a file can also hold two copies of one function under two names."""
+    addrs = sorted(a for _, a in funcs)
+    families = {}
+    for start, end in zip(addrs, addrs[1:] + [code_end]):
+        if end - start < min_size:
+            continue
+        body = rom[start - ROM_BASE:end - ROM_BASE]
+        while body.endswith(b"\0\0"):
+            body = body[:-2]
+        key, off = [], 0
+        while off + 1 < len(body):
+            h = int.from_bytes(body[off:off + 2], "little")
+            low = int.from_bytes(body[off + 2:off + 4], "little") if off + 3 < len(body) else 0
+            if h >> 11 == 0x1E and low >> 11 == 0x1F:
+                rel = ((h & 0x7FF) << 12) | ((low & 0x7FF) << 1)
+                key.append(("bl", start + off + 4 + rel - (rel & 0x400000) * 2))
+                off += 4
+            else:
+                key.append(h)
+                off += 2
+        families.setdefault(tuple(key), []).append(start)
+    return [f for f in families.values() if len(f) > 1]
+
+
+def extra_padding(rom, starts):
+    """[(function, bytes)]: function starts with more than two zero bytes right before them.
+    Every function here is word-aligned and agbcc pads each one to a word with zeros, so only
+    zeros beyond the two an odd halfword needs could mark the end of an object's .text."""
+    out = []
+    for f in starts:
+        off, k = f - ROM_BASE, 0
+        while off - k - 2 >= 0 and rom[off - k - 2:off - k] == b"\0\0":
+            k += 2
+        if k > 2:
+            out.append((f, k))
+    return out
+
+
 def load_units(funcs, root=ROOT):
     """Every C unit with the functions it covers (C definitions and INCLUDE_ASM)."""
     from split import c_functions
@@ -226,9 +385,11 @@ def load_model():
     funcs, _ = progress.load_functions()
     starts = sorted(a for _, a in funcs)
     units = load_units(funcs)
-    model = build_model(units, funcs, scan_items(load_rom(verify=False), starts,
-                                                 progress.CODE_END, data_only_ranges(units)))
+    rom = load_rom(verify=False)
+    model = build_model(units, funcs, scan_items(rom, starts, progress.CODE_END,
+                                                 data_only_ranges(units)))
     set_owned(model, load_owned(model.units))
+    model.lines = [c for c in call_lines(rom, funcs, progress.CODE_END) if c.func in model.unit_of]
     return model
 
 
@@ -352,6 +513,98 @@ def owner_findings(model):
     return out
 
 
+def line_rates(model):
+    """[(bytes per line, name, first call, second call)] between consecutive calls that pass
+    the same file name and at least LINE_SPAN lines apart: how much code one source line of
+    these files compiles to on average. (Over a few lines the rate says little: dogcom.c's lines
+    130 and 135 are 162 bytes apart, a macro's expansion.)"""
+    out = []
+    by_name = {}
+    for c in sorted(model.lines, key=lambda c: c.addr):
+        by_name.setdefault(c.name, []).append(c)
+    for name, calls in by_name.items():
+        for a, b in zip(calls, calls[1:]):
+            if b.line - a.line >= LINE_SPAN:
+                out.append(((b.addr - a.addr) / (b.line - a.line), name, a, b))
+    return out
+
+
+def line_budget(model, rate):
+    """{name: (earliest, call)}: the earliest address the file NAME can start at if no line of
+    it compiles to more than RATE bytes. A call on line L at address A has lines 1..L-1 before
+    it, so the file starts at or after A - (L - 1) * RATE; the tightest call counts."""
+    out = {}
+    for c in model.lines:
+        e = c.addr - (c.line - 1) * rate
+        if c.name not in out or e > out[c.name][0]:
+            out[c.name] = (e, c)
+    return out
+
+
+def name_order_bound(model, name):
+    """The function the file NAME starts after, from `.rodata` order: the reader of the last
+    object before the name string that any code reads (as start_findings uses it); None if the
+    name string is not in the model."""
+    ro = [i for i in model.items if i.section == ".rodata"]
+    for k, item in enumerate(ro):
+        if item.kind == "name" and item.text == name:
+            for prev in reversed(ro[:k]):
+                if prev.readers:
+                    return prev.owner_after()
+            return None
+    return None
+
+
+def line_findings(model, joined, margin=LINE_MARGIN):
+    """`line order` conflicts (a name whose line numbers fall as the code goes on: a second
+    file of that name, or a header inline), and `line budget` ranges: where each named file
+    can start, given that no line compiles to more than MARGIN times the most code measured
+    between two calls of one file. `split` when no unit starts in that range."""
+    out = []
+    by_name = {}
+    for c in sorted(model.lines, key=lambda c: c.addr):
+        by_name.setdefault(c.name, []).append(c)
+    for name, calls in by_name.items():
+        for a, b in zip(calls, calls[1:]):
+            if b.line < a.line:
+                out.append(Finding("line order", a.func, b.func, 1,
+                                   f'"{name}" line {a.line} in {model.name(a.func)} but line '
+                                   f"{b.line} later in {model.name(b.func)}: a file starts "
+                                   f"between them, or one is a header's inline"))
+    rates = line_rates(model)
+    if not rates:
+        return out
+    top = max(r[0] for r in rates)
+    rate = top * margin
+    unit_starts = {u.start for u in model.units}
+    for name, (earliest, call) in sorted(line_budget(model, rate).items(),
+                                         key=lambda kv: kv[1][1].addr):
+        first = min(c.func for c in by_name[name])
+        after = name_order_bound(model, name)
+        if after is not None:  # the file starts after the reader of what precedes its name
+            earliest = max(earliest, after + 1)
+        i = bisect.bisect_left(model.starts, earliest)
+        j = bisect.bisect_right(model.starts, first)
+        candidates = [f for f in model.starts[i:j]
+                      if not any(a < f <= b for a, b, _ in joined)]
+        unit = model.units[model.unit_of[first]]
+        starting = [f for f in candidates if f in unit_starts]
+        flip = (call.addr - unit.start) / max(call.line - 1, 1)
+        kind = "split" if not starting else "bound"
+        shown = ", ".join(model.name(f) for f in candidates[:6])
+        if len(candidates) > 6:
+            shown += f", ... ({len(candidates)} candidates)"
+        text = (f'"{name}" starts at {shown} (line {call.line} in {model.name(call.func)}, '
+                f"at most {rate:.1f} bytes per line); the units start {len(starting)} there")
+        if kind == "split":
+            text += (f". {unit.path} starts at {model.name(unit.start)}: one file unless "
+                     f'"{name}" averaged {flip:.1f} bytes per line, {flip / top:.1f}x the most '
+                     f"measured ({top:.1f})")
+        out.append(Finding(f"line budget {kind}", candidates[0] if candidates else first,
+                           first, 1, text))
+    return out
+
+
 def findings(model):
     joined = one_file_ranges(model)
     out = []
@@ -369,6 +622,7 @@ def findings(model):
                                + "; ".join(whys[:3]) + more))
     out += start_findings(model, joined)
     out += owner_findings(model)
+    out += line_findings(model, joined)
     return sorted(out, key=lambda f: (f.lo, f.hi))
 
 
@@ -390,15 +644,107 @@ def dump(model, lo, hi):
             print(f"{item.addr:08X} {item.kind:4}{text} {', '.join(units)}: {readers}")
 
 
+def validate(model):
+    """Each code-side evidence kind against what is known for certain; prints hit rates."""
+    import progress
+    from romlib import load_rom
+    rom = load_rom(verify=False)
+    funcs, _ = progress.load_functions()
+    joined = one_file_ranges(model)
+    proven = [(lo, hi) for lo, hi, _ in joined]
+    # 1. __LINE__ numbers
+    by_name = {}
+    for c in sorted(model.lines, key=lambda c: c.addr):
+        by_name.setdefault(c.name, []).append(c)
+    falls = sum(1 for calls in by_name.values() for a, b in zip(calls, calls[1:])
+                if b.line < a.line)
+    print(f"__LINE__: {len(model.lines)} calls pass a file name and a line, {len(by_name)} "
+          f"names; lines fall {falls} times within a name (0 means every name is one file "
+          f"with lines rising through its code)")
+    rates = sorted(line_rates(model), key=lambda r: -r[0])
+    for rate, name, a, b in rates:
+        print(f"  {rate:5.1f} bytes/line  {name} lines {a.line}-{b.line} "
+              f"({model.name(a.func)} .. {model.name(b.func)})")
+    top = rates[0][0] if rates else 0
+    unit_starts = {u.start for u in model.units}
+    for name, (earliest, call) in line_budget(model, top * LINE_MARGIN).items():
+        after = name_order_bound(model, name)
+        first = min(c.func for c in by_name[name])
+        exact = [f for f in model.starts
+                 if max(earliest, (after or 0) + 1) <= f <= first]
+        status = ("conflict" if not exact else
+                  f"{len(exact)} candidate(s), {sum(f in unit_starts for f in exact)} unit "
+                  f"start(s)")
+        print(f"  budget {name}: {status}")
+    # 2. twins
+    families = twin_families(rom, funcs, progress.CODE_END)
+    pairs = [(a, b) for fam in families for a, b in zip(fam, fam[1:])]
+    inside = [(a, b) for a, b in pairs if any(lo <= a and b <= hi for lo, hi in proven)]
+    same_unit = [(a, b) for a, b in pairs
+                 if a in model.unit_of and model.unit_of.get(b) == model.unit_of[a]]
+    near = [(a, b) for a, b in pairs
+            if bisect.bisect_left(model.starts, b) - bisect.bisect_left(model.starts, a) <= 2]
+    print(f"twins: {len(families)} families of identical code, {len(pairs)} consecutive pairs; "
+          f"{len(inside)} pairs inside a proven one-file range (each refutes "
+          f"'copies are in different files'); {len(same_unit)} in one current unit; "
+          f"{len(near)} at most one function apart (copy and paste within a file looks the "
+          f"same), so twins alone do not place a boundary")
+    for a, b in inside[:5]:
+        print(f"  {model.name(a)} = {model.name(b)}")
+    # 3. padding
+    lib = sorted(u.functions[0] for u in build_lib_units(funcs))
+    pads = dict(extra_padding(rom, model.starts))
+    at_lib = [f for f in lib[1:] if f in pads]
+    print(f"padding: {len(pads)} function starts follow more than the two zero bytes word "
+          f"alignment needs; {len(at_lib)} of {len(lib) - 1} library object starts do "
+          f"(known file starts); the rest of the zeros are pool constants, so padding does "
+          f"not mark file starts")
+    for f, k in sorted(pads.items()):
+        print(f"  {f:08X} {k} bytes before {model.name(f)}")
+    # 4. RAM order
+    inversions, single = ram_order(model, rom)
+    print(f"RAM: {single} RAM objects read by one unit only; {inversions} lie in the opposite "
+          f"order to their readers' code (the original placed common variables apart from "
+          f"each file's statics), so RAM order is not used")
+    return 0
+
+
+def build_lib_units(funcs):
+    return [u for u in load_units(funcs) if u.path.startswith("src/lib/")]
+
+
+def ram_order(model, rom):
+    """(inversions, objects): RAM objects (EWRAM, IWRAM) read by one unit only, and how often
+    one lies after the next in address but its unit comes later in code."""
+    readers = {}
+    for off in range(model.starts[0] - ROM_BASE, CODE_END_RAM - ROM_BASE - 3, 4):
+        word = int.from_bytes(rom[off:off + 4], "little")
+        if 0x02000000 <= word < 0x02040000 or 0x03000000 <= word < 0x03008000:
+            f = model.starts[bisect.bisect_right(model.starts, off + ROM_BASE) - 1]
+            if f in model.unit_of:
+                readers.setdefault(word, set()).add(model.unit_of[f])
+    inversions = total = 0
+    for base in (0x02000000, 0x03000000):
+        seq = [min(r) for a, r in sorted(readers.items())
+               if base <= a < base + 0x1000000 and len(r) == 1]
+        total += len(seq)
+        inversions += sum(1 for x, y in zip(seq, seq[1:]) if y < x)
+    return inversions, total
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--unit", help="only findings touching this unit (path or basename)")
     parser.add_argument("--dump", nargs=2, metavar=("START", "END"))
+    parser.add_argument("--validate", action="store_true",
+                        help="check each code-side evidence kind against known boundaries")
     parser.add_argument("--all", action="store_true",
                         help="also list one-file ranges inside one unit")
     args = parser.parse_args(argv)
     model = load_model()
+    if args.validate:
+        return validate(model)
     if args.dump:
         dump(model, int(args.dump[0], 16), int(args.dump[1], 16))
         return 0
