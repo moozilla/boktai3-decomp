@@ -12,11 +12,6 @@ struct LinkSessionScripts {
     u8 *unknown178;
     const u8 *menuMessageScript;
 };
-/* One u16 slot written through a 16-bit bitfield (an all-ones store
-   compiles to a read-or-write). */
-struct Bits16 {
-    u16 v : 16;
-};
 void Task_LinkToPriorityList(void *);
 void SerialLink_Open(void);
 void LinkSession_ResetTransferCounters(struct AreaEffectLinkState *);
@@ -37,7 +32,6 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     struct AreaEffectLinkState *p;
     struct LinkSessionScripts *scripts;
     s32 i;
-    u16 *entry;
     if (existing)
         return existing;
     {
@@ -59,7 +53,7 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     SerialLink_Open();
     p->localPlayer = -1;
     p->finished = 0;
-    p->selection = entry = p->receivedWords;
+    p->selection = p->receivedWords;
     p->sendResult = -1;
     p->playerSlot = -1;
     p->selectionPage = 0;
@@ -68,9 +62,8 @@ struct AreaEffectLinkState *LinkSession_Create(void)
     p->receiveBit = 0;
     p->menuTextWindow = -1;
     for (i = 0; i <= 3; i++) {
-        ((struct Bits16 *)entry)->v = 0xFFFF;
+        p->receivedWords[i] = 0xFFFF;
         p->peerStates[i] = 0;
-        entry++;
     }
     LinkSession_ResetTransferCounters(m);
     LinkSession_InitSessionSettings(m);
