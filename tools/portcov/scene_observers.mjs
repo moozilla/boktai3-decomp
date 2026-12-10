@@ -187,6 +187,9 @@ export const sceneObservers = {
     { name: 'remoteGameId', chain: [RFU_LINK_STATUS, 0x25], bytes: 2, read: 'readUInt16LE' },
     // The outgoing 64-byte Boktai roster begins with pending, sent, slots, and count.
     { name: 'rosterHeader', chain: [WIRELESS_CONTROLLER, 0x134], bytes: 4, read: 'readUInt32LE' },
+    { name: 'receivedPacketHeader', chain: [WIRELESS_CONTROLLER, 0xc4], bytes: 2, read: 'readUInt16LE' },
+    { name: 'gameExchangeFlags', chain: [0x020000fc, 0x20], bytes: 4, read: 'readUInt32LE' },
+    { name: 'gameMenuState', chain: [0x020000fc, 0x28], bytes: 1, read: 'readUInt8' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

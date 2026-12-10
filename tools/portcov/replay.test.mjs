@@ -147,7 +147,7 @@ test('the modeled RFU adapter starts an empty Crossover search on both engines',
   assert.ok(result.rom.entries.includes(0x08244A38)); // IntrSIO32, executed in IWRAM
 });
 
-test('the modeled Crossover child is admitted into the NI session', {
+test('the modeled Crossover child completes the first application handshake', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
   const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-peer.json');
@@ -162,6 +162,8 @@ test('the modeled Crossover child is admitted into the NI session', {
   assert.ok(result.rom.entries.includes(0x08244D2C)); // sio32intr_clock_slave
   assert.ok(result.rom.entries.includes(0x08035EB8)); // Wireless_BeginParentNiSession
   assert.ok(result.rom.entries.includes(0x08037ECC)); // WirelessExchange_OnPacketSent
+  assert.ok(result.rom.entries.includes(0x08037DEC)); // WirelessExchange_OnPacketReceived
+  assert.ok(result.rom.entries.includes(0x08038764)); // WirelessGameMenu_UpdateSelection
 });
 
 function deriveBattery(spec, out) {
