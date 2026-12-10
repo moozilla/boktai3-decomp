@@ -15,31 +15,26 @@ static inline s32 scale24(s32 value)
 // moves on to state 5.
 void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
 {
+    s32 targetDistance;
     s32 targetAngle;
-    // The target distance and then the sine table share one register.
-    union {
-        s32 distance;
-        const s16 *table;
-    } work;
     s32 difference;
     s32 distanceDifference;
     u32 angle;
-    s32 value, wave, sway;
-    void *address;
+    s32 value, wave;
     s32 x, z;
 
     if (rig->selectedSubject == 0) {
         targetAngle = 1920;
-        work.distance = 480;
+        targetDistance = 480;
     } else if (rig->selectedSubject == 1) {
         targetAngle = 3968;
-        work.distance = 400;
+        targetDistance = 400;
     } else if (rig->selectedSubject == 2) {
         targetAngle = 3200;
-        work.distance = 480;
+        targetDistance = 480;
     } else {
         targetAngle = 1152;
-        work.distance = 400;
+        targetDistance = 400;
     }
     {
         s32 wrapped = rig->angle - 4096;
@@ -57,40 +52,20 @@ void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
         }
     }
     angle = rig->angle >> 4;
-    distanceDifference = work.distance - rig->distance;
-    rig->distance = (rig->distance * 7 + work.distance) >> 3;
-    {
-        s32 radius = rig->distance;
-        const s16 *lookup = gSineTable;
-        value = lookup[(angle + 64) & 255] * radius;
-        work.table = lookup;
-    }
-    x = scale12(value);
-    wave = work.table[(rig->motionFlag + 64) & 255];
-    value = (work.table[(angle + 64) & 255] << 5) * wave;
+    distanceDifference = targetDistance - rig->distance;
+    rig->distance = (rig->distance * 7 + targetDistance) >> 3;
+    x = scale12(rig->distance * gSineTable[(angle + 64) & 255]);
+    wave = gSineTable[(rig->motionFlag + 64) & 255];
+    value = (gSineTable[(angle + 64) & 255] << 5) * wave;
     if (value >= 0)
         wave = value >> 24;
     else
         wave = -((-value) >> 24);
-    {
-        u32 position;
-        position = (u16)rig->origin.x + x;
-        position += wave;
-        rig->position.x = position;
-    }
-    {
-        u32 radius;
-        address = &rig->distance;
-        radius = *(u16 *)address;
-        value = work.table[angle & 255] * radius;
-    }
+    rig->position.x = rig->origin.x + x + wave;
+    value = rig->distance * gSineTable[angle & 255];
     z = scale12(value);
-    sway = work.table[(rig->motionFlag + 64) & 255];
-    angle &= 255;
-    // `address` is reused here; sharing it with the distance read keeps the
-    // table's register preference away from the sway result.
-    address = (void *)(angle * 2 + (u32)work.table);
-    value = (*(s16 *)address << 5) * sway;
+    wave = gSineTable[(rig->motionFlag + 64) & 255];
+    value = (gSineTable[angle & 255] << 5) * wave;
     rig->position.z = rig->origin.z + z + scale24(value);
     if (difference == 0) {
         s32 absolute = distanceDifference;
