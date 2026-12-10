@@ -4,7 +4,8 @@
 // generators and the coffin until the coffin crawls off (state 15/16). Then grab it and log
 // states 16/17 and Django's position each frame for a while.
 //   node tools/pilot/probes/probe.mjs tools/pilot/probes/pile-escape.mjs
-// Env: UNTIL (frame cap after the purification starts, default 9000), GRAB=0 to watch only.
+// Env: UNTIL (frame cap after the purification starts, default 9000), GRAB=0 to watch only,
+// HOLD (frames held, default 120), SIDE (a direction pressed with A while held).
 import { untilControl } from '../story.mjs';
 import { armGenerators, dockCoffin, enterPurification, dodgeVisibleVolleys } from '../tactics/pile-driver.mjs';
 import { grabCoffin } from '../tactics/carry.mjs';
@@ -96,7 +97,9 @@ export default {
     log({ grabbed: t()?.state, s: snap() });
     const n = Number(process.env.HOLD ?? 120);
     for (let i = 0; i < n; i++) {
-      yield* p.hold('a', 1);
+      // SIDE=left|right|up|down (play22): press a direction too, to walk Django sideways
+      // while the coffin drags him (TetherActor_BlockPlayerAcrossTerrain needs him in a wall cell).
+      yield* p.hold(process.env.SIDE ? `a+${process.env.SIDE}` : 'a', 1);
       const s = snap();
       if (i % 4 === 0 || s.coffin?.[0] !== 17) log(s);
     }
