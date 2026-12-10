@@ -1037,6 +1037,31 @@ export const sceneObservers = {
       .map(([name, off, bytes]) => ({ name, chain: [0x020000c8, off], bytes,
         read: bytes === 4 ? 'readUInt32LE' : bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
   ],
+  // The deck Nidhoggr (Nidhoggr_Create: list 8, destroy Nidhoggr_Destroy 0819744C) during the
+  // bridge and fly-by (pilot nidhoggr-deck-flyby-parts): mode (+0x7249), state, background mode
+  // (+0x724b: 1 while it flies the other way), part flags (+0x724e: flags[2]; +0x724f/+0x7250 the
+  // two groups' damage stages; +0x7253/+0x7254 the random animation counters), life (+0x7276) and
+  // the two groups' health (+0x728a/+0x728c); for rows 22 and 23 (the two weak points' bodies) the
+  // part state (+0x71c2 + i, the gNidhoggrPartStateCallbacks index), init and done flags
+  // (+0x71dc + i, +0x7210 + i) and the AnimSprite's sequence, frame and elapsed time
+  // (rows +0x543c, stride 0x60: +0x12, +0x14, +0x0c), which the one-shot and part animation
+  // handlers set (Anim_SetKeyframes / Anim_Step).
+  'nidhoggr-deck-parts-v1': [
+    scene,
+    story,
+    { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    ...[['mode', 0x7249, 1], ['state', 0x724a, 1], ['bgMode', 0x724b, 1], ['partFlags', 0x724e, 1],
+      ['stage0', 0x724f, 1], ['stage1', 0x7250, 1], ['counter22', 0x7253, 1], ['counter23', 0x7254, 1],
+      ['bossLife', 0x7276, 2], ['groupHp0', 0x728a, 2], ['groupHp1', 0x728c, 2]]
+      .map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+        read: bytes === 2 ? 'readInt16LE' : 'readUInt8' })),
+    ...[22, 23].flatMap(i => [
+      [`part${i}State`, 0x71c2 + i, 1], [`part${i}Init`, 0x71dc + i, 1], [`part${i}Done`, 0x7210 + i, 1],
+      [`part${i}Sequence`, 0x543c + 0x60 * i + 0x12, 2], [`part${i}Frame`, 0x543c + 0x60 * i + 0x14, 2],
+      [`part${i}Elapsed`, 0x543c + 0x60 * i + 0x0c, 2],
+    ].map(([name, offset, bytes]) => ({ name, task: [8, 0x0819744c], offset, bytes,
+      read: bytes === 2 ? 'readUInt16LE' : 'readUInt8' }))),
+  ],
   'consumable-bag-v1': [
     scene,
     ...Array.from({ length: 8 }, (_, i) => ({ name: `slots${2 * i}${2 * i + 1}`, offset: 0xa0 + 4 * i, bytes: 4,
