@@ -269,9 +269,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 Vanargand_MakeVector(&delta, Vanargand_AimAngle(p), 256);
                 Vanargand_AddVectorReversedValue(&delta, &p->offset, &delta);
                 {
-                    void *data = boss->effectResource;
-                    u32 flip = 4;
-                    Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, flip);
+                    Vanargand_SetPartSequence(p, boss->effectResource, 7, 4);
                     Vanargand_StepSequenceEnded(p);
                 }
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 2);
