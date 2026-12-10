@@ -276,18 +276,7 @@ static inline u32 Vanargand_MaskedFlags(u32 *flags, u32 mask)
 
 static inline void Vanargand_RequestAction(struct PairedSceneHalf *p, u32 action)
 {
-    u32 zero = 0;
-    if (Vanargand_MaskedFlags(&p->actionFlags, 0x100))
-        return;
-    if ((u8)(p->requestedState - 25) <= 1 && !p->finished)
-        return;
-    p->requestedState = action;
-    p->state = action;
-    p->entered = 1;
-    p->finished = zero;
-    p->stateTimer = zero;
-    p->actionCounters[0] = zero;
-    p->actionCounters[1] = zero;
+    Vanargand_ApplyActionRequest(p, action, Vanargand_MaskedFlags(&p->actionFlags, 0x100));
 }
 
 #endif
