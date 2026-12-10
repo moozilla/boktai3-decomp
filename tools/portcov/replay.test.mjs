@@ -183,6 +183,25 @@ test('the modeled Crossover child finishes a round and Boktai saves the result',
   assert.ok(result.rom.entries.includes(0x08038F08)); // WirelessTradeMenu_UpdateSaveResult
 });
 
+test('winning against the modeled Crossover child awards and saves points', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-win.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-win-test-'));
+  const result = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' })(movie);
+  const closing = movie.outcome.samples.at(-1);
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-round-v1']);
+  assert.equal(result.rom.through, closing.tick);
+  assert.equal(closing.points, 10);
+  assert.equal(closing.matchAndWinCounters, 0x10001);
+  assert.ok(result.rom.entries.includes(0x080397D4)); // WirelessGame_AddWeightedScore
+  assert.ok(result.rom.entries.includes(0x08038F08)); // WirelessTradeMenu_UpdateSaveResult
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {

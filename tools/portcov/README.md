@@ -245,12 +245,15 @@ Adapter model at the console's serial connector. Both count as staged on
 both engines. The first supplies adapter identification, configuration and
 an empty search. The second supplies one synthetic child identity and SDK
 acknowledgements for Boktai's NI sends. It carries one scripted application
-round from handshake to result. See `crossover-rfu-adapter.json`,
+round from handshake to result. The `rfu-crossover-win` option uses
+the same child and has it report its own defeat. The corresponding
+replay checks Boktai's awarded points and win counter. See `crossover-rfu-adapter.json`,
 `crossover-rfu-peer.json`, and `crossover-rfu-round.json` for the observed
 checkpoints. `crossover-rfu-decline.json` declines the child, resumes
 search with zero connected slots, then powers the adapter down. The
 `crossover-rfu-no-adapter.diagnostic` control enters the same menu
-without a Wireless Adapter.
+without a Wireless Adapter. `crossover-rfu-win.json` records the
+winning round.
 
 ### What a bank battery is
 

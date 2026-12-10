@@ -33,7 +33,7 @@ static uint32_t irq_spin_cycles(void *context, uintptr_t address)
     (void)context;
     /* The SDK clock-slave ISR waits for timer 0 to wrap before
      * acknowledging the adapter's next word. IME is off during the wait. */
-    if (hardware.rfu_kind == RFU_PEER_CROSSOVER && address == HW_IO_BASE + 0x100) {
+    if (rfu_peer_has_child(hardware.rfu_kind) && address == HW_IO_BASE + 0x100) {
         const HwTimer *timer = &hardware.timers[0];
         static const uint16_t prescalers[] = {1, 64, 256, 1024};
         if (timer->control & 0x80)

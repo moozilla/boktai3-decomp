@@ -3,7 +3,17 @@
 
 #include <stdint.h>
 
-enum RfuPeerKind { RFU_PEER_NONE, RFU_PEER_ADAPTER, RFU_PEER_CROSSOVER };
+enum RfuPeerKind {
+    RFU_PEER_NONE,
+    RFU_PEER_ADAPTER,
+    RFU_PEER_CROSSOVER,
+    RFU_PEER_CROSSOVER_WIN
+};
+
+static inline int rfu_peer_has_child(enum RfuPeerKind kind)
+{
+    return kind == RFU_PEER_CROSSOVER || kind == RFU_PEER_CROSSOVER_WIN;
+}
 
 enum RfuNiReplyStep {
     RFU_NI_REPLY_IDLE,
@@ -49,11 +59,11 @@ static inline uint8_t rfu_peer_request_length(enum RfuPeerKind kind, uint8_t com
     case 0x16: return 6; /* game identity */
     case 0x17: return 1; /* system configuration */
     case 0x24: case 0x25: /* transmit data, optionally change clock owner */
-        return kind == RFU_PEER_CROSSOVER ? 0xfe : 0xff; /* variable length */
+        return rfu_peer_has_child(kind) ? 0xfe : 0xff; /* variable length */
     case 0x26: case 0x27: /* receive data, change clock owner */
-        return kind == RFU_PEER_CROSSOVER ? 0 : 0xff;
+        return rfu_peer_has_child(kind) ? 0 : 0xff;
     case 0x30: /* disconnect the selected child slots */
-        return kind == RFU_PEER_CROSSOVER ? 1 : 0xff;
+        return rfu_peer_has_child(kind) ? 1 : 0xff;
     case 0x10: /* reset */
     case 0x11: /* link status */
     case 0x13: /* system status */
@@ -161,10 +171,11 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer)
 }
 
 /* One scripted round. The first two status replies report health and
- * one item. On the third, the child reports defeating its opponent
- * in 120 ticks. Boktai computes its own outcome from the two records. */
-static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, uint8_t type,
-                                                     uint8_t parent_payload)
+ * one item. On the third, the child reports a defeat in 120 ticks.
+ * Result kind 1 identifies the opponent and kind 2 the sender.
+ * Boktai computes its own outcome from the two records. */
+static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, enum RfuPeerKind kind,
+                                                     uint8_t type, uint8_t parent_payload)
 {
     uint8_t sequence = peer->application_sequence + 1;
     uint32_t payload = 0;
@@ -181,8 +192,9 @@ static inline void rfu_peer_queue_application_reply(struct RfuPeer *peer, uint8_
         if (sequence < 4 || sequence > 6)
             return;
         if (sequence == 6) {
+            unsigned result = kind == RFU_PEER_CROSSOVER_WIN ? 2 : 1;
             type = RFU_CROSSOVER_RESULT;
-            payload = 1u << 16 | 120;
+            payload = result << 16 | 120;
         } else
             payload = 1u << 16 | 81u << 8 | 94;
         break;
@@ -233,7 +245,7 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
             else if (peer->request_index == 2 && peer->application_step == RFU_NI_REPLY_IDLE &&
                      !peer->decline_reply &&
                      (peer->parent_frame & 0x7e07fu) == (1u << 18 | 2u << 14 | 12))
-                rfu_peer_queue_application_reply(peer, sent & 0xff, sent >> 24);
+                rfu_peer_queue_application_reply(peer, kind, sent & 0xff, sent >> 24);
         }
         if (peer->command == 0x30 && (sent != 1 || peer->child_disconnected))
             peer->command = 0xee;
@@ -263,13 +275,13 @@ static inline uint32_t rfu_peer_exchange(struct RfuPeer *peer, enum RfuPeerKind 
         switch (command) {
         case 0x11: /* signal strength of slot zero */
             peer->response[peer->response_words++] =
-                kind == RFU_PEER_CROSSOVER && !peer->child_disconnected ? 0xff : 0;
+                rfu_peer_has_child(kind) && !peer->child_disconnected ? 0xff : 0;
             break;
         case 0x13:
             peer->response[peer->response_words++] = 0x1234;
             break;
         case 0x1a: case 0x1b: /* a single child record with ID 0x2b01 in slot zero */
-            if (kind == RFU_PEER_CROSSOVER && !peer->child_disconnected)
+            if (rfu_peer_has_child(kind) && !peer->child_disconnected)
                 peer->response[peer->response_words++] = 0x2b01;
             break;
         case 0x25: case 0x27:
