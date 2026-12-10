@@ -90,11 +90,6 @@ static inline void ChangeCapturePhase(struct PairedSceneHalf *half, u32 phase, u
     half->actionCounters[1] = 0;
     *entered = 1;
 }
-static inline void SetCaptureAnimation(struct PairedSceneHalf *half, void *resource, u32 index,
-                                       u32 zero)
-{
-    Anim_SetSequence(&half->graphics.sequence, resource, index, (u8)half->mode, zero);
-}
 static inline void initVector(struct MotionTrackVector *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
@@ -113,12 +108,10 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
     struct MotionTrackVector target;
     struct MotionTrackVector position;
     u32 mask = 12;
-    void *resource;
     half->actionFlags |= mask;
     if (half->entered) {
         half->entered = 0;
-        resource = (void *)owner->effectResource;
-        Anim_SetSequence(&half->graphics.sequence, resource, 12, (u8)half->mode, 0);
+        Vanargand_SetPartSequence(half, owner->effectResource, 12, 0);
         Pair_StepSequence(half);
         PairedSceneHalf_BeginActionPhase(half, 0);
     }
@@ -152,7 +145,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
         }
         case 1:
             if ((++half->actionCounters[1]) > 120) {
-                SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
+                Vanargand_SetPartSequence(half, owner->effectResource, 9, 0);
                 Pair_StepSequence(half);
                 PairedSceneHalf_BeginActionPhase(half, 2);
             }
@@ -160,7 +153,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
 
         case 2:
             Player_ApplyPositionRequest(gPlayers[0], &half->sprite.position, 80, 32, 128, 0, 0, 0);
-            SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
+            Vanargand_SetPartSequence(half, owner->effectResource, 9, 0);
             Pair_StepSequence(half);
             PairedSceneHalf_BeginActionPhase(half, 3);
             break;
