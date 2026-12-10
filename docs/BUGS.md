@@ -45,7 +45,7 @@ a real console.
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
 | U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
-| U4 | `MessageWindow_SetBounds` and 10 more script commands | 08030F20 | undefined return | yes, result never read | none |
+| U4 | `MessageWindow_SetBounds` and 12 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
 | U6 | `Hresvelgr_BindSolarRootManager`, `SolarRoot_InitManager` | 081A32E0 | undefined return (a void setter's leftover r0) | yes (verified in scene 3588) | none on GBA |
 | U7 | `Hresvelgr_InitHomingShotCollider`, `HresvelgrEffectPool_CreateEntries` | 081A3DA8 | undefined return (a void initializer's return address) | yes (verified in scene 3588) | none on GBA |
@@ -156,6 +156,9 @@ a real console.
 | L32 | `Projectile_AdjustHeading`, `MotionPool_AdjustHeading`, `OrbitEffect_AdjustHeading` | 081FD4C0 | the homing turn compares against `+step` on both sides, so the heading never settles | yes (verified: Ratatosk's homing shot, recipe `ratatosk-defeat`) | none: aim jitter |
 | L33 | `Packet_QueueFromScript` | 0802E3BC | the full-page test indexes the counts with a count, so a third packet in one frame is dropped | unknown (no procedure sends more than two in one run; 22 replays queue one at a time) | none known |
 | L34 | `Actor_SetMirroredEightWayAnimation` | 0802DC18 | the keyframe branch multiplies the actor's facing by the stride instead of the frame index | no (every keyframe actor's eight-way entries have stride 1) | none in shipped play |
+| L35 | `TetherActor_UpdateReverseDirectedState` | 0804D270 | the coffin's position is overwritten with the drag target before the two are compared, so a drag never counts as movement | yes (verified: recipe `pilot-ancient-tree-pile-driver-escape`) | none: no drag dust or sound while Django pulls the escaping coffin |
+| L36 | `AreaEffect_AccumulatePlayerResource` | 0804E618 | in the Sol Trance the stored remainder is multiplied by 4 every frame instead of the frame's gain, so energy pays out at about 4/3 a frame whatever the sun level, and a leftover remainder keeps paying with no light | yes (verified: recipe `pilot-sabata-solar-flare`, energy already full there); the no-light refill staged only | medium: about 10 to 16 times the intended refill rate in a Sol Trance in sunlight |
+| L37 | `PileDriverSubject_ApplyContact` | 0805CCF0 | a hit weaker than a Pile Driver generator counts 1, a hit of exactly its power counts 0 (the clamp tests `< 0`, not `<= 0`) | unknown (shipped hits measured at a difference of 1) | low: a weapon of equal power cannot charge a generator |
 
 ## Undefined return values
 
@@ -230,6 +233,7 @@ value in C (`notes/port-differences-2_2026-12-06.md` section 2). Harmless in shi
 | `PuzzleBlock_SwitchPaletteFromScript` (B76C; returns -1 only on failure) | 08005D30 | the last call's r0 (`AnimData_SelectPaletteBank` or `Sound_PlaySong`; ROM check, not measured) |
 | `SlidingDoors_Append` (via D4E3 `SlidingDoors_ScriptAppend`, which returns its result; -1 only on failure) | 0801E184 | the placement initializer's r0 (`SlidingDoors_InitPlacement`, `InitLiftPlacement` or `InitSlotPlacement`; ROM check, not measured). The 3 shipped uses (procedures 1098, 1102, 1185) are statements |
 | `Actor_EndScriptControl` (command 43D6) | 0802E5E8 | the `-i` value (r0 from the last `Script_GetKeywordValue`, which neither store path touches; ROM check, not measured). The 2 shipped uses (procedures 1696 and 1815) are statements |
+| `HitSwitch_AddFromScript` (command 1E98, declared with a result) | 08054B64 | 08054B77: `HitSwitch_InitEntryFromScript` (void) ends in `pop {r0}; bx r0`, leaving its own return address (ROM check, not measured). The one shipped use (procedure 1090) is a statement |
 
 Sources: `notes/staged-frontier_2026-12-06.md` "Port versus ROM differences found".
 
@@ -2182,6 +2186,110 @@ nothing happens.
   drawable); both take the `kind == 1` branch. A keyframe model with stride 0 would have its
   facing zeroed each time.
 * **Port and potential.** None in shipped play; a port may write the intended form.
+
+### L35. `TetherActor_UpdateReverseDirectedState` (0804D270): the drag test runs after the copy it tests
+
+* **Code.** `src/objects/coffin/tether_actor.c`, coffin state 17 (Django holds the coffin while it
+  tries to walk away after the Pile Driver lets go: `PileDriver_WaitRigIdle` ->
+  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `tetherMode == 6`). It does
+  `actor->position = actor->targetPosition;` and then sets `moving` if `position` and
+  `targetPosition` differ by more than 2 in x or z, which they cannot. Its twin for the ordinary
+  drag, `TetherActor_UpdateFollowingState` (state 1), runs the same test first and copies x and z
+  after it. `targetPosition` is what the player code writes through
+  `TetherActor_SetInteractionTarget` (08049B3C) while dragging; otherwise it is the previous
+  frame's position (`TetherActor_UpdateWorldPosition`).
+* **GBA (ROM instruction check).** +0x1E..+0x2A copy the 8 bytes at +0x3F0 to +0x50; the
+  compares at +0x2C..+0x60 reload both and subtract them, so the branch to the `moving = 1` store
+  at +0x62 is never taken. `TetherActor_Tick` clears `moving` each frame, so in state 17 it is set
+  only by `TetherActor_UpdateReverseDirectedMovement` on the frames the coffin walks by itself
+  (`directedTimer <= 29`), and after the kind-5 animation choice, which therefore never sees it.
+  `moving` drives `TetherActor_UpdateMovingEffects` (drag sound 0xD2/0xD3 and the dust of
+  `TetherActor_EmitDirectionalEffect` every 8 frames).
+* **Reachable. Yes (verified).** Replay of `pilot-ancient-tree-pile-driver-escape` (checkpoint
+  0025, battery SHA-256 as in the recipe) with probes on 0804D29C (after the copy: r0/r1 the drag
+  target), `TetherActor_LimitPlayerDistance` (0804B964, called only on self-walk frames here) and
+  `TetherActor_EmitDirectionalEffect` (080489A0): state 17 runs on frames 5620-5810 (191), the
+  coffin walks itself on 56 of them, and on 47 of the others the drag moved the target more than
+  2 (frames 5756-5770 move it 4-8 units per frame on both axes). The dust ran on frames
+  5620-5644 and 5723-5747, all self-walk frames, never on a drag frame. During the state-1
+  drags of the same replay (frames 1511-2268) it ran every 8 frames (1513, 1521, 1529, ...).
+  Kind 5, the only kind with the walk animation, is never created (both shipped coffins are
+  `-k 8` / `-k 9`; D30), so the animation half is latent.
+* **Port and potential.** Cosmetic: no drag dust or sound while Django pulls the escaping coffin.
+  The port should keep the ROM's order.
+
+### L36. `AreaEffect_AccumulatePlayerResource` (0804E618): the Sol Trance multiplier scales the stored remainder
+
+* **Code.** `src/scene/areas/AreaEffect_AccumulatePlayerResource.c`, called once a frame by the
+  area-effect manager's tick (`AreaEffect_ShowEnabledSprites`, `AreaEffect_HideSprites`,
+  `AreaEffect_UpdateActionParticles`, `AreaEffect_UpdateResourceFromPlayerFlags`). It adds the
+  frame's solar gain to `manager->resourceFraction` (+0x1E: the sun level `gGameState->unk876`
+  in sunlight, 8 x level in a lit patch, 40 or 5 in action mode 6), then, if the player's
+  `actionMode` (+0x418) is 2 (the Sol Trance; `notes/ledger12_2026-12-09.md`),
+  `resourceFraction <<= 2`, and then pays out one energy (`Player_AddEnergy`, +0x428) per whole
+  120 and keeps the remainder. The shift applies to the remainder carried from earlier frames as
+  well as to this frame's gain, and it runs on frames with no gain at all.
+* **GBA (ROM instruction check).** +0xCE..+0xDE: `ldrb` of player +0x418, `cmp r0, #2`, then
+  `ldrh r0, [r4, #0x1e]; lsls r0, r0, #2; strh r0, [r4, #0x1e]` (r4 the manager) after the gain
+  is stored at +0xCC; the payout loop follows at +0xE0. With no gain the remainder c becomes
+  4c mod 120 each frame: it dies only if c is a multiple of 15; otherwise it cycles with period 2
+  and pays out energy every other frame (from c = 1: 4, 16, 64, 16, 64, ..., 2 energy per two
+  frames).
+* **Measured (staged).** Replay of `pilot-ancient-tree-count-rematch` (checkpoint 0026; the
+  sensor stays dark): probes on +0xDC (0804E6F4) and the `Player_AddEnergy` call (0804E718).
+  Unchanged, the player is in the Sol Trance on frames 9725-13927, the remainder is 0 on all 4,201
+  shifted frames and no energy is paid. With `poke 02002402:2 1` (the manager at 020023E4) at poll
+  10000 the remainder runs 1, 4, 16, 64, 16, 64, ... from frame 10384 and `Player_AddEnergy(2)`
+  runs every second frame until the trance ends (1,770 calls). With the player's energy also
+  poked to 100 (of 190) at that poll, it reads 100 at polls 10020-10290 without the remainder and
+  118, 148, 178, 190 at polls 10020, 10050, 10080, 10110 with it, in a dark room.
+* **Reachable. Yes (verified, bugs8).** Replay of `pilot-sabata-solar-flare` (checkpoint 0033,
+  battery SHA-256 as in the recipe; the recipe's own sensor change to 64 lights the arena at sun
+  level 10) with probes on +0xDC, +0xE4 and the `Player_AddEnergy` call: before the trance the
+  remainder steps by 10 and pays 1 energy every 12 frames; from the trance's first frame (4158)
+  the value before the shift runs 80, 90, 10, 50, 90, 10, 50, ... and the payout 2, 3, 0, 1, 3,
+  0, 1, ... (4 energy per 3 frames; quadrupling the gain would pay 1 per 3). A second run with
+  the sensor darkened (`lux 232`, the recipe's own initial reading) from the trance's first poll
+  and, after the recipe, three B taps (the accumulator returns early on frames 4563-4768 until
+  they are pressed): the gain falls to 4 and stays there until the trance ends (frame 5403); the
+  shift still pays 800 energy over frames 4800-5399 (4/3 a frame; the intended form gives 80).
+  The visible effect needs energy below its maximum: in this replay it is full (230 of 230) on
+  every payout, so `Player_AddEnergy` clamps and nothing shows. The pure no-light case (gain 0
+  with a carried remainder, energy refilled in the dark) was seen only with the staged remainder
+  above: the Count rematch trance has no light and remainder 0, and in the Sabata arena the sun
+  level stays above 0 for the whole trance.
+* **Port and potential.** Medium: in a Sol Trance energy refills at about 4/3 a frame at any sun
+  level (measured at levels 10 and 4), and in the staged case about one a frame without light.
+  The intended form is probably to quadruple the frame's gain; the port keeps the ROM's. The link-play twin,
+  `AreaEffect_UpdateLinkPlayerResources` (0804ECD0), has the same gain table and payout loop and
+  no Sol Trance factor at all.
+
+### L37. `PileDriverSubject_ApplyContact` (0805CCF0): a hit of equal power makes no progress, a weaker one does
+
+* **Code.** `src/objects/pile_driver/PileDriverSubject_ApplyContact.c`, the contact callback of the
+  four Pile Driver generators (`PileDriverSubject_InitCollider`). While the generator is idle
+  (state 2) and off cooldown it adds `amount` = the attacker's base power (collider +0x3C) minus
+  the generator's own (`-g` second value) to its progress, and starts the generator (state 3) once
+  progress reaches the `-g` limit. A negative difference is raised to 1, so a weak hit still counts,
+  but a difference of exactly 0 is kept: that hit flashes the generator, plays sound 0x127, starts
+  the 12-frame cooldown and adds nothing. Its twin `PileDriverRig_ApplyContact` (08059428) clamps
+  its force to 0 with the same `< 0` test, where 0 is the intended floor.
+  The `if (x < 0) x = 1;` form recurs in six other places (`Player_ComputeActionScale`,
+  `player_cue_dispatch.c`, four in `script_record.c`), so it is a house idiom and each of those
+  also lets an exact 0 through; whether 0 matters there was not checked. Here it makes progress
+  non-monotonic in the attacker's power (difference -1 gives 1, 0 gives 0).
+* **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
+  subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
+* **Reachable. Unknown.** Shipped scripts create the generators with `-g 1,1` (`-m 0`, procedure
+  6182: one hit of difference >= 1 starts each) and `-g 35..65, 10..30` (`-m 1`, procedure
+  6183, five difficulty rows). Replays of `pilot-pirate-pile-driver-generators` (checkpoint 0048) and
+  `pilot-ancient-tree-pile-driver-volley` (0025) with a probe on +0x2C: all 8 generator hits come
+  from the collider at 0200BB5C with a difference of 1 (power 2 against 1), and each starts its
+  generator. No attack of base power 1 against a mode-0 generator, and no hit on a mode-1
+  generator, was seen; which player attacks carry which base power was not enumerated.
+* **Port and potential.** Low: with an attack of exactly the generator's power the generator never
+  charges, while a weaker attack charges it 1 per hit. The intended test is probably `<= 0`; the
+  port keeps the ROM's.
 
 ## Checked, not bugs
 
