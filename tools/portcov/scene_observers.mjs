@@ -1372,6 +1372,32 @@ export const sceneObservers = {
     { name: 'playerY', chain: [PLAYER0, 0x32], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
   ],
+  // Pirate Island from bank 0042 to the Sword (pilot pirate-green-key-sword): 4729's staged block
+  // puzzle (r708[0x14b], [0x14c], [0x14d] stages, [0x6b] bit 7 solved), the green key door
+  // (r708[0x62] bit 15), the Sword beaten (r708[0x14a] bit 4), and the Sword (DB8D, list 8,
+  // Sword_DestroyTask 080F6718): health, update, attackUpdate, tick count, and each of its four
+  // components (+0x4bc, stride 0x194): update (+0x164) and component 0's wave, thrust and lunge
+  // states (+0x174, +0x178, +0x17c).
+  'pirate-green-key-sword-v1': [
+    scene,
+    story,
+    entrance,
+    { name: 'blockStage1', base: GAME_VARIABLES, offset: 0x14b, bytes: 1, read: 'readUInt8' },
+    { name: 'blockStage2', base: GAME_VARIABLES, offset: 0x14c, bytes: 1, read: 'readUInt8' },
+    { name: 'blockStage3', base: GAME_VARIABLES, offset: 0x14d, bytes: 1, read: 'readUInt8' },
+    { name: 'puzzleFlags', base: GAME_VARIABLES, offset: 0x6b, bytes: 1, read: 'readUInt8' },
+    { name: 'keyDoors', base: GAME_VARIABLES, offset: 0x62, bytes: 4, read: 'readUInt32LE' },
+    { name: 'bossFlags', base: GAME_VARIABLES, offset: 0x14a, bytes: 1, read: 'readUInt8' },
+    { name: 'sword', taskCount: [8, 0x080f6718], bytes: 1, read: 'readUInt8' },
+    { name: 'swordHealth', task: [8, 0x080f6718], offset: 0x7e, bytes: 2, read: 'readInt16LE' },
+    { name: 'swordUpdate', task: [8, 0x080f6718], offset: 0xcc8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordAttackUpdate', task: [8, 0x080f6718], offset: 0xce8, bytes: 4, read: 'readUInt32LE' },
+    { name: 'swordTicks', task: [8, 0x080f6718], offset: 0xd80, bytes: 4, read: 'readUInt32LE' },
+    ...[0, 1, 2, 3].map(i => ({ name: `part${i}Update`, task: [8, 0x080f6718], offset: 0x4bc + i * 0x194 + 0x164, bytes: 4, read: 'readUInt32LE' })),
+    { name: 'part0Wave', task: [8, 0x080f6718], offset: 0x4bc + 0x174, bytes: 4, read: 'readUInt32LE' },
+    { name: 'part0Thrust', task: [8, 0x080f6718], offset: 0x4bc + 0x178, bytes: 4, read: 'readUInt32LE' },
+    { name: 'part0Lunge', task: [8, 0x080f6718], offset: 0x4bc + 0x17c, bytes: 4, read: 'readUInt32LE' },
+  ],
   // The Sword (DB8D) of the callproc recipe pirate-island-sword (list 8, Sword_DestroyTask):
   // health +0x7e and its update and attack-update callbacks (+0xcc8, +0xce8).
   'staged-sword-v1': [
