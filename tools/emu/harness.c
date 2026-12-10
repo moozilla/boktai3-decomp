@@ -40,6 +40,7 @@
 //   cable rfu-crossover-recovery restores slot strength after a bounded run of zero reports
 //   cable rfu-crossover-request-error rejects the first round status transfer
 //   cable rfu-crossover-wrong-serial advertises a child with RFU serial 0x002A
+//   cable rfu-crossover-oversize-status appends a byte to the first child status packet
 //   rtc SECONDS         set the cartridge clock (unix seconds, UTC); it stays there
 //   rtcfault status HEX | rtcfault absent  a faulty clock chip: the status register the game reads
 //                       at boot, or no chip (an input pin keeps the level last driven onto it)
@@ -1615,6 +1616,7 @@ int main(int argc, char** argv) {
 			else if (!strcmp(a1, "rfu-crossover-recovery")) rfu_kind = RFU_PEER_CROSSOVER_RECOVERY;
 			else if (!strcmp(a1, "rfu-crossover-request-error")) rfu_kind = RFU_PEER_CROSSOVER_REQUEST_ERROR;
 			else if (!strcmp(a1, "rfu-crossover-wrong-serial")) rfu_kind = RFU_PEER_CROSSOVER_WRONG_SERIAL;
+			else if (!strcmp(a1, "rfu-crossover-oversize-status")) rfu_kind = RFU_PEER_CROSSOVER_OVERSIZE_STATUS;
 			else { fprintf(stderr, "Unknown cable peer: %s\n", a1); return 1; }
 			cable_reset(&cable_driver);
 			GBASIOSetDriver(&((struct GBA*)core->board)->sio, &cable_driver);

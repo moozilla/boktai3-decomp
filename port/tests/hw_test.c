@@ -921,6 +921,28 @@ static int rfu_wrong_serial_tests(void)
     return 0;
 }
 
+static int rfu_oversize_status_tests(void)
+{
+    const enum RfuPeerKind kind = RFU_PEER_CROSSOVER_OVERSIZE_STATUS;
+    struct RfuPeer peer = {0};
+
+    peer.application_phase = RFU_CROSSOVER_PLAYING;
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[2] == 13u << 8); /* advertised data size */
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[0] == 10u << 8); /* header and eight data bytes */
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[0] == 7u << 8); /* header and five data bytes */
+    rfu_peer_reply_application(&peer, kind);
+    rfu_peer_reply_application(&peer, kind);
+
+    rfu_peer_queue_application_reply(&peer, kind, RFU_CROSSOVER_STATUS, 0);
+    rfu_peer_reply_application(&peer, kind);
+    CHECK(peer.response[2] == 12u << 8);
+    return 0;
+}
+
 int hw_test_run(void)
 {
     HwHost host = {0};
@@ -943,6 +965,7 @@ int hw_test_run(void)
     result = rfu_recovery_tests(); if (result) return result;
     result = rfu_request_error_tests(); if (result) return result;
     result = rfu_wrong_serial_tests(); if (result) return result;
+    result = rfu_oversize_status_tests(); if (result) return result;
     result = cartridge_tests(); if (result) return result;
     result = rtc_sdk_tests(); if (result) return result;
     result = audio_tests(); if (result) return result;

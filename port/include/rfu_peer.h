@@ -14,7 +14,8 @@ enum RfuPeerKind {
     RFU_PEER_CROSSOVER_SIGNAL_LOSS,
     RFU_PEER_CROSSOVER_RECOVERY,
     RFU_PEER_CROSSOVER_REQUEST_ERROR,
-    RFU_PEER_CROSSOVER_WRONG_SERIAL
+    RFU_PEER_CROSSOVER_WRONG_SERIAL,
+    RFU_PEER_CROSSOVER_OVERSIZE_STATUS
 };
 
 static inline int rfu_peer_has_child(enum RfuPeerKind kind)
@@ -23,7 +24,7 @@ static inline int rfu_peer_has_child(enum RfuPeerKind kind)
            kind == RFU_PEER_CROSSOVER_TIMEOUT || kind == RFU_PEER_CROSSOVER_FOUR_TIMEOUTS ||
            kind == RFU_PEER_CROSSOVER_FRUIT || kind == RFU_PEER_CROSSOVER_SIGNAL_LOSS ||
            kind == RFU_PEER_CROSSOVER_RECOVERY || kind == RFU_PEER_CROSSOVER_REQUEST_ERROR ||
-           kind == RFU_PEER_CROSSOVER_WRONG_SERIAL;
+           kind == RFU_PEER_CROSSOVER_WRONG_SERIAL || kind == RFU_PEER_CROSSOVER_OVERSIZE_STATUS;
 }
 
 enum { RFU_PEER_RECOVERY_ZERO_REPORTS = 32 };
@@ -114,18 +115,21 @@ static inline void rfu_peer_reply_subframe(struct RfuPeer *peer, uint16_t header
     peer->response_words = 1 + (size + 5) / 4;
 }
 
-static inline void rfu_peer_reply_application(struct RfuPeer *peer)
+static inline void rfu_peer_reply_application(struct RfuPeer *peer, enum RfuPeerKind kind)
 {
     /* The SDK transports the 12-byte application packet and the 4-byte
      * lobby cancellation as ordinary NI data (control data type 0). */
     uint32_t payload = peer->application_payload;
-    const uint8_t application[12] = {
+    const uint8_t application[13] = {
         peer->application_sequence, peer->application_type, 0, 0,
         (uint8_t)payload, (uint8_t)(payload >> 8), (uint8_t)(payload >> 16), (uint8_t)(payload >> 24)
     };
     static const uint8_t decline[4] = {1};
     const uint8_t *packet = peer->decline_reply ? decline : application;
-    unsigned size = peer->decline_reply ? sizeof(decline) : sizeof(application);
+    /* The oversize profile appends a byte to the first status reply. */
+    int oversize = kind == RFU_PEER_CROSSOVER_OVERSIZE_STATUS &&
+                   peer->application_type == RFU_CROSSOVER_STATUS && peer->status_replies == 1;
+    unsigned size = peer->decline_reply ? sizeof(decline) : 12 + oversize;
     unsigned first = peer->decline_reply ? sizeof(decline) : 8;
     const uint8_t control[7] = {0, first, 0, size, 0, 0, 0};
 
@@ -188,7 +192,7 @@ static inline void rfu_peer_reply_child_data(struct RfuPeer *peer, enum RfuPeerK
             unsigned sequence = (parent >> 11) & 3;
             rfu_peer_reply_subframe(peer, state << 10 | 1u << 9 | sequence << 7 | phase << 5, 0, 0);
         } else
-            rfu_peer_reply_application(peer);
+            rfu_peer_reply_application(peer, kind);
     }
 }
 
