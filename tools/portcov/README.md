@@ -258,6 +258,9 @@ winning round. `crossover-rfu-timeout.json` uses the
 round before it exchanges the handshake for the second.
 `crossover-rfu-selection.json` uses the winning child and changes the
 local equipment, item and item mode through the HUD controls.
+`crossover-rfu-combat.json` uses the timeout profile and drives a local
+attack. It checks the damage, fruit animations, outgoing status packet
+and the resulting score.
 
 ### What a bank battery is
 

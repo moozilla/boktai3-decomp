@@ -13,6 +13,7 @@ const BIKE_SHOT_POOL = 0x020004c8; // ProjectileEffect_EnsureManager: regular B 
 const BIKE_MINE_POOL = 0x020004d0; // AbilityScatter_EnsureManager: Mine special
 const BIKE_SPREAD_POOL = 0x020004d4; // FollowingSpriteEffect_EnsureManager: Spread special
 const BIKE_MARKER_POOL = 0x020004d8; // gCompactSpritePool (PositionLinkedSprite_EnsureManager): charge marker
+const SCENE_ACTOR_SLOT0 = 0x020000b8; // gSceneActorRegistry[0], the Count in Crossover
 const SCENE_ACTOR_SLOT7 = 0x020000d4;
 const DEBRIS_POOL = 0x020004c4; // gDebrisPool: SceneDebris_Create
 const PARTICLE_MANAGER = 0x020001dc; // gParticleManager: EffectPool_CreateManager (projectile motes)
@@ -24,6 +25,7 @@ const SLOT_MONITOR = 0x020004b0;
 const LINK_PANEL = 0x020001c4;
 const BIKE_RIDERS = 0x020004f0; // gParticipantActors[2], pointing to CoffinBike during the race
 const WIRELESS_CONTROLLER = 0x02000484;
+const WIRELESS_GAME_ITEMS = 0x02000100;
 const RFU_MANAGER = 0x03005390;
 const RFU_LINK_STATUS = 0x03006a80;
 const STWI_STATUS = 0x03006a50;
@@ -234,6 +236,32 @@ export const sceneObservers = {
     // Three time digits each (minutes, seconds, centiseconds) in the results panel.
     { name: 'localResultTime', chain: [0x02000104, 0x1e], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
     { name: 'remoteResultTime', chain: [0x02000104, 0x21], bytes: 4, read: 'readUInt32LE', mask: 0xffffff },
+  ],
+  'rfu-crossover-combat-v1': [
+    ...rfuCrossoverRoundFields.filter(({ name }) =>
+      ['scene', 'controllerActive', 'acceptedSlots', 'gameExchangeFlags', 'gameMenuState',
+        'roundTimeLeft', 'remoteHealth', 'outcome', 'saveResult', 'points',
+        'matchAndWinCounters'].includes(name)),
+    { name: 'roundCount', chain: [0x020000fc, 0x1e], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
+    { name: 'playerHealth', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
+    { name: 'playerEnergy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
+    { name: 'countX', chain: [SCENE_ACTOR_SLOT0, 0x260], bytes: 2, read: 'readInt16LE' },
+    { name: 'countZ', chain: [SCENE_ACTOR_SLOT0, 0x264], bytes: 2, read: 'readInt16LE' },
+    { name: 'countHealth', chain: [SCENE_ACTOR_SLOT0, 0x94], bytes: 2, read: 'readInt16LE' },
+    { name: 'localItemCounts', chain: [0x020000fc, 0x3c], bytes: 4, read: 'readUInt32LE' },
+    { name: 'matchScore', chain: [0x020000fc, 0xdc], bytes: 4, read: 'readInt32LE' },
+    // Fruit type 3 moves through the merge slot (7), then the outgoing slot (3).
+    ...[['mergingFruit', 7], ['outgoingFruit', 3]].flatMap(([name, slot]) => {
+      const item = 0x5c + 0xb0 * slot;
+      return [
+        { name: `${name}State`, chain: [WIRELESS_GAME_ITEMS, item], bytes: 1, read: 'readUInt8' },
+        { name: `${name}Position`, chain: [WIRELESS_GAME_ITEMS, item + 0x70], bytes: 4, read: 'readUInt32LE' },
+      ];
+    }),
+    { name: 'sentPacketHeader', chain: [WIRELESS_CONTROLLER, 0xb8], bytes: 2, read: 'readUInt16LE' },
+    { name: 'sentPayload', chain: [WIRELESS_CONTROLLER, 0xbc], bytes: 4, read: 'readUInt32LE' },
   ],
   // The sun level the solar task derives from the light sensor (gGameState->unk876,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).

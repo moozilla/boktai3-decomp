@@ -247,6 +247,52 @@ test('Crossover applies the selected equipment and item mode', {
   assert.equal(samples.get(3181).saveResult, 1);
 });
 
+test('a Crossover attack damages the Count and sends the earned fruit count', {
+  skip: !haveRuntime || !fs.existsSync(cableSave),
+}, () => {
+  const file = path.join(root, 'tools/portcov/recipes/crossover-rfu-combat.json');
+  const { save: spec, ...movie } = JSON.parse(fs.readFileSync(file));
+  const save = path.join(root, bank, `${spec.checkpoint}.sav`);
+  const out = fs.mkdtempSync(path.join(root, 'build/portcov/rfu-crossover-combat-test-'));
+  const replay = movieRunner(out, save, { BOKTAI3_EXEC_BRANCHES: '1' });
+  const result = replay(movie, path.join(out, 'attack'));
+  const samples = new Map(movie.outcome.samples.map(sample => [sample.tick, sample]));
+  assert.equal(result.kind, 'staged-on-both');
+  assert.equal(result.rom.status, 'match');
+  assert.deepEqual(result.rom.reviewed, ['outcome:rfu-crossover-combat-v1']);
+  assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
+  assert.equal(samples.get(2823).playerEnergy, 12);
+  assert.equal(samples.get(2824).playerEnergy, 8);
+  assert.equal(samples.get(2824).localItemCounts, 0x01000000);
+  assert.equal(samples.get(2824).matchScore, 2);
+  assert.equal(samples.get(2825).countHealth, 1144);
+  assert.equal(samples.get(2832).mergingFruitState, 3);
+  assert.equal(samples.get(2832).mergingFruitPosition, 0x006f009e);
+  assert.equal(samples.get(2857).mergingFruitState, 0);
+  assert.equal(samples.get(2875).localItemCounts, 0);
+  assert.equal(samples.get(2875).sentPacketHeader, 8);
+  assert.equal(samples.get(2875).sentPayload, 0x10005f5d);
+  assert.equal(samples.get(2896).outgoingFruitState, 4);
+  assert.equal(samples.get(2920).outgoingFruitState, 1);
+  assert.equal(samples.get(3354).roundTimeLeft, 0);
+  assert.equal(samples.get(4069).saveResult, 1);
+  assert.equal(movie.outcome.samples.at(-1).points, 12);
+  assert.ok(result.rom.entries.includes(0x080395D4)); // WirelessGame_AddItem
+  assert.ok(result.rom.entries.includes(0x0803A514)); // WirelessGameItems_QueueLocalItem
+
+  const withoutB = runs => runs.map(([keys, count]) => [keys & ~2, count]);
+  const noAttack = {
+    ...movie, keyRuns: withoutB(movie.keyRuns), tickKeyRuns: withoutB(movie.tickKeyRuns),
+  };
+  const rejected = replay(noAttack, path.join(out, 'without-attack')).rom;
+  assert.equal(rejected.status, 'outcome-failed');
+  assert.equal(rejected.engine, 'port');
+  assert.equal(rejected.tick, 2824);
+  assert.equal(rejected.field, 'playerEnergy');
+  assert.equal(rejected.expected, 8);
+  assert.equal(rejected.observed, 12);
+});
+
 test('declining the modeled Crossover child resumes the empty search', {
   skip: !haveRuntime || !fs.existsSync(cableSave),
 }, () => {
