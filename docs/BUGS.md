@@ -2274,6 +2274,9 @@ nothing happens.
   but a difference of exactly 0 is kept: that hit flashes the generator, plays sound 0x127, starts
   the 12-frame cooldown and adds nothing. Its twin `PileDriverRig_ApplyContact` (08059428) clamps
   its force to 0 with the same `< 0` test, where 0 is the intended floor.
+  The `if (x < 0) x = 1;` form recurs in six other places (`Player_ComputeActionScale`,
+  `player_cue_dispatch.c`, four in `script_record.c`), so it is a house idiom; only here does it
+  make the result non-monotonic in the attacker's power (difference -1 gives 1, 0 gives 0).
 * **GBA (ROM instruction check).** +0x26..+0x30: `ldrh r1, [r3, #0x3c]; ldrh r0, [r4, #0x3c];
   subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
 * **Reachable. Unknown.** Shipped scripts create the generators with `-g 1,1` (`-m 0`, procedure
