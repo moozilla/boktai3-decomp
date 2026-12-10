@@ -1170,6 +1170,20 @@ def distance_block(functions, entered, evidence, frontier_tsv):
              '| Status | Functions | Share |', '|---|---:|---:|']
     lines += [f'| {label} | {count:,} | {100 * count / total:.2f}% |' for label, count in rows]
     lines += [f'| **Total** | {sum(count for _, count in rows):,} | 100.00% |', '']
+    # One-console reachable agreed, two readings side by side (tools/done.py reports the first).
+    from frontier import needs_peer
+    agreed = len(ordinary) + len(staged)
+    reachable = total - missing['never called']
+    peer_class = {addr for addr in progress - ordinary - staged
+                  if classes.get(addr) != 'never called' and needs_peer(functions[addr])}
+    lines += ['| One-console reachable, agreed | Agreed / (inventory - never called - set aside) |', '|---|---:|',
+              f'| Set aside: needs a peer, not entered (tools/done.py) | '
+              f'{pct(agreed, reachable - missing["needs a peer or hardware"])} |',
+              f'| Set aside: every unagreed function of the peer class, entered or not | '
+              f'{pct(agreed, reachable - len(peer_class))} |', '',
+              'The first reading sets a peer-class function aside only until a link recipe enters it, so it falls '
+              'when link recipes run although no function loses credit; the second keeps the class fixed '
+              '(`frontier.needs_peer`).', '']
     return lines
 
 
