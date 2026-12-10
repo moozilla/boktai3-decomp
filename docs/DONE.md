@@ -92,23 +92,24 @@ functions closes this item.
 
 ## 3. Source port
 
-`tools/done.py` and `coverage/SUMMARY.md` (ledger 16, 2026-12-09) give these numbers. 1,174 of
+`tools/done.py` and `coverage/SUMMARY.md` (ledger 17, 2026-12-10) give these numbers. 1,180 of
 the 11,810 C functions are never called in the ROM (no branch, no pointer word, or a reviewed
-dead-code group), so 10,636 are reachable. 315 more need a link peer or hardware and were never
-entered, leaving **10,321 reachable on one console**.
+dead-code group), so 10,630 are reachable. 311 more need a link peer or hardware and were never
+entered, leaving **10,319 reachable on one console**.
 
 | From `coverage/SUMMARY.md` "Distance to done" | Today |
 |---|---:|
-| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,636 (73.12%) |
-| Agreed, of the 10,321 one-console reachable (`done.py`) | 83.67% |
-| of which ordinary play / staged on both engines | 7,745 / 891 |
-| ordinary play only from built bank batteries / from power-on / from the continuous playthrough | 2,554 / 5,191 / 4,802 |
-| of which credited only through a stall or desync pair (flagged, DECISIONS.md row 11) | 45 |
-| Left: entered without agreement / needs real play / near a save / stageable | 358 / 895 / 416 / 16 = 1,685 |
-| Never called in the ROM / needs a peer or hardware (not entered) | 1,174 / 315 |
+| Agreed (strict `portcov-v3` with a reviewed outcome, less stub-measured `notShown`), of 11,810 | 8,638 (73.14%) |
+| Agreed, of the 10,319 one-console reachable (`done.py`) | 83.71% |
+| of which ordinary play / staged on both engines | 7,747 / 891 |
+| ordinary play only from built bank batteries / from power-on / from the continuous playthrough | 2,556 / 5,191 / 4,802 |
+| of which credited only through a stall or desync pair (flagged, DECISIONS.md row 11) | 43 |
+| Linked play, scripted peer, agreed only there (own class beside the totals, not agreed for done; DECISIONS.md row 21) | 6 |
+| Left: entered without agreement / linked only / needs real play / near a save / stageable | 357 / 6 / 894 / 408 / 16 = 1,681 |
+| Never called in the ROM / needs a peer or hardware (not entered) | 1,180 / 311 |
 | Ledger replays that differ from the ROM, other than the deliberate t77 control | 0 (PASS) |
-| Reviewer register (`build/venv/bin/python tools/portcov/judged.py --check`) | clean: 246 judged recipes (241 pass, 4 weak, 1 fail), 14 retired |
-| Dead-code register (`tools/portcov/dead_code.py`) | 15 proven groups (95 functions), 11 candidates (28 functions) |
+| Reviewer register (`build/venv/bin/python tools/portcov/judged.py --check`) | clean: 249 judged recipes (244 pass, 4 weak, 1 fail), 14 retired |
+| Dead-code register (`tools/portcov/dead_code.py`) | 19 proven groups (102 functions), 11 candidates (28 functions) |
 
 **The agreed count fell, and why.** The ledger before the stub test credited 8,941. Ledger 9
 (notes/ledger9_2026-12-09.md) replaced reading with measurement: the stub test
@@ -123,7 +124,8 @@ and 24 gained (8,941 to 8,551). Ledger 10 (notes/ledger10_2026-12-09.md) added 1
 (notes/ledger13_2026-12-09.md) added 10 (8,603) and ledger 14
 (notes/ledger14_2026-12-09.md) added 21 (8,624) and ledger 15
 (notes/ledger15_2026-12-09.md) added 9 (8,633; 17 more in ordinary play, 8 of them from staged) and ledger 16
-(notes/ledger16_2026-12-09.md) added 3 (8,636; 4 more in ordinary play, 1 of them from staged).
+(notes/ledger16_2026-12-09.md) added 3 (8,636; 4 more in ordinary play, 1 of them from staged) and ledger 17
+(notes/ledger17_2026-12-10.md) added 2 (8,638; both ordinary) plus 6 in the linked class.
 The new number is lower and more trustworthy.
 
 **The stub-test rule** (DECISIONS.md rows 11 to 13): a recipe credits a function only if
