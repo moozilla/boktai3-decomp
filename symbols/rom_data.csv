@@ -1,6 +1,6 @@
 start,end,kind,unit,identified,evidence
-0824DAFC,0824E1A4,tables,Code rodata before the Ghoul gap,1704,C definitions in symbols/c_rodata.csv and compiler filenames in tools/assets/object_data.py
-0824E1A4,0824E1A8,other,Unread word among compiler strings,0,Same value as PARTICLE_RANDOM_SAMPLE_ORIGIN but no known reader of this object
+0824DAFC,0824E1A4,tables,Code rodata before the Ghost constant pool,1704,C definitions in symbols/c_rodata.csv and compiler filenames in tools/assets/object_data.py
+0824E1A4,0824E1A8,tables,Ghost random sample pool,4,Compiler output of Ghost_AdvanceApproachRoute in src/monsters/ghost.c with a relocation to gHeapHead
 0824E1A8,0824E6D4,tables,Code rodata before marker tables,1324,C definitions and aligned source names in tools/assets/object_data.py
 0824E6D4,0824E6E6,tables,Actor marker fragment frames,18,actor_marker_table: data/actor_marker/fragment_frames.csv
 0824E6E6,0824E6F8,tables,Actor marker fragment animations,18,actor_marker_table: data/actor_marker/fragment_animations.csv

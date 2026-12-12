@@ -9,6 +9,7 @@ start,end,what,tool,level
 0824E11C,0824E128,compiler filenames,objects,exact
 0824E128,0824E134,C .rodata,c,exact
 0824E134,0824E1A4,compiler filenames,objects,exact
+0824E1A4,0824E1A8,C .rodata,c,exact
 0824E1A8,0824E20C,compiler filenames,objects,exact
 0824E20C,0824E23C,C .rodata,c,exact
 0824E23C,0824E274,compiler filenames,objects,exact

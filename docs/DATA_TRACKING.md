@@ -423,6 +423,15 @@ fields inside known records are examples.
 The [actor registry timestamp](../notes/registry-date_2026-12-12.md)
 at 08604998 is identified by comparing nine builds across the trilogy.
 The date of the script image, which controls save compatibility, is
-stored separately. The word at 0824E1A4 equals a constant used in the
-particle-random helpers. Its role here remains unverified. See
-[rodata6](../notes/rodata6_2026-12-09.md) on the original file boundaries.
+stored separately.
+
+The [constant at 0824E1A4](../notes/ghost-random-pool_2026-12-12.md) is
+compiler output. Both routes through `Ghost_AdvanceApproachRoute` now
+draw from the shared random table. An intermediate expression survives in
+the compiler's constant pool after the last instruction using it has gone
+away. The object contains a four-byte addend of `0203B000` and a relocation
+to `gHeapHead` at `02000714`. The linker writes their sum, `0403B714`,
+at the original location. The build drops the corresponding four bytes
+from the assembly input and compares the linked result with the cartridge.
+The attribution of a neighboring filename in
+[rodata6](../notes/rodata6_2026-12-09.md) remains tentative.
