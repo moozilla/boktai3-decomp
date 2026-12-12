@@ -523,3 +523,35 @@ E3B3,f,startup,,081DBF98 Nonzero skips Save_WriteHeader and disables cancellatio
 02A7,c,on_cancel,,081DBA54 Options_UpdateScreen dispatches B here
 02A7,p,before_exit,,081DBA54 Called on the menu fade before dispatch to the next script
 02A7,b,returning,,081DBA54 Set when 1444 restores the menu after calibration or region selection
+5517,n,instance,,0802E468 Actor_FindById in the scene actor list
+5517,d,angle,,"0802E468 Updates body direction, eight way and four way facing"
+8EA3,t,talk_proc,,081CE1BC Stores actor script consumed on interaction by 0802E188
+8EA3,u,enabled,,081CE1BC Sets actor enabled
+8EA3,B,turn_rate,,"081CE1BC 0802E698 sets interaction turn rate, default four"
+8EA3,M,distance,,"081CE1BC 0802E698 stores this distance and its square, default ten"
+8EA3,F,sound_enabled,,"081CE1BC 0802E698 actor soundEnabled, default one"
+BB34,t,talk_proc,,081D0C04 Stores actor script consumed on interaction by 0802E188
+BB34,u,enabled,,081D0C04 Sets actor enabled
+BB34,B,turn_rate,,"081D0C04 0802E698 sets interaction turn rate, default four"
+BB34,M,distance,,"081D0C04 0802E698 stores this distance and its square, default ten"
+BB34,F,sound_enabled,,"081D0C04 0802E698 actor soundEnabled, default one"
+D774,t,talk_proc,,081D2D1C Stores actor script consumed on interaction by 0802E188
+D774,u,enabled,,081D2D1C Sets actor enabled
+D774,B,turn_rate,,"081D2D1C 0802E698 sets interaction turn rate, default four"
+D774,M,distance,,"081D2D1C 0802E698 stores this distance and its square, default ten"
+D774,F,sound_enabled,,"081D2D1C 0802E698 actor soundEnabled, default one"
+D774,n,instance,,081D2D1C Kuro_Create registers this name
+D774,d,angle,,081D2D1C Kuro_Create passes facing to Actor_InitMotion
+D774,k,variant,,081D2D1C Kuro_Create default is two
+D774,i,initial_mode,,081D2D1C Kuro_Create chooses the starting state
+82C8,t,talk_proc,,081D2D28 Stores actor script consumed on interaction by 0802E188
+82C8,u,enabled,,081D2D28 Sets actor enabled
+82C8,B,turn_rate,,"081D2D28 0802E698 sets interaction turn rate, default four"
+82C8,M,distance,,"081D2D28 0802E698 stores this distance and its square, default ten"
+82C8,F,sound_enabled,,"081D2D28 0802E698 actor soundEnabled, default one"
+82C8,n,instance,,081D2D28 Kuro_Create registers this name
+82C8,d,angle,,081D2D28 Kuro_Create passes facing to Actor_InitMotion
+82C8,k,variant,,081D2D28 Kuro_Create default is two
+82C8,i,initial_mode,,081D2D28 Kuro_Create chooses the starting state
+5517,t,talk_proc,,0802E468 Stores actor script consumed on interaction by 0802E188
+5517,u,enabled,,0802E468 Sets actor enabled

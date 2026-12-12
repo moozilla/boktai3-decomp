@@ -53,7 +53,7 @@ class StageIds(unittest.TestCase):
         self.assertEqual(p.describe(2809)["name"], "clear_prison_guardian")
         self.assertEqual(p.describe(2809)["stageRole"], "defeat_event_clear")
         self.assertEqual(p.describe(3093)["name"], "st01_21_items")  # also has a key door
-        self.assertNotIn("eventSites", p.describe(3159))  # 1155 ignores the proc
+        self.assertEqual(p.describe(3159)["stageRole"], "talk_to_character_27")
         rows, _, _ = rooms._stock()
         bank = p._bank()
         users = {}

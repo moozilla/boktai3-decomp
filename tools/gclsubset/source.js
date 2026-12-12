@@ -5,6 +5,16 @@ const GclSource = (M => {
   const expression = tree => ({kind:"expr", tree});
   const native = (name, args, options) => ({kind:"native", name, args, options});
 
+  // Earlier projects missed that 8796 reaches Actor_InitBehaviorFromScript.
+  // Accept those three spellings for this helper only. Print canonical names.
+  function argumentName(id, name) {
+    if (id !== 8796) return name;
+    if (name === "unused_width") return "near_range";
+    if (name === "unused_depth") return "proximity_range";
+    if (name === "unused_proc") return "talk_proc";
+    return name;
+  }
+
   class Parser {
     constructor(source, symbols, marks) {
       this.symbols = symbols;
@@ -63,13 +73,13 @@ const GclSource = (M => {
       this.marks?.operands?.set(value, {start, end:this.previousEnd});
       return value;
     }
-    list(labels) {
+    list(labels, id) {
       this.expect("(");
       const args = [];
       if (this.t !== ")") {
         do {
           const label = labels?.[args.length + 1];
-          if (label && this.t === label && /^\s*:/.test(this.source.slice(this.lex.lastIndex))) {
+          if (label && argumentName(id, this.t) === label && /^\s*:/.test(this.source.slice(this.lex.lastIndex))) {
             this.next();
             this.expect(":");
           }
@@ -82,7 +92,7 @@ const GclSource = (M => {
     call() {
       this.expect("@");
       const id = this.target();
-      return {kind:"call", id, args:this.list(this.symbols?.frame(id, "arg"))};
+      return {kind:"call", id, args:this.list(this.symbols?.frame(id, "arg"), id)};
     }
     // A registered native result such as Random(limit: 3) is a one-command
     // value block. Each named field emits its own one-argument option packet.
@@ -177,7 +187,7 @@ const GclSource = (M => {
         check(this.symbols, "unknown " + prefix + " name");
         this.expect(".");
         const node = {kind:"arg", value:0};
-        this.pending.set(node, {prefix, name:this.next(), pos:start});
+        this.pending.set(node, {prefix, name:argumentName(prefix === "arg" ? this.id : null, this.next()), pos:start});
         return node;
       }
       if (this.match("local")) {

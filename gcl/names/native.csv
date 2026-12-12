@@ -82,6 +82,7 @@ key,name,callback,confidence,evidence
 515D,Map_SetFloor,GameState_SetFloorFromScript,high,0816B734 copies -f into gGameState offset 5AE. 896 saves it on player contact
 5335,Player_SetLife,ScriptActor_SetLifeFromScript,high,0815A5E8 Assigns current life and saved life at GameState 28. Defaults to maximum life. Verified 371 to 460 in battle without a level change
 53BF,Sound_StartTrackedSong,Sound_PlayTrackedSongFromScript,high,0822AEE0 1051 passes -i to Sound_PlayTrackedSong. Same effect as E7CA
+5517,Actor_BeginScriptControl,Actor_BeginScriptControl,high,"0802E468 Finds an actor by instance, updates selected movement, turning or talk parameters and marks it controlled"
 582B,Hud_RefreshSprite,Hud_RefreshSpriteFromScript,high,08178008 Hud_RefreshSpriteFromScript. 1281 calls it after setting HUD mode seven
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
@@ -119,6 +120,7 @@ key,name,callback,confidence,evidence
 8071,Camera_PanTo,Camera_PanToFromScript,high,"082266D4 reads point and frames; used for vertical travel in 5762"
 814C,Inventory_HasItem,Inventory_HasItemFromScript,high,0822D064 passes -i to Inventory_HasItem. 1220 checks the three statues before removing them
 82B3,Map_SetArea,GameState_SetAreaFromScript,high,0816B70C 555 and 541 set the current dungeon using -s before saving gs[0x5ac]
+82C8,Kuro_CreateTagOne,Kuro_CreateTagOneFromScript,high,"081D2D28 Kuro_Create variant with tag one, calls 0802E698 for behavior and interaction settings"
 8337,DisplayTrack_Add,DisplayTrack_AddFromScript,high,08055268 Adds a tagged sprite with optional animation sequence. 1052 invokes the palette command D7F4 on the same tag
 83B2,InteractionPromptManager,InteractionPrompt_CreateManagerTask,high,08009B30 creates the prompt pool with manager count from -n. 1918 asks for one
 852D,Collection_HasAllPhotos,Collection_IsComplete,high,08210AC0 Collection_IsComplete counts unlocked entries and tests for more than 26
@@ -192,6 +194,7 @@ D401,MessageWindow_QueueIndex,MessageWindow_SetWaitFromScript,high,"08030EAC wri
 D4E3,SlidingDoors_Add,SlidingDoors_ScriptAppend,high,0801E3E4 Calls SlidingDoors_Append with animation index and initial state. 1098 places the door at a box edge
 D562,ActorRegistry_IgnoreEntry,SceneActorRegistry_IgnoreScriptEntry,high,08042318 Empty callback. Accepted by the registry after 1B77 in 6356
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
+D774,Kuro_CreateTagZero,Kuro_CreateTagZeroFromScript,high,"081D2D1C Kuro_Create variant with tag zero, calls 0802E698 for behavior and interaction settings"
 D7F4,DisplayTrack_SetPalette,DisplayTrack_SetPaletteTrackFromScript,high,08054CC0 Looks up an existing track by tag. Duration zero or one changes banks immediately as used in 1052 and 1099
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
 D9B7,ScriptActor_ClearTimedEventCounter,ScriptActor_ClearTimedEventCounter,high,0815AA7C Clears the selected player's timedEventSlot in GameState counters628

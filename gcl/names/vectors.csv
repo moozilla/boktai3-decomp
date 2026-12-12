@@ -76,3 +76,9 @@ AEB2,p,handlers,"on_enter,on_leave","SceneRangeWatch_Initialize reads the proced
 AEB2,u,levels,"minimum,maximum","SceneRangeWatch_CheckRange includes both endpoints, defaults to 1 and 8"
 AEB2,A,script_args,"arg2,arg3",SceneRangeWatch_CheckRange prepends the current sun level
 02A7,n,selection,"entry,tutorial",Options_InitScreen restores the main selection and tutorial index
+8EA3 BB34 D774 82C8,w,ranges,"talk,near,proximity","0802E698 stores the three ranges read in this order by Actor_UpdateTargetFacing, SceneActor_IsNearTarget and SceneActor_IsNearBodyPosition"
+8EA3 BB34 D774 82C8,s,radii,"first,second",0802E698 stores both radii and their squares. Defaults 80 and 96
+8EA3 BB34 D774 82C8,h,destination,"x,y,z",0802E698 overrides initial body position as actor destination
+8EA3 BB34 D774 82C8 5517,H,turning,"first,second",0802E698 and 0802E468 store the two turning directions and reset turnState
+8EA3 BB34 D774 82C8 5517,r,route,"path,mode,point",Actor_InitBehaviorFromScript and Actor_BeginScriptControl call SceneBody_StartRoute and move to the route point
+82C8 D774,p,position,"x,y,z",Kuro_Create initial coordinates passed to Actor_InitMotion

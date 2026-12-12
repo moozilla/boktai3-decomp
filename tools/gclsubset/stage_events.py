@@ -1,7 +1,8 @@
 """Identify private stage callbacks by their actual registration sites.
 
 A stored ref is not a call. Restrict this pass to parameters with a reviewed
-callback contract. In particular 1155 takes a proc but never forwards it.
+callback contract. For instance, the final 1155 argument reaches the
+actor through 8796 and Actor_InitBehaviorFromScript, not a direct call.
 A common continue script, different roles in a single branch or a dynamic
 switch number is insufficient evidence of a private event identity.
 """
@@ -40,6 +41,8 @@ _accept([1110, 1111], on_resume="resume_platform")
 _accept([1119], proc="on_pickup")
 _accept([1128, 1131, 1132], proc="on_table_pickup")
 _accept([1144], on_start="defeat_event_start", reveal="defeat_event_reveal", on_clear="defeat_event_clear")
+_accept([1155], proc="talk_to_character_{id}")
+_accept([8796], talk_proc="talk_to_character_{id}")
 _accept([1156], talk_proc="ghost_dialogue")
 _accept([1158, 5572], on_interact="action_prompt")
 _accept([4948], on_interact="skeleton_dialogue")
