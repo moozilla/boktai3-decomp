@@ -737,14 +737,25 @@ struct ContactPosition *TetherActor_GetPosition(void);
 
 s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange);
 
-void Spider_SelectRecoveryRoute();
-
 static inline u8 HasPendingAction(struct Spider *p)
 {
     u32 mask = 4;
     if (mask & p->flags62C)
         return 1;
     return 0;
+}
+
+static inline void Spider_BeginRecovery(struct ChaseActor *actor, struct Spider *context)
+{
+    Chase_SetState(actor, 0, 0, 15);
+    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
+    context->recoveryDelay = (Random_NextSample() & 0x7F) + 60;
+}
+
+static inline void Spider_ResumeAlternate(struct ChaseActor *actor)
+{
+    Chase_SetState(actor, 0, 0, 7);
+    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
 }
 
 void Spider_UpdateIdleWander(struct ChaseActor *actor)
@@ -772,22 +783,16 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
             Spider_SelectRandomEntry(&group->homeRoute);
             SceneActorMovement_ResolveRoutePosition(actor);
             if (actor->base.paletteOffset == 0) {
-                if ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) != 0) {
-                    Chase_SetState(actor, 0, 0, 15);
-                    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
-                    context->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
+                if ((Random_NextSample() & 3) != 0) {
+                    Spider_BeginRecovery(actor, context);
                 } else {
-                    Chase_SetState(actor, 0, 0, 7);
-                    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+                    Spider_ResumeAlternate(actor);
                 }
             } else {
-                if ((ParticleRandom_ReadDirectSample(gRandomTable) & 7) == 0) {
-                    Chase_SetState(actor, 0, 0, 15);
-                    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
-                    context->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
+                if ((Random_NextSample() & 7) == 0) {
+                    Spider_BeginRecovery(actor, context);
                 } else {
-                    Chase_SetState(actor, 0, 0, 7);
-                    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+                    Spider_ResumeAlternate(actor);
                 }
             }
         } else {
