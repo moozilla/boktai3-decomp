@@ -209,14 +209,8 @@ void Bat_UpdateRecoilRecovery(struct ChaseActor *actor, s32 frame)
     struct DisplaySequenceState *animation =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     struct SceneActorChaseGroup *group = &actor->group;
-    if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
-        if (SceneActorChase_QueryMotionFlags(actor, 8)) {
-            Sound_PlaySong(0xD4);
-            Sound_PlaySong(0x12A);
-        }
-        SceneActorStagger_ResetMotion(actor);
-    }
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorStagger_BeginRecoil(actor, 0xD4, 0x12A);
     SceneActorStagger_EnableMovementEffects(actor);
     if (frame <= 17 && animation->index == 0 && animation->elapsed == (animation->duration != 0) &&
         animation->duration != 1)
