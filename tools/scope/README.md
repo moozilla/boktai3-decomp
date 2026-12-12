@@ -519,6 +519,14 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   `AGBCC_TRYCOPY=DEST:SRC:IMM:FUNC` in regmove. Confirmation requires both
   the copy marker and the predicted counters. An exact trial identifies a
   sensitive source expression. A C temporary there can disappear in CSE.
+* A call ending a block may retain a non-emitting `USE (const_int 0)`
+  after CSE folds an inline guard. This costs two slots. Inverse tests
+  adding or removing it with `AGBCC_CALL_USE=+FUNCTION:CALLEE` or
+  `-FUNCTION:CALLEE` when exactly one local span would change enough to
+  win. A reference can establish the original jump and label and reverse
+  the edit to recover the draft bytes. Look for a real optional call in
+  related routines. For a worked example and signed argument controls,
+  see [the Otenko exercise](../../notes/scope-call-use_2026-12-12.md).
 * A literal in the final argument register can hide a missing instruction.
   If computing it before the hard argument moves would reverse a local
   priority pair, `AGBCC_TRYARG=PREV:H:K:FUNC` models a constant formed after
