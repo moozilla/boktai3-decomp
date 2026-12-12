@@ -6,8 +6,8 @@
 void Solar_ResetState(void)
 {
     gSolarController = 0;
-    GameState_WriteS16(&gGameState->sunIntensity, 0);
-    GameState_WriteS16(&gGameState->sunLevel, 0);
+    GameState_Store(sunIntensity, 0);
+    GameState_Store(sunLevel, 0);
     gSolarSavedLevel = 0;
     gSolarSavedCachedLevel = 0;
     gSolarPaused = 0;
