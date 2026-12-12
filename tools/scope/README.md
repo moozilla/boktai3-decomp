@@ -562,7 +562,7 @@ How (2026-10-24):
   several workers run side by side. The client is the top of scope.py:
   stdlib only, it forwards argv, cwd and the `SCOPE_`/`AGBCC_`/`CSE_`
   environment and prints what comes back. The server restarts itself when
-  scope.py or fast.py changes and exits after 30 idle minutes
+  scope, its compiler, or its fast-path implementation changes and exits after 30 idle minutes
   (`SCOPE_SERVE_IDLE`). Log: `build/scope/serve.log`.
 * **Fork server** (`fast.py`, scope's own copy of the idea in
   tools/agbserve.py): the instrumented agbcc parses everything before FUNC's
@@ -588,6 +588,17 @@ How (2026-10-24):
   servers were flushed. Set `SCOPE_PREFIX_SERVERS=1` to keep one compiler prefix
   resident per target in memory-limited parallel searches. The default is 8.
   The least recently used prefix is evicted when the cache is full.
+* **Sharing a parsed prefix after an edit**. On Unix with descriptor
+  passing, `prefix_pool.py` keeps up to four compilers for the resident
+  service. An exact prefix, flags and compiler version can reuse an idle
+  parser across independent commands. One client owns the request and
+  response pipes until it confirms a clean return. A busy compiler costs
+  another private startup. If a client disappears, its parser is discarded
+  before the next use. After two minutes without requests the owner
+  releases idle compilers. It exits with the service. Set
+  `SCOPE_SHARE_PREFIX=0` for private parsers, or specify
+  `SCOPE_PREFIX_SERVERS` for a private per-target limit. `SCOPE_REUSE=0`
+  also opts out.
 * **Byte-only replays** keep the debug line notes and UIDs when `-g` is
   requested, but skip writing DWARF sections once code generation is complete.
   Replays requesting a separate trace always run the compiler. Within one
@@ -624,7 +635,8 @@ How (2026-10-24):
   Success requires the same status, report apart from the compile timer,
   pass dumps, assembly, object, diagnostic stderr and allocator records.
   Counts separate full compilations, trace compilations, byte-only forks
-  and assembler runs. As during normal use, commands in the sequence
+  and assembler runs. `new` counts new prefix parsers, and `shared` counts
+  previously parsed prefixes reused by that process. Commands in the sequence
   can share products of earlier commands on the same draft.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was

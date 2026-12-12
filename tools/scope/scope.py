@@ -3832,6 +3832,12 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
 
 
 _FAST = {}
+_PREFIX_POOL = None
+
+
+def _borrow_prefix(flags, prefix):
+    import prefix_pool
+    return prefix_pool.acquire(_PREFIX_POOL, CACHE, flags, prefix, _event)
 
 
 _PRE = {}
@@ -4141,6 +4147,10 @@ def fast_compile(src, func, env=None, plain=None):
     else:
         f.rom_syms = symbols
     knobs = {k: v for k, v in (env or {}).items() if k.startswith(("AGBCC_", "CSE_"))}
+    f.acquire = None
+    if (_PREFIX_POOL is not None and artifacts.enabled() and artifacts.flags_safe(flags)
+            and os.environ.get("SCOPE_SHARE_PREFIX") != "0" and "SCOPE_PREFIX_SERVERS" not in os.environ):
+        f.acquire = _borrow_prefix
     # The only non-source input of our assembly fixup is macros.inc.
     f.products = None
     if (artifacts.enabled() and artifacts.flags_safe(flags) and artifacts.assembler_safe(build.AS)
@@ -8838,16 +8848,19 @@ def cmd_like(target, show):
 
 def cmd_serve():
     """The resident scope: warm caches in this process, one forked child per command (children can run
-    side by side; each starts its own agbcc fork servers). Restarts itself when scope.py or fast.py
-    changes, or scope's agbcc is rebuilt; exits after SCOPE_SERVE_IDLE seconds (default 1800) without a command."""
+    side by side and borrow idle agbcc prefixes). Restarts after implementation or compiler changes.
+    Exits after SCOPE_SERVE_IDLE seconds (default 1800) without a command."""
+    global _PREFIX_POOL
     import signal
     import traceback
-    # Import the array library once. All alignment computations remain
-    # in the command children, after the fork.
-    import numpy  # noqa: F401
+    import prefix_pool
     code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"),
-                  os.path.join(HERE, "artifacts.py"), INSTR]  # INSTR: a rebuilt compiler
-    stamp = [os.stat(f).st_mtime_ns for f in code_files]
+                  os.path.join(HERE, "artifacts.py"), os.path.join(HERE, "prefix_pool.py"), INSTR]  # INSTR: a rebuilt compiler
+    def versions():
+        return [(st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+                for st in map(os.stat, code_files)]
+
+    stamp = versions()
     if os.path.exists(SOCK):
         probe_sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
@@ -8867,6 +8880,13 @@ def cmd_serve():
         srv.close()
         os.remove(SOCK)
         raise
+    try:
+        _PREFIX_POOL, _ = prefix_pool.start(INSTR, CACHE, listener=srv)
+    except OSError:  # a private server per command still works
+        _PREFIX_POOL = None
+    # Import the array library once. All alignment computations remain
+    # in the command children, after the fork.
+    import numpy  # noqa: F401
     srv.settimeout(int(os.environ.get("SCOPE_SERVE_IDLE", "1800")))
     signal.signal(signal.SIGCHLD, signal.SIG_IGN)  # children are never waited for
     print(f"scope server {os.getpid()} on {SOCK}", flush=True)
@@ -8875,7 +8895,7 @@ def cmd_serve():
             conn, _ = srv.accept()
         except socket.timeout:
             break
-        if [os.stat(f).st_mtime_ns for f in code_files] != stamp:
+        if versions() != stamp:
             conn.sendall(b"\0SCOPE-EXIT RESTART\n")
             conn.close()
             srv.close()
@@ -8885,6 +8905,7 @@ def cmd_serve():
             conn.close()
             continue
         srv.close()
+        signal.signal(signal.SIGCHLD, signal.SIG_DFL)  # this command waits for its own subprocesses
         code = 1
         try:
             f = conn.makefile("rb")
@@ -8923,6 +8944,8 @@ def cmd_serve():
                 pass
             os._exit(0)
     srv.close()
+    if _PREFIX_POOL is not None:
+        _PREFIX_POOL.close()
     if os.path.exists(SOCK):
         os.remove(SOCK)
     return 0

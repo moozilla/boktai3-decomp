@@ -111,35 +111,21 @@ def canonical_prefix(prefix):
     return re.sub(r'^(# \d+ )"%s"' % re.escape(m.group(1)), r'\1"unit.c"', prefix, flags=re.M)
 
 
-class Server:
-    """One agbcc that has parsed PREFIX and forks a child per compile."""
-
-    def __init__(self, compiler, flags, prefix, workdir):
-        self.dir = tempfile.mkdtemp(prefix="srv-", dir=workdir)
-        pre_path = os.path.join(self.dir, "prefix.c")
-        open(pre_path, "w").write(prefix + MARK)
-        self.prefix_s = os.path.join(self.dir, "prefix.s")
-        self.stderr_path = os.path.join(self.dir, "stderr.txt")
+class CompilerPipe:
+    """One exclusive client of a compiler stopped after parsing a prefix."""
+    def __init__(self, directory, request, response):
+        self.dir, self.req_w, self.rep_r = directory, request, response
+        self.prefix_s = os.path.join(directory, "prefix.s")
+        self.stderr_path = os.path.join(directory, "stderr.txt")
+        self.reply = os.fdopen(response)
         self.last_error = ""
-        req_r, self.req_w = os.pipe()
-        self.rep_r, rep_w = os.pipe()
-        env = dict(os.environ, AGBCC_SERVER=f"{req_r}:{rep_w}")
-        for k in list(env):
-            if k.startswith(("AGBCC_", "CSE_")) and k != "AGBCC_SERVER":
-                del env[k]  # knobs go with each request, never with the prefix
-        with open(self.stderr_path, "w") as stderr:
-            self.proc = subprocess.Popen([compiler, *flags, "-o", self.prefix_s, pre_path],
-                                         env=env, pass_fds=(req_r, rep_w),
-                                         stdout=subprocess.DEVNULL, stderr=stderr)
-        os.close(req_r)
-        os.close(rep_w)
-        self.reply = os.fdopen(self.rep_r)
         self.n = 0
         self._prefix_asm = None
 
     def prefix_asm(self):
         if self._prefix_asm is None:
-            self._prefix_asm = open(self.prefix_s).read()
+            with open(self.prefix_s) as stream:
+                self._prefix_asm = stream.read()
         return self._prefix_asm
 
     def compile(self, suffix, env=None):
@@ -147,13 +133,16 @@ class Server:
         self.n += 1
         src = os.path.join(self.dir, f"s{self.n & 7}.c")
         out = os.path.join(self.dir, f"s{self.n & 7}.s")
-        open(src, "w").write(suffix)
+        with open(src, "w") as stream:
+            stream.write(suffix)
+        if os.path.exists(out):
+            os.remove(out)
         env = {k: str(v) for k, v in (env or {}).items() if str(v)}
         if any(" " in v for v in env.values()):
             raise ValueError("knob values may not contain spaces")
         os.write(self.req_w, (f"{src} {out} " + " ".join(f"{k}={v}" for k, v in env.items()) + "\n").encode())
         if not select.select([self.rep_r], [], [], COMPILE_TIMEOUT)[0]:
-            self.proc.kill()  # a hung compile: the next request starts a new server
+            self.abort()  # do not give another client a pending response
             self.last_error = f"agbcc ran past {COMPILE_TIMEOUT:.0f} s (SCOPE_COMPILE_TIMEOUT sets the limit)"
             return None
         status = self.reply.readline()
@@ -163,14 +152,55 @@ class Server:
             with open(self.stderr_path) as stderr:
                 self.last_error = "\n".join(stderr.read().splitlines()[-12:])
             return None
-        return self.prefix_asm() + open(out).read()
+        with open(out) as stream:
+            return self.prefix_asm() + stream.read()
 
     def close(self):
+        os.close(self.req_w)
+        self.reply.close()
+
+
+class Server(CompilerPipe):
+    """Own a local agbcc that parses PREFIX once and forks per compile."""
+
+    def __init__(self, compiler, flags, prefix, workdir):
+        directory = tempfile.mkdtemp(prefix="srv-", dir=workdir)
+        pre_path = os.path.join(directory, "prefix.c")
+        with open(pre_path, "w") as stream:
+            stream.write(prefix + MARK)
+        req_r, req_w = os.pipe()
+        rep_r, rep_w = os.pipe()
+        super().__init__(directory, req_w, rep_r)
+        env = dict(os.environ, AGBCC_SERVER=f"{req_r}:{rep_w}")
+        for k in list(env):
+            if k.startswith(("AGBCC_", "CSE_")) and k != "AGBCC_SERVER":
+                del env[k]  # knobs go with each request, never with the prefix
         try:
-            os.close(self.req_w)
-        except OSError:
-            pass
-        self.proc.wait()
+            with open(self.stderr_path, "a") as stderr:
+                self.proc = subprocess.Popen([compiler, *flags, "-o", self.prefix_s, pre_path],
+                                             env=env, pass_fds=(req_r, rep_w),
+                                             stdout=subprocess.DEVNULL, stderr=stderr)
+        except BaseException:
+            super().close()
+            shutil.rmtree(directory, ignore_errors=True)
+            raise
+        finally:
+            os.close(req_r)
+            os.close(rep_w)
+
+    def active(self):
+        return self.proc.poll() is None
+
+    def abort(self):
+        self.proc.kill()
+
+    def close(self):
+        super().close()
+        try:
+            self.proc.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            self.abort()
+            self.proc.wait()
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
@@ -339,6 +369,7 @@ class Fast:
         self.servers = {}
         self._split = None
         self.event = lambda stage: None
+        self.acquire = None  # a resident process can lend an already parsed prefix
         self.products = None  # scope opts in only for its known assembler and fixup
         self._objects = {}
         self._bytes_used = 0
@@ -353,13 +384,17 @@ class Fast:
         self.stamp = stamp
         key = prefix
         s = self.servers.pop(key, None)
-        if s is not None and s.proc.poll() is not None:
+        if s is not None and not s.active():
             s.close()
             s = None
         if s is None:
             if len(self.servers) >= self.server_limit:
                 self.servers.pop(next(iter(self.servers))).close()
-            s = Server(self.compiler, self.flags, prefix, self.workdir)
+            if self.acquire:
+                s = self.acquire(self.flags, prefix)
+            if s is None:
+                self.event("prefix")
+                s = Server(self.compiler, self.flags, prefix, self.workdir)
         self.servers[key] = s
         return s
 

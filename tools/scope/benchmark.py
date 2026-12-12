@@ -78,7 +78,7 @@ def measure(source, func, name, cmd, rounds):
                 difference = "report" if result[:2] != reference[:2] else "compiler evidence"
                 raise SystemExit(f"{name} {cmd} {label} differs from reference in {difference}")
             times.append(elapsed)
-            work.append([counts.get(k, 0) for k in ("diagnostic", "trace", "bytes", "assembly")])
+            work.append([counts.get(k, 0) for k in ("diagnostic", "trace", "bytes", "assembly", "prefix", "prefix_hit")])
         stages = [statistics.median(ns) for ns in zip(*work)]
         print(f"{name:<15} {cmd:<8} {label:<5}  {1000 * statistics.median(times):7.1f}"
               f""
@@ -99,7 +99,7 @@ def main():
     drafts = [(p.stem, p.read_text()) for p in args.drafts] if args.function else example()
     root = Path("build/scope")
     root.mkdir(parents=True, exist_ok=True)
-    print("draft           command  reuse       ms   full  trace  forks     as")
+    print("draft           command  reuse       ms   full  trace  forks     as    new shared")
     # Each edit replaces the same path in a new private run. Commands can
     # share previous compiler products, just as in an actual investigation.
     with tempfile.TemporaryDirectory(dir=root, prefix="timing-") as folder:

@@ -13,7 +13,7 @@ class PrefixServers(unittest.TestCase):
             compiler.touch()
             servers = [Mock() for _ in range(4)]
             for server in servers:
-                server.proc.poll.return_value = None
+                server.active.return_value = True
             with patch.dict(fast.os.environ, SCOPE_PREFIX_SERVERS="2"), patch.object(
                 fast, "Server", side_effect=servers
             ):
@@ -24,7 +24,7 @@ class PrefixServers(unittest.TestCase):
                 third = cache.server("c")
                 second.close.assert_called_once()
                 first.close.assert_not_called()
-                first.proc.poll.return_value = 1
+                first.active.return_value = False
                 replacement = cache.server("a")
                 first.close.assert_called_once()
                 self.assertIsNot(replacement, first)
