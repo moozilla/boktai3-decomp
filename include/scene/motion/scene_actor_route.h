@@ -13,7 +13,7 @@ struct SceneActorRoutePoint {
     u8 attributes, unknown7;
 };
 struct SceneActorRouteCursor {
-    u8 unknown0[2], pointIndex, unknown3;
+    u8 routeId, parameterB, pointIndex, unknown3;
     struct SceneActorRouteDefinition *definition;
     struct SceneActorRoutePoint *point;
 };
