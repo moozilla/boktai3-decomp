@@ -43,6 +43,14 @@ def procedures():
             raise ValueError(f"duplicate or unsupported frame alias in {pid} {r['storage']}")
         slots[int(index)] = r["name"]
         proc.setdefault("frameEvidence", {})[r["storage"]] = r["evidence"]
+    for r in gclnames.rows("spawns"):
+        for pid in map(int, r["procedures"].split()):
+            proc = out[pid]
+            if proc["locals"] or not r["evidence"]:
+                raise ValueError(f"duplicate or unsupported actor bindings in {pid}")
+            proc["locals"] = dict(enumerate(r["locals"].split(","), 1))
+            proc["spawnKey"] = int(r["registry"], 16)
+            proc["frameEvidence"] = {"locals": r["evidence"]}
     return out
 
 
