@@ -1,11 +1,12 @@
 #include "monsters/armor/scene_combat_actor.h"
+#include "player/target_registry/target_registration.h"
+#include "scene/actor/scene_actor_components.h"
 #include "scene/collision/contact_sample_vector_layout.h"
 
 s32 Script_GetValue(void);
 s32 Script_SeekToKeyword(u32);
 u32 TerrainOverlay_QueueAddActor(void *p);
 u32 ScaledShadow_InitializeDefaultLarge(void *a, void *b);
-s32 TargetRegistry_RegisterActor(void *n, void *v, void *w);
 void Armor_InitPaletteController(void *s);
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, void *);
 void ProximityVolume_TranslateBounds(void *, void *);
@@ -18,7 +19,7 @@ void *ScriptProc_Start(u32, u32);
 u32 Script_GetKeywordValue(u32, u32);
 void Anim_SetKeyframes(void *, void *, int, int, int);
 void Armor_InitParts(void *, u32, u32);
-void Armor_ReceiveTargetEvent(void);
+s32 Armor_ReceiveTargetEvent(struct SceneActorBody *, s32, s32);
 
 struct W {
     u32 w[8];
@@ -38,14 +39,15 @@ static inline void clr(struct E *e)
 struct S {
     u8 pad0[0x18];
     u8 f18[0x24];
-    u8 f3c[0x58];
+    struct SceneActorBody body;
+    u8 unknown84[0x10];
     struct W f94;
     u8 fb4[0x20];
     struct ContactSampleVector fd4;
     u8 pad1[0x114 - 0xdc];
     u8 f114[0x6c];
-    struct ActorControllerMotion motion;
-    u8 pad2[0x2e0 - 0x188];
+    struct MotionTarget motionTarget;
+    u8 pad2[0x2e0 - 0x190];
     u8 f2e0[0x1c];
     u8 f2fc[0x1c];
     u8 f318[0x1c];
@@ -104,8 +106,6 @@ s32 Armor_InitFromScript(struct S *p, u32 arg)
     void *q;
     u32 r;
     s32 i;
-    struct ActorControllerMotion *motion;
-    u32 one;
 
     t.x = 0x480;
     t.y = 0x100;
@@ -165,14 +165,12 @@ s32 Armor_InitFromScript(struct S *p, u32 arg)
     AnimData_Load(p->f318, 0x24B9);
     AnimData_Load(p->f334, 0x24B9);
     Armor_InitPaletteController(p);
-    SceneBody_Init(p->f3c, p->fB18, &t, 0, 4, p);
-    TerrainOverlay_QueueAddActor(p->f3c);
-    SceneBody_SetKeyframeDisplay(p->f3c, p->fb4);
+    SceneBody_Init(&p->body, p->fB18, &t, 0, 4, p);
+    TerrainOverlay_QueueAddActor(&p->body);
+    SceneBody_SetKeyframeDisplay(&p->body, p->fb4);
     p->fd4 = t;
-    motion = &p->motion;
-    TargetRegistry_RegisterActor(motion, p->f3c, Armor_ReceiveTargetEvent);
-    one = 1;
-    motion->flags |= one;
+    TargetRegistry_RegisterActor(&p->motionTarget, &p->body, Armor_ReceiveTargetEvent);
+    MotionTarget_SetFlag(&p->motionTarget, MOTION_TARGET_UNAVAILABLE);
     ScaledShadow_InitializeDefaultLarge(p->f114, &p->fd4);
     ProximityVolume_TranslateBounds(p->f18, &t);
     Armor_InitCombatColliders(p, arg);

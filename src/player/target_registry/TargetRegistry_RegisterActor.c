@@ -1,19 +1,18 @@
 #include "engine/ram.h"
-#include "engine/word_flags.h"
-#include "player/target_registry/target_registry.h"
+#include "player/target_registry/target_registration.h"
 
 s32 TargetRegistry_RegisterActor(struct MotionTarget *entry, struct SceneActorBody *target,
-                                 s32 (*onTarget)(void *, s32, s32))
+                                 MotionActorCallback onTarget)
 {
     struct MotionTargetList *list = gMotionTargetRegistry.active;
 
     if (!list)
         return 0;
     entry->target.actor = target;
-    entry->onTarget = onTarget;
+    entry->onTarget.actor = onTarget;
     if (!MotionTargetList_Contains(list, entry)) {
         TargetRegistry_Prepend(&gMotionTargetRegistry, entry);
-        WordFlags_And(~MOTION_TARGET_COLLIDER, &entry->flags);
+        MotionTarget_ClearFlag(entry, MOTION_TARGET_COLLIDER);
     }
     return 1;
 }

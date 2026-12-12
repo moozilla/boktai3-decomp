@@ -1,4 +1,5 @@
 #include "engine/math/math_shift.h"
+#include "scene/collision/scene_body_api.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/actor/scene_actor_damage_flash.h"
 #include "global.h"
@@ -21,7 +22,7 @@ static inline u8 Reaction_IsBlockedFlags(struct ChaseActor *actor, u32 flags)
     return 0;
 }
 
-u32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 amplitude)
+s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 amplitude)
 {
     struct ChaseActor *actor = body->owner;
     struct SceneActorChaseGroup *group = &actor->group;

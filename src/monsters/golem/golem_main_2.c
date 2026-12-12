@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "monsters/golem/golem.h"
@@ -799,7 +800,6 @@ void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words)
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void SceneActorReaction_SetMotionMode(void);
 
 u32 SceneActorReaction_OnEnemyDefault(void);
 
@@ -808,8 +808,6 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -913,7 +911,7 @@ static inline void GolemInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(&arg0->chase, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(
         body, MonsterInit_GetDrawableKind(&arg0->chase) == 0 ? arg0->chase.base.drawable : 0);

@@ -2,6 +2,7 @@
 #define GUARD_SCENE_ACTOR_GROUP_H
 
 #include "scene/collision/contact_position.h"
+#include "player/target_registry/target_registry.h"
 
 struct SceneActorChaseRoutePoint {
     s16 x, z;
@@ -35,19 +36,13 @@ struct SceneActorRegistryControl {
     u32 targetId; /* id of the player or stimulus being pursued; 0 when none */
 };
 
-struct SceneActorChasePlacement {
-    u8 unknown0[4];
-    u32 flags;
-};
-
 /* Header shared by group views beginning at actor +0x3D4. */
 struct SceneActorRegistryControlGroup {
     u16 bodyId;
     u8 unknown2[2];
     struct ContactPosition *bodyPosition;
     u8 unknown8[0x28];
-    struct SceneActorChasePlacement placement;
-    u8 unknown38[8];
+    struct MotionTarget motionTarget; /* +0x30, between the body data and the control gate */
     struct SceneActorControlGate gate;
     struct SceneActorRegistryControl control;
     void *field43C;

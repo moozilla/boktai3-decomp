@@ -30,8 +30,6 @@ static const struct ArmorAnimationRequest sActorControllerTimedMotionAnimations[
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *motion;
-    u32 one;
     switch (actor->actionPhase) {
         case 0: {
             Armor_SetAnimationFromStart(
@@ -39,9 +37,7 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
-            motion = &actor->colliderGroup.motion;
-            one = 1;
-            motion->flags |= one;
+            MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
             actor->flags |= 0x20;
         } break;
         case 1:

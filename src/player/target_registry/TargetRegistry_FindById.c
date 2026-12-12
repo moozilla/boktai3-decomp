@@ -17,12 +17,12 @@ struct MotionTarget *TargetRegistry_FindById(u32 id)
         u32 flags = entry->flags;
         if (flags & MOTION_TARGET_COLLIDER) {
             if (entry->target.collider->collisionId == id) {
-                if (flags & 1)
+                if (flags & MOTION_TARGET_UNAVAILABLE)
                     return NULL;
                 return entry;
             }
         } else if (entry->target.actor->id == id) {
-            if (flags & 1)
+            if (flags & MOTION_TARGET_UNAVAILABLE)
                 return NULL;
             return entry;
         }

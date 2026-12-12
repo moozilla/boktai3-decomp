@@ -2,12 +2,11 @@
 #define GUARD_SCENE_ACTOR_INIT_BODY_H
 
 #include "monsters/scene_actor_init_group.h"
+#include "player/target_registry/target_registration.h"
 #include "monsters/scene_actor_init_graphics.h"
 #include "scene/collision/scene_body_api.h"
 
-void SceneActorReaction_SetMotionMode(void);
 u32 Route_GetCurrentPointFacing(void *);
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 /* Read the initial actor flags and placement before loading the rest of the body. */
 static inline void MonsterInit_InitializePursuitFields(struct ChaseActor *arg0)
@@ -84,7 +83,7 @@ static inline void MonsterInit_ReadPursuitBody(struct ChaseActor *arg0,
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

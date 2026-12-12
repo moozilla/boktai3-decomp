@@ -18,7 +18,7 @@ void RoamingObject_SetState(struct RoamingObject *owner, u16 state)
     owner->update = table.entries[owner->state];
 }
 
-s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
+s32 RoamingObject_OnDamage(struct SceneActorBody *source, s32 event, s32 amount)
 {
     struct RoamingObject *owner = source->owner;
     if (event == 0) {
@@ -35,10 +35,7 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
         }
     } else if (event == 1) {
         owner->impulse = amount;
-        {
-            struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= 1;
-        }
+        MotionTarget_SetFlag(&owner->motionTarget, MOTION_TARGET_UNAVAILABLE);
         RoamingObject_SetState(owner, 2);
     }
     return 1;
@@ -86,11 +83,7 @@ void RoamingObject_ApplyImpulse(struct RoamingObject *owner)
     } else {
         owner->body.direction += 128;
         owner->targetAngle = owner->body.direction;
-        {
-            struct RoamingObjectListener *listener = &owner->listener;
-            s32 mask = -2;
-            listener->flags &= mask;
-        }
+        MotionTarget_ClearFlag(&owner->motionTarget, MOTION_TARGET_UNAVAILABLE);
         RoamingObject_SetState(owner, 0);
     }
 }
@@ -127,7 +120,7 @@ s32 RoamingObject_Destroy(struct RoamingObject *owner)
 {
     Sprite_Remove(&owner->sprite);
     SceneBody_Unregister(&owner->body);
-    SceneLink_RemoveNode(&owner->listener);
+    SceneLink_RemoveNode(&owner->motionTarget);
     return 0;
 }
 
@@ -191,7 +184,7 @@ s32 RoamingObject_Initialize(struct RoamingObject *owner, u32 id, u32 argument)
     RoamingObject_InitHomeBounds(owner);
     RoamingObject_InitGraphics(owner);
     RoamingObject_InitCollider(owner);
-    TargetRegistry_RegisterActor(&owner->listener, &owner->body, RoamingObject_OnDamage);
+    TargetRegistry_RegisterActor(&owner->motionTarget, &owner->body, RoamingObject_OnDamage);
     RoamingObject_SetState(owner, 0);
     return 0;
 }
@@ -224,7 +217,7 @@ void RoamingObjectB_SetState(struct RoamingObject *owner, u16 state)
     owner->update = table.entries[owner->state];
 }
 
-s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amount)
+s32 RoamingObjectB_OnDamage(struct ContactCollider *source, s32 event, s32 amount)
 {
     struct RoamingObject *owner = source->owner;
     if (event == 0) {
@@ -241,10 +234,7 @@ s32 RoamingObjectB_OnDamage(struct ContactCollider *source, u32 event, s32 amoun
         }
     } else if (event == 1) {
         owner->impulse = amount;
-        {
-            struct RoamingObjectListener *listener = &owner->listener;
-            listener->flags |= 1;
-        }
+        MotionTarget_SetFlag(&owner->motionTarget, MOTION_TARGET_UNAVAILABLE);
         RoamingObjectB_SetState(owner, 2);
     }
     return 1;
@@ -292,11 +282,7 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
     } else {
         owner->body.direction += 128;
         owner->targetAngle = owner->body.direction;
-        {
-            struct RoamingObjectListener *listener = &owner->listener;
-            s32 mask = -2;
-            listener->flags &= mask;
-        }
+        MotionTarget_ClearFlag(&owner->motionTarget, MOTION_TARGET_UNAVAILABLE);
         RoamingObjectB_SetState(owner, 0);
     }
 }
@@ -331,7 +317,7 @@ s32 RoamingObjectB_Destroy(struct RoamingObject *owner)
 {
     Sprite_Remove(&owner->sprite);
     SceneBody_Unregister(&owner->body);
-    SceneLink_RemoveNode(&owner->listener);
+    SceneLink_RemoveNode(&owner->motionTarget);
     return 0;
 }
 
@@ -393,7 +379,8 @@ s32 RoamingObjectB_Initialize(struct RoamingObject *owner, u32 id, u32 argument)
     RoamingObjectB_InitHomeBounds(owner);
     RoamingObjectB_InitGraphics(owner);
     RoamingObjectB_InitCollider(owner);
-    TargetRegistry_RegisterSceneActor(&owner->listener, &owner->collider, RoamingObjectB_OnDamage);
+    TargetRegistry_RegisterSceneActor(&owner->motionTarget, &owner->collider,
+                                      RoamingObjectB_OnDamage);
     RoamingObjectB_SetState(owner, 0);
     return 0;
 }

@@ -424,11 +424,6 @@ static inline u32 Flag(struct ChaseActor *a, u32 m, u32 off)
     return off == 0x2D4 ? *(u16 *)((u8 *)a + off) & m : *(u32 *)((u8 *)a + off) & m;
 }
 
-static inline void Golem_MarkContactPlacement(struct SceneActorChasePlacement *placement, u32 flags)
-{
-    placement->flags = flags | placement->flags;
-}
-
 void Golem_UpdateAttackProperties(struct ChaseActor *actor)
 {
     struct GolemChargeContext *state = actor->base.context;
@@ -476,7 +471,7 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
             u16 value = actor->base.attacks.parameter[1];
             Collider_SetAttackProperties(c, power, response, 0x400, reaction, value);
         }
-        Golem_MarkContactPlacement(&group->placement, 1);
+        MotionTarget_SetFlag(&group->motionTarget, MOTION_TARGET_UNAVAILABLE);
         SceneActorChase_SetReactionFlags(actor, 0x4000);
     } else {
         struct ContactCollider *c = &actor->base.colliderB;

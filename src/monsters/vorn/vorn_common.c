@@ -1,5 +1,6 @@
 // Vorn: the original voncom.c (its __FILE__ string names it).
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/collision/scene_actor_restoration.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/terrain/terrain_sampling.h"
@@ -1566,7 +1567,6 @@ void Memory_Clear(void *dst, s32 bytes);
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void SceneActorReaction_SetMotionMode(void);
 
 u32 SceneActorReaction_OnEnemyDefault(void);
 
@@ -1575,8 +1575,6 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -1692,7 +1690,7 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

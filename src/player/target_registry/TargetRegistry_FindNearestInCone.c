@@ -27,7 +27,7 @@ struct MotionTarget *TargetRegistry_FindNearestInCone(struct SceneVec *position,
     distance = range * range;
     for (; entry; entry = entry->link.next) {
         u32 flags = entry->flags;
-        if (flags & 1) {
+        if (flags & MOTION_TARGET_UNAVAILABLE) {
             s32 x;
             s32 z;
             s32 angle;

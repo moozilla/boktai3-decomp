@@ -24,8 +24,6 @@ const struct ArmorAnimationRequest gArmorDefeatAnimations[4] = {
 void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
 {
     struct ContactCollider *collider;
-    struct ActorControllerMotion *motion;
-    u32 one;
 
     switch (actor->actionPhase) {
         case 0:
@@ -41,9 +39,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
             collider->flags |= CONTACT_COLLIDER_DISABLED;
             collider = &actor->colliderGroup.colliders[0];
             collider->flags |= CONTACT_COLLIDER_DISABLED;
-            motion = &actor->colliderGroup.motion;
-            one = 1;
-            motion->flags |= one;
+            MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
             actor->flags &= ~0x20;
             ActorMarker_RefreshIfFlagged(actor);
             /* fall through */

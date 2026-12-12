@@ -119,7 +119,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             dz = MotionTarget_GetPosition(gPlayerGrabTarget)->z - p->secondaryAnimation.position.z;
             angle = Math_Atan2(dx, dz);
             if (dx * dx + dz * dz + dy * dy <= 0x8FF) {
-                if (gPlayerGrabTarget->flags & 1) {
+                if (gPlayerGrabTarget->flags & MOTION_TARGET_UNAVAILABLE) {
                     gPlayerGrabTarget = NULL;
                     Player_SetActionPhase(p, 5);
                 } else {
@@ -161,7 +161,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         case 2: {
             s32 animationDone;
             s32 damage;
-            if (gPlayerGrabTarget->flags & 1) {
+            if (gPlayerGrabTarget->flags & MOTION_TARGET_UNAVAILABLE) {
                 PlayerGrab_Hit(gPlayerGrabTarget, PLAYER_GRAB_RELEASE, 60);
                 gPlayerGrabTarget = NULL;
                 Player_UpdateFacingSide(p);

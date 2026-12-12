@@ -2,6 +2,7 @@
 #define GUARD_VANARGAND_PARTS_H
 
 #include "engine/engine.h"
+#include "player/target_registry/target_registration.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "bosses/vanargand/vanargand_effect.h"
@@ -16,7 +17,6 @@ void VanargandCombat_Deactivate(void *, void *);
 void Palette_InterpolateBanks(void *, const void *, const void *, s32, s32);
 void OrbitingParticles_Create(void *, int, int, int, int);
 void ScaledShadow_Destroy(void *);
-void SceneLink_RemoveNode(void *);
 void Vanargand_SpawnPartEmergenceEffects(void *);
 
 void PairedSceneActor_UpdateHalves(struct VanargandAttackPair *);
