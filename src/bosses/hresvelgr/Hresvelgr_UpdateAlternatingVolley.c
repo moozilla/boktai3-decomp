@@ -1,67 +1,49 @@
-#include "global.h"
-#include "engine/engine.h"
+#include "bosses/hresvelgr/hresvelgr_motion.h"
 #include "engine/ram.h"
-#include "bosses/hresvelgr/hresvelgr_travel.h"
-// confidence=low: alternates side-specific sequences and emits four directional shots per pulse.
-struct Sequences {
-    u32 ids[2];
-};
-extern const struct Sequences gHresvelgrBurstSequences;
-void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
-void Anim_SetFrameDurationScale(void *, u32);
-void Sound_PlaySong(u32);
-void DirectionBurst_Emit(const void *origin, u32 angle, u32 kind, u32 parameter);
-s32 Callback_InvokeActor(void *, void *);
-static inline s32 NextRandom(const u16 *table)
-{
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(u16 *)(offset + (u32)table);
-}
-static inline void AddReactionVector(struct SceneVec *out, const struct SceneVec *a,
-                                     const struct SceneVec *b)
-{
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
-}
+#include "scene/actor/scene_actors.h"
 
-void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *actor)
+s32 Anim_SetFrameDurationScale(struct AnimSprite *, u16);
+void DirectionBurst_Emit(const void *origin, u32 angle, u32 speed, u32 parameter);
+
+void Hresvelgr_UpdateAlternatingVolley(struct StateActor *state)
 {
-    struct Sequences sequences = gHresvelgrBurstSequences;
-    struct HresvelgrTravelActor *saved = actor;
-    if (actor->changed) {
-        actor->changed = 0;
+    struct HresvelgrBurstPair sequences = gHresvelgrBurstSequences;
+    struct HresvelgrTravelActor *actor = (struct HresvelgrTravelActor *)state;
+
+    if (state->actionChanged) {
+        state->actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
-                               sequences.ids[actor->side], 2, 68);
+                               sequences.value[actor->side], 2, 68);
         Anim_SetFrameDurationScale(&actor->animation, 8);
         gHresvelgrVolleyCount = 0;
-        Sound_PlaySong(0x4d2);
+        Sound_PlaySong(0x4D2);
     }
-    Hresvelgr_SetFlags(actor, 0x600000);
-    if (actor->pulse) {
-        struct SceneVec pos;
+    SceneActorState_SetFlags(state, 0x600000);
+    if (state->animationFinished) {
+        struct ContactPosition pos;
         s32 i;
-        AddReactionVector(&pos, &actor->position, &actor->shotOffsets[actor->side]);
-        Sound_PlaySong(0x3e2);
+
+        Hresvelgr_SetVolleyOrigin(&pos, &actor->position, &actor->shotOffsets[actor->side]);
+        Sound_PlaySong(0x3E2);
         for (i = 0; i < 4; i++) {
-            union RandomTableView table = {gRandomTable};
-            s32 random = NextRandom(table.samples);
-            s32 base = saved->side << 6;
-            s32 variation = (((random >> 3) % 9) << 4) - 64;
-            DirectionBurst_Emit(&pos, (base + variation) & 255,
-                                (NextRandom(table.samples) >> 3) % 16 + 8,
-                                (NextRandom(table.samples) >> 3) % 64 + 96);
+            s32 sample = Random_NextSample();
+            s32 base = actor->side << 6;
+            s32 variation = (((sample >> 3) % 9) << 4) - 64;
+            s32 angle = (base + variation) & 255;
+            s32 speed = (Random_NextSample() >> 3) % 16 + 8;
+            s32 duration = (Random_NextSample() >> 3) % 64 + 96;
+
+            DirectionBurst_Emit(&pos, angle, speed, duration);
         }
         if (gHresvelgrVolleyCount > 15) {
-            actor->finished = 1;
-            Anim_SetFrameDurationScale(&saved->animation, 64);
+            state->actionFinished = 1;
+            Anim_SetFrameDurationScale(&actor->animation, 64);
         } else {
-            Hresvelgr_SetAnimation(saved, &saved->animation, &saved->animationData,
-                                   sequences.ids[(saved->side + gHresvelgrVolleyCount) & 1], 2, 4);
+            Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
+                                   sequences.value[(actor->side + gHresvelgrVolleyCount) & 1], 2,
+                                   4);
             gHresvelgrVolleyCount++;
         }
     }
-    Callback_InvokeActor(actor, actor->callback);
+    Callback_InvokeActor(state, state->actionTryUpdate);
 }
