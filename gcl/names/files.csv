@@ -1,5 +1,5 @@
 first,last,file,category,description
-2,552,system,System,"boot, title, name entry and debug entry scripts"
+1,552,system,System,"boot, title, name entry and debug entry scripts"
 553,836,scene_common,Scenes,"init every scene runs (553-560) and per-dungeon reset tables (561-592)"
 837,908,scene_setup,Scenes,"scene start, stage and background loading, palettes, fades, camera and area traps"
 909,959,doors,Doors and entrances,"entrances, doors, scene transitions and continue points"

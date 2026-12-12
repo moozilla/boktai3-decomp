@@ -1,5 +1,12 @@
 proc,name,params,confidence,evidence
-1,nop,,high,empty procedure; every scene entry calls it
+1,configure_dungeon_routes,,high,"Script_GetProcedure reads slot zero at body offset zero; sets continue proc and scene destinations by dungeon (gs[0x5ac]); 1011 and 2588-2590 use the routes"
+2,set_hub_scene,scene,high,"sets r700[0xc] to scene 2569 (San Miguel); 1011 sends each dungeon there at entrances 117-121"
+3,set_return_scene,scene,medium,"sets r700[0x10] to scene 2544; 1015 returns there at entrance 57 and 1014 uses it as an alternate route"
+4,set_dungeon_exit_scene,scene,medium,"r700[0x14] is 2588 and 2589's destination for door_transition_951; 2823 is the Sealed Prison exit"
+5,set_dungeon_entry_scene,scene,medium,"r700[0x18] is 2590's destination for door_transition_951; 2698 is the Sealed Prison entrance"
+6,set_mission_exit_scene,scene,medium,"r700[0x1c] used by 1213 with entrance 67 after the mission score update"
+7,set_mission_return_scene,scene,medium,"r700[0x20] used by 1217 with r700[0x2] and r700[0x8] after the mission; 1014 overrides all three"
+537,set_story,value,high,"direct assignment to story (r708[0x3c]); unlike 875 this can lower the value"
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
 557,reset_dungeon_on_entry,dungeon,low,"when entering at appearance points 1-6, clears the floor-switch, candle-stand and other per-dungeon flag arrays and runs the dungeon's own reset (procs 571-580 by gs[0x5ac])"
@@ -165,6 +172,7 @@ proc,name,params,confidence,evidence
 1267,spawn_message_managers,,low,"the message window actors, then closes the window"
 1268,spawn_pause_menu,,low,an actor given the item and menu text ids
 1271,spawn_continue_managers,,low,"spawns the managers of the continue screen: the Dark Loan prompt (text 1323), DemoManager, HUD and message managers"
+1290,boot_title,,high,"last call in main; calls 540 and loads title procedure 1430"
 1493,enemy_level,value,low,used by spawners for HP/attack formulas
 1495,spawn_bok_by_kind,"name,kind,path",medium,"picks one of procs [1496, 1497, 1498, 1499, 1500] by kind"
 1496,spawn_bok_1,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
@@ -321,3 +329,4 @@ proc,name,params,confidence,evidence
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
+14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"

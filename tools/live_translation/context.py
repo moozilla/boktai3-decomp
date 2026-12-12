@@ -21,7 +21,7 @@ class Catalog:
         with (ROOT / "data/labels/scenes.csv").open() as f:
             self.scenes = {int(r["scene"]): r for r in csv.DictReader(f)}
         self.script = gcx.Image(rom)
-        self.procs = sorted((BASE+self.script.proc_address(i), i+1) for i,v in enumerate(self.script.procs) if v)
+        self.procs = sorted((BASE+self.script.proc_address(i), i+1) for i,v in enumerate(self.script.procs) if v or i == 0)
         with (ROOT / "symbols/functions.csv").open() as f:
             self.functions = sorted((int(r["addr"],16),r["name"]) for r in csv.DictReader(f))
         self.entry_names = dict(self.functions)
