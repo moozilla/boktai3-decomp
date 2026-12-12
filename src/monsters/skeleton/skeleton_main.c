@@ -1,4 +1,6 @@
 #include "scene/motion/scene_actor_gate.h"
+#include "scene/collision/scene_actor_restoration.h"
+#include "scene/collision/scene_actor_delayed_response.h"
 #include "monsters/scene_actor_init_group.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -377,8 +379,6 @@ void Skeleton_UpdateActionCooldown(struct ChaseActor *actor)
 
 extern const u8 gSourceFileSkeletoncomC[];
 
-void SceneActorReaction_ResetResponseState(void *, const void *, u32);
-
 void SceneActorMovement_ResolveRoutePosition(void *);
 
 static inline void clearRouteFlag(u32 *flags)
@@ -405,8 +405,7 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
     context->actionCooldown = 0;
     context->actionFlags = actor->base.saved.privateFlags;
     Memory_Clear(actor->group.destination, 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gSourceFileSkeletoncomC,
-                                          0x120);
+    SceneActorReaction_ResetResponseState(&actor->group.response, gSourceFileSkeletoncomC, 0x120);
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
@@ -901,8 +900,6 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition *destination;
     u32 mask;
-    void *payload;
-    u32 kind;
     struct SceneActorRegistryRoute *link;
     if (MotionFlags(actor, 0x100) || context->collisionDelay)
         return;
@@ -916,20 +913,12 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
         }
         OrFlags(&group->common.gate.flags, 4);
     } else {
-        struct SceneActorReactionCommand *command;
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
         mask = 0x10;
         actor->base.behaviorFlags |= mask;
         actor->base.field2C2 = 0x20;
-        command = (void *)&actor->group.saved;
-        payload = actor->base.onAlternateEntry;
-        kind = 7;
-        command->duration = 60;
-        command->payload = payload;
-        command->first = 0;
-        command->second = 0;
-        command->kind = kind;
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
     }
     destination = group->destination;
     link = &group->homeRoute;
@@ -1551,7 +1540,7 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
 {
     struct Skeleton *context = Skeleton_SelectionContext(&actor->chase);
     struct SceneActorChaseGroup *group = &actor->chase.group;
-    SceneActorReaction_ResetResponseState(&group->saved, gSourceFileSkeletoncomC, 0x4F5);
+    SceneActorReaction_ResetResponseState(&group->response, gSourceFileSkeletoncomC, 0x4F5);
     Skeleton_CountDistanceSelection(context);
     if (actor->chase.base.tracking.distance < context->nearDistance) {
         if (!Skeleton_TryRetreatFromTarget(&actor->chase))

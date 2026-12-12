@@ -349,7 +349,7 @@ void Mummy_ResumeRouteAfterRecovery(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x28);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 0x28);
         SceneActorChase_SetActorFlags(actor, 0x10);
         Mummy_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -481,7 +481,7 @@ static inline void Mummy_BeginTurn(void *obj, u32 saved, const u16 *randomSample
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Mummy_SaveControl(&group->saved, actor);
+        Mummy_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -767,7 +767,7 @@ static inline void Turn(u8 saved, void *ctx, const u16 *randomSamples)
     group->turn.direction =
         SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
     {
-        struct SceneActorChaseSavedControl *save = &group->saved;
+        struct SceneActorChaseSavedControl *save = &group->response.saved;
         save->control = actor->base.target;
         save->kind = actor->base.controlKind;
         save->state = actor->base.state2A8;
@@ -1086,10 +1086,10 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
                 }
             }
             SceneActorChase_SetFlagComponent(&group->common.gate.flags, 4);
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         } else {
             SceneActorChase_SetActorFlags(actor, 0x10);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
             SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
@@ -1164,7 +1164,7 @@ static inline void Mummy_BeginProbeTurn(void *object, u32 saved, const u16 *rand
         !SceneActorChase_TestField((u16 *)&actor->group.common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -1297,7 +1297,7 @@ void Mummy_ResumeDelayedRoute(struct ChaseActor *actor)
     if ((s32)actor->base.counter2AC > 60) {
         SceneActorChase_ClearFlagComponent((void *)&group->common.gate.flags, 6);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+        SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         SceneActorChase_SetState(actor, 3, 1, 0);
         if (body->pursuitDelay &&
             actor->base.terrainCell ==
@@ -2769,7 +2769,7 @@ static inline void Mummy_BeginTurn_path(void *obj, u32 saved, const u16 *randomS
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -2942,7 +2942,7 @@ static inline void Mummy_BeginTurn_ResumePlayerPursuit(void *obj, u32 saved,
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Mummy_SaveControl(&group->saved, actor);
+        Mummy_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -3032,7 +3032,7 @@ void Mummy_ResumePlayerPursuit(struct ChaseActor *actor)
         if (Mummy_Arrive_ResumePlayerPursuit(actor)) {
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
             SceneActorChase_SetState(actor, 3, 1, 0);
         }
     }

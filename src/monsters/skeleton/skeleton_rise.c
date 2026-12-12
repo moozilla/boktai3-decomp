@@ -29,7 +29,7 @@ static inline void Skeleton_BeginDelayedTurn(void *obj, u32 saved, const u16 *ra
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
         {
-            struct SceneActorChaseSavedControl *savedControl = &group->saved;
+            struct SceneActorChaseSavedControl *savedControl = &group->response.saved;
             savedControl->control = actor->base.target;
             savedControl->kind = actor->base.controlKind;
             savedControl->state = actor->base.state2A8;
@@ -174,7 +174,7 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
             SceneActorChase_SetState(actor, 3, 1, 0);
             SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
             SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {

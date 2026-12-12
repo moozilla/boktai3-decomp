@@ -70,6 +70,16 @@ struct SceneActorTimedRestoration {
 typedef char SceneActorTimedRestorationSizeCheck[
     sizeof(struct SceneActorTimedRestoration) == 0xC ? 1 : -1];
 
+/* The response at actor +0x460 holds two independent controls. Turns save
+ * the interrupted controller. A delay can schedule its own restoration. */
+struct SceneActorResponseState {
+    struct SceneActorChaseSavedControl saved;
+    struct SceneActorTimedRestoration timed;
+};
+
+typedef char
+    SceneActorResponseStateSizeCheck[sizeof(struct SceneActorResponseState) == 0x14 ? 1 : -1];
+
 struct SceneActorChaseTurnState {
     u8 direction, savedDirection;
     s8 turnsRemaining;
@@ -83,8 +93,7 @@ struct SceneActorChaseGroup {
     struct SceneActorRegistryControlGroup common;
     struct SceneActorRegistryRoute homeRoute;
     void *contactNode;
-    struct SceneActorChaseSavedControl saved;
-    struct SceneActorTimedRestoration restoration;
+    struct SceneActorResponseState response;
     void *attachment;
     u8 unknown478[4];
     u32 effectConfig[2];

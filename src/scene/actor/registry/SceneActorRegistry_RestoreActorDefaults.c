@@ -1,10 +1,10 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
+#include "scene/collision/scene_actor_restoration.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "engine/word_flags.h"
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorPalette_ClearCompletedTransitions(void);
 /* The latter two arguments are observed but unused by this initializer. */
-void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void *ActorAttachment_ReleaseResource(void *, u32, u32);
 void *ActorAttachment_ReleasePartsResource(void *, u32, u32);
 static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
@@ -96,16 +96,15 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
         actor->group.field5C4 = 0;
         actor->group.field5C0 = 0;
         actor->group.field5C2 = 0;
-        SceneActorReaction_ResetResponseState(&actor->group.saved, "eneexin.h",
-                                              responseIndex);
+        SceneActorReaction_ResetResponseState(&actor->group.response, "eneexin.h", responseIndex);
         actor->group.turn.direction = 0;
         actor->group.turn.savedDirection = 0;
         actor->group.turn.turnsRemaining = -1;
-        actor->group.saved.control = 0;
-        actor->group.saved.state = 0;
-        actor->group.saved.phase = 0;
-        actor->group.saved.behavior = 0;
-        actor->group.saved.kind = 0;
+        actor->group.response.saved.control = 0;
+        actor->group.response.saved.state = 0;
+        actor->group.response.saved.phase = 0;
+        actor->group.response.saved.behavior = 0;
+        actor->group.response.saved.kind = 0;
         SceneActorPalette_ClearCompletedTransitions();
         actor->group.attachment =
             ActorAttachment_ReleaseResource(actor->group.attachment, 1, actor->base.body.id);

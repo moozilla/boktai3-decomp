@@ -11,15 +11,6 @@
 #include "engine/math/movement_curve.h"
 #include "monsters/dog.h"
 
-static inline void SaveControl(struct SceneActorDelayedResponse *packet, void *control, u8 behavior)
-{
-    packet->delay = 30;
-    packet->control = control;
-    packet->state = 0;
-    packet->phase = 0;
-    packet->behavior = behavior;
-}
-
 static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *route,
                                    struct ContactPosition *position, struct ContactPosition *target)
 {
@@ -43,11 +34,10 @@ static inline void Mimic_SaveRouteControl(struct ChaseActor *actor, struct Mimic
     u8 outside = SceneActorAttachment_TestPositionWindow((void *)actor, &context->origin, 32, 32);
     if (!outside) {
         SceneActorChase_AndWordFlags(flags, ~0xc0);
-        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onAlternateEntry,
-                    2);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 2, 30);
     } else {
         SceneActorChase_AndWordFlags(flags, ~0xC0);
-        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onStanding, 0);
+        SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 0, 30);
         SceneActorChase_ClearBits(&context->reactionFlags, 1);
     }
     actor->base.field2C2 = 0x40;

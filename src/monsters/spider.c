@@ -266,7 +266,7 @@ void Spider_UpdateHiddenRecovery(struct ChaseActor *actor)
             ClearHidden((void *)&actor->base.placementFlags, ~0x800);
             ClearCollider(&actor->base.colliderB);
             ClearCollider(&actor->base.colliderA);
-            SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onStanding, 5, 20);
+            SceneActorDelay_Prepare(&actor->group.response, actor->base.onStanding, 5, 20);
             Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
             ClearContext(context, ~SPIDER_HIDDEN);
@@ -297,16 +297,16 @@ void Spider_SelectRecoveryRoute(struct ChaseActor *actor, s32 frame)
     ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&context->flags,
                                      ~SPIDER_TETHER_PENDING);
     if (actor->base.paletteOffset == 0 && SceneActorControl_CreateFromPosition(body) >= 0) {
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
         Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
         Chase_SetState(actor, 3, 1, 0);
     } else {
         if (((Random_NextSample() >> 3) & 3) == 0) {
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
             Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
         } else {
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 5, 60);
+            SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 5, 60);
             Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
         }
@@ -1580,7 +1580,7 @@ s32 Spider_Init(void *object)
         arg0->flags |= SPIDER_HIDDEN;
     } else {
         MonsterInit_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x3C);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 0x3C);
     }
     arg0->tetherTimer = 300;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);

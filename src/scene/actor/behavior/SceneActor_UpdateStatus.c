@@ -367,8 +367,7 @@ static inline void ActorStatus_RecoverAndRelease(void *object)
             SceneActorAnimation_SelectDirectionalEntry(object, 0);
             SceneActorChase_SetControl(object, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
             SceneActorChase_SetState(object, 3, 1, 0);
-            SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7,
-                                    60);
+            SceneActorDelay_Prepare(&actor->group.response, actor->base.onAlternateEntry, 7, 60);
             ActorStatus_SetWord(&actor->base.behaviorFlags, 0x10);
             SceneActorPlacement_ClearFlags(&actor->base.reactionFlags, (u32)(s16)0xF636);
 
