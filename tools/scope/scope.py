@@ -822,9 +822,20 @@ def is_arm(name, addr, index=None):
 
 # ---------------------------------------------------------------- decode
 
+@lru_cache(maxsize=8192)
+def _instruction(arm, addr, window):
+    """Cache disassembly only. Branch labels and pool values can change
+    between otherwise identical instructions at the same address."""
+    cs = CS_ARM if arm else CS
+    item = next(cs.disasm_lite(window, addr, count=1), None)
+    if item:
+        _, size, mnemonic, operands = item
+        return size, mnemonic, f"{mnemonic} {operands}".strip()
+
+
 def decode(code, addr, data, arm=False):
     """[(offset, size, text, key, target_offset)]; data words decode as .word. ARM=True for ARM code."""
-    cs, step, pc = (CS_ARM, 4, 8) if arm else (CS, 2, 4)
+    step, pc = (4, 8) if arm else (2, 4)
     rows, i = [], 0
     data = sorted(data)
     lo, hi = addr, addr + len(code)
@@ -840,13 +851,13 @@ def decode(code, addr, data, arm=False):
             rows.append((i, n, text, ".word ->" if tgt is not None else text, tgt))
             i += n
             continue
-        ins = next(cs.disasm(code[i:i + 4], addr + i), None)
+        ins = _instruction(arm, addr + i, bytes(code[i:i + 4]))
         if ins is None:
             v = int.from_bytes(code[i:i + step], "little")
             rows.append((i, step, f".{step}byte 0x{v:0{step * 2}X}", f".{step}byte 0x{v:0{step * 2}X}", None))
             i += step
             continue
-        text = f"{ins.mnemonic} {ins.op_str}".strip()
+        size, mnemonic, text = ins
         key, tgt = text, None
         m = re.match(r"ldr (\w+), \[pc, #(-?0x[0-9a-f]+|-?\d+)\]", text)
         if m:
@@ -858,7 +869,7 @@ def decode(code, addr, data, arm=False):
                 else:
                     key = f"ldr {m.group(1)}, =0x{v:X}"
                 text = key if tgt is None else f"ldr {m.group(1)}, =func+0x{tgt:X}"
-        elif ins.mnemonic.startswith("b") and ins.mnemonic not in ("bic", "bics"):
+        elif mnemonic.startswith("b") and mnemonic not in ("bic", "bics"):
             m = re.match(r"(\w+(?:\.\w+)?) #(0x[0-9a-f]+)$", text)
             if m:
                 t = int(m.group(2), 16)
@@ -867,8 +878,8 @@ def decode(code, addr, data, arm=False):
                     text = f"{m.group(1)} func+0x{tgt:X}"
         elif re.match(r"(add|adr) \w+, pc", text):
             key = re.sub(r"#.*", "#->", text)
-        rows.append((i, ins.size, text, key, tgt))
-        i += ins.size
+        rows.append((i, size, text, key, tgt))
+        i += size
     return rows
 
 
@@ -954,11 +965,24 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     and, among those, the most identical ones: an exact LCS (numpy, a row at a time), not difflib's greedy
     longest block, which in a function of repeated blocks (four quadrants, a per-channel loop body
     written out) anchors on the wrong occurrence and pairs everything after it with unrelated code."""
+    # An exact final pair has the largest possible weight. Any alignment
+    # that used just one endpoint can replace its last pair with this one.
+    # Traceback chooses that diagonal first on a tie. The same argument
+    # does NOT hold at the beginning of a repetitive function.
+    n, m = len(a_shape), len(b_shape)
+    tail = []
+    while n and m and a_full[n - 1] == b_full[m - 1] and a_shape[n - 1] == b_shape[m - 1]:
+        n, m = n - 1, m - 1
+        tail.append((n, m))
+    if not n or not m:
+        return tail[::-1]
+    if n == m and a_shape[:n] == b_shape[:m]:
+        # A full shape match forces every diagonal, including register changes.
+        return [(i, i) for i in range(len(a_shape))]
     import numpy as np
     vocab = {}
     ids = lambda xs: np.array([vocab.setdefault(x, len(vocab)) for x in xs], dtype=np.int32)
-    A, B, Af, Bf = ids(a_shape), ids(b_shape), ids(a_full), ids(b_full)
-    n, m = len(A), len(B)
+    A, B, Af, Bf = ids(a_shape[:n]), ids(b_shape[:m]), ids(a_full[:n]), ids(b_full[:m])
     # same-shape pairs first: identical-first (the count is n + m - 2 x identical pairs, so it gives the
     # lowest count) pairs `adds r1, r5, r1` with a coincidentally identical insn of the next statement
     # instead of its twin `adds r1, r4, r1` (PaletteFade_StartFromScript): the lower count is not the
@@ -969,7 +993,7 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     for i in range(1, n + 1):
         prev = L[i - 1]  # a row never falls along j, so a weight of 0 on the diagonal changes nothing
         np.maximum.accumulate(np.maximum(prev[1:], prev[:-1] + W[i - 1]), out=L[i, 1:])
-    out, i, j = [], n, m
+    out, i, j = tail, n, m
     while i > 0 and j > 0:
         v = L[i, j]
         if W[i - 1, j - 1] and v == L[i - 1, j - 1] + W[i - 1, j - 1]:
@@ -982,25 +1006,31 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     return out[::-1]
 
 
+@lru_cache(maxsize=4096)
+def _shape(key):
+    return re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(key))
+
+
 def align(rom, mine):
     pairs = []  # (rom_index|None, mine_index|None, tag)
-    shape = lambda rows: [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rows]
+    shape = lambda rows: [_shape(r[3]) for r in rows]
     if len(rom) * len(mine) <= 6_000_000 and os.environ.get("SCOPE_ALIGN") != "difflib":
         anchors = lcs_anchors(shape(rom), shape(mine), [r[3] for r in rom], [r[3] for r in mine])
         a = c = 0
         op = lambda r: re.sub(r"#-?(?:0x[0-9a-fA-F]+|\d+)|=\S+", "#N", norm_insn(r[3]))  # operation, operand form
         for x, y in anchors + [(len(rom), len(mine))]:
-            # the gap before an anchor: what is left on each side. Rows of the same operation and operand
-            # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
-            # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
-            gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
-                                          autojunk=False)
-            for tag, i1, i2, j1, j2 in gap.get_opcodes():
-                if tag == "equal":
-                    pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
-                else:
-                    pairs += [(a + k, None, "-") for k in range(i1, i2)]
-                    pairs += [(None, c + k, "+") for k in range(j1, j2)]
+            if a != x or c != y:
+                # the gap before an anchor: what is left on each side. Rows of the same operation and operand
+                # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
+                # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
+                gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
+                                              autojunk=False)
+                for tag, i1, i2, j1, j2 in gap.get_opcodes():
+                    if tag == "equal":
+                        pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
+                    else:
+                        pairs += [(a + k, None, "-") for k in range(i1, i2)]
+                        pairs += [(None, c + k, "+") for k in range(j1, j2)]
             if x < len(rom):
                 pairs.append((x, y, "=" if rom[x][3] == mine[y][3] else "~"))
             a, c = x + 1, y + 1
@@ -4252,8 +4282,8 @@ def shape_distance(rom, mine):
     once register choice is set aside (order and instruction shape). A moved block costs twice its length."""
     # a branch's offset moves with every size difference before it (the diff shows those as moved
     # targets, not differences), so only its kind counts here
-    a = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rom]
-    b = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in mine]
+    a = [_shape(r[3]) for r in rom]
+    b = [_shape(r[3]) for r in mine]
     return len(a) + len(b) - 2 * lcs_length(a, b)
 
 
