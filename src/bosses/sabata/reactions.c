@@ -51,8 +51,7 @@ void Sabata_UpdateHitRecoil(struct SabataActorState *eventActor)
                 u32 angle = eventActor->direction;
                 eventActor->body.motion.x =
                     ScaleMovement(gSineTable[(angle + 64) & 255] * eventActor->hitParameter);
-                eventActor->body.motion.z =
-                    ScaleMovement(gSineTable[angle] * actor->hitParameter);
+                eventActor->body.motion.z = ScaleMovement(gSineTable[angle] * actor->hitParameter);
                 actor->hitParameter = (actor->hitParameter * 3) >> 3;
                 one = 1;
                 eventActor->flags |= one;
