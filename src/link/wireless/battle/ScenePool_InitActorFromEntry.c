@@ -14,14 +14,6 @@ void Character_SetLowResourceColorEffect(void *, void *);
 void ActorMarkerPool_ShowMarker(s32);
 void Actor_ClampMovementSpeed(void *);
 
-/* The 's' parameter in ActorScript_ParseParams also sets only the first resource's limit. */
-static inline void ActorStats_SetResources(struct ActorStats *stats, s32 value, s32 amount)
-{
-    stats->value = value;
-    stats->limit = value;
-    stats->amount = amount;
-}
-
 void ScenePool_InitActorFromEntry(struct ScenePoolActor *a, struct ScenePoolEntry *e, u32 index)
 {
     s32 speed;
