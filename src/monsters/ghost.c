@@ -113,8 +113,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) &&
-        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-        contact->contactFlags == 1) {
+        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) && contact->contactFlags == 1) {
         struct Ghost *context = actor->base.context;
         u8 linked;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
