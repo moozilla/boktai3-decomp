@@ -77,8 +77,11 @@ void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
 
             if (action->frame % ((step + 1) * 4) == 0) {
                 struct ContactPosition delta, position;
-                ContactPosition_Set(&delta, (Random_NextSample() >> 3) % 32 - 16, actor->delta.y,
+                s32 sampleX = Random_NextSample();
+
+                ContactPosition_Set(&delta, (sampleX >> 3) % 32 - 16, actor->delta.y,
                                     (Random_NextSample() >> 3) % 32 - 16);
+                /* These draws are in X, Y, Z order on agbcc and Clang. */
                 ContactPosition_Set(
                     &position, (Random_NextSample() >> 3) % 256 - 128 + actor->animation.position.x,
                     (Random_NextSample() >> 3) % 128 + actor->animation.position.y,
@@ -104,7 +107,9 @@ void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
                 Sound_PlaySong(0x3DF);
                 for (i = 0; i < 2; i++) {
                     struct ContactPosition position;
-                    ContactPosition_Set(&position, (Random_NextSample() >> 3) % 1024 - 512, 0,
+                    s32 sampleX = Random_NextSample();
+
+                    ContactPosition_Set(&position, (sampleX >> 3) % 1024 - 512, 0,
                                         -((Random_NextSample() >> 3) % 256));
                     ContactPosition_AddOffset(&position, &position,
                                               &SceneActors_Body(state)->position);
@@ -114,14 +119,15 @@ void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
                     SceneActors_StartUnmirroredAnimation(state, &actor->animation,
                                                          (int)&actor->animationData, 22, 2, 0);
                 state->target.y = height;
-                if (action->frame > 3) {
+                if (action->frame <= 3) {
+                    action->frame++;
+                    actor->delta.y = 32 / action->frame;
+                } else {
                     /* The last bounce writes the ground height a second time. */
                     state->target.y = height;
                     ActionState_AdvanceState(action);
                     break;
                 }
-                action->frame++;
-                actor->delta.y = 32 / action->frame;
             }
             SceneActors_Body(state)->motion = actor->delta;
             actor->delta.y--;
