@@ -251,6 +251,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
 | [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #armor #axe #bestiary #bosses #count #coverage #credits #dark-castle #darkgenerator #dialogue #effects #finance #forging #ghoul #hardware #hresvelgr #inventory #kuro #link #matching #menu #menus #minigames #monsters #naturalize #nidhoggr #npc #octopus #otenko #palette #paradise #particles #phase3 #piletrap #pirate-island #play #player #player-cues #port #process #ratatosk #rtc #sabata #save #scene #scripts #skeleton #storage #tether #tooling #tutorial #vanargand #verification #white-forest #wireless | 72 |
 | [docs/history/2026-12-10.md](../docs/history/2026-12-10.md) | December 10 | #actors #bugs #coverage #deadcode #hardware #link #matching #port #scripts #tooling #types #verification #wireless | 18 |
+| [docs/history/2026-12-11.md](../docs/history/2026-12-11.md) | December 11 | #concessions #matching #phase3 #review #verification | 1 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -274,6 +275,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/area-effect-link_2026-10-14.md](../notes/area-effect-link_2026-10-14.md) | Link variant of area effects (Sol, 2026-10-14) |  | 2 |
 | [notes/area-effect_2026-10-14.md](../notes/area-effect_2026-10-14.md) | Rectangular area effect manager (Sol, 2026-10-14) | *#tooling* | 4 |
 | [notes/arm-08000430.md](../notes/arm-08000430.md) | sub_08000430: unpinned exact match, and how it works | #matching #compiler #register-pinning #arm | 6 |
+| [notes/astra_2026-12-11.md](../notes/astra_2026-12-11.md) | Cleaning up the scene, actor and engine code | #matching #concessions #review #verification #phase3 | 18 |
 | [notes/audit-fixes_2026-12-07.md](../notes/audit-fixes_2026-12-07.md) | Fixes for the 2026-12-07 audit |  | 11 |
 | [notes/audit-reach-2_2026-12-07.md](../notes/audit-reach-2_2026-12-07.md) | Second audit of reach.py / dead_code.py (2026-12-07) | #port #coverage #dead-code #tooling #audit | 6 |
 | [notes/audit-reach_2026-12-07.md](../notes/audit-reach_2026-12-07.md) | Audit of the reachability proof, and the fixes (2026-12-07) | #port #coverage #dead-code #tooling #audit | 14 |

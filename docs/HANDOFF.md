@@ -32,24 +32,23 @@ stronger model), comes only after the extreme effort [WORKER.md](WORKER.md) "Sta
 until it matches" describes. Measure progress by exact matches and removed concessions,
 not by fuzzy scores. Blind spelling sweeps don't count.
 
-## Where things stand (2026-12-09)
+## Where things stand (2026-12-11)
 
-Numbers come from the tools, not from this file: `python3 tools/done.py` prints the finish-line
-checklist ([DONE.md](DONE.md) explains each item), PROGRESS.md has the matching and data figures,
-and [coverage/SUMMARY.md](../coverage/SUMMARY.md) has the port ledger. The owner asked for
-provisional rulings on the open decisions; they are in [DECISIONS.md](DECISIONS.md), all
-unconfirmed. In short, on main at af50013b39:
+The project remains in phase 3b. The code matches. The latest review removed
+grouping loops and the remaining scored volatile declarations. Start a fresh
+queue from `python3 tools/concessions.py`. The remaining scored patterns are
+grouping loops and single-use macros. Keep the shared damage helper until all
+its callers match, and check the linter before reopening an older residue row.
 
-* **Matching:** every function matches; 20 functions still carry a scored concession (42 linter
-  errors: 22 grouping-only loops, 18 single-use macros, 2 `volatile`). The two newer kinds were
-  first scored on the evening of 2026-12-06.
-* **Source quality:** the reviewed rewrite pass is over. 291 group-A warning uses remain; 200 of
-  the 210 functions they name have a residue row in `notes/review/residue/*.tsv`. Group B is
-  frozen and under its ceilings.
-* **Port:** 8,569 functions agreed (ledger 10), 82.92% of the one-console reachable ones. The
-  number fell from 8,941 on purpose: the stub test replaced reading with measurement.
-* **Names and data:** no `sub_` or `gUnk_` RAM names left; 11 `gUnk_08` ROM tables; data without
-  scripts round-trips at 99.89%; 380 C units own their tables.
+The [December 11 notes](../notes/astra_2026-12-11.md) record the second passes,
+the integration review and the limits of the replay evidence. The current
+matching and data totals are in [PROGRESS.md](../PROGRESS.md). The port
+inventory is in [coverage/SUMMARY.md](../coverage/SUMMARY.md). The additional
+replay checks on this batch leave that inventory unchanged.
+
+Use `python3 tools/done.py` for the outstanding project-wide checks.
+[DONE.md](DONE.md) explains them. The choices in [DECISIONS.md](DECISIONS.md)
+remain provisional.
 
 ### What 2026-12-09 established
 
