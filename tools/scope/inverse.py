@@ -575,13 +575,14 @@ class Snapshot:
     evictions: list
     quantities: dict
     transfers: dict
+    rows: list
 
     def label(self, p):
         return f"p{p} {self.names.get(p, '(unnamed)')}"
 
 
 def capture(scope, src, func, reference=False):
-    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1"}, full=True)
+    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1", "AGBCC_LOOP_TRACE": "1"}, full=True)
     wd = info["wd"]
     if info.get("g_differs"):
         raise SystemExit(f"{src} has different -g and plain bytes. Cannot map register demands.")
@@ -627,7 +628,7 @@ def capture(scope, src, func, reference=False):
     evictions = [dict(pseudo=p, hard=h, victims=victims, comparison=cmp)
                  for (p, h), (cmp, victims) in scope.local_takeovers(wd, func).items() if cmp]
     return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions,
-                    scope.small_sort_quantities(wd, func), transfers)
+                    scope.small_sort_quantities(wd, func), transfers, rows)
 
 
 def correspondence(draft, exact):
@@ -676,7 +677,7 @@ def explain_change(draft, exact, links, a, b):
 
 
 def run(scope, src, func, env, against=None):
-    """One full observation and a replay per distinct decision, not per hunk."""
+    """Observe the whole function. Replay a distinct decision only once."""
     if scope.resolve_knobs(src, func, env):
         raise SystemExit("inverse needs an unmodified baseline. Remove AGBCC_* and CSE_* trial settings.")
     output = Path(scope.workdir(func)) / "inverse.json"
@@ -696,6 +697,16 @@ def run(scope, src, func, env, against=None):
                   references=draft.refs, names=draft.names, owners=draft.owners, trials=trials,
                   transfers=draft.transfers, evictions=draft.evictions, against=against, correspondence=links)
     print(f"{func}  {info['counts']}  shape {info['shape']}")
+    if info["shape"] and info["counts"] != "MATCH":
+        import field_address
+        import loop_stride
+        for mechanism in (field_address, loop_stride):
+            if evidence := mechanism.diagnose(scope, src, func, wd, draft.rows):
+                trials.append(evidence)
+                mechanism.display(evidence)
+                output.write_text(json.dumps(report, indent=2) + "\n")
+                print(f"  Validate the C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
+                return 0
     for sample in (draft, exact):
         if not sample:
             continue

@@ -431,9 +431,9 @@ ported here deliberately. Incremental rebuild after editing one file:
 `build/scope/agbcc/gcc` (2.5 s); then regenerate that file's section of
 `tools/scope/agbcc.patch` (`diff -u --label a/F --label b/F`).
 
-### Inverting register decisions
+### Inverting register and address decisions
 
-For a draft whose shape is right but several registers rotate together, start with
+For a register rotation or a field load that changed address form, start with
 
 ```sh
 build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse
@@ -444,6 +444,32 @@ The second form also measures a matching source such as the current code before
 a cleanup. Rebuild the diagnostic compiler once with `tools/scope/build_agbcc.sh`
 if the inverse trace is missing. No diagnostic settings go into a matching build.
 
+* A ROM load through a computed address can correspond to a draft load
+  with a small immediate offset, or vice versa. `field_address.py` uses
+  this operand difference, one uniquely defined pointer to a nested
+  struct and the actual expanded memory references to predict one C edit.
+  It can select a store and a later test or a comparison and update of
+  the same member. Expansion preserves comparisons CSE already removed.
+  The private test file must preprocess to precisely the proposed changes.
+  Only an exact match with and without `-g` supersedes the register report.
+  The diagnostic also checks for an address shared by CSE or PRE. When
+  it finds a PRE event at the relevant use, it tries suppressing only
+  that event and compares the complete result with the other version.
+  This needs no matching reference. Ambiguous load pairs and unsuccessful
+  edits fall through to ordinary allocation analysis. See
+  [the worked Tutorial and SolarBomb cases](../../notes/scope-inverse_2026-12-12.md).
+* Repeated ROM increments and extra draft multiplies can expose a missed
+  loop strength reduction. `loop_stride.py` finds the multiply through a
+  typed array, checks the equal constants merged by `combine_movables`
+  and estimates how many more one-use multiplies would cross the first
+  loop pass's threshold. It tries the existing array expression on simple
+  element stores only if their count accounts for that deficit. To make
+  a recommendation it needs both exact compiles, the same source lines
+  in the new merge, the actual move in the edited loop and new increments
+  at local allocation. It reports the effect of moving just that constant
+  in the original loop separately. This case and the field case leave the
+  draft untouched. Check the source for equivalence and validate the final
+  unit with the stock toolchain.
 * A pseudo that needs two registers in different instructions is a reason to
   inspect its tie, lifetime or reload. The tool includes already matching uses
   in this test. It discards ambiguous operands and whole-register guesses for

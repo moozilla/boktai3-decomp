@@ -538,7 +538,7 @@ def _run():
             print("scope counts " + json.dumps(dict(_WORK_COUNTS), sort_keys=True), file=sys.stderr)
 
 
-def _diagnostic_product(src, func, env, wd, pre, own):
+def _diagnostic_product(src, func, env, wd, pre, own, *, reusable=True):
     """Restore all observable compiler outputs or make a fresh set.
     Keep the exact cpp output in the key, before any neighbor trimming."""
     names = os.path.join(wd, "names.txt")
@@ -549,7 +549,7 @@ def _diagnostic_product(src, func, env, wd, pre, own):
     files = ["u.i", "u.s", "stderr.txt", "names.txt"] + ["u.i." + p for p in PASSES]
     paths = [os.path.join(wd, name) for name in files]
     key = None
-    if (artifacts.enabled() and artifacts.flags_safe(flags) and "AGBCC_DUMPPRI" not in env
+    if (reusable and artifacts.enabled() and artifacts.flags_safe(flags) and "AGBCC_DUMPPRI" not in env
             and "AGBCC_SERVER" not in child_env):
         knobs = {k: v for k, v in child_env.items() if k.startswith(("AGBCC_", "CSE_"))}
         args = [wd, flags, extra, files, trim, func, rom_name(src, func), own]
