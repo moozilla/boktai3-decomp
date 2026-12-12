@@ -555,3 +555,4 @@ D774,i,initial_mode,,081D2D1C Kuro_Create chooses the starting state
 82C8,i,initial_mode,,081D2D28 Kuro_Create chooses the starting state
 5517,t,talk_proc,,0802E468 Stores actor script consumed on interaction by 0802E188
 5517,u,enabled,,0802E468 Sets actor enabled
+54C1,i,map_id,map ID,0816B7A8 sets bit i of GameState map_reveal_mask. 1122 passes the item index for reward type one

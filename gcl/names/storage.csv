@@ -16,6 +16,7 @@ gs:0x36:t1,player_facing,high,"904 assigns argument 4 and passes it to Player_In
 gs:0x38:t1,alternate_life,high,Player_SaveStateSnapshot selects this current life slot in mode six
 gs:0x3a:t1,alternate_energy,high,Player_SaveStateSnapshot selects this current energy slot in mode six
 gs:0x40:t1,player_level,high,"GameState.level. 539 computes starting stats from twice the level, 591 assigns the dungeon default"
+gs:0x42:t1,unspent_stat_points,high,Presentation_CommitListValues adds the three offsets to baseStats then stores remaining entryCount. The status page spends one point per increment and refunds it on decrement
 gs:0x48:t9,reward_total,medium,GameState.rewardTotal is capped at 999999 and reset by 544
 gs:0x502:t1,player_particle_rate,high,Player emission cadence depends on this secondary exposure counter. Solar_UpdateSaturatedExposure increases it in strong sunlight after solar_exposure reaches 30000
 gs:0x504:t9,solar_exposure,high,Solar_UpdateExposureStats adds solar gain every 64 frames and saves the timestamp on saturation at 30000
@@ -39,6 +40,7 @@ gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 sel
 gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
 gs:0x5b0:t1,return_dungeon,high,"GameState_SetReturnAreaFromScript writes this halfword. 557 compares with dungeon, 581 resets to 255"
 gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
+gs:0x5b8:t9,map_reveal_mask,high,54C1 sets one bit in 1122 reward type one and MapMenu_SelectDirection requires that bit for the destination page. 550 clears the mask
 gs:0x5c:t1,arms_slot,high,Third accessory inventory index used by 0813EDDC. 0070 trial changed arm item 36 to 37
 gs:0x5e:t1,feet_slot,high,Fourth accessory inventory index used by 0813EDDC. 0070 trial changed foot item 46 to 47
 gs:0x600:t9,contact_cost,high,Player_AccumulateContactCost compares the running counter with fractions of contactThreshold. 544 resets to zero
