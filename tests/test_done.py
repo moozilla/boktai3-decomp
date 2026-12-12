@@ -9,6 +9,15 @@ import done  # noqa: E402
 
 
 class DoneTest(unittest.TestCase):
+    def test_data_check_uses_byte_counts_outside_scripts(self):
+        scene = dict(kind='scenes', size=12_000_000, identified=11_999_999, matched=11_999_998)
+        script = dict(kind='scripts', size=1_000, identified=0, matched=1_000)
+        self.assertEqual(done.data_check([script])[0], 'OPEN')
+        self.assertEqual(done.data_check([script, scene])[0], 'OPEN')
+        scene['matched'] += 1
+        self.assertEqual(done.data_check([script, scene])[0], 'PASS')
+        self.assertIn('11,999,999 bytes', done.data_check([script, scene])[2])
+
     def test_parse_linter(self):
         text = ('src/a.c:3: error [volatile] extern int *volatile g;\n'
                 'src/a.c:9: warning [const-local] u32 zero = 0;\n'
