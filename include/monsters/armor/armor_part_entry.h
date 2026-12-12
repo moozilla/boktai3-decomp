@@ -6,12 +6,12 @@
 /* Consume the pending action and restart the part's motion phase. */
 static inline u8 ArmorLaunchPart_TakeEntry(struct ArmorLaunchPart *part)
 {
-    u32 pending = ARMOR_PART_ENTRY_PENDING;
+    u32 pending = 1;
     u8 flags = part->flags;
 
     pending &= flags;
     if (pending) {
-        u32 remaining = ~ARMOR_PART_ENTRY_PENDING;
+        u32 remaining = ~1;
         remaining &= flags;
         part->flags = remaining;
         part->motionPhase = 0;

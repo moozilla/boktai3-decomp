@@ -72,8 +72,6 @@ struct ArmorLaunchGroup {
 typedef char ArmorLaunchPartSize[(sizeof(struct ArmorLaunchPart) == 0x1E4) ? 1 : -1];
 typedef char ArmorLaunchGroupSize[(sizeof(struct ArmorLaunchGroup) == 0x5C8) ? 1 : -1];
 
-enum { ARMOR_PART_ENTRY_PENDING = 1 };
-
 enum {
     ARMOR_PART_ACTION_ORBIT = 1,
     ARMOR_PART_ACTION_FLASH = 5,
@@ -85,7 +83,7 @@ static inline void ArmorLaunchPart_QueueAction(struct ArmorLaunchPart *part, u8 
     u8 entryFlags;
     part->active = active;
     part->action = action;
-    entryFlags = ARMOR_PART_ENTRY_PENDING;
+    entryFlags = 1;
     entryFlags |= part->flags;
     part->flags = entryFlags;
 }
