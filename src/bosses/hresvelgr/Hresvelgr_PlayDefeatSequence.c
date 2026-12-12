@@ -19,7 +19,7 @@ static inline void Hresvelgr_RecordDefeat(struct StateActor *state)
     Bestiary_UnlockEntry(0);
     Bestiary_UnlockEntry(3);
     Bestiary_UnlockEntry(78);
-    SceneActors_RunSecondEventScript(state, &actor->animation.position.x);
+    SceneActors_RunSecondEventScript(state, &actor->animation.position);
 }
 
 void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
@@ -42,7 +42,7 @@ void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
                 Sound_PlaySong(0x4CF);
             } else if (state->animationCompletions > 8 &&
                        !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
-                SceneActors_RunFirstEventScript(state, &actor->animation.position.x);
+                SceneActors_RunFirstEventScript(state, &actor->animation.position);
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 20, 1, 0);
                 Sound_PlaySong(0x3E2);
                 ActionState_AdvanceState(action);

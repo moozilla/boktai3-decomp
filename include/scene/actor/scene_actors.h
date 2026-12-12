@@ -6,6 +6,7 @@
 #include "npc/story_character/state_actor.h"
 #include "scene/collision/scene_body_api.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/collision/contact_position.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "script/script_utility.h"
 
@@ -44,8 +45,8 @@ void SceneActors_UpdateTargetMetrics(struct StateActor *actor);
 void SceneActors_UpdateEffects(struct StateActor *actor);
 void SceneActors_RunStateCallback(struct StateActor *actor);
 void SceneActors_SetEventScripts(struct StateActor *actor, u32 first, u32 second);
-void SceneActors_RunFirstEventScript(struct StateActor *actor, s16 *position);
-void SceneActors_RunSecondEventScript(struct StateActor *actor, s16 *position);
+void SceneActors_RunFirstEventScript(struct StateActor *actor, const struct ContactPosition *position);
+void SceneActors_RunSecondEventScript(struct StateActor *actor, const struct ContactPosition *position);
 int SceneActors_CopyAvailablePosition(struct StateActorPos *out);
 struct StateActorPos *SceneActors_GetAvailablePosition(void);
 void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int first, int second);
