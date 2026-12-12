@@ -54,7 +54,7 @@ void Time_OnRegionListSelect(struct RegionMenu *menu)
 
     Time_CalculateSunriseSunset(menu->entries[menu->selected].latitude,
                                 menu->entries[menu->selected].longitude, 0);
-    gSunClock.pad9 = 0;
+    gSunClock.usedFallbackDate = 0;
     region = menu->selected;
     gSessionState->region = region;
     Save_WriteHeader();
@@ -339,5 +339,5 @@ void Time_OnLoadSave(void)
         region = 6;
     }
     Time_CalculateSunriseSunset(entries[region].latitude, entries[region].longitude, 0);
-    gSunClock.pad9 = 0;
+    gSunClock.usedFallbackDate = 0;
 }

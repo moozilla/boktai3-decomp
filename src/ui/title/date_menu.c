@@ -1,3 +1,4 @@
+#include "system/clock/sun_clock_state.h"
 #include "global.h"
 #include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
@@ -278,7 +279,6 @@ void DateMenu_HandleClockInput(struct DateMenu *p)
     DateMenu_UpdateDigits(p);
 }
 
-extern u8 gSunClock[];
 
 void DateMenu_HandleClockInput(struct DateMenu *);
 
@@ -325,7 +325,7 @@ void DateMenu_Update(struct DateMenu *p)
                 Sound_PlaySong(0xDD);
                 SunClock_SetDateTime(p->year, p->month, p->day, p->hour, p->minute, 0, 1);
                 Time_CalculateSunriseSunset(0x23A666, 0x8BC000, 0);
-                gSunClock[9] = 0;
+                gSunClock.usedFallbackDate = 0;
                 Menu_StartFadeOut(p->fadeShift);
                 p->state = 1;
                 p->result = 1;

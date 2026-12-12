@@ -20,7 +20,7 @@ struct SunClock {
     u8 baseHour, baseMinute; /* 0x04 */
     u8 extra6, extra7;       /* 0x06: extra6 is the base second */
     u8 field8;               /* 0x08: Clock_CalculateWeekday */
-    u8 pad9;
+    u8 usedFallbackDate; /* 1 after a failed RTC sync until the user sets a date */
     u8 hourA, minuteA;         /* 0x0A */
     u8 hourB, minuteB;         /* 0x0C */
     u8 phase;                  /* 0x0E */
