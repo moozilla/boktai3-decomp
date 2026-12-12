@@ -30,8 +30,8 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct ContactPosit
         sample = *cursor;
         particle->speed = (sample & 15) + 25;
 
-        particle->vector.velocity.x = SpiralBurst_ScaleOffset(
-            particle->speed * gSineTable[(particle->angle + 64) & 255]);
+        particle->vector.velocity.x =
+            SpiralBurst_ScaleOffset(particle->speed * gSineTable[(particle->angle + 64) & 255]);
         particle->vector.velocity.y = 0;
         particle->vector.velocity.z =
             SpiralBurst_ScaleOffset(particle->speed * gSineTable[particle->angle]);
@@ -39,7 +39,8 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct ContactPosit
         particle->update = RadialBurstEffect_UpdateParticle;
         particle->timer = 0;
         particle->drawable.flags &= ~1;
-        SpriteDrawable_SelectTileFrame(&particle->drawable, owner->emitter.graphics, particle->tile);
+        SpriteDrawable_SelectTileFrame(&particle->drawable, owner->emitter.graphics,
+                                       particle->tile);
         particle->drawable.position.x = origin->x + particle->vector.velocity.x;
         particle->drawable.position.y = origin->y;
         particle->drawable.position.z = origin->z + particle->vector.velocity.z;
