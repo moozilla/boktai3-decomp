@@ -16,6 +16,9 @@ This directory holds what we recover of the source:
   (`0821B858`) evaluates the operands and converts strings to Shift-JIS into a
   stack buffer, then drops them; the output call was compiled out.
 * later: `src/`, readable GCL that compiles back to the exact bytes.
+  [tools/gclsubset](../tools/gclsubset/README.md) is a first compiler for this:
+  its own source dialect (not `gcx.py dis` syntax) round-trips every procedure,
+  the main block and the linked bank byte for byte.
 
 ## Names and hashes
 
