@@ -498,3 +498,5 @@ F661,n,tag,,08054C64 DisplayTrack_FindFromScript
 2E1C,D,kind,,080091C8 LightFixture_ScriptCreate sets slot kind separately from state and timeout
 DC21,p,position,,0804F67C ResourceStation_InitializeSprite sets X Y and Z
 DC21,f,sprite_flag_4,,0804F67C ResourceStation_InitializeSprite sets flags to four for a nonzero value
+98D8,n,name,,0811D1C0 Saved bike name buffer. 584 uses text 816
+7A77,a,amount,,081BB3A0 SolarBank_SetBalanceFromScript caps at 9999

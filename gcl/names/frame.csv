@@ -14,6 +14,7 @@ proc,storage,name,confidence,evidence
 961,local3,appear,high,Fifth scheduled argument goes to WarpCircle option s
 961,local4,base_frame,high,Third scheduled argument goes to WarpCircle option d
 961,local5,render_mode,high,Sixth scheduled argument goes to WarpCircle option P
+978,local1,shortfall,high,Difference between amount and solar bank balance
 1035,local1,cell_offset_x,high,Player X modulo 256 compared with the half-cell threshold of 128
 1035,local2,cell_offset_z,high,Player Z modulo 256 compared with the half-cell threshold of 128
 1035,local3,otenko_name,high,actor_name_of one is passed to BB34
@@ -117,11 +118,15 @@ proc,storage,name,confidence,evidence
 1792,local1,facing,high,Copies player_facing before choosing the next cell
 1792,local2,spawn_x,high,X supplied to 8804
 1792,local3,spawn_z,high,Z supplied to 8804
+1807,local1,earned_count,high,Incremented once per earned title
 1818,local1,actor,high,Target from actor_name_of
 1818,local2,opposite_direction,high,Facing rotated by four of eight directions before actor command 3
 2123,local1,blues_bonus,high,True when displayed doll is 8. Passed to the result menu wideTimingWindow flag
 2212,local1,chapter,high,story_chapter result selects which Wanted requests to post
 2212,local2,handled,medium,run_once result of one causes an immediate return of one
+2289,local1,plants_defeated,high,"Slot one for PLANT in 5098, sum of indices 26 and 20"
+2290,local1,statues_defeated,high,"Slot zero for STATUE in 5103, sum of six species"
+2290,local2,robots_defeated,high,"Slot one for ROBOT in 5103, sum of three species"
 2498,local1,doll_or_status,high,New doll or 128 for the change limit or 255 after cancellation
 2539,local1,lock_selection,high,Passed to CollectionBook trackingLocked when the change count exceeds three
 2554,local1,initial_selection,high,TownMap initial selection corresponding to the shop just exited
