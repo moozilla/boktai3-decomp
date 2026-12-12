@@ -612,6 +612,53 @@ collider recomputes its power from 86, then applies the suit's contact
 scale. See `Player_CalculateTotalAttackPower`, `Player_UpdateAttackColliderMotion`
 and `Player_ComputeActionScale` before using the HUD stat as a damage estimate.
 
+### Build a connected episode
+
+~~~
+build/venv/bin/python -m tools.gclsubset.episode --path north > build/episode.json
+~~~
+
+Use Play and a temporary copy of 0004 at entrance 57. Say yes to the heart
+and break the stone. Follow the cursor. In the next room, strike the guardian
+and walk onto the dropped letter to open both gates.
+
+* The north gate leads to a short Vanargand fight. The starting player gets
+  a full refill and four worn pieces if both the equipped slots and first
+  four inventory entries are empty. Hit the boss to earn the offer. If you
+  accept, take the repair at low life to see the cursor fetch a real pickup.
+  Beat the boss to reach Coach.
+* The south gate skips the boss. Both doors lead to the same shop eventually.
+  Approach Coach and press A to finish. You can still walk around afterward.
+
+`--path south` changes the supplied controller recording. Both routes share
+the same cartridge. North takes 5,849 polls, south takes 4,248. Timing
+depends on the save and the script. The changes to inventory and story
+progress belong to a temporary copy only. Leave the original save untouched.
+
+Build each scene with a single `dialogue.Book()`. Combine
+`episode.prologue(book) | episode.arena() | episode.battle(book) | episode.home(book)`
+and edit any returned GCL by procedure ID. Supply `book.rows()`, the
+`intervention.gear_edit()` and the sprites `["cursor", letter.preset()]` to
+Play. The following points are good places to change the route.
+
+| Place | Entry or callback | Action |
+| --- | --- | --- |
+| Prison passage 2799 | 16000–16007 | First choice, spark and a walk that transfers at the destination |
+| Gate room 2803 | 2804, 2805, 2807 | Bind exits, arm the event, show the helmet rider and pan to Armor |
+| Defeat and pickup | 16071, 16072 | The first drops the letter at actual XYZ. Only the second advances the gate count |
+| Gates open | 2809, 16074 | The letter runs north as player control returns |
+| Arena 6165 | 6161, 16040–16052, 16082 | Staged equipment, native fight and departure after the defeat animation |
+| Shop 2201 | 2178, 16091, 16092 | Coach's actual talk action, then the letter falls asleep |
+
+`episode.Entrance(2201, 49, 533)` keeps a destination scene, entrance and
+stage together. Use `.door(0xcd22)` for a physical map exit or `.transfer()`
+inside an event callback. The box and arrival handler must exist on the
+respective maps. Pass a different `north=` or `south=` to `arena` to rewire
+just that gate. `follow_actor(actor, tag, offset=(x, y, z))` produces GCL
+for a tracking procedure. Run it as shown in 2807 and stop it at handoff
+as shown in 16071. Its position query writes real storage references.
+Native outputs such as `$point_x` cannot be replaced with `local1` or `arg1`.
+
 ## Interfaces
 
 ~~~js

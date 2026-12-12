@@ -45,6 +45,10 @@ class Symbols {
         for (const [slot,name] of Object.entries(slots || {})) if (name) bind(names, name, Number(slot));
       }
     }
+    // 1145 announces the trap before combat. Earlier project files
+    // referred to the same callback by its old, provisional name.
+    if (this.procIds.get("start_defeat_count_event") === 1145 && !this.procIds.has("play_defeat_event_reward"))
+      this.procIds.set("play_defeat_event_reward", 1145);
     // Projects authored before a native gets a reviewed GCL name may use
     // the C callback. Keep unique callbacks as aliases. Canonical GCL names
     // always take priority and remain the only names used when printing.

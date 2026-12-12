@@ -96,6 +96,9 @@ r700:0x92:t1,entrance_z,high,"959 adjusts player position by facing. 928 passes 
 r700:0x94:t9,entrance_on_start,high,"928 stores argument six here then calls the same procedure immediately if set"
 r700:0x98:t9,entrance_on_finish,high,"928 stores argument seven and 929 calls it on completion"
 r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 952 passes it to compute_entrance_point
+r700:0xa2:t1,defeat_retry_stage,high,1144 argument eleven. 976 saves as current stage during a defeat event
+r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current scene during a defeat event
+r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
@@ -103,13 +106,24 @@ r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
 r700:0xb.7:t4,has_carried_item,high,inventory scan 908 sets on any item in slots 0 through 37
 r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
+r700:0xc5:t2,numbered_gate_count,high,1101 increments once per gate. 1104 through 1107 visit that many of the eight available slots
 r700:0xc6:t1,door_variant,high,1098 forces one on a transition inside the door box. Passed to D4E3
+r700:0xc8:t2,gate_camera_step,high,1104 and 1105 dispatch alternating gate camera and animation steps
 r700:0xc9:t2,container_flip,high,"1127 sets one for a step on Z, 1119 may override, used by DDCF and mimic BEF5"
 r700:0xc:t9,hub_scene,high,"2 receives the San Miguel procedure from 1; 1011 uses it for each dungeon"
 r700:0xca:t1,container_x,high,"1127 adds 64 or 128 to X based on neighbor height, used by DDCF and mimic BEF5"
 r700:0xcc:t1,container_z,high,"1127 adds 64 or 128 to Z based on neighbor height, used by DDCF and mimic BEF5"
 r700:0xce:t1,container_base_height,high,"1127 first terrain query at original coordinates, forwarded only to mimic BEF5"
 r700:0xd0:t1,neighbor_height,high,1127 compares the three neighboring samples to the height at its origin
+r700:0xd2:t2,defeat_event_kind,high,1144 chooses the song and 1145 selects the event mode
+r700:0xd3:t2,defeat_event_count,high,1148 increments the current count
+r700:0xd4:t2,defeat_event_goal,high,1148 compares directly to the count
+r700:0xd5:t2,defeat_objective_index,high,1146 selects a message from 1905 or skips when equal to 48
+r700:0xd6:t1,defeat_reveal_frames,high,1105 waits this many frames after its camera insert
+r700:0xd8:t9,defeat_start_proc,high,1147 calls this after the objective page
+r700:0xdc:t9,defeat_clear_proc,high,1150 calls this after the event
+r700:0xe0:t9,defeat_reveal_proc,high,1145 passes this as the insert argument of 1105
+r700:0xe4:t1,defeat_battle_song,high,1144 selects 13 or 45 and 1147 plays it
 r700:0xe6:t2,enemy_level_override,high,"12006 writes, 15167 uses as the base when nonzero before adding its offset"
 r700:0xea:t2,energy_orb_weight,high,1181 first interval of a ten-way roll selects effect zero. sHomingEffectHitCallbacks restores energy
 r700:0xeb:t2,drain_orb_weight,high,1181 second interval selects effect two for energy drain. The remaining weight gives life
@@ -178,6 +192,8 @@ r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 
 r708:0x6e.0:t4,warp_arrival,high,963 and 964 set this before the destination script. 961 tests arrival and 962 clears it on completion
 r708:0x6e.1:t4,transition_pending,medium,"door routes 943 and 951 are gated by zero; 541 sets this before the initial scene load"
 r708:0x6e.2:t4(4),mission_active,high,"1200 reads four mode bits. 2588, 2590 and 2589 select Eradication, Escape and Search respectively. 2882 sets the fourth"
+r708:0x72:t1,current_bgm,high,1051 stores requested song here before Sound_StartTrackedSong
+r708:0x74:t1,previous_bgm,high,1051 remembers the previous song here. 1150 resumes it after the challenge
 r708:0x76:t1,stage_before_previous,high,953 shifts r708[0x78] here before saving the old stage
 r708:0x78:t1,previous_stage,high,953 copies current_stage before replacing it with the destination
 r708:0x7a:t2(6),wanted_status,high,"1640 requires 1, defeat handler 1641 sets 2, Lady dialogue 2213 claims at 3"

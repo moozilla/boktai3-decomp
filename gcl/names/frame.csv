@@ -33,6 +33,7 @@ proc,storage,name,confidence,evidence
 1099,local3,y,high,Override height or box_min_y
 1099,local4,mirror,high,8337 mirror flag depends on facing
 1099,local5,resource,high,Converted from a table index to the sprite resource in 5427
+1101,local1,gate_id,high,Corresponds to one of eight consecutive 6A40 through 6A47 identifiers
 1120,local1,task_id,high,instance ID supplied to 430D for the delayed container
 1120,local2,flag_limit,high,246 permanent or 48 temporary collection flags
 1120,local3,reward_category,high,category capped at six before passing to CreateContainer
@@ -87,6 +88,13 @@ proc,storage,name,confidence,evidence
 1248,local7,repeat_reward_flag,high,"231 plus record index, selected when the first reward is unavailable"
 1274,local1,night,high,1274 daytime print for zero and nighttime print for one
 1494,local1,placement_flags,high,the return value is used by keyword M
+1628,local1,level,high,Computed by enemy_level
+1628,local2,life,high,Armor life option l
+1628,local3,guard_life,high,Armor guard life option s
+1628,local4,guard_threshold,high,Armor threshold option b
+1628,local5,attack,high,Armor attack option A
+1628,local6,defense,high,Armor defense option D
+1628,local7,experience,high,Armor experience option E. Dungeon eight clears it
 1640,local1,roll,high,last result from Random with exclusive bound 100
 1640,local2,chance,high,percent threshold of one plus the number of seen endings
 1676,local1,otenko_name,high,Otenko instance selected by actor_name_of one
