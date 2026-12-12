@@ -1,7 +1,8 @@
 #include "global.h"
 #include "player/player.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
-#include "scene/motion/scene_actor_gate.h"
+#include "scene/motion/scene_actor_chase_direct_arrival.h"
+#include "scene/actor/scene_actor_action.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -9,10 +10,6 @@
 #include "scene/collision/scene_actor_delayed_response.h"
 
 void SceneActorReaction_PlayAnimationBUntilComplete(void);
-
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-
-void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
 
 static inline void Skeleton_SnapDelayedRoute(struct ContactPosition *position,
                                              struct SceneActorRegistryRoute *route)
@@ -157,96 +154,7 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-u8 SceneActorReaction_BeginContactResponse(void *);
-
-static inline void
-Skeleton_SnapDelayedRoute_UpdateDelayedArrival(struct ContactPosition *position,
-                                               struct SceneActorRegistryRoute *route)
-{
-    position->x = route->point->x;
-    position->z = route->point->z;
-    position->y = SceneActorChase_HeightAt(SceneActorChase_CellAt(position), position);
-}
-
-static inline void Skeleton_BeginDelayedTurn_UpdateDelayedArrival(void *obj, u32 saved,
-                                                                  const u16 *randomSamples)
-{
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = &actor->group;
-    if (!SceneActorChase_MotionFlags(actor, 0x400) &&
-        !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
-        group->turn.direction =
-            SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
-        group->turn.savedDirection = saved;
-        SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
-        SceneActorChase_SetState(actor, 3, 1, 0);
-        group->turn.turnsRemaining = 6;
-    }
-}
-
-/* A successful cell-center reroute returns one. Other paths leave the
- * caller to try the separate partner-position route. */
-
-static inline u8 Skeleton_ArriveAfterDelay_UpdateDelayedArrival(void *obj)
-{
-    struct ContactPosition target;
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-    s32 cell, player;
-    const u16 *randomSamples = gRandomTable;
-    void **callback;
-    Skeleton_SnapDelayedRoute_UpdateDelayedArrival(group->destination, &group->homeRoute);
-    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *t = tracking->target;
-        if (!t)
-            goto invalid_target;
-        player = SceneActorChase_PlayerSlot(t);
-        if (player < 0) {
-        invalid_target:
-            callback = &group->fallback;
-            goto invoke;
-        }
-        cell = ((struct SceneActorChasePlayer *)gPlayers[player])->cell->index;
-    } else {
-        struct SceneActorChaseTarget *t = tracking->target;
-        cell = SceneActorChase_CellAt(&t->position);
-        player = 0;
-    }
-    if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
-        goto reroute;
-    if (SceneActorChase_MotionFlags(actor, 0x400))
-        return 0;
-    {
-        u32 bits = 4;
-        group->common.gate.flags &= ~bits;
-    }
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(actor, 12);
-    } else {
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(actor, 5);
-        Skeleton_SnapDelayedRoute_UpdateDelayedArrival(group->destination, &group->homeRoute);
-        group->destination->y = SceneActorChase_HeightAt(SceneActorChase_CellAt(group->destination),
-                                                         group->destination);
-        group->destination->pad = 0;
-    }
-    Skeleton_BeginDelayedTurn_UpdateDelayedArrival(obj, actor->base.body.direction, randomSamples);
-    SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
-    return 0;
-reroute:
-    SceneActorChase_CellCenter(cell, &target);
-    if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        return 1;
-    callback = &group->fallback;
-invoke:
-    Callback_InvokeActor(actor, *callback);
-    return 0;
-}
+u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 
 void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
 {
@@ -261,13 +169,13 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             SceneActorChase_SetState(actor, 0, 0, 12);
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-            Skeleton_ArriveAfterDelay_UpdateDelayedArrival(actor);
+            SceneActorChase_ArriveWithDirectFallback(actor);
         } else {
             SceneActorChase_SetState(actor, 3, 1, 0);
             SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
             SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
-            Skeleton_SnapDelayedRoute_UpdateDelayedArrival(group->destination, &group->homeRoute);
+            SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
