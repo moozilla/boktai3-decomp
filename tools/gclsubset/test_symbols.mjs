@@ -219,3 +219,12 @@ test("old rider callbacks are input aliases only when the registry agrees", () =
   const wrong = new Symbols({...names, registry:{0x1111:registry[0x055a]}});
   assert.throws(() => source.parse(old, wrong), /unknown registry name/);
 });
+test("old EAB4 mirror means screen coordinates. ED1F still flips the image", () => {
+  const registry = {0xeab4:{name:"Add", verified:true}, 0xed1f:{name:"Flip", verified:true}};
+  const options = {EAB4:{m:"screen_space"}, ED1F:{f:"mirror"}};
+  const symbols = new Symbols({...names, registry, options});
+  const old = "proc 4 { command Add() -mirror(1); command Flip() -mirror(1); }";
+  const code = source.parse(old, symbols);
+  assert.deepEqual(code, source.parse("proc 4 { command Add() -m(1); command Flip() -f(1); }", symbols));
+  assert.match(source.print(code, symbols), /-screen_space\(1\);\s+command Flip\(\) -mirror\(1\)/);
+});

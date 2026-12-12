@@ -128,7 +128,11 @@ class Symbols {
   }
   letter(name, args, keyword) {
     if (/^[a-zA-Z]$/.test(keyword)) return keyword;
-    const entry = this.options[owner(name, args)];
+    const key = owner(name, args);
+    const entry = this.options[key];
+    // EAB4 sets flag 16 (screen space). The old name was shared with
+    // ED1F, which sets flag 4 and really does flip the displayed sprite.
+    if (key === "EAB4" && keyword === "mirror" && entry?.m === "screen_space") return "m";
     return entry && Object.keys(entry).find(letter => entry[letter] === keyword);
   }
   note(stmt) {

@@ -371,7 +371,7 @@ E02A,b,script,,08005B8C Callback ID supplied by 1060
 EAB4,n,tag,,0805592C Projected sprite tag
 EAB4,d,resource,,0805592C CB05 resource passed to ScriptProc_Start
 EAB4,i,frame,,0805592C Initial frame index
-EAB4,m,mirror,,0805592C One adds draw flag 16
+EAB4,m,screen_space,,0805592C One adds draw flag 16. SpriteOam_QueueProjectedSprites then uses the supplied screen pixels directly. ED1F does the mirroring
 EAB4,R,priority,,0805592C Projected sprite priority
 FEBB,n,id,,080062C4 TerrainModifiers_Create identifier
 FEBB,t,shape,,080062C4 TerrainModifiers_Create shape
@@ -435,3 +435,11 @@ E043,e,on_defeat,,0818C674 Death callback receives X Y Z three zeros contact coo
 E043,f,on_contact,,0818C674 Armor_ReceiveColliderContact invokes this B50 callback
 8D76,i,participant,,0811A004 Index into gParticipantActors for the stage icon
 E3EE,i,participant,,08119EF0 Index into gParticipantActors for the start callback
+B4B4,f,flags,,08001D08 bit zero reads terrain dimensions and bit one follows the camera
+B4B4,i,layer,,08001D08 sets the layer in BackgroundConfig
+B4B4,d,map,,08001D08 passes the MP key to BgGfx_LoadMapCached at initialization
+B4B4,p,priority,,08001D08 Background_Initialize sends mode to Bg_SetPriority for MP
+E4B1,p,layer,,08002024 sends this layer to Bg_SetLayerMap
+E4B1,d,map,,08002024 loads the named MP
+E4B1,i,index,,08002024 explicit index takes precedence over hash lookup
+E4B1,c,tag,,08002024 searches for the map tag when no index is present

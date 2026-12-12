@@ -59,3 +59,6 @@ FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
 0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
 95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179
 997B,p,position,"x,y,z",080557BC sets the three coordinates of ScriptKeyframeEntry.target in order
+B4B4,s,scroll,"x,y",08001D08 supplies the scroll origin in pixels when the background does not follow the camera
+B4B4,r,rate,"x,y",08001D08 passes scroll rates to Background_Update with 128 denoting full speed
+B4B4,A,drift,"x,y",08001D08 Background_Update adds these offsets when flag 128 is set

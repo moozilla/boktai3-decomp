@@ -129,6 +129,7 @@ AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores 
 AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
 ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
 AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownTimer_Stop clears HUD, zeros remaining time and kills the task. 1213 saves the time first"
+B4B4,Background,Background_CreateFromScript,high,08001D08 creates a background task with flags determining whether it tracks the camera. A fixed 240x160 title card receives BG layer two at zero scroll
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
 B603,ScriptActor_ClearSlots,ScriptActor_ClearSlotsFromScript,high,"0815AA0C precedes the kneel command in 6547"
 B639,Region_Create,Region_CreateFromScript,high,"0822C0CC creates the region list from keyword m in Region_InitFromScript"
@@ -168,6 +169,7 @@ E02A,PuzzleBlock_Add,PuzzleBlock_CreateFromScript,high,08005B8C Creates a block 
 E043,Armor,Armor_Create,high,0818C674 Armor_Create stores the key as the SceneBody id and message receiver. Armor_InitFromScript assigns the collider and death parameters. The 2803 guardian registers BF83
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
 E3EE,CoffinBike_Start,CoffinBike_StartFromScript,high,08119EF0 6334 starts the rider after taking the snapshot. Sets the participant update and draw flag
+E4B1,Background_SelectMap,Background_LoadMapFromScript,high,08002024 selects the map on a previously configured layer by index or hash and returns its index
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"
 E7BC,ScriptTriggerBox,ScriptObjectPool_CreateFromScript,high,0811B848 collision_manager.c parses a position size offset and procedure. 6284 sets a box at X 16000 with weather callback 6285
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
