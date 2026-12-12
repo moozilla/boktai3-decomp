@@ -219,6 +219,15 @@ static inline void GameState_WriteS16(s16 *slot, s32 value)
     *slot = value;
 }
 
+/* Save a scalar in its declared width. Take the destination before evaluating
+ * the new value, as the snapshot also reads from the player. This keeps the
+ * same pointer aliasing as the halfword setters for mixed-width records. */
+#define GameState_Store(field, value)                                                              \
+    ({                                                                                             \
+        __typeof__(&gGameState->field) gameStateField_ = &gGameState->field;                       \
+        *gameStateField_ = (value);                                                                \
+    })
+
 /* Backup of gGameState, and the active/backup pair of the shared
  * script-variable region (0x400 bytes each); gScriptLocalVariables is the separate,
  * unbacked local-variable region. Selected together by GameState_SelectRamBase. */

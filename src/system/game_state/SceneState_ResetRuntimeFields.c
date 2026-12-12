@@ -3,47 +3,27 @@ void GameState_ClearBikeOptions(void);
 void GameState_ClearChallengeCompletionFlags(void);
 void GameState_ResetCourseRecords(void);
 
-static inline void Bike_ClearSetting(s16 *setting)
-{
-    *setting = 0;
-}
-
-static inline s16 *Bike_Part(enum BikePartSlot slot)
-{
-    return gGameState->bikeParts + slot;
-}
-
-static inline void Bike_FillGauge(u16 *charge)
-{
-    *charge = 2000;
-}
-
-static inline void Bike_SetUnlocks(u32 *parts, u32 flags)
-{
-    *parts = flags;
-}
-
 void GameState_ResetBikeRecords(void)
 {
-    Bike_ClearSetting(Bike_Part(BIKE_FRONT));
-    Bike_ClearSetting(Bike_Part(BIKE_TIRE));
-    Bike_ClearSetting(Bike_Part(BIKE_BODY));
-    *Bike_Part(BIKE_SPECIAL) = -1;
-    Bike_ClearSetting(&gGameState->bikeColor);
-    Bike_ClearSetting(&gGameState->bikePoints);
-    Bike_ClearSetting(&gGameState->bikeBattles);
-    Bike_ClearSetting(&gGameState->bikeWins);
-    Bike_ClearSetting(&gGameState->bikeLosses);
-    Bike_ClearSetting(&gGameState->bikeDraws);
-    Bike_ClearSetting(&gGameState->bikePaletteMode);
-    Bike_FillGauge(&gGameState->bikeStartingEnergy);
+    GameState_Store(bikeParts[BIKE_FRONT], 0);
+    GameState_Store(bikeParts[BIKE_TIRE], 0);
+    GameState_Store(bikeParts[BIKE_BODY], 0);
+    GameState_Store(bikeParts[BIKE_SPECIAL], -1);
+    GameState_Store(bikeColor, 0);
+    GameState_Store(bikePoints, 0);
+    GameState_Store(bikeBattles, 0);
+    GameState_Store(bikeWins, 0);
+    GameState_Store(bikeLosses, 0);
+    GameState_Store(bikeDraws, 0);
+    GameState_Store(bikePaletteMode, 0);
+    GameState_Store(bikeStartingEnergy, 2000);
 
-    Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_FRONT], 1);
-    Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_TIRE], 1);
-    Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_BODY], 1);
-    Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_SPECIAL], 0);
-    GameState_WriteS16(&gGameState->unlockedBikeColors, 1);
-    Bike_SetUnlocks(&gGameState->unlockedBikeOptions, 0);
+    GameState_Store(unlockedBikeParts[BIKE_FRONT], 1);
+    GameState_Store(unlockedBikeParts[BIKE_TIRE], 1);
+    GameState_Store(unlockedBikeParts[BIKE_BODY], 1);
+    GameState_Store(unlockedBikeParts[BIKE_SPECIAL], 0);
+    GameState_Store(unlockedBikeColors, 1);
+    GameState_Store(unlockedBikeOptions, 0);
     GameState_ClearBikeOptions();
     GameState_ClearChallengeCompletionFlags();
     GameState_ResetCourseRecords();
