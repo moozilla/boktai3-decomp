@@ -102,50 +102,50 @@ void Count_UpdatePresentation(void *arg0)
         s32 res = p->blend.resource;
         if (p->blend.mode == 1) {
             void *dst;
-            u8 *amountByte = (u8 *)&p->blend;
-            if (((s8)*amountByte) < (1 << p->blend.shift)) {
+            s8 *amountByte = &p->blend.amount;
+            if (*amountByte < (1 << p->blend.shift)) {
                 u8 *a;
                 u8 *b;
                 *amountByte += 1;
                 a = gPaletteBankData + (def << 5);
                 b = gPaletteBankData + (res << 5);
                 dst = p->paletteDefault;
-                Palette_InterpolateBanks(dst, a, b, (s8)*amountByte, p->blend.shift);
+                Palette_InterpolateBanks(dst, a, b, *amountByte, p->blend.shift);
                 p->animation.palette = dst;
             }
         } else if (p->blend.mode == 2) {
             void *dst;
-            u8 *amountByte = (u8 *)&p->blend;
-            if ((s8)*amountByte > 0) {
+            s8 *amountByte = &p->blend.amount;
+            if (*amountByte > 0) {
                 u8 *a;
                 u8 *b;
                 *amountByte -= 1;
                 a = gPaletteBankData + (def << 5);
                 b = gPaletteBankData + (res << 5);
                 dst = p->paletteDefault;
-                Palette_InterpolateBanks(dst, a, b, (s8)*amountByte, p->blend.shift);
+                Palette_InterpolateBanks(dst, a, b, *amountByte, p->blend.shift);
                 p->animation.palette = dst;
             } else {
                 SceneActorGraphics_SelectResource(p);
             }
         } else if (p->blend.mode == 3) {
             void *dst;
-            u8 *amountByte;
+            s8 *amountByte;
             u8 *a = gPaletteBankData + (def << 5);
             u8 *b = gPaletteBankData + (res << 5);
             dst = p->paletteDefault;
-            amountByte = (u8 *)&p->blend;
-            Palette_InterpolateBanks(dst, a, b, (s8)*amountByte, p->blend.shift);
+            amountByte = &p->blend.amount;
+            Palette_InterpolateBanks(dst, a, b, *amountByte, p->blend.shift);
             p->animation.palette = dst;
             if (p->blend.descending == 0) {
                 *amountByte += 1;
-                if ((s8)*amountByte > 0x1f) {
+                if (*amountByte > 0x1f) {
                     *amountByte = 0x20;
                     p->blend.descending = 1;
                 }
             } else {
                 *amountByte -= 1;
-                if ((s8)*amountByte <= 0) {
+                if (*amountByte <= 0) {
                     *amountByte = 0;
                     p->blend.descending = zero;
                 }
