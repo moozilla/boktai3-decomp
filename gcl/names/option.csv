@@ -482,3 +482,11 @@ AE3A,n,name,,08103C1C MovingPlatform_FindByName
 AE3A,m,mode,,08103C1C Stored in field E0
 F661,n,tag,,08054C64 DisplayTrack_FindFromScript
 34C2,n,tag,,08054C7C DisplayTrack_FindFromScript
+3DB0,p,position,,080519F8 QuestBarrier_InitializeFromScript centers X and Z on the cell and asks terrain for the final height
+3DB0,t,resource,,080519F8 QuestBarrier_InitializeSprite calls AnimData_Load with this key
+3DB0,i,frame,,080519F8 QuestBarrier_InitializeSprite copies the frame
+3DB0,r,sprite_flag_4,,080519F8 QuestBarrier_InitializeSprite sets flag four on a nonzero value
+3DB0,R,on_break,,080519F8 QuestBarrier_Tick runs scriptId once on destroyRequested
+2E1C,D,kind,,080091C8 LightFixture_ScriptCreate sets slot kind separately from state and timeout
+DC21,p,position,,0804F67C ResourceStation_InitializeSprite sets X Y and Z
+DC21,f,sprite_flag_4,,0804F67C ResourceStation_InitializeSprite sets flags to four for a nonzero value

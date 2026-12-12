@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import unittest
 
-from tools.gclsubset import project as p, usage
+from tools.gclsubset import project as p, rooms, usage
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
 
@@ -51,6 +51,23 @@ class Uses(unittest.TestCase):
         self.assertFalse(usage.actor(0x24e7, scene=6165)["uses"])
         self.assertNotIn(2764, [r["id"] for r in usage.item(0, 0)["uses"]])
         self.assertTrue(json.dumps(same + [flag, switch]))
+
+    def test_yellow_key_and_lock(self):
+        # Timer expiry and collecting the key both set this door bit.
+        rows = usage.item("item", 0x2d)["uses"]
+        door, = (r for r in rows if r["id"] == 3158 and r["role"] == "unlock")
+        self.assertTrue(any(r["id"] == 3173 and r["role"] == "place" for r in rows))
+        flag = usage.field("keyed_door_open", 10)
+        self.assertTrue({3158, 3173, 3174} <= {r["id"] for r in flag["uses"] if r["role"] == "write"})
+        self.assertTrue(any(r["id"] == 3158 and r["role"] == "lock" for r in flag["uses"]))
+        self.assertTrue(any(r["id"] == 1186 and r["role"] == "write" for r in flag["dynamicUses"]))
+        source = rooms.edit(3158, door["address"], {"key_item": 46})["source"]
+        self.assertIn("key_item: 46", source)
+        old = source.replace("place_key_door(", "place_scene_object_at_box_default(")
+        self.assertEqual(p.rebuild({3158: source})[0], p.rebuild({3158: old})[0])
+        for change in ({"key_item": 48}, {"id": 32}):
+            with self.assertRaises(ValueError):
+                rooms.edit(3158, door["address"], change)
 
     def test_native_output_and_bulk_reset(self):
         self.assertTrue(any(r["role"] == "native_output" and r["id"] == 1084

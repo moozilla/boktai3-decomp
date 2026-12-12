@@ -22,6 +22,7 @@ proc,name,params,confidence,evidence
 860,no_callback,,high,empty procedure; passed as the default callback 494 times
 861,scene_start,flags,high,"first call of scene entries; ORs flags into r700[0x6c] then adds story and entrance flags tested by 863"
 862,set_scene_flags,bits,high,"ORs r700[0x6c] with arg1; used by 927 after the HUD setup"
+863,test_scene_flags,mask,high,Returns one on any intersection with the scene flags set by 861
 864,scene_set_mode,mode,high,"sets gs[0x868] to 4 | mode with early-story bit 15; records a rising edge of bit 1"
 865,set_hud_flags,bits,high,"sets the requested scene mode bits. Called with 32768 from 869 and 870"
 866,has_scene_flags,mask,high,"returns one if any masked bit of scene_mode is set"
@@ -158,13 +159,15 @@ proc,name,params,confidence,evidence
 1079,place_floor_trap,"sequence,x,z,with_body,on_trigger,destination_x,destination_z",medium,forwards to 1080 with delay 10. The trigger receives a script and packed destination coordinates
 1080,create_floor_trap,"sequence,x,z,with_body,delay,mode,on_trigger,destination_x,destination_z",medium,"2FA5 gets XYZ at the cell center and 1081 as one-shot script, with two packed arguments"
 1082,floor_switch_tile,"kind,x,z",medium,"compares the floor height at the four corners of a 256x256 tile and returns the plate sprite that fits the slope (families 17C7-17CB, B0A9-B0AD, B0BC/C583)"
-1083,place_floor_switch_at_point,"name,point,switch_no,pressed,tile,on_press,on_release",low,resolves a point (proc 972) and calls place_floor_switch
+1083,place_floor_switch_at_point,"name,point,switch_no,pressed,tile,on_press,on_release",high,Calls 972 then supplies the box minimum X and Z and both callbacks to 1084
 1084,place_floor_switch,"name,x,z,switch_no,pressed,tile,on_press,on_release",high,"creates registry AB8E (floor switch) on the floor; on_press/on_release are the S callbacks, e.g. procs 3945/3946 activate and deactivate a door; a debug print labels its pressed argument $f:床スイッチフラグ (floor switch flag); R is (1085, 1086), which set floor_switch_flag[switch_no] and call on_press/on_release"
 1085,on_floor_switch_pressed,"name,a,b,on_press,on_release,switch_no",high,sets floor_switch_flag[switch_no] = 1 and calls on_press; the R handler of place_floor_switch
 1086,on_floor_switch_released,"name,a,b,on_press,on_release,switch_no",high,sets floor_switch_flag[switch_no] = 0 and calls on_release
 1087,place_box_switch,"track,box,switch_no,pressed,tile,priority,on_press",high,"creates the display track and a wildcard trap on box, with the flag in word 1 and callback in name 3"
+1088,press_box_switch,"track,event_key,on_press,switch_no,x,y,z",high,"1087 trap passes track, key EAEB, callback, switch index and box minima. Sets the bit, display sequence and palette then forwards six arguments to the callback"
 1089,place_hit_switch,"name,completed,x,z,sprite_flag_4,on_complete",high,"1090 without a scene body, three hits to complete"
 1090,create_hit_switch,"name,completed,x,z,sprite_flag_4,body_enabled,on_complete",high,Adds a 1E98 entry at the cell center. Callback supplied after the zero tag. Registers 849 for unfinished switches
+1091,place_quest_barrier,"name,resource,x,z,sprite_flag_4,on_break",high,"3DB0 receives the terrain height, resource and break callback. See QuestBarrier_InitializeFromScript and QuestBarrier_Tick"
 1092,place_object_at,"name,type,reveal,x,z,dx,dz",high,1093 receives X and Z at the cell center plus the two supplied offsets
 1093,place_object,"name,type,reveal,x,z",high,"DungeonScenery_Initialize receives the low type byte as state, the high byte as parameter and argument 3 as reveal"
 1094,spawn_scene_objects_manager,mode,medium,sub_0802091C: the SceneObjects task (destroy callback SlidingDoors_Destroy) with the sprite runs 7ACD-7AD6
@@ -202,6 +205,7 @@ proc,name,params,confidence,evidence
 1126,item_flag_state,flag,medium,reads the 256 item-taken flags r708[0x41] and two more tables; returns 0-3
 1127,position_container,"x,z",high,"queries base and neighboring floor heights for 1118, 1119 and mimic 1581"
 1128,place_random_table_item,"table,count,x,z,facing,spawn_mode,hidden,flag,proc",high,selects a category and item pair at a random index and forwards placement to 1119
+1130,reward_row_state,"table,index",high,Reads the third signed halfword of each triple then asks 1126 for the pickup state
 1131,place_random_items,"table,count,start,x,z,facing,spawn_mode,hidden,proc",high,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
 1132,place_random_item,"table,index,x,z,facing,spawn_mode,hidden,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
 1133,drop_random_item,"x,y,z,item_a,item_b,slot,,,category,palette,hit_attributes",high,"SceneActorControl_CallContextScript at script1F4 passes position, drop values, category, palette offset and hit attributes"
@@ -225,18 +229,27 @@ proc,name,params,confidence,evidence
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
 1155,place_character_default,"id,x,z,direction,proc",high,8796 with the extra width pair 512 and 1024. Neither character creator reads the trailing -t callback
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
+1157,interact_if_facing,"x,z,range,on_interact",high,"Compares absolute differences with range, then player facing in eight directions. Calls argument four on success"
+1158,place_action_prompt,"x,z,range,on_interact",high,8FCC KeyTrigger with A button mask one forwards all four arguments to 1157
 1159,count_seen_endings,,high,"counts bits 0 through 3 set by 6614 from the ending flag, used in 15167 and 1640"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
 1166,spawn_floor_switch,"name,switch_no,x,y,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,FloorSwitch with every option given
 1172,place_light_fixture,"name,state,timeout,script,x,y,z,argument",high,"1173 with region lookup enabled. LightFixture_ScriptCreate reads state, timeout and script"
 1173,create_light_fixture,"name,state,timeout,script,x,y,z,argument,find_region",high,"2E1C receives centered X and Z, callback and argument, with -M enabling Region_FindContaining"
+1174,place_candle_stand,"name,state,kind,timeout,script,x,y,z,switch_no",high,"Updates the lit bit in 1175, toggles OrbitBackground and gives kind, callback and switch number to LightFixture_ScriptCreate"
+1175,initialize_candle_flag,"state,switch_no",high,Writes candle_stand_lit_flag on bits two and one of the incoming state
 1177,spawn_particles_default,"count,x,y,z,type,a",low,spawn_particles with fixed speed and lifetime
 1178,spawn_particles,"count,x,y,z,type,a,speed,spread,life,fade",medium,only spawns AnimatedParticles
 1179,place_life_crystal,"name,x,z,health,count,amount",high,Adds 128 to X and Z and samples floor height before creating a refillable life crystal. 2801 uses health 20 and two pickups of 10
 1180,place_orb_source,"id,effect,count,x,z,amount,timer_base,timer_range",high,Creates a contact source at floor height. Doll two overrides effect with an equal chance of life or energy regardless of sunlight
 1181,scatter_orb_sources,"effect,particles,x,z,spread,count",high,Up to five 0866 sources with positive random offsets. Effect three selects the weighted mix of energy life and drain. 1180 then checks the active doll
-1184,place_scene_object_at_box_default,"box,facing,,value,,appearance,id",low,append_scene_object_at_box with callback proc 1186
-1185,append_scene_object_at_box,"box,facing,,value,,appearance,id",low,"box_edge_position(box, facing), then SlidingDoors_ScriptAppend(id + 1, ...) with variant 1 when entering at appearance"
+1182,place_solar_stand,"x,z,sprite_flag_4",high,Calls 1183 with the fixed instance 6FCC
+1183,spawn_solar_stand,"name,x,z,sprite_flag_4",high,Adds 128 to both coordinates and samples floor height. Places DC21 unless scene flag 16 and always adds the terrain modifier
+1184,place_key_door,"box,facing,debug_value,value,palette_bank,appearance,id,key_item,on_unlock",high,"1185 places a type two door with script 1186 and passes ID, inventory key, debug value and success callback. Argument three is only printed and tested before an empty block"
+1185,register_key_door,"box,facing,unused,value,palette_bank,appearance,id,key_item,script,debug_value,on_unlock",high,D4E3 adds door ID plus one with activation read from keyed_door_open at ID. Its four callback parameters are unpacked by 1186
+1186,unlock_key_door,"id,key_item,debug_value,on_unlock",high,"Checks inventory and passes zero to the optional callback. 430D forwards ID, ID plus one and item to a delayed block that removes the key, sets the bit and promotes the door"
+1187,show_key_used,key_item,high,Selects the color string for item 44 through 47 and opens text zero after removal
+1188,show_key_required,"key_item,unused",high,Selects the color string for item 44 through 47 and opens text two on failure
 1191,open_choice_menu_default,"name,script,callback_arg1,callback_arg2,initial",medium,"forwards to 1192 with layout (1, 13, 28, 6) and cancel enabled. 5760 supplies the judge"
 1192,open_choice_menu,"name,script,x,y,width,height,stringbase,initial,allow_cancel,callback_arg1,callback_arg2",medium,creates 9531. ChoiceMenu_CreateFromScript reads -A arguments passed after the choice
 1193,initialize_mission,"show_objective,music,enemy_goal",high,at appearances 125–129 initializes the timer and all enemy records. 2834 supplies song 18 and goal 28
@@ -597,6 +610,7 @@ proc,name,params,confidence,evidence
 3268,ancient_tree_bgm,,high,Both phases play song 101. Used by multiple st02 scenes
 3269,place_wall,"name,wall_type,x,y,z",medium,display track by wall type ($:P_壁種類 wall type; print: Unknown wall type???)
 3270,place_bridge_by_type,"id,,x,y,z",medium,by bridge_type: display tracks 5D5F/61BF in six orientations
+3275,place_candle_no_timeout,"name,state,script,x,y,z,switch_no",high,Calls 1174 with kind two and timeout minus one
 3370,place_tree_mission_rewards,,high,"three placements in 1248 for records 6–8, dungeon 2 in 1202 and 2582"
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
@@ -605,6 +619,7 @@ proc,name,params,confidence,evidence
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
 4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
 4942,place_target_block_on_path,"id,path,point,drawmode,starts_active,box,on_enter,on_leave",high,Path_GetPoint supplies centered coordinates to 1062 and passes both box event scripts
+4948,place_interactive_skeleton,"id,actor,path,point,on_interact",high,"1690 makes a Skeleton, then 1158 listens for interaction within 256 at the path point. The first argument identifies a terrain modifier there"
 4949,npc_line,"conversation_no,on_finish",high,"Johnny line switch; a missing callback defaults to end_dialogue and the debug print names arg2 as the specified end block"
 4952,place_wall_by_type_3,"id,,x,y,z",medium,by wall_type: display tracks 77AF/77B0 or add_wall_track_7a40; logs 'Unknown wall type???'
 4953,wall_track_by_type,"id,wall_type,x,y,z",medium,display track per wall_type 0-6; log 'Unknown wall type???'
@@ -612,11 +627,16 @@ proc,name,params,confidence,evidence
 4956,place_wall_by_type,"id,,x,y,z",medium,by wall_type: display tracks 77B1/77B2/77CA/77D1 or add_wall_track_7a40; logs 'Unknown wall type???'
 4958,set_dark_castle_palette_by_story,,medium,"stage palette by story (< 170, >= 174, between) and whether current_stage is 487"
 4959,entrance_at_box_by_flag,"box,facing,entrance,on_arrival",high,Flag clear uses 911 with the arrival callback. Flag set bypasses it through 909
+4963,place_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Forwards to 4964
+4964,initialize_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Places the crate named 342F through 1225. Nonzero first argument replaces the callback and immediately requests a break
+4970,enter_at_hidden_player_position,"entrance,on_finish",high,Calls 916 at fixed coordinates with 4971 as the start callback
+4971,hide_player_and_set_camera,,high,ScriptActor_Hide on actor zero then Camera_SetFollow target 16 over 15 frames
 5010,brothers_reply_none,,medium,scale quiz: answer to John with no blocks
 5011,brothers_reply_some,,medium,scale quiz: answer to John with some blocks
 5012,brothers_reply_all,,medium,scale quiz: answer to John with all blocks
 5040,brothers_reply,,medium,scale quiz: picks 5010-5012 by how John was answered
 5056,dark_castle_entrance,,high,"WorldMap 2577 enters stage 306. Map marker area 5, marker 15, and dungeon reset 5"
+5572,place_cell_action_prompt,"x,z,on_interact",high,"Adds 128 to X and Z, then 1158 registers the callback with range 256"
 5737,jack_question,,high,scale quiz: Jack asks; answer 5
 5741,george_question,,high,scale quiz: George asks; answer 7
 5745,john_question,,high,scale quiz: John asks; any answer

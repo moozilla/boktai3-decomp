@@ -69,13 +69,21 @@ function references(source, marks, locations, names) {
       if ([1118,1119,1120,1137].includes(stmt.id))
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
       if (stmt.id === 1135) item(0, args[3], "drop");
+      // 1184 supplies 1186 as the interaction, checking and consuming
+      // key_item. The same ID indexes the bit, not the actor slot (ID+1).
+      if (stmt.id === 1184 || stmt.id === 1185) {
+        if (stmt.id === 1184 || args[8]?.kind === "ref" && args[8].value === 1186)
+          item(0, args[7], "unlock");
+        state(args[6], 32, "r708:0x62.0:t4(32)", "lock");
+      }
+      if ([1172,1173,1174,1175,3275].includes(stmt.id)) {
+        const i = {1172:7,1173:7,1174:8,1175:1,3275:6}[stmt.id];
+        state(args[i], 16, "r708:0x145.0:t4(16)", "candle");
+      }
       // 1083/1084 dispatch 1085/1086 with the captured switch number.
       // 1087 accesses the same bit directly and via callback 1088.
-      if ([1083,1084,1087].includes(stmt.id)) {
-        const x = args[stmt.id === 1084 ? 3 : 2], index = number(x);
-        if (index !== null && index >= 0 && index < 48)
-          emit(x, "field", "switch", {via:stmt.id, index, dynamic:false, storage:"r708:0x133.0:t4(48)"});
-      }
+      if ([1083,1084,1087].includes(stmt.id))
+        state(args[stmt.id === 1084 ? 3 : 2], 48, "r708:0x133.0:t4(48)", "switch");
       // 1118/1119 forward these to 1120. The low byte alone selects
       // temporary (1) or persistent (2) state in 1120 and 1122.
       const i = stmt.id === 1118 ? 5 : 7, flags = number(args[i]);
@@ -83,6 +91,11 @@ function references(source, marks, locations, names) {
         pickup(args[i+1], flags & 255, "placement");
       if (stmt.id === 1125 || stmt.id === 1126)
         pickup(args[0], stmt.id === 1125 ? 1 : 2, "query");
+    }
+    function state(x, count, storage, role) {
+      const index = number(x);
+      if (index !== null && index >= 0 && index < count)
+        emit(x, "field", role, {via:stmt.id, index, dynamic:false, storage});
     }
     function pickup(x, mode, role) {
       const index = number(x);
