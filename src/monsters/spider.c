@@ -1127,25 +1127,9 @@ u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *actor)
     return result;
 }
 
-struct SpiderApproachPlayer {
-    u8 unknown0[0x20];
-    u32 flags;
-    u8 unknown24[0xC];
-    struct ContactPosition position;
-};
-
-static inline u8 HasFlag_SelectPlayerApproach(u8 *c, u32 m)
-{
-    if (((struct Spider *)c)->flags62C & m)
-        return 1;
-    return 0;
-}
-
 s32 Math_Atan2(s32, s32);
 
 u8 Terrain_IsSegmentBelowHeightLimit(void *, void *, u32, u32);
-
-void Spider_UpdateContactWindup(struct ChaseActor *a, s32 n);
 
 static inline s32 Facing(struct ChaseActor *a, struct ContactPosition *delta)
 {
@@ -1158,54 +1142,27 @@ static inline s32 Facing(struct ChaseActor *a, struct ContactPosition *delta)
     return difference;
 }
 
-static inline void BeginContact(struct ChaseActor *a, struct SceneActorRegistryControlGroup *nav)
-{
-    Chase_SetBehavior(a, 12);
-    Chase_SetCtl(a, nav->gate.control, 26);
-    Spider_SelectRouteEntryAwayFromTarget(a);
-    SceneActorMovement_ResolveRoutePosition(a);
-    {
-        u16 *p = &a->group.common.gate.flags;
-        u32 m = 4;
-        u32 v = *p;
-        m |= v;
-        *p = m;
-    }
-    {
-        u32 m = 128;
-        u16 *p = &a->base.motionFlags;
-        u32 v = *p;
-        m |= v;
-        *p = m;
-    }
-    {
-        u32 v = a->group.common.gate.duration;
-        a->group.common.gate.counter = v;
-    }
-}
-
 // confidence=low: detects a player in front and selects close or distant contact behavior
 
 u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
 {
-    u8 *transform = (u8 *)&actor->base.body.id;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition delta;
-    u8 *player;
+    struct SceneActorChasePlayer *player;
     s32 height;
     s32 angle;
     u32 distance;
-    if (!HasFlag_SelectPlayerApproach(((void *)SceneActorControl_GetState(actor)), 2)) {
+    if (!HasFlag(actor->base.context, 2)) {
         if (SceneActorPlacement_BeginContactRoute(actor))
             return 1;
-        if (SceneActorChase_Bits32(&((struct SpiderApproachPlayer *)gPlayers[0])->flags, 0x20000))
+        if (SceneActorChase_Bits32(&gPlayers[0]->statusFlags, 0x20000))
             return 0;
     } else if (SceneActorPlacement_BeginContactRoute(actor))
         return 1;
     if (!gPlayers[0])
         return 0;
-    player = gPlayers[0];
-    Chase_Delta(&delta, &actor->base.body.position,
-                &((struct SpiderApproachPlayer *)player)->position);
+    player = (struct SceneActorChasePlayer *)gPlayers[0];
+    Chase_Delta(&delta, &actor->base.body.position, &player->target.position);
     height = delta.y;
     if (height < 0)
         height = -height;
@@ -1215,19 +1172,17 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
     Math_Atan2(delta.x, delta.z);
     if (distance >= (actor->base.tracking.limit * 2))
         return 0;
-    Chase_Delta(&delta, &actor->base.body.position,
-                &((struct SpiderApproachPlayer *)player)->position);
+    Chase_Delta(&delta, &actor->base.body.position, &player->target.position);
     angle = Facing(actor, &delta);
     if (angle < 0)
         angle = -angle;
     if (angle > 32)
         return 0;
-    if (!Terrain_IsSegmentBelowHeightLimit(
-            transform + 12, &((struct SpiderApproachPlayer *)player)->position, 5, 256))
+    if (!Terrain_IsSegmentBelowHeightLimit(&body->position, &player->target.position, 5, 256))
         return 0;
-    actor->base.tracking.target = (u32)((struct SpiderApproachPlayer *)player)->unknown24;
-    if (((s32)distance) <= 0x3fff)
-        BeginContact(actor, &actor->group.common);
+    actor->base.tracking.target = &player->target;
+    if ((s32)distance <= 0x3fff)
+        Spider_BeginContact(actor, &actor->group.common);
     else {
         Chase_SetBehavior(actor, 16);
         Chase_SetCtl(actor, Spider_UpdateContactWindup, 3);
