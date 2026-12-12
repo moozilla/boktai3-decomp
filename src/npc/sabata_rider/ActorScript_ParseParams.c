@@ -21,9 +21,7 @@ void ActorScript_ParseParams(struct RegistryActor *actor)
         s32 health, amount;
         health = Script_GetPc() ? Script_GetValue() : 1000;
         amount = Script_GetPc() ? Script_GetValue() : 100;
-        actor->stats.value = health;
-        actor->stats.limit = health;
-        actor->stats.amount = amount;
+        ActorStats_SetResources(&actor->stats, health, amount);
     }
     if (Script_SeekToKeyword('p')) {
         const struct ParticipantActor *player;
