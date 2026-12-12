@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ LLVM = Path('/opt/homebrew/opt/llvm/bin')
 sys.path.insert(0, str(ROOT / 'port/core'))
 sys.path.insert(0, str(ROOT / 'tools'))
 from source_layout import source_paths
+import header_cache
 from prepare import prepare_headers, prepare_source  # noqa: E402
 from addresses import read_addresses, bind_ir  # noqa: E402
 from mmio import instrument_mmio  # noqa: E402
@@ -213,6 +215,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     headers = OUT / 'include'
     prepare_headers(ROOT, headers, 'wasm32')
+    # This private include mirror must not resurrect a deleted header.
+    for generated in headers.rglob('*.h'):
+        if not (ROOT / 'include' / generated.relative_to(headers)).is_file():
+            generated.unlink()
     # Stage 1 emits unoptimized IR (-disable-llvm-passes keeps -O2's attributes):
     # the hooks go in before inlining, so inlined copies keep them; stage 3 optimizes.
     flags = ['--target=wasm32', '-ffreestanding', '-std=gnu89', '-O2', '-Xclang', '-disable-llvm-passes',
@@ -235,10 +241,9 @@ def main():
         flags.append('-fno-inline')
     if args.record:
         flags.append('-g')
-    hasher = hashlib.sha256()
-    for directory in (ROOT / 'include', ROOT / 'port'):
-        for p in sorted(directory.rglob('*.h')):
-            hasher.update(str(p.relative_to(ROOT)).encode() + p.read_bytes())
+    search = ('.', 'port/include', 'port/core', 'port/game', 'port/hw', headers)
+    includes = header_cache.Headers(ROOT, search, forced=('port/core/compat.h',))
+    hasher = hashlib.sha256(Path(header_cache.__file__).read_bytes())
     for helper in ('prepare.py', 'returns.py', 'addresses.py', 'mmio.py'):
         hasher.update((ROOT / 'port/core' / helper).read_bytes())
     address_map = read_addresses(ROOT)
@@ -264,11 +269,15 @@ def main():
         stamp = ll.with_suffix('.key')
         patches = overlays.get(name, [])
         source = src.read_bytes()
-        key = hashlib.sha256(context + source + b''.join(patches)).hexdigest()
-        if not args.force and ll.exists() and stamp.exists() and stamp.read_text() == key:
-            return name, None
-        ll.parent.mkdir(parents=True, exist_ok=True)
         prepared = OUT / 'prepared' / name
+        # A patch can add dependencies outside the tracked file. Compile those
+        # few overlays every time. Quote search begins beside the prepared C.
+        inputs = None if patches else includes.inputs(prepared, source)
+        key = includes.key(inputs, context)
+        if key and not args.force and ll.exists() and stamp.exists() and stamp.read_text() == key:
+            return name, None
+        stamp.unlink(missing_ok=True)
+        ll.parent.mkdir(parents=True, exist_ok=True)
         prepared.parent.mkdir(parents=True, exist_ok=True)
         # Pending diffs are against the tracked source. Apply them before
         # prepare_source rewrites declarations or lifts prototypes.
@@ -282,7 +291,11 @@ def main():
                                    f'{result.stdout.decode()}')
             source = result.stdout
         prepared.write_text('#line 1 "' + name + '"\n' + prepare_source(src, 'wasm32', source.decode()))
-        r = run([args.cc, *flags, '-S', '-emit-llvm', str(prepared), '-o', str(ll)])
+        with tempfile.NamedTemporaryFile() as deps:
+            r = run([args.cc, *flags, '-MD', '-MT', 'unit', '-MF', deps.name,
+                     '-S', '-emit-llvm', str(prepared), '-o', str(ll)])
+            if not includes.verified(inputs, deps.name):
+                key = 'uncached'
         if r.returncode:
             return name, r.stderr[-2000:]
         text, _resolved, _unresolved = bind_ir(ll.read_text(), address_map)

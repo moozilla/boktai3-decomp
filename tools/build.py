@@ -12,13 +12,16 @@ import concurrent.futures
 import functools
 import hashlib
 import os
+from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 
+import header_cache
 from romlib import BASEROM_SHA1, ROOT
 from source_layout import header_paths
 
@@ -51,25 +54,26 @@ def sh(cmd, **kw):
     return r.stdout
 
 
-def preprocess(src):
+def preprocess(src, depfile=None):
     # macOS /usr/bin/cpp is a legacy shell wrapper which mishandles separated
     # include arguments. The compiler driver provides the same preprocessing.
-    return sh(CPP + ["-P", "-nostdinc", "-undef"] + DEFINES + ["-I", "include", "-iquote", ".", src])
+    deps = ["-MD", "-MT", "unit", "-MF", depfile] if depfile else []
+    return sh(CPP + deps + ["-P", "-nostdinc", "-undef"] + DEFINES + ["-I", "include", "-iquote", ".", src])
 
 
 def stamp_ok(obj, key):
     st = obj + ".hash"
-    return os.path.exists(obj) and os.path.exists(st) and open(st).read() == key
+    return os.path.exists(obj) and os.path.exists(st) and Path(st).read_text() == key
 
 
 def stamp(obj, key):
-    open(obj + ".hash", "w").write(key)
+    Path(obj + ".hash").write_text(key)
 
 
 def file_hash(*paths, extra=""):
     h = hashlib.sha1(extra.encode())
     for p in paths:
-        h.update(open(os.path.join(ROOT, p), "rb").read())
+        h.update(Path(ROOT, p).read_bytes())
     return h.hexdigest()
 
 
@@ -100,31 +104,35 @@ def c_data_section(addr):
 RAW_ROM = re.compile(r"\b0[xX]0([89][0-9A-Fa-f]{6})\b")
 
 
-def lint_c(src):
+def lint_c(src, text=None):
     """A raw ROM-data address in C matches byte-for-byte but stays put when
     the data moves (shift test). Reference the gen/data.s label instead."""
-    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", open(os.path.join(ROOT, src)).read(), flags=re.S)
+    if text is None:
+        text = Path(ROOT, src).read_text()
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
     bad = [m.group(0) for m in RAW_ROM.finditer(text) if int(m.group(0), 16) >= DATA_START]
     if bad:
         sys.exit(f"{src}: raw ROM data address {', '.join(sorted(set(bad)))}; "
                  f"declare `extern const u8 gUnk_XXXXXXXX[];` (the label in gen/data.s) and use that")
 
 
-def cflags_for(src):
+def cflags_for(src, text=None):
     # per-file flags: a line "// CFLAGS: -O2 ..." replaces the default flags
-    with open(os.path.join(ROOT, src)) as f:
-        m = re.search(r"^// CFLAGS: (.*)$", f.read(), re.M)
+    if text is None:
+        text = Path(ROOT, src).read_text()
+    m = re.search(r"^// CFLAGS: (.*)$", text, re.M)
     flags = m.group(1).split() + ["-fhex-asm"] if m else CFLAGS.copy()
     # The bundled ARM compiler does not implement the Thumb fork's option.
-    if os.path.basename(compiler_for(src)) == "agbcc_arm":
+    if os.path.basename(compiler_for(src, text)) == "agbcc_arm":
         flags = [flag for flag in flags if flag != "-fhex-asm"]
     return flags
 
 
-def compiler_for(src):
+def compiler_for(src, text=None):
     """Library objects can predate the game's compiler variant."""
-    with open(os.path.join(ROOT, src)) as f:
-        m = re.search(r"^// COMPILER: (\S+)\s*$", f.read(), re.M)
+    if text is None:
+        text = Path(ROOT, src).read_text()
+    m = re.search(r"^// COMPILER: (\S+)\s*$", text, re.M)
     if not m or m.group(1) == "agbcc":
         return AGBCC
     if m.group(1) in ("old_agbcc", "agbcc_arm"):
@@ -136,12 +144,12 @@ def compiler_for(src):
 def compiler_identity(path):
     # Both the selected executable and its contents affect generated code.
     # Hash once per invocation, rather than once for every translation unit.
-    return os.path.realpath(path) + ":" + hashlib.sha1(open(path, "rb").read()).hexdigest()
+    return os.path.realpath(path) + ":" + hashlib.sha1(Path(path).read_bytes()).hexdigest()
 
 
 @functools.lru_cache(maxsize=None)
 def headers_hash():
-    # Every unit depends on every header: hash them once per invocation, not per unit.
+    # Whole-tree digest for external tools that cache probes across processes.
     headers = header_paths(ROOT)
     return file_hash(*headers, "tools/build.py",
                      extra="\0".join(str(path.relative_to(ROOT)) for path in headers))
@@ -157,22 +165,43 @@ def inline_macros(text):
     is big and full of .debug_info strings, and their length depends on the checkout path
     (DW_AT_comp_dir), so which units failed changed with the path. Inlined, the .s
     includes nothing at its top (scope.py's inline_macros does the same)."""
-    macros = open(os.path.join(ROOT, "asm", "macros.inc")).read()
+    macros = Path(ROOT, "asm/macros.inc").read_text()
     return re.sub(r'^\s*\.include\s+"asm/macros\.inc"\s*$', lambda m: macros, text, flags=re.M)
 
 
-def build_c(src, obj):
-    lint_c(src)
+@functools.lru_cache(maxsize=None)
+def build_context(cpp, assembler):
+    tools = [compiler_identity(path) for cmd in (cpp, assembler) if (path := shutil.which(cmd))]
+    return file_hash(__file__, header_cache.__file__, extra=repr(tools))
+
+
+def build_c(src, obj, headers=None):
+    source = Path(ROOT, src).read_bytes()
+    text = source.decode()
+    lint_c(src, text)
     # INCLUDE_ASM pulls in split.py output, which changes with gen/ and symbols.
-    deps = [src, os.path.join("asm", "macros.inc")] + [os.path.join("build", "asm", "nonmatching", n + ".s")
-                    for n in re.findall(r'INCLUDE_ASM\(\s*"[^"]*"\s*,\s*(\w+)\s*\)', open(os.path.join(ROOT, src)).read())
-                    if os.path.exists(os.path.join(ROOT, "build", "asm", "nonmatching", n + ".s"))]
-    cflags = cflags_for(src)
-    compiler = compiler_for(src)
-    key = file_hash(*deps, extra=headers_hash() + compiler_identity(compiler) + " ".join(CPP + DEFINES + cflags))
-    if stamp_ok(os.path.join(ROOT, obj), key):
+    deps = ["asm/macros.inc"]
+    for name in re.findall(r'INCLUDE_ASM\(\s*"[^"]*"\s*,\s*(\w+)\s*\)', text):
+        path = os.path.join("build", "asm", "nonmatching", name + ".s")
+        if os.path.exists(os.path.join(ROOT, path)):
+            deps.append(path)
+    compiler = compiler_for(src, text)
+    cflags = cflags_for(src, text)
+    context = (build_context(CPP[0], AS[0]), compiler_identity(compiler), CPP, DEFINES, cflags, AS)
+    headers = headers or header_cache.Headers(ROOT, (".", "include"))
+    # Arbitrary CPP options can inject include directories before ours.
+    standard = CPP[1:] in ([], ["-E"]) and all(flag.startswith("-D") for flag in DEFINES)
+    inputs = headers.inputs(src, source) if standard else None
+    key = headers.key(inputs, file_hash(*deps, extra=repr(context)).encode())
+    target = os.path.join(ROOT, obj)
+    if key and stamp_ok(target, key):
         return
-    pre = preprocess(src)
+    # No stamp may survive a failed replacement of the object.
+    Path(target + ".hash").unlink(missing_ok=True)
+    with tempfile.NamedTemporaryFile() as depfile:
+        pre = preprocess(src, depfile.name)
+        if not headers.verified(inputs, depfile.name):
+            key = "uncached"
     # agbcc emits assembly before it has consumed all preprocessed input.
     # File-backed stdin avoids a two-pipe deadlock observed on macOS.
     with tempfile.TemporaryFile(mode="w+") as compiler_input:
@@ -190,7 +219,7 @@ def build_c(src, obj):
     data = set(re.findall(r"^\t\.type\s+(\w+),object", asm.stdout, re.M))
     text = re.sub(r"^(\w+):\n", lambda m: f"{m.group(1)}:\n\t.global {m.group(1)}__addr\n{m.group(1)}__addr:\n"
                   if m.group(1) not in data else m.group(0), asm.stdout, flags=re.M)
-    open(s_path, "w").write(inline_macros(text) + "\t.text\n\t.align\t2, 0\n")
+    Path(s_path).write_text(inline_macros(text) + "\t.text\n\t.align\t2, 0\n")
     sh(AS + ["-o", obj, s_path])
     stamp(os.path.join(ROOT, obj), key)
 
@@ -284,6 +313,8 @@ def main():
     a = ap.parse_args()
     sh([sys.executable, "tools/split.py"])
     units = [ln.split() for ln in open(os.path.join(ROOT, "build", "units.txt"))]
+    headers = header_cache.Headers(ROOT, (".", "include"))
+
     def one(unit):
         kind, path = unit
         if kind == "asm":
@@ -292,7 +323,7 @@ def main():
         else:
             obj = os.path.join("build", path[:-2] + ".o")
             os.makedirs(os.path.join(ROOT, os.path.dirname(obj)), exist_ok=True)
-            build_c(path, obj)
+            build_c(path, obj, headers)
         return obj
     # Compile in parallel (subprocess-bound, so threads); objects keep ROM order for the link.
     # Unchanged units are skipped by their content-hash stamps.
@@ -324,7 +355,7 @@ def main():
             src = os.path.join("build", "asm", f"rodata_{k:03d}.s")
             body = ('\t.include "asm/macros.inc"\n\t.syntax unified\n' + globals_of(text) +
                     "\t.section .rodata\n" + text + "\n")
-            if not os.path.exists(os.path.join(ROOT, src)) or open(os.path.join(ROOT, src)).read() != body:
+            if not os.path.exists(os.path.join(ROOT, src)) or Path(ROOT, src).read_text() != body:
                 open(os.path.join(ROOT, src), "w").write(body)
             build_asm(src, src[:-2] + ".o")
             rodata.append((src[:-2] + ".o", align_of(text_start), ".rodata"))
