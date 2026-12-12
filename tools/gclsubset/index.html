@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GCL • The extra byte | Boktai 3 labs</title>
+<style>
+:root{--ink:#162a35;--muted:#536976;--paper:#f5f5ef;--line:#d5dedb;--teal:#006e63;--mint:#d1f1e3;--sun:#f3bd69;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,nav{width:min(1100px,92%);margin:auto}a{color:var(--teal);text-underline-offset:4px}
+nav,header,.row,.tabs,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.eyebrow,small,th{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.eyebrow{color:var(--teal)}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(35px,5vw,62px);line-height:1.08;letter-spacing:-.055em;margin:.13em 0 .22em}
+h2{font-size:25px;letter-spacing:-.035em}p{color:var(--muted)}header{padding:35px 0 29px}header>div:first-child{max-width:690px}
+.stamp{border-left:3px solid var(--teal);padding:2px 0 2px 20px}.stamp strong{display:block;color:var(--teal);font:700 32px/1.2 var(--mono);letter-spacing:-.055em}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);padding:7px 12px;border-radius:7px;background:white}
+button:hover,select:hover{border-color:var(--teal)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #de8f28;outline-offset:2px}
+.tabs{justify-content:flex-start;gap:6px;font-size:14px}.bar{margin-bottom:12px}
+.grid,.lower{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.grid{border-radius:16px;overflow:hidden;background:white;border:1px solid var(--line);box-shadow:0 6px 25px #18324209}
+.editor,.output{padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.editor{background:var(--ink);color:#f4f5f2}.editor small{color:#9fd5c8}.editor button{font-size:13px;background:transparent;border-color:#53717a}
+.editor button:hover{border-color:var(--sun)}.editor button.primary{background:var(--sun);color:var(--ink);border-color:var(--sun);font-weight:650}
+textarea,pre,code,.byte{font:14px/1.65 var(--mono)}textarea{background:#0e202b;color:#ecfff7;border:1px solid #3e5965;resize:vertical;min-height:195px;width:100%;padding:14px;border-radius:8px;flex:1;font-size:15px;tab-size:2}
+#hint{color:#d2e3e8;font-size:14px;min-height:42px}.output small{color:var(--teal)}
+#status{font:600 13px var(--mono);color:var(--teal)}#size{font-size:30px;letter-spacing:-.04em;font-weight:700}
+.output .tabs{font-size:13px}.output .tabs button{padding:5px 9px}
+#bytes{display:flex;gap:5px;flex-wrap:wrap;align-content:start;max-height:245px;overflow:auto;padding:5px 4px;min-height:100px}
+.byte{padding:7px 9px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:6px;color:var(--ink);background:#eef3f5;border:1px solid transparent;max-width:100%}
+.byte span{font-size:11px;color:#4a616d;line-height:1.2}.byte b{overflow-wrap:anywhere;white-space:pre-wrap}
+.byte[aria-pressed=true]{color:var(--ink);background:var(--mint);border-color:var(--teal)}.byte[aria-pressed=true] span{color:#075649}
+#detail{background:#edf8f3;border-radius:8px;padding:13px;font-size:14px;margin-top:auto}#detail b{color:var(--teal)}
+#detail p{margin-top:4px;color:#334f53}#readback{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#error{color:#99361b;overflow-wrap:anywhere}#bytes[hidden],button[hidden]{display:none}
+.lower{gap:36px;margin:32px 0 18px}.lower p,details p,footer{font-size:14px}h2+p{margin:7px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:12px 0}td,th{border-bottom:1px solid var(--line);text-align:right;padding:7px 0}
+td:first-child,th:first-child{text-align:left}tfoot{color:var(--teal);font-weight:700}details{border-top:1px solid var(--line);padding:11px 0}
+summary{cursor:pointer;font-size:15px;font-weight:600}details p,details pre{margin-top:9px}details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+footer{padding:20px 0 32px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:800px){.grid,.lower{grid-template-columns:1fr}.lower{gap:22px}.stamp{display:flex;gap:10px;align-items:center;border:0;padding:0}.stamp strong{font-size:22px}header{padding:22px 0}.editor,.output{padding:16px}.tabs button{padding:6px 8px}.row{gap:7px}#size{font-size:25px}}
+</style>
+<nav><a href="README.md">← Documentation</a><span class="eyebrow">Boktai 3 &nbsp; / &nbsp; Script research</span></nav>
+<main>
+<header>
+<div><div class="eyebrow">GCL compiler experiment</div>
+<h1>Where the extra byte goes</h1>
+<p>Change one number and watch two packets grow. This editor compiles synthetic GCL with the same parser and encoder used to verify the game’s procedure bank.</p></div>
+<div class="stamp"><strong>558,244</strong><small>Procedure bytes matched</small></div>
+</header>
+<div class="bar"><div class="tabs" id="examples" aria-label="Synthetic examples">
+<button aria-pressed="true">Width edge</button><button>Arithmetic</button><button>Branches</button><button>Options</button>
+</div><small>Offline · No ROM needed</small></div>
+<div class="grid">
+<section class="editor">
+<div class="row"><small><label for="source">Editable source</label></small><div class="tabs"><button id="reset">Reset</button><button class="primary" id="edit">Try 63 →</button></div></div>
+<textarea id="source" maxlength="4096" autocapitalize="off" autocomplete="off" spellcheck="false">proc 42 {
+  eval(62);
+  @7(arg0);
+}</textarea>
+<p id="hint">eval sets the VM result. arg0 reads it for the call to procedure 7. Try 63 to cross both length thresholds. Select a byte group to inspect it.</p>
+</section>
+<section class="output" aria-label="Compiler result">
+<div class="row"><small>Compiled block</small><span id="status" aria-live="polite">Loading local compiler…</span></div>
+<div class="row"><div id="size"></div><div class="tabs"><button id="byteTab" aria-pressed="true">Byte groups</button><button id="textTab" aria-pressed="false">Read back</button></div></div>
+<p id="error" role="alert"></p><div id="bytes"></div><pre hidden id="readback"></pre>
+<div id="detail"><b id="label">Select a byte group</b><p id="note">Each group explains one part of the encoded block.</p></div>
+<noscript>Enable JavaScript to compile. The worked example and evidence below are available offline.</noscript>
+</section>
+</div>
+<div class="lower">
+<section>
+<h2>13 bytes become 15</h2>
+<p>62 is the largest one-byte immediate. At 63 the encoder needs a type tag and a value byte. That pushes the block payload from 12 to 13 bytes, and the format reserves nibble values 13–15 for extended lengths. The outer header now needs one more byte.</p>
+<table><thead><tr><th>Part</th><th>62</th><th>63</th></tr></thead>
+<tbody><tr><td>Block header</td><td>1</td><td>2</td></tr><tr><td>eval command</td><td>6</td><td>7</td></tr>
+<tr><td>Call and block stop</td><td>6</td><td>6</td></tr></tbody><tfoot><tr><td>Total bytes</td><td>13</td><td>15</td></tr></tfoot></table>
+<details><summary>Language grammar</summary>
+<pre>unit   = proc ID [locals N] block | main block
+block  = "{" stmt* "}"
+stmt   = @ID(args) ";"
+       | name(args) [-letter(args)]* ";"
+       | expression ";"
+       | if (value) block [elif (value) block]* [else block]
+       | switch (value) "{" [case value block]* [default block] "}"
+args   = [value ["," value]*]</pre>
+<p>Use decimal or hex integers, JSON strings, <code>key(n)</code>, <code>key("name")</code>, <code>ref(id)</code>, <code>text(n)</code>, <code>argN</code>, <code>localN</code>, variables, blocks and infix expressions. <code>expr(x)</code> forces an expression packet even for a single value. Comments begin with #.</p>
+<p>Variables use <code>r708.bit[12, 3](8, arg1)</code> for an indexed bit. Regions are r708, r700 and gs. Other types are byte, word, key and int. Omit the bit number for these.</p>
+</details>
+<details><summary>Commands and expressions</summary>
+<p>Use <code>@7(x)</code> for a direct call, <code>call(x)</code> for the native command and <code>ref(7)</code> for a procedure value. The other names are if, switch, eval, return, print, mesg, chara, trap, load, map, restart and command.</p>
+<p>Assignment associates to the right. Arithmetic, shifts, comparisons, bitwise and logical operators use C-like precedence. Unary operators are −, ! and ~. The VM evaluates both sides of logical operators. The compiler checks encoding only. Game behavior remains untested.</p>
+</details>
+</section>
+<section>
+<h2>From source back to the bank</h2>
+<p>Each block went through decode → print → fresh parse → encode. All 5,615 nonzero entries matched. The leading block also matched separately. Rebuilding in physical order reproduced the directory, including its holes.</p>
+<table><thead><tr><th>U33J section</th><th>Exact bytes</th></tr></thead><tbody>
+<tr><td>Directory and sentinel</td><td>67,972</td></tr>
+<tr><td>5,615 nonzero entries’ blocks</td><td>557,807</td></tr>
+<tr><td>Leading block at offset zero</td><td>437</td></tr>
+<tr><td>Main block</td><td>2,596</td></tr>
+<tr><td>Two size words</td><td>8</td></tr></tbody>
+<tfoot><tr><td>Compared sections only</td><td>628,820</td></tr></tfoot></table>
+<details><summary>Why count the leading block separately?</summary><p>The first slot is zero, just like an unused slot. The VM subtracts one from the call ID and adds the stored offset to the body base. There are 499 direct calls to ID 1 in the procedure body. Its first block ends exactly where the first nonzero entry begins.</p></details>
+<details><summary>Scope and next opportunities</summary><p>Zero procedure candidates were rejected. The body contains 23,118 direct calls, 12,735 native commands and 11,475 expression packets. These counts include nested code. They exclude main, which was checked separately. In an isolated procedure, changing 62 to 63 grew the block by one byte. Reversing that edit restored the original bytes. The timestamp, section pointers, external text and other resources are outside this experiment.</p>
+<p>A next pass could import verified procedure names, check handler-specific option types, and generate a relocation preview when an edit moves later blocks. The compiler has no ROM writer or runtime validator.</p></details>
+<details><summary>Reproduce locally</summary><pre>cd src/tools/gclsubset
+nice -n 19 node test.js
+nice -n 19 node test_lab.js
+ROM="$(git rev-parse --show-toplevel)/baserom.gba"
+nice -n 19 node audit.js "$ROM"
+nice -n 19 node test_edit.js "$ROM"</pre><p>The audit and edit check use the local Japanese game image read-only. The first two commands use synthetic examples.</p></details>
+</section>
+</div>
+<footer class="row"><span>Experimental dialect · Static byte comparison only</span><div class="tabs"><a href="README.md">Research notes</a> · <a href="README.md">Tool guide</a></div></footer>
+</main>
+<script src="model.js"></script>
+<script src="source.js"></script>
+<script src="encode.js"></script>
+<script src="decode.js"></script>
+<script src="inspect.js"></script>
+<script src="lab.js"></script>
+</html>
