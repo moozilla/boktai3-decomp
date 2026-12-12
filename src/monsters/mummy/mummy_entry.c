@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_action.h"
 #include "global.h"
 #include "scene/actor/scene_actor_damage_flash.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
@@ -241,8 +242,6 @@ void Mummy_UpdateRevival(void *object)
 }
 
 s32 Mod(s32, s32);
-
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 
 void Mummy_UpdateDeath(struct ChaseActor *actor, s32 frame);
 
@@ -1053,30 +1052,13 @@ s32 Mummy_UpdateSpecialFlags(void *actor)
     return 1;
 }
 
-void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
-
 void Mummy_EnterIdleControl(struct ChaseActor *actor);
 
 void Mummy_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {
-        u16 *h;
         SceneActorChase_SetControl(actor, SceneActorAnimation_UpdateDirectionalEntry, 10);
-        actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-        SceneActorBehavior_CallActionScript(&actor->base);
-        h = (u16 *)&actor->group.common.gate.flags;
-        {
-            u32 flag = 4;
-            flag |= *h;
-            *h = flag;
-        }
-        {
-            u32 flag = 0x80;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        SceneActorChase_StartScriptedAction(actor);
     } else if (actor->base.stepDone) {
         Mummy_EnterIdleControl(actor);
     } else {
@@ -1750,35 +1732,19 @@ s32 Mummy_CanPassMovementThreshold(struct ChaseActor *s)
 void SceneActor_EnterMotionPhase(struct ChaseActor *actor)
 {
     struct Mummy *parent;
-    u32 mask;
     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
     parent = actor->base.context;
     SceneActorChase_ClearFlagComponent((void *)&parent->flags6F2, 0x1400);
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        u16 *motionFlags;
-        SceneActorChase_GroupSetFlags(&actor->group, 4);
-        mask = 0x80;
-        motionFlags = &actor->base.motionFlags;
-        mask |= *motionFlags;
-        *motionFlags = mask;
-        {
-            u32 mask;
-            actor->group.common.gate.counter = actor->group.common.gate.duration;
-            mask = 0x100;
-            if (*motionFlags & mask)
-                return;
-        }
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100))
+            return;
         Mummy_EnterIdleControl(actor);
     } else {
         SceneActorChase_SetPhase(actor, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     }
-    {
-        struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-        u32 mask = 8;
-        mask |= tracking->flags;
-        tracking->flags = mask;
-    }
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 void Mummy_OnMovementUpdate(struct ChaseActor *actor)

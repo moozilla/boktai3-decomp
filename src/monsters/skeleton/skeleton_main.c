@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_gate.h"
 #include "monsters/scene_actor_init_group.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -808,32 +809,13 @@ static inline u8 ContextBlocked(struct Skeleton *p)
     return 0;
 }
 
-static inline void Or16(u16 *p, u32 mask)
-{
-    u32 value = mask;
-    value |= *p;
-    *p = value;
-}
-
-static inline void OrMotion(struct SceneActorChaseTracking *p, u32 mask)
-{
-    u32 v = mask;
-    v |= p->flags;
-    p->flags = v;
-}
-
 void SceneActorReaction_UpdateGate(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
-    u32 v;
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        Or16(&actor->group.common.gate.flags, 4);
-        v = 0x80;
-        v |= actor->base.motionFlags;
-        actor->base.motionFlags = v;
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100) ||
-            !SceneActorReaction_IsRangeReady(actor) || context->collisionDelay) {
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100) || !SceneActorReaction_IsRangeReady(actor) ||
+            context->collisionDelay) {
             if (!ContextBlocked(context))
                 Skeleton_SelectDistanceReaction(actor);
         } else {
@@ -842,7 +824,7 @@ void SceneActorReaction_UpdateGate(struct ChaseActor *actor)
     } else {
         SceneActorChase_SetState(actor, 0, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-        OrMotion(&actor->base.tracking, 8);
+        MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
     }
 }
 

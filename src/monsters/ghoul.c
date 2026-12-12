@@ -398,7 +398,7 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
         SceneActorChase_SetPhase(actor, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     }
-    ActorStatus_SetTrackingFlags(&actor->base.tracking, 8);
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 // confidence=low: sets actor timed route-return command and validates the current contact target.

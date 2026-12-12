@@ -1,4 +1,5 @@
-#include "scene/motion/scene_actor_gate.h"
+#include "scene/motion/scene_actor_knockback.h"
+#include "scene/actor/scene_actor_action.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_delayed_response.h"
@@ -19,22 +20,11 @@ static inline void SaveControl(struct SceneActorDelayedResponse *packet, void *c
     packet->behavior = behavior;
 }
 
-static inline void clearRouteFlag(u32 *flags)
-{
-    u32 mask = ~0x1000000;
-    *flags &= mask;
-}
-
-static inline void *UpdateCallback(struct ChaseActor *actor)
-{
-    return actor->base.contactQuery.opaque;
-}
-
 static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *route,
                                    struct ContactPosition *position, struct ContactPosition *target)
 {
     if (!result) {
-        MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
+        SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
         return 0;
     }
     result = Terrain_ApplyBlocked(route, position, target);
@@ -43,7 +33,7 @@ static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *r
             Memory_Clear(&actor->base.body.motion, 8);
         return 1;
     }
-    MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
+    SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
     return 0;
 }
 
@@ -69,43 +59,8 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
 {
     struct Mimic *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        struct SceneActorChaseTracking *motion;
-        struct SceneActorRegistryControl *control;
-        u16 *flags;
-        motion = &actor->base.tracking;
-        motion->target = NULL;
-        actor->base.field2C2 = 0x40;
-        actor->group.common.gate.flags = 0;
-        actor->group.common.gate.counter = 0;
-        flags = &actor->base.motionFlags;
-        {
-            u32 mask = ~0x380;
-            mask &= *flags;
-            *flags = mask;
-        }
-        {
-            s32 mask = ~0x18;
-            mask &= motion->flags;
-            motion->flags = mask;
-        }
-        control = &actor->group.common.control;
-        if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            clearRouteFlag(&actor->base.statusFlags);
-            {
-                u32 mask = ~0x200;
-                mask &= *flags;
-                *flags = mask;
-            }
-            control->mode = 0;
-            control->targetId = 0;
-            control->timer = 0;
-        }
-        {
-            u32 mask = ~0x400;
-            mask &= *flags;
-            *flags = mask;
-        }
-        actor->group.turn.turnsRemaining = 0xFF;
+        actor->base.tracking.target = NULL;
+        SceneActorKnockback_ResetTurn(actor);
     }
     if ((s32)actor->base.counter2AC > 30) {
         struct SceneActorChaseGroup *group = &actor->group;
@@ -128,7 +83,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
                 Mimic_SaveRouteControl(actor, context, group, savedFlags);
         }
     } else {
-        Callback_InvokeActor(actor, UpdateCallback(actor));
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         actor->base.counter2AC++;
     }
 }
@@ -658,28 +613,10 @@ u8 Mimic_TryPursuitRoute(struct Mimic *mimic)
 
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
-    u16 *h;
-    s32 mask;
-    u16 *p;
-    actor->base.body.direction = actor->base.tracking.heading;
-    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-    SceneActorBehavior_CallActionScript((u8 *)actor);
-    h = (u16 *)&actor->group.common.gate.flags;
-    {
-        u32 flag = 4;
-        flag |= *h;
-        *h = flag;
-    }
-    {
-        u32 flag = 0x80;
-        flag |= actor->base.motionFlags;
-        actor->base.motionFlags = flag;
-    }
-    actor->group.common.gate.counter = actor->group.common.gate.duration;
-    p = &((struct Mimic *)actor->base.context)->reactionFlags;
-    mask = -2;
-    mask &= *p;
-    *p = mask;
+    struct Mimic *context;
+    SceneActorChase_StartScriptedAction(actor);
+    context = actor->base.context;
+    SceneActorChase_ClearBits(&context->reactionFlags, 1);
 }
 
 /* Every quadrant has a case, but the switch keeps a default path that falls off the end with no
@@ -766,17 +703,6 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
     return 0;
 }
 
-static inline u8 reactionStarted(struct ChaseActor *actor, struct SceneActorReactionMotion **out)
-{
-    struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
-    u32 mask = 8;
-    u32 flags = motion->flags & mask;
-    *out = motion;
-    if (flags)
-        return 1;
-    return 0;
-}
-
 static inline s32 motionSquared(struct ContactPosition *motion)
 {
     return motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
@@ -784,26 +710,20 @@ static inline s32 motionSquared(struct ContactPosition *motion)
 
 void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
 {
-    struct SceneActorReactionMotion *motion;
-    s32 offset;
+    s32 height;
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         return;
     }
-    if (reactionStarted(actor, &motion))
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
         return;
-    if (motionSquared(&actor->base.secondaryMotion) ||
-        (offset = *(s16 *)&actor->base.heightOffset)) {
+    if (motionSquared(&actor->base.secondaryMotion) || (height = (s16)actor->base.heightOffset)) {
         Mimic_BeginTargetResponse(actor);
     } else {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetPhase(actor, 1, 0);
     }
-    {
-        u32 mask = 8;
-        mask |= motion->flags;
-        motion->flags = mask;
-    }
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 // confidence=low: tests whether the collision target is absent or its player is unavailable.
@@ -835,44 +755,10 @@ s32 Mimic_OnBehaviorComplete(void)
 
 void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
 {
-    struct SceneActorChaseTracking *motion;
-    struct SceneActorRegistryControl *control;
-    u16 *flags;
-    u32 mask;
     SceneActorTerrain_EnterState(actor, 0, 0, 0x11);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-    motion = &actor->base.tracking;
-    motion->target = NULL;
-    actor->base.field2C2 = 0x40;
-    actor->group.common.gate.flags = 0;
-    actor->group.common.gate.counter = 0;
-    flags = &actor->base.motionFlags;
-    mask = ~0x380;
-    mask &= *flags;
-    *flags = mask;
-    {
-        s32 mask = ~0x18;
-        mask &= motion->flags;
-        motion->flags = mask;
-    }
-    control = &actor->group.common.control;
-    if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-        clearRouteFlag(&actor->base.statusFlags);
-        {
-            u32 mask = ~0x200;
-            mask &= *flags;
-            *flags = mask;
-        }
-        control->mode = 0;
-        control->targetId = 0;
-        control->timer = 0;
-    }
-    {
-        u32 mask = ~0x400;
-        mask &= *flags;
-        *flags = mask;
-    }
-    actor->group.turn.turnsRemaining = 0xFF;
+    actor->base.tracking.target = NULL;
+    SceneActorKnockback_ResetTurn(actor);
 }
 
 u8 Mimic_StartHitReaction(struct ChaseActor *actor)
