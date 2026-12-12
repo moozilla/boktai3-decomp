@@ -3,14 +3,13 @@
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "player/player.h"
+#include "player/attack/player_tether.h"
 #include "player/core/player_core.h"
 #include "objects/scene_object.h"
 #include "player/player_status_flags.h"
 #include "player/player_slot_status.h"
-#include "engine/math/scene_vec_polar.h"
 
 s32 Player_ConsumeStateEntry(struct Player *);
-void Sound_PlaySong(u32);
 void Player_SetPendingCallback(struct Player *, void *);
 void Player_OnGrabMotionExit(struct Player *);
 void *ParticlePool_Create(void);
@@ -32,11 +31,6 @@ void ActorSequence_Begin(struct Player *, u32, u32);
 u32 Sqrt(u32);
 s32 Div(s32, s32);
 s32 Player_ScaleLevelValue(s32, s32);
-
-static inline u16 PlayerGrab_GetFrame(struct Player *p)
-{
-    return p->tetherFrame;
-}
 
 static inline s32 PlayerGrab_Fx4(s32 value)
 {
@@ -235,32 +229,23 @@ void Player_UpdateGrabMotion(struct Player *p)
             return;
         }
         case 3: {
-            u16 frame = PlayerGrab_GetFrame(p);
             struct SceneVec vec;
-            if (frame == 0) {
-                p->targetOrbitAngle = p->unk2D;
-                Sound_PlaySong(0x4F6);
-                Sound_PlaySong(0x576);
-            }
-            frame = PlayerGrab_GetFrame(p);
-            if (frame > 5) {
-                u32 radius;
-                p->targetOrbitAngle += 0x12 + (frame >> 1);
-                radius = PlayerGrab_GetFrame(p) + 0x4B;
-                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, radius * 2);
-            } else if (frame == 5) {
-                p->targetOrbitAngle += 0x40;
-                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle,
-                                    (PlayerGrab_GetFrame(p) >> 1) + 0x14);
+            u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_GRAB);
+            if (frame > PLAYER_TETHER_PIVOT_FRAME) {
+                p->targetOrbitAngle += 18 + (frame >> 1);
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, PlayerTether_ExtendedRadius(p));
+            } else if (frame == PLAYER_TETHER_PIVOT_FRAME) {
+                p->targetOrbitAngle += 64;
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, PlayerTether_PivotRadius(p));
             } else {
-                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, (frame >> 1) + 0x28);
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, (frame >> 1) + 40);
             }
             p->secondaryAnimation.position.x += vec.x;
             p->secondaryAnimation.position.z += vec.z;
             p->secondaryAnimation.position.x += p->lockedVelocity.x;
             p->secondaryAnimation.position.z += p->lockedVelocity.z;
             ParticlePool_EmitTriple((void *)p->unkA88[0], &p->secondaryAnimation.position,
-                                    (p->targetOrbitAngle + 0xA0) & 0xFF, 1);
+                                    (p->targetOrbitAngle + 0xA0) & 0xFF, PLAYER_TETHER_GRAB);
             {
                 s32 quarter;
 
