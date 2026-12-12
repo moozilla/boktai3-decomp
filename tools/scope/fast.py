@@ -311,6 +311,11 @@ def assemble(assembler, asm, workdir, tag=None):
             return obj.read(), ""
 
 
+def self_contained(asm):
+    lower = asm.lower()
+    return ".include" not in lower and ".incbin" not in lower
+
+
 def binary_id(command):
     """Invalidate a resident compiler or assembler when the executable is replaced."""
     path = os.fspath(command) if os.path.dirname(command) else shutil.which(command)
@@ -333,6 +338,8 @@ class Fast:
         self.fixup = fixup or (lambda text: text)
         self.servers = {}
         self._split = None
+        self.event = lambda stage: None
+        self.products = None  # scope opts in only for its known assembler and fixup
         self._objects = {}
         self._bytes_used = 0
         self.server_limit = int(os.environ.get("SCOPE_PREFIX_SERVERS", 8))
@@ -359,18 +366,21 @@ class Fast:
     def _assemble(self, asm, reuse):
         """Many diagnostic changes leave identical assembly. Reuse the object,
         then place it afresh for the selected names, addresses and symbols."""
-        lower = asm.lower() if reuse else ""
-        if (not reuse or not self.assembler or ".include" in lower or ".incbin" in lower
+        if (not reuse or not self.assembler or not self_contained(asm)
                 or any(os.fspath(arg).startswith("@") for arg in self.assembler)):
+            self.event("assembly")
             return assemble(self.assembler, asm, self.workdir)
         stamp = binary_id(self.assembler[0])
         if stamp is None:
+            self.event("assembly")
             return assemble(self.assembler, asm, self.workdir)
         key = stamp, tuple(self.assembler), hashlib.sha256(asm.encode()).digest()
         obj = self._objects.pop(key, None)
         if obj is not None:
             self._objects[key] = obj
+            self.event("assembly_hit")
             return obj, ""
+        self.event("assembly")
         obj, err = assemble(self.assembler, asm, self.workdir)
         limit = 8 * 1024 * 1024
         if obj is not None and len(obj) <= limit:
@@ -380,9 +390,7 @@ class Fast:
             self._objects[key] = obj
         return obj, err
 
-    def bytes(self, pre, own, env=None):
-        reuse = os.environ.get("SCOPE_REUSE") != "0"
-        own = tuple(own)
+    def _compile(self, pre, own, env, reuse, product_key):
         key = (pre, own)
         if reuse and self._split and self._split[0] == key:
             prefix, suffix = self._split[1]
@@ -396,12 +404,35 @@ class Fast:
         server = self.server(prefix)
         if reuse and "-g" in self.flags:
             env = {**(env or {}), "AGBCC_BYTES_ONLY": "1"}
+        self.event("bytes")
         asm = server.compile(suffix, env)
         if asm is None:
             return None, server.last_error or "compile failed"
-        obj, err = self._assemble(self.fixup(asm), reuse)
+        asm = self.fixup(asm)
+        obj, err = self._assemble(asm, reuse)
         if obj is None:
             return None, "as failed: " + err[:300]
+        if product_key is not None and self_contained(asm):
+            self.products[0].put(product_key, [obj])
+        return obj, ""
+
+    def bytes(self, pre, own, env=None):
+        reuse = os.environ.get("SCOPE_REUSE") != "0"
+        own = tuple(own)
+        product_key = obj = None
+        if reuse and self.products:
+            import artifacts
+            store, macros = self.products
+            product_key = artifacts.key("bytes", pre, [self.flags, self.assembler, own], env,
+                                        [self.compiler, self.assembler[0], macros])
+            product = store.get(product_key, 1)
+            if product and product[0]:
+                self.event("bytes_hit")
+                obj = product[0]
+        if obj is None:
+            obj, err = self._compile(pre, own, env, reuse, product_key)
+            if obj is None:
+                return None, err
         code, _, _, missing = place(obj, own, self.rom_syms, self.address)
         if code is None or missing:
             return None, "unresolved: " + ", ".join(missing[:5])

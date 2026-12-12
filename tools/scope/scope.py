@@ -98,7 +98,7 @@ def _client():
     and run here. Returns the exit code, or None to run locally."""
     argv = sys.argv[1:]
     if (os.environ.get("SCOPE_SERVER") == "0" or os.environ.get("SCOPE_IN_SERVER") or os.environ.get("SCOPE_REEXEC")
-            or (argv and argv[0] == "serve")):
+            or os.environ.get("SCOPE_AGBCC") or (argv and argv[0] == "serve")):
         return None
     if len(SOCK) > 100:  # AF_UNIX path limit
         return None
@@ -160,6 +160,7 @@ except ImportError:  # the project venv has it
 sys.path.insert(0, TOOLS)
 if HERE not in sys.path:  # also support python -m tools.scope.scope
     sys.path.insert(0, HERE)
+import artifacts  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
 from romlib import ROOT, load_rom, off, rom_data_ranges  # noqa: E402
@@ -198,7 +199,8 @@ def write_cache(path, value):
 def cached(name, key_paths, make):
     """make() memoised in memory and on disk, keyed by the paths' mtimes and sizes
     (the ROM ELF changes only on a full build)."""
-    key = "|".join(f"{p}:{os.stat(p).st_mtime_ns}:{os.stat(p).st_size}" for p in key_paths)
+    key = "|".join(f"{p}:{st.st_ino}:{st.st_mtime_ns}:{st.st_ctime_ns}:{st.st_size}"
+                   for p in key_paths for st in [os.stat(p)])
     if _MEMO.get(name, (None,))[0] == key:
         return _MEMO[name][1]
     path = os.path.join(CACHE, name + ".pickle")
@@ -520,20 +522,57 @@ def diagnostic_source(pre, own):
 COMPILE_TIMEOUT = float(os.environ.get("SCOPE_COMPILE_TIMEOUT", 300))
 
 
-def compile_draft_g(src, func, env=None):
-    arm_unit_exit(src, func)
-    env = resolve_knobs(src, func, env)
-    wd = workdir(func)
-    pre = preprocess(src, env, func)
-    if os.environ.get("SCOPE_TRIM") != "0":
-        pre = diagnostic_source(pre, source_group(src, func)) or pre
-    open(os.path.join(wd, "u.i"), "w").write(pre)
+_WORK_COUNTS = collections.Counter()
+
+
+def _event(stage):
+    _WORK_COUNTS[stage] += 1
+
+
+def _run():
+    _WORK_COUNTS.clear()
+    try:
+        return main()
+    finally:
+        if os.environ.get("SCOPE_STATS") == "1":
+            print("scope counts " + json.dumps(dict(_WORK_COUNTS), sort_keys=True), file=sys.stderr)
+
+
+def _diagnostic_product(src, func, env, wd, pre, own):
+    """Restore all observable compiler outputs or make a fresh set.
+    Keep the exact cpp output in the key, before any neighbor trimming."""
+    names = os.path.join(wd, "names.txt")
+    child_env = {**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **env}
+    trim = os.environ.get("SCOPE_TRIM") != "0"
+    flags = build.cflags_for(src)
+    extra = ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"]
+    files = ["u.i", "u.s", "stderr.txt", "names.txt"] + ["u.i." + p for p in PASSES]
+    paths = [os.path.join(wd, name) for name in files]
+    key = None
+    if (artifacts.enabled() and artifacts.flags_safe(flags) and "AGBCC_DUMPPRI" not in env
+            and "AGBCC_SERVER" not in child_env):
+        knobs = {k: v for k, v in child_env.items() if k.startswith(("AGBCC_", "CSE_"))}
+        args = [wd, flags, extra, files, trim, func, rom_name(src, func), own]
+        key = artifacts.key("diagnostic", pre, args, knobs, [INSTR])
+        product = artifacts.store(CACHE).get(key, len(paths))
+        if product and all(data is not None for data in product[:3]):
+            for path, data in zip(paths, product):
+                if data is not None:
+                    with open(path, "wb") as output:
+                        output.write(data)
+                elif os.path.exists(path):
+                    os.remove(path)
+            _event("diagnostic_hit")
+            return product[0].decode(), 0, product[2].decode()
+    if trim:
+        pre = diagnostic_source(pre, own) or pre
+    with open(os.path.join(wd, "u.i"), "w") as stream:
+        stream.write(pre)
     for p in PASSES:
         try:
             os.remove(os.path.join(wd, "u.i." + p))
         except FileNotFoundError:
             pass
-    names = os.path.join(wd, "names.txt")  # AGBCC_DUMPPRI appends: pseudo numbers with C variable names
     if os.path.exists(names):
         os.remove(names)
     # -Wuninitialized changes no code (150 units compared); a draft reading a variable it never set
@@ -542,14 +581,74 @@ def compile_draft_g(src, func, env=None):
     # estimator undercounts some large inline line programs (dwarf2out.c:
     # size_of_line_info); its truncated unit then breaks the line reader.
     try:
-        r = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"],
-                           cwd=wd, capture_output=True, text=True, timeout=COMPILE_TIMEOUT,
-                           env={**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **(env or {})})
+        _event("diagnostic")
+        r = subprocess.run([INSTR, *flags, *extra], cwd=wd, capture_output=True, text=True,
+                           timeout=COMPILE_TIMEOUT, env=child_env)
     except subprocess.TimeoutExpired:
         sys.exit(f"COMPILE FAILED: agbcc ran past {COMPILE_TIMEOUT:.0f} s on {src} (SCOPE_COMPILE_TIMEOUT sets the limit)")
-    open(os.path.join(wd, "stderr.txt"), "w").write(r.stderr)
+    with open(os.path.join(wd, "stderr.txt"), "w") as stream:
+        stream.write(r.stderr)
+    if r.returncode or "error" in r.stderr:
+        return pre, r.returncode, r.stderr
+    # The dumps hold every function of the unit, and insn uids restart in each one: keep only FUNC's
+    # section, so uid lookups (why, insn, probe, uses) cannot land in another function.
+    for p in PASSES:
+        path = os.path.join(wd, "u.i." + p)
+        if not os.path.exists(path):
+            continue
+        with open(path) as stream:
+            dump = stream.read()
+        parts = re.split(r"(?m)^(?=;; Function \w+)", dump)
+        mine = [x for x in parts if re.match(r";; Function (\w+)", x)
+                and re.match(r";; Function (\w+)", x).group(1) in (func, rom_name(src, func))]
+        if mine and len(parts) > 2:
+            with open(path, "w") as stream:
+                stream.write(parts[0] + "".join(mine))
+    if key is not None:
+        values = []
+        for path in paths:
+            try:
+                with open(path, "rb") as stream:
+                    values.append(stream.read())
+            except FileNotFoundError:
+                values.append(None)
+        artifacts.store(CACHE).put(key, values)
+    return pre, r.returncode, r.stderr
+
+
+def _assemble_diagnostic(wd, rel, text):
+    import fast
+    asm = text + "\t.text\n\t.align\t2, 0\n"
+    with open(os.path.join(wd, "a.s"), "w") as stream:
+        stream.write(asm)
+    path = os.path.join(wd, "u.o")
+    key = None
+    if artifacts.enabled() and artifacts.assembler_safe(build.AS) and fast.self_contained(asm):
+        key = artifacts.key("diagnostic-asm", asm, [ROOT, rel, build.AS], {}, [build.AS[0]])
+        product = artifacts.store(CACHE).get(key, 1)
+        if product and product[0]:
+            with open(path, "wb") as stream:
+                stream.write(product[0])
+            _event("assembly_hit")
+            return product[0]
+    _event("assembly")
+    build.sh(build.AS + ["-o", f"{rel}/u.o", f"{rel}/a.s"])
+    with open(path, "rb") as stream:
+        obj = stream.read()
+    if key is not None:
+        artifacts.store(CACHE).put(key, [obj])
+    return obj
+
+
+def compile_draft_g(src, func, env=None):
+    arm_unit_exit(src, func)
+    env = resolve_knobs(src, func, env)
+    wd = workdir(func)
+    pre = preprocess(src, env, func)
+    own = source_group(src, func)
+    pre, returncode, stderr = _diagnostic_product(src, func, env, wd, pre, own)
     uninit = []
-    for blk in re.split(r"(?m)^(?=.*In function `)", r.stderr):
+    for blk in re.split(r"(?m)^(?=.*In function `)", stderr):
         m = re.search(r"In function `(\w+)'", blk)
         if m and m.group(1) in (func, rom_name(src, func)):
             uninit += re.findall(r":(\d+): warning: `(\w+)' might be used uninitialized", blk)
@@ -564,8 +663,8 @@ def compile_draft_g(src, func, env=None):
                       " this binding with sp + an offset even when C initialized it. Remove the r7"
                       " binding before diagnosing this warning (agbcc gcc/thumb.h:581-600).",
                       file=sys.stderr)
-    if r.returncode or "error" in r.stderr:
-        errs = [ln.replace(ROOT + os.sep, "") for ln in r.stderr.splitlines() if ln.strip()]
+    if returncode or "error" in stderr:
+        errs = [ln.replace(ROOT + os.sep, "") for ln in stderr.splitlines() if ln.strip()]
         # the errors first: other functions' warnings would push them past the shown lines
         hard = [e for e in errs if re.search(r":\d+: (?!warning)", e)]
         if hard:
@@ -573,20 +672,8 @@ def compile_draft_g(src, func, env=None):
             errs = hard + ([f"(and {nwarn} warning(s), not shown)"] if nwarn else [])
         hint = ("\n  (agbcc is C89: in each block, declarations come before statements)"
                 if any("parse error" in e or "syntax error" in e for e in errs) else "")
-        context = neighbor_failure(src, func, r.stderr)
+        context = neighbor_failure(src, func, stderr)
         sys.exit(f"COMPILE FAILED: agbcc rejected {src}:\n" + "\n".join("  " + e for e in errs[:15]) + hint + context)
-    # The dumps hold every function of the unit, and insn uids restart in each one: keep only FUNC's
-    # section, so uid lookups (why, insn, probe, uses) cannot land in another function.
-    for p in PASSES:
-        path = os.path.join(wd, "u.i." + p)
-        if not os.path.exists(path):
-            continue
-        dump = open(path).read()
-        parts = re.split(r"(?m)^(?=;; Function \w+)", dump)
-        mine = [x for x in parts if re.match(r";; Function (\w+)", x)
-                and re.match(r";; Function (\w+)", x).group(1) in (func, rom_name(src, func))]
-        if mine and len(parts) > 2:
-            open(path, "w").write(parts[0] + "".join(mine))
     asm = open(os.path.join(wd, "u.s")).read()
     text = re.sub(r"^(\w+):\n", lambda m: f"{m.group(1)}:\n\t.global {m.group(1)}__addr\n{m.group(1)}__addr:\n"
                   if not m.group(1).startswith(".") else m.group(0), asm, flags=re.M)
@@ -607,20 +694,17 @@ def compile_draft_g(src, func, env=None):
     # earlier drafts of other sizes move: send such calls to the callee's ROM address instead, so
     # they compare like calls to outside symbols (a phantom bl difference otherwise).
     _, addr_all, _ = inventory()
-    own = source_group(src, func)
     local = set(re.findall(r"^\t\.type\t\s*(\w+),function", text, re.M)) - set(own)
     for n in sorted(local):
         a_rom = addr_all.get(n)
         if a_rom is not None and re.search(rf"^\tbl\t{n}\b", text, re.M):
             text = re.sub(rf"^(\tbl\t){n}\b", rf"\g<1>{n}__rom", text, flags=re.M)
             text += f"\t.set\t{n}__rom, 0x{a_rom | 1:08X}\n"
-    open(os.path.join(wd, "a.s"), "w").write(text + "\t.text\n\t.align\t2, 0\n")
     rel = os.path.relpath(wd, ROOT)
-    build.sh(build.AS + ["-o", f"{rel}/u.o", f"{rel}/a.s"])
+    obj = _assemble_diagnostic(wd, rel, text)
     # Place FUNC at its ROM address from the object itself (fast.py: relocations, mapping symbols and
     # DWARF lines in Python); the linker path below remains for objects it cannot resolve.
     import fast
-    obj = open(os.path.join(wd, "u.o"), "rb").read()
     _, addr_all, _ = inventory()
     a = addr_all[rom_name(src, func)]
     code, start, funcs, missing = fast.place(obj, own, elf_syms(), a)
@@ -3824,7 +3908,8 @@ def preprocess(src, env=None, func=None):
     st = os.stat(os.path.join(ROOT, src))
     tf = (env or {}).get("SCOPE_TRANSFORM") or os.environ.get("SCOPE_TRANSFORM")
     isolated = (env or {}).get('SCOPE_NEIGHBORS_ASM', os.environ.get('SCOPE_NEIGHBORS_ASM')) == '1'
-    key = (src, st.st_mtime_ns, st.st_size, tf, func if isolated else None, isolated)
+    key = (src, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size,
+           tf, func if isolated else None, isolated)
     if key not in _PRE:
         if len(_PRE) > 64:
             _PRE.clear()
@@ -4050,11 +4135,17 @@ def fast_compile(src, func, env=None, plain=None):
         import atexit
         f = _FAST[key] = fast.Fast(INSTR, list(flags), build.AS, symbols, addr,
                                    os.path.join(WORK, "cache"), fixup=inline_macros)
+        f.event = _event
         atexit.register(f.close)  # stops its agbcc servers and removes their directories
         os.makedirs(os.path.join(WORK, "cache"), exist_ok=True)
     else:
         f.rom_syms = symbols
     knobs = {k: v for k, v in (env or {}).items() if k.startswith(("AGBCC_", "CSE_"))}
+    # The only non-source input of our assembly fixup is macros.inc.
+    f.products = None
+    if (artifacts.enabled() and artifacts.flags_safe(flags) and artifacts.assembler_safe(build.AS)
+            and "AGBCC_DUMPPRI" not in knobs and "AGBCC_SERVER" not in knobs):
+        f.products = artifacts.store(CACHE), os.path.join(ROOT, "asm", "macros.inc")
     code, err = f.bytes(fast_preprocess(src, env, func), source_group(src, func), knobs)
     if code is None:
         return None
@@ -4076,7 +4167,7 @@ def _rom_listing(name, addr, data, scan, stamp):
 
 
 @lru_cache(maxsize=128)
-def _fast_metrics(rom, addr, mine, ranges):
+def _fast_metrics(rom, addr, mine, ranges, alignment):
     """Aligned counts and similarities for identical placed bytes and pool boundaries."""
     dr = decode(mine, addr, ranges)
     pairs, _ = align(rom, dr)
@@ -4104,7 +4195,8 @@ def fast_score(src, func, env, plain=None):
         stamp = None
     rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
     measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
-    n, text, fast_score.shape, fast_score.fuzzy = measure(rom, addr, mine, tuple(mdata))
+    metrics = measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"))
+    n, text, fast_score.shape, fast_score.fuzzy = metrics
     return n, text
 
 
@@ -4888,6 +4980,7 @@ def cmd_probe(src, func, env):
     canon / follow / pre, inside scope's loop and with its counts)."""
     base, info = score(src, func, env, full=True)
     wd = info["wd"]
+    _event("trace")
     tr = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "u.i", "-o", "/dev/null"], cwd=wd,
                         capture_output=True, text=True,
                         env=dict(os.environ, CSE_DEBUG="1", CSE_PATH="1", AGBCC_PRE_TRACE="1", AGBCC_LOOP_TRACE="1",
@@ -6488,7 +6581,7 @@ def cmd_fastcheck(n):
             diff += 1
             print(f"  DIFFERENT: {src} {func}")
     k = max(1, same + diff)
-    print(f"{same} same, {diff} different, {skip} skipped; first compiles (server start included):"
+    print(f"{same} same, {diff} different, {skip} skipped; after the reference compile:"
           f" fast {t_fast / k * 1000:.0f} ms, full {t_full / k * 1000:.0f} ms per unit")
     return 1 if diff else 0
 
@@ -7491,6 +7584,7 @@ def cmd_hoist(src, func, env):
     wd = info["wd"]
     # Keep resolved overrides, but always enable the trace this diagnostic requires.
     trace_env = {**os.environ, **info["env"], "AGBCC_LOOP_TRACE": "1"}
+    _event("trace")
     tr = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "u.i", "-o", "/dev/null"], cwd=wd,
                         capture_output=True, text=True,
                         env=trace_env).stderr
@@ -8748,7 +8842,11 @@ def cmd_serve():
     changes, or scope's agbcc is rebuilt; exits after SCOPE_SERVE_IDLE seconds (default 1800) without a command."""
     import signal
     import traceback
-    code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"), INSTR]  # INSTR: a rebuilt compiler
+    # Import the array library once. All alignment computations remain
+    # in the command children, after the fork.
+    import numpy  # noqa: F401
+    code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"),
+                  os.path.join(HERE, "artifacts.py"), INSTR]  # INSTR: a rebuilt compiler
     stamp = [os.stat(f).st_mtime_ns for f in code_files]
     if os.path.exists(SOCK):
         probe_sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -8806,7 +8904,7 @@ def cmd_serve():
             sys.stderr = sys.stdout
             sys.argv = [os.path.abspath(__file__)] + req["argv"]
             try:
-                code = main() or 0
+                code = _run() or 0
             except SystemExit as e:
                 if isinstance(e.code, int) or e.code is None:
                     code = e.code or 0
@@ -9128,7 +9226,14 @@ def func_first_args(args):
 
 def main():
     global _SHARED_MACROS
+    # Even when a library reuses this Python process, a new command
+    # re-runs cpp to see header edits and changed include resolution.
+    _PRE.clear()
+    _HEADS.clear()
     _SHARED_MACROS = None  # also refresh between invocations in a single Python process
+    for key in tuple(_MEMO):
+        if isinstance(key, tuple) and key and key[0] == "g":
+            _MEMO.pop(key)
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
@@ -9372,4 +9477,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_run())

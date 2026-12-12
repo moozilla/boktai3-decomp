@@ -590,7 +590,7 @@ How (2026-10-24):
   The least recently used prefix is evicted when the cache is full.
 * **Byte-only replays** keep the debug line notes and UIDs when `-g` is
   requested, but skip writing DWARF sections once code generation is complete.
-  Every replay still runs the compiler and requested traces. Within one
+  Replays requesting a separate trace always run the compiler. Within one
   process identical assembly can reuse an object (up to 96 entries and 8
   MiB per target), then relocation runs with the current target, symbols
   and address. External includes and binary data bypass reuse. Scoring
@@ -598,6 +598,34 @@ How (2026-10-24):
   `SCOPE_REUSE=0` to compare the original byte path. For short commands,
   `python -m tools.scope.scope` from the repository root saves parsing
   the CLI script on each invocation.
+* **Reuse between commands** starts after preprocessing. A new command
+  sees header edits, including a replacement with the same text length and
+  mtime. `artifacts.py` fingerprints the exact cpp result, line markers,
+  flags, compiler binary, environment knobs, implementation and selected
+  group. A diagnostic hit restores the complete pass set, names, assembly
+  and stderr, removing any stale dumps. A separate assembler check sees
+  the final text after local branch targets and macros have been fixed up.
+  Byte-only products include the assembler and `asm/macros.inc` identities.
+  Every result still uses live symbols and recomputes placement, literal
+  ranges and the ROM comparison. There is no saved match verdict.
+* **Bypass** with `SCOPE_REUSE=0`. Custom compilers via `SCOPE_AGBCC`,
+  `SCOPE_LINK=1`, separate DUMPPRI trace paths, and unknown compiler
+  flags bypass the relevant persistent products. Missing entries, damaged
+  checksums or a busy database cost a fresh compile. The local SQLite
+  store in `build/scope/cache/products.sqlite3` targets 128 MiB of live
+  data. Standard builds and independent stock verification do not read it.
+* **Measure** with `SCOPE_STATS=1` for per-command counts, or run
+  `build/venv/bin/python -m tools.scope.benchmark`. Its default pair edits
+  the same file twice and restores the matching spelling. For your own
+  cases pass `FUNC draft1.c draft2.c --commands diff probe` (files must
+  still find their includes when copied under `build/scope`). Each row
+  runs fresh CLI processes. `off` disables reuse, `first` enables it on
+  that command for the first time, and `warm` repeats the command.
+  Success requires the same status, report apart from the compile timer,
+  pass dumps, assembly, object, diagnostic stderr and allocator records.
+  Counts separate full compilations, trace compilations, byte-only forks
+  and assembler runs. As during normal use, commands in the sequence
+  can share products of earlier commands on the same draft.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was
   identical on 40 drafts). Run it after changing fast.py or the patch.
