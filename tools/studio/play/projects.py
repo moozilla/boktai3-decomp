@@ -76,11 +76,16 @@ def launch(data):
         raise ValueError("Choose a project with scripts, art, text, equipment or a course")
     _, layout = compile_assets(ROM.read_bytes(), rows, gear, inputs)
     first = rows[0]["id"] if rows else None
+    # A story can visit a course much later. Only the trial shortcut
+    # should substitute its launcher and change the Continue destination.
+    launch = value.get("startAt", "course" if first is not None else "save")
+    if launch not in ("course", "save") or launch == "course" and first is None:
+        raise ValueError("Choose save or supply a racing course for a course start")
     # The editor reads these as edits. Saved files use scripts.
     # An explicitly supplied list always wins over a trial shortcut.
     edits = value.get("scripts", value.get("edits"))
     if edits is None:
-        edits = courses.trial(first) if first is not None else []
+        edits = courses.trial(first) if launch == "course" else []
     if not isinstance(edits, list):
         raise ValueError("Expected a list of procedure edits")
     scripts = compile_many(edits, layout["free"], additions=True, text_count=layout["textCount"],
@@ -88,7 +93,7 @@ def launch(data):
     outfit = value.get("outfit")
     if outfit is not None and (first is not None or gear is None):
         raise ValueError("An outfit requires an equipment project without a course")
-    if first is not None:
+    if launch == "course":
         body, staged = course.battery(name)
         setup = dict(scene=6322, entrance=130, course=first, staged=staged)
     elif outfit is not None:
@@ -102,7 +107,7 @@ def launch(data):
         setup = dict(staged=False)
         if gear is not None:
             setup["gear"] = True
-    if inputs or (first is None and gear is None):
+    if inputs or (launch == "save" and (first is not None or gear is None)):
         setup["story"] = True
     setup["digest"] = hashlib.sha256(body).hexdigest()
     recipe = dict(version=1, save=name, **playback(value), **inputs)
@@ -114,6 +119,8 @@ def launch(data):
         recipe["outfit"] = outfit
     if rows is not None:
         recipe["courses"] = rows
+        if launch == "save":
+            recipe["startAt"] = launch
     back = value.get("back")
     if isinstance(back, str) and re.fullmatch(r"/atlas#[a-zA-Z0-9:/_-]{1,96}", back):
         recipe["back"] = back

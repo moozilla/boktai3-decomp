@@ -583,6 +583,10 @@ procedures, submit them together to `studio_apply_scripts`.
 
 The version 1 format accepts these additional fields.
 
+* For a story that includes `courses`, add `"startAt": "save"` to start at
+  the chosen save. Without that field a course project enters the race
+  directly. The story setting also suppresses the trial launcher, so the
+  game can travel to the course in its own time.
 * `sprites` is a list of original art descriptions. Use `"cursor"`
   for the pointer character, or supply an ID, name, colors, origin
   and same-size frames. See [the letter](../../gclsubset/letter.py).

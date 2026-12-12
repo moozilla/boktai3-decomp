@@ -49,7 +49,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     const query = cmd.action === 'example' ? { name: cmd.name, key: cmd.key, phase: cmd.phase, inside: cmd.inside }
       : { scene: cmd.scene, entrance: cmd.entrance, save, assist: cmd.assist };
     const project = isProject(cmd);
-    const course = project && !!cmd.project?.courses;
+    const course = project && !!cmd.project?.courses && cmd.project.startAt !== 'save';
     if (project && !course && cmd.project?.save) {
       if (!catalog().checkpoints.some(row => row.name === cmd.project.save))
         throw new Error('This project needs a local copy of save ' + cmd.project.save);
@@ -110,7 +110,8 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
         $('trial-room').textContent = (trial.project.title || 'Story') + ' · ' + save;
         $('ride-export').textContent = 'Assets only';
         const pieces = [english && 'English · ' + english, texts && texts.length + ' text entries',
-          sprites && sprites.length + ' sprites', trial.scripts.length && trial.scripts.length + ' scripts'];
+          sprites && sprites.length + ' sprites', trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
+          trial.scripts.length && trial.scripts.length + ' scripts'];
         $('parked-info').textContent = pieces.filter(Boolean).join(' · ') +
           (state.recording ? '. Play the example or take over with the keyboard.' : '.');
       }

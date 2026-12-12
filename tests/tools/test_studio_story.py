@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools/studio"), str(ROOT / "tools"), str(ROOT)]
 from play import projects, lines, scripts, story, saves, ROM
-from gclsubset import cursor_scene, dialogue, letter, project
+from gclsubset import courses, cursor_scene, dialogue, letter, project
 from tools.ips import apply_ips
 
 
@@ -44,6 +44,22 @@ class Stories(unittest.TestCase):
             installed[addr:addr + len(data)] = data
         self.assertEqual(installed, base)
         self.assertEqual(saves()[name].read_bytes(), original)
+
+    def test_story_visits_a_course_later(self):
+        name = next(iter(saves()), None)
+        if not name:
+            self.skipTest("no local save")
+        course = courses.describe(2193)["source"]
+        plan = dict(version=1, save=name, startAt="save", courses=[course])
+        trial = projects.launch(dict(save=name, project=plan))
+        self.assertEqual(trial["scripts"], [])
+        self.assertEqual(base64.b64decode(trial["battery"]), saves()[name].read_bytes())
+        self.assertFalse(trial["setup"]["staged"])
+        self.assertNotIn("course", trial["setup"])
+        self.assertTrue(trial["setup"]["story"])
+        self.assertEqual(trial["project"]["startAt"], "save")
+        with self.assertRaisesRegex(ValueError, "course"):
+            projects.launch(dict(save=name, project=dict(self.script, startAt="course")))
 
     def test_recent_text(self):
         item = self.words["texts"][0]

@@ -49,7 +49,8 @@ TOOLS = {
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
                            "(new slots allowed), optional sprites=['cursor'] or custom art objects, texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
-                           "gear or courses. Optional steps and stepsFrom='power-on' reproduce a take.",
+                           "gear or courses. Include startAt='save' for a story which visits a course later. "
+                           "Optional steps and stepsFrom='power-on' reproduce a take.",
                            schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
     "studio_demonstrate": ("Play a project's recorded example using the game's input clock. Optional until is "
                            "the absolute read count in the example. Set fast for rapid playback. Keyboard "
