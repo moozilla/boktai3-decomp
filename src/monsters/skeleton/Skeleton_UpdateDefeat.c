@@ -1,3 +1,4 @@
+#include "player/defeat_rewards.h"
 #include "scene/actor/scene_actor_defeat_effects.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_action.h"
@@ -26,8 +27,6 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
                                            u32 script, u32 sequence, u32 lifetime, u32 flags,
                                            u32 colliderFlags, s32 palette, u32 flip, u32 speed,
                                            s32 colliderKind, s32 sizeX, s32 sizeY, s32 sizeZ);
-void Player_AddExperience(s32);
-void Player_RefreshLifeState(u32, u32);
 void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor);
 void Skeleton_InitVariantMotion(void *);
 

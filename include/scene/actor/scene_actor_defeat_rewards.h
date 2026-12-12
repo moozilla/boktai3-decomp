@@ -1,13 +1,12 @@
 #ifndef GUARD_SCENE_ACTOR_DEFEAT_REWARDS_H
 #define GUARD_SCENE_ACTOR_DEFEAT_REWARDS_H
 
+#include "player/defeat_rewards.h"
 #include "scene/actor/scene_actor_defeats.h"
 #include "scene/actor/scene_actor_record.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 
 void Player_NotifyFirstSelectedSlot(u32 slots, u32 flags);
-void Player_AddExperience(s32 amount);
-void Player_RefreshLifeState(u32, u32);
 
 /* Link sessions notify the selected player separately. Locally, bit zero
  * identifies the player's hit. Skeleton records its own final defeat after

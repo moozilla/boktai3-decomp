@@ -1,3 +1,4 @@
+#include "player/defeat_rewards.h"
 #include "monsters/sword/sword_wave_component.h"
 #include "global.h"
 #include "engine/engine.h"
@@ -43,12 +44,12 @@ struct IvyBurstPrefix {
     u8 unknown0[0x60];
     struct IvyBurstScene *scene;
     u8 unknown64[0x22];
-    s16 lifeParameter;
+    s16 rewardParameter;
     u8 unknown88[5];
     struct SwordPhase control;
     u8 unknown94[0xC];
     u8 flash, bursts, started, unknownA3;
-    u16 lifeValue;
+    u16 experience;
     u8 unknownA6[2];
     struct IvyBurstPart parts[4];
     u8 unknown158[0x70];
@@ -73,7 +74,7 @@ struct IvyBurstPrefix {
     u8 done, bestiaryIndex;
     u8 unknownD56[9];
     u8 burstIndex;
-    void *lifeState;
+    u32 hitAttributes; /* PhaseObject.hitResponseD60 */
     u8 unknownD64[8];
     u32 script;
     s32 scriptArgument0, scriptArgument1;
@@ -82,10 +83,6 @@ struct IvyBurstPrefix {
 extern s16 gSineTable[];
 
 void TargetMotion_UpdateFlashingExit(void);
-
-void Player_AddExperience(u32);
-
-void Player_RefreshLifeState(void *, s32);
 
 void ScaledShadow_Disable(void *);
 
@@ -170,8 +167,8 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         actor->burstIndex = 0;
         actor->flash = 0;
         actor->bursts = 30;
-        Player_AddExperience(actor->lifeValue);
-        Player_RefreshLifeState(actor->lifeState, actor->lifeParameter);
+        Player_AddExperience(actor->experience);
+        Player_RefreshLifeState(actor->hitAttributes, actor->rewardParameter);
         actor->done = 1;
     }
     if (actor->callback)
