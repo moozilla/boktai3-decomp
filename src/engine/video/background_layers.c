@@ -1,11 +1,12 @@
 #include "engine/video/background_layers.h"
+#include "engine/ewram_layout.h"
 #include "engine/ram.h"
 #include "engine/video/render.h"
 #include "gba/io_reg.h"
 
 u8 *Video_GetBackgroundMap(u32 n)
 {
-    return gBgMapWorkBuffer + (n << 11);
+    return EWRAM_WORK->bgMaps[n];
 }
 
 void Memory_Clear(u32, u32);
