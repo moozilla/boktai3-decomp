@@ -1205,26 +1205,23 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 extern s16 gSineTable[];
 
-static inline u8 Test(struct Spider *ctx, u32 mask)
+enum {
+    SPIDER_SLOWDOWN_ACTIVE = 8,
+    SPIDER_SLOWDOWN_ENABLED = 0x10
+};
+
+static inline u8 Spider_HasMovementFlags(const struct Spider *context, u16 required)
 {
-    if (ctx->flags62C & mask)
+    if ((context->flags62C & required) == required)
         return 1;
     return 0;
 }
 
-static inline u32 RandomChoice(u32 *counter, const u16 *table, u32 mask)
+static inline s16 Spider_Cosine(const s16 *sine, s16 heading)
 {
-    u32 index = (*counter + 1) & mask;
-    u32 value;
-    *counter = index;
-    value = table[index];
-    return value & 3;
-}
-
-static inline u8 SelectHeading(u16 random, u8 *direction)
-{
-    s32 angle = (random & 127) - 63;
-    return angle + *direction;
+    heading += 64;
+    heading &= 255;
+    return sine[heading];
 }
 
 void Spider_UpdateWanderGoal(struct ChaseActor *actor)
@@ -1233,34 +1230,25 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition target;
-    const u16 *table = (const u16 *)((u32)gRandomTable & ~((u16)(u32)actor >> 16));
-    u32 *indexAddress = (u32 *)((u32)&gRandomIndex & ~((u16)(u32)actor >> 16));
-    u32 rawIndex = *indexAddress + 1;
-    u32 mask = 1023 & ~((u16)(u32)actor >> 16);
-    u16 index = rawIndex & mask;
-    u16 distance = table[index];
-    u8 heading;
-    u8 *field;
-    distance &= mask;
-    distance += 256;
-    index = (index + 1) & mask;
-    field = (void *)indexAddress;
-    *(u32 *)field = index;
-    {
-        heading = SelectHeading(table[index], &actor->base.body.direction);
-    }
+    s32 distance = (ParticleRandom_ReadDirectSample(gRandomTable) & 1023) + 256;
+    s32 sample = ParticleRandom_ReadSample(gRandomTable);
+    u8 heading = actor->base.body.direction;
+    s32 turn = (sample & 127) - 63;
+
+    heading += turn;
+
     if (Mod(actor->base.counter2AC, 30) == 0 && context->wanderTimer <= 0) {
-        target.x = ((gSineTable[(heading + 64) & 255] * distance) >> 14) + body->position.x;
+        target.x = ((Spider_Cosine(gSineTable, heading) * distance) >> 14) + body->position.x;
         target.y = body->position.y;
         target.z = ((gSineTable[heading] * distance) >> 14) + body->position.z;
-        if (!Nav_IsPositionInMesh(actor->group.route, &actor->base.body.position, &target)) {
-            if (!Test(context, 16))
+        if (!Nav_IsPositionInMesh(group->route, &actor->base.body.position, &target)) {
+            if (!Spider_HasMovementFlags(context, SPIDER_SLOWDOWN_ENABLED))
                 actor->base.field2C2 = 64;
             SceneActorMovement_ResolveRoutePosition(actor);
             context->wanderTimer = 0;
         } else {
             actor->base.reactionStart = target;
-            if (!(RandomChoice(indexAddress, table, mask)))
+            if ((ParticleRandom_ReadSample(gRandomTable) & 3) == 0)
                 actor->base.field2C2 = 16;
             else
                 actor->base.field2C2 = 64;
@@ -1273,7 +1261,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
                     context->wanderTimer = moved;
                 }
             }
-            if (Test(context, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
+            if (Spider_HasMovementFlags(context, SPIDER_SLOWDOWN_ACTIVE)) {
                 u32 value = 60;
                 context->wanderTimer = value;
             } else
