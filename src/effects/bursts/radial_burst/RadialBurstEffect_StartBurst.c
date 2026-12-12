@@ -1,113 +1,50 @@
-#include "global.h"
-#include "engine/engine.h"
-#include "engine/ram.h"
+#include "effects/bursts/radial_burst.h"
+#include "engine/math/monster_particle_random.h"
 
-struct RadialPosition {
-    s16 x, y, z;
-};
+void RadialBurstEffect_UpdateParticle(struct RadialBurstParticle *,
+                                      const struct SpriteEffectTileResource *);
 
-struct RadialParticleState {
-    s16 x, y, z;
-    u8 unk_06[0xA];
-    u8 active;
-    u8 tile;
-    u8 angle;
-    u8 unk_13;
-    u16 timer;
-    u16 speed;
-    u8 unk_18[8];
-    s16 vx, vy, vz;
-    u8 unk_26[2];
-    void (*update)(void *);
-};
-
-struct RadialParticle {
-    u32 flags;
-    u8 unk_04[0xB];
-    u8 visible;
-    u8 unk_10[8];
-    struct RadialParticleState state;
-};
-
-struct RadialBurst {
-    u8 unk_00[0x13A];
-    u8 active;
-    u8 unk_13B;
-    void *graphics;
-    struct RadialParticle particles[12];
-};
-
-extern s16 gSineTable[];
-void SpriteDrawable_SelectTileFrame(void *, void *, u32);
-void RadialBurstEffect_UpdateParticle(void *);
-
-static inline u32 NextRandom(void)
+void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct ContactPosition *origin)
 {
-    u32 *seed = &gRandomIndex;
-    u16 index = *seed + 1;
-    index &= 1023;
-    *seed = index;
-    return *(const u16 *)(index * 2 + RANDOM_TABLE_ADDR);
-}
-
-static inline s32 Scale12(s32 value)
-{
-    return value >= 0 ? value >> 12 : -((-value) >> 12);
-}
-
-void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPosition *origin)
-{
-    u32 angle = (u8)NextRandom();
+    u32 angle;
     s32 i;
 
+    gRandomIndex = (gRandomIndex + 1) & 1023;
+    angle = (u8)((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
+
     for (i = 0; i < 12; i++) {
-        struct RadialParticle *particle = &owner->particles[i];
-        struct RadialParticleState *state = &particle->state;
-        state->active = 1;
-        {
-            union {
-                const u16 *random;
-                const s16 *sine;
-            } bank;
-            s32 xSpeed;
-            s32 cosine;
-            const s16 *sine;
-            u16 index;
-            const u16 *random;
-            bank.random = (const u16 *)RANDOM_TABLE_ADDR;
-            random = bank.random;
-            index = (gRandomIndex + 1) & 1023;
-            {
-                u32 jitterMask;
-                u16 raw;
-                raw = random[index];
-                jitterMask = 15;
-                jitterMask &= raw;
-                raw = jitterMask;
-                state->angle = raw + angle - 9;
-                index = (index + 1) & 1023;
-                gRandomIndex = index;
-                raw = random[index];
-                raw &= 15;
-                state->speed = raw + 25;
-            }
-            xSpeed = state->speed;
-            sine = gSineTable;
-            bank.sine = sine;
-            cosine = bank.sine[(state->angle + 64) & 255];
-            state->vx = Scale12(xSpeed * cosine);
-        }
-        state->vy = 0;
-        state->vz = Scale12(state->speed * gSineTable[state->angle]);
-        state->update = RadialBurstEffect_UpdateParticle;
-        state->timer = 0;
-        particle->flags &= ~1;
-        SpriteDrawable_SelectTileFrame(particle, owner->graphics, state->tile);
-        state->x = origin->x + state->vx;
-        state->y = origin->y;
-        state->z = origin->z + state->vz;
-        particle->visible = 1;
+        struct RadialBurstParticle *particle = &owner->emitter.particles[i];
+        u16 index;
+        u16 sample;
+        const u16 *cursor;
+
+        particle->active = 1;
+        cursor = (const u16 *)RANDOM_TABLE_ADDR;
+        index = (gRandomIndex + 1) & 1023;
+        sample = cursor[index];
+        particle->angle = (sample & 15) + angle - 9;
+
+        index = (index + 1) & 1023;
+        gRandomIndex = index;
+        cursor = ParticleRandom_SampleAddress(cursor, index);
+        sample = *cursor;
+        particle->speed = (sample & 15) + 25;
+
+        particle->vector.velocity.x = SpiralBurst_ScaleOffset(
+            particle->speed * gSineTable[(particle->angle + 64) & 255]);
+        particle->vector.velocity.y = 0;
+        particle->vector.velocity.z =
+            SpiralBurst_ScaleOffset(particle->speed * gSineTable[particle->angle]);
+
+        particle->update = RadialBurstEffect_UpdateParticle;
+        particle->timer = 0;
+        particle->drawable.flags &= ~1;
+        SpriteDrawable_SelectTileFrame(&particle->drawable, owner->emitter.graphics, particle->tile);
+        particle->drawable.position.x = origin->x + particle->vector.velocity.x;
+        particle->drawable.position.y = origin->y;
+        particle->drawable.position.z = origin->z + particle->vector.velocity.z;
+        particle->drawable.priority = 1;
         angle = (angle + 24) & 255;
     }
-    owner->active = 1;
+    owner->emitter.particlesActive = 1;
 }
