@@ -31,7 +31,7 @@ void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
     if (!StateFlags_GetCategoryBit(2, gGameState->bikeParts[BIKE_TIRE]))
         GameState_WriteS16(&gGameState->bikeParts[BIKE_TIRE], GameFlag_FindFirstSetIndex(2, 6));
     if (!StateFlags_GetCategoryBit(3, gGameState->bikeParts[BIKE_SPECIAL]))
-        *(gGameState->bikeParts + BIKE_SPECIAL) = -1;
+        GameState_Store(bikeParts[BIKE_SPECIAL], -1);
     ScriptRecord_FindByteModifier(&info, gGameState->bikeParts[BIKE_BODY]);
     capacity = info.capacity;
     mask = 0;
