@@ -489,7 +489,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ix = atlas.load()  # rebuilt when an input changes; the tag is the cache file's
             st = os.stat(atlas.CACHE) if os.path.exists(atlas.CACHE) else None
             tag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"' if st else None
-            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"]},
+            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"], "gear": ix["gear"]},
                       etag=tag, max_age=0)
         elif self.path in ("/rom", "/rom.html"):
             self.send(200, open(os.path.join(HERE, "rom.html"), "rb").read(), "text/html; charset=utf-8")
