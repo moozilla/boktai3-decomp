@@ -56,10 +56,12 @@ const GclSource = (M => {
       return key;
     }
     operand() {
-      const tree = this.tree();
+      const start = this.pos, tree = this.tree();
       // A naked block decodes to an address. Script_EvalExpression is
       // what executes the block and reads its result, even as a lone leaf.
-      return tree.kind === "operation" || this.queries.has(tree) ? expression(tree) : tree;
+      const value = tree.kind === "operation" || this.queries.has(tree) ? expression(tree) : tree;
+      this.marks?.operands?.set(value, {start, end:this.previousEnd});
+      return value;
     }
     list(labels) {
       this.expect("(");

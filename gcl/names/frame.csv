@@ -1,5 +1,13 @@
 proc,storage,name,confidence,evidence
 928,local1,delay_frames,high,"delay or one when nonpositive, passed to Script_ScheduleOnce"
+952,local1,delay_frames,high,"duration clamped to one if nonpositive, used by 955 and Script_ScheduleOnce"
+1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
+1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
+1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
+1132,local1,category,high,first table word of each triple and first argument of 1119
+1132,local2,item,high,second word supplied to 1119 as item ID
+1132,local3,flags,high,chosen by category for the flags operand of 1119
+1132,local4,pickup_flag,high,third table word passed to the flag parameter of 1119 or 1128
 1194,local1,mode,high,1200 selects mode for each dungeon's time limit
 1195,local1,mode,high,1200 result compared with the valid mode range
 1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters

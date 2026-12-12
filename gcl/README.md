@@ -322,7 +322,7 @@ def white_forest_3874():  # proc 3874
 
 def white_forest_3874_doors():  # proc 3875
     entrance_at_box_911(box=0xcd22, facing=1, 2, 0, 57, white_forest_3874_on_arrival)
-    door(box=0xcd23, scene=white_forest_3880, entrance=10, back=144)
+    door(box=0xcd23, scene=white_forest_3880, entrance=10, stage=144)
 ```
 
 They are computed from the scripts each time (nothing ROM-derived is

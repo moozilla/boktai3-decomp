@@ -480,6 +480,7 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         old = bank.records.get(pid, {})
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
+                            sourceSha256=hashlib.sha256(row["source"].encode()).hexdigest(),
                             packets=row["packets"], starts=row["starts"], choices=row["choices"],
                             targets=row["targets"], fields=row["fields"],
                             descriptors=_descriptors(bank, row["fields"])))

@@ -6,6 +6,8 @@ gs:0x36:t1,player_facing,high,"904 assigns argument 4 and passes it to Player_In
 gs:0x59e:t1,playthrough_lap,high,GameState.lap in include/system/game_state/game_state.h. 543 increments before resetting the story for another playthrough
 gs:0x5a4:t9,current_scene,high,"976 stores a scene procedure; the current scene in gcl/examples/prologue.md"
 gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 selects the corresponding reset"
+gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
+gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
 gs:0x868:t9,scene_mode,high,"864 sets this bit field from the scene mode; 865 sets additional HUD flags"
 r700:0x0:t1,mission_exit_stage,medium,"1 assigns by dungeon; 1213 passes it with mission_exit_scene to 943"
 r700:0x100:t9,rank_five_frames,high,"1246 first threshold in row 1567 times 60, at least this many frames yields 5"
@@ -40,7 +42,10 @@ r700:0x6:t1,dungeon_entry_stage,medium,"1 assigns by dungeon; paired with r700[0
 r700:0x6c:t1,scene_flags,high,"861 and 862 OR these flags; 863 tests them"
 r700:0x76:t1,point_x,high,"5757 and 4941 use as X after 3DB8; 1100 uses the result of box_edge_position"
 r700:0x78:t1,point_z,high,"5757 and 4941 use as Z after 3DB8; 1100 uses the result of box_edge_position"
+r700:0x86:t1,transition_fade_parameter,medium,second argument of 900 or 901. 916 supplies the entrance fade parameter
 r700:0x88.0:t4,skip_light_fade,medium,"914 through 920 set this. 930 skips its light phase check then clears it"
+r700:0x88.1:t4,leaving_scene,medium,952 sets before exit motion. 923 requires zero before resuming an arrival
+r700:0x88.2:t4,skip_region_backup,high,954 specifies load -n when set. 953 sets it for mission routes
 r700:0x88.7:t4,forced_dungeon_return,medium,1014 sets the flag before failing an active mission. 1217 skips the kneel sequence and changes fade
 r700:0x8:t1,mission_return_stage,high,"976 copies to gs[0x740] and 1217 passes to 943"
 r700:0x8a:t1,entrance_x,high,"959 adjusts player position by facing. 928 passes these coordinates to ScriptActor_MoveTo"
@@ -48,9 +53,13 @@ r700:0x90:t1,entrance_y,high,"959 reads floor height into this coordinate. 928 m
 r700:0x92:t1,entrance_z,high,"959 adjusts player position by facing. 928 passes these coordinates to ScriptActor_MoveTo"
 r700:0x94:t9,entrance_on_start,high,"928 stores argument six here then calls the same procedure immediately if set"
 r700:0x98:t9,entrance_on_finish,high,"928 stores argument seven and 929 calls it on completion"
+r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 952 passes it to compute_entrance_point
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
+r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
+r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
 r700:0xc:t9,hub_scene,high,"2 receives the San Miguel procedure from 1; 1011 uses it for each dungeon"
+r700:0xe8:t1,crate_floor_height,high,1224 and 1225 query Terrain_GetFloorHeight and shift it right eight bits for 1226
 r700:0xed.0:t4,counting_enemies,high,1193 resets and 1204 enables before 1206 increments r700[0xef]
 r700:0xed.1:t4,mission_ending,high,guard set by both completion 1213 and failure 1216 to prevent reentry
 r700:0xed.2:t4,mission_failed,high,1213 clears and 1217 sets this. 7720 restarts only when clear
@@ -71,6 +80,7 @@ r708:0x13f.0:t4(48),temporary_item_placed,medium,1120 sets this when placing a t
 r708:0x147.7:t4,hidden_timer_expired,medium,"1228 sets on hidden timer expiration, 562 clears"
 r708:0x15c:t2,vanargand_phase,high,"6033 to 6035 write 1 to 3 on the respective phase cutscenes"
 r708:0x15f:t2(18),mission_best_rank,high,"1213 records improved rank. Challenge menus 2580–2584 read in groups of three, displayed in 0, 2, 1 order"
+r708:0x1c0.1:t4,show_tether_on_reentry,medium,944 stores its first argument here. 928 checks it on stage reentry before TetherActor_BeginDisplayPositionState
 r708:0x1cb:t2,mission_enemy_goal,high,1193 stores argument three and 1210 completes when enough enemies are defeated
 r708:0x1d4:t2,mission_enemies_defeated,high,"1193 clears, 1210 increments then compares to enemy goal"
 r708:0x1d5:t2(64),mission_area_enemy_counts,high,1207 names the enemy placement count array in a debug print. 1205 sums the preceding entries
@@ -83,6 +93,8 @@ r708:0x35.1:t4,mission_cleared,medium,"1213 sets after success, 585 clears with 
 r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 1126 tests this before collection flags
 r708:0x6e.1:t4,transition_pending,medium,"door routes 943 and 951 are gated by zero; 541 sets this before the initial scene load"
 r708:0x6e.2:t4(4),mission_active,high,"1200 reads four mode bits. 2588, 2590 and 2589 select Eradication, Escape and Search respectively. 2882 sets the fourth"
+r708:0x76:t1,stage_before_previous,high,953 shifts r708[0x78] here before saving the old stage
+r708:0x78:t1,previous_stage,high,953 copies current_stage before replacing it with the destination
 r708:0x84:t1(3),statue_stages,high,"1218 reads three stages from table 1569 and 1219 places 50, 51 or 52 in the matching stage"
 r708:0x8a:t2(15),mission_reward_rank,medium,"1247 updates improved ranks, 1248 uses them in reward selection and 1264 clears the redeemed slot"
 r708:0xca.1:t4,restore_player_pending,medium,"976 sets and saves this bit before entering the stage. 904 consumes and clears it"

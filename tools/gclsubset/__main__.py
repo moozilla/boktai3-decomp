@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import director, missions, project, workspace
+from . import director, missions, project, rooms, workspace
 
 
 def _id(text):
@@ -24,6 +24,8 @@ def main():
     extract = commands.add_parser("extract", help="generate source files and the symbol map")
     extract.add_argument("ids", nargs="*", type=_id, help="optional list of call IDs or main")
     extract.add_argument("--to", type=Path, default=workspace.DEFAULT)
+    room = commands.add_parser("room", help="trace room construction calls, guards and editable fields")
+    room.add_argument("id", type=int)
     scene = commands.add_parser("scene", help="edit one of the 240 cutscene director tables")
     scene.add_argument("id", type=int)
     scene.add_argument("--to", type=Path, help="write the editable JSON under build/")
@@ -57,6 +59,8 @@ def main():
         elif args.action == "extract":
             count = workspace.export(args.to, args.ids or None)
             print(f"Wrote {count:,} declarations to {args.to.name}/src")
+        elif args.action == "room":
+            print(json.dumps(rooms.scene(args.id), ensure_ascii=False, indent=2))
         elif args.action in ("scene", "missions"):
             entry = director.describe(args.id) if args.action == "scene" else missions.describe()
             if args.to:
