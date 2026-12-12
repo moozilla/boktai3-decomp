@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>Replayfinder · Boktai 3</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true" fill="currentColor">
+      <path d="M17 0h4v6h-4zM4 7l3-3 5 5-3 3zm22 2 5-5 3 3-5 5zM0 17h6v4H0zm32 0h6v4h-6zM4 31l5-5 3 3-5 5zm22-2 3-3 5 5-3 3zm-9 3h4v6h-4z"/>
+      <path fill-rule="evenodd" d="M14 8h10v2h4v4h2v10h-2v4h-4v2H14v-2h-4v-4H8V14h2v-4h4zm2 5v12l10-6z"/>
+    </svg>
+    <div>Replayfinder<small>BOKTAI 3 &nbsp;/&nbsp; SOURCE PORT</small></div>
+  </div>
+  <nav aria-label="Workspace">
+    <button data-act="lab" id="lab">Symbol lab</button>
+    <button data-act="suite" id="suite">Test suite <span id="nPins">0</span></button>
+    <button data-act="guide">Guide <kbd>?</kbd></button>
+  </nav>
+  <div class="offline" id="stats">Reading local data…</div>
+</header>
+<div id="shell">
+  <aside id="sidebar">
+    <label for="q" class="eyebrow">Jump to code</label>
+    <div class="search"><input id="q" type="search" placeholder="Symbol, address, file or RAM…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+    <div id="facets">
+      <select aria-label="Evidence filter" id="scope">
+        <option value="">All evidence</option><option value="timed">First tick known</option>
+        <option value="play">Ordinary witness</option><option value="staged-on-both">Staged witness</option>
+        <option value="linked-scripted-peer">Peer only</option><option value="raw">Entry only</option>
+        <option value="missing">Unentered</option><option value="hardware">Needs hardware</option>
+        <option value="shim">Replacement</option>
+      </select>
+      <select aria-label="Subsystem" id="category"><option value="">All categories</option></select>
+    </div>
+    <div id="suggest"></div>
+    <div class="between small" id="results"></div>
+    <div id="matches" aria-label="Search results"></div>
+  </aside>
+  <main id="view" tabindex="-1"><p>Loading the local evidence index…</p></main>
+</div>
+<dialog id="modal"><div class="between"><h2 id="modalTitle"></h2><button data-act="dismiss">Close <kbd>Esc</kbd></button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<script id="catalog" type="application/octet-stream">/*DATA*/</script>
+<script>/*ENGINE*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
