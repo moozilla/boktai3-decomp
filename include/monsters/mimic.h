@@ -52,11 +52,6 @@ struct Mimic {
     s32 healthThreshold;
 };
 
-static inline void MimicChase_ClearBits(u16 *field, u32 bits)
-{
-    *field &= ~bits;
-}
-
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);

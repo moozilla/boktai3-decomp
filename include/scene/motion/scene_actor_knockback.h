@@ -15,12 +15,12 @@ static inline void SceneActorKnockback_ResetTurn(struct ChaseActor *actor)
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
-    SceneActorChase_ClearMotionFlags(actor, 0x380);
+    ActorStatus_ClearMotionFlags(actor, 0x380);
     ActorStatus_ClearTrackingFlags(&actor->base.tracking, 0x18);
 
     control = &actor->group.common.control;
     if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-        SceneActorChase_ClearStatusFlags(actor, ROOM_ACTOR_STATUS_INTERACTING);
+        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
         SceneActorChase_ClearMotionFlags(actor, 0x200);
         control->mode = 0;
         control->targetId = 0;

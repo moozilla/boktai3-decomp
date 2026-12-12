@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_knockback.h"
 #include "scene/motion/scene_actor_gate.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -25,16 +26,11 @@ static inline void clearRouteFlag(u32 *flags)
     *flags &= mask;
 }
 
-static inline void *UpdateCallback(struct ChaseActor *actor)
-{
-    return actor->base.contactQuery.opaque;
-}
-
 static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *route,
                                    struct ContactPosition *position, struct ContactPosition *target)
 {
     if (!result) {
-        MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
+        SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
         return 0;
     }
     result = Terrain_ApplyBlocked(route, position, target);
@@ -43,7 +39,7 @@ static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *r
             Memory_Clear(&actor->base.body.motion, 8);
         return 1;
     }
-    MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
+    SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
     return 0;
 }
 
@@ -69,43 +65,8 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
 {
     struct Mimic *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        struct SceneActorChaseTracking *motion;
-        struct SceneActorRegistryControl *control;
-        u16 *flags;
-        motion = &actor->base.tracking;
-        motion->target = NULL;
-        actor->base.field2C2 = 0x40;
-        actor->group.common.gate.flags = 0;
-        actor->group.common.gate.counter = 0;
-        flags = &actor->base.motionFlags;
-        {
-            u32 mask = ~0x380;
-            mask &= *flags;
-            *flags = mask;
-        }
-        {
-            s32 mask = ~0x18;
-            mask &= motion->flags;
-            motion->flags = mask;
-        }
-        control = &actor->group.common.control;
-        if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            clearRouteFlag(&actor->base.statusFlags);
-            {
-                u32 mask = ~0x200;
-                mask &= *flags;
-                *flags = mask;
-            }
-            control->mode = 0;
-            control->targetId = 0;
-            control->timer = 0;
-        }
-        {
-            u32 mask = ~0x400;
-            mask &= *flags;
-            *flags = mask;
-        }
-        actor->group.turn.turnsRemaining = 0xFF;
+        actor->base.tracking.target = NULL;
+        SceneActorKnockback_ResetTurn(actor);
     }
     if ((s32)actor->base.counter2AC > 30) {
         struct SceneActorChaseGroup *group = &actor->group;
@@ -128,7 +89,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
                 Mimic_SaveRouteControl(actor, context, group, savedFlags);
         }
     } else {
-        Callback_InvokeActor(actor, UpdateCallback(actor));
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         actor->base.counter2AC++;
     }
 }
