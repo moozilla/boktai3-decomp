@@ -2,6 +2,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "scene/collision/contact_collider.h"
 #include "ui/hud/scene_indicator.h"
 
 // confidence=low: updates homing effect entries, animation, trails and lifetime.
@@ -17,7 +18,8 @@ struct Entry {
     struct Vec position;
     u8 pad24[8];
     struct DisplaySequenceState animation;
-    u8 collider[0xa8];
+    struct ContactCollider collider;
+    u8 pad90[0x54];
     struct Vec velocity;
     u8 padEC[0x6c];
     u8 frame, speed, trailCount;
@@ -96,10 +98,10 @@ void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
     SetVelocity(&entry->velocity, entry->heading, entry->speed);
     AddVelocity(&entry->position, &entry->position, &entry->velocity);
     PlayerCue_StepSequence((struct ContactSwarmSprite *)entry, &entry->animation);
-    Collider_SetPosition(entry->collider, &entry->position, 0);
+    Collider_SetPosition(&entry->collider, &entry->position, 0);
     zero = 0;
-    entry->collider[0x42] = zero;
-    Collider_Refresh(entry->collider);
+    entry->collider.direction = zero;
+    Collider_Refresh(&entry->collider);
     if (entry->trailCount <= 3 && !(Frame(entry) & 31)) {
         s32 index;
         struct Types types;
