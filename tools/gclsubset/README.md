@@ -86,6 +86,25 @@ script layout and supply all desired changes together.
   `image, report = project.rebuild({5761: source}, rom=bytes_or_none)`
   writes no files. ID zero denotes main. Other IDs are table slot plus one.
 
+### Callback arguments
+
+`arg.name` reads the current procedure frame. A trap, delayed task, key
+trigger or repeated block supplies its own callback arguments. Named slots
+in those blocks use `callback.name`. The compiler resolves them after all
+options are parsed, so the capture list can follow the body.
+
+* `Trap_DispatchEvent` passes actor kind, box ID, event and contact X/Y/Z,
+  then four words and four names from the trap. Its capture slots store 16 bits.
+* A delayed task or key trigger copies up to eight arguments. Inside the
+  deferred block, only those copies are available. The original locals have
+  gone out of scope.
+* A repeated block receives one group of arguments per iteration. The
+  printer recognizes a column counting up from zero as `callback.index`.
+
+Unidentified slots remain numeric. In particular, a slot never receives
+credit for a name inferred solely from the outer procedure's parameter at
+the same position.
+
 ### Edit individual arguments
 
 Each packet in `describe`, `locate` or `report["changes"]` includes an

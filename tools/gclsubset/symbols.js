@@ -2,6 +2,7 @@
 // The standalone compiler also accepts numeric IDs without loading a symbol table.
 "use strict";
 const {check, types, number} = require("./model");
+const {frames} = require("./frames");
 
 function storage(x) {
   const bit = x.type === "bit" ? "." + x.bit : "";
@@ -33,6 +34,7 @@ function owner(name, args) {
 class Symbols {
   constructor({procs = {}, registry = {}, fields = {}, options = {}, texts = {}, prints = {}}) {
     Object.assign(this, {procs, registry, fields, options, texts, prints});
+    this.bindings = new WeakMap();
     this.procIds = new Map();
     this.keys = new Map();
     this.addresses = new Map();
@@ -52,6 +54,10 @@ class Symbols {
         bind(names, name, letter);
       }
     }
+  }
+  resolve(proc, pending) {
+    if (!this.bindings.has(proc)) this.bindings.set(proc, frames(proc, this, pending));
+    return this.bindings.get(proc);
   }
   field(variable) {
     return this.fields[storage(variable)]?.name;

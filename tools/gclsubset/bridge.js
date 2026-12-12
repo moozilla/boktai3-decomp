@@ -52,6 +52,7 @@ function choiceBranches(block) {
 }
 
 function facts(proc, symbols) {
+  const slots = symbols.resolve(proc);
   const blockers = new Set(), targets = new Set(), fields = new Set(), keys = new Set(), texts = new Set();
   const id = proc.id ?? 0, starts = [];
   function named(pid) {
@@ -105,7 +106,7 @@ function facts(proc, symbols) {
       fields.add(addr);
       if (!symbols.fields[addr]?.verified) blockers.add("field:" + addr);
     } else if (x.kind === "arg" || x.kind === "local") {
-      const name = symbols.frame(id, x.kind)?.[x.value];
+      const name = slots.get(x)?.name;
       // arg0 is the VM result register. Raw frame slots and position-only
       // parameter labels are useful for editing but carry no naming credit.
       if (x.value && (!name || /^[abc]$/.test(name) || /^(?:arg|local|unk|w|v|p|value_?)\d+$/i.test(name)))
