@@ -1,6 +1,7 @@
 #include "global.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
+#include "engine/runtime_input.h"
 /* A fixed bank of effect samples: effects read gEffectRandomSamples[gEffectRandomTableIndex]
  * and advance the index modulo 1024; Random_InitValueTable seeds the index. */
 u16 gEffectRandomSamples[1024] = {
@@ -70,16 +71,27 @@ u16 gEffectRandomSamples[1024] = {
     0x19FA, 0x1A33, 0x4908, 0xFF66, 0x1B39, 0x20BE, 0xE232, 0x0872, 0xC20B, 0x2066, 0x1A21, 0xCAAD, 0x6EBE, 0xFA5B, 0x9250, 0x4B54,
 };
 
-s32 Random_Next15(void);
+/* The number of choices must be a power of two. */
+static inline u16 Random_DrawBelow(u16 count)
+{
+    u16 mask = count - 1;
+    u16 roll = Random_Next15();
+
+    return roll & mask;
+}
+
 void Random_InitValueTable(void)
 {
-    s32 i;
-    for (i = 0; i < 1024; i++) {
-        s32 value = Random_Next15();
-        do {
-            gRandomTable[i] = value >> (Random_Next15() & 3);
-        } while (0);
-    }
-    gRandomIndex = Random_Next15() & 1023;
-    gEffectRandomTableIndex = Random_Next15() & 1023;
+    s32 i = 0;
+    u16 *out = gRandomTable;
+
+    do {
+        s32 sample = Random_Next15();
+        u8 shift = Random_DrawBelow(4);
+
+        *out++ = sample >> shift;
+    } while (++i < 1024);
+
+    gRandomIndex = Random_DrawBelow(1024);
+    gEffectRandomTableIndex = Random_DrawBelow(1024);
 }
