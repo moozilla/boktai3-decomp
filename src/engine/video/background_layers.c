@@ -23,7 +23,7 @@ void Bg_ClearTilemap(u32 n)
 {
     if (n == 0)
         Text_ClearGlyphCache();
-    Memory_Clear(Video_GetBackgroundMap(n), 0x800);
+    Memory_Clear(Video_GetBackgroundMap(n), sizeof(EWRAM_WORK->bgMaps[n]));
 }
 
 void Bg_ClearAllTilemaps(void);
