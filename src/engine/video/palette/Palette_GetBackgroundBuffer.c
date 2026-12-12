@@ -1,6 +1,7 @@
-#include "global.h"
+#include "engine/ewram_layout.h"
+#include "engine/video/render.h"
 
-u8 *Palette_GetBackgroundBuffer(void)
+u16 *Palette_GetBackgroundBuffer(void)
 {
-    return (u8 *)0x02036E00;
+    return EWRAM_WORK->backgroundPalette;
 }

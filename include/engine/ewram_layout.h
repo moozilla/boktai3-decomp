@@ -9,7 +9,8 @@
  * fixed areas. Each buffer includes any reserved space up to its neighbor. */
 struct EwramWorkBuffers {
     u8 bgMapCache[0x10000];
-    u8 terrain[0x6C00];
+    u8 terrain[0x6A00];
+    u16 backgroundPalette[256];
     u8 bgMaps[4][0x800];
     struct ObjTileUploadRequest tileUploads[1024];
 };

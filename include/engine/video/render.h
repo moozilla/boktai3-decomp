@@ -229,6 +229,7 @@ extern u32 gFadeMultiplier; /* shared fade multiplier */
 /* 0x030051DC */
 extern u16 gObjFadeColor; /* object fade target color */
 /* 0x030051E0 */
+u16 *Palette_GetBackgroundBuffer(void);
 extern u16 *gBgPaletteSource; /* current background palette upload source */
 /* 0x030051E4 */
 extern s32 gGrayscaleControl; /* grayscale effect duration/control */
