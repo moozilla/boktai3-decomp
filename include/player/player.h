@@ -104,7 +104,8 @@ struct PlayerStatModifierContext {
     u8 actionSelectionDisplay[0x50]; /* owner +0xC1C: configured by 0814DE0C */
     u8 unknown128[8];
     s32 attachedEntry;              /* owner + 0xC74: negative means absent */
-    void *statModifierCallbacks[3]; /* owner + 0xC78: applied in order */
+    /* owner + 0xC78: each modifier receives the value after the previous one. */
+    s32 (*statModifierCallbacks[3])(struct PlayerStatModifierContext *context, s32 value);
 };
 
 struct PlayerColliderVector {

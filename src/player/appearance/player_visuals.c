@@ -1,12 +1,12 @@
 #include "system/game_state/game_state_flags.h"
+#include "player/equipment_flags.h"
+#include "ui/town/shop_actions.h"
+#include "player/player_status_flags.h"
 #include "player/appearance/player_visuals.h"
 #include "engine/ram.h"
 #include "ui/town/scene_consumable_definition.h"
 #include "player/player_slot_status.h"
 #include "effects/bat_flock.h"
-// blends 16 base palette colors with an input palette via Player_BlendColor into the work palette (keeping indices 5 6 13) and assigns it; weight zero r
-// stores a status timer of the given kind; kind 0 first flushes queued movement effects and kind 1 rotates the saved catalog option with a sound
-
 /* Tentative role: select an effect flag from actor and global state. */
 
 s32 Player_GetVisualEffectFlags(struct Player *s)
@@ -312,24 +312,8 @@ void Player_InitVisualResources(void *);
 
 void Player_UpdateVisualPalette(struct Player *, u32);
 
-static inline u32 ReadVisualFlag(u32 *flags, u32 mask)
-{
-    u32 m = mask;
-    return *flags & m;
-}
-static inline u32 VisualBonusFlag(struct Player *p, u32 mask)
-{
-    if (!p)
-        return 0;
-    return ReadVisualFlag(&p->statBonusFlags, mask);
-}
-static inline u32 VisualActionFlag(struct Player *p, u32 mask)
-{
-    if (!p)
-        return 0;
-    return ReadVisualFlag(&p->actionFlags, mask);
-}
-// confidence=low: initializes visual resource selectors from mode and bonus flags.
+/* Each crossover item has a palette. Wearing two or more hides the
+ * individual palette unless all four pieces activate the complete set. */
 void Player_InitVisualResources(void *actor)
 {
     struct Player *p = actor;
@@ -339,25 +323,25 @@ void Player_InitVisualResources(void *actor)
         case 0:
             single = 1;
             count = 0;
-            if (VisualBonusFlag(p, 0x40000000))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_HALVE_DAMAGE))
                 count++;
-            if (VisualActionFlag(p, 1))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_TOMAHAWK_PALETTE))
                 count++;
-            if (VisualBonusFlag(p, 0x20000000))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS))
                 count++;
-            if (VisualBonusFlag(p, 0x80000000))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_BLUES_PALETTE))
                 count++;
             if (count > 1)
                 single = 0;
-            if (VisualBonusFlag(p, 0x10000000))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_CROSSOVER_SET))
                 p->menuStatusValues[0] = 0x179;
-            else if (VisualBonusFlag(p, 0x40000000) && single == 1)
+            else if (Player_TestEquipmentFlag(p, EQUIPMENT_HALVE_DAMAGE) && single == 1)
                 p->menuStatusValues[0] = 0x178;
-            else if (VisualActionFlag(p, 1) && single == 1)
+            else if (Player_TestEquipmentFlag(p, EQUIPMENT_TOMAHAWK_PALETTE) && single == 1)
                 p->menuStatusValues[0] = 0x177;
-            else if (VisualBonusFlag(p, 0x20000000) && single == 1)
+            else if (Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS) && single == 1)
                 p->menuStatusValues[0] = 0x176;
-            else if (VisualBonusFlag(p, 0x80000000) && single == 1)
+            else if (Player_TestEquipmentFlag(p, EQUIPMENT_BLUES_PALETTE) && single == 1)
                 p->menuStatusValues[0] = 0x175;
             else
                 p->menuStatusValues[0] = 0x2A;
@@ -570,7 +554,7 @@ void Player_StartStatusTimer(struct Player *p, u32 kind, u32 duration)
                 Player_EmitQueuedEffects(p);
             break;
         case 1:
-            if (VisualBonusFlag(p, 0x20000000))
+            if (Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS))
                 break;
             if (!p->scriptStatus[kind]) {
                 gPlayerSavedMenuOption =
@@ -601,7 +585,8 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
 {
     s32 *resource;
     s32 i;
-    if (p->actionMode == 1 || p->actionMode == 2 || VisualBonusFlag(p, 0x20000000))
+    if (p->actionMode == 1 || p->actionMode == 2 ||
+        Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS))
         *(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) = 0;
     {
         u32 slot = p->timedEventSlot;
@@ -648,7 +633,8 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                 }
                 break;
             case 1:
-                if (p->actionMode == 1 || p->actionMode == 2 || VisualBonusFlag(p, 0x20000000)) {
+                if (p->actionMode == 1 || p->actionMode == 2 ||
+                    Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS)) {
                     if (p->scriptStatus[i]) {
                         Player_NotifyActionCategories(p);
                         p->catalogSavedOption = gGameState->values08[4];
@@ -723,7 +709,7 @@ void Player_UpdateStatusVisuals(void *actor)
         } else {
             Player_DecayVisualSlowdown(p);
         }
-        if (p->sceneMode == 6 || VisualActionFlag(p, 8)) {
+        if (p->sceneMode == 6 || Player_TestEquipmentFlag(p, EQUIPMENT_INVISIBLE)) {
             p->animation.flags |= 0x200;
             Player_SetVisualStatusBits(&p->statusFlags, 0x20000);
         } else {
@@ -733,7 +719,7 @@ void Player_UpdateStatusVisuals(void *actor)
             --p->active;
     } else {
         Player_DecayVisualSlowdown(p);
-        if (VisualActionFlag(p, 8)) {
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_INVISIBLE)) {
             p->animation.flags |= 0x200;
             Player_SetVisualStatusBits(&p->statusFlags, 0x20000);
         } else {
@@ -842,15 +828,6 @@ void Player_InitOrbitingEffect(void *);
 void ConvergingEffects_InitSprites(void *);
 void DirectionalSpriteEffect_InitSprite(void *);
 
-static inline u8 PlayerEffects_IsSceneModeFive(struct Player *p)
-{
-    u16 active = p->active;
-    u8 result = 0;
-    if (active && p->sceneMode == 5)
-        result = 1;
-    return result;
-}
-
 void Player_InitEffects(struct Player *p)
 {
     if (p->unk419 == 1)
@@ -863,7 +840,7 @@ void Player_InitEffects(struct Player *p)
     p->resetValue6FC = 0;
     Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
-    if (p && PlayerEffects_IsSceneModeFive(p)) {
+    if (Player_IsActiveInSceneMode(p, 5)) {
         p->visualSlowdownTimer = 64;
         p->unk4E1[0] = 1;
     }
@@ -941,7 +918,7 @@ s32 Player_GetLifeRatioModifier(void)
     return Div(gGameState->life * 10, gGameState->lifeMax);
 }
 
-s32 Player_ModifyValueByMissingLife(void *unused, s32 n)
+s32 Player_ModifyValueByMissingLife(struct PlayerStatModifierContext *unused, s32 n)
 {
     s32 a = Div(n, 4);
     s16 v1 = gGameState->lifeMax;
@@ -949,7 +926,7 @@ s32 Player_ModifyValueByMissingLife(void *unused, s32 n)
     return a + n * b;
 }
 
-s32 Player_ModifyValueByRemainingLife(void *unused, s32 n)
+s32 Player_ModifyValueByRemainingLife(struct PlayerStatModifierContext *unused, s32 n)
 {
     s32 a = Div(n, 10);
     s32 b = Div(n, 2);
@@ -958,15 +935,13 @@ s32 Player_ModifyValueByRemainingLife(void *unused, s32 n)
     return n + a - b * c;
 }
 
-u8 *Equipment_GetDefinition(u8);
-
-s32 Player_ModifyValueByEquipmentLevel(struct PlayerModifierInput *p, s32 n)
+s32 Player_ModifyValueByEquipmentLevel(struct PlayerStatModifierContext *context, s32 n)
 {
-    u8 *t = Equipment_GetDefinition(p->equipment);
-    s32 a = Div(Div(n, 2), 100 - t[2]);
-    s32 b = gGameState->level - t[2];
+    const struct ShopActionDefinition *item = Equipment_GetDefinition(context->actionKind);
+    s32 powerPerLevel = Div(Div(n, 2), 100 - item->requiredLevel);
+    s32 levelDifference = gGameState->level - item->requiredLevel;
 
-    return n - b * a;
+    return n - levelDifference * powerPerLevel;
 }
 
 static inline u32 PlayerModifier_TestTargetFlags(const struct PlayerModifierTarget *target,
@@ -1126,44 +1101,29 @@ void Player_AddEnergy(struct Player *, s32);
 
 void Player_SubtractEnergy(struct Player *, s32);
 
-static inline u32 TestFlags(u32 *flags, u32 mask)
-{
-    u32 m = mask;
-    return *flags & m;
-}
-
-static inline s32 HasFlag(struct Player *p, u32 mask)
-{
-    if (!p)
-        return FALSE;
-    if (TestFlags(&p->statBonusFlags, mask))
-        return TRUE;
-    return FALSE;
-}
-
 void Player_ApplyPeriodicStatChanges(struct Player *p)
 {
     s32 amount;
     if (p->kind == 1) {
-        if (HasFlag(p, 4)) {
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_REGEN_LIFE)) {
             amount = Div(p->maxLife, 100);
             if (amount <= 0)
                 amount = 1;
             Player_IncreaseLifeTowardLimit(p, amount);
         }
-        if (HasFlag(p, 8)) {
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_LOSE_LIFE)) {
             amount = Div(p->maxLife, 100);
             if (amount <= 0)
                 amount = 1;
             Player_SubtractLifeNonlethal(p, amount);
         }
-        if (HasFlag(p, 16)) {
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_REGEN_ENERGY)) {
             amount = Div(p->maxEnergy, 100);
             if (amount <= 0)
                 amount = 1;
             Player_AddEnergy(p, amount);
         }
-        if (HasFlag(p, 32)) {
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_LOSE_ENERGY)) {
             amount = Div(p->maxEnergy, 100);
             if (amount <= 0)
                 amount = 1;
@@ -1177,21 +1137,25 @@ static inline void ClearFlag(struct Player *p, u32 index)
     if (!p)
         return;
     if (index > 63)
-        p->actionStateFlags &= ~(1 << (index - 64));
+        p->actionStateFlags &= ~(1u << (index - 64));
     else if (index > 31)
-        p->actionFlags &= ~(1 << (index - 32));
+        p->actionFlags &= ~(1u << (index - 32));
     else
-        p->statBonusFlags &= ~(1 << index);
+        p->statBonusFlags &= ~(1u << index);
 }
 
-static inline void SetBonusFlag(struct Player *p, u32 mask)
+static inline void SetEquipmentFlag(struct Player *p, u32 index)
 {
-    if (p) {
-        u32 *flags = &p->statBonusFlags;
-        u32 m = mask;
-        *flags |= m;
-    }
+    if (!p)
+        return;
+    if (index > 63)
+        p->actionStateFlags |= 1u << (index - 64);
+    else if (index > 31)
+        p->actionFlags |= 1u << (index - 32);
+    else
+        p->statBonusFlags |= 1u << index;
 }
+
 void Player_SubtractResistance(struct Player *, s32, s32);
 
 void Player_BuildActionModifiers(struct Player *p, struct PlayerStatModifierContext *context,
@@ -1266,19 +1230,19 @@ void Player_BuildActionModifiers(struct Player *p, struct PlayerStatModifierCont
                 context->savedActionIndex = 11;
                 break;
             case 13:
-                SetBonusFlag(p, 4);
+                SetEquipmentFlag(p, EQUIPMENT_REGEN_LIFE);
                 context->savedActionIndex = 13;
                 break;
             case 14:
-                SetBonusFlag(p, 8);
+                SetEquipmentFlag(p, EQUIPMENT_LOSE_LIFE);
                 context->savedActionIndex = 15;
                 break;
             case 15:
-                SetBonusFlag(p, 16);
+                SetEquipmentFlag(p, EQUIPMENT_REGEN_ENERGY);
                 context->savedActionIndex = 14;
                 break;
             case 16:
-                SetBonusFlag(p, 32);
+                SetEquipmentFlag(p, EQUIPMENT_LOSE_ENERGY);
                 break;
             case 17:
                 context->statModifierCallbacks[i] = Player_ModifyValueByEquipmentLevel;
@@ -1479,9 +1443,10 @@ void Player_ConsumeActionCharge(struct Player *p)
     if (!p->statModifierContext.statBOverrideEnabled &&
         p->statModifierContext.actionEntry->kind != 0x30 &&
         p->statModifierContext.actionEntry->kind != 0x2F) {
-        if (HasFlag(p, 0x400))
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_POWER_WRIST))
             cost *= 2;
-        if (HasFlag(p, 1) || HasFlag(p, 0x200))
+        if (Player_TestEquipmentFlag(p, EQUIPMENT_HALVE_CHARGE_COST) ||
+            Player_TestEquipmentFlag(p, EQUIPMENT_BUCKLER))
             cost >>= 1;
         if (cost <= 0)
             cost = 1;
@@ -1504,23 +1469,12 @@ void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag);
 
 // confidence=low: rebuilds equipment-derived stat and action flags.
 void *GameState_GetConsumableDescriptor(u32);
-s32 Inventory_GetConsumableId(u32);
 s32 GameState_HasEquippedConsumable(u32);
 void Player_AddResistance(struct Player *, s32, s32);
 void Player_SubtractResistance(struct Player *, s32, s32);
 void Player_InitVisualResources(void *);
 void Collider_SetContactMode(void *, u32);
-static inline void SetEquipmentFlag(struct Player *p, u32 index)
-{
-    if (!p)
-        return;
-    if (index > 63)
-        p->actionStateFlags |= 1 << (index - 64);
-    else if (index > 31)
-        p->actionFlags |= 1 << (index - 32);
-    else
-        p->statBonusFlags |= 1 << index;
-}
+
 static inline void ReverseResistance(struct Player *p, u32 index)
 {
     s32 value = p->cueDefenses[index] - 4;
@@ -1528,6 +1482,9 @@ static inline void ReverseResistance(struct Player *p, u32 index)
         value = -value;
     p->cueDefenses[index] = value + 4;
 }
+
+/* Rebuild the effects of equipped accessories. The menu can preview an
+ * alternate accessory in its own slot without changing the inventory. */
 void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *state,
                                    s32 alternate)
 {
@@ -1596,50 +1553,50 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     state->bonus[0] += amount;
                     break;
                 case 11:
-                    SetEquipmentFlag(p, 50);
+                    SetEquipmentFlag(p, EQUIPMENT_REDUCE_DAMAGE);
                     break;
                 case 7:
-                    SetEquipmentFlag(p, 51);
+                    SetEquipmentFlag(p, EQUIPMENT_SPR_DEFENSE);
                     break;
                 case 8:
-                    SetEquipmentFlag(p, 52);
+                    SetEquipmentFlag(p, EQUIPMENT_DAY_DEFENSE);
                     break;
                 case 9:
-                    SetEquipmentFlag(p, 53);
+                    SetEquipmentFlag(p, EQUIPMENT_NIGHT_DEFENSE);
                     break;
                 case 10:
-                    SetEquipmentFlag(p, 54);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_DEFENSE);
                     break;
                 case 12:
-                    SetEquipmentFlag(p, 26);
+                    SetEquipmentFlag(p, EQUIPMENT_SPIKE_MAIL);
                     break;
                 case 13:
-                    SetEquipmentFlag(p, 30);
+                    SetEquipmentFlag(p, EQUIPMENT_HALVE_DAMAGE);
                     break;
                 case 14:
-                    SetEquipmentFlag(p, 33);
+                    SetEquipmentFlag(p, EQUIPMENT_LAVA_GUARD);
                     break;
                 case 15:
-                    SetEquipmentFlag(p, 59);
+                    SetEquipmentFlag(p, EQUIPMENT_SPR_ATTACK);
                     break;
                 case 16:
-                    SetEquipmentFlag(p, 60);
+                    SetEquipmentFlag(p, EQUIPMENT_VERTICAL_CUT);
                     break;
                 case 17:
-                    SetEquipmentFlag(p, 61);
+                    SetEquipmentFlag(p, EQUIPMENT_THRUST);
                     break;
                 case 18:
-                    SetEquipmentFlag(p, 62);
-                    SetEquipmentFlag(p, 32);
+                    SetEquipmentFlag(p, EQUIPMENT_TOMAHAWK_ATTACK);
+                    SetEquipmentFlag(p, EQUIPMENT_TOMAHAWK_PALETTE);
                     break;
                 case 19:
-                    SetEquipmentFlag(p, 63);
+                    SetEquipmentFlag(p, EQUIPMENT_DAY_ATTACK);
                     break;
                 case 20:
-                    SetEquipmentFlag(p, 64);
+                    SetEquipmentFlag(p, EQUIPMENT_NIGHT_ATTACK);
                     break;
                 case 21:
-                    SetEquipmentFlag(p, 65);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_ATTACK);
                     break;
                 case 22:
                     Player_AddResistance(p, 2, amount);
@@ -1660,66 +1617,66 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     Player_SubtractResistance(p, 2, amount);
                     break;
                 case 27:
-                    SetEquipmentFlag(p, 18);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_GAUGE_BOOST);
                     break;
                 case 28:
-                    SetEquipmentFlag(p, 15);
+                    SetEquipmentFlag(p, EQUIPMENT_EXTRA_EXPERIENCE);
                     break;
                 case 29:
-                    SetEquipmentFlag(p, 17);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_FRUIT_BOOST);
                     break;
                 case 30:
-                    SetEquipmentFlag(p, 12);
+                    SetEquipmentFlag(p, EQUIPMENT_SPIRIT_BUG_BOOST);
                     break;
                 case 31:
-                    SetEquipmentFlag(p, 9);
+                    SetEquipmentFlag(p, EQUIPMENT_BUCKLER);
                     break;
                 case 32:
-                    SetEquipmentFlag(p, 45);
+                    SetEquipmentFlag(p, EQUIPMENT_FASTER_TRANCE);
                     break;
                 case 33:
                     SetEquipmentFlag(p, 44);
                     break;
                 case 34:
-                    SetEquipmentFlag(p, 8);
+                    SetEquipmentFlag(p, EQUIPMENT_PREVENT_POISON);
                     break;
                 case 35:
-                    SetEquipmentFlag(p, 29);
+                    SetEquipmentFlag(p, EQUIPMENT_GUARD_STATUS);
                     break;
                 case 36:
-                    SetEquipmentFlag(p, 11);
+                    SetEquipmentFlag(p, EQUIPMENT_RAINCOAT);
                     break;
                 case 37:
-                    SetEquipmentFlag(p, 34);
+                    SetEquipmentFlag(p, EQUIPMENT_SILENT_STEPS);
                     break;
                 case 38:
-                    SetEquipmentFlag(p, 35);
+                    SetEquipmentFlag(p, EQUIPMENT_INVISIBLE);
                     break;
                 case 39:
-                    SetEquipmentFlag(p, 36);
+                    SetEquipmentFlag(p, EQUIPMENT_REVEAL_HIDDEN);
                     break;
                 case 40:
-                    SetEquipmentFlag(p, 37);
-                    SetEquipmentFlag(p, 31);
+                    SetEquipmentFlag(p, EQUIPMENT_BLUES_DASH);
+                    SetEquipmentFlag(p, EQUIPMENT_BLUES_PALETTE);
                     break;
                 case 41:
-                    SetEquipmentFlag(p, 38);
+                    SetEquipmentFlag(p, EQUIPMENT_WINGED_BOOTS);
                     break;
                 case 42:
-                    SetEquipmentFlag(p, 40);
+                    SetEquipmentFlag(p, EQUIPMENT_HEAL_WHILE_MOVING);
                     break;
                 case 43:
                     SetEquipmentFlag(p, 41);
                     break;
                 case 44:
-                    SetEquipmentFlag(p, 7);
+                    SetEquipmentFlag(p, EQUIPMENT_RESIST_WIND);
                     break;
                 case 45:
                     SetEquipmentFlag(p, 21);
                     SetEquipmentFlag(p, 22);
                     break;
                 case 46:
-                    SetEquipmentFlag(p, 28);
+                    SetEquipmentFlag(p, EQUIPMENT_CROSSOVER_SET);
                     break;
                 case 49:
                     state->bonus[2] -= amount;
@@ -1728,19 +1685,19 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     SetEquipmentFlag(p, 55);
                     break;
                 case 51:
-                    SetEquipmentFlag(p, 56);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_WEAKNESS);
                     break;
                 case 52:
-                    SetEquipmentFlag(p, 57);
+                    SetEquipmentFlag(p, EQUIPMENT_DAY_WEAKNESS);
                     break;
                 case 53:
-                    SetEquipmentFlag(p, 58);
+                    SetEquipmentFlag(p, EQUIPMENT_NIGHT_WEAKNESS);
                     break;
                 case 54:
-                    SetEquipmentFlag(p, 66);
+                    SetEquipmentFlag(p, EQUIPMENT_WEAK_DAY_ATTACK);
                     break;
                 case 55:
-                    SetEquipmentFlag(p, 67);
+                    SetEquipmentFlag(p, EQUIPMENT_WEAK_NIGHT_ATTACK);
                     break;
                 case 56:
                     Player_SubtractResistance(p, 2, amount);
@@ -1755,34 +1712,35 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     Player_SubtractResistance(p, 5, amount);
                     break;
                 case 60:
-                    SetEquipmentFlag(p, 16);
+                    SetEquipmentFlag(p, EQUIPMENT_HALF_EXPERIENCE);
                     break;
                 case 61:
-                    SetEquipmentFlag(p, 10);
+                    SetEquipmentFlag(p, EQUIPMENT_POWER_WRIST);
                     break;
                 case 62:
-                    SetEquipmentFlag(p, 46);
+                    SetEquipmentFlag(p, EQUIPMENT_SLOWER_TRANCE);
                     break;
                 case 63:
-                    SetEquipmentFlag(p, 42);
+                    SetEquipmentFlag(p, EQUIPMENT_DRAIN_WHILE_MOVING);
                     break;
                 case 64:
-                    SetEquipmentFlag(p, 39);
+                    SetEquipmentFlag(p, EQUIPMENT_SLOW_WALK);
                     break;
                 case 65:
-                    SetEquipmentFlag(p, 43);
+                    SetEquipmentFlag(p, EQUIPMENT_EXTRA_ENERGY_COST);
                     break;
                 case 66:
-                    SetEquipmentFlag(p, 20);
+                    SetEquipmentFlag(p, EQUIPMENT_FASTER_SPOILAGE);
                     break;
                 case 67:
                     SetEquipmentFlag(p, 23);
                     SetEquipmentFlag(p, 24);
                     break;
                 case 68:
-                    SetEquipmentFlag(p, 49);
+                    SetEquipmentFlag(p, EQUIPMENT_FUNNY_SHOES);
                     break;
                 case 71:
+                    /* Even as the second effect this uses the first amount. */
                     state->bonus[2] += item->effects[0].amount;
                     break;
                 case 72:
@@ -1796,13 +1754,13 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                     state->collisionFlags = 64;
                     break;
                 case 75:
-                    SetEquipmentFlag(p, 17);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_FRUIT_BOOST);
                     break;
                 case 76:
-                    SetEquipmentFlag(p, 11);
+                    SetEquipmentFlag(p, EQUIPMENT_RAINCOAT);
                     break;
                 case 77:
-                    SetEquipmentFlag(p, 18);
+                    SetEquipmentFlag(p, EQUIPMENT_SOLAR_GAUGE_BOOST);
                     break;
                 case 78:
                     SetEquipmentFlag(p, 14);
@@ -1825,29 +1783,33 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                 case 84:
                     SetEquipmentFlag(p, 25);
                     break;
+                /* Implemented but absent from the 48 stock accessories. */
                 case 86:
-                    SetEquipmentFlag(p, 27);
+                    SetEquipmentFlag(p, EQUIPMENT_LIFE_POWER);
                     break;
             }
         }
     }
+    /* Colonel Helm, Blues Leg, Forte Mantle and Tomahawk Arm. */
     if (GameState_HasEquippedConsumable(10) && GameState_HasEquippedConsumable(47) &&
         GameState_HasEquippedConsumable(26) && GameState_HasEquippedConsumable(37))
-        SetEquipmentFlag(p, 28);
+        SetEquipmentFlag(p, EQUIPMENT_CROSSOVER_SET);
+    /* Faded Hat, Worn-Out Coat, Sweaty Gloves and Worn-Out Boots. */
     if (GameState_HasEquippedConsumable(8) && GameState_HasEquippedConsumable(24) &&
         GameState_HasEquippedConsumable(35) && GameState_HasEquippedConsumable(45))
-        SetEquipmentFlag(p, 48);
+        SetEquipmentFlag(p, EQUIPMENT_WORN_SET);
+    /* Wolf Fang, Bat Wing, Undead Fingernail and Rat Tail. */
     if (GameState_HasEquippedConsumable(9) && GameState_HasEquippedConsumable(25) &&
         GameState_HasEquippedConsumable(36) && GameState_HasEquippedConsumable(46)) {
-        ClearFlag(p, 16);
-        SetEquipmentFlag(p, 15);
+        ClearFlag(p, EQUIPMENT_HALF_EXPERIENCE);
+        SetEquipmentFlag(p, EQUIPMENT_EXTRA_EXPERIENCE);
         ReverseResistance(p, 5);
         ReverseResistance(p, 3);
         ReverseResistance(p, 4);
         ReverseResistance(p, 2);
-        ClearFlag(p, 43);
+        ClearFlag(p, EQUIPMENT_EXTRA_ENERGY_COST);
         SetEquipmentFlag(p, 44);
-        ClearFlag(p, 42);
+        ClearFlag(p, EQUIPMENT_DRAIN_WHILE_MOVING);
         SetEquipmentFlag(p, 41);
         SetEquipmentFlag(p, 47);
     }

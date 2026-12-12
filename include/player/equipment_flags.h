@@ -9,6 +9,7 @@
  * multiple flags. The effect codes in the item table are a separate set.
  * Flags named for an item identify its source when the effect is uncertain. */
 enum PlayerEquipmentFlag {
+    EQUIPMENT_HALVE_CHARGE_COST = 0,
     EQUIPMENT_REGEN_LIFE = 2,
     EQUIPMENT_LOSE_LIFE = 3,
     EQUIPMENT_REGEN_ENERGY = 4,
