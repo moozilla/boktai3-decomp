@@ -1,6 +1,6 @@
 #include "engine/video/background_layers.h"
 #include "engine/ram.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "gba/io_reg.h"
 
 u8 *Video_GetBackgroundMap(u32 n)
@@ -423,19 +423,19 @@ void Bg_SetupLayer(s32 layer, u16 mode, const struct BgLayerResource *resource, 
     switch (layer) {
         case 0:
             tileOffset = 0x8000;
-            Bg_EnableDisplay(DISPCNT_BG0_ON);
+            Bg_ShowLayer(BG_LAYER_0);
             break;
         case 1:
             tileOffset = hdr.tileIndex * 32;
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             break;
         case 2:
             tileOffset = hdr.tileIndex * 32;
-            Bg_EnableDisplay(DISPCNT_BG2_ON);
+            Bg_ShowLayer(BG_LAYER_2);
             break;
         case 3:
             tileOffset = hdr.tileIndex * 32;
-            Bg_EnableDisplay(DISPCNT_BG3_ON);
+            Bg_ShowLayer(BG_LAYER_3);
             break;
     }
     Bg_SetTileUpload(layer, hdr.tiles, tileOffset, hdr.tileCount);
@@ -477,68 +477,68 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
             bgs[0] = 0;
             n = 1;
             offset = 0x8000;
-            Bg_EnableDisplay(DISPCNT_BG0_ON);
+            Bg_ShowLayer(BG_LAYER_0);
             Bg_SetCharacterBase(0, 2);
             break;
         case 1:
             bgs[0] = 2;
             Bg_SetCharacterBase(2, 0);
             if (count == 2) {
-                Bg_EnableDisplay(DISPCNT_BG3_ON);
+                Bg_ShowLayer(BG_LAYER_3);
                 bgs[1] = 3;
                 Bg_SetCharacterBase(3, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(DISPCNT_BG2_ON);
+            Bg_ShowLayer(BG_LAYER_2);
             break;
         case 2:
             bgs[0] = 3;
             Bg_SetCharacterBase(3, 0);
             n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(DISPCNT_BG3_ON);
+            Bg_ShowLayer(BG_LAYER_3);
             break;
         case 3:
             bgs[0] = 1;
             Bg_SetCharacterBase(1, 0);
             n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             break;
         case 4:
             bgs[0] = 1;
             Bg_SetCharacterBase(1, 0);
             if (count == 2) {
-                Bg_EnableDisplay(DISPCNT_BG3_ON);
+                Bg_ShowLayer(BG_LAYER_3);
                 bgs[1] = 3;
                 Bg_SetCharacterBase(3, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             break;
         case 5:
             bgs[0] = 2;
             Bg_SetCharacterBase(2, 0);
             if (count == 2) {
-                Bg_EnableDisplay(DISPCNT_BG1_ON);
+                Bg_ShowLayer(BG_LAYER_1);
                 bgs[1] = 1;
                 Bg_SetCharacterBase(1, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(DISPCNT_BG2_ON);
+            Bg_ShowLayer(BG_LAYER_2);
             break;
         case 6:
             bgs[0] = 1;
             Bg_SetCharacterBase(1, 2);
             n = 1;
             offset = 0x8000;
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             break;
         case 7:
             n = 3;
@@ -548,9 +548,9 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
             Bg_SetCharacterBase(2, 0);
             Bg_SetCharacterBase(3, 0);
             Bg_SetCharacterBase(1, 0);
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
-            Bg_EnableDisplay(DISPCNT_BG2_ON);
-            Bg_EnableDisplay(DISPCNT_BG3_ON);
+            Bg_ShowLayer(BG_LAYER_1);
+            Bg_ShowLayer(BG_LAYER_2);
+            Bg_ShowLayer(BG_LAYER_3);
             offset = hdr.tileCount << 5;
             break;
         default:
