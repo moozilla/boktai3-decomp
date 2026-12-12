@@ -30,17 +30,6 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "link/session/room_actor.h"
 
-/* Existing component macros shared by position addition and retreat construction.
- * Plain assignments change register allocation in the approach-route routine. */
-#define GHOST_WRITE_COMPONENT(out_, field_, value_)                                                \
-    do {                                                                                           \
-        (out_)->field_ = (value_);                                                                 \
-    } while (0)
-#define GHOST_SET_VERTICAL(out_, height_)                                                          \
-    do {                                                                                           \
-        GHOST_WRITE_COMPONENT(out_, y, height_);                                                   \
-    } while (0)
-
 struct GhostVisualResource {
     u8 unknown0[0xC];
     u32 paletteWord;
