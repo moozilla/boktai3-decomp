@@ -253,7 +253,7 @@ proc,name,params,confidence,evidence
 1150,finish_defeat_event,,high,Resets active flag and calls the clear procedure. The earlier song resumes after 240 ticks
 1153,direction_to_angle,direction,high,"maps directions 0-7 to angles 160,192,224,0,32,64,96,128"
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
-1155,place_character_default,"id,x,z,direction,proc",high,8796 with the extra width pair 512 and 1024. Neither character creator reads the trailing -t callback
+1155,place_character_default,"id,x,z,direction,proc",high,"Calls 8796 with near range 512, proximity range 1024 and a talk callback. A triggers 3121 for character 12 in 3118"
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
 1157,interact_if_facing,"x,z,range,on_interact",high,"Compares absolute differences with range, then player facing in eight directions. Calls argument four on success"
 1158,place_action_prompt,"x,z,range,on_interact",high,8FCC KeyTrigger with A button mask one forwards all four arguments to 1157
@@ -664,11 +664,14 @@ proc,name,params,confidence,evidence
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
 2964,place_town_mission_rewards,,high,"three placements in 1248 for records 3–5, dungeon 1 in 1202 and 2581"
 2990,reveal_fixture_shutter,,high,Light fixture B88C calls this shutter-open step for door 91DE
+3004,talk_to_townsman,,high,Character 11 in 2999. Alternates texts 39 and 45. The stock story comparison keeps 53 and 60 out of reach
 3046,set_first_shutter_latch,,high,sets the first latch and opens 999D if the second was already set
 3047,set_second_shutter_latch,,high,sets the second latch and opens 999D if the first was already set
 3048,clear_first_shutter_latch,,high,resets the byte set by 3046 and checked by 3047
 3049,clear_second_shutter_latch,,high,resets the byte set by 3047 and checked by 3046
 3066,give_rain_item,,high,inventory grants item 27 or 28 according to the clock after capacity check
+3121,talk_to_caretaker,,high,Character 12 in 3118. Alternates 97 and 103. The stock story comparison keeps 118 out of reach
+3122,talk_to_older_girl,,high,Character 13 in 3118. Alternates 69 and 75. The stock story comparison keeps 82 and 90 out of reach
 3263,load_ancient_tree_backdrop,,high,3371 and other Ancient Tree rooms load E954 and attach 535B with a 160 by 160 clip
 3264,ancient_tree_backdrop_2,,medium,Loads tiles 14EA then places track 878D from 8F62 centered at 512 in both axes. Used by tree rooms
 3265,scroll_ancient_tree_backdrop,vertical_scroll,high,Backdrop 3CAA at 1024 in both axes. The argument is the vertical scroll of 81A2
@@ -863,7 +866,7 @@ proc,name,params,confidence,evidence
 6614,record_ending,,high,sets one bit for each of the four ending codes and saves the resulting mask before scene 6616
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 7723,town_visitor_time_slot,,high,"Returns 0 through 4 in three-hour blocks from 06 to 21, otherwise 5. Used to place visiting actors"
-8796,place_character,"id,x,z,direction,unused_width,unused_depth,unused_proc",high,ID one creates Otenko once. Other IDs select 8EA3. Neither 081CE1BC nor 081D0C04 reads the final -w or -t arguments
+8796,place_character,"id,x,z,direction,near_range,proximity_range,talk_proc",high,BB34 or 8EA3 calls Actor_InitBehaviorFromScript 0802E698. The second and third w operands set near and proximity ranges. Option t stores the talk script for 0802E188
 8804,spawn_town_otenko,"x,z,facing,on_talk",high,"1792 supplies a cell next to the player and script 1827. Reads floor height, sets actor 1 and starts follow mode"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
 9737,spawn_regular_golem,"name,path,point,level_offset,on_action,on_defeat",high,same 80 percent health scale as 1506 without the Wanted roll
