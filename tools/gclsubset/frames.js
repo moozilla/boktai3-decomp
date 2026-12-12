@@ -12,7 +12,7 @@ function frames(proc, symbols, pending) {
   function nameOf(x) {
     if (x.kind === "arg") return bindings.get(x)?.name;
     if (x.kind === "local") return locals[x.value];
-    if (x.kind === "variable" && !x.index) return symbols.field(x);
+    if (x.kind === "variable" && !x.index) return symbols.field(x, proc.id);
   }
 
   function namesFor(stmt) {

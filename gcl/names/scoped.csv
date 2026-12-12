@@ -1,0 +1,21 @@
+storage,procedures,name,confidence,evidence
+r700:0xe8:t1,1165 1166 1179 1180 1183 1224 1225,object_floor_height,high,Terrain_GetFloorHeight output for ground placement and shifted right eight bits for 1226
+r700:0xe8:t1,1718,particle_velocity_y,high,SpriteEffectController_CreateFromScript passes the -v triple to its velocity vector
+r700:0xe8:t1,2787 2990 3145 3948 4204,shutter_y,high,SlidingDoors_ScriptReadPosition writes sprite XYZ for Camera_PanTo
+r700:0xf0:t2,1204 1205,enemy_area_cursor,high,"1204 walks area IDs, then 1205 walks counts at the same indices"
+r700:0xf0:t2,2750 2751 2752 2753,respawn_item_taken,high,"pickup 2753 sets it, 2750 checks it periodically and placing the item clears it"
+r700:0xf0:t2,2786 2787 3144 3145 3948 4204,shutter_reveal_step,high,"Shutter-open step prints and switch advancing through read position, pan, open and return"
+r700:0xf0:t2,3046 3047 3048,first_shutter_latch,high,"3046 sets it, 3048 clears it and 3047 requires it before opening 999D"
+r700:0xf0:t2,3058 3060 3062 3120 3122 3259,alternate_message,high,"selects alternating message tables in 3060 3062 3122 3259, 3120 compares without assigning"
+r700:0xf6:t1,1218,statue_layout,high,1218 selects one of six layouts by clock second modulo six
+r700:0xf6:t1,1718,particle_velocity_x,high,SpriteEffectController_CreateFromScript passes the -v triple to its velocity vector
+r700:0xf6:t1,2787 2990 3145 3948 4204,shutter_x,high,SlidingDoors_ScriptReadPosition writes sprite XYZ for Camera_PanTo
+r700:0xf6:t1,3066,rain_item_choice,high,clock second parity selects item 27 or 28
+r700:0x138:t1,1718,particle_velocity_z,high,SpriteEffectController_CreateFromScript passes the -v triple to its velocity vector
+r700:0x138:t1,2787 2990 3145 3948 4204,shutter_z,high,SlidingDoors_ScriptReadPosition writes sprite XYZ for Camera_PanTo
+r700:0x13a:t1,1718,particle_lifetime,high,SpriteEffectController_TickAnimation decrements lifetime supplied via -l
+r700:0x2ad:t2,2838,background_sequence_step,high,delayed switch changes background map and plays tracked songs
+r700:0x2ad:t2,2989 2990,fixture_shutter_step,high,2989 initializes before the reveal from light fixture B88C
+r700:0x2ad:t2,3002 3004 3070 3071 3120 3121,alternate_npc_message,high,"alternate between message tables in 3004 3071 3121, 3120 compares without assigning"
+r700:0x2ad:t2,3046 3047 3049,second_shutter_latch,high,"3047 sets it, 3049 clears it and 3046 requires it before opening 999D"
+r700:0x2ad:t2,3058 3059 3064,dialogue_stage,high,"3058 initializes this selector for the three branches of 3059, 3064 sets it to one"

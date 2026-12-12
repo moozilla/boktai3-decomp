@@ -204,6 +204,12 @@ again = project.place_player(6161, start + edit["offset"], 900, 1450,
 whole bank. For an edit, use the `descriptors` in its rebuild change record.
 The corresponding `fields` array lists the storage keys. Each record has `storage`, optional `name`, `verified`, `evidence`,
 `region`, `pointer`, `offset`, `type`, `width`, `signed`, `bit` and `count`.
+Temporary slots can have different meanings in different procedures.
+For example, `r700.word[0xf6]` is `$statue_layout` in 1218 and
+`$shutter_x` in 2787. The whole-bank descriptor exposes `contexts` for these
+fields instead of a single name. Each context has `procedures`, `name`,
+`verified` and `evidence`. Use the numeric spelling outside those procedures.
+
 Dereference the little-endian pointer in EWRAM first. The engine moves the
 three regions based on a timer. For an EWRAM snapshot of 256 KiB, use
 

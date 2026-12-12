@@ -104,7 +104,7 @@ function facts(proc, symbols) {
       const size = stride ? n * stride : Math.ceil((n + x.bit)/8);
       check(x.offset + size <= (x.region === "gs" ? 0x898 : 0x400), "field outside region: " + addr);
       fields.add(addr);
-      if (!symbols.fields[addr]?.verified) blockers.add("field:" + addr);
+      if (!symbols.binding(addr, id)?.verified) blockers.add("field:" + addr);
     } else if (x.kind === "arg" || x.kind === "local") {
       const name = slots.get(x)?.name;
       // arg0 is the VM result register. Raw frame slots and position-only

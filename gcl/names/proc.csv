@@ -372,6 +372,7 @@ proc,name,params,confidence,evidence
 1685,hide_dream_keyframe,,medium,"cutscene 3 script hides the keyframe attached to actor 116"
 1687,spawn_ratatosk_at_ground,"x,z,direction,mode",high,"spawns Ratatosk (key 1E93) at the floor height and sets direction; bound by the Puppeteer cutscene"
 1696,end_actor_script_control,"id,mode",medium,Actor_EndScriptControl(actor_name_of(id)); the pair of begin_actor_script_control
+1718,spawn_particle_burst,,high,RepeatBlock launches 60 effects at a fixed position with randomized velocities and lifetimes
 1737,play_vanargand_finale_sound_761,,medium,"plays tracked song 761 from the last petrification scene 135"
 1742,play_dream_sound_742,,medium,"plays sound 742 in the Puppeteer and farewell cutscenes (6542 and 6543)"
 1745,play_vanargand_intro_sound_1350,,medium,"plays tracked song 1350 from the confrontation scene 129"
@@ -404,9 +405,16 @@ proc,name,params,confidence,evidence
 2590,start_escape_mission,,high,"third mission choice. Sets bit 1, enabling the alert callbacks in 1203. Routes to dungeon entry"
 2591,sealed_prison_tile_animations,,low,TileAnimation_Configure 4C08-4C0A; used by 17 Sealed Prison scenes
 2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
+2787,reveal_story_shutter,,high,Shutter-open step print and camera pan to 3774 before advancing story to 19
 2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
 2964,place_town_mission_rewards,,high,"three placements in 1248 for records 3–5, dungeon 1 in 1202 and 2581"
+2990,reveal_fixture_shutter,,high,Light fixture B88C calls this shutter-open step for door 91DE
+3046,set_first_shutter_latch,,high,sets the first latch and opens 999D if the second was already set
+3047,set_second_shutter_latch,,high,sets the second latch and opens 999D if the first was already set
+3048,clear_first_shutter_latch,,high,resets the byte set by 3046 and checked by 3047
+3049,clear_second_shutter_latch,,high,resets the byte set by 3047 and checked by 3046
+3066,give_rain_item,,high,inventory grants item 27 or 28 according to the clock after capacity check
 3263,load_ancient_tree_backdrop,,low,load_background_layer 0xE954 and spawn_background_layer 0x535B; used by 42 Ancient Tree scenes
 3264,ancient_tree_backdrop_2,,low,load_background_layer 0x8F62 and spawn_background_layer 0x878D; Ancient Tree scenes
 3266,ancient_tree_tile_animations,,low,TileAnimation_Configure x4; used by Ancient Tree (19) and Dark Castle scenes

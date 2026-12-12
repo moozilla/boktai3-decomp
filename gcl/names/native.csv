@@ -40,6 +40,7 @@ key,name,callback,confidence,evidence
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 71E7,ChoiceMenu_Reload,ChoiceMenu_ReloadFromScript,high,"08006E98 sets the text table for the choices; 5760 uses text 5324"
+7314,SpawnSpriteEffect,SpriteEffectController_CreateFromScript,high,0806BA58 SpriteEffectController_Create gets position and velocity triples with effect graphics 1C1E
 7348,SceneMessages_Start,SceneMessages_ScriptStart,high,"08020DF0 binds a cutscene to scripts by ID; docs/CUTSCENES.md"
 7539,Terrain_SetRenderMode,Terrain_SetRenderModeFromScript,high,"08225DA0 selects terrain rendering with -v. Used after loading DA9F in 6158"
 7636,RepeatBlock,ScriptUtility_CallRepeatedFromScript,high,"08056A90 uses -r count, -a arguments per iteration, -d values and -e body in Script_RunBlock. 1204 scans 64 map IDs"
@@ -87,6 +88,7 @@ DDD0,SceneActor_QueuePacket,Packet_QueueFromScript,high,"0802E3BC queues actor I
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
+EAAF,ReadSlidingDoorPosition,SlidingDoors_ScriptReadPosition,high,0801EB08 requires exactly one slot of matching ID before writing three reference outputs
 EDE2,Background_ClearVisibilityFlag,Background_ClearVisibilityFlagFromScript,high,"08227D1C clears visibility before the dream transition in 6553"
 EFE6,ScriptActor_Hide,ScriptActor_HideFromScript,high,"0815CA20 hides slot 0 in 6172 during the Carmilla scene"
 F04B,WoodenCrate_Create,WoodenCrate_CreateFromScript,high,"080FF87C reads sequence flags, palette and toggle script passed by 1226"
