@@ -1,5 +1,3 @@
-#define ActionEntry_CountUsedModifiers Inventory_CountEquipmentEffectEntries
-#define gPlayerSceneFlags              gEngineFlags
 #include "global.h"
 #include "player/player.h"
 #include "system/game_state/game_state.h"
@@ -36,7 +34,7 @@ s32 Player_CalculateActionStat(struct Player *p, struct PlayerStatModifierContex
     }
     for (i = 0; i < 3; i++) {
         if (ctx->statModifierCallbacks[i])
-            value += sub_08249240(ctx, (void *)value, ctx->statModifierCallbacks[i]);
+            value += ctx->statModifierCallbacks[i](ctx, value);
     }
     switch (count + 1) {
         case 0:
