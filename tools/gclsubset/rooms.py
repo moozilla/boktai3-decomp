@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from . import actors, project as p
+from . import actors, project as p, wanted
 from .actors import actor_records as actor_records, actor_state as actor_state
 
 import hp as terrain  # tools/assets, installed on the module path by project
@@ -176,6 +176,9 @@ def _site(bank, pid, start, call, values):
         choices = actors.DISPATCH[target]
         out["variants"] = [dict(kind=k, target=q, name=bank.records[q]["name"]) for k, q in choices.items()]
         out["selected"] = choices.get(args.get("kind"))
+    roll = wanted.encounter(out.get("selected", target))
+    if roll:
+        out["wanted"] = roll
     if target in CENTER:
         dx, dz = (args.get("dx"), args.get("dz")) if target == 1092 else (0, 0)
         if all(type(v) is int for v in (args.get("x"), args.get("z"), dx, dz)):

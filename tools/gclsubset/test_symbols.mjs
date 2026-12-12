@@ -165,3 +165,20 @@ test("scratch storage follows the active procedure, including naming credit", ()
   contexts[0].procedures = [1];
   assert.throws(() => new Symbols(scoped), /ambiguous field/);
 });
+
+test("keyword vectors preserve unnamed holes, optional source labels and integer spans", () => {
+  const symbols = structuredClone(names);
+  symbols.vectors = {A013:{A:{1:"width", 3:"height"}}};
+  const code = "proc 4 { command Menu() -choices(width: 64, 0, height: 128); }";
+  const r = record(code, symbols);
+  const packet = r.packets[0];
+  assert.deepEqual(packet.arguments.map(a => [a.index,a.name,a.option,code.slice(a.start,a.end)]),
+                   [[0,"width","choices","64"],[1,null,"choices","0"],[2,"height","choices","128"]]);
+  const instance = new Symbols(symbols);
+  const plain = "proc 4 { command(key(0xa013)) -A(64, 0, 128); }";
+  assert.deepEqual(source.parse(plain), source.parse(code, instance));
+  assert.match(source.print(source.parse(plain), instance), /-choices\(width: 64, 0, height: 128\)/);
+  assert.throws(() => record(code.replace("height:", "width:"), symbols));
+  symbols.vectors.A013.A[3] = "width";
+  assert.throws(() => new Symbols(symbols), /ambiguous name/);
+});

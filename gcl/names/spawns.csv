@@ -1,0 +1,12 @@
+procedures,registry,locals,evidence
+1496 1499 1500,05A5,"level,health,attack_1,attack_2,experience,placement_flags",Bok options V A a X and M. Ghoul_Init reads two attack groups and 1494 supplies early placement flags
+1497 1498,05A5,"level,health,attack_1,attack_2,experience",Ghoul_Init reads the values via V A a X in MonsterInit_ReadPursuitBody
+1502 1503 1504,6913,"level,health,attack_1,attack_2,attack_3,experience",Mummy_Init uses V A a X with three attack groups
+1506 1507 1508 9737,98EC,"level,health,attack_1,attack_2,experience",Golem_Init reads V A a X including two attack groups
+1510 1511 1512 1519,AD03,"level,health,attack_1,attack_2,defeat_experience",Skeleton_Init reads V A a with two attack groups and the second E reward goes to Skeleton_UpdateDefeat
+1513 1514 1515 1516 1517 1518,AD03,"level,health,attack_1,attack_2,attack_3,attack_4,defeat_experience",Guard and armed categories supply four a groups before the second E reward
+1520,AD03,"level,attack_1,attack_2",Skeleton_Init reads V and two attack groups with constant health and rewards
+1522 1525,F836,"level,health,attack_1,attack_2,experience",Dog_Init reads V A a X with two attack groups
+1523 1524,F836,"level,health,attack_1,attack_2,attack_3,experience",Dog_Init reads V A a X with an additional elemental attack
+1529 1530,DFDC,"level,health,attack_1,attack_2,experience",Vorn_Init reads V A a X and both hidden start paths supply the same two attack groups
+1582,BEF5,"level,health,attack_1,experience",Mimic_Init reads V A a X with one attack group

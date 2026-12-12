@@ -256,7 +256,7 @@ const GclSource = (M => {
           const letter = this.symbols ? this.symbols.letter(name, args, this.t) : this.t;
           check(letter && /^[A-Za-z]$/.test(letter), "unknown option -" + this.t + " for " + name);
           this.next();
-          options.push({letter, args:this.list()});
+          options.push({letter, args:this.list(this.symbols?.vector(name, args, letter))});
         }
         stmt = native(name, args, options);
       } else {
@@ -362,7 +362,7 @@ const GclSource = (M => {
                          : x.name + args(x.args, indent);
       const options = x.options.map(o => {
         const name = symbols ? symbols.keyword(x.name, x.args, o.letter) : o.letter;
-        return "-" + name + args(o.args, indent);
+        return "-" + name + args(o.args, indent, symbols?.vector(x.name, x.args, o.letter));
       });
       if (symbols && options.length > 1 && (head + options.join(" ")).length + indent.length > 104) {
         return head + options.map(t => "\n" + indent + "  " + t.replaceAll("\n", "\n  ")).join("") + ";";

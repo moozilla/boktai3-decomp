@@ -4,6 +4,7 @@ key,name,callback,confidence,evidence
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
 0C1B,Map_SetMarker,GameState_SetAreaFlagFromScript,high,0816B884 sets bit -i in mapMarkerFlags for area -s or the current dungeon. 550 sets initial markers
 0CD4,Terrain_GetFloorHeight,Terrain_GetFloorHeightFromScript,high,"08227A10 receives X and Z and writes the ground height; 1687 uses it for Ratatosk"
+0E15,Actor_CurrentSceneMode,ScriptActor_GetActiveSceneMode,high,0815A838 ScriptActor_GetActiveSceneMode returns sceneMode of the selected active player or minus one
 0F87,MissionTimeResult,TimeResult_Create,high,081C6614 TimeResult reads -A as rank and subtracts -r remaining frames from -l limit. 1214 supplies 1194's time limit
 1870,Sound_StartSongDirect,Sound_StartSongDirectFromScript,high,"0822B340 starts -i directly; 5763 plays 662 as the door opens"
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
@@ -12,11 +13,13 @@ key,name,callback,confidence,evidence
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
 2E1C,LightFixture_Create,LightFixture_ScriptCreate,high,"080091C8 LightFixture_ScriptCreate reads position, initial state, timeout and callback in 1173"
+2F01,SunClock_ReadLightPhase,SunClock_GetLightPhaseFromScript,high,08229044 SunClock_GetLightPhaseFromScript writes to an output variable used in 874 for the night test
 2FA0,Hud_SetLayout,Hud_SetLayoutFromScript,high,"081780D4 receives the HUD element visibility list from 869"
 2FA5,FloorTrap_Create,FloorTrap_CreateFromScript,high,08107EBC FloorTrap_CreateFromScript creates a tile trigger with the key and paired callbacks passed by 1080
 305A,Inventory_AddItem,Inventory_AddItemFromScript,high,0822CF0C forwards -i and optional -p to Inventory_AddItem which dispatches regular and key items
 30AD,Terrain_Load,Terrain_LoadFromScript,high,"08225CB8 loads HP or grid/boxes/paths/nav mesh resources. 6158 passes HP DA9F"
 3117,DisplayTrackManager,DisplayTrack_CreateManagerFromScript,high,0805560C creates a singleton task with -m display track slots. 1003 requests two
+31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
 3A5D,Inventory_RemoveItem,Inventory_RemoveItemFromScript,high,0822CFB4 passes -i to Inventory_RemoveItem. 1220 consumes all three statue items on completion

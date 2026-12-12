@@ -11,7 +11,7 @@ from .project import _check
 # These helpers pass the first argument to the native -N name through every
 # dispatch and variant path. An enemy call with several instance names needs
 # its own analysis before it is suitable for automatic instance edits.
-ROUTED = frozenset((*range(1495, 1526), 9737))
+ROUTED = frozenset((*range(1495, 1531), 9737))
 NAMED = ROUTED | {1581}
 # The first hop of each dispatch switch. A dungeon roll can still substitute
 # a different variant inside the selected procedure.
@@ -22,6 +22,9 @@ DISPATCH = {
     1509: {5: 1510, 6: 1513, 7: 1516, 1285: 1511, 1286: 1514, 1287: 1517,
            3077: 1512, 3078: 1515, 3079: 1518},
     1521: {0: 1522, 3: 1523, 1: 1524, 2: 1525},
+    1526: {0: 1529, 2: 1530},
+    1527: {0: 1529, 2: 1530},
+    1528: {0: 1529, 2: 1530},
 }
 MAX_ACTORS = 20
 RECORDS = 0x670

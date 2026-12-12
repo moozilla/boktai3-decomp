@@ -43,6 +43,14 @@ def procedures():
             raise ValueError(f"duplicate or unsupported frame alias in {pid} {r['storage']}")
         slots[int(index)] = r["name"]
         proc.setdefault("frameEvidence", {})[r["storage"]] = r["evidence"]
+    for r in gclnames.rows("spawns"):
+        for pid in map(int, r["procedures"].split()):
+            proc = out[pid]
+            if proc["locals"] or not r["evidence"]:
+                raise ValueError(f"duplicate or unsupported actor bindings in {pid}")
+            proc["locals"] = dict(enumerate(r["locals"].split(","), 1))
+            proc["spawnKey"] = int(r["registry"], 16)
+            proc["frameEvidence"] = {"locals": r["evidence"]}
     return out
 
 
@@ -103,6 +111,25 @@ def options():
     return out
 
 
+def vectors(keys, aliases):
+    """Shared native operand positions. Keep holes where only some roles are known."""
+    out = {}
+    for row in gclnames.rows("vectors"):
+        letter, name = row["letter"], row["name"]
+        owners = row["owners"].split()
+        if not owners or not row["evidence"].strip():
+            raise ValueError(f"missing source for -{letter}")
+        for owner in owners:
+            group = out.setdefault(owner, {})
+            if (int(owner, 16) not in keys or letter in group or
+                    aliases.setdefault(owner, {}).setdefault(letter, name) != name):
+                raise ValueError(f"invalid vector binding {owner} -{letter}")
+            group[letter] = {i: n for i, n in enumerate(row["params"].split(","), 1) if n}
+    return out
+
+
 def bindings():
-    return dict(procs=procedures(), registry=registry(), fields=fields(), options=options(),
+    keys, aliases = registry(), options()
+    positions = vectors(keys, aliases)
+    return dict(procs=procedures(), registry=keys, fields=fields(), options=aliases, vectors=positions,
                 texts=gcx.text_excerpts(), prints=gclnames.prints())

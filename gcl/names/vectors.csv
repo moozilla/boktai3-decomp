@@ -1,0 +1,35 @@
+owners,letter,name,params,evidence
+05A5 6913 98EC AD03 BEF5 DFDC F836,N,name,,MonsterInit_ReadPursuitBody and custom Golem and Mimic initializers pass N to SceneBody_Init as the body ID
+05A5 6913 98EC AD03 DFDC F836,r,route,"path,point,alternate_path",MonsterInit_ReadRoute reads home path and starting point then the alternate branch or repeats the home path
+05A5 6913 98EC AD03 BEF5 DFDC F836,e,targeting,"radius,flags",MonsterInit_ReadTargeting sets x and z radii plus tracking flags
+05A5 6913 98EC AD03 BEF5 DFDC F836,n,control_range,radius,MonsterInit_ReadRange squares the first value for comparisons
+05A5 6913 98EC AD03 BEF5 DFDC F836,a,attacks,"power_1,response_1,flags_1,,power_2,response_2,flags_2,,power_3,response_3,flags_3,,power_4,response_4,flags_4",MonsterInit_ReadAttacks reads four groups. Dog_Update and Skeleton behavior code consume first and second arrays for damage and response
+05A5 6913 98EC AD03 BEF5 DFDC F836,A,stats,"health,,defense,contact_reward",MonsterInit_ReadPursuitBody and custom Golem and Mimic initializers write initial HP then bytes at 9E to A0 including defense and contact reward
+05A5 6913 98EC AD03 BEF5 DFDC F836,l,timers,"attachment_limit,attachment_restart,gate_duration",MonsterInit_InitializeHealth and MonsterInit_InitializeGate called by the body initializers
+05A5 6913 98EC AD03 BEF5 DFDC F836,C,palette,,MonsterInit_ReadPalette adds the palette offset to base or alternate
+05A5 6913 98EC AD03 BEF5 DFDC F836,F,on_action,,SceneActorBehavior_CallActionScript calls the script at offset 1F0
+05A5 6913 98EC AD03 BEF5 DFDC F836,I,on_drop,,SceneActorTerrain_ReadScriptParameters binds offset 1F4 and the actor drop callback appends attack and category data
+05A5 6913 98EC AD03 BEF5 DFDC F836,D,on_defeat,,SceneActorTerrain_ReadScriptParameters binds offset 1F8 consumed by the defeat handler
+05A5 6913 98EC AD03 BEF5 DFDC F836,G,script_values,,SceneActorTerrain_ReadScriptParameters copies up to five words starting at 1FC. Skeleton_RunDefeatScript passes the first three after XYZ
+05A5 6913 98EC AD03 BEF5 DFDC F836,M,placement_flags,,MonsterInit_InitializePursuitFields and Golem and Mimic initializers read placementFlags
+05A5 6913 98EC AD03 BEF5 DFDC F836,X,experience,amount,body initializers read the first value into RoomActor.experience
+05A5 6913 98EC AD03 BEF5 DFDC F836,K,hud_kind,,body initializers set RoomActor.hudKind with default two
+05A5 6913 98EC AD03 BEF5 DFDC F836,V,hud_label,,body initializers set RoomActor.hudLabel with negative values converted to FFFF
+05A5 6913 98EC AD03 BEF5 DFDC F836,H,skip_defeat_record,,body initializers set status bit 800 used to skip SceneActorRecord_RecordDefeat
+05A5 6913 98EC AD03 BEF5 DFDC F836,L,challenge_effect,,status bit 8000 substitutes event 3 in SceneActorAttachment_ReplaceResponseSlot
+05A5,P,disc,"kind,recovery_delay,throw_count",0808D1D8 Ghoul_Init reads the disc kind then two timing and count parameters
+6913,B,timing,",current_tick",080DCC98 Mummy_Init sets field6CC then currentTick
+AD03,k,category,,080C3260 Skeleton_Init accepts regular skeleton 5 or guard 6 or armed 7
+AD03,E,defeat_rewards,"downed,final",080B7184 SceneActorReaction_ParseOptions writes the two rewards consumed by Skeleton_UpdateDefeat
+AD03,d,revival,"mode,delay",080B7184 SceneActorReaction_ParseOptions selects flags and revivalDelay. Skeleton_UpdateDefeat checks against 19999
+AD03,P,pursuit_timers,pursuit,080B7BB4 SceneActorScript_ReadPParameters sets the four timers used by approach states
+F836,P,distances,"near,far",080E5744 Dog_Init sets nearDistance and farDistance
+F836,Y,leap,"range,delay,alternate_delay",080E5744 Dog_Init squares the range and reads both action delays
+BEF5,p,position,"x,y,z",080E87C4 Mimic_Init reads position for the fake container
+BEF5,d,direction,,080E87C4 Mimic_Init sets body direction
+BEF5,f,lift,,080E87C4 Mimic_Init sets heightOffset and enters state 3 when nonzero
+DDCF,s,position,"x,y,z",08008820 Trigger_CreateContainerFromScript reads position XYZ
+DDCF,I,reward,"category,item",08008820 Trigger_CreateContainerFromScript forwards the pair to Inventory_CanReceiveItem
+DFDC,h,uphill_path,,Vorn reads the uphillRouteId keyword in vorn_think.c
+DFDC,T,start_axis,,080B43BC Vorn_Init selects an axis and starts a side step for nonzero T
+DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunPendingScript

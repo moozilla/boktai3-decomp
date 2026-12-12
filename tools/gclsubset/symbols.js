@@ -32,8 +32,8 @@ function owner(name, args) {
 }
 
 class Symbols {
-  constructor({procs = {}, registry = {}, fields = {}, options = {}, texts = {}, prints = {}}) {
-    Object.assign(this, {procs, registry, fields, options, texts, prints});
+  constructor({procs = {}, registry = {}, fields = {}, options = {}, vectors = {}, texts = {}, prints = {}}) {
+    Object.assign(this, {procs, registry, fields, options, vectors, texts, prints});
     this.bindings = new WeakMap();
     this.procIds = new Map();
     this.keys = new Map();
@@ -66,6 +66,16 @@ class Symbols {
         }
       }
     }
+    for (const [key,group] of Object.entries(vectors)) {
+      for (const [letter,labels] of Object.entries(group)) {
+        check(options[key]?.[letter], "unknown vector keyword " + letter);
+        const names = new Map();
+        for (const [position,label] of Object.entries(labels)) {
+          check(/^[1-9]\d*$/.test(position), "invalid vector position " + position);
+          bind(names, label, Number(position));
+        }
+      }
+    }
     for (const entry of Object.values(options)) {
       const names = new Map();
       for (const [letter,name] of Object.entries(entry)) {
@@ -87,6 +97,9 @@ class Symbols {
   }
   frame(id, kind) {
     return this.procs[id]?.[kind === "arg" ? "args" : "locals"];
+  }
+  vector(name, args, letter) {
+    return this.vectors[owner(name, args)]?.[letter];
   }
   keyword(name, args, letter) {
     return this.options[owner(name, args)]?.[letter] || letter;

@@ -122,6 +122,10 @@ class _Bank:
         _check(directory == rom[DIRECTORY-ROM:TEXT-ROM], "directory does not reassemble")
         _check(code == rom[CODE-ROM:END-ROM], "body and main do not reassemble")
         _validate(records, records, self.text_count, self.symbols)
+        for pid, proc in self.symbols["procs"].items():
+            if "spawnKey" in proc:
+                _check(pid in records and proc["spawnKey"] in records[pid]["keys"] and
+                       len(proc["locals"]) == records[pid]["locals"], f"wrong spawn bindings in proc {pid}")
         for key, field in self.symbols["fields"].items():
             for context in field.get("contexts", ()):
                 for pid in context["procedures"]:

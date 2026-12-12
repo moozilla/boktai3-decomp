@@ -29,7 +29,7 @@ proc,name,params,confidence,evidence
 869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
 872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
-874,is_dark_light_phase,refresh,low,"SunClock_GetLightPhase into r700[0x28] when refresh == 1; returns 1 for phases 0, 4 and 5"
+874,is_dark_light_phase,refresh,high,"SunClock_GetLightPhase returns 0 4 5 on the night branch of 1640, confirmed by Wanted hint 4976"
 875,advance_story,value,high,"story = max(story, value)"
 876,load_stage_raw,"map,tileset,hp",medium,"the loader 884/885 wrap (docs/ASSETS.md, Stage scripts)"
 878,load_background_layer,"name,tiles,scroll,data",medium,Background_LoadTiles/LoadMaps on layer 2
@@ -53,6 +53,7 @@ proc,name,params,confidence,evidence
 904,spawn_player_and_camera,"x,y,z,facing",high,"904 saves the coordinates and facing and creates F5EB plus FF40. Verified with 6165 entrance 47 in a live replay"
 905,scene_apply_reset,,medium,"if r708[0x1c0.6] is set, clears and saves it then resets actor scene mode and slots"
 906,handle_player_event,event,high,"904 binds this to keyword R read by Player_InitEventProcedureFromScript. Dispatches counters and mission return"
+908,has_any_carried_item,,high,"scans inventory slots 0 through 37 and accumulates a nonempty bit, tested by Pirate Island Wanted event"
 909,walk_in_at_box,"box,facing,entrance",high,"931 at distance 250 then mode 0 of 928 with no callbacks. Used at entrance 7 in 4596"
 910,entrance_at_box,"box,facing,entrance,proc",high,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 911,enter_at_box_with_mode,"box,facing,mode,color,entrance,on_finish",medium,"931 then 928 with caller mode and color. Argument 5 selects the entrance"
@@ -166,7 +167,9 @@ proc,name,params,confidence,evidence
 1128,place_random_table_item,"table,count,x,z,facing,spawn_mode,hidden,flag,proc",high,selects a category and item pair at a random index and forwards placement to 1119
 1131,place_random_items,"table,count,start,x,z,facing,spawn_mode,hidden,proc",high,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
 1132,place_random_item,"table,index,x,z,facing,spawn_mode,hidden,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
-1133,drop_random_item,,low,"proc 1136 (roll_item_drop), then proc 1138 to place the result; passed as a callback 53 times"
+1133,drop_random_item,"x,y,z,item_a,item_b,slot,,,category,palette,hit_attributes",high,"SceneActorControl_CallContextScript at script1F4 passes position, drop values, category, palette offset and hit attributes"
+1134,drop_carried_or_random_item,"x,y,z,item_a,item_b,slot,carried_kind,carried_item,category,palette,hit_attributes",medium,"negative argument 7 delegates to the normal roll, otherwise packs 7 and 8 into the dropped item"
+1135,drop_basic_item,"x,y,z,item",high,Trigger_CreateDropFromScript called with category 0 and the fourth argument
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"
 1144,arm_defeat_count_event,"kind,id,count,skip,,,,,,,",low,"unless skip: r700[0x88.4] = 1 and stores the event (r700[0xd2..0xe4]); count goes to r700[0xd4], the target proc 1148 counts up to; kind 0/1 picks 13 or 45 for r700[0xe4]. Sealed Prison 2744 arms one."
 1145,play_defeat_event_reward,,low,"begin_event by r700[0xd2], then jingle (Sound_PlayTrackedSongFromScriptAlternate 11) and proc 1039 0x5B57; passed as a callback 22 times"
@@ -175,7 +178,7 @@ proc,name,params,confidence,evidence
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
 1155,place_character_default,"id,x,z,direction,proc",low,"place_character with w=(256, 512, 1024)"
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
-1159,count_level_modifiers,,medium,counts the low four bits of gs byte 75E for dungeon level scaling in 15167
+1159,count_seen_endings,,high,"counts bits 0 through 3 set by 6614 from the ending flag, used in 15167 and 1640"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
 1166,spawn_floor_switch,"name,switch_no,x,y,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,FloorSwitch with every option given
 1172,place_light_fixture,"name,state,timeout,script,x,y,z,argument",high,"1173 with region lookup enabled. LightFixture_ScriptCreate reads state, timeout and script"
@@ -221,6 +224,8 @@ proc,name,params,confidence,evidence
 1230,start_mission_timer,,high,mission timer debug print explicitly identifies r708[0xd4] as current counter. Expiration is 1216
 1233,spawn_scene_indicators,"name,value",medium,"SceneIndicators(name, value_t=0x4211, value_p=value)"
 1235,place_spike_floor,"id,x,z,v,d,period",medium,log 'Contact spike floor'; a SceneIndicator on the floor
+1243,set_wanted_state,"species,state",high,writes the six-slot table reset by 2212 and advanced to state 3 by 2213
+1244,wanted_state,species,high,reads the six-slot table checked by the Lady before claiming a bounty
 1246,mission_rank,"record,remaining_frames",high,four signed halfword thresholds in seconds per row at text 1567. Compares frames from highest to lowest rank and returns 1–5
 1247,record_mission_reward_rank,"record,rank",medium,"keeps a higher rank in r708[0x8a]. First completion clears three flag arrays at 231 plus mission index, used in 1248"
 1248,place_mission_reward,"x,z,facing,,record",high,"table 1568 holds standard items, first reward flags and first rewards. Uses the saved rank to select the column, then passes the item to 1119"
@@ -273,42 +278,43 @@ proc,name,params,confidence,evidence
 1480,start_options_tutorial,,high,"options tutorial debug print; indexes table 2448 using the selection from 1473"
 1481,initialize_boot_tutorial,,high,"startup tutorial debug print; initializes chapter and counter then calls 1474"
 1493,enemy_level,offset,high,"returns 15167 with the level adjustment used for enemy and boss HP and attack formulas"
+1494,ghoul_placement_flags,flags,high,sets placement flag 128 before story 12 and forwards the result to -M
 1495,spawn_bok_by_kind,"name,kind,path,point,level_offset",high,cases 1 2 3 10 11 choose a Bok and duplicate path as its alternate route
-1496,spawn_bok_1,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
-1497,spawn_bok_2,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
-1498,spawn_bok_3,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
-1499,spawn_bok_4,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
-1500,spawn_bok_5,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
+1496,spawn_ghoul,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,Ghoul palette 403 with a Wanted substitution and early placement flags
+1497,spawn_ghoul_extended_throw,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,"disc recovery 180 and throwCount 180, palette 404 with a Wanted substitution"
+1498,spawn_wanted_ghoul,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,"palette 405, ten bonus levels and defeat payload slot 0 for the Ghoul+ request"
+1499,spawn_early_ghoul,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,"36 percent health scale before story 30, else uses 1496"
+1500,spawn_regular_ghoul,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,same 65 percent scale as 1496 without the Wanted roll
 1501,spawn_mummy_by_kind,"name,kind,path,point,alternate_path,level_offset",high,cases 0 1 2 forward two route IDs around a point index to 1502 through 1504
-1502,spawn_mummy_1,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
-1503,spawn_mummy_2,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
-1504,spawn_mummy_3,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
+1502,spawn_mummy,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,75 percent health scale with a Wanted substitution
+1503,spawn_stronger_mummy,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,85 percent health scale with palette offset one and a Wanted substitution
+1504,spawn_wanted_mummy,"name,path,point,alternate_path,level_offset,on_action,on_defeat",high,ten bonus levels and defeat payload slot 1 for Mummy+
 1505,spawn_golem_by_kind,"name,kind,path,point,level_offset",high,"cases 0 1 3 11 choose 1506 1507 1508 or 9737, forwarding the route and level offset"
-1506,spawn_golem_1,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
-1507,spawn_golem_2,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
-1508,spawn_golem_3,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
+1506,spawn_golem,"name,path,point,level_offset,on_action,on_defeat",high,80 percent health scale with a Wanted substitution
+1507,spawn_stronger_golem,"name,path,point,level_offset,on_action,on_defeat",high,90 percent health scale with palette offset one and a Wanted substitution
+1508,spawn_wanted_golem,"name,path,point,level_offset,on_action,on_defeat",high,ten bonus levels and defeat payload slot 2 for Golem+
 1509,spawn_skeleton_by_kind,"name,kind,path,point,level_offset",high,low byte selects category 5 6 7 and high byte selects palette offset 0 5 12
-1510,spawn_skeleton_1,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1511,spawn_skeleton_2,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1512,spawn_skeleton_3,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1513,spawn_skeleton_4,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1514,spawn_skeleton_5,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1515,spawn_skeleton_6,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1516,spawn_skeleton_7,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1517,spawn_skeleton_8,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1518,spawn_skeleton_9,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1519,spawn_skeleton_10,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1520,spawn_skeleton_11,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
+1510,spawn_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 5 and 95 percent health scale with a Wanted substitution
+1511,spawn_wanted_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 5 with ten bonus levels and defeat payload slot 3
+1512,spawn_dark_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 5 and dark palette 328 with 120 percent health scale
+1513,spawn_skeleton_guard,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,"category 6 selects guard behavior, rolls for 1514"
+1514,spawn_wanted_skeleton_guard,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 6 with ten bonus levels and defeat payload slot 3
+1515,spawn_dark_skeleton_guard,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 6 and dark palette 328 with 135 percent health scale
+1516,spawn_armed_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,"category 7 selects armed behavior, rolls for 1517"
+1517,spawn_wanted_armed_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 7 with ten bonus levels and defeat payload slot 3
+1518,spawn_dark_armed_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,category 7 and dark palette 328 with 135 percent health scale
+1519,spawn_weak_skeleton,"name,path,point,level_offset,revival_mode,revival_delay,on_action,on_defeat",high,"65 percent health scale and no drop, used for the prison encounter in 2747"
+1520,spawn_one_hit_skeleton_guard,"name,path,point,level_offset,revival_mode,,on_action,on_defeat",high,"category 6 with one HP, no revival and no experience"
 1521,spawn_dog_by_kind,"name,kind,path,point,level_offset",high,cases 0 3 1 2 choose palette and stats. Scene 4006 point and level verified in Dog_Init
-1522,spawn_dog_1,"name,path",medium,enemy spawner: creates key F836
-1523,spawn_dog_2,"name,path",medium,enemy spawner: creates key F836
-1524,spawn_dog_3,"name,path",medium,enemy spawner: creates key F836
-1525,spawn_dog_4,"name,path",medium,enemy spawner: creates key F836
-1526,spawn_vorn_by_kind_1,"name,kind,path",medium,"picks one of procs [1529, 1530] by kind"
-1527,spawn_vorn_by_kind_2,"name,kind,path",medium,"picks one of procs [1529, 1530] by kind"
-1528,spawn_vorn_by_kind_3,"name,kind,path",medium,"picks one of procs [1529, 1530] by kind"
-1529,spawn_vorn_1,"name,path",medium,"enemy spawner: creates key DFDC (docs/ASSETS.md, 1496-1627)"
-1530,spawn_vorn_2,"name,path",medium,"enemy spawner: creates key DFDC (docs/ASSETS.md, 1496-1627)"
+1522,spawn_hound,"name,path,point,level_offset,on_action,on_defeat",high,palette 627 and two attacks with a Wanted substitution
+1523,spawn_hot_dog,"name,path,point,level_offset,on_action,on_defeat",high,"palette 630 and breath flags 200004, text 9084 calls the flame hound Hot Dog"
+1524,spawn_ice_dog,"name,path,point,level_offset,on_action,on_defeat",high,"blue palette 628 and breath flags 400008, text 9100 calls the frost hound Ice Dog"
+1525,spawn_wanted_hound,"name,path,point,level_offset,on_action,on_defeat",high,"crimson palette 629, ten bonus levels and defeat payload slot 4 for Hound+"
+1526,spawn_vorn_with_callback,"name,kind,path,point,alternate_path,uphill_path,start_axis,level_offset,on_reveal",high,forwards mode zero and a script to the Vorn s keyword
+1527,spawn_hidden_vorn,"name,kind,path,point,alternate_path,uphill_path,start_axis,level_offset",high,forwards mode one to Vorn_ReadHiddenStartOptions
+1528,spawn_vorn_by_kind,"name,kind,path,point,alternate_path,uphill_path,start_axis,level_offset",high,forwards mode two to omit hidden start options
+1529,spawn_vorn,"name,path,point,alternate_path,uphill_path,start_axis,level_offset,start_mode,on_reveal,on_action,on_defeat",high,"palette zero and a Wanted substitution, hidden start when s supplies mode one"
+1530,spawn_wanted_vorn,"name,path,point,alternate_path,uphill_path,start_axis,level_offset,start_mode,on_reveal,on_action,on_defeat",high,ten bonus levels and defeat payload slot 5 for Vorn+
 1531,spawn_lun_by_kind,"name,kind,path,point,level",low,"picks procs 1533-1535 (enemy kinds 26-28, registry 680E); log 'Invalid type! Enemy not registered.'"
 1532,spawn_lun_group,"name,kind,path,first_point,last_point",low,calls spawn_lun_by_kind up to 10 times with names +10 each
 1533,spawn_lun_1,"name,path,point,level,proc",low,"enemy kind 26, registry 680E (Lun_Create): Klorofolun, Burrnun or Chillun"
@@ -364,7 +370,8 @@ proc,name,params,confidence,evidence
 1625,spawn_axe_by_kind,"name,kind,path",medium,"picks one of procs [1626, 1627] by kind"
 1626,spawn_axe_1,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
 1627,spawn_axe_2,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
-1640,roll_dungeon_event,kind,low,"Random(100) against proc 1159, then conditions on story, dungeon (gs[0x5ac]) and r708[0x7a]; sets r700[0xff.2] and returns 1 when it fires"
+1640,roll_wanted_monster,kind,high,Wanted hints 4976 through 4986 identify the six dungeon conditions and 1641 advances a matching request
+1641,defeat_wanted_monster,"x,y,z,item_a,item_b,species",high,"specialized variants supply their Wanted slot in the third G value, passed as argument six of the D callback"
 1665,stop_director_and_reset_dialogue,,high,"calls SceneMessages_Stop and resets dialogue_step. Ends the first path in ten branched director tables"
 1666,stop_weather_and_continue,,medium,"calls stop_scene_weather and starts 1674 with callback 1671 before the phase scenes"
 1667,prepare_cutscene,"mode,stand,,",medium,"stops weather and picks the begin_event and HUD callback (1670-1673) by mode and stand"
@@ -392,12 +399,22 @@ proc,name,params,confidence,evidence
 1786,toggle_switch,"index,kind,on_proc,off_proc",medium,flips a switch flag (r708[0x1a9]/[0x1ab]... by kind) and calls on_proc or off_proc
 1787,story_chapter,,high,"0-6 from story ranges 30, 64, 93, 117, 150, 174, 191"
 1788,show_dialogue_error,code,high,"message 5265 '会話リソースエラー エラーコード:' (conversation resource error, error code) with the number"
+1808,count_claimed_bounties,,high,counts Wanted species in state 3 set by 2213
 1816,begin_actor_script_control,id,medium,logs 'Town mode'; Actor_BeginScriptControl(actor_name_of(id))
 1817,save_player_facing,,low,r700[0x1c8] = gs[0x36] (gs[0x30..0x34] are the player position)
 1819,player_face,r,medium,ScriptActor_SetFacing(r)
 1820,player_enter_state_four,,low,ScriptActor_EnterStateFour only
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
+2212,check_lady_requests,,high,"dialogue 3579 reposts all eligible requests, then searches for the first defeated Wanted monster"
+2213,claim_wanted_reward,species,high,"marks a Wanted request claimed, selects Lady dialogue, and invokes its reward callback"
+2214,give_ghoul_bounty,,high,"Lady text 3556 names Ghoul+, table 9834, pickup flag 209"
+2215,give_mummy_bounty,,high,"Lady text 3560 names Mummy+, table 9835, pickup flag 210"
+2216,give_golem_bounty,,high,"Lady text 3564 names Golem+, table 9836, pickup flag 211"
+2217,give_skeleton_bounty,,high,"Lady text 3576 names Skeleton+, table 5453, pickup flag 214"
+2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
+2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
 2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
+2524,show_wanted_hint,,high,selects among the six request hints 4976 through 4986 using the Wanted state table
 2580,prison_challenge_menu,,high,sets dungeon 0. 2587 case 0 goes to the Sealed Prison exit at 2823. ChallengeMenu group 0
 2581,town_challenge_menu,,high,sets dungeon 1. 2587 case 1 goes to Lifeless Town at 2961. ChallengeMenu group 1
 2582,tree_challenge_menu,,high,sets dungeon 2. 2587 case 2 goes to Ancient Tree at 3363. ChallengeMenu group 2
@@ -540,10 +557,13 @@ proc,name,params,confidence,evidence
 6559,show_title_card,,high,"timed transition with title text 2171 before the prison; gcl/examples/prologue.md"
 6560,enter_title_card,,high,"6559 configures entrance 61 in place"
 6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
+6614,record_ending,,high,sets one bit for each of the four ending codes and saves the resulting mask before scene 6616
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
+9737,spawn_regular_golem,"name,path,point,level_offset,on_action,on_defeat",high,same 80 percent health scale as 1506 without the Wanted roll
 12006,set_enemy_level_override,level,high,sets the r700 byte applied before relative level offset in 15167
+12010,count_expired_requests,,medium,counts state 255 in all six Wanted slots for the Lady to repost requests in 2212
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
 15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"

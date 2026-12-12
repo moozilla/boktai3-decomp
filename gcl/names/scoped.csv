@@ -19,3 +19,4 @@ r700:0x2ad:t2,2989 2990,fixture_shutter_step,high,2989 initializes before the re
 r700:0x2ad:t2,3002 3004 3070 3071 3120 3121,alternate_npc_message,high,"alternate between message tables in 3004 3071 3121, 3120 compares without assigning"
 r700:0x2ad:t2,3046 3047 3049,second_shutter_latch,high,"3047 sets it, 3049 clears it and 3046 requires it before opening 999D"
 r700:0x2ad:t2,3058 3059 3064,dialogue_stage,high,"3058 initializes this selector for the three branches of 3059, 3064 sets it to one"
+r700:0x151:t2,1808 2212 2524 12010,wanted_cursor,high,loops through Wanted slots in the two counters and Lady dialogues
