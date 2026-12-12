@@ -6,6 +6,9 @@
 #include "engine/video/render.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/actor/scene_actor_damage_flash.h"
+#include "ui/hud/damage_number_display.h"
+#include "ui/pause/scene_hud_display.h"
+
 u8 SceneActorReaction_ApplyAreaDamage(void *);
 void SceneActor_ClearReactionFlags(void *);
 u8 SceneActorBehavior_DispatchFlaggedCategory(void *);
@@ -13,9 +16,7 @@ void SceneActorMovement_ProjectProbe(void *, u32, u32);
 void SceneActorBehavior_PlayReactionSound(void *);
 void SceneActorReaction_RecordDefeat(void *);
 
-void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 void CpuSet(const void *, void *, u32);
-void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void AnimData_SelectPaletteBank(void *, s32);
 
 static inline u8 HasPendingHit(struct ChaseActor *actor)
@@ -67,6 +68,29 @@ clearShared: {
     u32 mask = ~0x2000;
     *flags2CC &= mask;
 }
+}
+
+struct DamageDisplayOptions {
+    u16 mode;
+    s16 priority;
+};
+
+static inline void ReportDamage(struct ChaseActor *actor, s32 health, const u32 *hitAttributes,
+                                struct DamageDisplayOptions options)
+{
+    struct ContactPosition offset;
+    u32 maximum = (u16)actor->base.defaultHealth;
+    s32 kind = (s16)actor->base.hudKind;
+    s32 label = (s16)actor->base.hudLabel;
+    u32 id = actor->base.body.id;
+    s32 priority = options.priority;
+    u32 phaseEnabled = options.mode >> 2;
+
+    SceneHud_SetTimedState(id, health, maximum, kind, phaseEnabled, label);
+    ZeroFill8(&offset);
+    if (actor->base.reactionSoundVariant || !(*hitAttributes & 0x20000))
+        DamageNumberDisplay_Show((void *)&actor->base.colliderA, actor->base.reactionSoundVariant,
+                                 0, &actor->base.body.position, &offset, priority);
 }
 
 u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
@@ -166,31 +190,11 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
             SceneActorDamage_StartStrongPalette(actor, flags2CC);
         }
         SceneActorDamage_MarkFlashing(flags2CC);
-        {
-            union {
-                u32 raw;
-                struct {
-                    s32 value : 16;
-                } part;
-            } decision;
-            decision.raw = SceneActorDamage_ShouldShow(actor);
-            if (decision.part.value) {
-                struct ContactPosition offset;
-                s32 h = *savedHealth;
-                s32 maxh = (u16)actor->base.defaultHealth;
-                s32 kind = (s16)actor->base.hudKind;
-                s32 param = (s16)actor->base.hudLabel;
-                u32 id = actor->base.body.id;
-                s32 priority;
-                decision.part.value = 1;
-                priority = decision.part.value;
-                SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
-                ZeroFill8(&offset);
-                if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
-                    DamageNumberDisplay_Show(&actor->base.colliderA,
-                                             actor->base.reactionSoundVariant, 0,
-                                             &actor->base.body.position, &offset, priority);
-            }
+        if (SceneActorDamage_ShouldShow(actor)) {
+            struct DamageDisplayOptions style;
+            style.mode = mode;
+            style.priority = 1;
+            ReportDamage(actor, *savedHealth, flags2D8, style);
         }
     }
 done: {
