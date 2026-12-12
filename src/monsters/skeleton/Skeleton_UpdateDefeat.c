@@ -251,6 +251,16 @@ static inline void Skeleton_RunDefeatScript(struct ChaseActor *actor)
     }
 }
 
+#define SKELETON_AWARD_DEFEAT(actor_, context_, motionFlags_)                                      \
+    do {                                                                                           \
+        Skeleton_RunDefeatScript(actor_);                                                          \
+        if (!Masked16(motionFlags_, 0x4000) && (u32)((actor_)->base.category - 11) > 2)            \
+            Bestiary_UnlockEntry(                                                                  \
+                Bestiary_GetEntryForActor((actor_)->base.category, (actor_)->base.paletteOffset)); \
+        Player_AddExperience((context_)->defeatExperience);                                        \
+        Player_RefreshLifeState((actor_)->base.hitAttributes, (actor_)->base.fieldA1);             \
+    } while (0)
+
 void Skeleton_UpdateDefeat(struct ChaseActor *actor)
 {
     /* Allocation-only: reuse disjoint pointer and spark-priority lifetimes. */
@@ -274,26 +284,18 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     u8 *categoryp;
     const u16 *lateTable;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_FINAL_DEFEAT);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        {
-            struct SceneActorRegistryControl *control = &group->control;
-            u32 *field = &actor->base.behaviorFlags;
-            u32 mask = ~0x141C0;
-            *field &= mask;
-            control->targetId = 0;
-            control->field14 = 0;
-            control->timer = 0;
-        }
+        SceneActorReaction_ResetRouteControl(actor, &group->control);
         actor->base.colliderA.flags |= 4;
-        if (actor->base.category == 6)
+        if (actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD)
             BURST(0);
-        else if (actor->base.category == 7)
+        else if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED)
             BURST(4);
         {
             u32 m = 0x1800;
@@ -301,8 +303,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         }
     }
     SceneActorTerrain_ClearCollisionTimers(&actor->base);
-    /* Allocation-only: the two bounded exit arms preserve this global table
-     * lifetime until jump2; neither arm nor this initial copy emits code. */
+    /* Allocation-only: the bounded exit and this copy preserve the table lifetime. */
     lateTable = (const u16 *)actor;
     if (!actor->base.restart)
         return;
@@ -387,24 +388,15 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
                 Skeleton_InitVariantMotion(actor);
             }
         }
-        if (state.context->revivalDelay > 19999) {
-            Skeleton_RunDefeatScript(actor);
-            if (!Masked16(response.flags, 0x4000) && (u32)(actor->base.category - 11) > 2)
-                Bestiary_UnlockEntry(
-                    Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-            Player_AddExperience(state.context->defeatExperience);
-            Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
-        } else {
+        if (state.context->revivalDelay > 19999)
+            SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
+        else
             Player_AddExperience(state.context->downedExperience);
-        }
         {
             u32 m = 0x10;
             *ctxFlags |= m;
         }
         Sound_PlaySong(0x3AD);
-        if ((s32)(((u32)actor & 4095)) < 0)
-            Sound_PlaySong((u32)lateTable);
-
     } else {
     defeated:
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
@@ -413,14 +405,10 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             u8 b = TestBits(ctxFlags, 0x40);
             categoryp = &actor->base.category;
             if (b)
-                *categoryp = 7;
+                *categoryp = MONSTER_CATEGORY_SKELETON_ARMED;
         }
         SceneActorBehavior_CallTerrainScript(&actor->base);
-        Skeleton_RunDefeatScript(actor);
-        if (!Masked16(response.flags, 0x4000) && (u32)(*categoryp - 11) > 2)
-            Bestiary_UnlockEntry(Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
-        Player_AddExperience(state.context->defeatExperience);
-        Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
+        SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
         Count(&((struct EnemyDefeatStatistics *)gGameState)->lifetimeTotal);
         Count(&((struct EnemyDefeatStatistics *)gGameState)->total);
         RecordKill(&actor->base.colliderA, categoryp);
