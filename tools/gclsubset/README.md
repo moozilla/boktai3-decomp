@@ -193,6 +193,18 @@ proc 42 locals 1 {
 
 Values are symbolic where the encoding distinguishes roles. For example, 7 is an integer, key(7) is a 16-bit hash, ref(7) is a procedure reference, text(7) is a bank index and @7() calls a procedure. The native command call(7) has a different encoding. arg0 reads the current VM result. Inline block values in expressions execute and supply a result according to Script_EvalExpression. No execution occurs here.
 
+The project printer shortens a block returning a single call when it supplies a
+value. `if (@scene_is_set_up() == 0)` compares the returned value. In
+`if (@scene_is_set_up())` the compiler still emits the expression wrapper so
+`Script_EvalExpression` executes the block. Likewise, an uppercase registry
+name such as `Solar_GetLevel()` calls a native command and reads the result.
+A query accepts positional arguments followed by named, single-value options.
+Use a full block to pass multiple values to one option. Braces on their own
+preserve a block address for a deferred callback, for example
+`-on_trigger({ @7(); })`.
+
+The standalone grammar (without project-specific bindings) is
+
 ~~~text
 unit      ::= "main" block | "proc" uint ["locals" uint] block
 block     ::= "{" statement* "}"
@@ -204,7 +216,7 @@ statement ::= "@" uint args ";"
             | "switch" "(" expression ")" "{"
               ("case" expression block)* ["default" block] "}"
 args      ::= "(" [expression ("," expression)*] ")"
-atom      ::= uint | "-" uint | string | argN | localN | variable | block
+atom      ::= uint | "-" uint | string | argN | localN | variable | block | "@" uint args
             | "key" "(" (uint | string) ")" | ("ref" | "text") "(" uint ")"
             | "expr" "(" expression ")" | "(" expression ")"
 variable  ::= region "." ("word" | "byte" | "key" | "int") "[" uint "]" [index]
