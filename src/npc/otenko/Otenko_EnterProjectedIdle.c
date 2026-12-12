@@ -8,6 +8,7 @@ void Otenko_EnterProjectedIdle(void *unused, struct OtenkoActor *npc)
         OtenkoActor_BeginProjection(npc, DISPLAY_SPRITE_SCREEN_SPACE);
 
     OtenkoProjection_SetPosition(projection, &npc->body.position);
+    /* The entry path reloads body Y and writes height a second time before the ground effect. */
     projection->height = (u32)npc->body.position.y << 12;
     GroundEffect_Initialize(&npc->groundEffect, &projection->position, 0);
 
