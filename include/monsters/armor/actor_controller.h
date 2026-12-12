@@ -58,8 +58,7 @@ static inline s32 ActorController_TruncateMotion(s32 value)
     return -((-value) >> 12);
 }
 
-static inline void ActorController_SetMotion(struct ActorControllerVelocity *velocity, s32 angle,
-                                             s32 speed)
+static inline void ActorController_SetMotion(struct ContactPosition *velocity, s32 angle, s32 speed)
 {
     velocity->x = ActorController_TruncateMotion(gSineTable[(angle + 64) & 255] * speed);
     velocity->y = 0;

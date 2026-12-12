@@ -9,8 +9,6 @@
 #include "script/script_call_arguments_layout.h"
 #include "system/game_state/game_state.h"
 
-extern struct GameState *gGameState;
-
 struct ArmorFacingAction6Actor {
     u8 f0[0x48];
     s16 a48;
@@ -42,8 +40,8 @@ void Armor_UpdateFacingAction6(struct SceneCombatActor *p)
 {
     switch (p->behaviorPhase) {
         case 0: {
-            s32 angle = Math_Atan2(gGameState->positionX - p->navigation.referencePosition.x,
-                                   gGameState->positionZ - p->navigation.referencePosition.z);
+            s32 angle = Math_Atan2(gGameState->positionX - p->body.position.x,
+                                   gGameState->positionZ - p->body.position.z);
             angle = (angle + 0x20) & 0xc0;
             if (p->heading != angle)
                 ActorController_StartTurn(p, angle);
@@ -237,8 +235,6 @@ struct ArmorScriptedActor {
     u8 padB41[0xb54 - 0xb41];
     u32 attackScript;
 };
-
-void Script_Call(u32, void *);
 
 void Armor_UpdateScriptedAttack(struct ArmorScriptedActor *p)
 {
@@ -467,17 +463,12 @@ struct ArmorDefeatActor {
     u32 defeatScript;
 };
 
-
 static const u8 sArmorBestiaryEntryByVariant[] = {0x34, 0x35, 0x3C, 0x3D, 0x3A, 0x3B, 0x36, 0x37,
                                                   0x38, 0x39, 0x40, 0x40, 0x3E, 0x3F, 0x3E, 0x3F};
 
 void Player_AddExperience(s32);
 
 void Bestiary_UnlockEntry(u32);
-
-void Script_Call(u32, void *);
-
-void Task_Kill(void *);
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 

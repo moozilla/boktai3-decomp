@@ -1,73 +1,40 @@
-#include "global.h"
+#include "monsters/armor/armor_palette.h"
 #include "player/target_registry/target_registration.h"
-#include "scene/actor/scene_actor_components.h"
 
-struct Armor6CallbackSlot {
-    u32 active;
-    void *destroy;
-    u8 unknown08[0x38];
-};
-
-/* Armor 6 is a tentative family name. Only observed offsets are modeled. */
-struct Armor6 {
-    u8 unknown000[0x3C];
-    struct SceneActorBody body;
-    u8 unknown84[0x30];
-    u8 animation[4];
-    u8 animationActive;
-    u8 unknown0B9[0x5B];
-    u8 shadow[0x6C];
-    struct MotionTarget motionTarget;
-    u8 collider190[0x54];
-    u8 collider1E4[0x54];
-    u8 collider238[0x54];
-    u8 collider28C[0xC4];
-    struct Armor6CallbackSlot slots350[3];
-    struct Armor6CallbackSlot slots410[9];
-    struct Armor6CallbackSlot slot650;
-    u8 unknown690[0x44C];
-    u8 messageReceiver[0x7C];
-    u8 componentB58[1];
-};
-
-s32 Callback_InvokeActor(void *, void *);
 void Armor_DestroySpriteColliders(void *);
-void ScaledShadow_Destroy(void *);
-void Collider_Remove(void *);
-void SceneBody_Unregister(void *);
-void Anim_Remove(void *);
-void SceneMessages_UnregisterReceiver(void *);
+u32 ScaledShadow_Destroy(struct ScaledShadow *);
+s32 SceneBody_Unregister(struct SceneActorBody *);
+s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *);
 
-static inline void Armor_ClearCallback(struct Armor6CallbackSlot *slot)
+static inline void Armor_DestroyParticle(struct BouncingSceneParticle *particle)
 {
-    slot->active = 0;
-    if (slot->destroy) {
-        Callback_InvokeActor(slot, slot->destroy);
-        slot->destroy = 0;
+    particle->update = NULL;
+    if (particle->destroy) {
+        Callback_InvokeActor(particle, particle->destroy);
+        particle->destroy = NULL;
     }
 }
 
-s32 Armor_Destroy(struct Armor6 *actor)
+s32 Armor_Destroy(struct SceneCombatActor *actor)
 {
     s32 i;
-    Armor_ClearCallback(&actor->slot650);
-    Armor_ClearCallback(&actor->slots350[0]);
-    Armor_ClearCallback(&actor->slots350[1]);
-    Armor_ClearCallback(&actor->slots350[2]);
-    for (i = 0; i < 9; i++) {
-        Armor_ClearCallback(&actor->slots410[i]);
-    }
-    Armor_DestroySpriteColliders(actor->componentB58);
-    ScaledShadow_Destroy(actor->shadow);
-    Collider_Remove(actor->collider1E4);
-    Collider_Remove(actor->collider238);
-    Collider_Remove(actor->collider28C);
-    Collider_Remove(actor->collider190);
-    SceneLink_RemoveNode(&actor->motionTarget);
+    ArmorPalette_EndEffect(&actor->paletteController);
+    Armor_DestroyParticle(&actor->looseParticles[0]);
+    Armor_DestroyParticle(&actor->looseParticles[1]);
+    Armor_DestroyParticle(&actor->facingMarker);
+    for (i = 0; i < 9; i++)
+        Armor_DestroyParticle(&actor->fragments[i]);
+    Armor_DestroySpriteColliders(&actor->parts);
+    ScaledShadow_Destroy(&actor->shadow);
+    Collider_Remove(&actor->colliderGroup.colliders[1]);
+    Collider_Remove(&actor->colliderGroup.colliders[2]);
+    Collider_Remove(&actor->colliderGroup.colliders[3]);
+    Collider_Remove(&actor->colliderGroup.colliders[0]);
+    SceneLink_RemoveNode(&actor->colliderGroup.motionTarget);
     SceneBody_Unregister(&actor->body);
-    if (actor->animationActive) {
-        Anim_Remove(actor->animation);
+    if (actor->anim.active) {
+        Anim_Remove(&actor->anim);
     }
-    SceneMessages_UnregisterReceiver(actor->messageReceiver);
+    SceneMessages_UnregisterReceiver(&actor->messages);
     return 0;
 }

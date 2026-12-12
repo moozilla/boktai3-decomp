@@ -1,3 +1,4 @@
+#include "system/game_state/game_state.h"
 #include "global.h"
 #include "engine/engine_globals.h"
 struct ArmorDecisionActor {
@@ -23,11 +24,6 @@ struct ArmorDecisionActor {
     u16 savedB26, savedB28;
     s16 timer1130;
 };
-struct ArmorDecisionTarget {
-    u8 pad[0x30];
-    s16 x, y, z;
-};
-extern struct ArmorDecisionTarget *gGameState;
 void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
@@ -42,9 +38,9 @@ void Armor_SelectTimedAttack(struct ArmorDecisionActor *p)
         --p->attackCooldown;
     if (p->phase != 255 && p->behavior != 2 && p->behavior != 19)
         return;
-    dx = gGameState->x - p->x;
-    dy = gGameState->y - p->y;
-    dz = gGameState->z - p->z;
+    dx = gGameState->positionX - p->x;
+    dy = gGameState->positionY - p->y;
+    dz = gGameState->positionZ - p->z;
     dx = (dx + 128) >> 8;
     dz = (dz + 128) >> 8;
     ax = dx;

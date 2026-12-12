@@ -1,42 +1,24 @@
-#include "global.h"
+#include "monsters/armor/scene_combat_actor.h"
 #include "monsters/armor/armor_action.h"
 #include "scene/collision/contact_collider.h"
 #include "script/script_call_arguments_layout.h"
-struct ArmorContactOwner {
-    u8 pad0[0xB18];
-    u32 actorId;
-    s16 health, maxHealth, guardHealth;
-    u8 padB22[2];
-    s16 guardThreshold;
-    u8 padB26[6];
-    s16 contactCooldown;
-    u16 lastContactId;
-    s16 contactHundredths;
-    u16 flags;
-    u8 padB34[4];
-    u8 type, direction;
-    u8 padB3A[0xB50 - 0xB3A];
-    u32 contactScript;
-    u8 padB54[0x1120 - 0xB54];
-    u8 state;
-};
+
 void Collision_CalculateDamageResponse(struct ContactCollider *, struct ContactCollider *);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
-void ActorController_SetBehavior(void *, s32);
+s32 ActorController_SetBehavior(struct SceneCombatActor *, s32);
 void ActorPalette_Reset(void *);
 void ActorMarker_EmitRingEffects(void *);
-void Armor_SetPlanarVelocity(void *, s32, s32);
 void Armor_UpdateBehaviorAfterContact(void *, s32, u32, s32);
-void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
-void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
+void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
+s32 DamageNumberDisplay_Show(void *, u32, u32, const struct ContactPosition *,
+                             const struct ContactPosition *, s32);
 void Sound_PlaySongChecked(u32);
-void Script_Call(u32, void *);
 
 void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct ContactCollider *contact,
                                   void *object)
 {
     struct ScriptCallArguments args;
-    struct ArmorContactOwner *p;
+    struct SceneCombatActor *p;
     s32 originalDamage;
     s32 damage;
     s32 knockback;
@@ -61,12 +43,12 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         s32 adjustedFacing;
         direction = attack->direction;
         adjustedFacing = direction + ARMOR_CONTACT_REVERSE_FACING_BIAS;
-        p->direction = adjustedFacing & -ARMOR_CONTACT_CARDINAL_STEP;
+        p->heading = adjustedFacing & -ARMOR_CONTACT_CARDINAL_STEP;
     } else {
-        direction = (p->direction + ARMOR_CONTACT_REVERSE_FACING_BIAS) &
+        direction = (p->heading + ARMOR_CONTACT_REVERSE_FACING_BIAS) &
                     (ARMOR_CONTACT_FULL_TURN - ARMOR_CONTACT_CARDINAL_STEP);
     }
-    if (p->flags & 2) {
+    if (p->flags & SCENE_COMBAT_ACTOR_GUARDING) {
         if (contact->costFlags & 8) {
             ActorController_SetBehavior(p, 16);
             ActorPalette_Reset(p);
@@ -88,7 +70,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
             if (!broken) {
                 savedProperties = contact->reactionFlags;
                 savedCategory = contact->statRewardFlags;
-                switch (p->type) {
+                switch (p->kind) {
                     case 3:
                     case 4:
                         contact->reactionFlags = 0x1F;
@@ -190,7 +172,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         }
         if (contact->costFlags & 4)
             ActorMarker_EmitRingEffects(p);
-        if ((u8)(p->type - 2) <= 1 && p->state == 16) {
+        if ((u8)(p->kind - 2) <= 1 && p->state.common.phase == 16) {
             knockback = 0;
         } else {
             if (critical)

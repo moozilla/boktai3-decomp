@@ -1,3 +1,4 @@
+#include "system/game_state/game_state.h"
 #include "global.h"
 
 struct ArmorVector {
@@ -14,11 +15,6 @@ struct ArmorPart {
     u8 pad50[0x4C];
     u8 collider9C[1];
 };
-struct ArmorScene {
-    u8 pad0[0x32];
-    s16 height;
-};
-extern struct ArmorScene *gGameState;
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
 
@@ -26,7 +22,7 @@ void Armor_UpdatePartColliders(struct ArmorPart *p)
 {
     struct ArmorVector position;
     struct ArmorVector delta;
-    delta.y = gGameState->height - (s16)(p->y - 220);
+    delta.y = gGameState->positionY - (s16)(p->y - 220);
     delta.x = delta.z = (delta.y * 724) >> 10;
     position.x = p->x + delta.x;
     position.y = p->y + delta.y;
