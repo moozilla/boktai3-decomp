@@ -89,8 +89,9 @@ TOOLS = {
                       schema({"ref": REF, "field": TEXT, "steps": STEPS}, ["ref", "field"]), "follow"),
     "studio_rooms": ("Find rooms in the original game by place, object name, item, scene ID or kind "
                      "(enemy, switch, gate, item, crate, entrance, boss, ...). Includes conditional branches. "
-                     "Pass movement to limit results to rooms with a recorded response to directional input from the test save.",
-                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER, "movement": BOOL}), "rooms"),
+                     "Pass movement to limit results to rooms with a recorded response to directional input from the test save."
+                     " Pass arrivals for rooms with a stock arrival and a matching player placement. See routes.",
+                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER, "movement": BOOL, "arrivals": BOOL}), "rooms"),
     "studio_room": ("Read a room's actual construction scripts including any installed edits. Defaults to the "
                     "current scene. Shows literal fields, guards, shared owners and the last observed calls. "
                     "Use image for an optional map of the selected placements.",
@@ -102,6 +103,14 @@ TOOLS = {
                                  "values": {"type": "object", "minProperties": 1, "additionalProperties": NUMBER},
                                  "allowShared": BOOL, "when": choice("next", "entrance", "here")},
                                 ["scene", "id", "address", "values"]), "edit_room"),
+    "studio_redirect": ("Send a redirectable door or transition from studio_room to another room. Pass its scene, "
+                         "id and address. Choose destination.scene and a numeric entrance and stage from the target's "
+                         "routes in studio_rooms. Preview first. Use here to repeat your inputs. Story flags still apply.",
+                         schema({"scene": NUMBER, "id": NUMBER, "address": NUMBER, "preview": BOOL,
+                                 "destination": schema({"scene": NUMBER, "entrance": NUMBER, "stage": NUMBER},
+                                                       ["scene", "entrance"]),
+                                 "allowShared": BOOL, "when": choice("next", "entrance", "here")},
+                                ["scene", "id", "address", "destination"]), "redirect"),
     "studio_stage": ("Try a room from a temporary copy of a checkpoint with your installed scripts. "
                      "Parks the current game until studio_return. Defaults to the present save and a known entrance. "
                      "Use studio_room to see entrances. The trial copy satisfies known original script conditions. "

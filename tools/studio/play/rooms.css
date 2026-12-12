@@ -24,6 +24,12 @@
 #observed.yes { color:var(--ok) }
 #products { display:flex; flex-wrap:wrap; gap:6px }
 #products button { max-width:195px; overflow:hidden; justify-content:start; padding:0 }
+#door-route { flex-wrap:wrap; padding:9px 11px; background:var(--soft); border:1px solid var(--line); border-radius:8px }
+#door-route.changed { border-color:var(--accent); background:var(--sel) }
+#door-route div { flex:1 0 130px; min-width:0 }
+#door-route strong { display:block; overflow-wrap:anywhere; line-height:1.5 }
+#door-route #door-entry { max-width:100%; font-size:12px }
+#door-route button { white-space:nowrap }
 #site-args,#extra-args { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:7px }
 #extra-args { margin:6px 0 }
 #site-body label { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:11px; overflow-wrap:anywhere; color:var(--muted) }

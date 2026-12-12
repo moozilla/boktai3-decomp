@@ -192,6 +192,10 @@ def _site(bank, pid, start, call, values):
     out = dict(id=pid, address=start + call["offset"], offset=call["offset"], line=call["line"],
                target=target or None, helper=bank.records[target]["name"] if target else NATIVE[call["native"]][0],
                kind=KINDS[target] if target else call["native"], args=args, types=types, editable=editable)
+    if out["kind"] in ("door", "transition"):
+        edge = stage_ids.destination(call, bank.symbols["procs"])
+        out["redirectable"] = bool(edge and edge["kind"] == "arrival" and edge["entrance"] is not None
+                                   and "stage" in editable and "entrance" in editable)
     if target in stage_ids.ROUTES and "stage" in args and args["stage"] in bank.stage_index:
         dest = bank.stage_index[args["stage"]]
         out["destination"] = dict(id=dest["id"], key=dest["key"], text=dest["text"],

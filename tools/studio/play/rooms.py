@@ -39,11 +39,33 @@ def _name(site):
     return site["helper"].removeprefix("spawn_").replace("_", " ").capitalize()
 
 
+def _placements(row):
+    for site in row["sites"]:
+        if site["kind"] == "entrance" and not site["deferred"]:
+            yield site["args"].get("entrance", site["args"].get("appearance"))
+
+
+def routes(row):
+    """Offer only arrivals that a direct door can select and a player setup can use."""
+    from gclsubset import rooms
+    placed = set(_placements(row))
+    result = []
+    for stage in rooms.stages(row["id"]):
+        entrances = sorted({e["entrance"] for e in stage["arrivals"]
+                            if e["kind"] == "arrival" and e["scene"] == row["id"] and e["room"]
+                            and type(e["entrance"]) is int and e["entrance"] in placed})
+        result.extend(dict(stage=stage["id"], key=stage["key"], entrance=n) for n in entrances)
+    return result
+
+
 @lru_cache(maxsize=1)
 def directory():
     """Search the original design, including placements that are conditional."""
     from gclsubset import rooms
+    from assets import areas
     scenes = []
+    world = areas.build()
+    named = {int(r["proc"]): r for r in table("gcl/names/proc.csv")}
     standard = set(rooms.ids())
     known = entries()
     for scene in sorted(standard | known.keys()):
@@ -51,8 +73,17 @@ def directory():
         names = {}
         for s in row["sites"]:
             names.setdefault(s["kind"], []).append(_name(s))
-        scenes.append(dict(id=scene, stage=row["stage"], objects=names,
-                           standard=scene in standard, entrances=known.get(scene, [])))
+        area = world["scene_area"].get(scene)
+        location = world["areas"][area] if area is not None else {}
+        proc = named.get(scene)
+        hint = {}
+        if location.get("label"):
+            hint = dict(place=location["label"], confidence=location["confidence"])
+        if proc:
+            hint["label"] = proc["name"].removeprefix("enter_").replace("_", " ").title()
+            hint["confidence"] = proc["confidence"]
+        scenes.append(dict(id=scene, stage=row["stage"], objects=names, hint=hint,
+                           standard=scene in standard, entrances=known.get(scene, []), routes=routes(row)))
     return {"scenes": scenes, "items": _items()}
 
 
@@ -81,6 +112,7 @@ def load(data):
         raise ValueError("Choose a room from the scene list")
     row = rooms.scene(scene, sources, report, actor_state=data.get("registry"))
     row["entrances"] = entries().get(scene, [])
+    row["routes"] = routes(row)
     for site in row["sites"]:
         if scene not in site["owners"]:
             site["owners"] = sorted([scene, *site["owners"]])
@@ -91,7 +123,7 @@ def load(data):
 def revise(data):
     """Apply a typed request to the exact placement that was inspected."""
     from gclsubset import rooms
-    pid, address, values = data["id"], data["address"], data["values"]
+    pid, address, values = data["id"], data["address"], data.get("values", {})
     if type(pid) is not int or type(address) is not int or not isinstance(values, dict):
         raise ValueError("Select a placement and supply its changed fields")
     row = load(data)
@@ -107,12 +139,35 @@ def revise(data):
         raise ValueError("Only literal placement fields can be edited directly")
     if any(type(v) is not int for v in values.values()):
         raise ValueError("All placement fields must be integers")
-    if not values or all(site["args"].get(k) == v for k, v in values.items()):
-        raise ValueError("Change at least one field")
     current = next((e for e in data.get("edits", []) if e["id"] == pid), {})
-    revised = rooms.edit(pid, address, values, source=current.get("source"), base=current.get("address"),
-                         allow_shared=allow or data.get("preview") is True)
+    options = dict(source=current.get("source"), base=current.get("address"),
+                   allow_shared=allow or data.get("preview") is True)
     warnings = []
+    route = None
+    if "destination" in data:
+        dest = data["destination"]
+        if (values or not isinstance(dest, dict) or not {"scene", "entrance"} <= dest.keys()
+                or set(dest) - {"scene", "entrance", "stage"} or any(type(n) is not int for n in dest.values())):
+            raise ValueError("Choose a room, entrance and optional stage together, without other field edits")
+        if not site.get("redirectable"):
+            raise ValueError("Choose a door or transition with a literal destination")
+        revised = rooms.retarget(pid, address, dest["scene"], dest["entrance"], stage_id=dest.get("stage"), **options)
+        route = revised["route"]
+        values = {k: route[k] for k in ("scene", "entrance", "stage")}
+        # Re-evaluate the target in the active project. A previous edit, or
+        # this very change in a shared script, can invalidate the stock map.
+        sources, _ = _snapshot(data.get("edits", []))
+        sources[pid] = revised["source"]
+        target = rooms.scene(dest["scene"], sources)
+        if dest["entrance"] not in _placements(target):
+            raise ValueError("The edited room no longer places the player at that entrance")
+        warnings.append("The arrival has a player placement. Story flags and the current dungeon still apply.")
+    else:
+        if not values:
+            raise ValueError("Change at least one field")
+        revised = rooms.edit(pid, address, values, **options)
+    if all(site["args"].get(k) == v for k, v in values.items()):
+        raise ValueError("Change at least one field")
     if shared:
         warnings.append("This edit affects every use of this instruction.")
     if site["kind"] == "enemy":
@@ -132,4 +187,4 @@ def revise(data):
                 rooms.enemy_position(hp, path, point)
     return dict(id=pid, line=site["line"], label=site["label"], source=revised["source"],
                 owners=site["owners"], uses=len(matches), before={k: site["args"][k] for k in values},
-                after=values, warnings=warnings, shared=shared)
+                after=values, warnings=warnings, shared=shared, route=route)

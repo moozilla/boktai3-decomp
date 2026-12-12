@@ -167,6 +167,11 @@
             </div>
             <div class="row" id="seen-row"><small id="observed"></small><span id="products"></span></div>
             <div id="outcome" hidden></div>
+            <div id="door-route" class="row" hidden>
+              <div><small>Destination</small><strong id="door-place"></strong></div>
+              <select id="door-entry" aria-label="Arrival point" hidden></select>
+              <button id="door-choose">Connect to…</button>
+            </div>
             <div id="site-args"></div>
             <details id="site-details">
               <summary id="site-summary">Show conditions</summary>
@@ -368,7 +373,7 @@
 </dialog>
 <dialog id="room-pick" aria-labelledby="find-room">
   <div class="row"><h2 id="find-room">Explore rooms</h2><button id="close-room-pick" aria-label="Close room search">×</button></div>
-  <p>Search the original scripts. You can inspect and edit a room without leaving your game.</p>
+  <p id="room-hint">Search the original scripts. You can inspect and edit a room without leaving your game.</p>
   <div class="row"><input id="room-search" type="search" placeholder="Place, character, item or scene ID…" aria-label="Find rooms">
     <select id="where-kind" aria-label="Rooms with this kind of object"></select></div>
   <div class="row"><small id="room-hits"></small><label id="movement-filter" hidden>

@@ -31,6 +31,31 @@ class RoomTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "block size"):
             rooms.load(req)
 
+    def test_door_redirects_all_three_fields_and_respects_live_edits(self):
+        from gclsubset import project
+        room = rooms.load(dict(scene=2799))
+        door = next(s for s in room["sites"] if s.get("redirectable") and s["args"]["scene"] == 2794)
+        dest = dict(scene=6165, entrance=47)
+        req = dict(scene=2799, id=door["id"], address=door["address"], destination=dest)
+        r = rooms.revise(req)
+        self.assertEqual(r["before"], dict(scene=2794, entrance=8, stage=22))
+        self.assertEqual(r["after"], dict(**dest, stage=512))
+        self.assertIn(dict(stage=512, key="st06_16", entrance=47), rooms.load(dest)["routes"])
+        self.assertTrue(r["route"]["placements"])
+        with self.assertRaisesRegex(ValueError, "stock arrival"):
+            rooms.revise(dict(req, destination=dict(dest, stage=22)))
+        with self.assertRaisesRegex(ValueError, "together"):
+            rooms.revise(dict(req, values=dict(entrance=8)))
+        with self.assertRaisesRegex(ValueError, "together"):
+            rooms.revise(dict(req, destination=dict(dest, entrance=True)))
+        script = scripts.compile_one(door["id"], r["source"], project.FREE)
+        req["edits"] = [dict(id=door["id"], address=script["address"], size=script["size"], source=r["source"])]
+        moved = next(s for s in rooms.load(req)["sites"] if s["id"] == door["id"] and s["line"] == door["line"])
+        self.assertEqual(moved["args"]["box"], door["args"]["box"])
+        self.assertEqual(moved["args"]["scene"], 6165)
+        self.assertEqual(rooms.revise(dict(req, address=moved["address"], destination=r["before"]))["after"],
+                         r["before"])
+
     def test_room_state_and_patrol_edits(self):
         registry = dict(tracking=True, records=[dict(scene=4006, name=0x331e, ticks=2)])
         r = rooms.load(dict(scene=4006, registry=registry))

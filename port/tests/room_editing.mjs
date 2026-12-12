@@ -86,3 +86,16 @@ test('taking edits back preserves unchanged procedures and explicitly reverts re
     { id: 11, source: 'e' }, { id: 14, source: 'd' }, { id: 12, remove: true },
   ]);
 });
+
+test('a door search needs both an arrival and a player placement', () => {
+  const info = { labels: {}, checkpoints: [] };
+  const routes = [{ key: 'st06_16', stage: 512, entrance: 47 }];
+  const scenes = [
+    { id: 6165, hint: { label: 'Vanargand Battle' }, objects: {}, routes },
+    { id: 2000, hint: { label: 'Vanargand Intro' }, objects: {} },
+  ];
+  assert.equal(findRooms(scenes, info, { search: 'vanargand' }).length, 2);
+  const result = findRooms(scenes, info, { search: 'vanargand', arrivals: true });
+  assert.deepEqual(result.map(r => r.scene), [6165]);
+  assert.deepEqual(findRooms(scenes, info, { search: 'st06_16' })[0].routes, routes);
+});

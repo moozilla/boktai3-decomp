@@ -345,6 +345,22 @@ an unrecognized call is still accessible through **Scene scripts**.
    `effects` and the live room to confirm the result. Read the room again
    before another edit. Recompiling moves the instruction to a new address.
 
+To move a door, use **Connect to…** in the room inspector. Each choice
+pairs a direct arrival with a player placement. The stage, scene script and
+entrance change together. For example, open the fourth save and find the
+door from scene 2799 to 2794. Connect it to Vanargand Battle, entrance 47.
+After the first conversation, walk down and left out of the room. You can
+restore the automatic frame and take the same steps through the old exit.
+
+An agent can find that door using `studio_room` with `kind: "door"` and
+`redirectable` set in the result. Use `studio_rooms` with `arrivals: true`
+and `search: "Vanargand"`, then pass the site's scene, id and address to
+`studio_redirect` with `destination: {scene:6165,stage:512,entrance:47}`,
+`when: "here"` and `preview: true`. Inspect the proposed edit and the
+conditions in `change.route.placements` before applying it. The player
+keeps their inventory, dungeon and story state. A valid arrival alone
+cannot guarantee a playable room. Test the actual walk and compare.
+
 **Replay to here** repeats up to 3,600 frames of buttons and sunlight.
 It requires the checkpoint room and an uninterrupted recording. Direct
 RAM edits and live JavaScript mods can change events in ways a button

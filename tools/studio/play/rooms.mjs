@@ -61,18 +61,20 @@ export function findRooms(scenes, info, cmd) {
   }
   const hits = [];
   for (const row of scenes) {
-    const label = info.labels[row.id] || {};
+    const routes = row.routes || [];
+    if (cmd.arrivals && !routes.length) continue;
+    const label = info.labels[row.id] || row.hint || {};
     const objects = Object.entries(row.objects).filter(([k]) => !cmd.kind || k === cmd.kind);
     if (!objects.length && cmd.kind) continue;
     const entrances = starts(row, info);
     if (cmd.movement && !entrances.some(e => e.test?.status === 'moved')) continue;
-    const keys = [row.id, label.place || '', label.label || '', ...objects.flatMap(([k, names]) => [words(k), ...names])];
+    const keys = [row.id, ...routes.map(r => r.key), label.place || '', label.label || '', ...objects.flatMap(([k, names]) => [words(k), ...names])];
     const terms = String(cmd.search || '').trim().split(/\s+/);
     if (!terms.every(q => matches(keys.join(' '), q))) continue;
     const saves = uses.get(row.id) || [];
     const labels = describeRoom(objects);
     const evidence = labels.filter(name => terms.some(q => q && matches(name, q)));
-    hits.push({ scene: row.id, place: label.place, label: label.label, confidence: label.confidence, saves, entrances,
+    hits.push({ scene: row.id, place: label.place, label: label.label, confidence: label.confidence, saves, entrances, routes,
       examples: (evidence.length ? evidence : labels.length ? labels : objects.flatMap(([, names]) => names)).slice(0, 7) });
   }
   const number = String(cmd.search || '').trim();
@@ -84,7 +86,8 @@ export function findRooms(scenes, info, cmd) {
 export function createRooms({ api, session, scripts, execute, pane, select, info, toast }) {
   const output = $('floor'), scroll = $('plan-scroll');
   let room, map, directory, site, serial = 0, placing = false, zoom = 1, showBoxes = false, pins = [];
-  let visible = new Set(), drag, shift;
+  let visible = new Set(), drag, shift, destination, connecting = false;
+  const defaultHint = $('room-hint').textContent;
   const selected = () => !$('room').hidden;
   const note = (s, bad = false) => {
     $('room-result').textContent = s;
@@ -104,14 +107,14 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     return directory;
   }
   function label(id) {
-    const row = info().labels[id];
-    return row ? (row.place || row.label) + ' · ' + id : 'Scene ' + id;
+    const row = info().labels[id] || directory?.scenes.find(s => s.id === id)?.hint;
+    return row?.place || row?.label ? (row.place || row.label) + ' · ' + id : 'Scene ' + id;
   }
   function reset() {
     serial++;
     $('room-pick').close();
     $('stage-controls').hidden = true;
-    map = room = site = shift = drag = null;
+    map = room = site = shift = drag = destination = null;
     visible.clear();
     pins = [];
   }
@@ -145,9 +148,11 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     buttons();
     try {
       const { scene, id, address, values, allowShared } = cmd;
+      const redirect = cmd.action === 'redirect';
+      if (redirect !== !!cmd.destination) throw new Error('Use redirect with a destination.');
       const current = await session.command({ action: 'room_edits' });
       const previous = current.edits.find(e => e.id === id) || await api('source', { id });
-      const { source, ...change } = await api('revise', { scene, edits: current.edits, id, address, values,
+      const { source, ...change } = await api('revise', { scene, edits: current.edits, id, address, values, destination: cmd.destination,
         allowShared, preview: !!cmd.preview, registry: current.scene === scene ? current.registry : null });
       if (cmd.when === 'entrance' || cmd.when === 'here') {
         const checkpoint = session.setup || info().checkpoints.find(c => c.name === session.checkpoint);
@@ -178,7 +183,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   }
 
   async function command(cmd) {
-    if (cmd.action === 'edit_room') return revise(cmd);
+    if (cmd.action === 'edit_room' || cmd.action === 'redirect') return revise(cmd);
     if (cmd.action === 'rooms') {
       const first = Math.max(0, cmd.first | 0);
       const hits = findRooms((await index()).scenes, info(), cmd);
@@ -188,7 +193,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     const sites = r.sites.filter(s => (!cmd.kind || s.kind === cmd.kind) &&
       matches([s.label, s.kind, s.helper, s.id, s.target].join(' '), cmd.search));
     const result = { scene: r.id, stage: r.stage, frame: r.live?.frame, canReplay: r.canReplay, repeatFrames: r.repeatFrames,
-      skipped: r.skipped, entrances: r.entrances, sites, live: !!r.live, registry: r.registry };
+      skipped: r.skipped, entrances: r.entrances, routes: r.routes, sites, live: !!r.live, registry: r.registry };
     if (cmd.image) {
       try {
         const data = await loadMap(r), canvas = document.createElement('canvas');
@@ -288,11 +293,12 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   function buttons() {
     if (!site) return;
     const values = changes();
-    const valid = Object.values(values).length && Object.values(values).every(Number.isInteger);
+    const valid = destination ? Object.keys(destination).some(k => site.args[k] !== destination[k]) :
+      Object.keys(values).length && Object.values(values).every(Number.isInteger);
     const shared = !$('shared').hidden && !$('allow-sharing').checked;
     $('site-preview').disabled = placing || !valid;
     $('site-apply').disabled = placing || !valid || shared;
-    $('site-reset').disabled = placing || !Object.keys(values).length;
+    $('site-reset').disabled = placing || (!destination && !Object.keys(values).length);
   }
   function update() {
     const values = changes();
@@ -304,7 +310,11 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       const q = map.routes[path]?.[values.point ?? site.args.point];
       if (pin && q) shift = { path, x: q.x - pin.x, y: q.y - pin.y };
     }
-    if (values.name != null && site.kind === 'enemy')
+    if (destination) note('Entering the door will lead to ' + label(destination.scene) +
+      '. Your current quest flags and dungeon stay with you.');
+    else if (site.redirectable && !Object.keys(values).length)
+      note('Choose a different destination for this exit. The trigger and its conditions stay in place.');
+    else if (values.name != null && site.kind === 'enemy')
       note('This is a new identity. The game tracks its defeat separately. Other scripts still use the original ID.');
     else if (Object.keys(values).length)
       note('Preview the script change or apply it. The running game has not changed yet.');
@@ -350,9 +360,30 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     label.append(input);
     return label;
   }
+  function showDestination(row) {
+    const picker = $('door-entry');
+    $('door-route').hidden = !site?.redirectable;
+    destination = null;
+    picker.hidden = !row;
+    $('door-route').classList.toggle('changed', !!row);
+    if (!site?.redirectable) return;
+    const { scene, stage, entrance } = site.args;
+    $('door-place').textContent = row ? label(row.scene) : label(scene) + ' · ' +
+      (site.destination?.key ?? stage) + ' / ' + entrance;
+    $('door-choose').textContent = row ? 'Change…' : 'Connect to…';
+    if (!row) return;
+    picker.replaceChildren(...row.routes.map((r, i) => new Option(r.key + ' · Entrance ' + r.entrance, i)));
+    picker.onchange = () => {
+      const r = row.routes[Number(picker.value)];
+      destination = { scene: row.scene, stage: r.stage, entrance: r.entrance };
+      update();
+    };
+    picker.onchange();
+  }
   function pick(value) {
     site = value;
     shift = null;
+    showDestination();
     $('site-body').hidden = !site;
     if (!site) {
       note('No construction calls found for this filter.');
@@ -396,16 +427,17 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     const to = site.args.scene;
     if (to && directory.scenes.some(s => s.id === to))
       $('products').append(link('Explore ' + label(to) + ' ↗', () => open(to)));
-    const keys = Object.keys(site.args);
+    const keys = Object.keys(site.args).filter(k =>
+      !site.redirectable || !['scene', 'stage', 'entrance'].includes(k));
     const primary = ['item', 'x', 'z', 'y', 'path', 'point', 'level_offset', 'name', 'entrance', 'count', 'floor', 'facing', 'spawn_mode']
       .filter(k => keys.includes(k) && site.editable.includes(k));
     for (const k of keys) if (!primary.includes(k)) primary.push(k);
-    const cutoff = primary[0] === 'item' ? 3 : 4;
+    const cutoff = site.redirectable ? 0 : primary[0] === 'item' ? 3 : 4;
     $('site-args').replaceChildren(...primary.slice(0, cutoff).map(field));
     $('extra-args').replaceChildren(...primary.slice(cutoff).map(field));
     $('site-details').open = false;
     const extra = Math.max(0, keys.length - cutoff);
-    $('site-summary').textContent = (extra ? extra + ' more fields · ' : '') + 'Calls and conditions';
+    $('site-summary').textContent = (extra ? extra + (extra === 1 ? ' more field · ' : ' more fields · ') : '') + 'Calls and conditions';
     $('site-path').replaceChildren();
     site.path.forEach((pid, i) => {
       if (i) $('site-path').append(' › ');
@@ -428,7 +460,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       (uses > 1 ? ' · ' + uses + ' paths here' : '') +
       (site.owners.length > 1 ? ' · shared by scenes ' + site.owners.join(', ') : '');
     $('site-apply').textContent = room.repeatFrames ? 'Replay to here' : room.canReplay ? 'Replay entrance' : 'Apply on next call';
-    $('room-controls').hidden = !site.editable.length;
+    $('room-controls').hidden = !site.editable.length && !site.redirectable;
     update();
   }
   function fill(preferred) {
@@ -540,7 +572,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   }
   function results() {
     const rows = findRooms(directory.scenes, info(), { search: $('room-search').value,
-      kind: $('where-kind').value, movement: $('movement-only').checked });
+      kind: $('where-kind').value, movement: $('movement-only').checked, arrivals: connecting });
     $('room-hits').textContent = rows.length + ' of ' + directory.scenes.length + ' rooms';
     $('room-results').replaceChildren(...rows.map(r => {
       const button = element('button'), text = element('div');
@@ -556,19 +588,29 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       } else button.append(element('code', r.scene));
       const name = r.label || r.place || 'Scene ' + r.scene;
       const detail = [r.label && r.place && !r.label.includes(r.place) ? r.place : null, ...r.examples].filter(Boolean);
+      if (connecting) detail.unshift([...new Set(r.routes.map(a => a.key))].join(', '));
       text.append(element('strong', name), element('small', detail.join(' · ')));
       const badge = first ? 'Save ' + first.split('.')[0] : trial?.test?.status === 'moved' ? 'Walk' : '';
       button.append(text, element('b', (badge ? badge + ' · ' : '') + r.scene + ' ↗'));
       if (room?.id === r.scene) button.className = 'current';
       button.onclick = run(async () => {
         $('room-pick').close();
+        if (connecting) {
+          if (!site?.redirectable) throw new Error('Select the exit again.');
+          pick(site);
+          showDestination(r);
+          return;
+        }
         await open(r.scene);
       });
       return button;
     }));
     $('room-results').scrollTop = 0;
   }
-  async function browse() {
+  async function browse(choose = false) {
+    connecting = choose;
+    $('find-room').textContent = choose ? 'Where should this door lead?' : 'Explore rooms';
+    $('room-hint').textContent = choose ? 'Choose a room, then select where to appear. Each arrival has a matching player placement in the original game.' : defaultHint;
     const items = (await index()).scenes;
     const types = [...new Set(items.flatMap(r => Object.keys(r.objects)))].sort();
     $('where-kind').replaceChildren(new Option('All kinds', ''), ...types.map(k => new Option(title(k), k)));
@@ -581,7 +623,9 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   }
   async function change(preview) {
     const values = changes();
-    const result = await execute({ action: 'edit_room', scene: room.id, id: site.id, address: site.address, values,
+    if (destination && Object.keys(values).length) throw new Error('Apply the destination and other field edits separately.');
+    const result = await execute({ action: destination ? 'redirect' : 'edit_room', scene: room.id,
+      id: site.id, address: site.address, values, destination: destination || undefined,
       preview, allowShared: $('allow-sharing').checked, when: room.repeatFrames ? 'here' : room.canReplay ? 'entrance' : 'next' });
     if (preview) {
       const diff = result.change.diff;
@@ -599,15 +643,19 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   $('site-preview').onclick = run(() => change(true));
   $('site-apply').onclick = run(() => change(false));
   $('allow-sharing').onchange = buttons;
-  $('pick-room').onclick = run(browse);
+  $('pick-room').onclick = run(() => browse());
+  $('door-choose').onclick = run(() => {
+    if (Object.keys(changes()).length) throw new Error('Apply or reset your field changes first.');
+    return browse(true);
+  });
   $('room-search').oninput = $('where-kind').onchange = $('movement-only').onchange = results;
   $('close-room-pick').onclick = () => $('room-pick').close();
   $('view-room').onclick = $('live-room').onclick = run(() => open());
   $('reload-room').onclick = run(() => open(room?.id, site));
-  return { reset, open, command, handles: cmd => ['rooms', 'room', 'edit_room'].includes(cmd.action),
+  return { reset, open, command, handles: cmd => ['rooms', 'room', 'edit_room', 'redirect'].includes(cmd.action),
     async refresh() {
       if (!selected() || !room || placing) return;
-      if (Object.keys(changes()).length) {
+      if (destination || Object.keys(changes()).length) {
         note('The game advanced. Reviewing the frozen map at frame ' + (room.live?.frame ?? '—') +
           '. Reset the fields and refresh to see the latest positions.');
       } else if (room.live) await open(undefined, site);
