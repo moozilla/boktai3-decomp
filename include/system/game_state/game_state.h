@@ -140,7 +140,7 @@ struct GameState {
     u8 unk746[2];
     u32 unlockedEquipment[2]; /* 0x748 (guess): bit per equipment id the shop catalog offers */
     u32 unlockedItems[2]; /* 0x750 (guess): bit per item id the shop offers; a sale sets it */
-    s16 unk758;
+    s16 savedRiderLife;
     s16 unk75A;
     u8 unk75C[2];
     u8 unk75E, unk75F;

@@ -5,7 +5,7 @@ void CoffinBike_SaveRiderLife(void)
 {
     if (gParticipantActors[0]) {
         struct CoffinBike *bike = (struct CoffinBike *)gParticipantActors[0];
-        s16 *savedLife = &gGameState->unk758;
+        s16 *savedLife = &gGameState->savedRiderLife;
         *savedLife = bike->motion.style.initialWord;
     }
 }

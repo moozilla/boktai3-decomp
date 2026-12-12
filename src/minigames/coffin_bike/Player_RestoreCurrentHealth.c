@@ -7,7 +7,7 @@ void CoffinBike_RestoreRiderLife(void)
 {
     struct CoffinBike *bike = (struct CoffinBike *)gParticipantActors[0];
     if (bike) {
-        bike->motion.style.initialWord = gGameState->unk758;
+        bike->motion.style.initialWord = gGameState->savedRiderLife;
         Character_SetLowResourceColorEffect(&bike->motion.emitter, &bike->motion.style);
     }
 }
