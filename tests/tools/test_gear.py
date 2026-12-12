@@ -101,3 +101,27 @@ class GearTests(unittest.TestCase):
                 expected = struct.pack("<BBHIIBBH", r["kind"], 0, args[-1], a, b,
                                        r["grade"], r["combo"], 0)
                 self.assertEqual(results[16*i:16*i+16], expected, args)
+
+    def test_score(self):
+        for a, b, total, condition in [(0, 0, 0, 250), (3, 3, 765, 500),
+                                       (5, 3, 969, 750), (3, 5, 1071, 1000)]:
+            self.assertEqual(gear.score((a, 1), (b, 1)), dict(score=total, condition=condition))
+        with self.assertRaises(ValueError):
+            gear.score((0, 0), (5, 1))
+        self.assertEqual(gear.modifier_roll(60, True)["copies"], 1024)
+        self.assertEqual(gear.modifier_roll(10)["copies"], 54)
+
+    @cart_probe.needs_probe
+    def test_result_in_game(self):
+        source = gear.describe()["source"]
+        size = 49*48*2*24 + 4
+        results, = cart_probe.run("gear_result.c", [BASE.read_bytes()], size)
+        self.assertEqual(results[-4:], struct.pack("<I", 0x12345678))
+        for i, (s, a, w) in enumerate(product(range(49), range(48), (False, True))):
+            r = gear.finish(s, a, 1, 0 if i & 4 else 1000, source=source,
+                            tracking=(i & 31, 7), presses=((i >> 5) & 15, 3),
+                            modifiers=(1, 2), wide=w, cursor=i & 1023)
+            expected = struct.pack("<BBHIIBBHBBhI", r["kind"], 0, r["condition"], *r["modifiers"],
+                                   r["grade"], r["combo"], 0, r["outcome"], r["gradeRaised"],
+                                   r["rankChange"], r["cursor"])
+            self.assertEqual(results[24*i:24*i+24], expected, (s, a, w))
