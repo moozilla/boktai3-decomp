@@ -19,7 +19,7 @@ Grid: u32 0, u16 width, u16 height (cells; Terrain_UpdateSize copies them to
 gUnk_030052F8/FC), s16 origin x, s16 origin y (map pixels * 16), then
 width * height cells of four bytes (struct SceneCell, cells start at +12 as in
 scene_object.c): u8 height (low nibble = level, high nibble = kind: 0 flat, 1
-slope), u8 tile, u16 flags (bit 3 blocks entry; 0x0003 outside the stage,
+slope on Z, 2 slope on X), u8 tile, u16 flags (bit 3 blocks entry; 0x0003 outside the stage,
 0x040B walls, 0x000A slope ends; meanings tentative).
 
 World coordinates (GameState+0x30/+0x32/+0x34 = x, y, z, s16) use 256 units
@@ -123,6 +123,61 @@ def decode(raw):
             extra = list(struct.unpack_from(f"<{nx}H", b, o + xo))
             out["nav"].append({"rects": rects, "portals": portals, "extra": extra})
     return out
+
+
+def _check_grid(hp):
+    if not isinstance(hp, dict):
+        raise ValueError("expected a decoded HP terrain map")
+    w, h, cells = hp.get("width"), hp.get("height"), hp.get("cells")
+    if not (type(w) is int and w > 0 and type(h) is int and h > 0 and
+            isinstance(cells, list) and len(cells) == w * h):
+        raise ValueError("inconsistent HP dimensions")
+    return hp
+
+
+def _short(x):
+    return (x + 32768) % 65536 - 32768
+
+
+def floor_height(grid, x, z):
+    """Sample the static grid like the script floor-height query, ignoring runtime overrides."""
+    # Terrain_GetFloorHeightFromScript and Trigger_CreateContainer both use
+    # signed halfword coordinates and substitute *cell 0* outside the map.
+    col, row = _short(x) >> 8, _short(z) >> 8
+    w = grid["width"]
+    index = row*w+col if 0 <= col < w and 0 <= row < grid["height"] else 0
+    cell = grid["cells"][index]
+    if not (isinstance(cell, (tuple, list)) and len(cell) >= 2 and
+            all(type(v) is int and 0 <= v < 16 for v in cell[:2])):
+        raise ValueError(f"invalid height or slope at HP cell {index}")
+    level, kind = cell[:2]
+    height = level << 8
+    if kind == 1:
+        height -= z & 255
+    elif kind == 2:
+        height -= x & 255
+    return height
+
+
+def item_position(hp, x, z, facing=2):
+    """Return the container's initial X/Y/Z and flip as computed by 1127 and 1118/1119.
+
+    Pass a decoded map, optionally with modified cells. This predicts the
+    initial pose if the item appears. Script guards, collection flags and
+    hidden objects can suppress it. Terrain changes after spawn are separate.
+    """
+    grid = _check_grid(hp)
+    if not all(type(v) is int and -32768 <= v < 32768 for v in (x, z)) or type(facing) is not int:
+        raise ValueError("expected signed 16-bit X and Z and an integer facing")
+    floor = floor_height(grid, x, z)
+    step_x = floor_height(grid, x+384, z+128) > floor
+    step_z = floor_height(grid, x+128, z+384) > floor
+    corner = floor_height(grid, x+384, z+384) > floor
+    px = _short(x + (64 if step_x or corner else 128))
+    pz = _short(z + (64 if step_z or corner else 128))
+    # The diagonal test shifts the position but does not change the flip.
+    flip = facing & 255 if facing < 2 else int(step_z)
+    return dict(x=px, y=floor_height(grid, px, pz), z=pz, flip=flip)
 
 
 def project(hp, x, y, z):

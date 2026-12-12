@@ -12,6 +12,8 @@ import subprocess
 
 from . import project as p
 
+import hp as terrain  # tools/assets, installed on the module path by project
+
 # Argument roles come from the same reviewed bindings as the compiler. Stop at
 # each public helper, before its anonymous internals and local defaults.
 GROUPS = {
@@ -43,6 +45,24 @@ GROUPS = {
 }
 KINDS = {target: kind for kind, ids in GROUPS.items() for target in ids}
 CENTER = {1059, 1060, 1079, 1080, 1092, 1172, 1173, 1224, 1225, 1226}
+
+
+@lru_cache(maxsize=1)
+def _maps():
+    return terrain.entries(p._bank().rom)
+
+
+@lru_cache(maxsize=32)
+def _map(key):
+    raw = _maps().get(key)
+    p._check(raw is not None, f"unknown HP resource {key:X}")
+    return terrain.decode(raw)
+
+
+def item_position(hp, x, z, facing=2):
+    """Resolve proc 1127 using an integer HP resource key or an edited hp.decode map."""
+    grid = _map(hp) if type(hp) is int else hp
+    return terrain.item_position(grid, x, z, facing)
 
 
 def _index(units, bank):
@@ -209,6 +229,19 @@ def scene(scene_id, edits=None, report=None):
         hp = one("terrain", "hp")
         if world is not None and hp is not None:
             unique = dict(map=world, tileset=one("background", "tileset"), hp=hp)
+    hp = (unique or {}).get("hp")
+    if type(hp) is int:
+        for site in sites:
+            if site["kind"] != "item":
+                continue
+            params = [site["args"].get(k) for k in ("x", "z", "facing")]
+            if all(type(n) is int for n in params):
+                try:
+                    pos = item_position(hp, *params)
+                except ValueError:
+                    # Unknown user resource or coordinates outside the helper's domain.
+                    continue
+                site.update(position=pos, center=dict(x=pos["x"], z=pos["z"]))
     return dict(id=scene_id, stage=unique, sites=sites, skipped=sorted(skipped))
 
 

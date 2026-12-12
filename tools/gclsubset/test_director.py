@@ -1,17 +1,14 @@
 """The scene table is re-created from JSON apart from the GCL compiler."""
-import csv
 import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
-import tempfile
 import unittest
 
 from tools.gclsubset import director as d, project as p
+from tools.gclsubset import vmcheck
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
-HARNESS = p.ROOT / "tools/emu/harness"
 
 
 def wait(frames):
@@ -112,7 +109,7 @@ class DirectorEditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unbound"):
             d.rebuild({0: scene})
 
-    @unittest.skipUnless(os.access(HARNESS, os.X_OK), "needs the local mGBA harness")
+    @vmcheck.needs_harness
     def test_live_timing(self):
         # Launch a replacement two-step scene at boot, using the genuine
         # director and a finish callback with no room-specific side effects.
@@ -123,19 +120,10 @@ class DirectorEditTest(unittest.TestCase):
         }, layout="redirect")
         source = dict(id=0, steps=[[wait(3)], [wait(17)]])
         rom, report = d.rebuild({0: source}, image, script_report=scripts)
-        with tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
-            dest = Path(temp)
-            (dest / "test.gba").write_bytes(rom)
-            (dest / "test.txt").write_text("trace off\nrtc 1735732800\nprobe call 0821AD08\n"
-                                           "probe enqueue 080209D0\nwait 120\nunprobe\n")
-            subprocess.run([HARNESS, dest / "test.gba", dest / "test.txt", dest], check=True,
-                           cwd=dest, capture_output=True, timeout=30,
-                           env={**os.environ, "BOKTAI3_NO_COVERAGE": "1", "BOKTAI3_EXEC_ONLY": "1"})
-            with (dest / "probes.tsv").open() as f:
-                records = list(csv.DictReader(f, delimiter="\t"))
-            queued = [r for r in records if r["probe"] == "enqueue"]
-            self.assertEqual([int(r["r1"], 16) for r in queued],
-                             [q["address"] for q in report["changes"][0]["packets"]])
-            frames = [int(r["frame"]) for r in queued]
-            finish = next(int(r["frame"]) for r in records if r["probe"] == "call" and int(r["r0"], 16) == 1439)
-            self.assertEqual([frames[1] - frames[0], finish - frames[1]], [4, 18])
+        records = vmcheck.probes(rom, enqueue=0x080209D0)
+        queued = [r for r in records if r["probe"] == "enqueue"]
+        self.assertEqual([int(r["r1"], 16) for r in queued],
+                         [q["address"] for q in report["changes"][0]["packets"]])
+        frames = [int(r["frame"]) for r in queued]
+        finish = next(int(r["frame"]) for r in records if r["probe"] == "call" and int(r["r0"], 16) == 1439)
+        self.assertEqual([frames[1] - frames[0], finish - frames[1]], [4, 18])

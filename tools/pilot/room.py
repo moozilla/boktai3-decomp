@@ -254,10 +254,11 @@ def analyze(scene, story=None):
     # CountdownTimer from r708[0xd4] (frames).
     for name, ln, m in calls(procs, r"proc_1221\(|(?:proc_1229|start_hidden_countdown)\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
         rep.setdefault("timers", []).append({"proc": name, "line": ln[1], "when": ln[2]})
-    # Items: chests and floor items the scripts place, with what picking one up runs.
+    # Containers and the scripts they run when opened.
     for name, ln, m in calls(procs, r"\b(place_item|floor_item)\((.*)\)"):
         a = kwargs(m.group(2))
-        rep.setdefault("items", []).append({"kind": "chest" if m.group(1) == "place_item" else "floor",
+        rep.setdefault("items", []).append({"kind": "container", "spawn_mode": num(a.get("spawn_mode", "0")),
+                                            "hidden": num(a.get("hidden", "0")),
                                             "item": num(a.get("item")), "at": [num(a.get("x")), num(a.get("z"))],
                                             "runs": a.get("proc"), "when": ln[2], "active": active(ln[2], story)})
     by_id = {}
