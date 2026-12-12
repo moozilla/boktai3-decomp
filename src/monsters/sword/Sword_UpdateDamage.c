@@ -4,7 +4,7 @@
 
 void Sword_UpdateBodyPaletteRestore(void *);
 void ChildGroup_ShowDamageNumber(void *, u32, u32);
-void Ivy_UpdateDefeatBurst(void);
+void Sword_UpdateDefeatBurst(void);
 
 void Sword_UpdateDamage(struct SwordTask *sword)
 {
@@ -22,7 +22,7 @@ void Sword_UpdateDamage(struct SwordTask *sword)
         sword->damage = 0;
         if (sword->health <= 0) {
             PhaseObject_EnterMode((void *)sword, 1, 6);
-            sword->update = Ivy_UpdateDefeatBurst;
+            sword->update = Sword_UpdateDefeatBurst;
             EnemyDefeats_RecordTotals();
             EnemyDefeats_RecordType(sword->body.reactionFlags, &gGameState->defeats.sword);
         }

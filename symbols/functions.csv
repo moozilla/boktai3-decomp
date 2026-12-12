@@ -4258,7 +4258,7 @@ addr,name,mode,confidence,source,notes
 080F3CC4,ChildGroup_UpdateOrbitingMembers,thumb,low,src-alias,
 080F3F48,ChildGroup_UpdateLandingState,thumb,low,src-alias,
 080F40C8,ChildGroup_UpdateAlternatingCallbacks,thumb,low,src-alias,
-080F421C,Ivy_UpdateDefeatBurst,thumb,low,src-alias,
+080F421C,Sword_UpdateDefeatBurst,thumb,low,src-alias,Sword_UpdateDamage installs this burst on defeat. Uses Sword components and bestiary kind 11.
 080F469C,Ivy_OnUpdateIdle,thumb,low,src-alias,
 080F46A0,Ivy_UpdateActions,thumb,low,src-alias,Dispatches the primary and optional secondary action callbacks then refreshes ground height
 080F46D8,Ivy_DispatchState,thumb,low,src-alias,Invokes the state-indexed callback unless flag 0x10 suppresses dispatch

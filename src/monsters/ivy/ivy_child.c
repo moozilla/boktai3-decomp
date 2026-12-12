@@ -138,7 +138,7 @@ static inline struct SwordPhase *Sword_ChildPhase(struct IvyBurstPrefix *actor, 
     return &actor->children[index].motion.phase;
 }
 
-void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
+void Sword_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
 {
     if (Ivy_TakeBurstStart(actor)) {
         s32 i = 0;

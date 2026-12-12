@@ -1638,7 +1638,7 @@ void Ivy_OnDestroy(void)
 
 #define ColorPulse_UpdateHitFlash Sword_UpdateBodyPaletteRestore
 
-void Ivy_UpdateDefeatBurst(void);
+void Sword_UpdateDefeatBurst(void);
 
 void Sword_UpdateBodyPaletteRestore(void);
 
@@ -1649,7 +1649,7 @@ void PlayerStats_AddContactHundredths(void *, void *, s32);
 void ColorPulse_ApplyContact(struct ContactCollider *a, struct ContactCollider *b,
                              struct PhaseObject *p)
 {
-    if (p->update == Ivy_UpdateDefeatBurst)
+    if (p->update == Sword_UpdateDefeatBurst)
         return;
     if (p->colliderB.responseValue) {
         if (p->damageKind) {
