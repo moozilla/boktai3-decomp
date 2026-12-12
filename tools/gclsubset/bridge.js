@@ -151,7 +151,8 @@ function packets(source, positions, spans, symbols) {
     function argumentsOf(args, operands, letter=null, first=0) {
       check(args.length === operands.length, "argument count changed");
       const option = letter && symbols.keyword(stmt.name, stmt.args, letter);
-      const labels = stmt.kind === "call" && symbols.frame(stmt.id, "arg");
+      const labels = stmt.kind === "call" ? symbols.frame(stmt.id, "arg")
+                     : letter ? symbols.vector(stmt.name, stmt.args, letter) : null;
       for (let j = first; j < args.length; j++) {
         const token = positions.literals?.get(args[j]);
         if (!token) continue;

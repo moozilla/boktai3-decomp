@@ -28,7 +28,11 @@ compile them into a new image. For a targeted edit, try the
 [mission ranks and rewards](examples/missions.md).
 
 `names/native.csv` maps a key to a descriptive script name backed by a
-specific native callback. `names/storage.csv` names a variable by its region,
+specific native callback. `names/vectors.csv` records shared native option
+names and the positions within each keyword. The named arguments in
+`-stats(health: ..., 0, defense: ..., contact_reward: ...)` follow the
+native reader. Empty positions preserve fields whose meaning is unclear.
+`names/storage.csv` names a variable by its region,
 offset, bit, type and array extent. A scratch slot can serve several unrelated
 purposes. `names/scoped.csv` records each name with the specific procedures
 that use it. The compiler rejects an alias outside its scope. The bank
