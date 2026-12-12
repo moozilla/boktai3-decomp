@@ -44,7 +44,9 @@ class Episode(unittest.TestCase):
         capture = json.loads((OUT / "capture.json").read_text())
         north = story.make(capture)
         south = story.make(capture, "south")
-        self.assertEqual(north, dict(south, steps=north["steps"]))
+        self.assertEqual(north, dict(south, **story.route("north")))
+        for draft in (north, south):
+            self.assertEqual(projects.playback(draft)["chapters"], draft["chapters"])
         for key in (2799, 16204):
             shot = stage.read(north, key)
             scripts = {row["id"]: row["source"] for row in north["scripts"]}

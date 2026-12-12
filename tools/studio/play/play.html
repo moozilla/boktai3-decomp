@@ -56,6 +56,10 @@
         <div class="row"><strong id="trial-room"></strong><button id="end-trial">Return</button>
           <button id="bring-back">Take scripts back</button></div>
         <small id="parked-info"></small>
+        <div id="chapter-bar" hidden>
+          <label for="chapter">Chapter</label><select id="chapter"></select>
+          <button id="chapter-go" title="Play the recorded inputs up to this chapter">Jump here</button>
+        </div>
         <div id="course-tools" class="row" hidden>
           <button id="watch-play" hidden>Play example</button>
           <button id="watch-end" class="link" hidden>Skip to result</button>
@@ -70,6 +74,7 @@
         <div id="evidence" class="row">
           <button id="review" class="link" aria-haspopup="dialog" hidden></button>
           <button id="save-project" class="link" hidden>Save scripts</button>
+          <select id="library" hidden aria-label="Projects on this computer"><option value="">Local projects…</option></select>
           <button id="load-project" class="link">Open project</button>
           <input id="project-file" type="file" accept=".json" hidden>
           <button id="export-take" class="link" hidden>Export IPS</button>

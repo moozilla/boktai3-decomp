@@ -117,10 +117,11 @@ def main():
         (OUT / "letter.ips").write_bytes(patch)
         if args.rom:
             (OUT / "letter.gba").write_bytes(rom)
+        projects.LIBRARY.mkdir(parents=True, exist_ok=True)
         for route in ("north", "south"):
-            draft = dict(north, steps=story.tape(route))
+            draft = dict(north, **story.route(route))
             projects.playback(draft)
-            (OUT / f"{route}.json").write_text(json.dumps(draft, indent=2) + "\n")
+            (projects.LIBRARY / f"letter-{route}.json").write_text(json.dumps(draft, indent=2) + "\n")
             if args.check or args.record:
                 calls = replay(tmp / route, rom, draft, bank[draft["save"]], args.record)
                 print(f"{route} reached " + " ".join(map(str, calls)))

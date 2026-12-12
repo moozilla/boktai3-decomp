@@ -330,6 +330,19 @@ async function refresh(force = false) {
 }
 async function execute(cmd) {
   if (trials.busy) throw new Error('Wait for the current trial to load');
+  if (cmd.action === 'library') {
+    const r = await fetch('/api/play/library', { cache: 'no-store' });
+    if (!r.ok) throw new Error('Could not read the local projects');
+    return { projects: await r.json() };
+  }
+  if (cmd.action === 'open_project') {
+    if (typeof cmd.key !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,71}$/.test(cmd.key))
+      throw new Error('Choose a project on the local shelf');
+    const r = await fetch('/api/play/library/' + cmd.key, { cache: 'no-store' });
+    const project = await r.json();
+    if (!r.ok) throw new Error(project.error || 'Cannot open this project');
+    return execute({ action: 'try_project', project, discard: cmd.discard });
+  }
   if (cmd.action === 'equipment')
     return api('equipment', { ...cmd, gear: cmd.gear ?? session.project?.gear ?? {} });
   if (cmd.action === 'course') {
@@ -578,6 +591,18 @@ async function main() {
   const pick = requested === 'fresh' ? null : requested || catalog.checkpoints.find(c => c.name === '0070.sav')?.name || catalog.checkpoints[0]?.name;
   await execute({ action: 'open', save: pick });
   window.studioGame = { command: execute, get frame() { return session.frame; } };
+  const local = new URL(location.href).searchParams.get('local');
+  run(async () => {
+    const { projects } = await execute({ action: 'library' });
+    for (const item of projects) $('library').add(new Option(item.title, item.key));
+    $('library').hidden = !projects.length;
+    $('library').onchange = run(async () => {
+      const key = $('library').value;
+      $('library').value = '';
+      if (key && await trials.confirmExit(true, false)) await execute({ action: 'open_project', key, discard: true });
+    });
+    if (local && !incoming) await execute({ action: 'open_project', key: local });
+  })();
   if (incoming) {
     const url = new URL(location.href);
     url.searchParams.delete('project');
@@ -617,6 +642,7 @@ const agentLabels = {
   examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
+  library: 'Listed local projects', open_project: 'Opened a local project',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
   direct: 'Directed a scene', capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
   project: 'Read script changes', apply_scripts: 'Applied script changes',

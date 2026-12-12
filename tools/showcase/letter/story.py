@@ -25,7 +25,8 @@ def scripts(book, assets):
     edits = episode.prologue(book, lines=OPENING)
     # Continue normally lands in 2799. The opening leads back into the
     # same corridor with its own ID to avoid playing the introduction twice.
-    edits[16201] = episode._change(edits.pop(2799), "proc 2799", "proc 16201")
+    name = project.describe(2799)["name"]
+    edits[16201] = episode._change(edits.pop(2799), f"proc 2799 {name} {{", "proc 16201 {")
     edits.update(stage.build(scenes.opening(), assets))
     edits.update(episode.arena())
     rescue = book.message('n:\n"Don\'t put me back! I had\na whole line to myself."',
@@ -63,6 +64,23 @@ def tape(path):
     return route
 
 
+def chapters(path):
+    """Input reads, not movie frames. The two gates meet at the shop."""
+    marks = [(1520, "Catch the n"), (2340, "The cursor’s offer"), (3916, "Free the letter"),
+             (4742, "Choose a gate")]
+    if path == "north":
+        marks += [(4958, "Vanargand")]
+    detour = 1560 if path == "north" else 0
+    marks += [(poll + detour, label) for poll, label in
+              [(5140, "Coach"), (5685, "Six Switches"), (7750, "The new line"), (8760, "Curtain call")]]
+    return [dict(at=at, name=name) for at, name in marks]
+
+
+def route(path):
+    return dict(title="The Missing Letter · " + ("North gate" if path == "north" else "Shortcut"),
+                steps=tape(path), chapters=chapters(path))
+
+
 def make(capture, path="north"):
     """Use the imported menu, not a reconstruction of its text or font."""
     before, after = capture["backdrops"]
@@ -72,8 +90,8 @@ def make(capture, path="north"):
     if after.get("banks") and set("".join(after["banks"])) != {"0"}:
         raise ValueError("capture the revised Sleep prompt with a single palette")
     dialogue_space = dict(after, rows=after["rows"][:102] + [blank] * 58)
-    result = dict(version=1, title="The Missing Letter", save="0004.sav", startAt="save",
-                  stepsFrom="power-on", ready=1292, steps=tape(path), english="revised",
+    result = dict(version=1, **route(path), save="0004.sav", startAt="save",
+                  stepsFrom="power-on", ready=1292, english="revised",
                   courses=[relay.course()], gear=intervention.gear_edit(),
                   sprites=["cursor", letter.preset(), relay.marks(), scenes.sister(), *capture["sprites"]],
                   backdrops=[before, dialogue_space, sky.build()],

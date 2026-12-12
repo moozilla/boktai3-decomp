@@ -137,6 +137,16 @@ def route(h, method):
         serve(ASSETS["play.html"])
     elif h.path == "/api/play":
         h.send(200, catalog())
+    elif h.path == "/api/play/library":
+        from . import projects
+        h.send(200, list(projects.library()))
+    elif h.path.startswith("/api/play/library/"):
+        from . import projects
+        project = projects.local_project(h.path.split("/api/play/library/", 1)[1])
+        if project is None:
+            h.send(404, {"error": "This project is missing. Build it first or use Open project."})
+        else:
+            h.send(200, project)
     elif h.path.startswith("/play/"):
         asset = urllib.parse.unquote(h.path[6:])
         if asset == "agent/lib.json":

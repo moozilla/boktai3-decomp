@@ -26,9 +26,11 @@ python tools/studio/serve.py
 ```
 
 * Open [Play and edit](http://localhost:8642/play) in Studio. Choose
-  **Open project** and load `build/showcase/letter/north.json` or
-  `south.json`. Turn on sound. **Play example** follows the recording.
-  A movement key takes over. **Retry** starts again with applied edits.
+  [North gate](http://localhost:8642/play?local=letter-north) or
+  [Shortcut](http://localhost:8642/play?local=letter-south) under **Local projects**.
+  The editable files are in `build/studio/projects/`. Turn on sound. **Play example** follows the recording.
+  Select a **Chapter** and click **Jump here** to replay the buttons
+  to that point. A movement key takes over. **Retry** starts again with applied edits.
 * For mGBA, apply `build/showcase/letter/letter.ips` to a fresh **Japanese**
   cartridge image. The patch includes the revised translation. Or pass
   `--rom` to the builder to keep `letter.gba`. Put a copy of

@@ -13,7 +13,43 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/studio"))
 sys.path.insert(0, str(ROOT / "tools"))
-from play import bridge, local_page, mcp_server
+from play import bridge, local_page, mcp_server, projects
+
+
+class LibraryTests(unittest.TestCase):
+    def setUp(self):
+        self.example = dict(version=1, title="The relay", scripts=[{"id": 2, "source": "proc 2 {}"}],
+                            steps=[dict(frames=20)], stepsFrom="power-on", ready=1,
+                            chapters=[dict(at=7, name="The fork"), dict(at=20, name="The finish")])
+
+    def test_only_named_local_project_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shelf = root / "shelf"
+            shelf.mkdir()
+            body = json.dumps(self.example)
+            (shelf / "ready-1.json").write_text(body)
+            (root / "other.json").write_text(body)
+            (shelf / "alias.json").symlink_to(root / "other.json")
+            (shelf / "oversize.json").write_text(body + " " * (1024*1024))
+            (shelf / "bad.json").write_bytes(b"\xff")
+            (shelf / "unrelated.json").write_text('{"title":"hidden","version":1}')
+            with mock.patch.object(projects, "LIBRARY", shelf):
+                self.assertEqual(list(projects.library()), [dict(key="ready-1", title="The relay",
+                                                                  chapters=self.example["chapters"])])
+                for invalid in ("../other", "alias", "ready-1.json", None, "", "bad", "oversize"):
+                    self.assertIsNone(projects.local_project(invalid))
+                self.assertEqual(projects.local_project("ready-1"), self.example)
+
+    def test_chapters_are_input_reads_after_arrival(self):
+        valid = self.example["chapters"]
+        self.assertEqual(projects.playback(self.example)["chapters"], valid)
+        for chapters in ([], valid[::-1], valid*2, [dict(at=1, name="x")], [dict(at=21, name="x")],
+                         [dict(at=3, name="")], [dict(at=4, name="x", command="pause")]):
+            with self.assertRaises(ValueError):
+                projects.playback(dict(self.example, chapters=chapters))
+        with self.assertRaises(ValueError):
+            projects.playback(dict(self.example, steps=[]))
 
 
 class PairingTests(unittest.TestCase):

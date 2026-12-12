@@ -18,6 +18,28 @@ inputs in each save. Search for a scene number, place, save name or running
 function. For example, a search for `Vanargand_Update` goes straight to saves
 where that actor is present. Some arrivals are cutscenes.
 
+## Share an editable scene with your agent
+
+Put a version 1 project with a title in `build/studio/projects/`.
+Use a short name such as `relay.json` with letters, digits, hyphens or
+underscores. The shelf reads files up to 1 MiB, with no links or
+subdirectories. Refresh the tab to find it in **Local projects** below
+the game. `/play?local=relay` opens it directly. You can also use
+**Open project** for an individual file elsewhere.
+
+In a recording, add `"chapters":[{"name":"At the gate","at":1600}]`.
+Each mark counts calls to the input routine from the recording's start.
+Use increasing numbers after arrival. **Jump here** plays the intervening
+inputs quickly, then pauses. Earlier chapters restart the project with
+applied edits. Restarting discards saved frames after confirmation. After manual play or a script edit the route can diverge. Use
+**Retry** for a fresh run.
+
+Try [The Missing Letter](../../showcase/letter/README.md). Pair the tab,
+call `studio_library`, give its key to `studio_open_project` and pass a
+chapter's `at` to `studio_demonstrate` as `until`. The agent now sees
+the same moment as the player without passing an entire project through
+chat. `studio_direct` can change a move and replay it in place.
+
 ## Direct an agent
 
 Open **Connect agent** in the game and pair the tab. Configure an MCP stdio

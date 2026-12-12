@@ -90,6 +90,9 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       'Trial · ' + trial.setup.scene + ' · entrance ' + trial.setup.entrance;
     $('bring-back').hidden = project;
     $('course-tools').hidden = !project;
+    const chapters = trial.project?.chapters || [];
+    $('chapter-bar').hidden = !chapters.length;
+    $('chapter').replaceChildren(...chapters.map((c, i) => new Option((i + 1) + '. ' + c.name, c.at)));
     if (project) {
       const gear = trial.project.gear;
       const story = trial.setup.story;
@@ -131,7 +134,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     const proof = example ? { key: example.key, phase: example.phase, frame: example.frame,
       checked: example.checked, original: !edits.length } : undefined;
     return { ...state, example: proof, trial: trial.setup, base: save, arrived: project && !course ? true : state.scene === scene, invoked,
-      parked: { scene: parked.scene, frame: parked.frame }, scripts: trial.scripts.map(e => e.id),
+      parked: { scene: parked.scene, frame: parked.frame }, chapters, scripts: trial.scripts.map(e => e.id),
       courses: trial.courses?.map(c => c.id), gear: Object.keys(trial.project?.gear || {}), warnings: trial.warnings };
   }
   async function finish(cmd, edits) {
@@ -194,11 +197,26 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     if (!await confirmExit(true, false)) return;
     await execute({ action: 'try_project', project, discard: true });
   }
-  $('ride-restart').onclick = run(async () => {
+  async function restart() {
     const project = { ...session.publication, scripts: await scripts.project() };
     if ((lines.dirty || hasFrames((await session.command({ action: 'history' })).history) || mods.active) &&
         !confirm('Restart the project and discard its saved frames, drafts and live mod?')) return;
-    await execute({ action: 'try_project', project, discard: true });
+    return execute({ action: 'try_project', project, discard: true });
+  }
+  $('ride-restart').onclick = run(restart);
+  $('chapter-go').onclick = run(async () => {
+    const until = Number($('chapter').value);
+    $('chapter-go').disabled = true;
+    try {
+      const state = await session.command({ action: 'pause' });
+      if (state.recording.position >= until && !await restart()) return;
+      $('chapter').value = String(until);
+      const result = await execute({ action: 'demonstrate', fast: true, until });
+      if (result.playback?.different) toast('The game read different inputs. Retry to start again.');
+      $('screen').focus({ preventScroll: true });
+    } finally {
+      $('chapter-go').disabled = false;
+    }
   });
   $('ride-export').onclick = run(() => execute({ action: 'export_ips', dataOnly: true, download: true }));
   for (const [id, fast] of [['watch-play', false], ['watch-end', true]]) {

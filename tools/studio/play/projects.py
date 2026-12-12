@@ -1,10 +1,44 @@
 """Compile typed Studio edits on the same cartridge before linking GCL."""
 import base64
 import hashlib
+import json
 import re
 
-from . import ROM, saves
+from . import BUILD, ROM, saves
 from . import course, story
+
+
+LIBRARY = BUILD / "studio/projects"
+
+
+def local_project(key):
+    """Only serve versioned projects placed directly on this machine's project shelf."""
+    if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,71}", key):
+        return None
+    file = LIBRARY / (key + ".json")
+    if LIBRARY.is_symlink() or file.is_symlink() or not file.is_file():
+        return None
+    try:
+        if file.stat().st_size > 1024 * 1024:
+            return None
+        value = json.loads(file.read_text(encoding="utf-8"))
+        if not isinstance(value, dict) or type(value.get("version")) is not int or value["version"] != 1:
+            return None
+        if not isinstance(value.get("title"), str) or not 0 < len(value["title"]) <= 48:
+            return None
+        if not any(value.get(k) for k in ("scripts", "scenes", "edits", "english", "courses", "gear", "texts")):
+            return None
+        playback(value)
+        return value
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def library():
+    for file in sorted(LIBRARY.glob("*.json")):
+        project = local_project(file.stem)
+        if project is not None:
+            yield dict(key=file.stem, title=project["title"], chapters=project.get("chapters", []))
 
 
 def compile_assets(rom, courses=None, gear=None, content=None):
@@ -34,6 +68,8 @@ def compile_assets(rom, courses=None, gear=None, content=None):
 def playback(value):
     steps = value.get("steps")
     if not steps:
+        if "chapters" in value:
+            raise ValueError("Add recorded inputs before setting chapter marks")
         return {}
     start = value.get("stepsFrom", "ready")
     if start not in ("power-on", "ready"):
@@ -58,6 +94,18 @@ def playback(value):
         if type(ready) is not int or not 0 < ready < total:
             raise ValueError("Choose a ready point inside the project recording")
         result["ready"] = ready
+    if "chapters" in value:
+        rows = value["chapters"]
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
+            raise ValueError("Use 1 to 32 chapters")
+        last = result.get("ready", 0)
+        for row in rows:
+            if (not isinstance(row, dict) or row.keys() != {"at", "name"}
+                    or not isinstance(row["name"], str) or not 0 < len(row["name"].strip()) <= 48
+                    or type(row["at"]) is not int or not last < row["at"] <= total):
+                raise ValueError("Give each chapter a name and an increasing input count after the start")
+            last = row["at"]
+        result["chapters"] = rows
     return result
 
 

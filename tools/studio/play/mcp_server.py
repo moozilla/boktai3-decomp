@@ -49,12 +49,17 @@ TOOLS = {
                          schema({"search": TEXT, "gear": {"type": "object"},
                                  "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
                                             "items": {"type": ["integer", "null"]}}}), "equipment"),
+    "studio_library": ("List versioned projects and their playable chapters in build/studio/projects.",
+                       schema({}), "library"),
+    "studio_open_project": ("Open a local project by key from studio_library. Pass a chapter's at to "
+                            "studio_demonstrate as until to stop there. Use discard to replace an active trial.",
+                            schema({"key": TEXT, "discard": BOOL}, ["key"]), "open_project"),
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
                            "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, "
                            "songs, scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
-                           "Optional steps and stepsFrom='power-on' reproduce a take.",
+                           "Optional steps and stepsFrom='power-on' reproduce a take. Add chapters=[{name,at}] with increasing input counts.",
                            schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
     "studio_demonstrate": ("Play a project's recorded example using the game's input clock. Optional until is "
                            "the absolute read count in the example. Set fast for rapid playback. Keyboard "
