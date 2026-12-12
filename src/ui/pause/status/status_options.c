@@ -43,7 +43,7 @@ void PauseMenu_LoadSpriteKeyframe(void *, u32, u32);
 void PauseMenu_ClearSpriteFlags(void *, u32, u32);
 void PauseMenu_ShowPromptSprite(void *, u32, u32);
 void Hud_DrawHeaderCounter(void);
-void InventoryPanel_UpdateSelectedUnlock(void *, u32, u32, u32, u32);
+void InventoryPanel_UpdateSelectedFrame(void *, u32, u32, u32, u32);
 void InventoryPanel_UpdateSelectedEquipment(void *, u32, u32, u32, u32);
 void MenuDisplay_SnapshotValues(void *);
 void InventoryPanel_ShowStatusIcons(void *);
@@ -308,7 +308,7 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     StatusOptions_ResetTextWindow(s);
     PauseMenu_SetPromptIconPositions(s, 0, 8);
     PauseMenu_SetPairedIcons(s, 1, -1);
-    InventoryPanel_UpdateSelectedUnlock(s, 20, 7, 0, 0);
+    InventoryPanel_UpdateSelectedFrame(s, 20, 7, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(s, 26, 7, 0, 0);
     if (!s->entryCount) {
         s->categoryWidgets[5].flags |= 1;

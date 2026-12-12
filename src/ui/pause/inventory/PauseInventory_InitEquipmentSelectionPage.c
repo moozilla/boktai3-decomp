@@ -17,7 +17,7 @@ void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void ScrollingDialogue_HideImmediately(void);
 void MenuDisplay_SnapshotValues(void *);
-void InventoryPanel_UpdateSelectedUnlock(void *, int, int, int, int);
+void InventoryPanel_UpdateSelectedFrame(void *, int, int, int, int);
 void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *p)
 {
     PauseMenu_CloseTextWindows(p);
@@ -43,5 +43,5 @@ void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *p)
     MenuDisplay_SetPaletteOverrides(p, 0, 1, 0, 0);
     ScrollingDialogue_HideImmediately();
     MenuDisplay_SnapshotValues(p);
-    InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
+    InventoryPanel_UpdateSelectedFrame(p, 3, 14, 0, 0);
 }

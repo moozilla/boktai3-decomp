@@ -4,10 +4,10 @@ s32 Inventory_GetItemPackedState(s32);
 void Inventory_SetItemPackedState(s32, u32);
 void Inventory_SwapConsumableSlots(s32 a, s32 b)
 {
-    s32 value = *(a + gGameState->table0A0);
+    s32 value = *(a + gGameState->itemIds);
 
-    *(a + gGameState->table0A0) = *(b + gGameState->table0A0);
-    *(b + gGameState->table0A0) = value;
+    *(a + gGameState->itemIds) = *(b + gGameState->itemIds);
+    *(b + gGameState->itemIds) = value;
     value = Inventory_GetItemPackedState(a);
     Inventory_SetItemPackedState(a, Inventory_GetItemPackedState(b));
     Inventory_SetItemPackedState(b, value);

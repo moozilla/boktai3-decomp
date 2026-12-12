@@ -62,7 +62,7 @@ SPECS = {
         'steps': [
             {'block': [store(0, cmd(0x83E7, m=1)),            # GameState_HasEquipmentFromScript
                        store(1, cmd(0xEBF1)),                 # ForgingBook_HasDiscoveredAllItems
-                       store(2, cmd(0x2572)),                 # GameState_CountCollectedConsumableTypes
+                       store(2, cmd(0x2572)),                 # GameState_CountCollectedAccessoryTypes
                        store(3, cmd(0xED2E)),                 # SaveData_IsHeaderValid
                        store(4, cmd(0x3E93)),                 # SaveData_GetUnusedStatus
                        store(5, cmd(0x3C48)),                 # SaveData_GetSaveRequest

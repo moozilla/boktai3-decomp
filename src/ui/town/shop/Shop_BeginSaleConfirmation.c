@@ -13,8 +13,9 @@ void Shop_BeginSaleConfirmation(struct ShopControlView *panel)
             break;
         }
         case 2: {
-            SceneInputPanel_ShowDescription(panel, 1, panel->consumableText,
-                                            *(panel->grid.savedSelection + gGameState->itemStorage.table160));
+            SceneInputPanel_ShowDescription(
+                panel, 1, panel->accessoryText,
+                *(gGameState->accessoryIds + panel->grid.savedSelection));
             break;
         }
     }

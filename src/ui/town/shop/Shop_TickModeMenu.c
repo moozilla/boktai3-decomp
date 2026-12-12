@@ -31,7 +31,7 @@ s32 Shop_TickModeMenu(struct ShopControlView *panel)
                 return 0;
             case 2:
                 Sound_PlaySong(0x107);
-                Shop_BeginConsumableSelection(panel);
+                Shop_BeginAccessorySelection(panel);
                 return 0;
         }
     }

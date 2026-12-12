@@ -410,7 +410,7 @@ export const sceneObservers = {
     { name: 'actorZ', chain: [0x020004ac, 4, 0x60], bytes: 2, read: 'readUInt16LE' },
     { name: 'actorHealth', chain: [0x020004ac, 4, 0x9c], bytes: 2, read: 'readUInt16LE' },
   ],
-  // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
+  // A shop's balance and the first accessory slot (GameState +0x160, accessoryIds):
   // when a sale credits the balance and a discard clears the slot, each at the end of the item's
   // 12-frame move to the counter or the bin (SceneInput_BeginPairTransition).
   'shop-bank-consumable-v1': [

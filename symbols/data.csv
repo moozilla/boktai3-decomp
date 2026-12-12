@@ -55,9 +55,9 @@ addr,name,size,kind,confidence,source,notes
 08E6092C,gEquipmentDefinitions,18,table,high,Transformation_ComputeResultEquipment,"49 equipment descriptors of 32 bytes each. Grade cue IDs at +21, transformation links at +24. Row 47 also supplies the alternate HUD"
 08E60944,gGameStateDefinitionEntries,5C8,table,high,GameState_GetDefinitionEntry,"Interior pointer at equipment row +24 with the same 32-byte stride and indices 0 through 48"
 08E60F0C,gHudAlternateEquipmentDescriptor,3C,table,high,Hud_InitAlternateLayout,"Equipment descriptor 47, followed by descriptor 48"
-08E60F48,gSpecialAttackTable,4,table,high,GameState_GetUnlockDescriptor,"Index zero aliases the last four bytes of equipment 48. Unlock IDs 1 through 13 index gSpecialAttackEntries"
+08E60F48,gSpecialAttackTable,4,table,high,Frame_GetDescriptor,"Index zero aliases the last four bytes of equipment 48. Frame IDs 1 through 13 index gSpecialAttackEntries"
 08E60F4C,gSpecialAttackEntries,34,table,high,Player_GetSpecialAttackDescriptor,"13 four-byte action records with one-based ID, base power, cost and size class"
-08E60F80,gConsumableDefinitions,300,table,high,Transformation_ComputeResultEquipment,"48 accessory rows with two effects, shop price, forge rank, type and slot"
+08E60F80,gAccessoryDefinitions,300,table,high,Transformation_ComputeResultEquipment,"48 accessory rows with two effects, shop price, forge rank, type and slot"
 08E61280,gItemActionDefinitions,370,table,high,PauseMenu_ApplyItemSlot,"55 item rows with category, use condition, action, aging limit, two effect values and shop price"
 08E6290C,gLinkPlayerDefaultActionState,8,table,medium,Player_RestoreLinkedActionState,"Shared bytes in director scene 5 step 0 message 0 at +4. Also read by linked player restoration"
 08E8791C,gScriptEngineCommands,40,table,medium,Script_RegisterEngineCommands,Engine script commands: keyword hash and handler pairs

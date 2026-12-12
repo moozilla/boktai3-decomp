@@ -12,7 +12,7 @@ void PauseMenu_RefreshEquipmentPanel(void *);
 void Hud_UpdateInventoryMenuInput(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
-void InventoryPanel_UpdateSelectedUnlock(void *, int, int, int, int);
+void InventoryPanel_UpdateSelectedFrame(void *, int, int, int, int);
 void InventoryPanel_UpdateSelectedEquipment(void *, int, int, int, int);
 void SceneHud_HideEquipmentDescription(void *);
 void SceneHud_BeginEquipmentSelection(struct SceneHudState *p)
@@ -29,7 +29,7 @@ void SceneHud_BeginEquipmentSelection(struct SceneHudState *p)
     PauseMenu_RefreshEquipmentPanel(p);
     Hud_SetInteractionCallback(p, Hud_UpdateInventoryMenuInput, 0);
     MenuDisplay_SetPaletteOverrides(p, 0, 1, 0, 0);
-    InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
+    InventoryPanel_UpdateSelectedFrame(p, 8, 3, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
     SceneHud_HideEquipmentDescription(p);
 }

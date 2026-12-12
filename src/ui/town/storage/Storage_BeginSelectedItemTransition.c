@@ -2,7 +2,7 @@
 #include "ui/town/storage_screen.h"
 void Storage_BeginItemSpecialMove(struct StorageScreen *);
 void Storage_BeginEquipmentSpecialMove(struct StorageScreen *);
-void Storage_BeginConsumableSpecialMove(struct StorageScreen *);
+void Storage_BeginAccessorySpecialMove(struct StorageScreen *);
 void Storage_BeginSelectedItemTransition(struct StorageScreen *screen)
 {
     switch (screen->categoryKinds[screen->category] >> 1) {
@@ -13,7 +13,7 @@ void Storage_BeginSelectedItemTransition(struct StorageScreen *screen)
             Storage_BeginEquipmentSpecialMove(screen);
             break;
         case 2:
-            Storage_BeginConsumableSpecialMove(screen);
+            Storage_BeginAccessorySpecialMove(screen);
             break;
     }
 }

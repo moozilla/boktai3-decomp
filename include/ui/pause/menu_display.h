@@ -4,7 +4,7 @@
 
 struct MenuDisplay {
     struct SceneHudState hud;
-    s8 consumableEntrySlots[4];
+    s8 accessoryEntrySlots[4];
     s16 activePairIndices[2];
 };
 void MenuDisplay_SetPaletteOverrides(struct MenuDisplay *hud, s32 primary, s32 secondary,

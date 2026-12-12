@@ -53,7 +53,7 @@ start,end,unit
 0824DEE0,0824DF28,src/ui/town/shop/SceneInputPanel_InitWidgets.c
 0824DF28,0824DF38,src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c
 0824DF6C,0824DF7C,src/ui/town/shop/Shop_BuildUnlockedItemCatalog.c
-0824DF7C,0824DF8C,src/ui/town/shop/Shop_BuildConsumableCatalog.c
+0824DF7C,0824DF8C,src/ui/town/shop/Shop_BuildAccessoryCatalog.c
 0824E8F8,0824E90C,src/monsters/armor/actor_palette.c
 0824E90C,0824E920,src/monsters/armor/actor_palette.c
 0824EB60,0824EB74,src/monsters/armor/armor_motion.c

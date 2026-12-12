@@ -5,24 +5,22 @@
 void Player_BeginDescriptorAction(struct Player *, struct SceneValueEquipment *);
 void Player_BeginIndexedAction(struct Player *, s32);
 void Player_SetWeaponMode(struct Player *, s32);
-s32 GameState_GetUnlockEntry(s32);
-s32 SolarFruit_GetInventorySlot(s32);
+s32 Frame_GetAction(s32);
+s32 Lens_GetInventorySlot(s32);
 void Player_RefreshActionEquipment(struct Player *p)
 {
     if (p->actionMode != 6 && p->slot == 0) {
         if (gGameState->itemSlot <= 7) {
-            s16 *entry =
-                &((struct GameState *)(gGameState->itemSlot * 2 + (u32)gGameState))->inventory[0];
-            if (*entry >= 0)
-                Player_BeginDescriptorAction(p, Inventory_GetEquipmentEntry(*entry));
+            if (*(gGameState->equippedSlots + gGameState->itemSlot) >= 0)
+                Player_BeginDescriptorAction(
+                    p, Inventory_GetEquipmentEntry(
+                           *(gGameState->equippedSlots + gGameState->itemSlot)));
         } else {
-            s16 *entry =
-                &((struct GameState *)(gGameState->itemSlot * 2 + (u32)gGameState))->inventory[0];
-            if (*entry >= 0) {
-                Player_BeginIndexedAction(p, GameState_GetUnlockEntry(*entry));
-                Player_SetWeaponMode(
-                    p, SolarFruit_GetInventorySlot(
-                           *(gGameState->slots88 + gGameState->actionAuxiliarySlot + 4)));
+            if (*(gGameState->equippedSlots + gGameState->itemSlot) >= 0) {
+                Player_BeginIndexedAction(
+                    p, Frame_GetAction(*(gGameState->equippedSlots + gGameState->itemSlot)));
+                Player_SetWeaponMode(p, Lens_GetInventorySlot(*(gGameState->equippedLensSlots +
+                                                                gGameState->selectedLensSlot)));
             } else
                 Player_BeginDescriptorAction(p, 0);
         }

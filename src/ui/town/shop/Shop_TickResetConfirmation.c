@@ -1,7 +1,7 @@
 #include "ui/town/shop_tail.h"
 void Inventory_SortEquipment(u32);
 void Inventory_SortConsumables(u32);
-void GameState_SortConsumableSlots(u32);
+void GameState_SortAccessorySlots(u32);
 s32 Shop_TickResetConfirmation(struct ShopTail *p)
 {
     s32 result;
@@ -18,7 +18,7 @@ s32 Shop_TickResetConfirmation(struct ShopTail *p)
                 Inventory_SortConsumables(0);
                 break;
             case 2:
-                GameState_SortConsumableSlots(0);
+                GameState_SortAccessorySlots(0);
                 break;
         }
         Shop_BeginBrowse(p);

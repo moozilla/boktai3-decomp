@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/town/storage_screen.h"
 s32 Storage_FindEquippedItemSlot(struct StorageScreen *, s32);
-s32 GameState_IsConsumableSlotEquipped(u32);
+s32 GameState_IsAccessorySlotEquipped(u32);
 s32 MenuPanel_IsEntryAvailable(struct StorageScreen *screen, s32 index)
 {
     switch (screen->categoryKinds[screen->category] >> 1) {
@@ -13,7 +13,7 @@ s32 MenuPanel_IsEntryAvailable(struct StorageScreen *screen, s32 index)
                 return 1;
             break;
         case 2:
-            if (GameState_IsConsumableSlotEquipped(screen->slots[index]))
+            if (GameState_IsAccessorySlotEquipped(screen->slots[index]))
                 return 1;
             break;
     }

@@ -86,7 +86,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
                 if (p->tertiarySelection >= p->tertiaryVisible)
                     p->tertiarySelection = 0;
                 {
-                    s16 *out = &gGameState->actionAuxiliarySlot;
+                    s16 *out = &gGameState->selectedLensSlot;
                     *out = (s8)p->tertiaryOptions[p->tertiarySelection].slot;
                 }
                 p->tertiarySlideTimer = 8;

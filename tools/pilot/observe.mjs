@@ -9,7 +9,7 @@ export function player(g) {
   if (!p) return null;
   const weapon = g.lib.weapon();
   const game = g.$.gGameState;
-  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.inventory[weapon.slot] : -1;
+  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.equippedSlots[weapon.slot] : -1;
   return { ...point(p.position), life: p.life, maxLife: p.maxLife, energy: p.energy,
     maxEnergy: p.maxEnergy, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
     phaseFrame: p.tetherFrame, animation: p.animationIndex, actionMode: p.actionMode, flags: p.statusFlags,

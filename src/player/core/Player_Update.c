@@ -5,7 +5,7 @@
 void PlayerCue_Dispatch(void *);
 void Player_ResetStatus(void *);
 void Player_RecordInputTicks(void *);
-void Player_ConsumeActionCharge(void *);
+void Player_ApplySwordWear(void *);
 void Player_UpdateColliderRefreshCountdown(void *);
 s32 PlayerContact_ApplyTerrainDamage(void *);
 void Player_EnterKindFour(void *);
@@ -25,7 +25,7 @@ s32 Player_Update(struct Player *p)
     Player_ResetStatus(p);
     if (p->kind == 1) {
         Player_RecordInputTicks(p);
-        Player_ConsumeActionCharge(p);
+        Player_ApplySwordWear(p);
         Player_UpdateColliderRefreshCountdown(p);
         if (gGameState->form != 2) {
             gPlayerCueTimer = 0;

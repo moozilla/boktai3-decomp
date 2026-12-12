@@ -1,7 +1,7 @@
 key,callback,name
 0101,0810031D,WoodenCrate_ClearTriggerFlagFromScript
 01A2,0820FD11,PlasmaCannon_Create
-01AB,0822E341,GameState_ResetListsFromScript
+01AB,0822E341,GameState_LoadAccessoriesFromScript
 025E,080369D5,Wireless_RequestInputResync
 0272,08227889,PlayerName_SetFromScript
 0293,08004889,PuzzleBlock_StopSelectedObject
@@ -50,7 +50,7 @@ key,callback,name
 15B3,08056D25,ScriptUtility_SetPauseLatch
 15DE,081E1AB5,GameStart_Create
 15ED,08103DCD,MovingPlatformActor_SetSpeedFromScript
-1606,0822E925,GameState_ResetUnlocksFromScript
+1606,0822E925,Frame_LoadFromScript
 162E,0804D735,Countdown_CreateFromScript
 164D,080183A9,Weather_ConfigureCooldown
 166E,081C4059,PopInSprite_Show
@@ -96,7 +96,7 @@ key,callback,name
 24E1,08197891,Nidhoggr_CreateCutscene
 2502,08020F1D,SceneMessages_ConsumeSignal
 2571,08072831,SceneActorScript_SetManagerModeFromScript
-2572,0822E3F1,GameState_CountCollectedConsumableTypes
+2572,0822E3F1,GameState_CountCollectedAccessoryTypes
 2575,0803103D,MessageWindow_SetStringArgumentFromScript
 2593,0815D0ED,ScriptActor_BeginOddDirectionMotion
 2687,081DE5A5,NameEntry_Create
@@ -187,7 +187,7 @@ key,callback,name
 3F3B,08228241,SaveData_GetCounterB
 3F74,081BAC75,TownMap_Create
 3F99,080ED2F1,Octopus_Create
-4043,0822E905,GameState_AddUnlockFromScript
+4043,0822E905,Frame_AddFromScript
 4063,080575F9,CountdownTimer_CreateFromScript
 409D,0815CEBD,ScriptActor_KneelDownFromScript
 40D7,0815CEED,ScriptActor_GetUpFromScript
@@ -278,7 +278,7 @@ key,callback,name
 5FDA,0815A86D,ScriptActor_ClearSceneModeAndActivity
 6057,08056CF9,ScriptUtility_ClearControlFlagFromScript
 60FB,08070A41,SceneActorRegistry_SetScriptActorMovementMode
-60FD,0822ECA9,SolarFruit_AddFromScript
+60FD,0822ECA9,Lens_AddFromScript
 612E,0801E8B9,SlidingDoors_ScriptRaise
 619C,08226749,Camera_TrackActorFromScript
 61A0,081BB295,SolarBank_ApplyInterestFromScript
@@ -369,7 +369,7 @@ key,callback,name
 7F5E,081BC27D,SolarBank_Create
 7F67,081E51A5,TutorialOtenko_BeginFadeAnimation
 7F87,0802C819,ActorPool_CreateManager
-7FDD,0822E9C9,GameState_HasUnlockFromScript
+7FDD,0822E9C9,Frame_HasActionFromScript
 8071,082266D5,Camera_PanToFromScript
 8089,08056841,TerrainEdgeMarker_AddRegionFromScript
 80E2,0806458D,RoamingObjectB_Create

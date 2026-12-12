@@ -363,7 +363,7 @@ u32 SceneHud_GetEquipmentActionFlags(void *unused, s32 slot)
         table = initialTable;
         offset = initialOffset;
         state = &gGameState;
-        equipped = (*state)->inventory;
+        equipped = (*state)->equippedSlots;
         remaining = 3;
         do {
             if (*equipped == slot)
@@ -416,7 +416,7 @@ void Hud_DrawHealthMeterCells(void *, u32, u32, u32, u32, u32, u32);
 
 void Hud_DrawEnergyMeter(void *, s32, s32, s32, s32, s32, s32);
 
-void InventoryPanel_UpdateSelectedUnlock(void *, s32, s32, s32, s32);
+void InventoryPanel_UpdateSelectedFrame(void *, s32, s32, s32, s32);
 
 void InventoryPanel_UpdateSelectedEquipment(void *, s32, s32, s32, s32);
 
@@ -437,7 +437,7 @@ void InventoryGrid_UpdateStatPreview(struct SceneHudState *p)
     energyMaximum = value * 5 + 100;
     Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->energy, energyMaximum, 1);
     Inventory_GetEquippedDescriptor(gGameState->itemSlot, &descriptor);
-    InventoryPanel_UpdateSelectedUnlock(p, 20, 7, 0, p->comparisonOffsets[2]);
+    InventoryPanel_UpdateSelectedFrame(p, 20, 7, 0, p->comparisonOffsets[2]);
     InventoryPanel_UpdateSelectedEquipment(p, 26, 7, 0, p->comparisonOffsets[2]);
 }
 

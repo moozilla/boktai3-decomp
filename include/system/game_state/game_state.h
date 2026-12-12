@@ -33,31 +33,26 @@ struct GameState {
     u8 unk3C[4];
     s16 level; /* (guess) compared against actor levels */
     u8 unk42[6];
-    s32 rewardTotal;         /* 0x48: capped at 999999; tentative reward accumulator */
-    u32 unlockMask;          /* (guess) bit set per index */
-    s16 itemSlot;            /* equipped inventory slot; 8 and up index auxiliary entries */
-    s16 selected;            /* (guess) index into the slot tables */
-    s16 actionAuxiliarySlot; /* 0x54: selects the auxiliary action descriptor (tentative) */
+    s32 rewardTotal;      /* 0x48: capped at 999999; tentative reward accumulator */
+    u32 unlockMask;       /* (guess) bit set per index */
+    s16 itemSlot;         /* 0..7 for swords, 8..15 for frames */
+    s16 selected;         /* (guess) index into the slot tables */
+    s16 selectedLensSlot; /* 0x54: index into equippedLensSlots */
     u8 unk56[2];
-    s16 party[4];       /* (guess) ids, searched by GameState_HasEquippedConsumable */
+    s16 equippedAccessorySlots[4]; /* Carried slot for head, body, arms, feet. -1 is empty. */
     s16 abilityVariant; /* 0x60: selects alternate-mode ability four or five (tentative) */
     u8 unk62[6];
-    s16 inventory[16]; /* (guess) -1 is empty */
-    s16 slots88[4];    /* (guess) indexed by `selected` */
-    s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
-    s16 table0A0[48];  /* (guess) */
+    s16 equippedSlots[16]; /* Inventory indices for eight swords then eight frames. -1 is empty. */
+    s16 slots88[4];        /* (guess) indexed by `selected` */
+    s16 equippedLensSlots[8];        /* 0x90: inventory indices, -1 is empty */
+    s16 itemIds[48];                 /* First 16 carried, then 32 in storage. */
 #define ITEM_STATE_OVERRIDE   0x8000 /* the item is shown as a replacement item (guess) */
 #define ITEM_STATE_VALUE_MASK 0x7fff
 #define ITEM_STATE_LIMIT_UNIT 32 /* ItemDefinition limits count in these steps */
-    s16 table100[48];  /* (guess) per-slot state: ITEM_STATE_* */
-    union {
-        s16 table160[432]; /* legacy halfword view used by the pause menu */
-        struct {
-            s16 consumableIds[48]; /* -1 is empty */
-            struct SceneValueEquipment equipmentEntries[48];
-        } itemRecords;
-    } itemStorage;
-    s16 table4C0[16];  /* (guess) indexes gSpecialAttackTable */
+    s16 itemStates[48];          /* Packed per-slot state, see ITEM_STATE_* above. */
+    s16 accessoryIds[48];        /* First 16 carried, then 32 in storage. -1 is empty. */
+    struct SceneValueEquipment equipmentEntries[48];
+    s16 frameIds[16]; /* Frame IDs start at one. The pause menu and script use the first twelve. */
     u32 unk4E0;
     s32 unk4E4;
     s32 unk4E8;
@@ -94,10 +89,10 @@ struct GameState {
     u8 unk57E[0xC];
     s16 targetFlagBonuses[5]; /* 0x58A: flag 7..11 modifier bonuses, units of 1/64 (tentative) */
     u8 unk594[2];
-    s16 flags596; /* (guess) bit mask, bits 0-9 */
+    s16 flags596;      /* (guess) bit mask, bits 0-9 */
     s16 solarBankRate; /* 0x598: daily balance multiplier, in units of 1/64 */
     u8 unk59A[4];
-    s16 lap; /* Extra-playthrough indicator on the save summary. */
+    s16 lap;    /* Extra-playthrough indicator on the save summary. */
     s32 region; /* current region/scene id (guess); compared by interactable controllers */
     u32 unk5A4;
     s16 form; /* (guess) selects behavior in TextState_GetPairSpeakerLabel */
@@ -111,8 +106,8 @@ struct GameState {
     u32 unk5BC;
     s32 mapMarkerFlags[16]; /* 0x5C0: marker bits per area, indexed by savedX (tentative) */
     u32 unk600;
-    s32 contactThreshold; /* 0x604: randomized 200..299 after player threshold event (tentative) */
-    u32 statHundredths;   /* 0x608: restored by player initialization */
+    s32 contactThreshold;  /* 0x604: randomized 200..299 after player threshold event (tentative) */
+    u32 statHundredths;    /* 0x608: restored by player initialization */
     u32 playerStatusValue; /* 0x60C: synchronized by Player_ClampStatsAndSyncStatus. */
     s16 unk610;
     s16 unk612;
@@ -130,8 +125,7 @@ struct GameState {
     u32 bestiaryUnlocked[3];
     u32 unknown6FC;
     u32 bestiaryPairFlags[8];
-    u32 flags720; /* (guess) event flag words: bits 0-31 */
-    u32 flags724; /* (guess) bits 32-63 */
+    u32 discoveredAccessories[2]; /* 0x720, one bit per accessory ID */
     u32 flags728;
     u32 flags72C;
     u32 flags730;
@@ -139,7 +133,7 @@ struct GameState {
     u16 unk744;
     u8 unk746[2];
     u32 unlockedEquipment[2]; /* 0x748 (guess): bit per equipment id the shop catalog offers */
-    u32 unlockedItems[2]; /* 0x750 (guess): bit per item id the shop offers; a sale sets it */
+    u32 unlockedItems[2];     /* 0x750 (guess): bit per item id the shop offers; a sale sets it */
     s16 unk758;
     s16 unk75A;
     u8 unk75C[2];
@@ -158,13 +152,13 @@ struct GameState {
     s32 unk7C8[12];
     s16 unk7F8;
     s16 linkScoreOtherRows[2]; /* 0x7FA: second and third numbers on the panel. */
-    u16 styleParameterE; /* 0x7FE: copied by SceneActorStyle initializer. */
+    u16 styleParameterE;       /* 0x7FE: copied by SceneActorStyle initializer. */
     s16 unk800[13];
     s16 unk81A;
     u32 unk81C;
     u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
     u8 unk824[0x4];
-    s16 unk828[8];
+    s16 lensIds[8]; /* -1 is empty. */
     u16 unk838[16];
     u8 unk858[4];
     u16 savedTetherMode; /* 0x85C: copied by player-state snapshot (tentative) */

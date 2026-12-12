@@ -10,7 +10,7 @@ void Shop_BeginSwapTransition(struct ShopControlView *panel)
             Shop_BeginItemSwapPair((void *)panel);
             break;
         case 2:
-            Shop_BeginConsumableSwapPair((void *)panel);
+            Shop_BeginAccessorySwapPair((void *)panel);
             break;
     }
     Shop_SetControllerCallback(panel, Shop_TickSwapTransition);

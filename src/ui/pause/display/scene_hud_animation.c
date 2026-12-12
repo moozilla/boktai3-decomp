@@ -6,7 +6,7 @@ void MenuDisplay_UpdateActionPrompt(void *, int);
 
 void InventoryPanel_SetEntryRow(void *, u32, u32, u32, u32, u32);
 
-u32 InventoryPanel_UpdateSelectedUnlock(void *, int, int, int, int);
+u32 InventoryPanel_UpdateSelectedFrame(void *, int, int, int, int);
 
 void InventoryPanel_DrawStatComparison(void *, int, int, int, int, int);
 
@@ -16,25 +16,25 @@ void Hud_SaveGridSelection(void *);
 
 void SceneHud_RefreshEquippedActionIcons(void *);
 
-void PauseMenu_RefreshFruitAndUnlockIcons(void *);
+void PauseMenu_RefreshLensAndFrameIcons(void *);
 
 void SceneHud_SetActionCursorPosition(void *, u32);
 
 void PauseInventory_ReturnToEquipmentSelection(void *);
 
-void SolarFruit_ToggleEquipSlot(void *);
+void Lens_ToggleEquipSlot(void *);
 
-u8 GameState_ToggleUnlockEquipSlot(void *);
+u8 Frame_ToggleEquipSlot(void *);
 
 void SceneHud_ShowSelectionDescription(void *);
 
 void SceneHud_UpdateActionGridInput(struct SceneHudState *p)
 {
     u32 initialGroup = p->actionGridGroup;
-    s32 unlockGroup = 1;
+    s32 frameGroup = 1;
     s32 moved;
     if (initialGroup <= 1)
-        unlockGroup = 0;
+        frameGroup = 0;
     moved = SceneInput_NavigateGridKeys(p->actionInput, 0xF0);
     if (moved) {
         SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position, p->actionCursor);
@@ -50,15 +50,15 @@ void SceneHud_UpdateActionGridInput(struct SceneHudState *p)
         if (p->actionCursor > 7)
             InventoryPanel_DrawStatComparison(p, 1, 0, 0, 0, 0);
         else
-            InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
+            InventoryPanel_UpdateSelectedFrame(p, 3, 14, 0, 0);
     } else if (gPadState[1] & 1) {
-        if (!unlockGroup)
-            SolarFruit_ToggleEquipSlot(p->actionInput);
-        else if (GameState_ToggleUnlockEquipSlot(p->actionInput)) {
-            u32 result = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, moved);
+        if (!frameGroup)
+            Lens_ToggleEquipSlot(p->actionInput);
+        else if (Frame_ToggleEquipSlot(p->actionInput)) {
+            u32 result = InventoryPanel_UpdateSelectedFrame(p, 0, 0, 1, moved);
             InventoryPanel_SetEntryRow(p, 3, 14, result, moved, 0x47);
         }
-        PauseMenu_RefreshFruitAndUnlockIcons(p);
+        PauseMenu_RefreshLensAndFrameIcons(p);
         {
             u32 selected = p->actionCursor;
             s32 group = 1;
@@ -110,9 +110,9 @@ void SceneHud_UpdateActionChoice(struct SceneHudState *p)
     }
 }
 
-s32 GameState_GetUnlockEntry(s32);
+s32 Frame_GetAction(s32);
 
-s32 SolarFruit_GetInventorySlot(u32);
+s32 Lens_GetInventorySlot(u32);
 
 void PauseMenu_SetSpritePalette(void *, u16);
 
@@ -121,11 +121,9 @@ void SceneHud_LoadActionMotion(struct SceneHudState *p, u32 index, u32 source, u
     struct AnimSprite *w = &p->motionWidgets[index];
     w->flags &= ~1;
     if (kind == 0) {
-        Anim_LoadKeyframe(w, &p->motionResource, (u16)(SolarFruit_GetInventorySlot(source) + 0xe7),
-                          1);
+        Anim_LoadKeyframe(w, &p->motionResource, (u16)(Lens_GetInventorySlot(source) + 0xe7), 1);
     } else if (kind == 1) {
-        Anim_LoadKeyframe(w, &p->motionResource, (u16)(GameState_GetUnlockEntry(source - 8) + 0xd9),
-                          1);
+        Anim_LoadKeyframe(w, &p->motionResource, (u16)(Frame_GetAction(source - 8) + 0xd9), 1);
     } else
         return;
     SceneHud_SetActionCursorPosition(&w->position, source);
@@ -145,7 +143,7 @@ void Hud_RestoreGridSelection(void *);
 
 void Hud_SetGridPosition(void *, u32, u32);
 
-// confidence=low: confirms transfers between fruit or unlock grid entries.
+// confidence=low: confirms transfers between lens or frame grid entries.
 
 void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
 {
@@ -168,9 +166,9 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
                 return;
             }
             Sound_PlaySong(0x38a);
-            if (SolarFruit_GetInventorySlot(p->actionSelection) != -1)
+            if (Lens_GetInventorySlot(p->actionSelection) != -1)
                 SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 0);
-            if (SolarFruit_GetInventorySlot(p->actionCursor) != -1)
+            if (Lens_GetInventorySlot(p->actionCursor) != -1)
                 SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 0);
             MenuDisplay_BeginActionTransfer(p, 0);
         } else {
@@ -179,9 +177,9 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
                 Sound_PlaySong(0x192);
                 return;
             }
-            if (GameState_GetUnlockEntry(p->actionSelection - 8))
+            if (Frame_GetAction(p->actionSelection - 8))
                 SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 1);
-            if (GameState_GetUnlockEntry(p->actionCursor - 8))
+            if (Frame_GetAction(p->actionCursor - 8))
                 SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 1);
             MenuDisplay_BeginActionTransfer(p, 1);
         }
@@ -203,9 +201,9 @@ void PauseMenu_SmoothPoint(void *, void *, s32);
 
 void MenuDisplay_InterpolateActivePairPositions(void *, s32);
 
-void SolarFruit_SwapInventorySlots(u32, u32);
+void Lens_SwapInventorySlots(u32, u32);
 
-void GameState_SwapUnlockEntries(u32, u32);
+void Frame_SwapInventorySlots(u32, u32);
 
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 
@@ -225,10 +223,10 @@ void SceneHud_FinishActionTransfer(struct SceneHudState *p)
         p->transferWidgets[0].flags |= 1;
         p->transferWidgets[1].flags |= 1;
         if (p->actionInput[1] <= 1)
-            SolarFruit_SwapInventorySlots(p->actionSelection, p->actionCursor);
+            Lens_SwapInventorySlots(p->actionSelection, p->actionCursor);
         else
-            GameState_SwapUnlockEntries(p->actionSelection - 8, p->actionCursor - 8);
-        PauseMenu_RefreshFruitAndUnlockIcons(p);
+            Frame_SwapInventorySlots(p->actionSelection - 8, p->actionCursor - 8);
+        PauseMenu_RefreshLensAndFrameIcons(p);
         p->categoryWidgets[6].flags |= 1;
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionChoice, 1);
         MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, 0);
@@ -241,9 +239,9 @@ void SceneHud_FinishActionTransfer(struct SceneHudState *p)
 
 int PauseMenu_UpdateBinaryChoice(void *);
 
-void GameState_SortUnlockEntries(u32);
+void Frame_SortInventorySlots(u32);
 
-void SolarFruit_SortInventorySlots(void *);
+void Lens_SortInventorySlots(void *);
 
 void MotionSequence_ConfirmReset(struct SceneHudState *p)
 {
@@ -253,8 +251,8 @@ void MotionSequence_ConfirmReset(struct SceneHudState *p)
         PauseInventory_ReturnToEquipmentSelection(p);
     } else if (r == 1) {
         Sound_PlaySong(0xDD);
-        GameState_SortUnlockEntries(0);
-        SolarFruit_SortInventorySlots(0);
+        Frame_SortInventorySlots(0);
+        Lens_SortInventorySlots(0);
         p->actionGridGroup = 0;
         p->unknown4389 = 0;
         p->actionSelection = 0;
@@ -303,7 +301,7 @@ void SceneHud_UpdateSecondaryActionSelection(struct SceneHudState *p)
             SceneHud_ShowSelectionDescription(p);
         } else if (p->actionCursor == 38) {
             u8 *grid;
-            PauseMenu_RefreshFruitAndUnlockIcons(p);
+            PauseMenu_RefreshLensAndFrameIcons(p);
             p->categoryWidgets[6].flags |= 1;
             Hud_SetInteractionCallback(p, SceneHud_UpdateActionChoice, 1);
             grid = SceneHud_GetActionInput(p);

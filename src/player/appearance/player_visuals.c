@@ -1,10 +1,10 @@
+#include "system/inventory/accessory.h"
 #include "system/game_state/game_state_flags.h"
 #include "player/equipment_flags.h"
 #include "ui/town/shop_actions.h"
 #include "player/player_status_flags.h"
 #include "player/appearance/player_visuals.h"
 #include "engine/ram.h"
-#include "ui/town/scene_consumable_definition.h"
 #include "player/player_slot_status.h"
 #include "effects/bat_flock.h"
 /* Tentative role: select an effect flag from actor and global state. */
@@ -1427,7 +1427,7 @@ void Hud_BeginModeSixCue(void);
 
 void Player_BeginDescriptorAction(struct Player *, struct PlayerActionEntry *);
 
-void Player_ConsumeActionCharge(struct Player *p)
+void Player_ApplySwordWear(struct Player *p)
 {
     s32 cost;
     struct PlayerActionEntry *entry;
@@ -1467,9 +1467,7 @@ void Player_ConsumeActionCharge(struct Player *p)
 
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag);
 
-// confidence=low: rebuilds equipment-derived stat and action flags.
-void *GameState_GetConsumableDescriptor(u32);
-s32 GameState_HasEquippedConsumable(u32);
+s32 GameState_HasEquippedAccessory(u32);
 void Player_AddResistance(struct Player *, s32, s32);
 void Player_SubtractResistance(struct Player *, s32, s32);
 void Player_InitVisualResources(void *);
@@ -1489,7 +1487,7 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
                                    s32 alternate)
 {
     s32 i;
-    struct SceneValueConsumableDefinition *override;
+    const struct AccessoryDefinition *override;
     state->collisionFlags = 0;
     for (i = 0; i < 3; i++)
         state->bonus[i] = 0;
@@ -1506,17 +1504,17 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
     if (alternate < 0)
         override = NULL;
     else
-        override = GameState_GetConsumableDescriptor(alternate);
+        override = GameState_GetAccessoryDefinition(alternate);
     for (i = 0; i <= 3; i++) {
-        struct SceneValueConsumableDefinition *item;
+        const struct AccessoryDefinition *item;
         s32 effect;
         if (override && i == override->slot)
             item = override;
         else {
-            if (*(gGameState->party + i) < 0)
+            if (*(gGameState->equippedAccessorySlots + i) < 0)
                 continue;
-            item = GameState_GetConsumableDescriptor(
-                Inventory_GetConsumableId(*(gGameState->party + i)));
+            item = GameState_GetAccessoryDefinition(
+                Inventory_GetAccessoryId(*(gGameState->equippedAccessorySlots + i)));
         }
         for (effect = 0; effect <= 1; effect++) {
             u32 kind, amount;
@@ -1791,16 +1789,22 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
         }
     }
     /* Colonel Helm, Blues Leg, Forte Mantle and Tomahawk Arm. */
-    if (GameState_HasEquippedConsumable(10) && GameState_HasEquippedConsumable(47) &&
-        GameState_HasEquippedConsumable(26) && GameState_HasEquippedConsumable(37))
+    if (GameState_HasEquippedAccessory(ACCESSORY_COLONEL_HELM) &&
+        GameState_HasEquippedAccessory(ACCESSORY_BLUES_LEG) &&
+        GameState_HasEquippedAccessory(ACCESSORY_FORTE_MANTLE) &&
+        GameState_HasEquippedAccessory(ACCESSORY_TOMAHAWK_ARM))
         SetEquipmentFlag(p, EQUIPMENT_CROSSOVER_SET);
     /* Faded Hat, Worn-Out Coat, Sweaty Gloves and Worn-Out Boots. */
-    if (GameState_HasEquippedConsumable(8) && GameState_HasEquippedConsumable(24) &&
-        GameState_HasEquippedConsumable(35) && GameState_HasEquippedConsumable(45))
+    if (GameState_HasEquippedAccessory(ACCESSORY_FADED_HAT) &&
+        GameState_HasEquippedAccessory(ACCESSORY_WORN_OUT_COAT) &&
+        GameState_HasEquippedAccessory(ACCESSORY_SWEATY_GLOVES) &&
+        GameState_HasEquippedAccessory(ACCESSORY_WORN_OUT_BOOTS))
         SetEquipmentFlag(p, EQUIPMENT_WORN_SET);
     /* Wolf Fang, Bat Wing, Undead Fingernail and Rat Tail. */
-    if (GameState_HasEquippedConsumable(9) && GameState_HasEquippedConsumable(25) &&
-        GameState_HasEquippedConsumable(36) && GameState_HasEquippedConsumable(46)) {
+    if (GameState_HasEquippedAccessory(ACCESSORY_WOLF_FANG) &&
+        GameState_HasEquippedAccessory(ACCESSORY_BAT_WING) &&
+        GameState_HasEquippedAccessory(ACCESSORY_UNDEAD_FINGERNAIL) &&
+        GameState_HasEquippedAccessory(ACCESSORY_RAT_TAIL)) {
         ClearFlag(p, EQUIPMENT_HALF_EXPERIENCE);
         SetEquipmentFlag(p, EQUIPMENT_EXTRA_EXPERIENCE);
         ReverseResistance(p, 5);

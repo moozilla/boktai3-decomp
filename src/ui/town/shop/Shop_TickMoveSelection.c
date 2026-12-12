@@ -24,7 +24,7 @@ s32 Shop_TickMoveSelection(struct ShopTail *p)
                 result = Shop_ClassifyItemMove(p);
                 break;
             case 2:
-                result = Shop_ClassifyConsumableMove(p);
+                result = Shop_ClassifyAccessoryMove(p);
                 break;
         }
         switch (result) {

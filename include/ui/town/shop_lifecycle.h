@@ -4,7 +4,7 @@
 /* Narrow phase view; catalog/transition storage has other overlapping views. */
 struct ShopLifecycleView {
     u8 unknown0[0x1A88];
-    void *messageText, *equipmentText, *unknown1A90, *itemText, *consumableText;
+    void *messageText, *equipmentText, *unknown1A90, *itemText, *accessoryText;
     u8 unknown1A9C[8];
     u8 interactionFlags, unknown1AA5, mode, presentation, category;
     u8 unknown1AA9[2];

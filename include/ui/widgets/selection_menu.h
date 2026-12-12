@@ -1,5 +1,6 @@
 #ifndef GUARD_SELECTION_MENU_H
 #define GUARD_SELECTION_MENU_H
+#include "system/inventory/accessory.h"
 #include "ui/widgets/scene_input_panel.h"
 
 /* Tentative actor/item combination menu, allocated as 0xDB4 bytes. */
@@ -24,13 +25,9 @@ struct SelectionMenu {
     void (*callback)(struct SelectionMenu *);
     const u8 *actorMessages, *itemMessages, *promptMessages;
 };
-struct SelectionMenuItem {
-    u8 graphic, unknown1[9], available, unknownB[5];
-};
 struct SelectionMenuActor {
     u8 unknown0[2], level, unknown3[21];
     u32 restrictions[2];
 };
-extern struct SelectionMenuItem gConsumableDefinitions[];
 extern struct SelectionMenuActor gEquipmentDefinitions[];
 #endif

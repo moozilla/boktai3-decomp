@@ -31,7 +31,7 @@ void Storage_BeginModeSelection(void *, u32);
 s32 Inventory_GetItemId(u32);
 s32 Inventory_GetEquipmentId(u32);
 s32 Inventory_CanAssignEquipment(u32);
-s32 GameState_IsConsumableSlotEquipped(u32);
+s32 GameState_IsAccessorySlotEquipped(u32);
 void MenuPanel_ShowDescription(void *, s32, void *, s32);
 void Storage_ResetCategoryPalette(void *, void *);
 void Storage_UpdateCategoryConfirmation(void *);
@@ -72,9 +72,9 @@ void Storage_UpdateCategoryBrowse(struct StorageBrowse *p)
                         goto allow;
                     goto error;
                 case 2:
-                    if (*(slot + gGameState->itemStorage.table160) < 0)
+                    if (*(gGameState->accessoryIds + slot) < 0)
                         goto error;
-                    if (GameState_IsConsumableSlotEquipped(slot)) {
+                    if (GameState_IsAccessorySlotEquipped(slot)) {
                         allowed = 0;
                         goto check;
                     }

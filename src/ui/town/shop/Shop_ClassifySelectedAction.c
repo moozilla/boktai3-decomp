@@ -7,6 +7,6 @@ s32 Shop_ClassifySelectedAction(struct ShopControlView *panel)
         case 1:
             return Shop_ClassifyItemAction(panel);
         case 2:
-            return Shop_ClassifyConsumableAction(panel);
+            return Shop_ClassifyAccessoryAction(panel);
     }
 }

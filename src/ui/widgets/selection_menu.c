@@ -1,3 +1,4 @@
+#include "system/inventory/accessory.h"
 #include "ui/widgets/selection_menu.h"
 #include "engine/video/render.h"
 #include "engine/video/display_sequence_step.h"
@@ -22,7 +23,7 @@ void Text_DrawNumber(int, int, int, int, int, int, int);
 void SceneInputPanel_GetEquippedValues(int *, int *, int, int);
 void SceneHud_FillEmptyDigitRow(int, int, int);
 int Player_GetCurrentAttribute(int);
-int GameState_IsConsumableSlotEquipped(int);
+int GameState_IsAccessorySlotEquipped(int);
 void MessageWindow_SetDisplayMode(int);
 void MessageWindow_SetPalette(int);
 void Widget_CopyMasked(void *, void *, int);
@@ -33,7 +34,7 @@ void ScrollingDialogue_RequestHide(void);
 void ScrollingDialogue_RequestShow(void);
 
 u8 *Inventory_GetEquipmentEntry(u32);
-int Inventory_GetConsumableId(u32);
+int Inventory_GetAccessoryId(u32);
 void ScrollingDialogue_SetScript(const u8 *);
 void MessageWindow_SetMessageTable(const void *);
 void MessageWindow_ShowMessage(u32);
@@ -51,7 +52,7 @@ void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, 
 void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct SelectionMenu *));
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p);
 void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback);
-void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages);
+void Presentation_ShowItemDescription(const struct AccessoryDefinition *item, const u8 *messages);
 void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback);
 void SelectionMenu_CallConfirmScript(struct SelectionMenu *p);
 void SelectionMenu_PlaySelectionSound(void *p, int selection);
@@ -114,10 +115,10 @@ void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *q, u
 
 void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, u32 item)
 {
-    int index = Inventory_GetConsumableId(item);
+    int index = Inventory_GetAccessoryId(item);
     if (index >= 0) {
-        struct SelectionMenuItem *entry = &gConsumableDefinitions[index];
-        Anim_LoadKeyframe(q, &p->iconResource, (u16)(entry->graphic + 0x121), 0);
+        const struct AccessoryDefinition *entry = &gAccessoryDefinitions[index];
+        Anim_LoadKeyframe(q, &p->iconResource, (u16)(entry->id + 0x121), 0);
         q->flags &= ~1;
     } else
         q->flags |= 1;
@@ -162,21 +163,21 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback
     }
 }
 
-void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages)
+void Presentation_ShowItemDescription(const struct AccessoryDefinition *item, const u8 *messages)
 {
     s32 descriptions = Script_ParseStringRef(messages) + 0x30;
     MessageWindow_SetMessageTable(messages);
-    MessageWindow_ShowMessage(item->graphic);
+    MessageWindow_ShowMessage(item->id);
     ScrollingDialogue_SetNumberArgument(0, 0);
     ScrollingDialogue_SetNumberArgument(1, 999);
-    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->graphic));
+    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->id));
 }
 
 void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
-    int index = Inventory_GetConsumableId(p->selectedSlot);
+    int index = Inventory_GetAccessoryId(p->selectedSlot);
     if (index >= 0) {
-        Presentation_ShowItemDescription(&gConsumableDefinitions[index], p->itemMessages);
+        Presentation_ShowItemDescription(&gAccessoryDefinitions[index], p->itemMessages);
         AnimSprite_Show(&p->highlight);
         Anim_LoadKeyframe(&p->highlight, &p->iconResource, 0x18a, 0);
     } else {
@@ -323,7 +324,7 @@ void SelectionMenu_PositionInventoryMarkers(struct SelectionMenu *p)
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
         if (i <= 7)
-            index = *(i + gGameState->inventory);
+            index = *(i + gGameState->equippedSlots);
         else
             index = -1;
         if (index >= 0) {
@@ -341,7 +342,7 @@ void SelectionMenu_PositionEquipmentMarkers(struct SelectionMenu *p)
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
         if (i <= 3)
-            index = *(i + gGameState->party);
+            index = *(gGameState->equippedAccessorySlots + i);
         else
             index = -1;
         if (index >= 0) {
@@ -552,7 +553,7 @@ void SelectionMenu_ActorAvailability(struct SelectionMenu *p)
     p->availableSlots = 0xFFFF;
     state = gGameState;
     for (i = 0; i < 8; i++) {
-        s16 slot = state->inventory[i];
+        s16 slot = state->equippedSlots[i];
         if (slot >= 0)
             p->availableSlots &= ~(1 << slot);
     }
@@ -573,12 +574,12 @@ void SelectionMenu_ItemAvailability(struct SelectionMenu *p)
     int i;
     p->availableSlots = 0xFFFF;
     for (i = 0; i < 16; i++) {
-        int index = Inventory_GetConsumableId(i);
+        int index = Inventory_GetAccessoryId(i);
         if (index < 0) {
             p->availableSlots &= ~(1 << i);
-        } else if (!gConsumableDefinitions[index].available) {
+        } else if (!gAccessoryDefinitions[index].forgeRank) {
             p->availableSlots &= ~(1 << i);
-        } else if (GameState_IsConsumableSlotEquipped(i)) {
+        } else if (GameState_IsAccessorySlotEquipped(i)) {
             p->availableSlots &= ~(1 << i);
         }
     }
@@ -734,7 +735,7 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                 }
 
                 if (gPadState[1] & A_BUTTON) {
-                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0 &&
+                    if (Inventory_GetAccessoryId(p->selectedSlot) >= 0 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else

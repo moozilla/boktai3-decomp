@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
-void PauseInventory_RefreshConsumableIcons(void *);
+void PauseInventory_RefreshAccessoryIcons(void *);
 void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
 {
     struct SceneVec pos;
@@ -20,7 +20,7 @@ void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
         s->categoryWidgets[i + 10].position.x += (i & 3) * 24;
         s->categoryWidgets[i + 10].position.y += (i >> 2) * 24;
     }
-    PauseInventory_RefreshConsumableIcons(s);
+    PauseInventory_RefreshAccessoryIcons(s);
     AnimSprite_Show(&s->actionPanelWidgets[0]);
     AnimSprite_Show(&s->actionPanelWidgets[1]);
     AnimSprite_Show(&s->actionPanelWidgets[3]);

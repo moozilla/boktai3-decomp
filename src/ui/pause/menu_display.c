@@ -5,13 +5,13 @@ s32 Inventory_GetEquipmentId(u32);
 
 s32 Inventory_GetQuantityByStorage(u32, u32);
 
-s32 GameState_HasUnlockedInventoryEntry(u32);
+s32 Frame_IsInventorySlotEquipped(u32);
 
-s32 SolarFruit_IsInventorySlotEquipped(u32);
+s32 Lens_IsInventorySlotEquipped(u32);
 
 s32 Inventory_IsEquipmentAssigned(u32);
 
-s32 GameState_IsConsumableSlotEquipped(u32);
+s32 GameState_IsAccessorySlotEquipped(u32);
 
 void SceneHud_SetActionCursorPosition(void *, s32);
 
@@ -122,12 +122,12 @@ s32 MenuDisplay_FindEntryIndex(struct MenuDisplay *hud, s32 entry, s32 group)
     switch (group) {
         case 0:
             for (i = 0; i <= 7; i++)
-                if (hud->hud.categoryEntrySlots[i] >= 0 && hud->hud.categoryEntrySlots[i] == entry)
+                if (hud->hud.lensEntrySlots[i] >= 0 && hud->hud.lensEntrySlots[i] == entry)
                     return i;
             break;
         case 1:
             for (i = 0; i <= 7; i++)
-                if (hud->hud.unlockEntrySlots[i] >= 0 && hud->hud.unlockEntrySlots[i] == entry)
+                if (hud->hud.frameEntrySlots[i] >= 0 && hud->hud.frameEntrySlots[i] == entry)
                     return i;
             break;
         case 2:
@@ -137,7 +137,7 @@ s32 MenuDisplay_FindEntryIndex(struct MenuDisplay *hud, s32 entry, s32 group)
             break;
         case 3:
             for (i = 0; i <= 3; i++)
-                if (hud->consumableEntrySlots[i] >= 0 && hud->consumableEntrySlots[i] == entry)
+                if (hud->accessoryEntrySlots[i] >= 0 && hud->accessoryEntrySlots[i] == entry)
                     return i;
             break;
     }
@@ -225,11 +225,12 @@ u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 ca
 {
     switch (category) {
         case 0:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0] == -1)
+            if (*(gGameState->lensIds + entry) == -1)
                 return 1;
             break;
         case 1:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->itemStorage.table160[424] == 0)
+            /* The grid numbers the twelve frames after the eight lenses. */
+            if (*(gGameState->frameIds + (entry - 8)) == 0)
                 return 1;
             break;
         case 2:
@@ -237,7 +238,7 @@ u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 ca
                 return 1;
             break;
         case 3:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->itemStorage.table160[0] < 0)
+            if (*(gGameState->accessoryIds + entry) < 0)
                 return 1;
             break;
         case 4:
@@ -264,11 +265,11 @@ s32 MenuDisplay_GetCategoryEntryValue(u32 entry, s32 category)
     switch (category) {
         case 1:
             if (entry - 8 <= 0xb)
-                return GameState_HasUnlockedInventoryEntry(entry - 8);
+                return Frame_IsInventorySlotEquipped(entry - 8);
             break;
         case 0:
             if (entry <= 7)
-                return SolarFruit_IsInventorySlotEquipped(entry);
+                return Lens_IsInventorySlotEquipped(entry);
             break;
         case 2:
             if (entry <= 0xf)
@@ -276,7 +277,7 @@ s32 MenuDisplay_GetCategoryEntryValue(u32 entry, s32 category)
             break;
         case 3:
             if (entry <= 0xf)
-                return GameState_IsConsumableSlotEquipped(entry);
+                return GameState_IsAccessorySlotEquipped(entry);
             break;
     }
     return 0;

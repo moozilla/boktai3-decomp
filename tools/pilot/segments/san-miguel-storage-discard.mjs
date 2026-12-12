@@ -17,8 +17,8 @@ function equipment(p) {
 }
 const running = (p, update) => p.tasks().some(t => t.update === update && !t.dead);
 const bags = p => p.lib.bags();
-// The last storage category's table (GameState +0x160 consumableIds, 48 s16, -1 empty).
-function table160(p) {
+// The last storage category's table (GameState +0x160 accessoryIds, 48 s16, -1 empty).
+function accessoryIds(p) {
   const gs = g(p).u32(g(p).types.globals.gGameState.addr);
   return Array.from({ length: 48 }, (_, i) => g(p).s16(gs + 0x160 + 2 * i));
 }
@@ -64,18 +64,18 @@ export default {
     yield* p.wait(90);
 
     p.caption('The last category (L): discard its second entry');
-    const before = table160(p);
+    const before = accessoryIds(p);
     yield* keys(p, 'l down down a a');
     yield* p.wait(30);
     yield* keys(p, 'left a left a');
     yield* p.wait(90);
-    const discarded = table160(p);
+    const discarded = accessoryIds(p);
     if (count(discarded) !== count(before) - 1) return false;
 
     p.caption('Swap its first two entries');
     yield* keys(p, 'b up up a a right a');
     yield* p.wait(60);
-    if (table160(p).join(',') === discarded.join(',')) return false;
+    if (accessoryIds(p).join(',') === discarded.join(',')) return false;
 
     p.caption('Item category (R): discard an item');
     yield* keys(p, 'b r down down a a left a');

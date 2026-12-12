@@ -1,11 +1,11 @@
 #include "system/game_state/game_state.h"
-// Checks whether an inventory category (items or key items or equipment or storage or fruit or unlocks) has room; core of Inventory_CanReceiveItemFromSc
+/* Check the carried slots for this item category. */
 s32 Inventory_IsKeyItemId(s32);
 s32 Inventory_GetItemId(s32);
 s32 Inventory_GetKeyItemId(s32);
 s32 Inventory_GetEquipmentId(s32);
-s32 SolarFruit_GetInventorySlot(s32);
-s32 GameState_GetUnlockEntry(s32);
+s32 Lens_GetInventorySlot(s32);
+s32 Frame_GetAction(s32);
 s32 Inventory_CanReceiveItem(u32 category, s32 item)
 {
     s32 i;
@@ -32,21 +32,21 @@ s32 Inventory_CanReceiveItem(u32 category, s32 item)
             if (gGameState->form == 6)
                 break;
             for (i = 0; i <= 15; i++)
-                if (gGameState->itemStorage.table160[i] < 0)
+                if (gGameState->accessoryIds[i] < 0)
                     return 1;
             break;
         case 4:
             if (gGameState->form == 6)
                 break;
             for (i = 0; i <= 7; i++)
-                if (SolarFruit_GetInventorySlot(i) == -1)
+                if (Lens_GetInventorySlot(i) == -1)
                     return 1;
             break;
         case 5:
             if (gGameState->form == 6)
                 break;
             for (i = 0; i <= 11; i++)
-                if (GameState_GetUnlockEntry(i) == 0)
+                if (Frame_GetAction(i) == 0)
                     return 1;
             break;
         case 3:

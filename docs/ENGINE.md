@@ -494,18 +494,24 @@ field with a confidence. Confirmed or strongly suggested areas:
 * `+0x30` position (`positionX/Y/Z`, *guess*). `Memory_Clear(+0x30, 0x74A)`
   resets the save-dependent part, so a new game clears from `+0x30` to `+0x77A`.
 * `+0x4C` `unlockMask` (`u32`, *guess*, bit per index).
-* `+0x52` `selected`, `+0x58` `party[4]`, `+0x68` `inventory[16]`
-  (`-1` = empty), `+0x88` `slots88[12]`, `+0xA0` and `+0x100` 48-entry tables,
-  `+0x160` 432-entry table (`-1` = empty), `+0x4C0` 16-entry table indexing
-  `gSpecialAttackTable`.
+* +0x50 selects a quick slot in equippedSlots at +0x68. Indices 0–7 select
+  swords, 8–15 select frames. +0x54 selects a lens quick slot at +0x90.
+  +0x58 holds the four equipped accessory slots in head, body, arms, feet
+  order. Quick slots hold inventory indices, with −1 for empty.
+* +0xA0 and +0x100 hold 48 item IDs and their packed states. +0x160 holds 48
+  accessory IDs and +0x1C0 holds 48 sixteen-byte sword records. The pause menu
+  reads eight lens IDs at +0x828 (−1 empty) followed on screen by twelve frame
+  IDs at +0x4C0 (zero empty). Frame_GetAction resolves the latter through
+  gSpecialAttackEntries.
 * `+0x4F0` `date`, `+0x4F4` `hour`, `+0x4F8` `minute`, `+0x4FC` `second`: the RTC time at the last check
   *(guess; section 13)*.
 * `+0x538`, `+0x562`, `+0x566`, `+0x56A`, `+0x56C`, `+0x574`, `+0x576`,
   `+0x57C`: counters capped at 9,999 *(guess)*.
 * `+0x596` `flags596` (bits 0–9), `+0x5A0` `region` (*guess*: current
   region or scene id, compared by the interactable controllers).
-* `+0x720`–`+0x730` event flag words (`flags720` … `flags730`, bits 0–31 in
-  each). These are the story and event flags the scripts test.
+* +0x720 and +0x724 track which accessories have been discovered (one bit
+  per ID). See Inventory_RecordAccessory and Inventory_GetAccessoryObtainedFlag.
+  +0x728 through +0x730 are separate flag words.
 * `+0x868` `flags868` (bit 1: a feature enabled), `+0x86C` (also read as `u32`).
 
 Only fields with a known access are named, so the array sizes are the next

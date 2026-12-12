@@ -19,9 +19,9 @@ struct ItemInfo {
 extern struct Save *gGameState;
 int Mod(int, int);
 void Inventory_GetEquippedDescriptor(int, struct ItemInfo *);
-int GameState_GetUnlockEntry(int);
-void GameState_MoveSlotEntry(int, int);
-void SolarFruit_ClearEquippedSlot(int);
+int Frame_GetAction(int);
+void Lens_Equip(int, int);
+void Lens_ClearEquippedSlot(int);
 static inline u32 Random_Bits(u32 mask)
 {
     u32 index = (gRandomIndex + 1) & 1023;
@@ -96,7 +96,7 @@ void WirelessGameMenu_InitItemChoices(struct P *p)
         }
         if (*(gGameState->extraRows + i) < 0)
             missing = 1;
-        else if (GameState_GetUnlockEntry(*(gGameState->extraRows + i)) == 1)
+        else if (Frame_GetAction(*(gGameState->extraRows + i)) == 1)
             usable = 1;
         start += Random_Bits(range);
     }
@@ -109,8 +109,8 @@ void WirelessGameMenu_InitItemChoices(struct P *p)
         }
     }
     *gGameState->selected = 0;
-    GameState_MoveSlotEntry(0, 0);
+    Lens_Equip(0, 0);
     for (i = 1; i <= 7; i++)
-        SolarFruit_ClearEquippedSlot(i);
+        Lens_ClearEquippedSlot(i);
     gGameState->selected[2] = 0;
 }

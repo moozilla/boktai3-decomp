@@ -10,7 +10,7 @@ void PauseMenu_ShowPromptSprite(void *, u32, u32);
 void Hud_DrawDefaultHealthMeter(void *, u32, u32, u32);
 void Hud_DrawDefaultEnergyMeter(void *, u32, u32, u32, u32, u32);
 void Hud_DrawHeaderCounter(void);
-void InventoryPanel_UpdateSelectedUnlock(void *, u32, u32, u32, u32);
+void InventoryPanel_UpdateSelectedFrame(void *, u32, u32, u32, u32);
 void InventoryPanel_UpdateSelectedEquipment(void *, u32, u32, u32, u32);
 void MenuDisplay_SnapshotValues(void *);
 void MenuDisplay_DrawStatComparison(void *, u32, u32);
@@ -36,7 +36,7 @@ void Hud_InitInventoryMenu(struct SceneHudState *s)
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
     Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->energy, s->actionOwner->maxEnergy);
     Hud_DrawHeaderCounter();
-    InventoryPanel_UpdateSelectedUnlock(s, 8, 3, 0, 0);
+    InventoryPanel_UpdateSelectedFrame(s, 8, 3, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(s, 8, 4, 0, 0);
     MenuDisplay_SnapshotValues(s);
     MenuDisplay_DrawStatComparison(s, 10, 6);

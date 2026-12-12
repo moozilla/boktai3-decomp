@@ -4,6 +4,6 @@
 u32 ForgingBook_IsItemDiscoveryRecorded(s32 index)
 {
     if (index <= 31)
-        return gGameState->flags720 & (1 << index);
-    return gGameState->flags724 & (1 << (index - 32));
+        return gGameState->discoveredAccessories[0] & (1 << index);
+    return gGameState->discoveredAccessories[1] & (1 << (index - 32));
 }

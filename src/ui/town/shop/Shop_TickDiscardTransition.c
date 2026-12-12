@@ -3,7 +3,7 @@ s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Inventory_RemoveEquipmentEntry(u32);
 s32 Shop_TickDiscardFeedback(struct ShopTail *);
 void Inventory_ClearItemSlot(u32);
-void GameState_ClearConsumableSlot(u32);
+void GameState_ClearAccessorySlot(u32);
 s32 Shop_TickDiscardTransition(struct ShopTail *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
@@ -17,7 +17,7 @@ s32 Shop_TickDiscardTransition(struct ShopTail *p)
                 Inventory_ClearItemSlot(selection);
                 break;
             case 2:
-                GameState_ClearConsumableSlot(selection);
+                GameState_ClearAccessorySlot(selection);
                 break;
         }
         Shop_SetControllerCallback(p, Shop_TickDiscardFeedback);

@@ -6,7 +6,7 @@
 struct ShopScriptCatalog {
     u8 unknown0[0x1A8C];
     u32 equipmentText, equipmentLabel;
-    u32 itemText, consumableText;
+    u32 itemText, accessoryText;
     u8 unknown1A9C[0x14];
     u8 page, pageCount, itemPageCount;
     s8 catalog[0x134];

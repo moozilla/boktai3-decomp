@@ -21,7 +21,7 @@ s32 Shop_TickActionSelection(struct ShopTail *p)
                 Shop_ConfirmItemAction(p);
                 break;
             case 2:
-                Shop_ConfirmConsumableAction(p);
+                Shop_ConfirmAccessoryAction(p);
                 break;
         }
     } else if (SceneInput_NavigateGrid(&p->grid)) {

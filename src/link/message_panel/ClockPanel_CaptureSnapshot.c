@@ -13,7 +13,7 @@ struct ClockPanelSnapshot {
     struct SceneActorStyle style;
 };
 s32 GameState_GetChallengeBestScore(u32);
-u32 GameState_HasEquippedConsumable(s32);
+u32 GameState_HasEquippedAccessory(s32);
 void SceneActorStyle_InitializeFromGameState(struct SceneActorStyle *);
 void ClockPanel_CaptureSnapshot(struct AreaEffectLinkState *p)
 {
@@ -44,19 +44,19 @@ void ClockPanel_CaptureSnapshot(struct AreaEffectLinkState *p)
     else
         s->time = 0;
     i = 0;
-    if (GameState_HasEquippedConsumable(0xA)) {
+    if (GameState_HasEquippedAccessory(0xA)) {
         party = 2;
         i = 1;
     }
-    if (GameState_HasEquippedConsumable(0x1A)) {
+    if (GameState_HasEquippedAccessory(0x1A)) {
         party = 3;
         i++;
     }
-    if (GameState_HasEquippedConsumable(0x25)) {
+    if (GameState_HasEquippedAccessory(0x25)) {
         party = 4;
         i++;
     }
-    if (GameState_HasEquippedConsumable(0x2F)) {
+    if (GameState_HasEquippedAccessory(0x2F)) {
         party = 5;
         i++;
     }

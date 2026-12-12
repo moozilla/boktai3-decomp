@@ -72,7 +72,7 @@ void PauseMenu_ClearItemSlotValues(void)
 void PauseMenu_ClearEquippedItemState(void)
 {
     struct SceneValueEquipment *equipment =
-        Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
+        Inventory_GetEquipmentEntry(*(gGameState->equippedSlots + gGameState->itemSlot));
     equipment->condition = 0;
 }
 
@@ -84,9 +84,7 @@ u32 Inventory_GetItemUseCondition(u32);
 
 static inline s32 GetTimedCounter(u32 slot)
 {
-    struct GameState *state = gGameState;
-    struct GameState *entry = (struct GameState *)(slot * 4 + (u32)state);
-    return entry->counters628[0];
+    return *(gGameState->counters628 + slot);
 }
 
 u32 SceneHud_CanApplySelectedAction(u32 action)
@@ -137,9 +135,9 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
                 return 1;
             break;
         case 5:
-            if (*(gGameState->inventory + gGameState->itemSlot) < 0)
+            if (*(gGameState->equippedSlots + gGameState->itemSlot) < 0)
                 return 0;
-            Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
+            Inventory_GetEquipmentEntry(*(gGameState->equippedSlots + gGameState->itemSlot));
             break;
     }
     return 0;

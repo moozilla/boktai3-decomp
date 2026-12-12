@@ -2625,18 +2625,18 @@ addr,name,mode,confidence,source,notes
 0805F7E0,SceneItemValue_CalculateEquipment,thumb,low,src-alias,
 0805F86C,SceneItemValue_GetItemBaseValue,thumb,low,src-alias,
 0805F87C,SceneItemValue_CalculateItem,thumb,low,src-alias,
-0805F8D8,SceneItemValue_GetConsumableBaseValue,thumb,low,src-alias,
-0805F8E8,SceneItemValue_CalculateConsumable,thumb,low,src-alias,
+0805F8D8,SceneItemValue_GetAccessoryBaseValue,thumb,low,src-alias,
+0805F8E8,SceneItemValue_CalculateAccessory,thumb,low,src-alias,
 0805F900,Shop_PrepareEquipmentDescriptor,thumb,low,src-alias,Empty hook called with equipment descriptors during description display and purchase; preparation role is tentative
 0805F904,Shop_ShowEquipmentDescription,thumb,low,src-alias,
 0805FA6C,Shop_ShowItemDescription,thumb,low,src-alias,
-0805FBF0,Shop_ShowConsumableDescription,thumb,low,src-alias,
+0805FBF0,Shop_ShowAccessoryDescription,thumb,low,src-alias,
 0805FD20,Shop_PopulateEquipmentGrid,thumb,low,src-alias,
 0805FF38,Shop_PopulateItemGrid,thumb,low,src-alias,
-080600DC,Shop_PopulateConsumableGrid,thumb,low,src-alias,
+080600DC,Shop_PopulateAccessoryGrid,thumb,low,src-alias,
 08060344,Shop_RefreshEquipmentValue,thumb,low,src-alias,
 080603EC,Shop_RefreshItemValue,thumb,low,src-alias,
-08060488,Shop_RefreshConsumableValue,thumb,low,src-alias,
+08060488,Shop_RefreshAccessoryValue,thumb,low,src-alias,
 08060528,Shop_FindEquippedSlot,thumb,low,src-alias,
 0806055C,Shop_BeginEquipmentSwapPair,thumb,low,src-alias,
 08060660,Shop_BeginEquipmentSpecialMove,thumb,low,src-alias,
@@ -2644,22 +2644,22 @@ addr,name,mode,confidence,source,notes
 080607B0,Shop_BeginEquipmentCatalogMove,thumb,low,src-alias,
 08060864,Shop_ClassifyEquipmentMove,thumb,low,src-alias,
 08060904,Shop_FindEmptyEquipmentSlot,thumb,low,src-alias,
-08060928,Shop_FindEmptyConsumableSlot,thumb,low,src-alias,
+08060928,Shop_FindEmptyAccessorySlot,thumb,low,src-alias,
 08060958,Shop_FindEmptyItemSlot,thumb,low,src-alias,
-0806097C,Shop_BeginConsumableRemoveMove,thumb,low,src-alias,
-08060A3C,Shop_FindConsumableAssignment,thumb,low,src-alias,
-08060A70,Shop_BeginConsumableSwapPair,thumb,low,src-alias,
-08060B94,Shop_BeginConsumableSpecialMove,thumb,low,src-alias,
-08060C54,Shop_BeginConsumableCatalogMove,thumb,low,src-alias,
+0806097C,Shop_BeginAccessoryRemoveMove,thumb,low,src-alias,
+08060A3C,Shop_FindAccessoryAssignment,thumb,low,src-alias,
+08060A70,Shop_BeginAccessorySwapPair,thumb,low,src-alias,
+08060B94,Shop_BeginAccessorySpecialMove,thumb,low,src-alias,
+08060C54,Shop_BeginAccessoryCatalogMove,thumb,low,src-alias,
 08060D0C,Shop_BeginItemRemoveMove,thumb,low,src-alias,
 08060DB4,Shop_BeginItemSwapPair,thumb,low,src-alias,
 08060EA4,Shop_BeginItemSpecialMove,thumb,low,src-alias,
 08060F4C,Shop_BeginItemCatalogMove,thumb,low,src-alias,
 08061000,Shop_ClassifyItemMove,thumb,low,src-alias,
-08061080,Shop_ClassifyConsumableMove,thumb,low,src-alias,
+08061080,Shop_ClassifyAccessoryMove,thumb,low,src-alias,
 08061120,Shop_ClassifyEquipmentAction,thumb,low,src-alias,
 080611AC,Shop_ClassifyItemAction,thumb,low,src-alias,
-0806122C,Shop_ClassifyConsumableAction,thumb,low,src-alias,
+0806122C,Shop_ClassifyAccessoryAction,thumb,low,src-alias,
 080612D0,Shop_ClassifySelectedAction,thumb,low,src-alias,
 0806130C,Shop_SetControllerCallback,thumb,low,src-alias,
 08061328,Shop_UpdateActionPrompt,thumb,low,src-alias,
@@ -2670,7 +2670,7 @@ addr,name,mode,confidence,source,notes
 08061540,Shop_BeginBrowse,thumb,low,src-alias,
 0806158C,Shop_BeginMoveSelection,thumb,low,src-alias,
 080615D8,Shop_BeginItemSelection,thumb,low,src-alias,
-08061600,Shop_BeginConsumableSelection,thumb,low,src-alias,
+08061600,Shop_BeginAccessorySelection,thumb,low,src-alias,
 08061628,Shop_BeginReposition,thumb,low,src-alias,
 0806167C,Shop_BeginPurchaseConfirmation,thumb,low,src-alias,
 08061780,Shop_BeginSaleConfirmation,thumb,low,src-alias,
@@ -2683,14 +2683,14 @@ addr,name,mode,confidence,source,notes
 08061B48,Shop_BeginAlternateSelection,thumb,low,src-alias,
 08061B94,Shop_BeginAlternateItemSelection,thumb,low,src-alias,
 08061BCC,Shop_BeginThirdSelection,thumb,low,src-alias,
-08061C04,Shop_BeginAlternateConsumableSelection,thumb,low,src-alias,
+08061C04,Shop_BeginAlternateAccessorySelection,thumb,low,src-alias,
 08061C3C,Shop_HandleClockShortcut,thumb,low,src-alias,
 08061CA8,Shop_UpdateMixedCatalogCategory,thumb,low,src-alias,
 08061CFC,Shop_HandlePageKeys,thumb,low,src-alias,
 08061DA0,Shop_TickModeMenu,thumb,low,src-alias,
 08061F18,Shop_ConfirmEquipmentAction,thumb,low,src-alias,
 08061FAC,Shop_ConfirmItemAction,thumb,low,src-alias,
-08062040,Shop_ConfirmConsumableAction,thumb,low,src-alias,
+08062040,Shop_ConfirmAccessoryAction,thumb,low,src-alias,
 080620D4,Shop_TickActionSelection,thumb,low,src-alias,
 08062190,Shop_TickMoveSelection,thumb,low,src-alias,
 08062298,Shop_TickResetConfirmation,thumb,low,src-alias,
@@ -2712,7 +2712,7 @@ addr,name,mode,confidence,source,notes
 08062DEC,Shop_BuildUnlockedEquipmentCatalog,thumb,low,src-alias,
 08062F10,Shop_BuildUnlockedItemCatalog,thumb,low,src-alias,
 0806300C,Shop_ReadScriptCatalog,thumb,low,src-alias,
-080630FC,Shop_BuildConsumableCatalog,thumb,low,src-alias,
+080630FC,Shop_BuildAccessoryCatalog,thumb,low,src-alias,
 08063194,Shop_ReadCompletionScript,thumb,low,src-alias,
 080631C4,Shop_WaitForController,thumb,low,src-alias,
 080631E8,Shop_RunController,thumb,low,src-alias,
@@ -5859,7 +5859,7 @@ addr,name,mode,confidence,source,notes
 0813EABC,Player_BeginDescriptorAction,thumb,low,src-alias,
 0813EBE0,Player_BeginIndexedAction,thumb,low,src-alias,
 0813ED14,Player_SetWeaponMode,thumb,low,src-alias,Stores the weapon configuration byte at offset 0xC18; mode interpretation tentative
-0813ED20,Player_ConsumeActionCharge,thumb,low,src-alias,
+0813ED20,Player_ApplySwordWear,thumb,low,src-alias,Reduce sword condition by the contact cost and handle breakage.
 0813EDDC,PlayerAction_RefreshFlagState,thumb,low,src-alias,
 0813F748,Player_RefreshEquipment,thumb,low,src-alias,Calls the equipment refresh helper with its default option of -1
 0813F758,Player_RefreshEquipmentWithOptions,thumb,low,src-alias,Rebuilds equipment properties and derived state then clears byte 0x45E; option parameters currently unused
@@ -6534,7 +6534,7 @@ addr,name,mode,confidence,source,notes
 08166D04,MenuDisplay_LoadDecimalDigits,thumb,low,src-alias,
 08166D74,InventoryPanel_CreateEntry,thumb,low,src-alias,
 08166E14,InventoryPanel_SetEntryRow,thumb,low,src-alias,
-08166ED4,InventoryPanel_UpdateSelectedUnlock,thumb,low,src-alias,
+08166ED4,InventoryPanel_UpdateSelectedFrame,thumb,low,src-alias,Get or draw the selected frame stat.
 08166F84,InventoryPanel_UpdateSelectedEquipment,thumb,low,src-alias,
 0816701C,InventoryPanel_DrawStatComparison,thumb,low,src-alias,
 081672FC,InventoryPanel_ShowStatusIcons,thumb,low,src-alias,
@@ -6765,42 +6765,42 @@ addr,name,mode,confidence,source,notes
 081708E4,PauseInventory_InitEquipmentPage,thumb,low,src-alias,Tentatively initializes the equipment page and installs its action callback
 08170A08,PauseInventory_InitItemPage,thumb,low,src-alias,
 08170B48,SceneInput_BuildActionGrid,thumb,low,src-alias,
-08170C08,PauseInventory_InitConsumableCursors,thumb,low,src-alias,Initializes the consumable grid and loads its selection cursor animations
+08170C08,PauseInventory_InitAccessoryCursors,thumb,low,src-alias,Initializes the accessory grid and loads its selection cursor animations
 08170C90,SceneHud_LayoutAlternateActionGrid,thumb,low,src-alias,
-08170D78,PauseInventory_RefreshConsumableIcons,thumb,low,src-alias,
-08170EE8,PauseInventory_GetConsumableCursorPosition,thumb,low,src-alias,Maps a consumable grid entry or action button to screen coordinates
+08170D78,PauseInventory_RefreshAccessoryIcons,thumb,low,src-alias,
+08170EE8,PauseInventory_GetAccessoryCursorPosition,thumb,low,src-alias,Maps a accessory grid entry or action button to screen coordinates
 08170F54,PauseInventory_ClearDescription,thumb,low,src-alias,
-08170F70,PauseInventory_RefreshConsumableDescription,thumb,low,src-alias,Displays the selected consumable description or hides it for an empty slot
+08170F70,PauseInventory_RefreshAccessoryDescription,thumb,low,src-alias,Displays the selected accessory description or hides it for an empty slot
 08171014,SceneHud_DrawComparisonBars,thumb,low,src-alias,
-08171154,PauseInventory_AccumulateConsumableEffects,thumb,low,src-alias,Adds both effect records of the selected consumable to three output totals
-081711D8,PauseInventory_ComputeConsumableStatDeltas,thumb,low,src-alias,
-08171258,PauseInventory_ClearConsumableEffects,thumb,low,src-alias,
-08171274,PauseInventory_BeginConsumableSortConfirmation,thumb,low,src-alias,Opens a confirmation prompt whose acceptance sorts the consumable slots
+08171154,PauseInventory_AccumulateAccessoryEffects,thumb,low,src-alias,Adds both effect records of the selected accessory to three output totals
+081711D8,PauseInventory_ComputeAccessoryStatDeltas,thumb,low,src-alias,
+08171258,PauseInventory_ClearAccessoryEffects,thumb,low,src-alias,
+08171274,PauseInventory_BeginAccessorySortConfirmation,thumb,low,src-alias,Opens a confirmation prompt whose acceptance sorts the accessory slots
 081712D4,SceneHud_OpenStatComparison,thumb,low,src-alias,
-081713A4,PauseInventory_BeginConsumableSwapSelection,thumb,low,src-alias,Enters consumable swap selection and installs its input callback
-08171410,PauseInventory_BeginConsumableDiscardSelection,thumb,low,src-alias,Enters consumable discard selection and refreshes its cursor and description
-0817147C,PauseInventory_ReturnToConsumableActions,thumb,low,src-alias,Restores the consumable action grid and its main input callback
-08171524,PauseInventory_UpdateConsumableActions,thumb,low,src-alias,Handles consumable action selection and dispatches sort or swap or discard
+081713A4,PauseInventory_BeginAccessorySwapSelection,thumb,low,src-alias,Enters accessory swap selection and installs its input callback
+08171410,PauseInventory_BeginAccessoryDiscardSelection,thumb,low,src-alias,Enters accessory discard selection and refreshes its cursor and description
+0817147C,PauseInventory_ReturnToAccessoryActions,thumb,low,src-alias,Restores the accessory action grid and its main input callback
+08171524,PauseInventory_UpdateAccessoryActions,thumb,low,src-alias,Handles accessory action selection and dispatches sort or swap or discard
 0817160C,SceneHud_PrepareActionTransfer,thumb,low,src-alias,
 081716B4,SceneHud_UpdateStatComparison,thumb,low,src-alias,
 08171888,SceneHud_TickStatTransfer,thumb,low,src-alias,
-081719A8,PauseInventory_UpdateConsumableOptionSelection,thumb,low,src-alias,
+081719A8,PauseInventory_UpdateAccessoryOptionSelection,thumb,low,src-alias,
 08171A5C,SceneHud_PrepareActionTransferToSlot,thumb,low,src-alias,
 08171AF8,SceneHud_UpdateActionSwapSelection,thumb,low,src-alias,
-08171C44,PauseInventory_UpdateConsumableSwapAnimation,thumb,low,src-alias,Animates two consumable cursors together then swaps their inventory slots
-08171D08,PauseInventory_UpdateConsumableSortConfirmation,thumb,low,src-alias,Handles the sort confirmation and resets selection after sorting
-08171D5C,PauseInventory_UpdateConsumableDiscardSelection,thumb,low,src-alias,
+08171C44,PauseInventory_UpdateAccessorySwapAnimation,thumb,low,src-alias,Animates two accessory cursors together then swaps their inventory slots
+08171D08,PauseInventory_UpdateAccessorySortConfirmation,thumb,low,src-alias,Handles the sort confirmation and resets selection after sorting
+08171D5C,PauseInventory_UpdateAccessoryDiscardSelection,thumb,low,src-alias,
 08171E34,MotionSequence_ResolveSelection,thumb,low,src-alias,
-08171E98,PauseInventory_UpdateConsumableDiscardAnimation,thumb,low,src-alias,Moves the discarded consumable sprite toward its target before feedback
+08171E98,PauseInventory_UpdateAccessoryDiscardAnimation,thumb,low,src-alias,Moves the discarded accessory sprite toward its target before feedback
 08171EFC,PauseInventory_UpdateDiscardBounce,thumb,low,src-alias,
-08171F7C,PauseInventory_InitConsumablePage,thumb,low,src-alias,
+08171F7C,PauseInventory_InitAccessoryPage,thumb,low,src-alias,
 08172094,PauseMenu_IsGridSlotEmpty,thumb,low,src-alias,
 081720D4,PauseMenu_IsGridSlotEquipped,thumb,low,src-alias,
-08172100,SolarFruit_ToggleEquipSlot,thumb,low,src-alias,
-08172270,GameState_ToggleUnlockEquipSlot,thumb,low,src-alias,
+08172100,Lens_ToggleEquipSlot,thumb,low,src-alias,Toggle a lens in the pause menu.
+08172270,Frame_ToggleEquipSlot,thumb,low,src-alias,Toggle a frame in the pause menu.
 081723D8,SceneHud_ShowSelectionDescription,thumb,low,src-alias,
 081724D4,SceneHud_RefreshEquippedActionIcons,thumb,low,src-alias,
-08172638,PauseMenu_RefreshFruitAndUnlockIcons,thumb,low,src-alias,
+08172638,PauseMenu_RefreshLensAndFrameIcons,thumb,low,src-alias,Rebuild the eight lens and twelve frame icons and mark equipped slots.
 081727AC,SceneHud_SetActionCursorPosition,thumb,low,src-alias,
 08172850,SceneHud_ConfigureActionGrid,thumb,low,src-alias,
 08172950,PauseMenu_LayoutCategoryWidgets,thumb,low,src-alias,
@@ -8309,7 +8309,7 @@ addr,name,mode,confidence,source,notes
 081BDDB8,Storage_UpdateCursorPosition,thumb,low,src-alias,Converts the grid selection into the storage cursor's screen coordinates
 081BDDCC,MenuPanel_FindEmptyOppositeHalf,thumb,low,src-alias,
 081BDE10,Storage_HideItemDetails,thumb,low,src-alias,Hides the item detail animation and clears associated text displays
-081BDE30,MenuPanel_SwapConsumableSlots,thumb,low,src-alias,
+081BDE30,MenuPanel_SwapAccessorySlots,thumb,low,src-alias,
 081BDE94,Storage_BeginSwapTransition,thumb,low,src-alias,
 081BE0AC,Storage_SetCategoryPalette,thumb,low,src-alias,
 081BE0F0,Storage_ResetCategoryPalette,thumb,low,src-alias,
@@ -8318,14 +8318,14 @@ addr,name,mode,confidence,source,notes
 081BE150,Storage_StrippedStub,thumb,low,src-alias,
 081BE154,Storage_StrippedLoop16Pair,thumb,low,src-alias,
 081BE16C,Storage_RefreshItemSlots,thumb,low,src-alias,
-081BE2E0,Storage_RefreshConsumableSlots,thumb,low,src-alias,
+081BE2E0,Storage_RefreshAccessorySlots,thumb,low,src-alias,
 081BE504,Storage_RefreshEquipmentSlots,thumb,low,src-alias,Refreshes carried and stored equipment icons; highlights assignment status; positions equipped markers; and records first empty slots.
-081BE730,Storage_BeginConsumableSpecialMove,thumb,low,src-alias,
+081BE730,Storage_BeginAccessorySpecialMove,thumb,low,src-alias,
 081BE7FC,Storage_BeginItemSpecialMove,thumb,low,src-alias,
 081BE8B0,Storage_BeginEquipmentSpecialMove,thumb,low,src-alias,
 081BE960,Storage_ShowItemDescription,thumb,low,src-alias,
 081BEA4C,Storage_ShowEquipmentDescription,thumb,low,src-alias,
-081BEB08,Storage_ShowConsumableDescription,thumb,low,src-alias,
+081BEB08,Storage_ShowAccessoryDescription,thumb,low,src-alias,
 081BEBE0,Storage_WaitForCategoryConfirmInput,thumb,low,src-alias,
 081BECA4,Storage_RefreshSelectedItemDetails,thumb,low,src-alias,Dispatches the selected category's item detail refresh routine
 081BECF0,Storage_SwapSelectedSlots,thumb,low,src-alias,
@@ -11042,22 +11042,22 @@ addr,name,mode,confidence,source,notes
 0822DFA0,Inventory_CountAvailableEquipmentSlots,thumb,low,src-alias,
 0822DFDC,Inventory_CanAssignEquipment,thumb,low,src-alias,Requires a nonempty entry with a nonzero definition field and no existing primary assignment
 0822E010,Inventory_ResetEquipmentAssignments,thumb,low,src-alias,Clears all eight primary equipment assignments and sets the selected slot to 8
-0822E040,Inventory_GetConsumableObtainedFlag,thumb,low,src-alias,Returns the consumable ID bit from acquisition flags used by the catalog count
-0822E078,Inventory_SetFlag,thumb,low,src-alias,
-0822E0B8,Inventory_GetConsumableCategory,thumb,low,src-alias,Tentatively returns category byte 0xC from the assigned consumable definition
-0822E0DC,Inventory_SetConsumableEntry,thumb,low,src-alias,Marks the consumable ID obtained and stores it in the indexed inventory slot
-0822E104,Inventory_GetConsumableId,thumb,low,src-alias,Returns the signed consumable ID stored in the indexed inventory slot
-0822E11C,GameState_ClearConsumableSlot,thumb,low,src-alias,Marks the consumable inventory slot empty by storing -1
-0822E138,Inventory_SwapSlots,thumb,low,src-alias,
-0822E18C,GameState_SortConsumableSlots,thumb,low,src-alias,Compacts sixteen consumable slots and sorts occupied entries by item ID
-0822E224,GameState_IsConsumableSlotEquipped,thumb,low,src-alias,Checks whether an inventory slot appears in the four equipped consumable slots
-0822E254,GameState_HasEquippedConsumable,thumb,low,src-alias,Resolves equipped inventory slots and checks for the requested consumable ID
-0822E288,GameState_GetConsumableDescriptor,thumb,low,src-alias,Returns the sixteen-byte consumable descriptor or null for an invalid ID
-0822E2A4,GameState_EquipConsumableSlot,thumb,low,src-alias,Assigns an inventory slot to the equipment category specified by its consumable descriptor
-0822E2D4,GameState_UnequipConsumableSlot,thumb,low,src-alias,Clears every equipped consumable reference to the supplied inventory slot
+0822E040,Inventory_GetAccessoryObtainedFlag,thumb,low,src-alias,Returns the accessory ID bit from acquisition flags used by the catalog count
+0822E078,Inventory_RecordAccessory,thumb,low,src-alias,
+0822E0B8,Inventory_GetAccessoryEquipSlot,thumb,low,src-alias,Returns the body slot of the accessory at the given inventory index
+0822E0DC,Inventory_SetAccessoryEntry,thumb,low,src-alias,Marks the accessory ID obtained and stores it in the indexed inventory slot
+0822E104,Inventory_GetAccessoryId,thumb,low,src-alias,Returns the signed accessory ID stored in the indexed inventory slot
+0822E11C,GameState_ClearAccessorySlot,thumb,low,src-alias,Marks the accessory inventory slot empty by storing -1
+0822E138,Inventory_SwapAccessorySlots,thumb,low,src-alias,
+0822E18C,GameState_SortAccessorySlots,thumb,low,src-alias,Compacts sixteen accessory slots and sorts occupied entries by item ID
+0822E224,GameState_IsAccessorySlotEquipped,thumb,low,src-alias,Checks whether an inventory slot appears in the four equipped accessory slots
+0822E254,GameState_HasEquippedAccessory,thumb,low,src-alias,Resolves equipped inventory slots and checks for the requested accessory ID
+0822E288,GameState_GetAccessoryDefinition,thumb,low,src-alias,Returns the sixteen-byte accessory descriptor or null for an invalid ID
+0822E2A4,GameState_EquipAccessorySlot,thumb,low,src-alias,Assigns an inventory slot to the equipment category specified by its accessory descriptor
+0822E2D4,GameState_UnequipAccessorySlot,thumb,low,src-alias,Clears every equipped accessory reference to the supplied inventory slot
 0822E304,GameState_AddListEntryFromScript,thumb,low,src-alias,
-0822E340,GameState_ResetListsFromScript,thumb,low,src-alias,
-0822E3F0,GameState_CountCollectedConsumableTypes,thumb,low,src-alias,Counts set collection flags across 48 item IDs excluding four special IDs
+0822E340,GameState_LoadAccessoriesFromScript,thumb,low,src-alias,
+0822E3F0,GameState_CountCollectedAccessoryTypes,thumb,low,src-alias,Counts set collection flags across 48 accessory IDs except 26 33 35 and 36
 0822E420,GameState_GetDefinitionEntry,thumb,low,src-alias,
 0822E43C,GameState_GetSelectedEquipment,thumb,low,src-alias,
 0822E458,Equipment_AssignUniqueSlot,thumb,low,src-alias,
@@ -11067,27 +11067,27 @@ addr,name,mode,confidence,source,notes
 0822E530,GameState_HasEquipmentFromScript,thumb,low,src-alias,
 0822E54C,GameState_ClearEquipmentSlot,thumb,low,src-alias,
 0822E564,GameState_ResetSlotsFromScript,thumb,low,src-alias,
-0822E5F4,GameState_GetUnlockDescriptor,thumb,low,src-alias,Returns the descriptor selected by an unlock slot for equipment value comparison
-0822E618,GameState_GetUnlockEntry,thumb,low,src-alias,
-0822E650,GameState_SetUnlockSlot,thumb,low,src-alias,Stores a value in the unlock slot array used by GameState_AddUnlock
-0822E668,GameState_AddUnlock,thumb,low,src-alias,
-0822E6A4,Inventory_AssignUniqueSecondarySlot,thumb,low,src-alias,
-0822E6E4,Inventory_ClearSecondarySlot,thumb,low,src-alias,
-0822E728,GameState_HasUnlockedInventoryEntry,thumb,low,src-alias,
-0822E764,GameState_SwapUnlockEntries,thumb,low,src-alias,
-0822E86C,GameState_SortUnlockEntries,thumb,low,src-alias,
-0822E904,GameState_AddUnlockFromScript,thumb,low,src-alias,Reads the script w argument and adds its value through GameState_AddUnlock
-0822E924,GameState_ResetUnlocksFromScript,thumb,low,src-alias,
-0822E9C8,GameState_HasUnlockFromScript,thumb,low,src-alias,
-0822E9FC,SolarFruit_SetInventorySlot,thumb,low,src-alias,Stores a fruit ID in the inventory array initialized by SolarFruit_Command
-0822EA14,GameState_InsertUniqueListEntry,thumb,low,src-alias,
-0822EA70,SolarFruit_GetInventorySlot,thumb,low,src-alias,Returns the signed fruit ID stored in an inventory slot
-0822EA8C,GameState_MoveSlotEntry,thumb,low,src-alias,
-0822EACC,SolarFruit_ClearEquippedSlot,thumb,low,src-alias,Marks an equipped fruit slot at offset 0x90 empty
-0822EAE4,SolarFruit_IsInventorySlotEquipped,thumb,low,src-alias,Checks whether the supplied inventory slot appears among eight equipped fruit references
-0822EB14,SolarFruit_SwapInventorySlots,thumb,low,src-alias,
-0822EC10,SolarFruit_SortInventorySlots,thumb,low,src-alias,Compacts eight fruit inventory slots and sorts occupied entries by fruit ID
-0822ECA8,SolarFruit_AddFromScript,thumb,low,src-alias,Reads the script w argument and invokes the provisional fruit insertion helper
+0822E5F4,Frame_GetDescriptor,thumb,low,src-alias,Returns the four-byte descriptor for the frame in an inventory slot.
+0822E618,Frame_GetAction,thumb,low,src-alias,Looks up the action ID of a frame by inventory slot. Zero means empty.
+0822E650,Frame_SetInventorySlot,thumb,low,src-alias,Store a one-based frame ID or zero in the frame inventory.
+0822E668,Frame_Add,thumb,low,src-alias,Store a frame in the first free slot.
+0822E6A4,Frame_Equip,thumb,low,src-alias,Assign a frame to a quick slot and remove duplicate assignments.
+0822E6E4,Frame_ClearEquippedSlot,thumb,low,src-alias,Clear an assigned frame if its inventory index is positive.
+0822E728,Frame_IsInventorySlotEquipped,thumb,low,src-alias,Check the eight quick slots for an assigned frame.
+0822E764,Frame_SwapInventorySlots,thumb,low,src-alias,Remap assignments while swapping two frame IDs.
+0822E86C,Frame_SortInventorySlots,thumb,low,src-alias,Compact and sort the twelve frame inventory slots.
+0822E904,Frame_AddFromScript,thumb,low,src-alias,Read -w and give the player a frame.
+0822E924,Frame_LoadFromScript,thumb,low,src-alias,Load the frame inventory and quick slots.
+0822E9C8,Frame_HasActionFromScript,thumb,low,src-alias,Compare -w with the actions of the frames in inventory.
+0822E9FC,Lens_SetInventorySlot,thumb,low,src-alias,Store a lens ID in an inventory slot.
+0822EA14,Lens_Add,thumb,low,src-alias,Store a lens in the first free slot unless already owned.
+0822EA70,Lens_GetInventorySlot,thumb,low,src-alias,Look up a lens ID by inventory slot.
+0822EA8C,Lens_Equip,thumb,low,src-alias,Assign a lens to a quick slot and remove duplicate assignments.
+0822EACC,Lens_ClearEquippedSlot,thumb,low,src-alias,Clear a lens quick slot.
+0822EAE4,Lens_IsInventorySlotEquipped,thumb,low,src-alias,Check the eight quick slots for an assigned lens.
+0822EB14,Lens_SwapInventorySlots,thumb,low,src-alias,Remap assignments while swapping two lens IDs.
+0822EC10,Lens_SortInventorySlots,thumb,low,src-alias,Compact and sort the lens inventory.
+0822ECA8,Lens_AddFromScript,thumb,low,src-alias,Read -w and give the player a lens.
 0822ECC8,SolarFruit_Command,thumb,medium,gcl-name,name from GCL key FE88 太陽の実 (Solar Fruit); registry callback (script command)
 0822ED64,Save_AlignSizeToEightBytes,thumb,low,src-alias,Rounds the requested transfer size up to a multiple of eight
 0822ED7C,Save_SuspendRuntimeForTransfer,thumb,low,src-alias,Saves runtime callbacks and disables sound VSync before a save transfer

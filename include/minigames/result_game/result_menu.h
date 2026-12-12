@@ -18,7 +18,7 @@ int ResultMenu_ConfigureLayers(int value, int mode);
 void ResultMenu_SetPhase(struct ResultMenu *menu, void (*update)(struct ResultMenu *));
 u32 ResultMenu_IsPhaseStart(struct ResultMenu *menu);
 int ResultMenu_InitializeLayer(void);
-void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
+void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 accessorySlot,
                                            struct SceneValueEquipment *result);
 void Transformation_ApplyResult(struct ResultMenu *menu);
 void Transformation_ReportResult(struct ResultMenu *menu);

@@ -1,14 +1,14 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-void PauseInventory_RefreshConsumableIcons(void *);
+void PauseInventory_RefreshAccessoryIcons(void *);
 void SceneHud_UpdateStatComparison(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void Inventory_InitializeSelectionGrid(void *, int, int);
 void Hud_SetGridPosition(void *, int, int);
 void Hud_SaveGridSelection(void *);
-void PauseInventory_RefreshConsumableDescription(void *);
+void PauseInventory_RefreshAccessoryDescription(void *);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
-s32 Inventory_GetConsumableId(u32);
+s32 Inventory_GetAccessoryId(u32);
 s32 Player_GetCandidateAttribute(s32, s32);
 s32 Player_GetCurrentAttribute(s32);
 void SceneHud_DrawComparisonBars(void *, s32, s32, s16 *);
@@ -21,17 +21,17 @@ void SceneHud_OpenStatComparison(struct SceneHudState *p, s32 reset)
 
     for (i = 0; i < 3; i++)
         differences[i] = 0;
-    PauseInventory_RefreshConsumableIcons(p);
+    PauseInventory_RefreshAccessoryIcons(p);
     Hud_SetInteractionCallback(p, SceneHud_UpdateStatComparison, 1);
     Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
     if (reset)
         Hud_SetGridPosition(p->actionInput, 0, 0);
     Hud_SaveGridSelection(p->actionInput);
-    PauseInventory_RefreshConsumableDescription(p);
+    PauseInventory_RefreshAccessoryDescription(p);
     Hud_SaveGridSelection(p->actionInput);
     MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, 0);
     for (i = 0; i < 3; i++) {
-        s32 value = Player_GetCandidateAttribute(i, Inventory_GetConsumableId(p->actionCursor));
+        s32 value = Player_GetCandidateAttribute(i, Inventory_GetAccessoryId(p->actionCursor));
         differences[i] = value - Player_GetCurrentAttribute(i);
     }
     SceneHud_DrawComparisonBars(p, 10, 6, differences);

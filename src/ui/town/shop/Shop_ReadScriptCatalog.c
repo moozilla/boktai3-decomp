@@ -27,5 +27,5 @@ void Shop_ReadScriptCatalog(struct ShopScriptCatalog *p)
     if (Script_SeekToKeyword(0x69))
         p->itemText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword(0x61))
-        p->consumableText = Script_GetTextSourcePc();
+        p->accessoryText = Script_GetTextSourcePc();
 }

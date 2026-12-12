@@ -38,11 +38,11 @@ void PauseInventory_InitEquipmentPage(struct SceneHudState *);
 void PauseInventory_InitItemPage(struct SceneHudState *);
 void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *);
 void Hud_InitInventoryMenu(struct SceneHudState *);
-void PauseInventory_InitConsumablePage(u8 *);
+void PauseInventory_InitAccessoryPage(u8 *);
 static void *sSceneDialogVariantHandlers[] = {
     MapScreen_InitAreaView,      PauseInventory_InitEquipmentPage,
     PauseInventory_InitItemPage, PauseInventory_InitEquipmentSelectionPage,
-    Hud_InitInventoryMenu,       PauseInventory_InitConsumablePage,
+    Hud_InitInventoryMenu,       PauseInventory_InitAccessoryPage,
     Hud_InitStatusMenu,          Hud_InitConfigMenu,
     PauseMenu_InitSleepTab,      PauseMenu_EnterPrompt,
 };

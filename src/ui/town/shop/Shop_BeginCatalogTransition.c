@@ -12,7 +12,7 @@ void Shop_BeginCatalogTransition(struct ShopControlView *panel)
             Shop_BeginItemCatalogMove((void *)panel);
             break;
         case 2:
-            Shop_BeginConsumableCatalogMove((void *)panel);
+            Shop_BeginAccessoryCatalogMove((void *)panel);
             break;
     }
     Shop_SetControllerCallback(panel, Shop_TickPurchaseTransition);

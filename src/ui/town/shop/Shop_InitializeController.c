@@ -1,6 +1,6 @@
 #include "ui/town/shop_lifecycle.h"
 void Shop_BuildUnlockedEquipmentCatalog(struct ShopLifecycleView *);
-void Shop_BuildConsumableCatalog(struct ShopLifecycleView *);
+void Shop_BuildAccessoryCatalog(struct ShopLifecycleView *);
 void Shop_BuildUnlockedItemCatalog(struct ShopLifecycleView *);
 void Shop_ReadScriptCatalog(struct ShopLifecycleView *);
 void Shop_InitCatalogBackground(struct ShopLifecycleView *, u32);
@@ -19,7 +19,7 @@ s32 Shop_InitializeController(struct ShopLifecycleView *owner)
     owner->equipmentText = 0;
     owner->unknown1A90 = 0;
     owner->itemText = 0;
-    owner->consumableText = 0;
+    owner->accessoryText = 0;
     owner->mode = 4;
     owner->unknown1AA5 = 0;
     owner->interactionFlags = 0;
@@ -34,7 +34,7 @@ s32 Shop_InitializeController(struct ShopLifecycleView *owner)
             owner->itemPageCount = owner->pageCount;
             break;
         case 2:
-            Shop_BuildConsumableCatalog(owner);
+            Shop_BuildAccessoryCatalog(owner);
             owner->itemPageCount = owner->pageCount;
             break;
         case 1:

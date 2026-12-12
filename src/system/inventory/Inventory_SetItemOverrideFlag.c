@@ -3,5 +3,5 @@
 /* Set the override bit of item state `index`. */
 void Inventory_SetItemOverrideFlag(s32 index)
 {
-    *(index + gGameState->table100) |= ITEM_STATE_OVERRIDE;
+    *(index + gGameState->itemStates) |= ITEM_STATE_OVERRIDE;
 }

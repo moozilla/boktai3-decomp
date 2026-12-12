@@ -42,19 +42,19 @@ s32 ActorResource_SelectElementResource(s32 index)
         kind = slot->element;
     } else {
         count = 0;
-        if (GameState_HasEquippedConsumable(10)) {
+        if (GameState_HasEquippedAccessory(10)) {
             selected = 2;
             count = 1;
         }
-        if (GameState_HasEquippedConsumable(26)) {
+        if (GameState_HasEquippedAccessory(26)) {
             selected = 3;
             count++;
         }
-        if (GameState_HasEquippedConsumable(37)) {
+        if (GameState_HasEquippedAccessory(37)) {
             selected = 4;
             count++;
         }
-        if (GameState_HasEquippedConsumable(47)) {
+        if (GameState_HasEquippedAccessory(47)) {
             selected = 5;
             count++;
         }

@@ -73,7 +73,7 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
         } while (column <= 3);
     }
     {
-        const s16 *materials = gGameState->inventory;
+        const s16 *materials = gGameState->equippedSlots;
         struct ContactPosition *position = &panel->display.digits[0].position;
         struct ShopWidgetFlags *entry = &flagsBase[41];
         s32 i;

@@ -66,9 +66,9 @@ void PauseMenu_HideAllSprites(struct SceneHudState *hud)
     for (i = 0; i < 0x7c; i++)
         hud->categoryWidgets[i].flags |= 1;
     hud->selectorFlags |= 1;
-    sprite = &hud->comparisonUnlockWidget;
+    sprite = &hud->comparisonFrameWidget;
     sprite->flags |= 1;
-    sprite = &hud->comparisonActionWidget;
+    sprite = &hud->comparisonLensWidget;
     sprite->flags |= 1;
     hud->promptSprite.flags |= 1;
 }

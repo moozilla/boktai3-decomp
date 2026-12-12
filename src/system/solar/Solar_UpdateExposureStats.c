@@ -9,7 +9,7 @@
  * 0x504, 0x520, 0x528, 0x77C) every 64 frames. Field roles are tentative. */
 extern u8 *gGameState;
 void Solar_SaveExposureTimestamp(void);
-s32 SolarFruit_GetInventorySlot(s32);
+s32 Lens_GetInventorySlot(s32);
 s32 Div(s32, s32);
 void Inventory_AgeItems(s32);
 void Solar_UpdateSaturatedExposure(struct SolarMeasurementTask *);
@@ -63,7 +63,7 @@ void Solar_UpdateExposureStats(struct SolarMeasurementTask *obj)
                         obj->frac += ((GS16(0x876) >> 1) + 5) * 2;
                     else
                         obj->frac += (GS16(0x876) >> 1) + 5;
-                    if (GS16(0x50) > 7 && SolarFruit_GetInventorySlot(GS16(0x54)) == 6) {
+                    if (GS16(0x50) > 7 && Lens_GetInventorySlot(GS16(0x54)) == 6) {
                         s32 m = Div(GS16(0x40), 10) + 2;
                         if (m > 7)
                             m = 7;

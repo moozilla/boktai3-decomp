@@ -1,7 +1,7 @@
 #include "global.h"
 struct Storage {
     u8 pad0[0x1734];
-    u32 itemText, equipmentText, consumableText, menuText;
+    u32 itemText, equipmentText, accessoryText, menuText;
 };
 s32 Script_SeekToKeyword(u32);
 u32 Script_GetTextSourcePc(void);
@@ -16,7 +16,7 @@ void Storage_InitTextOptions(struct Storage *p)
     if (Script_SeekToKeyword('w'))
         p->equipmentText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword('a'))
-        p->consumableText = Script_GetTextSourcePc();
+        p->accessoryText = Script_GetTextSourcePc();
     if (Script_SeekToKeyword('s'))
         p->menuText = Script_GetTextSourcePc();
     ScrollingDialogue_RequestShow();

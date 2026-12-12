@@ -1,3 +1,4 @@
+#include "system/inventory/accessory.h"
 #include "global.h"
 #include "minigames/result_game/result_menu.h"
 #include "ui/town/shop_item_values.h"
@@ -11,13 +12,11 @@
 #include "engine/video/render.h"
 #include "engine/video/anim_sprite.h"
 
-// Computes the equipment entry produced by applying a consumable to an equipment slot (element/rank upgrade table lookups, grade bump); used for preview
+// Computes the equipment entry produced by applying an accessory to an equipment slot (element/rank upgrade table lookups, grade bump); used for preview
 
 extern struct SceneValueEquipmentDefinition gEquipmentDefinitions[];
 
-extern struct SceneValueConsumableDefinition gConsumableDefinitions[];
-
-/* The upgrade slots of a definition that a consumable can turn into, in the order tried. */
+/* The upgrade slots of a definition that an accessory can turn into, in the order tried. */
 
 static const u8 sUpgradeSlots[] = {0, 1, 2, 3, 5};
 
@@ -27,24 +26,23 @@ void Transformation_SetEquipmentGrade(struct SceneValueEquipment *entry,
 
 void Transformation_ClearModifiers(struct SceneValueEquipment *entry);
 
-void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
+void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 accessorySlot,
                                            struct SceneValueEquipment *result)
 {
     struct SceneValueEquipment *entry = Inventory_GetEquipmentEntry(equipmentSlot);
-    s32 id = Inventory_GetConsumableId(consumableSlot);
+    s32 id = Inventory_GetAccessoryId(accessorySlot);
     struct SceneValueEquipmentDefinition *definition = &gEquipmentDefinitions[entry->kind];
-    struct SceneValueConsumableDefinition *item = &gConsumableDefinitions[id];
+    const struct AccessoryDefinition *item = &gAccessoryDefinitions[id];
     struct SceneValueEquipmentDefinition *candidate;
     u32 next, i;
 
     *result = *entry;
     if (result->condition == 0) {
-        u32 element = item->unknownA[1];
+        u32 element = item->element;
         next = definition->unknown18[6];
         if (next != 0xff) {
             candidate = &gEquipmentDefinitions[next];
-            if (candidate->unknown1 == element &&
-                candidate->descriptionStyleA <= item->unknownA[0]) {
+            if (candidate->unknown1 == element && candidate->descriptionStyleA <= item->forgeRank) {
                 definition = candidate;
                 result->kind = definition->descriptionTitle;
                 Transformation_SetEquipmentGrade(result, definition, 0);
@@ -55,8 +53,8 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
             Transformation_SetEquipmentGrade(result, definition, 0);
             Transformation_ClearModifiers(result);
         }
-    } else if (definition->descriptionStyleA > item->unknownA[0]) {
-        if (definition->unknown1 != item->unknownA[1]) {
+    } else if (definition->descriptionStyleA > item->forgeRank) {
+        if (definition->unknown1 != item->element) {
             next = definition->unknown18[4];
             if (next != 0xff) {
                 definition = &gEquipmentDefinitions[next];
@@ -66,13 +64,13 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
         }
     } else {
         s32 grade;
-        u32 element = item->unknownA[1];
+        u32 element = item->element;
         for (i = 0; i < 5; i++) {
             next = definition->unknown18[sUpgradeSlots[i]];
             if (next != 0xff) {
                 candidate = &gEquipmentDefinitions[next];
                 if (candidate->unknown1 == element &&
-                    candidate->descriptionStyleA <= item->unknownA[0]) {
+                    candidate->descriptionStyleA <= item->forgeRank) {
                     definition = candidate;
                     result->kind = definition->descriptionTitle;
                     Transformation_SetEquipmentGrade(result, definition, 0);
@@ -91,7 +89,7 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
 
 extern u16 gEffectRandomSamples[];
 
-void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
+void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 accessorySlot,
                                            struct SceneValueEquipment *result);
 
 void Transformation_CopyModifiers(struct SceneValueEquipment *entry,
@@ -99,26 +97,26 @@ void Transformation_CopyModifiers(struct SceneValueEquipment *entry,
 
 void Inventory_MarkEquipmentObtained(u32);
 
-void GameState_ClearConsumableSlot(u32);
+void GameState_ClearAccessorySlot(u32);
 
 s32 Div(s32, s32);
 
 void Transformation_ApplyResult(struct ResultMenu *menu)
 {
     struct SceneValueEquipment *entry = Inventory_GetEquipmentEntry(menu->equipmentSlot);
-    struct SceneValueConsumableDefinition *item =
-        &gConsumableDefinitions[Inventory_GetConsumableId(menu->consumableSlot)];
+    const struct AccessoryDefinition *item =
+        &gAccessoryDefinitions[Inventory_GetAccessoryId(menu->accessorySlot)];
     struct SceneValueEquipmentDefinition *oldDefinition, *newDefinition;
     s32 chance;
     s32 tracking, press, score;
     u32 kind;
-    Transformation_ComputeResultEquipment(menu->equipmentSlot, menu->consumableSlot,
+    Transformation_ComputeResultEquipment(menu->equipmentSlot, menu->accessorySlot,
                                           &menu->transformationResult);
     oldDefinition = &gEquipmentDefinitions[entry->kind];
     newDefinition = &gEquipmentDefinitions[menu->transformationResult.kind];
     menu->rankChange = newDefinition->descriptionStyleA - oldDefinition->descriptionStyleA;
     menu->gradeRaised = menu->transformationResult.grade > entry->grade;
-    switch (item->unknownA[0]) {
+    switch (item->forgeRank) {
         case 20:
             chance = 0x1999;
             break;
@@ -182,7 +180,7 @@ void Transformation_ApplyResult(struct ResultMenu *menu)
         gGameState->unlockedEquipment[0] |= 1 << kind;
     else
         gGameState->unlockedEquipment[1] |= 1 << (kind - 0x20);
-    GameState_ClearConsumableSlot(menu->consumableSlot);
+    GameState_ClearAccessorySlot(menu->accessorySlot);
 }
 
 static inline int clamp(int x)

@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-void PauseMenu_RefreshFruitAndUnlockIcons(u8 *);
+void PauseMenu_RefreshLensAndFrameIcons(u8 *);
 void Hud_RestoreSecondaryGridSelection(void *);
 void SceneHud_ConfigureActionGrid(void *, u32, u32);
 void PauseMenu_ClearSpriteFlags(u8 *, u32, u32);
@@ -13,13 +13,13 @@ void PauseMenu_SetPromptIconPositions(u8 *, u32, u32);
 void Hud_SetInteractionCallback(u8 *, void *, u32);
 void SceneHud_UpdateSecondaryActionSelection(void);
 void MenuDisplay_SetPaletteOverrides(u8 *, u32, u32, u32, u32);
-u32 InventoryPanel_UpdateSelectedUnlock(u8 *, u32, u32, u32, u32);
+u32 InventoryPanel_UpdateSelectedFrame(u8 *, u32, u32, u32, u32);
 void InventoryPanel_SetEntryRow(u8 *, u32, u32, u32, u32, u32);
 void SceneHud_RefreshEquippedActionIcons(u8 *);
 void PauseInventory_ReturnToEquipmentSelection(struct SceneHudState *s)
 {
     u32 result;
-    PauseMenu_RefreshFruitAndUnlockIcons(s);
+    PauseMenu_RefreshLensAndFrameIcons(s);
     Hud_RestoreSecondaryGridSelection(s->actionInput);
     SceneHud_ConfigureActionGrid(s->actionInput, 0x61, 0);
     PauseMenu_ClearSpriteFlags(s, 4, 1);
@@ -44,7 +44,7 @@ void PauseInventory_ReturnToEquipmentSelection(struct SceneHudState *s)
     MessageWindow_Clear();
     ScrollingDialogue_RequestHide();
     MenuDisplay_SetPaletteOverrides(s, 0, 1, 0, 0);
-    result = InventoryPanel_UpdateSelectedUnlock(s, 0, 0, 1, 0);
+    result = InventoryPanel_UpdateSelectedFrame(s, 0, 0, 1, 0);
     InventoryPanel_SetEntryRow(s, 3, 14, result, 0, 0x47);
     SceneHud_RefreshEquippedActionIcons(s);
 }

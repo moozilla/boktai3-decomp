@@ -10,7 +10,7 @@ void Shop_BeginSpecialTransition(struct ShopControlView *panel)
             Shop_BeginItemSpecialMove((void *)panel);
             break;
         case 2:
-            Shop_BeginConsumableSpecialMove((void *)panel);
+            Shop_BeginAccessorySpecialMove((void *)panel);
             break;
     }
     Shop_SetControllerCallback(panel, Shop_TickSaleTransition);

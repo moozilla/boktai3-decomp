@@ -609,8 +609,8 @@ exports.interact = function* (x, z, opts = {}) {
 exports.bags = () => {
   const gs = g.u32(g.types.globals.gGameState.addr);
   const read = (off, n, stride, size) => { const out = []; for (let i = 0; i < n; i++) { const v = size === 2 ? g.u16(gs + off + i * stride) : g.u8(gs + off + i * stride); if (v !== (size === 2 ? 0xffff : 0xff)) out.push(v); } return out; };
-  // gun lenses +0x828 (u16 lens id = the gun's element mode, SolarFruit_GetInventorySlot),
-  // gun frames +0x4C0 (index + 1 into gSpecialAttackEntries, 0 empty: GameState_GetUnlockEntry)
+  // gun lenses +0x828 (u16 lens id = the gun's element mode, Lens_GetInventorySlot),
+  // gun frames +0x4C0 (index + 1 into gSpecialAttackEntries, 0 empty: Frame_GetAction)
   const frames = []; for (let i = 0; i < 16; i++) { const v = g.u16(gs + 0x4c0 + i * 2); if (v) frames.push(v - 1); }
   return { items: read(0xa0, 16, 2, 2), valuables: read(0x838, 16, 2, 2),
     accessories: read(0x160, 16, 2, 2), swords: read(0x1c0, 8, 16, 1),
@@ -702,7 +702,7 @@ exports.hitReachable = (tx, tz, dists = [1]) => {
 
 // The weapon in hand (src/player/core/Player_RefreshActionEquipment.c Player_RefreshActionEquipment): GameState+0x50
 // is the selected slot of the equip list at +0x68 (0-7 swords, 8-15 the Gun Del Sol with a
-// frame); the gun's lens is lenses[slots88[4 + actionAuxiliarySlot]] (+0x828, +0x90, +0x54),
+// frame); the gun's lens is lensIds[equippedLensSlots[selectedLensSlot]] (+0x828, +0x90, +0x54),
 // whose id is the element mode Player_GetAttackAttributeFlags maps to reaction flags.
 // A gun shot costs 3 energy with no frame special.
 exports.weapon = () => {
