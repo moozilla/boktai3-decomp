@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "global.h"
 #include "effects/bursts/large_fragment_effect.h"
 #include "engine/ram.h"
@@ -136,12 +137,10 @@ void SceneSlot_EmitPulse(struct ContactPosition *position)
 {
     struct ContactPosition velocity;
     struct ContactPosition *planar;
-    u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    u32 sampleOrigin;
-    s32 heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
+    s32 heading = Random_NextSample() & 255;
     s32 speed;
     {
-        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable) & 63;
+        s32 raw = Random_NextSample() & 63;
 
         planar = &velocity;
         speed = raw - 32;
@@ -149,13 +148,11 @@ void SceneSlot_EmitPulse(struct ContactPosition *position)
     {
         s32 x = gSineTable[(heading + 64) & 255] * speed;
 
-        sampleOrigin = randomOrigin;
         planar->x = Truncate(x);
     }
     planar->y = 0;
     planar->z = Truncate(gSineTable[heading] * speed);
-    velocity.y =
-        (ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 15) + 30;
+    velocity.y = (Random_NextSample() & 15) + 30;
     DebrisMote_Create(position, &velocity, 30, 3);
 }
 
