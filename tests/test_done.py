@@ -27,6 +27,17 @@ class DoneTest(unittest.TestCase):
         self.assertNotIn('goto', lint['errors'])
         self.assertIsNotNone(lint['debt'])
 
+    def test_gcl_requires_verified_source_and_full_naming(self):
+        complete = dict(kind='scripts', size=628830, matched=560840, decompiled=0, linked=67980,
+                        preserved=4, unknown=6, procedures=5616, named=5616, main='matched')
+        def states(**changes):
+            return [status for status, *_ in done.script_checks([{**complete, **changes}])]
+        self.assertEqual(states(), ['PASS', 'PASS', 'OPEN', 'PASS', 'MANUAL'])
+        self.assertEqual(states(main=None)[0], 'OPEN')
+        self.assertEqual(states(linked=67979)[1], 'OPEN')
+        # Even a single unnamed byte fails, despite appearing as 100% at two decimal places.
+        self.assertEqual(states(matched=560839, decompiled=1, named=5615)[3], 'OPEN')
+
     def test_enclosing_function(self):
         lines = ['static inline u32 Helper(u32 x)', '{', '    u32 zero = 0;', '}', '',
                  'void Foo_Bar(struct A *a)', '{', '    if (a) {', '        a->x = 1;', '    }', '}']

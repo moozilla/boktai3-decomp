@@ -1,7 +1,7 @@
 # ROM map — Boktai 3 (U33J)
 
-16 MiB ROM; the last used byte is `0x08E88144`, leaving **1.47 MiB of zero
-padding** (`0x08E88145`–`0x08FFFFFF`) — free space for the translation, and the
+The 16 MiB ROM uses bytes through `0x08E88143`, leaving **1.47 MiB of zero
+padding** (`0x08E88144`–`0x08FFFFFF`) — free space for the translation, and the
 ROM can also grow to 32 MiB.
 
 Confidence: **high** = verified by rebuild, emulator, or rendering;
@@ -28,12 +28,19 @@ Confidence: **high** = verified by rebuild, emulator, or rendering;
 | `089FAF00–08A2AEFF` | 192 KB | **16×16 kana/kanji font**, glyph = code − `0x8000` | high | rendered |
 | `08A2xxxx–08B1xxxx` | | graphics (portraits e.g. `08B154B4`): the pixel data of the `98F5` large sprites (archive `08A2D944–08BDDE08`) | high | archive walk, rendered |
 | `08BE2F04–08CDxxxx` | | **sprite (OBJ) graphics**: the tile sheets of the `CB05` sprite packages (archive `08BDDE08–08D530DC`): button labels (`08BE2F04`, package `1289`), menu titles (`08C11880`, `08C15880`), bike/course menus | high | archive walk, `ObjGfx_LoadTiles`, rendered |
-| `08D5xxxx–08D6B1F7` | | tables read by `Script_ReadProcTable` (`0821ACB4`) + palettes (`08D5943C` …) | medium | coverage |
+| `08D530DC–08D5A85B` | 30 KB | sprite palettes | high | palette codec |
+| `08D5A85C–08D6B1E3` | 67,976 B | signature, 16,992 procedure slots and sentinel | high | Script_LoadScript and GCL linker |
+| `08D6B1E4–08D6B1F7` | 20 B | section offsets and text header | high | text_bank codec |
 | `08D6B1F8–08D74DDB` | 39 KB | **script text pointer table**: 9,977 × u32, bit 31 = text, offset from `08D74DDC` | high | dump round-trips |
 | `08D74DDC–08DD6B95` | 400 KB | **script text bank** (ASCII + 2-byte codes `0x80xx–0x85xx`, inline `<TAG=…>` markup) | high | dump round-trips |
-| `08DD6B96–08E8755B` | 0.7 MB | **event bytecode** (keyword VM, `Script_*` functions; embeds EUC-JP debug labels like `★★★ゲームスタート画面★★★`), with interleaved pointer tables (`08E785CC`, `08E83890`) | high (region) | VM coverage; shift test |
-| `08E8755C–08E88144` | | pointer table into the bytecode (≥ 240 entries) | medium | scan, `0821AC44` |
-| `08E88145–08FFFFFF` | 1.47 MB | **free** (zero padding) | high | |
+| `08DD6B96–08DD6B9B` | 6 B | two nonzero alignment bytes and the word before Script_GetSectionThreeData | low | preserved |
+| `08DD6B9C–08E5F043` | 558,248 B | GCL body size, then procedure bytecode | high | [GCL linker](../tools/gclsubset/README.md) |
+| `08E5F044–08E5FA6B` | 2,600 B | GCL main size, then main | high | GCL linker |
+| `08E5FA6C–08E615EF` | 7,044 B | equipment and item records | medium | symbols/data.csv and C consumers |
+| `08E615F0–08E8755B` | 155,500 B | scene messages, lists of message pointers and lists of step pointers | high | SceneMessages_GetEventMessage |
+| `08E8755C–08E8791B` | 960 B | index of 240 director scenes | high | SceneMessages_GetEventMessage |
+| `08E8791C–08E88143` | 2,088 B | script engine commands and runtime data | medium | symbols/data.csv |
+| `08E88144–08FFFFFF` | 1.47 MB | **free** (zero padding) | high | |
 
 ## RAM
 

@@ -208,7 +208,7 @@ def summary():
                 main=bank.records[0]["status"], mainBytes=bank.records[0]["size"],
                 codeBytes=sum(row["size"] for row in rows),
                 matchedBytes=sum(row["size"] for row in rows if row["status"] == "matched"),
-                linkedBytes=TEXT-DIRECTORY+8, unknownBytes=CODE-TEXT_END+4,
+                linkedBytes=TEXT-DIRECTORY+8, preservedBytes=4, unknownBytes=CODE-TEXT_END,
                 totalBytes=TEXT-gcx.IMAGE+END-TEXT_END)
 
 

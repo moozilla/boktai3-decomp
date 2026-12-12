@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.gclsubset import project as p
+from tools.gclsubset import project as p, workspace
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
 HARNESS = p.ROOT / "tools/emu/harness"
@@ -28,13 +28,36 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual((stats["slots"], stats["procedures"], stats["aliases"]), (16992, 5616, 11376))
         self.assertEqual(stats["packets"], 43040)
         self.assertEqual(stats["codeBytes"], 560840)
-        self.assertEqual(stats["totalBytes"], sum(stats[k] for k in ("codeBytes", "linkedBytes", "unknownBytes")))
+        self.assertEqual(stats["totalBytes"], sum(stats[k] for k in ("codeBytes", "linkedBytes", "preservedBytes", "unknownBytes")))
         self.assertLess(stats["matchedBytes"], stats["codeBytes"])
         self.assertEqual(p.describe(5761)["status"], "matched")
         self.assertEqual(p.describe(0)["address"] + stats["mainBytes"], p.END)
         image, report = p.rebuild({}, layout="linked")
         self.assertEqual(image, BASE.read_bytes())
         self.assertEqual(report["ranges"], [])
+
+    def test_manifest_and_workspace(self):
+        self.assertEqual(workspace.check(), p.summary())
+        with tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
+            root = Path(temp)
+            workspace.export(root, (0, 1, 5761))
+            self.assertEqual(workspace.edits(root), {})
+            judge = root / "src/5761.gcl"
+            judge.write_text(easier_first_question())
+            self.assertEqual(workspace.edits(root), {5761: easier_first_question()})
+            with self.assertRaisesRegex(ValueError, "refusing to replace"):
+                workspace.export(root, (0, 1, 5761))
+            judge.write_text("proc 3 {}")
+            with self.assertRaisesRegex(ValueError, "declares"):
+                workspace.edits(root)
+            judge.unlink()
+            with self.assertRaisesRegex(ValueError, "missing source"):
+                workspace.edits(root)
+            with self.assertRaisesRegex(ValueError, "build/"):
+                workspace.private(root / ".." / ".." / "outside")
+            (root / "escape").symlink_to(p.ROOT)
+            with self.assertRaisesRegex(ValueError, "build/"):
+                workspace.private(root / "escape" / "outside")
 
     def test_packets(self):
         for pid in (0, 1, 1430, 5761, 6551):
