@@ -1,6 +1,6 @@
 # Reading a field address or register rotation back into C
 
-Tags: #matching #compiler #scope #tooling 080BB61C 081E9E44 08233CAC
+Tags: #matching #compiler #scope #tooling 08096D38 080BB61C 081E9E44 08233CAC
 
 Use `build/venv/bin/python -m tools.scope.scope FILE.c FUNC inverse` from the
 repository root. The diagnostic compiler is built with
@@ -176,3 +176,72 @@ the requested occupant, the comparison, the actual eviction and the exact
 bytes before it counts as successful. Holding a single shared table pointer
 instead gave 36/32 differences. The stock unit matched 31,956 text bytes
 and 64 data bytes with the private polar helper removed.
+
+
+## Ghost at 08096D38
+
+A single value can cross two competitors in one source edit. Use the older
+Ghost and its macros to keep this control reproducible after cleanup. The
+current tree must supply `engine/math/random.h`, the ROM and Scope's
+diagnostic compiler. No matching source is passed to the analysis.
+
+```sh
+{
+    echo '#include "engine/math/random.h"'
+    git show 3b1f5b12fc:include/monsters/ghost.h
+    git show 3b1f5b12fc:src/monsters/ghost.c |
+        sed -e '1d' -e 's/Ghost_NextRandom()/Random_NextSample()/g' \
+            -e 's/Ghost_NextMotionRandom()/Random_NextSample()/g'
+} > build/priority-cycle.c
+SCOPE_STATS=1 /usr/bin/time -p build/venv/bin/python tools/scope/scope.py \
+    build/priority-cycle.c Ghost_AdvanceApproachRoute inverse
+```
+
+The draft has 152 ROM and 156 draft rows different. The operand demands
+contain a cycle among three mutually conflicting global values. The order
+of registers in this case comes from the allocator itself. The last value
+evicts an earlier local in r5.
+
+| Value | References / live | Priority | Draft | ROM |
+| --- | ---: | ---: | --- | --- |
+| p141, output position | 8 / 38 | 6315 | r6 | r5 |
+| p22, actor | 56 / 491 | 5702 | r7 | r6 |
+| p142, angle | 5 / 28 | 3571 | r5 | r7 |
+
+Raising p22 above p141 leaves 17 bytes wrong. Raising p142 above p22
+independently misses by 830 bytes. Reading the entire cycle instead gives
+one change. The output position should sort after both other values.
+
+| Diagnostic adjustment to p141 | Observed order | Byte differences |
+| ---: | --- | ---: |
+| −613, tie with actor | actor, output, angle | 17 |
+| −614 | actor, output, angle | 17 |
+| −2744, tie with angle | actor, output, angle | 17 |
+| −2745 | actor, angle, output | 0 |
+
+`flow.c` records one definition of the pointer and uses at 319, 349, 413
+with weights 2, 3, 2. The wrappers are one-shot loops. C's plain stores
+would give 4 / 38 and priority 2105, below both competitors. The tool
+recognizes the stores in the preprocessed text, checks the nesting against
+the weights and tries one edit across the three affected lines.
+
+```c
+out->x = x;
+out->y = zero;
+/* Retain the existing z computation here. */
+out->z = z;
+```
+
+The second trace finds the unique global with the same source references
+and confirms 4 / 38, priority 2105, r5. All 1396 function bytes match with
+and without debug information. The timed command took 1.34 s with
+`SCOPE_REUSE=0`, 1.32 s on the first enabled run and 0.86 s on repeat.
+The first run used two full traces and seven byte compiles, including four
+controlled replays. Header extraction is outside these times.
+
+The stock `tools/check.py` whole-file check on this deliberately partial
+migration also agrees on [08096D38, 080972AC). **The unit still fails.**
+Its first difference is the relocation at 080972B8, with four more starting
+at 0809958C, 080997F4, 08099A54 and 0809AA00. That is 15 bytes outside
+the function. Follow the constant-pool and placement evidence before
+landing any change. An allocator proof cannot certify neighboring data.
