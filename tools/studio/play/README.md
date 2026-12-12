@@ -216,6 +216,43 @@ includes the shortcut and writes an editable `project.json` alongside
 the patch. Use `studio_return` with `discard: true` after exporting.
 The shortcut and progress stay in the trial.
 
+### Give the starting sword a different upgrade
+
+Open [Gradius in the Atlas](/atlas#item:sword/00). **Starter SP recipe…**
+pairs an intact Gradius with Leather Armor and selects Gram. Check **All
+affected combinations** before applying. Several recipes share the same
+upgrade order and material limit. The example affects 97 combinations of
+material and condition, 39 of which change the resulting sword. **Apply to
+draft** keeps that change in the editor. **Try in Play** stages the materials
+on a temporary copy of save 0000. Your other game stays paused.
+
+Choose **Play example** to let the agent strike the hot spots or tap a
+direction to take over. **Skip to result** runs the same inputs at full
+speed. After taking over, retry the project for a clean replay. Choose
+**Check in mGBA** at the end. This runs both the edited patch and a control
+that keeps the shortcut and the same inputs but restores the original
+equipment tables. The control produced Gradius +1. The example produced
+Gram SP with full durability. Its two modifiers restore energy on a defeat
+and make the wearer weak to Dark. The comparison also checks all 48 equipment
+records byte for byte against the edited cartridge.
+
+An agent can open the downloaded JSON with `studio_try_project`, read or
+modify it with `studio_project` and reopen the result. Version 1 accepts
+`gear` (sparse tables keyed by decimal IDs), `courses`, or both. The
+`scripts` list overrides `edits`, the list returned by the live editor.
+Give `studio_demonstrate` an optional absolute stopping point in `until`.
+The clock counts button reads. Loading frames consume no input. Use
+`fast: false` for up to 1,200 reads at play speed or omit it to fast forward.
+For custom examples, supply `steps` with positive `frames` counts and
+optional `keys` like `l+r`. They begin when the game is ready unless
+`stepsFrom` is `power-on`, in which case `ready` selects the initial pause.
+
+Use `studio_compare` to see the changed slots. With `dataOnly: true`,
+`studio_export_ips` exports the actual recipe (23 bytes in this example).
+A full export also includes the script that skips straight to the forge
+(135 bytes together). Use the first patch for regular play. Return from
+the trial with `studio_return` after saving your work.
+
 ### Keep working on a patch
 
 **Save scripts** downloads the applied changes as a JSON array. **Open

@@ -1,0 +1,101 @@
+"""Compile typed Studio edits on the same cartridge before linking GCL."""
+import base64
+import hashlib
+import re
+
+from . import ROM, saves
+from . import course
+
+
+def compile_assets(rom, courses=None, gear=None):
+    """Apply fixed tables, relocate variable data and reserve space for scripts."""
+    from gclsubset import project
+    image = rom
+    patches, warnings = [], []
+    free = project.FREE
+    if gear is not None:
+        from assets import gear as equipment
+        image, result = equipment.apply(gear, rom=image)
+        for row in result["ranges"]:
+            start, end = row["start"], row["end"]
+            body = image[start - project.ROM:end - project.ROM]
+            patches.append(dict(address=start, data=base64.b64encode(body).decode()))
+    if courses is not None:
+        image, layout = course.compile_data(courses, image)
+        free = layout["free"]
+        patches.extend(layout["patches"])
+        warnings.extend(layout["warnings"])
+    return image, dict(patches=patches, free=free, warnings=warnings)
+
+
+def playback(value):
+    steps = value.get("steps")
+    if not steps:
+        return {}
+    start = value.get("stepsFrom", "ready")
+    if start not in ("power-on", "ready"):
+        raise ValueError("Start recorded inputs at power-on or ready")
+    if not isinstance(steps, list) or len(steps) > 4096:
+        raise ValueError("Invalid project input sequence")
+    total = 0
+    for step in steps:
+        if (not isinstance(step, dict) or step.keys() - {"keys", "frames"} or
+                type(step.get("frames")) is not int or step["frames"] < 1):
+            raise ValueError("Each step needs a positive input count")
+        keys = step.get("keys", "")
+        valid = {"a", "b", "l", "r", "left", "right", "up", "down", "start", "select"}
+        if not isinstance(keys, str) or keys and not set(keys.lower().split("+")) <= valid:
+            raise ValueError("Use GBA buttons separated by +")
+        total += step["frames"]
+    if total > 10800 or start == "ready" and total > 9000:
+        raise ValueError("Keep the entire recording under three minutes, including startup")
+    result = dict(steps=steps, stepsFrom=start)
+    if start == "power-on":
+        ready = value.get("ready", min(total - 1, 1480))
+        if type(ready) is not int or not 0 < ready < total:
+            raise ValueError("Choose a ready point inside the project recording")
+        result["ready"] = ready
+    return result
+
+
+def launch(data):
+    from gclsubset import courses
+    from .scripts import compile_many
+    name = data["save"]
+    value = data["project"]
+    if not isinstance(value, dict) or type(value.get("version")) is not int or value["version"] != 1:
+        raise ValueError("Expected a version 1 project")
+    if not isinstance(name, str) or name not in saves():
+        raise ValueError("Choose a local checkpoint")
+    rows, gear = value.get("courses"), value.get("gear")
+    if rows is None and gear is None:
+        raise ValueError("Choose a course or equipment project")
+    _, layout = compile_assets(ROM.read_bytes(), rows, gear)
+    first = rows[0]["id"] if rows else None
+    # The editor reads these as edits. Saved files use scripts.
+    # An explicitly supplied list always wins over a trial shortcut.
+    edits = value.get("scripts", value.get("edits"))
+    if edits is None:
+        edits = courses.trial(first) if first is not None else []
+    if not isinstance(edits, list):
+        raise ValueError("Expected a list of procedure edits")
+    scripts = compile_many(edits, layout["free"]) if edits else []
+    if first is not None:
+        body, staged = course.battery(name)
+        setup = dict(scene=6322, entrance=130, course=first, staged=staged)
+    else:
+        body = saves()[name].read_bytes()
+        setup = dict(gear=True, staged=False)
+    setup["digest"] = hashlib.sha256(body).hexdigest()
+    recipe = dict(version=1, save=name, **playback(value))
+    if isinstance(value.get("title"), str) and 0 < len(value["title"]) <= 48:
+        recipe["title"] = value["title"]
+    if gear is not None:
+        recipe["gear"] = gear
+    if rows is not None:
+        recipe["courses"] = rows
+    back = value.get("back")
+    if isinstance(back, str) and re.fullmatch(r"/atlas#[a-zA-Z0-9:/_-]{1,96}", back):
+        recipe["back"] = back
+    return dict(setup=setup, battery=base64.b64encode(body).decode(), scripts=scripts,
+                courses=rows, project=recipe, **layout)

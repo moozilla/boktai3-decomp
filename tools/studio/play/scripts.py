@@ -91,16 +91,14 @@ def stage(data):
                 scripts=compile_many(edits) if edits else [])
 
 
-def export(edits, courses=None):
+def export(edits, courses=None, gear=None):
     from gclsubset import project
     import forge
     base = image = ROM.read_bytes()
-    free = project.FREE
-    if courses is not None:
-        from .course import compile_data
-        image, data = compile_data(courses, base)
-        free = data["free"]
-    if edits or courses is None:
+    from .projects import compile_assets
+    image, layout = compile_assets(base, courses, gear)
+    free = layout["free"]
+    if edits or courses is None and gear is None:
         image, _ = project.rebuild(sources_for(edits), rom=image, layout="redirect", free_start=free)
     patch = forge.ips_patch(base, image)
     key = hashlib.sha256(patch).hexdigest()
@@ -108,8 +106,12 @@ def export(edits, courses=None):
     path.mkdir(parents=True, exist_ok=True)
     (path / "changes.ips").write_bytes(patch)
     (path / "scripts.json").write_text(json.dumps(edits, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-    if courses is not None:
-        source = dict(version=1, scripts=edits, courses=courses)
+    if courses is not None or gear is not None:
+        source = dict(version=1, scripts=edits)
+        if courses is not None:
+            source["courses"] = courses
+        if gear is not None:
+            source["gear"] = gear
         (path / "project.json").write_text(json.dumps(source, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
     return {"bytes": len(patch), "sha256": key,
             "directory": "build/studio/play/exports/" + key,
@@ -139,7 +141,8 @@ def route(h, local_page):
             from .compare import replay
             with _replay:
                 result = replay(data["tape"], data.get("save"), data.get("edits", []), data.get("setup"),
-                                courses=data.get("courses"))
+                                courses=data.get("courses"), gear=data.get("gear"),
+                                equipment_sample=data.get("equipmentSample"))
             return h.send(200, result)
         with _compile:
             if action == "source":
@@ -154,8 +157,8 @@ def route(h, local_page):
                     result = rooms.load(data)
                 else:
                     result = rooms.revise(data)
-            elif action == "course":
-                from .course import launch
+            elif action in ("course", "project"):
+                from .projects import launch
                 result = launch(data)
             elif action == "stage":
                 result = stage(data)
@@ -164,7 +167,7 @@ def route(h, local_page):
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":
-                result = export(data["edits"], data.get("courses"))
+                result = export(data["edits"], data.get("courses"), data.get("gear"))
             else:
                 raise ValueError("Unknown script action")
         h.send(200, result)

@@ -1,8 +1,7 @@
 """Run a course in a throwaway game. Edits and the launch shortcut are separable."""
 import base64
-import hashlib
 
-from . import ROM, saves
+from . import saves
 
 
 def compile_data(rows, rom):
@@ -33,29 +32,3 @@ def battery(name):
     if snapshot and storage.fields(snapshot)["scene"] == 6322:
         return path.read_bytes(), False
     return continue_at(path, 6322, 130), True
-
-
-def launch(data):
-    from gclsubset import courses
-    from .scripts import compile_many
-
-    name = data["save"]
-    value = data["project"]
-    if not isinstance(value, dict) or type(value.get("version")) is not int or value["version"] != 1:
-        raise ValueError("Expected a version 1 course project")
-    rows = value.get("courses")
-    _, layout = compile_data(rows, ROM.read_bytes())
-    first = rows[0]["id"]
-    # A course-only file still needs a launch script for a test ride.
-    # Export accepts an explicit choice of data alone or the complete trial.
-    edits = value.get("scripts")
-    if edits is None:
-        edits = courses.trial(first)
-    if not isinstance(edits, list):
-        raise ValueError("Expected a list of procedure edits")
-    scripts = compile_many(edits, layout["free"]) if edits else []
-    body, staged = battery(name)
-    setup = dict(scene=6322, entrance=130, course=first, staged=staged,
-                 digest=hashlib.sha256(body).hexdigest())
-    return dict(setup=setup, battery=base64.b64encode(body).decode(), scripts=scripts,
-                courses=rows, **layout)

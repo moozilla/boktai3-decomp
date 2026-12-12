@@ -141,11 +141,16 @@ function renderState(s) {
   mods.update(s);
   const label = catalog.labels[s.scene];
   const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
-  const title = checkpointName(s.scene === item?.scene && item ? item : s);
+  const title = session.project?.title || checkpointName(s.scene === item?.scene && item ? item : s);
   $('place').textContent = title;
   $('area').textContent = [label?.place !== title ? label?.place : null,
     session.checkpoint ? 'Save ' + session.checkpoint.replace(/\.sav$/, '') : 'New game',
     s.life !== undefined ? s.life + ' life' : null].filter(Boolean).join('   /   ');
+  if (s.recording) {
+    const done = s.recording.position >= s.recording.length;
+    $('watch-play').disabled = $('watch-end').disabled = done;
+    $('watch-play').textContent = done ? 'Example complete' : 'Play example';
+  }
   $('mode').textContent = s.paused ? 'Paused' : 'Playing';
   $('live').classList.toggle('playing', !s.paused);
   $('counter').textContent = 'Frame ' + (s.frame ?? '–');
@@ -335,7 +340,7 @@ async function execute(cmd) {
   if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
   if (rooms.handles(cmd)) return rooms.command(cmd);
-  if (['stage', 'example', 'try_course', 'end_trial'].includes(cmd.action)) {
+  if (['stage', 'example', 'try_course', 'try_project', 'end_trial'].includes(cmd.action)) {
     result = await trials.command(cmd);
     await refresh(true);
     if (cmd.action === 'example') trace.present(cmd, result);
@@ -356,7 +361,7 @@ async function execute(cmd) {
     if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = ['demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -556,7 +561,7 @@ async function main() {
       if (!/^[0-9a-f-]{36}$/i.test(incoming)) throw new Error('Invalid Studio project key');
       const key = 'play-project:' + incoming;
       const value = sessionStorage.getItem(key);
-      if (!value) throw new Error('Reopen this ride from the course editor');
+      if (!value) throw new Error('Reopen this project from Studio');
       await trials.loadProject(JSON.parse(value));
       sessionStorage.removeItem(key);
     })();
@@ -587,7 +592,7 @@ const agentLabels = {
   examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
-  stage: 'Tried a room', end_trial: 'Resumed the parked game',
+  try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
   project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
@@ -620,6 +625,16 @@ async function disconnect() {
 }
 async function agentCommand(cmd) {
   if (!cmd || !Object.hasOwn(agentLabels, cmd.action)) throw new Error('Unknown Studio action');
+  if (cmd.action === 'demonstrate') {
+    // Long play-speed runs exceed the local tool's response deadline.
+    if (cmd.fast == null) cmd.fast = true;
+    if (!cmd.fast) {
+      const state = await session.command({ action: 'view' });
+      const at = state.recording?.position || 0;
+      if ((cmd.until ?? state.recording?.length ?? 0) - at > 1200)
+        throw new Error('At play speed choose a point up to 1,200 input reads from here, or set fast.');
+    }
+  }
   const result = await execute(cmd);
   if (cmd.action === 'view') {
     if (session.setup) result.trial = session.setup;

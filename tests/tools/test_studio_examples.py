@@ -12,8 +12,37 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/studio")]
-from play import calls, course, ROM, scripts
+from play import calls, course, projects, ROM, scripts
 from play.arrivals import TEMPLATE
+
+
+class RecordedProjects(unittest.TestCase):
+    def test_reject_invalid_inputs_and_bounds(self):
+        for request in (dict(steps=[dict(keys="a", frames=True)]),
+                        dict(steps=[dict(frames=2, keys="fire")]),
+                        dict(steps=[dict(frames=3)], ready=3, stepsFrom="power-on"),
+                        dict(steps=[dict(frames=10801)], stepsFrom="power-on")):
+            with self.assertRaises(ValueError):
+                projects.playback(request)
+
+    def test_same_game_check_and_control_are_separate(self):
+        from play.compare import _equipment_report
+        stock = bytes.fromhex("0000e803000000000000000001180000") + bytes(47 * 16)
+        trial = bytes.fromhex("2500e8030f00000012000000001d0000") + bytes(47 * 16)
+        good = _equipment_report(trial.hex(), trial, stock)
+        self.assertEqual(good["different"], [])
+        self.assertEqual(good["first"]["modifiers"], [15, 18])
+        self.assertEqual(good["changes"][0]["original"]["grade"], 1)
+        self.assertEqual(good["changes"][0]["edited"]["id"], 37)
+        bad = _equipment_report(stock.hex(), trial, trial)
+        self.assertEqual(bad["changes"], [])
+        self.assertEqual(bad["different"][0]["slot"], 0)
+        self.assertEqual(bad["checked"], 48)
+        padding = bytearray(stock)
+        padding[-1] ^= 1
+        changed = _equipment_report(stock.hex(), padding, stock)
+        self.assertEqual(changed["different"][0]["slot"], 47)
+        self.assertEqual(changed["changes"][0]["offsets"], [15])
 
 
 class Examples(unittest.TestCase):
@@ -74,7 +103,7 @@ class CourseProject(unittest.TestCase):
         original = path.read_bytes()
         source = courses.preset("switchback")
         data = dict(save=name, project=dict(version=1, courses=[source]))
-        trial = course.launch(data)
+        trial = projects.launch(data)
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual(trial["setup"]["course"], source["id"])
         self.assertEqual(len(base64.b64decode(trial["battery"])), 8192)
@@ -101,13 +130,40 @@ class CourseProject(unittest.TestCase):
                                               free_start=trial["free"])
                 self.assertTrue(built == live, "live course ranges and exported image differ")
 
+    def test_equipment_and_courses_compose_without_replacing_script_or_save(self):
+        from gclsubset import courses
+        from assets import gear
+        from showcase.rom import ips
+        layout = courses.preset("switchback")
+        plan = {"swords": {"0": {"upgrades": [2, 37, 3, 4, None]}},
+                "accessories": {"11": {"element": 0, "forgeRank": 255}}}
+        rom = ROM.read_bytes()
+        modified, report = gear.apply(plan, rom)
+        value = dict(version=1, gear=plan, courses=[layout], steps=[dict(keys="l+r", frames=30)],
+                     back="https://example.invalid")
+        project = projects.launch(dict(save=TEMPLATE, project=value))
+        self.assertEqual(project["project"]["gear"], plan)
+        self.assertNotIn("back", project["project"])
+        self.assertTrue(project["scripts"])
+        with tempfile.TemporaryDirectory() as d, patch.object(scripts, "CACHE", Path(d)):
+            bare = scripts.export([], gear=plan)
+            image = ips(rom, Path(d) / "exports" / bare["sha256"] / "changes.ips")
+            self.assertTrue(image == modified)
+            mixed, _ = projects.compile_assets(rom, [layout], plan)
+            expected, _ = course.compile_data([layout], modified)
+            self.assertTrue(expected == mixed)
+            data = scripts.export([], [layout], gear=plan)
+            image = ips(rom, Path(d) / "exports" / data["sha256"] / "changes.ips")
+            self.assertTrue(image == mixed)
+            self.assertTrue(report["ranges"])
+
     def test_refuse_duplicate_courses_and_stale_project_format(self):
         from gclsubset import courses
         source = courses.preset("switchback")
         with self.assertRaisesRegex(ValueError, "only once"):
             course.compile_data([source, source], ROM.read_bytes())
         with self.assertRaisesRegex(ValueError, "version"):
-            course.launch(dict(save=TEMPLATE, project=dict(version=True, courses=[source])))
+            projects.launch(dict(save=TEMPLATE, project=dict(version=True, courses=[source])))
 
 
 if __name__ == "__main__":

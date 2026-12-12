@@ -39,6 +39,14 @@ TOOLS = {
     "studio_course": ("Read one Coffin Bike layout and its trial scripts. IDs 2193..2213 odd and 2218. "
                       "Columns select 32-pixel terrain pages, events use 8-pixel cells.",
                       schema({"id": NUMBER}, ["id"]), "course"),
+    "studio_try_project": ("Park the current game and open an equipment or course project. Use version=1, "
+                           "optional save, scripts and steps, and gear with tables keyed by decimal IDs "
+                           "or courses. Keep dataOnly IPS for the data without trial scripts.",
+                           schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
+    "studio_demonstrate": ("Play a project's recorded example using the game's input clock. Optional until is "
+                           "the absolute read count in the example. Set fast for rapid playback. Keyboard "
+                           "control interrupts. Check playback.different for input drift.",
+                           schema({"fast": BOOL, "until": NUMBER}), "demonstrate"),
     "studio_try_course": ("Park the current game and test a project with version=1 and courses=[source]. "
                           "Optional scripts=[{id,source}] replaces trial launch overrides. Use studio_return with "
                           "discard after exporting. Later rides with discard replace the previous test only.",
@@ -84,7 +92,7 @@ TOOLS = {
     "studio_return": ("Resume the parked game. Use keepScripts to bring back the trial's GCL edits, "
                       "or discard to abandon trial changes and kept frames.",
                       schema({"keepScripts": BOOL, "discard": BOOL}), "end_trial"),
-    "studio_project": ("Read the complete editable GCL sources applied to this game. "
+    "studio_project": ("Read the active project, including GCL sources in edits. Send it back to studio_try_project with edits or override them with scripts. "
                        "Each entry has id and source. Save these locally for later use.",
                        schema({}), "project"),
     "studio_apply_scripts": ("Compile a group of procedures together. Each needs id and source, or id and "
@@ -106,8 +114,8 @@ TOOLS = {
                                     "when": choice("next", "entrance", "here"), "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here")}, ["id"]), "revert_script"),
-    "studio_export_ips": ("Build an IPS from active scripts and courses. Set coursesOnly to omit the launch scripts. "
-                          "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL}), "export_ips"),
+    "studio_export_ips": ("Build an IPS from scripts, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
+                          "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL, "dataOnly": BOOL}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
                        "Compare input, scene, player, HUD and random index at every read plus the final screen. "
                        "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",

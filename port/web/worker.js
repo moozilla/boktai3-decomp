@@ -158,7 +158,7 @@ onmessage = async (event) => {
       }
       director = createDirector({ g, ex, tools: studio.actorTools, control, runMod,
         redraw, send: m => postMessage(m), initialScripts: event.data.scripts, initialWatch: event.data.watch,
-        free: event.data.free, course: event.data.course, startSave: !!saveSize });
+        free: event.data.free, course: event.data.course, project: event.data.project, startSave: !!saveSize });
       ex.port_game_set_solar(solar = Atomics.load(control, 3));
       // A reproducible local noon, shared with headless session.mjs.
       ex.port_game_set_time(Date.parse('2025-11-13T12:00:00Z') / 1000);

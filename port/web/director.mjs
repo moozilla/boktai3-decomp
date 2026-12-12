@@ -2,6 +2,7 @@ import { callPath, watchCall, followField } from './call-watch.mjs';
 import { createRewind } from './rewind.mjs';
 import { registry } from './room-events.mjs';
 import { createTake } from './input-take.mjs';
+import { recording } from './project-input.mjs';
 import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
 import { liveMods } from './live-mods.mjs';
@@ -9,11 +10,12 @@ import { liveActors } from './live-actors.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course }) {
+export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project }) {
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory, free);
   if (initialScripts?.length) scripts.planMany(initialScripts)();
   const log = createPollLog(g, control);
+  const demo = recording(project, g.keyMask);
   const take = createTake();
   const actors = liveActors(g, tools, scripts);
   const mods = liveMods({ g, tools, actors, run: runMod });
@@ -22,11 +24,12 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   const setPause = on => Atomics.store(control, 2, on ? 1 : 0);
   let sequence = null;
   let ready = false;
-  let renderFrom = 0;
+  let renderFrom = 0, exposed = true;
   let revision = 0;
 
   function state() {
-    return { ...g.lib.where(), paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
+    const recording = demo && { position: demo.position(log), length: demo.length, polls: log.length };
+    return { ...g.lib.where(), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
     return { ...state(), polls: log.snapshot(), controls: take.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
@@ -65,12 +68,18 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     sequence = null;
     const witness = current.probe?.finish();
     const evidence = witness ? { witness, undo: current.undo } : {};
+    if (current.demo) {
+      evidence.playback = current.demo.result();
+      if (current.undo) evidence.undo = current.undo;
+    }
     if (current.boot) {
+      if (current.demo) arrivalFrame = g.frameNo;
+      demo?.arrive(log);
       ready = true;
       history.remember(snapshot());
       send({ type: 'arrival', state: { ...state(), ...evidence } });
     } else {
-      if (current.replay || witness) history.remember(snapshot());
+      if (current.replay || current.demo || witness) history.remember(snapshot());
       current.reply({ ...state(), ...evidence, played: g.frameNo - current.start, interrupted: reason });
     }
   }
@@ -142,7 +151,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       case 'comparison': {
         setPause(true);
         const edits = scripts.list().edits.map(({ id }) => ({ id, source: scripts.active(id).source }));
-        return { tape: log.encode(), edits };
+        let equipmentSample;
+        if (project?.gear) {
+          const base = g.u32(0x02000710);
+          if (base >= 0x0203c400 && base + 0x4c0 <= 0x02040000)
+            equipmentSample = Array.from(new Uint8Array(ex.memory.buffer, base + 0x1c0, 48 * 16),
+              b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return { tape: log.encode(), edits, equipmentSample };
       }
       case 'scripts': return { ...scripts.list(), ...replayOptions() };
       case 'active': return { edit: scripts.active(cmd.id) };
@@ -210,6 +226,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       reply({ ...state(), ...installed });
       return;
     }
+    if (cmd.action === 'demonstrate') {
+      if (!demo) throw new Error('Open a project with an example recording first');
+      const player = demo.start(log, cmd.until);
+      const undo = bookmark('Before playing the example', true);
+      begin([], !!cmd.fast, reply);
+      Object.assign(sequence, { demo: player, undo });
+      return;
+    }
     if (cmd.action === 'watch' || cmd.action === 'follow') {
       const steps = cmd.steps || [{ frames: 180 }];
       const holds = holdsFor(steps, true);
@@ -241,7 +265,18 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (sequence) {
       if (sequence.probe) sequence.probe.tick?.();
       else if (sequence.arm && n === sequence.at) sequence.probe = sequence.arm();
-      if (!sequence.holds.length || (!sequence.boot && sequence.probe?.done)) {
+      const playback = sequence.demo;
+      if (playback && playback.remaining <= 3 && !exposed) {
+        ex.port_video_set_enabled(1);
+        exposed = true;
+      }
+      if (playback && n - sequence.start > 12600) {
+        setPause(true);
+        settle('The game stopped polling for input');
+        return;
+      }
+      const finished = playback ? playback.check() : !sequence.holds.length;
+      if (finished || (!sequence.boot && sequence.probe?.done)) {
         setPause(true);
         settle();
         return;
@@ -253,9 +288,12 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (ready && !sequence?.replay && !sequence?.probe && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
+    // The worker consumes the latched edge after tick(), during the VBlank
+    // wait. A press and release inside that wait must beat a recorded input.
+    if (physical && sequence && !sequence.boot) settle('player took control');
     const step = sequence?.holds[0];
     if (step && !--step.frames) sequence.holds.shift();
-    const buttons = step?.buttons ?? physical;
+    const buttons = sequence?.demo?.input() ?? step?.buttons ?? physical;
     const mask = sequence?.boot || sequence?.replay ? buttons : mods.update(buttons);
     if (ready && startSave && g.frameNo >= arrivalFrame) {
       if (mods.info()) take.invalidate('A live mod was running');
@@ -263,7 +301,15 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     }
     return mask;
   }
-  if (startSave) {
+  if (startSave && demo?.power) {
+    // A power-on recording includes its own Continue sequence. Its ready
+    // point is measured in input polls, independent of blank video frames.
+    renderFrom = Number.MAX_SAFE_INTEGER;
+    exposed = false;
+    ex.port_video_set_enabled(0);
+    begin([], true, null, true);
+    sequence.demo = demo.start(log, demo.ready);
+  } else if (startSave) {
     const steps = [...g.lib.continueSave()];
     // A race can already be in motion by the normal arrival frame.
     // Pause just before steering starts and keep the entrance replay.
@@ -289,6 +335,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     return Atomics.load(control, 3);
   }
   return { tick, input, command, solarLevel, draw: mods.draw, get fast() { return !!sequence?.fast; },
-    get trackActors() { return ready || g.frameNo >= renderFrom; },
-    get showFrame() { return !sequence?.fast || !sequence.holds.length || !!sequence.probe?.done && !sequence.boot; } };
+    get trackActors() { return ready || g.frameNo >= renderFrom || demo?.power && exposed; },
+    get showFrame() {
+      return !sequence?.fast || (sequence.demo ? sequence.demo.done :
+        !sequence.holds.length || !!sequence.probe?.done && !sequence.boot);
+    } };
 }

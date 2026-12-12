@@ -60,5 +60,9 @@ export function createPollLog(g, control) {
     }
     return btoa(data);
   }
-  return { snapshot, restore, encode, get length() { return length; } };
+  function pressed(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= length || index >= LIMIT) return undefined;
+    return chunks[Math.floor(index / CHUNK)].getUint16(index % CHUNK * ROW_BYTES, true);
+  }
+  return { snapshot, restore, encode, pressed, get length() { return length; } };
 }

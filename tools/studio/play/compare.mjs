@@ -31,7 +31,70 @@ async function compareScreens(port, encoded) {
   ctx.putImageData(b, 0, 0);
   return { count, screen: img.src, highlight: native.toDataURL() };
 }
+function describeSlot(item) {
+  const row = document.createElement('a');
+  row.href = '/atlas#item:sword/' + item.id.toString(16).toUpperCase().padStart(2, '0');
+  row.target = '_blank';
+  row.rel = 'noopener';
+  const label = document.createElement('span');
+  const name = document.createElement('b');
+  name.textContent = item.name + (item.modifiers.some(Boolean) ? ' SP' : '');
+  const meta = document.createElement('small');
+  meta.textContent = (item.grade ? 'Rank +' + item.grade : 'Base') + ' · Durability ' + item.condition + '/1000';
+  if (item.id === 255) {
+    row.removeAttribute('href');
+    meta.textContent = 'Slot ' + (item.slot + 1);
+  }
+  label.append(name, meta);
+  if (item.effects.length) {
+    const effect = document.createElement('small');
+    effect.textContent = item.effects.join(' ');
+    label.append(effect);
+  }
+  row.append(label);
+  if (item.icon) {
+    const [hash, frame] = item.icon.split('/');
+    spriteThumb('spr', hash, 32, { frame: +frame }).then(canvas => {
+      if (canvas) row.prepend(canvas);
+    }).catch(() => {});
+  }
+  return row;
+}
+
+function outcome(result) {
+  const box = $('gear-outcome');
+  box.replaceChildren();
+  box.hidden = !result;
+  if (!result) return;
+  const title = document.createElement('b');
+  title.textContent = result.different.length ? 'Equipment differs between the browser and mGBA' :
+    'All ' + result.checked + ' equipment slots agree with mGBA';
+  box.append(title);
+  if (result.control) {
+    const note = document.createElement('p');
+    note.textContent = result.changes.length ?
+      'We replayed the same inputs and trial script in mGBA with the original recipe, then with your edits.' :
+      'Using the original equipment tables with the same inputs produced the same items.';
+    box.append(note);
+  }
+  function slot(change) {
+    const label = document.createElement('small');
+    label.textContent = 'Slot ' + (change.slot + 1) + ' · byte offsets ' + change.offsets.join(', ');
+    return label;
+  }
+  for (const change of result.different) {
+    const row = document.createElement('div');
+    row.append('Browser', describeSlot(change.port), 'mGBA', describeSlot(change.rom));
+    box.append(slot(change), row);
+  }
+  for (const change of result.changes) {
+    const row = document.createElement('div');
+    row.append(describeSlot(change.original), '→', describeSlot(change.edited));
+    box.append(slot(change), row);
+  }
+}
 function show(data, pixels) {
+  outcome(data.equipment);
   const { first, final, patch, differences, polls, different } = data;
   const sample = first || final;
   $('check-title').textContent = different
@@ -84,29 +147,29 @@ export function createComparison({ session, execute, api }) {
     const stamp = ++generation;
     pending = true;
     $('compare').disabled = true;
-    const save = session.checkpoint, setup = session.setup, courses = session.courses;
+    const save = session.checkpoint, setup = session.setup, courses = session.courses, gear = session.project?.gear;
     try {
       if (!session.paused) await session.command({ action: 'pause' });
-      const { tape, edits, frame } = await session.command({ action: 'comparison' });
+      const { tape, edits, frame, equipmentSample } = await session.command({ action: 'comparison' });
       const port = canvas();
       port.getContext('2d').drawImage($('screen'), 0, 0);
       $('browser-shot').src = port.toDataURL();
       $('rom-shot').hidden = true;
       $('wait').hidden = false;
       $('wait').textContent = 'Running the game…';
-      $('check-place').textContent = (save || 'New game') + (setup ? ' / Trial ' + setup.scene + ' via ' + setup.entrance : '') + '  /  Frame ' + frame;
-      $('rom-label').textContent = edits.length || courses ? 'mGBA · patched game' : 'mGBA · original game';
+      $('check-place').textContent = (save || 'New game') + (setup?.gear ? ' / Equipment trial' : setup ? ' / Trial ' + setup.scene + ' via ' + setup.entrance : '') + '  /  Frame ' + frame;
+      $('rom-label').textContent = edits.length || courses || gear ? 'mGBA · patched game' : 'mGBA · original game';
       $('check-results').hidden = true;
       $('check-title').textContent = 'Replaying in mGBA…';
       $('check-note').textContent = 'Studio is running a fresh copy with the same save and inputs. You can close this window and keep playing.';
       $('review').textContent = 'Checking frame ' + frame + ' in mGBA…';
       $('review').hidden = false;
       if (display && !dialog.open) dialog.showModal();
-      const result = await api('compare', { save, tape, edits, setup, courses });
+      const result = await api('compare', { save, tape, edits, setup, courses, gear, equipmentSample });
       const pixels = await compareScreens(port, result.image);
       if (stamp !== generation) throw new Error('Checkpoint changed during replay');
       show(result, pixels);
-      const ok = !pixels.count && !result.different;
+      const ok = !pixels.count && !result.different && !result.equipment?.different.length;
       $('review').textContent = 'mGBA · Frame ' + frame + (ok ? ' matched' : ' differed') + ' →';
       return { ...result, frame, save, pixelsDifferent: pixels.count };
     } catch (e) {

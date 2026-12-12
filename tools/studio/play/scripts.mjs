@@ -95,11 +95,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     state = await session.command({ action: 'scripts' });
     const count = state.edits.length;
     $('edit-count').textContent = count ? '· ' + count : '';
-    const available = !!count || !!session.courses;
+    const available = !!count || !!session.project;
     $('patch').disabled = !available || busy;
     $('save-project').hidden = $('export-take').hidden = !available;
-    $('save-project').textContent = session.courses ? 'Save project' : 'Save scripts';
-    $('export-take').textContent = session.courses ? 'Export trial IPS' : 'Export IPS';
+    $('save-project').textContent = session.project ? 'Save project' : 'Save scripts';
+    $('export-take').textContent = session.project ? 'Export trial IPS' : 'Export IPS';
     $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
     return state;
   }
@@ -141,7 +141,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     $('repeat-input').hidden = !state?.repeatFrames;
     $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
-    $('patch').disabled = busy || (!state?.edits.length && !session.courses);
+    $('patch').disabled = busy || (!state?.edits.length && !session.project);
     source.disabled = busy || !current;
     source.readOnly = current?.id < 2;
   }
@@ -232,7 +232,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     }
   }
   async function command(cmd, position) {
-    if (cmd.action === 'project') return { edits: await project(), courses: session.courses, save: session.checkpoint };
+    if (cmd.action === 'project') return { ...session.project, edits: await project(), save: session.checkpoint };
     if (cmd.action === 'apply_scripts') {
       const result = await applyAll(cmd);
       if (!cmd.preview && opened() && current) await open(current.id, undefined, { pause: false });
@@ -251,12 +251,15 @@ export function createScriptPanel({ session, execute, toast, pane }) {
         const { edit } = await session.command({ action: 'active', id });
         return { id, source: edit.source };
       }));
-      const courses = session.courses;
+      const courses = session.courses, gear = cmd.coursesOnly ? undefined : session.project?.gear;
       if (cmd.coursesOnly && !courses) throw new Error('Open a course project first');
-      const { patch, ...receipt } = await api('export', { edits: cmd.coursesOnly ? [] : edits, courses });
+      if (cmd.dataOnly && !session.project) throw new Error('Open a project with data first');
+      const dataOnly = cmd.coursesOnly || cmd.dataOnly;
+      const { patch, ...receipt } = await api('export', { edits: dataOnly ? [] : edits, courses, gear });
       if (cmd.download) {
         const a = document.createElement('a');
-        a.download = courses ? (cmd.coursesOnly ? 'boktai3-course.ips' : 'boktai3-trial.ips') : 'boktai3-scripts.ips';
+        a.download = !session.project ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
+          gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
       }

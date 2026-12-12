@@ -55,7 +55,9 @@
           <button id="bring-back">Take scripts back</button></div>
         <small id="parked-info"></small>
         <div id="course-tools" class="row" hidden>
-          <a id="ride-edit">Course editor ↗</a>
+          <button id="watch-play" hidden>Play example</button>
+          <button id="watch-end" class="link" hidden>Skip to result</button>
+          <a id="ride-edit" target="_blank" rel="noopener">Course editor ↗</a>
           <button id="ride-restart" class="link">Retry</button>
           <button id="ride-export" class="link">Course-only IPS</button>
         </div>
@@ -271,6 +273,7 @@
   </div>
   <div id="check-results" hidden>
     <div class="row"><strong id="pixels"></strong><label id="see-diff"><input id="highlight" type="checkbox"> Mark changed pixels</label></div>
+    <div id="gear-outcome" hidden></div>
     <p id="first-diff"></p>
     <table aria-label="Differences at each input read">
       <thead><tr><th>Field</th><th>Browser</th><th>mGBA</th><th>Unequal reads</th></tr></thead>

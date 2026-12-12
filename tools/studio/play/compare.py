@@ -1,6 +1,9 @@
 """Compare a browser take with a fresh mGBA run of the exported script patch."""
 import base64
 import binascii
+from concurrent.futures import ThreadPoolExecutor
+import csv
+from functools import lru_cache
 import hashlib
 from io import BytesIO
 import os
@@ -73,7 +76,91 @@ def compare_reads(rows, data):
             "final": {"port": port, "rom": rom}}
 
 
-def replay(tape, save, edits, setup=None, *, courses=None):
+@lru_cache(maxsize=1)
+def _sword_names():
+    with (ROOT / "data/items.csv").open(encoding="utf8", newline="") as f:
+        return {int(row["id"], 16): dict(name=row["en"].title() or row["jp"], icon=row["icon"])
+                for row in csv.DictReader(f) if row["category"] == "sword"}
+
+
+@lru_cache(maxsize=1)
+def _effects():
+    # Text slots follow Presentation_ApplyGraphicSettings. The translation
+    # is an optional local input, never a dependency of the comparison.
+    path = ROOT / "build/text/english.tsv"
+    if not path.is_file():
+        return {}
+    with path.open(encoding="utf8") as f:
+        rows = (line.rstrip("\n").split("\t", 2) for line in f)
+        return {int(row[0]) - 915: row[2] for row in rows if len(row) == 3 and row[0].isdigit()
+                and 916 <= int(row[0]) <= 940 and row[1] == "T"}
+
+
+def equipment(data, slot):
+    """SceneValueEquipment at GameState + 0x1C0 + slot * 16."""
+    kind, condition, first, second, grade, combo = struct.unpack_from("<BxHB3xB3xBB", data, 16 * slot)
+    entry = _sword_names().get(kind, dict(name="Empty" if kind == 255 else f"ID {kind}", icon=""))
+    effects = [_effects().get(n, f"Effect {n}") for n in (first, second) if n]
+    return dict(slot=slot, id=kind, condition=condition, modifiers=[first, second], grade=grade, combo=combo,
+                effects=effects, **entry)
+
+
+SLOTS = 48
+SLOT_BYTES = 16
+
+
+def _slots(out):
+    # The state base can move. Resolve it from the final pointer, never
+    # from a particular save's slot address. Keep raw bytes inside this run.
+    base = int.from_bytes((out / "state.bin").read_bytes(), "little")
+    start = base - 0x0203c400 + 0x1c0
+    region = (out / "inventory.bin").read_bytes()
+    if base < 0x0203c400 or start + SLOTS * SLOT_BYTES > len(region):
+        raise ValueError("Cannot locate equipment in the current game state")
+    return region[start:start + SLOTS * SLOT_BYTES]
+
+
+def _equipment_report(browser, edited, control):
+    if not isinstance(browser, str) or len(browser) != 2 * SLOTS * SLOT_BYTES or not all(c in "0123456789abcdef" for c in browser):
+        raise ValueError("Invalid equipment sample")
+    here = bytes.fromhex(browser)
+    changes, different = [], []
+    for slot in range(SLOTS):
+        a, b, c = (equipment(raw, slot) for raw in (here, edited, control))
+        # Check unused and unidentified bytes too. The pretty labels
+        # describe only known fields, so report the exact offsets.
+        start = slot * SLOT_BYTES
+        port_diff = [i for i in range(SLOT_BYTES) if here[start + i] != edited[start + i]]
+        edit_diff = [i for i in range(SLOT_BYTES) if edited[start + i] != control[start + i]]
+        if port_diff:
+            different.append(dict(slot=slot, port=a, rom=b, offsets=port_diff))
+        if edit_diff:
+            changes.append(dict(slot=slot, original=c, edited=b, offsets=edit_diff))
+    return dict(checked=SLOTS, different=different, changes=changes,
+                first=equipment(edited, 0))
+
+
+def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_sample=None):
+    args = (tape, save, edits, setup, courses)
+    if gear is None or equipment_sample is None:
+        return _replay(*args, gear, False)
+    # Change only the equipment tables. Both ROMs retain launch scripts,
+    # input, course and save. The second run cannot validate the port.
+    if gear:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            control = pool.submit(_replay, *args, None, True)
+            result = _replay(*args, gear, True)
+            baseline = control.result()
+        original = baseline["slots"]
+    else:
+        result = _replay(*args, gear, True)
+        original = result["slots"]
+    result["equipment"] = _equipment_report(equipment_sample, result.pop("slots"), original)
+    result["equipment"]["control"] = bool(gear)
+    return result
+
+
+def _replay(tape, save, edits, setup, courses, gear, inventory):
     from emu.harness_path import harness
     from showcase.rom import ips
     from PIL import Image
@@ -84,7 +171,7 @@ def replay(tape, save, edits, setup=None, *, courses=None):
     if save is not None and not checkpoint:
         raise ValueError("Choose one of this checkout's saves")
     with _compile:
-        patch = export(edits, courses) if edits or courses else None
+        patch = export(edits, courses, gear) if edits or courses or gear is not None else None
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         out = Path(tmp)
@@ -95,6 +182,8 @@ def replay(tape, save, edits, setup=None, *, courses=None):
             if setup.get("course"):
                 from . import course
                 battery, _ = course.battery(save)
+            elif setup.get("gear") and checkpoint is not None:
+                battery = checkpoint.read_bytes()
             else:
                 battery = staging_save(save, setup["scene"], setup["entrance"], setup.get("assist", True))
             if hashlib.sha256(battery).hexdigest() != setup["digest"]:
@@ -110,7 +199,8 @@ def replay(tape, save, edits, setup=None, *, courses=None):
             rom = out / "patched.gba"
             rom.write_bytes(ips(ROM.read_bytes(), changes))
         script = out / "take.txt"
-        script.write_text(commands(rows))
+        script.write_text(commands(rows) + (
+            "dump state 02000710:4\ndump inventory 0203C400:3C00\n" if inventory else ""))
         env = {k: v for k, v in os.environ.items() if not k.startswith("BOKTAI3_")}
         env.update(BOKTAI3_NO_COVERAGE="1")
         if checkpoint:
@@ -123,6 +213,8 @@ def replay(tape, save, edits, setup=None, *, courses=None):
         if r.returncode or b"holdt:" in r.stderr:
             raise ValueError("The ROM stopped before completing this input recording")
         result = compare_reads(rows, (out / "reads.bin").read_bytes())
+        if inventory:
+            result["slots"] = _slots(out)
         image = BytesIO()
         with Image.open(out / "final.ppm") as frame:
             frame.save(image, format="PNG")

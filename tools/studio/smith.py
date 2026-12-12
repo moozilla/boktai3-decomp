@@ -196,7 +196,7 @@ def trial(source, sword, accessory, broken, grade, wide, back):
   @2128();
 }}
 """
-    return dict(version=1, scripts=[dict(id=2201, source=text)], save="0000.sav", back=back,
+    return dict(version=1, title="Solar Smith", scripts=[dict(id=2201, source=text)], save="0000.sav", back=back,
                 stepsFrom="power-on", steps=replay())
 
 
