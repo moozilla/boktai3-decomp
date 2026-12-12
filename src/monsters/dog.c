@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_gate.h"
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "global.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -73,26 +74,13 @@ static inline u8 ContextBlocked(struct Dog *p)
     return 0;
 }
 
-static inline void OrMotion(struct SceneActorReactionMotion *p, u32 mask)
-{
-    u32 v = mask;
-    v |= p->flags;
-    p->flags = v;
-}
-
 void Dog_UpdateTargetGate(struct ChaseActor *actor)
 {
     struct Dog *context = actor->base.context;
-    u32 v;
     context->actionTimer = context->actionDelay;
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        SceneActorChase_GroupSetFlags(&actor->group, 4);
-        v = 0x80;
-        v |= actor->base.motionFlags;
-        actor->base.motionFlags = v;
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100) ||
-            !Dog_IsActionTimerExpired(actor)) {
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100) || !Dog_IsActionTimerExpired(actor)) {
             if (!ContextBlocked(context))
                 Dog_SelectRetreatOrChase(actor);
             return;
@@ -104,7 +92,7 @@ void Dog_UpdateTargetGate(struct ChaseActor *actor)
         SceneActorChase_SetPhase(actor, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     }
-    OrMotion((struct SceneActorReactionMotion *)&actor->base.tracking.target, 8);
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 /* Dog_RestoreRoute: unless flags2D4 bit 0x100 is set, restores after a delay, records the follow-up control (chase when flags2D4 & 0x80, else the entry target) and routes back toward the chased object via the route point (provisional name) */
