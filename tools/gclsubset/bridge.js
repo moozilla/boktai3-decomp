@@ -207,6 +207,7 @@ function assemble({units, slots, symbols:bindings, details, placement}) {
         const row = {id, source, size:bytes.length, locals:proc.locals, ...facts(proc, symbols),
                      packets:packets(source, positions, spans, symbols)};
         if (edit) row.placement = placementMap(edit, positions, spans, row.packets);
+        if (slots === null) row.data = bytes.toString("base64");
         records.push(row);
       }
     } catch (error) {

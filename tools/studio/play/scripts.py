@@ -7,6 +7,7 @@ import threading
 from . import CACHE, ROM
 
 _compile = threading.Lock()
+_replay = threading.Lock()
 MAX_EDITS = 128
 
 
@@ -24,22 +25,7 @@ def source(pid, address=None):
 
 def compile_one(pid, text, start):
     from gclsubset import project
-    if type(pid) is not int or pid < 2 or type(start) is not int or not isinstance(text, str):
-        raise ValueError("Choose a procedure and provide its complete source")
-    if start < project.FREE or start >= project.LIMIT or start % 4:
-        raise ValueError("Invalid space for a replacement")
-    image, report = project.rebuild({pid: text}, layout="redirect", free_start=start)
-    change = report["changes"][0]
-    pos = change["address"] - project.ROM
-    data = image[pos:pos + change["size"]]
-    if len(data) > 65535:
-        raise ValueError("That procedure exceeds the live editor's size limit")
-    slot = project.DIRECTORY + 4 * (pid - 1) - project.ROM
-    entry = int.from_bytes(image[slot:slot+4], "little")
-    return {"id": pid, "name": change["name"], "address": change["address"],
-            "size": len(data), "oldSize": change["oldSize"], "entry": entry,
-            "data": base64.b64encode(data).decode(), "packets": change["packets"],
-            "variables": change["descriptors"]}
+    return project.compile_redirect(pid, text, start)
 
 
 def placement(data):
@@ -89,6 +75,13 @@ def route(h, local_page):
             raise ValueError("Invalid request length")
         data = json.loads(h.rfile.read(length))
         action = h.path.rsplit("/", 1)[-1]
+        if action == "compare":
+            # A ROM replay lasts seconds. Allow source browsing and compilation
+            # to proceed while the harness works on its private copy.
+            from .compare import replay
+            with _replay:
+                result = replay(data["tape"], data.get("save"), data.get("edits", []))
+            return h.send(200, result)
         with _compile:
             if action == "source":
                 result = source(data["id"], data.get("address"))
@@ -96,9 +89,6 @@ def route(h, local_page):
                 result = placement(data)
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
-            elif action == "compare":
-                from .compare import replay
-                result = replay(data["tape"], data.get("save"), data.get("edits", []))
             elif action == "export":
                 result = export(data["edits"])
             else:

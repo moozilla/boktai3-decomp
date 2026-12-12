@@ -74,13 +74,14 @@ def replay(tape, save, edits):
     from emu.harness_path import harness
     from showcase.rom import ips
     from PIL import Image
-    from .scripts import export
+    from .scripts import _compile, export
 
     rows = decode(tape)
     checkpoint = None if save is None else saves().get(save)
     if save is not None and not checkpoint:
         raise ValueError("Choose one of this checkout's saves")
-    patch = export(edits) if edits else None
+    with _compile:
+        patch = export(edits) if edits else None
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         out = Path(tmp)

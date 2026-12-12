@@ -224,6 +224,34 @@ def arguments(pid, address, source=None, *, base=None):
     return packet["arguments"] if packet else []
 
 
+def compile_redirect(pid, source, start):
+    """Compile one replacement for a running game without relinking the bank.
+
+    For existing procedures all calls go through a stable ID. Check operand
+    references against the validated original bank. The live host checks the
+    destination again just before writing it. Export still rebuilds the whole
+    image independently, including its directory, and checks every procedure.
+    """
+    bank = _bank()
+    _id(pid, bank)
+    _check(pid > 1, "redirect does not permit main or ID 1")
+    _check(type(start) is int and FREE <= start < LIMIT and not start % 4,
+           "replacement must start at an aligned address in the ROM tail")
+    _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
+           f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
+    _, _, records = _compile([dict(id=pid, source=source)], None, bank.symbols)
+    _validate(records, bank.records, bank.text_count, bank.symbols)
+    row = records[pid]
+    _annotate(row, start, bank.symbols)
+    offset = start - (CODE + 4)
+    _check(0 < offset < 1 << 24, "invalid procedure offset")
+    _check(0 < row["size"] <= 65535 and start + row["size"] <= LIMIT, "replacement too large")
+    _check(not any(bank.rom[start-ROM:start-ROM+row["size"]]), "occupied cartridge space")
+    return dict(id=pid, name=row["name"], address=start, size=row["size"],
+                oldSize=bank.records[pid]["size"], entry=(row["locals"] << 24) | offset,
+                data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"]))
+
+
 def place_player(pid, address, x, z, source=None, *, base=None, changed=()):
     """Return revised source for ONE constant player entrance in its caller.
 

@@ -59,6 +59,27 @@ class PollClockTest(unittest.TestCase):
 
 @unittest.skipUnless((ROOT / "baserom.gba").is_file() and shutil.which("node"), "requires local game and Node")
 class ScriptEditTest(unittest.TestCase):
+    def test_live_link_validates_symbols_and_agrees_with_a_full_build_after_an_edit(self):
+        from gclsubset import project
+        pid = 3244
+        caller = project.describe(pid)
+        call = next(p for p in caller["packets"] if p.get("target") == 909)
+        replacement = project.place_player(pid, call["address"], 1776, 2580)["source"]
+        start = project.FREE + 512
+        fast = scripts.compile_one(pid, replacement, start)
+        rom, report = project.rebuild({pid: replacement}, layout="redirect", free_start=start)
+        change = report["changes"][0]
+        self.assertEqual(fast["packets"], change["packets"])
+        self.assertEqual(fast["variables"], change["descriptors"])
+        self.assertEqual(fast["address"], start)
+        self.assertEqual(base64.b64decode(fast["data"]),
+                         rom[start-project.ROM:start-project.ROM+change["size"]])
+        for source in ("proc 3244 { @16800(); }", "proc 3245 {}", "proc 3244 {"):
+            with self.assertRaises(ValueError):
+                scripts.compile_one(pid, source, start)
+        with self.assertRaises(ValueError):
+            scripts.compile_one(pid, replacement, project.LIMIT - 4)
+
     def test_new_script_source_addresses_and_standalone_patch(self):
         from gclsubset import project
         from showcase.rom import ips
