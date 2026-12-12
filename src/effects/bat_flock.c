@@ -143,12 +143,6 @@ static inline void BatFlock_BlendPalette(struct GroupObjects *m, int weight)
     Palette_InterpolateBanks(m->palette, from, to, weight, 6);
 }
 
-static inline int BatFlock_Random(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-}
-
 int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue *q,
                                       struct GroupCommand *cmd)
 {
@@ -551,17 +545,14 @@ void BatFlockBat_AdvanceWithOffset(struct GroupObjects *m, struct GroupPiece *p,
     if (active) {
         p->active = 0;
         p->anchor = p->position;
-        p->direction = BatFlock_Random();
+        p->direction = Random_NextSample();
         ZeroFill8(offset);
     }
     Vec16_Lerp(&p->anchor, &p->anchor, &p->target, index + 8, 5);
     if (p->speed == 0) {
-        const u16 *table;
-
         p->direction = Math_Atan2(-p->offset.x, -p->offset.z);
-        table = (const u16 *)RANDOM_TABLE_ADDR;
-        p->direction += (randomWith(table) & 15) - 7;
-        p->speed = (randomWith(table) & 7) + 8;
+        p->direction += (Random_NextSample() & 15) - 7;
+        p->speed = (Random_NextSample() & 7) + 8;
     } else {
         p->speed--;
     }
