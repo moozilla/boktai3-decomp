@@ -12,7 +12,7 @@ import tempfile
 
 from tools.ips import apply_ips, ips_patch
 from tools.romlib import load_rom, ROM_BASE
-from . import graphics, pause, strings
+from . import bike, graphics, pause, strings
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -175,6 +175,7 @@ def build_project(directory=DEFAULT, *, layers=None, archive=False, edits=None, 
     if revised:
         result.add("pause_labels", *pause.build(stock))
         result.add("button_hints", *pause.hints(stock))
+        result.add("bike_labels", *bike.build(stock))
     return bytes(result.out), {"sha1": digest(result.out), "layers": result.report}
 
 

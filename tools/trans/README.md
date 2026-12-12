@@ -27,7 +27,8 @@ python -m tools.trans build --revised -o build/english/revised.ips --rom build/e
   free. The settings window and its left arrow both move three tiles
   left on row zero. Other rows keep their positions.
 * **Revised** also applies the reviewed text in `revisions/`, labels
-  the pause screen in English, and draws English button hints. This
+  the pause screen in English, draws English button hints and translates
+  bike controls, course pages and result labels in sprite bank 1289. This
   is an initial revision for testing. These changes are opt-in.
 
 ## Making a revision

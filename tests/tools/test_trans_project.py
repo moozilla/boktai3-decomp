@@ -111,6 +111,8 @@ class EnglishTests(unittest.TestCase):
         self.assertEqual(edited[0xf00000:0xf00020], self.stock[0xf00000:0xf00020])
         self.assertEqual(info["layers"]["pause_labels"]["tiles"], 18)
         self.assertIn("BACK", info["layers"]["button_hints"]["labels"])
+        self.assertEqual(info["layers"]["bike_labels"]["resource"], "1289")
+        self.assertIn(52, info["layers"]["bike_labels"]["frames"])
         self.assertIn("wear", strings.read(edited, 1186).text)
         self.assertIn(r"\nto wake up.", strings.read(edited, 1298).text)
         self.assertEqual(strings.read(edited, 1185).text, strings.read(self.release, 1185).text)
