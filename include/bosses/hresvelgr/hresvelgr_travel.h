@@ -5,6 +5,7 @@
 #include "bosses/hresvelgr/boss_action_state.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/motion/scene_facing.h"
 
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
@@ -91,6 +92,13 @@ struct HresvelgrTravelActor {
 };
 
 typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) == 0x7E8 ? 1 : -1];
+
+static inline void Hresvelgr_SetHeading(struct HresvelgrTravelActor *actor, u16 heading)
+{
+    actor->facing = heading;
+    actor->facing4 = SceneFacing_FourWay(actor->facing);
+    actor->facing8 = SceneFacing_EightWay(actor->facing);
+}
 
 static inline void Hresvelgr_ClearMotion(struct HresvelgrTravelActor *actor)
 {
