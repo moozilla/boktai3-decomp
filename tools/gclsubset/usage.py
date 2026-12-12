@@ -112,7 +112,11 @@ def _expand(raw, fields, overrides):
         yield from _table_links(raw, fields, overrides)
         return
     if raw["kind"] == "pickup":
-        for name in _PICKUP[raw["mode"]]:
+        names = _PICKUP[raw["mode"]]
+        # The lap bit is always reset separately by 550.
+        if raw["role"] == "carry_if_collected":
+            names = names[:2]
+        for name in names:
             ref = dict(raw, storage=fields[name], kind="field", dynamic=False)
             del ref["mode"]
             yield ref

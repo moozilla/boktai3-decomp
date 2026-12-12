@@ -45,7 +45,7 @@ function branchPickups(block, locations) {
   return byAssignment;
 }
 
-function references(source, marks, locations, names, block) {
+function references(source, marks, locations, names, block, pid) {
   const branches = branchPickups(block, locations);
   const out = [], starts = [0];
   for (let i = 0; i < source.length; ++i) if (source[i] === "\n") starts.push(i + 1);
@@ -102,6 +102,29 @@ function references(source, marks, locations, names, block) {
       if (bit !== null && (bit < 0 || bit >= (type === 8 ? 27 : 10))) return;
       emit(x || stmt, "field", role, {storage, bit, index:null, dynamic:false,
                                       via:stmt.id ?? key, viaNative:key ?? undefined});
+    }
+    // In 550 the repeat cursor visits pickup IDs 0..245. Only arms
+    // which set the second argument of 10421 to one keep collected
+    // pickups. An equality in another condition is not that contract.
+    if (pid === 550 && name === "if") {
+      for (const [test, body] of [args, ...options.map(o => o.args)]) {
+        if (body?.kind !== "block" || body.body.length !== 1) continue;
+        const action = body.body[0].tree;
+        if (action?.op !== "=" || action.left.kind !== "variable" ||
+            storage(action.left) !== "r700:0xb.0:t4" || number(action.right) !== 1) continue;
+        function collect(term) {
+          if (term.op === "||") {
+            collect(term.left);
+            collect(term.right);
+          } else if (term.op === "==" && term.left.kind === "variable" &&
+                     storage(term.left) === "r700:0xa:t2") {
+            const index = number(term.right);
+            if (index !== null && index >= 0 && index < 246)
+              emit(term.right, "pickup", "carry_if_collected", {mode:2, index, via:10421});
+          }
+        }
+        if (test.kind === "expr") collect(test.tree);
+      }
     }
     if (stmt.kind === "expr") {
       const fact = branches.get(stmt);

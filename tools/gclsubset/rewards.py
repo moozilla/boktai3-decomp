@@ -87,6 +87,14 @@ def _valid_site(ref):
             0 <= start and 1 <= count <= 8 and start+count <= sizes[key])
 
 
+def carry_flags():
+    """Flags kept on a new lap when placed and collected, per 550 and 10421."""
+    from . import rooms
+
+    unit = rooms._stock()[0][550]
+    return sorted({ref["index"] for ref in unit["references"] if ref["role"] == "carry_if_collected"})
+
+
 def describe(key, *, edits=()):
     """Return one table and the literal calls which use it, including conditional calls."""
     from . import rooms
@@ -109,10 +117,14 @@ def describe(key, *, edits=()):
             sites.append(dict(id=pid, line=ref["line"], target=ref["via"], rows=indices,
                               dispatch=dispatch, scenes=[] if dispatch else sorted(owners.get(pid, ())),
                               address=p._bank().records[pid]["address"]+ref["offset"]))
+    decoded = [_row(key, i, overrides) for i in range(len(rows))]
+    if key in _LISTS:
+        keep = set(carry_flags())
+        for row in decoded:
+            row["carryIfCollected"] = row["flag"] in keep
     return dict(id=key, address=start, width=width, count=len(rows), sites=sites,
                 kind="ordered" if key in _LISTS else "draw",
-                unreferenced=sorted(set(range(len(rows)))-covered),
-                rows=[_row(key, i, overrides) for i in range(len(rows))])
+                unreferenced=sorted(set(range(len(rows)))-covered), rows=decoded)
 
 
 def preview(key, start, count, variables, *, spawn_mode=0, edits=()):
