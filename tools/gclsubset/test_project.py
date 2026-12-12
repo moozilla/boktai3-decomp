@@ -69,6 +69,8 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(changes[5761]["address"], p.FREE)
         self.assertGreater(changes[5761]["size"], changes[5761]["oldSize"])
         self.assertEqual(changes[6551]["address"], crawl["address"])
+        self.assertEqual(p.locate(p.FREE+2, report)["id"], 5761)
+        self.assertIsNone(p.locate(changes[5761]["oldAddress"], report))
         self.assertEqual(p.gcx.Image(image).proc_address(5760), p.FREE-p.ROM)
         for span in report["ranges"]:
             a, b = span["start"] - p.ROM, span["end"] - p.ROM
@@ -98,8 +100,26 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(linked.body+p.ROM, report["body"])
         self.assertNotEqual(linked.procs[7], 0)
         self.assertEqual(linked.procs[8], 0)
+        self.assertEqual(p.locate(linked.proc_address(7)+p.ROM, report)["id"], 8)
+        q = p.describe(5761)["packets"][1]
+        moved = linked.proc_address(5760)+p.ROM+q["offset"]
+        mapped = p.locate(moved, report)
+        self.assertEqual(mapped["line"], q["line"])
+        self.assertEqual(mapped["address"], moved)
+        self.assertIsNone(p.locate(q["address"], report))
         # Native Script_GetProcedure masks all zero slots to the same new base.
         self.assertEqual(linked.body + (linked.procs[8] & 0xffffff), linked.proc_address(0))
+
+    def test_tail_limits(self):
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            p.rebuild({5761: easier_first_question()}, free_start=p.LIMIT-16)
+        with self.assertRaisesRegex(ValueError, "word-aligned"):
+            p.rebuild({}, free_start=p.FREE+1)
+        rom = bytearray(BASE.read_bytes())
+        rom[p.FREE-p.ROM] = 1
+        image, report = p.rebuild({5761: easier_first_question()}, rom, free_start=p.FREE+4)
+        self.assertEqual(image[p.FREE-p.ROM], 1)
+        self.assertEqual(report["changes"][0]["address"], p.FREE+4)
 
     def test_rejects_dangling_references(self):
         for text, why in [("@8();", "undefined"), ("print(text(65535));", "outside"),

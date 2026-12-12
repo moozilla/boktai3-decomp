@@ -145,23 +145,57 @@ def describe(pid):
     return copy.deepcopy(bank.records[pid])
 
 
-def locate(address):
-    """Find the innermost statement containing a cartridge address in the unedited game."""
+def locate(address, report=None):
+    """Find the innermost statement in stock ROM or a rebuild report.
+
+    Resolves active directory entries. Abandoned bytes of a moved procedure
+    have no active source. A new report is required after any further edits.
+    """
     bank = _bank()
     _check(type(address) is int, "expected integer ROM address")
-    index = bisect.bisect_right(bank.addresses, address) - 1
-    if index < 0:
+    edits = report["changes"] if report else ()
+    record = None
+    if report and report.get("order"):
+        # The linked image is contiguous, but any earlier edit may have
+        # displaced a procedure that the user did not change.
+        order = report["order"]
+        index = bisect.bisect_right(order, [address, bank.slots+1]) - 1
+        if index < 0:
+            return None
+        start, pid = order[index]
+        record = next((r for r in edits if r["id"] == pid), bank.records.get(pid))
+    else:
+        for edit in edits:
+            if edit["address"] <= address < edit["address"] + edit["size"]:
+                record = edit
+                start = edit["address"]
+                break
+        if record is None:
+            index = bisect.bisect_right(bank.addresses, address) - 1
+            if index < 0:
+                return None
+            record = bank.records[bank.order[index]]
+            if any(edit["id"] == record["id"] for edit in edits):
+                return None
+            start = record["address"]
+    offset = address - start
+    if offset >= record["size"]:
         return None
-    record = bank.records[bank.order[index]]
-    if address >= record["address"] + record["size"]:
-        return None
-    packet = dict(kind="block", offset=0, size=record["size"], address=record["address"], line=1, column=1)
+    packet = dict(kind="block", offset=0, size=record["size"], line=1, column=1)
     for p in record["packets"]:
-        if p["address"] > address:
+        if p["offset"] > offset:
             break
-        if p["address"] + p["size"] > address:
+        if p["offset"] + p["size"] > offset:
             packet = p
-    return dict(id=record["id"], slot=record["slot"], name=record["name"], **packet)
+    return {**packet, "address": start + packet["offset"], "id": record["id"],
+            "slot": record["slot"], "name": record["name"]}
+
+
+def catalog():
+    """The source declarations in physical order, without the large source and packet fields."""
+    bank = _bank()
+    return copy.deepcopy([{k: v for k, v in bank.records[pid].items() if k not in ("source", "packets")}
+                          for pid in bank.order])
 
 
 def summary():
@@ -216,21 +250,24 @@ def _verify_image(rom, bank, records, directory, code):
     _check(rom[a:a+len(code)-main+4] == code[main-4:], "linked main differs from compiled source")
 
 
-def rebuild(edits, rom=None, *, layout="auto", allow_new=False):
+def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE):
     """Compile all sources, then apply in memory. Return (image bytes, JSON report).
 
     'overlay' keeps the original body base and unrelated addresses, redirecting
     growing procedures into zero tail space. 'linked' emits a contiguous bank,
     moving it as a whole if it grows. 'auto' prefers overlay unless main or the
-    shared offset-zero block changes size. A caller ROM may differ outside GCX.
+    shared offset-zero block changes size. A caller ROM may differ outside
+    the script sections. Set free_start to reserve a prefix of the ROM tail.
     """
     bank = _bank()
     _check(layout in ("auto", "linked", "overlay"), "expected auto, linked or overlay layout")
+    _check(type(free_start) is int and FREE <= free_start <= LIMIT and not free_start % 4,
+           "free_start must be a word-aligned ROM address in the free tail")
     if rom is None:
         rom = bank.rom
     _check(isinstance(rom, (bytes, bytearray)) and len(rom) == LIMIT-ROM and rom[0xac:0xb0] == b"U33J",
            "expected 16 MiB U33J image")
-    for a, b in ((gcx.IMAGE, TEXT+20), (TEXT_END, END)):
+    for a, b in ((gcx.IMAGE, TEXT+16), (TEXT_END, END)):
         _check(rom[a-ROM:b-ROM] == bank.rom[a-ROM:b-ROM], "conflicting script or section edits")
     directory, code, records, additions = _sources(edits, bank, allow_new)
     requires_link = any(pid in records and records[pid]["size"] != bank.records[pid]["size"]
@@ -239,7 +276,7 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False):
         layout = "linked" if requires_link else "overlay"
     out = bytearray(rom)
     ranges = []
-    free = FREE
+    free = free_start
 
     def write(address, data, label):
         nonlocal free
@@ -258,9 +295,9 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False):
         return 4 + (struct.unpack_from("<I", directory, 4*(pid-1))[0] & 0xffffff)
 
     if layout == "linked":
-        start = CODE if len(code) <= END-CODE else FREE
+        start = CODE if len(code) <= END-CODE else free_start
         write(DIRECTORY, directory, "procedure directory")
-        if start == FREE:
+        if start == free_start:
             # The word before the body is section three. Keep its contents and
             # position relative to the bank for Script_GetSectionThreeData.
             write(start, rom[CODE-4-ROM:CODE-ROM], "section three")
@@ -292,7 +329,10 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False):
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
                             packets=row["packets"]))
-    report = dict(layout=layout, body=start+4, freeUsed=free-FREE, added=additions,
+    report = dict(layout=layout, body=start+4, freeStart=free_start, freeUsed=free-free_start, added=additions,
                   aliases=bank.aliases-len(additions), ranges=sorted(ranges, key=lambda r: r["start"]),
                   changes=changes)
+    if layout == "linked" and (ranges or additions):
+        ids = bank.order[:-1] + tuple(additions) + (0,)
+        report["order"] = [[start + compiled(pid), pid] for pid in ids]
     return bytes(out), report
