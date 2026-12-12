@@ -428,7 +428,10 @@ returns the measured widths. English uses the stock narrow font. Characters
 in the wide font occupy two cells. Use line breaks or `\n`, `<WEIGHT>` for
 emphasis, and `<LABEL=OTENKO>` for a speaker. Close paired tags. This API
 supports checked dialogue markup, without arbitrary byte escapes or binary
-record replacement. The full bank editor remains in `tools/datafmt/text_bank.py`.
+record replacement. Keep literal `-text(text(N))` operands on the commands.
+The window stores the script pointer and reads two bytes from the operand at
+display time. `-text(arg1)` reads unrelated bytes even when the caller passes
+a valid page. The full bank editor remains in `tools/datafmt/text_bank.py`.
 
 Apply course edits before text changes. Reserve the used prefix of the tail
 at every step. A Studio project's `texts` array is `book.rows()`. A fresh boot
@@ -437,6 +440,67 @@ to a paused game, apply the returned `ranges` in order then update the cached
 `gScriptSectionBases.stringOffsets` at 0200044C to `texts["table"]` before
 the next lookup. An already open message can still hold an old page pointer.
 
+
+## New actors with original sprites
+
+`sprites.rebuild` adds original art to the CB05 resource archive. Give the
+project a `sprites` array of preset names and JSON objects. `preset("cursor")`
+returns an editable object. For example, change `colors[0]` to recolor the
+outline, or substitute your own character using the same resource ID.
+
+~~~python
+from tools.gclsubset import sprites
+
+glint = dict(id=0x7cd1, name="glint", colors=["#ff9933", "#70e0ff"], origin=[1, 1],
+             frames=[dict(name="idle", rows=[".1", "22"])])
+image, art = sprites.rebuild(["cursor", glint])
+print(art["changes"][0]["frames"])
+~~~
+
+Each color is `#RRGGBB`, reduced to five bits per channel. A dot is transparent
+and `123456789ABCDEF` index the 1–15 colors in order. Use equal rectangular
+frames, each no larger than 32 by 32 pixels. `origin` gives the distance right
+and down from the upper left corner to the point placed at the script's world
+position. Names and frame names begin with a letter or underscore and may
+also contain digits and hyphens. The 16-bit `id` must be free in CB05.
+
+An instance tag is separate from a resource ID. The following actor walks
+over the stairs in 2799. A second projected sprite can reuse the resource
+to show a glint as the first one points.
+
+~~~gcl
+chara ProjectedSpriteManager(key(0x11c1)) -capacity(2);
+command ProjectedSprite_Add() -tag(key(0x7ad0)) -resource(key(0x7cd0))
+  -frame(1) -position(288, 512, 1568) -priority(2);
+command ProjectedSprite_MoveTo() -tag(key(0x7ad0))
+  -position(736, 512, 1568) -frames(68);
+chara Script_ScheduleOnce(key(0x7ad1)) -delay(68) -block({
+  command ProjectedSprite_SetFrame() -tag(key(0x7ad0)) -frame(6);
+});
+~~~
+
+The native manager interpolates positions in three dimensions. Frame selection
+is manual. Alternate frames 1 and 2 for steps. The cursor has these indices.
+
+| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Idle | Step | Skip | Blink | Question | Reach | Point | Pinch | Hold | Spark | Shine | Burst |
+
+Create the manager once in each room. Increase its first allocation if the
+stock room already creates one. Another request reuses the existing capacity.
+The native engine trusts IDs and frame indices. An unknown resource or a
+frame outside the sheet can produce an invalid read. Hiding an actor retains
+its slot. The display follows its target through obstacles, without collision
+or terrain checks.
+
+Apply sprite additions after course edits and before dialogue and script
+edits. Pass the current `rom` and next free address at each step, advancing to
+`art["freeStart"] + art["freeUsed"]` for the following edit. Original package
+addresses and palette numbers remain valid. Cold boot reads the extended pool
+from 9B1B/C5E9. To install before a scene loads in a paused game, apply the
+ROM ranges in order and update `sprites.LIVE_COUNT` (u16) to `paletteCount`
+and `sprites.LIVE_DATA` (u32) to `paletteData`. Actors already on screen
+retain their old pointers.
 
 ## Interfaces
 
