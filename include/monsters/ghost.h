@@ -86,10 +86,6 @@ struct Ghost {
     u8 unknown626[6];
 };
 
-struct GhostSignedFlags16 {
-    s32 bits : 16;
-};
-
 union GhostColliderVector {
     struct ContactPackedVector packed;
     struct ContactPosition position;
