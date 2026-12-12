@@ -176,6 +176,16 @@ class ToolTests(unittest.TestCase):
             command.assert_called_once_with({"action": "direction", "image": False})
             self.assertEqual([json.loads(block["text"]) for block in content], [sample])
 
+    def test_retry_requires_an_observed_take(self):
+        with mock.patch.object(mcp_server, "command", return_value={"polls": 42}) as command:
+            with self.assertRaises(ValueError):
+                mcp_server.call_tool("studio_try_take", {"until": 12})
+            command.assert_not_called()
+            mcp_server.call_tool("studio_take", {"project": True})
+            command.assert_called_once_with({"action": "take", "project": True})
+            mcp_server.call_tool("studio_try_take", {"id": "current", "at": 12, "offset": 1})
+            command.assert_called_with({"action": "try_take", "id": "current", "at": 12, "offset": 1})
+
     def test_cannot_override_action_or_inject_extra_parameters(self):
         with mock.patch.object(mcp_server, "command") as command:
             for name, args in (("studio_edit", {}), ("studio_view", {"action": "edit"}),

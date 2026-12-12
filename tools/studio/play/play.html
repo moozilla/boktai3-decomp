@@ -98,6 +98,7 @@
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
         <div id="marks"></div>
         <div id="evidence" class="row">
+          <button id="read-take" class="link" aria-haspopup="dialog">Replay my inputs</button>
           <button id="review" class="link" aria-haspopup="dialog" hidden></button>
           <button id="save-project" class="link" hidden>Save scripts</button>
           <select id="library" hidden aria-label="Projects on this computer"><option value="">Local projects…</option></select>
@@ -390,6 +391,30 @@
   <pre id="placement-change"></pre>
   <p id="placement-help">The game will calculate the new floor height. Scripted movement and nearby enemies can move the player before you take control. The current frame will be saved.</p>
   <div class="row"><small id="placement-build"></small><button id="confirm-placement">Replay entrance</button></div>
+</dialog>
+<dialog id="take" aria-labelledby="take-title">
+  <form method="dialog" class="row">
+    <div><div id="take-count" class="eyebrow"></div><h2 id="take-title">Replay my inputs</h2></div>
+    <button>Close</button>
+  </form>
+  <div class="take-summary">
+    <canvas id="take-shot" width="240" height="160" aria-label="Your paused game"></canvas>
+    <div><b id="take-life"></b><p id="take-event"></p></div>
+  </div>
+  <label for="take-input">Which input would you change?</label>
+  <select id="take-input"></select>
+  <div id="take-change"></div>
+  <div class="row take-choose">
+    <button id="take-here">Play from here</button>
+    <button id="take-earlier" title="Shorten the previous hold by one input read, then play to the end">Earlier</button>
+    <button id="take-later" title="Extend the previous hold by one input read, then play to the end">Later</button>
+  </div>
+  <p id="take-return"></p>
+  <div class="row take-choose">
+    <button id="take-save">Save playable file</button>
+    <button id="take-copy">Copy for agent</button>
+  </div>
+  <p id="take-note"></p>
 </dialog>
 <dialog id="comparison" aria-labelledby="check-title">
   <form method="dialog" class="row">

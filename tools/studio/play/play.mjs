@@ -1,3 +1,4 @@
+import { createTakes } from './takes.mjs';
 import { createPointing } from './pointing.mjs';
 import { capture } from './capture.mjs';
 import { createSession } from './session.mjs';
@@ -136,6 +137,7 @@ function resetView(keepDrafts = false) {
   rooms.reset();
   mods.reset();
   comparison.reset();
+  takes.reset();
   trace.reset(keepDrafts);
   marks = [];
   timeline = [];
@@ -355,6 +357,7 @@ async function refresh(force = false) {
 }
 async function execute(cmd) {
   if (trials.busy) throw new Error('Wait for the current trial to load');
+  if (cmd.action === 'take' || cmd.action === 'try_take') return takes.command(cmd);
   if (cmd.action === 'direction') return pointing.read(cmd);
   if (cmd.action === 'library') {
     const r = await fetch('/api/play/library', { cache: 'no-store' });
@@ -699,7 +702,9 @@ $('build').onclick = run(async () => {
 let pairing = null;
 const pointing = createPointing({ session, execute, screen, run, point, hit, pretty, toast,
   selected: () => active, paired: () => !!pairing });
+const takes = createTakes({ session, execute, run, toast, paired: () => !!pairing });
 const agentLabels = {
+  take: 'Read your play', try_take: 'Replayed your inputs',
   direction: 'Read your marks',
   equipment: 'Read equipment effects', course: 'Read a course', try_course: 'Tried a bike course',
   examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',

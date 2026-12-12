@@ -64,6 +64,18 @@ TOOLS = {
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
                            "Steps with frames, keys and optional raw solar reproduce a take. Choose stepsFrom='power-on' with timing='cartridge' to measure sensor interrupts in mGBA, including solar on step one. Optional chapters=[{name,at}] use increasing input counts.",
                            schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
+    "studio_take": ("Pause and read actual play from power-on, even without an existing recording. Includes the "
+                    "last 32 button or light changes by default, recent scene and player life changes, "
+                    "and an id for studio_try_take. Boundaries at K start on input read K+1. Use first to page. "
+                    "Set project to include a playable project with the current scripts, save name, buttons "
+                    "and sunlight. Live RAM edits and JavaScript cannot be saved as inputs.",
+                    schema({"first": NUMBER, "project": BOOL}), "take"),
+    "studio_try_take": ("Park the paused checkpoint game and retry the inputs from studio_take. "
+                        "With at and offset, change the length of the preceding hold before replaying. "
+                        "Use until to hand back control after this many input reads of the new recording. "
+                        "Defaults to the end. Check playback.different and studio_compare before relying on a result. "
+                        "Use studio_return to get the parked game back. Cannot replace an active trial.",
+                        schema({"id": TEXT, "at": NUMBER, "offset": NUMBER, "until": NUMBER}, ["id"]), "try_take"),
     "studio_retime": ("Read a recording's input boundaries. With at and offset, change the previous hold's length "
                       "to shift this input and everything later, then replay to the end. at counts input reads before "
                       "the change. Omit offset to inspect 64 boundaries starting at first. Adjusts chapter positions. "

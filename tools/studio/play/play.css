@@ -312,3 +312,15 @@ dd { margin:0 }
   #activity-text { flex:1 0 100%; order:4 }
   #point-agent { margin-left:auto }
 }
+
+#take { width:min(480px,94vw) }
+.take-summary { display:grid; grid-template-columns:minmax(94px,42%) 1fr; gap:18px; align-items:center; margin:16px 0; line-height:1.45 }
+#take-shot { display:block; width:100%; image-rendering:pixelated; border-radius:7px }
+#take p { font-size:13px; line-height:1.48; margin-top:8px; color:var(--muted) }
+#take-input { display:block; width:100%; margin:7px 0; padding:9px; font-size:14px }
+#take label { font-weight:620 }
+#take-change { color:var(--muted); font-size:12px }
+#take .take-choose { justify-content:flex-start; flex-wrap:wrap; gap:7px; margin-top:14px }
+#take #take-note { font-size:12px }
+#take .take-choose + #take-return { padding-bottom:15px; border-bottom:1px solid var(--line) }
+#take-here, #take-here:hover:enabled { color:var(--panel); background:var(--ink); border-color:var(--ink) }

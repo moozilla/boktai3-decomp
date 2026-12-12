@@ -171,6 +171,67 @@ Shell clients can omit the enlarged picture.
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"direction","image":false}'
 ```
 
+### Replay what you just played
+
+Try an encounter yourself. Choose **Replay my inputs** below the saved
+frames. The game pauses and shows the last change in buttons before your
+life fell. For example, the difference between being hit and getting away
+may be when you released Right.
+
+* **Play from here** pauses just before that change. Use the keyboard to
+  take over. **Earlier** or **Later** shortens or extends the preceding
+  hold by one input read, then plays to the end. The earlier game stays
+  paused. Choose **Return** to go back.
+* **Save playable file** writes a Studio project. It needs the same local
+  checkpoint and any local translation it uses. It contains no save image.
+  Open it to change the timing, retake control or turn the attempt into an
+  example someone else can play.
+* When paired, **Copy for agent** identifies this play and the selected
+  change. Try *I let go too early. Try releasing one read later, tell me
+  whether I get hit and let me play from just before I moved.*
+
+The recording starts at power-on. Counts include the Continue sequence.
+After `at` reads, the next input is number `at + 1`. One input read means
+one call to `Input_UpdatePadStates`. Some loading frames read no buttons.
+The list includes sensor changes, including a change while holding still.
+
+A paired agent can do the same thing without constructing a recording.
+
+```js
+const take = await studio_take({});
+// Choose the relevant change from take.boundaries after inspecting take.events.
+const release = take.boundaries.at(-1);
+const attempt = await studio_try_take({ id: take.id, at: release.at, offset: 1 });
+const check = await studio_compare({});
+```
+
+Each request above is a separate tool call. `studio_take` pauses and
+returns up to 32 recent boundaries, 32 scene or life changes and the
+last sampled scene and life. A change at input 1739 means the game
+already had that value when it read the buttons. Use `first` to page
+through earlier boundaries. With `project: true` the response includes
+an editable project with the **actual** controls, sunlight and current
+applied edits, even after you interrupted a different recording.
+
+Use `until` on `studio_try_take` to stop early. Use the counts of the
+adjusted take. Omit `at` and `offset` together to play the unmodified
+inputs. A previous take's id will fail if play has changed. The retry
+cannot replace a trial. In a trial you can still export the play, or
+use `studio_retime` on a project recording. Leave the parked original
+alone until the player wants it back. Before returning with `discard`,
+check whether the player wants to keep the trial.
+
+This uses Studio's existing three-minute input log (10,800 reads, up to
+4,096 holds). Rewind or use a new checkpoint for longer runs. A temporary
+room setup without a project cannot be reconstructed from an ordinary
+save. Live RAM writes, the JavaScript program and the time at which you
+applied a patch are not recorded. The replay installs the applied
+project from the beginning. Check playback for missed inputs and compare
+the result with mGBA. A changed scene can react very differently to the
+same presses.
+
+[Example with a measured hit and dodge](../../../notes/studio_direction_2026-12-12.md)
+
 ## Try another room without losing your place
 
 Suppose you are paused in a boss fight and want to see whether a script
