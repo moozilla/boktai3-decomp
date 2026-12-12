@@ -198,6 +198,8 @@ dd { margin:0 }
 #comparison th,#comparison td { padding:4px 10px; border-bottom:1px solid var(--line); text-align:right }
 #comparison th { background:var(--soft); font-family:system-ui; font-weight:550 }
 #comparison :is(th,td):first-child { font-family:system-ui; text-align:left }
+#game-states.compact .extra { display:none }
+#more-states { margin:0 12px 8px 0 }
 #comparison .off { font-weight:660; background:var(--sel) }
 #check-note { color:var(--muted); margin-top:8px; font-size:12px }
 #digest { font:11px var(--mono); overflow-wrap:anywhere }

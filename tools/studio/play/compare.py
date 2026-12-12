@@ -11,11 +11,12 @@ import tempfile
 
 from . import CACHE, ROM, ROOT, saves
 
-# Input pad at the start of its update, sunlight, scene, life and player position.
+# Include the survey fields as well as sunlight and the saved life counter.
 # The tick counter numbers input reads from zero. See port/web/poll-log.mjs.
-ROW = struct.Struct("<HBxIHhhh")
-SAMPLE = struct.Struct("<HIHhhh")
-NAMES = ("keys", "scene", "life", "x", "y", "z")
+ROW = struct.Struct("<HBxIHhhhHHIIBHHHIx")
+SAMPLE = struct.Struct("<HIHhhhHHIIBHHHI")
+NAMES = ("keys", "scene", "life", "x", "y", "z", "playerLife", "energy", "hudUpdate", "hudDraw",
+         "hudPage", "previous0", "previous1", "previous2", "randomIndex")
 KEYS = ("A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L")
 MAX_POLLS = 10800
 
@@ -35,7 +36,8 @@ def decode(tape):
 
 def commands(rows):
     lines = ["trace off", "rtc 1763035200", "tick 08219B24",
-             f"tickdump reads 0:{len(rows)} keyinput,02000710+5A4:4,02000710+28:2,02000580+30:6"]
+             f"tickdump reads 0:{len(rows)} keyinput,02000710+5A4:4,02000710+28:2,02000580+30:6,"
+             "02000580+424:2,02000580+428:2,02000214+A50:8,02000214+1414:1,03005260:6,03005308:4"]
     i, light = 0, None
     while i < len(rows):
         keys, level = rows[i][:2]

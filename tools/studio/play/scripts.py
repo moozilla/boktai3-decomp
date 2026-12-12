@@ -121,7 +121,9 @@ def route(h, local_page):
         return h.send(403, {"error": "Use a local Studio page"})
     try:
         length = int(h.headers.get("Content-Length", 0))
-        if not 0 < length <= 1024 * 1024:
+        # The complete three-minute poll log adds 576,000 bytes to an edit request.
+        limit = 2 if h.path.endswith("/compare") else 1
+        if not 0 < length <= limit * 1024 * 1024:
             raise ValueError("Invalid request length")
         data = json.loads(h.rfile.read(length))
         action = h.path.rsplit("/", 1)[-1]

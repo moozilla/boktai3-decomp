@@ -2,11 +2,13 @@
 // reads. Record what Input_UpdatePadStates actually sees, on that clock.
 // Layout matches tools/studio/play/compare.py. Snapshots share the append-only
 // chunks. Restoring a partial chunk forks only its writable suffix.
-const ROW_BYTES = 16;
+export const ROW_BYTES = 40;
 const CHUNK = 256;
 const LIMIT = 10800;
 
 export function createPollLog(g, control) {
+  const ram = (p, size) => p >= 0x02000000 && p + size <= 0x02040000 ||
+    p >= 0x03000000 && p + size <= 0x03008000;
   let chunks = [], length = 0, current;
   function append() {
     if (length > LIMIT) return;
@@ -20,12 +22,23 @@ export function createPollLog(g, control) {
     current.setUint8(row + 2, Atomics.load(control, 3));
     const gs = g.u32(0x02000710);
     const player = g.u32(0x02000580);
-    const hasState = gs >= 0x02000000 && gs + 0x5a8 <= 0x02040000;
-    const hasPlayer = player >= 0x02000000 && player + 0x36 <= 0x02040000;
+    const hasState = ram(gs, 0x5a8);
+    const hasPlayer = ram(player, 0x36);
     current.setUint32(row + 4, hasState ? g.u32(gs + 0x5a4) : 0, true);
     current.setUint16(row + 8, hasState ? g.u16(gs + 0x28) : 0, true);
     for (let axis = 0; axis < 3; axis++)
       current.setInt16(row + 10 + 2 * axis, hasPlayer ? g.s16(player + 0x30 + axis * 2) : 0, true);
+    // Include the checks in tools/autopilot/lib/tick-samples.mjs.
+    // Player life and the copy in the game state can differ for a tick.
+    current.setUint16(row + 16, ram(player, 0x426) ? g.u16(player + 0x424) : 0, true);
+    current.setUint16(row + 18, ram(player, 0x42a) ? g.u16(player + 0x428) : 0, true);
+    const hud = g.u32(0x02000214);
+    current.setUint32(row + 20, ram(hud, 0xa58) ? g.u32(hud + 0xa50) : 0, true);
+    current.setUint32(row + 24, ram(hud, 0xa58) ? g.u32(hud + 0xa54) : 0, true);
+    current.setUint8(row + 28, ram(hud, 0x1415) ? g.u8(hud + 0x1414) : 0);
+    for (let i = 0; i < 3; ++i)
+      current.setUint16(row + 29 + 2 * i, g.u16(0x03005260 + i * 2), true);
+    current.setUint32(row + 35, g.u32(0x03005308), true);
   }
   g.on('Input_UpdatePadStates', append);
   function snapshot() { return { length, chunks: chunks.slice() }; }
@@ -47,5 +60,5 @@ export function createPollLog(g, control) {
     }
     return btoa(data);
   }
-  return { snapshot, restore, encode };
+  return { snapshot, restore, encode, get length() { return length; } };
 }

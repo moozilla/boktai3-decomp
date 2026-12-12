@@ -1,7 +1,11 @@
 // Hold the two end frames separately. Only compare the screens after the
 // input reads have been compared. PPU timing and port video can differ.
 const $ = id => document.getElementById(id);
-const labels = { keys: 'Buttons', scene: 'Scene', life: 'Life', x: 'X', y: 'Height', z: 'Z' };
+const labels = { keys: 'Buttons', scene: 'Scene', life: 'Saved life', x: 'X', y: 'Height', z: 'Z',
+  playerLife: 'Player life', energy: 'Energy', randomIndex: 'Random table index', hudPage: 'HUD page',
+  hudUpdate: 'HUD callback 1', hudDraw: 'HUD callback 2',
+  previous0: 'Pad state +0', previous1: 'Pad state +2', previous2: 'Pad state +4' };
+const format = (key, value) => /^(hudUpdate|hudDraw)$/.test(key) ? '0x' + value.toString(16).padStart(8, '0') : value;
 function canvas() {
   const e = document.createElement('canvas');
   e.width = 240;
@@ -43,11 +47,21 @@ function show(data, pixels) {
   $('first-diff').textContent = first ? 'Values at the first difference, input read ' + (first.index + 1).toLocaleString()
     : 'Values at the last input read';
   $('game-states').replaceChildren();
-  for (const [key, label] of Object.entries(labels)) {
+  const entries = Object.entries(labels).sort(([a], [b]) => Number(!!differences[b]) - Number(!!differences[a]));
+  $('more-states').hidden = !entries.some(([key]) => !differences[key] && /^(hud|previous|life)/.test(key));
+  function expand(yes) {
+    $('game-states').classList.toggle('compact', !yes);
+    $('more-states').textContent = yes ? 'Show fewer fields' : 'Show all ' + entries.length + ' fields';
+    $('more-states').setAttribute('aria-expanded', String(yes));
+  }
+  expand(false);
+  $('more-states').onclick = () => expand($('game-states').classList.contains('compact'));
+  for (const [key, label] of entries) {
     const row = $('game-states').insertRow();
-    for (const value of [label, sample.port[key], sample.rom[key], differences[key].toLocaleString()]) {
+    for (const value of [label, format(key, sample.port[key]), format(key, sample.rom[key]), differences[key].toLocaleString()]) {
       row.insertCell().textContent = value;
     }
+    row.classList.toggle('extra', !differences[key] && /^(hud|previous|life)/.test(key));
     row.classList.toggle('off', sample.port[key] !== sample.rom[key]);
   }
   $('digest').textContent = patch ? 'IPS · SHA-256 ' + patch : 'Original game · no script patch';

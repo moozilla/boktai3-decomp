@@ -23,9 +23,9 @@ def encode(*rows):
 
 class PollClockTest(unittest.TestCase):
     def test_run_lengths_preserve_button_and_light_changes(self):
-        a = (0, 232, 0, 0, 0, 0, 0)
-        b = (18, 232, 6165, 460, 1280, 256, -112)
-        c = (18, 171, 6165, 460, 1280, 256, -112)
+        a = (0, 232, 0, 0, 0, 0, 0) + (0,) * 9
+        b = (18, 232, 6165, 460, 1280, 256, -112) + (0,) * 9
+        c = (18, 171, 6165, 460, 1280, 256, -112) + (0,) * 9
         rows = compare.decode(encode(a, a, b, c, c))
         self.assertEqual(rows[-1], c)
         code = compare.commands(rows).splitlines()
@@ -34,15 +34,15 @@ class PollClockTest(unittest.TestCase):
                                     "holdt B+RIGHT 2", "shot final"])
 
     def test_invalid_tapes_stop_before_replay(self):
-        for data in ("not base64", "", "AA==", encode((1024, 82, 0, 1, 2, 3, 4)),
-                     base64.b64encode(bytes(16 * (compare.MAX_POLLS + 1)))):
+        for data in ("not base64", "", "AA==", encode((1024, 82, 0, 1, 2, 3, 4) + (0,) * 9),
+                     base64.b64encode(bytes(compare.ROW.size * (compare.MAX_POLLS + 1)))):
             with self.assertRaises(ValueError):
                 compare.decode(data)
 
     def test_each_read_counts_once_even_if_multiple_fields_differ(self):
-        row = (4, 75, 47, 95, -20, 0, 8)
+        row = (4, 75, 47, 95, -20, 0, 8) + (0,) * 9
         same = compare.SAMPLE.pack(0xfffb, *row[2:])
-        changed = compare.SAMPLE.pack(0xffff, 47, 95, -55, 0, 12)
+        changed = compare.SAMPLE.pack(0xffff, 47, 95, -55, 0, 12, *row[7:])
         match = compare.compare_reads([row], same)
         self.assertIsNone(match["first"])
         self.assertEqual(match["different"], 0)
@@ -51,7 +51,11 @@ class PollClockTest(unittest.TestCase):
         self.assertEqual(result["first"]["index"], 1)
         self.assertEqual(result["first"]["rom"]["x"], -55)
         self.assertEqual(result["first"]["port"]["keys"], 4)
-        self.assertEqual(result["differences"], dict(keys=1, x=1, y=0, z=1, life=0, scene=0))
+        self.assertEqual({k: v for k, v in result["differences"].items() if v}, dict(keys=1, x=1, z=1))
+        changed = compare.SAMPLE.pack(0xfffb, *row[2:-1], 1)
+        diverged = compare.compare_reads([row], changed)
+        self.assertEqual(diverged["first"]["rom"]["randomIndex"], 1)
+        self.assertEqual(diverged["different"], 1)
         self.assertEqual(result["final"]["port"], result["final"]["rom"])
         with self.assertRaises(ValueError):
             compare.compare_reads([row, row], same)

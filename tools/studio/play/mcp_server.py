@@ -109,7 +109,7 @@ TOOLS = {
     "studio_export_ips": ("Build an IPS from active scripts and courses. Set coursesOnly to omit the launch scripts. "
                           "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
-                       "Compare buttons, scene, life and position at every input read and the final screen. "
+                       "Compare input, scene, player, HUD and random index at every read plus the final screen. "
                        "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",
                        schema({}), "compare"),
     "studio_mod": ("Read the active JavaScript mod, its state and whether the optional QuickJS runtime is ready. "

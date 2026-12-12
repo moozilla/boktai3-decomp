@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPollLog } from '../web/poll-log.mjs';
+import { createPollLog, ROW_BYTES } from '../web/poll-log.mjs';
 import { liveScripts } from '../web/live-scripts.mjs';
 import { changedLines, traceEntrance } from '../../tools/studio/play/placement.mjs';
 
@@ -111,6 +111,9 @@ test('recording input uses active-low keys and restoring a partial chunk cannot 
   g.u32(0x02000710, 0x02007100);
   g.u32(0x02000580, 0x02006500);
   g.u16(0x02007128, 400);
+  g.u16(0x02006924, 399);
+  g.u16(0x02006928, 333);
+  g.u32(0x03005308, 174);
   g.u32(0x020076a4, 6165);
   g.s16(0x02006530, -34);
   for (let i = 0; i < 258; i++) tick();
@@ -118,25 +121,28 @@ test('recording input uses active-low keys and restoring a partial chunk cannot 
   tick();
   const original = log.snapshot();
   const take = Buffer.from(log.encode(), 'base64');
-  assert.equal(take.length, 259 * 16);
+  assert.equal(take.length, 259 * ROW_BYTES);
   assert.equal(take.readUInt16LE(), 2);
   assert.equal(take[2], 232);
   assert.equal(take.readUInt32LE(4), 6165);
   assert.equal(take.readUInt16LE(8), 400);
   assert.equal(take.readInt16LE(10), -34);
+  assert.equal(take.readUInt16LE(16), 399);
+  assert.equal(take.readUInt16LE(18), 333);
+  assert.equal(take.readUInt32LE(35), 174);
   g.u16(0x04000130, 0xfffe);
   log.restore(fork);
   tick();
   const branch = Buffer.from(log.encode(), 'base64');
-  assert.equal(branch.readUInt16LE(258 * 16), 1);
+  assert.equal(branch.readUInt16LE(258 * ROW_BYTES), 1);
   log.restore(original);
   assert.deepEqual(Buffer.from(log.encode(), 'base64'), take);
   for (let i = 259; i < 10800; i++) tick();
-  assert.equal(Buffer.from(log.encode(), 'base64').length, 10800 * 16);
+  assert.equal(Buffer.from(log.encode(), 'base64').length, 10800 * ROW_BYTES);
   tick();
   assert.throws(log.encode, /minutes/);
   log.restore(fork);
-  assert.equal(Buffer.from(log.encode(), 'base64').length, 258 * 16);
+  assert.equal(Buffer.from(log.encode(), 'base64').length, 258 * ROW_BYTES);
 });
 
 test('trace a player through its actual entrance, not a matching pair of numbers', () => {

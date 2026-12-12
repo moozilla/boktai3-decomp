@@ -355,8 +355,9 @@ actor edits and unsaved drafts are outside the patch.
 temporary base copy and runs it in the [mGBA harness](../../emu/harness_path.py)
 from the same save. It replays up to 10,800 game input reads. The engines
 can take different numbers of video frames to reach the same read. The
-recorder samples the actual button mask, sunlight, scene, life and player
-coordinates at entry to `Input_UpdatePadStates`. The harness gets those
+recorder samples the button mask, sunlight, scene, life in both the player
+and game state, energy, coordinates, HUD callbacks and page, previous pad
+state and random index at entry to `Input_UpdatePadStates`. The harness gets those
 buttons and light levels on its own input clock. Studio compares the
 buttons and gameplay fields at each read and the final RGB images. The
 first mismatch and changed pixels help diagnose a patch or port issue.
