@@ -26,7 +26,7 @@ const objectKey = s => s.id + '/' + s.address;
 const element = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
 
 const testNames = { moved: 'Can move', player: 'Player', scene: 'Scene loaded',
-  redirect: 'Redirect', stopped: 'Stopped', timeout: 'Timed out' };
+  caller: 'Via script', redirect: 'Redirect', stopped: 'Stopped', timeout: 'Timed out' };
 
 function starts(row, info) {
   return (row.entrances || []).map(e => ({ ...e, test: info.trials?.[row.id]?.[e.id] }));
@@ -471,7 +471,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     map = null;
     $('stage-controls').hidden = !room.entrances.length || !info().checkpoints.length;
     $('arrival').replaceChildren(...room.entrances.map(t => new Option(
-      'Entrance ' + t.id + (t.test ? ' · ' + testNames[t.test.status] :
+      t.caller ? 'Via script ' + t.caller : 'Entrance ' + t.id + (t.test ? ' · ' + testNames[t.test.status] :
         t.guards.length ? ' · conditional' : t.via === 'door' ? ' · from a door' : ''), t.id)));
     const known = thumbnail(room);
     const choice = session.setup?.scene === id ? session.setup.entrance :
@@ -483,7 +483,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     function guidance() {
       const t = room.entrances.find(e => e.id === Number($('arrival').value));
       const e = t?.test;
-      $('arrival').title = !e ? 'No trial recorded at this entrance' :
+      $('arrival').title = t?.caller ? 'Script ' + t.caller + ' supplies the required callbacks.' : !e ? 'No trial recorded at this entrance' :
         testNames[e.status] + ' with ' + e.save + (e.direction ? ' · ' + e.direction + ' vs. standing still over 15 frames' :
           e.to ? ' · redirected to ' + e.to : '') + '. The result can change with your save and scripts.';
     }

@@ -108,6 +108,41 @@ position at that frame. The picker uses the bundled test save's results.
 A different story, encounter history or active patch can change them.
 The survey records no playthrough credit.
 
+Some scene scripts need a caller. For example, 1777 expects the number of
+a procedure to run after the menu closes. Continue has no such argument.
+Studio starts 2202 instead. It calls 1777 with procedure 2207. The picker
+shows the actual route for all three cases (1775, 1777 and 1797). In a
+trial response, `invoked` is the frame of the script call, `arrived` means
+the saved scene matches the request, and `scene` is where play starts.
+A menu can already have returned by then.
+
+### Check the port in many rooms
+
+Build the [mGBA harness](../../emu) first. These trials use the unedited
+game. Press **Compare** in Play to check a specific edit.
+
+```sh
+build/venv/bin/python tools/studio/play/survey.py --bank --rom --jobs 2
+build/venv/bin/python tools/studio/play/survey.py --each --rom --jobs 2
+```
+
+`--bank` continues each local save as is. `--each` stages every documented
+entrance, including those the chosen save may not unlock. Without either,
+the survey tries one entrance per scene. It tests movement against idle,
+restores the arrival and walks, taps B twice and presses A over 78 frames.
+`--rom` sends the resulting keypad reads to mGBA. It compares the input,
+room, player coordinates and stats, HUD callbacks and page, previous input
+and random index at each poll, then all 38,400 pixels of the last frame.
+It exits with an error on a difference or an unfinished trial. Matching
+this sample cannot establish that every action or field in that room works.
+
+Evidence lives under `build/studio/play/rooms/`, keyed by build, survey
+code and battery. Use `--force` to repeat completed trials, for example
+after updating mGBA. Each row stores the inputs and the first differing
+poll and pixel, if any. The companion picture shows the arrival. The
+compressed list records the first frame of each C function in each of
+two intervals, loading the room and playing after arrival.
+
 ### Keep working on a patch
 
 **Save scripts** downloads the applied changes as a JSON array. **Open

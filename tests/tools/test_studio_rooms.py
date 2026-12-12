@@ -89,6 +89,23 @@ class RoomTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 staging_save(*bad)
 
+    def test_menus_start_in_the_original_callers_with_return_procedures(self):
+        from assets import saves
+        from play.staging import CALLERS, select, staging_save
+        import tempfile
+        callbacks = {1775: "ref(2207)", 1777: "ref(2207)", 1797: "ref(2207), ref(2207), ref(2210)"}
+        self.assertEqual(CALLERS.keys(), callbacks.keys())
+        with tempfile.TemporaryDirectory() as d:
+            temp = Path(d) / "trial.sav"
+            for scene, caller in CALLERS.items():
+                with self.subTest(scene=scene):
+                    self.assertIn(f"@{scene}({callbacks[scene]});", scripts.source(caller)["source"])
+                    self.assertEqual(select(scene)["caller"], caller)
+                    temp.write_bytes(staging_save("ShinBok2.sav", scene, None))
+                    data = saves.fields(saves.current(saves.read_sav(temp)))
+                    self.assertEqual(data["scene"], caller)
+                    self.assertEqual(data["entrance"], select(scene)["id"])
+
     def test_group_compilation_agrees_with_individual_blocks_and_rejects_conflicts(self):
         from gclsubset import project, wanted
         settings = wanted.describe()["source"]

@@ -56,11 +56,14 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     if (first) parked = back;
     reset(true);
     $('trip').hidden = false;
-    $('trial-room').textContent = 'Trial · ' + trial.setup.scene + ' · entrance ' + trial.setup.entrance;
+    const caller = trial.setup.caller;
+    const invoked = caller && (await session.command({ action: 'scripts' })).recent.find(r => r.id === cmd.scene)?.frame;
+    $('trial-room').textContent = caller ? 'Trial · ' + caller + ' → ' + cmd.scene :
+      'Trial · ' + trial.setup.scene + ' · entrance ' + trial.setup.entrance;
     $('parked-info').textContent = 'Room ' + parked.scene + ' is paused at frame ' + parked.frame +
       '. You can return with the script changes. Progress stays separate.';
     await scripts.restored();
-    return { ...state, trial: trial.setup, base: save, arrived: state.scene === cmd.scene,
+    return { ...state, trial: trial.setup, base: save, arrived: state.scene === cmd.scene, invoked,
       parked: { scene: parked.scene, frame: parked.frame }, scripts: edits.map(e => e.id) };
   }
   async function finish(cmd, edits) {

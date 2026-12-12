@@ -5,6 +5,12 @@ import struct
 
 from . import saves
 
+# These scripts contain the normal scene prologue but require procedure
+# arguments. Continue supplies none. Use an actual caller that sets up the
+# callback(s), including the save routine in 1797. The saved scene number
+# is the caller, and the script may immediately return to another room.
+CALLERS = {1775: 2203, 1777: 2202, 1797: 2209}
+
 
 @lru_cache(maxsize=1)
 def entries():
@@ -32,6 +38,9 @@ def entries():
                 options.setdefault(key, dict(id=key, via="script", guards=pt.get("cond") or []))
         for key in sorted(door[scene]):
             options.setdefault(key, dict(id=key, via="door", guards=[]))
+        if scene in CALLERS:
+            for option in options.values():
+                option["caller"] = CALLERS[scene]
         result[scene] = list(options.values())
     return result
 
@@ -61,6 +70,6 @@ def staging_save(name, scene, entrance):
     if current is None:
         raise ValueError("Both copies of this save have invalid checksums")
     regions = {key: bytearray(current[key]) for key in battery.REGIONS}
-    struct.pack_into("<I", regions["game"], 0x5a4, scene)
+    struct.pack_into("<I", regions["game"], 0x5a4, entry.get("caller", scene))
     struct.pack_into("<h", regions["vars"], 0x70, entry["id"])
     return battery.encode_sav(regions, header=original["header"], template=path)

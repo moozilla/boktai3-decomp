@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from . import CACHE, HERE, ROM, ROOT, WASM, saves
+from . import CACHE, HERE, ROM, ROOT, TYPES, WASM, saves
 
 TEMPLATE = "ShinBok2.sav"
 
@@ -17,14 +17,22 @@ def _location(inputs):
     return CACHE / "rooms" / rev.hexdigest()[:20]
 
 
-def location(save=TEMPLATE):
-    inputs = [saves()[save], WASM, ROM, HERE / "trial.mjs", HERE / "staging.py",
-              ROOT / "port/agent/lib/core.js", ROOT / "tools/assets/saves.py"]
+def revision():
+    inputs = [WASM, ROM, TYPES, HERE / "trial.mjs", HERE / "staging.py",
+              HERE / "trial-check.mjs", ROOT / "tools/autopilot/lib/tick-samples.mjs",
+              ROOT / "tools/autopilot/lib/rom.mjs", ROOT / "port/agent/session.mjs",
+              ROOT / "port/agent/gameapi.mjs", ROOT / "port/agent/lib/core.js",
+              ROOT / "tools/assets/saves.py"]
     stamps = []
     for path in inputs:
         stat = path.stat()
         stamps.append((path, stat.st_size, stat.st_mtime_ns))
     return _location(tuple(stamps))
+
+
+def location(save=TEMPLATE):
+    digest = hashlib.sha256(saves()[save].read_bytes()).hexdigest()[:20]
+    return revision() / digest
 
 
 def preview(filename):
@@ -53,13 +61,18 @@ def catalog():
             if type(scene) is not int or type(entry) is not int or path.stem != f"{scene}-{entry}":
                 continue
             status = r["status"]
-            if status not in ("moved", "player", "scene", "redirect", "stopped", "timeout"):
+            if status not in ("moved", "player", "scene", "redirect", "caller", "stopped", "timeout"):
                 continue
             example = dict(status=status, save=TEMPLATE, image=r.get("colors", 0) > 1)
-            if status == "redirect":
+            if status == "caller":
+                example["caller"] = r["caller"]
+            if status in ("redirect", "caller"):
                 example["to"] = r["start"].get("scene")
             if status == "moved":
                 example["direction"] = r["input"]["direction"]
+            if r.get("check"):
+                c = r["check"]
+                example["compared"] = "error" not in c and c["first"] is None and c["pixels"] == 0
             result.setdefault(scene, {})[entry] = example
         except (OSError, KeyError, ValueError, TypeError, AttributeError):
             continue

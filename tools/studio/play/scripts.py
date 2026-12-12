@@ -72,6 +72,8 @@ def stage(data):
     chosen = select(scene, data.get("entrance"))
     body = staging_save(name, scene, chosen["id"])
     setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest())
+    if "caller" in chosen:
+        setup["caller"] = chosen["caller"]
     edits = data.get("edits", [])
     return dict(setup=setup, battery=base64.b64encode(body).decode(),
                 scripts=compile_many(edits) if edits else [])

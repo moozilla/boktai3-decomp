@@ -317,7 +317,12 @@ async function execute(cmd) {
     result = await trials.command(cmd);
     await refresh(true);
     if (cmd.action === 'stage') {
-      if (result.arrived) await rooms.open();
+      if (result.trial.caller) {
+        await rooms.open(cmd.scene);
+        toast(result.invoked != null ? 'Script ' + cmd.scene + ' ran from ' + result.trial.caller +
+          ' at frame ' + result.invoked + '. Now in ' + result.scene + '.' :
+          'No recent call to ' + cmd.scene + ' from ' + result.trial.caller + '.');
+      } else if (result.arrived) await rooms.open();
       else toast('The script redirected to scene ' + (result.scene || 'unknown') + '.');
     }
     return result;
