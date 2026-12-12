@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Field Lab · Boktai 3</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap head">
+<a href="#demo" class="brand" aria-label="Field Lab, example investigation">
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+<rect width="38" height="38" rx="10" fill="#102f36"/>
+<path d="M8 9H30V13H8zM8 17H24V21H8zM8 25H14V29H8z" fill="#d9f8eb"/>
+<path d="M18 25H24V29H18z" fill="#ff996c"/>
+<path d="M28 17H30V29H28z" fill="#6be3c1"/>
+</svg><span>Field Lab<small>BOKTAI 3</small></span></a>
+<nav><a href="#demo" id="inspect">Inspect</a><a href="#leads" id="leads">Leads <span id="leadCount"></span></a><a href="#coverage" id="coverage">Coverage</a></nav>
+<div id="build"></div>
+</div></header>
+<div class="wrap content">
+<section class="entry">
+<form id="search" role="search">
+<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="query" aria-label="Search fields, types, globals, functions or addresses" autocomplete="off" placeholder="Type + offset, field name, function or address" spellcheck="false">
+<kbd>/</kbd><button class="primary" type="submit">Search</button>
+</form>
+<div id="suggest" hidden></div>
+<div id="examples" class="examples"></div>
+</section>
+<main id="main" aria-live="polite"><div class="loading">Opening the local source index…</div></main>
+<footer><span>Field Lab · Boktai 3</span><span id="stats"></span></footer>
+</div>
+<div id="notice" role="status" hidden></div>
+<script id="catalog" type="application/octet-stream">PAYLOAD_BASE64</script>
+<script>/*APP*/</script>
+</body>
+</html>
