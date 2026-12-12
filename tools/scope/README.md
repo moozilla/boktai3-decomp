@@ -568,6 +568,13 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   flow will drop. Check the next real use of the destination. Dead
   assignments, unused return values and artificial aliases are controls
   only. See the [DarkLoan experiment](../../notes/scope-grouping_2026-12-12.md).
+* A pre-call copy can also survive CSE1 and lose its last use in CSE2.
+  In that case inverse compares the CSE, loop and CSE2 dumps, then
+  requests a plain trace with `AGBCC_CSE_LOCATE=NEW:FIRST:FUNC`.
+  The instruction UIDs can differ even when both builds agree on bytes.
+  Only a unique decision with matching visits in both passes is replayed.
+  Check the source lines for the earlier uses lost before CSE2.
+  See the [second-pass example](../../notes/scope-cse-copies_2026-12-12.md).
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the
