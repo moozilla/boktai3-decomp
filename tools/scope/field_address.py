@@ -239,7 +239,14 @@ def exact_edit(scope, src, func, directory, edits, body, expanded_edits=None):
     path = Path(directory) / Path(src).name
     path.write_text(changed)
     trial = os.path.relpath(path, scope.ROOT)
-    pre = scope.preprocess(trial, {}, func)
+    try:
+        pre = scope.preprocess(trial, {}, func)
+    except SystemExit as exc:
+        # A source-relative include may be unavailable in the private TU.
+        # Do not discard a usable diagnostic on the original file.
+        if str(exc).startswith("PREPROCESS FAILED:"):
+            return
+        raise
     actual = re.sub(r'^(# \d+ )"' + re.escape(trial) + '"',
                     lambda m: m[1] + '"' + src + '"', pre, flags=re.M)
     if actual != expected:

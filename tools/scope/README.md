@@ -481,6 +481,18 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   agree across reload after the substitution. Ambiguous alignments among
   repeated operations provide no evidence, even on a single paired row.
   See `transfers` in the JSON for the binding and the neighboring UID.
+* A **pure stack-slot permutation** can come from the number of pseudos
+  a helper consumes at expansion. `pre_shift.py` solves the suffix shifts
+  that satisfy all modeled PRE bucket inequalities at the observed table
+  size. `AGBCC_GCSE_SHIFT=FIRST:DELTA:FUNCTION` replays a proposed change
+  to the hash input of field addresses using base FIRST or later. With a
+  call to a simple inline setter, `inline_effects.py` can find an existing
+  setter making exactly the same ordered field writes and use its saved
+  pseudo limit to predict the shift. Printing the C edits requires both
+  compile modes to match, the measured bucket changes to agree, and an
+  inverse hash experiment to reproduce the full failed draft. Check the
+  whole translation unit for any other callers. See
+  [the Skeleton and Golem cases](PRE_STACK_ORDER.md#predicting-an-inline-substitution).
 * A cycle of global owners can be a single priority change across multiple
   competitors. The mover can be either the first or last by rank. The hard
   numbers themselves may wrap around after evicting a local. `priority_chain.py`

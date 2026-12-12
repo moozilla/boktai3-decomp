@@ -707,7 +707,8 @@ def run(scope, src, func, env, against=None):
     if info["shape"] and info["counts"] != "MATCH":
         import field_address
         import loop_stride
-        for mechanism in (field_address, loop_stride):
+        import pre_shift
+        for mechanism in (pre_shift, field_address, loop_stride):
             if evidence := mechanism.diagnose(scope, src, func, wd, draft.rows):
                 trials.append(evidence)
                 mechanism.display(evidence)

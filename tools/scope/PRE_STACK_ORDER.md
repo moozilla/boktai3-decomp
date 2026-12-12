@@ -1,6 +1,6 @@
 # Explaining PRE-generated stack-slot permutations
 
-Tags: #matching #compiler #tooling
+Tags: #matching #compiler #tooling 080BBDD0 080C9C04
 
 When two full functions differ only in SP-relative offsets, byte distance may
 measure a permutation rather than remaining instruction structure. The
@@ -140,3 +140,77 @@ diagnostic, retained source graphs, and the independent inequality model. Its
 portable source histories require recompilation in the receiving checkout;
 historical evaluations are evidence, not reusable current verdicts. See
 [the contact completion report](../../notes/matching-search-contact_2026-10-29.md).
+
+## Predicting an inline substitution
+
+Run `scope.py FILE.c FUNC inverse` after building the diagnostic compiler.
+Only a bijective permutation at physical instruction offsets can enter
+this path. Every displaced slot must hold a modeled, four-byte PRE field
+address in the original global spill order. The source remains untouched.
+
+At fixed T, consider adding d to the input pseudo numbers starting at some
+base. For any adjacent pair the relative order of their keys can change
+only where one bucket wraps or one moving bucket ties one fixed bucket.
+The expression index resolves the tie. Check the intervals between these
+boundaries for all pairs simultaneously. One period of signed shifts
+suffices. Exclude parameters and shifts that overlap earlier pseudos.
+
+`integrate.c` saves a pseudo ceiling for each inline body. Its difference
+between two similar setters is a hypothesis for d. Repeated inline copies
+of the caller can multiply that difference. `inline_effects.py` accepts only
+ordered field stores on a single typed object with small literal values.
+A helper may delegate to other such setters or name its object through a
+typed pointer. Calls with reads, arithmetic or conditional writes are out
+of scope. Leading conversions from an untyped to a typed API require a
+matching caller parameter.
+
+The diagnostic tries at most one source change. Equivalent stores alone
+say little about the resulting pseudo numbering. The isolated C must
+produce the target bytes with and without debug information and preserve
+the actual pre-GCSE instruction count. Every modeled expression must keep
+its index and field offset and have the predicted new base and hash.
+Applying the opposite hash shift to that ordinary C must then recover
+every byte of the failed draft. Other expressions, spills or nested
+substitutions can prevent this. In that case the tool can still report
+a successful hash-only replay without suggesting C.
+
+### Two examples
+
+* In `Skeleton_ConvergeDisplacedPosition`, calling
+  `SceneActorChase_Arrive` in both arms of `Skeleton_Settle` with the
+  shared displacement step and `SceneActorChase_SetState` leaves 22
+  differing instructions, all in seven stack slots. With N 1649, T 825,
+  the 32 modeled addresses require d in −19 through −10 from p1514.
+  The saved ceilings 86 and 74 predict −12 for `MonsterInit_SetState`.
+  The C matches 4116 bytes. The isolated hash replay also matches at −19,
+  −12 and −10. One step outside, −20 and −9 leave five and six differing
+  instructions respectively. The source with `SceneActorChase_SetBehavior`
+  instead starts with 14 differences. The same tool finds −16 through −7
+  from p1511 and predicts 74 − 83 = −9. The replacement supplies both
+  zero arguments from the original setter's known stores.
+* In `Golem_UpdateHitReaction`, one call within
+  `GolemReaction_EnterCharge` uses a setter saved with one more pseudo.
+  The caller occurs three times between the first and second arrivals.
+  All 61 modeled addresses agree only at d = −3 modulo 1733. The extra
+  pseudo in each copy accounts for all five displaced slots. The adjacent
+  shifts −2 and −4 leave four differences each. A wrong function selector
+  leaves the original eleven. The actual correction is one line.
+
+Reproduce the Golem control from the public history with the ROM and
+diagnostic compiler available. The only change here introduces the
+deliberate miss.
+
+```sh
+git show 3b1f5b12fc:src/monsters/golem/golem_2.c |
+    sed '338s/Golem_SetTypedState/Golem_SetState/' > build/arrival.c
+SCOPE_STATS=1 /usr/bin/time -p build/venv/bin/python tools/scope/scope.py \
+    build/arrival.c Golem_UpdateHitReaction inverse
+```
+
+The result prints `Golem_SetTypedState(actor, 3, 0, 0);` at line 338.
+The whole inverse command took 4.15 s with `SCOPE_REUSE=0`, 4.09 s on
+the first enabled run, 2.95 s on repeat. The disabled run used two
+diagnostic traces and six byte compiles including both directions of
+the hash experiment. Independent stock `tools/check.py --match-only`
+on the restored Golem source matched its 12492 bytes of text and eight
+bytes of data. The function alone is 8764 bytes.
