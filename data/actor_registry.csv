@@ -12,7 +12,7 @@ key,callback,name
 0412,080035C1,Palette_StartSlideFromScript
 0447,081E4601,TutorialOtenko_BeginAnimationPhaseTwo
 054A,080586C1,PileDriver_BeginBackgroundBurst
-055A,08116BCD,Player_SaveCurrentHealth
+055A,08116BCD,CoffinBike_SaveRiderLife
 056E,0820A5CD,WindCannon_CreateFromScript
 058D,0822824D,Text_SetSilentCharacterFromScript
 05A5,0808E1D5,Ghoul_Create
