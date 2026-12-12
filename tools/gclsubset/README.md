@@ -547,6 +547,31 @@ At 390 life the visitor offers to undo the swap and restore life. The included
 recording chooses both. Use `--decline` or `--keep` to record either refusal.
 The normal fight resumes after each choice.
 
+Add `--fetch` to deliver a real pickup during the fight. Accept both
+offers. The suit comes off first. You can move as the cursor flies over
+to the far side, grabs the bag and brings it to you. The original 20%
+healing item restored 70 at 390/460 life in the recorded walk. Moving left
+into an attack instead gave 92 at 366/460. Removing the movement commands
+left the bag behind and the same walk recovered nothing.
+
+To use the delivery on its own, show the cursor, include
+`intervention.delivery(item=0, ticks=32)` in your procedure map and call
+`@16049($player_x + 408, $player_y + 336, $player_z - 408);`. These are
+world coordinates. Start above the floor so the falling pickup stays airborne
+while the cursor approaches. The four callbacks occupy 16049 through 16052.
+The return flight homes on the moving player. Collection uses the engine's
+normal proximity check, so a missed bag remains in the room. This does not
+spend an inventory item.
+
+`Drop_Create` needs `-movable(1)` for `Drop_Move` to affect it. Supply all
+three position coordinates on each move. The native updates every movable
+drop matching the category and item pair. Only use one carrier at a time
+with that pair. Category six permits a script-only reward without a free
+inventory slot outside form six. Its callback receives X, Y, Z, category,
+item, three custom arguments, player index and event. `Player_ApplyItem`
+uses action 1 for percentage healing. For example, change item 0 to 2 to
+recover 5% (23 from a maximum of 460).
+
 The trial edits accessory 10 for the whole cartridge and temporarily overwrites
 the four worn records. They remain changed if you keep the suit, leave the
 room or defeat the boss before the warning. Keep this out of a persistent

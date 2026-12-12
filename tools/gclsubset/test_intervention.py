@@ -48,6 +48,24 @@ class Intervention(unittest.TestCase):
                             text_count=text["textCount"], free_start=text["freeStart"]+text["freeUsed"])
         self.assertEqual(len(code["changes"]), len(edits))
 
+    def test_mobile_pickup(self):
+        self.assertEqual(sum(row["frames"] for row in i.inputs(fetch=True)), 2440)
+        with self.assertRaisesRegex(ValueError, "healing"):
+            i.delivery(item=10)
+        with self.assertRaisesRegex(ValueError, "ticks"):
+            i.delivery(ticks=0)
+        book = dialogue.Book()
+        edits = i.scripts(book, fetch=True)
+        self.assertNotIn("Player_SetLife", edits[16046])
+        self.assertIn("Drop_Create", edits[16049])
+        self.assertIn("Player_ApplyItem", edits[16052])
+        edits.update(i.delivery(item=2, ticks=24))
+        self.assertIn("-category(6) -item(2)", edits[16051])
+        image, text = dialogue.rebuild(book.texts)
+        _, code = p.rebuild(edits, image, layout="redirect", allow_new=True,
+                            text_count=text["textCount"], free_start=text["freeStart"]+text["freeUsed"])
+        self.assertEqual(len(code["changes"]), len(edits))
+
     @vmcheck.needs_harness
     def test_vm_captures_once_and_waits_for_life(self):
         # Simulate a life dip across three successive checks. Capture values

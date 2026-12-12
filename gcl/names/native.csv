@@ -4,6 +4,7 @@ key,name,callback,confidence,evidence
 061E,Player_Idle,ScriptActor_IdleFromScript,high,0815CB58 PlayerCue_Idle enters script control and starts idle variant one
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
 0866,OrbSource,StrikeTrap_ScriptCreate,high,0800A670 Creates a contact trigger. StrikeTrap_UpdateHitAnimation sends the count effect and burst values to EffectManager_SpawnParticles at animation frame four
+0955,Drop_Create,Trigger_CreateDropFromScript,high,080083F0 Trigger_CreateDrop spawns a falling pickup. Trigger_RunScript supplies ten arguments when a player passes the proximity and capacity checks
 0C1B,Map_SetMarker,GameState_SetAreaFlagFromScript,high,0816B884 sets bit -i in mapMarkerFlags for area -s or the current dungeon. 550 sets initial markers
 0CD4,Terrain_GetFloorHeight,Terrain_GetFloorHeightFromScript,high,"08227A10 receives X and Z and writes the ground height; 1687 uses it for Ratatosk"
 0E15,Actor_CurrentSceneMode,ScriptActor_GetActiveSceneMode,high,0815A838 ScriptActor_GetActiveSceneMode returns sceneMode of the selected active player or minus one
@@ -165,6 +166,7 @@ E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 rece
 E7BC,ScriptTriggerBox,ScriptObjectPool_CreateFromScript,high,0811B848 collision_manager.c parses a position size offset and procedure. 6284 sets a box at X 16000 with weather callback 6285
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
 E881,CoffinBike,CoffinBike_CreateFromScript,high,0811AB38 0811A6C4 initializes the rider and callbacks. 1276 gives the two participants different starting positions and message keys
+EA00,Player_ApplyItem,ScriptActor_ApplyItemFromScript,high,0815A73C Action 1 restores a percentage of maximum life and displays the recovered amount. Action 5 sets player sceneMode with a timer. Does not remove the inventory item
 EAAF,ReadSlidingDoorPosition,SlidingDoors_ScriptReadPosition,high,0801EB08 requires exactly one slot of matching ID before writing three reference outputs
 EAB4,ProjectedSprite_Add,ScriptKeyframe_AddFromScript,high,0805592C ScriptKeyframe_AddFromScript loads a CB05 resource and appends a frame with position and mirror set by 1058
 EBFF,ProjectedSprite_Hide,ScriptKeyframe_HideFromScript,high,08055740 Sets the hidden flag on the matching entry. 985 hides one of its two entries
@@ -178,4 +180,5 @@ F04B,WoodenCrate_Create,WoodenCrate_CreateFromScript,high,"080FF87C reads sequen
 F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,080723D4 selects by -N and writes optional properties. 1209 sets callback 1210 with -D and 1203 sets 1216 with -F
 F341,Camera_FollowPlayer,Camera_FollowPlayerFromScript,high,08226894 passes -f to Camera_FollowPlayer. 1104 requests 30 frames
 F3A3,BikePartTables,Modifier_CreateTableTask,high,0811E330 Modifier_LoadTablesFromScript reads five part tables and paired name bases. 1273 loads all five
+FD86,Drop_Move,Trigger_MoveDropsByItemFromScript,high,08008A00 Trigger_MoveDropsByItem overwrites the position of every matching movable pickup before its expiry blink. Use as a statement because the result is undefined
 FEBB,TerrainModifier,TerrainModifiers_CreateFromScript,high,080062C4 Calls TerrainModifiers_Create with a shape and position from 1056

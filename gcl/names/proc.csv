@@ -183,6 +183,12 @@ proc,name,params,confidence,evidence
 1134,drop_carried_or_random_item,"x,y,z,item_a,item_b,slot,carried_kind,carried_item,category,palette,hit_attributes",medium,"negative argument 7 delegates to the normal roll, otherwise packs 7 and 8 into the dropped item"
 1135,drop_basic_item,"x,y,z,item",high,Trigger_CreateDropFromScript called with category 0 and the fourth argument
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"
+1137,drop_pickup,"category,item,x,y,z,persistent,movable,on_pickup",high,Spawns 0955 with category capped at six. 1142 gives an item if applicable and invokes the callback
+1138,drop_packed_reward,"drop,source,x,y,z,persistent,on_pickup",high,Splits packed drop into category and item. 1140 records bestiary rewards before 1142 grants them
+1140,record_reward_pickup,"x,y,z,category,item,on_pickup,drop,source",high,Trigger_RunScript callback for 1138. Forwards category and item to 1142 after unpacking the bestiary fields
+1141,grant_basic_drop,"x,y,z,category,item",high,Trigger_RunScript callback for 1135 uses the fifth argument as the item ID
+1142,grant_pickup,"x,y,z,category,item,on_pickup,drop,source",high,Trigger_RunScript callback for 1137 switches on the fourth argument. Category six bypasses inventory changes and only calls on_pickup
+1143,drop_from_table,"table,count,x,y,z,persistent,on_pickup",high,Chooses a row of two bytes and creates a stationary 1137 pickup
 1144,arm_defeat_count_event,"kind,id,count,skip,,,,,,,",low,"unless skip: r700[0x88.4] = 1 and stores the event (r700[0xd2..0xe4]); count goes to r700[0xd4], the target proc 1148 counts up to; kind 0/1 picks 13 or 45 for r700[0xe4]. Sealed Prison 2744 arms one."
 1145,play_defeat_event_reward,,low,"begin_event by r700[0xd2], then jingle (Sound_PlayTrackedSongFromScriptAlternate 11) and proc 1039 0x5B57; passed as a callback 22 times"
 1148,count_defeat_for_event,,low,"while r700[0x88.4]: r700[0xd3] += 1, and at r700[0xd4] runs proc 1149; passed as a callback 24 times"
