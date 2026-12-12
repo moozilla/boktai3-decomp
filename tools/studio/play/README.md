@@ -157,6 +157,16 @@ paired agent, call `studio_stage` with `{"scene":6360}`. For a scene
 with a continuation, use `{"scene":6212,"entrance":52}`. Use
 `studio_return` to resume the original game.
 
+In **Room**, choose **Find rooms that refer to this script** on a
+shared call. **On map** follows ordinary construction calls. Select
+the other room to open the same placement in its own setting. A
+**Reference** may go through a stored callback, branch or expression.
+Select a result to inspect the script chain. The path by itself cannot
+prove execution. A paired agent can try `studio_rooms` with
+`{"uses":6161}` to see both Vanargand layouts, then
+`{"uses":1001,"search":"4217"}` for the indirect loan check.
+Installed script edits are included when calculating these paths.
+
 Some entrances require story progress, a mission or a flag. Studio shows
 the values it would change under the entrance picker. Uncheck **Adjust
 trial copy** to try the unmodified values. The assistant can pass

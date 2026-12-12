@@ -200,10 +200,12 @@ def route(h, local_page):
                 result = source(data["id"], data.get("address"))
             elif action == "placement":
                 result = placement(data)
-            elif action in ("rooms", "room", "revise"):
+            elif action in ("rooms", "room", "references", "revise"):
                 from . import rooms
                 if action == "rooms":
                     result = rooms.directory()
+                elif action == "references":
+                    result = rooms.references(data)
                 elif action == "room":
                     result = rooms.load(data)
                 else:

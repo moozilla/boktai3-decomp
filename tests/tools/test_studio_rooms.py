@@ -76,6 +76,20 @@ class RoomTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _event_plan(6360, regions)
 
+    def test_trace_placement_and_callback_references_separately(self):
+        from gclsubset import rooms as gcl
+        pair = rooms.references(dict(id=6161))
+        self.assertEqual(pair, {room: dict(mapped=True, path=[room, 6161]) for room in (6160, 6165)})
+        loan = rooms.references(dict(id=1001))
+        self.assertEqual(loan[1001], dict(mapped=True, path=[1001]))
+        self.assertEqual(loan[4217], dict(mapped=False, path=[4217, 872, 1001]))
+        self.assertEqual(rooms.references(dict(id=2830))[2824],
+                         dict(mapped=False, path=[2824, 2826, 2830]))
+        self.assertNotIn(4217, gcl.reference_paths(1001, {872: "proc 872 { return(0); }"}))
+        self.assertIn(4217, rooms.references(dict(id=1001)))
+        with self.assertRaises(ValueError):
+            rooms.references(dict(id=False))
+
     def test_repeat_edit_requires_the_relocated_address(self):
         from gclsubset import project
         r = rooms.load(dict(scene=2698))

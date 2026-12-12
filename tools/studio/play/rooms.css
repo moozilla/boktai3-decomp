@@ -107,3 +107,9 @@
 #inputs-bar .row { margin-top:8px }
 #input-at { flex:1 1 130px; max-width:100% }
 #show-inputs[aria-expanded=true] { text-decoration:underline }
+
+/* A long list of parameters must not pull the game below the fold. */
+@media (min-width:851px) {
+  #desk.mapping #game { align-self:start; position:sticky; top:10px }
+}
+#show-owners { white-space:normal; font-size:12px; text-align:left; margin-top:6px }

@@ -3,7 +3,7 @@
 This is a call graph, not a playthrough. Static branches are retained and
 script references (e.g. exits to other rooms) do not become call edges.
 """
-from collections import defaultdict
+from collections import defaultdict, deque
 import copy
 from functools import lru_cache
 import hashlib
@@ -148,6 +148,46 @@ def _stock():
             for c in row["calls"]), f"proc {pid} room source map disagrees with the ROM")
     roots = _roots(bank)
     return rows, roots, _owners(rows, roots)
+
+
+def reference_paths(pid, edits=None, *, extra_scenes=()):
+    """Return a reference path to this procedure from each connected scene.
+
+    The map follows calls and stops at known placements. A stored callback
+    or expression can still refer to a script outside that walk. Prefer
+    a path through the map even when an indirect reference is shorter.
+    """
+    bank = p._bank()
+    p._id(pid, bank)
+    rows, roots, _ = _stock()
+    if edits:
+        rows = {**rows, **_index([dict(id=q, source=s) for q, s in edits.items()], bank)}
+    scenes = roots.union(extra_scenes)
+    references, placed = defaultdict(list), defaultdict(list)
+    for owner, record in rows.items():
+        for target in record["links"]:
+            references[target].append(owner)
+        for call in record["calls"]:
+            target = call["target"]
+            if target and target not in KINDS:
+                placed[target].append(owner)
+
+    def walk(edges):
+        paths = {pid: [pid]}
+        queue = deque([pid])
+        while queue:
+            target = queue.popleft()
+            if target in roots:
+                continue
+            for source in edges[target]:
+                if source not in paths:
+                    paths[source] = [source, *paths[target]]
+                    queue.append(source)
+        return {s: path for s, path in paths.items() if s in scenes}
+
+    direct = walk(placed)
+    return {scene: dict(path=direct.get(scene, path), mapped=scene in direct)
+            for scene, path in walk(references).items()}
 
 
 def _arguments(call, inherited):

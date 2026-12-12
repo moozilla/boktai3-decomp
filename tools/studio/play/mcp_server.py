@@ -98,8 +98,10 @@ TOOLS = {
     "studio_rooms": ("Find rooms in the original game by place, object name, item, scene ID or kind "
                      "(enemy, switch, gate, item, crate, entrance, boss, ...). Includes conditional branches. "
                      "Pass movement to limit results to rooms with a recorded response to directional input from the test save."
-                     " Pass arrivals for rooms with a stock arrival and a matching player placement. See routes.",
-                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER, "movement": BOOL, "arrivals": BOOL}), "rooms"),
+                     " Pass arrivals for rooms with a stock arrival and a matching player placement. See routes. "
+                     "Pass uses with a script ID for a path from each room. A path can include stored references "
+                     "without running at entry. mapped indicates that room construction reaches this procedure.",
+                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER, "movement": BOOL, "arrivals": BOOL, "uses": NUMBER}), "rooms"),
     "studio_room": ("Read a room's actual construction scripts including any installed edits. Defaults to the "
                     "current scene. Shows literal fields, guards, shared owners and the last observed calls. "
                     "Use image for an optional map of the selected placements.",

@@ -68,7 +68,7 @@ export function findRooms(scenes, info, cmd) {
     if (!objects.length && cmd.kind) continue;
     const entrances = starts(row, info);
     if (cmd.movement && !entrances.some(e => e.test?.status === 'moved')) continue;
-    const keys = [row.id, ...routes.map(r => r.key), label.place || '', label.label || '', ...objects.flatMap(([k, names]) => [words(k), ...names])];
+    const keys = [row.id, ...entrances.map(e => e.label || ''), ...routes.map(r => r.key), label.place || '', label.label || '', ...objects.flatMap(([k, names]) => [words(k), ...names])];
     const terms = String(cmd.search || '').trim().split(/\s+/);
     if (!terms.every(q => matches(keys.join(' '), q))) continue;
     const saves = uses.get(row.id) || [];
@@ -85,7 +85,7 @@ export function findRooms(scenes, info, cmd) {
 
 export function createRooms({ api, session, scripts, execute, pane, select, info, toast }) {
   const output = $('floor'), scroll = $('plan-scroll');
-  let room, map, directory, site, serial = 0, placing = false, zoom = 1, showBoxes = false, pins = [];
+  let room, map, directory, site, sharedSite, paths, serial = 0, placing = false, zoom = 1, showBoxes = false, pins = [];
   let visible = new Set(), drag, shift, destination, connecting = false;
   const defaultHint = $('room-hint').textContent;
   const selected = () => !$('room').hidden;
@@ -107,7 +107,9 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     return directory;
   }
   function label(id) {
-    const row = info().labels[id] || directory?.scenes.find(s => s.id === id)?.hint;
+    const record = directory?.scenes.find(s => s.id === id);
+    if (record?.entrances?.length === 1 && record.entrances[0].label) return record.entrances[0].label + ' · ' + id;
+    const row = info().labels[id] || record?.hint;
     return row?.place || row?.label ? (row.place || row.label) + ' · ' + id : 'Scene ' + id;
   }
   function reset() {
@@ -182,11 +184,18 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     }
   }
 
+  async function references(id) {
+    const { edits } = await session.command({ action: 'room_edits' });
+    return api('references', { id, edits });
+  }
   async function command(cmd) {
     if (cmd.action === 'edit_room' || cmd.action === 'redirect') return revise(cmd);
     if (cmd.action === 'rooms') {
       const first = Math.max(0, cmd.first | 0);
-      const hits = findRooms((await index()).scenes, info(), cmd);
+      const matches = cmd.uses == null ? null : await references(cmd.uses);
+      const scenes = (await index()).scenes.filter(s => !matches || matches[s.id]);
+      const hits = findRooms(scenes, info(), cmd);
+      if (matches) for (const hit of hits) Object.assign(hit, matches[hit.scene]);
       return { total: hits.length, first, rooms: hits.slice(first, first + 25) };
     }
     const r = await read(cmd.scene);
@@ -456,9 +465,12 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     const uses = room.sites.filter(s => objectKey(s) === objectKey(site)).length;
     $('shared').hidden = site.owners.length < 2 && uses < 2;
     $('allow-sharing').checked = false;
+    $('show-owners').hidden = site.owners.length < 2;
+    $('show-owners').textContent = 'Find rooms that refer to this script';
     $('shared').lastElementChild.textContent = 'Edit all uses' +
       (uses > 1 ? ' · ' + uses + ' paths here' : '') +
-      (site.owners.length > 1 ? ' · shared by scenes ' + site.owners.join(', ') : '');
+      (site.owners.length > 4 ? ' · shared script' :
+        site.owners.length > 1 ? ' · linked scenes ' + site.owners.join(', ') : '');
     $('site-apply').textContent = room.repeatFrames ? 'Replay to here' : room.canReplay ? 'Replay entrance' : 'Apply on next call';
     $('room-controls').hidden = !site.editable.length && !site.redirectable;
     update();
@@ -584,9 +596,11 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     }
   }
   function results() {
-    const rows = findRooms(directory.scenes, info(), { search: $('room-search').value,
+    const scenes = paths ? directory.scenes.filter(s => paths[s.id]) : directory.scenes;
+    const rows = findRooms(scenes, info(), { search: $('room-search').value,
       kind: $('where-kind').value, movement: $('movement-only').checked, arrivals: connecting });
-    $('room-hits').textContent = rows.length + ' of ' + directory.scenes.length + ' rooms';
+    if (paths) rows.sort((a, b) => Number(paths[b.scene].mapped) - Number(paths[a.scene].mapped));
+    $('room-hits').textContent = rows.length + ' of ' + scenes.length + ' rooms';
     $('room-results').replaceChildren(...rows.map(r => {
       const button = element('button'), text = element('div');
       const first = r.saves[0], entry = info().checkpoints.find(c => c.name === first);
@@ -599,8 +613,11 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
           '/play/trial/' + r.scene + '-' + trial.id + '.png';
         button.append(img);
       } else button.append(element('code', r.scene));
-      const name = r.label || r.place || 'Scene ' + r.scene;
+      const start = r.entrances.length === 1 ? r.entrances[0].label : null;
+      const name = start || r.label || r.place || 'Scene ' + r.scene;
       const detail = [r.label && r.place && !r.label.includes(r.place) ? r.place : null, ...r.examples].filter(Boolean);
+      const origin = paths?.[r.scene];
+      if (origin) detail.unshift((origin.mapped ? 'On map · ' : 'Reference · ') + origin.path.join(' → '));
       if (connecting) detail.unshift([...new Set(r.routes.map(a => a.key))].join(', '));
       text.append(element('strong', name), element('small', detail.join(' · ')));
       const badge = first ? 'Save ' + first.split('.')[0] : trial?.test?.status === 'moved' ? 'Walk' : '';
@@ -614,17 +631,35 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
           showDestination(r);
           return;
         }
-        await open(r.scene);
+        if (origin && !origin.mapped) {
+          await open(r.scene);
+          note('This reference lies outside the map. Inspect the scripts to see when it runs. ');
+          for (const id of origin.path) {
+            if (id !== r.scene) $('room-result').append(' → ');
+            $('room-result').append(link(String(id), () => scripts.open(id)));
+          }
+          $('room-result').scrollIntoView({ block: 'nearest' });
+        } else {
+          await open(r.scene, sharedSite);
+        }
       });
       return button;
     }));
     $('room-results').scrollTop = 0;
   }
-  async function browse(choose = false) {
+  async function browse(choose = false, shared = null) {
     connecting = choose;
+    sharedSite = shared;
+    paths = shared ? await references(shared.id) : null;
     $('find-room').textContent = choose ? 'Where should this door lead?' : 'Explore rooms';
     $('room-hint').textContent = choose ? 'Choose a room, then select where to appear. Each arrival has a matching player placement in the original game.' : defaultHint;
-    const items = (await index()).scenes;
+    if (shared) {
+      $('find-room').textContent = 'Scenes linked to script ' + shared.id;
+      $('room-hint').textContent = 'Script ' + shared.id + ', line ' + shared.line +
+        '. On map opens the same placement. Reference shows an indirect path, which can include a saved callback or a conditional branch.';
+    }
+    const rooms = (await index()).scenes;
+    const items = paths ? rooms.filter(r => paths[r.id]) : rooms;
     const types = [...new Set(items.flatMap(r => Object.keys(r.objects)))].sort();
     $('where-kind').replaceChildren(new Option('All kinds', ''), ...types.map(k => new Option(title(k), k)));
     $('room-search').value = '';
@@ -657,6 +692,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   $('site-apply').onclick = run(() => change(false));
   $('allow-sharing').onchange = buttons;
   $('pick-room').onclick = run(() => browse());
+  $('show-owners').onclick = run(() => browse(false, site));
   $('door-choose').onclick = run(() => {
     if (Object.keys(changes()).length) throw new Error('Apply or reset your field changes first.');
     return browse(true);

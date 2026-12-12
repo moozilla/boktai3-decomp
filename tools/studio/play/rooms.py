@@ -104,6 +104,12 @@ def _snapshot(edits):
     return sources, {"changes": changes}
 
 
+def references(data):
+    from gclsubset import rooms
+    sources, _ = _snapshot(data.get("edits", []))
+    return rooms.reference_paths(data["id"], sources, extra_scenes=entries())
+
+
 def load(data):
     from gclsubset import rooms
     sources, report = _snapshot(data.get("edits", []))
