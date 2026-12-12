@@ -443,3 +443,50 @@ E4B1,p,layer,,08002024 sends this layer to Bg_SetLayerMap
 E4B1,d,map,,08002024 loads the named MP
 E4B1,i,index,,08002024 explicit index takes precedence over hash lookup
 E4B1,c,tag,,08002024 searches for the map tag when no index is present
+1E98,n,name,,08054B64 08054834 sets collisionId before SceneBody_Init
+1E98,p,position,,08054B64 HitSwitch_InitEntryFromScript sets world and derives the cell
+1E98,t,kind,,08054B64 Selects resources C3C3 or D166 and the completed priority
+1E98,s,completed,,08054B64 Nonzero starts at frame two with collider disabled
+1E98,r,sprite_flag_4,,08054B64 Enables bit two on the sprite
+1E98,h,body_enabled,,08054B64 Enables SceneBody_Init and terrain registration
+1E98,A,required_hits,,"08054B64 Counter target, defaults to ten. 1090 sets three"
+1E98,W,bob_period,,08054B64 Stored as bobPeriod
+1E98,g,completion,,08054B64 Reads a tag and completedScriptId in order
+AB8E,n,name,,0810067C Argument one to FloorSwitch_RunStateScript
+AB8E,p,position,,0810067C FloorSwitch_Create sets x y z
+AB8E,R,handlers,,0810067C 081003D0 calls the first while pressed and second while released
+AB8E,S,script_args,,0810067C 081003D0 forwards these four values at arguments two to five
+AB8E,W,switch_args,,0810067C 081003D0 forwards these four values at arguments six to nine
+AB8E,T,tile,,0810067C AnimData_Load uses this sprite
+AB8E,s,pressed,,0810067C Initial flags88 is two when pressed or one on release
+AB8E,f,flags,,0810067C Additional bits ORed into flags88
+AB8E,d,ignored_d,,0810067C No read of d in AB8E. 1084 supplies one
+2B8C,n,id,,0800D00C Read as a halfword
+2B8C,p,position,,0800D00C Position x y z
+2B8C,t,type,,0800D00C Type supplied by 1232
+2B8C,f,flags,,0800D00C Flags supplied by 1232
+2B8C,T,parameter,,0800D00C Additional type parameter
+2B8C,s,speed,,0800D00C Speed supplied by 1232
+2B8C,l,health,,0800D00C Health supplied by 1232
+2B8C,P,power,,0800D00C Power defaults to 200
+2B8C,F,force,,0800D00C Force defaults to 50
+A4FC,r,route,,08103110 Route ID and starting point. Path_GetPointPositionById supplies initial position
+A4FC,Y,heights,,08103110 Reads lower and upper heights then selects by the initial value for kind two
+A4FC,n,name,,08103110 Lookup key for MovingPlatform_FindByName
+A4FC,k,kind,,08103110 Handler selection for platform kinds
+A4FC,p,enter_script,,08103110 Stored as enterScript
+A4FC,R,script,,08103110 Stored as script
+A4FC,S,exit_script,,08103110 Stored as exitScript
+A4FC,T,row,,08103110 Chooses platform animation and palette
+A4FC,s,speed,,08103110 Defaults to six
+A4FC,m,mode,,08103110 Sets field E0 for movement commands
+A4FC,f,attach,,08103110 Nonzero attaches to the player and updates followName
+A4FC,F,flag_1000,,08103110 Sets the named actor flag 0x1000
+A4FC,w,limit,,08103110 Limit defaults to 120
+5D74,n,name,,08103CF8 MovingPlatform_FindByName
+7E33,n,name,,08103B94 MovingPlatform_FindByName
+7E33,m,move_mode,,08103B94 Selects movement flags in state two
+AE3A,n,name,,08103C1C MovingPlatform_FindByName
+AE3A,m,mode,,08103C1C Stored in field E0
+F661,n,tag,,08054C64 DisplayTrack_FindFromScript
+34C2,n,tag,,08054C7C DisplayTrack_FindFromScript

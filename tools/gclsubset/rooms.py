@@ -30,7 +30,10 @@ GROUPS = {
     "gate": (1071, 1097, 1098, 1100, 1101, 1102, 1184, 1185),
     "floor_trap": (1079, 1080, 1235),
     "switch": (1083, 1084, 1087, 1165, 1166),
-    "path_object": (1108, 1109),
+    "path_object": (1108, 1109, 1110, 1111),
+    "lift": (1114, 1115, 1116),
+    "hit_switch": (1089, 1090),
+    "falling_object": (1231, 1232),
     "item": (1118, 1119, 1128, 1131, 1132),
     "character": (1155, 1156, 1677, 8796),
     "light_fixture": (1172, 1173),
@@ -38,7 +41,7 @@ GROUPS = {
     "statue": (1219,),
     "crate": (1224, 1225, 1226),
     "mission_reward": (1248,),
-    "block": (4941,),
+    "block": (1062, 4941, 4942),
     "boss": (6557, 13052),
     "enemy": (9737, *range(1495, 1540), *range(1541, 1548), 1549, 1550, *range(1557, 1563),
               1564, 1565, 1567, 1568, 1570, 1571, 1573, 1577, 1579, 1580, 1581, 1582, 1585,
@@ -46,7 +49,7 @@ GROUPS = {
               1623, 1624, 1625, 1626, 1627),
 }
 KINDS = {target: kind for kind, ids in GROUPS.items() for target in ids}
-CENTER = {1059, 1060, 1079, 1080, 1092, 1172, 1173, 1224, 1225, 1226}
+CENTER = {1059, 1060, 1062, 1079, 1080, 1089, 1090, 1092, 1172, 1173, 1224, 1225, 1226}
 
 
 @lru_cache(maxsize=1)
@@ -134,7 +137,7 @@ def _owners(rows, roots):
 @lru_cache(maxsize=1)
 def _stock():
     bank = p._bank()
-    rows = _index([dict(id=pid, source=r["source"]) for pid, r in bank.records.items()], bank)
+    rows = _index([dict(id=pid, source=r["source"], references=True) for pid, r in bank.records.items()], bank)
     for pid, row in rows.items():
         r = bank.records[pid]
         table = {q["offset"]: q for q in r["packets"]}
@@ -184,7 +187,7 @@ def _site(bank, pid, start, call, values):
         direct = call["args"][i-1]
         literal = direct[0] == "number" or (
             direct[0] == "key" and target in actors.NAMED and label == "name")
-        if target and literal and not callback and len(direct) == 4:
+        if target and literal and not callback and len(direct) == 4 and label != "unused":
             editable.append(label)
     out = dict(id=pid, address=start + call["offset"], offset=call["offset"], line=call["line"],
                target=target or None, helper=bank.records[target]["name"] if target else NATIVE[call["native"]][0],

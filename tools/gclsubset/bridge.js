@@ -282,4 +282,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {assemble};
+module.exports = {assemble, WRITES};

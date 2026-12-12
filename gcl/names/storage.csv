@@ -60,6 +60,7 @@ r700:0x2f7:t2,wrong_answer_step,high,"5762 advances the failure cutscene through
 r700:0x2f8:t1,wrong_answer_destination,medium,"5762 stores the second argument from 5761 after panning the camera"
 r700:0x2fa:t2,correct_answer_step,high,"5763 increments this timer state before opening the quiz door"
 r700:0x30b:t2(11),course_prize_ids,high,6363 maps course to tire ID at slot six or color ID elsewhere
+r700:0x32:t2,active_block_count,high,"Cleared in 554, increased by 1065 and decreased by 1066 via the active branch of 1062"
 r700:0x35:t2,fade_red,high,899 third fade parameter. ColorFade_ApplyCommand writes the low five bits
 r700:0x4:t1,dungeon_exit_stage,medium,"1 assigns by dungeon; paired with r700[0x14] in 2588 and 2589"
 r700:0x56:t1,clock_year,high,B55A first output in 558. Clock_UnpackDate writes the year first
@@ -92,6 +93,7 @@ r700:0x88.4:t4,defeat_event_active,high,"1144 arms the defeat counter, 1148 test
 r700:0x88.7:t4,forced_dungeon_return,medium,1014 sets the flag before failing an active mission. 1217 skips the kneel sequence and changes fade
 r700:0x8:t1,mission_return_stage,high,"976 copies to gs[0x740] and 1217 passes to 943"
 r700:0x8a:t1,entrance_x,high,"959 adjusts player position by facing. 928 passes these coordinates to ScriptActor_MoveTo"
+r700:0x8c:t9,platform_resume_proc,high,1111 sets the callback on platform overlap. 923 calls it before computing the destination
 r700:0x90:t1,entrance_y,high,"959 reads floor height into this coordinate. 928 moves there"
 r700:0x92:t1,entrance_z,high,"959 adjusts player position by facing. 928 passes these coordinates to ScriptActor_MoveTo"
 r700:0x94:t9,entrance_on_start,high,"928 stores argument six here then calls the same procedure immediately if set"
@@ -101,11 +103,14 @@ r700:0xa2:t1,defeat_retry_stage,high,1144 argument eleven. 976 saves as current 
 r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current scene during a defeat event
 r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
+r700:0xad.2:t4,active_block_has_left,high,1066 sets this on first departure. 1065 restores palette only after that
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
 r700:0xb.7:t4,has_carried_item,high,inventory scan 908 sets on any item in slots 0 through 37
+r700:0xbe:t2,required_block_targets,high,Set by 1067 and compared by 1068 and 1069 for gate control
+r700:0xbf:t2,occupied_block_targets,high,Counted up and down by 1068 and 1069
 r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
 r700:0xc5:t2,numbered_gate_count,high,1101 increments once per gate. 1104 through 1107 visit that many of the eight available slots
 r700:0xc6:t1,door_variant,high,1098 forces one on a transition inside the door box. Passed to D4E3
