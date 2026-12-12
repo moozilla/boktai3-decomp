@@ -58,3 +58,4 @@ FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
 0866,p,position,"x,y,z",0800A670 initializes the contact collider at this position and adds 230 to the sprite height
 0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
 95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179
+997B,p,position,"x,y,z",080557BC sets the three coordinates of ScriptKeyframeEntry.target in order
