@@ -121,31 +121,55 @@ function facts(proc, symbols) {
 
 // The parser and decoder both visit nested statements before their enclosing
 // statement. Pair them in that order, then index in increasing source/ROM order.
-function packets(source, positions, spans) {
+function packets(source, positions, spans, symbols) {
+  const lines = [0];
+  for (let i = source.indexOf("\n"); i >= 0; i = source.indexOf("\n", i+1)) lines.push(i+1);
+  function position(at) {
+    let lo = 0, hi = lines.length;
+    while (lo+1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (lines[mid] <= at) lo = mid;
+      else hi = mid;
+    }
+    return {line:lo+1, column:at-lines[lo]+1}; // one-based UTF-16 column for browser editors
+  }
   check(positions.length === spans.length, "statement count changed");
   const items = spans.map(({offset, size, stmt}, i) => {
     const {pos, stmt:parsed} = positions[i];
     check(parsed.kind === stmt.kind && parsed.name === stmt.name && parsed.id === stmt.id,
           "statement order changed");
-    const item = {pos, offset, size, kind:stmt.name || stmt.kind};
+    const item = {...position(pos), offset, size, kind:stmt.name || stmt.kind, arguments:[]};
     if (stmt.kind === "call") item.target = stmt.id;
     if (["command", "chara", "trap"].includes(stmt.name)) {
       const key = stmt.args[stmt.name === "trap" ? 1 : 0];
       if (key?.kind === "key") item.key = key.value;
     }
+    // Only direct, replaceable literals. Never flatten expressions, callbacks,
+    // references or the type/key selector into apparently editable numbers.
+    function argumentsOf(args, operands, letter=null, first=0) {
+      check(args.length === operands.length, "argument count changed");
+      const option = letter && symbols.keyword(stmt.name, stmt.args, letter);
+      const labels = stmt.kind === "call" && symbols.frame(stmt.id, "arg");
+      for (let j = first; j < args.length; j++) {
+        const token = positions.literals?.get(args[j]);
+        if (!token) continue;
+        const encoded = spans.literals?.get(operands[j]);
+        check(encoded && args[j].value === operands[j].value, "literal encoding changed");
+        const index = j-first;
+        item.arguments.push({index, name:labels?.[index+1] || null, option, letter,
+                             value:args[j].value, ...token, ...position(token.start), ...encoded});
+      }
+    }
+    if (stmt.args && !["if", "switch"].includes(stmt.name)) {
+      const first = ["command","chara"].includes(stmt.name) && stmt.args[0]?.kind === "key" ? 1 : 0;
+      argumentsOf(parsed.args, stmt.args, null, first);
+      stmt.options?.forEach((o, j) => {
+        check(parsed.options[j].letter === o.letter, "option order changed");
+        argumentsOf(parsed.options[j].args, o.args, o.letter);
+      });
+    }
     return item;
   }).sort((a,b) => a.offset - b.offset);
-  let line = 1, previous = -1;
-  for (const item of items) {
-    let next;
-    while ((next = source.indexOf("\n", previous + 1)) >= 0 && next < item.pos) {
-      line++;
-      previous = next;
-    }
-    item.line = line;
-    item.column = item.pos - previous; // one-based UTF-16 column for browser editors
-    delete item.pos;
-  }
   return items;
 }
 
@@ -177,11 +201,12 @@ function assemble({units, slots, symbols:bindings, details}) {
         main = bytes;
       }
       if (want) records.push({id, source, size:bytes.length, locals:proc.locals,
-                             ...facts(proc, symbols), packets:packets(source, positions, spans)});
+                             ...facts(proc, symbols), packets:packets(source, positions, spans, symbols)});
     } catch (error) {
       throw new Error((id ? "proc " + id : "main") + " " + error.message);
     }
   }
+  if (slots === null) return {records, directory:"", code:""}; // inspect a single edited source
   check(main, "missing main");
   const bank = link(slots, order, main);
   return {records, directory:bank.directory.toString("base64"),

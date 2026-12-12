@@ -81,6 +81,8 @@ def _annotate(record, address, symbols):
                   frameEvidence=row.get("frameEvidence", {}))
     for packet in record["packets"]:
         packet["address"] = address + packet["offset"]
+        for arg in packet["arguments"]:
+            arg["operandAddress"] = address + arg["offset"]
 
 
 def _read_base():
@@ -180,8 +182,12 @@ def locate(address, report=None):
             if any(edit["id"] == record["id"] for edit in edits):
                 return None
             start = record["address"]
+    return _location(record, address, start)
+
+
+def _location(record, address, start):
     offset = address - start
-    if offset >= record["size"]:
+    if not 0 <= offset < record["size"]:
         return None
     packet = dict(kind="block", offset=0, size=record["size"], line=1, column=1)
     for p in record["packets"]:
@@ -189,8 +195,33 @@ def locate(address, report=None):
             break
         if p["offset"] + p["size"] > offset:
             packet = p
-    return {**packet, "address": start + packet["offset"], "id": record["id"],
+    args = [{**arg, "operandAddress": start + arg["offset"]} for arg in packet.get("arguments", [])]
+    return {**packet, "arguments": args, "address": start + packet["offset"], "id": record["id"],
             "slot": record["slot"], "name": record["name"]}
+
+
+def arguments(pid, address, source=None, *, base=None):
+    """Editable integer literals of the innermost statement covering address.
+
+    Pass the procedure's live block address as base after relocation. Offsets
+    [start,end) slice the supplied source in UTF-16 code units, with line and
+    column one-based. Index starts at zero within a call or option. Only direct
+    literal arguments are eligible. Unmapped positions return an empty list.
+    """
+    bank = _bank()
+    _id(pid, bank)
+    record = bank.records[pid]
+    start = record["address"] if base is None else base
+    _check(type(address) is int and type(start) is int and ROM <= start < LIMIT,
+           "expected integer ROM address and procedure base")
+    if source is not None and source != record["source"]:
+        _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
+               f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
+        _, _, records = _compile([dict(id=pid, source=source)], None, bank.symbols)
+        record = records[pid]
+        _annotate(record, start, bank.symbols)
+    packet = _location(record, address, start)
+    return packet["arguments"] if packet else []
 
 
 def catalog():
@@ -214,6 +245,10 @@ def fields(pid=None):
         keys = bank.records[pid]["fields"]
     else:
         keys = sorted({k for row in bank.records.values() for k in row["fields"]})
+    return _descriptors(bank, keys)
+
+
+def _descriptors(bank, keys):
     pointers = {"gs": 0x02000710, "r700": 0x02000700, "r708": 0x02000708}
     types = {"1": ("word", 2, True), "2": ("byte", 1, False), "4": ("bit", 1, False),
              "6": ("key", 2, True), "9": ("int", 4, True)}
@@ -384,7 +419,8 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
                             packets=row["packets"], starts=row["starts"], choices=row["choices"],
-                            targets=row["targets"]))
+                            targets=row["targets"], fields=row["fields"],
+                            descriptors=_descriptors(bank, row["fields"])))
     # Install moved bodies before publishing the new pointers. A caller can
     # apply the returned ranges in order with the emulator paused.
     ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))

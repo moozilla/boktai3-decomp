@@ -74,3 +74,20 @@ test("reject ambiguous names, invalid storage, undeclared frame slots and malfor
   assert.throws(() => new Symbols({fields:{"gs:0x24:t4":{name:"flag"}}}), /bad bit/);
   assert.throws(() => new Symbols({options:{a:{a:"foo",A:"foo"}}}), /ambiguous/);
 });
+
+test("pair integer tokens with byte operands through nested callbacks and options", () => {
+  const text = `proc 4 { # 😀 leave quotes, comments and grouping untouched
+    command Menu(7) -choices((0x0D), 1 + 2, ref(start)) -after({
+      @choose(index: (- 32000));
+    });
+  }`;
+  const [outer, inner] = record(text).packets;
+  const args = [...outer.arguments, ...inner.arguments];
+  assert.deepEqual(args.map(a => text.slice(a.start, a.end)), ["7", "0x0D", "- 32000"]);
+  assert.deepEqual(args.map(({name, letter, option, index, value, line, size}) =>
+    [name,letter,option,index,value,line,size]), [
+    [null,null,null,0,7,2,1], [null,"A","choices",0,13,2,1], ["index",null,null,0,-32000,3,3]
+  ]);
+  assert.ok(inner.offset < args[2].offset && args[2].offset + 3 < inner.offset + inner.size);
+  assert.deepEqual(record("proc 4 { @choose(- # preserve\n 5); }").packets[0].arguments, []);
+});

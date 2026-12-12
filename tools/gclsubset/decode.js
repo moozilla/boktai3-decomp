@@ -50,7 +50,14 @@ const GclDecode = (M => {
     }
     args() {
       const xs = [];
-      while (this.p < this.end) xs.push(this.value());
+      while (this.p < this.end) {
+        const offset = this.p, operand = this.value();
+        xs.push(operand);
+        if (this.marks && operand.kind === "number") {
+          this.marks.literals ??= new WeakMap();
+          this.marks.literals.set(operand, {offset, size:this.p-offset});
+        }
+      }
       return xs;
     }
     value() {
