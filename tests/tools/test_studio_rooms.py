@@ -56,6 +56,22 @@ class RoomTests(unittest.TestCase):
         self.assertEqual(rooms.revise(dict(req, address=moved["address"], destination=r["before"]))["after"],
                          r["before"])
 
+    def test_walk_from_an_atlas_item_to_the_callbacks_that_can_open_its_door(self):
+        from play.links import lookup
+        key = lookup(dict(query=dict(kind="item", category="item", item=45)))
+        self.assertEqual(key["atlas"], "item/2D")
+        door = next(r for r in key["results"] if r["id"] == 3158 and r["role"] == "unlock")
+        line = lookup(dict(query=dict(kind="script", id=door["id"], line=door["line"])))
+        lock = next(r for r in line["results"] if r["role"] == "lock")
+        query = dict(kind="field", field=lock["field"], index=lock["index"])
+        writes = lookup(dict(query=query))
+        self.assertTrue({3158, 3173, 3174} <= {r["id"] for r in writes["results"] if r["role"] == "write"})
+        self.assertTrue(writes["dynamicTotal"])
+        dynamic = lookup(dict(query=dict(query, dynamic=True)))
+        self.assertIn(1186, {r["id"] for r in dynamic["results"]})
+        with self.assertRaisesRegex(ValueError, "start index"):
+            lookup(dict(query=dict(query, first=-1)))
+
     def test_room_state_and_patrol_edits(self):
         registry = dict(tracking=True, records=[dict(scene=4006, name=0x331e, ticks=2)])
         r = rooms.load(dict(scene=4006, registry=registry))

@@ -469,7 +469,9 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     visible = new Set(rows);
     $('site').replaceChildren(...rows.map(s => new Option(
       (s.observed ? '● ' : '') + s.label + ' · ' + s.id + '/' + s.line, room.sites.indexOf(s))));
-    pick((preferred && rows.find(s => s.id === preferred.id && s.line === preferred.line && s.target === preferred.target)) ||
+    pick((preferred && rows.find(s => s.id === preferred.id && s.address === preferred.address &&
+      (preferred.target == null || s.target === preferred.target))) ||
+      (preferred && rows.find(s => s.id === preferred.id && s.line === preferred.line && s.target === preferred.target)) ||
       rows.find(s => s.observed?.effects?.length && ['item', 'enemy'].includes(s.kind)) ||
       rows.find(s => s.observed && movable(s) && s.kind !== 'entrance') ||
       rows.find(s => s.observed && movable(s)) || rows.find(movable) ||
@@ -492,7 +494,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       room = map = site = null;
       return browse();
     }
-    const old = room?.id === id ? $('site-kind').value : '';
+    const old = room?.id === id && !preferred?.role ? $('site-kind').value : '';
     $('inventory').hidden = $('plan-key').hidden = $('floor').hidden = $('plan-tools').hidden = true;
     $('plan-loading').textContent = 'Reading the room…';
     $('plan-loading').hidden = false;

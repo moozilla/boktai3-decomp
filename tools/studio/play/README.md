@@ -328,6 +328,31 @@ standard scene entries, additional destinations reached by doors and the placeme
 [room walker](../../gclsubset/README.md) understands. A missing map or
 an unrecognized call is still accessible through **Scene scripts**.
 
+### Find out what changing an item would affect
+
+Open the Yellow Key in the Atlas and follow **Find scripts**. In the list,
+pick the unlock call in 3158. **Links** shows the operands of the same
+instruction. Follow **Uses** beside the door flag (10). In addition to the
+lock itself, 3173 opens it if the timer has expired and 3174 opens it after
+pickup. Changing only the required key leaves both paths intact. Click the
+source row to edit the script or **Room** to see the physical placement.
+
+A paired agent can make the same trip with `studio_links`. Use
+`{"kind":"item","category":"item","item":45}`, then
+`{"kind":"script","id":3158,"line":N}` with the line from the unlock result,
+then `{"kind":"field","field":"keyed_door_open","index":10}`.
+`dynamic:true` lists unresolved indices separately. Results have up to 50
+rows. Pass `first` for the next page. Look up `procedure` for callers,
+`actor` plus an optional room for instance keys, `native` for engine
+handlers or `text` for dialogue. The reference address identifies the
+statement and the one-based line and column locate its operand.
+
+Installed edits change the results, including new procedures and relocated
+statements. Unapplied text in the editor is a draft. A link shows a possible
+path, even if its condition is false on this save. Helper-based field names
+describe the stock contract. Inspect the helper if it has changed. Calculated
+item IDs, computed script calls and code outside GCL need separate evidence.
+
 ### Direct the same change from an agent
 
 1. Use `studio_rooms` with `search` set to `forest dog` for the original

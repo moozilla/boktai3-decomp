@@ -40,7 +40,7 @@ function pane(name) {
   $('desk').classList.toggle('mapping', name === 'room');
   $('desk').classList.toggle('tracing', name === 'trace');
 }
-const scripts = createScriptPanel({ session, execute, toast, pane });
+const scripts = createScriptPanel({ session, execute, toast, pane, openRoom: (id, entry) => rooms.open(id, entry) });
 const rooms = createRooms({ api, session, scripts, execute, pane, toast, info: () => catalog,
   async select(ref) {
     if (!diagram.some(a => a.ref === ref)) {
@@ -413,7 +413,7 @@ async function execute(cmd) {
     if (result.witness) trace.present(cmd, result);
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'links', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -616,6 +616,8 @@ async function main() {
       sessionStorage.removeItem(key);
     })();
   }
+  const link = /^([a-z]+)\/(\d+)$/.exec(new URL(location.href).searchParams.get('uses') || '');
+  if (link && !local && !incoming) run(() => scripts.links.open({ kind: 'item', category: link[1], item: +link[2] }))();
   const fn = new URL(location.href).searchParams.get('function');
   if (fn) run(() => trace.open(fn))();
   let refreshing = false;
@@ -645,7 +647,7 @@ const agentLabels = {
   library: 'Listed local projects', open_project: 'Opened a local project',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
   direct: 'Directed a scene', capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
-  project: 'Read script changes', apply_scripts: 'Applied script changes',
+  links: 'Followed a script link', project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement', redirect: 'Changed a destination',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',

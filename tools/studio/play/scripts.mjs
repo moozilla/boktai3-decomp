@@ -1,11 +1,12 @@
 // GCL source is compiled by the local project linker. Only the resulting
 // procedure and its directory entry enter the running game.
+import { createLinks } from './links.mjs';
 import { createPlacement } from './placement.mjs';
 
 const $ = id => document.getElementById(id);
 const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
-const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts', 'direct']);
+const actions = new Set(['script', 'scripts', 'links', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts', 'direct']);
 
 export function storyContent(project) {
   if (!project) return undefined;
@@ -33,7 +34,7 @@ function changeText(cmd, previous) {
   return previous.slice(0, loc) + cmd.replace + previous.slice(loc + cmd.find.length);
 }
 
-export function createScriptPanel({ session, execute, toast, pane }) {
+export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
   const drafts = new Map();
   const placement = createPlacement({ session, execute, api, read, sync, toast,
     dirty: id => drafts.has(id), apply: command });
@@ -48,6 +49,9 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     try { await f(...args); } catch (e) { if (opened()) message(e.message, true); else toast(e.message, true); }
   };
 
+  const links = createLinks({ api, session, source, current: () => current, dirty: id => drafts.has(id),
+    run, openScript: open, openRoom, scriptMode, message });
+
   function actorMode() { pane('actors'); }
   function scriptMode() { pane('script'); }
   function reset(keepDrafts = false) {
@@ -55,6 +59,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     current = state = scene = null;
     if (!keepDrafts) drafts.clear();
     placement.reset();
+    links.close();
     $('edit-count').textContent = '';
     $('save-project').hidden = $('export-take').hidden = true;
     actorMode();
@@ -154,10 +159,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     source.disabled = busy || !current;
     source.readOnly = current?.id < 2;
   }
-  async function open(id, address, { pause = true } = {}) {
+  async function open(id, address, { pause = true, keepLinks = false, line } = {}) {
     if (busy) return;
     if (!Number.isInteger(id)) throw new Error('Select a script from the list or enter its number');
     if (pause && !session.paused) await session.command({ action: 'pause' });
+    if (!keepLinks) links.close();
     scriptMode();
     const stamp = ++serial;
     message('Opening procedure ' + id + '…');
@@ -179,8 +185,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     variables(row.variables);
     buttons();
     source.scrollTop = source.scrollLeft = 0;
-    if (statement && !drafts.has(id)) {
-      const n = statement.line - 1;
+    if ((line || statement) && !drafts.has(id)) {
+      const n = (line || statement.line) - 1;
       const content = source.value.split('\n');
       const start = content.slice(0, n).reduce((a, s) => a + s.length + 1, 0);
       source.focus({ preventScroll: true });
@@ -255,6 +261,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     }
   }
   async function command(cmd, position) {
+    if (cmd.action === 'links') return links.query(cmd);
     if (cmd.action === 'project') return { ...session.publication, edits: await project(), save: session.checkpoint };
     if (cmd.action === 'direct') {
       const { sprites, backdrops } = session.publication || {};
@@ -386,7 +393,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
   $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
-  return { sync, setScene, birth, reset, command, open, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+  return { sync, setScene, birth, reset, command, open, links, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     bringBack: edits => applyAll({ edits, when: 'next' }, true),
     get dirty() { return drafts.size || state?.edits.length || session.hasLines; },
     async restored() {

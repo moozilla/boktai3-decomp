@@ -160,6 +160,15 @@ TOOLS = {
                                     ["edits"]), "apply_scripts"),
     "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
                        schema({}), "scripts"),
+    "studio_links": ("Follow links across the installed scripts. For script give id (and optional line) to read its "
+                     "operands. For procedure give id to find callers. For field give field name or storage, optional "
+                     "index and optional id for procedure scope. For item use category (item, sword, accessory or "
+                     "numeric) and item number. For text give text ID. For actor or native give key and optional "
+                     "actor scene. Results are possible paths. Use dynamic for uncertain subscripts, first to page.",
+                     schema({"kind": choice("script", "procedure", "item", "text", "field", "actor", "native"),
+                             "id": NUMBER, "line": NUMBER, "key": NUMBER, "scene": NUMBER, "category": {"anyOf": [TEXT, NUMBER]},
+                             "item": NUMBER, "text": NUMBER, "field": TEXT, "index": NUMBER,
+                             "first": NUMBER, "dynamic": BOOL}, ["kind"]), "links"),
     "studio_script": ("Read editable GCL and current variables. Use an actor's origin.chain and matching origin.sites "
                       "address to locate its creating statement. Include packets for the source map.",
                       schema({"id": NUMBER, "address": NUMBER, "packets": BOOL}, ["id"]), "script"),

@@ -757,6 +757,8 @@ const PAGES = {
     for (const s of e.found) { const a = E[s]?.area; (where[a] ||= []).push(s.split(':')[1]); }
     return `<div class="page"><div style="display:flex;gap:18px;align-items:center">${h ? `<div style="image-rendering:pixelated">${thumb('spr', h, 64, { frame: +f })}</div>` : ''}<div>${head(e, `<span class="jp">${esc(e.jp)}</span> · ${stringLink(e.string, 'name string ' + e.string)}${h ? ' · ' + peekLink(gfxHref('spr', h, f), 'icon ↗') : ''}`)}</div></div>
       ${gearDetails(e)}
+      ${['sword', 'accessory', 'item'].includes(e.category) ?
+        `<p><a class="chip" href="/play?uses=${e.category}/${e.order}">Find scripts that use ${esc(e.title)} ↗</a></p>` : ''}
       <h3>Found in <span class="n">${e.found.length} placements</span></h3>${e.found.length ? placesOf(Object.fromEntries(Object.entries(where).map(([a, ss]) => [a.split(':')[1], ss]))) : '<div class="empty">Not placed in a scene\'s stage data (bought, given or carried).</div>'}</div>`;
   },
   file(e) {

@@ -180,6 +180,9 @@ def route(h, local_page):
             if action in ("lines", "word"):
                 from . import lines
                 result = lines.lookup(data) if action == "lines" else lines.compile_line(data)
+            elif action == "links":
+                from .links import lookup
+                result = lookup(data)
             elif action == "source":
                 result = source(data["id"], data.get("address"))
             elif action == "placement":

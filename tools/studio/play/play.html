@@ -6,6 +6,7 @@
 <title>Play and edit · Boktai 3 Studio</title>
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/play/play.css">
+<link rel="stylesheet" href="/play/links.css">
 <link rel="stylesheet" href="/play/rooms.css">
 <link rel="stylesheet" href="/play/cues.css">
 <link rel="stylesheet" href="/play/trace.css">
@@ -247,7 +248,15 @@
           <form id="by-id"><input id="pid" aria-label="Procedure number" placeholder="ID" type="number" min="0" max="16992" required><button>Go</button></form>
         </div>
         <div class="row"><h2 id="procedure">Scene script</h2><a id="full-script" hidden>Explore ↗</a></div>
-        <p id="call-info" class="muted"></p>
+        <div class="row"><p id="call-info" class="muted"></p><button class="link" id="find-links">Find uses</button></div>
+        <div id="uses" hidden>
+          <div class="row"><button class="link" id="uses-back">← Back</button>
+            <strong id="uses-title"></strong><a id="uses-item" hidden>Atlas ↗</a>
+            <button class="link" id="uses-close" aria-label="Close script links">×</button></div>
+          <div class="row" id="uses-tabs"></div>
+          <div id="uses-list"></div>
+          <div id="uses-foot" class="row"></div>
+        </div>
         <div id="sourcebox">
           <pre id="line-numbers" aria-hidden="true"></pre>
           <textarea wrap="off" id="program" aria-label="Editable GCL source" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
