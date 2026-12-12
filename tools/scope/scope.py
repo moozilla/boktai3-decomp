@@ -4296,12 +4296,13 @@ def fuzzy_percent(rom, mine):
     return min(99.9, 100 * difflib.SequenceMatcher(None, norm(rom), norm(mine), autojunk=False).ratio())
 
 
-def score(src, func, env, full=False):
+def score(src, func, env, full=False, *, keep_bytes=False):
     """Compile with ENV and return the number of differing instructions (0 = MATCH), silently.
-    Through the fork server unless FULL (callers that read the compile's dumps or traces after)."""
+    Through the fork server unless FULL (callers that read dumps or traces) or KEEP_BYTES
+    (include the draft bytes for comparing individual corrections)."""
     import contextlib
     import io
-    if not full and os.environ.get("SCOPE_FAST") != "0":  # SCOPE_FAST=0: one-shot compiles (A/B, debugging)
+    if not full and not keep_bytes and os.environ.get("SCOPE_FAST") != "0":  # SCOPE_FAST=0: one-shot compiles (A/B, debugging)
         r = fast_score(src, func, env)
         if r is not None:
             info = {"counts": r[1], "shape": fast_score.shape if r[0] else 0,
@@ -4310,6 +4311,8 @@ def score(src, func, env, full=False):
                 info.update(g_only=True, counts=r[1] + " [-g compile]")
             return r[0], info
     mine, addr, info = compile_draft(src, func, env)
+    if keep_bytes:
+        info["code"] = mine
     _, _, sizes = inventory()
     rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
     if mine == rom_code:  # the listing can misalign a literal pool at a 2-byte offset; bytes decide

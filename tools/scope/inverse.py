@@ -513,7 +513,53 @@ def earlier_copy(draft, a, b, uid, dest, source):
         return earlier_local(draft.points, a, b, uid)
 
 
-def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None):
+def repaired_bytes(before, after, target):
+    """Strict byte repairs. A length change or a single collateral change vetoes the result."""
+    if len(before) != len(after) or len(before) != len(target):
+        return []
+    fixed = []
+    for i, (x, y, z) in enumerate(zip(before, after, target)):
+        if x != y:
+            if y != z:
+                return []
+            fixed.append(i)
+    return fixed
+
+
+def observed_swaps(swaps, records):
+    """Check that each contender passed its opponent and they exchanged hard registers."""
+    result = []
+    for a, b, delta in swaps:
+        x, y = records.get(a.pseudo), records.get(b.pseudo)
+        if not x or not y or (x[2], y[2]) != (a.priority + delta, b.priority) or x[2] <= y[2]:
+            return []
+        if a.block is None:
+            if x[0] != "G" or y[0] != "G" or x[1] >= y[1]:
+                return []
+        elif x[:2] != ("L", a.block) or y[:2] != ("L", a.block):
+            return []
+        if (x[-1], y[-1]) != (b.hard, a.hard):
+            return []
+        result.append(dict(contender=a.pseudo, occupant=b.pseudo, delta=delta,
+                           priorities=[x[2], y[2]], hard=[x[-1], y[-1]]))
+    return result
+
+
+def complementary(trials):
+    """At most one paired replay, only for disjoint, exhaustive repairs by different owners."""
+    if any(t["result"].get("mismatch") == 0 for t in trials if "result" in t):
+        return
+    partial = [t for t in trials if t["kind"] == "priority" and t["result"].get("fixed")]
+    for a, b in combinations(partial, 2):
+        x, y = a["result"], b["result"]
+        if len({a["contender"], a["occupant"], b["contender"], b["occupant"]}) != 4:
+            continue
+        if (x["mismatch"] == len(y["fixed"]) and y["mismatch"] == len(x["fixed"])
+                and set(x["fixed"]).isdisjoint(y["fixed"])):
+            return a, b
+
+
+def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *, swaps=(), before=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -526,6 +572,14 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
         mismatch = abs(len(data) - size) + sum(x != y for x, y in zip(data, target))
         evidence = {"verdict": f"{mismatch} bytes differ" if mismatch else f"exact ({size} bytes)",
                     "knob": f"{knob}={setting}", "mismatch": mismatch}
+        if swaps:
+            observed = observed_swaps(swaps, scope.alloc_records(folder, func))
+            if len(swaps) > 1 and not observed:
+                return {"verdict": "combined swaps not confirmed", "knob": evidence["knob"]}
+            if observed:
+                evidence["swaps"] = observed
+                if mismatch and before is not None:
+                    evidence["fixed"] = repaired_bytes(before, data, target)
         if chain:
             import priority_chain
             group, delta = chain
@@ -589,7 +643,8 @@ class Snapshot:
 
 
 def capture(scope, src, func, reference=False):
-    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1", "AGBCC_LOOP_TRACE": "1"}, full=True)
+    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1", "AGBCC_LOOP_TRACE": "1",
+                                         "CSE_PATH": "1", "CSE_PATHS": "1"}, full=True, keep_bytes=not reference)
     wd = info["wd"]
     if info.get("g_differs"):
         raise SystemExit(f"{src} has different -g and plain bytes. Cannot map register demands.")
@@ -705,10 +760,11 @@ def run(scope, src, func, env, against=None):
                   transfers=draft.transfers, evictions=draft.evictions, against=against, correspondence=links)
     print(f"{func}  {info['counts']}  shape {info['shape']}")
     if info["shape"] and info["counts"] != "MATCH":
+        import cse_reuse
         import field_address
         import loop_stride
         import pre_shift
-        for mechanism in (pre_shift, field_address, loop_stride):
+        for mechanism in (pre_shift, field_address, loop_stride, cse_reuse):
             if evidence := mechanism.diagnose(scope, src, func, wd, draft.rows):
                 trials.append(evidence)
                 mechanism.display(evidence)
@@ -767,7 +823,10 @@ def run(scope, src, func, env, against=None):
         delta = max(1, b.priority - a.priority + 1)
         entry = measured.get((a.pseudo, delta))
         if entry is None:
-            result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
+            # A reciprocal pair can account for a subset of a larger discrepancy.
+            swaps = [(a, b, delta)] if not info["shape"] and set(seen[b.pseudo]) == {a.hard} else []
+            result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}",
+                            swaps=swaps, before=info.get("code"))
             entry = dict(kind="priority", result=result)
             trials.append(entry)
         thresholds = limits(a, b)
@@ -815,6 +874,15 @@ def run(scope, src, func, env, against=None):
                                hard=h, constant=k, predicted=predicted, result=result, location=loc, statement=statement))
             print(f"    Argument r{h} = {k:#x} at {uid} if folded after CSE  {result['verdict']}")
             print(f"      Look for a computed argument whose last copy disappears at reload.  {loc}  {statement[:90]}")
+    if pair := complementary(trials):
+        swaps = [(values[t["contender"]], values[t["occupant"]], t["result"]["swaps"][0]["delta"])
+                 for t in pair]
+        setting = ",".join(f"{a.pseudo}:+{delta}" for a, _, delta in swaps)
+        fixed = [len(t["result"]["fixed"]) for t in pair]
+        result = replay(scope, src, func, wd, "AGBCC_PRI", setting, swaps=swaps)
+        trials.append(dict(kind="disjoint", fixed=fixed, result=result))
+        print("  Disjoint repairs  " + " + ".join(f"p{t['contender']} before p{t['occupant']} ({n} bytes)"
+                                                for t, n in zip(pair, fixed)) + f"  {result['verdict']}")
     if info["counts"] != "MATCH" and not trials:
         print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
     output.write_text(json.dumps(report, indent=2) + "\n")
