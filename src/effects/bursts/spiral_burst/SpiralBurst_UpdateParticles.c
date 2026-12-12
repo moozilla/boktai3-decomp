@@ -1,70 +1,45 @@
 #include "effects/bursts/spiral_burst.h"
 
-static inline void FirstSpiralParticle(struct SpiralBurst *burst, void **drawable,
-                                       struct SpiralParticleMotion **motion)
-{
-    struct SpiralParticle *first = burst->particles;
-    *drawable = first;
-    *motion = &first->frame.motion;
-}
-
-static inline void GetSpiralUpdateState(struct SpiralBurst *burst, u16 **frame,
-                                        struct SpiralBurst **owner)
-{
-    *owner = burst;
-    *frame = &burst->timer;
-}
-
-void SpiralBurst_UpdateParticles(struct SpiralBurst *p)
+void SpiralBurst_UpdateParticles(struct SpiralBurst *burst)
 {
     u32 alive = 0;
     s32 i;
-    void *sprite;
-    u32 off;
-    struct SpiralParticleMotion *motion;
-    struct SpiralBurst *owner;
-    u16 *initialFrame;
-    u16 *timer;
-    GetSpiralUpdateState(p, &initialFrame, &owner);
-    if (*initialFrame <= 11)
-        Collider_Refresh(&owner->collider);
-    timer = &p->timer;
-    off = 0;
-    FirstSpiralParticle(owner, &sprite, &motion);
-    i = 7;
-    do {
-        if (*timer >= motion->lifetime) {
-            u8 *q = (u8 *)p->particles;
-            *(u32 *)(q + off) |= 1;
+
+    if (burst->timer <= 11)
+        Collider_Refresh(&burst->collider);
+    for (i = 0; i < 8; i++) {
+        if (burst->timer >= burst->particles[i].frame.motion.lifetime) {
+            burst->particles[i].flags |= 1;
         } else {
             alive = 1;
-            motion->angle += motion->angularSpeed;
-            motion->position.x =
-                p->origin.x +
-                SpiralBurst_ScaleOffset(motion->radius * gSineTable[(motion->angle + 64) & 255]);
-
-            motion->position.z = p->origin.z + SpiralBurst_ScaleOffset(
-                                                   motion->radius * gSineTable[motion->angle]);
-            if (*timer >= motion->riseDelay) {
-                if ((*timer & 7) == 0 && motion->angularSpeed > 2)
-                    motion->angularSpeed--;
-                motion->position.y += motion->riseRate;
+            burst->particles[i].frame.motion.angle += burst->particles[i].frame.motion.angularSpeed;
+            burst->particles[i].frame.motion.position.x =
+                burst->origin.x +
+                SpiralBurst_ScaleOffset(
+                    burst->particles[i].frame.motion.radius *
+                    gSineTable[(burst->particles[i].frame.motion.angle + 64) & 255]);
+            burst->particles[i].frame.motion.position.z =
+                burst->origin.z +
+                SpiralBurst_ScaleOffset(burst->particles[i].frame.motion.radius *
+                                        gSineTable[burst->particles[i].frame.motion.angle]);
+            if (burst->timer >= burst->particles[i].frame.motion.riseDelay) {
+                if ((burst->timer & 7) == 0 && burst->particles[i].frame.motion.angularSpeed > 2)
+                    burst->particles[i].frame.motion.angularSpeed--;
+                burst->particles[i].frame.motion.position.y +=
+                    burst->particles[i].frame.motion.riseRate;
             }
-            if (motion->animationFrame == 0)
-                SpriteDrawable_SelectTileFrame(sprite, p->resource, 12);
-            else if (motion->animationFrame == 4) {
-                u32 q = off + (u32) & ((struct SpiralBurst *)0)->particles;
-                SpriteDrawable_SelectTileFrame((void *)((u8 *)p + q), p->resource, 13);
-            }
-            motion->animationFrame++;
-            if (motion->animationFrame > 7)
-                motion->animationFrame = 0;
+            if (burst->particles[i].frame.motion.animationFrame == 0)
+                SpriteDrawable_SelectTileFrame((struct SpriteDrawable *)&burst->particles[i],
+                                               burst->resource, 12);
+            else if (burst->particles[i].frame.motion.animationFrame == 4)
+                SpriteDrawable_SelectTileFrame((struct SpriteDrawable *)&burst->particles[i],
+                                               burst->resource, 13);
+            burst->particles[i].frame.motion.animationFrame++;
+            if (burst->particles[i].frame.motion.animationFrame > 7)
+                burst->particles[i].frame.motion.animationFrame = 0;
         }
-        off += sizeof(struct SpiralParticle);
-        sprite = (u8 *)sprite + sizeof(struct SpiralParticle);
-        motion = (void *)((u8 *)motion + sizeof(struct SpiralParticle));
-    } while (--i >= 0);
-    p->timer++;
+    }
+    burst->timer++;
     if (!alive)
-        Task_Kill(p);
+        Task_Kill(burst);
 }
