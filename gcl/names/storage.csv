@@ -59,7 +59,7 @@ gs:0x7b0:t1,solar_bank_balance,high,SolarBank_GetBalance and SolarBank_SetBalanc
 gs:0x7b2:t1,bike_points,high,"2286 assigns slot zero of 5110. StageResults_UpdateScoreSummary adds the time and action score, capping at 9999"
 gs:0x7b4:t1,bike_battles,high,2286 assigns slot one of 5111 and divides wins by this. LinkSelection_WaitForReadyParticipants updates the count
 gs:0x7b6:t1,bike_wins,high,2286 assigns slot two of 5111 and computes win rate. TimerDisplay_DrawRecord updates the count
-gs:0x800:t1(12),course_best_rank,high,GameState_RecordChallengeBestRank keeps lower results. 2155 counts S ranks and 6363 requires zero
+gs:0x800:t1(12),course_best_rank,high,GameState_RecordCourseBestRank keeps lower results. 2155 counts S ranks and 6363 requires zero
 gs:0x818:t1,bike_starting_resource,medium,584 initializes to 2000. SceneActorStyle_InitializeFromGameState copies it to both initial and current bike resource
 gs:0x81a:t1,bike_palette,high,"ModifierMenu_RefreshPreviewModel loads this secondary palette, also copied into the bike style"
 gs:0x85c:t1,saved_tether_mode,medium,"GameState.savedTetherMode. 947 and 950 test six during reentry, 971 tests four"

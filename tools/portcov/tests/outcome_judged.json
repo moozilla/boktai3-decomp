@@ -2276,7 +2276,7 @@
     "GameStart_RunInitHook",
     "GameStart_UpdateSelectionPalette",
     "GameState_ClearChallengeCompletionFlags",
-    "GameState_ResetChallengeRecords",
+    "GameState_ResetCourseRecords",
     "Heap_Free",
     "Hud_BeginSavedBlend",
     "Hud_DrawEnergyMeter",

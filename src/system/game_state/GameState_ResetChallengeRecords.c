@@ -1,6 +1,6 @@
 #include "global.h"
 #include "system/game_state/game_state.h"
-void GameState_ResetChallengeRecords(void)
+void GameState_ResetCourseRecords(void)
 {
     s32 i;
 

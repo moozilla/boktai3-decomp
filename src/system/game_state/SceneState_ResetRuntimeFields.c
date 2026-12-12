@@ -1,7 +1,7 @@
 #include "system/game_state/game_state.h"
-void GameState_ClearSlots7A8FromScript(void);
+void GameState_ClearBikeOptions(void);
 void GameState_ClearChallengeCompletionFlags(void);
-void GameState_ResetChallengeRecords(void);
+void GameState_ResetCourseRecords(void);
 
 static inline void Bike_ClearSetting(s16 *setting)
 {
@@ -23,7 +23,7 @@ static inline void Bike_SetUnlocks(u32 *parts, u32 flags)
     *parts = flags;
 }
 
-void SceneState_ResetRuntimeFields(void)
+void GameState_ResetBikeRecords(void)
 {
     Bike_ClearSetting(Bike_Part(BIKE_FRONT));
     Bike_ClearSetting(Bike_Part(BIKE_TIRE));
@@ -44,8 +44,8 @@ void SceneState_ResetRuntimeFields(void)
     Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_SPECIAL], 0);
     Bike_SetValue(&gGameState->unlockedBikeColors, 1);
     Bike_SetUnlocks(&gGameState->unlockedBikeOptions, 0);
-    GameState_ClearSlots7A8FromScript();
+    GameState_ClearBikeOptions();
     GameState_ClearChallengeCompletionFlags();
-    GameState_ResetChallengeRecords();
+    GameState_ResetCourseRecords();
     gGameState->linkResultFlags = 0;
 }

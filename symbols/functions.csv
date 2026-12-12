@@ -2970,7 +2970,7 @@ addr,name,mode,confidence,source,notes
 0806F1B0,SceneTilemap_GetWrappedCell,thumb,low,src-alias,
 0806F1D0,SceneTilemap_FillRectangle,thumb,low,src-alias,
 0806F218,SceneState_IncrementCounters,thumb,low,src-alias,
-0806F2CC,SceneState_ResetRuntimeFields,thumb,low,src-alias,
+0806F2CC,GameState_ResetBikeRecords,thumb,low,src-alias,Restores standard bike equipment; gauge and unlocks and clears match and course records
 0806F3A8,SceneEffectSchedule_FindById,thumb,low,src-alias,
 0806F400,SceneEffectSchedule_Allocate,thumb,low,src-alias,
 0806F448,SceneEffectSchedule_Tick,thumb,low,src-alias,
@@ -5139,18 +5139,18 @@ addr,name,mode,confidence,source,notes
 0811D2B8,Video_DrawBackgroundRowMarkers,thumb,low,src-alias,Writes tile 0x10 across six positions and tile 1 at the row end on background 3
 0811D2E4,CharacterModel_LoadActorAppearance,thumb,low,src-alias,Initialize actor body; face; accessory and palette selections from saved style
 0811D334,ModifierMenu_CountAppearanceModifiers,thumb,low,src-alias,Counts up to four consecutive nonnegative modifier IDs in an appearance descriptor
-0811D358,GameState_ClearSlots7A8FromScript,thumb,low,src-alias,
+0811D358,GameState_ClearBikeOptions,thumb,low,src-alias,Clears the four bike options at 7A8
 0811D384,SceneActorStyle_InitializeFromGameState,thumb,low,src-alias,
 0811D428,SceneActorStyle_Initialize,thumb,low,src-alias,
 0811D47C,ActorStats_SetChoices,thumb,low,cleanup,Copy up to four byte-sized parameter choices
 0811D4AC,ActorStats_ConfigureScaledParameters,thumb,low,src-alias,
-0811D524,GameState_GetChallengeBestRank,thumb,low,src-alias,Returns the indexed rank record from the twelve-entry table; challenge interpretation tentative
-0811D54C,GameState_ResetChallengeRecords,thumb,low,src-alias,Initializes all twelve paired score and rank records to -1
-0811D580,GameState_GetChallengeBestScore,thumb,low,src-alias,Returns the indexed maximum-value record or -1 for an invalid index; score interpretation tentative
-0811D5A8,GameRecords_UpdateMinimum,thumb,low,src-alias,
-0811D600,GameState_RecordChallengeBestRank,thumb,low,src-alias,
-0811D63C,GameState_RecordChallengeRankFromScript,thumb,low,src-alias,Reads challenge and rank options and records an improved lower rank
-0811D66C,GameState_RecordChallengeScoreFromScript,thumb,low,src-alias,Reads challenge and value options and records an improved higher value capped at 60000
+0811D524,GameState_GetCourseBestRank,thumb,low,src-alias,Retrieves a bike course rank or -1
+0811D54C,GameState_ResetCourseRecords,thumb,low,src-alias,Initializes all twelve pairs of bike course times and ranks to -1
+0811D580,GameState_GetCourseBestTime,thumb,low,src-alias,Returns the lowest saved race time or -1
+0811D5A8,GameState_RecordCourseBestTime,thumb,low,src-alias,Records a lower course time and caps at 60000
+0811D600,GameState_RecordCourseBestRank,thumb,low,src-alias,Saves the better of two ranks for one of twelve bike courses
+0811D63C,GameState_RecordCourseRankFromScript,thumb,low,src-alias,Updates the best bike course rank from c and r arguments
+0811D66C,GameState_RecordCourseTimeFromScript,thumb,low,src-alias,Records a faster bike time from course c and time t when t is within 0 to 60000
 0811D6A0,GameState_SetChallengeValueFromScript,thumb,low,src-alias,Validates c and t options then invokes the setter for the clamped runtime value at offset 0x88C
 0811D6C8,PalFade_Start,thumb,low,src-alias,
 0811D91C,PalFade_Update,thumb,low,src-alias,

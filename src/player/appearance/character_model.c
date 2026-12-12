@@ -663,7 +663,7 @@ s32 ModifierMenu_CountAppearanceModifiers(struct SceneActorStyle *style)
     return count;
 }
 
-void GameState_ClearSlots7A8FromScript(void)
+void GameState_ClearBikeOptions(void)
 {
     s32 i;
     for (i = 0; i <= 3; i++)
