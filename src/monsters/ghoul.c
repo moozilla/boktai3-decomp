@@ -390,31 +390,15 @@ void Ghoul_EnterIdleControl(struct ChaseActor *actor)
 void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
 {
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        {
-            u16 *flags = &actor->group.common.gate.flags;
-            u32 mask = 4;
-            mask |= *flags;
-            *flags = mask;
-        }
-        {
-            u32 mask = 128;
-            mask |= actor->base.motionFlags;
-            actor->base.motionFlags = mask;
-        }
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100))
             return;
         Ghoul_EnterIdleControl(actor);
     } else {
         SceneActorChase_SetPhase(actor, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     }
-    {
-        struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
-        u32 mask = 8;
-        mask |= motion->flags;
-        motion->flags = mask;
-    }
+    ActorStatus_SetTrackingFlags(&actor->base.tracking, 8);
 }
 
 // confidence=low: sets actor timed route-return command and validates the current contact target.
