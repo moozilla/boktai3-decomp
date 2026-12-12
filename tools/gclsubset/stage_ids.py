@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 import re
 import struct
 
+from .stage_events import bind_events
+
 # Handlers 1164, 1271 and 6356 register this string base with 1B77.
 # 859 uses the same town, random and bike bounds and tests prologue.
 FIRST = 243
@@ -83,7 +85,7 @@ def _role(calls, groups, procs, assets):
     extra = {"lift": "lifts", "path_object": "moving_platforms", "hit_switch": "hit_switches",
              "falling_object": "falling_objects", "interaction": "interactions",
              "target_block": "target_blocks", "lun_group": "lun_groups"}
-    found = {}
+    found, specialized = {}, {}
     for c in calls:
         t, args = c["target"], c["args"]
         # Specialized secondary operations need not rename a helper
@@ -104,7 +106,12 @@ def _role(calls, groups, procs, assets):
             continue
         elif kind == "door" and not destination(c, procs):
             continue
-        found.setdefault(kind, evidence)
+        # The newly identified key doors, custom crates and switches
+        # often share a helper with another established role. Use them
+        # as fallback evidence so old GCL project names keep resolving.
+        fallback = t in {1083, 1158, 1174, 1184, 1185, 3275, 4948, 4963, 4964, 5572}
+        (specialized if fallback else found).setdefault(kind, evidence)
+    found = found or specialized
     if not found:
         return None
     primary = [k for k in labels if k in found][:2]
@@ -228,4 +235,5 @@ def resolve(rom, image, rows, procs, groups):
                                    stageOwners=sorted(callers), stageRole=role[0] if role else "helper",
                                    stageShared=len(callers) > 1 or any(associations[c]["stageShared"]
                                                                        for c in callers))
+    bind_events(rows, procs, associations, parents, entries, bind)
     return index, associations

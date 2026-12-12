@@ -88,15 +88,19 @@ function calls(id, source, symbols, references = false) {
   return row;
 }
 
-function linksOf(proc) {
+function linksOf(proc, mentions) {
   // References count toward possible owners, but are never followed as
   // placement statements. A stored callback is not a call at load time.
   const links = new Set();
+  function add(pid) {
+    links.add(pid);
+    if (mentions) mentions[pid] = (mentions[pid] || 0) + 1;
+  }
   function refs(x) {
     if (!x || typeof x !== "object") return;
-    if (x.kind === "ref") links.add(x.value);
-    if (x.kind === "call") links.add(x.id);
-    if (["call","load"].includes(x.name) && x.args[0]?.kind === "number") links.add(x.args[0].value);
+    if (x.kind === "ref") add(x.value);
+    if (x.kind === "call") add(x.id);
+    if (["call","load"].includes(x.name) && x.args[0]?.kind === "number") add(x.args[0].value);
     for (const child of Object.values(x)) refs(child);
   }
   refs(proc.block);
@@ -117,7 +121,8 @@ function scan({id, code, locals}) {
   calls.sort((a,b) => a.offset - b.offset);
   const [first, second] = proc.block.body;
   const room = first?.kind === "call" && first.id === 861 && second?.kind === "call" && second.id === 864;
-  return {calls, room, links:linksOf(proc)};
+  const mentions = {};
+  return {calls, room, links:linksOf(proc, mentions), mentions};
 }
 
 function index({units,symbols}) {

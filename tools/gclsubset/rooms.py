@@ -25,7 +25,7 @@ GROUPS = {
     "entrance": (*range(909, 923), 924, 925, 927, 932),
     "door": (934, 935, 936, 938, 946, 949, 950),
     "transition": (937, 940, 941, 942, 943, 944, 945, 951),
-    "interaction": (1030, 1771),
+    "interaction": (1030, 1158, 1771, 4948, 5572),
     "prop": (1059, 1060, 1092, 1093),
     "gate": (1071, 1097, 1098, 1100, 1101, 1102, 1184, 1185),
     "floor_trap": (1079, 1080, 1235),
@@ -36,10 +36,12 @@ GROUPS = {
     "falling_object": (1231, 1232),
     "item": (1118, 1119, 1128, 1131, 1132),
     "character": (1155, 1156, 1677, 8796),
-    "light_fixture": (1172, 1173),
+    "light_fixture": (1172, 1173, 1174, 3275),
+    "solar_stand": (1182, 1183),
+    "barrier": (1091,),
     "collision": (1180,),
     "statue": (1219,),
-    "crate": (1224, 1225, 1226),
+    "crate": (1224, 1225, 1226, 4963, 4964),
     "mission_reward": (1248,),
     "block": (1062, 4941, 4942),
     "boss": (6557, 13052),
@@ -49,7 +51,7 @@ GROUPS = {
               1623, 1624, 1625, 1626, 1627),
 }
 KINDS = {target: kind for kind, ids in GROUPS.items() for target in ids}
-CENTER = {1059, 1060, 1062, 1079, 1080, 1089, 1090, 1092, 1172, 1173, 1224, 1225, 1226}
+CENTER = {1059, 1060, 1062, 1079, 1080, 1089, 1090, 1092, 1172, 1173, 1174, 1182, 1183, 1224, 1225, 1226, 3275, 5572}
 
 
 @lru_cache(maxsize=1)
@@ -401,6 +403,15 @@ def _edit(pid, address, values, source, base, allow_shared, transition):
         bits = 16 if name in ("x", "y", "z", "dx", "dz", "height", "destination_x", "destination_z") else 32
         p._check(type(value) is int and -(1 << (bits-1)) <= value < 1 << (bits-1),
                  f"{name} needs a signed {bits}-bit integer")
+        if call["target"] in (1184, 1185):
+            if name == "key_item":
+                p._check(44 <= value <= 47, "expected a key item in 44..47 for the lock messages")
+            if name == "id":
+                p._check(0 <= value < 32, "keyed door bit outside 0..31")
+        if call["target"] in (1083, 1084, 1087) and name == "switch_no":
+            p._check(0 <= value < 48, "floor switch bit outside 0..47")
+        if call["target"] in (1172, 1173, 1174, 3275) and name in ("switch_no", "argument"):
+            p._check(0 <= value < 16, "candle stand bit outside 0..15")
         if call["target"] in actors.DISPATCH and name == "kind":
             p._check(value in actors.DISPATCH[call["target"]], "unsupported enemy variant")
         if call["target"] in actors.ROUTED and name in ("path", "point", "alternate_path"):

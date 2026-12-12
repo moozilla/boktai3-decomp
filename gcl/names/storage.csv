@@ -51,6 +51,7 @@ r700:0x29:t2,sunlight_level,high,554 stores Solar_GetLevel for area setup and th
 r700:0x2:t1,mission_return_entrance,high,"1217 passes to 943 as entrance; 976 copies to r708[0x70]"
 r700:0x2a1:t2(10),town_tour_ids,high,2566 stores ten indices of required introductions and checks each before enabling the exit
 r700:0x2ab:t2,town_tour_met,high,2566 counts introductions from the required list and compares against ten
+r700:0x2ac:t2,story_trigger_fired,high,2726 guards both calls to 2679 with the same latch. 2740 and 3037 repeat this test. 2762 clears it and 2764 sets it after requesting a reward
 r700:0x2af:t2,resume_dialogue_case,high,"2892 selects the completed dialogue pair. 2891 resumes at this case plus one"
 r700:0x2b0:t1,resume_scene_step,high,"2892 writes 5 or 18 for cutscene 24. 2891 supplies it to SceneMessages_Start -step"
 r700:0x2b2:t1,dialogue_choice,high,"2892 and nine other branch callbacks store the selected index alongside resume_scene_step"
@@ -104,6 +105,7 @@ r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current sc
 r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.2:t4,active_block_has_left,high,1066 sets this on first departure. 1065 restores palette only after that
+r700:0xad.4:t4,reward_row_selected,high,1131 clears before scanning the table and sets after dispatching 1132 for the first eligible row
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
@@ -195,6 +197,7 @@ r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 pas
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective
 r708:0x35.1:t4,mission_cleared,medium,"1213 sets after success, 585 clears with rank and mission flags and 7720 saves it"
 r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 1126 tests this before collection flags
+r708:0x62.0:t4(32),keyed_door_open,high,1185 uses the ID bit as auto_activate. 1186 consumes a key and sets it after 16 frames. 3174 also sets bit ten after the timed pickup
 r708:0x6e.0:t4,warp_arrival,high,963 and 964 set this before the destination script. 961 tests arrival and 962 clears it on completion
 r708:0x6e.1:t4,transition_pending,medium,"door routes 943 and 951 are gated by zero; 541 sets this before the initial scene load"
 r708:0x6e.2:t4(4),mission_active,high,"1200 reads four mode bits. 2588, 2590 and 2589 select Eradication, Escape and Search respectively. 2882 sets the fourth"

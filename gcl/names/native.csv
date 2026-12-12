@@ -48,6 +48,7 @@ key,name,callback,confidence,evidence
 3A5D,Inventory_RemoveItem,Inventory_RemoveItemFromScript,high,0822CFB4 passes -i to Inventory_RemoveItem. 1220 consumes all three statue items on completion
 3C9F,CourseSelector,SelectionPanel_Create,high,0810E8D0 SelectionPanel calls GameState_SetResultIndex with column plus six times page. 6357 gives the titles and descriptions
 3D91,DungeonProp,DungeonProp_CreateFromScript,high,"081B897C DungeonScenery_Initialize reads the state, position, reveal, lifetime, parameter and pending script passed by 1093"
+3DB0,QuestBarrier,QuestBarrier_CreateFromScript,high,080519F8 QuestBarrier_InitializeFromScript places the barrier on the floor. QuestBarrier_Tick runs R once on break
 3DB8,Path_GetPoint,Path_GetPointFromScript,high,"0821E860 resolves path and point and writes three coordinates; 4941 places the six scale blocks"
 3DF7,DialogueTransition,DialogueTransition_CreateFromScript,high,"08034030 starts the timed pages of text in 6551 and 6559"
 3F74,TownMap,TownMap_Create,high,081BAC74 081BABB0 stores eleven scripts. 081BAA6C calls the selected destination. All entries are visible together in 2554

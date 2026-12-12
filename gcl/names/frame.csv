@@ -26,6 +26,8 @@ proc,storage,name,confidence,evidence
 1035,local10,floor_diagonal,high,Terrain height one cell toward negative X and Z
 1035,local11,floor_minus_z,high,Terrain height one cell toward negative Z
 1084,local1,switch_tile,high,"Chosen from argument six or the floor switch tile helper, then supplied to AB8E T"
+1087,local1,switch_tile,high,"1082 result or the supplied tile, sent to DisplayTrack_Add"
+1087,local2,draw_priority,high,"DisplayTrack_Add priority, three when the argument is 99"
 1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
 1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
 1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
@@ -53,6 +55,7 @@ proc,storage,name,confidence,evidence
 1128,local2,category,high,first halfword of the randomly selected pair
 1128,local3,item,high,second halfword of the randomly selected pair
 1128,local4,flags,high,both branches supply the flags operand of 1119
+1130,local1,pickup_flag,high,"Third column of the table, input to 1126"
 1132,local1,category,high,first table word of each triple and first argument of 1119
 1132,local2,item,high,second word supplied to 1119 as item ID
 1132,local3,flags,high,chosen by category for the flags operand of 1119
@@ -73,8 +76,13 @@ proc,storage,name,confidence,evidence
 1143,local2,category,high,First byte in selected row
 1143,local3,item,high,Second byte in selected row
 1156,local1,instance,high,Actor name passed to Ghost and then 62AA
+1157,local1,distance_x,high,Absolute difference between argument one and player X
+1157,local2,distance_z,high,Absolute difference between argument two and player Z
 1180,local1,selected_effect,high,Effect index after applying the doll override. 0866 stores the result as effectType
 1181,local1,source_count,high,1181 limits to five matching the five input groups for RepeatBlock
+1185,local4,arriving_here,high,Selected by appearance point equality then supplied as D4E3 variant
+1185,local6,door_slot,high,Door ID plus one for SlidingDoors_Add
+1186,local1,door_slot,high,ID plus one captured for SlidingDoors_ScriptPromote
 1194,local1,mode,high,1200 selects mode for each dungeon's time limit
 1195,local1,mode,high,1200 result compared with the valid mode range
 1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters
