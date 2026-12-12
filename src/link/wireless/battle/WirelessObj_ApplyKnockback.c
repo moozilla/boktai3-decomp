@@ -1,110 +1,78 @@
 #include "global.h"
-#include "link/wireless/wireless_knockback_actor.h"
+#include "engine/math/scene_vec_polar.h"
+#include "link/wireless/scene_pool.h"
+#include "scene/actor/actor_stats.h"
+#include "scene/collision/spatial_entry.h"
 
-/* tentative: applies knockback velocity away from attacker and stun timer */
-
-struct Vec3s {
-    s16 x, y, z, w;
-};
-struct Vec3i {
-    s32 x, y, z, w;
-};
-
-struct Msg {
-    u8 pad0[4];
-    s32 type;
-    s32 kind;
-    u16 value;
-    u8 pad0e[2];
-    s16 posX, posY, posZ;
-    u8 pad16[0x20 - 0x16];
-    s16 offX, offY, offZ;
-    u8 pad26[0x36 - 0x26];
-    u8 speed;
-};
-
-extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
+void SceneMotion_PlayKindSound(struct SpatialEntry *);
 
-static inline s32 scaleMotion(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
-
-static inline u8 isBusy(struct WirelessKnockbackActor *obj)
+static inline u8 WirelessObj_HasPendingKnockback(struct ActorStats *actor)
 {
     u32 mask = 1;
-    if (obj->flags & mask)
+    if (actor->damageFlags & mask)
         return TRUE;
     return FALSE;
 }
 
-static inline bool32 isKind(s32 kind, s32 want)
+static inline bool32 WirelessObj_IsDamageCategory(u32 category, u32 expected)
 {
-    if (kind == want)
+    if (category == expected)
         return TRUE;
     return FALSE;
 }
 
-static inline void polar(struct Vec3s *v, s32 angle, s32 speed)
+void WirelessObj_ApplyKnockback(void *owner, struct SpatialEntry *contact)
 {
-    v->x = scaleMotion(gSineTable[(angle + 64) & 255] * speed);
-    v->y = 0;
-    v->z = scaleMotion(gSineTable[angle & 255] * speed);
-}
-void SceneMotion_PlayKindSound(struct Msg *);
-void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Msg *msgArg)
-{
-    struct Msg *msg = msgArg;
-    struct WirelessKnockbackActor *obj = objArg;
+    struct ActorStats *actor = owner;
     struct {
-        struct Vec3i target;
-        struct Vec3i self;
-        struct Vec3i diff;
-    } l;
-    struct Vec3s vel;
+        struct ScenePoolVec32 target;
+        struct ScenePoolVec32 self;
+        struct ScenePoolVec32 delta;
+    } positions;
+    struct SceneVec velocity;
     s32 angle;
-    s32 t;
+    s32 durationScale;
 
-    if (!isBusy(obj)) {
-        if (msg->type == 7) {
-            obj->unk57A = 0;
-        } else if (isKind(msg->kind, 4) || isKind(msg->kind, 3)) {
-            obj->unk57A = 0;
+    if (!WirelessObj_HasPendingKnockback(actor)) {
+        if (contact->mask == 7) {
+            actor->damageTimer = 0;
+        } else if (WirelessObj_IsDamageCategory(contact->category, 4) ||
+                   WirelessObj_IsDamageCategory(contact->category, 3)) {
+            actor->damageTimer = 0;
         } else {
-            obj->value = msg->value;
-            obj->type = msg->type;
+            actor->pendingDamage = contact->kind;
+            actor->damageType = contact->mask;
             {
                 u8 one = 1;
-                obj->flags |= one;
+                actor->damageFlags |= one;
             }
-            l.self.x = obj->posX + obj->offX;
-            l.self.y = obj->posY + obj->offY;
-            l.self.z = obj->posZ + obj->offZ;
-            l.target.x = msg->posX + msg->offX;
-            l.target.y = msg->posY + msg->offY;
-            l.target.z = msg->posZ + msg->offZ;
-            l.diff.x = l.self.x - l.target.x;
-            l.diff.y = l.self.y - l.target.y;
-            l.diff.z = l.self.z - l.target.z;
-            angle = Math_Atan2(l.diff.x, l.diff.z);
+
+            positions.self.x = actor->contactPosition.x + actor->contactOffset.x;
+            positions.self.y = actor->contactPosition.y + actor->contactOffset.y;
+            positions.self.z = actor->contactPosition.z + actor->contactOffset.z;
+            positions.target.x = contact->position.x + contact->offset.x;
+            positions.target.y = contact->position.y + contact->offset.y;
+            positions.target.z = contact->position.z + contact->offset.z;
+            positions.delta.x = positions.self.x - positions.target.x;
+            positions.delta.y = positions.self.y - positions.target.y;
+            positions.delta.z = positions.self.z - positions.target.z;
+            angle = Math_Atan2(positions.delta.x, positions.delta.z);
             angle = (angle >> 5) << 5;
-            polar(&vel, angle, msg->speed);
-            t = obj->unk338 >> 1;
-            obj->velX = vel.x << 10;
-            obj->velZ = vel.z << 10;
-            obj->unk5EC = 60 - t;
-            if (obj->unk5EC < 10)
-                obj->unk5EC = 10;
+            SceneVec_SetPolarXZ(&velocity, angle, contact->parameter);
+            durationScale = actor->secondary.config[0] >> 1;
+            actor->knockback.forward = velocity.x << 10;
+            actor->knockback.lateral = velocity.z << 10;
+            actor->knockbackTimer = 60 - durationScale;
+            if (actor->knockbackTimer < 10)
+                actor->knockbackTimer = 10;
             if ((u32)(angle - 10) > 0xEC) {
-                obj->f5AC += 0x3000;
+                actor->motion.forward += 0x3000;
             } else {
-                obj->f5AC -= 0x100;
-                obj->unkC0 = 0;
+                actor->motion.forward -= 0x100;
+                actor->boost = 0;
             }
         }
     }
-    SceneMotion_PlayKindSound(msg);
+    SceneMotion_PlayKindSound(contact);
 }
