@@ -69,6 +69,26 @@ class Uses(unittest.TestCase):
             with self.assertRaises(ValueError):
                 rooms.edit(3158, door["address"], change)
 
+    def test_live_references_move_with_an_edited_lock(self):
+        old = next(r for r in usage.item("item", 45)["uses"] if r["id"] == 3158 and r["role"] == "unlock")
+        source = rooms.edit(3158, old["address"], {"key_item": 46})["source"]
+        edit = dict(id=3158, address=p.FREE, source=source, size=p.describe(3158)["size"])
+        view = usage.view([edit])
+        self.assertFalse(any(r["id"] == 3158 and r["role"] == "unlock" for r in view.item(0, 45)["uses"]))
+        new = next(r for r in view.item(0, 46)["uses"] if r["id"] == 3158 and r["role"] == "unlock")
+        self.assertEqual(new["address"], edit["address"] + new["offset"])
+        self.assertNotEqual(new["address"], old["address"])
+        self.assertEqual(new["scenes"], [3154])
+        self.assertTrue(new["edited"])
+        self.assertIn("key_item: 46", new["source"])
+        self.assertIn(new, view.references(3158))
+        self.assertIn(old, usage.references(3158))
+        self.assertTrue(any(r.get("edited") for r in view.field("keyed_door_open", 10)["uses"]))
+        with self.assertRaisesRegex(ValueError, "size changed"):
+            usage.view([dict(edit, size=edit["size"] + 1)])
+        with self.assertRaisesRegex(ValueError, "invalid live"):
+            usage.view([edit, edit])
+
     def test_native_output_and_bulk_reset(self):
         self.assertTrue(any(r["role"] == "native_output" and r["id"] == 1084
                             for r in usage.field("point_y")["uses"]))
