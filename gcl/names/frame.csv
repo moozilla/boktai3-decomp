@@ -47,14 +47,35 @@ proc,storage,name,confidence,evidence
 1640,local2,chance,high,percent threshold of one plus the number of seen endings
 1677,local1,instance,high,"actor_name_of return value passed to SceneCharacter_Place -n"
 1677,local2,angle,high,"direction_to_angle return value passed to SceneCharacter_Place"
+1785,local1,first_meeting,high,Returns 1 if this call started the actor introduction
+1792,local1,facing,high,Copies player_facing before choosing the next cell
+1792,local2,spawn_x,high,X supplied to 8804
+1792,local3,spawn_z,high,Z supplied to 8804
+1818,local1,actor,high,Target from actor_name_of
+1818,local2,opposite_direction,high,Facing rotated by four of eight directions before actor command 3
+2123,local1,blues_bonus,high,True when displayed doll is 8. Passed to the result menu wideTimingWindow flag
 2212,local1,chapter,high,story_chapter result selects which Wanted requests to post
 2212,local2,handled,medium,run_once result of one causes an immediate return of one
+2498,local1,doll_or_status,high,New doll or 128 for the change limit or 255 after cancellation
+2539,local1,lock_selection,high,Passed to CollectionBook trackingLocked when the change count exceeds three
+2554,local1,initial_selection,high,TownMap initial selection corresponding to the shop just exited
+2570,local1,initial_selection,high,Appearance point selects WorldMap initial cursor position
+2570,local2,marker_slot,high,Shown beside the destination at selected story milestones and hidden with -1
+2570,local3,town_open,high,Third WorldMap entry 2573 enabled from story 31
+2570,local4,tree_open,high,Fourth WorldMap entry 2574 enabled from story 64
+2570,local5,forest_open,high,Fifth WorldMap entry 2575 enabled from story 93
+2570,local6,island_open,high,Sixth WorldMap entry 2576 enabled from story 117
+2570,local7,castle_open,high,Seventh WorldMap entry 2577 enabled after story 150
+2570,local8,paradise_open,high,Eighth WorldMap entry 2578 enabled from story 174
+2570,local9,arena_open,high,Ninth WorldMap entry 2579 enabled after the first lap
 2580,local1,enabled_choices,high,sets bits 1 and 2 for completed missions before passing -o to ChallengeMenu
 2581,local1,enabled_choices,high,ranks 3 and 5 unlock Search and Escape via ChallengeMenu -o
 2582,local1,enabled_choices,high,ranks 6 and 8 unlock Search and Escape via ChallengeMenu -o
 2583,local1,enabled_choices,high,ranks 9 and 11 unlock Search and Escape via ChallengeMenu -o
 2584,local1,enabled_choices,high,ranks 12 and 14 unlock Search and Escape via ChallengeMenu -o
 2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
+7723,local1,time_slot,high,One of six values derived from the RTC hour
+8804,local1,name,high,Otenko actor name from actor_name_of
 13052,local1,level,high,"enemy_level result used by all stat formulas"
 13052,local2,boss_hp,high,"Vanargand_Init reads -L first and calls SceneActors_SetHealthLimits with this as current and maximum"
 13052,local3,half_1_hp,high,"-L second becomes limitA. PairedSceneActor_SetResetValues writes halves[1].maxHealth"

@@ -223,3 +223,38 @@ DDCF,S,hidden,,08008820 copied to Trigger.started for conditional visibility
 DDCF,c,condition,,08008820 palette selection and condition 1 opening check
 DDCF,a,arguments,,08008820 three captured values become Trigger_RunScript arguments six through eight
 2571,l,ticks,,"08072830 registry manager mode defaults to three, copied to new scene actor records"
+DA0B,w,sword_names,,0801B454 0801B324 reads actorMessages for the blade list. 2127 supplies the Gradius base at 817
+DA0B,a,accessory_names,,0801B454 0801B324 reads itemMessages. The first name at 1107 is Circlet
+DA0B,k,prompts,,0801B454 0801B324 reads promptMessages starting at 4920
+DA0B,e,on_confirm,,0801B454 0801A094 calls this with both inventory slot indices. 2127 uses 2120
+DA0B,c,on_cancel,,0801B454 The cancel script stored by 0801B324. 2127 uses 2121
+F024,n,receiver,,"0801D0BC 0801CF6C receiver ID for commands, default 6740"
+F024,p,camera,,0801D0BC 0801CF6C passes three coordinates to Camera_SetPosition
+F024,s,material_slots,,0801D0BC 0801CF6C reads the equipment and accessory inventory slots in order
+F024,b,blues_bonus,,"0801D0BC 0801CF6C stores wideTimingWindow. 2123 checks doll 8, 0801C760 and 0801CAF0 widen GREAT and 0801B700 doubles the SP threshold"
+F024,e,on_result,,0801D0BC 0801B960 calls this with seven arguments in the order recorded by 2124
+F024,l,difficulty,,0801D0BC 0801CF6C writes the index for the eight target widths and speeds
+EF6F,k,lesson,,0801DFB8 ResultTutorial reads the message table starting at 4925
+EF6F,e,on_finish,,0801DFB8 ResultTutorial calls 2125 when the tutorial ends
+A2DB,m,descriptions,,"08213CCC 08213B64 stores descriptionScript. 2539 supplies 5209, so doll 8 uses 5217"
+A2DB,n,names,,"08213CCC 08213B64 stores nameScript, the ten doll names starting at 4735"
+A2DB,h,locked_description,,08213CCC 08213B64 stores lockedDescriptionScript. 2539 supplies text 5255
+A2DB,s,selected_doll,,"08213CCC 08213B64 trackedEntry, also used to draw the selection marker"
+A2DB,c,lock_selection,,08213CCC 08213B64 trackingLocked. 2539 sets this after three changes
+A2DB,e,on_close,,08213CCC 08213B64 exitScript. 2539 calls 2510 with the selected doll
+3F74,p,destinations,,081BAC74 081BABB0 reads eleven script IDs. Their order in 2554 fixes the destination of each menu slot
+3F74,P,initial_selection,,081BAC74 081BABB0 first highlighted slot. 2554 derives the index from which shop the player left
+3F74,t,on_blocked_exit,,081BAC74 TownMap_ConfirmSelection calls the alternate script for slot 1. 2554 supplies 2567 until 2566 succeeds
+6206,p,pause_music,,08056CA4 ScriptUtility_SetControlFlag suspends player 30 for a nonzero argument
+BB34,n,name,,081D0C04 Otenko_CreateFromScript reads the actor name. 8804 gets it from actor_name_of(1)
+BB34,p,position,,081D0C04 Otenko XYZ. 8804 queries terrain height for Y
+BB34,d,angle,,081D0C04 Direction passed to Otenko_CreateFromScript. 1792 uses player facing
+BB34,i,initial_mode,,"081D0C04 Modes 1 hidden, 2 follow target, 3 and 4 start configured animations"
+BB34,k,variant,,081D0C04 Otenko variant defaults to 1
+BB34,K,projected_idle,,081D0C04 Extra flag starts Otenko_EnterProjectedIdle
+2388,p,destinations,,081BA5D0 081BA3D4 copies nine entryValues. 081BA244 executes the selected callback
+2388,f,available,,081BA5D0 081BA3D4 sets bit i of availableEntries when the corresponding value is nonzero
+2388,P,initial_selection,,081BA5D0 081BA3D4 stores the initial cursor position. 2570 selects from the arrival entrance
+2388,C,marker_slot,,081BA5D0 WorldMap draws a sprite offset by 16 at this entry when in range 0 through 8. 2570 supplies -1 to hide it
+2388,c,allow_input,,081BA5D0 081BA3D4 disables input for explicit zero
+2388,b,palette_phase,,081BA5D0 081BA3D4 calls WorldMap_ApplyPalettePhase with this value or SunClock_GetPhase

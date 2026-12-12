@@ -8,6 +8,7 @@ gs:0x5a4:t9,current_scene,high,"976 stores a scene procedure; the current scene 
 gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 selects the corresponding reset"
 gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
 gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
+gs:0x664:t1,times_forged,high,2124 increments after forging. 2288 reads the record for the count in text 214
 gs:0x75e:t2,seen_endings,high,6614 sets one bit per ending. 1159 counts those bits in level and Wanted calculations
 gs:0x868:t9,scene_mode,high,"864 sets this bit field from the scene mode; 865 sets additional HUD flags"
 r700:0x0:t1,mission_exit_stage,medium,"1 assigns by dungeon; 1213 passes it with mission_exit_scene to 943"
@@ -20,13 +21,18 @@ r700:0x119:t2,dialogue_step,high,"6542 and other director scripts alternate mess
 r700:0x14:t9,dungeon_exit_scene,medium,"4 receives the exit scene from 1; 2588 and 2589 use it"
 r700:0x153:t2,wanted_count,high,counts species with a selected status in 1808 and 12010
 r700:0x18:t9,dungeon_entry_scene,medium,"5 receives the alternate scene from 1; 2590 uses it"
+r700:0x1c8:t1,saved_player_facing,high,1817 saves this before dialogue. 1818 faces the talker back toward the player
 r700:0x1c:t9,mission_exit_scene,medium,"6 sets this; 1213 uses it with entrance 67"
+r700:0x1cb:t2,forge_result_line,high,2060 selects which of four result messages 2061 loads
+r700:0x1cc:t1,forge_route,high,"2132 dispatches 1 materials, 2 minigame, 3 results and 4 cancel"
 r700:0x20:t9,mission_return_scene,medium,"7 sets this; 1014 overrides the three fields that 1217 passes to 943"
 r700:0x21c:t2,pending_bounty,high,2212 selects the first defeated species with an unclaimed reward or 255
 r700:0x24:t9,continue_proc,high,"956 and 14105 save the procedure; 957 calls it"
 r700:0x28:t2,light_phase,high,554 and 874 refresh this byte from SunClock_GetLightPhaseFromScript
 r700:0x29:t2,sunlight_level,high,554 stores Solar_GetLevel for area setup and the darkness condition in 1640
 r700:0x2:t1,mission_return_entrance,high,"1217 passes to 943 as entrance; 976 copies to r708[0x70]"
+r700:0x2a1:t2(10),town_tour_ids,high,2566 stores ten indices of required introductions and checks each before enabling the exit
+r700:0x2ab:t2,town_tour_met,high,2566 counts introductions from the required list and compares against ten
 r700:0x2af:t2,resume_dialogue_case,high,"2892 selects the completed dialogue pair. 2891 resumes at this case plus one"
 r700:0x2b0:t1,resume_scene_step,high,"2892 writes 5 or 18 for cutscene 24. 2891 supplies it to SceneMessages_Start -step"
 r700:0x2b2:t1,dialogue_choice,high,"2892 and nine other branch callbacks store the selected index alongside resume_scene_step"
@@ -92,6 +98,16 @@ r708:0x13f.0:t4(48),temporary_item_placed,medium,1120 sets this when placing a t
 r708:0x147.7:t4,hidden_timer_expired,medium,"1228 sets on hidden timer expiration, 562 clears"
 r708:0x15c:t2,vanargand_phase,high,"6033 to 6035 write 1 to 3 on the respective phase cutscenes"
 r708:0x15f:t2(18),mission_best_rank,high,"1213 records improved rank. Challenge menus 2580–2584 read in groups of three, displayed in 0, 2, 1 order"
+r708:0x171:t2,displayed_doll,high,"2539 and 2510 read and set the selected doll. 2498 prints the doll. 2123 checks Blues, ID 8"
+r708:0x179:t2,doll_change_count,high,2498 prints the doll change count and decrements it on cancellation. 2539 locks the selector when above three
+r708:0x19a.0:t4(20),met_town_actor,high,1785 sets the indexed flag before each introduction. 2566 requires ten for the town tour
+r708:0x19c.4:t4(20),town_followup_seen,medium,2302 sets bit 6 before the second Zazie talk. 2566 checks bit 6 in addition to the introductions
+r708:0x1a9.0:t4(20),chapter_one_talk_toggle,high,1786 case 1 flips this actor bit before choosing one of two dialogue callbacks
+r708:0x1ab.4:t4(20),chapter_two_talk_toggle,high,1786 case 2 flips this actor bit before choosing one of two dialogue callbacks
+r708:0x1ae.0:t4(20),chapter_three_talk_toggle,high,1786 case 3 alternates conversations by actor
+r708:0x1b0.4:t4(20),chapter_four_talk_toggle,high,1786 case 4 alternates conversations by actor
+r708:0x1b3.0:t4(20),chapter_five_talk_toggle,high,1786 case 5 alternates conversations by actor
+r708:0x1b5.4:t4(20),chapter_six_talk_toggle,high,1786 case 6 alternates conversations by actor
 r708:0x1c0.1:t4,show_tether_on_reentry,medium,944 stores its first argument here. 928 checks it on stage reentry before TetherActor_BeginDisplayPositionState
 r708:0x1cb:t2,mission_enemy_goal,high,1193 stores argument three and 1210 completes when enough enemies are defeated
 r708:0x1d4:t2,mission_enemies_defeated,high,"1193 clears, 1210 increments then compares to enemy goal"
@@ -99,6 +115,12 @@ r708:0x1d5:t2(64),mission_area_enemy_counts,high,1207 names the enemy placement 
 r708:0x215:t2(64),mission_enemy_area_ids,high,1193 writes 255 to all 64 slots. 1204 searches these and appends a new area when missing
 r708:0x255:t2,mission_enemy_area_count,high,1193 clears and 1204 increments on each newly appended ID
 r708:0x256.0:t4(256),mission_enemy_defeated,high,"1193 clears 256 bits. 1210 marks defeated positions, 1211 suppresses their spawns"
+r708:0x2a5:t2,previous_doll,high,2495 copies displayed_doll before opening the picker. 2498 compares after
+r708:0x2ac:t1,forge_sword_slot,high,2120 argument 1 passed by 2123 to 0801CF6C equipmentSlot
+r708:0x2ae:t1,forge_accessory_slot,high,2120 argument 2 passed by 2123 to 0801CF6C consumableSlot
+r708:0x2b2:t1,forge_great_count,high,0801B960 preciseCount supplied to 2124 and 2060 as number 0 in 3223
+r708:0x2b4:t1,forge_good_count,high,0801B960 closeCount supplied to 2124 and 2060 as number 1 in 3223
+r708:0x2b6:t1,forge_bad_count,high,0801B960 missedCount supplied to 2124 and 2060 as number 2 in 3223
 r708:0x2ba:t2,ending_code,high,6589 prints Ending flag and 6614 dispatches codes one through four
 r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 passes it as rank to TimeResult
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective
@@ -114,4 +136,8 @@ r708:0x8a:t2(15),mission_reward_rank,medium,"1247 updates improved ranks, 1248 u
 r708:0xca.1:t4,restore_player_pending,medium,"976 sets and saves this bit before entering the stage. 904 consumes and clears it"
 r708:0xd4:t9,mission_frames,high,1230 prints this as current counter and passes it to CountdownTimer. 1227 refreshes from remaining
 r708:0xd8:t9,mission_remaining_at_finish,high,"1213 copies the counter before stopping it, then 1214 passes it to TimeResult for elapsed time subtraction"
+r708:0xe4:t1,forge_level_change,high,"0801B700 difference of blade levels, 0801B960 argument 4. 2060 tests its sign"
+r708:0xe6:t1,forge_rank_up,high,0801B960 argument 5 is the combo grade increase. 2061 shows rank message 3233
+r708:0xe8:t1,forge_sp_result,high,"0801B960 argument 6, outcome codes 0 through 3 select SP messages 3252, 3251, 3249, 3250"
+r708:0xea:t1,forge_durability,high,"0801B960 reports blade condition. 2060 checks 750, 500 and 250 for the result rating"
 r708:0xec.0:t4(256),item_collected,high,"1122 sets on acquisition, 1120 skips already collected items. 1248 uses this to choose a repeat reward"
