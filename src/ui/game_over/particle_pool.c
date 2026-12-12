@@ -229,74 +229,57 @@ static inline u32 RandomByte(void)
     return *(const u8 *)(offset + RANDOM_TABLE_ADDR);
 }
 
-static inline s32 RandomValue(const u16 *table, u32 *index, u32 mask)
-{
-    u32 offset;
-    *index = (*index + 1) & mask;
-    offset = *index * 2;
-    return *(const u16 *)(offset + (u32)table);
-}
-
 /* Tentative name: ParticlePool_InitParticles. Kind is retained from the slot. */
 
 void ParticlePool_InitParticles(struct ParticlePool *pool)
 {
     s32 i;
-    u32 *index;
-    u32 mask;
     u32 base = RandomByte();
-    s32 angleOffset;
-    u32 zero;
-    struct PoolParticle *sprite;
-    struct PoolParticleTail *tail;
+
     pool->resource = AnimData_FindEntry(0x1C1E);
-    i = 0;
-    index = &gRandomIndex;
-    mask = 1023;
-    zero = 0;
-    tail = &pool->particles[0].tail;
-    sprite = pool->particles;
-    angleOffset = 0;
-    for (; i < 16; i++) {
+    for (i = 0; i < 16; i++) {
         const u16 *table;
-        ParticleSprite_Initialize(sprite, pool->resource, 1);
-        Effect_SetOrigin(sprite, -4, -4);
-        Effect_SetPalette(sprite, 1);
+
+        ParticleSprite_Initialize(&pool->particles[i], pool->resource, 1);
+        Effect_SetOrigin(&pool->particles[i], -4, -4);
+        Effect_SetPalette(&pool->particles[i], 1);
         table = (const u16 *)RANDOM_TABLE_ADDR;
-        tail->control.angle = base + angleOffset + (RandomValue(table, index, mask) & 7);
-        tail->control.angularSpeed = (RandomValue(table, index, mask) & 3) + 7;
-        tail->control.radius = ((RandomValue(table, index, mask) >> 3) & 0x5F) + 0x60;
-        tail->control.riseSpeed = ((i & 3) << 1) + 1;
-        tail->control.expandDelay = (RandomValue(table, index, mask) & 0x1F) + 8;
-        CpuFill32(zero, tail->position.words, 8);
-        sprite->renderMode = 2;
-        sprite->priority = 0xEC;
+        pool->particles[i].tail.control.angle =
+            base + i * 16 + (ParticleRandom_ReadDirectSample(table) & 7);
+        pool->particles[i].tail.control.angularSpeed =
+            (ParticleRandom_ReadDirectSample(table) & 3) + 7;
+        pool->particles[i].tail.control.radius =
+            (((s32)ParticleRandom_ReadDirectSample(table) >> 3) & 0x5F) + 0x60;
+        pool->particles[i].tail.control.riseSpeed = ((i & 3) << 1) + 1;
+        pool->particles[i].tail.control.expandDelay =
+            (ParticleRandom_ReadDirectSample(table) & 0x1F) + 8;
+        ZeroFill8(&pool->particles[i].tail.position);
+        pool->particles[i].renderMode = 2;
+        pool->particles[i].priority = 0xEC;
         {
-            u8 phase = RandomValue(table, index, mask) & 7;
-            tail->control.animationPhase = phase;
-            switch (tail->control.kind) {
+            u8 phase = ParticleRandom_ReadDirectSample(table) & 7;
+
+            pool->particles[i].tail.control.animationPhase = phase;
+            switch (pool->particles[i].tail.control.kind) {
                 case 0:
                     if (phase <= 3)
-                        SpriteDrawable_SelectTileFrame(sprite, pool->resource, 2);
+                        SpriteDrawable_SelectTileFrame(&pool->particles[i], pool->resource, 2);
                     else
-                        SpriteDrawable_SelectTileFrame(sprite, pool->resource, 3);
+                        SpriteDrawable_SelectTileFrame(&pool->particles[i], pool->resource, 3);
                     break;
                 case 1:
                     if (phase <= 3)
-                        SpriteDrawable_SelectTileFrame(sprite, pool->resource, 4);
+                        SpriteDrawable_SelectTileFrame(&pool->particles[i], pool->resource, 4);
                     else
-                        SpriteDrawable_SelectTileFrame(sprite, pool->resource, 5);
+                        SpriteDrawable_SelectTileFrame(&pool->particles[i], pool->resource, 5);
                     break;
             }
         }
-        tail->control.animationPhase = zero;
-        tail->control.state = zero;
-        tail->control.lifetime = zero;
-        tail->control.active = zero;
-        tail = (struct PoolParticleTail *)((u8 *)tail + sizeof(*sprite));
+        pool->particles[i].tail.control.animationPhase = 0;
+        pool->particles[i].tail.control.state = 0;
+        pool->particles[i].tail.control.lifetime = 0;
+        pool->particles[i].tail.control.active = 0;
         table = (const u16 *)RANDOM_TABLE_ADDR;
-        sprite++;
-        angleOffset += 16;
     }
 }
 
