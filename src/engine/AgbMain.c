@@ -1,8 +1,9 @@
 #include "global.h"
+#include "engine/ewram_layout.h"
 #include "engine/runtime.h"
 #include "gba/io_reg.h"
+#include "gba/syscall.h"
 /* Hardware startup, subsystem initialization, then the task scheduler loop. */
-void RegisterRamReset(u32);
 void Rtc_Initialize(void);
 void Clock_ClearState(void);
 void Clock_CheckRtcDate(void);
@@ -26,22 +27,15 @@ void TaskSystem_RunFrame(void);
 extern u8 Palette_CacheObjectBankArm[], AgbMain__addr[];
 void AgbMain(void)
 {
-    u32 saved0, saved1;
-    u32 *cookie0, *cookie1;
-    u32 anchor, offset;
+    u32 saved[2];
 
     REG_WAITCNT = 0x4014;
-    /* Keep the two words after the heap (0x0201F400 and 0x0201F404) across the RAM reset. */
-    anchor = 0x0401fb14;
-    offset = anchor + 0xfdfe0c00;
-    cookie0 = (u32 *)(anchor - offset);
-    saved0 = *cookie0;
-    anchor += 4;
-    cookie1 = (u32 *)(anchor - offset);
-    saved1 = *cookie1;
-    RegisterRamReset(1);
-    *cookie0 = saved0;
-    *cookie1 = saved1;
+    /* Preserve the heap guard and its neighboring word across the RAM reset. */
+    saved[0] = EWRAM_SYSTEM_WORDS[0];
+    saved[1] = EWRAM_SYSTEM_WORDS[1];
+    RegisterRamReset(RESET_EWRAM);
+    EWRAM_SYSTEM_WORDS[0] = saved[0];
+    EWRAM_SYSTEM_WORDS[1] = saved[1];
     DmaFill32(3, 0, (void *)IWRAM_START, 0x7d00);
     DmaWait(3);
     Rtc_Initialize();

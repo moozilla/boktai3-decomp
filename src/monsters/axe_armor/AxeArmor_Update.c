@@ -1,4 +1,5 @@
 #include "monsters/axe_armor/axe_armor.h"
+#include "player/slots.h"
 #include "engine/video/display_animation.h"
 #include "engine/math/scene_vec.h"
 #include "engine/video/render.h"
@@ -10,7 +11,6 @@
 #include "engine/math/monster_particle_random.h"
 #include "scene/collision/packed_contact_halfwords.h"
 #include "scene/collision/packed_contact_vector.h"
-extern u32 gPlayerSlotStatus[4];
 s32 Callback_InvokeActor(void *, void *);
 void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);

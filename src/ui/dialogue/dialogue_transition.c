@@ -95,7 +95,8 @@ int DialogueTransition_OnTaskUpdate(struct DialogueTransition *transition)
     if (callback)
         Callback_InvokeActor(transition, callback);
     gBgPaletteBuffer[0] = 0x1084;
-    if ((gPadState[1] & 9) && transition->skipProcedure && transition->state <= 2)
+    if ((gPadState[0].pressed & (A_BUTTON | START_BUTTON)) && transition->skipProcedure &&
+        transition->state <= 2)
         DialogueTransition_SetState(transition, 3);
     transition->ticks++;
     return 0;

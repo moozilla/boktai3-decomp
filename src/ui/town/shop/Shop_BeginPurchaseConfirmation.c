@@ -16,7 +16,7 @@ void Shop_BeginPurchaseConfirmation(struct ShopControlView *panel)
             break;
         }
         case 2: {
-            const void *message = panel->consumableText;
+            const void *message = panel->accessoryText;
             SceneInputPanel_ShowDescription(
                 panel, 0, message,
                 ((struct ShopCatalogView *)panel)

@@ -41,7 +41,7 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
-                if (p->currentStatB <= 9) {
+                if (p->energy <= 9) {
                     Player_PlayLocalSong(p->slot, 0xD5);
                     Player_SetTetherMode(p, 3, 5);
                 } else if (p->inputKeys[0] & 2) {
@@ -120,8 +120,8 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                SceneParticleBurst_CreateWithPause(&PlayerCue_Coordinates(p)->position,
-                                                   &offset, &size, 1, 2, 4);
+                SceneParticleBurst_CreateWithPause(&PlayerCue_Coordinates(p)->position, &offset,
+                                                   &size, 1, 2, 4);
             }
             p->statModifierContext.contactTimer = (p->statModifierContext.contactTimer + 16) & 255;
             DirectionalEffect_PlaceSprite(p, p->statModifierContext.contactTimer, &p->position);

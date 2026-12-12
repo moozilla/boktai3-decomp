@@ -11,14 +11,14 @@ static inline s32 Shop_TurnPage(struct ShopControlView *panel)
 s32 Shop_HandlePageKeys(struct ShopControlView *panel)
 {
     if (panel->interactionFlags & SHOP_UI_PAGING) {
-        if (gPadState[1] & L_BUTTON) {
+        if (gPadState[0].pressed & L_BUTTON) {
             u32 page = panel->page;
             if (page == 0)
                 page = panel->pageCount;
             panel->page = page - 1;
             return Shop_TurnPage(panel);
         }
-        if (gPadState[1] & R_BUTTON) {
+        if (gPadState[0].pressed & R_BUTTON) {
             s32 current = panel->page;
             if (current < panel->pageCount - 1)
                 panel->page = current + 1;

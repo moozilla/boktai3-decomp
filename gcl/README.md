@@ -15,10 +15,35 @@ This directory holds what we recover of the source:
   and in the Studio. `print` outputs nothing in this ROM: its handler
   (`0821B858`) evaluates the operands and converts strings to Shift-JIS into a
   stack buffer, then drops them; the output call was compiled out.
-* later: `src/`, readable GCL that compiles back to the exact bytes.
-  [tools/gclsubset](../tools/gclsubset/README.md) is a first compiler for this:
-  its own source dialect (not `gcx.py dis` syntax) round-trips every procedure,
-  the main block and the linked bank byte for byte.
+* [progress.csv](progress.csv) records byte extents and naming status. The
+  [compiler](../tools/gclsubset/README.md) verifies the directory, every
+  declaration and main before recording anything.
+
+Recover editable source from a local U33J ROM with
+`build/venv/bin/python -m tools.gclsubset extract`. The files go in
+`build/gcl/src/`. Run `build/venv/bin/python -m tools.gclsubset build` to
+compile them into a new image. For a targeted edit, try the
+[scale quiz](examples/scale_quiz.md#let-jack-accept-one-less),
+[Vanargand's arena](examples/vanargand.md),
+[mission ranks and rewards](examples/missions.md),
+[treasure chests](examples/containers.md),
+[a patrolling hound](examples/patrol.md) or
+[Wanted encounters and bounties](examples/wanted.md).
+
+`names/native.csv` maps a key to a descriptive script name backed by a
+specific native callback. `names/vectors.csv` records shared native option
+names and the positions within each keyword. The named arguments in
+`-stats(health: ..., 0, defense: ..., contact_reward: ...)` follow the
+native reader. Empty positions preserve fields whose meaning is unclear.
+`names/storage.csv` names a variable by its region,
+offset, bit, type and array extent. A scratch slot can serve several unrelated
+purposes. `names/scoped.csv` records each name with the specific procedures
+that use it. The compiler rejects an alias outside its scope. The bank
+check requires every listed procedure to actually access the slot.
+`names/frame.csv` records hand-reviewed
+names for local and argument slots with their consumers. These bindings supplement hash matches
+and the names extracted from debug prints. They describe observed behavior
+without claiming to recover Konami's spelling.
 
 ## Names and hashes
 
@@ -162,9 +187,9 @@ def proc_5764():  # proc 5764, the scene entry
     ...
 ```
 
-The id comment is what makes a file recompilable: a compiler assigns slots in
-file order and checks them against the ids, so the table comes out
-byte-identical. `--inline` (the Studio's "inline single-use helpers") expands
+The ID comment connects the readable view to an editable source file.
+The linker keeps table IDs and physical layout separate. Over a hundred times
+the next block in ROM has a smaller ID than the previous block. `--inline` (the Studio's "inline single-use helpers") expands
 calls to procedures that are private to the file and called once, marked
 `# inlined: name(args)`. That is for reading only: the ROM has a real call
 there, and the inlined body keeps its own parameter names.
@@ -241,8 +266,8 @@ Patterns worth following when we name things:
 Community MGS sources show the same shapes: `proc NAME { ... }`, `@NAME`
 calls, `-x` options, `$b:`/`$i:` typed variables, `d:` defines, `'...'`
 strings, `#` comments ([KCEJ GCL examples](https://github.com/metalgeardev/KCEJ_Wiki/blob/master/common/gcl/examples.md)).
-The readable GCL in `src/` will use that syntax, with placeholders where a
-name is not recovered (`0x2502` keys, `r708[0x70]` variables, `proc_884`).
+The editable dialect uses numeric fallbacks such as `key(0x2502)`,
+`r708.word[0x70]` and `@884()` where a spelling is unknown.
 
 ### Naming procedures (`names/proc.csv`)
 
@@ -308,7 +333,7 @@ def white_forest_3874():  # proc 3874
 
 def white_forest_3874_doors():  # proc 3875
     entrance_at_box_911(box=0xcd22, facing=1, 2, 0, 57, white_forest_3874_on_arrival)
-    door(box=0xcd23, scene=white_forest_3880, entrance=10, back=144)
+    door(box=0xcd23, scene=white_forest_3880, entrance=10, stage=144)
 ```
 
 They are computed from the scripts each time (nothing ROM-derived is

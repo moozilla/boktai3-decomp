@@ -26,7 +26,7 @@ struct PoisonHand {
     s16 damage;
     s16 health;
     s16 maxHealth;
-    u16 bodyReactionFlags, sparkMask;
+    u16 bodyReactionFlags, bodyRewardFlags;
     s16 hudState;
     s16 showTerrainBody;
     s16 hudTimer;

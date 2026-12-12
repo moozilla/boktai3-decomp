@@ -3,51 +3,26 @@
 #include "engine/ram.h"
 #include "engine/math/scene_vec.h"
 #include "player/player.h"
+#include "player/attack/player_tether.h"
 #include "scene/collision/contact_position.h"
-#include "engine/heap.h"
-#include "engine/resource_registry.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 #include "player/player_status_flags.h"
 #include "player/player_slot_status.h"
+#include "player/target_registry/target_selection.h"
 
-struct MotionTargetBody {
-    u8 unknown0[12];
-    struct SceneVec position;
-};
-struct MotionTarget {
-    struct MotionTargetBody *body;
-    u32 flags;
-};
-static inline struct SceneVec *MotionTarget_GetPosition(struct MotionTarget *target)
-{
-    if (target->flags & 16)
-        return &target->body->position;
-    return &target->body->position;
-}
-
-extern s16 gSineTable[];
-
-#define TGT_POS() ((s16 *)MotionTarget_GetPosition(gPlayerMotionTarget))
-
-static inline void PlayerMotion_SetTarget(void *target)
-{
-    gPlayerMotionTarget = target;
-}
 u32 Player_ConsumeStateEntry(void *);
 void *ParticlePool_Create(void);
-void *Player_SelectNearestMotionTarget(void *, s32, s32);
 void Player_OnTargetMotionExit(struct Player *);
 void Player_SetPendingCallback(void *, void *);
 void WirelessGame_ResetCyclingItemLatch(void);
 void Player_EmitQueuedEffects(void *);
 void Player_NotifyActionCategories(void *);
 void Player_AddControlFlags(void *, u32);
-void Sound_PlaySong(u32);
 void Player_SetActionPhase(void *, u8);
 void Player_SetFacingFromAngle(void *, s32);
 s32 Math_Atan2(s32, s32);
-void Anim_SetKeyframes(void *, void *, u16, u16, u16);
-s32 Anim_Step(void *, void *);
+void Anim_SetKeyframes(struct AnimSprite *, struct AnimSpriteResource *, u16, u16, u16);
+s32 Anim_Step(struct AnimSprite *, void *);
 void ParticlePool_EmitTriple(void *, void *, s32, s32);
 u32 DebrisMote_Create(void *, void *, s32, s32);
 void PlayerCue_InitAttackCollider(void *, void *, s32, s32);
@@ -56,29 +31,19 @@ void *TemporaryAnimationPool_CreateEntry(void *, u32, u32, s32, const void *);
 void Player_UpdateFacingSide(void *);
 void ActorSequence_Begin(void *, s32, s32);
 
-/* fixed-point multiply result, truncating toward zero */
-static inline s32 PlayerMotion_Scale12(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
-
 static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle, s32 magnitude)
 {
-    s32 rawX = gSineTable[(angle + 64) & 255] * magnitude;
-    s32 x = PlayerMotion_Scale12(rawX);
-    out->x = x;
+    out->x = SceneVec_TruncateComponent(gSineTable[(angle + 64) & 255] * magnitude);
     out->y = 0;
-    out->z = PlayerMotion_Scale12(gSineTable[angle & 255] * magnitude);
+    out->z = SceneVec_TruncateComponent(gSineTable[angle & 255] * magnitude);
 }
 
-static inline void PlayerMotion_AddPosition(struct SceneVec *out, const struct SceneVec *a,
-                                            const struct SceneVec *b)
+static inline void PlayerMotion_AddOrigin(struct ContactPosition *offset,
+                                          const struct SceneVec *origin)
 {
-    out->x = b->x + a->x;
-    out->y = b->y + a->y;
-    out->z = b->z + a->z;
+    offset->x += origin->x;
+    offset->y += origin->y;
+    offset->z += origin->z;
 }
 
 #define PLAYER_START_ANIM(A0, A1, N, F)                                                            \
@@ -118,13 +83,6 @@ static inline void PlayerMotion_AddPosition(struct SceneVec *out, const struct S
             animation->flags &= ~4;                                                                \
     }
 
-static inline u32 PlayerMotion_ReadRandomSample(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return *(const u16 *)(RANDOM_TABLE_ADDR + index * 2);
-}
-
 union PlayerMotionPosition {
     struct ContactPosition value;
     s16 coordinates[3];
@@ -133,12 +91,7 @@ struct PlayerMotionCounter {
     u16 value : 16;
 };
 
-static inline s32 PlayerMotion_OrbitAngle(u8 direction)
-{
-    return ((direction - 0x20) & ~0x3F) + 0x40;
-}
-
-// confidence=low: player "throw/bolt at target" state machine: 8-phase switch (approach, dash, strike, return)
+/* Dash to a selected target, chain strikes while requested and return. */
 void Player_UpdateTargetMotion(struct Player *p)
 {
     union PlayerMotionPosition vel, particlePosition, vel2, particlePosition2;
@@ -147,7 +100,7 @@ void Player_UpdateTargetMotion(struct Player *p)
         if (p->unkA88[0] == 0)
             p->unkA88[0] = (u32)ParticlePool_Create();
         p->cueSpeed = 50;
-        PlayerMotion_SetTarget(Player_SelectNearestMotionTarget(p, 1000000, 0));
+        gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
         gPlayerChainStrikeQueued = 0;
         gPlayerChainInputEarly = 0;
         p->movementStart = p->position;
@@ -168,7 +121,6 @@ void Player_UpdateTargetMotion(struct Player *p)
     switch (p->tetherPhase) {
         case 0: {
             s32 dx, dy;
-            s16 *tp;
             s32 frame;
             if (gPlayerMotionTarget == 0) {
                 Sound_PlaySong(0x124);
@@ -177,10 +129,10 @@ void Player_UpdateTargetMotion(struct Player *p)
             }
             frame = p->tetherFrame;
             if (frame == 0) {
-                tp = TGT_POS();
-                dx = tp[0] - p->secondaryAnimation.position.x;
-                tp = TGT_POS();
-                dy = tp[2] - p->secondaryAnimation.position.z;
+                dx = MotionTarget_GetPosition(gPlayerMotionTarget)->x -
+                     p->secondaryAnimation.position.x;
+                dy = MotionTarget_GetPosition(gPlayerMotionTarget)->z -
+                     p->secondaryAnimation.position.z;
                 Player_SetFacingFromAngle(p, Math_Atan2(dx, dy));
                 if (p->heading == 0) {
                     struct AnimSprite *channel = &p->secondaryAnimation;
@@ -207,12 +159,11 @@ void Player_UpdateTargetMotion(struct Player *p)
             s32 dx, dy, ang, q, r0, r1;
             struct PlayerMotionCounter count;
             u16 frame;
-            s16 *tp;
             struct AnimSprite *animation;
-            tp = TGT_POS();
-            dx = tp[0] - p->secondaryAnimation.position.x;
-            tp = TGT_POS();
-            dy = tp[2] - p->secondaryAnimation.position.z;
+            dx =
+                MotionTarget_GetPosition(gPlayerMotionTarget)->x - p->secondaryAnimation.position.x;
+            dy =
+                MotionTarget_GetPosition(gPlayerMotionTarget)->z - p->secondaryAnimation.position.z;
             ang = Math_Atan2(dx, dy);
             ParticlePool_EmitTriple((void *)p->unkA88[0], &p->secondaryAnimation.position,
                                     (ang + 0x80) & 0xFF, 0);
@@ -234,52 +185,55 @@ void Player_UpdateTargetMotion(struct Player *p)
             Anim_Step(animation, p->animationData);
             if (dx * dx + dy * dy < p->cueSpeed * p->cueSpeed) {
                 p->facing = (((ang + 0x20) & 0xFF) >> 6) * 2 + 3 & 7;
-                p->secondaryAnimation.position.y = TGT_POS()[1];
+                p->secondaryAnimation.position.y = MotionTarget_GetPosition(gPlayerMotionTarget)->y;
                 Player_SetFacingFromAngle(p, ang);
                 Player_SetActionPhase(p, 2);
                 {
-                    const u16 *earlyTable = (const u16 *)RANDOM_TABLE_ADDR;
                     struct ContactPosition *velocity;
-                    r0 = ParticleRandom_ReadDirectSample(earlyTable) & 0xFF;
+                    r0 = Random_NextSample() & 0xFF;
                     {
-                        s32 raw = ParticleRandom_ReadDirectSample(earlyTable);
+                        s32 raw = Random_NextSample();
                         raw &= 31;
                         velocity = &vel.value;
                         r1 = raw - 16;
                     }
                     {
-                        s32 x = PlayerMotion_Scale12(gSineTable[(r0 + 0x40) & 0xFF] * r1);
+                        s32 x = SceneVec_TruncateComponent(gSineTable[(r0 + 0x40) & 0xFF] * r1);
                         velocity->x = x;
                         velocity->y = 0;
-                        velocity->z = PlayerMotion_Scale12(gSineTable[r0] * r1);
+                        velocity->z = SceneVec_TruncateComponent(gSineTable[r0] * r1);
                     }
                 }
                 {
-                    s32 verticalSpeed = (PlayerMotion_ReadRandomSample() & 0x3F) * 2 - 0x30;
+                    s32 verticalSpeed = (Random_NextSample() & 0x3F) * 2 - 0x30;
                     vel.value.y = verticalSpeed;
                 }
                 {
-                    particlePosition.value = *(struct ContactPosition *)TGT_POS();
+                    particlePosition.value = *MotionTarget_GetPosition(gPlayerMotionTarget);
                     particlePosition.value.y += 30;
                     DebrisMote_Create(&particlePosition.value, &vel.value, 60, 1);
                 }
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * p->cueSpeed);
+                    SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * p->cueSpeed);
                 {
                     u16 speed = p->cueSpeed;
                     p->secondaryAnimation.position.z +=
-                        PlayerMotion_Scale12(gSineTable[ang & 0xFF] * speed);
+                        SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * speed);
                 }
                 p->facing = (((ang + 0x20) & 0xFF) >> 6) * 2 + 3 & 7;
                 if (Div(p->movementDuration, 2) < p->tetherFrame) {
                     p->secondaryAnimation.position.y -= 0x50;
-                    if (p->secondaryAnimation.position.y < TGT_POS()[1])
-                        p->secondaryAnimation.position.y = TGT_POS()[1];
+                    if (p->secondaryAnimation.position.y <
+                        MotionTarget_GetPosition(gPlayerMotionTarget)->y)
+                        p->secondaryAnimation.position.y =
+                            MotionTarget_GetPosition(gPlayerMotionTarget)->y;
                 } else {
                     p->secondaryAnimation.position.y += 0x50;
-                    if (p->secondaryAnimation.position.y > TGT_POS()[1] + 1000)
-                        p->secondaryAnimation.position.y = TGT_POS()[1] + 1000;
+                    if (p->secondaryAnimation.position.y >
+                        MotionTarget_GetPosition(gPlayerMotionTarget)->y + 1000)
+                        p->secondaryAnimation.position.y =
+                            MotionTarget_GetPosition(gPlayerMotionTarget)->y + 1000;
                 }
                 q = ((ang + 0x60) & 0xFF) >> 6;
                 if (q > 1) {
@@ -302,51 +256,43 @@ void Player_UpdateTargetMotion(struct Player *p)
         }
         case 2: {
             s32 dx, dy, ang, r0, r1;
-            s16 *tp;
             if (p->tetherFrame == 0) {
                 Sound_PlaySong(0x4FB);
-                tp = TGT_POS();
-                dx = tp[0] - p->secondaryAnimation.position.x;
-                tp = TGT_POS();
-                dy = tp[2] - p->secondaryAnimation.position.z;
+                dx = MotionTarget_GetPosition(gPlayerMotionTarget)->x -
+                     p->secondaryAnimation.position.x;
+                dy = MotionTarget_GetPosition(gPlayerMotionTarget)->z -
+                     p->secondaryAnimation.position.z;
                 if (dx * dx + dy * dy > 0x9C4) {
                     ang = Math_Atan2(dx, dy);
                     Player_SetFacingFromAngle(p, ang);
                     p->secondaryAnimation.position.x =
-                        TGT_POS()[0] +
-                        PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
+                        MotionTarget_GetPosition(gPlayerMotionTarget)->x +
+                        SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
                     p->secondaryAnimation.position.z =
-                        TGT_POS()[2] + PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 0x32);
+                        MotionTarget_GetPosition(gPlayerMotionTarget)->z +
+                        SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * 0x32);
                 }
                 gPlayerChainStrikeQueued = 0;
             }
             if (p->tetherFrame == 5)
                 PLAYER_START_ANIM(0x1A3, 0x1A8, 2, 0);
             if ((p->tetherFrame & 1) == 0) {
-                u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-                u32 sampleOrigin;
                 struct ContactPosition *velocity;
-                const u16 *earlyTable = (const u16 *)RANDOM_TABLE_ADDR;
-                r0 = ParticleRandom_ReadDirectSample(earlyTable) & 0xFF;
+                r0 = Random_NextSample() & 0xFF;
                 {
-                    s32 raw = ParticleRandom_ReadDirectSample(earlyTable) & 0x1F;
+                    s32 raw = Random_NextSample() & 0x1F;
                     velocity = &vel2.value;
                     r1 = raw - 16;
                 }
                 {
                     s32 rawX = gSineTable[(r0 + 0x40) & 0xFF] * r1;
-                    sampleOrigin = randomOrigin;
-                    velocity->x = PlayerMotion_Scale12(rawX);
+                    velocity->x = SceneVec_TruncateComponent(rawX);
                 }
                 velocity->y = 0;
-                velocity->z = PlayerMotion_Scale12(gSineTable[r0] * r1);
-                vel2.value.y = (ParticleRandom_ReadRelativeSample(sampleOrigin,
-                                                                  (const u16 *)RANDOM_TABLE_ADDR) &
-                                0x3F) *
-                                   2 -
-                               0x30;
+                velocity->z = SceneVec_TruncateComponent(gSineTable[r0] * r1);
+                vel2.value.y = (Random_NextSample() & 0x3F) * 2 - 0x30;
                 {
-                    particlePosition2.value = *(struct ContactPosition *)TGT_POS();
+                    particlePosition2.value = *MotionTarget_GetPosition(gPlayerMotionTarget);
                     particlePosition2.value.y += 30;
                     DebrisMote_Create(&particlePosition2.value, &vel2.value, 60, 1);
                 }
@@ -354,7 +300,7 @@ void Player_UpdateTargetMotion(struct Player *p)
             p->tetherFrame++;
             if (p->tetherFrame > 0x19) {
                 if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 && p->statusValue != 0) {
-                    PlayerMotion_SetTarget(Player_SelectNearestMotionTarget(p, 1000000, 0));
+                    gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
                     if (gPlayerMotionTarget != 0) {
                         p->cueSpeed += 0x32;
                         if (p->cueSpeed > 0xC8)
@@ -373,34 +319,25 @@ void Player_UpdateTargetMotion(struct Player *p)
             break;
         }
         case 3: {
-            struct ContactPosition pos;
             struct AnimSprite *animation;
             void *data;
-            s16 cnt;
-            if (p->tetherFrame == 0) {
-                p->targetOrbitAngle = PlayerMotion_OrbitAngle(p->unk2D);
-                Sound_PlaySong(0x4FC);
-                Sound_PlaySong(0x4FA);
-            }
-            cnt = p->tetherFrame;
-            if ((u16)cnt > 5) {
-                p->targetOrbitAngle += 0x12 + ((u16)cnt >> 1);
-                {
-                    s32 speed = p->tetherFrame + 0x4B;
-                    PlayerMotion_SetPolar(&pos, p->targetOrbitAngle, speed * 2);
-                }
-            } else if ((u16)cnt == 5) {
-                p->targetOrbitAngle += 0x40;
-                PlayerMotion_SetPolar(&pos, p->targetOrbitAngle, (p->tetherFrame >> 1) + 0x14);
+            struct SceneVec vec;
+            u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_DASH);
+            if (frame > PLAYER_TETHER_PIVOT_FRAME) {
+                p->targetOrbitAngle += 18 + (frame >> 1);
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, PlayerTether_ExtendedRadius(p));
+            } else if (frame == PLAYER_TETHER_PIVOT_FRAME) {
+                p->targetOrbitAngle += 64;
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, PlayerTether_PivotRadius(p));
             } else {
-                PlayerMotion_SetPolar(&pos, p->targetOrbitAngle, ((u16)cnt >> 1) + 0x28);
+                SceneVec_SetPolarXZ(&vec, p->targetOrbitAngle, (frame >> 1) + 40);
             }
-            p->secondaryAnimation.position.x += pos.x;
-            p->secondaryAnimation.position.z += pos.z;
+            p->secondaryAnimation.position.x += vec.x;
+            p->secondaryAnimation.position.z += vec.z;
             p->secondaryAnimation.position.x += p->lockedVelocity.x;
             p->secondaryAnimation.position.z += p->lockedVelocity.z;
             ParticlePool_EmitTriple((void *)p->unkA88[0], &p->secondaryAnimation.position,
-                                    (p->targetOrbitAngle + 0xA0) & 0xFF, 0);
+                                    (p->targetOrbitAngle + 0xA0) & 0xFF, PLAYER_TETHER_DASH);
             Player_SetFacingFromAngle(p, p->targetOrbitAngle);
             PLAYER_START_ANIM_SHARED(0x1A2, 0x1A7, 1, 1);
             Anim_Step(animation, data);
@@ -416,12 +353,10 @@ void Player_UpdateTargetMotion(struct Player *p)
         case 4: {
             s32 dx, dy, ang;
             if (p->tetherFrame == 0) {
-                p->targetOrbitAngle = PlayerMotion_OrbitAngle(p->unk2D);
+                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->unk2D);
                 ang = (p->targetOrbitAngle - 0x80) & 0xFF;
-                PlayerMotion_SetPolar((struct ContactPosition *)&p->secondaryAnimation.position,
-                                      ang, 0x100);
-                PlayerMotion_AddPosition(&p->secondaryAnimation.position, &p->position,
-                                         &p->secondaryAnimation.position);
+                PlayerMotion_SetPolar(&p->secondaryAnimation.position, ang, 0x100);
+                PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->position);
             }
             dx = p->position.x - p->secondaryAnimation.position.x;
             dy = p->position.z - p->secondaryAnimation.position.z;
@@ -431,9 +366,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 20);
+                    SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * 20);
                 p->secondaryAnimation.position.z +=
-                    PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 20);
+                    SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * 20);
                 p->tetherFrame++;
                 if (p->tetherFrame > 0x59)
                     Player_SetActionPhase(p, 7);
@@ -467,9 +402,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
-                    PlayerMotion_Scale12(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
+                    SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
                 p->secondaryAnimation.position.z +=
-                    PlayerMotion_Scale12(gSineTable[ang & 0xFF] * 0x32);
+                    SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * 0x32);
                 p->tetherFrame++;
                 if (p->tetherFrame > 0x59)
                     Player_SetActionPhase(p, 7);

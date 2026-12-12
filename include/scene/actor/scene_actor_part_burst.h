@@ -3,6 +3,7 @@
 
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/ram.h"
+#include "engine/math/random.h"
 #include "effects/effect_group.h"
 #include "effects/particles/spark_particle.h"
 #include "scene/actor/scene_actor_state.h"
@@ -20,20 +21,17 @@ static inline void SceneActorEffects_SpawnContactParts(struct ChaseActor *actor)
     union SceneActorRegistryPackedPosition velocity, bounds, position;
     s32 i;
     for (i = 0; i < 3; i++) {
-        union RandomTableView table = {gRandomTable};
-        const struct ContactPosition *origin;
-        velocity.packed.x = (SceneActorEffects_NextSample(table.samples) & 15) - 7;
-        velocity.packed.y = (SceneActorEffects_NextSample(table.samples) & 31) - 16;
-        velocity.packed.z = (SceneActorEffects_NextSample(table.samples) & 15) - 7;
+        velocity.packed.x = (Random_NextSample() & 15) - 7;
+        velocity.packed.y = (Random_NextSample() & 31) - 16;
+        velocity.packed.z = (Random_NextSample() & 15) - 7;
         bounds.packed.x = 5;
         bounds.packed.y = 10;
         bounds.packed.z = 5;
-        origin = actor->group.effectOrigin;
-        position.packed.x = origin->x;
-        position.packed.y = origin->y + 128;
-        position.packed.z = origin->z;
-        EffectGroup_SpawnPart((void *)actor->group.effectConfig, 3, &position.position,
-                              &velocity.position, &bounds.position, 40, 40);
+        position.packed.x = actor->group.effectOrigin->x;
+        position.packed.y = actor->group.effectOrigin->y + 128;
+        position.packed.z = actor->group.effectOrigin->z;
+        EffectGroup_SpawnPart((struct EffectGroup *)actor->group.effectConfig, 3,
+                              &position.position, &velocity.position, &bounds.position, 40, 40);
     }
     actor->base.attachmentTimer = 0;
     actor->base.hitLockTimer = 0;

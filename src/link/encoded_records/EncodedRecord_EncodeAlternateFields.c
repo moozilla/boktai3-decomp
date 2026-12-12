@@ -23,14 +23,14 @@ void EncodedRecord_EncodeAlternateFields(u8 *record)
     EncodedRecord_WriteBits(record, gSessionState->region, &bit, 6, 6);
     EncodedRecord_WriteBits(record, gGameState->unk660, &bit, 3, 6);
     EncodedRecord_WriteBits(record, gGameState->unk662, &bit, 4, 6);
-    EncodedRecord_WriteBits(record, (s16)gGameState->counter538 >> 3, &bit, 8, 6);
+    EncodedRecord_WriteBits(record, gGameState->defeats.total >> 3, &bit, 8, 6);
     EncodedRecord_WriteBits(record, gGameState->unk664, &bit, 7, 6);
-    EncodedRecord_WriteBits(record, gGameState->unk7B4, &bit, 6, 6);
+    EncodedRecord_WriteBits(record, gGameState->bikeBattles, &bit, 6, 6);
     EncodedRecord_WriteBits(record, 0, &bit, 6, 6);
-    EncodedRecord_WriteBits(record, gGameState->unk520 >> 12, &bit, 10, 6);
-    EncodedRecord_WriteBits(record, gGameState->unk51C >> 8, &bit, 8, 6);
+    EncodedRecord_WriteBits(record, gGameState->solarEnergyTotal >> 12, &bit, 10, 6);
+    EncodedRecord_WriteBits(record, gGameState->darkLoanTotal >> 8, &bit, 8, 6);
     EncodedRecord_WriteBits(record, Div(gGameState->unk614, 216000), &bit, 6, 6);
-    EncodedRecord_WriteBits(record, gGameState->unk536, &bit, 16, 6);
+    EncodedRecord_WriteBits(record, gGameState->earnedTitleMask, &bit, 16, 6);
     name = gGameState->playerName;
     for (i = 0; i < 5 && *name; i++) {
         name++;

@@ -18,8 +18,8 @@ s32 LinkPlayer_InitSessionState(struct Player *p)
     p->kind = 1;
     *(u32 *)&gGameState->counters628[0] = 0;
     gGameState->counters628[1] = 0;
-    *(u16 *)&gGameState->unk610 = 0;
-    gGameState->unk612 = 0;
+    *(u16 *)&gGameState->rainnotActive = 0;
+    gGameState->reverseRainnotActive = 0;
     LinkPlayer_InitOptionalPlayerState(p);
     LinkPlayer_LoadBaseStats(p);
     LinkPlayer_InitHealth(p);

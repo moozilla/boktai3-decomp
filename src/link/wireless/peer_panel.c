@@ -148,12 +148,12 @@ void WirelessPeerMenu_UpdateCancelInput(struct WirelessPeerMenu *menu)
         menu->entered = 0;
     if (menu->timer > 15) {
         if (Wireless_IsSessionActive()) {
-            if (gPadState[1] & 2) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Wireless_RequestAdvanceConnection();
                 WirelessPeerMenu_SetState(menu, 7);
             }
         } else {
-            if (gPadState[1] & 0x200) {
+            if (gPadState[0].pressed & L_BUTTON) {
                 Wireless_RequestAdvanceConnection();
                 WirelessPeerMenu_SetState(menu, 7);
             }
@@ -170,7 +170,7 @@ void WirelessPeerMenu_UpdateDismissibleNotice(struct WirelessPeerMenu *menu)
         Sound_PlaySong(402);
     }
     if (menu->timer > 35) {
-        if (gPadState[1] & 3) {
+        if (gPadState[0].pressed & (A_BUTTON | B_BUTTON)) {
             Wireless_RequestAdvanceConnection();
             WirelessPeerMenu_SetState(menu, 7);
         }
@@ -231,10 +231,10 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
         }
         menu->previousSlots = connected;
     }
-    if ((gPadState[1] & 1) && connected) {
+    if ((gPadState[0].pressed & A_BUTTON) && connected) {
         Wireless_RequestAdvanceConnection();
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         if (connected) {
             Wireless_RequestDisconnectPeer();
         } else {

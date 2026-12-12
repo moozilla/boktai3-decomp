@@ -45,8 +45,8 @@ void Solar_ResetDailyExposureIfNewDay(void)
         *(u16 *)&gGameState->playerParticleRate = 0;
         *(s32 *)gGameState->unk504 = 0;
         *(s32 *)&gGameState->unk504[4] = 0;
-        *(u16 *)&gGameState->unk610 = 0;
-        *(u16 *)&gGameState->unk612 = 0;
+        *(u16 *)&gGameState->rainnotActive = 0;
+        *(u16 *)&gGameState->reverseRainnotActive = 0;
     }
     if (*(s32 *)gGameState->unk504 > 29999 && Solar_HasExposureCooldownElapsed()) {
         *(s32 *)gGameState->unk504 = 0;

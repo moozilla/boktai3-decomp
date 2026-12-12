@@ -1,4 +1,5 @@
 #include "engine/math/math_shift.h"
+#include "player/slots.h"
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/collision/scene_actor_contact_list.h"
 #include "scene/motion/scene_actor_adjacent_cell.h"
@@ -19,7 +20,6 @@ s32 SceneActorTerrain_CheckHeightTransition(struct ChaseActor *, struct ContactP
 s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *, struct ContactPosition *, s32, s32);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 void *memcpy(void *, const void *, unsigned long);
-extern u32 gPlayerSlotStatus[4];
 static inline s32 HalfDistance(s32 a)
 {
     return Math_ShiftTowardZero(a, 1);

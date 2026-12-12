@@ -195,6 +195,17 @@ uint32_t *port_solar_schedule(uint32_t syncs, uint32_t changes, uint32_t nested)
     return solar_counts;
 }
 
+/* A paused Studio recording may resume under direct control. Restore live
+ * timer 3 overflows without restarting the conversion already in flight. */
+int port_solar_playback(int keep)
+{
+    if (!keep && solar_armed) {
+        solar_armed = 0;
+        port_lag_armed = lag_armed;
+    }
+    return solar_armed;
+}
+
 uint32_t *port_solar_stats(void) { return solar_stats; }
 uint16_t *port_solar_deltas(void) { return solar_deltas; }
 

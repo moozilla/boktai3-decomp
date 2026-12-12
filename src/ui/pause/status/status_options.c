@@ -44,7 +44,7 @@ void PauseMenu_LoadSpriteKeyframe(void *, u32, u32);
 void PauseMenu_ClearSpriteFlags(void *, u32, u32);
 void PauseMenu_ShowPromptSprite(void *, u32, u32);
 void Hud_DrawHeaderCounter(void);
-void InventoryPanel_UpdateSelectedUnlock(void *, u32, u32, u32, u32);
+void InventoryPanel_UpdateSelectedFrame(void *, u32, u32, u32, u32);
 void InventoryPanel_UpdateSelectedEquipment(void *, u32, u32, u32, u32);
 void MenuDisplay_SnapshotValues(void *);
 void InventoryPanel_ShowStatusIcons(void *);
@@ -70,7 +70,7 @@ void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 
 void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 {
-    if (gPadState[0] & 4) {
+    if (gPadState[0].held & SELECT_BUTTON) {
         p->comparisonModifier = 1;
         Hud_DrawHealthRatio(p, 1, 7, 8);
         Hud_DrawEnergyRatio(p, 1, 7, 10);
@@ -78,8 +78,7 @@ void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
     } else {
         p->comparisonModifier = 0;
         Hud_DrawHealthMeter(p, 1, 8, 8, 1);
-        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
-                            1);
+        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->energy, p->actionOwner->maxEnergy, 1);
         PauseMenu_SetPairedIcons(p, 1, -1);
     }
     p->comparisonIndicators[0].flags |= 1;
@@ -100,7 +99,7 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
             menu->comparisonModifier = 1;
         }
     }
-    if (!allocated && (gPadState[0] & 4)) {
+    if (!allocated && (gPadState[0].held & SELECT_BUTTON)) {
         menu->comparisonModifier = 1;
         Hud_DrawHealthRatio(menu, 1, 7, 8);
         Hud_DrawEnergyRatio(menu, 1, 7, 10);
@@ -148,13 +147,13 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
                 InventoryGrid_LayoutStatMarkers(menu);
                 Sound_PlaySong(0x19a);
             }
-        } else if ((gPadState[1] & 1) && menu->comparisonModifier) {
+        } else if ((gPadState[0].pressed & A_BUTTON) && menu->comparisonModifier) {
             Sound_PlaySong(0xdd);
             menu->allocationDescription = 24;
             PauseMenu_SetConfirmationIndicator(menu, 0);
             MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
             Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
-        } else if (gPadState[1] & 2) {
+        } else if (gPadState[0].pressed & B_BUTTON) {
             Sound_PlaySong(0xde);
             Presentation_InitListValues(menu);
             Presentation_DrawEntryCount(menu);
@@ -199,8 +198,7 @@ void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
         Presentation_DrawEntryCount(s);
         InventoryGrid_LayoutStatMarkers(s);
         Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
-                                   s->actionOwner->maximumStatB);
+        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->energy, s->actionOwner->maxEnergy);
         PauseMenu_SetPairedIcons(s, 1, -1);
         if (s->entryCount == 0) {
             s->categoryWidgets[5].flags |= 1;
@@ -294,8 +292,7 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     Presentation_InitListValues(s);
     MenuSelection_DrawNumericSummary(s);
     Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
-                               s->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->energy, s->actionOwner->maxEnergy);
     Hud_DrawHeaderCounter();
     Hud_DrawCounter7B0(25, 9);
     Hud_DrawCounter50C(25, 10);
@@ -312,7 +309,7 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     StatusOptions_ResetTextWindow(s);
     PauseMenu_SetPromptIconPositions(s, 0, 8);
     PauseMenu_SetPairedIcons(s, 1, -1);
-    InventoryPanel_UpdateSelectedUnlock(s, 20, 7, 0, 0);
+    InventoryPanel_UpdateSelectedFrame(s, 20, 7, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(s, 26, 7, 0, 0);
     if (!s->entryCount) {
         s->categoryWidgets[5].flags |= 1;

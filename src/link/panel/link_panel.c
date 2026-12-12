@@ -332,7 +332,7 @@ void LinkPanel_UpdateConnection(struct LinkPanel *panel)
     if (panel->timer <= 0x3b) {
         panel->timer++;
     } else if (!unavailable()) {
-        if (gPadState[1] & 2) {
+        if (gPadState[0].pressed & B_BUTTON) {
             SetUpdate(panel, LinkPanel_UpdateExitTransition, 1);
             Sound_PlaySong(0xde);
         } else {

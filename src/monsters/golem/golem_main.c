@@ -1,3 +1,5 @@
+#include "monsters/scene_actor_init_group.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "global.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "effects/particles/scene_particle_burst_api.h"
@@ -110,31 +112,18 @@ void Golem_ResetIdleControl(struct ChaseActor *actor);
 
 void SceneActorControl_OnIdle(u8 *);
 
-static inline void SceneActor_SetHalfFlags(u16 mask, u16 *flags)
-{
-    *flags |= mask;
-}
-
-static inline void SceneActorChase_SetTrackingFlags(struct SceneActorChaseTracking *tracking,
-                                                    u8 mask)
-{
-    tracking->flags |= mask;
-}
-
 void SceneActorControl_RefreshMotionRoute(struct ChaseActor *actor)
 {
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        SceneActorChase_GroupSetFlags(&actor->group, 4);
-        SceneActor_SetHalfFlags(0x80, &actor->base.motionFlags);
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100))
             return;
         Golem_ResetIdleControl(actor);
     } else {
         Chase_SetState(actor, 0, 1, 0);
         Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
     }
-    SceneActorChase_SetTrackingFlags(&actor->base.tracking, 8);
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 /* Golem_RestoreRoute: unless flags2D4 bit 0x100 is set, restores after a delay, records the follow-up control (chase when flags2D4 & 0x80, else the entry target) and routes back toward the chased object via the route point (provisional name) */
@@ -151,7 +140,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     if (SceneActorTurn_Flags(flags, 0x80)) {
         actor->base.field2C2 = 0x20;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
-        SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x1E);
+        SceneActorDelay_Prepare(&actor->group.response, group->common.gate.control, 0xC, 0x1E);
         if (SceneActorTurn_Flags(flags, 0x80)) {
             actor->group.common.gate.counter += 0x12C;
             if (actor->group.common.gate.counter > actor->group.common.gate.duration)
@@ -160,7 +149,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 0x20;
-        SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7, 0x3C);
+        SceneActorDelay_Prepare(&actor->group.response, actor->base.onAlternateEntry, 7, 0x3C);
     }
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->pad = 0;
@@ -244,7 +233,7 @@ void Skeleton_TryTriggerAction(void *object)
 
 void Golem_ResetIdleControl(struct ChaseActor *actor)
 {
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, "golemcom.c", 0x22F);
+    SceneActorReaction_ResetResponseState(&actor->group.response, "golemcom.c", 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
     Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
@@ -435,11 +424,6 @@ static inline u32 Flag(struct ChaseActor *a, u32 m, u32 off)
     return off == 0x2D4 ? *(u16 *)((u8 *)a + off) & m : *(u32 *)((u8 *)a + off) & m;
 }
 
-static inline void Golem_MarkContactPlacement(struct SceneActorChasePlacement *placement, u32 flags)
-{
-    placement->flags = flags | placement->flags;
-}
-
 void Golem_UpdateAttackProperties(struct ChaseActor *actor)
 {
     struct GolemChargeContext *state = actor->base.context;
@@ -487,7 +471,7 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
             u16 value = actor->base.attacks.parameter[1];
             Collider_SetAttackProperties(c, power, response, 0x400, reaction, value);
         }
-        Golem_MarkContactPlacement(&group->placement, 1);
+        MotionTarget_SetFlag(&group->motionTarget, MOTION_TARGET_UNAVAILABLE);
         SceneActorChase_SetReactionFlags(actor, 0x4000);
     } else {
         struct ContactCollider *c = &actor->base.colliderB;
@@ -1542,7 +1526,7 @@ static inline void Golem_BeginDelayedTurn(void *obj, u32 saved, const u16 *rando
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -1638,9 +1622,9 @@ void Golem_UpdateReactionRecovery(struct ChaseActor *actor, s32 frame)
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
         if (Golem_ArriveAfterDelay(actor))
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
     } else {
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 40);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 40);
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 64;
         Golem_SnapDelayedRoute(group->destination, &group->homeRoute);
@@ -1715,7 +1699,7 @@ static inline void Golem_BeginTurn(void *obj, u32 saved, const u16 *randomSample
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Golem_SaveControl(&group->saved, actor);
+        Golem_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);

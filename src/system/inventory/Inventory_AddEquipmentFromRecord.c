@@ -21,7 +21,7 @@ s32 Inventory_AddEquipmentFromRecord(const void *record)
     slot = i;
     count = 0;
     for (i = 0; i < 8; i++) {
-        if (gGameState->inventory[i] > -1)
+        if (gGameState->equippedSlots[i] > -1)
             count++;
     }
     if (count <= 0) {

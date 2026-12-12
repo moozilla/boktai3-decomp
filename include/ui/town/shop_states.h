@@ -2,7 +2,7 @@
 #define GUARD_SHOP_STATES_H
 #include "ui/town/shop_control.h"
 struct ShopActionView;
-struct ShopConsumableSlot {
+struct ShopAccessorySlot {
     u8 unknown0[0x160];
     s16 id;
 };
@@ -25,10 +25,10 @@ void Shop_BeginEquipmentSwapPair(struct ShopActionView *);
 void Shop_BeginEquipmentSpecialMove(struct ShopActionView *);
 void Shop_BeginEquipmentRemoveMove(struct ShopActionView *);
 void Shop_BeginEquipmentCatalogMove(struct ShopActionView *);
-void Shop_BeginConsumableRemoveMove(struct ShopActionView *);
-void Shop_BeginConsumableSwapPair(struct ShopActionView *);
-void Shop_BeginConsumableSpecialMove(struct ShopActionView *);
-void Shop_BeginConsumableCatalogMove(struct ShopActionView *);
+void Shop_BeginAccessoryRemoveMove(struct ShopActionView *);
+void Shop_BeginAccessorySwapPair(struct ShopActionView *);
+void Shop_BeginAccessorySpecialMove(struct ShopActionView *);
+void Shop_BeginAccessoryCatalogMove(struct ShopActionView *);
 void Shop_BeginItemRemoveMove(struct ShopActionView *);
 void Shop_BeginItemSwapPair(struct ShopActionView *);
 void Shop_BeginItemSpecialMove(struct ShopActionView *);

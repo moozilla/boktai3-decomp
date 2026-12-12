@@ -28,7 +28,6 @@ struct VanargandTargets {
     u8 pad578[0x5C0 - 0x578];
     u16 proximityTimer;
 };
-extern u32 gPlayerSlotStatus[4];
 void VanargandPair_DispatchTransitionCommands(void *);
 void Vanargand_UpdatePartAnimation(void *, void *);
 void Obj_StepPosition(void *);

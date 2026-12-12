@@ -18,7 +18,7 @@ void VulcanCannon_InitCollider(struct VulcanCannon *p)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &size, &offset);
     Collider_SetPosition(collider, &p->display.position, 0);
     Collider_SetCallback(collider, VulcanCannon_ApplyHitReaction, p);
-    Collider_SetBodyProperties(collider, 0, (u16)p->bodyFlags, (u16)p->bodyPower);
+    Collider_SetBodyProperties(collider, 0, p->bodyReactionFlags, p->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

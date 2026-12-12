@@ -1,0 +1,87 @@
+owners,letter,name,params,evidence
+05A5 6913 98EC AD03 BEF5 DFDC F836,N,name,,MonsterInit_ReadPursuitBody and custom Golem and Mimic initializers pass N to SceneBody_Init as the body ID
+05A5 6913 98EC AD03 DFDC F836,r,route,"path,point,alternate_path",MonsterInit_ReadRoute reads home path and starting point then the alternate branch or repeats the home path
+05A5 6913 98EC AD03 BEF5 DFDC F836,e,targeting,"radius,flags",MonsterInit_ReadTargeting sets x and z radii plus tracking flags
+05A5 6913 98EC AD03 BEF5 DFDC F836,n,control_range,radius,MonsterInit_ReadRange squares the first value for comparisons
+05A5 6913 98EC AD03 BEF5 DFDC F836,a,attacks,"power_1,response_1,flags_1,,power_2,response_2,flags_2,,power_3,response_3,flags_3,,power_4,response_4,flags_4",MonsterInit_ReadAttacks reads four groups. Dog_Update and Skeleton behavior code consume first and second arrays for damage and response
+05A5 6913 98EC AD03 BEF5 DFDC F836,A,stats,"health,,defense,contact_reward",MonsterInit_ReadPursuitBody and custom Golem and Mimic initializers write initial HP then bytes at 9E to A0 including defense and contact reward
+05A5 6913 98EC AD03 BEF5 DFDC F836,l,timers,"attachment_limit,attachment_restart,gate_duration",MonsterInit_InitializeHealth and MonsterInit_InitializeGate called by the body initializers
+05A5 6913 98EC AD03 BEF5 DFDC F836,C,palette,,MonsterInit_ReadPalette adds the palette offset to base or alternate
+05A5 6913 98EC AD03 BEF5 DFDC F836,F,on_action,,SceneActorBehavior_CallActionScript calls the script at offset 1F0
+05A5 6913 98EC AD03 BEF5 DFDC F836,I,on_drop,,SceneActorTerrain_ReadScriptParameters binds offset 1F4 and the actor drop callback appends attack and category data
+05A5 6913 98EC AD03 BEF5 DFDC F836,D,on_defeat,,SceneActorTerrain_ReadScriptParameters binds offset 1F8 consumed by the defeat handler
+05A5 6913 98EC AD03 BEF5 DFDC F836,G,script_values,,SceneActorTerrain_ReadScriptParameters copies up to five words starting at 1FC. Skeleton_RunDefeatScript passes the first three after XYZ
+05A5 6913 98EC AD03 BEF5 DFDC F836,M,placement_flags,,MonsterInit_InitializePursuitFields and Golem and Mimic initializers read placementFlags
+05A5 6913 98EC AD03 BEF5 DFDC F836,X,experience,amount,body initializers read the first value into RoomActor.experience
+05A5 6913 98EC AD03 BEF5 DFDC F836,K,hud_kind,,body initializers set RoomActor.hudKind with default two
+05A5 6913 98EC AD03 BEF5 DFDC F836,V,hud_label,,body initializers set RoomActor.hudLabel with negative values converted to FFFF
+05A5 6913 98EC AD03 BEF5 DFDC F836,H,skip_defeat_record,,body initializers set status bit 800 used to skip SceneActorRecord_RecordDefeat
+05A5 6913 98EC AD03 BEF5 DFDC F836,L,challenge_effect,,status bit 8000 substitutes event 3 in SceneActorAttachment_ReplaceResponseSlot
+05A5,P,disc,"kind,recovery_delay,throw_count",0808D1D8 Ghoul_Init reads the disc kind then two timing and count parameters
+6913,B,timing,",current_tick",080DCC98 Mummy_Init sets field6CC then currentTick
+AD03,k,category,,080C3260 Skeleton_Init accepts regular skeleton 5 or guard 6 or armed 7
+AD03,E,defeat_rewards,"downed,final",080B7184 SceneActorReaction_ParseOptions writes the two rewards consumed by Skeleton_UpdateDefeat
+AD03,d,revival,"mode,delay",080B7184 SceneActorReaction_ParseOptions selects flags and revivalDelay. Skeleton_UpdateDefeat checks against 19999
+AD03,P,pursuit_timers,pursuit,080B7BB4 SceneActorScript_ReadPParameters sets the four timers used by approach states
+F836,P,distances,"near,far",080E5744 Dog_Init sets nearDistance and farDistance
+F836,Y,leap,"range,delay,alternate_delay",080E5744 Dog_Init squares the range and reads both action delays
+BEF5,p,position,"x,y,z",080E87C4 Mimic_Init reads position for the fake container
+BEF5,d,direction,,080E87C4 Mimic_Init sets body direction
+BEF5,f,lift,,080E87C4 Mimic_Init sets heightOffset and enters state 3 when nonzero
+DDCF,s,position,"x,y,z",08008820 Trigger_CreateContainerFromScript reads position XYZ
+DDCF,I,reward,"category,item",08008820 Trigger_CreateContainerFromScript forwards the pair to Inventory_CanReceiveItem
+DFDC,h,uphill_path,,Vorn reads the uphillRouteId keyword in vorn_think.c
+DFDC,T,start_axis,,080B43BC Vorn_Init selects an axis and starts a side step for nonzero T
+DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunPendingScript
+F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot then consumableSlot. 2123 passes the values from 2120 in order
+3F74,p,destinations,"violet,exit,accessories,items,bikes,ennio,bank,zazie,lady,swords,smith","2554 gives the eleven targets, 2555 through 2565 select the buildings or the exit. 081BAA6C calls the selected entry"
+BB34,p,position,"x,y,z",8804 inserts Terrain_GetFloorHeight between X and Z
+2388,p,destinations,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
+2388,f,available,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
+E881,p,start,"x,y,z",0811A6C4. Link setup 1276 starts participants at Z zero and 48
+E7BC,p,position,"x,y,z",ScriptObjectPool_CreateFromScript reads XYZ for SpatialIndex_InitEntry
+E7BC,s,extents,"x,y,z",ScriptObjectPool_CreateFromScript loads the extents vector for SpatialIndex_InitEntry
+E7BC,o,offset,"x,y,z",ScriptObjectPool_CreateFromScript loads the offset vector for SpatialIndex_InitEntry
+8944,p,position,"x,y,z",0803CDF0 reads the entry origin. 1282 randomizes Z and advances X by stride
+8944,s,stats,"health,contact",ScenePool_InitActorFromEntry sets actor resources and the collider contact parameter
+8337,m,sequence,"resource,id,row",08055268 starts a 922E sequence and reads its ID and row
+8337,p,position,"x,y,z",08055268 reads the sprite position. 1053 wraps offsets to a cell
+8918,p,position,"x,y,z",081D0F28 sets Otenko body position from the selected point in 1035
+8EA3,p,position,"x,y,z",081CE1BC reads the actor position. 8796 adds 128 to X and Z
+9C2C,p,fade,"channels,time_shift,red,green,blue,bg_mask,obj_flags",ColorFade_ApplyCommand packs RGB into BGR555 and selects channels with bits zero and one. ColorFade uses start for gBgFadeBankMask and target for gObjFadeFlags
+A8F1,p,position,"x,y,z",WarpCircle_Initialize reads the vector then recomputes Y from terrain at X and Z
+D4E3,p,position,"x,y,z",0801E3E4 reads a world position when the box option is absent
+D4E3,k,interaction,"script,auto_activate,arg1,arg2,arg3,arg4",0801E3E4 reads callback and automatic activation followed by four script arguments
+E02A,p,position,"x,y,z",08005B8C reads the floor point prepared in 1060
+EAB4,p,position,"x,y,z",0805592C initializes the projected sprite position from 1058
+FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
+0866,p,position,"x,y,z",0800A670 initializes the contact collider at this position and adds 230 to the sprite height
+0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
+95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179
+997B,p,position,"x,y,z",080557BC sets the three coordinates of ScriptKeyframeEntry.target in order
+B4B4,s,scroll,"x,y",08001D08 supplies the scroll origin in pixels when the background does not follow the camera
+B4B4,r,rate,"x,y",08001D08 passes scroll rates to Background_Update with 128 denoting full speed
+B4B4,A,drift,"x,y",08001D08 Background_Update adds these offsets when flag 128 is set
+1E98 AB8E 2B8C,p,position,"x,y,z",HitSwitch_InitEntryFromScript FloorSwitch_Create and FallingObject_CreateFromScript all read x y z
+1E98,g,completion,"tag,on_complete",08054834 stores tag and completedScriptId
+AB8E,R,handlers,"on_press,on_release",081003D0 runs handlers in this order
+AB8E,S,script_args,"arg2,arg3,arg4,arg5",081003D0 forwards arguments two through five
+AB8E,W,switch_args,"arg6,arg7,arg8,arg9",081003D0 forwards arguments six through nine
+A4FC,Y,heights,"lower,upper,initial",08103110 checks the third value against the first two
+A4FC,r,route,"path,point",08103110 reads the point after route ID
+5D74,r,route_id_and_mode,"path,mode",08103CF8 uses the second byte for mode and point zero
+3DB0,p,position,"x,y,z",QuestBarrier_InitializeFromScript parses ContactPosition in this order
+DC21,p,position,"x,y,z",ResourceStation_InitializeSprite copies three values to sprite position
+B3D1,a,limits,"ticks,total,on_limit","DarkGenerator_InitializeFromScript sets tickLimit, totalLimit and limitScript"
+B3D1,t,thresholds,"first,second,third",Sustained input thresholds in increasing order
+31FE B8C7,p,position,"x,y,z",DisplayTrack_SetTargetFromScript uses all three coordinates. TerrainModifiers_ChangeFromScript converts them to cell and height
+AEB2,p,handlers,"on_enter,on_leave","SceneRangeWatch_Initialize reads the procedure pair, followed on callbacks by sun level and two optional arguments"
+AEB2,u,levels,"minimum,maximum","SceneRangeWatch_CheckRange includes both endpoints, defaults to 1 and 8"
+AEB2,A,script_args,"arg2,arg3",SceneRangeWatch_CheckRange prepends the current sun level
+02A7,n,selection,"entry,tutorial",Options_InitScreen restores the main selection and tutorial index
+8EA3 BB34 D774 82C8,w,ranges,"talk,near,proximity","0802E698 stores the three ranges read in this order by Actor_UpdateTargetFacing, SceneActor_IsNearTarget and SceneActor_IsNearBodyPosition"
+8EA3 BB34 D774 82C8,s,radii,"first,second",0802E698 stores both radii and their squares. Defaults 80 and 96
+8EA3 BB34 D774 82C8,h,destination,"x,y,z",0802E698 overrides initial body position as actor destination
+8EA3 BB34 D774 82C8 5517,H,turning,"first,second",0802E698 and 0802E468 store the two turning directions and reset turnState
+8EA3 BB34 D774 82C8 5517,r,route,"path,mode,point",Actor_InitBehaviorFromScript and Actor_BeginScriptControl call SceneBody_StartRoute and move to the route point
+82C8 D774,p,position,"x,y,z",Kuro_Create initial coordinates passed to Actor_InitMotion

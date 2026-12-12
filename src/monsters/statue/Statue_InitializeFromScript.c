@@ -58,7 +58,7 @@ s32 Statue_InitializeFromScript(struct Statue *statue, void *parent)
         statue->showTerrainBody = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
         statue->bodyReactionFlags = Script_GetValue();
-        statue->sparkMask = Script_GetValue();
+        statue->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         statue->hudStyle = Script_GetValue();

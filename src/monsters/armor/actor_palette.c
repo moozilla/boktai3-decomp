@@ -84,8 +84,8 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
         controller->otherBank = otherBank;
     }
     ArmorPalette_CopyKindBanks(controller, source, bank, otherBank);
-    actor->paletteId = tag;
-    actor->palette = controller->working;
+    actor->anim.paletteBank = tag;
+    actor->anim.palette = controller->working[0];
     actor->fragmentAnimations[0].paletteId = controller->bank + tag;
     actor->fragmentAnimations[0].palette = controller->working[controller->bank];
     actor->fragmentAnimations[1].paletteId = controller->bank + tag + 1;
@@ -134,11 +134,7 @@ void Armor_InitPaletteController(struct SceneCombatActor *actor)
 void ActorPalette_Reset(struct SceneCombatActor *actor)
 {
     struct ArmorPaletteController *palettes = &actor->paletteController;
-    palettes->update = 0;
-    if (palettes->finish) {
-        Callback_InvokeActor(palettes, palettes->finish);
-        palettes->finish = 0;
-    }
+    ArmorPalette_EndEffect(palettes);
     ActorPalette_RestoreSelectedBanks(palettes);
 }
 
@@ -159,11 +155,7 @@ void ActorPalette_FadeWhiteFast(struct ArmorPaletteController *controller)
         Palette_BlendBank(controller->working[controller->otherBank], source, 0x7FFF,
                           controller->timer, 3);
     } else {
-        controller->update = 0;
-        if (controller->finish) {
-            Callback_InvokeActor(controller, controller->finish);
-            controller->finish = 0;
-        }
+        ArmorPalette_EndEffect(controller);
     }
     controller->timer++;
 }
@@ -191,11 +183,7 @@ void ActorPalette_FadeWhite(struct ArmorPaletteController *controller)
         Palette_BlendBank(controller->working[controller->otherBank], source, 0x7FFF,
                           controller->timer, 4);
     } else {
-        controller->update = 0;
-        if (controller->finish) {
-            Callback_InvokeActor(controller, controller->finish);
-            controller->finish = 0;
-        }
+        ArmorPalette_EndEffect(controller);
     }
     controller->timer++;
 }
@@ -228,11 +216,7 @@ void ActorPalette_BlendSavedBanks(struct ArmorPaletteController *controller)
         Palette_InterpolateBanks(controller->working[controller->otherBank], saved, source,
                                  controller->timer, 4);
     } else {
-        controller->update = 0;
-        if (controller->finish) {
-            Callback_InvokeActor(controller, controller->finish);
-            controller->finish = 0;
-        }
+        ArmorPalette_EndEffect(controller);
     }
     controller->timer++;
 }
@@ -259,11 +243,7 @@ void ActorPalette_BlendSavedBanksSlow(struct ArmorPaletteController *controller)
         Palette_InterpolateBanks(controller->working[controller->otherBank], saved, source,
                                  controller->timer, 5);
     } else {
-        controller->update = 0;
-        if (controller->finish) {
-            Callback_InvokeActor(controller, controller->finish);
-            controller->finish = 0;
-        }
+        ArmorPalette_EndEffect(controller);
     }
     controller->timer++;
 }
@@ -426,11 +406,7 @@ void Armor_CopyScenePalette(void *a)
 void Armor_UpdatePaletteRestoreDelay(struct ArmorPaletteController *controller)
 {
     if (++controller->timer > 7) {
-        controller->update = 0;
-        if (controller->finish) {
-            Callback_InvokeActor(controller, controller->finish);
-            controller->finish = 0;
-        }
+        ArmorPalette_EndEffect(controller);
     }
 }
 

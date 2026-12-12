@@ -404,7 +404,7 @@ static inline s32 TargetAllowsInteraction(struct Player *p)
 
 void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
 {
-    s32 pressed = gPadState[1] & 1;
+    s32 pressed = gPadState[0].pressed & A_BUTTON;
     s32 kind;
     struct SceneActor *nearest;
     struct SceneActor *actor;
@@ -648,13 +648,13 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->modeValue = 0;
     }
     if (Script_SeekToKeyword('w')) {
-        actor->rateC = Script_GetValue();
-        actor->rateA = Script_GetValue();
-        actor->rateB = Script_GetValue();
+        actor->interactionRange = Script_GetValue();
+        actor->targetInterruptRange = Script_GetValue();
+        actor->targetProximityRange = Script_GetValue();
     } else {
-        actor->rateC = 256;
-        actor->rateA = 256;
-        actor->rateB = 512;
+        actor->interactionRange = 256;
+        actor->targetInterruptRange = 256;
+        actor->targetProximityRange = 512;
     }
     if (Script_SeekToKeyword('H')) {
         actor->interaction.turning.firstDirection = Script_GetValue();
@@ -966,8 +966,6 @@ void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
     }
 }
 
-extern u32 gPlayerSlotStatus[4];
-
 static inline u32 AttachmentFlag(void)
 {
     return PlayerSlot_ReadStatus(0, 4);
@@ -1016,7 +1014,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
     SceneActor_SetFlags(actor, 0x1000);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *target = manager->target;
-        s32 radius = actor->rateC;
+        s32 radius = actor->interactionRange;
         u8 near;
         if (Ghoul_Abs(target->x - pos->x) < radius && Ghoul_Abs(target->y - pos->y) <= 255 &&
             Ghoul_Abs(target->z - pos->z) < radius)
@@ -1338,7 +1336,7 @@ void SceneCharacter_UpdateOneShotActionState(void *unused, struct SceneActor *ac
 static inline int SceneActor_IsNearTarget(struct SceneActor *actor, struct ContactPosition *b)
 {
     struct ContactPosition *a = &actor->body.position;
-    int range = actor->rateA;
+    int range = actor->targetInterruptRange;
     if (Abs(b->x - a->x) < range && Abs(b->y - a->y) <= 255 && Abs(b->z - a->z) < range)
         return 1;
     return 0;
@@ -1537,7 +1535,7 @@ static inline int SceneActor_IsNearBodyPosition(struct SceneActor *actor, struct
                                                 struct SceneActorBody *body)
 {
     struct ContactPosition *a = &actor->body.position;
-    int range = actor->rateB;
+    int range = actor->targetProximityRange;
     if (Abs(b->x - body->position.x) < range && Abs(b->y - a->y) <= 255 && Abs(b->z - a->z) < range)
         return 1;
     return 0;

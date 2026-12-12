@@ -114,8 +114,8 @@ function runtime(g, host, settings, out, mutations, progress, observer) {
     const view = g.at(address, type), base = kind === 'registry' ? view.$cast('struct RoomActor') : view;
     return {
       address, type, kind, entry, view, base,
-      get hp() { return kind === 'player' ? base.currentStatA : base.health; },
-      get maxHp() { return kind === 'player' ? base.maximumStatA : base.defaultHealth ?? base.maxHealth; },
+      get hp() { return kind === 'player' ? base.life : base.health; },
+      get maxHp() { return kind === 'player' ? base.maxLife : base.defaultHealth ?? base.maxHealth; },
       get position() {
         const p = kind === 'registry' ? base.body.position : base.position ?? base.body?.position ?? base.sprite?.position ?? base;
         return p && typeof p === 'object' && ['x', 'y', 'z'].every(axis => axis in p) ? p : null;
@@ -400,19 +400,19 @@ function equip(s, equipment) {
       g.u32(SCRATCH + 8, 0); g.u32(SCRATCH + 12, 0);
       g.fn.Inventory_SetEquipmentEntry(index, SCRATCH);
     }
-    const assigned = Array.from(gs.inventory).slice(0, 8).indexOf(index);
-    if (assigned < 0) gs.inventory[0] = index;
+    const assigned = Array.from(gs.equippedSlots).slice(0, 8).indexOf(index);
+    if (assigned < 0) gs.equippedSlots[0] = index;
     gs.itemSlot = Math.max(0, assigned);
   }
   if (equipment.lens !== undefined) {
     const id = typeof equipment.lens === 'number' ? equipment.lens : LENSES[equipment.lens.toLowerCase().replace(/ lens$/, '')];
     if (!Number.isInteger(id) || id < 0 || id > 10) throw new Error(`Unknown lens "${equipment.lens}"`);
-    let index = Array.from(gs.unk828).indexOf(id);
-    if (index < 0) index = Array.from(gs.unk828).indexOf(-1);
+    let index = Array.from(gs.lensIds).indexOf(id);
+    if (index < 0) index = Array.from(gs.lensIds).indexOf(-1);
     if (index < 0) throw new Error('Lens inventory is full');
-    gs.unk828[index] = id;
-    gs.auxiliarySlots[0] = index;
-    gs.actionAuxiliarySlot = 0;
+    gs.lensIds[index] = id;
+    gs.equippedLensSlots[0] = index;
+    gs.selectedLensSlot = 0;
   }
   s.call('Player_RefreshActionEquipment', s.player.view);
 }

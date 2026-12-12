@@ -1,6 +1,7 @@
 #ifndef GUARD_BOUNCING_OBJECT_H
 #define GUARD_BOUNCING_OBJECT_H
 #include "engine/video/display_sequence_inline.h"
+#include "player/slots.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/ram.h"
 #include "engine/task.h"
@@ -102,7 +103,6 @@ static inline u32 BouncingBomb_StepSequence(struct BouncingObject *object,
 }
 typedef void (*BouncingObjectCallback)(struct BouncingPool *, struct BouncingObject *);
 extern BouncingObjectCallback gBouncingObjectStateCallbacks[3];
-extern u32 gPlayerSlotStatus[4];
 struct BouncingPool *BouncingBomb_EnsurePool(void);
 void Shadow_Initialize(void *, struct ContactPosition *, s32);
 void BouncingBomb_InitializeColliders(struct BouncingObject *, s16, s16);

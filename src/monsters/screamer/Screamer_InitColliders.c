@@ -1,8 +1,8 @@
+#include "scene/collision/collision_response.h"
 #include "global.h"
 #include "monsters/screamer/screamer_playback.h"
 #include "engine/engine.h"
 
-void Collider_SetBodyProperties(void *, u32, u32, u32);
 void Screamer_OnColliderContact(void);
 void Screamer_ApplyHitReaction(void);
 

@@ -52,7 +52,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
     } else {
         group->turn.turnsRemaining = -1;
         if (frame > 30) {
-            struct SceneActorChaseSavedControl *saved = &group->saved;
+            struct SceneActorChaseSavedControl *saved = &group->response.saved;
             SceneActorTerrain_InstallControl(actor, saved->control, saved->kind);
             SceneActorTerrain_EnterState(actor, saved->state, saved->phase, saved->behavior);
             SceneActorChase_ClearMotionFlagComponent(actor, 0x400);

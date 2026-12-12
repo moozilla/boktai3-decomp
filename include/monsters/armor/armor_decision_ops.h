@@ -24,13 +24,13 @@
         goto unaligned;                                                                            \
     } while (0)
 
-/* Grid-cell deltas from actor to target: x and z rounded to 256-unit cells, with each
- * component's magnitude (y is left unrounded). */
+/* Grid-cell deltas to the player. Round x and z to 256-unit cells and
+ * keep the vertical difference in world units. */
 #define ARMOR_ALIGNED_GRID(deltaX, deltaY, deltaZ, absX, absY, absZ, target, actor)                \
     do {                                                                                           \
-        (deltaX) = (target)->x - (actor)->x;                                                       \
-        (deltaY) = (target)->y - (actor)->y;                                                       \
-        (deltaZ) = (target)->z - (actor)->z;                                                       \
+        (deltaX) = (target)->positionX - (actor)->x;                                               \
+        (deltaY) = (target)->positionY - (actor)->y;                                               \
+        (deltaZ) = (target)->positionZ - (actor)->z;                                               \
         (deltaX) = ((deltaX) + 128) >> 8;                                                          \
         (deltaZ) = ((deltaZ) + 128) >> 8;                                                          \
         (absX) = (deltaX);                                                                         \

@@ -45,10 +45,10 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
         group->destination->pad = 1;
         if (!(u8)SceneActorAttachment_TestPositionWindow(actor, &target, 32, 32)) {
             SceneActorChase_ClearWordFlags(savedFlags, 0xc0);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
         } else {
             SceneActorChase_ClearWordFlags(savedFlags, 0xd0);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 0, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 0, 30);
         }
         actor->base.field2C2 = 64;
     }

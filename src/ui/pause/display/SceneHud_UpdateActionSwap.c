@@ -20,7 +20,7 @@ void SceneHud_UpdateActionSwap(struct SceneHudState *p)
         SceneHud_ShowActionPreview(p);
     }
     MenuDisplay_UpdateActionPrompt(p, 4);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (!MenuDisplay_CanSwapCategoryEntries(p, p->actionCursor, p->actionSelection, 4)) {
             Sound_PlaySong(0x192);
         } else {
@@ -33,7 +33,7 @@ void SceneHud_UpdateActionSwap(struct SceneHudState *p)
             p->categoryWidgets[p->actionCursor + 10].flags |= 1;
             Hud_SetInteractionCallback(p, SceneHud_FinishActionSlide, 1);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Hud_SetInteractionCallback(p, PauseMenu_OnSwapSelectionUpdate, 1);
         Hud_RestoreGridSelection(p->actionInput);
         Hud_SetGridPosition(p->actionInput, p->actionInput[1], p->actionInput[2]);

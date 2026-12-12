@@ -12,15 +12,15 @@ void HealthRestoreEffect_UpdateRestoration(struct HealthRestoreEffect *effect)
     const u16 *table;
 
     if (effect->timer == 0) {
-        effect->owner->currentStatA = 0;
+        effect->owner->life = 0;
         effect->timer++;
     }
     done = 0;
-    step = Div(effect->owner->maximumStatA, 150);
+    step = Div(effect->owner->maxLife, 150);
     if (step == 0)
         step = 1;
-    if ((effect->owner->currentStatA += step) >= effect->owner->maximumStatA) {
-        effect->owner->currentStatA = effect->owner->maximumStatA;
+    if ((effect->owner->life += step) >= effect->owner->maxLife) {
+        effect->owner->life = effect->owner->maxLife;
         Sound_StopSong(0x259);
         done = 1;
     }

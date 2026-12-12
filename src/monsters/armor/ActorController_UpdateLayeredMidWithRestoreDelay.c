@@ -11,7 +11,7 @@ void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *a
             Armor_SetAnimationFromStart(
                 actor,
                 &sActorControllerLayeredMidRestoreAnimations[((actor->heading + 0x60) >> 6) & 3]);
-            actor->animationDuration = 0x10;
+            actor->anim.durationScale = 0x10;
             actor->actionPhase++;
             actor->actionReady = 0;
             actor->flags |= SCENE_COMBAT_ACTOR_GUARDING;

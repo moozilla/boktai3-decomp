@@ -6,23 +6,23 @@
 
 struct MotionTarget *TargetRegistry_FindById(u32 id)
 {
-    struct MotionTargets *registry = gSceneLinkList;
+    struct MotionTargetLink head;
     struct MotionTarget *entry;
 
-    if (!registry)
+    if (!TargetRegistry_GetHead(&gMotionTargetRegistry, &head))
         return NULL;
-    entry = registry->first;
+    entry = head.next;
     /* The original lookup repeats this entry when its ID differs. */
     while (entry) {
         u32 flags = entry->flags;
         if (flags & MOTION_TARGET_COLLIDER) {
             if (entry->target.collider->collisionId == id) {
-                if (flags & 1)
+                if (flags & MOTION_TARGET_UNAVAILABLE)
                     return NULL;
                 return entry;
             }
         } else if (entry->target.actor->id == id) {
-            if (flags & 1)
+            if (flags & MOTION_TARGET_UNAVAILABLE)
                 return NULL;
             return entry;
         }

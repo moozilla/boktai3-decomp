@@ -1,3 +1,4 @@
+#include "effects/orbits/particle_spawn.h"
 #include "objects/strike_crystal.h"
 #include "engine/word_flags.h"
 static u16 sStrikeCrystalPhaseDurations[] = {0x6F, 0x3, 0x3, 0x3};
@@ -6,7 +7,7 @@ void StrikeCrystal_ReceiveHit(struct ContactCollider *attack, struct ContactColl
                               struct StrikeCrystal *object)
 {
     s32 damage = attack->cost;
-    struct EmitterVec position;
+    struct ContactPosition position;
     if (!damage) {
         if (Flags_MaskedWord(0x40, &attack->reactionFlags))
             damage = 50;
@@ -22,7 +23,7 @@ void StrikeCrystal_ReceiveHit(struct ContactCollider *attack, struct ContactColl
             object->health = object->maximum;
             position = object->sprite.position;
             position.y += 64;
-            EffectManager_SpawnParticlesAt(object->count, 1, object->kind, &position, 0, 600, 100);
+            EffectManager_SpawnParticlesAt(object->count, 1, object->amount, &position, 0, 600, 100);
         }
     }
 }
@@ -91,14 +92,14 @@ u32 StrikeCrystal_Destroy(struct StrikeCrystal *object)
 
 s32 StrikeCrystal_Initialize(struct StrikeCrystal *object, u32 id, u32 unused)
 {
-    struct EmitterVec position;
+    struct ContactPosition position;
     struct SceneExtent size, offset;
     object->id = id;
     object->maximum = Script_GetKeywordValue(108, 200);
     object->health = 1;
     object->cooldown = 0;
     object->count = Script_GetKeywordValue(110, 4);
-    object->kind = Script_GetKeywordValue(101, 50);
+    object->amount = Script_GetKeywordValue(101, 50);
     object->phase = 0;
     object->timer = 0;
     object->flash = 0;

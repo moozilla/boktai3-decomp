@@ -135,7 +135,7 @@ void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *actor)
     SetParticleCallbacks(&actor->looseParticles[1], SceneParticle_UpdateBounce,
                          BouncingEffect_RemoveSprite);
     actor->looseParticles[1].bounced = 0;
-    actor->looseParticles[1].floor = actor->position.values.floor;
+    actor->looseParticles[1].floor = actor->anim.position.y;
     frame = gSceneCombatActorBouncingParticleFrames[actor->kind];
     direction = ((actor->heading + 0x60) >> 6) & 3;
     switch (direction) {
@@ -168,7 +168,7 @@ void ActorMarker_InitFacingSprite(struct SceneCombatActor *actor)
     SetParticleCallbacks(&actor->facingMarker, SceneParticle_UpdateBounce,
                          BouncingEffect_RemoveSprite);
     actor->facingMarker.bounced = 0;
-    actor->facingMarker.floor = actor->position.values.floor;
+    actor->facingMarker.floor = actor->anim.position.y;
     frame = gActorMarkerFacingSpriteFrames[actor->kind];
     direction = ((actor->heading + 0x60) >> 6) & 3;
     switch (direction) {
@@ -199,7 +199,7 @@ void ActorOverlay_InitSprite(struct SceneCombatActor *actor)
     SetParticleCallbacks(&actor->looseParticles[0], SceneParticle_UpdateBounce,
                          BouncingEffect_RemoveSprite);
     actor->looseParticles[0].bounced = 0;
-    actor->looseParticles[0].floor = actor->position.values.floor;
+    actor->looseParticles[0].floor = actor->anim.position.y;
     sprite->frame = gActorOverlaySpriteFrames[actor->kind];
 }
 
@@ -273,7 +273,7 @@ void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
         SetParticleCallbacks(&actor->fragments[i], SceneParticle_UpdateBounce,
                              BouncingEffect_RemoveSprite);
         actor->fragments[i].bounced = 0;
-        actor->fragments[i].floor = actor->position.values.floor;
+        actor->fragments[i].floor = actor->anim.position.y;
     }
 }
 
@@ -286,34 +286,30 @@ void SceneCombatActor_SpawnBouncingEffect(struct SceneCombatActor *actor)
     actor->looseParticles[0].velocity.packed.y = 30;
     switch (((actor->heading + 0x60) >> 6) & 3) {
         case 0:
-            actor->looseParticles[0].sprite.position.packed.x = actor->position.values.x + 0x64;
-            actor->looseParticles[0].sprite.position.packed.y =
-                0x28a + actor->position.values.floor;
-            actor->looseParticles[0].sprite.position.packed.z = actor->position.values.z + 0x64;
+            actor->looseParticles[0].sprite.position.packed.x = actor->anim.position.x + 0x64;
+            actor->looseParticles[0].sprite.position.packed.y = 0x28a + actor->anim.position.y;
+            actor->looseParticles[0].sprite.position.packed.z = actor->anim.position.z + 0x64;
             actor->looseParticles[0].sprite.phase = 0xf;
             actor->looseParticles[0].velocity.packed.z = 0xf;
             break;
         case 1:
-            actor->looseParticles[0].sprite.position.packed.x = actor->position.values.x;
-            actor->looseParticles[0].sprite.position.packed.y =
-                0x28a + actor->position.values.floor;
-            actor->looseParticles[0].sprite.position.packed.z = actor->position.values.z + 0xc8;
+            actor->looseParticles[0].sprite.position.packed.x = actor->anim.position.x;
+            actor->looseParticles[0].sprite.position.packed.y = 0x28a + actor->anim.position.y;
+            actor->looseParticles[0].sprite.position.packed.z = actor->anim.position.z + 0xc8;
             actor->looseParticles[0].sprite.phase = 0xf;
             actor->looseParticles[0].velocity.packed.x = -0xf;
             break;
         case 2:
-            actor->looseParticles[0].sprite.position.packed.x = actor->position.values.x + 0x96;
-            actor->looseParticles[0].sprite.position.packed.y =
-                0x28a + actor->position.values.floor;
-            actor->looseParticles[0].sprite.position.packed.z = actor->position.values.z;
+            actor->looseParticles[0].sprite.position.packed.x = actor->anim.position.x + 0x96;
+            actor->looseParticles[0].sprite.position.packed.y = 0x28a + actor->anim.position.y;
+            actor->looseParticles[0].sprite.position.packed.z = actor->anim.position.z;
             actor->looseParticles[0].sprite.phase = 0xf5;
             actor->looseParticles[0].velocity.packed.z = -0xf;
             break;
         case 3:
-            actor->looseParticles[0].sprite.position.packed.x = actor->position.values.x + 0x64;
-            actor->looseParticles[0].sprite.position.packed.y =
-                0x28a + actor->position.values.floor;
-            actor->looseParticles[0].sprite.position.packed.z = actor->position.values.z + 0x64;
+            actor->looseParticles[0].sprite.position.packed.x = actor->anim.position.x + 0x64;
+            actor->looseParticles[0].sprite.position.packed.y = 0x28a + actor->anim.position.y;
+            actor->looseParticles[0].sprite.position.packed.z = actor->anim.position.z + 0x64;
             actor->looseParticles[0].sprite.phase = 0xf5;
             actor->looseParticles[0].velocity.packed.x = 0xf;
             break;
@@ -329,30 +325,30 @@ void SceneCombatActor_SpawnBouncingParticle(struct SceneCombatActor *actor)
     actor->looseParticles[1].velocity.packed.y = 30;
     switch (((actor->heading + 0x60) >> 6) & 3) {
         case 0:
-            actor->looseParticles[1].sprite.position.packed.x = actor->position.values.x - 0xc8;
-            actor->looseParticles[1].sprite.position.packed.y = actor->position.values.floor + 0x64;
-            actor->looseParticles[1].sprite.position.packed.z = actor->position.values.z - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.x = actor->anim.position.x - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.y = actor->anim.position.y + 0x64;
+            actor->looseParticles[1].sprite.position.packed.z = actor->anim.position.z - 0xc8;
             actor->looseParticles[1].sprite.phase = 0;
             actor->looseParticles[1].velocity.packed.z = 0xf;
             break;
         case 1:
-            actor->looseParticles[1].sprite.position.packed.x = actor->position.values.x - 0x32;
-            actor->looseParticles[1].sprite.position.packed.y = actor->position.values.floor + 0x64;
-            actor->looseParticles[1].sprite.position.packed.z = actor->position.values.z - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.x = actor->anim.position.x - 0x32;
+            actor->looseParticles[1].sprite.position.packed.y = actor->anim.position.y + 0x64;
+            actor->looseParticles[1].sprite.position.packed.z = actor->anim.position.z - 0xc8;
             actor->looseParticles[1].sprite.phase = 0;
             actor->looseParticles[1].velocity.packed.x = -0xf;
             break;
         case 2:
-            actor->looseParticles[1].sprite.position.packed.x = actor->position.values.x - 0xc8;
-            actor->looseParticles[1].sprite.position.packed.y = actor->position.values.floor + 0x64;
-            actor->looseParticles[1].sprite.position.packed.z = actor->position.values.z - 0x32;
+            actor->looseParticles[1].sprite.position.packed.x = actor->anim.position.x - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.y = actor->anim.position.y + 0x64;
+            actor->looseParticles[1].sprite.position.packed.z = actor->anim.position.z - 0x32;
             actor->looseParticles[1].sprite.phase = 0;
             actor->looseParticles[1].velocity.packed.z = -0xf;
             break;
         case 3:
-            actor->looseParticles[1].sprite.position.packed.x = actor->position.values.x - 0xc8;
-            actor->looseParticles[1].sprite.position.packed.y = actor->position.values.floor + 0x64;
-            actor->looseParticles[1].sprite.position.packed.z = actor->position.values.z - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.x = actor->anim.position.x - 0xc8;
+            actor->looseParticles[1].sprite.position.packed.y = actor->anim.position.y + 0x64;
+            actor->looseParticles[1].sprite.position.packed.z = actor->anim.position.z - 0xc8;
             actor->looseParticles[1].sprite.phase = 0;
             actor->looseParticles[1].velocity.packed.x = 0xf;
             break;

@@ -21,8 +21,7 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *p)
 
     if (p->actionOwner && p->controlMode <= 2) {
         Hud_DrawHealthMeter(p, 0, 4, 1, 1);
-        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
-                            1);
+        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->energy, p->actionOwner->maxEnergy, 1);
         Hud_DrawPlayerGauge(p, 3, 3);
         StatusPanel_ClearLowerRows(p);
         Hud_UpdateTimedStatusIcon(p);

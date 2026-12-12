@@ -54,7 +54,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
                 cost = ActorResponse_Apply(p, cost);
-                if (p->currentStatB < cost) {
+                if (p->energy < cost) {
                     Sound_PlaySong(SOUND_PLAYER_CHARGE_NO_ENERGY);
                     Player_SetActionPhase(p, 5);
                     break;

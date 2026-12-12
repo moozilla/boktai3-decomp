@@ -69,7 +69,7 @@ void ScriptPrompt_Update(struct ScriptPromptScreen *s)
         ScriptPrompt_DrawFooterText(s);
     switch (s->state) {
         case 0:
-            if (gPadState[1] & 1) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (s->selection == 0) {
                     Sound_PlaySong(0xDD);
                     s->fadeSpeed = 3;
@@ -83,14 +83,14 @@ void ScriptPrompt_Update(struct ScriptPromptScreen *s)
                     s->result = 0;
                     s->state = 1;
                 }
-            } else if (gPadState[1] & 2) {
+            } else if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 Menu_StartFadeOut(s->fadeSpeed);
                 s->result = 0;
                 s->state = 1;
             }
-            if (((gPadState[1] & 0x20) && s->selection == 1) ||
-                ((gPadState[1] & 0x10) && s->selection == 0)) {
+            if (((gPadState[0].pressed & DPAD_LEFT) && s->selection == 1) ||
+                ((gPadState[0].pressed & DPAD_RIGHT) && s->selection == 0)) {
                 s->selection = 1 - s->selection;
                 Sound_PlaySong(0x37C);
             }
@@ -140,8 +140,7 @@ s32 ScriptPrompt_Initialize(struct ScriptPromptScreen *s)
     Bg_SetupLayers(2, 0, background, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ScriptProc_Start(0x92B3, 0x204);
-    CpuSet(palette->colors,
-           gBgPaletteBuffer, 0x100);
+    CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
     resource = ScriptProc_Start(0xCB05, 0xE2AB);
     ResourceHeader_Relocate(&s->widgets[0].resource, resource);
     AnimSprite_InitLinked(&s->widgets[0], &s->widgets[0].resource, 0x37, 0x10, 0, 0, 0, 0);

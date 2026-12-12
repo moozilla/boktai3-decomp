@@ -9,23 +9,22 @@
 #include "engine/video/sprite_drawable_api.h"
 #include "effects/particles/scene_particle_pool.h"
 
-// Tentative: a pool of 16 small hit-detecting props (idle sprite, hit animation, then spawns an
-// effect burst) owned by a task, created from script. Each slot embeds a collider
-// (struct SceneCollider), a sprite record and an animation player.
-
+// Up to sixteen contact-triggered props. Each releases a burst of homing pickups
+// on frame four of its hit animation. See EffectManager_SpawnParticles.
 // Update modes: 0 idle, 1 hit delay, 2 hit animation.
 struct CollisionSlot {
     u16 id;
     u8 mode;
-    u8 type;
-    u8 kind;
+    u8 effectType; // 0 restores energy, 1 restores life, 2 drains energy
+    u8 particleCount;
     u8 active;
     u8 finished; // set when the slot is done and should be released
     u8 entered;  // set to 1 when a new mode starts
     u8 done;     // animation finished this frame
     u8 pad9;
     u16 timer, delay;
-    u16 attack, range, script; // effect parameters from the script
+    u16 amount; // passed to the player modifier for each pickup
+    u16 timerBase, timerRange; // initial particle timer is base plus a random value below range
     struct SceneCollider collider;
     union {
         struct SpriteDrawable draw;

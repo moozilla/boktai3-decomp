@@ -38,11 +38,11 @@ void PauseInventory_InitEquipmentPage(struct SceneHudState *);
 void PauseInventory_InitItemPage(struct SceneHudState *);
 void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *);
 void Hud_InitInventoryMenu(struct SceneHudState *);
-void PauseInventory_InitConsumablePage(u8 *);
+void PauseInventory_InitAccessoryPage(u8 *);
 static void *sSceneDialogVariantHandlers[] = {
     MapScreen_InitAreaView,      PauseInventory_InitEquipmentPage,
     PauseInventory_InitItemPage, PauseInventory_InitEquipmentSelectionPage,
-    Hud_InitInventoryMenu,       PauseInventory_InitConsumablePage,
+    Hud_InitInventoryMenu,       PauseInventory_InitAccessoryPage,
     Hud_InitStatusMenu,          Hud_InitConfigMenu,
     PauseMenu_InitSleepTab,      PauseMenu_EnterPrompt,
 };
@@ -69,7 +69,7 @@ void PauseMenu_InitSleepTab(struct SceneHudState *menu)
 
 void SelectionPanel_ConfirmTransition(struct SceneHudState *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         PauseMenu_SetConfirmationIndicator(menu, 1);
         StatusOptions_SelectDescription(9);
@@ -335,25 +335,25 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
     }
     PauseMenu_LoadSpriteKeyframe(menu, 1, 0x41);
     PauseMenu_LoadSpriteKeyframe(menu, 2, 0x42);
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0x119);
         Hud_SetUpdateCallback(menu, SceneHud_FadeOutPage);
         return;
     }
     if (!menu->pageInputCooldown) {
         direction = 0;
-        if (gPadState[1] & 0x100) {
+        if (gPadState[0].pressed & R_BUTTON) {
             menu->pageRepeatTimer = 0;
             direction = 1;
-        } else if (gPadState[1] & 0x200) {
+        } else if (gPadState[0].pressed & L_BUTTON) {
             menu->pageRepeatTimer = 0;
             direction = 2;
-        } else if (gPadState[0] & 0x100) {
+        } else if (gPadState[0].held & R_BUTTON) {
             if (++menu->pageRepeatTimer > 9) {
                 menu->pageRepeatTimer = 0;
                 direction = 1;
             }
-        } else if (gPadState[0] & 0x200) {
+        } else if (gPadState[0].held & L_BUTTON) {
             if (++menu->pageRepeatTimer > 9) {
                 menu->pageRepeatTimer = 0;
                 direction = 2;

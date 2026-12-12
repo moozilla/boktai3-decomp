@@ -126,14 +126,14 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         p->parameter = ReadScriptHalfword();
         p->parameter588 = ReadScriptHalfword();
         p->drainDamage = ReadScriptHalfword();
-        p->projectileCount = ReadScriptHalfword();
+        p->projectileAttack = ReadScriptHalfword();
         p->contactForce = ReadScriptHalfword();
     } else {
         p->parameter584 = 1;
         p->parameter = 2;
         p->parameter588 = 4;
         p->drainDamage = 8;
-        p->projectileCount = 16;
+        p->projectileAttack = 16;
         p->contactForce = 32;
     }
     if (Script_SeekToKeyword('L')) {
@@ -264,7 +264,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         VanargandUpdateCallback callback = Vanargand_ApplyRequestedMode;
         self->modeCallback = callback;
     }
-    p->projectilePool = VanargandProjectilePool_Create(p->projectileCount, 10);
+    p->projectilePool = VanargandProjectilePool_Create(p->projectileAttack, 10);
     p->attackCounter = 0;
     p->impactShake = 0;
     MotionTrack_Reset(&p->track);

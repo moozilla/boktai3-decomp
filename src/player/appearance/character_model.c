@@ -42,19 +42,19 @@ s32 ActorResource_SelectElementResource(s32 index)
         kind = slot->element;
     } else {
         count = 0;
-        if (GameState_HasEquippedConsumable(10)) {
+        if (GameState_HasEquippedAccessory(10)) {
             selected = 2;
             count = 1;
         }
-        if (GameState_HasEquippedConsumable(26)) {
+        if (GameState_HasEquippedAccessory(26)) {
             selected = 3;
             count++;
         }
-        if (GameState_HasEquippedConsumable(37)) {
+        if (GameState_HasEquippedAccessory(37)) {
             selected = 4;
             count++;
         }
-        if (GameState_HasEquippedConsumable(47)) {
+        if (GameState_HasEquippedAccessory(47)) {
             selected = 5;
             count++;
         }
@@ -644,10 +644,10 @@ void Video_DrawBackgroundRowMarkers(u32 x, u32 y)
 void CharacterModel_LoadActorAppearance(struct ScenePoolActor *actor)
 {
     struct GameState *state = gGameState;
-    actor->bodyAnimation = (u8)state->unk7A0[2] + 12;
-    actor->paletteMode = state->styleParameterE;
-    actor->accessoryAnimation = (u8)state->unk7A0[1] + 18;
-    actor->faceAnimation = (u8)state->unk7A0[0] + 6;
+    actor->bodyAnimation = (u8)state->bikeParts[BIKE_BODY] + 12;
+    actor->paletteMode = state->bikePaletteMode;
+    actor->accessoryAnimation = (u8)state->bikeParts[BIKE_TIRE] + 18;
+    actor->faceAnimation = (u8)state->bikeParts[BIKE_FRONT] + 6;
 }
 
 s32 ModifierMenu_CountAppearanceModifiers(struct SceneActorStyle *style)
@@ -663,39 +663,38 @@ s32 ModifierMenu_CountAppearanceModifiers(struct SceneActorStyle *style)
     return count;
 }
 
-void GameState_ClearSlots7A8FromScript(void)
+void GameState_ClearBikeOptions(void)
 {
     s32 i;
     for (i = 0; i <= 3; i++)
-        ((s16 *)gGameState->modifierIdsBytes)[i] = -1;
+        *(gGameState->bikeOptions + i) = -1;
+}
+
+static inline void Bike_ResetGauges(struct SceneActorStyle *style, s32 initialHalfword, u32 initialWord)
+{
+    style->initialHalfword = initialHalfword;
+    style->currentHalfword = initialHalfword;
+    style->initialWord = initialWord;
+    style->currentWord = initialWord;
 }
 
 void SceneActorStyle_InitializeFromGameState(struct SceneActorStyle *style)
 {
     s32 i;
     struct GameState *state = gGameState;
-    style->adjustedA = (u8)state->unk7A0[2] + 12;
-    style->adjustedB = (u8)state->unk7A0[0] + 6;
-    style->adjustedC = (u8)state->unk7A0[1] + 18;
-    style->parameterE = state->styleParameterE;
+    style->adjustedA = (u8)state->bikeParts[BIKE_BODY] + 12;
+    style->adjustedB = (u8)state->bikeParts[BIKE_FRONT] + 6;
+    style->adjustedC = (u8)state->bikeParts[BIKE_TIRE] + 18;
+    style->parameterE = state->bikePaletteMode;
     for (i = 0; i < 4; i++)
-        style->entries[i] = ((u16 *)state->modifierIdsBytes)[i];
+        style->entries[i] = *(state->bikeOptions + i);
     style->count = ModifierMenu_CountAppearanceModifiers(style);
-    state = gGameState;
-    style->parameterD = state->unk81A;
-    style->parameterB = state->unk7A0[0];
-    style->parameterF = state->unk7A0[3];
-    style->parameterC = state->unk7A0[1];
-    style->parameterA = state->unk7A0[2];
-    {
-        u16 value;
-        state = (struct GameState *)&state->unk800[12];
-        value = *(u16 *)state;
-        style->initialHalfword = value;
-        style->currentHalfword = value;
-    }
-    style->initialWord = 0;
-    style->currentWord = 0;
+    style->parameterD = gGameState->bikeColor;
+    style->parameterB = gGameState->bikeParts[BIKE_FRONT];
+    style->parameterF = gGameState->bikeParts[BIKE_SPECIAL];
+    style->parameterC = gGameState->bikeParts[BIKE_TIRE];
+    style->parameterA = gGameState->bikeParts[BIKE_BODY];
+    Bike_ResetGauges(style, gGameState->bikeStartingEnergy, 0);
 }
 
 void SceneActorStyle_Initialize(struct SceneActorStyle *style, s32 body, s32 face, s32 accessory,
@@ -715,8 +714,5 @@ void SceneActorStyle_Initialize(struct SceneActorStyle *style, s32 body, s32 fac
     style->parameterF = styleVariant;
     style->parameterC = accessory;
     style->parameterA = body;
-    style->initialHalfword = initialHalfword;
-    style->currentHalfword = initialHalfword;
-    style->initialWord = initialWord;
-    style->currentWord = initialWord;
+    Bike_ResetGauges(style, initialHalfword, initialWord);
 }

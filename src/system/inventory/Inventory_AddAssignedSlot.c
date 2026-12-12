@@ -33,6 +33,6 @@ s32 Inventory_AddAssignedSlot(s32 slot)
     for (; n < 8; n++)
         list[n] = -1;
     for (i = 0; i < 8; i++)
-        *(i + gGameState->inventory) = list[i];
+        *(i + gGameState->equippedSlots) = list[i];
     return 1;
 }

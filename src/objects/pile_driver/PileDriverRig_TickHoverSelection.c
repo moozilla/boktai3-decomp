@@ -1,31 +1,26 @@
 #include "objects/pile_driver/pile_driver_rig.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
+
 static inline s32 quarter(s32 value)
 {
     return value >= 0 ? value >> 2 : -((-value) >> 2);
 }
+
 void PileDriverRig_TickHoverSelection(struct PileDriverRig *rig)
 {
-    s32 sample;
-    u32 origin;
+    u16 sample;
+
     rig->colliderHold = 16;
     rig->position.x = quarter(rig->position.x * 3 + rig->origin.x);
-    origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
-    sample = ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR);
-    {
-        u16 *originY = (u16 *)&rig->origin.y;
-        sample = (sample & 63) + 128;
-        rig->position.y = *originY + sample;
-    }
+    sample = Random_NextSample();
+    rig->position.y = rig->origin.y + ((sample & 63) + 128);
     rig->position.z = quarter(rig->position.z * 3 + rig->origin.z);
+
     if (rig->stateFrame < 300)
         rig->stateFrame++;
     if (rig->stateFrame >= 60) {
         if (--rig->selectionTimer == 0) {
-            rig->selectionTimer =
-                Mod(ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR),
-                    300) +
-                300;
+            rig->selectionTimer = Mod(Random_NextSample(), 300) + 300;
             rig->selectedSubject = PileDriverRig_SelectActiveSubject(rig);
             if (rig->selectedSubject >= 0) {
                 PileDriverRig_InitMovement(rig);
@@ -40,10 +35,7 @@ void PileDriverRig_TickHoverSelection(struct PileDriverRig *rig)
                 PileDriverRig_SetState(rig, 4);
             }
         } else if (rig->stateFrame >= 300) {
-            PileDriverRig_RandomizeMovement(rig);
-            rig->speed = 448;
-            rig->verticalStep = 96;
-            PileDriverRig_SetState(rig, 3);
+            PileDriverRig_BeginWandering(rig);
         }
     }
 }

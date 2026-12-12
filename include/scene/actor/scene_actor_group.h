@@ -2,6 +2,7 @@
 #define GUARD_SCENE_ACTOR_GROUP_H
 
 #include "scene/collision/contact_position.h"
+#include "player/target_registry/target_registry.h"
 
 struct SceneActorChaseRoutePoint {
     s16 x, z;
@@ -35,19 +36,13 @@ struct SceneActorRegistryControl {
     u32 targetId; /* id of the player or stimulus being pursued; 0 when none */
 };
 
-struct SceneActorChasePlacement {
-    u8 unknown0[4];
-    u32 flags;
-};
-
 /* Header shared by group views beginning at actor +0x3D4. */
 struct SceneActorRegistryControlGroup {
     u16 bodyId;
     u8 unknown2[2];
     struct ContactPosition *bodyPosition;
     u8 unknown8[0x28];
-    struct SceneActorChasePlacement placement;
-    u8 unknown38[8];
+    struct MotionTarget motionTarget; /* +0x30, between the body data and the control gate */
     struct SceneActorControlGate gate;
     struct SceneActorRegistryControl control;
     void *field43C;
@@ -70,6 +65,16 @@ struct SceneActorTimedRestoration {
 typedef char SceneActorTimedRestorationSizeCheck[
     sizeof(struct SceneActorTimedRestoration) == 0xC ? 1 : -1];
 
+/* The response at actor +0x460 holds two independent controls. Turns save
+ * the interrupted controller. A delay can schedule its own restoration. */
+struct SceneActorResponseState {
+    struct SceneActorChaseSavedControl saved;
+    struct SceneActorTimedRestoration timed;
+};
+
+typedef char
+    SceneActorResponseStateSizeCheck[sizeof(struct SceneActorResponseState) == 0x14 ? 1 : -1];
+
 struct SceneActorChaseTurnState {
     u8 direction, savedDirection;
     s8 turnsRemaining;
@@ -83,8 +88,7 @@ struct SceneActorChaseGroup {
     struct SceneActorRegistryControlGroup common;
     struct SceneActorRegistryRoute homeRoute;
     void *contactNode;
-    struct SceneActorChaseSavedControl saved;
-    struct SceneActorTimedRestoration restoration;
+    struct SceneActorResponseState response;
     void *attachment;
     u8 unknown478[4];
     u32 effectConfig[2];

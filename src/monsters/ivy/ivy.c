@@ -1,4 +1,10 @@
+#include "scene/actor/scene_actor_placement.h"
+#include "system/game_state/game_state_flags.h"
+#include "scene/motion/contact_position_motion.h"
+#include "scene/actor/scene_actor_record.h"
+#include "scene/actor/scene_actor_defeats.h"
 #include "scene/terrain/terrain_collision.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
@@ -21,7 +27,7 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "script/script_utility.h"
 #include "engine/runtime.h"
-#include "scene/actor/scene_actor_part_burst.h"
+#include "scene/actor/scene_actor_defeat_effects.h"
 #include "debug.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "scene/actor/scene_actor_control_motion.h"
@@ -37,7 +43,6 @@
 #include "monsters/scene_actor_init_primitives.h"
 #include "monsters/scene_actor_init_graphics.h"
 #include "scene/actor/scene_actor_init_actor.h"
-#include "scene/actor/scene_actor_placement.h"
 #include "engine/math/movement_curve.h"
 
 /* The drawable's byte at +7; a bitfield, as its stores expand through a mask. */
@@ -70,13 +75,20 @@ void Ivy_OnSecondaryContact(void)
 
 void SceneActorAnimation_SelectDirectionalFlags(struct RoomActor *, s32);
 
+static inline void Ivy_Hide(struct ChaseActor *actor)
+{
+    actor->base.colliderA.flags |= CONTACT_COLLIDER_DISABLED;
+    actor->base.colliderA.flags &= ~CONTACT_COLLIDER_HIDDEN;
+    SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
+}
+
 void Ivy_UpdateActiveState(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         ((struct IvyDrawable *)actor->base.drawable)->mode = 2;
-        actor->base.colliderA.flags &= ~4;
-        actor->base.colliderA.flags |= 8;
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags &= ~CONTACT_COLLIDER_DISABLED;
+        actor->base.colliderA.flags |= CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     SceneActorAnimation_SelectDirectionalFlags(&actor->base, 0xE);
 }
@@ -110,9 +122,7 @@ void Ivy_EnterDisabledState(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         ((struct IvyDrawable *)actor->base.drawable)->mode = 3;
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= ~8;
-        HalfwordFlags_Set(0x800, &actor->base.placementFlags);
+        Ivy_Hide(actor);
         SceneActorAnimation_SelectDirectionalFlags(&actor->base, 20);
     }
 }
@@ -157,10 +167,10 @@ static inline void Ivy_Facing(struct ChaseActor *actor, u8 *quadrant, u8 *flip)
     }
 }
 
-static inline void Ivy_EnableCollider(struct ContactCollider *collider)
+static inline void Ivy_SuspendBodyCollider(struct ContactCollider *collider)
 {
-    collider->flags |= 4;
-    collider->flags &= ~8;
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    collider->flags &= ~CONTACT_COLLIDER_HIDDEN;
 }
 
 static inline s32 Ivy_GetElapsed(struct DisplaySequenceState *sequence)
@@ -168,16 +178,12 @@ static inline s32 Ivy_GetElapsed(struct DisplaySequenceState *sequence)
     return sequence->elapsed;
 }
 
-static inline void Ivy_DisableCollider(struct ContactCollider *collider)
+static inline void Ivy_ResumeContact(struct ChaseActor *actor)
 {
-    collider->flags &= ~4;
-    collider->flags |= 8;
-}
-
-static inline void Ivy_DisableContact(struct ChaseActor *actor)
-{
-    Ivy_DisableCollider(&actor->base.colliderA);
-    HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+    struct ContactCollider *body = &actor->base.colliderA;
+    body->flags &= ~CONTACT_COLLIDER_DISABLED;
+    body->flags |= CONTACT_COLLIDER_HIDDEN;
+    HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
 }
 
 struct IvyFrameIndex {
@@ -205,9 +211,7 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor)
         Sound_PlaySong(0x1DD);
 
     if (Ivy_ReadFrame(anim).index == 3 && Ivy_GetElapsed(anim) > 6) {
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= ~8;
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        Ivy_Hide(actor);
         if (Ivy_FindAdjacentTarget(actor, 0)) {
             SceneActorChase_SetControl(actor, Ivy_UpdateHold, 0x25);
             SceneActorChase_SetState(actor, 0, 2, 1);
@@ -235,14 +239,14 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor)
             return;
         }
     } else if (anim->index <= 1) {
-        Ivy_DisableContact(actor);
+        Ivy_ResumeContact(actor);
     } else {
-        Ivy_EnableCollider(&actor->base.colliderA);
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        Ivy_SuspendBodyCollider(&actor->base.colliderA);
+        SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
     }
 
     if (actor->base.restart) {
-        Ivy_DisableContact(actor);
+        Ivy_ResumeContact(actor);
         SceneActorChase_SetControl(actor, SceneActorReaction_FinishAnimation17, 0x27);
         SceneActorChase_SetState(actor, 0, 2, 3);
     }
@@ -253,9 +257,9 @@ void Ivy_UpdateActiveState(struct ChaseActor *actor);
 void SceneActorReaction_FinishAnimation17(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        actor->base.colliderA.flags &= ~4;
-        actor->base.colliderA.flags |= 8;
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        actor->base.colliderA.flags &= ~CONTACT_COLLIDER_DISABLED;
+        actor->base.colliderA.flags |= CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 17);
     }
     if (actor->base.restart) {
@@ -277,8 +281,6 @@ void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
 
 u32 Ivy_GetAnimationStatus(struct ChaseActor *);
-
-extern s16 *gLinkSession;
 
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
@@ -304,50 +306,15 @@ static inline void ClearHeld(struct Ivy *context)
 
 static inline u8 IsIdle(struct Player *player)
 {
-    if (player->currentStatA == 0)
+    if (player->life == 0)
         return 1;
     return 0;
-}
-
-static inline s32 HudMode(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession[0xC];
-}
-
-static inline u8 MayCount(struct ChaseActor *victim)
-{
-    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        u32 value = victim->base.hitOwners;
-        if (!(value & 0x20) && value) {
-            switch (HudMode()) {
-                case 0:
-                    if (victim->base.hitOwners != 1)
-                        return 0;
-                    break;
-                case 1:
-                    if (victim->base.hitOwners != 2)
-                        return 0;
-                    break;
-                case 2:
-                    if (victim->base.hitOwners != 4)
-                        return 0;
-                    break;
-                case 3:
-                    if (victim->base.hitOwners != 8)
-                        return 0;
-                    break;
-            }
-        }
-    }
-    return 1;
 }
 
 static inline void ReportDrain(struct ChaseActor *victim)
 {
     struct ContactPackedVector range;
-    if (MayCount(victim)) {
+    if (SceneActorDamage_ShouldShow(victim)) {
         s32 health = victim->base.health;
         u32 max = (u16)victim->base.defaultHealth;
         s32 kind = (s16)victim->base.hudKind;
@@ -393,9 +360,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
 
     if (SceneActorReaction_TakePrepared(actor)) {
         context->startTick = gPlayers[0]->facingChangeEffects;
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= ~8;
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        Ivy_Hide(actor);
     }
     target = (void *)actor->base.tracking.target;
     Ivy_Facing(actor, &quadrant, &flip);
@@ -476,9 +441,7 @@ void Ivy_BeginRelease(struct ChaseActor *actor)
         struct SceneVec position;
         u8 angle;
 
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= ~8;
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        Ivy_Hide(actor);
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0x15);
         target = (void *)actor->base.tracking.target;
         CellCenter(&position, actor->base.terrainCell);
@@ -500,9 +463,7 @@ void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 f
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalFlags(&actor->base, 3);
         actor->base.restart = 0;
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= ~8;
-        HalfwordFlags_Set(0x800, &actor->base.placementFlags);
+        Ivy_Hide(actor);
         HalfwordFlags_Set(0x20, &actor->base.motionFlags);
     }
     HalfwordFlags_Set(0x10, &actor->base.reactionFlags);
@@ -532,375 +493,105 @@ void Ivy_UpdateRestartFlags(struct ChaseActor *actor)
     }
 }
 
-/* Ivy defeat state (tentative), a variant of Skeleton_UpdateDefeat (Skeleton_UpdateDefeat). On entry:
- * hides the actor, launches a burst through SpriteProjectile_Create, then either plays cue
- * 0xE5 (context flag 0x10) or runs the context's defeat script. After 20 frames, without flag 0x10
- * it revives (restores health, SceneActorReaction_PlayHiddenCue); otherwise the full defeat:
- * cue or six-spark burst, terrain and position scripts, event flag, kill counters per
- * category (saturating at 9999, plus one counter per collider reaction flag) and the reward.
- * Kill counters are an if/else (its two stores raise the counter
- * pointer above the reaction flags; cross-jumping merges them). The random table is read through
- * its literal address (REGALLOC.md, "Reload rotation"); the CpuSet source shares a struct
- * with the script values so that it takes the first stack slot. */
-
-void *Bestiary_GetEntryForActor(u32, u32);
-
-void Bestiary_UnlockEntry(void *);
-
-void SceneActorBehavior_CallTerrainScript(void *);
-
-void SceneActorPlacement_PlayCategoryEventSound(void *);
-
-union HitSparkTable {
-    const u16 *table;
-    struct {
-        u16 offset;
-        u8 page;
-        u8 region;
-    } encoded;
-};
-
-static inline const u16 *ReadSparkTable(const union HitSparkTable *r)
-{
-    return r->table;
-}
-
-void SpriteProjectile_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
-                             u32, u32);
-
-void Player_AddExperience(u32);
+s32 Bestiary_GetEntryForActor(u32, s32);
+void Bestiary_UnlockEntry(u32);
+void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor);
+void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *actor);
+struct Projectile;
+struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
+                                           struct ContactPosition *velocity, u32 resource,
+                                           u32 script, u32 sequence, u32 lifetime, u32 flags,
+                                           u32 colliderFlags, s32 palette, u32 flip, u32 speed,
+                                           s32 colliderKind, s32 sizeX, s32 sizeY, s32 sizeZ);
+void Player_AddExperience(s32);
 
 void Player_RefreshLifeState(u32, u32);
 
-void SceneActorRecord_RecordPair(u32, u32);
-
-#define STAT(n) (*(s16 *)((u8 *)gGameState + (n)))
-
-#define COUNT(n) Count(&STAT(n))
-
-#define INC(n) STAT(n) = Clamp(STAT(n) + 1)
-
-static inline void Count(s16 *p)
-{
-    if (*p < 9999)
-        *p = *p + 1;
-    else
-        *p = 9999;
-}
-
-static inline s32 Clamp(s32 v)
-{
-    if (v > 9999)
-        v = 9999;
-    else if (v < 0)
-        v = 0;
-    return v;
-}
-
-static inline s32 Scale(s32 n)
-{
-    return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-
-static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
-{
-    u32 mask = maskInput;
-    return off == 0x2D4 ? *(u16 *)((u8 *)actor + off) & mask : *(u32 *)((u8 *)actor + off) & mask;
-}
-
-static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
-{
-    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
-    v->y = 0;
-    v->z = Scale(gSineTable[angle & 255] * radius);
-}
-
-#define FLAG_COUNTS()                                                                              \
-    {                                                                                              \
-        if (flags & 0x80)                                                                          \
-            INC(0x58A);                                                                            \
-        else if (flags & 0x100)                                                                    \
-            INC(0x58C);                                                                            \
-        else if (flags & 0x200)                                                                    \
-            INC(0x58E);                                                                            \
-        else if (flags & 0x400)                                                                    \
-            INC(0x590);                                                                            \
-        else if (flags &= 0x800)                                                                   \
-            INC(0x592);                                                                            \
-    }
-
-static inline void RecordKill(struct ChaseActor *actor, u8 *category)
-{
-    struct ContactCollider *collider = &actor->base.colliderA;
-    switch (*category) {
-        case 4: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x53A);
-            FLAG_COUNTS();
-            break;
-        }
-        case 1: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x53C);
-            FLAG_COUNTS();
-            break;
-        }
-        case 2: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x53E);
-            FLAG_COUNTS();
-            break;
-        }
-        case 3: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x540);
-            FLAG_COUNTS();
-            break;
-        }
-        case 14: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x54C);
-            FLAG_COUNTS();
-            break;
-        }
-        case 24: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x55C);
-            FLAG_COUNTS();
-            break;
-        }
-        case 10: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x546);
-            FLAG_COUNTS();
-            break;
-        }
-        case 5:
-        case 6:
-        case 7: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x542);
-            FLAG_COUNTS();
-            break;
-        }
-        case 21: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x554);
-            FLAG_COUNTS();
-            break;
-        }
-        case 18: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x550);
-            FLAG_COUNTS();
-            break;
-        }
-        case 19: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x552);
-            FLAG_COUNTS();
-            break;
-        }
-        case 17: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x54E);
-            FLAG_COUNTS();
-            break;
-        }
-        case 22: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x556);
-            FLAG_COUNTS();
-            break;
-        }
-        case 20: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x558);
-            FLAG_COUNTS();
-            break;
-        }
-        case 9: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x544);
-            FLAG_COUNTS();
-            break;
-        }
-        case 23: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x55A);
-            FLAG_COUNTS();
-            break;
-        }
-        case 12:
-        case 13: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x54A);
-            FLAG_COUNTS();
-            break;
-        }
-        case 25: {
-            u32 flags = collider->reactionFlags;
-            COUNT(0x560);
-            FLAG_COUNTS();
-            break;
-        }
-    }
-}
-
 void SceneActorReaction_PlayHiddenCue(struct ChaseActor *actor);
 
-static inline u8 SaveFlag(u32 maskInput)
+/* Bit of the hit reaction mask that prevents Ivy from reviving. */
+enum { IVY_HIT_FINAL_DEFEAT = 0x10 };
+
+static inline void Ivy_Revive(struct ChaseActor *actor)
 {
-    u32 mask = maskInput;
-    if (gGameState->flags868 & mask)
-        return 1;
-    return 0;
+    s32 health = actor->base.defaultHealth;
+    if (health <= 0)
+        health = 0;
+    actor->base.health = health;
+    SceneActorChase_ClearMotionFlagComponent(actor, 0x40);
+    SceneActorChase_SetBehavior(actor, 1);
+    SceneActorChase_SetControl(actor, SceneActorReaction_PlayHiddenCue, 0x2A);
+    {
+        struct ContactCollider *collider = &actor->base.colliderA;
+        collider->flags |= CONTACT_COLLIDER_HIDDEN;
+        ContactCollider_ClearFlags(collider, CONTACT_COLLIDER_DISABLED);
+    }
+    HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
 }
 
-static inline void ClearPos(void *dest, u32 *zero)
-{
-    *zero = 0;
-    CpuSet((void *)zero, dest, 0x05000002);
-}
-
-static inline u16 Rand(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    index *= 2;
-    return *(const u16 *)(index + RANDOM_TABLE_ADDR);
-}
-
+/* The vine can run a one-shot retreat script (d) before reviving.
+ * Recheck the hit after twenty frames. Only a final defeat grants
+ * experience and advances the saved counters. */
 void Ivy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
-    struct {
-        u32 zero;
-        s32 values[8];
-    } buf;
     struct Ivy *context = actor->base.context;
     u32 *drawable = actor->base.drawable;
-    u8 *categoryp;
+
     if (SceneActorReaction_TakePrepared(actor)) {
-        struct ContactPosition vec;
-        s32 single;
+        struct ContactPosition velocity;
+        s32 id;
         struct ScriptUtilityArguments arguments;
-        u32 hidden;
-        {
-            u16 m = 0x40;
-            actor->base.motionFlags = m | actor->base.motionFlags;
-        }
-        SceneActorAnimation_SelectDirectionFlagsVariant((void *)actor, 10, 1);
-        {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
-            collider->flags &= ~8;
-        }
-        {
-            u32 m = 0x800;
-            actor->base.placementFlags = m | actor->base.placementFlags;
-        }
+
+        SceneActorChase_SetMotionFlags(actor, 0x40);
+        SceneActorAnimation_SelectDirectionFlagsVariant(&actor->base, 10, 1);
+        Ivy_SuspendBodyCollider(&actor->base.colliderA);
+        SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        ClearPos(&vec, &buf.zero);
-        Polar(&vec, actor->base.reactionDirection, Rand() & 0x1F);
-        vec.y = (Rand() & 0x1F) + 0x30;
-        SpriteProjectile_Create(&actor->base.body.position, &vec, 0xD638, 0x99DD, 10, 0x1E, 2, 0,
-                                0x12A, 0, 0, 0, 0, 0, 0);
-        hidden = actor->base.hitReactionFlags & 0x10;
-        if (hidden)
+        ZeroFill8(&velocity);
+        ContactPosition_SetPolarOffset(&velocity, actor->base.reactionDirection,
+                                       Random_NextSample() & 0x1F);
+        velocity.y = (Random_NextSample() & 0x1F) + 0x30;
+        SpriteProjectile_Create(&actor->base.body.position, &velocity, 0xD638, 0x99DD, 10, 0x1E, 2,
+                                0, 0x12A, 0, 0, 0, 0, 0, 0);
+        if (actor->base.hitReactionFlags & IVY_HIT_FINAL_DEFEAT)
             Sound_PlaySong(0xE5);
-        else {
-            u32 *script = &context->field638;
-            if (*script) {
-                single = actor->base.body.id;
-                arguments.count = 1;
-                arguments.values = &single;
-                Script_Call(*script, &arguments);
-                *script = hidden;
-            }
+        else if (context->retreatScript) {
+            id = actor->base.body.id;
+            arguments.count = 1;
+            arguments.values = &id;
+            Script_Call(context->retreatScript, &arguments);
+            context->retreatScript = 0;
         }
     }
-    if (frame <= 0x14)
+    if (frame <= 20)
         return;
-    {
-        u32 hidden = actor->base.hitReactionFlags & 0x10;
-        if (!hidden) {
-            s32 h = actor->base.defaultHealth;
-            if (h <= 0)
-                h = 0;
-            actor->base.health = h;
-            SceneActorChase_ClearMotionFlagComponent(actor, 0x40);
-            SceneActorChase_SetBehavior(actor, 1);
-            SceneActorChase_SetControl(actor, SceneActorReaction_PlayHiddenCue, 0x2A);
-            {
-                struct ContactCollider *collider = &actor->base.colliderA;
-                {
-                    u32 bit = 4;
-                    collider->flags = (collider->flags | 8 | hidden) & ~bit;
-                }
-            }
-            SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);
-            return;
-        }
+    if (!(actor->base.hitReactionFlags & IVY_HIT_FINAL_DEFEAT)) {
+        Ivy_Revive(actor);
+        return;
     }
-    if (SaveFlag(0x400)) {
+    if (GameState_TestWorldFlags(0x400)) {
         Sound_PlaySong(0xE5);
         SceneActorChase_SetReactionFlags(actor, 0x1000);
-        categoryp = &actor->base.category;
     } else {
-        struct ContactPackedVector range;
-        const u16 *table;
-        union HitSparkTable source = {0};
-        u8 category;
-        range.x = 80;
-        range.y = 60;
-        range.z = 60;
-        source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
-        source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
-        source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-        table = ReadSparkTable(&source);
-        SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&range, table,
-                                            SceneActorEffects_NextSparkCount(table));
-        category = actor->base.category;
-        categoryp = &actor->base.category;
-        if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
-            category == 0x18 || category == 0x19)
-            Sound_PlaySong(0xE5);
+        SceneActorEffects_PlayDefeatBurst(actor);
     }
     *drawable |= 1;
-    SceneActorBehavior_CallTerrainScript(actor);
-    {
-        u16 script = (u16)actor->base.script1F8;
-        if (script) {
-            struct ScriptUtilityArguments arguments;
-            buf.values[0] = actor->base.body.position.x;
-            buf.values[1] = actor->base.body.position.y;
-            buf.values[2] = actor->base.body.position.z;
-            buf.values[3] = actor->base.parameters1FC[0];
-            buf.values[4] = actor->base.parameters1FC[1];
-            buf.values[5] = actor->base.parameters1FC[2];
-            buf.values[6] = actor->base.hitOwners;
-            buf.values[7] = actor->base.body.id;
-            arguments.count = 8;
-            arguments.values = buf.values;
-            Script_Call(script, &arguments);
-        }
-    }
-    if (!Flag(actor, 0x4000, 0x2D4) && (u32)(*categoryp - 11) > 2)
-        Bestiary_UnlockEntry(Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
+    SceneActorBehavior_CallTerrainScript(&actor->base);
+    SceneActor_RunDefeatScript(actor);
+    if (!SceneActorChase_MotionFlags(actor, 0x4000) && (u32)(actor->base.category - 11) > 2)
+        Bestiary_UnlockEntry(
+            Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetTypedState(actor, 1, 0, 2);
-    COUNT(0x87C);
-    COUNT(0x538);
-    RecordKill(actor, categoryp);
+    SceneActor_RecordDefeatCounts(&actor->base);
     Player_AddExperience(actor->base.experience);
     Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
-    if (!SceneActorChase_Test(gEngineFlags, 0x4800) && !Flag(actor, 0x800, 0x2D0))
-        SceneActorRecord_RecordPair(gScriptEntryProcedure, (u16)actor->base.body.id);
+    SceneActorRecord_RecordDefeat(actor);
 }
 
 s32 Ivy_SetAuxiliaryColliderFlag(struct ChaseActor *actor)
 {
-    ContactCollider_SetFlags(&actor->base.colliderB, 4);
+    ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
     return 1;
 }
 
@@ -918,9 +609,9 @@ void SceneActorControl_WaitForTarget(struct ChaseActor *actor)
 {
     struct Ivy *state = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        ContactCollider_ClearFlags(&actor->base.colliderA, 4);
-        ContactCollider_SetFlags(&actor->base.colliderA, 8);
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        ContactCollider_ClearFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_HIDDEN);
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     if (!Ivy_FindAdjacentTarget(actor, 1))
         state->targetMissFrames++;
@@ -944,9 +635,9 @@ void SceneActorControl_UpdateTargetApproachPhase(struct ChaseActor *actor)
         state->targetMissFrames = 0;
     }
     if (actor->base.stepDone) {
-        ContactCollider_ClearFlags(&actor->base.colliderA, 4);
-        ContactCollider_SetFlags(&actor->base.colliderA, 8);
-        HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
+        ContactCollider_ClearFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_HIDDEN);
+        HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
         SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, 0x22);
         SceneActorChase_SetBehavior(actor, 2);
     }
@@ -1123,7 +814,7 @@ void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetBehavior(actor, 3);
     ContactCollider_SetFlags(&actor->base.colliderA, 4);
-    ContactCollider_SetFlags(&actor->base.colliderB, 4);
+    ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
     HalfwordFlags_Set(0x800, &actor->base.placementFlags);
     ((struct Ivy *)actor->base.context)->captureFlags |= IVY_CAPTURE_RELEASED;
     actor->base.health = 0;
@@ -1466,11 +1157,7 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-void SceneActorReaction_SetMotionMode(void);
-
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -1564,7 +1251,7 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)
@@ -1647,7 +1334,7 @@ s32 Ivy_Init(void *object)
         ((struct Ivy *)arg0)->interval = MonsterInit_ReadByte(0);
         ((struct Ivy *)arg0)->holdTicks = MonsterInit_ReadByte(0);
     }
-    ((struct Ivy *)arg0)->field638 = Script_GetKeywordValue('d', 0);
+    ((struct Ivy *)arg0)->retreatScript = Script_GetKeywordValue('d', 0);
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
     MonsterInit_DrawablePosition(actor);

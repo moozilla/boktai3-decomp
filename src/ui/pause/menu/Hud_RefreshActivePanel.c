@@ -18,8 +18,7 @@ void Hud_RefreshActivePanel(struct SceneHudState *hud)
 {
     if (hud->actionOwner && hud->controlMode != 7 && hud->controlMode <= 2) {
         Hud_DrawHealthMeter(hud, 0, 4, 1, 1);
-        Hud_DrawEnergyMeter(hud, 0, 4, 2, hud->actionOwner->currentStatB,
-                            hud->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(hud, 0, 4, 2, hud->actionOwner->energy, hud->actionOwner->maxEnergy, 1);
         Hud_DrawPlayerGauge(hud, 3, 3);
         Hud_DrawWarningMeter(hud, 0, 9, 0x12);
         Hud_UpdateTimedStatusIcon(hud);

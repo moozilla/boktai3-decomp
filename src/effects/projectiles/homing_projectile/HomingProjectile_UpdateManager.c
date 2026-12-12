@@ -1,11 +1,11 @@
 #include "global.h"
+#include "player/slots.h"
 #include "engine/video/display_animation.h"
 #include "engine/video/display_sequence_inline.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/engine_pause.h"
-extern u32 gPlayerSlotStatus[4];
 extern s16 gSineTable[];
 void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);
 

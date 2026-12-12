@@ -66,6 +66,10 @@ These run alongside the phases, and each feeds the others:
 * **Data annotation.** ROM data decoded into editable forms (CSV, text, images) that
   round-trip in the build ([DATA.md](DATA.md), [DATA_TRACKING.md](DATA_TRACKING.md)).
   decomp.dev's data measure is this round-trip.
+* **Script recovery.** [GCL](../gcl/README.md) belongs in the finished project.
+  A reader should be able to trace an event from a scene to a script, change its
+  behavior and recompile it. Track evidence for names and variable meanings
+  independently from binary agreement ([DONE.md](DONE.md)).
 * **Studio support** (`tools/studio/serve.py`). Every decoded table, actor, script, map and
   asset browsable and, where it makes sense, editable.
 * **Translation and modding**, which the decomp serves: GCL scripts ([gcl/README.md](../gcl/README.md)),

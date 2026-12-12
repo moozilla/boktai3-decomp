@@ -1,3 +1,4 @@
+#include "effects/orbits/particle_spawn.h"
 #include "player/player_slot_status.h"
 #include "effects/orbits/homing_effect.h"
 #include "engine/video/display_sequence_inline.h"
@@ -241,7 +242,7 @@ static inline u32 spawnRandom(const u16 *table)
     return *(u16 *)(offset + (u32)table);
 }
 
-s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec *pos,
+s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 amount, struct EffectVec *pos,
                                  struct EffectVec *spread, s32 timerBase, s32 timerRange)
 {
     u32 lifetime;
@@ -270,7 +271,7 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
         if (effect->active)
             continue;
         effect->type = type;
-        effect->kind = kind;
+        effect->amount = amount;
         effect->count = count;
         if (reverse)
             effect->soundDelay = 0;
@@ -371,8 +372,9 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
     }
     return 0;
 }
-s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectVec *pos,
-                                   struct EffectVec *positions, s32 timerBase, s32 timerRange)
+s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 amount, const struct ContactPosition *pos,
+                                   const struct ContactPosition *positions, s32 timerBase,
+                                   s32 timerRange)
 {
     u32 lifetime;
     struct EffectManager *manager = gEffectManager;
@@ -398,7 +400,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
         if (effect->active)
             continue;
         effect->type = type;
-        effect->kind = kind;
+        effect->amount = amount;
         effect->count = count;
         if (reverse)
             effect->soundDelay = 0;
@@ -411,7 +413,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
             struct EffectAnim *a;
             const u16 *entry;
             const u16 *table;
-            const struct EffectVec *src;
+            const struct ContactPosition *src;
             if (positions)
                 src = &positions[n];
             else
@@ -634,7 +636,7 @@ void EffectParticle_UpdateDriftAroundActor(struct EffectManager *manager, struct
                                  0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(sHomingEffectHitSongs[effect->type]);
-                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
+                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->amount);
                 }
                 return;
             }
@@ -762,7 +764,7 @@ void EffectParticle_UpdateDriftBeforeHoming(struct EffectManager *manager, struc
                                  0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(sHomingEffectHitSongs[effect->type]);
-                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
+                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->amount);
                 }
                 return;
             }
@@ -865,7 +867,7 @@ void EffectParticle_UpdateHomingWide(struct EffectManager *manager, struct Effec
                                  0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(sHomingEffectHitSongs[effect->type]);
-                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
+                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->amount);
                 }
                 return;
             }
@@ -961,7 +963,7 @@ void EffectParticle_UpdateHoming(struct EffectManager *manager, struct Effect *e
                                  0);
                 if (!(PlayerSlot_ReadStatus(0, 4))) {
                     Sound_PlaySongChecked(sHomingEffectHitSongs[effect->type]);
-                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->kind);
+                    sHomingEffectHitCallbacks[effect->type](manager->actor, effect->amount);
                 }
                 return;
             }

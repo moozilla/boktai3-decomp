@@ -34,7 +34,7 @@ struct GarmrStatue {
     s16 health;
     s16 activeAnimation;
     s16 maxHealth;
-    s16 bodyReactionFlags, sparkMask;
+    u16 bodyReactionFlags, bodyRewardFlags;
     s16 hudStyle;
     s16 showTerrainBody, unknown140, unknown142;
     s16 hudTime;

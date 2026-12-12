@@ -1,0 +1,75 @@
+#ifndef GUARD_SYSTEM_INVENTORY_ACCESSORY_H
+#define GUARD_SYSTEM_INVENTORY_ACCESSORY_H
+
+#include "global.h"
+
+/* Item text starts at 1107 and the matching description starts at 1155.
+ * The shop, forge and player all read the same 16-byte records. */
+enum AccessoryId {
+    ACCESSORY_CIRCLET = 0,
+    ACCESSORY_COOL_BANDANA = 1,
+    ACCESSORY_BURNING_HEADBAND = 2,
+    ACCESSORY_EARTH_AMULET = 3,
+    ACCESSORY_PROOF_OF_SHINOBI = 4,
+    ACCESSORY_ALFAR_TIARA = 5,
+    ACCESSORY_X_RAY_GLASSES = 6,
+    ACCESSORY_GOLDEN_MASK = 7,
+    ACCESSORY_FADED_HAT = 8,
+    ACCESSORY_WOLF_FANG = 9,
+    ACCESSORY_COLONEL_HELM = 10,
+    ACCESSORY_LEATHER_ARMOR = 11,
+    ACCESSORY_CHAIN_MAIL = 12,
+    ACCESSORY_PLATE_MAIL = 13,
+    ACCESSORY_FIRE_DRAGON_ARMOR = 14,
+    ACCESSORY_ICE_DRAGON_ARMOR = 15,
+    ACCESSORY_WIND_DRAGON_ARMOR = 16,
+    ACCESSORY_EARTH_DRAGON_ARMOR = 17,
+    ACCESSORY_RAINCOAT = 18,
+    ACCESSORY_RUNE_ARMOR = 19,
+    ACCESSORY_SPIKE_MAIL = 20,
+    ACCESSORY_NOVICE_MAIL = 21,
+    ACCESSORY_WHITE_ARMOR = 22,
+    ACCESSORY_BLACK_ARMOR = 23,
+    ACCESSORY_WORN_OUT_COAT = 24,
+    ACCESSORY_BAT_WING = 25,
+    ACCESSORY_FORTE_MANTLE = 26,
+    ACCESSORY_POWER_WRIST = 27,
+    ACCESSORY_BRACELET = 28,
+    ACCESSORY_CREST_OF_CLUBS = 29,
+    ACCESSORY_CREST_OF_DIAMONDS = 30,
+    ACCESSORY_BUCKLER = 31,
+    ACCESSORY_RUNE_GAUNTLET = 32,
+    ACCESSORY_WHITE_GAUNTLET = 33,
+    ACCESSORY_BLACK_GAUNTLET = 34,
+    ACCESSORY_SWEATY_GLOVES = 35,
+    ACCESSORY_UNDEAD_FINGERNAIL = 36,
+    ACCESSORY_TOMAHAWK_ARM = 37,
+    ACCESSORY_IRON_CLOGS = 38,
+    ACCESSORY_FUNNY_SHOES = 39,
+    ACCESSORY_POWER_ANKLE = 40,
+    ACCESSORY_TRAVELERS_SHOES = 41,
+    ACCESSORY_SABATON = 42,
+    ACCESSORY_WINGED_BOOTS = 43,
+    ACCESSORY_ADVENTURERS_BOOTS = 44,
+    ACCESSORY_WORN_OUT_BOOTS = 45,
+    ACCESSORY_RAT_TAIL = 46,
+    ACCESSORY_BLUES_LEG = 47,
+    ACCESSORY_COUNT
+};
+
+struct AccessoryEffect {
+    u8 kind, amount;
+} __attribute__((packed));
+
+struct AccessoryDefinition {
+    u8 id;
+    struct AccessoryEffect effects[2];
+    u8 unknown5[3];
+    s16 baseValue;
+    u8 forgeRank, element, slot, unknownD[3];
+};
+
+extern const struct AccessoryDefinition gAccessoryDefinitions[];
+const struct AccessoryDefinition *GameState_GetAccessoryDefinition(u32 id);
+
+#endif

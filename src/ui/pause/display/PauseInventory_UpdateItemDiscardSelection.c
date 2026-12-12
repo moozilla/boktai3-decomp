@@ -25,7 +25,7 @@ void PauseInventory_UpdateItemDiscardSelection(struct SceneHudState *p)
         SceneHud_ShowEquipmentDetails(p);
         MenuDisplay_UpdateActionPrompt(p, 2);
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Hud_SaveGridSelection(input);
         if (Inventory_GetEquipmentId(p->actionSelection) == 0xFF ||
             !Inventory_CanAssignEquipment(p->actionSelection) ||
@@ -38,7 +38,7 @@ void PauseInventory_UpdateItemDiscardSelection(struct SceneHudState *p)
             MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             Hud_SetInteractionCallback(p, MotionSequence_ResolveAlternateSelection, 1);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         SceneHud_BeginEquipmentSelection(p);
         Sound_PlaySong(0xDE);
     }

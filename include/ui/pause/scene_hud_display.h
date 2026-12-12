@@ -48,7 +48,7 @@ struct SceneHudPrimaryOption {
     u8 unknown2[2];
 };
 struct SceneHudSecondaryOption {
-    s8 value, unlockIndex;
+    s8 value, inventoryIndex;
     u8 enabled, icon;
     s32 actionValue;
 };
@@ -85,12 +85,12 @@ struct SceneHudState {
     void *largePanelResource; /* 0x28: background used in HUD mode eight */
     const u16 *panelConfig;   /* 0x2C: passed to panel initialization */
     const u16 *config30, *config34;
-    const u16 *largePanelConfig;         /* 0x38 */
-    const void *actionTextScript;        /* 0x3C */
-    const u8 *timedMessageScript;        /* 0x40 */
-    const void *optionAScript;           /* 0x44: -a script pointer, meaning tentative */
-    const void *unlockTextScript;        /* 0x48 */
-    const void *actionDescriptionScript; /* 0x4C */
+    const u16 *largePanelConfig;  /* 0x38 */
+    const void *actionTextScript; /* 0x3C */
+    const u8 *timedMessageScript; /* 0x40 */
+    const void *optionAScript;    /* 0x44: -a script pointer, meaning tentative */
+    const void *frameTextScript;  /* 0x48 */
+    const void *lensTextScript;   /* 0x4C */
     u8 unknown50[4];
     const void *optionUpperAScript;              /* 0x54: -A */
     const void *optionLScript;                   /* 0x58: -l */
@@ -171,15 +171,15 @@ struct SceneHudState {
     u8 primaryBlinkTimer;        /* 0xC73: 60-frame icon blink */
     s16 *primarySelectionOutput; /* 0xC74 */
     struct SceneHudPrimaryOption primaryOptions[4];
-    struct AnimSprite primaryWidgets[3]; /* 0xC88 */
+    struct AnimSprite primaryWidgets[3];                 /* 0xC88 */
     struct SceneHudSecondaryOption secondaryOptions[16]; /* 0xDA8 */
-    struct AnimSprite secondaryWidgets[3]; /* 0xE28 */
-    s8 selection;                          /* 0xF48 */
-    u8 callbackBurstTimer;                 /* 0xF49: set to six with the panel burst (tentative) */
-    s8 tertiarySelection;                  /* 0xF4A */
-    u8 tertiaryVisible;                    /* 0xF4B */
-    u8 tertiarySlideTimer;                 /* 0xF4C */
-    u8 equipmentOptionCount;               /* 0xF4D: leading secondary options that are equipment */
+    struct AnimSprite secondaryWidgets[3];               /* 0xE28 */
+    s8 selection;                                        /* 0xF48 */
+    u8 callbackBurstTimer;   /* 0xF49: set to six with the panel burst (tentative) */
+    s8 tertiarySelection;    /* 0xF4A */
+    u8 tertiaryVisible;      /* 0xF4B */
+    u8 tertiarySlideTimer;   /* 0xF4C */
+    u8 equipmentOptionCount; /* 0xF4D: leading secondary options that are equipment */
     u8 unknownF4E[2];
     struct SceneHudTertiaryOption tertiaryOptions[8]; /* 0xF50 */
     struct AnimSprite tertiaryWidgets[3];             /* 0xF70 */
@@ -195,12 +195,12 @@ struct SceneHudState {
     u8 unknown1415;
     u8 pageEnabled[10]; /* 0x1416: script -o visibility list */
     struct AnimSprite
-        categoryWidgets[30]; /* 0x1420: ten controls, eight action icons, twelve unlock icons */
+        categoryWidgets[30]; /* 0x1420: ten controls, eight action icons, twelve frame icons */
     u8 unknown1F60[0xC0];
     struct AnimSprite modeWidget; /* 0x2020 */
     u8 unknown2080[0x4E0];
     struct AnimSprite actionPanelWidgets[4]; /* 0x2560: the fourth is the transient feedback */
-    struct AnimSprite settingsValues[3]; /* 0x26E0: glyphs for the three settings */
+    struct AnimSprite settingsValues[3];     /* 0x26E0: glyphs for the three settings */
     u8 unknown2800[0x240];
     struct SceneHudControlAnimation actionAnimation; /* 0x2A40 */
     u8 unknown2A60[0x40];
@@ -226,12 +226,12 @@ struct SceneHudState {
     u8 pageRepeatTimer;                         /* 0x42A1: held shoulder-button repeat */
     u8 clockSelection;                          /* 0x42A2: base time, time A or time B */
     u8 unknown42A3;
-    struct AnimSprite comparisonActionWidget; /* 0x42A4 */
-    struct AnimSprite comparisonUnlockWidget; /* 0x4304 */
-    u16 comparisonPalette[16];                /* 0x4364 */
-    u8 actionInput[3];  /* 0x4384: action-grid input state, extent tentative */
-    u8 actionCursor;    /* 0x4387: position lookup index */
-    u8 actionGridGroup; /* 0x4388: values above one select unlock confirmation */
+    struct AnimSprite comparisonLensWidget;  /* 0x42A4 */
+    struct AnimSprite comparisonFrameWidget; /* 0x4304 */
+    u16 comparisonPalette[16];               /* 0x4364 */
+    u8 actionInput[3];                       /* 0x4384: action-grid input state, extent tentative */
+    u8 actionCursor;                         /* 0x4387: position lookup index */
+    u8 actionGridGroup; /* 0x4388: values above one select frame confirmation */
     u8 unknown4389;
     u8 actionSelection; /* 0x438A: selected action lookup */
     u8 unknown438B[2];
@@ -273,8 +273,8 @@ struct SceneHudState {
     u32 effectScript; /* 0x4880 */
     struct SceneValueEquipment alternateEquipment; /* 0x4884 */
     u8 unknown4894[4];
-    s8 comparisonProfiles[0x10]; /* 0x4898: profile index per party member, extent tentative */
-    u16 entryCount;              /* 0x48A8: list-menu count */
+    s8 comparisonAccessoryIds[16]; /* 0x4898: accessory ID by carried slot */
+    u16 entryCount;                /* 0x48A8: list-menu count */
     u8 rowIndex;
     s8 allocationDescription; /* 0x48AB: -1 when no description update is pending */
     u8 comparisonValues[3];   /* 0x48AC: capped combined stat values */
@@ -300,8 +300,8 @@ struct SceneHudState {
     u32 accountCompletionScript;        /* 0x48F0: script -d, run after account confirmation */
     struct DarkLoanScreen *loanDisplay; /* 0x48F4: optional child account display */
     const struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
-    const struct MapFloorLocation *floorLocations;  /* 0x48FC: one per floor of the area */
-    struct MapMenuMarker *mapMarkers;               /* 0x4900 */
+    const struct MapFloorLocation *floorLocations;        /* 0x48FC: one per floor of the area */
+    struct MapMenuMarker *mapMarkers;                     /* 0x4900 */
     u8 navigationPage, showAllMapLinks;
     u8 unknown4906[2];
     s8 navigationDestinations[4]; /* -1 when there is no displayed link. */
@@ -317,8 +317,8 @@ struct SceneHudState {
     u8 unknown4CD9[3];
     const struct SpriteEffectTileResource *numberDigitResource; /* 0x4CDC */
     struct SpriteDrawable numberDigits[4]; /* 0x4CE0: temporary action-value digits */
-    s8 categoryEntrySlots[8];              /* 0x4D80 */
-    s8 unlockEntrySlots[8];                /* 0x4D88 */
+    s8 lensEntrySlots[8];                  /* 0x4D80 */
+    s8 frameEntrySlots[8];                 /* 0x4D88 */
     s8 equippedIconSlots[8]; /* 0x4D90: inventory slot for each visible equipped icon */
 };
 u32 SunClock_GetBaseHour(void);

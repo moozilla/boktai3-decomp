@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/actor/scene_actor_reaction.h"
@@ -333,8 +334,6 @@ u32 Octopus_GetAnimationStatus(struct ChaseActor *);
 
 void Octopus_UpdateActiveState(void);
 
-extern s16 *gLinkSession;
-
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
     s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
@@ -385,7 +384,7 @@ static inline void FacingAngle(struct ChaseActor *actor, u8 *angle)
 
 static inline u8 IsIdle(struct Player *player)
 {
-    if (player->currentStatA == 0)
+    if (player->life == 0)
         return 1;
     return 0;
 }
@@ -664,7 +663,7 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
             Sound_PlaySong(0x1DF);
         }
         SceneActorAnimation_SelectDirectionalFlags(actor, 0x10);
-        SceneActorDelay_Prepare((void *)&group->saved, SceneActorControl_OnIdle, 1, 60);
+        SceneActorDelay_Prepare(&group->response, SceneActorControl_OnIdle, 1, 60);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
         SceneActorChase_SetState(actor, 3, 0, 0);
         actor->base.body.position.x += 32;
@@ -1064,7 +1063,7 @@ void SceneActorReaction_RestoreAfterControl(struct ChaseActor *actor)
         actor->base.stepDone = 0;
     }
     if (actor->base.stepDone) {
-        SceneActorDelay_Prepare((void *)&actor->group.saved, SceneActorControl_OnIdle, 1, 30);
+        SceneActorDelay_Prepare(&actor->group.response, SceneActorControl_OnIdle, 1, 30);
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     }
@@ -1303,7 +1302,7 @@ void Octopus_BeginReturnToRoutePoint(struct ChaseActor *actor)
 {
     SceneActorChase_SelectState(actor, 3, 0, 0);
     SceneActorChase_ResetStateEntry(actor);
-    SceneActorDelay_Configure((void *)&actor->group.saved, Octopus_ReturnToRoutePoint, 3, 0, 0, 60);
+    SceneActorDelay_Configure(&actor->group.response, Octopus_ReturnToRoutePoint, 3, 0, 0, 60);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     SceneActorTerrain_ResumeDrawable(actor);
     ActorStatus_SetBodyBit(actor, 1);
@@ -1586,15 +1585,11 @@ void SceneActorReaction_BeginTargetRecovery(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-void SceneActorReaction_SetMotionMode(void);
-
 void SceneActorMovement_ResolveRoutePosition(void *);
 
 void SceneActorBehavior_InitializeShadow(void *);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -1696,7 +1691,7 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

@@ -14,12 +14,12 @@ addr,name,size,kind,decl,header,confidence,notes
 02000048,gNumericOverlay,4,object,extern struct NumericOverlay *gNumericOverlay;,include/ui/status_screen/numeric_overlay.h,low,
 0200004C,gSceneIndicators,4,object,extern struct SceneIndicators *gSceneIndicators;,include/ui/hud/scene_indicator.h,low,
 02000050,gAnimatedHazardManager,4,object,extern struct AnimatedHazardManager *gAnimatedHazardManager;,include/objects/hazards/animated_hazard.h,low,
-02000054,gShadowManager,4,object,extern u32 gShadowManager;,include/engine/ram.h,low,shadow task singleton (Shadow_*)
-02000058,gScaledShadowManager,4,object,extern u32 gScaledShadowManager;,include/engine/ram.h,low,scaled shadow manager singleton (ScaledShadow_*)
+02000054,gShadowManager,4,object,extern struct TerrainShadowManager *gShadowManager;,include/engine/ram.h,low,shadow task singleton (Shadow_*)
+02000058,gScaledShadowManager,4,object,extern struct ScaledShadowManager *gScaledShadowManager;,include/engine/ram.h,low,scaled shadow manager singleton (ScaledShadow_*)
 0200005C,gSceneActorEffectsManager,4,object,extern void *gSceneActorEffectsManager;,include/engine/ram.h,low,scene actor effects manager (SceneActorEffects_*)
 02000060,gParticleGroupManager,4,object,extern void *gParticleGroupManager;,include/engine/ram.h,low,provisional: six-group particle manager singleton (ImpactParticleManager_Initialize)
 02000064,gFragmentManager,4,object,extern struct FragmentManager *gFragmentManager;,include/engine/ram.h,low,fragment manager singleton (FragmentManager_*)
-02000068,gAnimatedParticleManager,4,object,extern void *gAnimatedParticleManager;,include/engine/ram.h,low,animated particle manager (AnimatedParticleManager_*)
+02000068,gAnimatedParticleManager,4,object,extern struct AnimatedParticleManager *gAnimatedParticleManager;,include/engine/ram.h,low,animated particle manager (AnimatedParticleManager_*)
 0200006C,gFadingParticleManager,4,object,extern void *gFadingParticleManager;,include/engine/ram.h,low,fading particle manager (FadingParticleManager_*)
 02000070,gPaletteLevels,4,object,extern struct PaletteLevels *gPaletteLevels;,include/effects/palette/palette_level_transitions.h,low,
 02000074,gDamageNumberDisplay,4,object,extern struct DamageNumberDisplay *gDamageNumberDisplay;,include/ui/hud/damage_number_display.h,low,
@@ -30,7 +30,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000088,gStormActive,4,object,extern u32 gStormActive;,include/engine/ram.h,low,set while Weather_Update is in storm phase 3
 0200008C,gStormTimer,4,object,extern s32 gStormTimer;,include/engine/ram.h,low,provisional: storm duration/delay countdown shared by weather phases
 02000090,gWeatherState,4,object,extern struct WeatherState *gWeatherState;,include/engine/ram.h,low,
-02000094,gPaletteCycle,4,object,extern u32 gPaletteCycle;,include/engine/ram.h,low,palette cycle task (PaletteCycle_*)
+02000094,gPaletteCycle,4,object,extern struct PaletteCycle *gPaletteCycle;,include/engine/ram.h,low,palette cycle task (PaletteCycle_*)
 02000098,gEffectQuad,4,object,extern u32 gEffectQuad;,include/engine/ram.h,low,
 0200009C,gCircleWindow,4,object,extern u32 gCircleWindow;,include/engine/ram.h,low,circle window task (CircleWindow_*)
 020000A0,gTransientSpriteEffects,4,object,extern struct TransientSpriteEffects *gTransientSpriteEffects;,include/effects/sprites/transient_sprite_effects.h,low,
@@ -41,14 +41,14 @@ addr,name,size,kind,decl,header,confidence,notes
 020000B8,gSceneActorRegistry,20,object,extern u8 *gSceneActorRegistry[8];,include/engine/ram.h,low,eight scene actor registry slots (SceneActors_FindAvailable); eight-pointer loop ends before the independent 020000D8 slot
 020000D8,gActorPoolManager,4,object,extern void *gActorPoolManager;,include/engine/ram.h,low,actor pool singleton; separate slot after the eight-entry registry
 020000DC,gMessageWindow,4,object,extern struct Actor *gMessageWindow;,include/engine/ram.h,low,message window (MessageWindow_*)
-020000E0,gScrollingDialogue,4,object,extern struct Window *gScrollingDialogue;,include/engine/ram.h,low,scrolling dialogue window (ScrollingDialogue_*)
+020000E0,gScrollingDialogue,4,object,extern struct ScrollingDialogue *gScrollingDialogue;,include/engine/ram.h,low,scrolling dialogue window (ScrollingDialogue_*)
 020000E4,gWindowManager,4,object,extern struct WindowManager *gWindowManager;,include/engine/ram.h,low,
-020000E8,gTransition,4,object,extern struct Transition *gTransition;,include/engine/ram.h,low,
-020000EC,gWirelessSessionState,1,object,extern u8 gWirelessSessionState;,include/engine/ram.h,low,wireless session state byte (Wireless_*)
+020000E8,gTransition,4,object,extern struct DialogueTransition *gTransition;,include/engine/ram.h,low,
+020000EC,gWirelessSessionState,1,object,extern volatile u8 gWirelessSessionState;,include/engine/ram.h,low,wireless session state byte (Wireless_*)
 020000F0,gWirelessLastStatus,4,object,extern u32 gWirelessLastStatus;,include/engine/ram.h,low,cached wireless status used when its controller is absent
 020000F4,gWirelessLinkIndicator,4,object,extern struct WirelessLinkIndicator *gWirelessLinkIndicator;,include/link/wireless/link_indicator.h,low,
 020000F8,gLinkMenu,4,object,extern struct LinkMenu *gLinkMenu;,include/engine/ram.h,low,
-020000FC,gWirelessTradeMenu,4,object,extern u32 gWirelessTradeMenu;,include/engine/ram.h,low,wireless trade/exchange menu (WirelessTradeMenu_*)
+020000FC,gWirelessTradeMenu,4,object,extern struct WirelessGameExchange *gWirelessTradeMenu;,include/engine/ram.h,low,wireless trade/exchange menu (WirelessTradeMenu_*)
 02000100,gWirelessGameItems,4,object,extern struct WirelessGameItems *gWirelessGameItems;,include/link/wireless/wireless_game_items_and_display.h,low,
 02000104,gResultMenu,4,object,extern struct ResultMenu *gResultMenu;,include/engine/ram.h,low,
 02000108,gScenePool,4,object,extern u32 gScenePool;,include/engine/ram.h,low,scene pool manager (ScenePool_*)
@@ -69,8 +69,8 @@ addr,name,size,kind,decl,header,confidence,notes
 02000144,gSpriteNoticeManager,4,object,extern struct SpriteNoticeManager *gSpriteNoticeManager;,include/engine/ram.h,low,
 02000148,gPairSlotPool,4,object,extern struct PairSlotPool *gPairSlotPool;,include/engine/ram.h,low,
 0200014C,gBouncingPool,4,object,extern struct BouncingPool *gBouncingPool;,include/objects/bouncing_bombs/bouncing_object.h,low,
-02000150,gSpriteBurstManager,4,object,extern u32 gSpriteBurstManager;,include/engine/ram.h,low,
-02000154,gScriptedParticlePool,4,object,extern u8 *gScriptedParticlePool;,include/engine/ram.h,low,scripted particle pool (ScriptedParticle_*)
+02000150,gSpriteBurstManager,4,object,extern struct MovingParticlePool *gSpriteBurstManager;,include/engine/ram.h,low,
+02000154,gScriptedParticlePool,4,object,extern struct ScriptedParticlePool *gScriptedParticlePool;,include/engine/ram.h,low,scripted particle pool (ScriptedParticle_*)
 02000158,gSceneStatusIndicatorManager,4,object,extern u32 gSceneStatusIndicatorManager;,include/engine/ram.h,low,
 0200015C,gBurstSparkPool,4,object,extern struct BurstSparkPool *gBurstSparkPool;,include/engine/ram.h,low,
 02000160,gBurstEmitterPool,4,object,extern struct BurstEmitterPool *gBurstEmitterPool;,include/effects/particles/burst_emitter.h,low,
@@ -98,14 +98,14 @@ addr,name,size,kind,decl,header,confidence,notes
 020001B8,gTileTriggerManager,4,object,extern struct TileTriggerManager *gTileTriggerManager;,include/engine/ram.h,low,
 020001BC,gNamedEntryPool,4,object,extern u32 gNamedEntryPool;,include/engine/ram.h,low,
 020001C0,gLinkSessionStep,4,object,extern u32 gLinkSessionStep;,include/engine/ram.h,low,provisional: LinkSession_RunSession diagnostic step marker
-020001C4,gLinkPanel,4,object,extern u32 gLinkPanel;,include/engine/ram.h,low,
-020001C8,gPanelSequence,4,object,extern u32 gPanelSequence;,include/engine/ram.h,low,
-020001CC,gConfirmPanel,4,object,extern u8 *gConfirmPanel;,include/engine/ram.h,low,provisional: Registry3C9F confirmation panel singleton
-020001D0,gActiveRecordMenu,4,object,extern u32 gActiveRecordMenu;,include/engine/ram.h,low,
+020001C4,gLinkPanel,4,object,extern struct LinkPanel *gLinkPanel;,include/engine/ram.h,low,
+020001C8,gPanelSequence,4,object,extern struct LinkRecordPanel *gPanelSequence;,include/engine/ram.h,low,
+020001CC,gConfirmPanel,4,object,extern struct SelectionPanel *gConfirmPanel;,include/engine/ram.h,low,provisional: Registry3C9F confirmation panel singleton
+020001D0,gActiveRecordMenu,4,object,extern struct RecordMenu *gActiveRecordMenu;,include/engine/ram.h,low,
 020001D4,gSaveMenu,4,object,extern u32 gSaveMenu;,include/engine/ram.h,low,save menu task (SaveMenu_*)
 020001D8,gPaletteFade,4,object,extern struct PaletteFade *gPaletteFade;,include/engine/ram.h,low,
 020001DC,gParticleManager,4,object,extern struct ParticleManager *gParticleManager;,include/engine/ram.h,low,
-020001E0,gScreenMoteManager,4,object,extern u32 gScreenMoteManager;,include/engine/ram.h,low,
+020001E0,gScreenMoteManager,4,object,extern struct ScreenMoteManager *gScreenMoteManager;,include/engine/ram.h,low,
 020001E4,gActorParticlePool,4,object,extern u32 gActorParticlePool;,include/engine/ram.h,low,
 020001E8,gCompactParticlePool,4,object,extern struct SmallCallbackPool *gCompactParticlePool;,include/engine/ram.h,low,
 020001F0,gMessagePacket,8,object,extern struct Packet gMessagePacket;,include/engine/ram.h,low,
@@ -113,10 +113,10 @@ addr,name,size,kind,decl,header,confidence,notes
 020001FC,gTerrainColumns,4,object,extern struct TerrainColumn *gTerrainColumns;,include/engine/ram.h,low,
 02000200,gSpatialIndex,4,object,extern struct SpatialIndex *gSpatialIndex;,include/engine/ram.h,low,
 02000204,gRegistryE7BCManager,4,object,extern void *gRegistryE7BCManager;,include/engine/ram.h,low,provisional: registry E7BC pooled-object manager
-02000208,gScriptRecordTable,4,object,extern u8 *gScriptRecordTable;,include/engine/ram.h,low,
+02000208,gScriptRecordTable,4,object,extern struct ScriptOptions *gScriptRecordTable;,include/engine/ram.h,low,
 0200020C,gActorManager,4,object,extern void *gActorManager;,include/engine/ram.h,low,
 02000210,gGameOver,4,object,extern struct GameOver *gGameOver;,include/engine/ram.h,low,
-02000214,gFieldHud,4,object,extern u8 *gFieldHud;,include/engine/ram.h,low,
+02000214,gFieldHud,4,object,extern struct SceneHudState *gFieldHud;,include/engine/ram.h,low,
 02000218,gSceneEffectQueue,4,object,extern u8 *gSceneEffectQueue;,include/engine/ram.h,low,scene effect queue (SceneEffectQueue_*)
 0200021C,gOffsetActorAnimationRepeats,4,object,extern s32 gOffsetActorAnimationRepeats;,include/engine/ram.h,low,repeated offset-actor animation counter
 02000220,gHresvelgrAttackCount,4,object,extern s32 gHresvelgrAttackCount;,include/engine/ram.h,low,provisional: Hresvelgr attack-cycle counter
@@ -130,8 +130,8 @@ addr,name,size,kind,decl,header,confidence,notes
 02000250,gSceneComposite,4,object,extern void *gSceneComposite;,include/engine/ram.h,low,
 02000254,gVanargandPartController,4,object,extern void *gVanargandPartController;,include/engine/ram.h,low,Vanargand part controller
 02000258,gGrowthHazardManager,4,object,extern u32 gGrowthHazardManager;,include/engine/ram.h,low,
-0200025C,gSelectionPanel,4,object,extern u8 *gSelectionPanel;,include/engine/ram.h,low,
-02000260,gSegmentDisplay,4,object,extern u32 gSegmentDisplay;,include/engine/ram.h,low,
+0200025C,gSelectionPanel,4,object,extern struct WorldMapMenu *gSelectionPanel;,include/engine/ram.h,low,
+02000260,gSegmentDisplay,4,object,extern struct ControlPanel *gSegmentDisplay;,include/engine/ram.h,low,
 02000264,gSparkleEmitter,4,object,extern void *gSparkleEmitter;,include/engine/ram.h,low,sparkle emitter (SparkleEmitter_*)
 02000268,gRegistryF3E4Actor,4,object,extern struct F3E4Actor *gRegistryF3E4Actor;,include/engine/ram.h,low,provisional: registry F3E4 singleton actor
 0200026C,gShipWheel,4,object,extern u32 gShipWheel;,include/engine/ram.h,low,ship wheel task (ShipWheel_*)
@@ -143,14 +143,14 @@ addr,name,size,kind,decl,header,confidence,notes
 020002E8,gMessageMenuParameters,10,object,extern struct MessageMenuParameters gMessageMenuParameters;,include/ui/menu_parameters.h,low,provisional message-menu parameters; script keyword fields retained
 020002F8,gScreenParams,18,object,extern struct ScreenParams gScreenParams;,include/engine/ram.h,low,
 02000310,gRegionMenuParameters,14,object,extern struct RegionMenuParameters gRegionMenuParameters;,include/ui/menu_parameters.h,low,"region-menu script block, table and callbacks; merges keyword and consumer names"
-02000328,gNamePlaceholderScript,18,object,extern u32 gNamePlaceholderScript[];,include/engine/ram.h,low,
+02000328,gNamePlaceholderScript,18,object,extern struct NameEntryParams gNamePlaceholderScript;,include/engine/ram.h,low,
 02000340,gDateMenuParameters,14,object,extern struct DateMenuParameters gDateMenuParameters;,include/ui/menu_parameters.h,low,date-menu callbacks and flag; first eight bytes have no typed access in current evidence
 02000358,gSelectionMenuParameters,1C,object,extern struct SelectionMenuParameters gSelectionMenuParameters;,include/ui/menu_parameters.h,low,provisional selection-menu parameters; script keyword fields retained
 02000378,gScriptMessageParameters,C,object,extern struct ScriptMessageParameters gScriptMessageParameters;,include/ui/menu_parameters.h,low,"script-message text, script cursor and callback/value"
 02000388,gScriptPromptSettings,14,object,extern struct ScriptPromptSettings gScriptPromptSettings;,include/engine/ram.h,low,
 020003A0,gListMenuParameters,1C,object,extern struct ListMenuParameters gListMenuParameters;,include/ui/menu_parameters.h,low,provisional list-menu parameters; script keyword fields retained
 020003C0,gSoundTestParameters,8,object,extern struct SoundTestParameters gSoundTestParameters;,include/ui/menu_parameters.h,low,sound-test text script and confirmation callback
-020003C8,gScriptedActorController,4,object,extern u8 *gScriptedActorController;,include/engine/ram.h,low,provisional: singleton scripted actor animation controller
+020003C8,gScriptedActorController,4,object,extern struct ActorAnimController *gScriptedActorController;,include/engine/ram.h,low,provisional: singleton scripted actor animation controller
 020003D0,gTimeDisplayParameters,28,object,extern struct TimeDisplayParameters gTimeDisplayParameters;,include/ui/menu_parameters.h,low,time display parameters; signed timeout and silent follow ROM ldrsh; fade names merged
 020003F8,gScreenTextParameters,28,object,extern struct ScreenTextParameters gScreenTextParameters;,include/engine/ram.h,low,
 02000420,gScreenDelayParameters,8,object,extern struct ScreenDelayParameters gScreenDelayParameters;,include/engine/ram.h,low,
@@ -172,15 +172,15 @@ addr,name,size,kind,decl,header,confidence,notes
 02000494,gDisplayTrackManager,4,object,extern struct DisplayTrackManager *gDisplayTrackManager;,include/engine/video/display_track.h,low,
 02000498,gScriptKeyframeManager,4,object,extern struct ScriptKeyframeManager *gScriptKeyframeManager;,include/script/script_keyframe_pool.h,low,
 0200049C,gCountdownTimer,4,object,extern struct CountdownTimer *gCountdownTimer;,include/ui/hud/countdown_timer.h,low,
-020004A0,gRisingSpritePool,4,object,extern u32 gRisingSpritePool;,include/engine/ram.h,low,
+020004A0,gRisingSpritePool,4,object,extern struct RecoilPuffPool *gRisingSpritePool;,include/engine/ram.h,low,
 020004A4,gPileDriver,4,object,extern struct PileDriver *gPileDriver;,include/objects/pile_driver/pile_driver.h,low,
 020004A8,gSceneActorRegistryManager,4,object,extern struct SceneActorRegistryManager *gSceneActorRegistryManager;,include/scene/actor/scene_actor_registry.h,low,
 020004AC,gSceneActorRegistryNode,4,object,extern struct SceneActorRegistryNode *gSceneActorRegistryNode;,include/scene/actor/scene_actor_registry.h,low,
 020004B0,gSlotMonitor,4,object,extern u32 gSlotMonitor;,include/engine/ram.h,low,
-020004B4,gLinkSession,4,object,extern struct AreaEffectLinkState *gLinkSession;,include/scene/areas/area_effect_link.h,low,link session / menu peer object
+020004B4,gLinkSession,4,object,extern struct AreaEffectLinkState *gLinkSession;,include/link/session/link_session_state.h,low,link session / menu peer object
 020004B8,gSceneCamera,4,object,extern struct Camera *gSceneCamera;,include/effects/screen/background_controller.h,low,scene camera object
-020004BC,gPanelSpritePool,4,object,extern u8 *gPanelSpritePool;,include/engine/ram.h,low,
-020004C0,gSpriteSlots,4,object,extern u32 gSpriteSlots;,include/engine/ram.h,low,
+020004BC,gPanelSpritePool,4,object,extern struct MarkerPool *gPanelSpritePool;,include/engine/ram.h,low,
+020004C0,gSpriteSlots,4,object,extern struct PlayerSlotDisplay *gSpriteSlots;,include/engine/ram.h,low,
 020004C4,gDebrisPool,4,object,extern struct DebrisPool *gDebrisPool;,include/engine/ram.h,low,
 020004C8,gSceneCallbackPool,4,object,extern struct SceneCallbackPool *gSceneCallbackPool;,include/engine/ram.h,low,
 020004CC,gSceneProcSprites,4,object,extern u8 *gSceneProcSprites;,include/engine/ram.h,low,
@@ -206,32 +206,32 @@ addr,name,size,kind,decl,header,confidence,notes
 0200053C,gPlayerBackgroundMode,2,object,extern u16 gPlayerBackgroundMode;,include/engine/ram.h,low,provisional: background/player action mode halfword
 02000544,gPlayerCount,2,object,extern u16 gPlayerCount;,include/engine/ram.h,low,
 02000548,gPlayerInitialSlotValues,4,object,extern u16 gPlayerInitialSlotValues[2];,include/engine/ram.h,low,two script-status values saved before the local player exists
-0200054C,gPlayerPendingActor,4,object,extern void *gPlayerPendingActor;,include/engine/ram.h,low,provisional: pending player interaction/notification actor; independent of slot values
+0200054C,gPlayerGrabTarget,4,object,extern struct MotionTarget *gPlayerGrabTarget;,include/engine/ram.h,high,Grab target pending release by the player or an interruption.
 02000550,gPlayerBackgroundState,2,object,extern u16 gPlayerBackgroundState;,include/engine/ram.h,low,provisional: shared background/player state halfword
 02000554,gPlayerAbilityLatched,2,object,extern u16 gPlayerAbilityLatched;,include/engine/ram.h,low,provisional: ability request latch; ROM reader loads an unsigned halfword
 02000558,gForceDirectionMode,2,object,extern u16 gForceDirectionMode;,include/engine/ram.h,low,
-02000560,gPlayerSlotStatus,10,object,extern u32 gPlayerSlotStatus[4];,include/player/player.h,high,Four words cleared at 08158C14. Player creation publishes status by slot and targeting tests bit 3.
+02000560,gPlayerSlotStatus,10,object,extern u32 gPlayerSlotStatus[4];,include/player/slots.h,high,Four words cleared at 08158C14. Player creation publishes status by slot and targeting tests bit 3.
 02000570,gPlayerSolarActionPending,2,object,extern u16 gPlayerSolarActionPending;,include/engine/ram.h,low,provisional: solar action pending flag; separate from four slot words
-02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/player.h,low,the four player actors (slot 0 is the local player)
+02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/slots.h,low,the four player actors (slot 0 is the local player)
 02000590,gPlayerEffectPendingCount,2,object,extern u16 gPlayerEffectPendingCount;,include/engine/ram.h,low,provisional: pending player effect count; separate from actor pointers
-02000594,gPlayerNotificationPending,2,object,extern u16 gPlayerNotificationPending;,include/engine/ram.h,low,
-02000598,gSceneLinkList,4,object,extern struct MotionTargets *gSceneLinkList;,include/engine/ram.h,low,
-0200059C,gPlayerAttackEffect,4,object,extern u8 *gPlayerAttackEffect;,include/engine/ram.h,low,player attack effect singleton
+02000594,gPlayerGrabReleasePending,2,object,extern u16 gPlayerGrabReleasePending;,include/engine/ram.h,high,Initial bite attempted. Pending release on action cancellation or kind change.
+02000598,gMotionTargetRegistry,4,object,extern struct MotionTargetRegistry gMotionTargetRegistry;,include/engine/ram.h,high,Published by TargetRegistry_Init and cleared by TargetRegistry_Destroy.
+0200059C,gPlayerAttackEffect,4,object,extern struct AttackParticleEffect *gPlayerAttackEffect;,include/engine/ram.h,low,player attack effect singleton
 020005A0,gInventoryUseFlags,2,object,extern u16 gInventoryUseFlags;,include/engine/ram.h,low,inventory use-permission flags
 020005A4,gSceneHudMode,2,object,extern u16 gSceneHudMode;,include/engine/ram.h,low,
 020005A8,gHudResetFlag,2,object,extern u16 gHudResetFlag;,include/engine/ram.h,low,provisional: HUD flag initialized to one by Hud_ResetGlobals
-020005AC,gHresvelgr,4,object,extern void *gHresvelgr;,include/engine/ram.h,low,Hresvelgr boss task (Hresvelgr_Create/Destroy)
+020005AC,gHresvelgr,4,object,extern struct HresvelgrTravelActor *gHresvelgr;,include/engine/ram.h,low,Hresvelgr boss task (Hresvelgr_Create/Destroy)
 020005B4,gNameEntrySavedState,4,object,extern u8 gNameEntrySavedState[4];,include/engine/ram.h,low,"cursor position, selection and per-slot name-entry state"
 020005C0,gAnimPanelSavedSelections,1A,object,extern u8 gAnimPanelSavedSelections[];,include/engine/ram.h,low,
 020005DC,gScreenTextSavedValue,4,object,extern s32 gScreenTextSavedValue;,include/engine/ram.h,low,provisional: value retained between screen-text menu instances
 020005E0,gParticlePool,4,object,extern struct ParticlePool *gParticlePool;,include/engine/ram.h,low,
 020005E4,gRatatoskParticlePool,4,object,extern struct RatatoskParticlePool *gRatatoskParticlePool;,include/engine/ram.h,low,Ratatosk animated particle pool
-020005E8,gSceneProjectilePool,4,object,extern u32 gSceneProjectilePool;,include/engine/ram.h,low,scene projectile pool (SceneProjectile_*)
+020005E8,gSceneProjectilePool,4,object,extern struct SceneProjectilePool *gSceneProjectilePool;,include/engine/ram.h,low,scene projectile pool (SceneProjectile_*)
 020005EC,gSlotController,4,object,extern u8 *gSlotController;,include/engine/ram.h,low,
 020005F0,gSpriteParticleManager,4,object,extern u32 gSpriteParticleManager;,include/engine/ram.h,low,sprite particle manager (SpriteParticle_*)
 020005F4,gHomingManager,4,object,extern struct HomingManager *gHomingManager;,include/engine/ram.h,low,
 020005F8,gDirectionalSpritePool,4,object,extern u8 *gDirectionalSpritePool;,include/engine/ram.h,low,
-020005FC,gProjectilePool,4,object,extern u32 gProjectilePool;,include/engine/ram.h,low,projectile pool (ProjectilePool_*)
+020005FC,gProjectilePool,4,object,extern struct TimedProjectilePool *gProjectilePool;,include/engine/ram.h,low,projectile pool (ProjectilePool_*)
 02000600,gFanCannonManager,4,object,extern struct Slot600Manager *gFanCannonManager;,include/engine/ram.h,low,
 02000604,gEnemyParticlePool,4,object,extern u32 gEnemyParticlePool;,include/engine/ram.h,low,enemy particle pool (EnemyParticle_*)
 02000608,gForgingBook,4,object,extern u32 gForgingBook;,include/engine/ram.h,low,forging book task (ForgingBook_*)
@@ -268,7 +268,7 @@ addr,name,size,kind,decl,header,confidence,notes
 03001668,gRootTask,18,object,extern struct RuntimeTask gRootTask;,include/engine/runtime.h,high callback identity,Static scheduler root task calling TaskSystem_UpdateRoot at priority 0
 03001680,gMessageQueueBufferIndex,4,object,extern u32 gMessageQueueBufferIndex;,include/engine/runtime.h,low,"Active double-buffered message queue index, toggled by MessageQueue_SwapBuffers"
 03001684,gTrapDispatchStarted,4,object,extern u32 gTrapDispatchStarted;,include/engine/runtime.h,low,Set by Trap_UpdateProbeContacts and reset when boxes are loaded
-03001688,gColliderManager,4,object,extern u8 *gColliderManager;,include/engine/ram.h,low,
+03001688,gColliderManager,4,object,extern struct ContactColliderManager *gColliderManager;,include/engine/ram.h,low,
 03001690,gSerialByteReceiveWrite,4,object,extern s32 gSerialByteReceiveWrite;,include/link/serial/serial.h,low,Write cursor of the 64-byte serial receive ring
 03001694,gSerialByteReceiveRead,4,object,extern s32 gSerialByteReceiveRead;,include/link/serial/serial.h,low,Read cursor of the 64-byte serial receive ring
 03001698,gSerialByteReceiveCount,4,object,extern s32 gSerialByteReceiveCount;,include/link/serial/serial.h,low,Queued receive-byte count
@@ -285,7 +285,7 @@ addr,name,size,kind,decl,header,confidence,notes
 03001738,gRfuApiBuffer,E64,object,extern u8 gRfuApiBuffer[0xE64];,include/link/serial/serial.h,low,RFU API workspace passed to rfu_initializeAPI with size 0xE64
 030025A0,gSceneLifecycleTask,20,object,extern struct SceneRuntimeTask gSceneLifecycleTask;,include/engine/runtime.h,high callback identity,Static scene lifecycle task; common scheduler header followed by state and counter words
 030025C0,gSessionSaveStorage,28,object,extern struct SessionSave gSessionSaveStorage;,include/link/session/session_save.h,high initialized pointer,Persistent session save header storage
-030025E8,gCommandSet,E,object,extern struct CommandSet gCommandSet;,include/engine/ram.h,low,
+030025E8,gCommandSet,C,object,extern struct ScriptCommandTable gCommandSet;,include/engine/ram.h,high typed table,Engine command list node for the eight handlers at 08E8791C
 030025F4,gScriptActorRegistryCount,2,object,extern u16 gScriptActorRegistryCount;,include/script/actor_registry.h,high,Actor factory table entry count
 030025F8,gSceneBodyRegistry,4,object,extern struct SceneBodyRegistry *gSceneBodyRegistry;,include/scene/collision/scene_body_registry.h,high field offsets and subsystem,Scene body registry task pointer; linked-list first/last pointers at +18/+1C
 030025FC,gSceneStimulusState,4,object,extern struct SceneStimulusState *gSceneStimulusState;,include/scene/collision/scene_stimulus.h,high physical layout; provisional field semantics,Scene stimulus task pointer: eight 16-byte stimuli at +18 and sixteen exclusion-region ids at +98
@@ -329,14 +329,14 @@ addr,name,size,kind,decl,header,confidence,notes
 030042C0,gSpriteListHeads,8,object,extern void *gSpriteListHeads[2];,include/engine/video/render.h,high physical shape; provisional semantic name,"Two sprite render-list heads, selected by gRenderListIndex; pointees retain subsystem views"
 030042C8,gMainSpriteListHeads,8,object,extern void *gMainSpriteListHeads[2];,include/engine/video/render.h,high physical shape; provisional semantic name,Two main/animation sprite-list heads; protected ARM source retains its address declaration
 030042D0,gDrawableListHeads,8,object,extern void *gDrawableListHeads[2];,include/engine/video/render.h,high physical shape; provisional semantic name,"Two drawable/effect render-list heads, selected by gRenderListIndex"
-030042D8,gDynamicTileSum,2,object,extern u16 gDynamicTileSum;,include/engine/video/render.h,high physical shape; provisional semantic name,"tile count of the dynamic OBJ slots, reset and accumulated each frame"
+030042D8,gDynamicTileSum,2,object,extern s16 gDynamicTileSum;,include/engine/video/render.h,high physical shape; provisional semantic name,"tile count of the dynamic OBJ slots, reset and accumulated each frame"
 030042DC,gMainSpriteTileSum,2,object,extern u16 gMainSpriteTileSum;,include/engine/video/render.h,high physical shape; provisional semantic name,"tile count of the main sprites, reset and accumulated each frame"
 030042E0,gPaletteBankCount,2,object,extern u16 gPaletteBankCount;,include/engine/video/render.h,high physical shape; provisional semantic name,palette resource bank count
 030042E4,gPaletteBankData,4,object,extern u8 *gPaletteBankData;,include/engine/video/render.h,high physical shape; provisional semantic name,Palette-bank data pointer; pointee is a repeated bank array
 030042E8,gObjTileCursor,2,object,extern s16 gObjTileCursor;,include/engine/video/render.h,high physical shape; provisional semantic name,OBJ tile allocation cursor (signed loads in the allocation tests)
 030042EC,gSpriteTileResource,4,object,extern struct SpriteTileResource *gSpriteTileResource;,include/engine/video/render.h,high merged loader/lookup layout,"Static sprite tile resource header: tile count +4, entry count +6, relative data offset +8, eight-byte lookup entries from +C"
 030042F0,gQueuedObjSlotCount,2,object,extern u16 gQueuedObjSlotCount;,include/engine/video/render.h,high physical shape; provisional semantic name,queued dynamic OBJ graphics slot count
-030042F4,gStaticTileCount,2,object,extern u16 gStaticTileCount;,include/engine/video/render.h,high physical shape; provisional semantic name,reserved/static OBJ tile count (some files read it signed)
+030042F4,gStaticTileCount,2,object,extern s16 gStaticTileCount;,include/engine/video/render.h,high physical shape; provisional semantic name,reserved/static OBJ tile count (some files read it signed)
 030042F8,gAnimResourceSection0C,4,object,extern u8 *gAnimResourceSection0C;,include/engine/video/render.h,high physical shape; provisional semantic name,resource-bank base plus header offset +0xC
 030042FC,gAnimResourceSection14,4,object,extern u8 *gAnimResourceSection14;,include/engine/video/render.h,high physical shape; provisional semantic name,resource-bank base plus header offset +0x14
 03004300,gAnimationResource,4,object,extern struct AnimResourceHeader *gAnimationResource;,include/engine/video/render.h,high merged loader/lookup layout,"Animation resource header: count +4, relative section offsets +C/+10/+14, 12-byte entries from +18"
@@ -357,11 +357,11 @@ addr,name,size,kind,decl,header,confidence,notes
 03004BEC,gBgAffineMode,2,object,extern u16 gBgAffineMode;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine/non-affine shadow mode
 03004BF0,gBgAffineMatrixBuffer,8,object,extern u16 gBgAffineMatrixBuffer[];,include/engine/video/render.h,high physical shape; provisional semantic name,"affine coefficients copied from gBgAffineMatrix, then uploaded (4)"
 03004BF8,gBgAffineRefX,4,object,extern u32 gBgAffineRefX;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine reference X accumulator
-03004BFC,gBgAffineScaleY,2,object,extern u16 gBgAffineScaleY;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine Y scale
+03004BFC,gBgAffineScaleY,2,object,extern s16 gBgAffineScaleY;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine Y scale
 03004C00,gBgAffineRefY,4,object,extern u32 gBgAffineRefY;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine reference Y accumulator
 03004C08,gBgTileUploadParamB,8,object,extern u16 gBgTileUploadParamB[];,include/engine/video/render.h,high physical shape; provisional semantic name,per-layer tile-upload parameter (4)
 03004C10,gBgAffineCenterX,2,object,extern s16 gBgAffineCenterX;,include/engine/video/render.h,low,BG affine rotation center X set by Bg_SetAffineTransform
-03004C14,gBgAffineScaleX,2,object,extern u16 gBgAffineScaleX;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine X scale
+03004C14,gBgAffineScaleX,2,object,extern s16 gBgAffineScaleX;,include/engine/video/render.h,high physical shape; provisional semantic name,BG affine X scale
 03004C18,gBgAffineRefBuffer,8,object,extern u32 gBgAffineRefBuffer[];,include/engine/video/render.h,high physical shape; provisional semantic name,buffered affine X/Y reference (2)
 03004C20,gBgScrollShadow,10,object,extern u16 gBgScrollShadow[];,include/engine/video/render.h,high physical shape; provisional semantic name,four BG horizontal/vertical scroll pairs (8)
 03004C30,gBgRecords,C0,object,extern struct BackgroundLayer gBgRecords[4];,include/engine/video/render.h,high physical shape; provisional semantic name,Four 0x30-byte BG records; field names provisional where resource modes reuse storage. Protected drafts retain address declarations.
@@ -377,7 +377,7 @@ addr,name,size,kind,decl,header,confidence,notes
 03004D50,gSpriteShapeAttr,40,object,extern u32 gSpriteShapeAttr[];,include/engine/video/render.h,high physical shape; provisional semantic name,packed OAM shape/size attribute bits per index (16)
 03004D90,gSpriteWidthPixels,10,object,extern u8 gSpriteWidthPixels[];,include/engine/video/render.h,high physical shape; provisional semantic name,sprite width in pixels per shape/size index (16)
 03004DA0,gBgFadeLevel,4,object,extern s32 gBgFadeLevel;,include/engine/video/render.h,high physical shape; provisional semantic name,background fade level
-03004DA4,gObjPaletteBankCount,4,object,extern u32 gObjPaletteBankCount;,include/engine/video/render.h,high physical shape; provisional semantic name,allocated object-palette bank count
+03004DA4,gObjPaletteBankCount,4,object,extern s32 gObjPaletteBankCount;,include/engine/video/render.h,high physical shape; provisional semantic name,allocated object-palette bank count
 03004DA8,gBgFadeApplied,4,object,extern u32 gBgFadeApplied;,include/engine/video/render.h,high physical shape; provisional semantic name,cached/applied background fade level
 03004DAC,gObjFadeApplied,4,object,extern u32 gObjFadeApplied;,include/engine/video/render.h,high physical shape; provisional semantic name,cached/applied object fade level
 03004DB0,gBackdropOverride,2,object,extern s16 gBackdropOverride;,include/engine/video/render.h,high physical shape; provisional semantic name,backdrop override enabled flag
@@ -401,13 +401,13 @@ addr,name,size,kind,decl,header,confidence,notes
 030051C0,gObjPaletteReserved,4,object,extern u32 gObjPaletteReserved;,include/engine/video/render.h,high physical shape; provisional semantic name,reserved object-palette allocation count
 030051C4,gBgFadeBankMask,2,object,extern u16 gBgFadeBankMask;,include/engine/video/render.h,high physical shape; provisional semantic name,background-palette fade bank mask
 030051C8,gObjPaletteEffect,4,object,extern u32 gObjPaletteEffect;,include/engine/video/render.h,high physical shape; provisional semantic name,object-palette refresh/effect control
-030051CC,gPaletteBanksInUse,4,object,extern u32 gPaletteBanksInUse;,include/engine/video/render.h,high physical shape; provisional semantic name,active/reserved palette-bank count
+030051CC,gPaletteBanksInUse,4,object,extern s32 gPaletteBanksInUse;,include/engine/video/render.h,high physical shape; provisional semantic name,active/reserved palette-bank count
 030051D0,gBackdropColor,2,object,extern u16 gBackdropColor;,include/engine/video/render.h,high physical shape; provisional semantic name,backdrop RGB15 color
 030051D4,gObjFadeLevel,4,object,extern u32 gObjFadeLevel;,include/engine/video/render.h,high physical shape; provisional semantic name,object fade/effect level
 030051D8,gFadeMultiplier,4,object,extern u32 gFadeMultiplier;,include/engine/video/render.h,high physical shape; provisional semantic name,shared fade multiplier
 030051DC,gObjFadeColor,2,object,extern u16 gObjFadeColor;,include/engine/video/render.h,high physical shape; provisional semantic name,object fade target color
 030051E0,gBgPaletteSource,4,object,extern u16 *gBgPaletteSource;,include/engine/video/render.h,high physical shape; provisional semantic name,current background palette upload source
-030051E4,gGrayscaleControl,4,object,extern u32 gGrayscaleControl;,include/engine/video/render.h,high physical shape; provisional semantic name,grayscale effect duration/control
+030051E4,gGrayscaleControl,4,object,extern s32 gGrayscaleControl;,include/engine/video/render.h,high physical shape; provisional semantic name,grayscale effect duration/control
 030051F0,gObjPaletteKeys,20,object,extern u16 gObjPaletteKeys[];,include/engine/video/render.h,high physical shape; provisional semantic name,object palette key per bank (16)
 03005210,gObjFadeFlags,2,object,extern u16 gObjFadeFlags;,include/engine/video/render.h,high physical shape; provisional semantic name,object palette fade exclusion/control flags
 03005214,gBgFadeColor,2,object,extern u16 gBgFadeColor;,include/engine/video/render.h,high physical shape; provisional semantic name,background fade target color
@@ -420,10 +420,10 @@ addr,name,size,kind,decl,header,confidence,notes
 03005230,gSpriteMosaicAttr,1,object,extern u8 gSpriteMosaicAttr;,include/engine/video/render.h,high physical shape; provisional semantic name,sprite mosaic/global attribute byte
 03005234,gMosaicParam,2,object,extern u16 gMosaicParam;,include/engine/video/render.h,high physical shape; provisional semantic name,packed mosaic parameter (byte and halfword accesses)
 03005238,gDefaultAnimFlags,2,object,extern u16 gDefaultAnimFlags;,include/engine/video/render.h,high physical shape; provisional semantic name,default animation/widget flags
-0300523C,gEnginePauseFlags,4,object,extern u32 gEnginePauseFlags;,include/engine/video/render.h,high physical shape; provisional semantic name,engine pause/suspend flags (bits 1-2: sound off; task list masks)
+0300523C,gEnginePauseFlags,4,object,extern s32 gEnginePauseFlags;,include/engine/video/render.h,high physical shape; provisional semantic name,engine pause/suspend flags (bits 1-2: sound off; task list masks)
 03005240,gNextTaskId,2,object,extern u16 gNextTaskId;,include/engine/engine_globals.h,low,"next Task id (unique, never 0)"
 03005250,gLinkMenuActive,4,object,extern u32 gLinkMenuActive;,include/engine/ram.h,low,
-03005260,gPadState,10,object,extern u16 gPadState[];,include/engine/input.h,low,"input state: two slots of {held, pressed, released, pad}; updated by sub_08219B24"
+03005260,gPadState,10,object,extern struct RuntimePadState gPadState[2];,include/engine/input.h,high,Two eight-byte controller samples written by Input_UpdatePadStates
 03005270,gHardwareKeys,2,object,extern u16 gHardwareKeys;,include/engine/runtime.h,low,Raw active-low KEYINPUT sampled before per-player input records are updated
 03005274,gSceneSelectionDisplaySlots,A,object,extern u16 gSceneSelectionDisplaySlots[];,include/engine/ram.h,high,Wireless input publisher writes five consecutive halfwords. Slots 2 and 3 overlap the word used by Random_Next15.
 03005278,gLcgState,4,interior,extern u32 gLcgState;,include/engine/runtime.h,high,Random_Next15 updates this word. WirelessController writes input slots 2 and 3 at the same address.
@@ -456,7 +456,7 @@ addr,name,size,kind,decl,header,confidence,notes
 030053EC,gSceneControlWord1,4,object,extern u32 gSceneControlWord1;,include/engine/runtime.h,low,Cleared by Engine_ClearControlFlags; finer meaning unresolved
 030053F0,gScenePauseFlags,4,object,extern u32 gScenePauseFlags;,include/engine/ram.h,low,scene pause/mute flags (bit tests across effects and actors)
 030053F4,gEngineFlags,4,object,extern u32 gEngineFlags;,include/engine/engine_globals.h,low,
-030053F8,gSessionState,4,object,extern u8 *gSessionState;,include/engine/runtime.h,low,Persistent/session state pointer; byte base preserves existing subsystem-specific pointee views
+030053F8,gSessionState,4,object,extern struct SessionSave *gSessionState;,include/engine/runtime.h,low,Persistent/session state pointer; byte base preserves existing subsystem-specific pointee views
 030053FC,gSceneTransitionActive,4,object,extern u32 gSceneTransitionActive;,include/engine/runtime.h,low,Set during transition cleanup and cleared when the scene starts
 03005400,gSceneInitWord1,4,object,extern u32 gSceneInitWord1;,include/engine/runtime.h,low,Initialized to zero by the scene lifecycle manager; semantic name provisional
 03005404,gSleepResumePending,4,object,extern u32 gSleepResumePending;,include/engine/runtime.h,low,Set after BIOS Stop and consumed by scene runtime refresh
@@ -465,9 +465,9 @@ addr,name,size,kind,decl,header,confidence,notes
 03005410,gSceneControlWord2,4,object,extern u32 gSceneControlWord2;,include/engine/runtime.h,low,Cleared by Engine_ClearControlFlags; finer meaning unresolved
 03005414,gSceneControlWord3,4,object,extern u32 gSceneControlWord3;,include/engine/runtime.h,low,Cleared during transitions and by Engine_ClearControlFlags; finer meaning unresolved
 03005418,gCameraOrigin,8,object,extern u16 gCameraOrigin[];,include/engine/video/render.h,low,"camera origin in world coordinates (x, y, z halfwords then padding): sprites and actors subtract it, then add the 120x80 screen center"
-03005420,gActiveCamera,4,object,extern u8 *gActiveCamera;,include/engine/ram.h,low,
+03005420,gActiveCamera,4,object,extern struct SceneCameraController *gActiveCamera;,include/engine/ram.h,low,
 03005428,gSilentGlyph,2,object,extern u16 gSilentGlyph;,include/engine/ram.h,low,"glyph code that plays no text sound; set by Text_SetSilentCharacterFromScript, compared in TextState_PlayGlyphSound"
-03005430,gSunClock,24,object,extern struct SunClock gSunClock;,include/system/clock/sun_clock.h,low,"sun clock state (base time, times A and B, spans, light phase); the object is 0x24 bytes"
+03005430,gSunClock,24,object,extern struct SunClock gSunClock;,include/system/clock/sun_clock_state.h,low,"sun clock state (base time, times A and B, spans, light phase); the object is 0x24 bytes"
 03005460,gRtcDateTime,8,object,extern struct RtcDateTime gRtcDateTime;,include/system/clock/rtc_date_time.h,low,"RTC date/time bytes (BCD year, month, day, weekday, hour, minute, second) read and written by the Clock functions"
 0300546C,gClockSynced,4,object,extern u32 gClockSynced;,include/engine/ram.h,low,nonzero once the clock has been synced from the RTC; SunClock_Refresh syncs while it is zero
 03005470,gMusicSlotSongs,3E,object,extern u16 gMusicSlotSongs[];,include/engine/ram.h,low,

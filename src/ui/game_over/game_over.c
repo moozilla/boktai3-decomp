@@ -284,7 +284,7 @@ void GameOver_UpdateCostPrompt(struct GameOver *panel)
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(panel->text);
         MessageWindow_SetNumberArgument(0, panel->costs[panel->costIndex]);
-        if (gGameState->unk7B0 >= panel->costs[panel->costIndex])
+        if (gGameState->solarBankBalance >= panel->costs[panel->costIndex])
             MessageWindow_ShowMessage(0);
         else
             MessageWindow_ShowMessage(1);
@@ -295,13 +295,13 @@ void GameOver_UpdateCostPrompt(struct GameOver *panel)
 void GameOver_UpdateCostSelection(struct GameOver *panel)
 {
     s32 decision = -1;
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (panel->choice)
             decision = 0;
         else
             decision = 1;
         Sound_PlaySong(221);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         decision = 0;
         Sound_PlaySong(222);
     }
@@ -334,9 +334,9 @@ void GameOver_UpdateCostSelection(struct GameOver *panel)
         Task_Kill(panel);
     } else {
         u32 changed = 0;
-        if (gPadState[1] & 32)
+        if (gPadState[0].pressed & DPAD_LEFT)
             changed = panel->choice != 0;
-        else if ((gPadState[1] & 16) && !panel->choice)
+        else if ((gPadState[0].pressed & DPAD_RIGHT) && !panel->choice)
             changed = 1;
         if (changed) {
             Sound_PlaySong(220);

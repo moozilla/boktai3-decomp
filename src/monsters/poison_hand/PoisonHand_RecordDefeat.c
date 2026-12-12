@@ -1,25 +1,11 @@
+#include "system/game_state/enemy_defeats.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "monsters/poison_hand.h"
 #include "script/script_utility.h"
-#include "system/game_state/game_state.h"
 
 void Bestiary_UnlockEntry(s32);
 void Player_AddExperience(s32);
-
-static inline s32 clamp(s32 v)
-{
-    if (v > 9999)
-        v = 9999;
-    else if (v < 0)
-        v = 0;
-    return v;
-}
-/* Capped at 9999; the comparison reads the counter as signed. */
-static inline void IncrementCounter(u16 *value)
-{
-    *value = (s16)*value < 9999 ? *value + 1 : 9999;
-}
 
 void PoisonHand_RecordDefeat(struct PoisonHand *hand)
 {
@@ -41,22 +27,8 @@ void PoisonHand_RecordDefeat(struct PoisonHand *hand)
     }
     Bestiary_UnlockEntry(32);
     if (hand->reaction & 1) {
-        u16 flags;
         Player_AddExperience(hand->unknown148);
-        IncrementCounter(&gGameState->counter87C);
-        IncrementCounter(&gGameState->counter538);
-        flags = hand->bodyReactionFlags;
-        IncrementCounter(&gGameState->counter56C);
-        if (flags & 0x80) {
-            gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
-        } else if (flags & 0x100) {
-            gGameState->targetFlagBonuses[1] = clamp(gGameState->targetFlagBonuses[1] + 1);
-        } else if (flags & 0x200) {
-            gGameState->targetFlagBonuses[2] = clamp(gGameState->targetFlagBonuses[2] + 1);
-        } else if (flags & 0x400) {
-            gGameState->targetFlagBonuses[3] = clamp(gGameState->targetFlagBonuses[3] + 1);
-        } else if (flags & 0x800) {
-            gGameState->targetFlagBonuses[4] = clamp(gGameState->targetFlagBonuses[4] + 1);
-        }
+        EnemyDefeats_RecordTotals();
+        EnemyDefeats_RecordType(hand->bodyReactionFlags, &gGameState->defeats.poisonHand);
     }
 }

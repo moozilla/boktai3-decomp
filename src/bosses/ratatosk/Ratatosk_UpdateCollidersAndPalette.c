@@ -1,8 +1,8 @@
 #include "engine/video/anim_sprite.h"
+#include "player/slots.h"
 #include "bosses/ratatosk/ratatosk.h"
 #include "engine/video/render.h"
 extern s16 gSineTable[];
-extern u32 gPlayerSlotStatus[4];
 void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);

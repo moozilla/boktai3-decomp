@@ -149,7 +149,7 @@ void StrikeTrap_UpdateHitDelayAnimation(u32 x, struct CollisionSlot *slot)
 void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
     u32 done;
-    struct SceneExtent effect;
+    struct SceneExtent spread;
     if (slot->entered) {
         slot->entered = 0;
         slot->sprite.draw.flags &= ~1;
@@ -163,13 +163,13 @@ void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct Coll
     if (slot->anim.index == 2 && slot->anim.elapsed == 0)
         slot->sprite.draw.position.y -= 16;
     if (slot->anim.index == 4 && slot->anim.elapsed == 0) {
-        effect.x = 10;
-        effect.y = 10;
-        effect.z = 10;
-        EffectManager_SpawnParticles(slot->kind, slot->type | 16, slot->attack,
-                                     &slot->sprite.draw.position, &effect, slot->range,
-                                     slot->script);
-        if (slot->type == 2)
+        spread.x = 10;
+        spread.y = 10;
+        spread.z = 10;
+        EffectManager_SpawnParticles(slot->particleCount, slot->effectType | 16, slot->amount,
+                                     &slot->sprite.draw.position, &spread, slot->timerBase,
+                                     slot->timerRange);
+        if (slot->effectType == 2)
             Sound_PlaySongChecked(696);
         else
             Sound_PlaySongChecked(285);
@@ -292,8 +292,8 @@ s32 StrikeTrap_ScriptCreate(void)
         return -1;
     Memory_Clear(slot, sizeof(*slot));
     slot->id = Script_GetKeywordValue('n', 0);
-    slot->type = Script_GetKeywordValue('t', 0);
-    slot->kind = Script_GetKeywordValue('b', 0);
+    slot->effectType = Script_GetKeywordValue('t', 0);
+    slot->particleCount = Script_GetKeywordValue('b', 0);
     slot->done = 0;
     slot->mode = 0;
     slot->timer = 0;
@@ -314,13 +314,13 @@ s32 StrikeTrap_ScriptCreate(void)
     slot->sprite.draw.position = position;
     slot->sprite.draw.position.y += 230;
     if (Script_SeekToKeyword('s')) {
-        slot->attack = Script_GetValue();
-        slot->range = Script_GetValue();
-        slot->script = Script_GetValue();
+        slot->amount = Script_GetValue();
+        slot->timerBase = Script_GetValue();
+        slot->timerRange = Script_GetValue();
     } else {
-        slot->attack = 50;
-        slot->range = 600;
-        slot->script = 100;
+        slot->amount = 50;
+        slot->timerBase = 600;
+        slot->timerRange = 100;
     }
     return 0;
 }

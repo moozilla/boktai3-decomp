@@ -2,7 +2,7 @@
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Inventory_SwapEquipmentEntries(u32, u32);
 void Inventory_SwapConsumableSlots(u32, u32);
-void Inventory_SwapSlots(u32, u32);
+void Inventory_SwapAccessorySlots(u32, u32);
 s32 Shop_TickSwapTransition(struct ShopTail *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
@@ -15,7 +15,7 @@ s32 Shop_TickSwapTransition(struct ShopTail *p)
                 Inventory_SwapConsumableSlots(p->grid.savedSelection, p->grid.selection);
                 break;
             case 2:
-                Inventory_SwapSlots(p->grid.savedSelection, p->grid.selection);
+                Inventory_SwapAccessorySlots(p->grid.savedSelection, p->grid.selection);
                 break;
         }
         Shop_BeginThirdSelection(p);

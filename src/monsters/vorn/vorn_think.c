@@ -895,7 +895,7 @@ void Vorn_TryUphillRoute(struct ChaseActor *actor)
     Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 duration = (((u16)Vorn_GetRandomBits(0xFFFF)) & 15) + 30;
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 19, duration);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 19, duration);
     }
     {
         u16 mask = 8;

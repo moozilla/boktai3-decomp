@@ -474,14 +474,14 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
     u32 moved = 0;
     switch (book->mode) {
         case 0:
-            if (gPadState[1] & L_BUTTON) {
+            if (gPadState[0].pressed & L_BUTTON) {
                 if (book->category)
                     book->category--;
                 else
                     book->category = 13;
                 Sound_PlaySong(0x10A);
                 moved = 1;
-            } else if (gPadState[1] & R_BUTTON) {
+            } else if (gPadState[0].pressed & R_BUTTON) {
                 if (book->category <= 12)
                     book->category++;
                 else
@@ -499,7 +499,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 DrawGroupCounts(book);
                 Bestiary_UpdateCompletionBadges(book);
             }
-            if ((gPadState[1] & DPAD_UP) && MonsterBook_CurrentEntry(book)) {
+            if ((gPadState[0].pressed & DPAD_UP) && MonsterBook_CurrentEntry(book)) {
                 if (book->selectedRow) {
                     book->entry--;
                     book->selectedRow--;
@@ -510,7 +510,8 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 }
                 Sound_PlaySong(0xDC);
                 changed = 1;
-            } else if ((gPadState[1] & DPAD_DOWN) && MonsterBook_CurrentEntry(book) <= 0x51) {
+            } else if ((gPadState[0].pressed & DPAD_DOWN) &&
+                       MonsterBook_CurrentEntry(book) <= 0x51) {
                 if (book->selectedRow < Bestiary_GetCategoryEntryCount(book->category) - 1) {
                     book->entry++;
                     book->selectedRow++;
@@ -523,12 +524,12 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
             }
             if (changed)
                 book->selectionCursor.position.y = book->selectedRow << 4;
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 MonsterBook_SetPage(book, 1);
                 Bestiary_UpdateCompletionBadges(book);
                 Sound_PlaySong(0xDD);
             }
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 void *script = book->closeScript;
                 if (script)
                     Script_Call(script, 0);
@@ -538,14 +539,14 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
             break;
 
         case 1:
-            if (gPadState[1] & DPAD_UP) {
+            if (gPadState[0].pressed & DPAD_UP) {
                 if (book->detailTab)
                     book->detailTab--;
                 else
                     book->detailTab = 3;
                 Sound_PlaySong(0xDC);
                 changed = 1;
-            } else if (gPadState[1] & DPAD_DOWN) {
+            } else if (gPadState[0].pressed & DPAD_DOWN) {
                 if (book->detailTab <= 2)
                     book->detailTab++;
                 else
@@ -557,14 +558,14 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                 book->tabCursor.position.y = book->detailTab << 4;
                 MonsterBook_DrawEntryDetails(book);
             }
-            if (gPadState[1] & R_BUTTON) {
+            if (gPadState[0].pressed & R_BUTTON) {
                 if (MonsterBook_CurrentEntry(book) <= 0x51)
                     book->entry++;
                 else
                     book->entry = 0;
                 Sound_PlaySong(0x10A);
                 moved = 1;
-            } else if (gPadState[1] & L_BUTTON) {
+            } else if (gPadState[0].pressed & L_BUTTON) {
                 if (MonsterBook_CurrentEntry(book))
                     book->entry--;
                 else
@@ -590,7 +591,7 @@ u32 MonsterBook_UpdateNavigation(struct MonsterBook *book)
                     break;
 
                 case 0:
-                    if (gPadState[1] & B_BUTTON) {
+                    if (gPadState[0].pressed & B_BUTTON) {
                         book->transitionFlags |= 1;
                         Bestiary_SelectCategoryForEntry(book);
                         book->selectionCursor.position.y = book->selectedRow << 4;

@@ -95,22 +95,22 @@ test('game over waits for the continue choice and selects its left entry', () =>
 });
 
 test('an exhausted terrain search rolls back a lethal final trial', () => {
-  const player = { position: { x: 128, y: 512, z: 128 }, currentStatA: 240 };
+  const player = { position: { x: 128, y: 512, z: 128 }, life: 240 };
   const lib = skill('world', { press: (key) => key }, { gPlayers: [player] });
-  lib.where = () => ({ scene: 1, life: player.currentStatA });
+  lib.where = () => ({ scene: 1, life: player.life });
   lib.session = {
-    snapshot: () => [player.position.y, player.currentStatA],
-    restore: (state) => { [player.position.y, player.currentStatA] = state; },
+    snapshot: () => [player.position.y, player.life],
+    restore: (state) => { [player.position.y, player.life] = state; },
   };
   const search = lib.searchTo(1, 0);
   let result;
   while (!(result = search.next()).done) {
     player.position.y = 256;
-    player.currentStatA = 0;
+    player.life = 0;
   }
   assert.deepEqual(result.value, { reached: false, reason: 'search failed' });
   assert.equal(player.position.y, 512);
-  assert.equal(player.currentStatA, 240);
+  assert.equal(player.life, 240);
 });
 
 test('the fall guard accepts the surface of a downhill slope', () => {
@@ -435,7 +435,7 @@ test('resumed combat uses the session clock while waiting for a story script', (
   const g = { frameNo: 0, fn: { ScriptUtility_IsControlFlagSet: () => scripted },
     until: (ready, timeout) => ({ ready, timeout }) };
   const session = { frame: 38000, solar: 232, setSolar: () => {} };
-  const lib = skill('world', g, { gPlayers: [{ currentStatA: 70 }] });
+  const lib = skill('world', g, { gPlayers: [{ life: 70 }] });
   Object.assign(lib, {
     session,
     where: () => ({ scene }), message: () => ({ open: false }),
@@ -528,7 +528,7 @@ test('Battle Drive waits while the rig is trapped above the coffin', () => {
   const g = { frameNo: 0, fn: { ScriptUtility_IsControlFlagSet: () => false },
     press: (key, frames) => ({ key, frames }) };
   const game = { gPileDriver: { initialMode: 1, effectState: 10, rig: { state: 2 } },
-    gGameState: { unk618: 100 }, gPlayers: [{ currentStatA: 80 }] };
+    gGameState: { unk618: 100 }, gPlayers: [{ life: 80 }] };
   const lib = skill('purification-battle', g, game, {
     session: { setSolar: (value) => { threshold = value; } },
     where: () => ({ scene }), story: () => 59,

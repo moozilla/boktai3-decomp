@@ -12,13 +12,6 @@ static inline u8 SceneActorDamage_TestFlags(u32 value, u32 mask)
     return 0;
 }
 
-static inline s32 SceneActorDamage_LocalPlayer(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
-
 /* The query returns halfword flags; participant comparisons use the full word. */
 static inline u16 SceneActorDamage_OwnershipBits(u32 value, u32 mask)
 {
@@ -31,7 +24,7 @@ static inline u8 SceneActorDamage_ShouldShow(struct ChaseActor *actor)
         u32 *owner = &actor->base.hitOwners;
         u32 mask = *owner;
         if (!SceneActorDamage_OwnershipBits(mask, 0x20) && mask) {
-            switch (SceneActorDamage_LocalPlayer()) {
+            switch (LinkSession_GetLocalPlayer()) {
                 case 0:
                     if (*owner != 1)
                         return 0;

@@ -1,9 +1,11 @@
 // Lower AST to the shortest supported VM representation. No input buffer.
 "use strict";
-const GclEncode = (M => {
+// The first game looks up full 16-bit keys. The later games use a signed
+// positive slot number. Keep the ordinary compiler strict by default.
+const GclEncode = (function codec(M, maxId = 32767) {
   const {check, range, types, regions, hash, operators} = M;
   const u16 = n => [n & 255, n >>> 8 & 255];
-  const id = n => u16(range(n, 1, 32767, "procedure ID"));
+  const id = n => u16(range(n, 1, maxId, "procedure ID"));
   function packet(family, bytes) {
     const n = range(bytes.length, 0, 0xffffff, "packet length");
     const tag = family << 4;
@@ -86,6 +88,6 @@ const GclEncode = (M => {
     range(proc.locals, 0, 15, "local count");
     return Uint8Array.from(block(proc.block));
   }
-  return {packet, integer, operand, expression, statement, block, compile};
+  return {packet, integer, operand, expression, statement, block, compile, keyed: () => codec(M, 65535)};
 })(typeof module === "undefined" ? GclModel : require("./model"));
 if (typeof module !== "undefined") module.exports = GclEncode;

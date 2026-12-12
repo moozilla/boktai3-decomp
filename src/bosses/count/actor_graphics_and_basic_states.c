@@ -1577,8 +1577,6 @@ void SceneActorState_DispatchSecondaryAction(struct StateActor *p)
     Callback_InvokeActor(p, sSceneActorSecondaryActionHandlers[p->actionPhase]);
 }
 
-extern u32 gPlayerSlotStatus[4];
-
 static void (*sSceneActorActiveActionUpdates[])(struct StateActor *) = {
     SceneActorState_DispatchPrimaryAction,
 };

@@ -139,7 +139,7 @@ static inline void SetHealth(struct RegistryActor *actor, s32 health)
 static inline void ApplyBoost(struct RegistryActor *actor)
 {
     struct RegistryActor *owner = actor;
-    if (actor->stats.value > 0 && (gPadState[0] & 0x200)) {
+    if (actor->stats.value > 0 && (gPadState[0].held & L_BUTTON)) {
         s32 health;
         actor->stats.boost += 0x1000;
         if (actor->stats.boost > 0x3000)
@@ -166,21 +166,21 @@ static inline void ApplyBoost(struct RegistryActor *actor)
 void ActorMotion_ApplyInput(struct RegistryActor *actor)
 {
     ApplyBoost(actor);
-    if (gPadState[0] & 0x100) {
+    if (gPadState[0].held & R_BUTTON) {
         actor->stats.motion.forward += 0x200;
         if (actor->stats.motion.forward > 0x5000)
             actor->stats.motion.forward = 0x5000;
     }
-    if (gPadState[0] & 0x40)
+    if (gPadState[0].held & DPAD_UP)
         actor->stats.motion.lateral -= 0x200;
-    else if (gPadState[0] & 0x80)
+    else if (gPadState[0].held & DPAD_DOWN)
         actor->stats.motion.lateral += 0x200;
     if (actor->stats.motion.vertical >= 0 && (actor->stats.height >> 12) == 0) {
-        if (gPadState[0] & 0x10) {
+        if (gPadState[0].held & DPAD_RIGHT) {
             actor->stats.movementOffset += 0x1000;
             if (actor->stats.movementOffset > 0xC8000)
                 actor->stats.movementOffset = 0xC8000;
-        } else if (gPadState[0] & 0x20) {
+        } else if (gPadState[0].held & DPAD_LEFT) {
             actor->stats.movementOffset -= 0x1000;
             if (actor->stats.movementOffset < 0x20000)
                 actor->stats.movementOffset = 0x20000;

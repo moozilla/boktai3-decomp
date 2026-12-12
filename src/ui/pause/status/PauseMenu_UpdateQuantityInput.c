@@ -23,9 +23,9 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
 {
     s32 bank, frame, i;
 
-    if ((gPadState[0] & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
-        p->actionOwner->currentStatB + p->valueRate < p->actionOwner->maximumStatB) {
+    if ((gPadState[0].held & DPAD_LEFT) &&
+        gGameState->darkLoanBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
+        p->actionOwner->energy + p->valueRate < p->actionOwner->maxEnergy) {
         p->valueRate++;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
@@ -36,7 +36,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         frame = p->quantityArrowFrame + bank;
         if (++p->quantityArrowTimer >= 16)
             p->quantityArrowTimer = 0;
-    } else if ((gPadState[0] & DPAD_RIGHT) && p->valueRate) {
+    } else if ((gPadState[0].held & DPAD_RIGHT) && p->valueRate) {
         p->valueRate--;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);
@@ -58,8 +58,8 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         bank = 0;
         frame = QUANTITY_ARROW_IDLE;
     }
-    if ((gPadState[0] & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity > BALANCE_MAX)
+    if ((gPadState[0].held & DPAD_LEFT) &&
+        gGameState->darkLoanBalance + (p->valueRate + 1) * p->selectedQuantity > BALANCE_MAX)
         p->balanceLimitTimer = BALANCE_WARNING_FRAMES;
     if (p->balanceLimitTimer) {
         if (--p->balanceLimitTimer == 0) {

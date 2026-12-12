@@ -1,6 +1,13 @@
 #ifndef GUARD_SCENE_COMBAT_ACTOR_H
 #define GUARD_SCENE_COMBAT_ACTOR_H
+#include "engine/engine.h"
+#include "engine/video/anim_sprite.h"
+#include "effects/shadows/scaled_shadow_types.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/actor/scene_event_types.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/terrain/nav_mesh.h"
+#include "player/target_registry/target_registry.h"
 #include "monsters/armor/armor_palette_controller.h"
 #include "monsters/armor/armor_part_queue.h"
 
@@ -12,10 +19,6 @@ union ParticleVectorStorage {
     struct ParticleVector packed;
     u16 components[4];
     s16 signedComponents[4];
-};
-union SceneCombatPosition {
-    struct { u16 x, floor, z, padding; } values;
-    u16 components[4];
 };
 struct BouncingParticleSprite {
     u32 flags;
@@ -41,87 +44,70 @@ struct ParticleAnimation {
 };
 struct SceneCombatSnapshot {
     u8 phase, mode;
-    u16 counter, timer, value6, value8, valueA, savedAttack, savedDefense;
+    s16 counter, timer, value6, value8, valueA;
+    s16 savedAttack, savedDefense;
 };
 struct SceneCombatState {
     struct SceneCombatSnapshot common;
-    u16 value10, value12;
-};
-struct ActorControllerNavigation {
-    u16 probe[6];
-    struct ContactPosition position;
-    u8 unknown14[0x1C];
-    struct ContactPosition referencePosition;
-};
-struct ActorControllerMotion {
-    u32 unknown0, flags;
+    s16 value10;
+    u16 value12;
 };
 struct ActorControllerColliderGroup {
-    struct ActorControllerMotion motion;
-    u8 unknown8[8];
+    struct MotionTarget motionTarget; /* actor +0x180 */
     struct ContactCollider colliders[4];
 };
-struct ActorControllerVelocity {
-    s16 x, y, z;
-};
-
-/* The first members of struct AnimSprite, as the combat actor embeds it at 0xB4. */
-struct SceneCombatAnimHead {
-    u16 glyphKind, stamp;
-    u8 active, unknown5;
-    u16 value6;
-    u32 flags; /* bit 0 hides the sprite */
-};
-
-/* One actor owns two loose particles, a facing marker, and nine fragments. */
 /* SceneCombatActor.flags bit set while the actor guards (tentative). */
 #define SCENE_COMBAT_ACTOR_GUARDING 2
 
+/* Armor_Create allocates 0x1134 bytes. Navigation reads the body position.
+ * The animation has a separate position for display and shadow updates. */
 struct SceneCombatActor {
-    u8 unknown0[0x18];
-    struct ActorControllerNavigation navigation;
-    struct ActorControllerVelocity velocity;
-    u8 unknown58[0x5C];
-    /* 0xB4: an embedded AnimSprite (engine/video/anim_sprite.h); the members from
-     * animationFrame through palette are its elapsed, durationScale, frameIndex, status,
-     * position, paletteBank and palette. */
-    struct SceneCombatAnimHead anim;
-    u16 animationFrame;
-    u8 unknownC2[2];
-    u16 animationDuration;
-    u8 unknownC6[2];
-    u16 animationEvent;
-    u8 unknownCA[7];
-    u8 animationStatus;
-    u8 unknownD2[2];
-    union SceneCombatPosition position;
-    u8 unknownDC[0x12];
-    u16 paletteId;
-    u8 unknownF0[0xC];
-    void *palette;
-    u8 unknown100[0x80];
+    struct Task task;
+    struct NavMeshRoute navigation;
+    struct SceneActorBody body; /* 0x3C */
+    u8 probeFlags;              /* movement probe starts at 0x84 */
+    u8 unknown85[0xF];
+    struct AnimSpriteResource animationData; /* 0x94 */
+    struct AnimSprite anim;                  /* 0xB4 */
+    struct ScaledShadow shadow;              /* 0x114 */
     struct ActorControllerColliderGroup colliderGroup;
     struct ParticleAnimation fragmentAnimations[2];
     struct ParticleAnimation particleAnimation, markerAnimation;
     struct BouncingSceneParticle looseParticles[2];
     struct BouncingSceneParticle facingMarker;
     struct BouncingSceneParticle fragments[9];
-    struct ArmorPaletteController paletteController;
-    u8 unknownADC[0x4A];
-    u16 attack, defense;
-    u8 unknownB2A[8];
+    struct ArmorPaletteController paletteController; /* 0x650 */
+    struct SceneMessageReceiver messages;            /* 0xADC */
+    struct ContactPosition recoil;                   /* 0xB10, x and z decay toward zero */
+    u32 actorId;                                     /* 0xB18 */
+    s16 health, maxHealth;
+    s16 guardHealth, maxGuardHealth, guardThreshold;
+    s16 attack, defense;
+    s16 rewardId;
+    s16 contactCooldown;
+    s16 lastContactFlags;
+    s16 contactHundredths;
     u16 flags;
-    u8 unknownB34[4];
+    u32 fieldB34;
     u8 kind, heading;
     u8 targetHeading, motionHeading;
     u8 behavior, behaviorPhase, behaviorCounter;
     u8 action, actionPhase, actionReady, actionCounter, animationComplete;
-    u8 shakeStrength;
-    u8 unknownB45[0x13];
-    struct ArmorLaunchGroup parts;
-    struct SceneCombatState state;
+    u8 shakeStrength, fieldB45;
+    s16 attachmentTimer;
+    struct ActorAttachmentSlotView *attachment;
+    u32 defeatScript, contactScript, attackScript;
+    struct ArmorLaunchGroup parts; /* 0xB58 */
+    struct SceneCombatState state; /* 0x1120 */
 };
 typedef char SceneCombatActorSize[(sizeof(struct SceneCombatActor) == 0x1134) ? 1 : -1];
+
+struct SceneCombatActor *Armor_Create(u16 actorId, u16 parameter);
+s32 Armor_Update(struct SceneCombatActor *actor);
+s32 Armor_Destroy(struct SceneCombatActor *actor);
+s32 Armor_InitFromScript(struct SceneCombatActor *actor, u32 actorId, u32 unused);
+s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 value);
+void Armor_SetPlanarVelocity(struct SceneCombatActor *actor, s32 angle, s32 speed);
 
 s32 Callback_InvokeActor(void *, void *);
 void Sprite_UnlinkFromList(void *, u32);

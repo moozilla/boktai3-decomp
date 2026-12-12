@@ -6,7 +6,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
 {
     if (gEngineFlags & 0x100) {
         manager->idleFrame = 0;
-    } else if (gPadState[0]) {
+    } else if (gPadState[0].held) {
         manager->idleFrame = 0;
     } else if (manager->idleFrame <= 899) {
         manager->idleFrame++;

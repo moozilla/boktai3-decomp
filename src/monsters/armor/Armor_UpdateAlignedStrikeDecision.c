@@ -1,3 +1,4 @@
+#include "system/game_state/game_state.h"
 #include "global.h"
 #include "monsters/armor/armor_part_queue.h"
 #include "monsters/armor/armor_decision_ops.h"
@@ -27,11 +28,6 @@ struct ArmorDecisionActor {
     u16 savedB26, savedB28;
     s16 timer1130;
 };
-struct ArmorDecisionTarget {
-    u8 pad[0x30];
-    s16 x, y, z;
-};
-extern struct ArmorDecisionTarget *gGameState;
 void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);

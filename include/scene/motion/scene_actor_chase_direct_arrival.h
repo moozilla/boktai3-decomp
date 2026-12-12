@@ -2,6 +2,7 @@
 #define GUARD_SCENE_ACTOR_CHASE_DIRECT_ARRIVAL_H
 
 #include "scene/motion/scene_actor_chase_reaction.h"
+#include "scene/motion/scene_actor_terrain.h"
 
 static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
 {
@@ -11,7 +12,6 @@ static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
     struct SceneActorChaseTracking *tracking = &actor->base.tracking;
     s32 cell, player;
     const u16 *randomSamples = gRandomTable;
-    void **callback;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
         struct SceneActorChaseTarget *t = tracking->target;
@@ -26,7 +26,7 @@ static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
         cell = ((struct SceneActorChasePlayer *)gPlayers[player])->cell->index;
     } else {
         struct SceneActorChaseTarget *t = tracking->target;
-        cell = SceneActorChase_CellAt(&t->position);
+        cell = SceneActorTerrain_GetCellIndex(&t->position);
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
@@ -43,28 +43,20 @@ static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorChase_SetBehavior(actor, 5);
         SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
-        (group->destination)->y = SceneActorChase_HeightAt(
-            SceneActorChase_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
+        group->destination->y = SceneActorChase_HeightAt(
+            SceneActorTerrain_GetCellIndex(group->destination), group->destination);
+        group->destination->pad = 0;
     }
-    {
-        u8 saved = actor->base.body.direction;
-        SceneActorChase_BeginTurn(obj, saved, randomSamples);
-    }
+    SceneActorChase_BeginTurn(obj, actor->base.body.direction, randomSamples);
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
-    callback = &group->fallback;
-invoke:
-    Callback_InvokeActor(actor, *callback);
+        return 1;
+    Callback_InvokeActor(actor, group->fallback);
     return 0;
-success:
-    return 1;
 }
 
 #endif

@@ -1,11 +1,11 @@
 #include "global.h"
 #include "system/game_state/game_state.h"
-void GameState_ResetChallengeRecords(void)
+void GameState_ResetCourseRecords(void)
 {
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        *(i + gGameState->unk7C8) = -1;
-        *(i + gGameState->unk800) = -1;
+        *(gGameState->courseBestTimes + i) = -1;
+        *(gGameState->courseBestRanks + i) = -1;
     }
 }

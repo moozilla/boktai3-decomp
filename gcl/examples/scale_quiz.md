@@ -22,6 +22,27 @@ question asks for, then tell Johnny you're done.
   is accepted, and the brothers only comment on whether you pushed none, some
   or all of the blocks.
 
+## Let Jack accept one less
+
+Run `build/venv/bin/python -m tools.gclsubset extract 5761 --to build/quiz`
+and open `build/quiz/src/5761.gcl`. In the first weight comparison against the
+saved answer, change the left operand from `$scale_weight` to
+`$scale_weight + ($st05_440_area_story < 5)`. Keep the greater-than comparison
+unchanged. Run `build/venv/bin/python -m tools.gclsubset build --from build/quiz -o build/quiz/easier.gba`.
+
+The less-than branch rejects a light load. While Jack's question is active
+the added comparison contributes one, so a weight of four falls through.
+The heavy branch still rejects anything over five. George still needs seven
+and John still accepts every load. Area 51 in Dark Castle B contains the
+hub (5746), questions (5754) and room with the six blocks (5764). Answer yes
+to Johnny in 5760. That menu calls the edited procedure.
+
+With the local mGBA harness installed,
+`build/venv/bin/python -m unittest tools.gclsubset.test_project.ProjectTest.test_quiz_vm`
+tests these branches without a late-game save. It calls the judge from a
+temporary boot script and observes the chosen callbacks through Script_Call.
+The stage, movement and dialogue are outside that test.
+
 ## The pieces
 
 | Procedure | What it is |

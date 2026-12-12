@@ -154,7 +154,7 @@ void SaveMenu_UpdateSaveFailure(struct SaveMenu *menu)
     }
     if (menu->timer <= 0x3b) {
         menu->timer++;
-    } else if (gPadState[1] & 0x30F) {
+    } else if (gPadState[0].pressed & JOY_EXCL_DPAD) {
         System_ShutdownAndSoftReset();
     }
 }
@@ -173,19 +173,19 @@ void SaveMenu_UpdateScoreTransfer(struct SaveMenu *menu)
             s32 d = menu->remaining - menu->step;
             if (d < 0) {
                 d += menu->step;
-                gGameState->clockDisplayValue += d;
+                gGameState->bikePoints += d;
                 menu->remaining -= d;
             } else {
-                gGameState->clockDisplayValue += menu->step;
+                gGameState->bikePoints += menu->step;
                 menu->remaining -= menu->step;
             }
-            if (gGameState->clockDisplayValue < 0)
-                gGameState->clockDisplayValue = 0;
-            if (gGameState->clockDisplayValue > 9999)
-                gGameState->clockDisplayValue = 9999;
+            if (gGameState->bikePoints < 0)
+                gGameState->bikePoints = 0;
+            if (gGameState->bikePoints > 9999)
+                gGameState->bikePoints = 9999;
             if (Mod(menu->timer, 2) == 0)
                 Sound_PlaySong(0x2a5);
-        } else if (gPadState[1] & 0x30f) {
+        } else if (gPadState[0].pressed & JOY_EXCL_DPAD) {
             Sound_PlaySong(0xdd);
             SetUpdate(menu, LinkScorePanel_OnWaitSessionReady, 3);
             return;
@@ -195,14 +195,14 @@ void SaveMenu_UpdateScoreTransfer(struct SaveMenu *menu)
             u32 *flagWord = &menu->flags;
             u32 bits = *flagWord & value;
             value = (u32)flagWord;
-            if (!FlagIsSet(bits) && (gPadState[1] & 0x30f)) {
+            if (!FlagIsSet(bits) && (gPadState[0].pressed & JOY_EXCL_DPAD)) {
                 menu->step <<= 3;
                 SetFlag((u32 *)value, 1);
             }
         }
     }
     LinkScorePanel_SetNumber(menu, 0, menu->remaining);
-    LinkScorePanel_SetNumber(menu, 1, gGameState->clockDisplayValue);
+    LinkScorePanel_SetNumber(menu, 1, gGameState->bikePoints);
     menu->timer++;
 }
 
@@ -241,11 +241,11 @@ void SaveMenu_UpdateScoreReveal(struct SaveMenu *menu)
         if (!menu->skip) {
             SetUpdate(menu, SaveMenu_UpdateScoreTransfer, 1);
         } else {
-            if (gPadState[1] & 0x30b)
+            if (gPadState[0].pressed & (A_BUTTON | B_BUTTON | START_BUTTON | R_BUTTON | L_BUTTON))
                 menu->skip = 1;
             LinkScorePanel_UpdateRollingNumber(menu);
             LinkScorePanel_UpdateNumberReveal(menu);
-            LinkScorePanel_SetNumber(menu, 1, gGameState->clockDisplayValue);
+            LinkScorePanel_SetNumber(menu, 1, gGameState->bikePoints);
             menu->timer++;
         }
     } else {
@@ -303,9 +303,9 @@ s32 SaveMenu_InitializeFromScript(struct SaveMenu *menu)
     RecordList_InitializeSprites(menu);
     LinkMenu_LoadSelectionSprite(menu);
     LinkScorePanel_PositionWidgets(menu);
-    LinkScorePanel_SetRowNumber(menu, 0, gGameState->linkScoreFirstRow);
-    LinkScorePanel_SetRowNumber(menu, 1, gGameState->linkScoreOtherRows[0]);
-    LinkScorePanel_SetRowNumber(menu, 2, gGameState->linkScoreOtherRows[1]);
+    LinkScorePanel_SetRowNumber(menu, 0, gGameState->bikeWins);
+    LinkScorePanel_SetRowNumber(menu, 1, gGameState->bikeLosses);
+    LinkScorePanel_SetRowNumber(menu, 2, gGameState->bikeDraws);
     ModifierMenu_InitSelectionSnapshot(&menu->paletteCycle, menu->paletteResource);
     LinkScorePanel_CreateTextWindows(menu);
     LinkScorePanel_RefreshPlayerName(menu);

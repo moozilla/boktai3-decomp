@@ -1,4 +1,5 @@
 #include "player/cues/player_cue.h"
+#include "player/equipment_flags.h"
 #include "player/cutscene/player_cue_actions.h"
 
 #include "global.h"
@@ -217,15 +218,6 @@ static inline s32 TruncateQ6(s32 n)
     return n >= 0 ? n >> 6 : -((-n) >> 6);
 }
 
-static inline u8 IsMovementSlowed(struct Player *player)
-{
-    s32 active = player->active;
-    s32 result = 0;
-    if (active && player->sceneMode == 5)
-        result = 1;
-    return result;
-}
-
 static inline struct Player *PlayerCue_ResolveReference(void *actor)
 {
     union PlayerCueReference reference;
@@ -240,7 +232,7 @@ void Player_AdvanceScriptDestination(struct Player *player)
     s32 angle = Math_Atan2(deltaX, dz);
     s32 speed = 12;
     Player_GetMovementRateScale(12);
-    if (player && IsMovementSlowed(player))
+    if (Player_IsActiveInSceneMode(player, 5))
         speed = (speed * player->animation.scaleX) >> 6;
     if (deltaX * deltaX + dz * dz <= speed * speed) {
         player->position.x = player->cueDestination.x;
@@ -289,7 +281,7 @@ void Player_AdvanceScriptDestination(struct Player *player)
         if (!(player->animation.frameIndex & 3) && !player->animation.elapsed) {
             if (!(player && player->active && !player->sceneMode) &&
                 !(player && (u8)Player_ReadStatusBits(&player->actionFlags, 4))) {
-                if (PlayerCue_ResolveReference(player) && IsMovementSlowed(player)) {
+                if (Player_IsActiveInSceneMode(PlayerCue_ResolveReference(player), 5)) {
                     if (!player->animation.frameIndex)
                         Sound_PlaySong(0xC8);
                     else
@@ -2214,37 +2206,6 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
 
 // confidence=low: caller selects this update for player state five.
 
-static inline u32 GetStatBonusFlags(struct Player *player, u32 mask)
-{
-    if (!player)
-        return 0;
-    {
-        u32 *events = &player->statBonusFlags;
-        u32 result = mask;
-        result &= *events;
-        return result;
-    }
-}
-
-static inline u32 GetActionFlags(struct Player *player, u32 mask)
-{
-    if (!player)
-        return 0;
-    {
-        u32 *events = &player->actionFlags;
-        u32 result = mask;
-        result &= *events;
-        return result;
-    }
-}
-
-static inline s32 HasHighStatBonusFlag(struct Player *actor)
-{
-    if (!actor)
-        return 0;
-    return (s32)actor->statBonusFlags < 0;
-}
-
 void Player_UpdateStateMotionCue(struct Player *player)
 {
     if (!player->tetherFrame) {
@@ -2253,15 +2214,15 @@ void Player_UpdateStateMotionCue(struct Player *player)
             player->animation.paletteBank = 45;
         else if (*(gGameState->counters628 + player->timedEventSlot) > 0)
             player->animation.paletteBank = 46;
-        else if (GetStatBonusFlags(player, 0x10000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_CROSSOVER_SET))
             player->animation.paletteBank = 0x179;
-        else if (HasHighStatBonusFlag(player))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_BLUES_PALETTE))
             player->animation.paletteBank = 0x175;
-        else if (GetActionFlags(player, 1))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_TOMAHAWK_PALETTE))
             player->animation.paletteBank = 0x177;
-        else if (GetStatBonusFlags(player, 0x40000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_HALVE_DAMAGE))
             player->animation.paletteBank = 0x178;
-        else if (GetStatBonusFlags(player, 0x20000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_GUARD_STATUS))
             player->animation.paletteBank = 0x176;
         else
             player->animation.paletteBank = 51;

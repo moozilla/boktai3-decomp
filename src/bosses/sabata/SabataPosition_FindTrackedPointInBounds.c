@@ -960,8 +960,6 @@ struct S_08024BEC {
     u32 c4;
 };
 
-extern u32 gPlayerSlotStatus[4];
-
 typedef struct ActorAnimation_08024CE0 {
     u8 pad0[0x51];
     u8 angle;

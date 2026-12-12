@@ -26,7 +26,7 @@ int ResultMenu_ReadScript(struct ResultMenu *menu)
     menu->difficulty = Script_GetKeywordValue('l', 0);
     if (Script_SeekToKeyword('s')) {
         menu->equipmentSlot = Script_GetValue();
-        menu->consumableSlot = Script_GetValue();
+        menu->accessorySlot = Script_GetValue();
         menu->wideTimingWindow = Script_GetKeywordValue('b', 0);
         return 0;
     }

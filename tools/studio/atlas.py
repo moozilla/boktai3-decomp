@@ -49,11 +49,12 @@ for p in (os.path.join(ROOT, "tools", "assets"), os.path.join(ROOT, "tools"), HE
 
 CACHE = os.path.join(ROOT, "build", "cache", "atlas.json")
 INPUTS = ["data/actor_registry.csv", "data/items.csv", "data/notes.csv",
-          "data/sprite_palettes.csv", "data/labels/areas.csv", "data/labels/scenes.csv",
+          "data/sprite_palettes.csv", "data/labels/area_anchors.csv", "data/labels/areas.csv", "data/labels/scenes.csv",
           "data/labels/sprites.csv", "data/labels/palettes.csv", "gcl/names/proc.csv", "tools/assets/gclroles.py", "gcl/names/chara.csv",
           "gcl/names/files.csv", "symbols/functions.csv", "symbols/progress_subsystems.csv",
           "symbols/progress_categories.csv", "tools/studio/atlas.py", "tools/studio/places.py", "tools/assets/actors.py",
-          "tools/assets/tilesets.py", "data/stage_palettes.csv", "tools/studio/sound.py", "tools/m4a.py",
+          "tools/assets/gear.py", "tools/assets/accessory_effects.py", "tools/gclsubset/courses.py", "tools/assets/tilesets.py",
+          "data/stage_palettes.csv", "tools/studio/sound.py", "tools/m4a.py",
           "tools/assets/cutscenes.py", "tools/mgba/scenes.py", "tools/assets/gclfiles.py",
           "tools/assets/areas.py", "tools/assets/stages.py", "tools/assets/story.py",
           "tools/assets/saves.py", "tools/assets/player_cue.py", "data/player_cue/animations.csv",
@@ -174,6 +175,70 @@ def place_title(place):
 
 
 node_rank = {}
+
+
+def gear_index(jp=None, en=None, *, source=None):
+    """All forge input pairs. Deduplicate the outcomes shared by catalysts.
+
+    The cartridge takes the same branch at every nonzero condition. Keep all
+    three input grades because the selected combo can differ, even when the
+    result sword itself stays the same.
+    """
+    from assets import gear, accessory_effects
+
+    definitions = gear.describe()
+    src = definitions["source"] if source is None else source
+    recipes, indices = [], {}
+
+    def recipe(sword, accessory, condition):
+        outcomes = [gear.evaluate(sword, accessory, grade, condition, source=src) for grade in range(3)]
+        first = outcomes[0]
+        stamp = (first["branch"], first["reason"], first["slot"], first["clearModifiers"],
+                 tuple((r["kind"], r["grade"], r["combo"]) for r in outcomes))
+        if stamp not in indices:
+            indices[stamp] = len(recipes)
+            recipes.append(dict(branch=first["branch"], reason=first["reason"], slot=first["slot"],
+                                clear=first["clearModifiers"], grades=stamp[-1]))
+        return indices[stamp]
+
+    matrix = [[[recipe(s["id"], a["id"], amount) for amount in (1000, 0)]
+               for a in src["accessories"]] for s in src["swords"]]
+    # Heat and hammer marks contribute 5/3/0 each. Keep scoring in the Python
+    # model so the page never has a second copy of the game's thresholds.
+    scores = [[gear.score((heat, 1), (hammer, 1)) for hammer in (5, 3, 0)] for heat in (5, 3, 0)]
+    rolls = {a["forgeRank"]: [gear.modifier_roll(a["forgeRank"], wide) for wide in (False, True)]
+             for a in src["accessories"]}
+    lengths = [sum(bool(p["kind"]) for p in r["phases"]) for r in src["combos"]]
+    # Presentation_ApplyGraphicSettings uses 2127's text(817) plus 0x62.
+    modifiers = {i: dict(text=915+i, label=(en or {}).get(915+i) or (jp or {}).get(915+i))
+                 for i in range(1, 26)}
+    return dict(accessoryEffects=accessory_effects.catalog(definitions["source"]["accessories"]),
+                sets=[dict(name=name, ids=pieces) for pieces, name in accessory_effects.SETS.items()],
+                modifiers=modifiers, scores=scores, rolls=rolls, lengths=lengths, materials=gear.materials(source=src),
+                swords=src["swords"], accessories=src["accessories"], items=src["items"],
+                recipes=recipes, matrix=matrix, spans={s["table"]: s for s in definitions["spans"]})
+
+
+def link_workshops(entities):
+    """Join game objects, scenes and script files to the corresponding editor."""
+    from gclsubset import courses
+
+    by_proc = collections.defaultdict(set)
+    for key, (setup, entry, link, story, *_) in courses.COURSES.items():
+        for proc in (setup, entry, link, story):
+            if proc is not None:
+                by_proc[proc].add(key)
+    for key, entity in entities.items():
+        procs = []
+        if entity["kind"] == "scene":
+            procs = [int(entity["key"])]
+        elif entity["kind"] == "file":
+            procs = entity["procs"]
+        layouts = sorted({layout for proc in procs for layout in by_proc.get(proc, ())})
+        if layouts or key in {"actor:C52A", "actor:E881", "sprite:AE8E"}:
+            entity["bike"] = layouts
+        if set(procs) & {2123, 2127, 2128, 2129} or key in {"actor:F024", "actor:EF6F", "actor:DA0B"}:
+            entity["smith"] = True
 
 
 def build():
@@ -369,7 +434,7 @@ def build():
             add(f"scene:{s}", None, kind="scene", key=str(s), title=r.get("label") or f"Scene {s}", area=f"area:{i}", shot=shot(s),
                 floor=r.get("floor", ""), stage=sd.get("stage"), palette=sd.get("palette"),
                 doors=[{"scene": d.get("scene"), "entrance": d.get("entrance"), "cond": d.get("cond", [])} for d in sd.get("doors", [])],
-                items=[{"category": x.get("category"), "item": x.get("item"), "name": x.get("name"), "chest": x.get("chest")} for x in sd.get("items", [])],
+                items=[{"category": x.get("category"), "item": x.get("item"), "name": x.get("name"), "spawn_mode": x.get("spawn_mode")} for x in sd.get("items", [])],
                 enemies=[{"proc": x.get("proc"), "families": x.get("families", [])} for x in sd.get("enemies", [])])
     for k, e in list(E.items()):
         if e["kind"] == "actor":
@@ -892,7 +957,8 @@ def build():
         return {"title": name, "children": kids, "items": items, "count": n}
 
     tree = [emit(k, v, 1) for k, v in sorted(root.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)]
-    return {"tree": tree, "entities": E, "funcs": funcinfo}
+    link_workshops(E)
+    return {"tree": tree, "entities": E, "funcs": funcinfo, "gear": gear_index(jp, en)}
 
 
 def load():

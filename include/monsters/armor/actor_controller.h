@@ -11,9 +11,6 @@ u32 ActorController_StartModeThreeTurn(struct SceneCombatActor *, u32);
 u32 ActorController_StartModeOneTurn(struct SceneCombatActor *, u32);
 u32 ActorController_IsNearTarget(struct SceneCombatActor *);
 void ActorController_UpdateTargetMovement(struct SceneCombatActor *, s32, s32);
-s32 Terrain_ApplyBlocked(void *, void *, struct ContactPosition *);
-u32 NavMesh_ConsumeProbeEvent(u16 *);
-u32 NavMesh_SteerCardinal(void *, void *, u32, u32);
 void Armor_UpdatePositiveTurn(struct SceneCombatActor *, s32);
 void Armor_UpdateNegativeTurn(struct SceneCombatActor *, s32);
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
@@ -35,6 +32,8 @@ static inline void ActorController_SetColliderFlags(struct ContactCollider *coll
     collider->flags |= flags;
 }
 
+/* Attack startup uses colliders one and three. The actor cannot be
+ * targeted in this profile and leaves strafe mode. */
 static inline void ActorController_SelectPairedColliders(struct SceneCombatActor *actor)
 {
     struct ContactCollider *collider;
@@ -45,6 +44,8 @@ static inline void ActorController_SelectPairedColliders(struct SceneCombatActor
     ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
     collider = &actor->colliderGroup.colliders[0];
     collider->flags |= CONTACT_COLLIDER_DISABLED;
+    MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
+    actor->flags &= ~0x20;
 }
 
 static inline s32 ActorController_TruncateMotion(s32 value)
@@ -54,8 +55,7 @@ static inline s32 ActorController_TruncateMotion(s32 value)
     return -((-value) >> 12);
 }
 
-static inline void ActorController_SetMotion(struct ActorControllerVelocity *velocity, s32 angle,
-                                             s32 speed)
+static inline void ActorController_SetMotion(struct ContactPosition *velocity, s32 angle, s32 speed)
 {
     velocity->x = ActorController_TruncateMotion(gSineTable[(angle + 64) & 255] * speed);
     velocity->y = 0;

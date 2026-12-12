@@ -105,7 +105,7 @@ static inline void ContactRoute_BeginProbeTurn(void *object, u32 saved, u16 *mot
         !SceneActorChase_TestField((u16 *)&actor->group.common.gate.flags, 4)) {
         group->turn.direction =
             ContactRoute_RandomDirectionExcept(ContactRoute_CurrentDirection(actor), gRandomTable);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);

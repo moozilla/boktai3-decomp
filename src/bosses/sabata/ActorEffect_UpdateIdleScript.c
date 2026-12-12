@@ -1,5 +1,5 @@
 #include "bosses/sabata/sabata_attack_state.h"
-extern u32 gPlayerSlotStatus[4];
+#include "player/slots.h"
 struct EffectScriptArgs {
     u32 count;
     s32 *values;

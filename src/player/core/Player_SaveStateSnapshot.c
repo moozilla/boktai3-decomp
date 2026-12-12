@@ -19,14 +19,14 @@ void Player_SaveStateSnapshot(struct Player *p)
     *(u16 *)(gGameState + 0x5a8) = p->actionMode;
     *(u16 *)(gGameState + 0x85c) = p->tetherMode;
     if (p->actionMode == 6) {
-        *(u16 *)(gGameState + 0x38) = p->currentStatA;
-        *(u16 *)(gGameState + 0x3a) = p->currentStatB;
+        *(u16 *)(gGameState + 0x38) = p->life;
+        *(u16 *)(gGameState + 0x3a) = p->energy;
     } else {
-        *(u16 *)(gGameState + 0x28) = p->currentStatA;
-        *(u16 *)(gGameState + 0x2c) = p->currentStatB;
+        *(u16 *)(gGameState + 0x28) = p->life;
+        *(u16 *)(gGameState + 0x2c) = p->energy;
     }
-    *(u16 *)(gGameState + 0x2a) = p->maximumStatA;
-    *(u16 *)(gGameState + 0x2e) = p->maximumStatB;
+    *(u16 *)(gGameState + 0x2a) = p->maxLife;
+    *(u16 *)(gGameState + 0x2e) = p->maxEnergy;
     *(u32 *)(gGameState + 0x608) = p->statHundredths;
     *(u32 *)(gGameState + 0x60c) = 0;
     gPlayerInteractionMode = p->sceneMode;

@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import * as zlibModule from 'node:zlib';
 import { createGame, keyMask } from './gameapi.mjs';
 import { runGame } from '../web/run-game.mjs';
+import { installSolarTimer, timerStats } from '../web/solar-timer.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REGIONS = [[0x02000000, 0x40000], [0x03000000, 0x8000], [0x04000000, 0x400], [0x05000000, 0x400],
@@ -283,17 +284,7 @@ export async function openSession(opts = {}) {
       // Recorded solar timer interrupts (movie "solarIrqs", tools/portcov/solar_irqs.mjs): the
       // ROM's sensor handler count at each solar function entry and the count each sensor
       // change came after, replayed as hardware time (port/game/game.c).
-      const { counts, changes, nested } = solarSchedule(opts.solarIrqs);
-      const at = ex.port_solar_schedule(counts.length, changes.length, nested.length);
-      if (!at) throw new Error(`Solar interrupt schedule too long: ${counts.length} syncs, ${changes.length} changes, ${nested.length} nested`);
-      const deltas = new Uint16Array(memory.buffer, ex.port_solar_deltas(), counts.length);
-      for (let i = 0, previous = 0; i < counts.length; previous = counts[i++]) {
-        if (counts[i] - previous > 0xffff || counts[i] < previous) throw new Error(`Solar interrupt schedule step ${counts[i] - previous} at sync ${i}`);
-        deltas[i] = counts[i] - previous;
-      }
-      // A nest without its sync (older schedules) is not placed by it: 0xFFFFFFFF.
-      new Uint32Array(memory.buffer, at, 2 * changes.length + 5 * nested.length)
-        .set([...changes.flat(), ...nested.flatMap(([n, k, a, d = 1, sync = 0xFFFFFFFF]) => [n, k, a, d, sync])]);
+      installSolarTimer(ex, decodeSolarSchedule(opts.solarIrqs));
     }
     if (opts.coverage) session.setCoverage(true);
     if (save) new Uint8Array(memory.buffer, ex.port_game_save_stage(), save.length).set(save);
@@ -388,9 +379,7 @@ export async function openSession(opts = {}) {
     // deliver where the ROM took them. Null when not armed.
     solarStats() {
       if (!opts.solarIrqs) return null;
-      const [syncs, handlers, driven, ahead, stalled, skipped, overrun, first, nested, nestMissed] =
-        new Uint32Array(memory.buffer, ex.port_solar_stats(), 10);
-      return { syncs, handlers, driven, ahead, stalled, skipped, overrun, firstMiss: first - 1, nested, nestMissed };
+      return timerStats(ex);
     },
     pixels() { return new Uint16Array(memory.buffer, lastPixels, 240 * 160).slice(); },
     keyMask,

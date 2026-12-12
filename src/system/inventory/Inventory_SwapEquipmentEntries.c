@@ -21,11 +21,11 @@ void Inventory_SwapEquipmentEntries(s32 a, s32 b)
     *ea = *eb;
     *eb = tmp;
     for (i = 0; i < 8; i++) {
-        if (*(i + gGameState->inventory) == a) {
-            *(i + gGameState->inventory) = b;
+        if (*(i + gGameState->equippedSlots) == a) {
+            *(i + gGameState->equippedSlots) = b;
             Player_SetWeaponInstance(gPlayers[0], eb);
-        } else if (*(i + gGameState->inventory) == b) {
-            *(i + gGameState->inventory) = a;
+        } else if (*(i + gGameState->equippedSlots) == b) {
+            *(i + gGameState->equippedSlots) = a;
             Player_SetWeaponInstance(gPlayers[0], ea);
         }
     }
@@ -39,7 +39,7 @@ void Inventory_SwapEquipmentEntries(s32 a, s32 b)
     pos = -1;
     if (gGameState->itemSlot < 8) {
         for (i = 0; i < n; i++) {
-            if (*(gGameState->itemSlot + gGameState->inventory) == list[i]) {
+            if (*(gGameState->itemSlot + gGameState->equippedSlots) == list[i]) {
                 pos = i;
                 break;
             }
@@ -48,7 +48,7 @@ void Inventory_SwapEquipmentEntries(s32 a, s32 b)
     for (; n < 8; n++)
         list[n] = -1;
     for (i = 0; i < 8; i++)
-        *(i + gGameState->inventory) = list[i];
+        *(i + gGameState->equippedSlots) = list[i];
     if ((u32)pos <= 7)
         gGameState->itemSlot = pos;
 }

@@ -1,6 +1,6 @@
 #include "effects/bat_flock.h"
+#include "engine/math/random.h"
 #include "engine/video/display_sequence_inline.h"
-#include "engine/math/monster_particle_random.h"
 
 static inline void BatFlockBat_SetState(struct GroupPiece *piece, u32 state)
 {
@@ -122,16 +122,6 @@ static inline void addPositionAt(struct ContactPosition *d, struct ContactPositi
     dst->z += src->z;
 }
 
-static inline int BatFlockBats_RandomValue(void)
-{
-    int result;
-    const u16 *table;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    table = gRandomTable;
-    PARTICLE_RANDOM_READ_SAMPLE(result, table, gRandomIndex);
-    return result;
-}
-
 static inline void addPosition(struct ContactPosition *d, struct ContactPosition *s)
 {
     d->x = d->x + s->x;
@@ -151,12 +141,6 @@ static inline void BatFlock_BlendPalette(struct GroupObjects *m, int weight)
     u8 *to = gPaletteBankData + 0x5AA0;
 
     Palette_InterpolateBanks(m->palette, from, to, weight, 6);
-}
-
-static inline int BatFlock_Random(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
 }
 
 int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue *q,
@@ -192,15 +176,15 @@ int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue 
         BatFlockBat_SetState(p, 5);
         p->direction = direction;
         if (spread != 0)
-            p->direction += Mod(BatFlockBats_RandomValue(), spread);
+            p->direction += Mod(Random_NextSample(), spread);
         p->duration = duration;
         polar(&piece->position, p->direction, startRadius);
         addPositionAt(&p->position, &piece->position, &origin);
         polar(&piece->target, p->direction, targetRadius);
         addPositionAt(&p->target, &piece->target, &origin);
-        p->angle = BatFlockBats_RandomValue();
+        p->angle = Random_NextSample();
         p->targetY = i * 16 + p->position.y;
-        p->speed = (BatFlockBats_RandomValue() & 7) + 7;
+        p->speed = (Random_NextSample() & 7) + 7;
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
         BatFlockBat_SetFacingAnim(m, piece, 0);
@@ -243,15 +227,15 @@ int BatFlockBats_StartLaunch(struct GroupObjects *m, struct GroupQueue *q, struc
         BatFlockBat_SetState(p, 0);
         p->direction = direction;
         if (spread != 0)
-            p->direction += Mod(randomValue(), spread);
+            p->direction += Mod(Random_NextSample(), spread);
         p->duration = duration;
         polar(&piece->position, p->direction, startRadius);
         addPositionAt(&p->position, &piece->position, &origin);
         polar(&piece->target, p->direction, targetRadius);
         addPositionAt(&p->target, &piece->target, &origin);
-        p->angle = BatFlockBats_RandomValue();
+        p->angle = Random_NextSample();
         p->targetY = i * 16 + p->position.y;
-        p->speed = (BatFlockBats_RandomValue() & 7) + 7;
+        p->speed = (Random_NextSample() & 7) + 7;
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
         BatFlockBat_SetFacingAnim(m, piece, 0);
@@ -311,12 +295,9 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
             Div(scale(delta.x * gSineTable[(angle + 64) & 255] + delta.z * gSineTable[angle & 255]),
                 frames);
         p->target = origin;
-        {
-            union RandomTableView table = {gRandomTable};
-            p->angle = randomWith(table.samples);
-            p->targetY = i * 16 + p->position.y;
-            p->speed = (randomWith(table.samples) & 7) + 7;
-        }
+        p->angle = Random_NextSample();
+        p->targetY = i * 16 + p->position.y;
+        p->speed = (Random_NextSample() & 7) + 7;
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
         BatFlockBat_SetFacingAnim(m, piece, 0);
@@ -328,14 +309,6 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
     return 0;
 }
 
-static inline int BatFlockBats_NextRandomValue(const u16 *table, u32 *index, u32 mask)
-{
-    u32 offset;
-    *index = (*index + 1) & mask;
-    offset = *index * 2;
-    return *(const u16 *)(offset + (u32)table);
-}
-
 int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
                                  struct GroupCommand *cmd)
 {
@@ -344,8 +317,7 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
     struct ContactPosition position;
     int i;
     struct GroupPiece *p;
-    u32 *index;
-    u32 mask;
+
     m->actorId = cmd->originX;
     actor = SceneBody_GetById(m->actorId);
     if (!actor)
@@ -353,23 +325,13 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
     position = actor->position;
     duration = (s16)cmd->originY;
     m->timer = 0;
-    index = &gRandomIndex;
-    mask = 1023;
-    for (i = 15, p = m->pieces; i >= 0; i--, p++) {
-        int angle;
-        int random;
+    for (i = 0, p = m->pieces; i < 16; i++, p++) {
         BatFlockBat_SetState(p, 3);
         p->target = position;
-        angle = Math_Atan2(p->target.x - p->position.x, p->target.z - p->position.z);
-        p->direction = angle;
-        {
-            union RandomTableView table = {gRandomTable};
-            random = BatFlockBats_NextRandomValue(table.samples, index, mask);
-            angle -= 16;
-            p->direction = angle + (random & 31);
-            p->duration = duration;
-            p->speed = (BatFlockBats_NextRandomValue(table.samples, index, mask) & 7) + 7;
-        }
+        p->direction = BatFlock_AngleTo(&p->position, &p->target);
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->duration = duration;
+        p->speed = (Random_NextSample() & 7) + 7;
     }
     m->active = 1;
     return 0;
@@ -430,29 +392,18 @@ void BatFlockBat_Launch(struct GroupObjects *m, struct GroupPiece *p, int delay)
 void BatFlockBat_Wander(struct GroupObjects *m, struct GroupPiece *p, int index)
 {
     struct ContactPosition delta;
-    const u16 *table;
 
     if (p->active) {
+        int side;
+
         p->active = 0;
-        p->heading = p->direction =
-            Math_Atan2(p->target.x - p->position.x, p->target.z - p->position.z);
-        // agbcc weights a register's uses by loop depth: four empty loops make
-        // `table` outrank the random-index address and mask, so it gets r2
-        // (found by tools/translate.py; see docs/PERMUTER.md).
-        do {
-            do {
-                do {
-                    do {
-                        table = gRandomTable;
-                    } while (0);
-                } while (0);
-            } while (0);
-        } while (0);
-        if (randomByte(table) <= 127)
-            p->heading += 64 - (randomWith(table) & 63);
+        p->heading = p->direction = BatFlock_AngleTo(&p->position, &p->target);
+        side = Random_NextSample() & 255;
+        if (side <= 127)
+            p->heading += 64 - (Random_NextSample() & 63);
         else
-            p->heading += 64 + (randomWith(table) & 63);
-        p->speed = (randomValue() & 3) + 4;
+            p->heading += 64 + (Random_NextSample() & 63);
+        p->speed = (Random_NextSample() & 3) + 4;
     }
     if (p->speed != 0) {
         polar(&delta, p->heading, p->duration);
@@ -473,14 +424,11 @@ void BatFlockBat_ApproachTarget(struct GroupObjects *m, struct GroupPiece *p, in
     struct ContactPosition *position;
 
     if (p->active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(&p->position, &m->origin);
         p->heading = BatFlock_AngleTo(&p->position, &p->target);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     position = &p->position;
     dx = p->target.x - position->x;
@@ -490,12 +438,9 @@ void BatFlockBat_ApproachTarget(struct GroupObjects *m, struct GroupPiece *p, in
         return;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->heading = Math_Atan2(dx, dz);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 31) + 32;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 31) + 32;
     } else {
         p->speed--;
     }
@@ -513,14 +458,11 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
     struct ContactPosition *position;
 
     if (p->active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(&p->position, &m->origin);
         p->heading = BatFlock_AngleTo(&p->position, &p->target);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     position = &p->position;
     dx = p->target.x - position->x;
@@ -530,12 +472,9 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
         return;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->heading = Math_Atan2(dx, dz);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 31) + 32;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 31) + 32;
     } else {
         p->speed--;
     }
@@ -569,21 +508,15 @@ void BatFlockBat_ChasePlayer(struct GroupObjects *m, struct GroupPiece *p, int i
     position = &p->position;
     target = &p->target;
     if (active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(position, target);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->direction = BatFlock_AngleTo(position, target);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 15) - 8;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->direction += (Random_NextSample() & 15) - 8;
+        p->speed = (Random_NextSample() & 15) + 16;
     } else {
         p->speed--;
     }
@@ -612,17 +545,14 @@ void BatFlockBat_AdvanceWithOffset(struct GroupObjects *m, struct GroupPiece *p,
     if (active) {
         p->active = 0;
         p->anchor = p->position;
-        p->direction = BatFlock_Random();
+        p->direction = Random_NextSample();
         ZeroFill8(offset);
     }
     Vec16_Lerp(&p->anchor, &p->anchor, &p->target, index + 8, 5);
     if (p->speed == 0) {
-        const u16 *table;
-
         p->direction = Math_Atan2(-p->offset.x, -p->offset.z);
-        table = (const u16 *)RANDOM_TABLE_ADDR;
-        p->direction += (randomWith(table) & 15) - 7;
-        p->speed = (randomWith(table) & 7) + 8;
+        p->direction += (Random_NextSample() & 15) - 7;
+        p->speed = (Random_NextSample() & 7) + 8;
     } else {
         p->speed--;
     }
@@ -655,13 +585,10 @@ void BatFlockBat_HomeToTarget(struct GroupObjects *m, struct GroupPiece *p, int 
     int dx, dz;
 
     if (p->active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(&p->position, &p->target);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     position = &p->position;
     dx = p->target.x - position->x;
@@ -671,12 +598,9 @@ void BatFlockBat_HomeToTarget(struct GroupObjects *m, struct GroupPiece *p, int 
         return;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->direction = Math_Atan2(dx, dz);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 31) + 32;
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 31) + 32;
     } else {
         p->speed--;
     }

@@ -7,7 +7,7 @@ struct ShopPageView {
 void SceneInputPanel_SetMeterGlyph(struct SceneInputPanel *, u32, u32);
 void Shop_PopulateEquipmentGrid(struct ShopPanel *);
 void Shop_PopulateItemGrid(struct ShopPanel *);
-void Shop_PopulateConsumableGrid(struct ShopPanel *);
+void Shop_PopulateAccessoryGrid(struct ShopPanel *);
 void Shop_RefreshCatalogDisplay(struct ShopTail *p)
 {
     struct ShopPanel *display = (struct ShopPanel *)p;
@@ -22,7 +22,7 @@ void Shop_RefreshCatalogDisplay(struct ShopTail *p)
             Shop_PopulateItemGrid(display);
             break;
         case 2:
-            Shop_PopulateConsumableGrid(display);
+            Shop_PopulateAccessoryGrid(display);
             break;
     }
     SceneInputPanel_ShowItemComparison(display->comparison[0], display->comparison[1],

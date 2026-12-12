@@ -1,4 +1,6 @@
 #include "bosses/vanargand/vanargand_parts.h"
+#include "player/slots.h"
+#include "player/target_registry/target_registration.h"
 
 // confidence=low: periodically retargets the part beside the player for 64 ticks.
 
@@ -1326,8 +1328,6 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
 }
 
 #define gActorUpdatePaused gEnginePauseFlags
-
-extern u32 gPlayerSlotStatus[4];
 
 typedef void (*PairedSceneHalfStateCallback)(struct VanargandAttackPair *, struct PairedSceneHalf *,
                                              u32);

@@ -8,14 +8,14 @@ void SceneInputPanel_TickHighlight(struct SceneInputHighlight *);
 void SceneInputPanel_SetMeterGlyph(struct SceneInputPanel *, u32, u32);
 void Shop_PopulateEquipmentGrid(struct ShopPanel *);
 void Shop_PopulateItemGrid(struct ShopPanel *);
-void Shop_PopulateConsumableGrid(struct ShopPanel *);
+void Shop_PopulateAccessoryGrid(struct ShopPanel *);
 struct ShopActionView;
 void Shop_RefreshEquipmentValue(struct ShopActionView *);
 void Shop_RefreshItemValue(struct ShopActionView *);
-void Shop_RefreshConsumableValue(struct ShopActionView *);
+void Shop_RefreshAccessoryValue(struct ShopActionView *);
 void Shop_ShowEquipmentDescription(struct ShopTail *);
 void Shop_ShowItemDescription(struct ShopPanel *);
-void Shop_ShowConsumableDescription(struct ShopPanel *);
+void Shop_ShowAccessoryDescription(struct ShopPanel *);
 void Shop_ClearDescription(struct ShopTail *);
 void Shop_UpdateDisplay(struct ShopTail *p)
 {
@@ -53,7 +53,7 @@ void Shop_UpdateDisplay(struct ShopTail *p)
                 Shop_PopulateItemGrid((struct ShopPanel *)p);
                 break;
             case 2:
-                Shop_PopulateConsumableGrid((struct ShopPanel *)p);
+                Shop_PopulateAccessoryGrid((struct ShopPanel *)p);
                 break;
         }
     }
@@ -77,9 +77,9 @@ void Shop_UpdateDisplay(struct ShopTail *p)
                 break;
             case 2:
                 if (p->interactionFlags & 0x10)
-                    Shop_RefreshConsumableValue((struct ShopActionView *)p);
+                    Shop_RefreshAccessoryValue((struct ShopActionView *)p);
                 if (p->interactionFlags & 0x20)
-                    Shop_ShowConsumableDescription((struct ShopPanel *)p);
+                    Shop_ShowAccessoryDescription((struct ShopPanel *)p);
                 else
                     Shop_ClearDescription(p);
                 break;

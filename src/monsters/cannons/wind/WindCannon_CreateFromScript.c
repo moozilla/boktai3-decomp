@@ -87,8 +87,8 @@ s32 WindCannon_CreateFromScript(void)
     if (Script_SeekToKeyword('S'))
         p->hasBody = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
-        p->f12e = Script_GetValue();
-        p->hudB = Script_GetValue();
+        p->bodyReactionFlags = Script_GetValue();
+        p->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         p->hudA = Script_GetValue();

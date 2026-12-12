@@ -56,7 +56,7 @@ extern u32 gSceneEffectPalettePhase;
 /* 0x02000150 */
 extern struct MovingParticlePool *gSpriteBurstManager;
 /* 0x02000598 */
-extern struct MotionTargets *gSceneLinkList;
+extern struct MotionTargetRegistry gMotionTargetRegistry;
 /* 0x020004D4 */
 extern u32 gSpritePairPool;
 /* 0x03006A9C */
@@ -114,7 +114,7 @@ extern struct PlayerSlotDisplay *gSpriteSlots;
 /* 0x02000190 */
 extern u32 gScriptedColliderManager;
 /* 0x02000594 */
-extern u16 gPlayerNotificationPending;
+extern u16 gPlayerGrabReleasePending; /* initial bite attempted */
 /* 0x02000260 */
 extern struct ControlPanel *gSegmentDisplay;
 /* 0x020001D0 */
@@ -242,7 +242,7 @@ extern struct ParticlePool *gParticlePool;
 /* 0x020005F4 */
 extern struct HomingManager *gHomingManager;
 /* 0x030025E8 */
-extern struct CommandSet gCommandSet;
+extern struct ScriptCommandTable gCommandSet;
 /* 0x03002600 */
 extern struct RegionList *gRegionList;
 /* 0x030054D0 */
@@ -425,8 +425,7 @@ extern u16 gPlayerBackgroundMode; /* provisional: background/player action mode 
 extern u16
     gPlayerInitialSlotValues[2]; /* two script-status values saved before the local player exists */
 /* 0x0200054C */
-extern void *
-    gPlayerPendingActor; /* provisional: pending player interaction/notification actor; independent of slot values */
+extern struct MotionTarget *gPlayerGrabTarget; /* held by the grab action until release */
 /* 0x02000550 */
 extern u16 gPlayerBackgroundState; /* provisional: shared background/player state halfword */
 /* 0x02000554 */
@@ -462,10 +461,6 @@ extern u8 *gBackupGameState; /* backup main-state region at selected base plus 0
 /* 0x0201F400 */
 extern u32 gHeapEndGuard;
 #define HEAP_END_GUARD_VALUE 0x516B92EEu
-#define HEAP_READ_END_GUARD(result) \
-    do { \
-        (result) = gHeapEndGuard; \
-    } while (0)
 /* 0x02037000 */
 extern u8 gBgMapWorkBuffer[0x2000]; /* background map work buffer, cleared for 0x2000 bytes */
 /* 0x0203C400 */

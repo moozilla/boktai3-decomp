@@ -7,10 +7,10 @@ struct ShopSaleView {
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 s32 SceneItemValue_CalculateEquipment(u32);
 s32 SceneItemValue_CalculateItem(u32);
-s32 SceneItemValue_CalculateConsumable(u32);
+s32 SceneItemValue_CalculateAccessory(u32);
 void Inventory_RemoveEquipmentEntry(u32);
 void Inventory_ClearItemSlot(u32);
-void GameState_ClearConsumableSlot(u32);
+void GameState_ClearAccessorySlot(u32);
 s32 Shop_TickSaleFeedback(struct ShopTail *);
 s32 Shop_TickSaleTransition(struct ShopTail *p)
 {
@@ -23,10 +23,10 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
             case 0: {
                 s16 *funds;
                 value = SceneItemValue_CalculateEquipment(selection);
-                funds = &gGameState->unk7B0;
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
                 Inventory_RemoveEquipmentEntry(selection);
                 break;
             }
@@ -34,10 +34,10 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
                 s16 *funds;
                 s32 item;
                 value = SceneItemValue_CalculateItem(selection);
-                funds = &gGameState->unk7B0;
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
                 item = Inventory_GetItemId(selection);
                 if (item < 32)
                     gGameState->unlockedItems[0] |= 1 << item;
@@ -48,12 +48,12 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
             }
             case 2: {
                 s16 *funds;
-                value = SceneItemValue_CalculateConsumable(selection);
-                funds = &gGameState->unk7B0;
+                value = SceneItemValue_CalculateAccessory(selection);
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
-                GameState_ClearConsumableSlot(selection);
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
+                GameState_ClearAccessorySlot(selection);
                 break;
             }
         }

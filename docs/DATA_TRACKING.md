@@ -110,8 +110,11 @@ The ROM regions not covered by a manifest range:
 |---|---:|---|
 | `0824DAFC–08603300` | 3,889,156 | 11 KB constant tables (see 2.3), then MP2K sound: voicegroups, song table, 415 PCM samples, 5,525 track streams |
 | `08604998–08614DCC` | 66,612 | pointer tables, Thumb callback tables (actor/state dispatch) |
-| `08D5A85C–08D6B1E4` | 67,976 | `Script_ReadProcTable` tables, palettes |
-| `08DD6B96–08E88144` | 726,446 | event bytecode (GCL, the `gcx` image) and its pointer tables |
+| `08D5A85C–08D6B1E4` | 67,976 | save signature and `Script_ReadProcTable` directory including sentinel |
+| `08DD6B96–08E5FA6C` | 560,854 | text alignment, empty section header, two lengths, GCL procedures and main |
+| `08E5FA6C–08E615F0` | 7,044 | equipment, consumables and item action definitions |
+| `08E615F0–08E8791C` | 156,460 | cutscene director messages, step and scene lists and index |
+| `08E8791C–08E88144` | 2,088 | engine commands and other C tables |
 
 ### What the Studio knows
 
@@ -209,11 +212,12 @@ that the const definition follows it, and the conforming `const` declaration goe
 `#ifdef UBFIX` for the port. A data-only unit (no functions, `src/lib/m4a/m4a_tables.c`)
 is allowed when `c_rodata.csv` lists it.
 
-## 3. Current numbers
+## 3. Historical measurements and tracking rules
 
-From `python3 tools/progress.py` / `python3 tools/romdata.py` (ROM-free, in
-PROGRESS.md and the decomp.dev report), 2026-10-28, after
-`tools/data_roundtrip.py` verified every block its codecs support:
+Current measurements live in [PROGRESS.md](../PROGRESS.md). Run
+`python3 tools/romdata.py` for a ROM-free breakdown. The 2026-10-28 snapshot
+below predates the separation of GCL from the cutscene director and the other
+tables after main.
 
 | ROM data region `0824DAFC–08E88144` | Bytes | Matched (round-trips) | Identified |
 |---|---:|---:|---:|
@@ -308,20 +312,43 @@ code's constant data: the C files' `.rodata` (2.3) and the pointer and dispatch
 tables. They count as typed C `const` arrays in the units that use them, or as a
 CSV with named, typed fields that round-trips.
 
-**Scripts (GCL)** is a data category on decomp.dev (the UI has nowhere else for
-it), but PROGRESS.md gives it its own section beside code and data: the owner sees
-the scripts as code, separate from the game's C. Its bar stays higher, and it is
-credited only from `gcl/progress.csv`, never from the data manifest. The unit is
-the **procedure** (stable table slots, a byte extent each, names kept per procedure
-in `gcl/names/`). A procedure is **matched** when it decompiles to GCL, recompiles
-byte-exact *and* is named: the procedure, the procedures it references, its
-`chara`/`command` keys and its variables have names, and no unknown opcode or
-`unk`/`proc_NNNN` label is left. One that round-trips but is not fully named is
-reported next to it ("round-trips but unnamed"), not matched. The GCL compiler
-(planned `gcl/src/`) writes `gcl/progress.csv` (`proc,start,size,status`;
-addresses and sizes only). There is none yet, so both numbers are 0.
+### GCL source and matching
 
-### Gaps: a decoder but no encoder (next work, largest first)
+GCL has its own decomp.dev category within ROM data and its own section
+beside C in PROGRESS.md. Its sole source of matching credit is
+[`gcl/progress.csv`](../gcl/progress.csv). Reproduce it with
+`build/venv/bin/python -m tools.gclsubset check`. Use `check --record` after
+reviewing name or compiler changes. The CSV contains procedure IDs, extents,
+status and blocker counts. Source and game text stay private in `build/`.
+
+The [compiler](../tools/gclsubset/README.md) verifies the U33J digest, recovers
+packet trees, prints editable source, parses it again, and reassembles each
+declaration. It checks the freshly linked directory including its sentinel,
+the body and main with both lengths against the original. Call IDs are one
+greater than slots. ID 1 owns the leading body at offset zero. The remaining
+zero slots alias that offset and add no code. Main is its own declaration.
+
+A procedure is **matched** when it recompiles byte-exact and has evidenced
+names for itself, its referenced procedures, native actor and command keys,
+and variables including frame slots. Unverified callbacks, unknown dynamic
+selectors and position-only argument labels remain blockers. Arg0 is the
+VM's result register. Numeric literals, instance IDs and text bank indices
+are operands with known types. Unknown opcodes fail the entire audit.
+The compiler reports round-tripping code with unresolved names as
+**decompiled**. The linker generates the directory, size words, save
+signature and text alignment from [the GCX layout](../notes/gcx-layout_2026-12-12.md).
+It counts those fields as **linked**. The remaining four-byte header of the
+empty section stays **unknown**. Only matched bytes
+earn credit. The completion checks use exact integers so rounding cannot hide
+a missed extent.
+
+The text codec owns the GCX offsets and text. `Script_LoadScript` uses the
+first and fourth offsets for code and section three. It reads a signature
+that `Save_ReadMainState` compares with the saved game. Changing that word
+could invalidate saves. None of the equipment, item or director data after
+main contributes to GCL coverage.
+
+### Gaps recorded in the October snapshot
 
 | Bytes | Kind | Block | Decoder today | Missing |
 |---:|---|---|---|---|
@@ -333,10 +360,10 @@ addresses and sizes only). There is none yet, so both numbers are 0.
 | 10,664 | Other | the `CEAA` blob | none | a format |
 | 8,416 | Graphics | `922E` animation scripts (75) | partly (portrait animation in `atlas.py`) | a decoder and codec |
 
-### Next steps
+### Next steps from that snapshot
 
 1. Large sprites (1.77 MB): the biggest single gain.
-2. GCL compiler: Scripts, the owner's second code base.
+2. The GCL compiler now works. Names and unresolved storage remain.
 3. m4a song `.s` round-trip.
 4. Code `.rodata` into C: move the tables after the code into the C units that
    read them as typed `const` arrays. The link must place each object's
@@ -352,3 +379,60 @@ addresses and sizes only). There is none yet, so both numbers are 0.
 `gen/code.s`; the function has been renamed (`TextState_ProcessTag`), so the
 Studio index (and with it the ROM view) failed to build. It now takes the current
 name from `symbols/functions.csv`.
+
+## Recovered records and remaining gaps, 2026-12-12
+
+The current source of verified ranges is `symbols/data_roundtrip.csv`.
+`tools/romdata.py` unions overlaps before measuring a category. When a
+small gap would round to 100%, the report adds decimal places and gives
+the remaining byte count. Exact reconstruction of a container still
+leaves work on its contents. Binary entries in the text bank and unnamed
+fields inside known records are examples.
+
+* [Common OBJ sheets and forging tables](ASSETS.md#common-obj-frames)
+  have standalone import and export via `tools/romsource.py`.
+* MP2K song ID 0 and 460 other table entries point at 082673C4.
+  This is the four-byte prefix of a zero-track SongHeader. MPlayStart
+  also reads its tone pointer at +4, which is zero and already covered
+  by the first PCM sample header. The manifest gives only the prefix to
+  the zero-track song.
+* `tools/assets/object_data.py` parses the original compiler filenames
+  and their word alignment privately. It also resolves the orbit
+  callbacks, EEPROM and RTC pointers and RTC version, decodes the
+  fdlibm enum, and constructs the newlib reentrancy state and locale.
+  Linking the local agbcc `libc/reent/impure.o` with .rodata at 086032CC
+  and .data at 08E87E54 reproduces both sections. Zero fill between the
+  two-byte locale and the first .data object at 08603300 is checked
+  separately from the locale characters.
+* `tools/romsource.py extract build/runtime runtime` decodes the command,
+  solar, palette and link tables after the director. Rebuild with
+  `tools/romsource.py build build/runtime -o build/runtime.gba` under
+  the project Python interpreter. The solar bounds are read by
+  Solar_ApplyIntensityModifiers. Solar_GetLevelForIntensity has independent
+  comparisons in code. Editing only the data will leave those in place.
+  ChoiceMenu_GetHighlightColor adds the first tick field twice and never
+  uses the final increment in a comparison.
+* The palette lookup has **183** pairs. ResourceLookup_FindValue tests the
+  final key even when the search converges to index 182. Linked-player
+  movement modes 32 and 33 index the first two half-charge handlers
+  from the full-charge base. Modes 31–33 from the half-charge base index
+  the first three phase handlers, including a null. `movement_handler`
+  reports the physical entry. A changed callback there affects both
+  views. `tests/tools/test_runtime_tables.py` verifies every lookup,
+  neighboring keys, the highlight cycle and solar limits under mGBA.
+
+The [actor registry timestamp](../notes/registry-date_2026-12-12.md)
+at 08604998 is identified by comparing nine builds across the trilogy.
+The date of the script image, which controls save compatibility, is
+stored separately.
+
+The [constant at 0824E1A4](../notes/ghost-random-pool_2026-12-12.md) is
+compiler output. Both routes through `Ghost_AdvanceApproachRoute` now
+draw from the shared random table. An intermediate expression survives in
+the compiler's constant pool after the last instruction using it has gone
+away. The object contains a four-byte addend of `0203B000` and a relocation
+to `gHeapHead` at `02000714`. The linker writes their sum, `0403B714`,
+at the original location. The build drops the corresponding four bytes
+from the assembly input and compares the linked result with the cartridge.
+The attribution of a neighboring filename in
+[rodata6](../notes/rodata6_2026-12-09.md) remains tentative.

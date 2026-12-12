@@ -57,7 +57,7 @@ void LinkPlayer_UpdateSceneModeEffects(struct Player *p)
             LinkPlayer_FadeOutAura(p);
         }
         if (p->sceneMode == 6) {
-            s32 side = SceneActorDamage_LocalPlayer();
+            s32 side = LinkSession_GetLocalPlayer();
             struct Player *other;
             if (p->slot == side) {
                 p->secondaryDrawFlags |= 0x200;

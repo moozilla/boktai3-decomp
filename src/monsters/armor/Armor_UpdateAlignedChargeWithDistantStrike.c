@@ -29,8 +29,8 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
     s32 dx, dz, dir;
 
     tgt = gGameState;
-    dx = tgt->positionX - p->navigation.referencePosition.x;
-    dz = tgt->positionZ - p->navigation.referencePosition.z;
+    dx = tgt->positionX - p->body.position.x;
+    dz = tgt->positionZ - p->body.position.z;
     dir = Math_Atan2(dx, dz);
     dir = (dir + 0x20) & 0xC0;
     if (p->heading == dir) {
@@ -43,7 +43,7 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
             return;
         }
     }
-    if ((s16)p->state.common.timer <= 0)
+    if (p->state.common.timer <= 0)
         ActorController_SetBehaviorIfFinished(p, 0x1C);
     else
         ActorController_SetBehaviorIfFinished(p, 0x1B);
@@ -53,17 +53,17 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
 void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
 {
     s32 dx, dz, ax, az;
-    if ((s16)p->state.common.counter > 0)
+    if (p->state.common.counter > 0)
         p->state.common.counter--;
-    if ((s16)p->state.common.timer > 0)
+    if (p->state.common.timer > 0)
         p->state.common.timer--;
-    if ((s16)p->state.common.value6 > 0)
+    if (p->state.common.value6 > 0)
         p->state.common.value6--;
     if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A &&
         p->behavior != 0x1B && p->behavior != 0x1C)
         return;
-    dx = gGameState->positionX - p->navigation.referencePosition.x;
-    dz = gGameState->positionZ - p->navigation.referencePosition.z;
+    dx = gGameState->positionX - p->body.position.x;
+    dz = gGameState->positionZ - p->body.position.z;
     dx = (dx + 128) >> 8;
     dz = (dz + 128) >> 8;
     ax = dx;
@@ -85,7 +85,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4)) {
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
@@ -95,7 +95,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                     }
                 } else if (dz == 0) {
                     if (p->behavior == 2) {
-                        if (p->navigation.probe[0] & 4) {
+                        if (p->navigation.status & NAV_ROUTE_DIRECT) {
                             ActorController_SetBehavior(p, 24);
                             return;
                         }
@@ -108,7 +108,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
             case 1:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     ActorController_SetBehavior(p, 2);
                     p->state.common.phase = 0;
                     p->state.common.value8 = 0;
@@ -126,21 +126,21 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                         return;
                     }
                     if ((u8)(p->behavior - 10) <= 1 || p->behavior == 0xD) {
-                        if ((s16)p->state.common.value6 > 0)
+                        if (p->state.common.value6 > 0)
                             return;
                     }
                     Armor_AimAtPlayer(p, ax, az, 0);
                     return;
                 }
             case 2:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     ActorController_SetBehavior(p, 6);
                     p->state.common.phase = 0;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 3:
-                if ((s16)p->state.common.timer <= 0)
+                if (p->state.common.timer <= 0)
                     Armor_BeginCharge(p);
                 else {
                     if (p->flags & 2) {
@@ -152,7 +152,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4)) {
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
@@ -162,7 +162,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                         }
                     } else if (dz == 0) {
                         if (p->behavior == 26) {
-                            if (p->navigation.probe[0] & 4) {
+                            if (p->navigation.status & NAV_ROUTE_DIRECT) {
                                 ActorController_SetBehavior(p, 25);
                                 return;
                             }
@@ -176,14 +176,14 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                 }
                 return;
             case 4:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     ActorController_SetBehavior(p, 6);
                     p->state.common.phase = 3;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 5:
-                if ((s16)p->state.common.counter <= 0)
+                if (p->state.common.counter <= 0)
                     p->state.common.phase = 0;
                 else
                     ActorController_SetBehavior(p, 0x1D);
@@ -205,7 +205,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4)) {
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
@@ -218,7 +218,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4))
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                         goto waitAttack;
                     ActorController_SetBehavior(p, 24);
                     return;
@@ -229,7 +229,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
             case 1:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     p->state.common.phase = 0;
                     p->state.common.value8 = 0;
                     p->state.common.valueA = 0;
@@ -243,14 +243,14 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                     return;
                 }
             case 2:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     ActorController_SetBehavior(p, 6);
                     p->state.common.phase = 0;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 3:
-                if ((s16)p->state.common.timer <= 0)
+                if (p->state.common.timer <= 0)
                     Armor_BeginCharge(p);
                 else {
                     if (dx == 0) {
@@ -258,7 +258,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4)) {
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
@@ -271,7 +271,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4))
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                             goto waitWait;
                         ActorController_SetBehavior(p, 25);
                         return;
@@ -283,14 +283,14 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                 }
                 return;
             case 4:
-                if ((s16)p->state.common.counter <= 0) {
+                if (p->state.common.counter <= 0) {
                     ActorController_SetBehavior(p, 6);
                     p->state.common.phase = 3;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 5:
-                if ((s16)p->state.common.counter <= 0)
+                if (p->state.common.counter <= 0)
                     p->state.common.phase = 0;
                 else
                     ActorController_SetBehavior(p, 0x1D);

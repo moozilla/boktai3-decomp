@@ -1,3 +1,6 @@
+#include "effects/orbits/particle_spawn.h"
+#include "effects/particles/spark_particle_spawn.h"
+#include "engine/math/random.h"
 #include "monsters/ghost.h"
 #include "engine/math/math_shift.h"
 #include "scene/collision/scene_actor_stimulus.h"
@@ -52,10 +55,6 @@
 
 #include "scene/actor/scene_actor_behavior.h"
 
-#include "monsters/scene_route_sample.h"
-
-#include "engine/math/monster_particle_random.h"
-
 #include "engine/input.h"
 
 #include "gba/io_reg.h"
@@ -72,6 +71,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "objects/hazards/falling_objects.h"
@@ -113,8 +113,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) &&
-        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-        contact->contactFlags == 1) {
+        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) && contact->contactFlags == 1) {
         struct Ghost *context = actor->base.context;
         u8 linked;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -368,7 +367,7 @@ void Ghost_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 void Ghost_UpdateRecoilAnimation(struct ChaseActor *actor, s32 tick)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 15);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 15);
     }
     if (tick <= 29) {
         SceneActorChase_SetReactionFlags(actor, 32);
@@ -378,97 +377,24 @@ void Ghost_UpdateRecoilAnimation(struct ChaseActor *actor, s32 tick)
     }
 }
 
-void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
-
-static inline s32 Ghost_ClampMotion(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-
-static inline u8 Ghost_IsMotionAtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
-static inline u32 Ghost_TestMotionFlags(u16 *f, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *f & mask;
-}
-
-static inline u32 Ghost_RandomSparkCount(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    u32 v;
-    gRandomIndex = index;
-    index *= 2;
-    v = *(const u16 *)((u32)RANDOM_TABLE_ADDR + index);
-    v &= 3;
-    return v + 1;
-}
-
 // confidence=low: damage stagger; sparks while flagged, then converges saved motion and returns to idle.
 
 void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
 {
     struct Ghost *context = actor->base.context;
-    struct ContactPosition range;
-    s32 x, z;
-    s16 *priorX, *priorZ;
-    u16 *f;
-    u8 taken;
-    taken = SceneActorControl_TakeFlag(&actor->base.field2B2);
-    f = &actor->base.motionFlags;
-    if (taken) {
-        u32 value = 0x20;
-        value |= *f;
-        *f = value;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorStagger_Begin(actor);
         Ghost_ClearActionFlags(actor);
         SceneActor_EndLinkedReaction(actor);
-        if (Ghost_TestMotionFlags(f, 8))
+        if (SceneActorChase_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
     }
-    if (Ghost_TestMotionFlags(f, 8)) {
-        if (Mod(tick, 12) == 0) {
-            range.x = 60;
-            range.y = 60;
-            range.z = 40;
-            SparkParticle_Spawn(&actor->base.body.position, Ghost_RandomSparkCount(), &range,
-                                actor->base.body.direction + 128, 10, 6, 2, 2);
-        }
-    }
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        priorX = &actor->base.reactionEnd.x;
-        x = SceneActorDisplacement_Quarter(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        priorZ = &actor->base.reactionEnd.z;
-        z = SceneActorDisplacement_Quarter(difference);
-    }
-    x = Ghost_ClampMotion(x);
-    z = Ghost_ClampMotion(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    if (Ghost_IsMotionAtRest(x, z)) {
+    if (SceneActorChase_MotionFlags(actor, 8) && Mod(tick, 12) == 0)
+        SceneActorStagger_SpawnSparks(actor);
+    if (SceneActorDisplacement_Step(&actor->base)) {
         actor->base.stepDone = 1;
         Ghost_EndPlayerSlowdown(actor);
-        {
-            struct GhostSignedFlags16 *flags = (void *)f;
-            s32 m = ~0x28;
-            m &= (u16)flags->bits;
-            flags->bits = m;
-        }
+        SceneActorChase_ClearMotionFlags(actor, 0x28);
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         MonsterInit_SetStatusFlags(actor, 0x100000);
         SceneActor_EndLinkedReaction(actor);
@@ -486,14 +412,6 @@ void SceneActorBehavior_CallTerrainScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
-void EffectManager_SpawnParticlesAt(u32, u32, u32, void *, void *, u32, u32);
-
-static inline u32 Ghost_ReadDefeatFlags(struct ChaseActor *actor, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return actor->base.motionFlags & mask;
-}
-
 static inline void Ghost_SetScriptValue(s32 value, s32 *entry)
 {
     *entry = value;
@@ -504,29 +422,22 @@ static inline void Ghost_SetScriptValue(s32 value, s32 *entry)
 void Ghost_UpdateDefeat(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    struct {
-        u16 x;
-        u16 y;
-        u16 z;
-    } pieces[3];
+    struct ContactPosition pieces[3];
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        actor->base.colliderA.flags |= 4;
-        if (Ghost_ReadDefeatFlags(actor, 8))
+        actor->base.colliderA.flags |= CONTACT_COLLIDER_DISABLED;
+        if (SceneActorChase_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
         Ghost_EndPlayerSlowdown(actor);
-        if (!Ghost_ReadDefeatFlags(actor, 0x4000)) {
+        if (!SceneActorChase_MotionFlags(actor, 0x4000)) {
             s32 i;
-            u32 index = (gRandomIndex + 1) & 1023;
-            u32 count;
-            gRandomIndex = index;
-            count = Mod(*((u16 *)(0x0203B400 + (index * 2))), 3) + 1;
+            s32 count = Mod(Random_NextSample(), 3) + 1;
             for (i = 0; i < 3; i++) {
-                pieces[i].x = *((u16 *)&actor->base.body.position.x);
-                pieces[i].y = *((u16 *)&actor->base.body.position.y);
-                pieces[i].z = *((u16 *)&actor->base.body.position.z);
+                pieces[i].x = actor->base.body.position.x;
+                pieces[i].y = actor->base.body.position.y;
+                pieces[i].z = actor->base.body.position.z;
             }
             EffectManager_SpawnParticlesAt(count, 0, context->particleStyle,
                                            &actor->base.body.position, pieces, 300, 120);
@@ -569,7 +480,7 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
     }
 }
 
-static inline void Ghost_MakeRouteMotion(struct ContactPosition *out, u32 angle, s32 speed)
+static inline void Ghost_MakePolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
 {
     out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * speed, 12);
     out->y = 0;
@@ -648,7 +559,7 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
     if (Ghost_ApproachCurvePosition(actor, &body->curveSubject, speed) &&
         Ghost_AdvanceMovementCurve(actor)) {
         struct SceneActorRouteCursor *route;
-        Ghost_MakeRouteMotion((void *)(&body->motion), actor->base.body.direction, speed);
+        Ghost_MakePolarMotion(&body->motion, actor->base.body.direction, speed);
         route = &body->route.cursor;
         if (Ghost_SelectRandomRouteEntry(route)) {
             struct ContactPosition *p;
@@ -764,11 +675,11 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
         u32 angle;
         SceneActorChase_SetControl(actor, Ghost_UpdateRecoilAnimation, 0x24);
         Ghost_EndPlayerSlowdown(actor);
-        angle = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+        angle = (u8)Random_NextSample();
         ZeroFill8(&context->motion);
-        actor->base.secondaryMotion.x = SceneRoute_ScaleComponent(gSineTable[angle] * 64);
+        actor->base.secondaryMotion.x = Math_ShiftTowardZero(gSineTable[angle] * 64, 12);
         actor->base.secondaryMotion.z =
-            SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * 64);
+            Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * 64, 12);
         actor->base.body.direction =
             Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z) - 128;
     }
@@ -784,32 +695,9 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-static inline void Ghost_MakePolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
+static inline u32 Ghost_RandomHeading(const struct ChaseActor *actor)
 {
-    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
-    out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
-}
-
-static inline u16 Ghost_NextRandom(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(const u16 *)(gRandomIndex * 2 + RANDOM_TABLE_ADDR);
-}
-
-static inline u16 Ghost_NextMotionRandom(void)
-{
-    u32 offset;
-    const u16 *table;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    table = (const u16 *)RANDOM_TABLE_ADDR;
-    return *(const u16 *)(offset + (u32)table);
-}
-
-static inline u32 Ghost_OffsetHeading(u32 value, u8 *direction)
-{
-    return (value & 63) + *direction;
+    return (actor->base.tracking.heading + (Random_NextSample() & 63)) & 255;
 }
 
 static inline void Ghost_SetState(struct ChaseActor *actor, u8 phase, u8 behavior)
@@ -821,28 +709,6 @@ static inline void Ghost_SetState(struct ChaseActor *actor, u8 phase, u8 behavio
     actor->base.field2B1 = 1;
 }
 
-static inline s32 Ghost_QuarterDistance(s32 n)
-{
-    if (n >= 0)
-        return n >> 2;
-    return -(-n >> 2);
-}
-
-static inline u8 Ghost_TestRouteFlags(struct Ghost *route, u32 mask)
-{
-    u32 flags = route->flags;
-    if (flags & mask)
-        return 1;
-    return 0;
-}
-
-static inline void Ghost_ClearMotionFlags(struct ChaseActor *actor, u32 bits)
-{
-    u16 *flags = &actor->base.motionFlags;
-    u32 mask = ~bits;
-    *flags &= mask;
-}
-
 static inline s32 Ghost_LengthSquared(const struct ContactPosition *position)
 {
     return position->x * position->x + position->z * position->z;
@@ -851,22 +717,9 @@ static inline s32 Ghost_LengthSquared(const struct ContactPosition *position)
 static inline void Ghost_AddPosition(struct ContactPosition *out,
                                      const struct ContactPosition *from)
 {
-    out->x = out->x + from->x;
-    GHOST_SET_VERTICAL(out, out->y + from->y);
-    out->z = out->z + from->z;
-}
-
-static inline void Ghost_MakeRetreatOffset(struct ContactPosition *out, u32 angle)
-{
-    s32 x, z;
-    s32 speed = 728;
-    u32 zero;
-    x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * 728);
-    zero = 0;
-    GHOST_WRITE_COMPONENT(out, x, x);
-    GHOST_SET_VERTICAL(out, zero);
-    z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
-    GHOST_WRITE_COMPONENT(out, z, z);
+    out->x += from->x;
+    out->y += from->y;
+    out->z += from->z;
 }
 
 // confidence=low: follows a finite curved route toward or away from the player.
@@ -879,28 +732,27 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         route->index = 0;
-        if (Ghost_TestRouteFlags(route, 4)) {
-            Ghost_MakeRetreatOffset(
-                &target, (actor->base.tracking.heading + 128 + (Ghost_NextRandom() & 63)) & 255);
+        if (Ghost_TestFlags(route, 4)) {
+            Ghost_MakePolarMotion(
+                &target, (actor->base.tracking.heading + 128 + (Random_NextSample() & 63)) & 255,
+                728);
             Ghost_AddPosition(&target, &actor->base.body.position);
         } else {
-            target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
+            target = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
         }
         Chase_Delta(&delta, &actor->base.body.position, &target);
-        route->approachDistance = Ghost_QuarterDistance(delta.x * delta.x + delta.z * delta.z);
-        Ghost_MakePolarMotion(
-            &route->motion,
-            Ghost_OffsetHeading(Ghost_NextMotionRandom(), &actor->base.tracking.heading) & 255, 32);
+        route->approachDistance = SceneActorDisplacement_Quarter(Ghost_LengthSquared(&delta));
+        Ghost_MakePolarMotion(&route->motion, Ghost_RandomHeading(actor), 32);
         Ghost_BuildMovementCurve(actor, &target);
         route->routeSpeed = 1;
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         actor->base.field2C2 = 32;
     }
     Chase_Delta(&delta, &actor->base.body.position, &route->points[route->index]);
-    if (!Ghost_TestRouteFlags(route, 4))
-        MonsterInit_MaskColliderFlags(&actor->base.colliderB, ~4);
+    if (!Ghost_TestFlags(route, 4))
+        MonsterInit_MaskColliderFlags(&actor->base.colliderB, ~CONTACT_COLLIDER_DISABLED);
     Ghost_EmitAfterimage(actor);
-    if ((Ghost_LengthSquared(&delta)) > 1024) {
+    if (Ghost_LengthSquared(&delta) > 1024) {
         actor->base.body.direction =
             Math_Atan2(route->points[route->index].x - actor->base.body.position.x,
                        route->points[route->index].z - actor->base.body.position.z);
@@ -911,9 +763,9 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
     } else if ((++route->index) > 8) {
         actor->base.body.position.x = route->points[8].x;
         actor->base.body.position.z = route->points[8].z;
-        Ghost_ClearMotionFlags(actor, 0x100);
-        ContactCollider_SetFlags(&actor->base.colliderB, 4);
-        if (Ghost_TestRouteFlags(route, 4)) {
+        HalfwordFlags_Clear(&actor->base.motionFlags, 0x100);
+        ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
+        if (Ghost_TestFlags(route, 4)) {
             Ghost_SetState(actor, 0, 0);
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
             Ghost_ClearFlags(route, 4);
@@ -1341,7 +1193,7 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         return;
     active = Ghost_GetReactionFlags(state, 0x10, &savedFlags);
     if (active) {
-        if (gPlayers[0]->currentStatB == 0)
+        if (gPlayers[0]->energy == 0)
             return;
         SceneActorTerrain_EnterState(actor, 0, 0, 4);
         state->delay = state->delayDuration;
@@ -1877,7 +1729,7 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     actor->base.body.motion.z += delta.z;
     context->start = *((struct ContactPosition *)&gPlayers[0]->position);
     Ghost_UpdateAnimationScale(actor, flags);
-    if (actor->base.stepDone || (gPlayers[0]->currentStatB == 0)) {
+    if (actor->base.stepDone || (gPlayers[0]->energy == 0)) {
         Sound_PlaySong(0x3CC);
         Chase_SetBehavior(actor, 3);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -1887,33 +1739,6 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     }
 }
 
-static inline void Ghost_MakeLoopMotion(struct ContactPosition *out, u32 angle, s32 speed)
-{
-    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
-    out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
-}
-
-static inline u32 Ghost_FirstLoopRandom(u32 bits)
-{
-    u32 index, value;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    index = gRandomIndex * 2;
-    value = *(const u16 *)(index + RANDOM_TABLE_ADDR);
-    return value & bits;
-}
-
-static inline u16 Ghost_NextLoopRandom(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(const u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
-}
-
-static inline u32 Ghost_OffsetLoopHeading(u32 value, u8 *direction)
-{
-    return (value & 63) + *direction;
-}
-
 // confidence=low: follows nine stored route points and retargets around the player; action role tentative.
 
 void Ghost_FollowPlayerLoop(struct ChaseActor *actor)
@@ -1921,34 +1746,26 @@ void Ghost_FollowPlayerLoop(struct ChaseActor *actor)
     struct Ghost *route = actor->base.context;
     struct ContactPosition delta, target;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        u32 origin, savedOrigin;
         u32 angle;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         route->index = 0;
-        target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
-        origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
-        angle = Ghost_FirstLoopRandom(255);
-        SceneRoute_ProjectRandomOffset(&delta, angle, 512, origin, &savedOrigin);
+        target = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
+        angle = Random_NextSample() & 255;
+        Ghost_MakePolarMotion(&delta, angle, 512);
         target.x += delta.x;
         target.z += delta.z;
         Chase_Delta(&delta, &actor->base.body.position, &target);
-        Ghost_MakeLoopMotion(
-            &route->motion,
-            Ghost_OffsetLoopHeading(
-                ParticleRandom_ReadRelativeSample(savedOrigin, (const u16 *)RANDOM_TABLE_ADDR),
-                &actor->base.tracking.heading) &
-                255,
-            32);
+        Ghost_MakePolarMotion(&route->motion, Ghost_RandomHeading(actor), 32);
         Ghost_BuildMovementCurve(actor, &target);
         route->routeSpeed = 1;
     }
     Chase_Delta(&delta, &actor->base.body.position, &route->points[route->index]);
     Ghost_EmitAfterimage(actor);
-    if (delta.x * delta.x + delta.z * delta.z > 1024) {
+    if (Ghost_LengthSquared(&delta) > 1024) {
         actor->base.body.direction =
             Math_Atan2(route->points[route->index].x - actor->base.body.position.x,
                        route->points[route->index].z - actor->base.body.position.z);
-        Ghost_MakeLoopMotion(&delta, actor->base.body.direction, route->routeSpeed);
+        Ghost_MakePolarMotion(&delta, actor->base.body.direction, route->routeSpeed);
         actor->base.body.motion.x += delta.x;
         actor->base.body.motion.z += delta.z;
         route->motion = actor->base.body.motion;
@@ -1958,11 +1775,8 @@ void Ghost_FollowPlayerLoop(struct ChaseActor *actor)
         actor->base.body.position.x = route->points[8].x;
         actor->base.body.position.z = route->points[8].z;
         route->index = 0;
-        target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
-        Ghost_MakeLoopMotion(
-            &delta,
-            Ghost_OffsetLoopHeading(Ghost_NextLoopRandom(), &actor->base.tracking.heading) & 255,
-            512);
+        target = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
+        Ghost_MakePolarMotion(&delta, Ghost_RandomHeading(actor), 512);
         target.x += delta.x;
         target.z += delta.z;
         Chase_Delta(&delta, &actor->base.body.position, &target);
@@ -1987,34 +1801,26 @@ void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
     struct Ghost *route = actor->base.context;
     struct ContactPosition delta, target;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        u32 origin, savedOrigin;
         u32 angle;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         route->index = 0;
-        target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
-        origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
-        angle = Ghost_FirstLoopRandom(255);
-        SceneRoute_ProjectRandomOffset(&delta, angle, 512, origin, &savedOrigin);
+        target = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
+        angle = Random_NextSample() & 255;
+        Ghost_MakePolarMotion(&delta, angle, 512);
         target.x += delta.x;
         target.z += delta.z;
         Chase_Delta(&delta, &actor->base.body.position, &target);
-        Ghost_MakeLoopMotion(
-            &route->motion,
-            Ghost_OffsetLoopHeading(
-                ParticleRandom_ReadRelativeSample(savedOrigin, (const u16 *)RANDOM_TABLE_ADDR),
-                &actor->base.tracking.heading) &
-                255,
-            32);
+        Ghost_MakePolarMotion(&route->motion, Ghost_RandomHeading(actor), 32);
         Ghost_BuildMovementCurve(actor, &target);
         route->routeSpeed = 1;
     }
     Chase_Delta(&delta, &actor->base.body.position, &route->points[route->index]);
     Ghost_EmitAfterimage(actor);
-    if (delta.x * delta.x + delta.z * delta.z > 1024) {
+    if (Ghost_LengthSquared(&delta) > 1024) {
         actor->base.body.direction =
             Math_Atan2(route->points[route->index].x - actor->base.body.position.x,
                        route->points[route->index].z - actor->base.body.position.z);
-        Ghost_MakeLoopMotion(&delta, actor->base.body.direction, route->routeSpeed);
+        Ghost_MakePolarMotion(&delta, actor->base.body.direction, route->routeSpeed);
         actor->base.body.motion.x += delta.x;
         actor->base.body.motion.z += delta.z;
         route->motion = actor->base.body.motion;
@@ -2024,11 +1830,8 @@ void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
         actor->base.body.position.x = route->points[8].x;
         actor->base.body.position.z = route->points[8].z;
         route->index = 0;
-        target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
-        Ghost_MakeLoopMotion(
-            &delta,
-            Ghost_OffsetLoopHeading(Ghost_NextLoopRandom(), &actor->base.tracking.heading) & 255,
-            256);
+        target = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
+        Ghost_MakePolarMotion(&delta, Ghost_RandomHeading(actor), 256);
         target.x += delta.x;
         target.z += delta.z;
         Chase_Delta(&delta, &actor->base.body.position, &target);
@@ -2115,8 +1918,6 @@ void Ghost_InitReactionTable(struct ChaseActor *actor)
     actor->base.alternateBehaviorCallbacks = sGhostAltBehaviorHandlers;
 }
 
-extern u32 gPlayerSlotStatus[4];
-
 void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
@@ -2127,7 +1928,7 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
         actor->base.placementFlags = mask | actor->base.placementFlags;
     }
     actor->base.body.direction = actor->base.tracking.heading;
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (((u8 **)gPlayers)[0]) {
             s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
             s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;

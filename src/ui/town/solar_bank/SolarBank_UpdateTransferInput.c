@@ -18,18 +18,18 @@ void SolarBank_UpdateTransferInput(struct SolarBankPanel *panel)
     u16 t;
     u8 repeatMask;
 
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         {
             *((u32 *)&gGameState->unk77C) = panel->balance;
-            *((u16 *)&gGameState->unk7B0) = panel->transferAmount;
+            *((u16 *)&gGameState->solarBankBalance) = panel->transferAmount;
         }
         Sound_PlaySong(0xdd);
         SolarBank_BeginClosing(panel);
-    } else if (gPadState[1] & B_BUTTON) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xde);
         SolarBank_BeginSelection(panel);
     } else {
-        if (gPadState[0] & DPAD_LEFT) {
+        if (gPadState[0].held & DPAD_LEFT) {
             u32 *bal = (u32 *)&panel->balance;
             u32 *xfer;
             u16 *hold;
@@ -96,7 +96,7 @@ void SolarBank_UpdateTransferInput(struct SolarBankPanel *panel)
         resetHold0:
             panel->holdFrames = 0;
             goto blink;
-        } else if ((t = gPadState[0] & DPAD_RIGHT) != 0) {
+        } else if ((t = gPadState[0].held & DPAD_RIGHT) != 0) {
             u32 *bal;
             u32 *xfer;
             u16 *hold;

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "monsters/golem/golem.h"
@@ -188,16 +189,6 @@ static inline void Golem_Retarget(struct ChaseActor *actor, struct Golem *body)
     }
 }
 
-static inline void SetCommand(struct SceneActorReactionCommand *command, void *payload, u32 kind,
-                              u32 duration)
-{
-    command->duration = duration;
-    command->payload = payload;
-    command->first = 0;
-    command->second = 0;
-    command->kind = kind;
-}
-
 static inline s32 Golem_DifferenceHeading(const struct ContactPosition *v)
 {
     return Math_Atan2(v->x, v->z);
@@ -332,7 +323,7 @@ route:
         *flags = mask & *flags;
     }
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SetCommand((void *)&group->saved, group->common.gate.control, 12, 30);
+        SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         if (!SceneActorChase_Arrive(actor))
             return;
         actor->base.field2C2 = 0x20;
@@ -340,7 +331,7 @@ route:
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 0x40;
-        SetCommand((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
         SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
         group->destination->pad = 1;
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -465,7 +456,7 @@ void Golem_ResumeRouteAfterControl(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         ProximityVolume_TranslateBounds(group->route, &actor->base.body.position);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
             if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
                 if (!SceneActorTarget_TrySelectNearestParticipant(actor))
                     return;
@@ -490,7 +481,7 @@ void Golem_ResumeRouteAfterControl(struct ChaseActor *actor)
             }
             Golem_SetRouteFlags(flags, 0x10);
             actor->base.field2C2 = 0x40;
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
             SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             group->destination->pad = 1;
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -744,9 +735,9 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80))
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 120);
+        SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 120);
     else
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 120);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 120);
     SceneActorChase_SetActorFlags(actor, 0x10);
     actor->base.field2C2 = 0x20;
     SceneActorChase_SetState(actor, 3, 1, 0);
@@ -809,7 +800,6 @@ void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words)
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void SceneActorReaction_SetMotionMode(void);
 
 u32 SceneActorReaction_OnEnemyDefault(void);
 
@@ -818,8 +808,6 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -923,7 +911,7 @@ static inline void GolemInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(&arg0->chase, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(
         body, MonsterInit_GetDrawableKind(&arg0->chase) == 0 ? arg0->chase.base.drawable : 0);

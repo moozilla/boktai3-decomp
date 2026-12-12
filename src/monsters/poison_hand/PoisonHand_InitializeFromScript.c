@@ -56,7 +56,7 @@ s32 PoisonHand_InitializeFromScript(struct PoisonHand *hand, void *parent)
         hand->showTerrainBody = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
         hand->bodyReactionFlags = Script_GetValue();
-        hand->sparkMask = Script_GetValue();
+        hand->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         hand->hudState = Script_GetValue();

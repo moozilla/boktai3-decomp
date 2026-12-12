@@ -21,7 +21,9 @@ struct Statue {
     s16 recoveryTimer;
     s16 dead, flash;
     u8 facing, unknown133;
-    s16 attackInterval, unknown136, maxHp, bodyReactionFlags, sparkMask, hudStyle;
+    s16 attackInterval, unknown136, maxHp;
+    u16 bodyReactionFlags, bodyRewardFlags;
+    s16 hudStyle;
     s16 showTerrainBody, hudTime, initialDead, unknown146;
     u32 scriptValues, unknown14C, terrainEnabled;
     void *resource;

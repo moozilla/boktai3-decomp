@@ -28,7 +28,7 @@ void WirelessResultPanel_UpdateDismissal(struct ResultMenu *p)
 {
     if (p->entered)
         p->entered = 0;
-    if (p->timer > 29 && (gPadState[1] & 0x30F)) {
+    if (p->timer > 29 && (gPadState[0].pressed & JOY_EXCL_DPAD)) {
         Sound_PauseChannel10(4);
         Sound_PlaySong(221);
         if (p->onClose)

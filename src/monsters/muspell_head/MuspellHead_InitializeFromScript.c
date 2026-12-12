@@ -60,8 +60,8 @@ s32 MuspellHead_InitializeFromScript(struct MuspellHead *head, void *parent)
     if (Script_SeekToKeyword('S'))
         head->overlay = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
-        head->damageType = Script_GetValue();
-        head->damageFlags = Script_GetValue();
+        head->bodyReactionFlags = Script_GetValue();
+        head->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         head->hudMode = Script_GetValue();

@@ -5,12 +5,12 @@
 
 void MenuCursor_DebugNudgePosition(u16 *cursor)
 {
-    if (gPadState[0] & DPAD_RIGHT)
+    if (gPadState[0].held & DPAD_RIGHT)
         cursor[0]++;
-    else if (gPadState[0] & DPAD_LEFT)
+    else if (gPadState[0].held & DPAD_LEFT)
         cursor[0]--;
-    if (gPadState[0] & DPAD_UP)
+    if (gPadState[0].held & DPAD_UP)
         cursor[1]--;
-    else if (gPadState[0] & DPAD_DOWN)
+    else if (gPadState[0].held & DPAD_DOWN)
         cursor[1]++;
 }

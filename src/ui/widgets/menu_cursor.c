@@ -75,14 +75,14 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
     s16 *position = &cursor->position.x;
     s32 step;
     s32 entry;
-    step = (gPadState[0] & 2) ? 2 : 1;
-    if (gPadState[0] & 0x20)
+    step = (gPadState[0].held & B_BUTTON) ? 2 : 1;
+    if (gPadState[0].held & DPAD_LEFT)
         position[0] -= step;
-    else if (gPadState[0] & 0x10)
+    else if (gPadState[0].held & DPAD_RIGHT)
         position[0] += step;
-    if (gPadState[0] & 0x40)
+    if (gPadState[0].held & DPAD_UP)
         position[1] -= step;
-    else if (gPadState[0] & 0x80)
+    else if (gPadState[0].held & DPAD_DOWN)
         position[1] += step;
     if (position[0] < 8)
         position[0] = 8;
@@ -92,7 +92,7 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
         position[1] = 8;
     else if (position[1] > 160)
         position[1] = 160;
-    if (gPadState[1] & 0x200) {
+    if (gPadState[0].pressed & L_BUTTON) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
             struct MenuCursorEntry *point;
@@ -109,7 +109,7 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
         MenuCursor_SetPositionFromSelection(cursor);
         MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
         return 1;
-    } else if (gPadState[1] & 0x100) {
+    } else if (gPadState[0].pressed & R_BUTTON) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
             struct MenuCursorEntry *point;

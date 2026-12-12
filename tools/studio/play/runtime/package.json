@@ -1,0 +1,10 @@
+{
+  "name": "studio-game-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Optional isolated JavaScript runtime for Studio's live game",
+  "dependencies": {
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
+    "quickjs-emscripten-core": "0.32.0"
+  }
+}

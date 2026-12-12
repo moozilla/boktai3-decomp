@@ -23,10 +23,10 @@ void SelectionMenu_ApplyConfirmedReward(struct SceneHudState *p)
     } else if (result == 1) {
         Sound_PlaySong(0xDD);
         {
-            s32 *balance = &gGameState->menuRewardBalance;
+            s32 *balance = &gGameState->darkLoanBalance;
             *balance += (p->selectedQuantity - 1) * 50;
             if (*balance > 9999)
-                gGameState->menuRewardBalance = 9999;
+                gGameState->darkLoanBalance = 9999;
         }
         p->primaryEffectRequested = result;
         p->primaryEffectMode = 2;

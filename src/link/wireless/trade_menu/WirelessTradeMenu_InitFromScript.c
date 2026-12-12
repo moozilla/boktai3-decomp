@@ -9,9 +9,9 @@ void *Script_GetPc(void);
 int Script_GetValue(void);
 u8 *Equipment_GetDefinition(int);
 void Inventory_SetEquipmentEntry(int, void *);
-void GameState_SetUnlockSlot(int, int);
-void SolarFruit_SetInventorySlot(int, int);
-void Inventory_SetConsumableEntry(int, int);
+void Frame_SetInventorySlot(int, int);
+void Lens_SetInventorySlot(int, int);
+void Inventory_SetAccessoryEntry(int, int);
 void Inventory_ClearItemSlot(int);
 void Inventory_ClearKeyItemSlot(int);
 void WirelessExchange_ClearPeerCounts(struct WirelessGameExchange *, int);
@@ -93,18 +93,18 @@ int WirelessTradeMenu_InitFromScript(struct WirelessGameExchange *p)
                 }
             }
             p->extraItemMask |= 1 << index;
-            GameState_SetUnlockSlot(index, p->extraItems[i]);
+            Frame_SetInventorySlot(index, p->extraItems[i]);
             r += (u8)gRandomTable[gRandomIndex = (gRandomIndex + 1) & 1023];
         }
     }
-    GameState_SetUnlockSlot(0, 1);
-    SolarFruit_SetInventorySlot(0, 0);
+    Frame_SetInventorySlot(0, 1);
+    Lens_SetInventorySlot(0, 0);
     for (i = 1; i <= 7; i++)
-        SolarFruit_SetInventorySlot(i, -1);
+        Lens_SetInventorySlot(i, -1);
     for (i = 0; i <= 3; i++)
-        *(gGameState->party + i) = -1;
+        *(gGameState->equippedAccessorySlots + i) = -1;
     for (i = 0; i <= 15; i++)
-        Inventory_SetConsumableEntry(i, -1);
+        Inventory_SetAccessoryEntry(i, -1);
     for (i = 0; i <= 15; i++)
         Inventory_ClearItemSlot(i);
     for (i = 0; i <= 15; i++)

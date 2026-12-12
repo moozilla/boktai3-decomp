@@ -7,7 +7,7 @@
 void EffectQuad_StartRemoteEntry(s32 player, const struct ContactPosition *position)
 {
     if (gEffectQuad) {
-        if (SceneActorDamage_LocalPlayer() != player) {
+        if (LinkSession_GetLocalPlayer() != player) {
             struct ScreenOrbitSlot *slot =
                 &((struct ScreenOrbitEffect *)gEffectQuad)->slots[player];
 

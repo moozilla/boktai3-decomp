@@ -157,7 +157,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             text[8] = 0;
             Menu_EraseRect(0x14, 4, 8, 2);
             Menu_DrawText(0x14, 4, text);
-            if (task->timer > 0xd2 || (gPadState[1] & 1)) {
+            if (task->timer > 0xd2 || (gPadState[0].pressed & A_BUTTON)) {
                 if (!task->soundCued) {
                     Sound_PlaySong(0x167);
                     task->soundCued = 1;
@@ -209,7 +209,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 }
                 PlayStats_Enter(task, 3);
             }
-            if (gPadState[1] & 1) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (!task->soundCued) {
                     Sound_PlaySong(0x167);
                     task->soundCued = 1;
@@ -223,7 +223,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
                 Menu_EraseRect(0x12, 7, 0xa, 2);
                 Menu_DrawText(0x12, 7, task->valueText);
             }
-            if (task->timer > 0x3c || (gPadState[1] & 1)) {
+            if (task->timer > 0x3c || (gPadState[0].pressed & A_BUTTON)) {
                 Menu_EraseRect(0x17, 0xa, 8, 2);
                 v = gGameState->unk660;
                 switch (v) {
@@ -244,7 +244,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             break;
         case 4:
             PlayStats_TakeFlag(task, 2);
-            if (task->timer > 0x3c || (gPadState[1] & 1)) {
+            if (task->timer > 0x3c || (gPadState[0].pressed & A_BUTTON)) {
                 struct GameState **game = &gGameState;
                 Menu_EraseRect(0x13, 0xd, 0xc, 2);
                 v = (*game)->unk662;
@@ -273,7 +273,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             break;
         case 6:
             PlayStats_TakeFlag(task, 2);
-            if (gPadState[1] & 8) {
+            if (gPadState[0].pressed & START_BUTTON) {
                 Sound_PlaySong(0xdd);
                 PlayStats_Enter(task, 7);
             }
@@ -424,7 +424,7 @@ s32 PlayStats_Initialize(struct PlayStatsScreen *screen)
     screen->timeText[5] = ':';
     screen->timeText[2] = ':';
     screen->timeText[8] = 0;
-    value = gGameState->unk520;
+    value = gGameState->solarEnergyTotal;
     if (value > 99999999)
         value = 99999999;
     for (i = 9; i >= 0; i--) {

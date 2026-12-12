@@ -1,6 +1,7 @@
 #ifndef GUARD_ROAMING_OBJECT_H
 #define GUARD_ROAMING_OBJECT_H
 #include "scene/collision/contact_swarm.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/actor/scene_actor_components.h"
 #include "scene/scene_animation.h"
 #include "effects/shadows/terrain_shadow.h"
@@ -13,12 +14,6 @@ struct RoamingObjectCellProbe {
     u8 originalHeight, currentHeight, originalSlope, currentSlope;
     u16 originalFlags, currentFlags;
 };
-struct RoamingObjectListener {
-    void *target;
-    u32 flags;
-    void *callback;
-    struct RoamingObjectListener *next;
-};
 struct RoamingObject {
     struct Task task;
     u16 id, unknown1A;
@@ -29,7 +24,7 @@ struct RoamingObject {
     struct ContactCollider collider;
     struct DisplaySequenceState sequence;
     void *sequenceResource;
-    struct RoamingObjectListener listener;
+    struct MotionTarget motionTarget;
     u16 targetAngle, turnTimer, animation, impulse, state, flashCount;
     void (*update)(struct RoamingObject *);
 };
@@ -49,11 +44,8 @@ void SceneBody_SetMovementProbe(void *, void *, s32, s32);
 void SceneBody_SetSprite(void *, void *);
 void CellObject_Init(void *, void *);
 void Obj_StepPosition(void *);
-void SceneLink_RemoveNode(void *);
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
-s32 TargetRegistry_RegisterSceneActor(void *, void *, void *);
 void RoamingObject_SetState(struct RoamingObject *, u16);
-s32 RoamingObject_OnDamage(struct SceneActorBody *, u32, s32);
+s32 RoamingObject_OnDamage(struct SceneActorBody *, s32, s32);
 void RoamingObject_UpdateAnimation(struct RoamingObject *);
 void RoamingObject_InitializePosition(struct RoamingObject *);
 void RoamingObject_InitHomeBounds(struct RoamingObject *);
@@ -64,7 +56,7 @@ s32 RoamingObject_Destroy(struct RoamingObject *);
 s32 RoamingObject_Initialize(struct RoamingObject *, u32, u32);
 struct RoamingObject *RoamingObject_Create(u32, u32);
 void RoamingObjectB_SetState(struct RoamingObject *, u16);
-s32 RoamingObjectB_OnDamage(struct ContactCollider *, u32, s32);
+s32 RoamingObjectB_OnDamage(struct ContactCollider *, s32, s32);
 void RoamingObjectB_UpdateAnimation(struct RoamingObject *);
 void RoamingObjectB_InitializePosition(struct RoamingObject *);
 void RoamingObjectB_InitHomeBounds(struct RoamingObject *);

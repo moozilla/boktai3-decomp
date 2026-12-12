@@ -1,29 +1,31 @@
+#include "engine/ewram_layout.h"
 #include "engine/resource_registry.h"
 #include "engine/runtime.h"
 
 struct ResourceRegistryEntry *ResourceRegistry_AllocateEntry(void)
 {
+    struct ResourceRegistryEntry *entry = EWRAM_TABLES->resources;
     s32 i;
-    struct ResourceRegistryEntry *entry;
-    do {
-        for (entry = gResourceRegistryEntries, i = 0; i < gResourceRegistryCount; i++, entry++) {
-            if (!(entry->flags & 0x80))
-                return entry;
-        }
-        gResourceRegistryCount++;
-        if (gResourceRegistryCount > 31)
-            return 0;
-    } while (0);
+
+    for (i = 0; i < gResourceRegistryCount; i++, entry++) {
+        if (!(entry->flags & 0x80))
+            return entry;
+    }
+
+    gResourceRegistryCount++;
+    if (gResourceRegistryCount >= 32)
+        return 0;
     return entry;
 }
 
 struct ResourceRegistryEntry *ResourceRegistry_FindEntry(u16 id)
 {
-    struct ResourceRegistryEntry *s = gResourceRegistryEntries;
-    s32 i = 0;
-    for (; i < gResourceRegistryCount; i++, s++) {
-        if ((s->flags & 0x80) != 0 && s->id == id)
-            return s;
+    struct ResourceRegistryEntry *entry = EWRAM_TABLES->resources;
+    s32 i;
+
+    for (i = 0; i < gResourceRegistryCount; i++, entry++) {
+        if ((entry->flags & 0x80) && entry->id == id)
+            return entry;
     }
     return 0;
 }
@@ -38,7 +40,7 @@ void Heap_Free(void *);
 void ResourceRegistry_ClearEntries(u32 keep)
 {
     s32 last = 0;
-    struct ResourceRegistryEntry *entry = gResourceRegistryEntries;
+    struct ResourceRegistryEntry *entry = EWRAM_TABLES->resources;
     s32 i;
 
     for (i = 0; i < gResourceRegistryCount; i++, entry++) {

@@ -4,12 +4,6 @@
 void Script_ReadReference(void *);
 void Script_WriteReferenceValue(void *, u32, s32);
 
-static inline s32 LinkSession_GetLocalPlayer(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
 s32 LinkSession_GetLocalPlayerFromScript(void)
 {
     u32 context[2];

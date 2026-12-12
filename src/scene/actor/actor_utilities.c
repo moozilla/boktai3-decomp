@@ -187,11 +187,11 @@ void SceneActor_FacePositionXZ(struct SceneActorFacingBody *actor, s32 x, s32 z)
 void SceneActorReaction_ResetResponseState(struct SceneActorResponseState *state, const void *table,
                                            u32 index)
 {
-    state->state = 0;
-    state->phase = 0;
-    state->behavior = 0;
-    state->threshold = 0;
-    state->control = 0;
+    state->timed.state = 0;
+    state->timed.phase = 0;
+    state->timed.behavior = 0;
+    state->timed.threshold = 0;
+    state->timed.control = NULL;
 }
 
 static inline u32 Random(void)

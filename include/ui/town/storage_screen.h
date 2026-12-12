@@ -38,7 +38,7 @@ struct StorageScreen {
 struct StorageTextView {
     u8 unknown0[0x172C];
     void *background, *paletteResource;
-    const void *itemText, *equipmentText, *consumableText;
+    const void *itemText, *equipmentText, *accessoryText;
 };
 
 #endif

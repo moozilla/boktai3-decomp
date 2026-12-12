@@ -7,7 +7,7 @@ s32 Shop_FindActionDestination(struct ShopControlView *panel)
         case 1:
             return Shop_FindEmptyItemSlot(panel);
         case 2:
-            return Shop_FindEmptyConsumableSlot(panel);
+            return Shop_FindEmptyAccessorySlot(panel);
     }
     return 0;
 }

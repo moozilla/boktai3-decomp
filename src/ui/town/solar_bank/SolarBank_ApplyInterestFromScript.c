@@ -21,7 +21,7 @@ void SolarBank_ApplyInterestFromScript(void)
         days = 0;
     if (days <= 0)
         return;
-    value = gGameState->unk7B0;
+    value = gGameState->solarBankBalance;
     if (value >= 1 && value <= 9998) {
         for (i = 0; i < days; i++) {
             value = ((gGameState->solarBankRate * value) >> 6) + 1;
@@ -30,7 +30,7 @@ void SolarBank_ApplyInterestFromScript(void)
                 break;
             }
         }
-        gGameState->unk7B0 = value;
+        gGameState->solarBankBalance = value;
     }
     if (Script_SeekToKeyword('R')) {
         s32 rate = Script_GetValue();

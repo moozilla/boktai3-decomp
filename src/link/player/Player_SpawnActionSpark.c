@@ -22,5 +22,5 @@ void Player_SpawnActionSpark(struct Player *p)
         size.z = 64;
     }
     SparkParticle_Spawn(&position, 1, &size, 0, 0, 12, 2, 2);
-    ++p->particleEmissionCount;
+    ++p->pendingDamage;
 }

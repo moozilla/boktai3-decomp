@@ -1,5 +1,6 @@
 #ifndef GUARD_SCENE_INPUT_COMPARE_H
 #define GUARD_SCENE_INPUT_COMPARE_H
+#include "system/inventory/accessory.h"
 #include "ui/widgets/scene_input_panel.h"
 /* Descriptor copied by 0822D808; its full packed meaning is not yet recovered. */
 struct SceneInputItemDescriptor {
@@ -12,12 +13,11 @@ struct SceneInputEquipmentView {
     s16 primary[8], secondary[8];
 };
 void Inventory_GetEquippedDescriptor(u32, struct SceneInputItemDescriptor *);
-void *GameState_GetUnlockDescriptor(u32);
+void *Frame_GetDescriptor(u32);
 s32 Player_GetEquipmentValue(const void *);
 s32 Player_GetEquipmentLevelBonus(const void *);
 void Inventory_InitEquipmentEntryFromDescriptor(const void *, void *);
 s32 Player_EvaluateItemStatA(const void *, const void *);
-void *GameState_GetConsumableDescriptor(u32);
 s32 Player_GetCurrentAttribute(s32);
 s32 Player_GetCandidateAttribute(s32, s32);
 void SceneInputPanel_SplitThreeDigits(s32, s32 *);

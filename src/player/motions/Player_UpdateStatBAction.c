@@ -12,9 +12,9 @@ void Player_SetActionPhase(struct Player *, u8);
 void Player_UpdateStatBAction(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        if (p->currentStatB) {
+        if (p->energy) {
             Sound_PlaySong(0x392);
-            p->currentStatB--;
+            p->energy--;
         } else {
             Sound_PlaySong(0x192);
             Player_SetActionPhase(p, 1);

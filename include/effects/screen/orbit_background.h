@@ -1,6 +1,7 @@
 #ifndef GUARD_ORBIT_BACKGROUND_H
 #define GUARD_ORBIT_BACKGROUND_H
 #include "scene/collision/contact_swarm.h"
+#include "link/session/link_session_state.h"
 #include "system/game_state/game_state.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
@@ -18,15 +19,8 @@ struct OrbitBackground {
     u16 blendFrame;
     u8 holdCamera, specialMode;
 };
-struct OrbitBackgroundSelection {
-    u8 unknown0[0x18];
-    s16 selected;
-    u8 unknown1A[0x42];
-    u8 status[1];
-};
 /* 0x0200048C */
 extern struct OrbitBackground *gOrbitBackground;
-extern struct OrbitBackgroundSelection *gLinkSession;
 extern s16 gSineTable[];
 void OrbitBackground_ResetOrbit(struct OrbitBackground *);
 void OrbitBackground_UpdateVisibility(struct OrbitBackground *);
@@ -35,18 +29,12 @@ s32 OrbitBackground_Tick(struct OrbitBackground *);
 void OrbitBackground_LoadResource(struct OrbitBackground *);
 s32 Div(s32, s32);
 
-static inline s32 LinkSession_Selected(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->selected;
-}
 static inline u8 LinkSession_SelectedStatus(void)
 {
-    s32 selected = LinkSession_Selected();
+    s32 selected = LinkSession_GetLocalPlayer();
     if (!gLinkSession || selected < 0)
         return 0;
-    return gLinkSession->status[selected];
+    return gLinkSession->playerValues[selected];
 }
 static inline bool32 OrbitBackground_IsSpecialMode(void)
 {

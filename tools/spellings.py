@@ -1140,8 +1140,8 @@ def _own_names(fn):
 
 def sp_store_via_ptr(fn):
     """G->f op= E;  ->  { T *q = &G->f; *q op= E; }  for a global pointer G, at one site or at every
-    site (Shop_TickSaleTransition: `funds = &gGameState->unk7B0; *funds += value;`, then
-    `if (gGameState->unk7B0 > 9999)` reads gGameState again). cse keeps a loaded global across a
+    site (Shop_TickSaleTransition: `funds = &gGameState->solarBankBalance; *funds += value;`, then
+    `if (gGameState->solarBankBalance > 9999)` reads gGameState again). cse keeps a loaded global across a
     field store: alias.c's fixed_scalar_and_varying_struct_p rules out an in-struct MEM at a varying
     address against a scalar at a fixed address. A store through a pointer has neither flag and
     drops the global, so a ROM that loads G again right after the store stored through a pointer

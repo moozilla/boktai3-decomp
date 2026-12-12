@@ -16,7 +16,7 @@ void ScreenMessage_Update(struct ScreenMessage *s)
 {
     switch (s->state) {
         case 0:
-            if (gPadState[1] & 1) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (s->selection == 0 || gScreenParams.showChoices == 0) {
                     Sound_PlaySong(0xDD);
                     TextWindow_Destroy(s->textWindow);
@@ -36,7 +36,7 @@ void ScreenMessage_Update(struct ScreenMessage *s)
                     Script_Call(gScreenParams.alternateScript, 0);
                     Task_Kill(s);
                 }
-            } else if (gPadState[1] & 2) {
+            } else if (gPadState[0].pressed & B_BUTTON) {
                 if (gScreenParams.showChoices == 0) {
                     Sound_PlaySong(0xDD);
                     TextWindow_Destroy(s->textWindow);
@@ -52,8 +52,8 @@ void ScreenMessage_Update(struct ScreenMessage *s)
                 }
             }
             if (gScreenParams.showChoices == 1) {
-                if (((gPadState[1] & 0x20) && s->selection == 1) ||
-                    ((gPadState[1] & 0x10) && s->selection == 0)) {
+                if (((gPadState[0].pressed & DPAD_LEFT) && s->selection == 1) ||
+                    ((gPadState[0].pressed & DPAD_RIGHT) && s->selection == 0)) {
                     s->selection = 1 - s->selection;
                     Sound_PlaySong(0x37C);
                 }
@@ -108,8 +108,7 @@ s32 ScreenMessage_Initialize(struct ScreenMessage *s)
     Bg_SetupLayers(2, 0, resource, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ScriptProc_Start(0x92B3, 0x81B);
-    CpuSet(palette->colors,
-           gBgPaletteBuffer, 0x100);
+    CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
     if (gScreenParams.showChoices == 1) {
         void *choiceResource = ScriptProc_Start(0xCB05, 0x530D);
 

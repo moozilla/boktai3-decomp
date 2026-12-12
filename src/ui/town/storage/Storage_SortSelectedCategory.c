@@ -2,7 +2,7 @@
 #include "ui/town/storage_screen.h"
 void Inventory_SortConsumables(u32);
 void Inventory_SortEquipment(u32);
-void GameState_SortConsumableSlots(u32);
+void GameState_SortAccessorySlots(u32);
 void Storage_SortSelectedCategory(struct StorageScreen *screen)
 {
     switch (screen->categoryKinds[screen->category] >> 1) {
@@ -13,7 +13,7 @@ void Storage_SortSelectedCategory(struct StorageScreen *screen)
             Inventory_SortEquipment(screen->slots[16]);
             break;
         case 2:
-            GameState_SortConsumableSlots(screen->slots[16]);
+            GameState_SortAccessorySlots(screen->slots[16]);
             break;
     }
 }

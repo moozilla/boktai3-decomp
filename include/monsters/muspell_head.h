@@ -29,7 +29,7 @@ struct MuspellHead {
     s16 damage;
     u16 unknown182, timer, dead, unknown188, active, flash, duration;
     s16 enabled, delayA, delayB, phase, maximumHealth;
-    u16 damageType, damageFlags;
+    u16 bodyReactionFlags, bodyRewardFlags;
     s16 hudMode, overlay, hudValue, optionA, optionB, initialDead;
     u8 unknown1AA[2];
     void *parent;

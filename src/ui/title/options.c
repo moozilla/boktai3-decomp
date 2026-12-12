@@ -12,7 +12,7 @@ void Options_UpdateScreen(void *task)
     message.values = &value;
     switch (p->state) {
         case 0:
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (p->selection == 0) {
                     Sound_PlaySong(0xDD);
                     p->fade = 0;
@@ -36,7 +36,7 @@ void Options_UpdateScreen(void *task)
                     break;
                 }
             }
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 p->fade = 3;
                 Menu_StartFadeOut(3);
@@ -44,25 +44,25 @@ void Options_UpdateScreen(void *task)
                 p->exitChoice = 0;
                 break;
             }
-            if (gPadState[1] & DPAD_UP) {
+            if (gPadState[0].pressed & DPAD_UP) {
                 Sound_PlaySong(0xDC);
                 if (--p->selection < 0)
                     p->selection = 2;
             }
-            if (gPadState[1] & DPAD_DOWN) {
+            if (gPadState[0].pressed & DPAD_DOWN) {
                 Sound_PlaySong(0xDC);
                 if (++p->selection > 2)
                     p->selection = 0;
             }
             if (p->selection == 2) {
-                if (gPadState[1] & DPAD_LEFT) {
+                if (gPadState[0].pressed & DPAD_LEFT) {
                     Sound_PlaySong(0xDC);
                     if (--p->choice < 0)
                         p->choice = 8;
                     Menu_EraseRect(9, 12, 18, 2);
                     Menu_DrawStringRef(9, 12, gChoiceMenuParameters.eBlock, p->choice);
                 }
-                if (gPadState[1] & DPAD_RIGHT) {
+                if (gPadState[0].pressed & DPAD_RIGHT) {
                     Sound_PlaySong(0xDC);
                     if (++p->choice > 8)
                         p->choice = 0;
@@ -224,8 +224,7 @@ struct OptionsScreen *Options_Create(void)
 {
     struct OptionsScreen *r = Task_Create(0xb, sizeof(*r));
     if (r != 0) {
-        Task_SetCallbacks(r, Options_UpdateScreen,
-                          Options_Destroy);
+        Task_SetCallbacks(r, Options_UpdateScreen, Options_Destroy);
         if (Options_InitScreen(r) < 0) {
             Task_Kill(r);
             return 0;

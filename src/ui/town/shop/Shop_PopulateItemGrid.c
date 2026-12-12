@@ -28,7 +28,7 @@ void Shop_PopulateItemGrid(struct ShopPanel *panel)
                 ((struct ShopFlagsView *)panel)->widgets[slot + 21].flags &= ~1;
                 Anim_LoadKeyframe(&panel->display.secondary[slot], &panel->display.gridResource,
                                   (u16)Selection_GetDisplayFrame(kind), 1);
-                currency = gGameState->unk7B0;
+                currency = gGameState->solarBankBalance;
                 if (currency < (s32)SceneItemValue_GetItemBaseValue(kind))
                     SceneHud_SetKeyframePaletteBank(&panel->display.secondary[slot], 0x374);
                 else

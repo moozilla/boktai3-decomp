@@ -134,9 +134,9 @@ struct SceneActor {
     u16 routeMode, nodeId, routePoint;
     u8 soundEnabled, routeStepFinished, shadowKind, savedAngle;
     u8 registered, controlled;
-    int rateA, rateB;
+    int targetInterruptRange, targetProximityRange;
     u8 probeReady, savedAnimationAngle, nodeFacing, savedState;
-    int rateC;
+    int interactionRange;
     u8 unknown22C[4];
     u8 hasParameters, paramA, paramB, paramC, paramD, unknown235;
     u16 cooldown;

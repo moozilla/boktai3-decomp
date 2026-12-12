@@ -12,12 +12,12 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
                 actor, &sActorControllerRetreatAnimations[((actor->heading + 0x60) >> 6) & 3], 2);
             actor->actionPhase++;
             actor->actionReady = 0;
-            actor->animationDuration = 12;
+            actor->anim.durationScale = 12;
             SceneCombatActor_SelectFirstCollider(actor);
             actor->flags |= 0x20;
             /* fall through */
         case 1:
-            ActorController_SetMotion(&actor->velocity, (actor->heading + 0x80) & 255, 20);
+            ActorController_SetMotion(&actor->body.motion, (actor->heading + 0x80) & 255, 20);
             if (actor->animationComplete) {
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
@@ -30,8 +30,6 @@ static const struct ArmorAnimationRequest sActorControllerTimedMotionAnimations[
 
 void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *motion;
-    u32 one;
     switch (actor->actionPhase) {
         case 0: {
             Armor_SetAnimationFromStart(
@@ -39,9 +37,7 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
-            motion = &actor->colliderGroup.motion;
-            one = 1;
-            motion->flags |= one;
+            MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
             actor->flags |= 0x20;
         } break;
         case 1:
@@ -51,5 +47,5 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
             }
             break;
     }
-    ActorController_SetMotion(&actor->velocity, actor->motionHeading, 25);
+    ActorController_SetMotion(&actor->body.motion, actor->motionHeading, 25);
 }

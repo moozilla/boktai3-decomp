@@ -100,7 +100,7 @@ void WirelessStatusMenu_UpdateDismissibleMessageState(struct WirelessStatusMenu 
         }
         Sound_PlaySong(402);
     }
-    if (menu->timer > 59 && (gPadState[1] & 11)) {
+    if (menu->timer > 59 && (gPadState[0].pressed & (A_BUTTON | B_BUTTON | START_BUTTON))) {
         WirelessStatusMenu_SetState(menu, 3);
     } else
         menu->timer++;

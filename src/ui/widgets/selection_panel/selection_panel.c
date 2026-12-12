@@ -222,12 +222,12 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
 {
     s32 changed = 0;
     if (panel->maximumPage != 0) {
-        if (gPadState[1] & 0x220) {
+        if (gPadState[0].pressed & (DPAD_LEFT | L_BUTTON)) {
             panel->page--;
             if (panel->page < panel->minimumPage)
                 panel->page = panel->maximumPage;
             changed = 1;
-        } else if (gPadState[1] & 0x110) {
+        } else if (gPadState[0].pressed & (DPAD_RIGHT | R_BUTTON)) {
             panel->page++;
             if (panel->page > panel->maximumPage)
                 panel->page = panel->minimumPage;
@@ -247,24 +247,24 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
             RecordPanel_RefreshEntryLabels(panel);
         }
     }
-    if (gPadState[1] & 0x40) {
+    if (gPadState[0].pressed & DPAD_UP) {
         panel->column--;
         if (panel->column < 0)
             panel->column = panel->maximumColumn;
         changed = 1;
-    } else if (gPadState[1] & 0x80) {
+    } else if (gPadState[0].pressed & DPAD_DOWN) {
         panel->column++;
         if (panel->column > panel->maximumColumn)
             panel->column = 0;
         changed = 1;
     }
-    if (gPadState[0] & 0x40) {
+    if (gPadState[0].held & DPAD_UP) {
         if (panel->heldKeys & 0x80)
             panel->repeat = 0;
         else
             panel->repeat++;
         panel->heldKeys = 0x40;
-    } else if (gPadState[0] & 0x80) {
+    } else if (gPadState[0].held & DPAD_DOWN) {
         if (panel->heldKeys & 0x40)
             panel->repeat = 0;
         else
@@ -274,11 +274,11 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
         panel->repeat = 0;
     }
     if (panel->repeat > 10) {
-        if (gPadState[0] & 0x40) {
+        if (gPadState[0].held & DPAD_UP) {
             panel->column--;
             if (panel->column < 0)
                 panel->column = panel->maximumColumn;
-        } else if (gPadState[0] & 0x80) {
+        } else if (gPadState[0].held & DPAD_DOWN) {
             panel->column++;
             if (panel->column > panel->maximumColumn)
                 panel->column = 0;
@@ -456,7 +456,7 @@ void SelectionPanel_UpdateInput(struct SelectionPanel *panel)
     SelectionPanel_HandleInput(panel);
     SelectionPanel_UpdateDescription(panel);
     panel->previousSelection = panel->selection;
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (SelectionPanel_IsEntryUnlocked(panel)) {
             Sound_PlaySong(0xdd);
             if (SelectionPanel_GetLinkModeFlag()) {
@@ -469,7 +469,7 @@ void SelectionPanel_UpdateInput(struct SelectionPanel *panel)
         } else {
             Sound_PlaySong(0x192);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         if (!SelectionPanel_GetLinkModeFlag()) {
             cb = SelectionPanel_UpdateCancelTransition;
             panel->update = cb;

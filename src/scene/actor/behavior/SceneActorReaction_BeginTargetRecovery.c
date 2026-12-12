@@ -22,7 +22,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
     SceneActorTerrain_EnterState(actor, 3, 1, 0);
     SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetActorFlags(actor, 0x10);
-    SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 9, 30);
+    SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 9, 30);
     Chase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->pad = 1;
     actor->base.field2C2 = 64;

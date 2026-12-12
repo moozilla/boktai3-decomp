@@ -45,7 +45,7 @@ from datafmt import load_manifest, sound_test as sound_test_format  # noqa: E402
 
 CACHE = os.path.join(ROOT, "build", "cache", "sound.json")
 INPUTS = ["tools/studio/sound.py", "tools/m4a.py", "gen/code_sym.s", "gcl/names/proc.csv", "tools/assets/gclroles.py",
-          "data/labels/scenes.csv", "data/labels/areas.csv"]
+          "data/labels/scenes.csv", "tools/assets/areas.py", "data/labels/area_anchors.csv", "data/labels/areas.csv"]
 ROM_BASE = 0x08000000
 PLAYER_TABLE = 0x082643EC  # gMPlayTable: {MusicPlayerInfo*, MusicPlayerTrack*, u16 ntracks, u16 unk}
 BGM_PROCS = {1048: ("play_bgm", 0), 1049: ("play_bgm_with_fade", 1), 1050: ("play_bgm_urgent", 0), 1051: ("play_bgm_fade", 1)}

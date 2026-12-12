@@ -66,7 +66,7 @@ struct ScriptCommandEntry {
 struct ScriptCommandTable {
     struct ScriptCommandTable *next;
     s32 count;
-    struct ScriptCommandEntry *entries;
+    const struct ScriptCommandEntry *entries;
 };
 
 /* Interpreter state (gScriptVm). `stack` backs both the keyword/control
@@ -140,7 +140,7 @@ u32 Script_GetValueSafe(void);
 
 void Script_ClearCommandTables(void);
 u32 Script_RegisterCommandTable(struct ScriptCommandTable *table);
-struct ScriptCommandEntry *Script_FindCommand(u32 key);
+const struct ScriptCommandEntry *Script_FindCommand(u32 key);
 u8 *Script_ExecuteNativeCommand(u8 *p);
 void Script_RegisterBuiltinCommands(void);
 

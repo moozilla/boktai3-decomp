@@ -26,7 +26,7 @@ void SceneHud_TickEquipmentToggle(struct SceneHudState *p)
         Hud_SaveGridSelection(p->actionInput);
         MenuDisplay_UpdateActionPrompt(p, 2);
         InventoryPanel_DrawStatComparison(p, 0, 1, 0, 0, 0);
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         slot = p->actionCursor;
         if (Inventory_GetEquipmentId(slot) == 0xff) {
             Sound_PlaySong(0x192);
@@ -48,7 +48,7 @@ void SceneHud_TickEquipmentToggle(struct SceneHudState *p)
             MenuDisplay_UpdateActionPrompt(p, 2);
             SceneHud_RefreshEquipmentIcons(p, 0);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         SceneHud_BeginEquipmentSelection(p);
         Sound_PlaySong(0xde);
     }

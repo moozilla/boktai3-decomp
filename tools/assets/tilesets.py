@@ -243,7 +243,8 @@ def build():
 def load():
     """build(), cached in build/cache/tilesets.json until an input changes."""
     ins = [os.path.join(ROOT, p) for p in ("tools/assets/tilesets.py", "tools/assets/stages.py", "tools/assets/gcx.py",
-                                           "data/labels/scenes.csv", "data/labels/areas.csv", "data/notes.csv")]
+                                           "data/labels/scenes.csv", "tools/assets/areas.py", "data/labels/area_anchors.csv",
+                                           "data/labels/areas.csv", "data/notes.csv")]
     ins.append(os.path.join(ROOT, "build", "assets", "stages.json"))
     newest = max(os.path.getmtime(p) for p in ins if os.path.exists(p))
     if os.path.exists(CACHE) and os.path.getmtime(CACHE) >= newest:

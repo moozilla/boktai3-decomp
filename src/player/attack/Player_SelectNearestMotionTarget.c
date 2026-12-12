@@ -1,11 +1,9 @@
-#include "scene/actor/scene_actor_components.h"
 #include "global.h"
 #include "player/player.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-#include "player/target_registry/target_registry.h"
+#include "player/target_registry/target_selection.h"
 #include "objects/scene_object.h"
-#include "scene/collision/contact_collider.h"
 #include "engine/video/render.h"
 
 // confidence=low: chooses the closest visible list entry and derives its travel duration.
@@ -38,17 +36,18 @@ static inline void ProjectPosition(struct TargetPosition *screen,
     screen->z = depth - gCameraOrigin[2];
 }
 
-struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 distance)
+struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 distance, u32 unused)
 {
     struct MotionTarget *best;
+    struct MotionTargetLink head;
     struct MotionTarget *entry;
 
-    if (!gSceneLinkList)
+    if (!TargetRegistry_GetHead(&gMotionTargetRegistry, &head))
         return NULL;
-    entry = gSceneLinkList->first;
+    entry = head.next;
     best = NULL;
     while (entry) {
-        if (!(entry->flags & 1)) {
+        if (!(entry->flags & MOTION_TARGET_UNAVAILABLE)) {
             s32 x;
             s32 z;
             u32 square;
@@ -67,13 +66,7 @@ struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 dist
                     best = entry;
                 } else {
                     struct TargetPosition screen;
-                    const struct ContactPosition *world;
-
-                    if (entry->flags & MOTION_TARGET_COLLIDER)
-                        world = &entry->target.collider->position;
-                    else
-                        world = &entry->target.actor->position;
-                    ProjectPosition(&screen, world);
+                    ProjectPosition(&screen, MotionTarget_GetPosition(entry));
                     if ((u16)(screen.x - 1) <= 238 && (u16)(screen.y - 1) <= 158) {
                         distance = square;
                         best = entry;
@@ -81,7 +74,7 @@ struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 dist
                 }
             }
         }
-        entry = entry->next;
+        entry = entry->link.next;
     }
     p->movementDuration = Div(Sqrt(distance), p->cueSpeed);
     return best;

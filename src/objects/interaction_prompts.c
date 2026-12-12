@@ -212,7 +212,8 @@ s32 InteractionPrompt_CheckInput(struct DirectionalManager *manager,
                 }
                 if (a == direction || b == direction || c == direction) {
                     if (facingAllowed(manager->actor->facing, a, b, c)) {
-                        if ((gPadState[1] & 1) && Actor_CanInteractWithController(manager, p)) {
+                        if ((gPadState[0].pressed & A_BUTTON) &&
+                            Actor_CanInteractWithController(manager, p)) {
                             p->level = 5;
                             InteractionPrompt_SetMarkerFadeLevel(p, 0);
                             InteractionPrompt_SetState(p, 2);

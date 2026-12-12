@@ -4,20 +4,20 @@
 s32 SceneInput_TickChoice(struct AnimSprite *animSprite, void *resource, u8 *selection, u8 *blink)
 {
     u32 change;
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         animSprite->flags |= 1;
         return *selection;
     }
-    if (gPadState[1] & B_BUTTON) {
+    if (gPadState[0].pressed & B_BUTTON) {
         animSprite->flags |= 1;
         return 0;
     }
     change = 0;
     if (*selection) {
-        if (gPadState[1] & DPAD_RIGHT)
+        if (gPadState[0].pressed & DPAD_RIGHT)
             change = 1;
     } else {
-        if (gPadState[1] & DPAD_LEFT)
+        if (gPadState[0].pressed & DPAD_LEFT)
             change = 1;
     }
     if (change) {

@@ -21,7 +21,9 @@ struct FanCannon {
     s16 period, palette, wind, variant;
     u8 activated, stopped;
     s16 hasBody;
-    s16 maximumHealth, hudA, hudB, f12e, f130, f132, hudTime, initialDead;
+    s16 maximumHealth, hudA;
+    u16 bodyRewardFlags, bodyReactionFlags;
+    s16 f130, f132, hudTime, initialDead;
     void *schedule;
     s32 f13c, terrain;
     void *resource;

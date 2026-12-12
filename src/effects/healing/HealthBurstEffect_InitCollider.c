@@ -23,7 +23,7 @@ void HealthBurstEffect_InitCollider(struct HealthBurstEffect *effect)
     offset.z = 0;
     if (effect->mode == 0) {
         flags = 1 << effect->owner->movementRequestBlocked;
-        amount = effect->owner->maximumStatA - effect->owner->currentStatA;
+        amount = effect->owner->maxLife - effect->owner->life;
         attackFlags = 0x1000;
     } else {
         s32 level;

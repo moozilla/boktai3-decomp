@@ -1,4 +1,5 @@
 #include "engine/video/sprite.h"
+#include "engine/ewram_layout.h"
 #include "engine/video/sprite_oam.h"
 #include "engine/video/anim_sprite.h"
 #include "engine/video/interrupts_video.h"
@@ -7,7 +8,6 @@
 #include "engine/runtime.h"
 #include "engine/ram.h"
 #include "gba/gba.h"
-#include "engine/video/obj_tile_upload.h"
 
 void Sprite_ApplyAnimation(struct DisplaySequenceSprite *, const u8 *);
 s32 Sprite_LinkToList(struct DisplaySequenceSprite *, u32);
@@ -863,7 +863,7 @@ void ObjGfx_UploadQueuedTiles(void)
 void ObjGfx_LoadTiles(u32 start)
 {
     u32 i;
-    struct ObjTileUploadRequest *entry = gObjTileUploadRequests;
+    struct ObjTileUploadRequest *entry = EWRAM_WORK->tileUploads;
     u32 dst = OBJ_VRAM0 + (start << 5);
     u32 src;
 

@@ -2,5 +2,5 @@
 
 s32 Inventory_GetItemPackedState(s32 i)
 {
-    return *(i + gGameState->table100);
+    return *(i + gGameState->itemStates);
 }

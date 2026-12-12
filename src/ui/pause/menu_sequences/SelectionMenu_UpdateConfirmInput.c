@@ -16,7 +16,7 @@ void SelectionMenu_UpdateConfirmInput(struct SceneHudState *p)
 {
     Anim_Step(&p->accountAnimation, &p->accountResource);
     Anim_Step(&p->accountCursor, &p->accountResource);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);
         if (!p->accountSelection) {
@@ -28,10 +28,10 @@ void SelectionMenu_UpdateConfirmInput(struct SceneHudState *p)
         } else if (p->loanDisplay) {
             Hud_SetUpdateCallback(p, MenuSequence_UpdateRampDown64);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         MenuSequence_BeginAnimation6(p);
-    } else if (p->actionOwner->actionMode != 6 && (gPadState[1] & 0xC0)) {
+    } else if (p->actionOwner->actionMode != 6 && (gPadState[0].pressed & (DPAD_UP | DPAD_DOWN))) {
         Sound_PlaySong(0xDC);
         p->accountSelection = 1 - p->accountSelection;
         MenuPrompt_UpdateSelectionSprites(p);

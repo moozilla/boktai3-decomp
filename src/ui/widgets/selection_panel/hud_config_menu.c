@@ -110,7 +110,7 @@ void MenuSelection_RefreshAllOptionText(struct SceneHudState *menu)
 
 s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
 {
-    if (gPadState[1] & 0x10) {
+    if (gPadState[0].pressed & DPAD_RIGHT) {
         if (menu->settingsRow <= 1) {
             if (menu->savedSettings[menu->settingsRow] > 1)
                 menu->savedSettings[menu->settingsRow] = 0;
@@ -123,7 +123,7 @@ s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
         MenuSelection_RefreshOptionText(menu);
         return 1;
     }
-    if (gPadState[1] & 0x20) {
+    if (gPadState[0].pressed & DPAD_LEFT) {
         if (menu->settingsRow <= 1) {
             if (menu->savedSettings[menu->settingsRow] == 0)
                 menu->savedSettings[menu->settingsRow] = 2;
@@ -136,7 +136,7 @@ s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
         MenuSelection_RefreshOptionText(menu);
         return 1;
     }
-    if (gPadState[1] & 0x40) {
+    if (gPadState[0].pressed & DPAD_UP) {
         if (menu->settingsRow == 0)
             menu->settingsRow = 2;
         else
@@ -144,7 +144,7 @@ s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
         Sound_PlaySong(0xDC);
         return 1;
     }
-    if (gPadState[1] & 0x80) {
+    if (gPadState[0].pressed & DPAD_DOWN) {
         if (menu->settingsRow == 2)
             menu->settingsRow = 0;
         else
@@ -157,7 +157,7 @@ s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
 
 void SelectionPanel_ConfirmSettings(struct SceneHudState *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         SelectionPanel_UpdateCursor(menu, 1);
         StatusOptions_SelectDescription(6);
@@ -168,13 +168,13 @@ void SelectionPanel_ConfirmSettings(struct SceneHudState *menu)
 
 void PauseMenu_UpdateConfigChoice(struct SceneHudState *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         StatusOptions_SaveOptions(menu);
         SelectionPanel_UpdateCursor(menu, 0);
         StatusOptions_SelectDescription(7);
         Hud_SetInteractionCallback(menu, SelectionPanel_WaitConfirmDelay, 1);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         SelectionPanel_CaptureSettings(menu);
         SelectionPanel_UpdateCursor(menu, 0);
@@ -248,7 +248,7 @@ void Hud_InitConfigMenu(struct SceneHudState *menu)
 
 void PauseMenu_BeginSleepPrompt(struct SceneHudState *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         PauseMenu_SetConfirmationIndicator(menu, 0);
         StatusOptions_SelectDescription(0x12);

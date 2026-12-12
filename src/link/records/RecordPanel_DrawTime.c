@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/engine_pause.h"
 #include "ui/widgets/selection_panel.h"
-s32 GameState_GetChallengeBestScore(u32);
+s32 GameState_GetCourseBestTime(u32);
 void Video_DrawBackgroundRowMarkers(u32, u32);
 void RecordPanel_SetSelectedDisplayResource(struct SelectionPanel *);
 s32 Div(s32, s32);
@@ -11,7 +11,7 @@ u16 *Bg_GetWrappedTilemapEntry(u32, u32, u32);
 void RecordPanel_DrawTime(struct SelectionPanel *panel)
 {
     s32 index = SelectionPanel_GetSelection(panel);
-    s32 time = GameState_GetChallengeBestScore(index);
+    s32 time = GameState_GetCourseBestTime(index);
     s32 seconds, fraction;
     u32 value = 0x800;
     if (Engine_PauseBits(value)) {

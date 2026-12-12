@@ -5,7 +5,7 @@ import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
 const FIELDS = [
-  [0x50c, 4], // GameState.menuRewardBalance
+  [0x50c, 4], // GameState.darkLoanBalance
   [0x2c, 2], // GameState current energy
   [0x7b0, 2], // Solar Bank balance
   [0x77c, 4], // Second balance drawn on during collection

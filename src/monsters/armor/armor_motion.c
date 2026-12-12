@@ -196,7 +196,7 @@ static inline s32 RoundMotion(s32 x)
     return -((-x) >> 12);
 }
 
-static inline void SetMotion(struct ActorControllerVelocity *v, s32 angle, s32 speed)
+static inline void SetMotion(struct ContactPosition *v, s32 angle, s32 speed)
 {
     v->x = RoundMotion(gSineTable[(angle + 64) & 255] * speed);
     v->y = 0;
@@ -209,33 +209,33 @@ void Armor_UpdateWalk(struct SceneCombatActor *p, s32 speed, s32 duration)
         Armor_SetAnimationFromStart(p, &sArmorWalkAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase++;
         p->actionReady = 1;
-        p->animationDuration = duration;
+        p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
         p->flags &= ~0x20;
     }
-    SetMotion(&p->velocity, p->heading, speed);
-    if (p->velocity.x == 0) {
-        if ((0x80 - (u8)p->navigation.referencePosition.x) > 0x10)
-            p->velocity.x = 3;
-        else if ((0x80 - (u8)p->navigation.referencePosition.x) < -0x10)
-            p->velocity.x = -3;
-    } else if (p->velocity.z == 0) {
-        if ((0x80 - (u8)p->navigation.referencePosition.z) > 0x10)
-            p->velocity.z = 3;
-        else if ((0x80 - (u8)p->navigation.referencePosition.z) < -0x10)
-            p->velocity.z = -3;
+    SetMotion(&p->body.motion, p->heading, speed);
+    if (p->body.motion.x == 0) {
+        if ((0x80 - (u8)p->body.position.x) > 0x10)
+            p->body.motion.x = 3;
+        else if ((0x80 - (u8)p->body.position.x) < -0x10)
+            p->body.motion.x = -3;
+    } else if (p->body.motion.z == 0) {
+        if ((0x80 - (u8)p->body.position.z) > 0x10)
+            p->body.motion.z = 3;
+        else if ((0x80 - (u8)p->body.position.z) < -0x10)
+            p->body.motion.z = -3;
     }
-    if ((p->animationEvent & 3) == 1) {
-        p->velocity.x >>= 2;
-        p->velocity.z >>= 2;
+    if ((p->anim.frameIndex & 3) == 1) {
+        p->body.motion.x >>= 2;
+        p->body.motion.z >>= 2;
     }
-    switch (p->animationEvent) {
+    switch (p->anim.frameIndex) {
         case 2:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC2);
             break;
         case 5:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC3);
             break;
     }
@@ -291,29 +291,29 @@ void Armor_UpdateRunMotion(struct SceneCombatActor *p, s32 speed, u32 duration)
         Armor_SetAnimationFromStart(p, &sArmorRunAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase++;
         p->actionReady = 1;
-        p->animationDuration = duration;
+        p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
         p->flags |= 0x20;
     }
-    SetMotion(&p->velocity, p->heading, speed);
-    if (p->velocity.x == 0) {
-        if ((0x80 - (u8)p->navigation.referencePosition.x) > 16)
-            p->velocity.x = 3;
-        else if ((0x80 - (u8)p->navigation.referencePosition.x) < -16)
-            p->velocity.x = -3;
-    } else if (p->velocity.z == 0) {
-        if ((0x80 - (u8)p->navigation.referencePosition.z) > 16)
-            p->velocity.z = 3;
-        else if ((0x80 - (u8)p->navigation.referencePosition.z) < -16)
-            p->velocity.z = -3;
+    SetMotion(&p->body.motion, p->heading, speed);
+    if (p->body.motion.x == 0) {
+        if ((0x80 - (u8)p->body.position.x) > 16)
+            p->body.motion.x = 3;
+        else if ((0x80 - (u8)p->body.position.x) < -16)
+            p->body.motion.x = -3;
+    } else if (p->body.motion.z == 0) {
+        if ((0x80 - (u8)p->body.position.z) > 16)
+            p->body.motion.z = 3;
+        else if ((0x80 - (u8)p->body.position.z) < -16)
+            p->body.motion.z = -3;
     }
-    switch (p->animationEvent) {
+    switch (p->anim.frameIndex) {
         case 2:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC2);
             break;
         case 5:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC3);
             break;
     }
@@ -357,22 +357,22 @@ void Armor_UpdateStrafeMotion(struct SceneCombatActor *p, s32 speed, u32 duratio
         ActorController_SetAnimation(animationActor, &sArmorStrafeAnimations[direction], mode);
         p->actionPhase++;
         p->actionReady = 1;
-        p->animationDuration = duration;
+        p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
         p->flags |= 0x20;
     }
-    SetMotion(&p->velocity, p->motionHeading, speed);
-    if ((p->animationEvent & 3) == 1) {
-        p->velocity.x >>= 2;
-        p->velocity.z >>= 2;
+    SetMotion(&p->body.motion, p->motionHeading, speed);
+    if ((p->anim.frameIndex & 3) == 1) {
+        p->body.motion.x >>= 2;
+        p->body.motion.z >>= 2;
     }
-    switch (p->animationEvent) {
+    switch (p->anim.frameIndex) {
         case 2:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC2);
             break;
         case 5:
-            if (p->animationFrame == 0)
+            if (p->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xC3);
             break;
     }

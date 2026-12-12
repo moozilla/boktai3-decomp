@@ -15,23 +15,23 @@ void ModifierMenu_LoadSavedSelection(struct ModifierMenu *menu)
 {
     struct ModifierSelection *pending = &menu->pending;
     s32 i;
-    pending->sourceIds[0] = gGameState->unk7A0[0];
+    pending->sourceIds[0] = gGameState->bikeParts[BIKE_FRONT];
     Modifier_LoadFirstSource(pending);
-    pending->sourceIds[1] = gGameState->unk7A0[2];
+    pending->sourceIds[1] = gGameState->bikeParts[BIKE_BODY];
     Modifier_LoadSecondSource(pending, &menu->current);
-    pending->sourceIds[2] = gGameState->unk7A0[1];
+    pending->sourceIds[2] = gGameState->bikeParts[BIKE_TIRE];
     Modifier_LoadThirdSource(pending);
-    pending->sourceIds[3] = gGameState->unk7A0[3];
+    pending->sourceIds[3] = gGameState->bikeParts[BIKE_SPECIAL];
     Modifier_LoadFourthSource(pending);
     pending->count = 0;
     for (i = 0; i < 4; i++) {
-        if (((s16 *)gGameState->modifierIdsBytes)[i] >= 0)
-            Modifier_AddSelection(pending, ((s16 *)gGameState->modifierIdsBytes)[i]);
+        if (*(gGameState->bikeOptions + i) >= 0)
+            Modifier_AddSelection(pending, *(gGameState->bikeOptions + i));
     }
-    pending->selectedId = ((s16 *)gGameState->modifierIdsBytes)[0];
+    pending->selectedId = gGameState->bikeOptions[0];
     if (pending->selectedId < 0)
         pending->selectedId = 0;
-    pending->secondaryId = gGameState->unk81A;
+    pending->secondaryId = gGameState->bikeColor;
     ModifierMenu_CommitFirstSource(menu);
     ModifierMenu_CommitSecondSource(menu);
     ModifierMenu_CommitThirdSource(menu);
