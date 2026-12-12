@@ -62,23 +62,106 @@ def bindings(lines, function):
 REG = re.compile(r"\b(?:r\d+|sb|sl|fp|ip|sp|lr|pc)\b")
 
 
-def observations(scope, rows, rtl, hard, owners, operands):
+HIGH = re.compile(r"\b(?:r(?:8|9|1[0-2])|sb|sl|fp|ip)\b")
+
+
+def high_pairs(rows):
+    """Pair isolated high-register differences that scope represents as -/+.
+
+    Keep the operation and all low registers fixed. In a repeated run such
+    as +add r8,r0, =add sb,r0, -add r8,r0 the aligned middle row is itself
+    ambiguous. Neither possible order provides reliable owner evidence.
+    """
+    def key(row):
+        text = row.get("rom") or row.get("draft") or ""
+        if HIGH.search(text):
+            shape = HIGH.sub("H", text)
+            if row.get("draft") and HIGH.sub("H", row["draft"]) != shape:
+                return None
+            return shape
+        return None
+
+    i = 0
+    while i < len(rows):
+        k, j = key(rows[i]), i + 1
+        while k and j < len(rows) and key(rows[j]) == k:
+            j += 1
+        group = rows[i:j]
+        if k and any(not r.get("rom") for r in group) and any(not r.get("draft") for r in group):
+            if len(group) == 2:
+                rom, draft = sorted(group, key=lambda row: bool(row.get("draft")))
+                yield dict(draft, rom=rom["rom"], rom_addr=rom["rom_addr"])
+        else:
+            yield from group
+        i = j
+
+
+def high_transfers(scope, rtl, greg, hard, owners):
+    """Bind reload's high-register moves to an immediately adjacent real operation.
+
+    A move to high must receive the previous low result. A move from high
+    must feed the very same operation after replacing its register names.
+    Never extrapolate across a run of new reload instructions.
+    """
+    reg = r"\(reg(?:/\w)*:SI (\d+)(?: r\d+)?\)"
+    copy = re.compile(r"\(set " + reg + " " + reg + r"\)")
+    dest = re.compile(r"\(set " + reg + " ")
+    word = re.compile(r"\(reg(?:/\w)*:(\w+) (\d+)(?: r\d+)?\)")
+    found = {}
+    for i, (uid, _, op) in enumerate(greg):
+        if uid in rtl or not (m := copy.fullmatch(op)):
+            continue
+        d, x = map(int, m.groups())
+        if not min(d, x) < 8 <= max(d, x) <= 12:
+            continue
+        lo, hi = sorted((d, x))
+        j = i - 1 if d == hi else i + 1
+        if not 0 <= j < len(greg):
+            continue
+        other, kind, after = greg[j]
+        if other not in rtl or kind != "insn":
+            continue
+        before = rtl[other]
+        if d == hi:
+            a, b = dest.match(before), dest.match(after)
+            if not a or not b or hard.get(int(a[1])) != hi or int(b[1]) != lo:
+                continue
+            p = int(a[1])
+        else:
+            hits = [r for r in scope.regs_of(before) if hard.get(r) == hi]
+            if len(hits) != 1:
+                continue
+            p = hits[0]
+            def normalize(text, homes):
+                return word.sub(lambda m: f"(reg:{m[1]} {homes.get(int(m[2]), int(m[2]))})", text)
+            if normalize(before, {**hard, p: lo}) != normalize(after, {}):
+                continue
+        if p in owners:
+            found[uid] = (hi, owners[p], other)
+    return found
+
+
+def observations(scope, rows, rtl, hard, owners, operands, transfers=None):
     """Return owner -> requested register -> witness insns, retaining contradictions.
 
     Matched uses must be included. A draft can tie an input to a result
     while the ROM needs two different registers. Voting hides exactly that
-    evidence. Skip reload-only copies, ambiguous bindings and reordered inputs.
+    evidence. Skip unproven reload copies, ambiguous bindings and reordered inputs.
     """
     seen = defaultdict(lambda: defaultdict(list))
-    for row in rows:
+    transfers = transfers or {}
+    for row in high_pairs(rows):
         uid, rom, draft = row.get("uid"), row.get("rom"), row.get("draft")
-        if uid not in rtl or not rom or not draft or REG.sub("_", rom) != REG.sub("_", draft):
+        if (uid not in rtl and uid not in transfers) or not rom or not draft or REG.sub("_", rom) != REG.sub("_", draft):
             continue
         src, dst = scope.reg_nums(draft), scope.reg_nums(rom)
         if not src or len(src) != len(dst) or scope.commuted_register_operands(rom, draft):
             continue
         candidates = defaultdict(set)
-        for reg, word in scope.register_words(rtl[uid]):
+        if uid in transfers:
+            h, owner, _ = transfers[uid]
+            candidates[h].add(owner)
+        for reg, word in scope.register_words(rtl.get(uid, "")):
             if reg < 16:
                 candidates[reg].add(None)
             elif reg in hard:
@@ -491,6 +574,7 @@ class Snapshot:
     rtl: dict
     evictions: list
     quantities: dict
+    transfers: dict
 
     def label(self, p):
         return f"p{p} {self.names.get(p, '(unnamed)')}"
@@ -531,7 +615,8 @@ def capture(scope, src, func, reference=False):
     for p, counts in references.items():
         if p in owners:
             refs[owners[p]].extend(counts)
-    seen = observations(scope, rows, rtl, hard, owners, operands)
+    transfers = high_transfers(scope, rtl, scope.insn_list(wd, "greg"), hard, owners)
+    seen = observations(scope, rows, rtl, hard, owners, operands, transfers)
     names = dict(scope.pseudo_names(wd, func))
     for p, args in formals.items():
         if p in owners:
@@ -542,7 +627,7 @@ def capture(scope, src, func, reference=False):
     evictions = [dict(pseudo=p, hard=h, victims=victims, comparison=cmp)
                  for (p, h), (cmp, victims) in scope.local_takeovers(wd, func).items() if cmp]
     return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions,
-                    scope.small_sort_quantities(wd, func))
+                    scope.small_sort_quantities(wd, func), transfers)
 
 
 def correspondence(draft, exact):
@@ -609,7 +694,7 @@ def run(scope, src, func, env, against=None):
     report = dict(function=func, source=src, baseline=info["counts"], shape=info["shape"],
                   values={p: vars(value) for p, value in values.items()}, observations=seen,
                   references=draft.refs, names=draft.names, owners=draft.owners, trials=trials,
-                  evictions=draft.evictions, against=against, correspondence=links)
+                  transfers=draft.transfers, evictions=draft.evictions, against=against, correspondence=links)
     print(f"{func}  {info['counts']}  shape {info['shape']}")
     for sample in (draft, exact):
         if not sample:
@@ -633,6 +718,10 @@ def run(scope, src, func, env, against=None):
                   f"  {how} {v.refs}/{v.live} priority {v.priority}")
     if info["shape"]:
         print("  Instruction shapes differ. Register evidence is provisional. Check instruction order first.")
+        if moves := sorted(set(draft.transfers).intersection(
+                u for choices in seen.values() for group in choices.values() for u in group)):
+            print("  Shape counts high registers. Reload copies bound to adjacent instructions  " +
+                  ", ".join(f"{u} to {draft.transfers[u][2]}" for u in moves[:8]))
     for v, last, h in reservations(values, seen, conflicts, draft.occupied):
         result = replay(scope, src, func, wd, "AGBCC_TRYLOCAL", f"{v.pseudo}:{h}:{name}", (v.pseudo, last.pseudo, h))
         clue = cancelled_base(scope, wd, src, v.pseudo)

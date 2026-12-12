@@ -217,3 +217,37 @@ unrelated diagnostics
         self.assertFalse(inv.three_way(qtys, {**values, 103: replace(c, start=7)}, seen))
         self.assertFalse(inv.three_way(qtys, values, {**seen, 99: {0: [1], 1: [2]}}))
         self.assertFalse(inv.three_way(qtys, {99: a, 102: b}, seen))
+
+    def test_repeated_high_moves_do_not_assign_an_ambiguous_middle_use(self):
+        rows = [
+            dict(rom_addr="38", rom="mov sb, r1", draft=None),
+            dict(rom_addr=None, rom=None, draft="mov r8, r1", uid=1576),
+            dict(rom_addr=None, rom=None, draft="add r8, r0", uid=1453),
+            dict(rom_addr="358", rom="add sb, r0", draft="add sb, r0", uid=1455),
+            dict(rom_addr="35a", rom="add r8, r0", draft=None),
+        ]
+        paired = list(inv.high_pairs(rows))
+        self.assertEqual(paired, [dict(rom_addr="38", rom="mov sb, r1", draft="mov r8, r1", uid=1576)])
+        self.assertNotIn("uid", rows[0])  # preserve the baseline diff
+
+    def test_high_moves_require_the_immediate_producer_or_identical_consumer(self):
+        rtl = {51: "(set (reg/v:SI 27) (plus:SI (reg/v:SI 24) (const_int 100)))",
+               850: "(set (reg:SI 457) (zero_extend:SI (mem:QI (reg/v:SI 28) 0)))"}
+        greg = [(51, "insn", "(set (reg:SI 1 r1) (plus:SI (reg:SI 1 r1) (reg/v:SI 6 r6)))"),
+                (1576, "insn", "(set (reg/v:SI 8 r8) (reg:SI 1 r1))"),
+                (1681, "insn", "(set (reg:SI 1 r1) (reg/v:SI 9 r9))"),
+                (850, "insn", "(set (reg:SI 0 r0) (zero_extend:SI (mem:QI (reg:SI 1 r1) 0)))")]
+        hard = {27: 8, 28: 9, 457: 0}
+        owners = {27: 27, 28: 28}
+        moves = inv.high_transfers(self.scope, rtl, greg, hard, owners)
+        self.assertEqual(moves, {1576: (8, 27, 51), 1681: (9, 28, 850)})
+        self.assertFalse(inv.high_transfers(self.scope, rtl, greg[1:-1], hard, owners))
+        self.assertFalse(inv.high_transfers(self.scope, rtl, greg, {27: 9, 28: 8}, owners))
+        bad = {**rtl, 850: rtl[850].replace("zero_extend", "sign_extend")}
+        self.assertNotIn(1681, inv.high_transfers(self.scope, bad, greg, hard, owners))
+        rows = [dict(rom_addr="38", rom="mov sb, r1", draft=None),
+                dict(rom_addr=None, rom=None, draft="mov r8, r1", uid=1576),
+                dict(rom_addr="210", rom="mov r1, r8", draft=None),
+                dict(rom_addr=None, rom=None, draft="mov r1, sb", uid=1681)]
+        seen = inv.observations(self.scope, rows, rtl, hard, owners, {}, moves)
+        self.assertEqual(seen, {27: {9: [1576]}, 28: {8: [1681]}})

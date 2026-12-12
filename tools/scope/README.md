@@ -446,6 +446,13 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   inspect its tie, lifetime or reload. The tool includes already matching uses
   in this test. It discards ambiguous operands and whole-register guesses for
   multiword values. Check the alignment if instruction shapes differ.
+* High registers count toward scope's shape distance. An isolated delete
+  and insert that differ only in high-register names can still be a pure
+  allocation change. For a new transfer to a high register, the previous
+  result must be its input. For a transfer out, the next operation must
+  agree across reload after the substitution. Ambiguous alignments among
+  repeated operations provide no evidence, even on a single paired row.
+  See `transfers` in the JSON for the binding and the neighboring UID.
 * One priority reversal per conflicting owner pair is replayed on the plain
   compiler path. The strict crossing thresholds hold other quantities fixed.
   Local spans count two slots per instruction. The listed vanished instructions
