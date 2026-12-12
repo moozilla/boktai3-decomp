@@ -1,27 +1,29 @@
 start,end,kind,unit,identified,evidence
-0824DAFC,0824E6D4,tables,Code rodata before marker tables,12,"the C files' .rodata in link order (docs/DATA_TRACKING.md 2.3); callback tables in data/code_callbacks, the rest located, not decoded"
+0824DAFC,0824E1A4,tables,Code rodata before the Ghoul gap,1704,C definitions in symbols/c_rodata.csv and compiler filenames in tools/assets/object_data.py
+0824E1A4,0824E1A8,other,Unread word among compiler strings,0,Same value as PARTICLE_RANDOM_SAMPLE_ORIGIN but no known reader of this object
+0824E1A8,0824E6D4,tables,Code rodata before marker tables,1324,C definitions and aligned source names in tools/assets/object_data.py
 0824E6D4,0824E6E6,tables,Actor marker fragment frames,18,actor_marker_table: data/actor_marker/fragment_frames.csv
 0824E6E6,0824E6F8,tables,Actor marker fragment animations,18,actor_marker_table: data/actor_marker/fragment_animations.csv
-0824E6F8,0824E818,tables,Code rodata between marker tables,272,"the C files' .rodata in link order; located, not decoded"
+0824E6F8,0824E818,tables,Code rodata between marker tables,288,Typed marker tables in src/monsters/armor/actor_marker.c
 0824E818,0824E8A8,tables,Actor marker fragment offsets,144,actor_marker_table: data/actor_marker/fragment_offsets.csv
-0824E8A8,0824FFDC,tables,Code rodata after marker tables,3008,"the C files' .rodata in link order; callback tables in data/code_callbacks, the rest located, not decoded"
+0824E8A8,0824FFDC,tables,Code rodata after marker tables,5940,C definitions in symbols/c_rodata.csv and compiler filenames in tools/assets/object_data.py
 0824FFDC,082502B4,tables,MP2K library tables,728,"m4a_tables: gMPlayJumpTableTemplate .. gXcmdTable (pret src/m4a_tables.c)"
 082502B4,082641EC,sound,Voicegroups,81720,"6739 voices (81 walked voicegroups and the unreferenced ones), 9 keysplit tables (tools/m4a.py, tools/data_roundtrip.py)"
 082641EC,0857D8D8,sound,Samples and song table,3249900,"32 programmable waves, the 32-entry player table, 417 PCM samples (2 unreferenced) and the 1483-entry song table and a shared zero-track header before PCM"
 0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
-08602CA0,08603300,tables,Pointer tables before the registry,0,"located (ROM_MAP pointer tables)"
+08602CA0,08603300,tables,Library and orbit records,1632,"Orbit callbacks, compiler names, RFU, EEPROM, RTC, libm, locale and section fill (symbols/c_rodata.csv and tools/assets/object_data.py)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
 08604998,0860499C,other,Word after actor registry,0,Between the actor sentinel and the palette controller callbacks
-0860499C,086136F0,tables,Dispatch tables,58104,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
+0860499C,086136F0,tables,Dispatch tables,60756,"C arrays in symbols/c_rodata.csv including TilemapPanel_Initialize graphics and terrain, plus monster book display records"
 086136F0,086137AE,tables,Sound test music menu,190,Ordered song numbers with signed terminator
 086137AE,08613BC4,tables,Sound test effects menu,1046,Ordered song numbers with signed terminator
 08613BC4,08613CF2,tables,Sound test voices menu,302,Ordered song numbers with signed terminator
-08613CF2,086141BC,tables,Tables after the sound test lists,632,"callback tables (data/code_callbacks); the rest undecoded"
+08613CF2,086141BC,tables,Tables after the sound test lists,1226,Typed C data and sound-list alignment (symbols/c_rodata.csv)
 086141BC,086149BC,tables,Fixed effect random samples,2048,1024 unsigned halfwords indexed by the effect cursor
-086149BC,086149C4,tables,Data before sine lookup,0,Undecoded eight-byte interval
+086149BC,086149C4,tables,Sprite blink periods,8,sDisplayBlinkPeriods in Sprite_BlinkUntilExpired.c
 086149C4,08614C44,tables,Q12 sine wave,640,One turn plus one quarter turn at 256 steps per turn
 08614C44,08614D45,tables,First-octant arctangent,257,Equal components select the inclusive endpoint at ratio 256
-08614D45,08614DCC,tables,Data after arctangent lookup,0,Alignment and resource archive directory
+08614D45,08614DCC,tables,Math and resource tables,135,"Atan alignment, scalar profile coefficients and script archive directory (symbols/c_rodata.csv)"
 08614DCC,08617084,graphics,Animation scripts (922E),8888,"anm archive: animation scripts (tools/assets)"
 08617084,087C4C98,graphics,Maps (C091),1760276,"MP maps, LZ77 (tools/assets/tilesets.py, Studio Maps view)"
 087C4C98,088223C4,other,Stage terrain (AE6C),382764,"HP terrain: grid, boxes, paths, nav meshes (tools/assets/hp.py)"
@@ -42,4 +44,5 @@ start,end,kind,unit,identified,evidence
 08E5F048,08E5FA6C,scripts,GCL main,2596,tools/gclsubset recompiles the main block
 08E5FA6C,08E615F0,tables,Equipment and item records,7044,"59 combos, 49 swords, 13 special actions, 48 accessories, 55 items (tools/assets/gear.py)"
 08E615F0,08E8791C,tables,Cutscene messages and step lists,156460,SceneMessages_GetEventMessage and tools/assets/cutscenes.py
-08E8791C,08E88144,tables,Script commands and runtime tables,0,gScriptEngineCommands through the C runtime data (symbols/data.csv)
+08E8791C,08E87E54,tables,Script commands and engine tables,1336,"Command and callback selectors, palette blends, highlight timings, solar bounds, link state, 183 palette IDs (tools/assets/runtime_tables.py)"
+08E87E54,08E88144,tables,Newlib reentrancy data,752,_REENT_INIT plus _impure_ptr verified against agbcc libc/reent/impure.o

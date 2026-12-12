@@ -378,3 +378,51 @@ main contributes to GCL coverage.
 `gen/code.s`; the function has been renamed (`TextState_ProcessTag`), so the
 Studio index (and with it the ROM view) failed to build. It now takes the current
 name from `symbols/functions.csv`.
+
+## Recovered records and remaining gaps, 2026-12-12
+
+The current source of verified ranges is `symbols/data_roundtrip.csv`.
+`tools/romdata.py` unions overlaps before measuring a category. When a
+small gap would round to 100%, the report adds decimal places and gives
+the remaining byte count. Exact reconstruction of a container still
+leaves work on its contents. Binary entries in the text bank and unnamed
+fields inside known records are examples.
+
+* [Common OBJ sheets and forging tables](ASSETS.md#common-obj-frames)
+  have standalone import and export via `tools/romsource.py`.
+* MP2K song ID 0 and 460 other table entries point at 082673C4.
+  This is the four-byte prefix of a zero-track SongHeader. MPlayStart
+  also reads its tone pointer at +4, which is zero and already covered
+  by the first PCM sample header. The manifest gives only the prefix to
+  the zero-track song.
+* `tools/assets/object_data.py` parses the original compiler filenames
+  and their word alignment privately. It also resolves the orbit
+  callbacks, EEPROM and RTC pointers and RTC version, decodes the
+  fdlibm enum, and constructs the newlib reentrancy state and locale.
+  Linking the local agbcc `libc/reent/impure.o` with .rodata at 086032CC
+  and .data at 08E87E54 reproduces both sections. Zero fill between the
+  two-byte locale and the first .data object at 08603300 is checked
+  separately from the locale characters.
+* `tools/romsource.py extract build/runtime runtime` decodes the command,
+  solar, palette and link tables after the director. Rebuild with
+  `tools/romsource.py build build/runtime -o build/runtime.gba` under
+  the project Python interpreter. The solar bounds are read by
+  Solar_ApplyIntensityModifiers. Solar_GetLevelForIntensity has independent
+  comparisons in code. Editing only the data will leave those in place.
+  ChoiceMenu_GetHighlightColor adds the first tick field twice and never
+  uses the final increment in a comparison.
+* The palette lookup has **183** pairs. ResourceLookup_FindValue tests the
+  final key even when the search converges to index 182. Linked-player
+  movement modes 32 and 33 index the first two half-charge handlers
+  from the full-charge base. Modes 31–33 from the half-charge base index
+  the first three phase handlers, including a null. `movement_handler`
+  reports the physical entry. A changed callback there affects both
+  views. `tests/tools/test_runtime_tables.py` verifies every lookup,
+  neighboring keys, the highlight cycle and solar limits under mGBA.
+
+Two unread objects still lack a verified format. The word at 0824E1A4
+equals the numeric origin in the particle-random helpers. It has no
+known reader at this address. The word at 08604998 is after the actor
+registry's zero sentinel and before the palette callbacks. Neither earns
+credit for matching or format identification. The existing evidence on
+file boundaries is in [rodata6](../notes/rodata6_2026-12-09.md).

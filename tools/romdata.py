@@ -182,19 +182,29 @@ def by_kind(units):
     return out
 
 
+def percent(count, total, places=1):
+    """Display enough digits that even a single missing ROM byte stays visible."""
+    if not total:
+        return "n/a"
+    value = 100 * count / total
+    while count < total and round(value, places) == 100 and places < 8:
+        places += 1
+    return f"{value:.{places}f}%"
+
+
 def main():
     units = measure()
     total = sum(u["size"] for u in units)
     for k, label, size, m, ident, dec in by_kind(units):
-        coverage = f"{ident:,} bytes" if k == "scripts" else f"{100 * ident / size:5.1f}%"
-        print(f"{label:22} {m:>9,} / {size:>10,} matched ({100 * m / size:5.1f}%), identified {coverage}")
+        coverage = f"{ident:,} bytes" if k == "scripts" else percent(ident, size)
+        print(f"{label:22} {m:>9,} / {size:>10,} matched ({percent(m, size)}), identified {coverage}")
     sc = script_figures(units)
     print(f"GCL executable code    {sc['code']:>9,} bytes recompiled, {sc['matched']:,} fully named "
           f"({sc['named']:,} / {sc['procedures']:,} procedures, main {sc['main']})")
     print(f"GCL structure          {sc['linked']:>9,} linked, {sc['preserved']} preserved, "
           f"{sc['unknown']} unknown, {sc['unaccounted']} unaccounted")
     m = sum(u["matched"] for u in units)
-    print(f"{'ROM data':22} {m:>9,} / {total:>10,} matched ({100 * m / total:5.2f}%)")
+    print(f"{'ROM data':22} {m:>9,} / {total:>10,} matched ({percent(m, total, 2)})")
 
 
 if __name__ == "__main__":

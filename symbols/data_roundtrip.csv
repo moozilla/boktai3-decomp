@@ -2,27 +2,45 @@
 # tool decodes to an editable form and re-encodes byte-exact (docs/DATA_TRACKING.md)
 start,end,what,tool,level
 0824DAFC,0824DFA4,C .rodata,c,exact
+0824DFA4,0824E0D8,compiler filenames,objects,exact
 0824E0D8,0824E0E4,C .rodata,c,exact
+0824E0E4,0824E114,compiler filenames,objects,exact
 0824E114,0824E11C,C .rodata,c,exact
+0824E11C,0824E128,compiler filenames,objects,exact
 0824E128,0824E134,C .rodata,c,exact
+0824E134,0824E1A4,compiler filenames,objects,exact
+0824E1A8,0824E20C,compiler filenames,objects,exact
 0824E20C,0824E23C,C .rodata,c,exact
+0824E23C,0824E274,compiler filenames,objects,exact
 0824E274,0824E280,C .rodata,c,exact
+0824E280,0824E2A8,compiler filenames,objects,exact
 0824E2A8,0824E2B4,C .rodata,c,exact
+0824E2B4,0824E6A4,compiler filenames,objects,exact
 0824E6A4,0824F124,C .rodata,c,exact
+0824F124,0824F150,compiler filenames,objects,exact
 0824F150,0824F9A1,C .rodata,c,exact
+0824F9A1,0824F9C8,compiler filenames,objects,exact
 0824F9C8,0824FBF8,C .rodata,c,exact
+0824FBF8,0824FC1C,compiler filenames,objects,exact
 0824FC1C,0824FC80,C .rodata,c,exact
+0824FC80,0824FCA4,compiler filenames,objects,exact
 0824FCA4,082502B4,C .rodata,c,exact
 082502B4,08263E98,voicegroup,m4a,exact
 08263E98,082641EC,keysplit tables,m4a,exact
 082641EC,082643EC,wave sample,m4a,exact
 082643EC,0826456C,player table,m4a,exact
 0826456C,082673C4,song table,m4a,exact
+082673C4,082673C8,zero-track header,m4a,exact
 082673C8,0857D8D8,sample,m4a,exact
 0857D8D8,08602CA0,m4a_songs,datafmt/m4a_songs,exact
+08602CA0,08602CAC,orbit callbacks,objects,exact
+08602CAC,08602CD0,compiler filenames,objects,exact
 08602CD0,08602D44,C .rodata,c,exact
+08602D44,08602D98,EEPROM and RTC references,objects,exact
 08602D98,086032A8,C .rodata,c,exact
+086032A8,086032AC,fdlibm variant,objects,exact
 086032AC,086032CC,C .rodata,c,exact
+086032CC,08603300,locale and linker fill,objects,exact
 08603300,08604998,actor_registry,datafmt/keyed_callbacks,exact
 0860499C,08606550,C .rodata,c,exact
 08606550,08607DB0,scene screen pages,tables,exact
@@ -105,6 +123,7 @@ start,end,what,tool,level
 089F8ED8,089F8EF4,fnt container,datafmt/resource_archive,exact
 089F8EF4,08A2AF80,fnt,font,exact
 08A2AF80,08A2AF9C,tCEAA container,datafmt/resource_archive,exact
+08A2AF9C,08A2D944,Common OBJ frames,romsource/common,exact
 08A2D944,08A2D960,t98F5 container,datafmt/resource_archive,exact
 08A2D960,08BDDE08,t98F5,sprite,exact
 08BDDE08,08BDDF2C,tCB05 container,datafmt/resource_archive,exact
@@ -112,3 +131,7 @@ start,end,what,tool,level
 08D530DC,08D530F8,t9B1B container,datafmt/resource_archive,exact
 08D530F8,08D5A85C,t9B1B,palette,exact
 08D6B1E4,08DD6B96,text_bank,datafmt/text_bank,exact
+08E5FA6C,08E615F0,Equipment and item records,romsource/gear,exact
+08E615F0,08E8791C,cutscene director,gclsubset/director,exact
+08E8791C,08E87E54,Engine and palette tables,romsource/runtime,exact
+08E87E54,08E88144,newlib reentrancy data,objects,exact
