@@ -121,8 +121,73 @@ def vanargand(callback, *, damage=None, clear_sides=False, source=None):
     return code
 
 
+def delivery(item=0, *, ticks=32):
+    """Return four cursor scripts. Call @16049(x, y, z) to fetch a healing drop.
+
+    The incoming cursor must already exist. Choose a point above the floor.
+    A single moving pickup owns category six and this item number. Drop_Move
+    addresses every enabled match, so avoid overlaps with the same pair.
+    """
+    items = gear.describe()["source"]["items"]
+    project._check(type(item) is int and 0 <= item < len(items) and items[item]["action"] == 1,
+                   "expected a healing item ID")
+    project._check(type(ticks) is int and 1 <= ticks <= 120, "expected 1..120 homing ticks")
+    procs = cursor_scene._procedures({
+        16049: f"""
+  command Drop_Create() -item(6, {item}) -position(arg1, arg2, arg3)
+    -movable(1) -on_pickup(ref(16052));
+  command ProjectedSprite_MoveTo() -tag(key(0x7cd0))
+    -position(arg1 - 80, arg2 - 96, arg3 + 80) -frames(32);
+  {after(6, pose("step"))}
+  {after(12, pose("skip"))}
+  {after(18, pose("reach"))}
+  {after(24, pose("point"))}
+  {after(30, pose("reach"))}
+  @16050(0, arg1, arg2, arg3);
+""",
+        16050: f"""
+  command Drop_Move() -category(6) -item({item}) -position(arg2, arg3, arg4);
+  if (arg1 < 37) {{
+    chara Script_ScheduleOnce(key(0x7940)) -delay(1)
+      -arguments(arg1 + 1, arg2, arg3, arg4)
+      -block({{ @16050(arg1, arg2, arg3, arg4); }});
+  }} else {{
+    {pose("pinch")}
+    @16051(0, arg2, arg3, arg4);
+  }}
+""",
+        16052: f"""
+  if (arg4 == 6 && arg5 == {item} && arg9 == 0 && $player_life > 0) {{
+    command Player_ApplyItem() -item(arg5);
+    command Sound_StartSongDirect() -song(662);
+    {pose("idle")}
+  }}
+""",
+    })
+    # Interpolate from the original grab point to the player's current
+    # position. Trigger_UpdateFalling pulls the pickup down 32 every tick.
+    # Keep it out of contact range until the last move, then let it fall.
+    procs[16051] = f"""proc 16051 locals 3 {{
+  local1 = arg2 + ($player_x - arg2) * arg1 / {ticks};
+  local2 = arg3 + ($player_y + 160 - arg3) * arg1 / {ticks};
+  local3 = arg4 + ($player_z - arg4) * arg1 / {ticks};
+  command Drop_Move() -category(6) -item({item}) -position(local1, local2, local3);
+  command ProjectedSprite_MoveTo() -tag(key(0x7cd0))
+    -position(local1 - 80, local2 - 96, local3 + 80) -frames(1);
+  if (arg1 < {ticks}) {{
+    chara Script_ScheduleOnce(key(0x7941)) -delay(1)
+      -arguments(arg1 + 1, arg2, arg3, arg4)
+      -block({{ @16051(arg1, arg2, arg3, arg4); }});
+  }} else {{
+    {pose("reach")}
+    {after(20, "command ProjectedSprite_Hide() -tag(key(0x7cd0));")}
+  }}
+}}"""
+    return procs
+
+
 def scripts(book, *, offer=OFFER, repair=REPAIR, pieces=BLUE, expected=WORN, slots=SLOTS,
-            life=390, damage=86, clear_sides=True, source=None):
+            life=390, damage=86, clear_sides=True, source=None, fetch=False):
     """Build the phase and life scenes, adding two pages to a dialogue.Book.
 
     The first runs once at the native phase boundary. Its callback restores
@@ -137,6 +202,9 @@ def scripts(book, *, offer=OFFER, repair=REPAIR, pieces=BLUE, expected=WORN, slo
     restore = _swap(("arg2", "arg3", "arg4", "arg5"), slots)
     project._check(len(offer) == 3 and len(repair) == 3, "expected a prompt and two options")
     ask, fix = book.choice(*offer), book.choice(*repair)
+    finish = ("@close_message_window_if_open();\n    " + after(18, "@16048();") if fetch else
+              "command Player_SetLife();\n    command Sound_StartSongDirect() -song(662);\n    "
+              + after(36, "@16047();"))
     scene = cursor_scene._procedures({
         16040: f"""
   if ({before}) {{
@@ -212,9 +280,7 @@ def scripts(book, *, offer=OFFER, repair=REPAIR, pieces=BLUE, expected=WORN, slo
   if (arg1 == 0) {{
 {indent(restore, "    ")}
     {pose("hold")}
-    command Player_SetLife();
-    command Sound_StartSongDirect() -song(662);
-    {after(36, "@16047();")}
+    {finish}
   }} else {{
     @16047();
   }}
@@ -226,35 +292,48 @@ def scripts(book, *, offer=OFFER, repair=REPAIR, pieces=BLUE, expected=WORN, slo
   command Hud_SetMode() -hud_mode(1);
 """,
     })
+    if fetch:
+        scene[16048] = """proc 16048 {
+  @end_dialogue();
+  command Camera_FollowPlayer() -frames(16);
+  command Hud_SetMode() -hud_mode(1);
+  @16049($player_x + 408, $player_y + 336, $player_z - 408);
+}"""
+        scene.update(delivery())
     return {13052: spawn, **scene}
 
 
-def inputs(*, accept=True, repair=True):
+def inputs(*, accept=True, repair=True, fetch=False):
     """Input polls for 0070. B refuses an offer and leaves gameplay active."""
     opening = cursor_scene.inputs()[:6]
     route = [("", 60), ("up", 48), ("b", 3), ("", 384),
              ("a" if accept else "b", 5), ("", 155)]
     if accept:
         route.extend([("right", 15), ("up", 9), ("b", 3), ("", 303),
-                      ("a" if repair else "b", 5), ("", 71)])
+                      ("a" if repair else "b", 5)])
+        if repair and fetch:
+            route.extend([("", 45), ("down", 36), ("", 54)])
+        else:
+            route.append(("", 71))
     route.extend([("up", 18), ("b", 4), ("", 37)])
     return opening + [dict(keys=key, frames=n) for key, n in route]
 
 
-def trial(*, accept=True, repair=True, save="0070.sav"):
+def trial(*, accept=True, repair=True, fetch=False, save="0070.sav"):
     book = dialogue.Book()
-    edits = scripts(book)
+    edits = scripts(book, fetch=fetch)
     # Preserve the first effect of item 10. Add the unused HP tradeoff.
     effects = [dict(kind=35, amount=0), dict(kind=86, amount=0)]
     return dict(version=1, sprites=["cursor"], texts=book.rows(),
                 gear={"accessories": {"10": dict(effects=effects)}},
                 scripts=[dict(id=pid, source=src) for pid, src in edits.items()],
-                save=save, stepsFrom="power-on", steps=inputs(accept=accept, repair=repair))
+                save=save, stepsFrom="power-on", steps=inputs(accept=accept, repair=repair, fetch=fetch))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--decline", action="store_true", help="refuse the suit")
     parser.add_argument("--keep", action="store_true", help="refuse the repair")
+    parser.add_argument("--fetch", action="store_true", help="deliver life through a moving pickup")
     args = parser.parse_args()
-    print(json.dumps(trial(accept=not args.decline, repair=not args.keep), indent=2))
+    print(json.dumps(trial(accept=not args.decline, repair=not args.keep, fetch=args.fetch), indent=2))
