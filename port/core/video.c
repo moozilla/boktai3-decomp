@@ -5,13 +5,18 @@
 static Ppu ppu;
 static PpuMemory memory;
 static uint16_t framebuffer[PPU_WIDTH * PPU_HEIGHT];
+static uint32_t capture_frame[PPU_WIDTH * PPU_HEIGHT];
 static int render_enabled = 1;
+static int present_rgb888;
 static void render(void *context, unsigned line)
 {
     (void)context;
     if (!render_enabled) return;
     if (line == 0) ppu_begin_frame(&ppu, &memory);
-    ppu_render_scanline(&ppu, &memory, line, framebuffer + line * PPU_WIDTH);
+    if (present_rgb888)
+        ppu_render_scanline_rgb888(&ppu, &memory, line, capture_frame + line * PPU_WIDTH);
+    else
+        ppu_render_scanline(&ppu, &memory, line, framebuffer + line * PPU_WIDTH);
 }
 static void write_register(void *context, unsigned offset, unsigned width)
 {
@@ -33,9 +38,18 @@ const uint16_t *port_video_framebuffer(void) { return framebuffer; }
  * cost); the game never reads the framebuffer, so its state is unchanged. */
 void port_video_set_enabled(int enabled) { render_enabled = enabled != 0; }
 
+/* Opt into the mGBA screenshot renderer while the game runs. This selects
+ * the host surface to fill, without adding a second render pass. The frame
+ * import still receives the RGB555 buffer, which is idle in this mode.
+ * A live game and the capture-line test never run at the same time. */
+const uint32_t *port_video_set_rgb888(int enabled)
+{
+    present_rgb888 = enabled != 0;
+    return capture_frame;
+}
+
 /* Replay a captured line through the same C renderer. The caller supplies
  * hardware banks at their normal addresses and the captured affine latches. */
-static uint32_t capture_frame[PPU_WIDTH * PPU_HEIGHT];
 int port_video_capture_line(unsigned line, int32_t x2, int32_t y2, int32_t x3, int32_t y3)
 {
     if (line >= PPU_HEIGHT || !memory.io) return -1;

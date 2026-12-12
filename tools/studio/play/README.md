@@ -143,6 +143,12 @@ build/venv/bin/python tests/tools/test_studio_replay.py
 node --test port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs
 ```
 
+The replay test compares the included save by default. Set
+`BOKTAI3_REPLAY_BANK=1` to check every checkpoint in the local bank.
+Studio and the test select the port's RGB888 renderer for the mGBA
+comparison. It expands colors before blending. The regular port uses
+RGB555 arithmetic, which can differ by a shade in translucent areas.
+
 The game runs with the same fixed local noon as the headless port. The browser
 and agent use one [VBlank mailbox](../../../port/web/worker.js). The
 [rewind buffer](../../../port/web/rewind.mjs) shares unchanged memory pages.

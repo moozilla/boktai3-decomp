@@ -1,6 +1,9 @@
 """The input-clock contract, plus a real GCL export when the local ROM is available."""
 import base64
+from io import BytesIO
 import json
+import os
+import subprocess
 from pathlib import Path
 import shutil
 import sys
@@ -88,6 +91,31 @@ class ScriptEditTest(unittest.TestCase):
             scripts.compile_one(pid, new, project.FREE - 4)
         with self.assertRaises(ValueError):
             scripts.export(edits * 2)
+
+
+    @unittest.skipUnless((ROOT / "build/port/game/game.wasm").is_file() and
+                         (ROOT / "build/port/agent/types.json").is_file(), "build the game port first")
+    def test_real_arrival_on_both_engines(self):
+        from emu.harness_path import harness
+        from PIL import Image
+        from play import saves
+        if not harness().exists():
+            self.skipTest("requires the mGBA harness")
+        bank = saves()
+        names = sorted(bank) if os.environ.get("BOKTAI3_REPLAY_BANK") == "1" else ["ShinBok2.sav"]
+        for name in names:
+            with self.subTest(save=name):
+                script = Path(__file__).with_name("studio_replay.mjs")
+                take = json.loads(subprocess.check_output(["node", script, bank[name]], cwd=ROOT, timeout=45))
+                if name == "ShinBok2.sav":
+                    self.assertEqual(take["state"]["origin"]["chain"], [3243, 3244, 909, 928, 904])
+                result = compare.replay(take["tape"], name, [])
+                self.assertIsNone(result["first"], msg=result["first"])
+                self.assertGreater(result["polls"], 1000)
+                frame = Image.frombytes("RGBX", (240, 160), base64.b64decode(take["rgb"]))
+                with Image.open(BytesIO(base64.b64decode(result["image"]))) as native:
+                    self.assertTrue(frame.convert("RGB").tobytes() == native.convert("RGB").tobytes(),
+                                    "The final RGB888 images differ")
 
 
 if __name__ == "__main__":

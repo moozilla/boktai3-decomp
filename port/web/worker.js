@@ -17,7 +17,7 @@ import { runGame } from './run-game.mjs';
 const FRAME_MS = 1000 / (16777216 / 280896);
 let ex, memory, control, audioHead, audioData, audioFrames;
 let started = 0, solar = -1, lastSave = 0;
-let director = null, framebuffer = 0;
+let director = null, framebuffer = 0, comparisonSurface = 0;
 let g = null, mailbox = null, mailBytes = null;
 const studio = { watches: [], watchEvery: 10, inspect: false, subtitles: false, subtitleHooks: [] };
 
@@ -34,6 +34,12 @@ function setClock() {
 }
 
 function present(ptr, n) {
+  if (comparisonSurface) {
+    const rgba = new Uint32Array(memory.buffer, comparisonSurface, 240 * 160).slice();
+    for (let i = 0; i < rgba.length; i++) rgba[i] |= 0xff000000;
+    postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
+    return;
+  }
   const src = new Uint16Array(memory.buffer, ptr, 240 * 160);
   const rgba = new Uint32Array(240 * 160);
   for (let i = 0; i < rgba.length; i++) {
@@ -138,6 +144,9 @@ onmessage = async (event) => {
     await startStudio();
     if (event.data.live) {
       if (!g || !studio.actorTools) throw new Error('Studio needs the port type index and actor inspector');
+      // Compare like with like. mGBA expands colors before blending and
+      // the browser normally expands 5-bit colors after the blend.
+      comparisonSurface = ex.port_video_set_rgb888?.(1) || 0;
       const { createDirector } = await import('./director.mjs');
       director = createDirector({ g, ex, tools: studio.actorTools, control,
         redraw, send: m => postMessage(m), startSave: !!saveSize });

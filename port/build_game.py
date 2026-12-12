@@ -80,7 +80,7 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_set_rtc_fault',
            'port_game_reset_pending', 'port_game_resume',
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',
-           'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled',
+           'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled', 'port_video_set_rgb888',
            'port_bios_latch', 'port_bios_latch_changes',
            # recorded lag VBlanks and solar interrupts (port/game/game.c, movies "vblanks", "solarIrqs")
            'port_lag_schedule', 'port_lag_stats', 'port_solar_schedule', 'port_solar_stats', 'port_solar_deltas', 'port_solar_trace',
