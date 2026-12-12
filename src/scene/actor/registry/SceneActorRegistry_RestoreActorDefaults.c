@@ -1,120 +1,111 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_restoration.h"
 #include "scene/actor/scene_actor_reset.h"
-#include "engine/word_flags.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorPalette_ClearCompletedTransitions(void);
 /* The latter two arguments are observed but unused by this initializer. */
 void *ActorAttachment_ReleaseResource(void *, u32, u32);
 void *ActorAttachment_ReleasePartsResource(void *, u32, u32);
+
 static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
 {
     if (!actor->base.object)
         return 1;
     return 0;
 }
+
+static inline void SceneActorRegistry_ClearHitState(struct RoomActor *actor)
+{
+    actor->counter304 = 0;
+    actor->reactionDirection = 0;
+    actor->field2C2 = 64;
+    actor->hitAttributes = 0;
+    actor->hitReactionFlags = 0;
+    actor->hitOwners = 0;
+    actor->field2E6 = 0;
+    actor->field3CC = 0;
+    actor->tracking.target = 0;
+}
+
+static inline void SceneActorRegistry_RestoreBase(struct RoomActor *actor)
+{
+    s32 health;
+
+    actor->behaviorFlags = actor->saved.behaviorFlags;
+    actor->statusFlags = actor->saved.statusFlags;
+    actor->body.direction = actor->saved.direction;
+    actor->state2A8 = actor->saved.state;
+    actor->phase2A9 = actor->saved.phase;
+    actor->behavior2AA = actor->saved.behavior;
+    actor->target = (void (*)(struct RoomActor *, s32))actor->saved.control;
+    actor->controlKind = actor->saved.kind;
+    actor->placementFlags = actor->saved.motionFlags;
+    actor->heightOffset = actor->saved.heightOffset;
+
+    health = actor->defaultHealth;
+    if (health <= 0)
+        health = 0;
+    actor->health = health;
+
+    actor->reactionFlags = 0;
+    actor->motionFlags = 0;
+    actor->stepDone = 0;
+    actor->field2B1 = 1;
+    actor->field2B2 = 1;
+    actor->restart = 0;
+}
+
+static inline void SceneActorRegistry_ResetResponse(struct SceneActorChaseGroup *group)
+{
+    group->hitReactionLatch = 0;
+    group->field5C6 = 0;
+    group->common.control.mode = 0;
+    Memory_Clear(&group->motion5B8, 8);
+    group->field5C4 = 0;
+    group->field5C0 = 0;
+    group->field5C2 = 0;
+    SceneActorReaction_ResetResponseState(&group->response, "eneexin.h", 987);
+    group->turn.direction = 0;
+    group->turn.savedDirection = 0;
+    group->turn.turnsRemaining = -1;
+    group->response.saved.control = 0;
+    group->response.saved.state = 0;
+    group->response.saved.phase = 0;
+    group->response.saved.behavior = 0;
+    group->response.saved.kind = 0;
+}
+
 void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
 {
-    u32 *flags;
-    u32 responseIndex = 0x3DB;
-    SceneActorRegistry_ResetRouteAndColliders((void *)actor);
+    SceneActorRegistry_ResetRouteAndColliders(actor);
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+
     if (SceneActorRegistry_HasNoObject(actor)) {
-        s32 health;
-        actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
-        actor->base.statusFlags = actor->base.saved.statusFlags;
-        actor->base.body.direction = actor->base.saved.direction;
-        actor->base.state2A8 = actor->base.saved.state;
-        actor->base.phase2A9 = actor->base.saved.phase;
-        actor->base.behavior2AA = actor->base.saved.behavior;
-        actor->base.target = (void *)actor->base.saved.control;
-        actor->base.controlKind = actor->base.saved.kind;
-        actor->base.placementFlags = actor->base.saved.motionFlags;
-        actor->base.heightOffset = actor->base.saved.heightOffset;
-        health = actor->base.defaultHealth;
-        flags = &actor->base.behaviorFlags;
-        if (health <= 0)
-            health = 0;
-        actor->base.health = health;
-        actor->base.reactionFlags = 0;
-        actor->base.motionFlags = 0;
-        actor->base.stepDone = 0;
-        actor->base.field2B1 = 1;
-        actor->base.field2B2 = 1;
-        actor->base.restart = 0;
-        actor->base.counter304 = 0;
-        actor->base.reactionDirection = 0;
-        actor->base.field2C2 = 64;
-        actor->base.hitAttributes = 0;
-        actor->base.hitReactionFlags = 0;
-        actor->base.hitOwners = 0;
-        actor->base.field2E6 = 0;
-        actor->base.field3CC = 0;
-        actor->base.tracking.target = 0;
+        SceneActorRegistry_RestoreBase(&actor->base);
+        SceneActorRegistry_ClearHitState(&actor->base);
         SceneActorPalette_ClearCompletedTransitions();
     } else {
-        s32 health;
-        actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
-        actor->base.statusFlags = actor->base.saved.statusFlags;
-        actor->base.body.direction = actor->base.saved.direction;
-        actor->base.state2A8 = actor->base.saved.state;
-        actor->base.phase2A9 = actor->base.saved.phase;
-        actor->base.behavior2AA = actor->base.saved.behavior;
-        actor->base.target = (void *)actor->base.saved.control;
-        actor->base.controlKind = actor->base.saved.kind;
-        actor->base.placementFlags = actor->base.saved.motionFlags;
-        actor->base.heightOffset = actor->base.saved.heightOffset;
-        health = actor->base.defaultHealth;
-        flags = &actor->base.behaviorFlags;
-        if (health <= 0)
-            health = 0;
-        actor->base.health = health;
-        actor->base.reactionFlags = 0;
-        actor->base.motionFlags = 0;
-        actor->base.stepDone = 0;
-        actor->base.field2B1 = 1;
-        actor->base.field2B2 = 1;
-        actor->base.restart = 0;
+        SceneActorRegistry_RestoreBase(&actor->base);
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
         actor->base.attachmentTimer = 0;
-        actor->base.counter304 = 0;
-        actor->base.reactionDirection = 0;
-        actor->base.field2C2 = 64;
-        actor->base.hitAttributes = 0;
-        actor->base.hitReactionFlags = 0;
-        actor->base.hitOwners = 0;
-        actor->base.field2E6 = 0;
-        actor->base.field3CC = 0;
-        actor->base.tracking.target = 0;
+        SceneActorRegistry_ClearHitState(&actor->base);
         actor->base.hitLockTimer = 0;
-        actor->group.hitReactionLatch = 0;
-        actor->group.field5C6 = 0;
-        actor->group.common.control.mode = 0;
-        Memory_Clear(&actor->group.motion5B8, 8);
-        actor->group.field5C4 = 0;
-        actor->group.field5C0 = 0;
-        actor->group.field5C2 = 0;
-        SceneActorReaction_ResetResponseState(&actor->group.response, "eneexin.h", responseIndex);
-        actor->group.turn.direction = 0;
-        actor->group.turn.savedDirection = 0;
-        actor->group.turn.turnsRemaining = -1;
-        actor->group.response.saved.control = 0;
-        actor->group.response.saved.state = 0;
-        actor->group.response.saved.phase = 0;
-        actor->group.response.saved.behavior = 0;
-        actor->group.response.saved.kind = 0;
+        SceneActorRegistry_ResetResponse(&actor->group);
         SceneActorPalette_ClearCompletedTransitions();
         actor->group.attachment =
             ActorAttachment_ReleaseResource(actor->group.attachment, 1, actor->base.body.id);
         actor->group.attachment =
             ActorAttachment_ReleasePartsResource(actor->group.attachment, 3, actor->base.body.id);
     }
-    WordFlags_Set(2, flags);
+
+    SceneActorChase_SetBehaviorFlags(actor, 2);
     {
         struct ContactCollider *collider = &actor->base.colliderA;
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
     }
     if (actor->base.routeReset)
         Callback_InvokeActor(actor, actor->base.routeReset);
