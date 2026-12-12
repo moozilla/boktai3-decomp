@@ -1235,28 +1235,34 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
     }
 }
 
+static inline void TutorialOtenko_EnterHiddenState(struct ActorAnimController *p)
+{
+    s32 i;
+
+    p->obj.flags |= 1;
+    TutorialOtenko_SetState(p, 1, 2);
+    for (i = 0; i < 16; i++) {
+        struct ActorChildCallbackView *child =
+            (struct ActorChildCallbackView *)&p->children[i].fn;
+        if (child->flags & 4) {
+            void (*fn)(void *, void *) =
+                (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
+            u8 one = 1;
+            child->fn = fn;
+            child->flags |= one;
+        }
+    }
+}
+
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
 void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         ScriptUtility_ClearControlFlag();
         ActorShadow_Disable(p->p2);
-        p->obj.flags |= 1;
-        TutorialOtenko_SetState(p, 1, 2);
-        for (i = 0; i < 16; i++) {
-            struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[i].fn;
-            if (child->flags & 4) {
-                void (*fn)(void *, void *) =
-                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                u8 one = 1;
-                child->fn = fn;
-                child->flags |= one;
-            }
-        }
+        TutorialOtenko_EnterHiddenState(p);
     }
 }
 
@@ -1600,7 +1606,6 @@ void ImpactParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, 
 
 void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         p->state = 13;
         Anim_SetSequence(&p->anim, p->arg, 13, 0, 0);
@@ -1638,19 +1643,7 @@ void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
             ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 256, 60, duration, 3,
                                             duration, 5, 60, duration);
             ActorShadow_Disable(p->p2);
-            p->obj.flags |= 1;
-            TutorialOtenko_SetState(p, 1, 2);
-            for (i = 0; i < 16; i++) {
-                struct ActorChildCallbackView *child =
-                    (struct ActorChildCallbackView *)&p->children[i].fn;
-                if (child->flags & 4) {
-                    void (*fn)(void *, void *) =
-                        (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                    u8 one = 1;
-                    child->fn = fn;
-                    child->flags |= one;
-                }
-            }
+            TutorialOtenko_EnterHiddenState(p);
         }
     }
 }
