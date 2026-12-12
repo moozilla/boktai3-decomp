@@ -59,7 +59,6 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
     s32 amplitude;
     u32 fmask;
     u32 hidden;
-    u32 mask;
     dst = &half->sprite.position;
     base = half->origin;
     offset = &half->offset;
@@ -105,16 +104,10 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
         collider->flags &= clearMask;
         Collider_SetPosition(collider, &half->sprite.position, 0);
     }
-    if (testFlagsP(flagsp, 0x20)) {
-        struct PairedHalfTarget *control = &half->target;
-        s32 mask = ~1;
-        control->flags &= mask;
-    } else {
-        struct PairedHalfTarget *control;
-        control = &half->target;
-        mask = 1;
-        control->flags |= mask;
-    }
+    if (testFlagsP(flagsp, 0x20))
+        MotionTarget_ClearFlag(&half->target, MOTION_TARGET_UNAVAILABLE);
+    else
+        MotionTarget_SetFlag(&half->target, MOTION_TARGET_UNAVAILABLE);
     if (half->flashTimer) {
         half->flashTimer--;
         if (!half->flashTimer)

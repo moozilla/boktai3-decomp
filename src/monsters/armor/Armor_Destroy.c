@@ -1,4 +1,6 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
+#include "scene/actor/scene_actor_components.h"
 
 struct Armor6CallbackSlot {
     u32 active;
@@ -9,12 +11,13 @@ struct Armor6CallbackSlot {
 /* Armor 6 is a tentative family name. Only observed offsets are modeled. */
 struct Armor6 {
     u8 unknown000[0x3C];
-    u8 sceneBody[0x78];
+    struct SceneActorBody body;
+    u8 unknown84[0x30];
     u8 animation[4];
     u8 animationActive;
     u8 unknown0B9[0x5B];
     u8 shadow[0x6C];
-    u8 component180[0x10];
+    struct MotionTarget motionTarget;
     u8 collider190[0x54];
     u8 collider1E4[0x54];
     u8 collider238[0x54];
@@ -31,7 +34,6 @@ s32 Callback_InvokeActor(void *, void *);
 void Armor_DestroySpriteColliders(void *);
 void ScaledShadow_Destroy(void *);
 void Collider_Remove(void *);
-void SceneLink_RemoveNode(void *);
 void SceneBody_Unregister(void *);
 void Anim_Remove(void *);
 void SceneMessages_UnregisterReceiver(void *);
@@ -61,8 +63,8 @@ s32 Armor_Destroy(struct Armor6 *actor)
     Collider_Remove(actor->collider238);
     Collider_Remove(actor->collider28C);
     Collider_Remove(actor->collider190);
-    SceneLink_RemoveNode(actor->component180);
-    SceneBody_Unregister(actor->sceneBody);
+    SceneLink_RemoveNode(&actor->motionTarget);
+    SceneBody_Unregister(&actor->body);
     if (actor->animationActive) {
         Anim_Remove(actor->animation);
     }

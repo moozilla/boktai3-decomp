@@ -48,18 +48,6 @@ static inline u32 ActorStatus_HasBehaviorFlags(void *object, u32 mask)
     return ActorStatus_BitsPresent(ActorStatus_BehaviorFlags(object, mask));
 }
 
-static inline void ActorStatus_SetPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                 u32 bits)
-{
-    placement->flags |= bits;
-}
-static inline void ActorStatus_ClearPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                   u32 bits)
-{
-    u32 mask = ~bits;
-    placement->flags &= mask;
-}
-
 static inline void ActorStatus_ResetInteractionAt(struct ChaseActor *actor,
                                                   struct SceneActorRegistryControl *control)
 {
@@ -129,16 +117,17 @@ static inline u32 ActorStatus_IsUnstable(struct ChaseActor *actor)
         result = 1;
     return result;
 }
-static inline void ActorStatus_CollisionGate(void *object)
+
+static inline void ActorStatus_UpdateTarget(void *object)
 {
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &actor->group;
     if (ActorStatus_BodyFlags(actor, 0x200)) {
         if ((ActorStatus_IsUnstable(actor) && !ActorStatus_MotionFlags(actor, 0x8000)) ||
             ActorStatus_IsDown(actor))
-            ActorStatus_SetPlacementFlags(&group->common.placement, 1);
+            MotionTarget_SetFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
         else
-            ActorStatus_ClearPlacementFlags(&group->common.placement, 1);
+            MotionTarget_ClearFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
     }
 }
 
@@ -391,7 +380,7 @@ s32 SceneActor_UpdateStatus(struct ChaseActor *actor)
     ActorStatus_TickRouteControl(&arg0->group.common.control);
     if (!ActorStatus_IsDown(arg0))
         ActorStatus_TickAttachment(actor);
-    ActorStatus_CollisionGate(actor);
+    ActorStatus_UpdateTarget(actor);
     ActorStatus_EffectSelector(arg0);
     ActorStatus_Palette(arg0);
     ActorStatus_Wake(actor);

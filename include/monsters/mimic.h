@@ -3,6 +3,7 @@
 #define GUARD_MIMIC_H
 
 #include "effects/particles/spark_particle_spawn.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
 
@@ -107,11 +108,9 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorPlacement_ResetStateThree(void);
 void SceneActorReaction_BeginTargetRecovery(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
-void SceneActorReaction_SetMotionMode(void);
 void SceneActorMovement_ResolveRoutePosition(void *);
 void SceneActorBehavior_InitializeShadow(void *);
 u32 Route_GetCurrentPointFacing(void *);
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 void SceneActorPlacement_HideActor(void *, s32);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);

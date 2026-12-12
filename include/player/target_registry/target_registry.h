@@ -11,7 +11,18 @@ union MotionTargetObject {
     struct ContactCollider *collider;
 };
 
-enum { MOTION_TARGET_COLLIDER = 0x10 };
+/* Bit 0 excludes a target from dash, grab and ID searches. The cone
+ * query selects only entries with this bit set. Bit 4 determines both
+ * the position source and the receiver of the Dark Fang callback. */
+enum MotionTargetFlag { MOTION_TARGET_UNAVAILABLE = 1, MOTION_TARGET_COLLIDER = 0x10 };
+
+typedef s32 (*MotionActorCallback)(struct SceneActorBody *, s32, s32);
+typedef s32 (*MotionColliderCallback)(struct ContactCollider *, s32, s32);
+
+union MotionTargetCallback {
+    MotionActorCallback actor;
+    MotionColliderCallback collider;
+};
 
 /* The head and each successor use the same link, so removing a target
  * always replaces the incoming link with the outgoing one. */
@@ -22,9 +33,19 @@ struct MotionTargetLink {
 struct MotionTarget {
     union MotionTargetObject target;
     u32 flags;
-    s32 (*onTarget)(void *, s32, s32);
+    union MotionTargetCallback onTarget;
     struct MotionTargetLink link;
 };
+
+static inline void MotionTarget_SetFlag(struct MotionTarget *target, enum MotionTargetFlag flag)
+{
+    target->flags |= flag;
+}
+
+static inline void MotionTarget_ClearFlag(struct MotionTarget *target, enum MotionTargetFlag flag)
+{
+    target->flags &= ~flag;
+}
 
 struct MotionTargetList {
     struct Task task;

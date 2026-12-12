@@ -1,10 +1,9 @@
 #include "global.h"
 #include "engine/ram.h"
-#include "player/target_registry/target_registry.h"
+#include "player/target_registry/target_registration.h"
 
-void SceneLink_RemoveNode(void *object)
+void SceneLink_RemoveNode(struct MotionTarget *target)
 {
-    struct MotionTarget *target = object;
     struct MotionTargetList *list = gMotionTargetRegistry.active;
     struct MotionTarget *node, *next;
 

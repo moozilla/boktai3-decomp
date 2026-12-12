@@ -77,9 +77,7 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
             actor->base.hitLockTimer = 0;
         }
         if (TestPlacementFlags(&placementFlags, actor, 0x200)) {
-            struct SceneActorChasePlacement *link = &group->common.placement;
-            u32 one = 1;
-            link->flags |= one;
+            MotionTarget_SetFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
         }
         SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);

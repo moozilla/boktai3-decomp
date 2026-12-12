@@ -1,4 +1,5 @@
 #include "scene/terrain/terrain_collision.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
@@ -1466,11 +1467,7 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-void SceneActorReaction_SetMotionMode(void);
-
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -1564,7 +1561,7 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

@@ -1,11 +1,10 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
+#include "player/target_registry/target_registration.h"
 #include "engine/engine.h"
 
 void VanargandPair_InitAuxiliarySprite(struct VanargandPairAttack *, struct VanargandPartSprite *);
 void Vanargand_InitPartCollider(struct VanargandDamagePart *);
 s32 Vanargand_OnPartTrigger(struct ContactCollider *, s32, s32);
-s32 TargetRegistry_RegisterSceneActor(struct MotionTarget *, struct ContactCollider *,
-                                      s32 (*)(struct ContactCollider *, s32, s32));
 
 void Vanargand_InitPart(struct VanargandPairAttack *boss, struct VanargandDamagePart *part)
 {

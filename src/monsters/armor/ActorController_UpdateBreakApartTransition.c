@@ -44,11 +44,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 actor, &sActorControllerBreakApartAnimations[((actor->heading + 0x60) >> 6) & 3]);
             actor->actionPhase++;
             actor->actionReady = 0;
-            {
-                struct ActorControllerMotion *motion = &actor->colliderGroup.motion;
-                u32 one = 1;
-                motion->flags |= one;
-            }
+            MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:

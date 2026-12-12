@@ -35,6 +35,8 @@ static inline void ActorController_SetColliderFlags(struct ContactCollider *coll
     collider->flags |= flags;
 }
 
+/* Attack startup uses colliders one and three. The actor cannot be
+ * targeted in this profile and leaves strafe mode. */
 static inline void ActorController_SelectPairedColliders(struct SceneCombatActor *actor)
 {
     struct ContactCollider *collider;
@@ -45,6 +47,8 @@ static inline void ActorController_SelectPairedColliders(struct SceneCombatActor
     ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], CONTACT_COLLIDER_DISABLED);
     collider = &actor->colliderGroup.colliders[0];
     collider->flags |= CONTACT_COLLIDER_DISABLED;
+    MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
+    actor->flags &= ~0x20;
 }
 
 static inline s32 ActorController_TruncateMotion(s32 value)

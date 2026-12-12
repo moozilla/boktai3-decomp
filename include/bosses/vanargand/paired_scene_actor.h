@@ -2,6 +2,7 @@
 #define GUARD_PAIRED_SCENE_ACTOR_H
 
 #include "scene/collision/contact_collider.h"
+#include "player/target_registry/target_registry.h"
 #include "effects/projectiles/contact_swarm_sprite.h"
 #include "engine/video/display_sequence.h"
 #include "scene/actor/motion_track.h"
@@ -15,13 +16,6 @@ struct PairedHalfGraphics {
     u16 *palette;
     u8 unknown10[0xC];
     struct DisplaySequenceState sequence;
-};
-struct ActorStatusOwner;
-struct PairedHalfTarget {
-    struct ContactCollider *collider;
-    u32 flags;
-    s32 (*begin)(struct ActorStatusOwner *, s32, s32);
-    struct PairedHalfTarget *next;
 };
 struct PairedSceneHalf {
     struct ContactSwarmSprite sprite;
@@ -47,7 +41,7 @@ struct PairedSceneHalf {
     u16 *palettes[3];
     u32 shake;
     u8 shadow[0x6C];
-    struct PairedHalfTarget target;
+    struct MotionTarget target;
 };
 struct VanargandAttackPair {
     struct Task task;

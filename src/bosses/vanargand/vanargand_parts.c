@@ -1,4 +1,5 @@
 #include "bosses/vanargand/vanargand_parts.h"
+#include "player/target_registry/target_registration.h"
 
 // confidence=low: periodically retargets the part beside the player for 64 ticks.
 

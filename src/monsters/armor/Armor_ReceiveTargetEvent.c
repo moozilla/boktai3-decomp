@@ -1,4 +1,6 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
+
 struct ArmorActor {
     u8 pad0[0x238];
     u8 damageDisplay[0x244 - 0x238];
@@ -14,18 +16,14 @@ struct ArmorActor {
     u8 pad4[3];
     u8 behaviorPhase;
 };
-struct ArmorTarget {
-    u8 pad[0x3c];
-    struct ArmorActor *actor;
-};
 void ActorController_SetBehavior(struct ArmorActor *, s32);
 void Armor_SetPlanarVelocity(struct ArmorActor *, s32, s32);
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 
-s32 Armor_ReceiveTargetEvent(struct ArmorTarget *target, s32 event, s32 amount)
+s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 amount)
 {
-    struct ArmorActor *p = target->actor;
+    struct ArmorActor *p = body->owner;
     s32 damage;
     if (event == 0) {
         damage = amount;

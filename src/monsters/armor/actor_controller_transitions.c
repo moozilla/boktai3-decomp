@@ -272,12 +272,6 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
-            {
-                struct ActorControllerMotion *motion = &actor->colliderGroup.motion;
-                u32 one = 1;
-                motion->flags |= one;
-            }
-            actor->flags &= ~0x20;
             break;
         case 1:
             if (actor->animationComplete) {
@@ -290,10 +284,7 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
                 ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0], 4);
-                {
-                    struct ActorControllerMotion *motion;
-                    (&actor->colliderGroup.motion)->flags |= 1;
-                }
+                MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
                 actor->flags &= ~0x20;
                 {
                     struct ActorControllerColliderGroup *group = &actor->colliderGroup;
@@ -330,18 +321,12 @@ static const struct ArmorAnimationRequest sActorControllerFixedTransitionAnimati
 
 void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *render;
-    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, &sActorControllerFixedTransitionAnimation);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
-            render = &actor->colliderGroup.motion;
-            one = 1;
-            render->flags |= one;
-            actor->flags &= ~0x20;
             break;
         case 1:
             if (actor->animationComplete) {
@@ -445,8 +430,6 @@ const struct ArmorAnimationRequest gActorControllerPaletteTransitionAnimations[4
 
 void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *render;
-    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(
@@ -456,10 +439,6 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xc1);
             ActorController_SelectPairedColliders(actor);
-            render = &actor->colliderGroup.motion;
-            one = 1;
-            render->flags |= one;
-            actor->flags &= ~0x20;
             break;
         case 1:
             if (actor->animationComplete) {

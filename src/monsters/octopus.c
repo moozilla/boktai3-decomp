@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/actor/scene_actor_reaction.h"
@@ -1586,15 +1587,11 @@ void SceneActorReaction_BeginTargetRecovery(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-void SceneActorReaction_SetMotionMode(void);
-
 void SceneActorMovement_ResolveRoutePosition(void *);
 
 void SceneActorBehavior_InitializeShadow(void *);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -1696,7 +1693,7 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

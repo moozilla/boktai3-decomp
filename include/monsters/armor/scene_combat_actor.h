@@ -1,6 +1,7 @@
 #ifndef GUARD_SCENE_COMBAT_ACTOR_H
 #define GUARD_SCENE_COMBAT_ACTOR_H
 #include "scene/collision/contact_collider.h"
+#include "player/target_registry/target_registry.h"
 #include "monsters/armor/armor_palette_controller.h"
 #include "monsters/armor/armor_part_queue.h"
 
@@ -53,12 +54,8 @@ struct ActorControllerNavigation {
     u8 unknown14[0x1C];
     struct ContactPosition referencePosition;
 };
-struct ActorControllerMotion {
-    u32 unknown0, flags;
-};
 struct ActorControllerColliderGroup {
-    struct ActorControllerMotion motion;
-    u8 unknown8[8];
+    struct MotionTarget motionTarget; /* actor +0x180 */
     struct ContactCollider colliders[4];
 };
 struct ActorControllerVelocity {

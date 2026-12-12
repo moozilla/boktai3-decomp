@@ -47,7 +47,7 @@ struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 dist
     entry = head.next;
     best = NULL;
     while (entry) {
-        if (!(entry->flags & 1)) {
+        if (!(entry->flags & MOTION_TARGET_UNAVAILABLE)) {
             s32 x;
             s32 z;
             u32 square;
