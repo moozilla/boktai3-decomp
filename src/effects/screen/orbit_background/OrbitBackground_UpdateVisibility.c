@@ -1,4 +1,5 @@
 #include "effects/screen/orbit_background.h"
+#include "engine/video/bg_visibility.h"
 void OrbitBackground_UpdateVisibility(struct OrbitBackground *background)
 {
     if (gEngineFlags & 0x800) {
@@ -9,9 +10,9 @@ void OrbitBackground_UpdateVisibility(struct OrbitBackground *background)
             background->enabled = 1;
         }
         if (background->enabled)
-            Bg_EnableDisplay(0x200);
+            Bg_ShowLayer(BG_LAYER_1);
         else
-            Bg_DisableDisplay(0x200);
+            Bg_HideLayer(BG_LAYER_1);
     } else {
         if (OrbitBackground_IsSpecialMode()) {
             if (!background->specialMode)
@@ -22,8 +23,8 @@ void OrbitBackground_UpdateVisibility(struct OrbitBackground *background)
                 OrbitBackground_ResetOrbit(background);
         }
         if (background->enabled && !background->specialMode)
-            Bg_EnableDisplay(0x200);
+            Bg_ShowLayer(BG_LAYER_1);
         else
-            Bg_DisableDisplay(0x200);
+            Bg_HideLayer(BG_LAYER_1);
     }
 }
