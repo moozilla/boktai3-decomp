@@ -2,8 +2,8 @@ proc,name,params,confidence,evidence
 1,configure_dungeon_routes,,high,"Script_GetProcedure reads slot zero at body offset zero; sets continue proc and scene destinations by dungeon (gs[0x5ac]); 1011 and 2588-2590 use the routes"
 2,set_hub_scene,scene,high,"sets r700[0xc] to scene 2569 (San Miguel); 1011 sends each dungeon there at entrances 117-121"
 3,set_return_scene,scene,medium,"sets r700[0x10] to scene 2544; 1015 returns there at entrance 57 and 1014 uses it as an alternate route"
-4,set_dungeon_exit_scene,scene,medium,"r700[0x14] is 2588 and 2589's destination for door_transition_951; 2823 is the Sealed Prison exit"
-5,set_dungeon_entry_scene,scene,medium,"r700[0x18] is 2590's destination for door_transition_951; 2698 is the Sealed Prison entrance"
+4,set_dungeon_exit_scene,scene,medium,"r700[0x14] is 2588 and 2589's destination for door_transition_menu; 2823 is the Sealed Prison exit"
+5,set_dungeon_entry_scene,scene,medium,"r700[0x18] is 2590's destination for door_transition_menu; 2698 is the Sealed Prison entrance"
 6,set_mission_exit_scene,scene,medium,"r700[0x1c] used by 1213 with entrance 67 after the mission score update"
 7,set_mission_return_scene,scene,medium,"r700[0x20] used by 1217 with r700[0x2] and r700[0x8] after the mission; 1014 overrides all three"
 537,set_story,value,high,"direct assignment to story (r708[0x3c]); unlike 875 this can lower the value"
@@ -38,17 +38,18 @@ proc,name,params,confidence,evidence
 881,spawn_background_layer,"name,map,p,i,flags,x,y,scroll_x,scroll_y,clip_w,clip_h",medium,"spawns Background with a layer offset (x/8, y/8), centre (+120, +80) and clip"
 884,load_stage,"map,tileset,hp",high,loads the stage (docs/ASSETS.md); 194 stages follow it with proc_888
 885,load_stage_alt,"map,tileset,hp",medium,wraps 876 like 884 (docs/ASSETS.md)
-886,spawn_area_effect,"count,resource,mode",low,sub_0801973C
+886,spawn_area_effect,"count,resource,mode",high,creates 7BBC. TileAnimation reads tile count with -s and resource and mode from -p and -m
 887,spawn_scanline_wave,"name,target,mode,amplitude,step,period",high,only spawns ScanlineWave
 888,set_stage_palette,"palette,,",high,"the stage BG palette resource (docs/ASSETS.md, Stage palettes)"
 892,spawn_palette_controller,"value_p,value_d,,,,,,",medium,sub_080033FC (src/effects/palette/palette_controller.c)
 894,spawn_terrain_overlay,"key,count",medium,"sub_080040F8 (src/scene/terrain/terrain_overlay.c): a TerrainOverlay task, n = actor count (default 8)"
 895,set_camera_area,box,medium,called with the camera box A679 (docs/ASSETS.md)
-896,area_trap,"box,w",low,traps on the box for the player and the coffin
+896,area_trap,"box,floor",high,Trap_DispatchEvent passes the first -w as callback slot seven. The player saves map_floor and the coffin saves return_floor
 897,screen_fade_simple,"mode,color,frames",low,"calls screen_fade(mode, 3, color, frames, 8191, none)"
 898,screen_fade_then,"mode,color,frames,then_proc",low,screen_fade with step 3 and mask 8191
 899,screen_fade,"mode,step,color,frames,mask,then_proc",low,"color 0-4 sets an RGB triple (4,4,4)/(31,31,31)/green/red/blue for registry 9C2C; runs then_proc after frames"
 900,set_entrance_fade_options,"skip,parameter",medium,"sets r700 0xb.5 tested by 930 and 0x86 for the entrance transition"
+901,set_exit_fade_options,"skip,parameter",medium,sets the flag tested by 955 and the same transition parameter as 900
 904,spawn_player_and_camera,"x,y,z,facing",high,"904 saves the coordinates and facing and creates F5EB plus FF40. Verified with 6165 entrance 47 in a live replay"
 905,scene_apply_reset,,medium,"if r708[0x1c0.6] is set, clears and saves it then resets actor scene mode and slots"
 906,handle_player_event,event,high,"904 binds this to keyword R read by Player_InitEventProcedureFromScript. Dispatches counters and mission return"
@@ -76,28 +77,31 @@ proc,name,params,confidence,evidence
 931,place_player_at_box,"box,facing,distance",medium,"reads the requested box through export_box_bounds and writes player coordinates and facing"
 932,set_player_position,"x,z,facing",high,"writes the coordinates and facing. Reads Y from Terrain_GetFloorHeight at X and Z"
 933,entrance_hud_setup,appearance,medium,"HUD mode 7 for appearance points 2-6, 57-66 and 125-129, then 14108 and 14109"
-934,door,"box,scene,entrance,back",high,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-935,place_default_door,"box,scene,entrance,back",medium,934 calls this with four values. Forwards to 936 with 250 and both continuation callbacks set to 860
-936,install_door_trap,"box,scene,entrance,back",medium,installs the F5EB trap then sets the arrival entrance and starts the scene transition
-937,transition_if_idle,"scene,,entrance",medium,calls start_scene_transition with arg1 after setting the arrival entrance from arg3
-938,install_conditional_door,"box,scene,entrance,back",medium,like 936 with additional checks 939 and 975 in the handler
-940,door_transition_940,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-941,door_transition_941,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-942,door_transition_942,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-943,door_transition_943,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-944,door_transition_944,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
+934,door,"box,scene,entrance,stage",high,"forwards to 935 then 936, which stores the destination stage in the fourth trap word"
+935,place_default_door,"box,scene,entrance,stage",high,"installs 936 with distance 250, mode 0 and two empty callbacks"
+936,install_door_trap,"box,scene,entrance,stage,distance,mode,before_arrival,before_load",high,"0821E040 maps trap words to callback slots 7–10 and names to 11–14. 953 receives entrance and stage, 952 schedules scene load"
+937,transition_if_idle,"box,scene,entrance,stage,distance,mode,before_arrival,before_load",high,"953 receives arguments 3, 6, 4 and 7. 952 takes distance from 5 and destination from 2"
+938,install_conditional_door,"box,scene,entrance,stage,facing,before_arrival,before_load",high,939 and 975 guard mode 5. 952 receives distance 192 and facing from the first trap word
+940,door_transition_default,"scene,entrance,stage",high,"calls 942 with color 0, 16 frames and no callbacks"
+941,door_transition_with_fade,"scene,entrance,stage,color,frames",high,forwards color and duration to 942 with no callbacks
+942,door_transition_with_callbacks,"scene,entrance,stage,color,frames,before_arrival,before_load",high,953 invokes argument 6 before changing stage. 952 fades and schedules argument 7 immediately before 954
+943,door_transition_immediate,"scene,entrance,stage,before_arrival,before_load",high,"skips the exit fade, updates destination with 953 and schedules the load after one frame"
+944,door_transition_with_tether,"show_tether,scene,entrance,stage",medium,stores argument 1 for the reentry test in 928. 952 schedules argument 2 as the scene in mode 8
 945,door_transition,"scene,entrance",high,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-946,locked_door,"key_box,,,box,scene,entrance",medium,the first box opens it (docs/ASSETS.md)
-949,door_949,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-950,door_950,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-951,door_transition_951,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
-952,start_scene_transition,scene,medium,starts the transition actor that loads the scene (docs/ASSETS.md)
-953,set_arrival_entrance,"entrance,back",high,"stores the entrance in r708[0x70] (docs/ENGINE.md, CENTAUR.md)"
+946,locked_door,"key_box,open_script,platform,box,scene,entrance,stage",medium,947 attaches the first trap to key_box and the transition trap to box. Slots 11 and 7 drive a delayed script and platform respectively
+949,door_at_height,"box,scene,entrance,stage,height",high,calls 950 with two empty callbacks
+950,door_at_height_with_callbacks,"box,scene,entrance,stage,height,on_contact,before_load",high,first trap executes slot 12. Second compares player_y with the first word shifted left eight before mode 4
+951,door_transition_menu,"scene,entrance,stage",high,"sets arrival mode 6, suppresses the exit fade and schedules load after one frame. Used by 2586–2590"
+952,start_scene_transition,"box,distance,scene,mode,color,frames,facing,before_load",high,"971 receives box, 959 receives distance, 955 receives color and duration. Delayed arguments 1 and 2 receive scene and before_load"
+953,set_arrival_entrance,"entrance,mode,stage,before_arrival",high,"calls argument 4 first, saves old stage and writes appearance_point and current_stage from 1 and 3. Mode is forwarded by the caller"
+954,load_transition_scene,scene,high,952 callback. Loads its scene with or without explicit -n based on r700[0x88.2]
+955,fade_on_exit,"color,frames",high,"checks skip_exit_fade before passing mode 4, color and frames to 897"
 956,set_continue_proc,proc,medium,stores a procedure in r700[0x24]; proc_957 calls it
 957,run_continue_proc,,medium,calls the procedure stored by proc_956
 959,compute_entrance_point,"facing,distance",high,"offsets player coordinates for eight directions and queries floor height. Used by 928"
 969,camera_centered_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,as camera_bounds_trap with Camera_SetCenteredBounds
 970,camera_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,"unless proc_863(16): a player trap on area that sets Camera_SetBounds(a, b)"
+971,choose_exit_facing,box,medium,compares the player's position with box edges and writes the direction used by 952
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
 1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
@@ -128,20 +132,23 @@ proc,name,params,confidence,evidence
 1071,place_cell_gate,"name,value,x,y,z",medium,only spawns CellGate
 1072,add_area_sprite,"entries,x,z,kind",medium,AreaEffect_AddSprite at the cell centre
 1077,spawn_solar_directional_force,"threshold,t1,t2",medium,"DirectionalForce (0x9682) scaled by Solar_GetLevel(), re-thresholded every frame as the sunlight changes"
+1079,place_floor_trap,"sequence,x,z,with_body,on_trigger,destination_x,destination_z",medium,forwards to 1080 with delay 10. The trigger receives a script and packed destination coordinates
+1080,create_floor_trap,"sequence,x,z,with_body,delay,mode,on_trigger,destination_x,destination_z",medium,"2FA5 gets XYZ at the cell center and 1081 as one-shot script, with two packed arguments"
 1082,floor_switch_tile,"kind,x,z",medium,"compares the floor height at the four corners of a 256x256 tile and returns the plate sprite that fits the slope (families 17C7-17CB, B0A9-B0AD, B0BC/C583)"
 1083,place_floor_switch_at_point,"name,point,switch_no,pressed,tile,on_press,on_release",low,resolves a point (proc 972) and calls place_floor_switch
 1084,place_floor_switch,"name,x,z,switch_no,pressed,tile,on_press,on_release",high,"creates registry AB8E (floor switch) on the floor; on_press/on_release are the S callbacks, e.g. procs 3945/3946 activate and deactivate a door; a debug print labels its pressed argument $f:床スイッチフラグ (floor switch flag); R is (1085, 1086), which set floor_switch_flag[switch_no] and call on_press/on_release"
 1085,on_floor_switch_pressed,"name,a,b,on_press,on_release,switch_no",high,sets floor_switch_flag[switch_no] = 1 and calls on_press; the R handler of place_floor_switch
 1086,on_floor_switch_released,"name,a,b,on_press,on_release,switch_no",high,sets floor_switch_flag[switch_no] = 0 and calls on_release
-1092,place_object_at,"name,type,,x,z,dx,dz",low,proc_1093 at cell centre plus offset
-1093,place_object,"name,type,,x,z",low,sub_081B897C with a size from the type
+1087,place_box_switch,"track,box,switch_no,pressed,tile,priority,on_press",high,"creates the display track and a wildcard trap on box, with the flag in word 1 and callback in name 3"
+1092,place_object_at,"name,type,reveal,x,z,dx,dz",high,1093 receives X and Z at the cell center plus the two supplied offsets
+1093,place_object,"name,type,reveal,x,z",high,"DungeonScenery_Initialize receives the low type byte as state, the high byte as parameter and argument 3 as reveal"
 1094,spawn_scene_objects_manager,mode,medium,sub_0802091C: the SceneObjects task (destroy callback SlidingDoors_Destroy) with the sprite runs 7ACD-7AD6
 1095,spawn_scene_objects_manager_2,mode,medium,as 1094 with S=7AD2
 1096,box_edge_position,"box,facing",medium,sets r700[0x76]/[0x64]/[0x78] to the point on the box edge for a facing
 1097,place_object_at_box_2,"name,box,facing,",low,proc_1098 with defaults
 1098,place_scene_object_at_box,"id,box,type,facing,value,variant",medium,"box_edge_position, then SlidingDoors_ScriptAppend; variant 1 when r708[0x6e.1] and proc_973(box)"
 1100,place_object_at_box,"name,box,facing,variant",medium,"combines box_edge_position with append_scene_object at the computed point and passes arg4 as its variant"
-1101,place_numbered_object_at_box,"box,facing,variant",low,up to eight objects named 0x6A40+n (r700[0xc5] counts them)
+1101,place_numbered_object_at_box,"box,facing,variant",medium,increments r700[0xc5] and allocates one of eight names before placing at the selected box edge
 1102,append_scene_object,"name,x,y,z,,facing,variant",medium,SlidingDoors_ScriptAppend
 1108,place_path_object,"name,kind,path,point",low,place_named_object_on_path with defaults and callback proc 1112
 1109,place_named_object_on_path,"name,kind,path,point,,m,follow",low,"Path_GetPoint(path, point), then NamedObject at that point"
@@ -152,8 +159,8 @@ proc,name,params,confidence,evidence
 1125,pickup_state,slot,medium,"returns 2 for a collected or out-of-range item, otherwise 1 or 0 by the first flag array. 1220 requires three collected statues"
 1126,item_flag_state,flag,medium,reads the 256 item-taken flags r708[0x41] and two more tables; returns 0-3
 1128,place_random_table_item,"table,count,x,z,facing,chest,a,flag,proc",medium,"picks a random (category, item) pair from table and calls place_item"
-1131,place_random_items,"table,count",low,"up to eight items from a text-bank data table (e.g. text#210), via proc_1132"
-1132,place_random_item,"table,index",low,"reads a (kind, item, ...) triplet from the table"
+1131,place_random_items,"table,count,start,x,z,facing,chest,,proc",medium,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
+1132,place_random_item,"table,index,x,z,facing,chest,,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
 1133,drop_random_item,,low,"proc 1136 (roll_item_drop), then proc 1138 to place the result; passed as a callback 53 times"
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"
 1144,arm_defeat_count_event,"kind,id,count,skip,,,,,,,",low,"unless skip: r700[0x88.4] = 1 and stores the event (r700[0xd2..0xe4]); count goes to r700[0xd4], the target proc 1148 counts up to; kind 0/1 picks 13 or 45 for r700[0xe4]. Sealed Prison 2744 arms one."
@@ -165,6 +172,8 @@ proc,name,params,confidence,evidence
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
 1166,spawn_floor_switch,"name,switch_no,x,y,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,FloorSwitch with every option given
+1172,place_light_fixture,"name,state,timeout,script,x,y,z,argument",high,"1173 with region lookup enabled. LightFixture_ScriptCreate reads state, timeout and script"
+1173,create_light_fixture,"name,state,timeout,script,x,y,z,argument,find_region",high,"2E1C receives centered X and Z, callback and argument, with -M enabling Region_FindContaining"
 1177,spawn_particles_default,"count,x,y,z,type,a",low,spawn_particles with fixed speed and lifetime
 1178,spawn_particles,"count,x,y,z,type,a,speed,spread,life,fade",medium,only spawns AnimatedParticles
 1180,place_collision_controller,"id,type,kind,x,z,attack_a,attack_b,attack_c",low,CollisionController on the floor; type is random 0/1 when r708[0x171] == 2
@@ -197,6 +206,9 @@ proc,name,params,confidence,evidence
 1218,choose_statue_stages,dungeon,high,Search mode. Second modulo six selects a row of three stage IDs from table 1569. 1219 uses these IDs
 1219,place_goddess_statue,"x,z",medium,"in an enemy-count mission: items 0x32-0x34, the Fate/Existence/Necessity Goddess Statues, by stage"
 1220,check_statue_collection,,high,callback of 1219. Three pickups in state 2 consume items 50–52 and complete the mission
+1224,place_crate,"name,x,z,sequence_flags,flags,on_toggle",high,"1226 at terrain height, palette 1, priority 2"
+1225,place_crate_alt,"name,x,z,sequence_flags,flags,on_toggle",high,"1226 at terrain height, palette 0, priority 2"
+1226,create_crate,"name,x,height,z,sequence_flags,flags,palette,priority,on_toggle",high,WoodenCrate_CreateFromScript gets centered X and Z and height shifted left eight. -C sets toggleScript
 1227,save_mission_time,,high,copies the result of CountdownTimer_GetRemaining before 1213 stops it
 1228,finish_hidden_countdown,,high,"1229 callback clears the fourth timer mode, sets the expiry bit and stops the timer"
 1229,start_hidden_countdown,,high,"CountdownTimer with HUD suppressed, expiration 1228. Started by 2882"

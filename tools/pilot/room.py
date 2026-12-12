@@ -243,7 +243,8 @@ def analyze(scene, story=None):
                                         "opened with A at the door holding its key", "actions": []})
     # Floor traps (proc 1079 -> 1080: FloorTrap at the cell, runs its script when stepped on;
     # a script that calls door_transition_* drops Django to another scene).
-    for name, ln, m in calls(procs, r"proc_1079\((\w+), (\d+), (\d+), \w+, (\w+)"):
+    for name, ln, m in calls(procs, r"(?:proc_1079|place_floor_trap)\((?:sequence=)?(\w+), "
+                             r"(?:x=)?(\d+), (?:z=)?(\d+), (?:with_body=)?\w+, (?:on_trigger=)?(\w+)"):
         x, z, script = int(m.group(2)), int(m.group(3)), m.group(4)
         drops = [l[1] for l in procs.get(script, {"lines": []})["lines"] if "door_transition" in l[1]]
         rep.setdefault("floor_traps", []).append({"cell": [x // 256, z // 256], "runs": script,
@@ -251,7 +252,7 @@ def analyze(scene, story=None):
                                                   "active": active(ln[2], story)})
     # Timed challenges: proc 1221 shows "Open the treasure chest!" and proc 1229 starts a
     # CountdownTimer from r708[0xd4] (frames).
-    for name, ln, m in calls(procs, r"proc_1221\(|proc_1229\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
+    for name, ln, m in calls(procs, r"proc_1221\(|(?:proc_1229|start_hidden_countdown)\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
         rep.setdefault("timers", []).append({"proc": name, "line": ln[1], "when": ln[2]})
     # Items: chests and floor items the scripts place, with what picking one up runs.
     for name, ln, m in calls(procs, r"\b(place_item|floor_item)\((.*)\)"):

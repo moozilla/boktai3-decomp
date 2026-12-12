@@ -4,7 +4,7 @@ trap,e,exec,on trigger,"08225624: block run when the trap fires (stored with the
 trap,p,proc,on trigger proc,"08225624: procedure id in the -e slot, flag 0x20; the alternative to -e"
 trap,s,names,names,"08225624: up to four values (sub_0821AA00); scripts pass block names here"
 trap,b,b,,"08225624: one value, sets flag 0x10"
-load,n,fade,,"08225508: absent or 0 adds request flag 0x10 (docs/ENGINE.md, Scenes)"
+load,n,skip_region_backup,,08225508 SceneLifecycle_LoadFromScript sets SCENE_TRANSITION_BACKUP_REGIONS when absent or explicitly zero
 1C64,r,text,text,"08030D9C: a text# string, else the block at the cursor; passed to sub_08030C84 (message window)"
 C6AA,m,mode,HUD mode,"0817809C: passes the value to sub_08177DEC, the mode of the field HUD/menu manager at 0x02000214 (3/4 with the message window open, 7 on closing it, 0-2 normally)"
 DD91,s,script,message,"080311F0 (MessageWindow_OpenFromScript): string operand (sub_08227E90) kept at window +0x1A4 and started with sub_08030C84; a missing string makes the call fail"
@@ -12,7 +12,7 @@ DD91,r,rect,x y width height,"080311F0: four values for sub_08030F20, which move
 DD91,a,,,"080311F0: one value; nonzero clears window byte +0x183, zero leaves it; absent also clears it"
 5D74,r,route,route id and mode,"08103CF8 (MovingPlatformActor_SetRouteFromScript): two optional bytes, route id then mode, for sub_0821E5C4 (point 0)"
 933C,d,direction,,"0815CBF8: read by sub_0815C9EC, default -1; passed as the last argument of sub_0815B0A8"
-933C,e,,,"0815CBF8: read by sub_0815CA08, default 0; stored at actor +0x5A4 by sub_0815B0A8"
+933C,e,on_finish,,0815CBF8 in 928 the completion script is 929
 BB01,e,,,"0815CDAC: read by sub_0815CA08, default 0; stored at actor +0x5A4"
 3578,t,timeout,timeout,TitleDisplay_SetFromScript stores this in timeout
 3578,b,silent,silent,TitleDisplay_SetFromScript stores this in silent
@@ -142,3 +142,65 @@ A46E,f,visible,visible,"08178518 Hud_SetGaugeDisplayFlagFromScript receives the 
 F200,N,actor,,080723D4 identifier used to select the actor
 F200,F,on_alert,,080723D4 sets property1F0. In Escape Mission 1203 installs failure callback 1216
 F200,D,on_defeat,,080723D4 sets property1F8. In Eradication Mission 1209 installs defeat counter 1210
+0C1B,s,area,,0816B884 index into GameState.mapMarkerFlags
+0C1B,i,marker,,0816B884 bit index in that word
+2E1C,n,id,,080091C8 LightFixture slot ID
+2E1C,P,position,,"080091C8 initial X, Y and Z"
+2E1C,M,find_region,,080091C8 when nonzero calls Region_FindContaining
+2E1C,m,state,,080091C8 argument of LightFixture_EnterState
+2E1C,d,timeout,,080091C8 timeout defaults to 120
+2E1C,p,script,,080091C8 slot callback
+2E1C,a,argument,,080091C8 slot callback argument
+2FA5,p,position,,08107EBC tile trigger position
+2FA5,i,id,,08107EBC tile trigger key
+2FA5,R,pending_script,,08107EBC sets pendingScript
+2FA5,C,one_shot,,08107EBC sets oneShotScript
+2FA5,T,sequence,,08107EBC sets sequence
+2FA5,o,delay,,08107EBC trigger delay defaults to 60
+2FA5,s,with_body,,08107EBC creates a SceneBody and queues the actor on the terrain overlay
+3117,m,capacity,,0805560C number of track records allocated after the manager
+3D91,r,reveal,,081B897C SceneScriptObject reveal field
+3D91,p,position,,"081B897C sprite position X, Y and Z"
+3D91,l,lifetime,,081B897C lifetime defaults to two
+3D91,b,pending_script,,081B897C pendingScript defaults to zero
+3D91,t,state,,081B897C initial scenery state
+3D91,P,parameter,,081B897C scenery parameter defaults to minus one
+4D4D,o,offsets,,0800E390 up to six offsets
+4D4D,p,palettes,,0800E390 up to six entry IDs
+515D,f,floor,,0816B734 GameState offset 5AE
+53BF,i,song,,0822AEE0 song ID supplied by 1051
+7BBC,s,tile_count,,0801973C defaults to 32
+7BBC,p,resource,,0801973C tile animation resource ID
+7BBC,m,mode,,0801973C tile animation mode
+82B3,s,area,,0816B70C current dungeon passed by 555
+83B2,n,capacity,,08009B30 prompt slot count
+8B1E,t,delay,,082284C0 sets the repeating task timer
+8B1E,a,arguments,,082284C0 copies up to eight values into the task
+8B1E,e,block,,082284C0 Script_RunBlock called by DelayedScript_Update
+8B1E,p,script,,082284C0 procedure ID passed to Script_Call
+8FCC,p,script,,08198008 sets script2 in KeyTrigger_Init
+8FCC,e,block,,08198008 sets script1 in KeyTrigger_Init
+8FCC,a,arguments,,08198008 copies up to eight values to t->args
+8FCC,c,keys,,08198008 stores the key mask
+8FCC,d,disabled,,08198008 clears KEY_TRIGGER_ENABLED
+8FCC,P,ignore_pause,,08198008 sets KEY_TRIGGER_IGNORE_PAUSE
+933C,p,position,,"0815CBF8 destination X, Y and Z read in order"
+99CA,p,position,,08018CA8 center of the orbit
+99CA,d,radius,,08018CA8 default 256
+99CA,t,duration,,08018CA8 default 256
+99CA,n,count,,08018CA8 default eight particles
+99CA,T,type,,08018CA8 particle type
+AA62,f,floor,,0816B780 GameState offset 5B2
+DDD0,n,actor,,0802E3BC SceneActorPacket id
+DDD0,k,kind,,0802E3BC SceneActorPacket kind
+DDD0,a,command,,0802E3BC SceneActorPacket command
+DDD0,p,arguments,,0802E3BC values copied to SceneActorPacket args
+F04B,n,name,,080FF87C crate name
+F04B,p,position,,080FF87C crate world coordinates
+F04B,s,flags,,080FF87C crateFlags
+F04B,R,priority,,080FF87C sprite priority
+F04B,r,sequence_flags,,080FF87C crate sequenceFlags
+F04B,C,on_toggle,,080FF87C toggleScript
+F04B,k,palette,,080FF87C palette selector
+F341,f,frames,,08226894 Camera_FollowPlayer begins moving for values above one
+trap,w,words,,08225624 copies four halfwords into callback slots 7 through 10
