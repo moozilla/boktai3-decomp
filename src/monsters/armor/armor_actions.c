@@ -5,7 +5,6 @@
 #include "player/player.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
-#include "scene/collision/packed_contact_vector.h"
 #include "script/script_call_arguments_layout.h"
 #include "system/game_state/game_state.h"
 
@@ -319,33 +318,19 @@ void Armor_StartAction14(struct ArmorActionController *p)
     }
 }
 
-struct ArmorTargetFacingActor {
-    u8 pad0[0x18];
-    u8 navigation[0x30];
-    s16 position[3];
-    u8 pad4E[0xb39 - 0x4e];
-    u8 direction;
-    u8 padB3A[3];
-    u8 state, timer;
-};
-
-s32 Terrain_ApplyBlocked(void *, void *, struct PackedContactVector *);
-
-u32 NavMesh_SteerCardinal(void *, void *, u32, u32);
-
-void Armor_UpdateTargetFacing(struct ArmorTargetFacingActor *p)
+void Armor_UpdateTargetFacing(struct SceneCombatActor *actor)
 {
-    struct PackedContactVector pos;
-    if ((p->timer & 3) == 0) {
+    struct ContactPosition pos;
+    if ((actor->behaviorCounter & 3) == 0) {
         pos.x = gGameState->positionX;
         pos.y = gGameState->positionY;
         pos.z = gGameState->positionZ;
-        Terrain_ApplyBlocked(p->navigation, p->position, &pos);
+        Terrain_ApplyBlocked(&actor->navigation, &actor->body.position, &pos);
     }
-    NavMesh_SteerCardinal(p->navigation, p->position, p->direction, 0x40);
-    if (p->state == 0) {
-        if (DirectionalActor_TryBeginState(p, 0x1c))
-            p->state = 255;
+    NavMesh_SteerCardinal(&actor->navigation, &actor->body.position, actor->heading, 0x40);
+    if (actor->behaviorPhase == 0) {
+        if (DirectionalActor_TryBeginState(actor, 0x1c))
+            actor->behaviorPhase = 255;
     }
 }
 

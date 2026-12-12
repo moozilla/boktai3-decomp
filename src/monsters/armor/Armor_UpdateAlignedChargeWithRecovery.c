@@ -86,7 +86,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4)) {
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
@@ -96,7 +96,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                     }
                 } else if (dz == 0) {
                     if (p->behavior == 2) {
-                        if (p->navigation.probe[0] & 4) {
+                        if (p->navigation.status & NAV_ROUTE_DIRECT) {
                             ActorController_SetBehavior(p, 24);
                             return;
                         }
@@ -153,7 +153,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4)) {
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
@@ -163,7 +163,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                         }
                     } else if (dz == 0) {
                         if (p->behavior == 26) {
-                            if (p->navigation.probe[0] & 4) {
+                            if (p->navigation.status & NAV_ROUTE_DIRECT) {
                                 ActorController_SetBehavior(p, 25);
                                 return;
                             }
@@ -206,7 +206,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4)) {
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
@@ -219,7 +219,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                         ActorController_SetBehaviorIfFinished(p, 2);
                         return;
                     }
-                    if (!(p->navigation.probe[0] & 4))
+                    if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                         goto waitAttack;
                     ActorController_SetBehavior(p, 24);
                     return;
@@ -259,7 +259,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4)) {
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
@@ -272,7 +272,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                             ActorController_SetBehaviorIfFinished(p, 26);
                             return;
                         }
-                        if (!(p->navigation.probe[0] & 4))
+                        if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                             goto waitWait;
                         ActorController_SetBehavior(p, 25);
                         return;
