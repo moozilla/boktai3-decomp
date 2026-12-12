@@ -1,8 +1,8 @@
 #include "global.h"
+#include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "system/game_state/game_state.h"
 
-extern u32 gRandomIndex;
 struct ArmorBody {
     u8 pad0[0x5C2];
     u8 flags5C2;

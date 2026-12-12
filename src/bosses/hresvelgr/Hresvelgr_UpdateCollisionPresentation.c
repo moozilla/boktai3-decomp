@@ -1,11 +1,11 @@
 #include "global.h"
+#include "player/slots.h"
 #include "engine/ram.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "engine/math/scene_vec_polar.h"
 
 // confidence=low: synchronizes collision, shadow and camera presentation.
 
-extern u32 gPlayerSlotStatus[4];
 void SceneActors_UpdateEffects(void *);
 void Collider_SetPosition(void *, void *, s32);
 void Collider_Refresh(void *);

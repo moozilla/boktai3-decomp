@@ -4,7 +4,6 @@
 #include "player/movement/player_saved_position.h"
 #include "link/session/link_session_state.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-extern struct AreaEffectLinkState *gLinkSession;
 void Player_ResetActionState(struct Player *);
 s32 Player_ApplyTerrainDamage(struct Player *);
 void LinkPlayer_ResetToIdleState(struct Player *);

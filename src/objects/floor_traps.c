@@ -1,4 +1,5 @@
 #include "objects/tile_trigger.h"
+#include "player/slots.h"
 #include "engine/video/display_sprite_playback.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
@@ -671,8 +672,6 @@ void FloorTrap_SetStateFromScript(void)
             break;
     }
 }
-
-extern u32 gPlayerSlotStatus[4];
 
 static void *sFloorTrapStateHandlers[] = {
     FloorTrapPool_UpdateIdleState, FloorTrap_TickIdle,

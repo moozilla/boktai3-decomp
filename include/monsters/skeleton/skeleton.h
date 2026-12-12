@@ -1,6 +1,7 @@
 #ifndef GUARD_SKELETON_H
 #define GUARD_SKELETON_H
 #include "scene/motion/scene_actor_chase_reaction.h"
+#include "player/slots.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "ui/title/actor_animation_controller.h"
@@ -137,7 +138,6 @@ void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
 s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
-extern u32 gPlayerSlotStatus[4];
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
 void SceneActorTarget_OnBindingChanged(struct ChaseActor *);
 void SceneActorBehavior_ActivatePendingControl(struct ChaseActor *);

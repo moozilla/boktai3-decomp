@@ -379,8 +379,6 @@ u32 HitSwitch_GetCompletionFromScript(void)
 
 struct HitSwitchManager;
 
-extern struct HitSwitchManager *gHitSwitchManager;
-
 struct HitSwitchManager *HitSwitch_CreateManager(void);
 
 /* Declared with a result here: the original forwards whatever r0 holds when

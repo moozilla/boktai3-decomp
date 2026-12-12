@@ -1,4 +1,5 @@
 #include "engine/word_flags.h"
+#include "player/slots.h"
 #include "effects/projectiles/sprite_projectile.h"
 #include "global.h"
 #include "engine/ram.h"
@@ -9,7 +10,6 @@
 // confidence=low: creates a pooled projectile with optional spin and collider.
 void *SpriteProjectile_EnsurePool(void);
 struct Projectile *SpriteProjectilePool_AllocateSlot(void *);
-extern u32 gPlayerSlotStatus[4];
 void AnimData_Load(void *, u32);
 void *ScriptProc_Start(u32, u16);
 void Sprite_Init(void *, void *, s32);

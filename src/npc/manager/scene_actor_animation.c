@@ -966,8 +966,6 @@ void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
     }
 }
 
-extern u32 gPlayerSlotStatus[4];
-
 static inline u32 AttachmentFlag(void)
 {
     return PlayerSlot_ReadStatus(0, 4);

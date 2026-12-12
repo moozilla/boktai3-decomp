@@ -1,4 +1,5 @@
 #include "player/cues/player_cue_coordinates.h"
+#include "player/slots.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_collision.h"
 #include "system/game_state/game_state_flags.h"
@@ -9,8 +10,6 @@
 #include "engine/math/monster_particle_random.h"
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-
-extern u32 gPlayerSlotStatus[4];
 
 static inline s32 scaleOffset(s32 value)
 {

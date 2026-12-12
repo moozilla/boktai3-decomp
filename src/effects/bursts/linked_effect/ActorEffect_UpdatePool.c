@@ -1,6 +1,6 @@
 #include "effects/bursts/linked_effect.h"
+#include "player/slots.h"
 
-extern u32 gPlayerSlotStatus[4];
 void FragmentProjectilePool_InitModule(void);
 void LinkedEffect_BeginRisingTravel(struct LinkedEffectPool *, struct LinkedEffect *);
 void LinkedEffect_FollowTarget(struct LinkedEffectPool *, struct LinkedEffect *);

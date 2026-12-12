@@ -210,9 +210,9 @@ addr,name,size,kind,decl,header,confidence,notes
 02000550,gPlayerBackgroundState,2,object,extern u16 gPlayerBackgroundState;,include/engine/ram.h,low,provisional: shared background/player state halfword
 02000554,gPlayerAbilityLatched,2,object,extern u16 gPlayerAbilityLatched;,include/engine/ram.h,low,provisional: ability request latch; ROM reader loads an unsigned halfword
 02000558,gForceDirectionMode,2,object,extern u16 gForceDirectionMode;,include/engine/ram.h,low,
-02000560,gPlayerSlotStatus,10,object,extern u32 gPlayerSlotStatus[4];,include/player/player.h,high,Four words cleared at 08158C14. Player creation publishes status by slot and targeting tests bit 3.
+02000560,gPlayerSlotStatus,10,object,extern u32 gPlayerSlotStatus[4];,include/player/slots.h,high,Four words cleared at 08158C14. Player creation publishes status by slot and targeting tests bit 3.
 02000570,gPlayerSolarActionPending,2,object,extern u16 gPlayerSolarActionPending;,include/engine/ram.h,low,provisional: solar action pending flag; separate from four slot words
-02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/player.h,low,the four player actors (slot 0 is the local player)
+02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/slots.h,low,the four player actors (slot 0 is the local player)
 02000590,gPlayerEffectPendingCount,2,object,extern u16 gPlayerEffectPendingCount;,include/engine/ram.h,low,provisional: pending player effect count; separate from actor pointers
 02000594,gPlayerGrabReleasePending,2,object,extern u16 gPlayerGrabReleasePending;,include/engine/ram.h,high,Initial bite attempted. Pending release on action cancellation or kind change.
 02000598,gMotionTargetRegistry,4,object,extern struct MotionTargetRegistry gMotionTargetRegistry;,include/engine/ram.h,high,Published by TargetRegistry_Init and cleared by TargetRegistry_Destroy.

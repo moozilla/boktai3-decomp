@@ -1,10 +1,10 @@
 #include "effects/projectiles/sprite_projectile.h"
+#include "player/slots.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 
-extern u32 gPlayerSlotStatus[4];
 void BurstSpark_RunIdleHook(void);
 void SpriteProjectile_UpdateRebounds(void *, struct Projectile *);
 void SpriteProjectile_UpdateExpiry(void *, struct Projectile *);

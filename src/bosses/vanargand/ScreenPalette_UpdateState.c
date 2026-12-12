@@ -1,11 +1,11 @@
 #include "global.h"
+#include "player/slots.h"
 #include "engine/video/render.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "effects/bat_flock.h"
 #include "bosses/vanargand/screen_palette_transition_layout.h"
 
-extern u32 gPlayerSlotStatus[4];
 s32 ScalarApproach_StepSixteenth(s32, s32);
 s32 sub_08249350(s32, s32);
 void ScreenPalette_UpdateTransition(struct ScreenPaletteTransition *);

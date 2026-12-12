@@ -5,7 +5,6 @@
 #include "engine/ram.h"
 #include "link/session/link_session_state.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-extern struct AreaEffectLinkState *gLinkSession;
 void LinkPlayer_ReadSlotFromScript(void *);
 void LinkPlayer_InitSessionState(struct Player *);
 void KeyframeActor_InitBodyFromScript(struct Player *, void *);

@@ -1,4 +1,5 @@
 #include "scene/terrain/terrain_collision.h"
+#include "link/session/link_session_state.h"
 #include "player/target_registry/target_registration.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
@@ -279,8 +280,6 @@ void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
 
 u32 Ivy_GetAnimationStatus(struct ChaseActor *);
 
-extern s16 *gLinkSession;
-
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
     s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
@@ -310,19 +309,12 @@ static inline u8 IsIdle(struct Player *player)
     return 0;
 }
 
-static inline s32 HudMode(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession[0xC];
-}
-
 static inline u8 MayCount(struct ChaseActor *victim)
 {
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
         u32 value = victim->base.hitOwners;
         if (!(value & 0x20) && value) {
-            switch (HudMode()) {
+            switch (LinkSession_GetLocalPlayer()) {
                 case 0:
                     if (victim->base.hitOwners != 1)
                         return 0;

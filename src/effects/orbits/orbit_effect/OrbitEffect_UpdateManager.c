@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/slots.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/math/math_shift.h"
@@ -8,7 +9,6 @@
 #include "engine/engine_pause.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 
-extern u32 gPlayerSlotStatus[4];
 extern s16 gSineTable[];
 void OrbitEffect_RemoveSlot(struct OrbitEffectManager *, struct OrbitEffect *, s32);
 void OrbitEffect_UpdateTrailSprite(struct OrbitTrailSprite *, void *);

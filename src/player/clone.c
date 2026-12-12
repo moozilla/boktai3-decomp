@@ -1,4 +1,5 @@
 #include "engine/engine.h"
+#include "player/slots.h"
 #include "player/clone.h"
 #include "engine/ram.h"
 #include "bosses/vanargand/vanargand_parts.h"
@@ -390,8 +391,6 @@ void PlayerClone_ReleaseSlot(struct PlayerCloneManager *pool, struct PlayerClone
 }
 
 struct PlayerCloneSlot;
-
-extern u32 gPlayerSlotStatus[4];
 
 static inline CloneUpdateCallback CloneCallback_Get(struct CloneCallback operation)
 {

@@ -334,8 +334,6 @@ u32 Octopus_GetAnimationStatus(struct ChaseActor *);
 
 void Octopus_UpdateActiveState(void);
 
-extern s16 *gLinkSession;
-
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
     s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));

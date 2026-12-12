@@ -1,4 +1,5 @@
 #include "effects/projectiles/scene_projectile.h"
+#include "engine/engine_globals.h"
 #include "player/player.h"
 #include "engine/video/display_sequence_inline.h"
 #include "scene/terrain/terrain_sampling.h"
@@ -59,8 +60,6 @@ s32 SceneProjectile_UpdatePulse(struct SceneProjectile *projectile)
     }
     return 0;
 }
-
-extern u32 gRandomIndex;
 
 void SlotMotion_Initialize(struct SceneParticleLaunchParams *);
 

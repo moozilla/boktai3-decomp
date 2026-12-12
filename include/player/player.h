@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_H
 
 #include "global.h"
+#include "player/slots.h"
 #include "link/session/link_player_configuration.h"
 #include "engine/math/scene_vec.h"
 #include "scene/collision/contact_position.h"
@@ -483,10 +484,5 @@ struct Player {
     void *updateCallback;          /* 0xCA4: called with the player each update */
     void (*pendingCallback)(struct Player *); /* +0xCA8: consumed once */
 };
-
-/* 0x02000560 */
-extern u32 gPlayerSlotStatus[4]; /* one status word per player, cleared with the player slots */
-/* 0x02000580 */
-extern struct Player *gPlayers[4];
 
 #endif

@@ -75,7 +75,6 @@ struct EffectAnimId {
 /* 0x02000040 */
 extern struct EffectManager *gEffectManager;
 extern s16 gSineTable[];
-extern u32 gPlayerSlotStatus[4];
 
 void EffectManager_ClearGlobal(void);
 u32 EffectManager_RemoveEffect(struct EffectManager *, struct Effect *);

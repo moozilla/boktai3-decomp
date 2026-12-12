@@ -2,8 +2,7 @@
 #define GUARD_ARMOR_PLAYER_STATUS_H
 
 #include "global.h"
-
-extern u32 gPlayerSlotStatus[4];
+#include "player/slots.h"
 
 /* Player slot zero can hold Armor actions and defeat completion. */
 static inline u32 Armor_IsPlayerSlotActionBlocked(void)

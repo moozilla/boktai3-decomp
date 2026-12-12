@@ -1918,8 +1918,6 @@ void Ghost_InitReactionTable(struct ChaseActor *actor)
     actor->base.alternateBehaviorCallbacks = sGhostAltBehaviorHandlers;
 }
 
-extern u32 gPlayerSlotStatus[4];
-
 void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;

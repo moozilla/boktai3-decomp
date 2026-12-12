@@ -1,7 +1,7 @@
 #include "global.h"
+#include "player/slots.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-extern u32 gPlayerSlotStatus[4];
 void SceneActors_RunStateCallback(void *);
 
 void Vanargand_UpdateStateCallback(struct VanargandPairAttack *p)

@@ -1,4 +1,5 @@
 #include "ui/hud/hud.h"
+#include "player/slots.h"
 #include "system/clock/sun_clock.h"
 #include "link/session/link_session_state.h"
 #include "engine/engine_pause.h"
@@ -352,8 +353,6 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         }
     }
 }
-
-extern u32 gPlayerSlotStatus[4];
 
 s32 Selection_GetDisplayFrame(s32);
 

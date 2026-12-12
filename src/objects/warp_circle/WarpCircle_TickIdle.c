@@ -3,7 +3,6 @@
 #include "engine/engine_globals.h"
 #include "player/player.h"
 #include "engine/word_flags.h"
-extern u32 gPlayerSlotStatus[4];
 s32 WarpCircle_IsPlayerNearby(struct WarpCircle *);
 void Sound_PlaySong(u32);
 void AnimData_SelectPaletteBank(void *, u32);

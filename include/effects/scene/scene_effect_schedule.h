@@ -1,6 +1,7 @@
 #ifndef GUARD_SCENE_EFFECT_SCHEDULE_H
 #define GUARD_SCENE_EFFECT_SCHEDULE_H
 #include "engine/engine.h"
+#include "player/slots.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/ram.h"
 #include "effects/scene/scene_scheduled_effect.h"
@@ -19,7 +20,6 @@ struct SceneEffectSchedule {
 };
 /* 0x0200019C */
 extern struct SceneEffectSchedule *gSceneEffectSchedule;
-extern u32 gPlayerSlotStatus[4];
 struct SceneEffectScheduleEntry *SceneEffectSchedule_Allocate(struct SceneEffectSchedule *);
 s32 SceneEffectSchedule_Tick(struct SceneEffectSchedule *);
 void SceneEffectSchedule_Destroy(void *);

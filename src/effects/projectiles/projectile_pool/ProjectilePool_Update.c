@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/slots.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/video/display_sequence_inline.h"
@@ -11,7 +12,6 @@ struct ProjectilePlaybackConfig {
     u32 script, sequence;
     s16 persist;
 };
-extern u32 gPlayerSlotStatus[4];
 u8 *TerrainModifiers_FindCellOverride(int, int);
 static inline u32 FrameFactor(u16 v)
 {
