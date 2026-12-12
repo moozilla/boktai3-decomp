@@ -464,14 +464,11 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
     struct ContactPosition *position;
 
     if (p->active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(&p->position, &m->origin);
         p->heading = BatFlock_AngleTo(&p->position, &p->target);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     position = &p->position;
     dx = p->target.x - position->x;
@@ -481,12 +478,9 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
         return;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->heading = Math_Atan2(dx, dz);
-        table = gRandomTable;
-        p->heading += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 31) + 32;
+        p->heading += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 31) + 32;
     } else {
         p->speed--;
     }
