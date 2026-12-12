@@ -262,15 +262,11 @@ static inline void Skeleton_RunDefeatScript(struct ChaseActor *actor)
         Player_RefreshLifeState((actor_)->base.hitAttributes, (actor_)->base.fieldA1);             \
     } while (0)
 
-#define SKELETON_RESTORE_ARMED(actor_, flags_, refresh_)                                           \
+#define SKELETON_RESTORE_ARMED(actor_, flags_, armed_)                                             \
     do {                                                                                           \
-        if (TestBits((flags_), 0x40)) {                                                            \
+        (armed_) = TestBits((flags_), 0x40);                                                       \
+        if (armed_)                                                                                \
             MonsterInit_SetCategory((actor_), MONSTER_CATEGORY_SKELETON_ARMED);                    \
-            if (refresh_) {                                                                        \
-                Skeleton_InitializeCategoryProfile(actor_);                                        \
-                Skeleton_InitVariantMotion(actor_);                                                \
-            }                                                                                      \
-        }                                                                                          \
     } while (0)
 
 void Skeleton_UpdateDefeat(struct ChaseActor *actor)
@@ -293,6 +289,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     } response;
     u32 *actionFlags;
     const u16 *lateTable;
+    u8 armed;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_FINAL_DEFEAT);
         actor->base.restart = 0;
@@ -397,7 +394,11 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     {
         u32 bit = 0x40;
         *response.flags &= ~bit;
-        SKELETON_RESTORE_ARMED(actor, actionFlags, TRUE);
+    }
+    SKELETON_RESTORE_ARMED(actor, actionFlags, armed);
+    if (armed) {
+        Skeleton_InitializeCategoryProfile(actor);
+        Skeleton_InitVariantMotion(actor);
     }
     if (state.context->revivalDelay > 19999)
         SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
@@ -413,7 +414,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
 defeated:
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetState(actor, 1, 0, 2);
-    SKELETON_RESTORE_ARMED(actor, actionFlags, FALSE);
+    SKELETON_RESTORE_ARMED(actor, actionFlags, armed);
     SceneActorBehavior_CallTerrainScript(&actor->base);
     SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
     Count(&((struct EnemyDefeatStatistics *)gGameState)->lifetimeTotal);
