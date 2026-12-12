@@ -560,7 +560,7 @@ def complementary(trials):
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
-           swaps=(), before=None, split=None):
+           swaps=(), before=None, split=None, boundary=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -581,6 +581,13 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
                 evidence["swaps"] = observed
                 if mismatch and before is not None:
                     evidence["fixed"] = repaired_bytes(before, data, target)
+        if boundary:
+            import call_use
+            lines = path.read_text().splitlines()
+            if not call_use.confirm(lines, setting, scope.alloc_records(folder, func), boundary):
+                return {"verdict": "call use not confirmed", "knob": evidence["knob"]}
+            if before is not None:
+                evidence["restores_draft"] = data == before
         if split:
             import field_split
             name, address, base = split
@@ -754,7 +761,9 @@ def run(scope, src, func, env, against=None):
     output.unlink(missing_ok=True)
     # Capture the reference first. The user's draft keeps all its ordinary
     # why/uses/life dumps intact after the command.
+    import call_use
     exact = capture(scope, against, func, reference=True) if against else None
+    guards = call_use.guarded(scope, exact) if exact else {}
     draft = capture(scope, src, func)
     wd, info, label = draft.wd, draft.info, draft.label
     name = scope.dump_func(wd, func)
@@ -856,6 +865,14 @@ def run(scope, src, func, env, against=None):
             first = hidden[side][:4]
             lines = [f"{u}@{locations.get(u, (None, '?'))[1]}" for u in first]
             print(f"    Counted only inside p{v.pseudo}, then gone (uid@line)  " + ", ".join(lines))
+        reproduced = False
+        for trial in call_use.diagnose(scope, draft, func, name, a, b, replay, priority, exact, guards, links):
+            trials.append(trial)
+            if trial.get("reverse", {}).get("restores_draft"):
+                reproduced = True
+                break
+        if reproduced:
+            continue
         if split := field_split.diagnose(scope, draft, func, name, a, b, replay):
             trials.append(split)
         for uid, new, d, x, k in copies:
@@ -897,5 +914,6 @@ def run(scope, src, func, env, against=None):
     if info["counts"] != "MATCH" and not trials:
         print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
     output.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"  {len(trials)} diagnostic replay(s). Validate any C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
+    replays = len(trials) + sum("reverse" in trial for trial in trials)
+    print(f"  {replays} diagnostic replay(s). Validate any C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
     return 0
