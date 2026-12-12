@@ -162,6 +162,7 @@ proc,storage,name,confidence,evidence
 3470,local2,item,high,Second argument to 1119. Three debug lines name the photos
 3470,local3,flags,high,Eighth argument to 1119. Bits 16 to 23 select bike parts or photos in 1122
 3470,local4,pickup_flag,high,Ninth argument to 1119. 1126 reads flags 51 through 54 before the last fallback
+4932,local1,previous_story,high,Reads the selected area value before writing arg.value. The final comparison logs an attempted downgrade
 6360,local1,prize,high,6363 returns a packed ID or 255. 6360 removes the tire tag before indexing its text
 7723,local1,time_slot,high,One of six values derived from the RTC hour
 8796,local1,instance,high,Computed actor name passed to either character creator

@@ -186,3 +186,21 @@ class Uses(unittest.TestCase):
         for room, pid in ((202, 5353), (302, 5377)):
             for i in range(4):
                 self.assertIn(f"$st05_{room}_crest_{i} = 1;", p.describe(pid)["source"])
+
+    def test_castle_pattern_positions_and_saved_progress(self):
+        # Each handler carries a single plate state into a five-bit pattern.
+        for setup, stage, save in ((5858, 502, 5984), (5881, 504, 5988), (5904, 506, 5980)):
+            src = p.describe(setup)["source"].splitlines()
+            handler = p.describe(setup+11)
+            self.assertIn("@close_numbered_gates(", handler["source"])
+            for index, z in enumerate((1792, 1536, 1280, 1024, 768)):
+                field = f"castle_plate_z{z}"
+                line = next(l for l in src if f"x: 512, z: {z}," in l and "pressed_handler:" in l)
+                for delta, value, name in ((1, 1, "pressed"), (6, 0, "released")):
+                    call = p.describe(setup+delta+index)
+                    self.assertIn(f"{name}_handler: ref({call['name']})", line)
+                    self.assertIn(f"${field} = {value};", call["source"])
+                    self.assertIn(f"@{handler['name']}();", call["source"])
+            flag = usage.field(f"st05_{stage}_gate_passed")
+            self.assertEqual({r["id"] for r in flag["uses"] if r["role"] == "write"}, {566, save})
+            self.assertIn("$appearance_point == 9", p.describe(save)["source"])
