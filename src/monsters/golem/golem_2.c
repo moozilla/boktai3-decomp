@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_action.h"
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "monsters/golem/golem.h"
@@ -16,10 +17,6 @@
 #include "scene/motion/scene_actor_turn.h"
 
 void SceneActorReaction_PlayAnimationBUntilComplete(void);
-
-void SceneActorAttachment_ReplaceResponseSlot(u8 *, u32, u32, u32);
-
-void SceneActorBehavior_CallActionScript(u8 *);
 
 void Golem_ResetIdleControl(u8 *);
 
@@ -483,23 +480,8 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
 void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        u16 *h;
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 0, actor->base.category);
-        SceneActorBehavior_CallActionScript((u8 *)actor);
-        h = (u16 *)&actor->group.common.gate.flags;
-        {
-            u32 flag = 4;
-            flag |= *h;
-            *h = flag;
-        }
-        {
-            u32 flag = 0x80;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        SceneActorChase_StartScriptedAction(actor);
     }
     if (actor->base.stepDone) {
         Golem_ResetIdleControl((u8 *)actor);
@@ -521,7 +503,7 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->base.counter2AC > 60) {
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 2, actor->base.category);
+        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
         Golem_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
