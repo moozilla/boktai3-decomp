@@ -17,7 +17,7 @@ struct Ivy {
     u8 unknown630[4];
     s16 targetMissFrames;
     u16 field636;
-    u32 field638;
+    u32 retreatScript;
     u8 startTick;
     u8 holdTicks;
     u8 interval;
