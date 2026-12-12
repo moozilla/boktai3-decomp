@@ -29,7 +29,7 @@ def main():
     build.add_argument("--from", dest="root", type=Path, default=workspace.DEFAULT)
     build.add_argument("--rom", type=Path, help="apply on a U33J image containing unrelated edits")
     build.add_argument("-o", "--output", type=Path, default=workspace.DEFAULT / "edited.gba")
-    build.add_argument("--layout", choices=("auto", "overlay", "linked"), default="auto")
+    build.add_argument("--layout", choices=("auto", "overlay", "linked", "redirect"), default="auto")
     build.add_argument("--free-start", type=lambda s: int(s, 16), default=project.FREE, help="hex ROM tail address")
     build.add_argument("--allow-new", action="store_true", help="allow new procedures to replace unused zero aliases")
     args = parser.parse_args()

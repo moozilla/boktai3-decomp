@@ -303,13 +303,17 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
     """Compile all sources, then apply in memory. Return (image bytes, JSON report).
 
     'overlay' keeps the original body base and unrelated addresses, redirecting
-    growing procedures into zero tail space. 'linked' emits a contiguous bank,
+    growing procedures into zero tail space. 'redirect' always appends edits,
+    leaving old procedure bytes intact. 'linked' emits a contiguous bank,
     moving it as a whole if it grows. 'auto' prefers overlay unless main or the
     shared offset-zero block changes size. A caller ROM may differ outside
     the script sections. Set free_start to reserve a prefix of the ROM tail.
     """
     bank = _bank()
-    _check(layout in ("auto", "linked", "overlay"), "expected auto, linked or overlay layout")
+    _check(layout in ("auto", "linked", "overlay", "redirect"), "expected auto, linked, overlay or redirect")
+    if layout == "redirect":
+        _check(isinstance(edits, dict) and 0 not in edits and 1 not in edits,
+               "redirect does not permit main or ID 1")
     _check(type(free_start) is int and FREE <= free_start <= LIMIT and not free_start % 4,
            "free_start must be a word-aligned ROM address in the free tail")
     if rom is None:
@@ -361,7 +365,8 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         start = CODE
         for pid, row in records.items():
             old = bank.records.get(pid)
-            address = old["address"] if old and row["size"] <= old["size"] else (free+3) & ~3
+            fits = old and row["size"] <= old["size"] and layout != "redirect"
+            address = old["address"] if fits else (free+3) & ~3
             if pid:
                 offset = address - (CODE+4)
                 _check(0 <= offset < 1 << 24, f"proc {pid} exceeds the 24-bit body offset")
@@ -378,8 +383,11 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
                             packets=row["packets"]))
+    # Install moved bodies before publishing the new pointers. A caller can
+    # apply the returned ranges in order with the emulator paused.
+    ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))
     report = dict(layout=layout, body=start+4, freeStart=free_start, freeUsed=free-free_start, added=additions,
-                  aliases=bank.aliases-len(additions), ranges=sorted(ranges, key=lambda r: r["start"]),
+                  aliases=bank.aliases-len(additions), ranges=ranges,
                   changes=changes)
     if layout == "linked" and (ranges or additions):
         ids = bank.order[:-1] + tuple(additions) + (0,)

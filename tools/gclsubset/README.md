@@ -115,8 +115,12 @@ The default allocation starts at `08E88144`. Use `--free-start 08F10000`, or
 or out-of-image allocations fail. Claims that consist entirely of zero bytes
 cannot be detected, so reserve them explicitly. Returned ranges use half-open
 GBA addresses. For a running session, install moved bodies before changing
-slots and wait for a new call. Existing continuations may still point into the
-old block.
+slots and wait for a new call. Use `--layout redirect` to append every edit,
+including equal-size and smaller blocks. Redirect mode rejects main and ID 1.
+It leaves every old packet intact for suspended continuations and reports
+bodies first, then pointer writes. Pause the emulator during installation.
+A prior redirection still executes old code until it returns. Keep earlier
+allocations reserved and use a fresh `free_start` on subsequent installs.
 
 Verification follows each directory entry and main through the engine's
 layout. It checks registry keys, static procedure targets, text indices,
