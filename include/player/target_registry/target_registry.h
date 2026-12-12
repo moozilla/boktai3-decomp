@@ -47,4 +47,22 @@ static inline s32 TargetRegistry_GetHead(const struct MotionTargetRegistry *regi
     return 1;
 }
 
+static inline s32 MotionTargetList_Contains(const struct MotionTargetList *list,
+                                            const struct MotionTarget *entry)
+{
+    struct MotionTarget *cursor;
+    for (cursor = list->head.next; cursor; cursor = cursor->link.next) {
+        if (cursor == entry)
+            return 1;
+    }
+    return 0;
+}
+
+static inline void TargetRegistry_Prepend(struct MotionTargetRegistry *registry,
+                                          struct MotionTarget *entry)
+{
+    entry->link = registry->active->head;
+    registry->active->head.next = entry;
+}
+
 #endif
