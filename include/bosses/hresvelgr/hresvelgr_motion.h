@@ -37,6 +37,15 @@ static inline void Hresvelgr_OffsetTravelTarget(struct SceneVec *target,
     target->z += player->z;
 }
 
+static inline void Hresvelgr_SetVolleyOrigin(struct ContactPosition *out,
+                                             const struct SceneVec *position,
+                                             const struct SceneVec *offset)
+{
+    out->x = position->x + offset->x;
+    out->y = position->y + offset->y;
+    out->z = position->z + offset->z;
+}
+
 static inline void Hresvelgr_SetSpeed(struct ContactPosition *v, s32 speed)
 {
     u16 length = Sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
