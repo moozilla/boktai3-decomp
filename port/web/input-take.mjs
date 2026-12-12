@@ -31,7 +31,21 @@ export function createTake(limit = 3600) {
     }
     return holds.reverse();
   }
-  return { append, invalidate, replay, tail, snapshot: () => head,
+  // Stop inside a past input sequence, or extend beyond it using no
+  // buttons and the last recorded light level. The original stays intact.
+  function until(frames, duration) {
+    if (!Number.isInteger(duration) || duration <= 0) throw new Error('Expected a positive duration');
+    const steps = tail(frames), result = [];
+    for (const step of steps) {
+      const n = Math.min(step.frames, duration);
+      result.push({ ...step, frames: n });
+      duration -= n;
+      if (!duration) break;
+    }
+    if (duration) result.push({ frames: duration, solar: steps.at(-1).solar, buttons: 0 });
+    return result;
+  }
+  return { append, invalidate, replay, tail, until, snapshot: () => head,
     restore(record) { head = record; },
     available: frames => frames > 0 && frames === head?.length };
 }

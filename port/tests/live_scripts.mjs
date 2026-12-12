@@ -329,3 +329,13 @@ test('replaying a text lookup can start part way through a button hold', () => {
   take.invalidate('different controls');
   assert.throws(() => take.tail(1), /No complete/);
 });
+test('cue seeks trim the last hold or wait at the last light level', () => {
+  const t = createTake();
+  for (let i = 0; i < 8; i++) t.append(1, 120);
+  for (let i = 0; i < 7; i++) t.append(8, 90);
+  const original = t.tail(12);
+  assert.deepEqual(t.until(12, 6), [original[0], { frames: 1, buttons: 8, solar: 90 }]);
+  assert.deepEqual(t.until(12, 12), original);
+  assert.deepEqual(t.until(12, 22), [...original, { frames: 10, buttons: 0, solar: 90 }]);
+  assert.deepEqual(t.tail(12), original);
+});

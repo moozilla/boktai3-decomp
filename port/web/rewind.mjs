@@ -56,7 +56,14 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     return record;
   }
 
+  // An undo of a script edit should also undo its loss of rewind history.
+  // Keep just the frame before that call, sharing its immutable pages.
+  function retain(sample) {
+    for (const page of sample.pages) page.refs++;
+    return { id: sample.id, meta: sample.meta, sp: sample.sp, ranges: sample.ranges, pages: sample.pages };
+  }
   function release(record) {
+    if (record.before) release(record.before);
     if (record === head) head = null;
     for (const page of record.pages) if (!--page.refs) used -= page.data.byteLength;
   }
@@ -69,10 +76,13 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     timeline.push(record);
     trim();
   }
-  function mark(meta, name, automatic = false) {
+  function mark(meta, name, automatic = false, before) {
     const previous = [...bookmarks.values()].filter(r => r.automatic === automatic);
     if (!automatic && previous.length >= marks) throw new Error('Delete a bookmark to make room for another one');
+    const anchor = before == null ? null : timeline.find(r => r.id === before);
+    if (before != null && !anchor) throw new Error('That call has left the rewind history');
     const record = capture(meta);
+    if (anchor) record.before = retain(anchor);
     record.name = name;
     record.automatic = automatic;
     // Drop only unpinned rewind samples under pressure. Named frames stay.
@@ -100,9 +110,15 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     if (used > bytes) { release(record); return; }
     entrance = head = record;
   }
-  function restore(id) {
+  function restore(id, replay = false) {
     const record = bookmarks.get(id) || timeline.find(r => r.id === id);
-    return load(record);
+    if (record) return load(record);
+    // A large new bookmark may have evicted its own replay point.
+    const saved = replay && [...bookmarks.values()].find(r => r.before && r.before.id === id);
+    if (!saved) throw new Error('That frame has expired');
+    while (timeline.length) release(timeline.pop());
+    timeline.push(retain(saved.before));
+    return load(timeline[0]);
   }
   function canReplay() {
     return !!entrance && entrance.sp === ex.__stack_pointer.value;
@@ -120,6 +136,7 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     // alternatives, never splice two unrelated histories together.
     if (record.name !== undefined || record === entrance) while (timeline.length) release(timeline.pop());
     else while (timeline.at(-1) !== record) release(timeline.pop());
+    if (record.before) timeline.push(retain(record.before));
     head = record;
     return record.meta;
   }

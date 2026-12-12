@@ -38,12 +38,12 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   function snapshot() {
     return { ...state(), polls: log.snapshot(), controls: take.snapshot(), text: text.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
   }
-  function bookmark(name, automatic = false) {
+  function bookmark(name, automatic = false, before) {
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
-    return history.mark(snapshot(), name, automatic);
+    return history.mark(snapshot(), name, automatic, before);
   }
   function restore(id, replay = false) {
-    const saved = replay && id == null ? history.returnToEntrance() : history.restore(id);
+    const saved = replay && id == null ? history.returnToEntrance() : history.restore(id, replay);
     scripts.restore(saved.scripts, replay);
     text.restore(saved.text, replay);
     log.restore(saved.polls);
@@ -77,7 +77,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (!saved || g.frameNo - saved.frame > 3600)
       throw new Error('The call has left the rewind history. Apply on the next call instead.');
     const frames = g.frameNo - saved.frame;
-    return { saved, holds: take.tail(frames), from: call.id, replayFrames: frames };
+    return { saved, holds: take.tail(frames), from: call.id, called: call.frame, replayFrames: frames };
   }
   function settle(reason) {
     const current = sequence;
@@ -246,6 +246,20 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       }
       return;
     }
+    if (cmd.action === 'seek_call') {
+      const replay = rewindCall([cmd.from]);
+      // The lookup happens inside a frame. Stop on the next VBlank so
+      // that the commands at tick zero have actually run.
+      const frames = replay.called - replay.saved.frame + cmd.tick + 1;
+      if (!Number.isInteger(cmd.tick) || cmd.tick < 0 || frames > 3600)
+        throw new Error('Choose a tick within one minute of the call');
+      const holds = take.until(replay.replayFrames, frames);
+      const undo = bookmark('Before seeking to tick ' + cmd.tick, true, replay.saved.id);
+      restore(replay.saved.id, true);
+      begin(holds, true, state => reply({ ...state, undo, from: cmd.from, tick: cmd.tick }));
+      sequence.replay = true;
+      return;
+    }
     if (cmd.action === 'install') {
       const edits = cmd.edits || [cmd.edit];
       const install = scripts.planMany(edits);
@@ -256,7 +270,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       if (cmd.repeat && (!cmd.entrance || !replayOptions().repeatFrames))
         throw new Error('No complete unmodified recording. Choose Replay entrance instead.');
       const repeat = cmd.repeat ? take.replay(g.frameNo - arrivalFrame) : [];
-      const undo = bookmark(edits.length === 1 ? 'Before script ' + edits[0].id : 'Before ' + edits.length + ' edits', true);
+      const undo = bookmark(edits.length === 1 ? 'Before script ' + edits[0].id : 'Before ' + edits.length + ' edits', true, replay?.saved.id);
       if (replay) restore(replay.saved.id, true);
       else if (cmd.entrance) restore(null, true);
       install();
