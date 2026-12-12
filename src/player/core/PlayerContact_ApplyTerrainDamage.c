@@ -1,111 +1,76 @@
-#include "system/game_state/game_state_flags.h"
 #include "global.h"
-// confidence=low: consumes pending damage and selects terrain/death reactions.
-#include "engine/engine.h"
-#include "player/player_status_flags.h"
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+#include "ui/town/scene_consumable_definition.h"
+#include "system/game_state/game_state_flags.h"
+#include "player/cutscene/player_cue_actions.h"
+#include "player/terrain_damage.h"
+#include "player/equipment_flags.h"
+
 s32 Player_BeginTerrainRecovery(struct Player *);
 s32 Player_BeginTerrainFacingAction(struct Player *);
 s32 Player_BeginTerrainCellRecovery(struct Player *);
-void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 s32 Inventory_HasItem(s32);
 void Inventory_RemoveItem(s32);
 void HealthRestoreEffect_Create(struct Player *);
-static inline u32 specialState(struct Player *p)
+
+/* Settle the heaviest hit this frame together with terrain and status damage. */
+s32 PlayerContact_ApplyTerrainDamage(struct Player *player)
 {
-    u32 active = p->active;
-    u32 result = 0;
-    if (active && p->sceneMode == 3)
-        result = 1;
-    return result;
-}
-static inline u32 playerFlag(struct Player *p, u32 offset, u32 mask)
-{
-    if (!p)
-        return 0;
-    {
-        u32 *field = (u32 *)((u8 *)p + offset);
-        u32 bits = mask;
-        return *field & bits;
-    }
-}
-s32 PlayerContact_ApplyTerrainDamage(struct Player *p)
-{
-    s32 cell, skip;
-    u8 *properties;
-    {
-        s32 x = p->position.x >> 8, z = p->position.z >> 8;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            cell = 0;
-        else
-            cell = gTerrainMap->rows[z] + x;
-    }
-    properties = TerrainModifiers_FindCellOverride(cell, 1);
-    if (properties)
-        properties += 4;
-    else
-        properties = gTerrainMap->cells + 12 + cell * 4;
-    if (((*(u32 *)properties >> 16 & 0x40) && !p->tetherStatusFlags)) {
+    s32 skipDamage;
+    u32 flags = Player_TerrainFlags(player);
+
+    if ((flags & TERRAIN_CELL_BLOCKS_MOVEMENT) && !player->tetherStatusFlags) {
         if (GameState_TestWorldFlags(0x4000)) {
-            ActorSequence_Begin(p, 0x22, 0);
+            ActorSequence_Begin(player, 0x22, 0);
             return 1;
         }
-        ActorSequence_Begin(p, 0x21, 0);
+        ActorSequence_Begin(player, 0x21, 0);
         return 1;
     }
     if (gGameState->playerParticleRate > 4999) {
-        ActorSequence_Begin(p, 0x23, 0);
+        ActorSequence_Begin(player, 0x23, 0);
         return 1;
     }
-    skip = 0;
-    if (p->terrainClampApplied) {
-        p->pendingDamage += Player_BeginTerrainRecovery(p);
-        if (playerFlag(p, 0x448, 2))
-            skip = 1;
-    } else if (p->actionPhase488)
-        p->pendingDamage += Player_BeginTerrainFacingAction(p);
-    else if (p->terrainRecoveryPhase)
-        p->pendingDamage += Player_BeginTerrainCellRecovery(p);
-    if (!p->positionResetValue) {
-        if (p->movementModifierKind == 1 && p->movementModifierActive) {
-            Player_AddStatusFlags(p, 0x200);
-            if (++p->terrainDamageTimer >= Div(60, p->movementModifierActive)) {
-                p->pendingDamage += 10;
-                p->terrainDamageTimer = 0;
-            }
-        }
-        if (playerFlag(p, 0x444, 0x08000000)) {
-            if (++p->unk4CE > 14) {
-                ++p->pendingDamage;
-                p->unk4CE = 0;
-            }
+
+    skipDamage = 0;
+    if (player->terrainClampApplied) {
+        player->pendingDamage += Player_BeginTerrainRecovery(player);
+        if (Player_TestEquipmentFlag(player, EQUIPMENT_LAVA_GUARD))
+            skipDamage = 1;
+    } else if (player->actionPhase488)
+        player->pendingDamage += Player_BeginTerrainFacingAction(player);
+    else if (player->terrainRecoveryPhase)
+        player->pendingDamage += Player_BeginTerrainCellRecovery(player);
+
+    if (!player->positionResetValue) {
+        Player_AccumulateTerrainDamage(player);
+        /* Effect 86 trades life for an attack bonus based on remaining life. */
+        if (Player_TestEquipmentFlag(player, EQUIPMENT_LIFE_POWER) &&
+            ++player->lifePowerTimer >= 15) {
+            ++player->pendingDamage;
+            player->lifePowerTimer = 0;
         }
     }
-    if (!skip && p->pendingDamage && !(p && specialState(p))) {
-        DamageNumberDisplay_Show(&p->collider, p->pendingDamage, 0, &p->position,
-                                 &p->movementRequestTarget, 0);
-        if (p->life < p->pendingDamage)
-            p->life = 0;
-        else
-            p->life -= p->pendingDamage;
-    }
-    p->pendingDamage = 0;
-    p->movementRequestTarget.x = 0;
-    p->movementRequestTarget.y = 0;
-    p->movementRequestTarget.z = 0;
-    if (p->tetherMode != 0x18 && !p->life) {
+
+    if (!skipDamage && player->pendingDamage && !Player_IsActiveInSceneMode(player, 3))
+        Player_ApplyPendingDamage(player);
+    player->pendingDamage = 0;
+    player->movementRequestTarget.x = 0;
+    player->movementRequestTarget.y = 0;
+    player->movementRequestTarget.z = 0;
+
+    /* Judgment revives the player automatically. */
+    if (player->tetherMode != 0x18 && !player->life) {
         if (gEngineFlags & 0x1000)
             return 1;
-        if (!Inventory_HasItem(0x26))
+        if (!Inventory_HasItem(CONSUMABLE_TAROT_JUDGMENT))
             return 1;
-        p->contactActionTag = 0;
-        if (!p->directionFrame) {
-            p->facing |= 1;
-            p->directionFrame = 1;
+        player->contactActionTag = 0;
+        if (!player->directionFrame) {
+            player->facing |= 1;
+            player->directionFrame = 1;
         }
-        Inventory_RemoveItem(0x26);
-        HealthRestoreEffect_Create(p);
+        Inventory_RemoveItem(CONSUMABLE_TAROT_JUDGMENT);
+        HealthRestoreEffect_Create(player);
     }
     return 0;
 }
