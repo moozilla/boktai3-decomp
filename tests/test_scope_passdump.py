@@ -54,6 +54,24 @@ class PassDump(unittest.TestCase):
         self.assertIsNone(passdump.first_divergence(a, b, ["rtl"]))
         self.assertIn("the same RTL", passdump.divergence_report(None, "A", "B")[0])
 
+    def test_nested_notes_and_quoted_parentheses(self):
+        value = '(const:SI (plus:SI (symbol_ref:SI ("table)")) (const_int 1)))'
+        body = f"(insn 17 16 18 (set (reg:SI 31) {value}) -1 (nil) (expr_list:REG_EQUAL {value} (nil)))"
+        self.assertEqual(passdump.pattern(body), f"(set (reg:SI 31) {value})  ; REG_EQUAL {value}")
+        changed_note = body[:body.index("REG_EQUAL")] + body[body.index("REG_EQUAL"):].replace("int 1", "int 2")
+        self.assertIsNotNone(passdump.first_divergence({"cse": body}, {"cse": changed_note}, ["cse"]))
+
+    def test_flagged_label_reference_renumbers_but_retains_flags(self):
+        jump = "(jump_insn 12 11 13 (set (pc) (label_ref/s 1695)) -1 (nil) (nil))"
+        a = passdump.canonical(passdump.items(jump))
+        self.assertEqual(a, passdump.canonical(passdump.items(jump.replace("1695", "1685"))))
+        self.assertNotEqual(a, passdump.canonical(passdump.items(jump.replace("/s", ""))))
+
+    def test_selected_report_does_not_claim_other_passes(self):
+        self.assertIn("after greg", passdump.divergence_report(None, "A", "B", selected="greg")[0])
+        found = passdump.first_divergence({"greg": A}, {"greg": ""}, ["greg"])
+        self.assertIn("selected pass: greg", passdump.divergence_report(found, "A", "B", selected="greg")[0])
+
     def test_first_differing_pass_and_its_insns(self):
         base = passdump.function_section(A, "F")
         no_note = base.replace('(note 9 8 10 "" NOTE_INSN_LOOP_END)\n', "")

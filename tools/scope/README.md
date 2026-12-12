@@ -662,6 +662,7 @@ F=AnimSprite_QueuePiecesArm
 $P $S "$C" "$F" dump --list
 $P $S "$C" "$F" dump sched --short --grep gObjTileCursor
 $P $S "$C" "$F" dump --diff build/draft.c
+$P $S "$C" "$F" dump --diff build/draft.c greg
 $P $S "$C" "$F" why 1292
 sh tools/scope/build_agbcc_arm.sh
 $P $S build/draft.c "$F" preorder
