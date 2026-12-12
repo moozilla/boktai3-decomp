@@ -1,18 +1,32 @@
 storage,name,confidence,evidence
+gs:0x160:t1(48),accessory_ids,high,01AB initializes all 48 slots. 0813EDDC reads the four selected indices from 58 to 5E then resolves the item IDs here
+gs:0x28:t1,player_life,high,Player_SaveStateSnapshot writes current life outside mode six. 6232 compares it to one fifth of maximum
+gs:0x2a:t1,player_max_life,high,Player_SaveStateSnapshot writes maximum life. 6232 prints the twenty percent threshold
+gs:0x2c:t1,player_energy,high,Player_SaveStateSnapshot writes current energy outside mode six. 6779 updates it immediately
+gs:0x2e:t1,player_max_energy,high,Player_SaveStateSnapshot writes maximum energy. C3A7 sets it and fills the meter
 gs:0x30:t1,player_x,medium,"1035 compares floor heights on either side of the player; 5762 pans to this X/Z pair"
 gs:0x32:t1,player_y,medium,"5762 offsets this coordinate vertically according to the scale error"
 gs:0x34:t1,player_z,medium,"1035 compares floor heights on either side of the player; 5762 pans to this X/Z pair"
 gs:0x36:t1,player_facing,high,"904 assigns argument 4 and passes it to Player_InitDualAnimations via F5EB -d"
+gs:0x38:t1,alternate_life,high,Player_SaveStateSnapshot selects this current life slot in mode six
+gs:0x3a:t1,alternate_energy,high,Player_SaveStateSnapshot selects this current energy slot in mode six
+gs:0x58:t1,head_slot,high,First of four accessory inventory indices used by 0813EDDC. 0070 trial changed head item 9 to 10
 gs:0x59e:t1,playthrough_lap,high,GameState.lap in include/system/game_state/game_state.h. 543 increments before resetting the story for another playthrough
 gs:0x5a4:t9,current_scene,high,"976 stores a scene procedure; the current scene in gcl/examples/prologue.md"
+gs:0x5a8:t1,player_mode,high,Player_SaveStateSnapshot writes actionMode. 976 treats mode six separately
+gs:0x5a:t1,body_slot,high,Second accessory inventory index used by 0813EDDC. 0070 trial changed body item 25 to 26
 gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 selects the corresponding reset"
 gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
 gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
+gs:0x5c:t1,arms_slot,high,Third accessory inventory index used by 0813EDDC. 0070 trial changed arm item 36 to 37
+gs:0x5e:t1,feet_slot,high,Fourth accessory inventory index used by 0813EDDC. 0070 trial changed foot item 46 to 47
+gs:0x608:t9,player_action_gauge,high,Player_SaveStateSnapshot copies statHundredths. 544 clears it and CB19 fills it
 gs:0x664:t1,times_forged,high,2124 increments after forging. 2288 reads the record for the count in text 214
 gs:0x75a:t1,time_trials_finished,high,6354 increments up to 1000 at the results callback. 1779 adds it to a second total
 gs:0x75e:t2,seen_endings,high,6614 sets one bit per ending. 1159 counts those bits in level and Wanted calculations
 gs:0x800:t1(12),course_best_rank,high,GameState_RecordChallengeBestRank keeps lower results. 2155 counts S ranks and 6363 requires zero
 gs:0x868:t9,scene_mode,high,"864 sets this bit field from the scene mode; 865 sets additional HUD flags"
+gs:0x86c:t1,message_window_open,high,1019 and 1192 set the latch. 1024 clears it when closing the message or choice window
 gs:0x890:t1,bike_result_index,high,GameState_GetResultIndex. SelectionPanel writes the slot for 6359
 r700:0x0:t1,mission_exit_stage,medium,"1 assigns by dungeon; 1213 passes it with mission_exit_scene to 943"
 r700:0x100:t9,rank_five_frames,high,"1246 first threshold in row 1567 times 60, at least this many frames yields 5"

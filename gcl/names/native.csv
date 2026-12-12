@@ -1,6 +1,7 @@
 key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
+061E,Player_Idle,ScriptActor_IdleFromScript,high,0815CB58 PlayerCue_Idle enters script control and starts idle variant one
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
 0866,OrbSource,StrikeTrap_ScriptCreate,high,0800A670 Creates a contact trigger. StrikeTrap_UpdateHitAnimation sends the count effect and burst values to EffectManager_SpawnParticles at animation frame four
 0C1B,Map_SetMarker,GameState_SetAreaFlagFromScript,high,0816B884 sets bit -i in mapMarkerFlags for area -s or the current dungeon. 550 sets initial markers
@@ -34,6 +35,7 @@ key,name,callback,confidence,evidence
 31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
+3613,Player_Stand,ScriptActor_StandFromScript,high,0815CAF0 PlayerCue_Stand enters the standing action and optionally updates facing. Replacing the form cue with this command dispatches the pending equipment refresh
 3620,Bike_RecordFinishTime,GameState_SetChallengeValueFromScript,high,0811D6A0 Stores the finish timer when both inputs are nonnegative. Passed result slot and active frames via 1278
 39C6,Script_ReadPauseLatch,ScriptUtility_WritePauseLatchToReference,high,08056D38 Writes the pause latch bit to a reference. 1274 reports communication active when 1273 has set the bit
 3A5D,Inventory_RemoveItem,Inventory_RemoveItemFromScript,high,0822CFB4 passes -i to Inventory_RemoveItem. 1220 consumes all three statue items on completion
@@ -48,6 +50,7 @@ key,name,callback,confidence,evidence
 42F5,ScenePool,ScenePool_CreateManager,high,0803D5A8 0803D514 reads pool configuration and capacity. 1282 creates one pool then appends entries in 8944
 430D,Script_ScheduleOnce,Script_ScheduleOnceFromScript,high,"082284B4 passes repeat 0 to Script_CreateDeferredTaskFromScript"
 43A0,ReadIndexed,ScriptUtility_ReadIndexed,high,08056C14 indexes -r base by -i in bytes or signed shorts with stride chosen by -s. 1246 reads time thresholds
+440F,Player_HasFlag,ScriptActor_TestFlagFromScript,high,0815A680 ScriptActor_TestFlag selects one of the three flag words at Player offsets 444 through 44C and returns the masked bit
 44BC,ChallengeMenu,ChallengeMenu_CreateFromScript,high,"081C5E44 ChallengeMenu_ScriptOpen reads one menu group, three ranks, four routes and cancel. 2580 through 2584 supply the five dungeons"
 44CD,ProjectedSprite_SetFrame,ScriptKeyframe_SetFrameFromScript,high,080556D0 Looks up the named entry and calls Anim_LoadKeyframe. 998 plays a series of frames
 4631,EffectManager_RemoveActiveEffects,GunDelHell_Create,high,0800A86C GunDelHell_Create directly returns EffectManager_RemoveActiveEffects. Warp callbacks 963 and 964 clear effects before leaving
@@ -59,6 +62,7 @@ key,name,callback,confidence,evidence
 4D88,Inventory_CanReceive,Inventory_CanReceiveItemFromScript,high,0822D5D0 passes -k category and -i item to Inventory_CanReceiveItem. Category zero checks ordinary and key slots separately
 4E30,SunClock_GetAuxiliaryState,SunClock_GetAuxiliaryState,high,"08228E94 returns the state used in 1430's tutorial test"
 515D,Map_SetFloor,GameState_SetFloorFromScript,high,0816B734 copies -f into gGameState offset 5AE. 896 saves it on player contact
+5335,Player_SetLife,ScriptActor_SetLevelFromScript,high,0815A5E8 Assigns current life and saved life at GameState 28. Defaults to maximum life. Verified 371 to 460 in battle without a level change
 53BF,Sound_StartTrackedSong,Sound_PlayTrackedSongFromScript,high,0822AEE0 1051 passes -i to Sound_PlayTrackedSong. Same effect as E7CA
 582B,Hud_RefreshSprite,Hud_RefreshSpriteFromScript,high,08178008 Hud_RefreshSpriteFromScript. 1281 calls it after setting HUD mode seven
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
@@ -69,6 +73,7 @@ key,name,callback,confidence,evidence
 6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
 62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
 65E1,ProjectedSprite_SetPriority,ScriptKeyframe_SetPriorityFromScript,high,08055794 Writes animation.keyframe.priority on the named sprite
+6779,Player_SetEnergy,ScriptActor_SetEnergyMaxFromScript,high,0815A628 Assigns current energy and saved energy at GameState 2C. Defaults to maximum energy
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036
@@ -128,11 +133,13 @@ BB34,Otenko,Otenko_CreateFromScript,high,081D0C04 Creates the Otenko actor. 8804
 BBAA,Camera_ReturnToDefault,Camera_ReturnToDefaultFromScript,high,"08226868 returns the camera after Johnny's intro in 5768"
 C036,GameState_RequestPaletteRefresh,GameState_RequestPaletteRefresh,high,0811D234 Called by 1272 before a time trial starts and by 6353 before the result screen
 C0B0,Camera_Create,Camera_Create,high,"082275D8 creates the FF40 camera at the end of 904"
+C3A7,Player_SetAndFillMeters,ScriptActor_SetLifeEnergyFromScript,high,0815A578 Writes both current and maximum values to the player and all four GameState meter halfwords
 C52A,BikeCourse,SceneTilemap_CreateFromScript,high,081110F8 Loads the column stream and event triples. 6271 supplies 2193 and 2192. Independent playback after replacing both changes the course
 C5BD,LinkPanel_SetTime,LinkPanel_SetTimeFromScript,high,0810BDB4 1275 passes the participant and finish time from the paired bikes in 1276
 C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manager; paired with the message window in 1019 and 1025"
 C913,TileAnimation_Configure,TileAnimation_Configure,high,08019840 Sets frame sources destinations and durations per channel. 2591 creates three independent channels
 CAEE,Camera_SetFollow,Camera_SetFollowFromScript,high,"082268C0 receives target and frames and optional mode during both scale cutscenes"
+CB19,Player_FillActionGauge,Player_InitField42C,high,0815A6F4 Sets player zero statHundredths to 1000. Player_SaveStateSnapshot records this at GameState 608
 CC28,Hud,Hud_Create,high,08179298 Hud_Create. The link setup 1273 requests HUD mode eight
 CC36,Bike_MarkCourseCleared,GameState_SetChallengeCompletionFlagFromScript,high,0811DB54 Sets the indexed challenge completion flag. 6355 marks slots one through four before advancing the story
 CFD2,PaletteFade,PaletteFade_CreateFromScript,high,081119B8 PaletteFade_CreateFromScript. 1274 uses the same palette key as the day or night choice in 4AE5
