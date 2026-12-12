@@ -68,6 +68,13 @@ struct ActorStats {
     u8 damageFlags;
 };
 
+static inline void ActorStats_SetResources(struct ActorStats *stats, s32 value, s32 amount)
+{
+    stats->value = value;
+    stats->limit = value;
+    stats->amount = amount;
+}
+
 static inline void ActorStats_SetDamageFlags(u8 bits, u8 *flags)
 {
     *flags = bits | *flags;

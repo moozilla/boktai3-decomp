@@ -22,48 +22,33 @@ void PileDriverRig_TickSecondarySprites(struct PileDriverRig *rig, u32 palette)
 {
     s32 i;
     for (i = 0; i < 6; i++) {
-        // Strength reduced by loop.c: a counter on the stack, set up after the hoisted 255.
         s32 amplitude = i * 4 + 24;
         struct SceneRigSprite *sprite = &rig->secondary[i];
         struct SceneRigSprite *output = sprite;
-        struct ContactPackedVector base;
-        // Each pair below is one variable reused for a second value, as the ROM keeps each
-        // pair in one register (r2, r3, r4); separate variables reorder the allocation.
-        union {
-            s32 near;
-            const s16 *table;
-        } nearOrTable;
-        union {
-            s32 far;
-            u16 *randomPhase;
-        } farOrRandomPhase;
-        union {
-            s32 lift;
-            u16 *phase;
-        } liftOrPhase;
+        struct ContactPosition base;
+        s32 near = i + 2;
+        s32 far = 8 - near;
+        s32 lift = scale5(3 * ((rig->position.y - rig->origin.y) * far));
         s32 radius;
 
-        nearOrTable.near = i + 2;
-        farOrRandomPhase.far = 8 - nearOrTable.near;
-        liftOrPhase.lift = scale5(3 * ((rig->position.y - rig->origin.y) * farOrRandomPhase.far));
-        base.x = scale3(rig->position.x * nearOrTable.near + rig->origin.x * farOrRandomPhase.far) +
-                 liftOrPhase.lift;
-        base.y = scale3(rig->position.y * nearOrTable.near + rig->origin.y * farOrRandomPhase.far);
-        base.z = scale3(rig->position.z * nearOrTable.near + rig->origin.z * farOrRandomPhase.far) +
-                 liftOrPhase.lift;
-        nearOrTable.table = gSineTable;
-        farOrRandomPhase.randomPhase = &sprite->randomPhase;
-        radius = scale12(nearOrTable.table[((*farOrRandomPhase.randomPhase & 255) + 64) & 255] *
-                         amplitude);
+        base.x = scale3(rig->position.x * near + rig->origin.x * far) + lift;
+        base.y = scale3(rig->position.y * near + rig->origin.y * far);
+        base.z = scale3(rig->position.z * near + rig->origin.z * far) + lift;
+
+        radius = scale12(gSineTable[((sprite->randomPhase & 255) + 64) & 255] * amplitude);
         {
-            s32 horizontal = nearOrTable.table[(sprite->phase + 64) & 255] * radius;
-            liftOrPhase.phase = &sprite->phase;
-            output->position.x = base.x + scale12(horizontal);
+            const s16 *circle = gSineTable;
+            s16 cosine = circle[(sprite->phase + 64) & 255];
+            s16 sine;
+
+            output->position.x = base.x + scale12(cosine * radius);
+            output->position.y = base.y;
+            sine = circle[sprite->phase & 255];
+            output->position.z = base.z + scale12(sine * radius);
         }
-        output->position.y = base.y;
-        output->position.z = base.z + scale12(nearOrTable.table[*liftOrPhase.phase & 255] * radius);
-        *liftOrPhase.phase = (*liftOrPhase.phase + 3) & 255;
-        *farOrRandomPhase.randomPhase += 5;
+        sprite->phase = (sprite->phase + 3) & 255;
+        sprite->randomPhase += 5;
+
         PileDriverRig_StepSprite(sprite);
         AnimData_SelectPaletteBank(sprite->graphics, palette);
     }

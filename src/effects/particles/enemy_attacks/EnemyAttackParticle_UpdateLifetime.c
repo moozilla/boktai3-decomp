@@ -1,5 +1,5 @@
 #include "effects/particles/enemy_particle.h"
-u32 EnemyAttackParticle_UpdateLifetime(struct EnemyParticle *p)
+u32 EnemyAttackParticle_UpdateLifetime(struct EnemyParticle *p, s32 slot)
 {
     u32 m = 2;
     p->flags |= m;

@@ -238,6 +238,18 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *,
 
 void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *, struct ActorChildSlot *);
 
+/* Install the callback and mark its first tick for child_take. */
+static inline void InteractionPartner_SetCallback(struct InteractionPartner *q,
+                                                  void (*fn)(struct ActorAnimController *,
+                                                             struct ActorChildSlot *))
+{
+    q->fn = fn;
+    {
+        u8 one = 1;
+        q->flags |= one;
+    }
+}
+
 // Tentative: accept a nearby interaction when facing, height and input permit it.
 
 void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct InteractionPartner *q)
@@ -292,27 +304,11 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     p->option = q->option;
     if (q->flags & 16) {
         TutorialOtenko_SetState(p, 1, 3);
-        {
-            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
-                TutorialOtenko_OnInteractionChildRelease;
-            q->fn = fn;
-        }
-        {
-            u8 one = 1;
-            q->flags |= one;
-        }
+        InteractionPartner_SetCallback(q, TutorialOtenko_OnInteractionChildRelease);
         TutorialOtenko_SetInteractionControlFlag(p);
     } else {
         TutorialOtenko_SetState(p, 1, 2);
-        {
-            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
-                TutorialOtenko_OnInteractionChildDelay;
-            q->fn = fn;
-        }
-        {
-            u8 one = 1;
-            q->flags |= one;
-        }
+        InteractionPartner_SetCallback(q, TutorialOtenko_OnInteractionChildDelay);
         TutorialOtenko_BeginInteractionSoundSequence(p);
     }
 }
@@ -980,14 +976,8 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *input,
             p->handle = 0;
             Script_Call(handle, 0);
         }
-        {
-            void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-            c->fn = fn;
-        }
-        {
-            u8 one = 1;
-            c->control |= one;
-        }
+        InteractionPartner_SetCallback((struct InteractionPartner *)c,
+                                       TutorialOtenko_OnInteractionChildUpdate);
     }
 }
 
@@ -1235,28 +1225,28 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
     }
 }
 
+static inline void TutorialOtenko_EnterHiddenState(struct ActorAnimController *p)
+{
+    s32 i;
+
+    p->obj.flags |= 1;
+    TutorialOtenko_SetState(p, 1, 2);
+    for (i = 0; i < 16; i++) {
+        if (p->children[i].control & 4)
+            InteractionPartner_SetCallback((struct InteractionPartner *)&p->children[i],
+                                           TutorialOtenko_OnInteractionChildUpdate);
+    }
+}
+
 /* Tentative role: initialize and advance an animation with a previous-state callback.
  * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
 void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         ScriptUtility_ClearControlFlag();
         ActorShadow_Disable(p->p2);
-        p->obj.flags |= 1;
-        TutorialOtenko_SetState(p, 1, 2);
-        for (i = 0; i < 16; i++) {
-            struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[i].fn;
-            if (child->flags & 4) {
-                void (*fn)(void *, void *) =
-                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                u8 one = 1;
-                child->fn = fn;
-                child->flags |= one;
-            }
-        }
+        TutorialOtenko_EnterHiddenState(p);
     }
 }
 
@@ -1600,7 +1590,6 @@ void ImpactParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, 
 
 void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         p->state = 13;
         Anim_SetSequence(&p->anim, p->arg, 13, 0, 0);
@@ -1638,19 +1627,7 @@ void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
             ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 256, 60, duration, 3,
                                             duration, 5, 60, duration);
             ActorShadow_Disable(p->p2);
-            p->obj.flags |= 1;
-            TutorialOtenko_SetState(p, 1, 2);
-            for (i = 0; i < 16; i++) {
-                struct ActorChildCallbackView *child =
-                    (struct ActorChildCallbackView *)&p->children[i].fn;
-                if (child->flags & 4) {
-                    void (*fn)(void *, void *) =
-                        (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                    u8 one = 1;
-                    child->fn = fn;
-                    child->flags |= one;
-                }
-            }
+            TutorialOtenko_EnterHiddenState(p);
         }
     }
 }
@@ -1829,7 +1806,6 @@ void TutorialOtenko_UpdateRotatingAnimation9(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         p->state = 10;
         Anim_SetSequence(&p->anim, p->arg, 10, 0, p->last);
@@ -1840,19 +1816,7 @@ void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
     if (p->done) {
         if (p->releaseControl)
             ScriptUtility_ClearControlFlag();
-        p->obj.flags |= 1;
-        TutorialOtenko_SetState(p, 1, 2);
-        for (i = 0; i < 16; i++) {
-            struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[i].fn;
-            if (child->flags & 4) {
-                void (*fn)(void *, void *) =
-                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                u8 one = 1;
-                child->fn = fn;
-                child->flags |= one;
-            }
-        }
+        TutorialOtenko_EnterHiddenState(p);
     }
 }
 

@@ -34,8 +34,7 @@ static inline u8 MonsterInit_TestTargetingFlags(struct SceneActorChaseTracking *
 
 static inline void MonsterInit_SetTargetingFlags(struct SceneActorChaseTracking *target, u8 mask)
 {
-    mask |= target->flags;
-    target->flags = mask;
+    target->flags |= mask;
 }
 
 static inline void MonsterInit_ReadTargeting(struct SceneActorChaseTracking *target)

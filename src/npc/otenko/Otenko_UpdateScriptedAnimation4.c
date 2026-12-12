@@ -11,12 +11,13 @@ void Otenko_UpdateScriptedAnimation4(void *ctx, struct OtenkoActor *npc)
 {
     struct OtenkoEffectState *effect = &npc->effect;
     u32 play = 0;
-    s32 three;
     u32 mask;
+
     if (npc->animationEntered) {
         s32 a;
         u32 two;
-        u32 f;
+        u32 flags;
+
         npc->animationEntered = 0;
         npc->done = 0;
         a = npc->targetAngle;
@@ -25,11 +26,11 @@ void Otenko_UpdateScriptedAnimation4(void *ctx, struct OtenkoActor *npc)
         npc->facing4 = SceneFacing_FourWay(a);
         Actor_PlayAnimationEntry(npc, 4, 2, 0, 4);
         two = 2;
-        f = npc->commandFlags;
-        if (!(two & f))
+        flags = npc->commandFlags;
+        if (!(two & flags))
             play = 1;
-        three = 3;
-        npc->commandFlags = f & -three;
+        flags &= ~2;
+        npc->commandFlags = flags;
         mask = 0x100;
         npc->displayFlags = mask | npc->displayFlags;
         effect->bobOffset = 0;
