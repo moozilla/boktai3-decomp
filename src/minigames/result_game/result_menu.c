@@ -21,11 +21,11 @@ extern struct SceneValueConsumableDefinition gConsumableDefinitions[];
 
 static const u8 sUpgradeSlots[] = {0, 1, 2, 3, 5};
 
-void TransformMarker_SetTypeFromTable(struct SceneValueEquipment *entry,
+void Transformation_SetEquipmentGrade(struct SceneValueEquipment *entry,
                                       const struct SceneValueEquipmentDefinition *definition,
                                       u32 grade);
 
-void TransformMarker_ClearVector(struct SceneValueEquipment *entry);
+void Transformation_ClearModifiers(struct SceneValueEquipment *entry);
 
 void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
                                            struct SceneValueEquipment *result)
@@ -47,13 +47,13 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
                 candidate->descriptionStyleA <= item->unknownA[0]) {
                 definition = candidate;
                 result->kind = definition->descriptionTitle;
-                TransformMarker_SetTypeFromTable(result, definition, 0);
+                Transformation_SetEquipmentGrade(result, definition, 0);
                 return;
             }
         }
         if (definition->unknown1 != element) {
-            TransformMarker_SetTypeFromTable(result, definition, 0);
-            TransformMarker_ClearVector(result);
+            Transformation_SetEquipmentGrade(result, definition, 0);
+            Transformation_ClearModifiers(result);
         }
     } else if (definition->descriptionStyleA > item->unknownA[0]) {
         if (definition->unknown1 != item->unknownA[1]) {
@@ -61,7 +61,7 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
             if (next != 0xff) {
                 definition = &gEquipmentDefinitions[next];
                 result->kind = definition->descriptionTitle;
-                TransformMarker_SetTypeFromTable(result, definition, 0);
+                Transformation_SetEquipmentGrade(result, definition, 0);
             }
         }
     } else {
@@ -75,7 +75,7 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
                     candidate->descriptionStyleA <= item->unknownA[0]) {
                     definition = candidate;
                     result->kind = definition->descriptionTitle;
-                    TransformMarker_SetTypeFromTable(result, definition, 0);
+                    Transformation_SetEquipmentGrade(result, definition, 0);
                     return;
                 }
             }
@@ -83,7 +83,7 @@ void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot
         grade = result->grade;
         if (grade <= 1)
             grade++;
-        TransformMarker_SetTypeFromTable(result, definition, grade);
+        Transformation_SetEquipmentGrade(result, definition, grade);
     }
 }
 
@@ -94,8 +94,8 @@ extern u16 gEffectRandomSamples[];
 void Transformation_ComputeResultEquipment(u32 equipmentSlot, u32 consumableSlot,
                                            struct SceneValueEquipment *result);
 
-void TransformMarker_CopyVector(struct SceneValueEquipment *entry,
-                                const struct SceneValueEquipmentDefinition *definition);
+void Transformation_CopyModifiers(struct SceneValueEquipment *entry,
+                                  const struct SceneValueEquipmentDefinition *definition);
 
 void Inventory_MarkEquipmentObtained(u32);
 
@@ -146,10 +146,10 @@ void Transformation_ApplyResult(struct ResultMenu *menu)
         chance <<= 1;
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3ff;
     if (gEffectRandomSamples[gEffectRandomTableIndex] < chance) {
-        TransformMarker_CopyVector(&menu->transformationResult, newDefinition);
+        Transformation_CopyModifiers(&menu->transformationResult, newDefinition);
     } else {
         if (entry->kind != menu->transformationResult.kind)
-            TransformMarker_ClearVector(&menu->transformationResult);
+            Transformation_ClearModifiers(&menu->transformationResult);
     }
     if (newDefinition->modifierTextA == 0 && newDefinition->modifierTextB == 0)
         menu->transformationOutcome = 0;
@@ -327,7 +327,7 @@ int ResultMenu_CreateGraphics(struct ResultMenu *menu)
     ZeroFill8(&position);
     for (i = 0; i < 15; i++)
         AnimSprite_InitLinked(&menu->widgets[i], &menu->primaryResource, 0xb9, 0x11, 0, 0, 60,
-                          &position);
+                              &position);
 
     resource = AnimData_FindEntry(0x1c1a);
     for (i = 0; i < 4; i++)

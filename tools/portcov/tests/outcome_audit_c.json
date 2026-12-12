@@ -2765,7 +2765,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TransformMarker_ClearVector"
+    "Transformation_ClearModifiers"
    ]
   }
  ],

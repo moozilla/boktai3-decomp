@@ -3441,7 +3441,7 @@
    "blob": "f9111ca5b333d6e2dc487608a86eae36ae77f6c6",
    "content": "0fc4b715b5b03bdcc6f3f15b8e053143719aa438f055b50edff98c5787acc9eb",
    "notShown": [
-    "TransformMarker_ClearVector"
+    "Transformation_ClearModifiers"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
