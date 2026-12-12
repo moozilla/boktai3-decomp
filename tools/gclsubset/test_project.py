@@ -96,6 +96,31 @@ class ProjectTest(unittest.TestCase):
         _, report = p.rebuild({6161: edited}, layout="redirect")
         self.assertEqual(report["changes"][0]["id"], 6161)
 
+    def test_entrance_arguments(self):
+        entry = p.describe(6161)
+        call = next(c for c in entry["packets"] if c.get("target") == 914)
+        args = p.arguments(6161, call["address"] + 2)
+        self.assertEqual(args, call["arguments"])
+        self.assertEqual([(a["name"], a["value"]) for a in args],
+                         [("x", 1280), ("z", 1280), ("facing", 0), ("entrance", 47)])
+        source = entry["source"]
+        for a in reversed(args[:2]):
+            self.assertEqual(source[a["start"]:a["end"]], "1280")
+            source = source[:a["start"]] + ("880", "1440")[a["index"]] + source[a["end"]:]
+        source = source.replace("{", "{ gs.byte[0x321] = 2;", 1)
+        _, report = p.rebuild({6161: source}, layout="redirect")
+        changed = report["changes"][0]
+        self.assertEqual(changed["fields"], [d["storage"] for d in changed["descriptors"]])
+        self.assertIn("gs:0x321:t2", changed["fields"])
+        call = next(c for c in changed["packets"] if c.get("target") == 914)
+        edited = p.arguments(6161, call["address"], source, base=changed["address"])
+        self.assertEqual(edited, call["arguments"])
+        self.assertEqual([a["value"] for a in edited], [880, 1440, 0, 47])
+        self.assertEqual(p.locate(edited[1]["operandAddress"], report)["arguments"], edited)
+        self.assertEqual(p.arguments(6161, call["address"]), [])
+        args[0]["value"] = -1
+        self.assertEqual(p.locate(args[0]["operandAddress"])["arguments"][0]["value"], 1280)
+
     def test_live_bindings(self):
         all_fields = {f["storage"]: f for f in p.fields()}
         self.assertEqual(len(all_fields), 828)
@@ -171,6 +196,10 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(mapped["line"], q["line"])
         self.assertEqual(mapped["address"], moved)
         self.assertIsNone(p.locate(q["address"], report))
+        call = next(c for c in p.describe(6161)["packets"] if c.get("target") == 914)
+        base = linked.proc_address(6160) + p.ROM
+        for arg in p.locate(base + call["offset"], report)["arguments"]:
+            self.assertEqual(arg["operandAddress"], base + arg["offset"])
         # Native Script_GetProcedure masks all zero slots to the same new base.
         self.assertEqual(linked.body + (linked.procs[8] & 0xffffff), linked.proc_address(0))
 

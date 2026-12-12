@@ -82,10 +82,32 @@ script layout and supply all desired changes together.
   `image, report = project.rebuild({5761: source}, rom=bytes_or_none)`
   writes no files. ID zero denotes main. Other IDs are table slot plus one.
 
+### Edit individual arguments
+
+Each packet in `describe`, `locate` or `report["changes"]` includes an
+`arguments` array. For example the call to 914 in procedure 6161 has four
+integer arguments named `x`, `z`, `facing` and `entrance`. Use
+`project.arguments(6161, address, source=None, base=None)` for the innermost
+statement under a cartridge address. Pass both the exact edited source and
+its live procedure block address after moving or recompiling it.
+
+* `start` and `end` select just the literal via JS `source.slice(start,end)`.
+  These are UTF-16 code units. Apply multiple edits in descending order and
+  recompile to refresh all offsets. Line and column are one-based.
+* `operandAddress`, byte `size` and procedure-relative byte `offset` describe
+  the encoded operand. Changing a literal may resize its enclosing packets.
+* `value` is signed. `index` starts at zero within a call or option, excluding
+  a registry key. `name` is the known procedure parameter or null. `option`
+  (its friendly name when known) and `letter` identify a native option.
+* Only direct integer literals are replaceable. Computed values, references,
+  callbacks, conditions and signs separated from digits by comments are skipped.
+  Their positions still count toward `index`.
+
 ### Watch variables
 
 `project.fields(pid)` lists type and storage descriptors. Omit the ID for the
-whole bank. Each record has `storage`, optional `name`, `verified`, `evidence`,
+whole bank. For an edit, use the `descriptors` in its rebuild change record.
+The corresponding `fields` array lists the storage keys. Each record has `storage`, optional `name`, `verified`, `evidence`,
 `region`, `pointer`, `offset`, `type`, `width`, `signed`, `bit` and `count`.
 Dereference the little-endian pointer in EWRAM first. The engine moves the
 three regions based on a timer. For an EWRAM snapshot of 256 KiB, use

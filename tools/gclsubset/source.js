@@ -69,7 +69,19 @@ const GclSource = (M => {
       this.expect(")");
       return args;
     }
+    literal(start) {
+      const end = this.lex.lastIndex, negative = start !== this.pos;
+      const operand = number((negative ? -1 : 1) * this.integer());
+      // Token offsets, not argument boundaries: leave parentheses and comments
+      // intact. A comment between a sign and its digits cannot be one span.
+      if (this.marks && !(negative && this.source.slice(start,end).includes("#"))) {
+        this.marks.literals ??= new WeakMap();
+        this.marks.literals.set(operand, {start, end});
+      }
+      return operand;
+    }
     atom() {
+      const start = this.pos;
       if (this.t === "{") return this.block();
       if (this.match("(")) {
         const tree = this.tree();
@@ -77,11 +89,11 @@ const GclSource = (M => {
         return tree;
       }
       if (this.match("-")) {
-        if (/^\d/.test(this.t)) return number(-this.integer());
+        if (/^\d/.test(this.t)) return this.literal(start);
         return operation("neg",null,this.atom());
       }
       if (this.t === "!" || this.t === "~") return operation(this.next(),null,this.atom());
-      if (/^\d/.test(this.t)) return number(this.integer());
+      if (/^\d/.test(this.t)) return this.literal(start);
       if (this.t.startsWith('"')) return {kind:"string", value:this.quoted()};
       if (this.match("expr")) {
         this.expect("(");
