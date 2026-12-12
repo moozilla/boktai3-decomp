@@ -3,9 +3,10 @@
 Tags: Studio, mGBA, Wasm, replay, 08219B24, 6269, 2799, 6165, 0821AD08
 
 In the north route of *The Missing Letter*, pause the recording at
-2 minutes 1.65 seconds. The bike is travelling on the lower path. Tap
-Up to try the upper path instead. The game and the movie will disagree
-after this input. Compare the **new** route with a fresh cartridge run.
+2 minutes 1.65 seconds. The bike is travelling on the lower path. The recording
+holds L and R while steering up. Release both shoulder buttons and
+steer up by hand. This tests an input change. To change the actual
+route, return to the earlier fork described below.
 
 ## How to repeat it
 
@@ -31,6 +32,25 @@ keyboard events in the browser (hold duration can vary). Next try
 In Motion, move the letter's destination for the move at tick 197
 from (178, 80) to (155, 38). Only 264 game frames need to be replayed.
 The letter jumps above the prompt instead of running under it.
+
+## Taking the other gate
+
+In the north movie choose **Choose a gate** and **Take control**. Keep
+a frame here. Both routes share the same 4,742 reads through this point,
+in scene 2803 at (1408, 2232) with 41 life. The warmed switch from the
+movie to this frame took 136 ms in one run.
+
+* Up + Right for 156 reads, then wait 60. At input 4,958 you are in
+  6165 at (1280, 1280) with 100 life. Vanargand faces you.
+* Restore the saved frame. Down + Left for 126 reads, wait 85, walk up
+  for 12, A for four and wait 171. At input 5,140 you are talking to
+  Coach in 2201 at (1222, 966) with the original 41 life.
+
+Independent runs from power-on used the identical IPS for both results.
+They agreed on all sampled fields at every read and on every final pixel.
+The second route was taken directly from the first movie's frame, without
+opening the south project. Changing the exit also skips the encounter's
+life adjustment.
 
 ## Finding the input to replay
 
