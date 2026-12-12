@@ -110,3 +110,29 @@ class Songs(unittest.TestCase):
             song["tracks"][0].update(patch)
             with self.assertRaises(ValueError, msg=repr(patch)):
                 score.rebuild([song])
+
+    def test_original_music(self):
+        import json
+        songs = [score.preset(name) for name in ("boots", "music_box", "race")]
+        image, info = score.rebuild(json.loads(json.dumps(songs)))
+        cues = [(s["id"], s["ticks"], s["notes"], s["loop"]) for s in info["changes"]]
+        self.assertEqual(cues, [(114, 384, 167, False), (115, 432, 99, False), (116, 1536, 402, True)])
+        self.assertEqual([round(s["seconds"], 2) for s in info["changes"]], [8.04, 15.07, 24.11])
+        self.assertEqual(info["changes"][2]["peak"], 4)
+        bells = songs[2]["tracks"][2]["notes"]
+        self.assertEqual([b["at"] for b in bells], [384, 576, 768, 960, 1158, 1350])
+        bells.clear()
+        self.assertEqual(len(score.preset("race")["tracks"][2]["notes"]), 6)
+        with self.assertRaisesRegex(ValueError, "unknown song preset"):
+            score.preset("broken")
+
+        # An actual race intro and script redirect above the three scores.
+        original = project.describe(6269)["source"]
+        edited = original.replace("-song(50)", "-song(116)")
+        self.assertNotEqual(original, edited)
+        patched, _ = project.rebuild({6269: edited}, image, free_start=project.FREE+info["freeUsed"],
+                                     layout="redirect")
+        self.assertNotEqual(patched, image)
+        for row in info["ranges"]:
+            span = slice(row["start"]-project.ROM, row["end"]-project.ROM)
+            self.assertEqual(patched[span], image[span])

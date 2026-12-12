@@ -304,3 +304,10 @@ def rebuild(songs, rom=None, *, free_start=p.FREE):
         struct.pack_into("<IHH", out, off, info["header"], player, player)
         ranges.append(dict(start=at, end=at+8, what=f"song slot {sid}"))
     return bytes(out), dict(freeStart=free_start, freeUsed=cursor-free_start, ranges=ranges, changes=changes)
+
+
+def preset(name):
+    """Fresh editable JSON score for 'boots', 'music_box' or 'race'."""
+    from .themes import SONGS
+    p._check(isinstance(name, str) and name in SONGS, f"unknown song preset {name!r}")
+    return SONGS[name]()
