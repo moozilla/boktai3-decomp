@@ -367,11 +367,6 @@ static inline void SceneActorChase_ClearStatusFlags(struct ChaseActor *actor, u3
     actor->base.statusFlags &= mask;
 }
 
-static inline void SceneActorChase_AndMotionFlags(struct ChaseActor *actor, s32 mask)
-{
-    actor->base.motionFlags &= mask;
-}
-
 static inline void SceneActorChase_HalfwordFlagsSet(u16 *field, u32 bits)
 {
     u32 value = *field;

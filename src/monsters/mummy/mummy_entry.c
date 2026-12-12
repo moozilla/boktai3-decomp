@@ -379,30 +379,6 @@ static inline s32 Mummy_MapWidth(struct EngineMap *map)
     return ((struct SceneActorChaseTerrainGrid *)map->cells)->width;
 }
 
-static inline s32 Mummy_CellCenterCoordinate(s32 coordinate)
-{
-    return ((u32)coordinate << 8) + 0x80;
-}
-
-static inline void Mummy_StoreCoordinate(s16 *field, s32 coordinate)
-{
-    *field = coordinate;
-}
-
-static inline void Mummy_CellCenter(s32 cell, struct ContactPosition *position)
-{
-    s32 x = Mod(cell, Mummy_MapWidth(SceneActorChase_CurrentMap()));
-    s32 z = Div(cell, Mummy_MapWidth(SceneActorChase_CurrentMap()));
-    Mummy_StoreCoordinate(&position->x, Mummy_CellCenterCoordinate(x));
-    {
-        u32 attributes = SceneActorChase_CellProperties(cell)->attributes;
-        u32 height = 15;
-        height &= attributes;
-        position->y = SceneActorChase_TerrainLevelHeight(height);
-    }
-    Mummy_StoreCoordinate(&position->z, Mummy_CellCenterCoordinate(z));
-}
-
 static inline u8 Mummy_RouteCount(struct SceneActorChaseRouteSelection *route)
 {
     return route->points->count;
@@ -430,28 +406,6 @@ static inline void Mummy_ChooseRoute(struct ChaseActor *actor)
         base += route->points->offset;
         route->current = base + route->index * 8;
     }
-}
-
-static inline u8 Mummy_CoordinateFraction(s16 coordinate)
-{
-    return coordinate;
-}
-
-static inline u32 Mummy_HeightAt(s32 cell, struct ContactPosition *position)
-{
-    struct SceneActorChaseTerrainCell *data = SceneActorChase_CellProperties(cell);
-    u32 kind, height;
-    kind = data->attributes >> 4;
-    height = (data->attributes & 15) << 8;
-    switch (kind) {
-        case 1:
-            height -= Mummy_CoordinateFraction(position->z);
-            break;
-        case 2:
-            height -= Mummy_CoordinateFraction(position->x);
-            break;
-    }
-    return height;
 }
 
 static inline u8 Mummy_TryRoute(struct ChaseActor *actor, void *route,
@@ -2543,7 +2497,7 @@ static inline struct SceneActorChaseGroup *Mummy_GroupOf(struct ChaseActor *acto
     return &actor->group;
 }
 
-static inline void Mummy_CellCenter_path(s32 cell, struct ContactPosition *position)
+static inline void Mummy_CellCenter(s32 cell, struct ContactPosition *position)
 {
     s32 x = Mod(cell, Mummy_MapWidth(SceneActorChase_CurrentMap()));
     s32 z = Div(cell, Mummy_MapWidth(SceneActorChase_CurrentMap()));
@@ -2627,7 +2581,7 @@ static inline u8 Mummy_Arrive_SelectMovementResponse(void *obj)
     actor->base.field2C2 = 0x20;
     return 0;
 reroute: {
-    Mummy_CellCenter_path(cell, &target);
+    Mummy_CellCenter(cell, &target);
     if (Mummy_TryRoute(obj, group->route, &actor->base.body.position, &target))
         goto success;
 }
