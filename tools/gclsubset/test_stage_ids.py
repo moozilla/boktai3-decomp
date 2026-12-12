@@ -46,6 +46,37 @@ class StageIds(unittest.TestCase):
         self.assertIn(1775, town["forwardScenes"])
         self.assertEqual(p.describe(1775)["stageRole"], "forwarded")
 
+    def test_registered_events(self):
+        self.assertEqual(p.describe(2692)["name"], "st00_16_entrance_57_finish")
+        self.assertEqual(p.describe(2764)["name"], "st00_09_switch_0_press")
+        self.assertEqual(p.describe(3174)["name"], "st01_33_on_pickup")
+        self.assertEqual(p.describe(2809)["name"], "clear_prison_guardian")
+        self.assertEqual(p.describe(2809)["stageRole"], "defeat_event_clear")
+        self.assertEqual(p.describe(3093)["name"], "st01_21_items")  # also has a key door
+        self.assertNotIn("eventSites", p.describe(3159))  # 1155 ignores the proc
+        rows, _, _ = rooms._stock()
+        bank = p._bank()
+        users = {}
+        for parent, row in rows.items():
+            for child in row["links"]:
+                if child != parent:
+                    users.setdefault(child, set()).add(parent)
+        events = {pid: r for pid, r in bank.records.items() if "eventSites" in r}
+        self.assertGreater(len(events), 400)
+        for child, record in events.items():
+            self.assertFalse(record["stageShared"])
+            self.assertEqual({q["id"] for q in record["eventSites"]}, users[child])
+            for site in record["eventSites"]:
+                # Independently parse every site's newly symbolic source.
+                row = rows[site["id"]]
+                call, = (c for c in row["calls"] if c["offset"] == site["offset"])
+                self.assertEqual(call["target"], site["helper"])
+                labels = bank.symbols["procs"][call["target"]]["args"]
+                i, = (slot for slot, label in labels.items() if label == site["argument"])
+                self.assertEqual(call["args"][i-1][:2], ["ref", child])
+                self.assertEqual(record["stageRole"], site["role"])
+                self.assertEqual(record["stageKeys"], [site["key"]])
+
     def test_routes_recovered_before_and_after_source_print(self):
         bank = p._bank()
         original = {(r["id"], r["offset"]): r for d in bank.stage_index.values() for r in d["arrivals"]}
