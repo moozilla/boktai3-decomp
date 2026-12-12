@@ -2905,127 +2905,33 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
     }
 }
 
-static inline void Skeleton_SnapRecoveryRoute(struct ContactPosition *position,
-                                              struct SceneActorRegistryRoute *route)
-{
-    position->x = route->point->x;
-    position->z = route->point->z;
-    position->y = SceneActorChase_HeightAt(SceneActorChase_CellAt(position), position);
-}
-
-static inline void Skeleton_BeginRecoveryTurn(void *obj, u32 saved, const u16 *randomSamples)
-{
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = &actor->group;
-    if (!SceneActorChase_MotionFlags(actor, 0x400) &&
-        !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
-        group->turn.direction =
-            SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
-        group->turn.savedDirection = saved;
-        SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
-        SceneActorChase_SetState(actor, 3, 1, 0);
-        group->turn.turnsRemaining = 6;
-    }
-}
-
-/* A successful cell-center reroute returns one. Other paths leave the
- * caller to try the separate partner-position route. */
-
-static inline u8 Skeleton_ArriveAfterRecovery(void *obj)
-{
-    struct ContactPosition target;
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseTracking *tracking = &actor->base.tracking;
-    s32 cell, player;
-    const u16 *randomSamples = gRandomTable;
-    void **callback;
-    Skeleton_SnapRecoveryRoute(group->destination, &group->homeRoute);
-    if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        struct SceneActorChaseTarget *t = tracking->target;
-        if (!t)
-            goto invalid_target;
-        player = SceneActorChase_PlayerSlot(t);
-        if (player < 0) {
-        invalid_target:
-            callback = &group->fallback;
-            goto invoke;
-        }
-        cell = ((struct SceneActorChasePlayer *)gPlayers[player])->cell->index;
-    } else {
-        struct SceneActorChaseTarget *t = tracking->target;
-        cell = SceneActorChase_CellAt(&t->position);
-        player = 0;
-    }
-    if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
-        goto reroute;
-    if (SceneActorChase_MotionFlags(actor, 0x400))
-        return 0;
-    {
-        u32 bits = 4;
-        group->common.gate.flags &= ~bits;
-    }
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(actor, 12);
-    } else {
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(actor, 5);
-        Skeleton_SnapRecoveryRoute(group->destination, &group->homeRoute);
-        (group->destination)->y = SceneActorChase_HeightAt(
-            SceneActorChase_CellAt(group->destination), group->destination);
-        (group->destination)->pad = 0;
-    }
-    {
-        u8 saved = actor->base.body.direction;
-        Skeleton_BeginRecoveryTurn(obj, saved, randomSamples);
-    }
-    SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
-    return 0;
-reroute: {
-    SceneActorChase_CellCenter(cell, &target);
-    if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
-    callback = &group->fallback;
-invoke:
-    Callback_InvokeActor(actor, *callback);
-    return 0;
-success:
-    return 1;
-}
-
 static inline void Skeleton_Settle(struct ChaseActor *actor, struct SceneActorChaseGroup *group,
                                    struct Skeleton *context)
 {
-    SceneActorChase_ClearMotionFlagComponent(actor, 0x120);
+    ActorStatus_ClearMotionFlags(actor, 0x120);
     SceneActorChase_ClearActorFlags(actor, 0x80);
     if (actor->base.hitReactionFlags & 0x80000) {
-        SceneActorChase_SetReactionFlags(actor, 2);
+        SceneActorChase_OrReactionFlags(actor, 2);
         return;
     }
-    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x80)) {
+    if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         actor->base.behaviorFlags |= 0x80;
         SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&group->common.gate.flags,
                                          4);
         SceneActorChase_TrackPlayer(actor);
-        if (!Skeleton_ArriveAfterRecovery(actor)) {
-            if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                          &actor->base.tracking.target->position)) {
-                Callback_InvokeActor(actor, group->fallback);
-                return;
-            }
+        if (!SceneActorChase_Arrive(actor) &&
+            !SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                      &actor->base.tracking.target->position)) {
+            Callback_InvokeActor(actor, group->fallback);
+            return;
         }
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetState(actor, 0, 0, 12);
+        MonsterInit_SetState(actor, 0, 0, 12);
     } else {
         SceneActorChase_TrackPlayer(actor);
         actor->base.behaviorFlags |= 0x10;
         group->destination->pad = 0;
-        if (!Skeleton_ArriveAfterRecovery(actor)) {
+        if (!SceneActorChase_Arrive(actor)) {
             context->pursuitTimer = 0;
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           &actor->base.tracking.target->position)) {
@@ -3034,7 +2940,7 @@ static inline void Skeleton_Settle(struct ChaseActor *actor, struct SceneActorCh
             }
         }
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetState(actor, 0, 0, 7);
+        MonsterInit_SetState(actor, 0, 0, 7);
         actor->base.field2C2 = 0x20;
     }
 }
