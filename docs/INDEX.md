@@ -104,11 +104,11 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/AGBCC_TIPS.md](../docs/AGBCC_TIPS.md) | agbcc matching tips (pre-scope playbook) | #matching | 8 |
 | [docs/ANIMATION_081E.md](../docs/ANIMATION_081E.md) | Animation controller matching batch | *#scripts #animation #assets #matching* | 5 |
 | [docs/ASM_OUTPUT_QC.md](../docs/ASM_OUTPUT_QC.md) | Empty-asm outputs and return-value QC |  | 9 |
-| [docs/ASSETS.md](../docs/ASSETS.md) | Resources and asset formats | *#scripts #assets #text #tooling* | 34 |
+| [docs/ASSETS.md](../docs/ASSETS.md) | Resources and asset formats | *#scripts #assets #text #tooling* | 40 |
 | [docs/BACKGROUND_CONTROLLERS.md](../docs/BACKGROUND_CONTROLLERS.md) | Background controllers and scheduler report groups | *#assets #progress* | 3 |
 | [docs/BACKLOG.md](../docs/BACKLOG.md) | Research and development backlog |  | 18 |
 | [docs/BIG_FUNCTIONS.md](../docs/BIG_FUNCTIONS.md) | Matching big functions: measure, hypothesise, read the compiler | #matching #tooling | 14 |
-| [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 21 |
+| [docs/BOKTAI12_COMPARISON.md](../docs/BOKTAI12_COMPARISON.md) | Boktai 1 and 2 against Boktai 3: preliminary engine comparison | #research #comparison | 22 |
 | [docs/BOUNCING_OBJECTS.md](../docs/BOUNCING_OBJECTS.md) | Twelve-slot bouncing objects (080688D0–08069964) | *#particles* | 4 |
 | [docs/BUGS.md](../docs/BUGS.md) | Bugs in the original game | #bugs #glitch #hardware | 202 |
 | [docs/BURST_EMITTER.md](../docs/BURST_EMITTER.md) | Five-slot burst emitter (tentative identity) | *#particles* | 2 |
@@ -116,12 +116,12 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/CENTAUR.md](../docs/CENTAUR.md) | Centaur: playing with the decomp | *#scene #tooling* | 20 |
 | [docs/CLOUD.md](../docs/CLOUD.md) | Cloud workers | #tooling #matching | 6 |
 | [docs/COMPILER_REFERENCES.md](../docs/COMPILER_REFERENCES.md) | Community references and checked agbcc patterns | *#assets #matching* | 4 |
-| [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 11 |
+| [docs/CUTSCENES.md](../docs/CUTSCENES.md) | Cutscenes: the SceneMessages event tables | #scripts #scene #actors | 15 |
 | [docs/DATA.md](../docs/DATA.md) | Decoded data |  | 12 |
-| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 21 |
-| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#process* | 16 |
+| [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 26 |
+| [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#scripts #process* | 17 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
-| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 | 14 |
+| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 #gcl | 15 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
 | [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
@@ -130,7 +130,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/FOUNDRY.md](../docs/FOUNDRY.md) | The foundry: asm to a committed match, measured as a funnel | #matching #tooling | 12 |
 | [docs/GAME_LAYOUT.md](../docs/GAME_LAYOUT.md) | Boktai 3 game layout: from ROM to gameplay | *#assets #text #tooling* | 40 |
 | [docs/GHOUL_CONTACT_RESPONSE.md](../docs/GHOUL_CONTACT_RESPONSE.md) | Ghoul contact response: 0808B3EC | #matching #ghoul #scene-actor #regalloc #0808B3EC | 3 |
-| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 15 |
+| [docs/HANDOFF.md](../docs/HANDOFF.md) | Handoff: current state and how to continue | #process | 16 |
 | [docs/HIT_SWITCH.md](../docs/HIT_SWITCH.md) | Hit-counted switch pool (tentative identity) |  | 5 |
 | [docs/KNIDL_PROCESS_REVIEW_2026-10-09.md](../docs/KNIDL_PROCESS_REVIEW_2026-10-09.md) | KNIDL workflow review and implications for Boktai 3 | *#process* | 13 |
 | [docs/LAYOUTS.md](../docs/LAYOUTS.md) | RAM object layouts merged across files | #tooling #matching | 12 |
@@ -167,7 +167,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/RETROSPECTIVE_2026-10-08.md](../docs/RETROSPECTIVE_2026-10-08.md) | Boktai 3 matching run retrospective | *#matching #process* | 26 |
 | [docs/RFU.md](../docs/RFU.md) | RFU wireless SDK source matches | *#wireless #library* | 6 |
 | [docs/ROADMAP.md](../docs/ROADMAP.md) | Roadmap: the four phases and the side threads | #process | 5 |
-| [docs/ROM_MAP.md](../docs/ROM_MAP.md) | ROM map — Boktai 3 (U33J) | *#assets #text* | 5 |
+| [docs/ROM_MAP.md](../docs/ROM_MAP.md) | ROM map — Boktai 3 (U33J) | *#assets #text* | 6 |
 | [docs/ROUTE_SPRITE_ACTOR.md](../docs/ROUTE_SPRITE_ACTOR.md) | Route sprite actor pool (tentative) | *#actors #assets* | 9 |
 | [docs/RTC.md](../docs/RTC.md) | Cartridge RTC matching evidence | *#hardware #matching* | 4 |
 | [docs/RUNTIME_CONTEXT.md](../docs/RUNTIME_CONTEXT.md) | Runtime function context | *#scripts #tooling* | 4 |
@@ -255,15 +255,21 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
 | [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #armor #axe #bestiary #bosses #count #coverage #credits #dark-castle #darkgenerator #dialogue #effects #finance #forging #ghoul #hardware #hresvelgr #inventory #kuro #link #matching #menu #menus #minigames #monsters #naturalize #nidhoggr #npc #octopus #otenko #palette #paradise #particles #phase3 #piletrap #pirate-island #play #player #player-cues #port #process #ratatosk #rtc #sabata #save #scene #scripts #skeleton #storage #tether #tooling #tutorial #vanargand #verification #white-forest #wireless | 72 |
 | [docs/history/2026-12-10.md](../docs/history/2026-12-10.md) | December 10 | #actors #bugs #coverage #deadcode #hardware #link #matching #port #scripts #tooling #types #verification #wireless | 18 |
+| [docs/history/2026-12-12.md](../docs/history/2026-12-12.md) | December 12 | #compiler #gcl #matching #port #review #scope #studio #translation | 2 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
 | [docs/history/WORKER_2026-10-24.md](../docs/history/WORKER_2026-10-24.md) | Worker brief: family-oriented matching |  | 27 |
 | [docs/history/WORKER_ROUND_2026-10-12.md](../docs/history/WORKER_ROUND_2026-10-12.md) | Standard round brief (only when workers are authorized) |  | 3 |
-| [gcl/README.md](../gcl/README.md) | GCL: the game's scripts | *#scripts #scene #assets #tooling* | 17 |
+| [gcl/README.md](../gcl/README.md) | GCL: the game's scripts | *#scripts #scene #assets #tooling* | 19 |
+| [gcl/examples/containers.md](../gcl/examples/containers.md) | Bring a prison reward closer | *#scene* | 4 |
+| [gcl/examples/missions.md](../gcl/examples/missions.md) | Edit mission ranks, rewards and statue locations |  | 3 |
+| [gcl/examples/patrol.md](../gcl/examples/patrol.md) | Change a White Forest patrol | *#scene* | 4 |
 | [gcl/examples/prologue.md](../gcl/examples/prologue.md) | Worked example: the prologue, from New Game to the Sealed Prison | *#scripts #assets #tooling* | 9 |
-| [gcl/examples/scale_quiz.md](../gcl/examples/scale_quiz.md) | Worked example: the Blackbeard Brothers' scale quiz | *#scripts #assets #tooling* | 10 |
+| [gcl/examples/scale_quiz.md](../gcl/examples/scale_quiz.md) | Worked example: the Blackbeard Brothers' scale quiz | *#scripts #assets #tooling* | 11 |
 | [gcl/examples/sealed_prison.md](../gcl/examples/sealed_prison.md) | Worked example: the Sealed Prison, the first dungeon | *#scripts #assets #tooling* | 6 |
+| [gcl/examples/vanargand.md](../gcl/examples/vanargand.md) | Change the arrival point in Vanargand's arena | *#scripts #scene* | 3 |
+| [gcl/examples/wanted.md](../gcl/examples/wanted.md) | Make a White Forest hunt pay out a fixed accessory |  | 4 |
 | [notes/actor-contact-target-draft.md](../notes/actor-contact-target-draft.md) | Contact target and damage update | #scene-actors #matching | 1 |
 | [notes/actor-controller-init-round9.md](../notes/actor-controller-init-round9.md) | TutorialOtenko_InitializeController | *#assets* | 0 |
 | [notes/actor-damage-particle-bursts.md](../notes/actor-damage-particle-bursts.md) | Hit reaction particle bursts | #scene-actors #matching | 1 |
@@ -274,10 +280,11 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/actor-region-children-round9.md](../notes/actor-region-children-round9.md) | TutorialOtenko_UpdateRegionChildren | *#assets* | 0 |
 | [notes/actor_animation_controller.md](../notes/actor_animation_controller.md) | Actor animation controller (081E34D0-081EAB64) | *#actors #animation #assets #tooling* | 8 |
 | [notes/actor_graphics_and_basic_states.md](../notes/actor_graphics_and_basic_states.md) | Actor graphics and basic states (08021EA8-08024F2C) | #actors #animation | 8 |
+| [notes/after_count_2026-12-12.md](../notes/after_count_2026-12-12.md) | The conversations after the Count retreats | *#scripts #text* | 6 |
 | [notes/animation-contact-burst_2026-10-14.md](../notes/animation-contact-burst_2026-10-14.md) | Temporary animations and contact-burst effect, October 14 | *#particles #animation* | 7 |
 | [notes/area-effect-link_2026-10-14.md](../notes/area-effect-link_2026-10-14.md) | Link variant of area effects (Sol, 2026-10-14) |  | 2 |
 | [notes/area-effect_2026-10-14.md](../notes/area-effect_2026-10-14.md) | Rectangular area effect manager (Sol, 2026-10-14) | *#tooling* | 4 |
-| [notes/arm-08000430.md](../notes/arm-08000430.md) | sub_08000430: unpinned exact match, and how it works | #matching #compiler #register-pinning #arm | 6 |
+| [notes/arm-08000430.md](../notes/arm-08000430.md) | sub_08000430: unpinned exact match, and how it works | #matching #compiler #register-pinning #arm | 7 |
 | [notes/astra_2026-12-11.md](../notes/astra_2026-12-11.md) | Cleaning up the scene, actor and engine code | #matching #concessions #review #verification #phase3 | 18 |
 | [notes/audit-fixes_2026-12-07.md](../notes/audit-fixes_2026-12-07.md) | Fixes for the 2026-12-07 audit |  | 11 |
 | [notes/audit-reach-2_2026-12-07.md](../notes/audit-reach-2_2026-12-07.md) | Second audit of reach.py / dead_code.py (2026-12-07) | #port #coverage #dead-code #tooling #audit | 6 |
@@ -296,6 +303,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/background-palette-fade_2026-11-01.md](../notes/background-palette-fade_2026-11-01.md) | Background palette fade | *#assets* | 0 |
 | [notes/bank-fan-out_2026-12-02.md](../notes/bank-fan-out_2026-12-02.md) | Bank fan-out | #port #coverage #tooling #scripts | 29 |
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
+| [notes/bg-layer-arguments_2026-12-12.md](../notes/bg-layer-arguments_2026-12-12.md) | Recovering single-layer display operations | #compiler #matching #phase3 #tooling | 4 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
 | [notes/breakable-prop_2026-10-14.md](../notes/breakable-prop_2026-10-14.md) | Breakable prop, 080515C0–08051A3C | *#particles* | 2 |
@@ -313,6 +321,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bugs8_2026-12-10.md](../notes/bugs8_2026-12-10.md) | bugs8: independent check of L35 and L36; queue rows 216-339 | #bugs #review | 8 |
 | [notes/bugs9_2026-12-10.md](../notes/bugs9_2026-12-10.md) | bugs9: independent check of L37 and the 1E98 U4 row; L36 re-check; queue from row 340 | #bugs #review | 8 |
 | [notes/cell-gates_2026-10-14.md](../notes/cell-gates_2026-10-14.md) | Cell-based traversal gates and the preceding script entry | *#scripts* | 4 |
+| [notes/centipede-retraction_2026-12-12.md](../notes/centipede-retraction_2026-12-12.md) | What survives the retraction calculation | #monsters #centipede #matching #compiler #scope | 3 |
 | [notes/cgb.md](../notes/cgb.md) | CgbSound (0x08230AC8) | *#sound* | 3 |
 | [notes/claude-warning-run_2026-11-22.md](../notes/claude-warning-run_2026-11-22.md) | Claude warning run, 2026-11-22 to 23 | #process #phase3 | 6 |
 | [notes/cloud-08084F44.md](../notes/cloud-08084F44.md) | Cloud task 08084F44 (Bat, unassigned functions) | #matching #cloud | 1 |
@@ -430,7 +439,10 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/effects-background-flash_2026-10-14.md](../notes/effects-background-flash_2026-10-14.md) | Transient sprite effects and BG1 flash controller, October 14 | *#assets* | 7 |
 | [notes/encoded-records_2026-10-14.md](../notes/encoded-records_2026-10-14.md) | Encoded records and password callers, 08044C80–080454C0 | *#menu #tooling* | 5 |
 | [notes/eneexin_runs_2026-12-09.md](../notes/eneexin_runs_2026-12-09.md) | The eneexin.h strings as translation-unit markers (2026-12-09) | *#text* | 5 |
+| [notes/enemy-defeat-counters_2026-12-12.md](../notes/enemy-defeat-counters_2026-12-12.md) | Where an enemy defeat is counted | #matching #game-state #monsters | 8 |
+| [notes/english-release_2026-12-12.md](../notes/english-release_2026-12-12.md) | Recovering the English patch and testing its wording | #translation #studio #items #tooling | 4 |
 | [notes/ewram-layout_2026-10-27.md](../notes/ewram-layout_2026-10-27.md) | EWRAM shared declarations and layouts (2026-10-27) | #matching #tooling | 11 |
+| [notes/ewram-layout_2026-12-12.md](../notes/ewram-layout_2026-12-12.md) | From the heap to the random sample table | #matching #compiler #ram #random #concessions | 9 |
 | [notes/far-branch-tails.md](../notes/far-branch-tails.md) | Far-branch tails: big functions that were split in pieces | #matching #tooling | 3 |
 | [notes/field_effects_b_cleanup_2026-11-13.md](../notes/field_effects_b_cleanup_2026-11-13.md) | Field effects B cleanup, 2026-11-13 | #actors #particles #animation #matching | 3 |
 | [notes/finish-bosses_2026-10-30.md](../notes/finish-bosses_2026-10-30.md) | Boss matching worker: Ratatosk, Vanargand and Hresvelgr | #matching #bosses #ratatosk #vanargand #hresvelgr #compiler | 9 |
@@ -453,8 +465,11 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/foundry-scene-npc-callbacks_2026-10-18.md](../notes/foundry-scene-npc-callbacks_2026-10-18.md) | Foundry: scene NPC callbacks, 2026-10-18 | #matching #foundry #state-actor | 2 |
 | [notes/frontier-near-save-2_2026-12-06.md](../notes/frontier-near-save-2_2026-12-06.md) | Frontier lane: functions near a save, part 2 (2026-12-06) | #port #coverage #play #pilot | 10 |
 | [notes/frontier-near-save_2026-12-06.md](../notes/frontier-near-save_2026-12-06.md) | Frontier lane: functions near a save (2026-12-06) | #port #coverage #play | 8 |
+| [notes/gcl_2026-12-12.md](../notes/gcl_2026-12-12.md) | Editable GCL, stages and cartridge trials | #gcl #gcx #scripts #maps #actors #text #music #bike #studio | 8 |
+| [notes/gcx-layout_2026-12-12.md](../notes/gcx-layout_2026-12-12.md) | The save key and the gap after the last string | #gcx #scripts #gcl #text #save #comparison #boktai1 #boktai2 | 3 |
 | [notes/ghost-cleanup_2026-11-13.md](../notes/ghost-cleanup_2026-11-13.md) | Ghost unit cleanup |  | 2 |
 | [notes/ghost-init_2026-10-30.md](../notes/ghost-init_2026-10-30.md) | Ghost initializer: typed stores and the reload register pool | #matching #monster #ghost #compiler #ram | 5 |
+| [notes/ghost-random-pool_2026-12-12.md](../notes/ghost-random-pool_2026-12-12.md) | How Ghost leaves four bytes of read-only data behind | #matching #compiler #rodata #random #monsters | 5 |
 | [notes/golem-charge-windup-round9.md](../notes/golem-charge-windup-round9.md) | Golem_UpdateChargeWindup | *#particles #animation* | 0 |
 | [notes/grid_attack_actor.md](../notes/grid_attack_actor.md) | Grid attack actor unit consolidation | #grid-attack-actor #unit #matching #080297E8 #0802C678 | 5 |
 | [notes/grid_attack_animation_and_targets.md](../notes/grid_attack_animation_and_targets.md) | Grid attack animation and targets | #matching #bosses | 1 |
@@ -462,9 +477,11 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/grid_attack_initialize.md](../notes/grid_attack_initialize.md) | Grid attack initialization | #matching #bosses | 1 |
 | [notes/grouping-loops_2026-12-06.md](../notes/grouping-loops_2026-12-06.md) | Grouping loops (2026-12-06, branches `claude/wk-grouping`, `claude/wk-grouping2`, `claude/wk-grouping3`) |  | 29 |
 | [notes/hard-sites_2026-11-23.md](../notes/hard-sites_2026-11-23.md) | Hard sites, 2026-11-23 | #matching #compiler #phase3 #linter | 56 |
+| [notes/header-dependencies_2026-12-12.md](../notes/header-dependencies_2026-12-12.md) | Rebuilding after an include change |  | 3 |
 | [notes/helper8_2026-12-09.md](../notes/helper8_2026-12-09.md) | helper8: the mask-first class under decision 8 (2026-12-09) | #phase3 #naturalize #decision-8 | 12 |
 | [notes/housekeeping-2_2026-12-06.md](../notes/housekeeping-2_2026-12-06.md) | Housekeeping, second pass (2026-12-06) | #process #tooling | 8 |
 | [notes/housekeeping_2026-12-06.md](../notes/housekeeping_2026-12-06.md) | Housekeeping after the weekend run (2026-12-06) | #process #tooling | 5 |
+| [notes/hresvelgr-motion_2026-12-12.md](../notes/hresvelgr-motion_2026-12-12.md) | Hresvelgr motion, burst order and the homing shot pool | #matching #compiler #scope #bosses #random #hresvelgr | 14 |
 | [notes/initializer-actor-embedding_2026-10-30.md](../notes/initializer-actor-embedding_2026-10-30.md) | Initializer actor containment | #matching #monster #structs | 1 |
 | [notes/interaction-marker_2026-10-14.md](../notes/interaction-marker_2026-10-14.md) | Interaction marker, 080537D0–08053D8C |  | 3 |
 | [notes/ivy-matching.md](../notes/ivy-matching.md) | Ivy (080ED914..080F0B8C): matching notes | #matching | 2 |
@@ -523,6 +540,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/monster_init_shared_groups_2026-10-30.md](../notes/monster_init_shared_groups_2026-10-30.md) | Shared monster initialization groups | *#actors* | 4 |
 | [notes/monsters-units_2026-11-13.md](../notes/monsters-units_2026-11-13.md) | Monsters unit cleanup | #monsters #cleanup #ghoul #slime | 4 |
 | [notes/monsters2-source-recovery_2026-11-20.md](../notes/monsters2-source-recovery_2026-11-20.md) | Golem through Axe source recovery | #monsters #matching #compiler #phase3 #structs | 1 |
+| [notes/motion-target-registry_2026-12-12.md](../notes/motion-target-registry_2026-12-12.md) | The active motion target list | #player #matching #compiler #concessions | 5 |
 | [notes/named-actor-move-mode-round9.md](../notes/named-actor-move-mode-round9.md) | MovingPlatformActor_SetMoveModeFromScript | #matching #round9b #named-object | 0 |
 | [notes/named-object-create-round9.md](../notes/named-object-create-round9.md) | MovingPlatform_CreateFromScript | #matching #round9b #named-object | 1 |
 | [notes/names-a_2026-12-09.md](../notes/names-a_2026-12-09.md) | names-a: ROM tables still named gUnk_08... (first half by address) |  | 3 |
@@ -568,6 +586,8 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/phase3-dp-bosses_2026-11-13.md](../notes/phase3-dp-bosses_2026-11-13.md) | Bosses, Player and Engine core phase 3 results | #matching #phase3 #bosses #player #tooling | 4 |
 | [notes/phase3-dp-field-b_2026-11-13.md](../notes/phase3-dp-field-b_2026-11-13.md) | Field objects and hazards: dp-field-b run | #phase3 #actors #particles #animation #tools | 4 |
 | [notes/phase3-holdouts.md](../notes/phase3-holdouts.md) | Phase 3 holdouts | #matching #phase3 #holdouts | 369 |
+| [notes/photos_2026-12-12.md](../notes/photos_2026-12-12.md) | Kid's missing photo conversation | *#text* | 3 |
+| [notes/pile-driver-rise_2026-12-12.md](../notes/pile-driver-rise_2026-12-12.md) | The pile driver rig's three hover outcomes | #objects #matching #compiler #concessions | 4 |
 | [notes/pilot-bosses_2026-12-02.md](../notes/pilot-bosses_2026-12-02.md) | Sabata's repeated sun lure and Nidhoggr's defeat | #port #coverage #nidhoggr #sabata #play | 11 |
 | [notes/pilot-continuous_2026-12-06.md](../notes/pilot-continuous_2026-12-06.md) | Continuous pilot playthrough from New Game | #tooling #port #coverage #pilot #play #sealed-prison #san-miguel | 38 |
 | [notes/pilot-continuous_2026-12-07.md](../notes/pilot-continuous_2026-12-07.md) | Continuous pilot playthrough, continued (lanes `claude/wk-pilot-h`, `-i`, `-j`) | #tooling #port #coverage #pilot #play #ancient-tree #coffin | 44 |
@@ -603,7 +623,9 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/play9_2026-12-09.md](../notes/play9_2026-12-09.md) | Lane play9: new ordinary-input recipes for open functions | #port #coverage #pilot #recipes | 11 |
 | [notes/player-clone-fill_2026-11-13.md](../notes/player-clone-fill_2026-11-13.md) | Player clone fill-local cleanup | #matching #actors #animation | 2 |
 | [notes/player-cue-cleanup_2026-10-30.md](../notes/player-cue-cleanup_2026-10-30.md) | Player cue cleanup — 2026-10-30 | #matching #player #cue #structs #compiler #data #studio | 12 |
+| [notes/player-vitals_2026-12-12.md](../notes/player-vitals_2026-12-12.md) | The number over the player's head | #player #contact #damage #port #studio #0815E1F0 #0815E8A4 #0813B6D2 | 3 |
 | [notes/player_3.md](../notes/player_3.md) | Player 3 unit consolidation | #player #matching #types | 7 |
+| [notes/playing_source_2026-12-12.md](../notes/playing_source_2026-12-12.md) | Following a button from the controller to the save | #input #game-state #player #coffin-bike #inventory #actors #matching #compiler #port | 6 |
 | [notes/port-coverage-link-hardware_2026-12-02.md](../notes/port-coverage-link-hardware_2026-12-02.md) | Link menus, adapter setup, and cartridge inputs | #port #coverage #link #wireless #hardware #tooling | 34 |
 | [notes/port-coverage-movies_2026-12-02.md](../notes/port-coverage-movies_2026-12-02.md) | Reviewed outcomes for the recorded port movies | #port #coverage #tooling #menu #hardware | 16 |
 | [notes/port-coverage-strict_2026-12-01.md](../notes/port-coverage-strict_2026-12-01.md) | Strict source port coverage | #port #coverage #tooling #scripts #actors | 16 |
@@ -633,7 +655,9 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/recipes-b_2026-12-07.md](../notes/recipes-b_2026-12-07.md) | Recipe fixes for three failed re-reviews, 2026-12-07 (wk-recipes-b) | #port #coverage #audit | 8 |
 | [notes/recipes-c_2026-12-07.md](../notes/recipes-c_2026-12-07.md) | Coffin Bike recipes: a rejected mine spawn, 2026-12-07 | #port #coverage #audit | 6 |
 | [notes/region-actor-behavior-round9.md](../notes/region-actor-behavior-round9.md) | IceBoulder_UpdateBehaviorAnimation | *#animation #assets* | 0 |
+| [notes/registry-actor-loop_2026-12-12.md](../notes/registry-actor-loop_2026-12-12.md) | Why a normal registry loop can emit the original bytes | #scene-actors #matching #compiler #concessions | 7 |
 | [notes/registry-callback-updater_2026-11-01.md](../notes/registry-callback-updater_2026-11-01.md) | SceneActorRegistry_UpdateActors | *#particles* | 2 |
+| [notes/registry-date_2026-12-12.md](../notes/registry-date_2026-12-12.md) | The date after the actor registry | #actors #data #comparison #scripts #gcx #boktai1 #boktai2 | 4 |
 | [notes/registry-particle-burst.md](../notes/registry-particle-burst.md) | Registry update and contact particles | #scene-actors #matching | 0 |
 | [notes/registry_terrain_reactions.md](../notes/registry_terrain_reactions.md) | Registered actor terrain reactions | #matching #scene-actors | 0 |
 | [notes/repeated-effect_2026-10-14.md](../notes/repeated-effect_2026-10-14.md) | Contiguous repeated effect cohort (Sol, 2026-10-14) |  | 5 |
@@ -651,12 +675,14 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/resource-station_2026-10-14.md](../notes/resource-station_2026-10-14.md) | Stored-resource station (Sol, 2026-10-14) | *#assets #tooling* | 3 |
 | [notes/reviewed-outcomes-auto_2026-12-06.md](../notes/reviewed-outcomes-auto_2026-12-06.md) | Reviewed outcomes for the `auto/` movies (2026-12-06) | *#process* | 29 |
 | [notes/reviewed-outcomes-bank_2026-12-06.md](../notes/reviewed-outcomes-bank_2026-12-06.md) | Reviewed outcomes for the bank smoke and checkpoint movies | #port #coverage | 18 |
+| [notes/reward_tables_2026-12-12.md](../notes/reward_tables_2026-12-12.md) | Following a chest back to its reward | *#scripts* | 8 |
 | [notes/rewrites_2026-12-06.md](../notes/rewrites_2026-12-06.md) | Whole-function rewrites (2026-12-06, branch `claude/wk-rewrite1`) |  | 18 |
 | [notes/rodata2_2026-12-09.md](../notes/rodata2_2026-12-09.md) | Unit-owned rodata, lane rodata2 (2026-12-09) |  | 13 |
 | [notes/rodata3_2026-12-09.md](../notes/rodata3_2026-12-09.md) | Unit-owned rodata, lane rodata3 (2026-12-09) | *#tooling* | 4 |
 | [notes/rodata4_2026-12-09.md](../notes/rodata4_2026-12-09.md) | Unit-owned rodata, lane rodata4 (2026-12-09) | *#tooling* | 6 |
 | [notes/rodata5_2026-12-09.md](../notes/rodata5_2026-12-09.md) | Unit-owned data, lane rodata5 (2026-12-09) | *#tooling* | 6 |
 | [notes/rodata6_2026-12-09.md](../notes/rodata6_2026-12-09.md) | Original source-file boundaries, lane rodata6 (2026-12-09) | *#assets #tooling* | 8 |
+| [notes/room-5717_2026-12-12.md](../notes/room-5717_2026-12-12.md) | A door in Dark Castle that needs an area element | #port #studio #gcl #entrance #5717 #5718 #0809C91C #0809C2D8 #0809CB58 | 3 |
 | [notes/room-actor-layout_2026-11-15.md](../notes/room-actor-layout_2026-11-15.md) | The registry actor base: merged layout (2026-11-15) | #object-model #structs #actors #registry #enemies | 10 |
 | [notes/root-batch6.md](../notes/root-batch6.md) | Main-thread batch 6 evidence | *#scene #hardware #tooling* | 2 |
 | [notes/round1-luna-a.md](../notes/round1-luna-a.md) | Luna A production round |  | 2 |
@@ -816,6 +842,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/scene-camera-receiver-and-reaction-owner_2026-11-26.md](../notes/scene-camera-receiver-and-reaction-owner_2026-11-26.md) | Scene camera receiver and registered reaction owner | #matching #types #phase3 #scene #camera | 2 |
 | [notes/scene-contact-pool-start_2026-11-01.md](../notes/scene-contact-pool-start_2026-11-01.md) | scene-contact-pool-start_2026-11-01.md | *#scene #assets* | 0 |
 | [notes/scene-departure-display_2026-11-01.md](../notes/scene-departure-display_2026-11-01.md) | Scene departure display | *#scene* | 1 |
+| [notes/scene-events_2026-12-12.md](../notes/scene-events_2026-12-12.md) | Scene starts that do not come from a door | *#scripts #scene* | 4 |
 | [notes/scene-panel-background_2026-10-14.md](../notes/scene-panel-background_2026-10-14.md) | Scene panel background effects and overlay setup | *#scene #panel* | 2 |
 | [notes/scene-panel-rig-states_2026-10-14.md](../notes/scene-panel-rig-states_2026-10-14.md) | Scene panel rig states and animation (tentative identities) | *#scene #panel #animation* | 6 |
 | [notes/scene-panel-rig_2026-10-14.md](../notes/scene-panel-rig_2026-10-14.md) | Scene panel rig and contact/movement contracts (tentative) | *#scene #panel #assets* | 4 |
@@ -831,7 +858,15 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/scene_actor_contact_candidates.md](../notes/scene_actor_contact_candidates.md) | Scene actor contact candidates | #matching #scene-actors | 1 |
 | [notes/scene_body_owner_validation_2026-10-30.md](../notes/scene_body_owner_validation_2026-10-30.md) | SceneBody owner validation | #matching #compiler #structs #ram | 4 |
 | [notes/scene_panel_control_and_lifecycle.md](../notes/scene_panel_control_and_lifecycle.md) | Scene panel control and lifecycle unit | #scene #panel #matching #types | 5 |
+| [notes/scope-arm-pre_2026-12-12.md](../notes/scope-arm-pre_2026-12-12.md) | ARM sprite builder — tracing an earlier register exchange to a later argument | #compiler #matching #scope #arm #register-allocation #gcse #pre | 7 |
+| [notes/scope-call-use_2026-12-12.md](../notes/scope-call-use_2026-12-12.md) | When an optional call changes register allocation | #compiler #matching #scope #tooling #otenko | 8 |
+| [notes/scope-cse-copies_2026-12-12.md](../notes/scope-cse-copies_2026-12-12.md) | Finding the pass that removed a pre-call address | #compiler #matching #scope #tooling #hud #scripts #loan | 10 |
+| [notes/scope-data_2026-12-12.md](../notes/scope-data_2026-12-12.md) | Distinguishing a source mismatch from a misplaced data reference | #compiler #matching #scope #tooling | 4 |
 | [notes/scope-gaps_2026-12-06.md](../notes/scope-gaps_2026-12-06.md) | Scope gaps and wrapper macros, pass 4 (2026-12-06, branch `claude/wk-scope1`) | *#tooling* | 13 |
+| [notes/scope-grouping_2026-12-12.md](../notes/scope-grouping_2026-12-12.md) | A frozen test of register and CSE diagnostics | #compiler #matching #scope #tooling | 10 |
+| [notes/scope-inverse_2026-12-12.md](../notes/scope-inverse_2026-12-12.md) | Reading a field address or register rotation back into C | #matching #compiler #scope #tooling | 12 |
+| [notes/scope-pre-addresses_2026-12-12.md](../notes/scope-pre-addresses_2026-12-12.md) | A missing shared field address at a branch join | #compiler #scope #matching #phase3 | 10 |
+| [notes/scope-throughput_2026-12-12.md](../notes/scope-throughput_2026-12-12.md) | Measuring a complete agbcc investigation | #matching #compiler #scope #tooling | 5 |
 | [notes/script-entry-points_2026-10-16.md](../notes/script-entry-points_2026-10-16.md) | Script entry points, batches 1-9 (2026-10-16) | #scripts #text #actors #tooling | 24 |
 | [notes/script-keyframe-pool_2026-10-14.md](../notes/script-keyframe-pool_2026-10-14.md) | Script keyframe pool | *#scripts* | 2 |
 | [notes/script-selector-display_2026-10-14.md](../notes/script-selector-display_2026-10-14.md) | Script selector and shared display animation | *#scripts #animation* | 7 |
@@ -855,6 +890,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/sonnet-081EEECC-task.md](../notes/sonnet-081EEECC-task.md) | Task 081EEECC worker notes |  | 1 |
 | [notes/sonnet-from-end-08241504.md](../notes/sonnet-from-end-08241504.md) | sub_0824261C (Player update by kind) — unfinished |  | 1 |
 | [notes/source-layout_2026-11-25.md](../notes/source-layout_2026-11-25.md) | Source directory migration | #tooling #process | 2 |
+| [notes/spiral-burst_2026-12-12.md](../notes/spiral-burst_2026-12-12.md) | SpiralBurst — a real particle layout and the lifetime of a table address | #matching #compiler #scope #effects #random | 5 |
 | [notes/spread_shot_cleanup_draft.md](../notes/spread_shot_cleanup_draft.md) | Spread-shot cleanup and matching evidence | #matching #scene #particles #structs #compiler | 3 |
 | [notes/sprite-unit-revisit_2026-11-13.md](../notes/sprite-unit-revisit_2026-11-13.md) | Sprite unit cleanup | #assets #animation #matching #process | 4 |
 | [notes/srcfiles2_2026-12-09.md](../notes/srcfiles2_2026-12-09.md) | Code-side evidence for original source-file boundaries, lane srcfiles2 (2026-12-09) | *#tooling* | 8 |
@@ -877,9 +913,12 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |
 | [notes/stubtest_2026-12-09.md](../notes/stubtest_2026-12-09.md) | Stub test, 2026-12-09: measuring whether a recipe shows a function | *#scene #tooling* | 65 |
+| [notes/studio-film_2026-12-12.md](../notes/studio-film_2026-12-12.md) | Playing from a picture in a cartridge recording |  | 5 |
+| [notes/studio_direction_2026-12-12.md](../notes/studio_direction_2026-12-12.md) | From a mark on the screen to a dodge the player can repeat | #studio #port #vanargand #player #contact #gcl #081B28D8 #081B5D8C #081AFB94 #0815E1F0 #0815E8A4 | 6 |
 | [notes/sub_082392E8.md](../notes/sub_082392E8.md) | sub_082392E8.md | *#particles* | 1 |
 | [notes/subsystem-run_2026-10-25.md](../notes/subsystem-run_2026-10-25.md) | Subsystem scope run, 2026-10-25/26 | #process #tooling #matching | 4 |
 | [notes/subsystem-run_2026-10-27.md](../notes/subsystem-run_2026-10-27.md) | Subsystem scope run, 2026-10-27 | #process #tooling #matching #ram | 1 |
+| [notes/sun_bridge_2026-12-12.md](../notes/sun_bridge_2026-12-12.md) | A one-frame fall on the Ancient Tree sun bridge |  | 6 |
 | [notes/sword-script-kind.md](../notes/sword-script-kind.md) | Sword script kind | #monsters #matching | 0 |
 | [notes/t77-first-difference_2026-12-02.md](../notes/t77-first-difference_2026-12-02.md) | t77 first difference comes from the implicit EEPROM | #port #coverage #hardware #tooling | 6 |
 | [notes/tentacle-body-cleanup_2026-11-13.md](../notes/tentacle-body-cleanup_2026-11-13.md) | Tentacle body unit cleanup |  | 2 |
@@ -900,6 +939,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/unreachable_2026-12-07.md](../notes/unreachable_2026-12-07.md) | Unreachable code, proven from the ROM (2026-12-07) | #port #coverage #dead-code #tooling | 32 |
 | [notes/volatile-scene-link-list_2026-12-06.md](../notes/volatile-scene-link-list_2026-12-06.md) | The volatile `gSceneLinkList` in the two TargetRegistry_Register* functions (2026-12-06) | #matching #compiler #alias #holdout | 10 |
 | [notes/volatile-typedef-scanner_2026-11-13.md](../notes/volatile-typedef-scanner_2026-11-13.md) | Volatile typedef detection in the concession scanner | #tooling #matching #progress | 2 |
+| [notes/vorn-approach_2026-12-12.md](../notes/vorn-approach_2026-12-12.md) | How Vorn records an approach | #monsters #vorn #matching #compiler #scope | 3 |
 | [notes/w0.md](../notes/w0.md) | w0 notes | *#tooling* | 5 |
 | [notes/w1.md](../notes/w1.md) | w1 notes (range 0803CC90-0806FC64) |  | 2 |
 | [notes/w2.md](../notes/w2.md) | w2.md | *#tooling* | 2 |
@@ -911,6 +951,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/weekend-run_2026-11-29.md](../notes/weekend-run_2026-11-29.md) | Weekend run report (2026-11-28 to 2026-11-29) | #process #phase3 #naturalize #autopilot | 5 |
 | [notes/windows-wireless_2026-10-12.md](../notes/windows-wireless_2026-10-12.md) | Text windows, dialogue transitions and wireless controller | *#wireless #text* | 2 |
 | [notes/wireless-controller_2026-10-12.md](../notes/wireless-controller_2026-10-12.md) | Wireless connection controller | *#inventory #wireless* | 4 |
+| [notes/wireless-reloads_2026-12-12.md](../notes/wireless-reloads_2026-12-12.md) | How a discarded address affects two wireless draws | #matching #phase3 #compiler #scope #link #wireless #rng #08038170 #08038448 #0822E618 | 7 |
 | [notes/wireless-tether_2026-10-14.md](../notes/wireless-tether_2026-10-14.md) | Wireless link indicator and tether actor, October 14 | *#actors #wireless #tether #assets* | 7 |
 | [notes/wireless-warning-cleanup_2026-11-20.md](../notes/wireless-warning-cleanup_2026-11-20.md) | Wireless and result-game warning cleanup | #wireless #menu #actors #matching #tooling | 1 |
 | [notes/wireless_game_items_and_display.md](../notes/wireless_game_items_and_display.md) | Wireless game items and display (tentative) | #wireless #matching #types | 6 |
