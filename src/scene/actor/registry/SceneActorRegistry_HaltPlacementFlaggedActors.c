@@ -4,7 +4,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
-void SceneActorControl_OnIdle(u8 *);
+void SceneActorControl_OnIdle(struct RoomActor *);
 
 static inline u8 IsUnavailable(struct ChaseActor *actor, u16 **saved)
 {
@@ -41,8 +41,7 @@ void SceneActorRegistry_HaltPlacementFlaggedActors(void)
             if (SceneActorPlacement_TestFlags(&actor->base.placementFlags, movementMask)) {
                 SceneActorTerrain_EnterState(actor, 2, 0, 0);
                 if (!preserveControl) {
-                    SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_OnIdle,
-                                                     16);
+                    SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_OnIdle, 16);
                 }
                 {
                     u32 mask = 0x4000;
