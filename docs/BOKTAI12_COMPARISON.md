@@ -141,6 +141,11 @@ narrow glyphs, then wide glyphs (`tools/b12text.py font ROM`).
 
 ### 4.3 Script image and text banks
 
+The [trilogy GCL compiler](../tools/trilogy/README.md) rebuilds the
+executable procedures, main and directory of each of these games.
+It includes examples for both US releases and tests for changes to
+the presentation timing using the original game code in mGBA.
+
 The [trilogy scanner](../tools/trilogy/layout.py) now finds the script
 directory via the resource type, including the keyed directory in B1.
 The comparison of [registry and script timestamps](../notes/registry-date_2026-12-12.md)

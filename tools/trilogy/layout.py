@@ -157,7 +157,7 @@ def scripts(data):
     require(pos + 16 <= len(data), "truncated section table")
     sections = struct.unpack_from("<4I", data, pos)
     body, strings, text, fourth = sections
-    require(16 <= strings <= text <= fourth <= body and not (body | strings | text | fourth) % 4,
+    require(16 <= strings <= text <= fourth <= body and (body | strings | text | fourth) % 4 == 0,
             "invalid script sections")
     header = pos + body
     length = word(data, header)

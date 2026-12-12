@@ -5,6 +5,10 @@ bindings and rebuilds the directory in physical order. It also runs without a
 ROM as a standalone compiler for individual numeric declarations. Neither path
 accepts raw packets, stored widths or opaque operands.
 
+For the first game’s keyed directory, the second game's slot table
+or an independent numeric check of all three, see the
+[trilogy editor](../trilogy/README.md).
+
 ## Edit a scene
 
 Run these commands at the repository root with the original U33J image as
