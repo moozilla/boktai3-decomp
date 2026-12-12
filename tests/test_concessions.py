@@ -600,6 +600,12 @@ class LiteralParam(unittest.TestCase):
         self.assertEqual(c.literal_params(root).get("src/a.c"), None)
         self.assertEqual(c.warnings(c.literal_param_sites("include/word_flags.h", root=root)), [site])
 
+    def test_named_enum_mask_still_counts_at_every_constant_call(self):
+        header = self.HEADER.replace("u32 mask", "enum Access mask")
+        call = "int Use(u32 *p) { return WordFlags_Test(p, CAN_READ | CAN_WRITE); }"
+        self.assertEqual(self.found({"src/a.c": header + call}), {"src/a.c": [(1, "literal-param")]})
+        self.assertEqual(self.found({"src/a.c": header + call.replace("CAN_READ | CAN_WRITE", "*p")}), {})
+
     def test_bitwise_helpers_but_not_setters(self):
         files = {"src/a.c": """static inline void Set(u32 mask, u32 *flags)
 {

@@ -89,7 +89,7 @@ class Visit(NamedTuple):
     last: int
     start: int
     end: int
-    store: int
+    last_uid: int
 
 
 def visits(lines, name, new, old):
@@ -109,7 +109,7 @@ def visits(lines, name, new, old):
                 or row.old_last >= row.last or row.head != (new if wins else old)):
             return []
         rows.append(row)
-    if len({(r.uid, r.store) for r in rows}) != 1:
+    if len({(r.uid, r.last_uid) for r in rows}) != 1:
         return []
     return rows
 
@@ -129,17 +129,51 @@ def plain_copy(lines, name, trace):
     if abs(shift) > 1:
         return None
     for original, plain in zip(trace, actual):
-        if original._replace(uid=plain.uid, store=plain.store, start=original.start + shift) != plain:
+        if original._replace(uid=plain.uid, last_uid=plain.last_uid, start=original.start + shift) != plain:
             return None
     return actual[0].uid
 
 
+def destination(pattern):
+    match = re.match(r"\(set \(mem(?:/s)?:\w+ \(reg(?:/\w)*:SI (\d+)\) ", pattern)
+    return int(match[1]) if match else None
+
+
+def first_reversal(lines, name, jump, cse, edge, address):
+    """A later path in CSE1 can cover a use outside the earlier path.
+
+    The log's last UID is the last mention anywhere, not necessarily the
+    fallback store. Link that endpoint to a real access removed in CSE1.
+    Require the winner of the last visit to survive at the fallback store.
+    """
+    first, call, store = edge["first"], edge["call"], edge["last"]
+    before, after = ({u: op for u, _, op in insns} for insns in (jump, cse))
+    new, old = destination(before.get(store, "")), address.pseudo
+    if (len(before) != len(jump) or len(after) != len(cse) or new is None or new == old
+            or destination(before.get(first, "")) != old
+            or destination(after.get(first, "")) != old or destination(after.get(store, "")) != old):
+        return None
+    trace = visits(lines, name, new, old)
+    if (not trace or any(r.stage != 1 for r in trace)
+            or len({(r.first, r.last, r.old_last) for r in trace}) != 1):
+        return None
+    wins = [r for r in trace if r.head == new]
+    losses = [r for r in trace if r.head == old]
+    if (not wins or not losses or trace != wins + losses or any(r.end >= r.last for r in wins)
+            or len({r.end for r in losses}) != 1):
+        return None
+    uid, last = trace[0].uid, trace[0].last_uid
+    ordered = (first, uid, call, store, last)
+    if (len(set(ordered)) != 5 or tuple(u for u in before if u in ordered) != ordered
+            or tuple(u for u in after if u in ordered) != (first, call, store)
+            or not re.match(rf"\(set \(reg(?:/\w)*:SI {new}\) ", before[uid])
+            or destination(before[last]) != new):
+        return None
+    return trace
+
+
 def second_loss(lines, name, cse, loop, cse2, edge, address):
     """A copy can win on the last CSE1 path and disappear only during CSE2."""
-    def destination(pattern):
-        match = re.match(r"\(set \(mem(?:/s)?:\w+ \(reg(?:/\w)*:SI (\d+)\) ", pattern)
-        return int(match[1]) if match else None
-
     first, call, store = edge["first"], edge["call"], edge["last"]
     rtl = {uid: op for uid, _, op in cse}
     new, old = destination(rtl.get(store, "")), address.pseudo
@@ -154,7 +188,7 @@ def second_loss(lines, name, cse, loop, cse2, edge, address):
         return None
     decision = lost[-1]
     uid = decision.uid
-    if decision.store != store:
+    if decision.last_uid != store:
         return None
     copy = rf"\(set \(reg(?:/\w)*:SI {new}\) \(reg(?:/\w)*:SI {old}\)\)"
     for insns, expected in ((cse, new), (loop, new), (cse2, old)):
@@ -293,10 +327,18 @@ def extended(lines, name, event, mask):
 
 def explain_copy(scope, draft, func, name, address, base, replay, trial):
     """Separate a missing pre-call copy from one lost to canonicalization."""
-    with (Path(draft.wd) / "stderr.txt").open() as lines:
-        event = lost_copy(lines, name, scope.insn_list(draft.wd, "jump"), trial["operation"], address)
+    jump = scope.insn_list(draft.wd, "jump")
+    lines = (Path(draft.wd) / "stderr.txt").read_text().splitlines()
+    event = lost_copy(lines, name, jump, trial["operation"], address)
+    reversal = None
     if not event:
-        return
+        reversal = first_reversal(lines, name, jump, scope.insn_list(draft.wd, "cse"),
+                                  trial["operation"], address)
+        if not reversal:
+            return
+        row = reversal[-1]
+        event = dict(new=row.new, old=row.old, uid=row.uid, old_last=row.old_last,
+                     first=row.first, last=row.last, end=row.end, before_call=True)
     trial["canonical"] = event
     uid, new, old = event["uid"], event["new"], event["old"]
     if not event["before_call"]:
@@ -305,6 +347,24 @@ def explain_copy(scope, draft, func, name, address, base, replay, trial):
     loc, stmt = scope.source_statement(draft.wd, draft.source, uid)
     print(f"      CSE1 at {uid} keeps p{old}. p{new} lasts longer ({event['last']} > {event['old_last']})"
           f" but stays inside the path ending at {event['end']}.  {loc}  {stmt[:90]}")
+    if reversal:
+        first, last = reversal[0], reversal[-1]
+        place, statement = scope.source_statement(draft.wd, draft.source, last.last_uid)
+        print(f"        An earlier visit chose p{new}. Path end {first.end} < {last.last}"
+              f" ≤ {last.end} on the later visit.")
+        print(f"        Last store through p{new}, removed in CSE1  {place}  {statement[:90]}")
+        event.update(removed=[last.last_uid], location=place, statement=statement)
+    trace = reversal or visits(lines, name, new, old)
+    lookup = event["lookup"] = replay(scope, draft.source, func, draft.wd, "AGBCC_CSE_LOCATE",
+                                      f"{new}:{old}:{name}", locate=(name, trace),
+                                      before=draft.info["code"])
+    if "uid" not in lookup:
+        print("        Cannot identify the copy in the plain build. Skipping that replay.")
+        return
+    event.update(paths=[r._asdict() for r in trace], debug_uid=uid, uid=lookup["uid"])
+    if uid != event["uid"]:
+        uid = event["uid"]
+        print(f"        Same copy in plain build at {uid}.")
     tests = event["tests"] = {}
     for label, mask in (("both", 3), ("first", 1), ("second", 2)):
         outcome = replay(scope, draft.source, func, draft.wd, "AGBCC_CSE_EXTEND",
@@ -317,5 +377,9 @@ def explain_copy(scope, draft, func, name, address, base, replay, trial):
         if mask == 1 and outcome.get("mismatch") == 0:
             break
     if tests["both"].get("mismatch") == 0:
-        print(f"      Check for another real use or definition of p{new} beyond that path."
-              " CSE counts the whole name. Flow must still keep the fallback local.")
+        if reversal:
+            print("      Can the last store use its own condition after the arms join?"
+                  " Check that it still serves another caller and survives to CSE2.")
+        else:
+            print(f"      Check for another real use or definition of p{new} beyond that path."
+                  " CSE counts the whole name. Flow must still keep the fallback local.")

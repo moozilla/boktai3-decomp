@@ -39,13 +39,8 @@ void DarkLoan_RelocateMapHeaderCopy(struct DarkLoanScreen *panel)
 void DarkLoan_EnableAlternateRenderMode(struct DarkLoanScreen *panel)
 {
     s32 i;
-    u32 bit = 0x80;
-    /* Advance through the animSprite run while retaining owner-relative flag access. */
-    struct DarkLoanScreen *current = panel;
-    for (i = 21; i >= 0; i--) {
-        current->widgets[DARK_LOAN_BACKGROUND].flags |= bit;
-        current = (void *)((u8 *)current + sizeof(struct AnimSprite));
-    }
+    for (i = 0; i < DARK_LOAN_WIDGET_COUNT; i++)
+        (panel->widgets + i)->flags |= 0x80;
     panel->sprite.flags |= 0x80;
 }
 

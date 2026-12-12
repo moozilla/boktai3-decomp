@@ -82,8 +82,9 @@ its spelling, so each one is a question, not a verdict:
 * `local-union`: a union defined inside a function (not a union member of a file-scope struct).
   Two views of one value are ordinary C; two unrelated values sharing storage are not.
 * `literal-param`: one constant argument at a call to a small inline bit operation, including
-  calls to helpers that also receive runtime masks. Macro arguments bound to mask temporaries
-  are charged likewise. Expression-only flag macros do not bind the mask. See notes/flag-accessors_2026-11-25.md
+  calls to helpers that also receive runtime masks. Named enum parameters count too.
+  Macro arguments bound to mask temporaries are charged likewise. Expression-only flag macros
+  do not bind the mask. See notes/flag-accessors_2026-11-25.md
   for the measured exception for the combined pause operation. Parked constants are charged
   by source uses (at least one per binding). The steering-debt subtotal sums both spellings.
   literal_params() retains the legacy definition inventory for historical comparisons.
@@ -623,7 +624,7 @@ def compiler_sites(path, text=None, *, events=None) -> list[Site]:
 
 
 _SCALAR_TYPE = (r"(?:(?:unsigned|signed)\s+)?(?:[us](?:8|16|32|64)|bool(?:8|16|32)|int|short|long|char)"
-                r"|unsigned|signed")
+                r"|unsigned|signed|enum\s+[A-Za-z_]\w*")
 _SCALAR_CAST = re.compile(r"\(\s*(?:const\s+)?(?:" + _SCALAR_TYPE + r")\s*\)")
 _SCALAR_PARAM = re.compile(r"\s*(?:const\s+)?(?:" + _SCALAR_TYPE + r")\s+(?:const\s+)?([A-Za-z_]\w*)\s*")
 _INLINE_DEF = re.compile(
