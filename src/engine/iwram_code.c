@@ -3,19 +3,9 @@
 // CFLAGS: -O2 -mthumb-interwork
 #include "global.h"
 #include "engine/ram.h"
-// ARM IWRAM builder: culls, flips/affine-transforms and queues one animation sprite's pieces into OAM with palette and tile allocation; ARM twin of Spri
-// ARM IWRAM render callback (via veneer 03000B40): walks gMainSpriteListHeads, projects positions unless flag 0x10, queues each via AnimSprite_QueuePiec
-// ARM IWRAM render callback (03000CE8): walks the main anim-sprite list using stored screen positions without projection, screen-culls, queues pieces; m
-// ARM IWRAM render callback (03000DD0): like the projected list but only sprites with flag 0x1000; mirrors SpriteOam_QueueFlaggedProjectedSprites
-// ARM IWRAM render callback (03000F90): only sprites with flag 0x2000, no screen culling; mirrors SpriteOam_QueueOverlayProjectedSprites
-
-struct PaletteBank {
-    u32 words[8];
-};
-
-extern s32 gObjPaletteBankCount;
-extern u16 gObjPaletteKeys[];
-extern struct PaletteBank gObjPaletteBuffer[];
+#include "engine/runtime.h"
+#include "engine/video/render.h"
+#include "engine/video/obj_tile_upload.h"
 
 /* Same cache as Palette_CacheObjectBank, with a word copy instead of CpuFastSet. */
 u32 Palette_CacheObjectBankArm(u32 key, u32 *src)
@@ -30,7 +20,7 @@ u32 Palette_CacheObjectBankArm(u32 key, u32 *src)
     if (gObjPaletteBankCount > 15)
         return 0;
     n = gObjPaletteBankCount;
-    dst = gObjPaletteBuffer[n].words;
+    dst = (u32 *)gObjPaletteBuffer[n];
     dst[0] = src[0];
     gObjPaletteKeys[n] = key;
     dst[1] = src[1];
@@ -76,9 +66,6 @@ struct IwObj {
     struct IwObj *next;
 };
 
-extern u32 gRenderListIndex;
-extern struct IwObj *gMainSpriteListHeads[];
-extern u16 gCameraOrigin[];
 void AnimSprite_QueuePiecesArm(struct IwObj *, s32, s32, s32);
 
 static inline s32 IwProjectScale(s32 value)
@@ -110,45 +97,7 @@ struct IwSpr {
     u16 tile;
 };
 
-struct IwAffineParam {
-    u8 angle;
-    s8 a;
-    s8 b;
-    u8 pad;
-};
-
-struct IwTileReq {
-    u8 *src;
-    u32 desc;
-};
-
-struct IwOamOut {
-    u32 attr01;
-    u16 attr2;
-    u16 attr3;
-};
-
-extern u8 gSpriteMosaicAttr;
-extern u32 gSpriteAttrFlags;
-extern s32 gAffineRequestCount;
-extern struct IwAffineParam gSpriteAffineParams[];
 extern s16 gSineTable[];
-extern u8 gSpriteHeightPixels[];
-extern u8 gSpriteWidthPixels[];
-extern u32 gSpriteShapeAttr[];
-extern u8 gSpriteTileArea[];
-extern u8 gSpriteWidthTiles[];
-extern u8 gSpriteHeightTiles[];
-extern s16 gObjTileCursor;
-extern u16 gMainSpriteTileSum;
-extern u32 gArmTileUploadCount;
-extern struct IwTileReq gObjTileUploadRequests[];
-extern s32 gOamCount;
-extern struct IwOamOut gOamBuffer[];
-extern u32 gVideoUploadFlags;
-extern s32 gPendingOamCount;
-extern struct IwOamOut gPendingOamBuffer[];
-extern u16 gOamPriorityCounts[];
 u32 Palette_CacheObjectBankArm(u32 key, u32 *src);
 
 static inline s32 IwScale6(s32 v)
@@ -170,8 +119,8 @@ static inline s32 IwAddAffine(u8 angle, s32 a, s32 b)
         return 0;
     gAffineRequestCount = n + 1;
     gSpriteAffineParams[n].angle = angle;
-    gSpriteAffineParams[n].a = a;
-    gSpriteAffineParams[n].b = b;
+    gSpriteAffineParams[n].scaleX = a;
+    gSpriteAffineParams[n].scaleY = b;
     return n;
 }
 
@@ -198,8 +147,8 @@ static inline void IwPushOam(u32 attr01, u32 attr2)
     s32 c = gOamCount;
     if (c <= 0x7f) {
         gOamCount = c + 1;
-        gOamBuffer[c].attr01 = attr01;
-        gOamBuffer[c].attr2 = attr2;
+        gOamBuffer[c].attributes = attr01;
+        gOamBuffer[c].tile = attr2;
         gVideoUploadFlags |= 1;
     }
 }
@@ -208,11 +157,11 @@ static inline void IwPushOamZ(u32 attr01, u32 attr2, s32 z, u32 prio)
 {
     s32 c = gPendingOamCount;
     if (c <= 0x7f) {
-        struct IwOamOut *o = &gPendingOamBuffer[c];
+        struct OamEntry *o = &gPendingOamBuffer[c];
         gPendingOamCount = c + 1;
-        o->attr01 = attr01;
-        o->attr2 = attr2;
-        o->attr3 = (z + 0x80) << 8;
+        o->attributes = attr01;
+        o->tile = attr2;
+        o->depth = (z + 0x80) << 8;
         gOamPriorityCounts[prio]++;
     }
 }
