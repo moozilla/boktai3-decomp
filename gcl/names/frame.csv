@@ -74,6 +74,7 @@ proc,storage,name,confidence,evidence
 1137,local1,category,high,Category capped at six
 1138,local1,category,high,Packed bits 8 to 15 capped at six
 1138,local2,item,high,Packed low byte
+1139,local1,roll,high,Random 100 above. The negative guard cannot occur for an unsigned byte
 1140,local1,enemy_kind,medium,Source low byte from 1133 category
 1140,local2,palette,high,Source bits 8 to 15 from 1133 palette
 1140,local3,reward_index,medium,High byte of the drop passed to Bestiary_UnlockRewardFromScript
@@ -138,6 +139,7 @@ proc,storage,name,confidence,evidence
 2289,local1,plants_defeated,high,"Slot one for PLANT in 5098, sum of indices 26 and 20"
 2290,local1,statues_defeated,high,"Slot zero for STATUE in 5103, sum of six species"
 2290,local2,robots_defeated,high,"Slot one for ROBOT in 5103, sum of three species"
+2305,local1,chapter,high,The result of story_chapter chooses the six chapter-specific readings
 2498,local1,doll_or_status,high,New doll or 128 for the change limit or 255 after cancellation
 2539,local1,lock_selection,high,Passed to CollectionBook trackingLocked when the change count exceeds three
 2554,local1,initial_selection,high,TownMap initial selection corresponding to the shop just exited
@@ -156,6 +158,10 @@ proc,storage,name,confidence,evidence
 2583,local1,enabled_choices,high,ranks 9 and 11 unlock Search and Escape via ChallengeMenu -o
 2584,local1,enabled_choices,high,ranks 12 and 14 unlock Search and Escape via ChallengeMenu -o
 2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
+3470,local1,category,high,First argument to 1119
+3470,local2,item,high,Second argument to 1119. Three debug lines name the photos
+3470,local3,flags,high,Eighth argument to 1119. Bits 16 to 23 select bike parts or photos in 1122
+3470,local4,pickup_flag,high,Ninth argument to 1119. 1126 reads flags 51 through 54 before the last fallback
 6360,local1,prize,high,6363 returns a packed ID or 255. 6360 removes the tire tag before indexing its text
 7723,local1,time_slot,high,One of six values derived from the RTC hour
 8796,local1,instance,high,Computed actor name passed to either character creator

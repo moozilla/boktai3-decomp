@@ -122,6 +122,7 @@ proc,name,params,confidence,evidence
 973,player_inside_box,box,high,972 followed by inclusive checks on the two horizontal axes. 1098 tests it on resume
 974,player_at_path_point,"path,point",high,Checks the player within 127 units of Path_GetPoint in both horizontal axes
 978,charge_solar_bank,amount,high,Uses bank balance first then increases current and cumulative loan amounts by the shortfall
+979,show_boss_defeat_hint,,high,976 calls this on defeat. Stage and story gates choose a rotating boss hint in texts 1800 to 1901 and the result reports whether a hint opened
 981,stamp_dark_loan,,high,Seeds dark_loan_state and saves the date if a new loan is needed
 982,update_dark_loan_state,,high,Uses 560 since last loan date. Attempts repayment through 984 on day three or later. Over three days with an unpaid balance leaves state 64 for 871
 983,dark_loan_restricted,,medium,Returns one when no bit in 39 is set in dark_loan_state. Queried at the menu in 1268 and 2148
@@ -240,6 +241,7 @@ proc,name,params,confidence,evidence
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"
 1137,drop_pickup,"category,item,x,y,z,persistent,movable,on_pickup",high,Spawns 0955 with category capped at six. 1142 gives an item if applicable and invokes the callback
 1138,drop_packed_reward,"drop,source,x,y,z,persistent,on_pickup",high,Splits packed drop into category and item. 1140 records bestiary rewards before 1142 grants them
+1139,roll_scenery_drop,"caller,type,x,y,z",high,1093 passes this callback to 3D91. 081B817C supplies caller state and position. Random below four triggers a draw from 5455 or 5456
 1140,record_reward_pickup,"x,y,z,category,item,on_pickup,drop,source",high,Trigger_RunScript callback for 1138. Forwards category and item to 1142 after unpacking the bestiary fields
 1141,grant_basic_drop,"x,y,z,category,item",high,Trigger_RunScript callback for 1135 uses the fifth argument as the item ID
 1142,grant_pickup,"x,y,z,category,item,on_pickup,drop,source",high,Trigger_RunScript callback for 1137 switches on the fourth argument. Category six bypasses inventory changes and only calls on_pickup
@@ -596,6 +598,8 @@ proc,name,params,confidence,evidence
 2291,clamp_counter,"value,max",high,Bounds the value between zero and max for display by 2292
 2292,show_counter,"slot,value,max",high,Applies 2291 then MessageWindow_SetNumber for the numbered message slot
 2293,lady_records,,high,Stage 534 entered from 2561. 2212 handles Wanted rewards and 3550 introduces the record book
+2303,finish_zazie_reading,,high,3761 announces the reading is complete before 2305 chooses advice
+2305,choose_zazie_advice,,high,2303 and 14113 choose dialogue by chapter and the two input timers then check missing titles after a completed lap
 2370,zazie_star_reading,,high,Stage 535 entered from 2562. Zazie offers star reading at 3759
 2389,print_days_between,"year,month,day,previous_year,previous_month,previous_day",high,Same signed FBC1 computation as 560 with extra prints
 2391,ennio_clock_shop,,high,"Stage 536 from 2563. 2376 places Ennio, whose texts 3944 through 3946 explain daily adjustments"
@@ -669,6 +673,9 @@ proc,name,params,confidence,evidence
 3047,set_second_shutter_latch,,high,sets the second latch and opens 999D if the first was already set
 3048,clear_first_shutter_latch,,high,resets the byte set by 3046 and checked by 3047
 3049,clear_second_shutter_latch,,high,resets the byte set by 3047 and checked by 3046
+3063,choose_braided_girl_gift,,high,3062 follows text 172 with this call. Flags 35 through 38 control the four dolls before 3066 gives a weather item
+3064,finish_braided_girl_gift,,high,3065 uses this callback after the acquisition message. The girl speaks text 185
+3065,give_braided_girl_doll,doll,high,3063 supplies indices 1 5 3 6 and this script indexes 1488 then unlocks the same doll via 1245
 3066,give_rain_item,,high,inventory grants item 27 or 28 according to the clock after capacity check
 3121,talk_to_caretaker,,high,Character 12 in 3118. Alternates 97 and 103. The stock story comparison keeps 118 out of reach
 3122,talk_to_older_girl,,high,Character 13 in 3118. Alternates 69 and 75. The stock story comparison keeps 82 and 90 out of reach
@@ -681,6 +688,7 @@ proc,name,params,confidence,evidence
 3270,place_bridge_by_type,"id,,x,y,z",medium,by bridge_type: display tracks 5D5F/61BF in six orientations
 3275,place_candle_no_timeout,"name,state,script,x,y,z,switch_no",high,Calls 1174 with kind two and timeout minus one
 3370,place_tree_mission_rewards,,high,"three placements in 1248 for records 6–8, dungeon 2 in 1202 and 2582"
+3470,place_st02_18_reward,spawn_mode,high,3468 creates and 3469 restores the stage 93 reward. Flags 51 to 55 select a bike part then photos 21 7 14 and a potion
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
 4005,spawn_forest_patrols,,high,"scene 4006 calls 1521 twice, changing the second patrol start point during Escape"
@@ -874,5 +882,6 @@ proc,name,params,confidence,evidence
 12010,count_expired_requests,,medium,counts state 255 in all six Wanted slots for the Lady to repost requests in 2212
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
+14113,retry_zazie_advice,,high,Clears the second conversation bit for speaker 6 and re-enters 2305
 15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"
 16225,reset_scene_player_and_charms,,high,"Clears actor slots, scene mode, activity, counters and both weather charm flags"

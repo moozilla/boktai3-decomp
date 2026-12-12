@@ -45,6 +45,19 @@ the script sizes and directory intact. 3120 also contains two unused
 comparisons of the dialogue switches against zero. They are left intact.
 Changing just the story tests suffices to expose the later lines.
 
+## Can a different path reach these lines?
+
+The only direct GCL text references for each base are in the indicated
+procedure. 3121 uses 118 twice. The other literal bases through 125 belong
+to these actors and early UI scripts 1187, 1188, 1196, 1198 and 1221.
+Each of the five offsets is unique in the text directory and none has a
+direct ROM pointer. The message window starts at index zero. Normal page
+advance increments the index, but entries 52, 59, 81, 89 and 117 all end
+in `<END>`, which marks playback complete before it can advance into
+these bases. No alternate C or script path was found. The general text
+lookup accepts computed indices, so this is evidence about these specific
+callers, not a proof about every possible computed reference.
+
 ## How a talk procedure actually runs
 
 1155 calls 8796. It passes the last argument to option `-t` of BB34

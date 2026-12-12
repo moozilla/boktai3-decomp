@@ -10,7 +10,43 @@ function number(x) {
   return x?.kind === "number" ? x.value : null;
 }
 
-function references(source, marks, locations, names) {
+// An immediate join can provide the category, item and flags through
+// separate locals (3470). Bind each arm as one tuple. A Cartesian product
+// would suggest rewards that never occur. Stop on any intervening statement
+// or nonliteral assignment, even if another arm has a plausible value.
+function branchPickups(block, locations) {
+  const byAssignment = new Map();
+  if (!block) return byAssignment;
+  for (let n = 1; n < block.body.length; ++n) {
+    const call = block.body[n], prev = block.body[n-1];
+    if (call.kind !== "call" || ![1118,1119,1120].includes(call.id)) continue;
+    if (!["if","switch"].includes(prev.name)) continue;
+    const i = call.id === 1118 ? 5 : 7;
+    const args = [call.args[0],call.args[1],call.args[i],call.args[i+1]];
+    if (!args.every(x => x?.kind === "local") || new Set(args.map(x => x.value)).size !== 4) continue;
+    const arms = prev.options.map(o => o.args.at(-1));
+    if (prev.name === "if") arms.unshift(prev.args[1]);
+    for (const arm of arms) {
+      const locals = new Map();
+      for (let j = arm.body.length-1; j >= 0; --j) {
+        const stmt = arm.body[j], tree = stmt.tree;
+        if (tree?.op !== "=" || tree.left.kind !== "local" || number(tree.right) === null) break;
+        if (!locals.has(tree.left.value)) locals.set(tree.left.value, stmt);
+      }
+      const [category, item, flags, flag] = args.map(x => locals.get(x.value));
+      if (!category || !item || !flags || !flag) continue;
+      const via = {via:call.id, viaOffset:locations.get(call).offset};
+      byAssignment.set(item, {...via, category:number(category.tree.right),
+                              mask:number(flags.tree.right), item:number(item.tree.right),
+                              flag:number(flag.tree.right)});
+      byAssignment.set(flag, {...via, mode:number(flags.tree.right) & 255, index:number(flag.tree.right)});
+    }
+  }
+  return byAssignment;
+}
+
+function references(source, marks, locations, names, block) {
+  const branches = branchPickups(block, locations);
   const out = [], starts = [0];
   for (let i = 0; i < source.length; ++i) if (source[i] === "\n") starts.push(i + 1);
 
@@ -68,6 +104,22 @@ function references(source, marks, locations, names) {
                                       via:stmt.id ?? key, viaNative:key ?? undefined});
     }
     if (stmt.kind === "expr") {
+      const fact = branches.get(stmt);
+      if (fact) {
+        const token = stmt.tree.right;
+        if (fact.item !== undefined && fact.item >= 0 && fact.category >= 0) {
+          emit(token, "item", "branch_item", fact);
+          const type = (fact.mask >>> 16) & 255;
+          if (fact.category >= 6 && ((type === 8 && fact.item < 27) || (type === 16 && fact.item < 10))) {
+            const storage = type === 8 ? "gs:0x728:t9" : "gs:0x596:t1";
+            emit(token, "field", type === 8 ? "place_photo" : "place_doll",
+                 {storage, bit:fact.item, index:null, dynamic:false, via:fact.via, viaOffset:fact.viaOffset});
+          }
+        } else if (fact.index >= 0 && ((fact.mode === 1 && fact.index < 48) ||
+                                       (fact.mode === 2 && fact.index < 246))) {
+          emit(token, "pickup", "placement", fact);
+        }
+      }
       operand(stmt, "read");
       continue;
     }
@@ -78,7 +130,25 @@ function references(source, marks, locations, names) {
       if ([1118,1119,1120,1137].includes(stmt.id))
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
       if ([1804,1806].includes(stmt.id)) item(stmt.id === 1804 ? 0 : 1, args[0], "shop_check");
-      if (stmt.id === 1245) book(args[0], 16, "unlock_doll");
+      if (stmt.id === 1245 || stmt.id === 3065) {
+        book(args[0], 16, "unlock_doll");
+        item(10, args[0], "unlock_doll");
+      }
+      // Keep the actual operand and slice, even on a live redirect.
+      // The Python side resolves each slice against the installed tables.
+      if ([1128,1130,1131,1132].includes(stmt.id) && args[0]?.kind === "text") {
+        const pool = stmt.id === 1128, list = stmt.id === 1131;
+        const start = pool ? 0 : number(args[list ? 2 : 1]);
+        const count = pool || list ? number(args[1]) : 1;
+        emit(args[0], "reward", stmt.id === 1130 ? "query" : "placement", {
+          via:stmt.id, table:args[0].value, start, count, flag:pool ? number(args[7]) : null
+        });
+      }
+      if (stmt.id === 1248) {
+        const record = number(args[4]);
+        if (record !== null && record >= 0 && record < 15)
+          emit(args[4], "mission", "mission_reward", {via:stmt.id, record});
+      }
       if (stmt.id === 1135) item(0, args[3], "drop");
       if (stmt.id === 1781 || stmt.id === 1782)
         state(args[0], 9, "r708:0x15d.0:t4(9)", stmt.id === 1781 ? "award" : "query");
@@ -105,8 +175,12 @@ function references(source, marks, locations, names) {
         // 1120 maps categories >= 7 to 6. 1122 then uses the third
         // flags byte for the reward type, even if the category differs.
         const reward = (flags >>> 16) & 255;
-        if (number(args[0]) >= 6 && (reward === 8 || reward === 16))
-          book(args[1], reward, reward === 8 ? "place_photo" : "place_doll");
+        if (number(args[0]) >= 6 && (reward === 8 || reward === 16)) {
+          const role = reward === 8 ? "place_photo" : "place_doll";
+          book(args[1], reward, role);
+          const category = reward === 8 ? 8 : 10;
+          if (number(args[0]) !== category) item(category, args[1], role);
+        }
       }
       if (stmt.id === 1125 || stmt.id === 1126)
         pickup(args[0], stmt.id === 1125 ? 1 : 2, "query");

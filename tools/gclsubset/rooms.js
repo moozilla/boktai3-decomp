@@ -86,7 +86,7 @@ function calls(id, source, symbols, references = false) {
   const [first, second] = proc.block.body;
   const room = first?.kind === "call" && first.id === 861 && second?.kind === "call" && second.id === 864;
   const row = {size:bytes.length, calls:out, links:linksOf(proc), room};
-  if (references) row.references = require("./usage").references(source, marks, locations, symbols);
+  if (references) row.references = require("./usage").references(source, marks, locations, symbols, proc.block);
   return row;
 }
 
