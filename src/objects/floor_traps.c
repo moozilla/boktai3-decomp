@@ -301,44 +301,42 @@ static inline u32 NextRandom(void)
     return table[gRandomIndex];
 }
 
+static inline s16 FloorTrap_DustCoordinate(s32 side, u32 sample, u16 center)
+{
+    side *= 92;
+    return center + side - (sample & 63);
+}
+
 void FloorTrap_EmitParticles(struct TileTrigger *trigger)
 {
     struct ContactPosition position;
-    u32 one;
     if (gEngineFlags & 0x800)
         return;
     switch (trigger->sequence) {
         case 0:
         case 1:
-            one = 1;
             position = trigger->position;
-            position.x = position.x + 92 - (NextRandom() & 63);
-            position.z = position.z + 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(1, NextRandom(), position.x);
+            position.z = FloorTrap_DustCoordinate(1, NextRandom(), position.z);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, 1, 1, 512);
             position = trigger->position;
-            position.x = position.x - 92 - (NextRandom() & 63);
-            position.z = position.z - 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(-1, NextRandom(), position.x);
+            position.z = FloorTrap_DustCoordinate(-1, NextRandom(), position.z);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, 1, 1, 512);
             position = trigger->position;
-            position.x = position.x - 92 - (NextRandom() & 63);
-            position.z = position.z + 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(-1, NextRandom(), position.x);
+            position.z = FloorTrap_DustCoordinate(1, NextRandom(), position.z);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, 1, 1, 512);
             position = trigger->position;
-            position.x = position.x + 92 - (NextRandom() & 63);
-            position.z = position.z - 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(1, NextRandom(), position.x);
+            position.z = FloorTrap_DustCoordinate(-1, NextRandom(), position.z);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, 1, 1, 512);
             position = trigger->position;
-            position.x = position.x - 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(-1, NextRandom(), position.x);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, 1, 1, 512);
             position = trigger->position;
-            position.x = position.x + 92 - (NextRandom() & 63);
-            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                  512);
+            position.x = FloorTrap_DustCoordinate(1, NextRandom(), position.x);
+            TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, 1, 1, 512);
             break;
     }
 }
