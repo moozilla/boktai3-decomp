@@ -61,7 +61,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
-                if (p->currentStatB <= 2) {
+                if (p->energy <= 2) {
                     Sound_PlaySong(0xD5);
                     Player_SetActionPhase(p, 5);
                     Player_UpdateAttachedEntryPosition(p);

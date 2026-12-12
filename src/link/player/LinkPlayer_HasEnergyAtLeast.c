@@ -4,7 +4,7 @@
 
 bool32 LinkPlayer_HasEnergyAtLeast(struct Player *p, s32 amount)
 {
-    if (p->currentStatB < amount)
+    if (p->energy < amount)
         return FALSE;
     return TRUE;
 }

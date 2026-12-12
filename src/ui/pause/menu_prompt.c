@@ -85,7 +85,7 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *p)
         else {
             s32 total;
 
-            p->actionOwner->currentStatB += p->valueRate;
+            p->actionOwner->energy += p->valueRate;
             {
                 s32 *balance = &gGameState->menuRewardBalance;
                 *balance += p->valueRate * p->selectedQuantity;
@@ -123,7 +123,7 @@ void MenuPrompt_FinishDelayedChoice(struct SceneHudState *p)
     }
 }
 
- s32 MessageWindow_Clear(void);
+s32 MessageWindow_Clear(void);
 
 u32 ScrollingDialogue_ClearScript(void);
 
@@ -214,10 +214,9 @@ void MenuPrompt_ResumeChild(struct SceneHudState *p)
 
 void MenuPrompt_UpdateSelectionSprites(struct SceneHudState *p)
 {
-    Anim_LoadKeyframe(&p->accountChoices[0], &p->accountResource,
-                      p->accountSelection + 25, 1);
-    Anim_LoadKeyframe(&p->accountChoices[1], &p->accountResource,
-                      (u16)(28 - p->accountSelection), 1);
+    Anim_LoadKeyframe(&p->accountChoices[0], &p->accountResource, p->accountSelection + 25, 1);
+    Anim_LoadKeyframe(&p->accountChoices[1], &p->accountResource, (u16)(28 - p->accountSelection),
+                      1);
     p->accountCursor.position.x = 0;
     p->accountCursor.position.y = p->accountSelection << 5;
 }

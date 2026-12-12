@@ -430,12 +430,12 @@ void InventoryGrid_UpdateStatPreview(struct SceneHudState *p)
     if (value > 120)
         value = 120;
     healthMaximum = value * 10;
-    Hud_DrawHealthMeterCells(p, 1, 8, 8, 1, p->actionOwner->currentStatA, healthMaximum);
+    Hud_DrawHealthMeterCells(p, 1, 8, 8, 1, p->actionOwner->life, healthMaximum);
     value = p->comparisonValues[1] + p->comparisonOffsets[1] + p->comparisonDeltas[1];
     if (value > 120)
         value = 120;
     energyMaximum = value * 5 + 100;
-    Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, energyMaximum, 1);
+    Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->energy, energyMaximum, 1);
     Inventory_GetEquippedDescriptor(gGameState->itemSlot, &descriptor);
     InventoryPanel_UpdateSelectedUnlock(p, 20, 7, 0, p->comparisonOffsets[2]);
     InventoryPanel_UpdateSelectedEquipment(p, 26, 7, 0, p->comparisonOffsets[2]);

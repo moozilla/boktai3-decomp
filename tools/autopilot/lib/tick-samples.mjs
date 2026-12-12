@@ -46,8 +46,8 @@ export function sampleRegions(types) {
   return [
     { name: 'scene', address: addr('gGameState'), offset: member('GameState', 'unk5A4'), size: 4 },
     { name: 'position', address: addr('gPlayers'), offset: member('Player', 'position'), size: 6 },
-    { name: 'life', address: addr('gPlayers'), offset: member('Player', 'currentStatA'), size: 2 },
-    { name: 'energy', address: addr('gPlayers'), offset: member('Player', 'currentStatB'), size: 2 },
+    { name: 'life', address: addr('gPlayers'), offset: member('Player', 'life'), size: 2 },
+    { name: 'energy', address: addr('gPlayers'), offset: member('Player', 'energy'), size: 2 },
     { name: 'hudCallbacks', address: addr('gFieldHud'), offset: member('SceneHudState', 'updateCallback'), size: 8 },
     { name: 'hudPage', address: addr('gFieldHud'), offset: member('SceneHudState', 'mode'), size: 1 },
     { name: 'previousInput', address: addr('gPadState'), size: 6 },

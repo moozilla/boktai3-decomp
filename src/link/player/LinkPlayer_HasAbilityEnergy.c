@@ -7,7 +7,7 @@ u32 LinkPlayer_HasAbilityEnergy(struct Player *p)
 {
     s32 cost = LinkPlayer_GetSelectedAbilityCost(p);
 
-    if (p->currentStatB >= cost)
+    if (p->energy >= cost)
         return 1;
     return 0;
 }

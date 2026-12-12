@@ -21,15 +21,14 @@ void MenuTransition_UpdateWidgetFlicker(struct SceneHudState *p)
     if (p->actionTransferDelay > 16)
         PauseMenu_TickPaletteBlend(p);
     if ((p->actionTransferDelay & 7) < 7 - (p->actionTransferDelay >> 3)) {
-        p->actionOwner->currentStatA = p->previousStatA;
-        p->actionOwner->currentStatB = p->previousStatB;
+        p->actionOwner->life = p->previousStatA;
+        p->actionOwner->energy = p->previousStatB;
     } else {
-        p->actionOwner->currentStatA = p->savedStatA;
-        p->actionOwner->currentStatB = p->savedStatB;
+        p->actionOwner->life = p->savedStatA;
+        p->actionOwner->energy = p->savedStatB;
     }
     Hud_DrawDefaultHealthMeter(p, 1, 5, 3);
-    Hud_DrawDefaultEnergyMeter(p, 1, 5, 4, p->actionOwner->currentStatB,
-                               p->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(p, 1, 5, 4, p->actionOwner->energy, p->actionOwner->maxEnergy);
     if (++p->actionTransferDelay > 55) {
         PauseMenu_ApplyItemSlot(p, p->actionSelection);
         SceneHud_RefreshActionIcons(p);

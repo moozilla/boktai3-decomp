@@ -385,7 +385,7 @@ static inline void FacingAngle(struct ChaseActor *actor, u8 *angle)
 
 static inline u8 IsIdle(struct Player *player)
 {
-    if (player->currentStatA == 0)
+    if (player->life == 0)
         return 1;
     return 0;
 }

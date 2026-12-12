@@ -25,31 +25,30 @@ void MenuTransition_AnimateMetersToTarget(struct SceneHudState *p)
         p->actionTransferDelay++;
     }
     done = 0;
-    step = Div(p->actionOwner->maximumStatA, 120);
+    step = Div(p->actionOwner->maxLife, 120);
     if (step == 0)
         step = 1;
-    if (p->actionOwner->currentStatA > p->savedStatA + step) {
-        p->actionOwner->currentStatA -= step;
-    } else if (p->actionOwner->currentStatA < p->savedStatA - step) {
-        p->actionOwner->currentStatA += step;
+    if (p->actionOwner->life > p->savedStatA + step) {
+        p->actionOwner->life -= step;
+    } else if (p->actionOwner->life < p->savedStatA - step) {
+        p->actionOwner->life += step;
     } else {
-        p->actionOwner->currentStatA = p->savedStatA;
+        p->actionOwner->life = p->savedStatA;
         done = 1;
     }
-    step = Div(p->actionOwner->maximumStatB, 120);
+    step = Div(p->actionOwner->maxEnergy, 120);
     if (step == 0)
         step = 1;
-    if (p->actionOwner->currentStatB > p->savedStatB + step) {
-        p->actionOwner->currentStatB -= step;
-    } else if (p->actionOwner->currentStatB < p->savedStatB - step) {
-        p->actionOwner->currentStatB += step;
+    if (p->actionOwner->energy > p->savedStatB + step) {
+        p->actionOwner->energy -= step;
+    } else if (p->actionOwner->energy < p->savedStatB - step) {
+        p->actionOwner->energy += step;
     } else {
-        p->actionOwner->currentStatB = p->savedStatB;
+        p->actionOwner->energy = p->savedStatB;
         done++;
     }
     Hud_DrawDefaultHealthMeter(p, 1, 5, 3);
-    Hud_DrawDefaultEnergyMeter(p, 1, 5, 4, p->actionOwner->currentStatB,
-                               p->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(p, 1, 5, 4, p->actionOwner->energy, p->actionOwner->maxEnergy);
     if (done > 1) {
         Sound_StopSong(0x259);
         PauseMenu_ApplyItemSlot(p, p->actionSelection);

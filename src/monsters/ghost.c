@@ -112,8 +112,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) &&
-        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-        contact->contactFlags == 1) {
+        !SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) && contact->contactFlags == 1) {
         struct Ghost *context = actor->base.context;
         u8 linked;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -1200,7 +1199,7 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         return;
     active = Ghost_GetReactionFlags(state, 0x10, &savedFlags);
     if (active) {
-        if (gPlayers[0]->currentStatB == 0)
+        if (gPlayers[0]->energy == 0)
             return;
         SceneActorTerrain_EnterState(actor, 0, 0, 4);
         state->delay = state->delayDuration;
@@ -1736,7 +1735,7 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     actor->base.body.motion.z += delta.z;
     context->start = *((struct ContactPosition *)&gPlayers[0]->position);
     Ghost_UpdateAnimationScale(actor, flags);
-    if (actor->base.stepDone || (gPlayers[0]->currentStatB == 0)) {
+    if (actor->base.stepDone || (gPlayers[0]->energy == 0)) {
         Sound_PlaySong(0x3CC);
         Chase_SetBehavior(actor, 3);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);

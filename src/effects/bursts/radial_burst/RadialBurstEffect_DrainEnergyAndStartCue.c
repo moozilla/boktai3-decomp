@@ -6,7 +6,7 @@
 
 void RadialBurstEffect_DrainEnergyAndStartCue(struct RadialBurst *burst)
 {
-    burst->player->currentStatB = 0;
+    burst->player->energy = 0;
     if (burst->kind == 0) {
         gGameState->unk2c = 0;
         Player_SetTimedCue(1, 0x708);

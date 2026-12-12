@@ -9,9 +9,9 @@ void ResourceStation_TransferStoredResource(struct ResourceStation *station)
         if (player->statusFlags & m) {
             s32 *balance = &gGameState->unk77C;
             s32 stored = *balance;
-            if (stored > 0 && station->player->currentStatB < station->player->maximumStatB) {
+            if (stored > 0 && station->player->energy < station->player->maxEnergy) {
                 *balance = stored - 1;
-                station->player->currentStatB++;
+                station->player->energy++;
             }
         }
     } else {

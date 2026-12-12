@@ -6,7 +6,7 @@
   "duration": 120,
   "sample_every": 6,
   "observe": [
-    "gPlayers[0]->currentStatB",
+    "gPlayers[0]->energy",
     "gPlayers[0]->tetherMode",
     "gPlayers[0]->tetherPhase",
     "gPlayers[0]->tetherFrame",
@@ -33,6 +33,6 @@
     {"statement": "The held attack initializes contact when B is released.", "trial": "hold", "from": 72, "to": 78,
      "function": "Player_InitializeActionContact", "compare": "eq", "value": 1},
     {"statement": "In this loadout the held attack leaves the sampled energy stat unchanged.", "trial": "hold",
-     "field": "gPlayers[0]->currentStatB", "compare": "eq", "value": 0}
+     "field": "gPlayers[0]->energy", "compare": "eq", "value": 0}
   ]
 }

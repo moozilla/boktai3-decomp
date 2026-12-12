@@ -18,7 +18,7 @@ export default {
       const P = p.$.gPlayers[0], g = p.u32(0x02000710);
       return { at: p.position && [p.position.x, p.position.y, p.position.z],
         t: P && [P.tetherMode, P.tetherPhase, P.actionMode, P.statusFlags.toString(16), P.kind],
-        statB: P && [P.currentStatB, P.maximumStatB], balance: g ? p.u32(g + 0x77c) : -1,
+        statB: P && [P.energy, P.maxEnergy], balance: g ? p.u32(g + 0x77c) : -1,
         sun: p.status().player?.sun };
     };
     log({ scene: p.scene, story: p.story, ...state() });

@@ -25,7 +25,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
 
     if ((gPadState[0] & DPAD_LEFT) &&
         gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
-        p->actionOwner->currentStatB + p->valueRate < p->actionOwner->maximumStatB) {
+        p->actionOwner->energy + p->valueRate < p->actionOwner->maxEnergy) {
         p->valueRate++;
         Sound_PlaySong(0x37D);
         StatusPanel_UpdateGaugePosition(p);

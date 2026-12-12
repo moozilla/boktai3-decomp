@@ -6,5 +6,5 @@ void SceneActor_SpawnModeParticles(struct Player *);
 void Player_EmitPeriodicEffect(struct Player *p)
 {
     SceneActor_SpawnModeParticles(p);
-    p->particleEmissionCount++;
+    p->pendingDamage++;
 }

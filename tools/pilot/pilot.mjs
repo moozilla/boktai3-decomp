@@ -406,7 +406,7 @@ class Pilot {
     const p = this.#g.$.gPlayers[0]?.position;
     return p && { x: p.x, y: p.y, z: p.z };
   }
-  get life() { return this.#g.$.gPlayers[0]?.currentStatA; }
+  get life() { return this.#g.$.gPlayers[0]?.life; }
   // The agent library (port/agent/lib, tools/autopilot/lib): typed readers
   // and pad-only skills such as menuStep and advanceText. RAM writes still
   // throw (openPilot's onWrite).
@@ -465,9 +465,9 @@ class Pilot {
     if (fight?.storyLoss && p && frame > this.metrics.start)
       recordStoryLossFrame(fight, frame, storyLossFights[fight.storyLoss].guard(this.#memoryReader()));
     if (this.metrics && p)
-      sampleFrame(this.metrics, frame, this.scene, { life: p.currentStatA, maxLife: p.maximumStatA }, this.#inDanger,
+      sampleFrame(this.metrics, frame, this.scene, { life: p.life, maxLife: p.maxLife }, this.#inDanger,
         this.#message.open || Boolean(this.#g.u32(this.#g.addr('gEngineFlags')) & 0x200), [...this.#lifeWriters],
-        p.currentStatA < this.metrics.previousLife ? this.#damageCauses() : []);
+        p.life < this.metrics.previousLife ? this.#damageCauses() : []);
     this.#lifeWriters.clear();
     // A probe's per-frame watch (trial frames too: a rewound trial's frames
     // are sampled again on the kept path, so key what it records by frame).

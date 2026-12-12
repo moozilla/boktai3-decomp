@@ -100,13 +100,13 @@ void Inventory_RestoreLifePercent(struct SceneHudState *s, s32 percent)
 
     if (p == 0)
         return;
-    s->appliedStatB = Div(percent * p->maximumStatA, 100);
-    sum = p->currentStatA + s->appliedStatB;
-    if (sum > p->maximumStatA) {
-        s->appliedStatB = p->maximumStatA - p->currentStatA;
-        p->currentStatA = p->maximumStatA;
+    s->appliedStatB = Div(percent * p->maxLife, 100);
+    sum = p->life + s->appliedStatB;
+    if (sum > p->maxLife) {
+        s->appliedStatB = p->maxLife - p->life;
+        p->life = p->maxLife;
     } else {
-        p->currentStatA = sum;
+        p->life = sum;
     }
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
 }
@@ -120,13 +120,13 @@ void Inventory_RestoreLifePercentTimed(struct SceneHudState *s, s32 percent, s32
 
     if (p == 0)
         return;
-    s->appliedStatB = Div(percent * p->maximumStatA, 100);
-    sum = p->currentStatA + s->appliedStatB;
-    if (sum > p->maximumStatA) {
-        s->appliedStatB = p->maximumStatA - p->currentStatA;
-        p->currentStatA = p->maximumStatA;
+    s->appliedStatB = Div(percent * p->maxLife, 100);
+    sum = p->life + s->appliedStatB;
+    if (sum > p->maxLife) {
+        s->appliedStatB = p->maxLife - p->life;
+        p->life = p->maxLife;
     } else {
-        p->currentStatA = sum;
+        p->life = sum;
     }
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
     if (duration > 0)
@@ -140,20 +140,19 @@ void SceneHud_ApplyStatBPercent(struct SceneHudState *s, s32 percent, s32 durati
     struct Player *p = s->actionOwner;
     s32 value;
     if (p) {
-        s->appliedStatB = Div(p->maximumStatB * percent, 100);
-        value = p->currentStatB + Div(p->maximumStatB * percent, 100);
-        if (value > p->maximumStatB) {
-            s->appliedStatB = p->maximumStatB - p->currentStatB;
-            p->currentStatB = p->maximumStatB;
+        s->appliedStatB = Div(p->maxEnergy * percent, 100);
+        value = p->energy + Div(p->maxEnergy * percent, 100);
+        if (value > p->maxEnergy) {
+            s->appliedStatB = p->maxEnergy - p->energy;
+            p->energy = p->maxEnergy;
         } else if (value < 0) {
-            p->currentStatB = 0;
+            p->energy = 0;
         } else {
-            p->currentStatB = value;
+            p->energy = value;
         }
         if (s->appliedStatB < 0)
             s->appliedStatB = 0;
-        Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->currentStatB,
-                                   s->actionOwner->maximumStatB);
+        Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->energy, s->actionOwner->maxEnergy);
         if (duration > 0) {
             if (Inventory_GetQuantityByStorage(s->actionCategory, s->actionSelection) == 14)
                 Player_StartStatusTimer(p, 1, duration * 60);

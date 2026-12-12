@@ -36,7 +36,7 @@ export default {
     const player = () => g.$.gPlayers[0];
     const wallet = () => g.s32(g.u32(g.types.globals.gGameState.addr) + 0x77c);
     const review = () => p.review('observer', { observer: 'player-station-camera-v1', scene: p.scene, wallet: wallet(),
-      energy: player().currentStatB, cameraOffsetActive: player().cameraOffsetActive });
+      energy: player().energy, cameraOffsetActive: player().cameraOffsetActive });
     review();
     p.caption('Hold A in the open: the charge pose');
     yield* p.hold('a', 90);

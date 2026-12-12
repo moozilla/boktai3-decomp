@@ -7,8 +7,8 @@ s32 Div(s32, s32);
 void StatusPanel_UpdateGaugePosition(struct SceneHudState *p)
 {
     struct Player *player = p->actionOwner;
-    s32 amount = player->currentStatB + p->valueRate;
-    s32 maximum = player->maximumStatB;
+    s32 amount = player->energy + p->valueRate;
+    s32 maximum = player->maxEnergy;
     s32 position;
 
     if (amount == 0)

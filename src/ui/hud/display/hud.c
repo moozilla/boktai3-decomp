@@ -75,8 +75,8 @@ void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y,
 
 void Hud_DrawHealthMeter(struct SceneHudState *hud, u32 mode, u32 x, u32 y, u32 cap)
 {
-    Hud_DrawHealthMeterCells(hud, mode, x, y, cap, hud->actionOwner->currentStatA,
-                             hud->actionOwner->maximumStatA);
+    Hud_DrawHealthMeterCells(hud, mode, x, y, cap, hud->actionOwner->life,
+                             hud->actionOwner->maxLife);
 }
 
 void Hud_DrawDefaultHealthMeter(struct SceneHudState *hud, u32 mode, u32 x, u32 y)
@@ -352,7 +352,6 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         }
     }
 }
-
 
 extern u32 gPlayerSlotStatus[4];
 
@@ -852,7 +851,6 @@ void Hud_DrawStatusMetersAndCounts(struct SceneHudState *hud, s32 x, s32 y)
 {
     Hud_DrawDefaultHealthMeter(hud, 1, x, y);
     y += 2;
-    Hud_DrawDefaultEnergyMeter(hud, 1, x, y, hud->actionOwner->currentStatB,
-                               hud->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(hud, 1, x, y, hud->actionOwner->energy, hud->actionOwner->maxEnergy);
     Hud_DrawDefaultResourceCounts(8, 4, 8, 3, 0);
 }

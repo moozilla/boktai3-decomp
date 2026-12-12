@@ -34,7 +34,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             if (++p->tetherFrame > 3) {
                 TimedHazard_Create(1, 0, 0, 30, &p->position);
                 Sound_PlaySong(0x145);
-                p->currentStatA = 0;
+                p->life = 0;
                 Player_SetActionPhase(p, 3);
             }
             break;

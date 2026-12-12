@@ -26,11 +26,11 @@ export const limits = Object.freeze({
 });
 
 // Every routine of the matched C that can raise the player's life
-// (Player.currentStatA, +0x424), by the class of the gain. The pilot hooks
+// (Player.life, +0x424), by the class of the gain. The pilot hooks
 // each one (tools/pilot/pilot.mjs) and sampleFrame records every frame on
 // which life rose, with the routines that ran since the previous frame as its
 // cause; a rise with none of them is `unknown`. Found by every store to
-// currentStatA in src/ (notes/audit-fixes_2026-12-07.md):
+// life in src/ (notes/audit-fixes_2026-12-07.md):
 //   item: the pause menu's item effects (PauseMenu_ApplyItemSlot calls the
 //     effect table at 08611BF0: Inventory_RestoreLifePercent[Timed]); the
 //     revive item 0x26 at zero life (PlayerContact_ApplyTerrainDamage creates

@@ -237,17 +237,17 @@ void PlayerOrbitEffect_UpdateStatTransfer(struct PlayerOrbitEffect *effect)
             effect->drawable.position.y = gPlayers[0]->position.y;
     }
     Anim_Step(&effect->drawable, &effect->animationData);
-    if (effect->owner->currentStatA > effect->targetStatA) {
-        s32 next = effect->owner->currentStatA - effect->recoveryStep;
+    if (effect->owner->life > effect->targetStatA) {
+        s32 next = effect->owner->life - effect->recoveryStep;
         if (next < effect->targetStatA)
-            effect->owner->currentStatA = effect->targetStatA;
+            effect->owner->life = effect->targetStatA;
         else
-            effect->owner->currentStatA = next;
+            effect->owner->life = next;
     }
     ++effect->phaseFrame;
     if (effect->phaseFrame > 104) {
         effect->drawable.attribute1A = 2;
-        effect->owner->currentStatA = effect->targetStatA;
+        effect->owner->life = effect->targetStatA;
         PlayerBurst_SetStateCallback(effect, PlayerTransition_StepReveal);
     }
 }

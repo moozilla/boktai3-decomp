@@ -14,8 +14,8 @@ void Player_RestoreLinkedActionState(struct Player *p)
     if (p->actionMode != 6)
         Player_InitializeActionState(p, gLinkPlayerDefaultActionState);
     p->kind = 1;
-    p->currentStatA = p->maximumStatA;
-    p->currentStatB = p->maximumStatB;
+    p->life = p->maxLife;
+    p->energy = p->maxEnergy;
     p->position = p->savedLinkPosition;
     cell = &p->movementContactFlags;
     CellObject_Init(cell, &p->position);

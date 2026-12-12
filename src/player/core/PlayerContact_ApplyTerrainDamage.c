@@ -60,41 +60,41 @@ s32 PlayerContact_ApplyTerrainDamage(struct Player *p)
     }
     skip = 0;
     if (p->terrainClampApplied) {
-        p->particleEmissionCount += Player_BeginTerrainRecovery(p);
+        p->pendingDamage += Player_BeginTerrainRecovery(p);
         if (playerFlag(p, 0x448, 2))
             skip = 1;
     } else if (p->actionPhase488)
-        p->particleEmissionCount += Player_BeginTerrainFacingAction(p);
+        p->pendingDamage += Player_BeginTerrainFacingAction(p);
     else if (p->terrainRecoveryPhase)
-        p->particleEmissionCount += Player_BeginTerrainCellRecovery(p);
+        p->pendingDamage += Player_BeginTerrainCellRecovery(p);
     if (!p->positionResetValue) {
         if (p->movementModifierKind == 1 && p->movementModifierActive) {
             Player_AddStatusFlags(p, 0x200);
             if (++p->terrainDamageTimer >= Div(60, p->movementModifierActive)) {
-                p->particleEmissionCount += 10;
+                p->pendingDamage += 10;
                 p->terrainDamageTimer = 0;
             }
         }
         if (playerFlag(p, 0x444, 0x08000000)) {
             if (++p->unk4CE > 14) {
-                ++p->particleEmissionCount;
+                ++p->pendingDamage;
                 p->unk4CE = 0;
             }
         }
     }
-    if (!skip && p->particleEmissionCount && !(p && specialState(p))) {
-        DamageNumberDisplay_Show(&p->collider, p->particleEmissionCount, 0, &p->position,
+    if (!skip && p->pendingDamage && !(p && specialState(p))) {
+        DamageNumberDisplay_Show(&p->collider, p->pendingDamage, 0, &p->position,
                                  &p->movementRequestTarget, 0);
-        if (p->currentStatA < p->particleEmissionCount)
-            p->currentStatA = 0;
+        if (p->life < p->pendingDamage)
+            p->life = 0;
         else
-            p->currentStatA -= p->particleEmissionCount;
+            p->life -= p->pendingDamage;
     }
-    p->particleEmissionCount = 0;
+    p->pendingDamage = 0;
     p->movementRequestTarget.x = 0;
     p->movementRequestTarget.y = 0;
     p->movementRequestTarget.z = 0;
-    if (p->tetherMode != 0x18 && !p->currentStatA) {
+    if (p->tetherMode != 0x18 && !p->life) {
         if (gEngineFlags & 0x1000)
             return 1;
         if (!Inventory_HasItem(0x26))

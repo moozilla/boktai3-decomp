@@ -45,9 +45,9 @@ s32 Player_Update(struct Player *p)
         }
     } else if (p->kind == 2) {
         Player_ClearDirectionHistory(p);
-        if (p->currentStatA == 0)
-            p->currentStatA = 1;
-        p->particleEmissionCount = 0;
+        if (p->life == 0)
+            p->life = 1;
+        p->pendingDamage = 0;
         p->directionFrame = 0;
         {
             s32 value = p->positionResetValue;

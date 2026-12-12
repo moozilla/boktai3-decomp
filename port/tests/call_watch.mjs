@@ -66,8 +66,8 @@ test('replay the precise call that charged the player for a hit', { skip: !ready
       return probe.finish();
     }
     for (const [field, at, fn, before, after] of [
-      ['particleEmissionCount', 43, 'PlayerContact_ApplyResponse', 0, 76],
-      ['currentStatA', 44, 'PlayerContact_ApplyTerrainDamage', 460, 384],
+      ['pendingDamage', 43, 'PlayerContact_ApplyResponse', 0, 76],
+      ['life', 44, 'PlayerContact_ApplyTerrainDamage', 460, 384],
     ]) {
       s.restore(snap);
       const hit = yield* chase(field, start);
@@ -81,7 +81,7 @@ test('replay the precise call that charged the player for a hit', { skip: !ready
       const f = again.changes.fields.find(f => f.path === 'arg0.' + field);
       assert.deepEqual([f.before, f.after], [before, after]);
       assert.equal(again.changes.fields.filter(q => q.address === f.address).length, 1);
-      if (field === 'currentStatA') assert.ok(again.children.calls.some(c => c.name === 'DamageNumberDisplay_Show'));
+      if (field === 'life') assert.ok(again.children.calls.some(c => c.name === 'DamageNumberDisplay_Show'));
     }
     s.restore(snap);
     const missing = yield* chase(['Vanargand_Update', 'Player_Update'], start);

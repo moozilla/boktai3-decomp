@@ -16,6 +16,6 @@ s32 Player_CalculateTotalAttackPower(struct Player *p, s32 adjustment)
                                   p->statModifierContext.statModifierCallbacks[i]);
     }
     if (p != 0 && Player_ReadStatusBits(&p->statBonusFlags, 0x08000000))
-        power += Div(p->currentStatA * 20, p->maximumStatA);
+        power += Div(p->life * 20, p->maxLife);
     return power;
 }

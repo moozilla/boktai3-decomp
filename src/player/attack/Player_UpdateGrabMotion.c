@@ -286,10 +286,10 @@ void Player_UpdateGrabMotion(struct Player *p)
                     if (link)
                         damage = 10;
                 }
-                p->currentStatA += damage;
-                if (p->currentStatA >= p->maximumStatA) {
-                    damage = p->maximumStatA - p->currentStatA;
-                    p->currentStatA = p->maximumStatA;
+                p->life += damage;
+                if (p->life >= p->maxLife) {
+                    damage = p->maxLife - p->life;
+                    p->life = p->maxLife;
                 }
                 if (damage > 0)
                     DamageNumberDisplay_Show(&p->collider, damage, 1,

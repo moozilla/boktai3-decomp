@@ -304,7 +304,7 @@ static inline void ClearHeld(struct Ivy *context)
 
 static inline u8 IsIdle(struct Player *player)
 {
-    if (player->currentStatA == 0)
+    if (player->life == 0)
         return 1;
     return 0;
 }

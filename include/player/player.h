@@ -279,14 +279,14 @@ struct Player {
     u16 resetValue41A;
     u16 derivedStats[3]; /* 0x41C: capped at 120 by 0813B4C8 */
     u8 unk422[2];
-    u16 currentStatA, maximumStatA;             /* 0x424: tentative health-like stat */
-    u16 currentStatB, maximumStatB;             /* 0x428: tentative energy-like stat */
+    u16 life, maxLife;     /* 0x424 */
+    u16 energy, maxEnergy; /* 0x428 */
     u16 statHundredths, statWhole, statusValue; /* 0x42C */
     u8 unk432[2];  /* 0x432: pending action mode and its valid flag, consumed by 08156FE0. */
     u16 statScale; /* 0x434: initialized to 64 by 0813B67C */
     u8 unk436[0xC];
-    u16 particleEmissionCount; /* 0x442 */
-    u32 statBonusFlags;   /* 0x444: bit 27 enables proportional currentStatA bonus (tentative) */
+    u16 pendingDamage; /* 0x442: largest contact plus periodic losses, cleared after applying to life. */
+    u32 statBonusFlags; /* 0x444: bit 27 also charges one point every 15 ticks. */
     u32 actionFlags;      /* bit 4: items always visible (guess) */
     u32 actionStateFlags; /* 0x44C: bit 4 marks mode three (tentative) */
     u8 cueDefenses[6];    /* 0x450: six contact-category reductions (tentative) */

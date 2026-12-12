@@ -34,8 +34,7 @@ void Hud_InitInventoryMenu(struct SceneHudState *s)
     PauseMenu_LoadSpriteKeyframe(s, 8, 0x65);
     PauseMenu_ShowPromptSprite(s, 8, 0x20);
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
-    Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->currentStatB,
-                               s->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->energy, s->actionOwner->maxEnergy);
     Hud_DrawHeaderCounter();
     InventoryPanel_UpdateSelectedUnlock(s, 8, 3, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(s, 8, 4, 0, 0);

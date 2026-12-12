@@ -6,11 +6,11 @@ s32 Player_IsStatBBelow(struct Player *p, s32 threshold)
 {
     s32 value;
     if (!p->statModifierContext.statBOverrideEnabled)
-        value = p->currentStatB;
+        value = p->energy;
     else if (p->statModifierContext.statBOverrideMode == 7)
         value = gGameState->unk77C;
     else
-        value = p->currentStatB;
+        value = p->energy;
     if (value < threshold)
         return 1;
     return 0;

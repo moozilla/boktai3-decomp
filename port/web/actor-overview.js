@@ -21,7 +21,7 @@
   }
   const hex = (n) => '0x' + (n >>> 0).toString(16).padStart(8, '0');
 
-  // "movementSpeedScale" -> "Movement speed scale", "currentStatA" -> "Current stat A"
+  // "movementSpeedScale" -> "Movement speed scale", "maxLife" -> "Max life"
   function human(name) {
     if (typeof name === 'number') return `[${name}]`;
     const words = String(name).replace(/_/g, ' ')
@@ -580,7 +580,7 @@
         axes.forEach((a) => used.add(gr[a]));
         vecs.push({ name: base, axes: axes.map((a) => ({ label: a.toLowerCase(), path: [gr[a].n], node: gr[a] })), arrow: !!(gr.X && gr.Z) && /veloc|speed|delta|move|push|knock|accel/i.test(base) });
       }
-      // current / maximum pairs: currentStatA + maximumStatA, life + maxLife, secondaryValue + secondaryMaximum
+      // current / maximum pairs: energy + maxEnergy, life + maxLife, secondaryValue + secondaryMaximum
       const isMax = (s) => /^(max|maximum)(?=[A-Z_]|$)|(Max|Maximum|Limit)$/.test(s);
       const norm = (s) => s.toLowerCase().replace(/^(current|cur|maximum|max)/, '').replace(/(maximum|max|limit|value|current|cur)$/, '');
       const pairs = [];

@@ -74,14 +74,14 @@ void ScriptActor_SetLifeEnergyFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
     if (player) {
-        player->maximumStatA = Script_GetKeywordValue('l', 0);
-        player->maximumStatB = Script_GetKeywordValue('e', 0);
-        player->currentStatA = player->maximumStatA;
-        player->currentStatB = player->maximumStatB;
-        *(u16 *)&gGameState->life = player->maximumStatA;
-        *(s16 *)&gGameState->unk2c = player->maximumStatB;
-        *(u16 *)&gGameState->lifeMax = player->maximumStatA;
-        *(u16 *)gGameState->unk2E = player->maximumStatB;
+        player->maxLife = Script_GetKeywordValue('l', 0);
+        player->maxEnergy = Script_GetKeywordValue('e', 0);
+        player->life = player->maxLife;
+        player->energy = player->maxEnergy;
+        *(u16 *)&gGameState->life = player->maxLife;
+        *(s16 *)&gGameState->unk2c = player->maxEnergy;
+        *(u16 *)&gGameState->lifeMax = player->maxLife;
+        *(u16 *)gGameState->unk2E = player->maxEnergy;
     }
 }
 
@@ -91,8 +91,8 @@ void ScriptActor_SetLevelFromScript(void)
     s32 index = Script_GetActorIndex();
     actor = gPlayers[index];
     if (actor) {
-        s32 level = Script_GetKeywordValue('l', actor->maximumStatA);
-        actor->currentStatA = level;
+        s32 level = Script_GetKeywordValue('l', actor->maxLife);
+        actor->life = level;
         gGameState->life = level;
     }
 }
@@ -103,8 +103,8 @@ void ScriptActor_SetEnergyMaxFromScript(void)
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        u32 result = Script_GetKeywordValue('e', player->maximumStatB);
-        player->currentStatB = result;
+        u32 result = Script_GetKeywordValue('e', player->maxEnergy);
+        player->energy = result;
         gGameState->unk2c = result;
     }
 }
@@ -168,13 +168,13 @@ void ScriptActor_ApplyItemFromScript(void)
             player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
             player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
         } else if (gItemActionDefinitions[itemId].actionKind == SCRIPT_ITEM_ACTION_HEAL) {
-            s32 amount = Div(player->maximumStatA * gItemActionDefinitions[itemId].valueA, 100);
-            s32 life = player->currentStatA + amount;
-            if (life > player->maximumStatA) {
-                amount = player->maximumStatA - player->currentStatA;
-                player->currentStatA = player->maximumStatA;
+            s32 amount = Div(player->maxLife * gItemActionDefinitions[itemId].valueA, 100);
+            s32 life = player->life + amount;
+            if (life > player->maxLife) {
+                amount = player->maxLife - player->life;
+                player->life = player->maxLife;
             } else {
-                player->currentStatA = life;
+                player->life = life;
             }
             if (amount > 0) {
                 DamageNumberDisplay_Show(&player->collider, amount, 1, &player->position,

@@ -33,7 +33,7 @@ void Player_UpdateChargedDashAttack(struct Player *p)
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
-                if (p->currentStatB <= 2) {
+                if (p->energy <= 2) {
                     Player_PlayLocalSong(p->slot, 0xD5);
                     Player_SetTetherMode(p, 3, 5);
                 } else if (!(p->inputKeys[0] & 2)) {

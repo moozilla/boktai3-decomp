@@ -41,39 +41,39 @@ s32 Player_ApplyTerrainDamage(struct Player *p)
             Player_SetTetherMode(p, 0x22, 0);
         else
             Player_SetTetherMode(p, 0x21, 0);
-        p->particleEmissionCount = 0;
+        p->pendingDamage = 0;
         goto one;
     }
     flash = 0;
-    if (p->particleEmissionCount) {
+    if (p->pendingDamage) {
         s32 bit = SceneActorDamage_LocalPlayer();
         if (((s16)p->lastContactFlags >> bit) & 1)
             flash = 1;
     }
     if (p->terrainClampApplied)
-        p->particleEmissionCount += LinkPlayer_BeginTerrainRecovery(p);
+        p->pendingDamage += LinkPlayer_BeginTerrainRecovery(p);
     if (p->positionResetValue == 0 && p->movementModifierKind == 1 && p->movementModifierActive) {
         Player_SetStatusBits(&p->statusFlags, 0x200);
         if (++p->terrainDamageTimer >= Div(0x3c, p->movementModifierActive)) {
-            p->particleEmissionCount += 10;
+            p->pendingDamage += 10;
             p->terrainDamageTimer = 0;
         }
     }
-    if (p->particleEmissionCount) {
+    if (p->pendingDamage) {
         if (p == 0 || !Busy(p)) {
-            DamageNumberDisplay_Show(&p->collider, p->particleEmissionCount, 0, &p->position,
+            DamageNumberDisplay_Show(&p->collider, p->pendingDamage, 0, &p->position,
                                      &p->movementRequestTarget, 0);
-            if (p->currentStatA < p->particleEmissionCount)
-                p->currentStatA = 0;
+            if (p->life < p->pendingDamage)
+                p->life = 0;
             else
-                p->currentStatA -= p->particleEmissionCount;
+                p->life -= p->pendingDamage;
         }
     }
-    p->particleEmissionCount = 0;
+    p->pendingDamage = 0;
     if (flash)
-        SceneHud_SetTimedState(PlayerCue_Messages(p)->receiverIdentifier, p->currentStatA,
-                               p->maximumStatA, 10, 0, -1);
-    if (p->currentStatA != 0)
+        SceneHud_SetTimedState(PlayerCue_Messages(p)->receiverIdentifier, p->life, p->maxLife, 10,
+                               0, -1);
+    if (p->life != 0)
         return 0;
 one:
     return 1;

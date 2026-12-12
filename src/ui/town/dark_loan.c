@@ -136,8 +136,8 @@ void DarkLoan_DrawPreview(struct DarkLoanScreen *panel)
 {
     s32 current, maximum;
     if (panel->exitScript == 0) {
-        current = gPlayers[0]->currentStatB + panel->adjustment;
-        maximum = gPlayers[0]->maximumStatB;
+        current = gPlayers[0]->energy + panel->adjustment;
+        maximum = gPlayers[0]->maxEnergy;
     } else {
         current = (s16)gGameState->unk2c + panel->adjustment;
         maximum = *(s16 *)gGameState->unk2E;
@@ -374,8 +374,8 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
     s32 i;
     Anim_Step(&panel->widgets[DARK_LOAN_BACKGROUND], &panel->resource);
     if (!panel->exitScript) {
-        balance = &gPlayers[0]->currentStatB;
-        limit = &gPlayers[0]->maximumStatB;
+        balance = &gPlayers[0]->energy;
+        limit = &gPlayers[0]->maxEnergy;
     } else {
         balance = &gGameState->unk2c;
         limit = (u16 *)gGameState->unk2E;

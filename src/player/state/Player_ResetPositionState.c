@@ -18,7 +18,7 @@ s32 Player_ResetPositionState(struct Player *p, struct SceneVec *position)
     p->positionResetTimer = 0;
     p->positionResetCounter = 0;
     p->positionResetState = 0;
-    p->particleEmissionCount = 0;
+    p->pendingDamage = 0;
     gPlayerPendingActor = 0;
     gPlayerNotificationPending = 0;
     return 1;

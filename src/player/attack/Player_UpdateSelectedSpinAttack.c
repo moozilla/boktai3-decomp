@@ -73,7 +73,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
-                if (p->currentStatB > 4) {
+                if (p->energy > 4) {
                     if (!(p->inputKeys[0] & B_BUTTON)) {
                         Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
                         Player_SpawnSelectedAttackProjectile(p);

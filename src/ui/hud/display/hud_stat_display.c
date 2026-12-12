@@ -123,15 +123,15 @@ void Hud_DrawStatRatio(void *unused, s32 style, s32 divisor, s32 count, s32 nume
 
 void Hud_DrawHealthRatio(struct SceneHudState *hud, u32 style, u32 x, u32 y)
 {
-    u32 first = hud->actionOwner->currentStatA <= 9999 ? hud->actionOwner->currentStatA : 9999;
-    u32 second = hud->actionOwner->maximumStatA <= 9999 ? hud->actionOwner->maximumStatA : 9999;
+    u32 first = hud->actionOwner->life <= 9999 ? hud->actionOwner->life : 9999;
+    u32 second = hud->actionOwner->maxLife <= 9999 ? hud->actionOwner->maxLife : 9999;
     Hud_DrawStatRatio(hud, style, 1000, 4, first, second, x, y);
 }
 
 void Hud_DrawEnergyRatio(struct SceneHudState *hud, u32 style, u32 x, u32 y)
 {
-    u32 first = hud->actionOwner->currentStatB <= 999 ? hud->actionOwner->currentStatB : 999;
-    u32 second = hud->actionOwner->maximumStatB <= 999 ? hud->actionOwner->maximumStatB : 999;
+    u32 first = hud->actionOwner->energy <= 999 ? hud->actionOwner->energy : 999;
+    u32 second = hud->actionOwner->maxEnergy <= 999 ? hud->actionOwner->maxEnergy : 999;
     Hud_DrawStatRatio(hud, style, 100, 3, first, second, x, y);
 }
 

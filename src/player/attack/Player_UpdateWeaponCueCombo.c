@@ -76,10 +76,10 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
             phase = &record->phases[p->actionResetCounter];
             if (!p->tetherFrame) {
                 s32 cost = Player_UpdateStatThreshold(p);
-                if (p->currentStatB <= cost)
-                    p->currentStatB = 0;
+                if (p->energy <= cost)
+                    p->energy = 0;
                 else
-                    p->currentStatB -= cost;
+                    p->energy -= cost;
             }
             p->tetherFrame++;
             p->statModifierContext.contactParameter = 10;

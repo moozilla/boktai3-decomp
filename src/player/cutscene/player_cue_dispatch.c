@@ -335,10 +335,11 @@ void PlayerCue_InitCollider(struct Player *player)
     offset.x = 0;
     offset.y = 120;
     offset.z = 0;
-    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0, (u16)(1U << player->movementRequestBlocked), &size,
-                  &offset);
-    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000,
-                                 10);
+    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0,
+                  (u16)(1U << player->movementRequestBlocked), &size, &offset);
+    /* A tenth of the accumulated damage becomes contact power. */
+    Collider_SetAttackProperties(collider, Div(player->pendingDamage, 10),
+                                 PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000, 10);
     Collider_SetCallback(collider, 0, player);
     Collider_SetPosition(collider, &player->position, 0);
     player->cueColliderPhase = 6;

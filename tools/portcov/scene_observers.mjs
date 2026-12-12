@@ -821,7 +821,7 @@ export const sceneObservers = {
   ],
   // A Solar Stand (ResourceStation, task list 8, destroy ResourceStation_Destroy 0804F418):
   // its state (+0x262, 1 while Django uses it) and nearby (+0x264); Django's energy
-  // (currentStatB +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
+  // (energy +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
   // (+0x457/+0x458; sequence 8 is the stand) and x/z; the solar bank balance (gGameState
   // +0x77C), which ResourceStation_TransferStoredResource moves into the energy one a frame
   // (pilot solar-stand-withdraw).

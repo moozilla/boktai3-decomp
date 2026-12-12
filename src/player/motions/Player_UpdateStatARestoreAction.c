@@ -22,20 +22,20 @@ void Player_UpdateStatARestoreAction(struct Player *p)
             p->heading = 0;
             p->side = 0;
         }
-        if (p->currentStatB > 1) {
+        if (p->energy > 1) {
             struct SceneVec *position = &p->position;
             SpiralBurst_Create(p, position);
             p->actionEighteenEnabled = 1;
-            if (p->currentStatA < p->maximumStatA) {
-                s32 old = p->currentStatA;
+            if (p->life < p->maxLife) {
+                s32 old = p->life;
                 s32 value = old + 40;
-                if (value >= p->maximumStatA)
-                    value = p->maximumStatA;
+                if (value >= p->maxLife)
+                    value = p->maxLife;
                 DamageNumberDisplay_Show(&p->collider, value - old, 1, position,
                                          &p->movementRequestTarget, 0);
-                p->currentStatA = value;
+                p->life = value;
             }
-            p->currentStatB -= 2;
+            p->energy -= 2;
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);

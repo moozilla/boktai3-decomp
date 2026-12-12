@@ -493,7 +493,7 @@ void Player_QueueStatusEffect(struct Player *p, s32 a)
         if (p->movementModifierKind == 1)
             Sound_PlaySong(0x191);
         else if (p->movementModifierKind == 2) {
-            p->particleEmissionCount += 10;
+            p->pendingDamage += 10;
             Sound_PlaySong(0x133);
         } else if (p->movementModifierKind == 3)
             Sound_PlaySong(0x133);
@@ -934,7 +934,7 @@ s32 Player_GetStatBModifierBonus(struct Player *p)
 }
 s32 Player_GetEnergyRatioModifier(struct Player *p)
 {
-    return Div(p->currentStatB * 10, p->maximumStatB);
+    return Div(p->energy * 10, p->maxEnergy);
 }
 s32 Player_GetLifeRatioModifier(void)
 {
@@ -1146,25 +1146,25 @@ void Player_ApplyPeriodicStatChanges(struct Player *p)
     s32 amount;
     if (p->kind == 1) {
         if (HasFlag(p, 4)) {
-            amount = Div(p->maximumStatA, 100);
+            amount = Div(p->maxLife, 100);
             if (amount <= 0)
                 amount = 1;
             Player_IncreaseLifeTowardLimit(p, amount);
         }
         if (HasFlag(p, 8)) {
-            amount = Div(p->maximumStatA, 100);
+            amount = Div(p->maxLife, 100);
             if (amount <= 0)
                 amount = 1;
             Player_SubtractLifeNonlethal(p, amount);
         }
         if (HasFlag(p, 16)) {
-            amount = Div(p->maximumStatB, 100);
+            amount = Div(p->maxEnergy, 100);
             if (amount <= 0)
                 amount = 1;
             Player_AddEnergy(p, amount);
         }
         if (HasFlag(p, 32)) {
-            amount = Div(p->maximumStatB, 100);
+            amount = Div(p->maxEnergy, 100);
             if (amount <= 0)
                 amount = 1;
             Player_SubtractEnergy(p, amount);
@@ -1914,7 +1914,7 @@ s32 Player_CanAffordEnchantment(struct Player *p)
 {
     s32 cost = Player_GetEnchantmentEnergyCost(p);
 
-    if (p->currentStatB >= cost)
+    if (p->energy >= cost)
         return TRUE;
     return FALSE;
 }
@@ -1922,10 +1922,10 @@ s32 Player_CanAffordEnchantment(struct Player *p)
 void Player_SpendEnchantmentEnergy(struct Player *p)
 {
     s32 cost = Player_GetEnchantmentEnergyCost(p);
-    if (p->currentStatB < cost)
-        p->currentStatB = 0;
+    if (p->energy < cost)
+        p->energy = 0;
     else
-        p->currentStatB -= cost;
+        p->energy -= cost;
 }
 
 s32 Player_IsEnchantmentAvailable(struct Player *unused, s32 kind)
@@ -1945,7 +1945,7 @@ s32 Player_GetUsableEnchantment(struct Player *p)
 
 s32 Player_HasRequiredEnergy(struct Player *p, s32 v)
 {
-    if (p->currentStatB < v)
+    if (p->energy < v)
         return FALSE;
     return TRUE;
 }

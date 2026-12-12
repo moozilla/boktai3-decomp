@@ -3,5 +3,5 @@
 
 void LinkPlayer_InitHealth(struct Player *p)
 {
-    p->currentStatA = p->maximumStatA = p->derivedStats[0] * 10;
+    p->life = p->maxLife = p->derivedStats[0] * 10;
 }

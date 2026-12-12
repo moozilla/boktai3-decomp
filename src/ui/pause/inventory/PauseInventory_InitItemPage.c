@@ -33,8 +33,7 @@ void PauseInventory_InitItemPage(struct SceneHudState *p)
     MessageWindow_SetBounds(2, 16, 28, 2);
     Hud_SetupBackgroundLayer(p, p->panelResource, 0, 6, p->panelConfig);
     Hud_DrawDefaultHealthMeter(p, 1, 2, 12);
-    Hud_DrawDefaultEnergyMeter(p, 1, 2, 14, p->actionOwner->currentStatB,
-                               p->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(p, 1, 2, 14, p->actionOwner->energy, p->actionOwner->maxEnergy);
     Hud_DrawHeaderCounter();
     PauseMenu_HideAllSprites(p);
     AnimSprite_Show(&p->categoryWidgets[0]);

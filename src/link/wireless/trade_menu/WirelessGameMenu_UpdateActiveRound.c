@@ -38,12 +38,12 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
         struct Player *actor = gPlayers[0];
         struct StateActor *target = SceneActors_GetBySlot(0);
         int a, b;
-        if (actor && actor->maximumStatA) {
-            a = Div(100 * actor->currentStatA, actor->maximumStatA);
+        if (actor && actor->maxLife) {
+            a = Div(100 * actor->life, actor->maxLife);
         } else {
             a = 0;
         }
-        if ((a == 0) && actor->currentStatA) {
+        if ((a == 0) && actor->life) {
             a = 1;
         }
         if (target && (target->maxHealth > 0)) {

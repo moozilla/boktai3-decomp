@@ -33,7 +33,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                 break;
             p->statModifierContext.chargeTier = 0;
             p->contactMagnitude = 0;
-            if (p->currentStatB <= 0x18) {
+            if (p->energy <= 0x18) {
                 Player_PlayLocalSong(p->slot, 0xD5);
                 Player_SetTetherMode(p, 3, 5);
                 break;

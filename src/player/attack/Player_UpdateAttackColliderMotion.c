@@ -26,7 +26,7 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
     s32 power;
     s32 animation;
     s32 radialRadius;
-    if (p->currentStatB < ActorFlags_SelectResponse(p))
+    if (p->energy < ActorFlags_SelectResponse(p))
         flags = 0;
     if (forced) {
         flags |= 0x40000;
@@ -82,12 +82,10 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
             p->statModifierContext.previousAnimation = animation;
             ++q->contactTimer;
             angle = (0x150 - (q->contactTimer * q->motionSpeed)) & 255;
-            q->contactDestination.y =
-                q->contactOrigin.y + Scale12(gSineTable[angle & 255] * 250);
+            q->contactDestination.y = q->contactOrigin.y + Scale12(gSineTable[angle & 255] * 250);
             radius = Scale12(gSineTable[(angle + 64) & 255] * 250);
             q->contactDestination.x =
-                q->contactOrigin.x +
-                Scale12(gSineTable[(q->contactHeading + 64) & 255] * radius);
+                q->contactOrigin.x + Scale12(gSineTable[(q->contactHeading + 64) & 255] * radius);
             q->contactDestination.z =
                 q->contactOrigin.z + Scale12(radius * gSineTable[q->contactHeading]);
             break;

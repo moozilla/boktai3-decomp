@@ -8,13 +8,13 @@ void Player_ConsumeActionResource(struct Player *p)
 {
     s32 cost = LinkPlayer_GetSelectedAbilityCost(p);
 
-    if (p->currentStatB < cost) {
+    if (p->energy < cost) {
         if (gLinkSession)
-            gLinkSession->energyConsumed += p->currentStatB;
-        p->currentStatB = 0;
+            gLinkSession->energyConsumed += p->energy;
+        p->energy = 0;
     } else {
         if (gLinkSession)
             gLinkSession->energyConsumed += cost;
-        p->currentStatB -= cost;
+        p->energy -= cost;
     }
 }

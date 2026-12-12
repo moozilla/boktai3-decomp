@@ -42,9 +42,9 @@ s32 Inventory_HasItem(s32);
 
 void PlayerStatusPanel_RestoreStats(struct SceneHudState *panel)
 {
-    panel->actionOwner->currentStatA = panel->savedStatA;
-    panel->actionOwner->currentStatB = panel->savedStatB;
-    if (panel->actionOwner->currentStatA == 0) {
+    panel->actionOwner->life = panel->savedStatA;
+    panel->actionOwner->energy = panel->savedStatB;
+    if (panel->actionOwner->life == 0) {
         panel->statusRefreshRequested = 1;
         if (Inventory_HasItem(0x26))
             panel->effectActive = 0;
@@ -116,11 +116,11 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
         return 1;
     switch (Inventory_GetItemUseCondition(action)) {
         case 2:
-            if (p->currentStatA < p->maximumStatA)
+            if (p->life < p->maxLife)
                 return 1;
             break;
         case 3:
-            if (p->currentStatB < p->maximumStatB)
+            if (p->energy < p->maxEnergy)
                 return 1;
             break;
         case 1:

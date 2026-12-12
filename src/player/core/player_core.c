@@ -408,39 +408,39 @@ void Player_ClampStatsAndSyncStatus(struct Player *player)
 {
     s32 v;
     v = Player_GetMaxLife(player);
-    player->maximumStatA = v;
-    if (player->currentStatA > (u16)v)
-        player->currentStatA = v;
+    player->maxLife = v;
+    if (player->life > (u16)v)
+        player->life = v;
     v = Player_GetMaxEnergy(player);
-    player->maximumStatB = v;
-    if (player->currentStatB > (u16)v)
-        player->currentStatB = v;
+    player->maxEnergy = v;
+    if (player->energy > (u16)v)
+        player->energy = v;
     player->statWhole = Div(player->statHundredths, 100);
     gGameState->playerStatusValue = player->statusValue;
 }
 
 void Player_InitializeStatsFromScript(struct Player *player)
 {
-    player->maximumStatA = Player_GetMaxLife(player);
+    player->maxLife = Player_GetMaxLife(player);
     if (Script_GetKeywordValue('l', 0))
-        player->currentStatA = player->maximumStatA;
+        player->life = player->maxLife;
     else if (player->actionMode == 6)
-        player->currentStatA = gGameState->alternateStatA;
+        player->life = gGameState->alternateStatA;
     else
-        player->currentStatA = gGameState->life;
-    if (!player->currentStatA)
-        player->currentStatA = 1;
-    else if (player->currentStatA > player->maximumStatA)
-        player->currentStatA = player->maximumStatA;
-    player->maximumStatB = Player_GetMaxEnergy(player);
+        player->life = gGameState->life;
+    if (!player->life)
+        player->life = 1;
+    else if (player->life > player->maxLife)
+        player->life = player->maxLife;
+    player->maxEnergy = Player_GetMaxEnergy(player);
     if (Script_GetKeywordValue('e', 0))
-        player->currentStatB = player->maximumStatB;
+        player->energy = player->maxEnergy;
     else if (player->actionMode == 6)
-        player->currentStatB = gGameState->alternateStatB;
+        player->energy = gGameState->alternateStatB;
     else
-        player->currentStatB = gGameState->unk2c;
-    if (player->currentStatB > player->maximumStatB)
-        player->currentStatB = player->maximumStatB;
+        player->energy = gGameState->unk2c;
+    if (player->energy > player->maxEnergy)
+        player->energy = player->maxEnergy;
     if (Script_GetKeywordValue('t', 0))
         player->statHundredths = 1000;
     else

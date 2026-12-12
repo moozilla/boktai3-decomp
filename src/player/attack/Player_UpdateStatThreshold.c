@@ -8,7 +8,7 @@ s32 ActorFlags_SelectResponse(struct Player *);
 s32 Player_UpdateStatThreshold(struct Player *p)
 {
     s32 satisfied = 0;
-    s32 current = p->currentStatB;
+    s32 current = p->energy;
     s32 threshold;
     if (gEngineFlags & 0x1000) {
         threshold = Player_GetSelectedSlotActionScale();

@@ -157,8 +157,8 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         if (original && !damage)
             damage = 1;
     }
-    if (p->particleEmissionCount < damage)
-        p->particleEmissionCount = damage;
+    if (p->pendingDamage < damage)
+        p->pendingDamage = damage;
 done:
     return damage;
 }

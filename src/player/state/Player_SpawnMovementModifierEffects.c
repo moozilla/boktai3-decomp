@@ -50,7 +50,7 @@ void Player_SpawnMovementModifierEffects(struct Player *p, u32 kind, s32 count)
         if (p->movementModifierKind == 1)
             Sound_PlaySong(0x191);
         else if (p->movementModifierKind == 2) {
-            p->particleEmissionCount += 10;
+            p->pendingDamage += 10;
             Sound_PlaySong(0x133);
         } else if (p->movementModifierKind == 3) {
             Sound_PlaySong(0x133);

@@ -705,14 +705,14 @@ exports.hitReachable = (tx, tz, dists = [1]) => {
 // is the selected slot of the equip list at +0x68 (0-7 swords, 8-15 the Gun Del Sol with a
 // frame); the gun's lens is lenses[slots88[4 + actionAuxiliarySlot]] (+0x828, +0x90, +0x54),
 // whose id is the element mode Player_GetAttackAttributeFlags maps to reaction flags.
-// Energy is the player's currentStatB (+0x428); a gun shot costs 3 with no frame special.
+// A gun shot costs 3 energy with no frame special.
 exports.weapon = () => {
   const gs = g.u32(g.types.globals.gGameState.addr), s16 = (o) => g.u16(gs + o) << 16 >> 16;
   const slot = s16(0x50), aux = s16(0x54), li = s16(0x90 + aux * 2);
   const p = $.gPlayers[0];
   const frameSlot = slot >= 8 && slot < 16 ? s16(0x68 + slot * 2) : -1;
   const frame = frameSlot >= 0 && frameSlot < 16 ? s16(0x4c0 + frameSlot * 2) - 1 : -1;
-  return { slot, gun: slot > 7, frame, lens: li >= 0 ? s16(0x828 + li * 2) : -1, energy: p ? p.currentStatB : 0, energyMax: p ? p.maximumStatB : 0 };
+  return { slot, gun: slot > 7, frame, lens: li >= 0 ? s16(0x828 + li * 2) : -1, energy: p ? p.energy : 0, energyMax: p ? p.maxEnergy : 0 };
 };
 
 // Quick Change (Otenko 8759/8893: SELECT + R cycles equipped weapons and
@@ -827,15 +827,15 @@ exports.crystals = () => exports.tasks().filter((t) => !t.dead && t.update === '
 // Refill life at the room's crystals up to FRACTION of the bar: strike one, walk round
 // it to take what fell, and leave a crystal after two rounds that brought no life.
 exports.refillAtCrystals = function* (fraction = 0.9, opts = {}) {
-  const p = $.gPlayers[0], start = g.frameNo, life0 = p ? p.currentStatA : 0;
-  const low = () => p && p.currentStatA < fraction * p.maximumStatA;
+  const p = $.gPlayers[0], start = g.frameNo, life0 = p ? p.life : 0;
+  const low = () => p && p.life < fraction * p.maxLife;
   const struck = [];
   for (const c of exports.crystals().filter((c) => c.shown)) {
     const [cx, cz] = exports.cellOf(c.x, c.z);
     if (!low() || !exports.hitReachable(cx, cz, [1])) continue;
     let dry = 0, rounds = 0;
     for (; rounds < (opts.rounds ?? 16) && low() && dry < 2; rounds++) {
-      const before = p.currentStatA;
+      const before = p.life;
       const r = yield* exports.hitAt(cx, cz, { dist: 1, hits: 8, avoid: opts.avoid });
       if (!r.hits && r.reason) break;
       yield g.press(0, 30);
@@ -844,11 +844,11 @@ exports.refillAtCrystals = function* (fraction = 0.9, opts = {}) {
         const n = grid.at(cx + dx, cz + dz);
         if (n?.open) yield* exports.walkTo((cx + dx) * 256 + 128, (cz + dz) * 256 + 128, { tolerance: 40, frames: 60 });
       }
-      dry = p.currentStatA > before ? 0 : dry + 1;
+      dry = p.life > before ? 0 : dry + 1;
     }
     struck.push({ x: cx, z: cz, kind: c.kind, rounds });
   }
-  return struck.length ? { struck, from: life0, to: p.currentStatA, max: p.maximumStatA, frames: g.frameNo - start } : null;
+  return struck.length ? { struck, from: life0, to: p.life, max: p.maxLife, frames: g.frameNo - start } : null;
 };
 
 // A town map (src/ui/town/town_map.c, registry key 3F74): a cursor (src/ui/widgets/menu_cursor.c)
@@ -1091,7 +1091,7 @@ exports.fight = function* (opts = {}) {
     const sx = Math.abs(dx) > 40 ? Math.sign(dx) : 0, sz = Math.abs(dz) > 40 ? Math.sign(dz) : 0;
     return KEY8[`${sx},${sz}`];
   };
-  const life = () => $.gPlayers[0]?.currentStatA ?? 0;
+  const life = () => $.gPlayers[0]?.life ?? 0;
   let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life(), crowdTrance = false;
   while (exports.where().scene === scene && p && life() > 0 && living().length && S.frame - start < (opts.frames ?? 6000)) {
     if (yield* exports.clearInterruptions(opts)) {
@@ -1101,7 +1101,7 @@ exports.fight = function* (opts = {}) {
     // A boss can take a third of the life bar in one exchange, more than
     // the preview window shows. Below half life, a caller that passes heal uses items.
     {
-      const max = p.maximumStatA || 0;
+      const max = p.maxLife || 0;
       // A boss that takes a fifth of the bar in one exchange needs a longer
       // preview to show the hit, and life weighs more against damage dealt.
       if (max && lastLife - life() >= max / 5 && living().some((e) => e.boss)) heavyHits = true;
@@ -1278,7 +1278,7 @@ exports.fight = function* (opts = {}) {
       const { scene, life, x, y, z } = exports.where();
       opts.trace({ fight: steps, hp, guard, scene, life, x, y, z, form: p.actionMode, enemies: enemies.length,
         ...(trinityHits ? { trinityHits: trinityHits() } : {}),
-        ...(solarTrance ? { energy: p.currentStatB, motion: p.tetherMode, solar: exports.solarStatus() } : {}) });
+        ...(solarTrance ? { energy: p.energy, motion: p.tetherMode, solar: exports.solarStatus() } : {}) });
     }
   }
   S.setSolar(initialLight);

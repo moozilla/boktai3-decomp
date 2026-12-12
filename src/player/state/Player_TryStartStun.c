@@ -17,7 +17,7 @@ s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
         p->positionResetTimer = 0;
         p->positionResetCounter = 0;
         p->positionResetState = 0;
-        p->particleEmissionCount = 0;
+        p->pendingDamage = 0;
         gPlayerPendingActor = 0;
         gPlayerNotificationPending = 0;
     }

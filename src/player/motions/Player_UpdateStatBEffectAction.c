@@ -9,10 +9,10 @@ void *SolarBomb_Create(struct Player *, struct SceneVec *, s32);
 void Player_UpdateStatBEffectAction(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        if (p->currentStatB > 1) {
+        if (p->energy > 1) {
             p->actionEighteenEnabled = 1;
             SolarBomb_Create(p, &p->position, 1);
-            p->currentStatB -= 2;
+            p->energy -= 2;
         } else
             p->actionEighteenEnabled = 0;
     }

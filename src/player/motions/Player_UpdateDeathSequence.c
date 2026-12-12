@@ -48,7 +48,7 @@ void Player_UpdateDeathSequence(struct Player *p)
             p->terrainRecoveryCounter -= 0x1E;
             p->tetherFrame++;
             if (p->tetherFrame > 0x27) {
-                p->currentStatA = 0;
+                p->life = 0;
                 Player_SetActionPhase(p, 4);
             } else {
                 Sprite_BlinkUntilExpired(&PlayerCue_Graphics(p)->sprite, p->tetherFrame, 0xA, 0x14);

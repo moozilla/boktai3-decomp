@@ -114,8 +114,8 @@ function runtime(g, host, settings, out, mutations, progress, observer) {
     const view = g.at(address, type), base = kind === 'registry' ? view.$cast('struct RoomActor') : view;
     return {
       address, type, kind, entry, view, base,
-      get hp() { return kind === 'player' ? base.currentStatA : base.health; },
-      get maxHp() { return kind === 'player' ? base.maximumStatA : base.defaultHealth ?? base.maxHealth; },
+      get hp() { return kind === 'player' ? base.life : base.health; },
+      get maxHp() { return kind === 'player' ? base.maxLife : base.defaultHealth ?? base.maxHealth; },
       get position() {
         const p = kind === 'registry' ? base.body.position : base.position ?? base.body?.position ?? base.sprite?.position ?? base;
         return p && typeof p === 'object' && ['x', 'y', 'z'].every(axis => axis in p) ? p : null;

@@ -27,7 +27,7 @@ void PlayerContact_ApplyStatReward(struct ContactCollider *a, struct ContactColl
     }
     PlayerContact_ApplyResponse(p, a, b);
     if (!(a->statRewardFlags & 0x400000)) {
-        value = Div(b->cost << 8, p->maximumStatA) * 50;
+        value = Div(b->cost << 8, p->maxLife) * 50;
         if (value >= 0)
             gain = value >> 8;
         else

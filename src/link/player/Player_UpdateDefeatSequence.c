@@ -31,7 +31,7 @@ void Player_UpdateDefeatSequence(struct Player *p)
             Player_SetAnimationIndex(p, 0x2C, 0x40);
             p->terrainRecoveryCounter -= 30;
             if (++p->tetherFrame > 8) {
-                p->currentStatA = 0;
+                p->life = 0;
                 p->terrainRecoveryCounter = 0;
                 Player_SetSecondaryActionFlags(p, 1);
                 Player_SetTetherMode(p, 0x21, 3);

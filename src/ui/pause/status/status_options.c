@@ -77,8 +77,7 @@ void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
     } else {
         p->comparisonModifier = 0;
         Hud_DrawHealthMeter(p, 1, 8, 8, 1);
-        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
-                            1);
+        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->energy, p->actionOwner->maxEnergy, 1);
         PauseMenu_SetPairedIcons(p, 1, -1);
     }
     p->comparisonIndicators[0].flags |= 1;
@@ -198,8 +197,7 @@ void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
         Presentation_DrawEntryCount(s);
         InventoryGrid_LayoutStatMarkers(s);
         Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
-                                   s->actionOwner->maximumStatB);
+        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->energy, s->actionOwner->maxEnergy);
         PauseMenu_SetPairedIcons(s, 1, -1);
         if (s->entryCount == 0) {
             s->categoryWidgets[5].flags |= 1;
@@ -293,8 +291,7 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     Presentation_InitListValues(s);
     MenuSelection_DrawNumericSummary(s);
     Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
-                               s->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->energy, s->actionOwner->maxEnergy);
     Hud_DrawHeaderCounter();
     Hud_DrawCounter7B0(25, 9);
     Hud_DrawCounter50C(25, 10);
