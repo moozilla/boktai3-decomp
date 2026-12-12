@@ -22,7 +22,7 @@ void StrikeCrystal_ReceiveHit(struct ContactCollider *attack, struct ContactColl
             object->health = object->maximum;
             position = object->sprite.position;
             position.y += 64;
-            EffectManager_SpawnParticlesAt(object->count, 1, object->kind, &position, 0, 600, 100);
+            EffectManager_SpawnParticlesAt(object->count, 1, object->amount, &position, 0, 600, 100);
         }
     }
 }
@@ -98,7 +98,7 @@ s32 StrikeCrystal_Initialize(struct StrikeCrystal *object, u32 id, u32 unused)
     object->health = 1;
     object->cooldown = 0;
     object->count = Script_GetKeywordValue(110, 4);
-    object->kind = Script_GetKeywordValue(101, 50);
+    object->amount = Script_GetKeywordValue(101, 50);
     object->phase = 0;
     object->timer = 0;
     object->flash = 0;
